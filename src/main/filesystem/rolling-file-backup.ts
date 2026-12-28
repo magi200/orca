@@ -29,6 +29,11 @@ export function stageRollingFileBackup(
       // copyFile follows destination symlinks and could corrupt an unrelated file.
       throw new Error(`Refusing to overwrite symlinked backup: ${backupPath}`)
     }
+    if (backup.isDirectory()) {
+      throw Object.assign(new Error(`EISDIR: backup path is a directory: ${backupPath}`), {
+        code: 'EISDIR'
+      })
+    }
     existing = backup
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
@@ -71,7 +76,7 @@ export function stageRollingFileBackup(
 }
 
 /**
- * A read-only Windows backup OrcaVIP may make writable before replacing it. A hard-linked one is left
+ * A read-only Windows backup Orca may make writable before replacing it. A hard-linked one is left
  * alone: clearing its attribute would also change the other file.
  */
 export function isReplaceableReadOnlyBackup(backup: Pick<Stats, 'mode' | 'nlink'> | null): boolean {

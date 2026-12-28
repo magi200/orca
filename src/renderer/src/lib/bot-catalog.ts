@@ -11,7 +11,9 @@ import {
   type BotTakeOverParams,
   type BotUpdateParams
 } from '../../../shared/rpc-contract/bots-params'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { BotConnectionChange } from '#shared/rpc-contract/bots-connector-setup-params'
+import type { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { callRememberedRuntimeWrite } from '@/runtime/rpc/calls/remembered-runtime-write'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -242,22 +244,22 @@ export function useListedBotItemsNeedingOwner(bot: BotRef | null): number | null
   return useCatalogRead((): number | null => (bot ? readBotItemsNeedingOwner(bot) : null))
 }
 
-/** Whether results can go to an event's thread: the host's OrcaVIP Cloud binds it; false for no host. */
+/** Whether results can go to an event's thread: the host's Orca Cloud binds it; false for no host. */
 export function useBotThreadReplies(hostId: ExecutionHostId | null): boolean {
   return useCatalogRead((): boolean => (hostId ? readBotThreadReplies(hostId) : false))
 }
 
-/** Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
+/** Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
 export function useBotWebhooks(hostId: ExecutionHostId | null): boolean | undefined {
   return useCatalogRead((): boolean | undefined => (hostId ? readBotWebhooks(hostId) : undefined))
 }
 
-/** Whether the host must sign in to OrcaVIP again before its bots hear anything; re-read on its bots change. */
+/** Whether the host must sign in to Orca again before its bots hear anything; re-read on its bots change. */
 export function useConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
   return useCatalogRead((): boolean => readConnectorNeedsSignIn(hostId))
 }
 
-/** The host's link to OrcaVIP Cloud, from its last bots.list; undefined from an older host or without OrcaVIP Cloud. */
+/** The host's link to Orca Cloud, from its last bots.list; undefined from an older host or without Orca Cloud. */
 export function useBotHostConnectorStatus(
   hostId: ExecutionHostId
 ): BotHostConnectorStatus | undefined {
@@ -284,8 +286,13 @@ export async function createBot(
   params: BotCreateParams,
   options?: BotRpcOptions
 ): Promise<Bot> {
-  const { bot } = await callRuntimeRpc(botHostTarget(hostId), 'bots.create', params, options)
-  // Why: "this computer" in OrcaVIP Web is its one server, and that server lists the bot.
+  const { bot } = await callRememberedRuntimeWrite<{ bot: Bot }>(
+    botHostTarget(hostId),
+    'bots.create',
+    params,
+    options
+  )
+  // Why: "this computer" in Orca Web is its one server, and that server lists the bot.
   const serverId =
     hostId === LOCAL_EXECUTION_HOST_ID
       ? getPairedWebClientEnvironmentId(useAppStore.getState())
@@ -318,6 +325,16 @@ export async function updateBot(target: BotRef, updates: BotUpdateParams['update
       updates
     })
     return stampBotHost(hostId, bot)
+  } finally {
+    await endUpdate()
+  }
+}
+
+/** A teammate's change to one place the shared bot is in; the host applies it to the list it has now. */
+export async function setBotConnection(bot: BotRef, change: BotConnectionChange): Promise<void> {
+  const endUpdate = beginBotHostUpdate(bot.hostId)
+  try {
+    await callBotRpc(bot, 'bots.connection.set', { botId: bot.id, ...change })
   } finally {
     await endUpdate()
   }

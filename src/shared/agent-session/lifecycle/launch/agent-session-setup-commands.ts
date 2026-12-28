@@ -94,6 +94,12 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://mimo.xiaomi.com/install | bash',
     windowsInstallScript: 'https://mimo.xiaomi.com/install.ps1'
   },
+  {
+    agent: 'minimax-code',
+    loginCommand: ['mcode', 'login'],
+    installCommand:
+      'npm install -g @minimax-ai/code --allow-scripts=@minimax-ai/code,better-sqlite3'
+  },
   { agent: 'muse', loginCommand: ['muse', 'login'] },
   { agent: 'gemini', loginCommand: ['gemini'], slashCommand: '/auth' },
   {
@@ -140,7 +146,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://qoder.com.cn/install | bash',
     windowsInstallScript: 'https://qoder.com.cn/install.ps1'
   },
-  // An `agy` login signs in only chats on agy's own home (`system`); OrcaVIP's homes keep their own.
+  // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
   {
     agent: 'antigravity',
     loginCommand: [],
@@ -148,6 +154,11 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     loginEnv: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
     installCommand: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
     windowsInstallScript: 'https://antigravity.google/cli/install.ps1'
+  },
+  {
+    agent: 'zcode',
+    loginCommand: ['zcode', 'login'],
+    installCommand: 'npm install -g zcode-app-cli'
   }
 ] as const
 
@@ -234,7 +245,7 @@ export function agentSessionSignInEnv(
   return entry && 'loginEnv' in entry ? { ...entry.loginEnv } : undefined
 }
 
-/** Bypass the selected-profile function and restore the config OrcaVIP replaced for this login. */
+/** Bypass the selected-profile function and restore the config Orca replaced for this login. */
 function claudeSystemSignInCommand(
   shell: AgentStartupShell,
   head: readonly string[] | null

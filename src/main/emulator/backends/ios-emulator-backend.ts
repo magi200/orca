@@ -8,6 +8,7 @@ import type { EmulatorAddedFile } from '../../../shared/emulator/emulator-added-
 import { addFileToSimulator } from '../simulator-file-add'
 import {
   listSimulatorDevices,
+  normalizeSimulatorUdid,
   resolveSimulatorUdid,
   type SimulatorDevice
 } from '../simctl-simulator-devices'
@@ -104,9 +105,10 @@ export class IosEmulatorBackend implements EmulatorBackend {
       return false
     }
     try {
+      const udid = normalizeSimulatorUdid(id)
       const needle = id.toLowerCase()
       const devices = await listSimulatorDevices()
-      return devices.some((device) => device.udid === id || device.name.toLowerCase() === needle)
+      return devices.some((device) => device.udid === udid || device.name.toLowerCase() === needle)
     } catch {
       return false
     }
@@ -302,7 +304,7 @@ export class IosEmulatorBackend implements EmulatorBackend {
     }
     // Best effort: a failed read leaves the helper's own portrait default.
     await syncServeSimOrientation(udid, info.wsUrl).catch(() => {})
-    // Keep the native Simulator window hidden while OrcaVIP embeds its stream.
+    // Keep the native Simulator window hidden while Orca embeds its stream.
     await hideNativeSimulatorApp().catch(() => {})
     return { ...info, streamCodec: 'mjpeg', backend: 'ios' }
   }
@@ -311,7 +313,7 @@ export class IosEmulatorBackend implements EmulatorBackend {
     deviceId: string,
     options: { helperPid?: number; includeOrphaned?: boolean } = {}
   ): Promise<void> {
-    // The pane is detaching, so the simulator gets back the keyboard layout it had before OrcaVIP.
+    // The pane is detaching, so the simulator gets back the keyboard layout it had before Orca.
     const restoreKeyboardLayout = this.hardwareKeyboardSync.restore(deviceId)
     await this.execServeSim(serveSimKillArgs(deviceId)).catch(() => {})
     // Stale helpers can outlive the state file that serve-sim --kill relies on.

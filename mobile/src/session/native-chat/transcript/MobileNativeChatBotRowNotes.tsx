@@ -1,5 +1,6 @@
 import React from 'react'
 import { View } from 'react-native'
+import { ArrowRightLeft } from 'lucide-react-native'
 import { tookOverLabel } from '../../../../../src/shared/native-chat/took-over-notice'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { mobileNativeChatRowId } from './viewport/mobile-native-chat-reading-place'
@@ -9,7 +10,7 @@ import { MOBILE_NATIVE_CHAT_GAP } from './projection/mobile-native-chat-row-gaps
 import { nativeChatNoticeCopy } from './notices/native-chat-notice-copy'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
-/** OrcaVIP's first turn to a bot it just created, which the owner never typed. */
+/** Orca's first turn to a bot it just created, which the owner never typed. */
 export function MobileNativeChatBotCreatedRow({
   rowId,
   fontScale
@@ -26,7 +27,7 @@ export function MobileNativeChatBotCreatedRow({
   )
 }
 
-/** OrcaVIP's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
+/** Orca's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
 export function MobileNativeChatTookOverRow({
   rowId,
   workspace,
@@ -41,7 +42,11 @@ export function MobileNativeChatTookOverRow({
   const goalBelow = rowId === undefined && { paddingBottom: MOBILE_NATIVE_CHAT_GAP.card }
   return (
     <View style={[styles.row, goalBelow]} testID={rowId ? mobileNativeChatRowId(rowId) : undefined}>
-      <MobileNativeChatDivider label={tookOverLabel(workspace)} fontScale={fontScale} />
+      <MobileNativeChatDivider
+        label={tookOverLabel(workspace)}
+        fontScale={fontScale}
+        Icon={ArrowRightLeft}
+      />
     </View>
   )
 }

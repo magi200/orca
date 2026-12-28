@@ -78,17 +78,21 @@ export function AutoRenameBranchFromWorkSetting({
     config.actions,
     'branchName'
   )
-  const [branchNameTemplateDraft, setBranchNameTemplateDraft] = useState(
-    persistedBranchNameTemplate
-  )
+  // Null while untouched, so the field shows whatever is saved.
+  const [editedBranchNameTemplate, setEditedBranchNameTemplate] = useState<string | null>(null)
   const [isSavingPrompt, setIsSavingPrompt] = useState(false)
+  // During a save, the old value typed back is still an edit.
+  if (!isSavingPrompt && editedBranchNameTemplate === persistedBranchNameTemplate) {
+    setEditedBranchNameTemplate(null)
+  }
+  const branchNameTemplateDraft = editedBranchNameTemplate ?? persistedBranchNameTemplate
   const branchNamePromptDirty = branchNameTemplateDraft !== persistedBranchNameTemplate
 
   // Settings owns discard confirmation; keep the draft here for row-specific save/discard controls.
   const [seenDiscardSignal, setSeenDiscardSignal] = useState(branchPromptDiscardSignal)
   if (seenDiscardSignal !== branchPromptDiscardSignal) {
     setSeenDiscardSignal(branchPromptDiscardSignal)
-    setBranchNameTemplateDraft(persistedBranchNameTemplate)
+    setEditedBranchNameTemplate(null)
   }
 
   useEffect(() => {
@@ -122,7 +126,7 @@ export function AutoRenameBranchFromWorkSetting({
   }
 
   const onDiscardPrompt = (): void => {
-    setBranchNameTemplateDraft(persistedBranchNameTemplate)
+    setEditedBranchNameTemplate(null)
   }
 
   return (
@@ -205,7 +209,7 @@ export function AutoRenameBranchFromWorkSetting({
                     i18n={i18n}
                     defaults={t(
                       'auto.components.settings.AutoRenameBranchFromWorkSetting.commandTemplateDescription',
-                      'Include the <promptLink>built-in prompt</promptLink> with <basePrompt>{basePrompt}</basePrompt>. Use <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage> for context. OrcaVIP adds your prefix to the generated name (e.g. <example>fix-login-flow</example>).'
+                      'Include the <promptLink>built-in prompt</promptLink> with <basePrompt>{basePrompt}</basePrompt>. Use <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage> for context. Orca adds your prefix to the generated name (e.g. <example>fix-login-flow</example>).'
                     )}
                     components={{
                       basePrompt: <code className="font-mono" />,
@@ -221,7 +225,7 @@ export function AutoRenameBranchFromWorkSetting({
                 id="git-auto-rename-branch-name-template"
                 rows={4}
                 value={branchNameTemplateDraft}
-                onChange={(event) => setBranchNameTemplateDraft(event.target.value)}
+                onChange={(event) => setEditedBranchNameTemplate(event.target.value)}
                 placeholder={t(
                   'auto.components.settings.AutoRenameBranchFromWorkSetting.c71770c455',
                   '{basePrompt}'
@@ -235,7 +239,7 @@ export function AutoRenameBranchFromWorkSetting({
                     branchNameTemplateDraft.endsWith('\n') || branchNameTemplateDraft.length === 0
                       ? ''
                       : ' '
-                  setBranchNameTemplateDraft(`${branchNameTemplateDraft}${separator}{${variable}}`)
+                  setEditedBranchNameTemplate(`${branchNameTemplateDraft}${separator}{${variable}}`)
                 }}
               />
               <div className="flex items-center justify-between gap-3">

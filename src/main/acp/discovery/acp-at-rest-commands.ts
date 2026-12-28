@@ -137,7 +137,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               signal
             )
             check()
-            // The account picks the spec: agy on a home OrcaVIP owns needs that home's own args.
+            // The account picks the spec: agy on a home Orca owns needs that home's own args.
             const launchSpec = invocation.spec
             const launch = {
               ...invocation,
@@ -239,7 +239,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                   checkSession()
                   check()
                 },
-                disposableStorage: folder !== undefined || discardSessions !== null,
+                disposableStorage: !!(folder || discardSessions || listing.persistsOnPrompt),
                 onSession: gate?.onSession(started),
                 auth: { spec: launchSpec, env: launch.env, antigravityChatAuth: auth },
                 logger: deps.logger

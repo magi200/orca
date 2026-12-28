@@ -1,7 +1,8 @@
 import type { ChildProcess } from 'node:child_process'
 import type { Client as SshClient, ConnectConfig } from 'ssh2'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { runSsh2Handshake } from '../authentication/ssh2-handshake'
+import { recordSshCredentialDeclined } from '../authentication/ssh-credential-decline'
 import type { SshSignIn } from '../authentication/ssh-sign-in'
 import type { SshResolvedConfig } from '../config/ssh-g-config-resolution'
 import {
@@ -26,6 +27,7 @@ type Ssh2SessionHost = {
     | 'dropUnprovenPassword'
     | 'adoptUnprovenPassword'
     | 'answerKeyboardInteractive'
+    | 'awaitAgentSignature'
   >
   onConnected: () => void
   /** The live client went away without being asked to. */
@@ -42,7 +44,7 @@ export class Ssh2Session {
   private fingerprint: string | undefined
   /** Read trust sources once per connect generation, not each credential rung. Generation keys prevent superseded attempts sharing evidence with replacements. */
   private trustSources: { generation: number; sources: Promise<HostKeyTrustSources> } | null = null
-  /** Generation whose ssh2 attempt found an OrcaVIP-stored key for this endpoint. */
+  /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
   private orcaStorePinnedGeneration: number | null = null
 
   constructor(private readonly host: Ssh2SessionHost) {}
@@ -137,6 +139,9 @@ export class Ssh2Session {
           connectGeneration,
           onPromptStart
         ),
+      awaitAgentSignature: (onAbandoned) => signIn.awaitAgentSignature(onAbandoned),
+      // Like an unanswered Orca prompt: background connects stay out until the user connects.
+      onAgentSignatureUnanswered: () => recordSshCredentialDeclined(target.id),
       hostKeyRejection: () => verdict.rejection,
       adoptClient: (client) => {
         this.liveClient = client

@@ -18,7 +18,7 @@ const STORE_VERSION = 1
 const MAX_PORT = 65535
 
 type TrustedHostKeyRecord = {
-  /** Lower-cased lookup host/HostKeyAlias, never the OrcaVIP target label. */
+  /** Lower-cased lookup host/HostKeyAlias, never the Orca target label. */
   host: string
   port: number
   keyType: string
@@ -226,12 +226,24 @@ export function matchTrustedHostKeys(
 export function storedKeyTypesForEndpoint(
   records: readonly TrustedHostKeyRecord[],
   host: string,
-  port: number
+  port: number,
+  excludeKey?: (key: Buffer) => boolean
 ): string[] {
   const normalized = normalizeHost(host)
-  return records
-    .filter((record) => record.host === normalized && record.port === port)
-    .map((record) => record.keyType)
+  const keyTypes = new Set<string>()
+  for (const record of records) {
+    if (record.host !== normalized || record.port !== port) {
+      continue
+    }
+    if (excludeKey) {
+      const decoded = decodeStoredKey(record)
+      if (!decoded || excludeKey(decoded)) {
+        continue
+      }
+    }
+    keyTypes.add(record.keyType)
+  }
+  return [...keyTypes]
 }
 
 export async function isTrusted(

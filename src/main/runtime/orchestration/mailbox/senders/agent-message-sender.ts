@@ -12,12 +12,12 @@ import {
   workerIdentityName,
   type WorkerIdentity
 } from '../../workers/identity/worker-identity'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import {
   agentMessageSenderName,
   type AgentMessageSender
-} from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
+} from '#shared/agent-session/journal/agent-session-message-source'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { resolveOrchestrationParty } from '../../addressing/orchestration-party'
 import { runCoordinatorKey } from '../../addressing/orchestration-caller-identity'
@@ -96,7 +96,7 @@ export function agentMessageSender(
   }
 }
 
-/** Who an address speaks as, as delivery reads it; OrcaVIP's start-outcome report reads it the same way. */
+/** Who an address speaks as, as delivery reads it; Orca's start-outcome report reads it the same way. */
 export function senderParty(
   address: string,
   db: OrchestrationDb | null,

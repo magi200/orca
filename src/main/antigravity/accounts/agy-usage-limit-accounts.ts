@@ -1,9 +1,9 @@
 // What a usage-limited Antigravity chat's hold needs about agy's saved accounts and chat sign-in
 // method: what billing identity a start would launch on now, its label, and word when it changes.
 
-import { resolveAntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import { resolveAntigravityChatAuthConfig } from '#shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { AgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { UsageLimitAccountLabel } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-types'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import {
@@ -69,7 +69,7 @@ function parseDirectLoginAccountId(
   return null
 }
 
-/** Normalizes a persisted direct-login hit ID from an earlier OrcaVIP boot (or pre-fix bare ID) to
+/** Normalizes a persisted direct-login hit ID from an earlier Orca boot (or pre-fix bare ID) to
  *  the current boot's baseline (`auth:oauth-personal` / `auth:oauth-business`) so a host restart
  *  never falsely releases a valid quota hold, while any subsequent switch in this boot produces a
  *  fresh `:boot:<bootId>:<rev>` ID that cannot collide with prior boots. */
@@ -168,7 +168,7 @@ export function agyUsageLimitAccounts(
   }
   const syncLoginWatch = (): void => {
     // Only watch agy's login stores while a host Antigravity chat is actively blocked on agy's
-    // own Google login (not API key / Agent Platform and not an OrcaVIP-selected saved account).
+    // own Google login (not API key / Agent Platform and not an Orca-selected saved account).
     const shouldWatch =
       hasLimitedAntigravity &&
       !savedChatAuthOverridesAgyHost(readChatAuth()) &&
@@ -193,7 +193,7 @@ export function agyUsageLimitAccounts(
         )
       }
       if (AGY_HOST_SELECTION.current() === null) {
-        // Nothing read the saved accounts since OrcaVIP started; the next sweep pass has them.
+        // Nothing read the saved accounts since Orca started; the next sweep pass has them.
         void AGY_HOST_SELECTION.atLaunch()
       }
       // None while a launch is known to fail to move there: releasing would hit the same limit.

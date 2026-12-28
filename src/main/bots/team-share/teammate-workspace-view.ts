@@ -1,4 +1,4 @@
-// What a workspace teammate (a share caller whose OrcaVIP works in the agent's workspaces) is listed: the
+// What a workspace teammate (a share caller whose Orca works in the agent's workspaces) is listed: the
 // one place that scopes every list and stream to `agentWorkspaceSet`, the agent's home and its workers'
 // worktrees. It narrows what the host lists, never what it lets them do there; the owner gets null.
 import {
@@ -34,7 +34,7 @@ export async function teammateWorkspaceLists(
   if (!scope) {
     return null
   }
-  const set = await readTeammateWorkspaceSet(context.runtime, scope)
+  const set = await readTeammateWorkspaceSet(context.runtime.parts.catalog, scope)
   return teammateWorkspaceListsOf(set)
 }
 
@@ -80,14 +80,14 @@ export async function openTeammateTabStream(
   if (!tracker) {
     return null
   }
-  const onTabsChanged = context.runtime.onMobileSessionTabsChanged.bind(context.runtime)
+  const { tabs } = context.runtime.parts
   return {
     census: <I extends { snapshots: readonly { worktree: string }[] }>(inventory: I): I => ({
       ...inventory,
       snapshots: inventory.snapshots.filter((snapshot) => tracker.has(snapshot.worktree))
     }),
     onMobileSessionTabsChanged: ((listener, ...rest) =>
-      onTabsChanged(
+      tabs.onMobileSessionTabsChanged(
         (snapshot, ...args) =>
           tracker.after(() => {
             if (tracker.has(snapshot.worktree) || shown.has(snapshot.worktree)) {
@@ -95,7 +95,7 @@ export async function openTeammateTabStream(
             }
           }),
         ...rest
-      )) satisfies typeof onTabsChanged,
+      )) satisfies typeof tabs.onMobileSessionTabsChanged,
     dispose: () => tracker.dispose()
   }
 }

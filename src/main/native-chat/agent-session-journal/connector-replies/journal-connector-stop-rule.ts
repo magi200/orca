@@ -3,12 +3,12 @@
 import {
   readAgentSessionFailureFact,
   type AgentSessionFailureKind
-} from '../../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/failures/agent-session-failure'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { JournalStopEvent } from '../durable-rows/journal-row-schema'
 import { stopIsAPersons } from '../context-epochs/journal-stop-turn-end'
 
-// Kinds a Stop or close rejects unsent sends with. OrcaVIP's own stops use them too, so only a
+// Kinds a Stop or close rejects unsent sends with. Orca's own stops use them too, so only a
 // person's saved Stop between the send and its rejection makes one read as stopped.
 const STOP_REJECTIONS: ReadonlySet<AgentSessionFailureKind> = new Set(['cancelled', 'chatClosed'])
 

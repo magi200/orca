@@ -66,7 +66,7 @@ function OfflineServerHelp({ details }: { details: string | null }): React.JSX.E
       <p className="break-words">
         {t(
           'auto.components.settings.RemoteServerUpdateDialog.offlineHelp',
-          'OrcaVIP couldn’t reach this server.'
+          'Orca couldn’t reach this server.'
         )}
         {details ? (
           <>
@@ -275,7 +275,9 @@ export function RemoteServerUpdateDialog(): React.JSX.Element {
       runRefresh()
     }
   }, [needsCheck, openingId, runRefresh])
-  const updatesBlocked = currentCheck === null || checking || running
+  // One server's run must not lock the other rows; the store refuses a server already updating.
+  const rowUpdateBlocked = currentCheck === null || checking
+  const updatesBlocked = rowUpdateBlocked || running
 
   // Sized to its rows when it mounts (each opening), then held there so a row that grows scrolls
   // in the list and the footer stays put. Re-measured once when this opening's check settles,
@@ -305,13 +307,13 @@ export function RemoteServerUpdateDialog(): React.JSX.Element {
           <DialogTitle>
             {t(
               'auto.components.settings.RemoteServerUpdateDialog.dca6780b3a',
-              'Update remote OrcaVIP servers'
+              'Update remote Orca servers'
             )}
           </DialogTitle>
           <DialogDescription>
             {t(
               'auto.components.settings.RemoteServerUpdateDialog.description',
-              'Review paired servers and update supported installs from this OrcaVIP client.'
+              'Review paired servers and update supported installs from this Orca client.'
             )}
           </DialogDescription>
         </DialogHeader>
@@ -344,7 +346,7 @@ export function RemoteServerUpdateDialog(): React.JSX.Element {
                 // A failed check says nothing about pairing; its error line below says what happened.
                 t(
                   'auto.components.settings.RemoteServerUpdateDialog.empty',
-                  'No paired Remote OrcaVIP Servers.'
+                  'No paired Remote Orca Servers.'
                 )
               )}
             </div>
@@ -354,7 +356,7 @@ export function RemoteServerUpdateDialog(): React.JSX.Element {
                 <ServerUpdateRow
                   key={entry.environmentId}
                   entry={entry}
-                  disabled={updatesBlocked}
+                  disabled={rowUpdateBlocked}
                   onUpdate={() => {
                     if (currentCheck) {
                       void start(

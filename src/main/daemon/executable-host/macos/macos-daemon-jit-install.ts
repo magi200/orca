@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { normalizeTagToVersion } from '../../../../shared/updater/release-channel'
+import { normalizeTagToVersion } from '#shared/updater/release-channel'
 import { rm } from '../../../filesystem/asar-transparent-fs'
 import { inspectAndExtractTar } from '../../../orcad/updates/orcad-release-tar'
 import { BunAotDownloadError } from '../../../bun-runtime/bun-aot-runtime-stream'
@@ -42,7 +42,7 @@ async function readSignedInfo(bundle: string, signal: AbortSignal): Promise<unkn
   return result.code === 0 ? JSON.parse(result.stdout) : null
 }
 
-/** OrcaVIP signs both helpers of every version alike, so only the sealed Info.plist tells them apart. */
+/** Orca signs both helpers of every version alike, so only the sealed Info.plist tells them apart. */
 async function assertIsJitHelperFor(
   bundle: string,
   version: string,

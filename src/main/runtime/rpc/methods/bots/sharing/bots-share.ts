@@ -1,18 +1,18 @@
 // Sharing a bot by link: build the candidate, publish it, move or stop the bot's one link.
-import type { Bot } from '../../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   BotSharePartView,
   BotSharePublish,
   BotSharePrepare,
   BotShareStatusParams,
   BotShareStop
-} from '../../../../../../shared/rpc-contract/bots-share-params'
+} from '#shared/rpc-contract/bots-share-params'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 
-export const BOT_SHARE_UNKNOWN_CALLER = 'Share a bot from OrcaVIP or its `orca` CLI.'
+export const BOT_SHARE_UNKNOWN_CALLER = 'Share a bot from Orca or its `orca` CLI.'
 
-/** Anyone who can reach the bot through OrcaVIP (a window, a paired device, or an agent's `orca` CLI,
+/** Anyone who can reach the bot through Orca (a window, a paired device, or an agent's `orca` CLI,
  *  here or over a pairing) can already read and paste its files, so all of them may share; only a
  *  client with no proven identity is refused. */
 export function assertTrustedCaller(context: RpcContext): void {

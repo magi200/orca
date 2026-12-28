@@ -1,10 +1,7 @@
 import { resolve } from 'node:path'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
-import {
-  buildConfiguredProxyEnv,
-  type NetworkProxySettings
-} from '../../../../shared/network/network-proxy'
-import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import { buildConfiguredProxyEnv, type NetworkProxySettings } from '#shared/network/network-proxy'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { resolveConfiguredOrSystemProxyEnv } from '../../../network/system-proxy-child-env'
 import { invalidateSystemProxyLookupCache } from '../../../network/system-proxy-lookup-cache'
 import {
@@ -135,7 +132,7 @@ export async function runCodexRpcAttempts(
 
 /**
  * Resolves proxy env for host `codex app-server` probes (#11538):
- * - Explicit OrcaVIP Settings proxy keeps exact `buildConfiguredProxyEnv` precedence (beats shell env, supports SOCKS).
+ * - Explicit Orca Settings proxy keeps exact `buildConfiguredProxyEnv` precedence (beats shell env, supports SOCKS).
  * - Shell ALL_PROXY is respected (reqwest honors it, unlike Go's net/http).
  * - Otherwise forwards OS system proxy (e.g. Clash system-proxy mode), ranking permitted PAC candidates by failure history before capping attempts.
  */

@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { toSafeDisplayLine } from '../../../../shared/text/display-text-safety'
-import { folderIdOfSelector } from '../../../../shared/workspace/identity/workspace-scope'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { toSafeDisplayLine } from '#shared/text/display-text-safety'
+import { folderIdOfSelector } from '#shared/workspace/identity/workspace-scope'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import type { PluginHostMethodContext } from './plugin-host-method-bind'
 import { pluginHostRpc as rpc } from './plugin-host-runtime-call'
 import {
@@ -27,7 +27,7 @@ const folderShowAnswer = lazyZodSchema(() =>
 
 export type PluginAutomationRefusal = { reason: 'cancelled' | 'consent-unavailable' | 'changed' }
 
-/** What a question asks; OrcaVIP adds which automation it is about. */
+/** What a question asks; Orca adds which automation it is about. */
 export type PluginAutomationQuestion = DistributiveOmit<PluginConfirmationSubject, 'automation'>
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
@@ -54,7 +54,7 @@ async function confirmationWorkspace(
     return toSafeDisplayLine(folderWorkspace?.name ?? '') || workspaceId
   }
   const { suggestionPathBasename } =
-    await import('../../../../shared/worktree/naming/worktree-name-suggestion')
+    await import('#shared/worktree/naming/worktree-name-suggestion')
   return suggestionPathBasename(
     splitWorktreeIdForFilesystem(workspaceId)?.worktreePath ?? workspaceId
   )

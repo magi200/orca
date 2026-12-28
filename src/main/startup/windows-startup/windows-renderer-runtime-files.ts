@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { closeSync, fstatSync, openSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import { isPermissionError } from '../../filesystem/permission-errors'
 import { handleMainProcessPreflightFailure } from '../main-process-preflight-failure'
 
@@ -76,9 +76,9 @@ export function ensureWindowsRendererRuntimeFiles(isServeMode: boolean): boolean
     return true
   }
   const message =
-    `OrcaVIP's installation is incomplete: ${fileName} is missing, empty, or in use. ` +
-    'If OrcaVIP is updating, wait for the installer to finish, then open OrcaVIP again. ' +
-    'Otherwise, reinstall OrcaVIP.'
+    `Orca's installation is incomplete: ${fileName} is missing, empty, or in use. ` +
+    'If Orca is updating, wait for the installer to finish, then open Orca again. ' +
+    'Otherwise, reinstall Orca.'
   console.error(`[startup] ${message}`)
   handleMainProcessPreflightFailure(new Error(message))
   return false

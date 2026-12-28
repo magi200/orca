@@ -25,6 +25,17 @@ it('redacts Slack xoxe- refresh tokens', () => {
   expect(redactSecretLike('refresh xoxe-1-made-up-example-token')).toBe('refresh [redacted-secret]')
 })
 
+it('redacts Slack xapp- app-level tokens', () => {
+  const token = 'xapp-1-A0123456789-1234567890123-madeupexample'
+  expect(containsSecretLike(token)).toBe(true)
+  expect(redactSecretLike(`socket ${token} closed`)).toBe('socket [redacted-secret] closed')
+  expect(sanitizeCrashReportString(`socket ${token} closed`)).toBe(
+    'socket [redacted-secret] closed'
+  )
+  const names = 'linuxapp-deployment-1 nginxapp-frontend-web xapp-controller-service xapp-dev'
+  expect(redactSecretLike(names)).toBe(names)
+})
+
 it('redacts a whole private key that follows a secret key name', () => {
   const key =
     '-----BEGIN RSA PRIVATE KEY-----\nmade-up-body\nmade-up-end\n-----END RSA PRIVATE KEY-----'
@@ -116,7 +127,7 @@ it.each([
     expected: 'open [redacted-path] and [redacted-path] now'
   },
   {
-    name: "OrcaVIP's own //wsl/<distro> alias",
+    name: "Orca's own //wsl/<distro> alias",
     input: 'remap //wsl/ubuntu/home/alice/repo done',
     expected: 'remap [redacted-path] done'
   },
@@ -169,8 +180,8 @@ it.each([
     'darwin',
     'at _i (file:///Users/alice/Orca.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
   ],
-  ['linux', 'at _i (file:///home/alice/.local/share/orcavip/assets/client-CXJwj0PF.js:8:27510)'],
-  ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orcavip/assets/Terminal-CHo8p2a1.js:1:7269)'],
+  ['linux', 'at _i (file:///home/alice/.local/share/orca/assets/client-CXJwj0PF.js:8:27510)'],
+  ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orca/assets/Terminal-CHo8p2a1.js:1:7269)'],
   ['win32 backslash', 'at _i (C:\\Users\\alice\\AppData\\orca\\Terminal-CHo8p2a1.js:1:7269)']
 ])('redacts a %s stack frame whole', (_platform, frame) => {
   expect(sanitizeCrashReportString(frame, 4_000)).toBe('at _i ([redacted-path])')

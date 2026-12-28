@@ -19,7 +19,7 @@ import type { IEvent } from '../../common/Event';
 const CONSTRUCTOR_ONLY_OPTIONS = ['cols', 'rows'];
 
 export class Terminal extends Disposable implements ITerminalApi {
-  // OrcaVIP: see "Fast path" in the package README.
+  // Orca: see "Fast path" in the package README.
   public static setFastPath(on: boolean): void {
     setFastPath(on);
   }
@@ -171,8 +171,7 @@ export class Terminal extends Disposable implements ITerminalApi {
     this._core.write(data, callback);
   }
   public writeln(data: string | Uint8Array, callback?: () => void): void {
-    this._core.write(data);
-    this._core.write('\r\n', callback);
+    this._core.writeln(data, callback);
   }
   public reset(): void {
     this._core.reset();

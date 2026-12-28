@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
   type OrcadTerminalCensus
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -59,7 +59,7 @@ it('a refused first Add offers to set old server files aside', async () => {
       host: getRemoteHostPlatform('linux-x64'),
       remoteHome: '/home/u',
       nodePath: '/usr/bin/node',
-      userDataDir: '/home/u/.orcavip',
+      userDataDir: '/home/u/.orca',
       bindHost: '127.0.0.1',
       port: 7777,
       localOrcadDir: '/tmp/orcad',
@@ -69,7 +69,7 @@ it('a refused first Add offers to set old server files aside', async () => {
       releaseIncumbentAdmission: async () => {}
     },
     NEW,
-    `/home/u/.orcavip-remote/orcad-${NEW}`,
+    `/home/u/.orca-remote/orcad-${NEW}`,
     { retain: () => {}, retainOnError: () => {}, recovered: () => {} }
   )
   if (result.outcome !== 'installed-not-activated') {

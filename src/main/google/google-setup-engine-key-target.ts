@@ -1,9 +1,9 @@
 import { stat } from 'node:fs/promises'
-import { googleSetupAwaitsKey, type GoogleSetupRun } from '../../shared/google/google-setup-run'
+import { googleSetupAwaitsKey, type GoogleSetupRun } from '#shared/google/google-setup-run'
 import { googleKeyFileStamp } from './google-key-download-watch'
 
 export const ENGINE_UNWATCHABLE_REASON =
-  "OrcaVIP can't watch this server's Downloads folder for the downloaded key. Use Import a key file instead."
+  "Orca can't watch this server's Downloads folder for the downloaded key. Use Import a key file instead."
 
 export const isOnClientStep = (run: GoogleSetupRun): boolean =>
   run.steps.client?.status === 'active' || run.steps.client?.status === 'needs-user'

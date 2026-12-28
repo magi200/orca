@@ -2,7 +2,7 @@ import { webContents } from 'electron'
 import {
   BROWSER_EXTENSION_POPUP_REQUEST_CHANNEL,
   type BrowserExtensionPopupRequest
-} from '../../../../shared/browser/extensions/browser-extension-toolbar-types'
+} from '#shared/browser/extensions/browser-extension-toolbar-types'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 import { getBrowserExtensionProfileIdForSession } from '../api-runtime/browser-extension-api-host'
 import { BrowserExtensionApiError } from '../api-runtime/browser-extension-namespace-registry'
@@ -48,7 +48,7 @@ export function requestBrowserExtensionPopup(
   }
   const browserPageId = browserManager.getTabIdForWebContentsId(tab.id)
   const targetWindow = browserPageId ? resolveOwnerWindowForBrowserPage(browserPageId) : null
-  // Why: only OrcaVIP's own tabs have a toolbar; a popout, like Chrome's popup windows, has none.
+  // Why: only Orca's own tabs have a toolbar; a popout, like Chrome's popup windows, has none.
   if (!browserPageId || !targetWindow) {
     return Promise.reject(new BrowserExtensionApiError('This window has no toolbar for the popup'))
   }

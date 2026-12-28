@@ -59,7 +59,7 @@ export type GitWorktreeInfo = {
   /** Git 2.36+ reports prunable registration; older Git needs a directory-existence probe. */
   prunable?: boolean
   prunableReason?: string
-  /** Read from Git's records without touching its folder: this WSL distro (true: one OrcaVIP can't name) is not known to run. */
+  /** Read from Git's records without touching its folder: this WSL distro (true: one Orca can't name) is not known to run. */
   uncheckedInWslDistro?: string | true
   /** Git lists the main checkout first; linked worktrees set false. */
   isMainWorktree: boolean
@@ -147,7 +147,7 @@ export type Worktree = {
   smartAt?: number
   /** Owning host throttles terminal-input/phone-attach timestamps for cleanup and other last-active readers; never use as a sort key. */
   lastTerminalUseAt?: number
-  /** OrcaVIP-created worktrees get a short Recent grace period against ambient PTY bumps. Discovered/legacy rows omit this timestamp. */
+  /** Orca-created worktrees get a short Recent grace period against ambient PTY bumps. Discovered/legacy rows omit this timestamp. */
   createdAt?: number
   /** Seed a replacement terminal with the original agent after every visible surface has closed. */
   createdWithAgent?: TuiAgent
@@ -161,7 +161,7 @@ export type Worktree = {
   sparsePresetId?: string
   /** Intended create base for stale-base probes. Persisted metadata, not UI drift state. */
   baseRef?: string
-  /** Remote/branch OrcaVIP should publish review commits to when it created this worktree. */
+  /** Remote/branch Orca should publish review commits to when it created this worktree. */
   pushTarget?: GitPushTarget
   /** Path-derived worktree ids this worktree had before folder renames. */
   priorWorktreeIds?: string[]
@@ -186,7 +186,7 @@ export type Worktree = {
 export type CliWorkspaceProvenance = {
   kind: 'created-by-cli'
   createdAt: number
-  /** Calling OrcaVIP terminal, if any, distinguishes agent-issued creates from external-shell creates. */
+  /** Calling Orca terminal, if any, distinguishes agent-issued creates from external-shell creates. */
   callerTerminalHandle?: string
   /** Agent requested via `--agent`, when one was passed. */
   startupAgent?: TuiAgent
@@ -244,7 +244,7 @@ export type GitPushTarget = {
   remoteName: string
   branchName: string
   remoteUrl?: string
-  /** True when OrcaVIP added this remote while preparing a fork-PR worktree. */
+  /** True when Orca added this remote while preparing a fork-PR worktree. */
   remoteCreated?: boolean
   /** Local branch that owns this push target; guards untargeted remote operations after external checkouts. */
   localBranchName?: string
@@ -308,4 +308,8 @@ export type DetectedWorktreeListResult = {
   removedInOrca?: string[]
   /** Archived without a checkout: they keep their unsaved texts until they are restored. */
   archivedInOrca?: string[]
+  /** Not listed, but not proven removed either: what is saved for them stays. */
+  keptWorktreeIds?: string[]
+  /** Window only: which host's listing named each kept one, since hosts can share a repo id. */
+  keptWorktreeIdsByHost?: Partial<Record<ExecutionHostId, string[]>>
 }

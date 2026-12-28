@@ -1,6 +1,6 @@
 import { promisify } from 'node:util'
 import { inflate } from 'node:zlib'
-import { generatedNoteImageLayout } from '../../../shared/native-chat/media-notes/generated-note-image'
+import { generatedNoteImageLayout } from '#shared/native-chat/media-notes/generated-note-image'
 import { admitNativeChatMediaWork } from '../capture/native-chat-media-admission'
 
 /** Whether `bytes` is a whole notes PNG whose image data decodes to exactly its rows: complete
@@ -48,7 +48,7 @@ export function saveGeneratedNoteImage<T>(
 ): Promise<T> {
   return queueGeneratedNoteImageSave(async () => {
     if (!(png instanceof Uint8Array) || !(await isAdmissibleGeneratedNoteImage(png))) {
-      throw new Error('Notes image is not a PNG OrcaVIP can save.')
+      throw new Error('Notes image is not a PNG Orca can save.')
     }
     return save(Buffer.from(png))
   })

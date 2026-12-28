@@ -1,10 +1,10 @@
 import { app, type BrowserWindow, type WebContents } from 'electron'
-import type { BackendChannelLimits } from '../../shared/backend/backend-port-rpc'
+import type { BackendChannelLimits } from '#shared/backend/backend-port-rpc'
 import {
   BACKEND_CONNECTION_CHANGED,
   type BackendConnectionState,
   type BackendSupervisorRole
-} from '../../shared/backend/backend-service-contract'
+} from '#shared/backend/backend-service-contract'
 import { backendDocumentRole } from './backend-desktop-capabilities'
 
 export type BackendSupervisorOptions = {
@@ -24,7 +24,7 @@ export type BackendSupervisorOptions = {
 }
 
 export function backendRoleMessages(role: BackendSupervisorRole) {
-  const n = role === 'runtime' ? 'OrcaVIP backend' : 'Usage'
+  const n = role === 'runtime' ? 'Orca backend' : 'Usage'
   const a = role === 'runtime' ? 'restarting it' : 'refreshing the usage view'
   return {
     disconnected: `${n} disconnected. Try again after it reconnects.`,

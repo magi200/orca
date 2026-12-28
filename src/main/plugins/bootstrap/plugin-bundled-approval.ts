@@ -1,7 +1,7 @@
 import {
   normalizePluginConsents,
   normalizePluginIdList
-} from '../../../shared/plugins/approval/plugin-consent-state'
+} from '#shared/plugins/approval/plugin-consent-state'
 import type { Store } from '../../persistence/loading-store/store'
 import { enableIfDataPlugin } from '../catalog/plugin-one-click-enable'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
@@ -9,7 +9,7 @@ import { applyPluginConsent } from '../activation/plugin-enablement'
 import type { PluginService } from '../plugin-service'
 
 /**
- * Turns on shipped plugins that are content only, as a catalog click would; OrcaVIP's own release
+ * Turns on shipped plugins that are content only, as a catalog click would; Orca's own release
  * vouches for their bytes. One the user turned off stays off, and code still waits for review.
  */
 export async function approveBundledContentPlugins(input: {

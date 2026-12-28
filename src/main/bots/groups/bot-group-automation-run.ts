@@ -1,9 +1,9 @@
 // An automation that runs in a group room: each run is a post served as its owner's, which the
 // automation's member answers, so the room's hand-offs, peer mail and Stop attach to it.
 import { randomUUID } from 'node:crypto'
-import type { Bot } from '../../../shared/bot-types'
-import type { BotGroupMessage } from '../../../shared/bots/groups/bot-group'
-import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
+import type { Bot } from '#shared/bot-types'
+import type { BotGroupMessage } from '#shared/bots/groups/bot-group'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import { isHostShuttingDown } from '../../host/host-shutdown-state'
 import { botGroupMessageSummary } from './bot-group-attachments'
 import { botGroupRoomTitle } from './bot-group-member-chat-names'
@@ -86,7 +86,7 @@ export async function sendBotGroupAutomationRun(
   const fingerprint = turn ? await deliverTurn(groups, message, turn, run) : undefined
   if (!turn || fingerprint === undefined) {
     if (isHostShuttingDown() || groups.db.isClosed) {
-      throw new Error('OrcaVIP stopped before this run could launch.')
+      throw new Error('Orca stopped before this run could launch.')
     }
     throw new Error(turnError(groups, message) ?? botLeftGroupRoom(bot.name))
   }

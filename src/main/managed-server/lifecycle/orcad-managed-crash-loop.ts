@@ -1,6 +1,6 @@
 // Stop waking a managed orcad that keeps dying; an explicit Connect re-arms automatic starts.
-import { OrcadUnexpectedExitSchema } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-unexpected-exit'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+import { OrcadUnexpectedExitSchema } from '#shared/remote-runtime/orcad-lifecycle/orcad-unexpected-exit'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import type { OrcadHealth } from '../../orcad/diagnostics/orcad-health'
 import {
   isOrcadLaunchFailure,
@@ -333,7 +333,7 @@ async function crashLoopDetail(
       detail = await withOrcadLogTail(slot, slotDir, withLastFailure(message))
     }
   } catch (error) {
-    console.warn(`[ssh] Could not read the managed OrcaVIP server's log on ${hostLabel}:`, error)
+    console.warn(`[ssh] Could not read the managed Orca server's log on ${hostLabel}:`, error)
   }
   console.warn(`[ssh] ${detail.split('\n')[0]}`)
   brake.setDetail(environmentId, detail)
@@ -342,7 +342,7 @@ async function crashLoopDetail(
 
 function crashLoopMessage(hostLabel: string, logPath: string): string {
   return (
-    `OrcaVIP stopped restarting its server on ${hostLabel}: it failed or exited unexpectedly ` +
+    `Orca stopped restarting its server on ${hostLabel}: it failed or exited unexpectedly ` +
     `${MAX_FAILED_RUNS_PER_WINDOW} times in ${FAILED_RUN_WINDOW_MS / 60_000} minutes. ` +
     `Check ${logPath} on the host, fix the cause, then disconnect and reconnect the host to try again.`
   )

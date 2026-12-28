@@ -2,7 +2,7 @@ import { runProcess } from '@orca/process-host'
 import {
   inProcessSliceMs,
   runPsInProcess
-} from '../../../shared/process-observation/darwin/libproc-process-table'
+} from '#shared/process-observation/darwin/libproc-process-table'
 
 const PROCESS_TABLE_LOOKUP_TIMEOUT_MS = 250
 const PROCESS_TABLE_QUERY_TIMEOUT_MS = PROCESS_TABLE_LOOKUP_TIMEOUT_MS / 2
@@ -105,7 +105,7 @@ export function getPosixPtyForegroundGroup(
   if (normalizeTty(root.tty) !== normalizeTty(ptsName)) {
     return null
   }
-  // A dev daemon may share the PTY; never group-signal OrcaVIP itself.
+  // A dev daemon may share the PTY; never group-signal Orca itself.
   if (rows.some((row) => row.pid === currentPid && row.tty === root.tty)) {
     return null
   }

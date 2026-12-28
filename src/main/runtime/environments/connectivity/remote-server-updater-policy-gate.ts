@@ -1,11 +1,11 @@
 import { getCompiledSchema } from '../../../schema-validation/zod-schema-compilation'
-import { REMOTE_SERVER_UPDATE_PINNED_CAPABILITY } from '../../../../shared/remote-runtime/host-catalog/remote-server-update'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { REMOTE_SERVER_UPDATE_PINNED_CAPABILITY } from '#shared/remote-runtime/host-catalog/remote-server-update'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   UpdaterCheckParams,
   UpdaterInstallParams
-} from '../../../../shared/rpc-contract/updater/updater-params'
-import { updaterCodedMessage } from '../../../../shared/updater/updater-failure-copy'
+} from '#shared/rpc-contract/updater/updater-params'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import { isValidVersion } from '../../../updater/releases/updater-fallback'
 import { isPerfPrereleaseTag } from '../../../updater/releases/updater-prerelease-feed'
 import {
@@ -107,7 +107,7 @@ export async function enforceRemoteServerUpdaterPolicy(options: {
       ? fail(
           method,
           'remote_update_manual_required',
-          'This server is too old to enforce your team’s update policy. Update OrcaVIP on the server manually.',
+          'This server is too old to enforce your team’s update policy. Update Orca on the server manually.',
           hostRuntimeId
         )
       : requestsExactTarget

@@ -1,6 +1,6 @@
 // What a teammate's computer reports when a share's accept, link or list fails: each once per failing
 // streak, never per poll, and a host that is simply away is not a failure.
-import type { SharedHostLink } from '../../../shared/remote-runtime/relay/client/shared-host-relay-link'
+import type { SharedHostLink } from '#shared/remote-runtime/relay/client/shared-host-relay-link'
 import type { ConnectorResult } from '../../connector-cloud/connector-cloud-request'
 import type { SharedBotsCloud } from './shared-bots-cloud'
 import {
@@ -27,7 +27,7 @@ export class SharedBotHostFailures {
     }
   }
 
-  /** Only a host OrcaVIP Cloud says is online but this link can't reach counts. */
+  /** Only a host Orca Cloud says is online but this link can't reach counts. */
   linked(shareId: string, link: SharedHostLink, hostOnline: boolean): void {
     if (link === 'live' || !hostOnline) {
       this.streaks.clear(`link:${shareId}`)

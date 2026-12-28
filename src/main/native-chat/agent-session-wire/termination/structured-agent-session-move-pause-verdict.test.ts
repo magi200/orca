@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AgentSessionOwnerProbe } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionOwnerProbe } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   createQueuedMessageTestRig,
   type QueuedMessageTestRig
@@ -99,7 +99,7 @@ describe("a project move's pause of a crashed chat", () => {
   })
 })
 
-it('holds an automatic move for a chat OrcaVIP continues once its usage limit resets', async () => {
+it('holds an automatic move for a chat Orca continues once its usage limit resets', async () => {
   const { current, host, rest, setEnabled } = await relaunchedChat()
   const { workspaceId } = current.store.getConversation(SESSION)!.location
   await rest()

@@ -1,13 +1,13 @@
 // Canonical Lark ref parsing/formatting, action dedup UUIDs, mention normalization, and error mapping.
 import { createHash } from 'node:crypto'
-import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
+import type { ConnectorActionResponse } from '#shared/connector-action-contract'
 import {
   isLarkAuthError,
   isLarkPermissionPendingError,
   isLarkTransientError,
   LarkApiError
 } from './lark-http-transport'
-import { decodeURIComponentOrOriginal } from '../../shared/text/lenient-uri-decoding'
+import { decodeURIComponentOrOriginal } from '#shared/text/lenient-uri-decoding'
 
 const enc = encodeURIComponent
 export type ParsedLarkRef =
@@ -227,7 +227,7 @@ export function mapLarkActionError(
       return {
         ok: false,
         refusal: 'no_permission',
-        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in OrcaVIP.${nothingDone}`
+        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in Orca.${nothingDone}`
       }
     }
   }

@@ -1,5 +1,5 @@
-import type { PortForwardEntry } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { requireLoopbackPortForwardDialHost } from '../../../shared/workspace/ports/port-forward-loopback-host'
+import type { PortForwardEntry } from '#shared/remote-runtime/ssh/ssh-types'
+import { requireLoopbackPortForwardDialHost } from '#shared/workspace/ports/port-forward-loopback-host'
 import {
   PortForwardTornDownError,
   SshPortForwardManager
@@ -180,7 +180,7 @@ export function ensurePairedPortForward(args: {
     const hostKey = await requireForwardableServer(args.environmentId)
     const tunnel = tunnelFor(args.environmentId, hostKey)
     if (args.verify) {
-      // The person's Forward: the one dial that may wake a host OrcaVIP stopped idle.
+      // The person's Forward: the one dial that may wake a host Orca stopped idle.
       await tunnel.ensureConnected({ wake: true }).catch(retireIdleTunnelAfter(args.environmentId))
     }
     // Every paired forward dials the server's own loopback, so its port and owner name the service.

@@ -166,7 +166,7 @@ export class Session extends SessionProcessInspection {
     }
   }
 
-  /** OrcaVIP's own startup command: held by the shell-ready barrier until the shell can read it. */
+  /** Orca's own startup command: held by the shell-ready barrier until the shell can read it. */
   writeStartupCommand(data: string): void {
     if (this._state !== 'exited' && !this._disposed && !this.shellReady.tryEnqueue(data)) {
       this.writeInput(data)
@@ -320,8 +320,23 @@ export class Session extends SessionProcessInspection {
     handleSessionSubprocessExit(this.teardownContext(), code, cause)
   }
 
-  exportHandoverRecord = (): Promise<HandoverSessionRecord | null> =>
-    exportSessionHandoverRecord(this, this.subprocess.rustPtyMeta, this._disposed, this.output)
+  exportHandoverRecord = (): Promise<HandoverSessionRecord | null> => {
+    // A checkpoint omits unclassified bytes and queued launches. Leave them with the live owner.
+    if (
+      this.shellReady.hasQueuedInput ||
+      this.shellReady.hasHeldOutput ||
+      this.startupIngress.hasHeldOutput ||
+      this.recoveryBarrier.hasHeldOutput
+    ) {
+      return Promise.resolve(null)
+    }
+    return exportSessionHandoverRecord(
+      this,
+      this.subprocess.rustPtyMeta,
+      this._disposed,
+      this.output
+    )
+  }
 
   detachForHandover = (): void => {
     this.focusReport.finishGain()

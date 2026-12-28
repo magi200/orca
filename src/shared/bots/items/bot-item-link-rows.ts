@@ -34,7 +34,7 @@ export type BotItemLinkRow =
       title: string
       /** The hover tooltip: the domain. */
       tip: string
-      /** A Linear issue's identifier: listed with the PRs and issues, titled when OrcaVIP has read it. */
+      /** A Linear issue's identifier: listed with the PRs and issues, titled when Orca has read it. */
       linear: string | null
     }
   | { kind: 'file'; key: string; path: string; name: string }
@@ -328,6 +328,7 @@ export function botItemWorkerRow(
     key: link.ref,
     title: link.title ?? link.ref,
     state: botItemWorkerState(link.state),
+    ...(link.state === 'working' && link.idle === true ? { idle: true as const } : {}),
     startedAt: link.startedAt ?? 0,
     ...(link.settledAt !== null ? { settledAt: link.settledAt } : {}),
     dispatchId: link.latest ?? link.ref,

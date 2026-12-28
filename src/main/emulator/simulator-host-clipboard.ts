@@ -1,7 +1,7 @@
 import { runProcess, spawnProcess } from '@orca/process-host'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { errorMessage } from '../../shared/errors/error-message'
-import { psLocaleEnvironment } from '../../shared/process-observation/tables/ps-locale-environment'
+import { errorMessage } from '#shared/errors/error-message'
+import { psLocaleEnvironment } from '#shared/process-observation/tables/ps-locale-environment'
 
 /** Where simulator copies go on a host that has a clipboard. */
 export type SimulatorHostClipboard = {
@@ -170,7 +170,7 @@ async function copyToHost(
     return
   }
   // Rechecked in the queue: the pane, the setting or the host clipboard may have changed meanwhile.
-  // The count after the write is read in the queue too, before any other OrcaVIP write can land.
+  // The count after the write is read in the queue too, before any other Orca write can land.
   await clipboard.write(
     text,
     async () => allowed() && unchanged(await readHostChangeCount()) && allowed(),

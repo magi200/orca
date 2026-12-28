@@ -8,6 +8,7 @@ import { matchPluginFile } from '../../../../../shared/plugins/contributions/plu
 import { fileTypeOfPath } from '../../../../../shared/plugins/contributions/plugin-file-type'
 import { formatBytes } from '../../../../../shared/text/format-bytes'
 import { Button } from '../../ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { FileContent } from '../loading/editor-panel-content-types'
 import PluginCustomEditorFrame from './PluginCustomEditorFrame'
@@ -54,7 +55,7 @@ function SurfaceMessage({
 }
 
 /**
- * A bytes editor: OrcaVIP pages the file from the host that owns it (local, SSH or a paired runtime),
+ * A bytes editor: Orca pages the file from the host that owns it (local, SSH or a paired runtime),
  * caps its size, and hands the frame only the bytes, never a path. Its edits replace the whole
  * document and save through the tab's save pipeline.
  */
@@ -157,7 +158,7 @@ export default function PluginBytesCustomEditorSurface({
       <SurfaceMessage>
         {t(
           'auto.components.editor.PluginBytesCustomEditorSurface.unsupported',
-          "{{value0}} can't read this file from where it is stored. Update the OrcaVIP server that hosts it, or switch to Source.",
+          "{{value0}} can't read this file from where it is stored. Update the Orca server that hosts it, or switch to Source.",
           { value0: editor.title }
         )}
       </SurfaceMessage>
@@ -176,14 +177,14 @@ export default function PluginBytesCustomEditorSurface({
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {file.externalMutation === 'changed' ? (
+      <Collapse open={file.externalMutation === 'changed'}>
         <ExternalFileChangeBanner
           file={file}
           currentContent=""
           reloadContent={reloadContent}
           binary
         />
-      ) : null}
+      </Collapse>
       <div className="min-h-0 flex-1">
         <PluginCustomEditorFrame
           editor={editor}

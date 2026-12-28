@@ -1,6 +1,6 @@
 import { query } from '@anthropic-ai/claude-agent-sdk'
 import { expect, it } from 'vitest'
-import { mailRejectionRetry } from '../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+import { mailRejectionRetry } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import { AgentSessionAcquisitionExitProvenError } from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-acquisition-errors'
 import { structuredAgentSessionStartRefused } from '../../native-chat/agent-session-wire/startup/structured-agent-session-agent-start'
 import { ProviderRelayFrontMovedError } from '../../provider-relay/provider-relay-front-pins'
@@ -31,7 +31,7 @@ async function settledSend(error: Error) {
   }
 }
 
-it('keeps a launch OrcaVIP refused before any agent ran open to later mail, without replaying it', async () => {
+it('keeps a launch Orca refused before any agent ran open to later mail, without replaying it', async () => {
   expect(await settledSend(new ProviderRelayFrontMovedError('chat'))).toEqual({
     kind: 'startFailed',
     replayed: false,

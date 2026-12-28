@@ -1,6 +1,7 @@
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { HostedProviderRequest } from './daemon-provider-process-protocol'
 import type { ProviderRelayRequest } from './daemon-provider-relay-protocol'
+import type { DaemonConnectionErrorCode } from './daemon-connection-error'
 import type { ProviderRelayErrorCode } from './provider-relay-error'
 import type { ToolRelayFrontRequest } from './daemon-tool-relay-front-protocol'
 import type { TerminalStartFailure } from '../../../shared/terminal/pty/lifecycle/terminal-start-failure'
@@ -64,7 +65,7 @@ export type CreateOrAttachRequest = {
     /** Preserve the selected shell instead of defaulting to the daemon’s platform fallback. */
     shellOverride?: string
     terminalShellArgs?: string[]
-    /** OrcaVIP-generated wrapper startup args for plain shells hosted by `orca-terminal-host`. */
+    /** Orca-generated wrapper startup args for plain shells hosted by `orca-terminal-host`. */
     shellStartupArgs?: string[]
     /** Preferred WSL distro for generic `wsl.exe` launches. */
     terminalWindowsWslDistro?: string | null
@@ -312,8 +313,9 @@ export type RpcResponseError = {
   ok: false
   error: string
   terminalStartFailure?: TerminalStartFailure
-  /** Absent from daemons that predate it. */
+  // Older daemons send neither code, only `error`.
   relayErrorCode?: ProviderRelayErrorCode
+  connectionErrorCode?: DaemonConnectionErrorCode
 }
 
 export type RpcResponse<T = unknown> = RpcResponseOk<T> | RpcResponseError

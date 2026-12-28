@@ -1,9 +1,9 @@
-// OrcaVIP's checked-in client ID metadata document, and what an authorization server that fetches it
+// Orca's checked-in client ID metadata document, and what an authorization server that fetches it
 // checks of each request, for tests that play that server.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const ClientMetadataDocument = lazyZodSchema(() =>
   z.looseObject({

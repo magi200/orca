@@ -4,14 +4,14 @@ export type HostCopyErrorData = {
   hostCopy: { code: HostCopyCode; params?: Record<string, string> }
 }
 
-/** A host failure in OrcaVIP's own words: the English `message` every reader shows, plus the code and
+/** A host failure in Orca's own words: the English `message` every reader shows, plus the code and
  *  params a newer reader translates, which the runtime RPC sends as `error.data`. */
 export class HostCopyError extends Error {
   readonly data: HostCopyErrorData
 
-  constructor(code: HostCopyCode, params?: Record<string, string>) {
+  constructor(code: HostCopyCode, params?: Record<string, string>, options?: ErrorOptions) {
     // No name of its own, so logs and `String(error)` read as they did before.
-    super(hostCopyEnglish(code, params))
+    super(hostCopyEnglish(code, params), options)
     this.data = { hostCopy: { code, ...(params ? { params } : {}) } }
   }
 }

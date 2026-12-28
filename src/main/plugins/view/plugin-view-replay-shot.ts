@@ -1,8 +1,8 @@
 import type { WebContents } from 'electron'
 import type { z } from 'zod'
-import { PluginCliError } from '../../../shared/plugins/approval/plugin-cli-approval'
-import { parsePluginDeclarativeTree } from '../../../shared/plugins/declarative/plugin-declarative-tree'
-import type { PluginShotReplayParams } from '../../../shared/rpc-contract/plugins/plugins-params'
+import { PluginCliError } from '#shared/plugins/approval/plugin-cli-approval'
+import { parsePluginDeclarativeTree } from '#shared/plugins/declarative/plugin-declarative-tree'
+import type { PluginShotReplayParams } from '#shared/rpc-contract/plugins/plugins-params'
 import { capturePluginPanelPng, withPaintingWhileHidden } from './plugin-view-capture'
 import { requestPluginViewFromRenderer } from './plugin-view-renderer-relay'
 import { pluginShotReplayRefusal } from './plugin-shot-policy'
@@ -35,7 +35,7 @@ export async function shootPluginReplay(
       `The scenario's tree is invalid: ${parsed.error}`,
       {
         reason: 'invalid_tree',
-        nextSteps: ['`orca plugin check` shows what the panel draws and why OrcaVIP refuses it.']
+        nextSteps: ['`orca plugin check` shows what the panel draws and why Orca refuses it.']
       }
     )
   }
@@ -69,7 +69,7 @@ export async function shootPluginReplay(
         })
       }
       if (!reply.panel) {
-        throw new Error('OrcaVIP did not report where the preview is drawn.')
+        throw new Error('Orca did not report where the preview is drawn.')
       }
       const drawn = reply.panel
       const image = await capturePluginPanelPng(contents, drawn.rect)

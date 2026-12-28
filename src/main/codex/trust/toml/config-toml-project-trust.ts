@@ -1,6 +1,6 @@
 import { realpathSync } from 'node:fs'
 import { parse as parseToml } from 'smol-toml'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 import type { CodexProjectTrustLevel } from './config-toml-trust'
 import {
   normalizeCodexTrustProjectPath,
@@ -93,7 +93,7 @@ export function removeProjectTrustContent(content: string, projectPath: string):
 
 /**
  * The exact bytes removeProjectTrustContent would delete for the path, or null
- * when no table exists — the ownership check compares this to what OrcaVIP wrote.
+ * when no table exists — the ownership check compares this to what Orca wrote.
  */
 export function findProjectTrustRemovedBytes(content: string, projectPath: string): string | null {
   return spliceProjectTrustTables(content, projectPath).removed

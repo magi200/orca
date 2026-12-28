@@ -70,7 +70,11 @@ export const AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY = 'agent.launch.pi-model.v
 // Host-advertised: supports DSH --model/--effort in Chat mode and refuses terminal launches.
 export const AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY = 'agent.launch.dsh-model.v1' as const
 
-// Host-advertised: accepts a reserved chat ID in any OrcaVIP ID spelling; older hosts refuse one not
+// Host-advertised: supports OpenCode 2 --model/--effort in Chat mode and refuses terminal launches.
+export const AGENT_LAUNCH_OPENCODE2_MODEL_RUNTIME_CAPABILITY =
+  'agent.launch.opencode2-model.v1' as const
+
+// Host-advertised: accepts a reserved chat ID in any Orca ID spelling; older hosts refuse one not
 // spelled `<agent>_…`.
 export const AGENT_LAUNCH_PLAIN_SESSION_ID_RUNTIME_CAPABILITY =
   'agent.launch.plain-session-id.v1' as const
@@ -107,6 +111,7 @@ export const AGENT_LAUNCH_RUNTIME_CAPABILITIES = [
   AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_OPENCODE2_MODEL_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PLAIN_SESSION_ID_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SETUP_TRUST_MISMATCH_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_DRAFT_PROMPT_RUNTIME_CAPABILITY,

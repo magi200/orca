@@ -29,10 +29,10 @@ describe('resolveClaudePaneFolder', () => {
     expect(resolveClaudePaneFolder(linuxTranscript, [lower], host, 'win32')).toEqual({
       kind: 'own-folder'
     })
-    const windows = saved('win', { managedAuthPath: 'C:\\Users\\Alice\\.orcavip\\claude' })
+    const windows = saved('win', { managedAuthPath: 'C:\\Users\\Alice\\.orca\\claude' })
     expect(
       resolveClaudePaneFolder(
-        'c:\\users\\alice\\.orcavip\\claude\\projects\\p\\s.jsonl',
+        'c:\\users\\alice\\.orca\\claude\\projects\\p\\s.jsonl',
         [windows],
         host,
         'win32'

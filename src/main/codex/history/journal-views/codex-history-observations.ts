@@ -8,8 +8,8 @@ import { capHistoryToolOutput, historySourceItem } from './codex-history-item-va
 import {
   agentJournalItemKey,
   agentJournalSubmissionKey
-} from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { JournalHistoryItems } from '../../../native-chat/agent-session-journal/history/journal-history-items'
 import {
   codexNonMessageIdentity,
@@ -101,7 +101,7 @@ export function createCodexHistoryObservations(input: {
           .filter((key) => turn[key] != null)
           .map((key) => [key, turn[key]])
       )
-      // A saved start is OrcaVIP's receipt time, which rarely equals Codex's: its status still counts,
+      // A saved start is Orca's receipt time, which rarely equals Codex's: its status still counts,
       // and a terminal turn may settle a running row, whose content is not final yet.
       target.reported = next.status ?? target.reported
       const constraints = {

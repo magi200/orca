@@ -69,7 +69,7 @@ export async function resolveTransactionIncumbent(
 
 const LEFT_STOPPED = (version: string): string =>
   `orcad ${version} was not running before this update and could not start, so it was left ` +
-  'stopped. OrcaVIP will try the update again.'
+  'stopped. Orca will try the update again.'
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(
@@ -191,10 +191,17 @@ export async function restoreAfterRejectedCandidate(
     launchOwnership?: OrcadLaunchOwnership
     /** Spawned POSIX PID so rejection cleanup never stops a later launch in the same slot. */
     launchSpawnedPid?: number | null
+    onIncumbentServing?: () => void
   }
 ): Promise<string> {
-  const { launchedDir, leaveIncumbentStopped, launchOwnership, launchSpawnedPid, ...restore } =
-    input
+  const {
+    launchedDir,
+    leaveIncumbentStopped,
+    launchOwnership,
+    launchSpawnedPid,
+    onIncumbentServing,
+    ...restore
+  } = input
   if (launchOwnership === 'reused') {
     lock.retain()
     return (
@@ -288,6 +295,9 @@ export async function restoreAfterRejectedCandidate(
     lock,
     restore
   )
+  if (failure === null && input.incumbent && !leaveIncumbentStopped) {
+    onIncumbentServing?.()
+  }
   return (
     failure ??
     (input.incumbent && leaveIncumbentStopped

@@ -10,8 +10,8 @@ import {
 } from '../../configuration/homes/codex-home-paths'
 import { readCopiedResourceSource } from '../../configuration/homes/codex-managed-home-resource-copy-marker'
 import { parse as parseToml } from 'smol-toml'
-import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 
 // Codex's skill loader scans this many levels deep.
 const CODEX_SKILL_SCAN_DEPTH = 6
@@ -100,7 +100,7 @@ export function createCodexSkillSourcesStamp(
       return facts.join('\n')
     })
 
-  // Only skill and plugin tables matter: OrcaVIP adds a trust entry each time a chat opens in a new folder.
+  // Only skill and plugin tables matter: Orca adds a trust entry each time a chat opens in a new folder.
   const configStamp = async (path: string): Promise<string> => {
     const info = await stat(path).catch(() => null)
     if (!info) {
@@ -132,7 +132,7 @@ export function createCodexSkillSourcesStamp(
   ): Promise<string | undefined> => {
     const bounded = AbortSignal.any([signal, AbortSignal.timeout(STAMP_TIMEOUT_MS)])
     const work = async (): Promise<string> => {
-      // OrcaVIP's managed home holds copies the probe rewrites; stamping them would rescan forever.
+      // Orca's managed home holds copies the probe rewrites; stamping them would rescan forever.
       const mirrored =
         normalizeRuntimePathForComparison(accountHomePath) ===
         normalizeRuntimePathForComparison(managedCodexHome())

@@ -14,15 +14,15 @@ export const BOT_LIST_METHOD = defineMethod({
   share: SHARE_SCOPED,
   callers: { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
   params: null,
-  // webhooks: whether this host's OrcaVIP Cloud takes them, so a bot can be offered webhook.call;
+  // webhooks: whether this host's Orca Cloud takes them, so a bot can be offered webhook.call;
   // threadReplies: whether it binds an event's run to its thread, for --results-to thread.
   // githubEvents2: whether it sends GitHub's newer events and label=, for trigger-options.
   // githubWorkflows: whether it sends github.workflow_finished, for trigger-options.
   // githubCiFinished: whether it sends github.ci_finished, for trigger-options and watch-pr.
   // waits: each bot's active waits; needsYou: its visible Needs you items for this caller.
-  // connectorNeedsSignIn: OrcaVIP Cloud refused this host's sign-in, so nothing reaches its bots.
+  // connectorNeedsSignIn: Orca Cloud refused this host's sign-in, so nothing reaches its bots.
   // connectorStatus: signed out, needs sign-in (the app is signed in but the connector refuses it),
-  // can't reach OrcaVIP Cloud, refused (connectorMessage says why), or ok; absent without OrcaVIP Cloud.
+  // can't reach Orca Cloud, refused (connectorMessage says why), or ok; absent without Orca Cloud.
   // signInServer: this host's name when it is a headless server, whose signed-out copy names it;
   // null with a window (an older host omits it, so the CLI can't tell which).
   handler: async (_params, context) => {
@@ -39,7 +39,7 @@ export const BOT_LIST_METHOD = defineMethod({
         ...(await listedNeedsYouFacts(runtime, { legacy, teammate: scope }))
       }
     }
-    const ui = runtime.getUIState()
+    const ui = runtime.parts.commands.getUIState()
     const viewer = itemsViewerOf(context)
     const webhooks = runtime.getWebhooks()
     const signInServer = orcaSignInServer(runtime)

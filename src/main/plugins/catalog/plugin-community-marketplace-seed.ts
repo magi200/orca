@@ -1,15 +1,15 @@
-import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '../../../shared/plugins/catalog/plugin-install-link'
+import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '#shared/plugins/catalog/plugin-install-link'
 import {
   isSameGitRepository,
   type PluginMarketplaceGitSource
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+} from '#shared/plugins/catalog/plugin-marketplace'
 import type { PluginMarketplaceStore } from './plugin-marketplace-store'
 
 // Why throttled: listings wait on an in-flight seed, so an offline retry must not stall every view.
 const COMMUNITY_SEED_RETRY_MS = 10 * 60 * 1000
 
 /**
- * Adds the community catalog once, so OrcaVIP shows it by default. It stays non-official, so its
+ * Adds the community catalog once, so Orca shows it by default. It stays non-official, so its
  * plugins keep the publisher notice and install review; a user who removes it keeps it removed.
  */
 export class CommunityMarketplaceSeed {

@@ -1,14 +1,15 @@
 import {
   BROWSER_MOUSE_CLICK_EXPECT_URL_CAPABILITY,
   requiredBrowserExpectUrlCapability
-} from '../../../../shared/browser/runtime/browser-runtime-capabilities'
+} from '#shared/browser/runtime/browser-runtime-capabilities'
 import {
   BROWSER_EXPECT_URL_UNSUPPORTED_CODE,
   BrowserExpectedUrlMismatch
-} from '../../../../shared/browser/client-hosting/browser-expected-url'
+} from '#shared/browser/client-hosting/browser-expected-url'
 import { BrowserError } from '../../../browser/browser-error'
 import { getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
 import { isAgentRpcCaller } from '../../../runtime/rpc/callers/rpc-caller-identity'
+import { isForwardedPersonInput } from '../../../runtime/rpc/callers/sidecar-person-input'
 import { browserExpectedUrlMismatchError } from '../../../browser/cdp/input/browser-expected-page-url'
 import type { RuntimeBrowserCommandHost } from '../../../runtime/browser/commands/browser-command-contracts'
 import type {
@@ -23,12 +24,20 @@ import {
 import { publishSidecarSwitchedTab } from './electron-sidecar-session-tabs'
 
 export function buildSidecarRequestParams(
+  method: string,
   original: Record<string, unknown>
 ): Record<string, unknown> {
   const params: Record<string, unknown> = {
     ...original,
     worktree: undefined,
-    clipboardViewerId: undefined
+    clipboardViewerId: undefined,
+    // An older sidecar drops it and keeps treating the input as an agent's.
+    personInput: isForwardedPersonInput(electronSidecarRuntimeMethodName(method)) || undefined
+  }
+  // The engine sees a local CLI request even for a viewer's scroll. Only agents need page reports.
+  if (method === 'browserMouseMove' || method === 'browserMouseWheel') {
+    const caller = getActiveRpcCaller()
+    params.skipPointerEffects = caller && !isAgentRpcCaller(caller) ? true : undefined
   }
   if (params.captureClipboard === true) {
     const caller = getActiveRpcCaller()
@@ -52,7 +61,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       BROWSER_EXPECT_URL_UNSUPPORTED_CODE,
-      'The installed OrcaVIP app that runs this server’s browser cannot check --expect-url. Update it or drop the flag.'
+      'The installed Orca app that runs this server’s browser cannot check --expect-url. Update it or drop the flag.'
     )
   }
   // Older sidecars lack held-button preservation / neutral revocation cancel on mouseClick and strip inline x/y on mouseDown/Up.
@@ -62,7 +71,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed OrcaVIP app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
+      'The installed Orca app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
     )
   }
   if (
@@ -72,7 +81,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed OrcaVIP app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
+      'The installed Orca app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
     )
   }
 }

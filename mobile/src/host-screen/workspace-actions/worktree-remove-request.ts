@@ -32,7 +32,7 @@ type WorktreeRemoveRequest =
       timeoutMs: number
     }
 
-/** The phone's delete: a folder row leaves OrcaVIP as desktop's Remove Workspace does (git cannot select it); a row
+/** The phone's delete: a folder row leaves Orca as desktop's Remove Workspace does (git cannot select it); a row
  *  the desktop tagged with its recipe environment also asks for that environment's destroy, which the delete sheet named. */
 function buildWorktreeRemoveRequest(
   item: RemovableRow,
@@ -80,10 +80,12 @@ type WorktreeRemoveOutcome =
 export async function requestWorktreeRemove(
   client: RpcClient,
   item: RemovableRow,
-  hooks: WorktreeRemoveHooks
+  hooks: WorktreeRemoveHooks,
+  beforeSend: () => void
 ): Promise<WorktreeRemoveOutcome> {
   const request = buildWorktreeRemoveRequest(item, hooks)
-  const options = { timeoutMs: request.timeoutMs }
+  // A delete left waiting for a connection would run on a reconnect the user no longer expects.
+  const options = { timeoutMs: request.timeoutMs, failWhenDisconnected: true, beforeSend }
   if (request.kind === 'folder') {
     const reply = await folderWorkspaceRemove.request(client, request.params, options)
     return folderWorkspaceRemove.interpret(reply).accepted ? { accepted: true } : refused(reply)

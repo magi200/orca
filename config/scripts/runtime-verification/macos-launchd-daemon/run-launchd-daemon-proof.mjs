@@ -38,7 +38,7 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const APP_ID = 'io.github.magi200.orcavip'
+const APP_ID = 'com.stablyai.orca'
 const APP_VERSION = '1.0.0'
 const { arch } = process
 const run = (program, args, options = {}) =>
@@ -318,7 +318,9 @@ function proveBehavior() {
     'lifecycle',
     'strike-planted',
     'strike-exits',
-    'strike-hangs'
+    'strike-hangs',
+    'crash-kill',
+    'crash-segv'
   ]) {
     runPhase(phase)
   }
@@ -329,7 +331,7 @@ if (process.argv[2] === 'performance' || process.argv[2] === 'memory') {
 } else if (process.argv[2] === 'cold') {
   measureColdLaunches()
 } else if (process.argv[2] === 'short') {
-  for (const phase of ['trust', 'delivery', 'strike-planted']) {
+  for (const phase of ['trust', 'delivery', 'strike-planted', 'crash-kill']) {
     runPhase(phase)
   }
   await provePrivacyOnce({ scratch, proof, app: appPath })

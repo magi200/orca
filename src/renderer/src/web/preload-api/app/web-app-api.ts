@@ -15,7 +15,7 @@ export function createWebAppApi(): Partial<PreloadApi> {
         Promise.reject(new Error('Administrator restart requires the Windows desktop app.')),
       getIdentity: () =>
         Promise.resolve({
-          name: 'OrcaVIP',
+          name: 'Orca',
           isDev: false,
           devLabel: null,
           devBranch: null,
@@ -44,6 +44,7 @@ export function createWebAppApi(): Partial<PreloadApi> {
       },
       // Staging already wrote through to browser storage, so there is nothing left to join.
       awaitBeforeUnloadCheckpoint: () => Promise.resolve(),
+      onAutomaticUnload: () => () => undefined,
       awaitFirstWindowStartupServices: () => Promise.resolve(),
       awaitGitEnvironmentStartupBarrier: () => Promise.resolve(),
       prepareTerminalStartupRestoration: () => Promise.resolve(),

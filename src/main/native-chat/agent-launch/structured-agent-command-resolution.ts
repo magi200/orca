@@ -64,9 +64,12 @@ export function assertStructuredAgentResolutionCurrent(
   }
 }
 
-/** `antigravityChatAuth` picks the home a host backend launches agy in. */
+/** `antigravityChatAuth` picks the home a host backend launches agy in; `zcodePlanSite` selects Z.AI vs BigModel. */
 export type StructuredAgentCommandSettings = Partial<
-  Pick<GlobalSettings, 'agentCmdOverrides' | 'agentDefaultEnv' | 'antigravityChatAuth'>
+  Pick<
+    GlobalSettings,
+    'agentCmdOverrides' | 'agentDefaultEnv' | 'antigravityChatAuth' | 'zcodePlanSite'
+  >
 >
 type CommandSettings = StructuredAgentCommandSettings
 type CommandOptions = NonNullable<Parameters<typeof resolveExecutableCommand>[1]>
@@ -149,7 +152,7 @@ function finalizeOverride(
     throw plan
       ? withProviderDiagnostic(
           refusal,
-          providerDiagnostic(`'${plan.program}' isn't a program OrcaVIP can find`, 'person')
+          providerDiagnostic(`'${plan.program}' isn't a program Orca can find`, 'person')
         )
       : refusal
   }
@@ -166,7 +169,7 @@ function finalizeStockCommand(
   resolved: string | null,
   options: CommandOptions
 ): StructuredAgentCommand {
-  // The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks).
+  // The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks).
   const managed =
     resolved === null ||
     !isAbsolute(resolved) ||

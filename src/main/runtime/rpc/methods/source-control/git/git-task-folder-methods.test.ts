@@ -15,7 +15,7 @@ async function initGitRepo(dir: string): Promise<void> {
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], {
     cwd: dir
   })
-  await execFileAsync('git', ['config', 'user.name', 'OrcaVIP Test'], {
+  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], {
     cwd: dir
   })
   await fs.writeFile(path.join(dir, 'a.txt'), 'initial\n', 'utf8')
@@ -69,7 +69,9 @@ describe('Task Folder Source Control RPCs', () => {
         id === 'folder::task' && host === 'local' ? meta : undefined
     }
     const runtime = {
-      showManagedWorktree: vi.fn(async () => ({ id: 'folder::task', hostId })),
+      parts: {
+        catalog: { showManagedWorktree: vi.fn(async () => ({ id: 'folder::task', hostId })) }
+      },
       requireStore: () => store
     }
     return { runtime, memberPath, meta }

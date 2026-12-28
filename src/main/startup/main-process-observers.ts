@@ -66,12 +66,11 @@ export function registerCodexServerTelemetry(): void {
   const codexModesTracked = new Set<string>()
   setCodexServerLaunchTelemetry((mode, reason) => {
     const key = reason ? `${mode}:${reason}` : mode
-    if (
-      !codexModesTracked.has(key) &&
-      track('codex_server_launched', reason ? { mode, reason } : { mode })
-    ) {
-      codexModesTracked.add(key)
+    if (codexModesTracked.has(key) || !isTelemetryEnabled()) {
+      return
     }
+    codexModesTracked.add(key)
+    track('codex_server_launched', reason ? { mode, reason } : { mode })
   })
   setCodexServerStartedTelemetry((mode, relayed) => {
     if (!isTelemetryEnabled()) {
@@ -99,7 +98,7 @@ export function initializeMainProcessObservers(store: Store): void {
       return () => {}
     }
     return process.platform === 'win32'
-      ? holdWindowsAwakeWithFallback('An OrcaVIP bot is working')
+      ? holdWindowsAwakeWithFallback('An Orca bot is working')
       : holdPowerSaveBlocker('prevent-app-suspension')
   })
   const prRefreshEase = startPRRefreshEaseMonitor()

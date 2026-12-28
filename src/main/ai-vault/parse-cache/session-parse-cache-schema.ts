@@ -1,5 +1,5 @@
 // Bump for row-layout or cached-semantic changes; each version keeps its own database file.
-export const SESSION_PARSE_CACHE_SCHEMA_VERSION = 10
+export const SESSION_PARSE_CACHE_SCHEMA_VERSION = 11
 
 export const SESSION_PARSE_CACHE_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS rows(
   skipped_records TEXT NOT NULL,
   -- Wall-clock ms the transcript was last parsed or found still on disk. Rows
   -- past an age are re-checked, which is what ends a row whose transcript was
-  -- deleted outside OrcaVIP.
+  -- deleted outside Orca.
   seen_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rows_seen_at ON rows(seen_at);
@@ -70,7 +70,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'codex_environment_context_rows_version',
     `instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '<environment_context> <cwd>') > 0`
   ],
-  // OrcaVIP context turns also counted toward messageCount, which no cached field reveals.
+  // Orca context turns also counted toward messageCount, which no cached field reveals.
   ['antigravity_orca_context_rows_version', `instr(rows.session, '"agent":"antigravity"') > 0`],
   // Copilot rows that counted subagent turns; their resume points drop as orphans on open.
   ['copilot_subagent_rows_version', `instr(rows.session, '"agent":"copilot"') > 0`],
@@ -96,15 +96,34 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
   ],
   // OpenCode rows whose previews held text OpenCode adds for the model only.
   ['opencode_synthetic_text_rows_version', `instr(rows.session, '"agent":"opencode"') > 0`],
-  // Handed-off sessions titled with the opening of OrcaVIP's hand-off prompt.
+  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
   [
     'handed_off_title_rows_version',
-    `instr(rows.session, '"title":"Continue work from the prior OrcaVIP session') > 0 OR instr(rows.session, '"title":"The saved chat history below provides context') > 0`
+    `instr(rows.session, '"title":"Continue work from the prior Orca session') > 0`
+  ],
+  [
+    'next_message_title_rows_version',
+    `instr(rows.session, '"title":"The saved chat history below provides context') > 0`
   ],
   // Claude editor context and Codex `!` commands cached as titles or previews.
   [
     'injected_block_title_rows_version',
     `(instr(rows.session, '"agent":"claude"') > 0 AND (instr(rows.session, '"<ide_') > 0 OR instr(rows.session, '"<terminal name=') > 0 OR instr(rows.session, '"<browser') > 0)) OR (instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '"<user_shell_command>') > 0)`
+  ],
+  // Orca worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
+  [
+    'orca_worker_origin_and_title_rows_version',
+    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Orca,') > 0 OR instr(rows.session, '"title":"You are a worker started by Orca,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Orca coordinator') > 0`
+  ],
+  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  [
+    'recent_chats_title_rows_version',
+    `instr(rows.session, '"title":"[Orca: your other chats active') > 0 OR instr(rows.session, '"title":"[Orca: Worker status') > 0`
+  ],
+  // Claude and Qoder rows that previewed injected turns as the user's.
+  [
+    'claude_harness_preview_rows_version',
+    `(instr(rows.session, '"agent":"claude"') > 0 OR instr(rows.session, '"agent":"qoder"') > 0) AND (instr(rows.session, '"role":"user","text":"<') > 0 OR instr(rows.session, '"role":"user","text":"[') > 0 OR instr(rows.session, '"role":"user","text":"Base directory for this skill') > 0 OR instr(rows.session, '"role":"user","text":"This session is being continued') > 0 OR instr(rows.session, '"role":"user","text":"Caveat: ') > 0 OR instr(rows.session, '"role":"user","text":"Another Claude session sent') > 0 OR instr(rows.session, '"role":"user","text":"A message arrived from ') > 0)`
   ]
 ]
 

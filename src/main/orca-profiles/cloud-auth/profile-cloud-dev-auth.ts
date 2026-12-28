@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type {
   OrcaCloudCapabilities,
   OrcaCloudOrgSummary
-} from '../../../shared/orca-profiles/orca-profiles'
+} from '#shared/orca-profiles/orca-profiles'
 import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 
 const DEV_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -59,7 +59,7 @@ export function createDevOrcaCloudSession(
       cloudProfileId,
       userId: cleanEnvString(process.env.ORCA_CLOUD_DEV_USER_ID, 'dev-user'),
       email: cleanEnvString(process.env.ORCA_CLOUD_DEV_EMAIL, 'dev@orca.local'),
-      displayName: cleanEnvString(process.env.ORCA_CLOUD_DEV_DISPLAY_NAME, 'OrcaVIP Dev'),
+      displayName: cleanEnvString(process.env.ORCA_CLOUD_DEV_DISPLAY_NAME, 'Orca Dev'),
       activeOrgId: selectedOrg?.orgId,
       activeOrgName: selectedOrg?.name,
       linkedAt: Date.now()

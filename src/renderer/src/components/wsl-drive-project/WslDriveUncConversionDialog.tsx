@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import type { WslDriveUncConversionRequest } from '../../../../shared/wsl-move/wsl-drive-unc-conversion-types'
+import { useWslBridgeWayBack } from '../wsl-move/use-wsl-bridge-way-back'
 import { useWslDriveUncConversion } from './use-wsl-drive-unc-conversion'
 import { wslDriveUncWorktreeLinksMessage } from './wsl-drive-unc-conversion-copy'
 
@@ -39,6 +40,9 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
   const drivePath = typeof modalData.drivePath === 'string' ? modalData.drivePath : null
   const onRemove = typeof modalData.onRemove === 'function' ? modalData.onRemove : null
   const { step, convert, linkedWorktrees } = useWslDriveUncConversion(request, drivePath, true)
+  const wayBack = useWslBridgeWayBack()
+  // Main brings the bridge back online for a project it can't convert.
+  const isOffline = useAppStoreKey('wslBridgeOffline')
   const busy = step.kind === 'converting'
   if (!request || !drivePath) {
     return null
@@ -61,12 +65,12 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
             {linkedWorktrees
               ? t(
                   'wslDriveUnc.reviewWorktreeLinks',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
                   { drivePath }
                 )
               : t(
                   'wslDriveUnc.review',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
                   { drivePath }
                 )}
           </DialogDescription>
@@ -79,11 +83,21 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
         {problem?.messages.map((message) => (
           <DialogError key={message}>{message}</DialogError>
         ))}
+        {problem?.lasting ? (
+          <p className="text-xs text-muted-foreground">
+            {isOffline
+              ? wayBack
+              : t(
+                  'wslDriveUnc.opensThroughWsl',
+                  'Orca opens this project through WSL again for now.'
+                )}
+          </p>
+        ) : null}
         <DialogFooter
           start={
             problem && remove ? (
               <Button type="button" variant="ghost" size="sm" onClick={remove}>
-                {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
+                {t('wslMove.offline.remove', 'Remove from Orca…')}
               </Button>
             ) : undefined
           }

@@ -5,8 +5,13 @@ import {
   isProxySessionApplicationReady
 } from '../../../network/proxy-settings'
 import { onProxySessionReadinessChanged } from '../../../network/proxy-session-readiness-listeners'
-import { answerBrowserSessionBeforeRequest } from './browser-session-request-decisions'
 import {
+  answerBrowserSessionBeforeRequest,
+  holdBrowserSessionHeadersReceived
+} from './browser-session-request-decisions'
+import { acquireBrowserSessionFilePageGate } from './browser-session-file-page-cors'
+import {
+  fileLoadKey,
   fileUrlFolder,
   isAllowedBrowserFileRequest,
   resolveLocalRootForFileUrl
@@ -45,9 +50,9 @@ const gateHoldsBySession = new Map<Session, number>()
 
 // Last committed main-frame URL per guest; unlike getURL(), a page's pushState cannot rewrite it.
 const committedUrlByGuest = new WeakMap<Electron.WebContents, string>()
-// Folder of the file the user or OrcaVIP last opened in the guest; set only when that load commits.
+// Folder of the file the user or Orca last opened in the guest; set only when that load commits.
 const localRootByGuest = new WeakMap<Electron.WebContents, string>()
-// In-flight load the user or OrcaVIP started (no initiator), with the root it sets once it commits.
+// In-flight load the user or Orca started (no initiator), with the root it sets once it commits.
 const pendingUserFileLoadByGuest = new WeakMap<
   Electron.WebContents,
   { key: string; root: string | null }
@@ -55,13 +60,6 @@ const pendingUserFileLoadByGuest = new WeakMap<
 
 // Latest user-started load per guest: an older load's slower stat must not replace a newer entry.
 const userFileLoadSequenceByGuest = new WeakMap<Electron.WebContents, number>()
-
-// Matches a commit to its request across a fragment, a directory's trailing slash and Windows case.
-function fileLoadKey(url: string): string {
-  const hash = url.indexOf('#')
-  const key = (hash === -1 ? url : url.slice(0, hash)).replace(/\/+$/, '')
-  return process.platform === 'win32' ? key.toLowerCase() : key
-}
 
 /** Folder a file page in this guest may link within; null when the guest is not on a file page. */
 export function readGuestLocalFileRoot(guest: Electron.WebContents): string | null {
@@ -275,15 +273,17 @@ export function attachGuestFileProtocolRequestGate(guest: Electron.WebContents):
   let fileLoadPending = false
   const acquire = (): void => {
     if (!releaseHold && !guest.isDestroyed() && guest.session) {
-      releaseHold = holdBrowserSessionRequestGate(guest.session)
+      releaseHold = acquireBrowserSessionFilePageGate(
+        guest.session,
+        holdBrowserSessionRequestGate,
+        holdBrowserSessionHeadersReceived
+      )
     }
   }
   const release = (): void => {
-    if (releaseHold) {
-      const done = releaseHold
-      releaseHold = null
-      done()
-    }
+    const done = releaseHold
+    releaseHold = null
+    done?.()
   }
   if (!guest.isDestroyed()) {
     committedUrlByGuest.set(guest, guest.getURL())
@@ -310,9 +310,9 @@ export function attachGuestFileProtocolRequestGate(guest: Electron.WebContents):
       }
       return
     }
-    // Only a load the user or OrcaVIP started moves the root; a page can never widen its own.
+    // Only a load the user or Orca started moves the root; a page can never widen its own.
     const pending = pendingUserFileLoadByGuest.get(guest)
-    if (pending && pending.key === fileLoadKey(url)) {
+    if (pending?.key === fileLoadKey(url)) {
       pendingUserFileLoadByGuest.delete(guest)
       if (pending.root) {
         localRootByGuest.set(guest, pending.root)

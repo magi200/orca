@@ -1,4 +1,4 @@
-import { leadingJsonEnvelope } from '../../../shared/json-stream/json-rpc-record-prefix'
+import { leadingJsonEnvelope } from '#shared/json-stream/json-rpc-record-prefix'
 import type { ProviderRelayItemContinuation } from '../../provider-relay/relayed-provider-continuation'
 
 const ENVELOPE_SCAN_CHARS = 4096
@@ -17,7 +17,7 @@ const TEXT_DELTA_METHODS = new Set([
 ])
 const COMMAND_DELTA_METHOD = 'item/commandExecution/outputDelta'
 
-/** OrcaVIP's own line (never Codex's) for the ack floor: an earlier attach cut this item. */
+/** Orca's own line (never Codex's) for the ack floor: an earlier attach cut this item. */
 export const CODEX_RELAY_ITEM_CUT = 'orca/relayItemCut'
 
 type Params = { threadId?: unknown; itemId?: unknown; item?: { id?: unknown; type?: unknown } }
@@ -68,7 +68,7 @@ function textItemLine(line: string): Message | null {
 
 const itemId = ({ params }: Message): string => String(params.itemId ?? params.item?.id)
 
-/** OrcaVIP's own line (never Codex's): the continuation row of an item that ended goes. */
+/** Orca's own line (never Codex's): the continuation row of an item that ended goes. */
 export const CODEX_RELAY_CONTINUATION_RETIRED = 'orca/relayContinuationRetired'
 const continuationId = (tag: string, id: string): string => `${tag}:${id}`
 

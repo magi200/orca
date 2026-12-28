@@ -1,7 +1,7 @@
 import type {
   BundledSkillInstallResult,
   BundledSkillPlan
-} from '../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import { BUNDLED_SKILL_SOURCES } from './bundled-skill-sources'
 import {
   autoUpdateBundledSkills,
@@ -36,7 +36,7 @@ export async function installBundledSkills(
   return executeBundledSkillPlan(withDefaults(input), planDigest)
 }
 
-/** Silent path: updates only hash-verified OrcaVIP copies of `names`, planned under the same locks. */
+/** Silent path: updates only hash-verified Orca copies of `names`, planned under the same locks. */
 export async function autoUpdateInstalledBundledSkills(
   input: BundledSkillServiceInput & { names: readonly string[]; recordOnly?: boolean }
 ): Promise<BundledSkillInstallResult> {

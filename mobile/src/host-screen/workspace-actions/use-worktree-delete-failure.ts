@@ -9,7 +9,7 @@ import type { WorktreeKeptCertainty } from './worktree-remove-request'
 export type WorktreeDeleteFailure = {
   desktopClient: RpcClient
   item: Worktree
-  /** The computer's OrcaVIP is too old for this delete from a phone; shown as the shared update toast. */
+  /** The computer's Orca is too old for this delete from a phone; shown as the shared update toast. */
   hostUpdate: boolean
   /** The host answered by keeping the workspace, which is not a failed delete. */
   kept: boolean
@@ -36,11 +36,11 @@ function keptMessage(kept: WorktreeKeptCertainty): string {
   return kept === 'unconfirmed'
     ? translate(
         'hostScreen.worktreeDelete.keptUnconfirmed',
-        "Couldn't check with Git, so OrcaVIP kept the workspace."
+        "Couldn't check with Git, so Orca kept the workspace."
       )
     : translate(
         'hostScreen.worktreeDelete.keptListed',
-        'Git lists a checkout at this path, so OrcaVIP kept the workspace.'
+        'Git lists a checkout at this path, so Orca kept the workspace.'
       )
 }
 

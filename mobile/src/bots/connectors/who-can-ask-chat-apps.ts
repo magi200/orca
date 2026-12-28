@@ -36,7 +36,7 @@ export function searchError(code: string, service: string, hostName: string, t: 
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to OrcaVIP Cloud to connect {{service}}.',
+        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
         { host: hostName, service }
       )
     case 'rate_limited':
@@ -144,7 +144,12 @@ export function chatAppConnectors({
         ...find((host, query) =>
           found(
             slackCall(
-              () => telegramPeopleRead.request(hostReadClient(host), { telegramBotId, query }),
+              () =>
+                telegramPeopleRead.request(hostReadClient(host), {
+                  telegramBotId,
+                  query,
+                  apps: true
+                }),
               telegramPeopleRead.interpret
             ),
             telegramPeopleFound

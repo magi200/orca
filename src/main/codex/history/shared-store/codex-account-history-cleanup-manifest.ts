@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { BigIntStats } from 'node:fs'
 import { readFile, unlink, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { renameFileWithWindowsRetryAsync } from '../../../../shared/file-write/windows-retry-file-operations'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import { withFileTransactionLock } from '../../../filesystem/file-transaction-lock'
 import { lstatIfPresent } from '../../../filesystem/merged-directory-link'
 import { MANIFEST_VERSION, isCurrentManifest } from './codex-account-history-cleanup-manifest-shape'
@@ -23,7 +23,7 @@ export const HISTORY_CLEANUP_MANIFEST = '.orca-history-cleanup.json'
 export const SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
 /**
  * Where history copies wait between their rename and their delete; a launch cut short leaves them
- * for the next to put back. The merge suffix keeps it through an older OrcaVIP's account removal.
+ * for the next to put back. The merge suffix keeps it through an older Orca's account removal.
  */
 export const COPIES_TRASH_DIR = '.orca-copies-trash.orca-profile-merge'
 /** The account's own databases from before sharing stopped; kept, never read again. */

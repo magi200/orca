@@ -4,12 +4,12 @@ import type {
   BundledSkillOpOutcome,
   BundledSkillOutcome,
   BundledSkillPlanEntry
-} from '../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import {
   holdsCurrentBundledSkillCopy,
   isBundledSkillAutoUpdateOp
-} from '../../../shared/skills/bundled/bundled-skill-summary'
-import { bundledSkillOpBackupPaths } from '../../../shared/skills/bundled/bundled-skill-backup-refusal'
+} from '#shared/skills/bundled/bundled-skill-summary'
+import { bundledSkillOpBackupPaths } from '#shared/skills/bundled/bundled-skill-backup-refusal'
 import { applyOp, type AppliedOp, type SkillRun } from './bundled-skill-op-application'
 import { buildBundledSkillPlan, type BundledSkillPlanInput } from './bundled-skill-plan'
 import { findBundledSkillSource } from './bundled-skill-source-selection'
@@ -59,7 +59,7 @@ async function runSkill(run: SkillRun): Promise<BundledSkillOutcome> {
 }
 
 /**
- * Lets other OrcaVIP builds on this host recognise these bytes as OrcaVIP's, not a user edit.
+ * Lets other Orca builds on this host recognise these bytes as Orca's, not a user edit.
  * Execution only: preview stays read-only.
  */
 function recordOrcaCopy(input: BundledSkillPlanInput, entry: BundledSkillPlanEntry) {

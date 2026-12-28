@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { bundledSkillNudgeEntries } from '../../../shared/skills/bundled/bundled-skill-summary'
+import { bundledSkillNudgeEntries } from '#shared/skills/bundled/bundled-skill-summary'
 import type { BundledSkillSource } from './bundled-skill-sources'
 import {
   nativeBundledSkillFilesystem,
@@ -57,7 +57,7 @@ function lateWriterFilesystem(home: SkillHome): BundledSkillFilesystem {
   }
 }
 
-describe('per-skill silent update of unedited OrcaVIP copies', () => {
+describe('per-skill silent update of unedited Orca copies', () => {
   it('keeps the edited location of a skill while updating its unedited one', async () => {
     const home = await makeSkillHome()
     await writeCopy(skillPath(home, 'shared', 'alpha'), text('alpha', 'old'))

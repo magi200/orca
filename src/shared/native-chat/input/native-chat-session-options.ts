@@ -112,8 +112,23 @@ type SavedSessionOptions = {
 
 // Keep interactive picks separate from dormant model and effort records left by older releases.
 export type PersistedNativeChatSessionOptions = Partial<
-  Record<string, SavedSessionOptions & { interactive?: SavedSessionOptions }>
+  Record<
+    string,
+    SavedSessionOptions & {
+      interactive?: SavedSessionOptions
+      interactiveByAccount?: Record<string, SavedSessionOptions>
+    }
+  >
 >
+
+/** Agents whose new interactive chats start on the last model and effort picked in a chat. */
+export const INTERACTIVE_PICK_AGENTS = ['codex', 'claude'] as const
+
+export function remembersInteractiveChatPicks(
+  agent: AgentType
+): agent is (typeof INTERACTIVE_PICK_AGENTS)[number] {
+  return INTERACTIVE_PICK_AGENTS.some((candidate) => candidate === agent)
+}
 
 export type NativeChatSessionOptionSettingsMutation =
   | {
@@ -130,7 +145,7 @@ export type NativeChatSessionOptionSettingsMutation =
     }
   | { type: 'clear-model-if-missing'; agent: AgentType; availableModelIds: readonly string[] }
 
-/** The user's own CLI on the chat's host, too old for models on OrcaVIP's list. */
+/** The user's own CLI on the chat's host, too old for models on Orca's list. */
 export type SessionOptionsCliUpdate = {
   agent: AgentCliUpdateAgent
   /** Newest first; models brought by the available update (empty when only channelLag applies). */
@@ -151,7 +166,7 @@ export type SessionOptionsSurface = {
   demandModelCatalog?: () => void
   /** Asks the host whether the chat's own agent CLI is behind; a picker showing another agent asks for that one. */
   checkCliUpdate?: () => void
-  /** Absent for OrcaVIP's own CLI copy and a Command override, and while no listed model needs an update. */
+  /** Absent for Orca's own CLI copy and a Command override, and while no listed model needs an update. */
   cliUpdate?: SessionOptionsCliUpdate
   /** Live local admission for a structured action, before consuming its composer trigger. */
   admits?: (id: string, value: SessionOptionValue) => boolean

@@ -1,5 +1,9 @@
 /** How a managed-server setup that did not finish ends: with SSH's own reason, or as an unserved status. */
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import {
+  ORCAD_STARTUP_FAILURE_PREFIX,
+  ORCAD_WATCHER_READINESS_TIMEOUT
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-startup-failure'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
@@ -20,7 +24,7 @@ export function setupFailed(
   error: unknown,
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
-  console.warn('[ssh] Managed OrcaVIP server setup failed:', error)
+  console.warn('[ssh] Managed Orca server setup failed:', error)
   reportHostServerSetupError(deps.report, target, trace, error)
   if (isSshSessionStartFailure(error)) {
     return sshSessionStartFailed(target, deps, empty, error)
@@ -48,16 +52,30 @@ async function sshSessionStartFailed(
   throw error
 }
 
+function watcherTimeoutDetail(reason: string): string | null {
+  const start = reason.lastIndexOf(ORCAD_STARTUP_FAILURE_PREFIX)
+  if (start === -1) {
+    return null
+  }
+  // Bun may print source before the error. Linux can append an inotify hint.
+  const failure = reason.slice(start + ORCAD_STARTUP_FAILURE_PREFIX.length).trimStart()
+  const message = /^[Ee]rror: ([^\r\n]+)/m.exec(failure)?.[1]
+  return message?.split(';', 1)[0] === ORCAD_WATCHER_READINESS_TIMEOUT ? message : null
+}
+
 export function deferred(
   target: SshTarget,
   deps: HostServerOnConnectDeps,
   result: { code: string; reason: string },
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
-  console.warn(`[ssh] Managed OrcaVIP server setup deferred (${result.code}):`, result.reason)
-  const unavailable = classifyOrcadHostUnavailable({ code: result.code })
+  console.warn(`[ssh] Managed Orca server setup deferred (${result.code}):`, result.reason)
+  // The watcher can recover without an app update.
+  const timeout =
+    result.code === 'orcad_candidate_preflight_failed' ? watcherTimeoutDetail(result.reason) : null
+  const unavailable = timeout ? null : classifyOrcadHostUnavailable({ code: result.code })
   return unfinished(target, deps, unavailable, empty, 'deferred', {
-    detail: result.reason,
+    detail: timeout ?? result.reason,
     code: result.code
   })
 }
@@ -75,7 +93,7 @@ async function unfinished(
     await (empty ? deps.abandonDeploy(target) : deps.abandonConversion(target))
   } catch (error) {
     // Retain fences when staging/registration leaves destination state unproven.
-    console.warn('[ssh] The managed OrcaVIP server setup keeps its fence:', error)
+    console.warn('[ssh] The managed Orca server setup keeps its fence:', error)
   }
   // Re-read the journal: abort may have released the fence or discovered commit.
   const held = !empty && !unavailable && deps.hasUnfinishedConversion(target)

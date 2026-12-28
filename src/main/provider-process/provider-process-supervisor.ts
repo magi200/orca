@@ -43,11 +43,11 @@ process.on(${JSON.stringify(PROVIDER_SUPERVISOR_REAP_NOW_SIGNAL)}, () => {
   sigtermGraceCut = true
   stopProviderGroup('SIGTERM')
 })
-// OrcaVIP can die before this runs; spawning then would start a provider nothing watches.
+// Orca can die before this runs; spawning then would start a provider nothing watches.
 if (ownerGone()) process.exit(1)
 const childEnv = { ...process.env, ...spec.nodeEnv }
 delete childEnv.ORCA_PROVIDER_SUPERVISOR_SPEC
-delete childEnv.ELECTRON_RUN_AS_NODE
+if (spec.nodeEnv.ELECTRON_RUN_AS_NODE === undefined) delete childEnv.ELECTRON_RUN_AS_NODE
 delete childEnv.BUN_BE_BUN
 // The owner sees only this pid's exit; this marked last stderr line says the provider never started.
 const exitWithSpawnFailure = (error, thrown) => {
@@ -55,7 +55,7 @@ const exitWithSpawnFailure = (error, thrown) => {
   try { require('node:fs').writeSync(2, ${JSON.stringify(PROVIDER_SPAWN_FAILURE_MARKER)} + JSON.stringify(report) + '\\n') } catch {}
   process.exit(127)
 }
-// OrcaVIP opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
+// Orca opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
 const reports = typeof process.send === 'function'
 const ownerFd = Number.isInteger(spec.ownerDeathFd) && spec.ownerDeathFd >= 3 ? spec.ownerDeathFd : null
 const shield = reports || ownerFd !== null ? require('node:fs').openSync('/dev/null', 'r') : null
@@ -259,6 +259,10 @@ export function supervisedPosixLaunch(
     if (value !== undefined) {
       nodeEnv[key] = value
     }
+  }
+  // Preserve explicit ELECTRON_RUN_AS_NODE requested by providers (e.g. bundled Electron runtimes).
+  if (childEnv.ELECTRON_RUN_AS_NODE !== undefined) {
+    nodeEnv.ELECTRON_RUN_AS_NODE = childEnv.ELECTRON_RUN_AS_NODE
   }
   const supervisorSpec = Buffer.from(
     JSON.stringify({

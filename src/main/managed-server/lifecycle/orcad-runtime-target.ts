@@ -1,4 +1,4 @@
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import { resolveOrcadDeploymentTargetFacts } from '../install/orcad-deployment-target'
 import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
 import type { OrcadHostTransport } from '../install/orcad-host-transport'
@@ -8,7 +8,7 @@ import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platfo
 /** Lets a caller that knows the host kind add its own fix; the message is the one SSH shows. */
 export class OrcadHostGlibcUnsupportedError extends OrcadHostUnsupportedError {
   constructor(target: string, glibc: string) {
-    super(`No OrcaVIP runtime supports ${target} with glibc ${glibc}.`)
+    super(`No Orca runtime supports ${target} with glibc ${glibc}.`)
   }
 }
 

@@ -1,7 +1,7 @@
 /** Local projects that need, or may need, the `\\wsl.localhost` bridge and that `bridge_projects` leaves out. */
-import { wslUncPathSubject } from '../../shared/file-access/wsl-paths'
-import { isFolderRepo } from '../../shared/repository/repo-kind'
-import { splitWorktreeId } from '../../shared/worktree/id'
+import { wslUncPathSubject } from '#shared/file-access/wsl-paths'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { splitWorktreeId } from '#shared/worktree/id'
 import { isWslMappedDriveLastKnownAbsent } from '../wsl/filesystem/wsl-mapped-drive-last-known'
 import { noWslForMappedDrives } from '../wsl/filesystem/wsl-mapped-drive-verification'
 import { unmovedLocalRows, type WslUsageStore } from './wsl-usage-projects'
@@ -14,13 +14,25 @@ export type WslUnmovableBridgeProjects = {
   distroWorktrees: number
   /** With a folder of either kind on a drive letter whose target Windows never gave. */
   unknownDrive: number
-  /** With one on a letter that had no drive when OrcaVIP looked. */
+  /** With one on a letter that had no drive when Orca looked. */
   missingDrive: number
 }
 
 const isThroughDistro = (path: string): boolean => wslUncPathSubject(asSharePath(path)) !== null
 
-/** From saved rows alone: a worktree deleted outside OrcaVIP counts until its row goes. */
+/** Null when the folder's drive has no known target or is gone; from the saved setting, so nothing is opened. */
+export function isFloatingFolderInDistro(
+  store: Pick<WslUsageStore, 'getSettings'>
+): boolean | null {
+  const folder = store.getSettings().floatingTerminalCwd?.trim() ?? ''
+  if (isThroughDistro(folder)) {
+    return true
+  }
+  const isUnsure = isOnUnknownDrive(folder) || isWslMappedDriveLastKnownAbsent(folder)
+  return isUnsure && !noWslForMappedDrives() ? null : false
+}
+
+/** From saved rows alone: a worktree deleted outside Orca counts until its row goes. */
 export function countUnmovableBridgeProjects(store: WslUsageStore): WslUnmovableBridgeProjects {
   const worktreePaths = new Map<string, string[]>()
   for (const id of Object.keys(store.getAllWorktreeMeta())) {

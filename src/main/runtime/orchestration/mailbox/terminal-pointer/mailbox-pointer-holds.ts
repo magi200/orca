@@ -1,6 +1,6 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageType } from '../../db/orchestration-records'
-import { isAgentInterruptKeyPress } from '../../../../../shared/terminal/input/agent-interrupt-key'
+import { isAgentInterruptKeyPress } from '#shared/terminal/input/agent-interrupt-key'
 import type { TerminalRunFactsRegister } from '../../../terminal/lifecycle/terminal-run-facts'
 import { foldsWhileWorking } from '../structured-mail/structured-mail-coalesce'
 
@@ -142,7 +142,7 @@ export class OrchestrationMailboxPointerHolds {
     }
   }
 
-  /** The agent exited, or OrcaVIP pressed its Stop: nothing will run the queued check. */
+  /** The agent exited, or Orca pressed its Stop: nothing will run the queued check. */
   forgetPty(ptyId: string): void {
     for (const mailbox of this.byPtyId.get(ptyId)?.keys() ?? []) {
       this.drop(ptyId, mailbox)

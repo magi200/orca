@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { journalDatabasePath } from '../../../../../../native-chat/agent-session-journal/database/journal-host-database'
-import { createOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address'
+import { createOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   mintStructuredWorkerHandle,
@@ -14,7 +14,7 @@ import { structuredWorkerProcessIncarnation } from '../../../../../orchestration
 import { createWorkerReleaseFixture } from './worker-release.test-fixture'
 
 const NO_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-release-no-original-'))
-// An older OrcaVIP's journal whose absorb failed: the next launch retries it.
+// An older Orca's journal whose absorb failed: the next launch retries it.
 const UNABSORBED_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-release-original-'))
 writeFileSync(journalDatabasePath(UNABSORBED_ORIGINAL), '')
 
@@ -118,7 +118,7 @@ describe('releasing a settled chat worker whose chat record is gone', () => {
     })
   })
 
-  it('stays unresolved while an older OrcaVIP journal may still add the chat on a later launch', async () => {
+  it('stays unresolved while an older Orca journal may still add the chat on a later launch', async () => {
     const { db, call, dispatchId, resourceId, loadRecords } = settledChatWorkerWithoutRecord()
     loadRecords({ olderOrcaChatsUnabsorbed: true })
 

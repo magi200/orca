@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   AutomationDispatchResult,
   AutomationRun
-} from '../../../shared/automations/history/automation-run'
+} from '#shared/automations/history/automation-run'
 import type { AgentTurnStatusRow } from '../../runtime/agent-state-rules/agent-turn-idle-verdict'
 import { AutomationRunCompletionWatcher } from './run-completion-watcher'
 import {
@@ -42,7 +42,7 @@ function freshHistory(): RunHistory {
   return { run: dispatchedRun(), results: [] }
 }
 
-/** One OrcaVIP process: its window graph, its view of the agent's status, and the run history it writes. */
+/** One Orca process: its window graph, its view of the agent's status, and the run history it writes. */
 function startOrca(history: RunHistory) {
   let graphAvailable = true
   let quitting = false
@@ -52,18 +52,24 @@ function startOrca(history: RunHistory) {
   const host: AutomationRunTerminalHost = {
     getTerminalHandleForPaneKey: () => 'term-1',
     canOpenRunTerminals: () => graphAvailable,
-    readTerminal: async () => ({ tail: idle ? ['DONE', '$ '] : ['working'] }),
-    waitForTerminal: (_handle, options) => {
-      if (!graphAvailable) {
-        return Promise.reject(new Error('runtime_unavailable'))
+    parts: {
+      queries: {
+        readTerminal: async () => ({ tail: idle ? ['DONE', '$ '] : ['working'] })
+      },
+      input: {
+        waitForTerminal: (_handle, options) => {
+          if (!graphAvailable) {
+            return Promise.reject(new Error('runtime_unavailable'))
+          }
+          if (idle) {
+            return Promise.resolve({ satisfied: true })
+          }
+          return new Promise((_resolve, reject) => {
+            pendingWaits.push(reject)
+            options?.signal?.addEventListener('abort', () => reject(new Error('request_aborted')))
+          })
+        }
       }
-      if (idle) {
-        return Promise.resolve({ satisfied: true })
-      }
-      return new Promise((_resolve, reject) => {
-        pendingWaits.push(reject)
-        options?.signal?.addEventListener('abort', () => reject(new Error('request_aborted')))
-      })
     }
   }
   const watcher = new AutomationRunCompletionWatcher({
@@ -105,7 +111,7 @@ function startOrca(history: RunHistory) {
 
 const settle = () => vi.runAllTimersAsync()
 
-describe('AutomationRunCompletionWatcher across an OrcaVIP quit', () => {
+describe('AutomationRunCompletionWatcher across an Orca quit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

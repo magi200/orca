@@ -20,9 +20,9 @@ import type { BrowserViewportRecords } from '../viewport/browser-viewport-record
 import type { BrowserPendingNavigations } from './browser-pending-navigations'
 import { setBrowserGuestPageUserAgentDemand } from '../../../identity/requests/browser-session-ua-demand'
 import { teamsRequestUserAgent } from '../../../identity/browser-site-user-agent'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
-/** The user agent each tab presents: a site's pinned one, a mobile preset's, or OrcaVIP's own. */
+/** The user agent each tab presents: a site's pinned one, a mobile preset's, or Orca's own. */
 export class BrowserTabUserAgents {
   // Track pending and confirmed CDP identities without treating failed writes as installed.
   private readonly overrideStateByGuestId = new Map<number, CdpUserAgentOverrideState>()

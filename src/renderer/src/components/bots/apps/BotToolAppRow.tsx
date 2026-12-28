@@ -1,4 +1,4 @@
-// An app the bot has as a tool, as a row of its connectors. OrcaVIP holds the sign-in of an app added
+// An app the bot has as a tool, as a row of its connectors. Orca holds the sign-in of an app added
 // now, whichever agent the bot runs; an older one's is held by the bot's agent's CLI.
 import React, { useContext, useState } from 'react'
 import { Pencil } from 'lucide-react'
@@ -11,7 +11,7 @@ import { botAgentLabel } from '../core/bot-presentation'
 import { botToolSubtitle, botToolTitle } from '../../../../../shared/bots/tools/bot-tool-labels'
 import { botToolErrorMessage, removeBotTool } from '../tools/bot-tools-client'
 import { useBotToolSignInAction } from '../tools/bot-tool-sign-in-action'
-import { retryBotToolCheck } from '@/lib/bots/settings/bot-tools-revision'
+import { retryToolsFor } from '../tools/bot-tool-reads'
 import {
   BotConnectorDetails,
   BotConnectorRowFrame,
@@ -79,7 +79,7 @@ export function BotToolAppRow({
   }
   const checkAgain: BotConnectorFix = {
     label: t('bots.toolApp.checkAgain', 'Check again'),
-    onClick: retryBotToolCheck,
+    onClick: () => retryToolsFor(bot),
     disabled: busy
   }
   const owned = tool.signIn
@@ -88,7 +88,7 @@ export function BotToolAppRow({
   const { started } = signInAction
   const keyFix = useBotToolKeyFix(tool, busy)
   const problemText = botToolProblemText(problem, t)
-  // OrcaVIP's own sentence is the row's line; the mono body is for host text only.
+  // Orca's own sentence is the row's line; the mono body is for host text only.
   const reasonLine =
     problem?.kind === 'failed' && botToolProblemOwnWords(problem) ? problemText : undefined
   const signInPicker =

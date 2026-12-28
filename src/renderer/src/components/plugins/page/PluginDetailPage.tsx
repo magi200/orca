@@ -67,7 +67,7 @@ type PluginDetailPageProps = {
 function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
   const source = entry.installed?.source
   if (entry.installed?.bundled || source?.kind === 'bundled') {
-    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with OrcaVIP')
+    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Orca')
   }
   if (source?.kind === 'local-path') {
     return t('auto.components.settings.PluginDetailPage.localFolder', 'Local folder')
@@ -231,7 +231,7 @@ export function PluginDetailPage({
         </div>
         {/* Why one slot: Install, Install & enable, Enable and the installed switch all sit here,
             so a state change never moves the page. */}
-        <div className="flex min-h-9 items-center gap-2">
+        <div className="flex min-h-9 flex-wrap items-center gap-2">
           {action.header}
           {controls && controls.kind !== 'review' ? (
             <>

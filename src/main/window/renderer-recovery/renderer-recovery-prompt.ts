@@ -15,6 +15,7 @@ export type RendererRecoveryPromptDeps = {
   diagnose: () => InstallDirAclPoisonDiagnosis | null
   /** Re-checks spawn headroom so a launch-failed prompt can name the process limit. */
   probeLaunchCapacity?: () => Promise<RendererLaunchProbeResult>
+  restart?: { dismissIfStale: () => boolean; available: () => boolean; run: () => Promise<void> }
   showMessageBox: (options: MessageBoxOptions) => Promise<MessageBoxReturnValue>
   copyToClipboard: (text: string) => void | Promise<void>
   reload: () => void
@@ -32,9 +33,14 @@ export async function presentRendererRecoveryPrompt(
   }
   // Probe once before the dialog loop; Copy Commands must not spawn again. Recheck quitting afterward.
   const launchProbe = launchFailed ? await deps.probeLaunchCapacity?.() : undefined
+  let restartFailed = false
   // Copying must preserve the only available recovery surface.
-  while (!deps.isQuitting()) {
+  while (!deps.isQuitting() && !deps.restart?.dismissIfStale()) {
     const diagnosis = lowCommit ? null : deps.diagnose()
+    const restart =
+      launchProbe === 'ok' && !diagnosis && !restartFailed && deps.restart?.available()
+        ? deps.restart
+        : undefined
     // Restart needs a free process slot and app.relaunch silently fails without one.
     const buttons = [
       launchFailed
@@ -43,10 +49,17 @@ export async function presentRendererRecoveryPrompt(
     ]
     if (diagnosis) {
       buttons.push(translateMain('rendererRecovery.copyCommands', 'Copy Commands'))
+    } else if (restart) {
+      buttons.push(translateMain('rendererRecovery.restart', 'Restart Orca'))
     }
     buttons.push(translateMain('rendererRecovery.quit', 'Quit'))
     const content = launchFailed
-      ? describeLaunchFailure(deps.recentRecoveryCount, launchProbe, diagnosis)
+      ? describeLaunchFailure(
+          deps.recentRecoveryCount,
+          launchProbe,
+          diagnosis,
+          restartFailed ? 'failed' : restart ? 'available' : undefined
+        )
       : lowCommit
         ? describeLowCommit(deps.availableCommitMB ?? 0)
         : describeRendererCrash(stalled, deps.recentRecoveryCount, diagnosis)
@@ -56,12 +69,27 @@ export async function presentRendererRecoveryPrompt(
       defaultId: 0,
       // Escape retries instead of destroying the session.
       cancelId: 0,
-      title: translateMain('rendererRecovery.title', 'OrcaVIP keeps failing to load'),
+      title: translateMain('rendererRecovery.title', 'Orca keeps failing to load'),
       ...content
     })
+    if (deps.restart?.dismissIfStale()) {
+      return
+    }
     if (response === 1 && diagnosis) {
       await deps.copyToClipboard(diagnosis.commands.join('\r\n'))
       continue
+    }
+    if (response === 1 && restart) {
+      if (!restart.available()) {
+        continue
+      }
+      try {
+        await restart.run()
+      } catch {
+        restartFailed = true
+        continue
+      }
+      return
     }
     if (response === 0) {
       deps.reload()
@@ -82,7 +110,7 @@ function describeLowCommit(availableMB: number): PromptContent {
   )
   const advice = translateMain(
     'rendererRecovery.lowCommitAdvice',
-    'Free memory by closing unused apps or OrcaVIP workspaces, or increase the Windows page file size, then click Reload.'
+    'Free memory by closing unused apps or Orca workspaces, or increase the Windows page file size, then click Reload.'
   )
   return {
     message: translateMain('rendererRecovery.lowCommitMessage', 'Windows is out of memory.'),
@@ -93,17 +121,31 @@ function describeLowCommit(availableMB: number): PromptContent {
 function describeLaunchFailure(
   attempts: number,
   probe: RendererLaunchProbeResult | undefined,
-  diagnosis: InstallDirAclPoisonDiagnosis | null
+  diagnosis: InstallDirAclPoisonDiagnosis | null,
+  restart: 'available' | 'failed' | undefined
 ): PromptContent {
   const message = translateMain(
     'rendererRecovery.launchFailedMessage',
-    "OrcaVIP couldn't start the process that draws its window."
+    "Orca couldn't start the process that draws its window."
   )
   const retried = translateMain(
     'rendererRecovery.launchFailedDetail',
-    'OrcaVIP retried {{recoveryCount}} times without success.',
+    'Orca retried {{recoveryCount}} times without success.',
     { recoveryCount: attempts }
   )
+  if (restart) {
+    const advice =
+      restart === 'failed'
+        ? translateMain(
+            'rendererRecovery.restartFailed',
+            'Orca could not restart. Try again or quit and reopen Orca.'
+          )
+        : translateMain(
+            'rendererRecovery.restartDetail',
+            'If trying again does not help, restart Orca. Restarting closes all Orca windows.'
+          )
+    return { message, detail: `${retried}\n\n${advice}` }
+  }
   const cause =
     probe === 'EAGAIN'
       ? translateMain(
@@ -113,7 +155,7 @@ function describeLaunchFailure(
       : (diagnosis?.detail ??
         translateMain(
           'rendererRecovery.launchFailedGenericDetail',
-          'The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall OrcaVIP.'
+          'The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Orca.'
         ))
   return { message, detail: `${retried}\n\n${cause}` }
 }
@@ -126,11 +168,11 @@ function describeRendererCrash(
   const recoveryDetail = stalled
     ? translateMain(
         'rendererRecovery.stalledDetail',
-        'OrcaVIP reloaded the window after a crash, but it never finished loading.'
+        'Orca reloaded the window after a crash, but it never finished loading.'
       )
     : translateMain(
         'rendererRecovery.crashLoopDetail',
-        'OrcaVIP tried to recover {{recoveryCount}} times in a row without success.',
+        'Orca tried to recover {{recoveryCount}} times in a row without success.',
         { recoveryCount }
       )
   const causeDetail = diagnosis
@@ -140,7 +182,7 @@ function describeRendererCrash(
       )}`
     : translateMain(
         'rendererRecovery.genericDetail',
-        'This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch OrcaVIP.'
+        'This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch Orca.'
       )
   return {
     message: stalled

@@ -1,14 +1,14 @@
-import type { AgentSessionRefusalReason } from '../../../../shared/agent-session/failures/agent-session-refusal-details'
-import { agentSessionWriteNoticeEnglish } from '../../../../shared/agent-session/failures/agent-session-refusal-notice'
+import type { AgentSessionRefusalReason } from '#shared/agent-session/failures/agent-session-refusal-details'
+import { agentSessionWriteNoticeEnglish } from '#shared/agent-session/failures/agent-session-refusal-notice'
 import {
   AgentSessionRefusalError,
   isAgentSessionRefusalError,
   refuse,
   type AgentSessionWireRefusal
-} from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+} from '#shared/agent-session/failures/agent-session-wire-refusals'
 import { isSqliteCorruption } from '../../../sqlite/sqlite-read-failure'
-import { storageCapacityErrorCode } from '../../../../shared/errors/storage-capacity-error'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { storageCapacityErrorCode } from '#shared/errors/storage-capacity-error'
+import { errorMessage } from '#shared/errors/error-message'
 import type { JournalLoad } from './journal-open'
 import { AgentSessionJournalError, assertJournalWritable } from '../writing/journal-write-guards'
 import type { StructuredAgentSessionLogger } from '../../agent-session-wire/host/structured-agent-session-logger'
@@ -27,7 +27,7 @@ export function failLoadOnUnloadableJournal(sessionId: string, load: JournalLoad
     throw journalOpenRefusalError(
       new AgentSessionJournalError(
         'journal_read_only',
-        `journal of ${sessionId} holds a newer OrcaVIP's row at sequence ${load.newer.sequence}`
+        `journal of ${sessionId} holds a newer Orca's row at sequence ${load.newer.sequence}`
       )
     )
   }

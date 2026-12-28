@@ -1,7 +1,7 @@
 /** The orchestrator's hold on its sidecar: nothing moves on its own or saves before it is read. */
-import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
-import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import { errnoCodeOrUnknown } from '#shared/errors/errno-code'
+import { wslMoveJournalKey } from '#shared/wsl-move/wsl-move-cutover'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import type { WslMoveOrchestratorPorts } from './wsl-move-orchestrator-ports'
 import { readWslMoveFinishedMove } from './wsl-move-orchestrator-finished-move'
 import {
@@ -104,7 +104,7 @@ export class WslMoveOrchestratorSidecar {
     return this.awaitingList
   }
 
-  /** Holds each installed distro with OrcaVIP projects and no record; later ones move normally. */
+  /** Holds each installed distro with Orca projects and no record; later ones move normally. */
   holdListedDistros(records: Records, alive: () => boolean): Promise<boolean> | null {
     if (!this.awaitingList || this.listing) {
       return null
@@ -134,7 +134,7 @@ export class WslMoveOrchestratorSidecar {
     return true
   }
 
-  /** A finished move comes back as `done`; any other distro with OrcaVIP projects waits for the user. */
+  /** A finished move comes back as `done`; any other distro with Orca projects waits for the user. */
   private async heldRecordFor(distro: string): Promise<WslMoveOrchestratorRecord | null> {
     // A failed check holds: wrongly holding costs a click, wrongly moving undoes a decline.
     const inUse = await Promise.resolve()

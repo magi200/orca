@@ -6,6 +6,7 @@ import type {
   ConnectorPromptCards,
   PromptCardRetirement
 } from '../external-conversations/connector-prompt-cards'
+import { CODE_UNITS, cutPromptText } from '../external-conversations/cut-prompt-text'
 import type { ConversationEvent } from '../external-conversations/external-conversation-events'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { isPrivateTelegramChatId, type TelegramConversationTarget } from './telegram-addressing'
@@ -57,11 +58,14 @@ export function buildPromptKeyboard(
   return { inline_keyboard: rows }
 }
 
+export const cutTelegramPrompt = (text: string, max = TELEGRAM_MAX_MESSAGE_CHARS): string =>
+  cutPromptText(text, max, CODE_UNITS)
+
 /** A prompt card's text plus a status line, clipped so the edit still fits one message. */
 export function promptWithStatus(promptText: string, status: string): string {
   const clippedStatus = sliceAtCodeUnitLimit(status, TELEGRAM_MAX_MESSAGE_CHARS)
   const room = Math.max(0, TELEGRAM_MAX_MESSAGE_CHARS - clippedStatus.length - 2)
-  const clippedPrompt = room > 0 ? sliceAtCodeUnitLimit(promptText, room) : ''
+  const clippedPrompt = cutTelegramPrompt(promptText, room)
   return clippedPrompt
     ? `${escapeTelegramHtml(clippedPrompt)}\n\n${escapeTelegramHtml(clippedStatus)}`
     : escapeTelegramHtml(clippedStatus)
@@ -79,28 +83,32 @@ export async function postTelegramPrompt(
   }
   const token = randomBytes(4).toString('hex')
   const isApproval = prompt.kind === 'approval'
-  // Outside a private chat an OrcaVIP-raised prompt shows neither its text nor its option labels.
+  // Outside a private chat an Orca-raised prompt shows neither its text nor its option labels.
   const masked = prompt.raisedBy === 'orca' && !isPrivateTelegramChatId(target.chatId)
   const text = masked
-    ? 'Needs attention in OrcaVIP.'
+    ? 'Needs attention in Orca.'
     : isApproval
       ? prompt.summary
         ? `${prompt.tool}\n\n${prompt.summary}`
         : `Approve ${prompt.tool}?`
       : prompt.kind === 'unsupported'
-        ? (prompt.text ?? 'Needs attention in OrcaVIP.')
+        ? (prompt.text ?? 'Needs attention in Orca.')
         : prompt.header
           ? `${prompt.header}\n\n${prompt.question}`
           : prompt.question
   const options = prompt.kind === 'unsupported' ? [] : prompt.options
   const orcaOnly = !masked && options.length === 0
+  // In a group a message that is no reply may never reach the assistant.
+  const typed = isPrivateTelegramChatId(target.chatId)
+    ? 'Type your answer here.'
+    : 'Reply to this message to answer.'
+  const how =
+    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in Orca to continue.'
   const msg = await client.sendMessage({
     chatId: target.chatId,
-    text: orcaOnly
-      ? promptWithStatus(text, 'Answer in OrcaVIP to continue.')
-      : sliceAtCodeUnitLimit(text, TELEGRAM_MAX_MESSAGE_CHARS),
+    text: orcaOnly ? promptWithStatus(text, how) : cutTelegramPrompt(text),
     parseMode: orcaOnly ? 'HTML' : undefined,
-    messageThreadId: target.kind === 'topic' ? target.threadId : undefined,
+    messageThreadId: target.threadId,
     replyMarkup: masked || orcaOnly ? undefined : buildPromptKeyboard(token, options, isApproval)
   })
   if (masked) {
@@ -119,7 +127,7 @@ export async function postTelegramPrompt(
   }
 }
 
-/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireTelegramPrompts(
   client: TelegramBotApiClient,
   prompts: readonly PendingTelegramPrompt[],
@@ -133,8 +141,8 @@ export async function retireTelegramPrompts(
           ? '✓ Answered here'
           : `✓ ${
               why.answeredWith
-                ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in OrcaVIP`
-                : 'Answered in OrcaVIP'
+                ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in Orca`
+                : 'Answered in Orca'
             }`
     await client
       .editMessageText({

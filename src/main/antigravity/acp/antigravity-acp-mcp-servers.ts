@@ -1,10 +1,10 @@
-// Scopes OrcaVIP-delivered Antigravity ACP MCP servers to unique names per bot/config so concurrent
+// Scopes Orca-delivered Antigravity ACP MCP servers to unique names per bot/config so concurrent
 // sessions on the shared `agy acp` process never collide on un-suffixed global names, and wraps
 // direct stdio servers behind `orca mcp stdio-bridge` so Windows `.cmd` and Unix launchers stay safe.
 import { createHash } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import type { McpServer } from '../../acp/generated/acp-protocol.generated'
-import { hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import { cmdShimArguments } from '../../windows/windows-cmd-shim-command'
 import { relayToolPath } from '../../bots/tool-relay/bot-tool-relay-grants'

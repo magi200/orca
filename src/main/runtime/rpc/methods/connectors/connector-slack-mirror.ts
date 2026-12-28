@@ -1,10 +1,10 @@
-// The owner's Slack thread switch and post actions for a bot's chat, from OrcaVIP or a phone; an agent's
+// The owner's Slack thread switch and post actions for a bot's chat, from Orca or a phone; an agent's
 // CLI never changes who sees the owner's words.
 import {
   ConnectorSlackMirrorPost,
   ConnectorSlackMirrorSet,
   ConnectorSlackMirrorStatus
-} from '../../../../../shared/rpc-contract/connectors/connector-params'
+} from '#shared/rpc-contract/connectors/connector-params'
 import { defineMethod } from '../../core'
 import { ownerOnly } from '../bots/access/caller-gates'
 import type { OrcaRuntimeService } from '../../../orca-runtime'

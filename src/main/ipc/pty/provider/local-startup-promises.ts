@@ -13,11 +13,11 @@ import type { ResolvedPtyHost } from '../../../providers/pty/registry'
 
 import type { PtyIpcSessionOptions } from '../session'
 
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 
 export class LocalPtyHostShuttingDownError extends Error {
   constructor() {
-    super('Terminal startup canceled: OrcaVIP is shutting down')
+    super('Terminal startup canceled: Orca is shutting down')
     this.name = 'LocalPtyHostShuttingDownError'
   }
 }

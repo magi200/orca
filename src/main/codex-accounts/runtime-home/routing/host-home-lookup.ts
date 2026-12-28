@@ -1,6 +1,6 @@
 import { join } from 'node:path'
-import type { CodexManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import type { CodexManagedAccount } from '#shared/agent-accounts/managed-account-types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import {
   getOrcaUserDataPath,
   getSystemCodexHomePath,
@@ -28,7 +28,7 @@ export class HostHomeLookup {
       this.selection.isSystemDefaultRealHomeSelected() ||
       this.selection.getSelfContainedAccount()
     ) {
-      // Include real-home history even when nested OrcaVIP inherits a managed CODEX_HOME.
+      // Include real-home history even when nested Orca inherits a managed CODEX_HOME.
       homes.push(getSystemCodexHomePath())
     }
     for (const perAccountHome of this.selection.getAccountHomes()) {

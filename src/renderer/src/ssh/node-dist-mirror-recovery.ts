@@ -58,7 +58,7 @@ export function readNodeDistMirrorDialogTarget(data: Record<string, unknown>): s
 }
 
 // The jump reveals the collapsed proxy fields even when only the environment supplied a mirror.
-function openNodeDistMirrorSettings(): void {
+export function openNodeDistMirrorSettings(): void {
   const { openSettingsPage, openSettingsTarget } = useAppStore.getState()
   openSettingsPage()
   openSettingsTarget({
@@ -108,7 +108,7 @@ export async function saveNodeDistMirrorAndRetry(
           ? error.message
           : translate(
               'auto.components.settings.nodeDistMirrorDialog.saveFailed',
-              'OrcaVIP couldn’t save the mirror.'
+              'Orca couldn’t save the mirror.'
             )
     }
   }

@@ -5,9 +5,9 @@ import {
   openClaudeStreamJsonConnection,
   type ClaudeStreamJsonLaunch
 } from '../../claude/claude-stream-json-connection'
-import type { BotToolProblem } from '../../../shared/bot-tools'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
+import type { BotToolProblem } from '#shared/bot-tools'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 import { forgetClaudeNeedsAuth } from '../../claude/configuration/claude-needs-auth-cache'
 import { claudeServerConfigs } from './bot-tools-claude'
 import type { BotToolsCli } from './bot-tools-host'
@@ -94,7 +94,7 @@ export async function claudeBotToolProblems(
       signal?.throwIfAborted()
       problems = new Map(servers.map((server) => [server.name, { kind: 'unconfirmed' }]))
       const statuses = await connection.mcpServerStatus()
-      // Claude took the servers and answered: managed settings don't refuse OrcaVIP's servers now.
+      // Claude took the servers and answered: managed settings don't refuse Orca's servers now.
       noteClaudeMcpConfigRefused(false)
       for (const server of statuses) {
         if (!problems.has(server.name)) {

@@ -7,7 +7,7 @@ import {
   windowsPowerShellPath,
   windowsSystem32Binary
 } from '@orca/process-host/windows-system-binary'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
+import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`
 const runtimeProcessIdentity = `runtime:${randomUUID()}`
@@ -65,7 +65,7 @@ async function readDurableHostToken(): Promise<string | undefined> {
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
     return undefined
   }
-  const directory = join('/var', 'tmp', `orcavip-managed-hooks-${uid}`)
+  const directory = join('/var', 'tmp', `orca-managed-hooks-${uid}`)
   const tokenPath = join(directory, 'host-id')
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 })

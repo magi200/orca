@@ -4,10 +4,7 @@ import {
   wslStopTripwireForPath
 } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { readCheckoutRootState } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
-import {
-  FOLDER_WORKSPACE_INSTANCE_SEPARATOR,
-  splitWorktreeId
-} from '../../../../shared/worktree/id'
+import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR, splitWorktreeId } from '#shared/worktree/id'
 import {
   type CheckoutRemovalGuard,
   removeOrcaCreatedAntigravityTrustOffMain,
@@ -15,7 +12,7 @@ import {
 } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 
 /**
- * Drops the workspace trust entries OrcaVIP's preflight wrote for a removed
+ * Drops the workspace trust entries Orca's preflight wrote for a removed
  * worktree's path (Codex `[projects."<path>"]`, Antigravity `trustedWorkspaces`).
  *
  * Why: worktree IDs are path-derived and can be recreated, so a stale entry would
@@ -38,7 +35,7 @@ export function dropOrcaCreatedAgentTrustForRemovedWorktree(
   return Promise.all([
     removeOrcaCreatedAntigravityTrustOffMain(worktreePath, guard),
     removeOrcaCreatedProjectTrustEntries(worktreePath, guard).catch((error) => {
-      console.warn('[codex-config] Failed to drop an OrcaVIP-created project trust entry:', error)
+      console.warn('[codex-config] Failed to drop an Orca-created project trust entry:', error)
     })
   ]).then(() => undefined)
 }

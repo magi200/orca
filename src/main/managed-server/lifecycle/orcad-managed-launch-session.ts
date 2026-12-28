@@ -1,4 +1,4 @@
-import type { OrcadManagedRestartResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadManagedRestartResult } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   orcadLaunchSshSessionProbeCommand,
   parseOrcadLaunchSshSession,
@@ -22,7 +22,7 @@ import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
 import { collectManagedTerminalCensus } from './orcad-terminal-census-client'
 import { updateTerminalCounts } from '../activation/orcad-fenced-stop'
 import { stopIdleOrcadForRestart } from './orcad-idle-restart-stop'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 export async function readManagedOrcadLaunchSshSession(
@@ -76,7 +76,7 @@ export async function restartManagedOrcadEnvironment(
           outcome: 'not-restarted',
           reason: translate(
             'settings.recoverServer.errors.noActivatedServer',
-            'This host has no activated OrcaVIP server.'
+            'This host has no activated Orca server.'
           )
         }
       }
@@ -121,7 +121,7 @@ export async function restartManagedOrcadEnvironment(
               ? wake.reason
               : translate(
                   'settings.recoverServer.errors.stoppedButDidNotStart',
-                  'This host’s OrcaVIP server stopped but did not start again ({{outcome}}); reconnect to start it.',
+                  'This host’s Orca server stopped but did not start again ({{outcome}}); reconnect to start it.',
                   { outcome: wake.outcome }
                 )
         }
@@ -145,7 +145,7 @@ export async function restartManagedOrcadEnvironment(
           outcome: 'not-restarted',
           reason: translate(
             'settings.recoverServer.errors.restartedEndedSshSession',
-            'This host’s OrcaVIP server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.'
+            'This host’s Orca server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.'
           )
         }
       }

@@ -1,8 +1,8 @@
 import type {
   AgentJournalRenderItem,
   AgentJournalSnapshot
-} from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { journalDomainQueueRow } from '../journal-domain-queue-rows'
 import { journalDomainContextHead } from '../continuation/journal-sql-continuation-context'
 import type { JournalSqlScope } from '../chat-reads/journal-sql-scope'
@@ -45,7 +45,7 @@ export type JournalOperationWindowAnchors = {
   afterSequence?: number
   /** Every row observed at or after this time, with the turns that hold them. */
   observedSince?: number
-  /** A send still unanswered from before the anchors (one OrcaVIP died handing over) neither widens
+  /** A send still unanswered from before the anchors (one Orca died handing over) neither widens
    *  the window nor comes along; later ones, and ones with no rows yet, still do. */
   anchorsOnly?: boolean
   /** With `latestTurns` alone: a read that would take the whole conversation's sends throws

@@ -4,10 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import {
-  _resetSecretStoreForTests,
-  setSecretStore
-} from '../../../shared/secure-storage/secret-store'
+import { _resetSecretStoreForTests, setSecretStore } from '#shared/secure-storage/secret-store'
 import { commitBotToolOAuth, useBotToolCredentialsRoot } from '../tools/bot-tool-credentials'
 import { writeBotToolServers } from '../tools/bot-tools-file'
 import { botToolsPath } from '../tools/bot-tools-path'
@@ -41,7 +38,7 @@ afterEach(() => {
   }
 })
 
-/** A bot with `count` saved-header tools and one tool OrcaVIP signed in to; answers its folder. */
+/** A bot with `count` saved-header tools and one tool Orca signed in to; answers its folder. */
 async function botWithTools(count: number): Promise<string> {
   const folder = tempDir('relay-perf-')
   await writeBotToolServers(

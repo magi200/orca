@@ -10,8 +10,8 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import { wslMoveJournalKey } from '#shared/wsl-move/wsl-move-cutover'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import { fakePorts, stateOf, type Fake } from './wsl-move-orchestrator.test-support'
 import {
@@ -44,7 +44,7 @@ describe('WSL move orchestrator sidecar', () => {
       load: store.load,
       save: store.save,
       listKnownDistros: async () => installed,
-      // A runtime's own distro holds no OrcaVIP projects; one distro already finished its move.
+      // A runtime's own distro holds no Orca projects; one distro already finished its move.
       isDistroInUse: vi.fn((distro: string) => distro !== 'runtime-distro'),
       finishedMove: (distro) => (distro === 'Ubuntu-Moved' ? { migrationId: 'm0' } : null)
     })

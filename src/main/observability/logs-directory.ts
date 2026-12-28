@@ -1,4 +1,4 @@
-import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { homedir, platform } from 'node:os'
 import { join } from 'node:path'
 
@@ -10,12 +10,12 @@ function getUserDataDir(): string {
   }
   const home = homedir()
   if (platform() === 'darwin') {
-    return join(home, 'Library', 'Application Support', 'OrcaVIP')
+    return join(home, 'Library', 'Application Support', 'Orca')
   }
   if (platform() === 'win32') {
-    return join(process.env.APPDATA?.trim() || home, 'OrcaVIP')
+    return join(process.env.APPDATA?.trim() || home, 'Orca')
   }
-  return join(home, '.config', 'OrcaVIP')
+  return join(home, '.config', 'Orca')
 }
 
 export function getLogsDirectory(): string {

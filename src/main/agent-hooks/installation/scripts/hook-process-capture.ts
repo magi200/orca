@@ -1,4 +1,4 @@
-/** Capture before OrcaVIP inserts its managed-script shell. */
+/** Capture before Orca inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE = 'ORCA_HOOK_AGENT_PID="${PPID:-}"; export ORCA_HOOK_AGENT_PID; '
 
 const DARWIN_PS_CAPTURE = [
@@ -54,7 +54,7 @@ export function buildHookProcessCapture(
     'orca_agent_process= orca_agent_pid="${ORCA_HOOK_AGENT_PID:-}"',
     // Field 2 after the command name is ppid; field 20 is the start time in clock ticks since boot.
     'orca_agent_stat_fields() { orca_agent_ppid=${2-}; orca_agent_start=${20-}; }',
-    '[ -z "${ORCAVIP_PANE_KEY:-}" ] || case "$orca_agent_pid" in ""|*[!0-9]*) ;; *)',
+    '[ -z "${ORCA_PANE_KEY:-}" ] || case "$orca_agent_pid" in ""|*[!0-9]*) ;; *)',
     '  if [ -r "/proc/$orca_agent_pid/stat" ]; then',
     '    orca_agent_stat= orca_agent_line= orca_agent_boot= orca_agent_start= orca_agent_ppid= orca_agent_cmdline=',
     // Read to EOF: a command name may contain a newline, and the strip below takes the last ") ".
@@ -71,8 +71,15 @@ export function buildHookProcessCapture(
     '            orca_agent_stat_fields ${orca_agent_stat##*) }',
     '          fi ;; esac ;; esac ;; esac',
     '    IFS= read -r orca_agent_boot 2>/dev/null < /proc/sys/kernel/random/boot_id',
+    // A sandbox's own PID namespace numbers this PID, so the host must not look it up. Only the root
+    // namespace has kthreadd as PID 2; seeing it and this shell's own PID there saves the readlink fork.
+    '    orca_agent_ns= orca_agent_kthreadd= orca_agent_self=',
+    '    IFS= read -r orca_agent_kthreadd 2>/dev/null < /proc/2/comm',
+    '    IFS=" " read -r orca_agent_self orca_agent_line 2>/dev/null < /proc/self/stat',
+    '    [ "$orca_agent_kthreadd $orca_agent_self" = "kthreadd $$" ] || orca_agent_ns=$(readlink /proc/self/ns/pid 2>/dev/null)',
+    '    case "$orca_agent_ns" in "pid:["*"]") orca_agent_ns=",\\"pidNamespace\\":\\"$orca_agent_ns\\"" ;; *) orca_agent_ns= ;; esac',
     '    case "$orca_agent_start" in ""|*[!0-9]*) ;; *)',
-    '      [ -z "$orca_agent_boot" ] || orca_agent_process="{\\"pid\\":$orca_agent_pid,\\"platform\\":\\"linux\\",\\"startTime\\":\\"$orca_agent_boot:$orca_agent_start\\"}" ;; esac',
+    '      [ -z "$orca_agent_boot" ] || orca_agent_process="{\\"pid\\":$orca_agent_pid,\\"platform\\":\\"linux\\",\\"startTime\\":\\"$orca_agent_boot:$orca_agent_start\\"$orca_agent_ns}" ;; esac',
     // Bash sets OSTYPE on macOS; other shells still ask uname.
     '  elif case "${OSTYPE-}" in darwin*) ;; *) [ "$(uname -s 2>/dev/null)" = Darwin ] ;; esac; then',
     ...darwin,
@@ -83,7 +90,7 @@ export function buildHookProcessCapture(
 }
 
 /** A tmux pane's own server, socket and pane id: a hook from inside tmux names a conversation its
- *  server, not the OrcaVIP pane, keeps alive; also a lookup hint for the host's attachment check. */
+ *  server, not the Orca pane, keeps alive; also a lookup hint for the host's attachment check. */
 export function buildHookTmuxPaneCapture(): string[] {
   return [
     'orca_tmux_pane=',

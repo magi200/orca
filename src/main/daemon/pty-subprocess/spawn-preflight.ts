@@ -1,7 +1,7 @@
 import type * as pty from 'node-pty'
 import { statSync } from 'node:fs'
 import { release } from 'node:os'
-import { getCmdExePath } from '../../../shared/shell/launch/windows-batch-spawn'
+import { getCmdExePath } from '#shared/shell/launch/windows-batch-spawn'
 import {
   ensureNodePtySpawnHelperExecutable,
   getNodePtySpawnHelperCandidates
@@ -16,8 +16,8 @@ import { TerminalAttachCanceledError, DaemonProtocolError } from '../protocol/da
 import { checkDaemonAsyncIo } from '../health/daemon-async-io-probe'
 import { spawnUnifiedPty } from '../../pty/rust-pty-host/pty-backend'
 import { resolveRustPtyHostBinary } from '../../pty/rust-pty-host/rust-pty-binary-path'
-import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { isBunStandaloneRuntime } from '#shared/runtime/bun-compiled-executable'
+import { errorMessage } from '#shared/errors/error-message'
 
 export const PTY_SPAWN_HEALTH_TIMEOUT_MS = 4_000
 
@@ -34,7 +34,7 @@ function formatMissingDaemonPathError(kind: 'helper' | 'cwd', path: string): Dae
   const step = kind === 'helper' ? 'posix_spawn' : 'daemon_cwd'
   const missingTarget = kind === 'helper' ? 'node-pty install' : 'working directory'
   return new DaemonProtocolError(
-    `Daemon's ${missingTarget} is gone (worktree deleted?). Restart OrcaVIP. node-pty: ${step} failed: ENOENT (errno 2, No such file or directory) - ${detailName}='${path}'${daemonEnvironmentDiagSuffix()}`
+    `Daemon's ${missingTarget} is gone (worktree deleted?). Restart Orca. node-pty: ${step} failed: ENOENT (errno 2, No such file or directory) - ${detailName}='${path}'${daemonEnvironmentDiagSuffix()}`
   )
 }
 
@@ -50,7 +50,7 @@ function isExistingDirectory(path: string | undefined): path is string {
 }
 
 function repairDaemonCwd(): string | null {
-  const candidates = [process.env.ORCAVIP_USER_DATA_PATH]
+  const candidates = [process.env.ORCA_USER_DATA_PATH]
   try {
     candidates.push(resolveSafePtyDefaultCwd())
   } catch {
@@ -178,8 +178,8 @@ export async function runPtySpawnHealthProbe(
       'Terminal daemon asynchronous I/O is stalled; restart the terminal daemon.'
     )
   }
-  const cwd = isExistingDirectory(process.env.ORCAVIP_USER_DATA_PATH)
-    ? process.env.ORCAVIP_USER_DATA_PATH
+  const cwd = isExistingDirectory(process.env.ORCA_USER_DATA_PATH)
+    ? process.env.ORCA_USER_DATA_PATH
     : resolveSafePtyDefaultCwd()
   const command =
     process.platform === 'win32'

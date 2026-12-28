@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import type { BrowserHistoryEntry } from '../../../shared/browser/workspaces/browser-workspace-types'
+import type { BrowserHistoryEntry } from '#shared/browser/workspaces/browser-workspace-types'
 import { readForeignBrowserHistory } from '../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
 import type { BrowserHistorySqliteFormat } from '../../foreign-sqlite-readers/browser-history-result'
 import {
@@ -74,7 +74,7 @@ export async function readBrowserHistory(
         ok: false,
         error: translateMain(
           'browser.import.historyPermissionDenied',
-          'macOS denied access to {{browser}} history. Grant Full Disk Access to OrcaVIP in System Settings.',
+          'macOS denied access to {{browser}} history. Grant Full Disk Access to Orca in System Settings.',
           { browser: browser.label }
         )
       }

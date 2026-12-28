@@ -1,16 +1,16 @@
-// The `orca serve` service and the terminal daemon: the processes OrcaVIP leaves running.
+// The `orca serve` service and the terminal daemon: the processes Orca leaves running.
 import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
   listInstalledServeServiceUnits,
   removeServeServiceUnit,
   runServeServiceManager
-} from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
-import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
+} from '#shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
+import { collapseHomePath } from '#shared/skills/bundled/bundled-skill-locations'
 import type {
   OrcaUninstallPlan,
   OrcaUninstallSimpleEntry
-} from '../../shared/uninstall/orca-uninstall-types'
+} from '#shared/uninstall/orca-uninstall-types'
 import { daemonRuntimeDirFor } from '../daemon/endpoint/publication/daemon-runtime-dir'
 import type { OrcaUninstallHost } from './orca-uninstall-cleanup'
 import { translateMain } from '../i18n/main-i18n'

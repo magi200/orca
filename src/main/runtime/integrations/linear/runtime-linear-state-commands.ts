@@ -1,14 +1,14 @@
 import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 import { linearError } from '../../../linear/issues/context/linear-access-errors'
 import { runLinearWriteAction } from './runtime-linear-write-action'
-import type { LinearCurrentIssueContextHints } from '../../../../shared/linear/agent-access'
+import type { LinearCurrentIssueContextHints } from '#shared/linear/agent-access'
 import { updateIssueForAgent as updateLinearIssueForAgent } from '../../../linear/issues/linear-issue-mutations'
 import { writeIssueRelation } from '../../../linear/issues/issue-relation-write'
 import type {
   LinearIssueRelationWriteRequest,
   LinearIssueRelationWriteResult
-} from '../../../../shared/linear/issue-relation-write'
-import type { LinearStatusSetResult } from '../../../../shared/linear/agent-result-types'
+} from '#shared/linear/issue-relation-write'
+import type { LinearStatusSetResult } from '#shared/linear/agent-result-types'
 import { linearWriteIssueRef } from './linear-write-results'
 import { getLinearTeamStatesForWrite, resolveLinearAgentState } from './linear-state-resolution'
 import { RuntimeLinearCommandBase } from './runtime-linear-command-base'
@@ -73,7 +73,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
       ({ target }, cause) =>
         linearError(
           'linear_write_unconfirmed',
-          'Linear may have applied the state change, but OrcaVIP could not confirm it.',
+          'Linear may have applied the state change, but Orca could not confirm it.',
           {
             nextSteps: [
               `Run \`orca linear issue ${target.issue.identifier} --workspace ${target.workspaceId} --json\` and check the current state before retrying.`
@@ -130,7 +130,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
       ({ target }, cause) =>
         linearError(
           'linear_write_unconfirmed',
-          'Linear may have applied the relation change, but OrcaVIP could not confirm it.',
+          'Linear may have applied the relation change, but Orca could not confirm it.',
           {
             nextSteps: [
               `Run \`orca linear issue ${target.issue.identifier} --relations --workspace ${target.workspaceId} --json\` before retrying.`

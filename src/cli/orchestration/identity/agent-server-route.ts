@@ -3,7 +3,6 @@ import { RuntimeClient } from '../../runtime/client'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { relayedWslRouteFor } from '../../runtime/connection/relayed-wsl-route-id'
 import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import type { OrchestrationCallerShowResult } from '../../../shared/orchestration/orchestration-caller-status'
 import { renderOrchestrationArgv } from '../agent-view'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
@@ -25,14 +24,14 @@ function serverSelector(
   return inherited ? { name: inherited, route: `ORCA_ENVIRONMENT=${inherited}` } : undefined
 }
 
-/** Only an agent its own OrcaVIP verifies counts; a person's shell keeps --environment = run it there. */
+/** Only an agent its own Orca verifies counts; a person's shell keeps --environment = run it there. */
 async function isOrcaVerifiedAgent(): Promise<boolean> {
   if (!readInjectedAgentSessionId() && !process.env.ORCA_AGENT_LAUNCH_TOKEN?.trim()) {
     return false
   }
   try {
     const local = new RuntimeClient(undefined, 10_000, null, null)
-    const { result } = await local.call<OrchestrationCallerShowResult>('orchestration.callerShow')
+    const { result } = await local.call('orchestration.callerShow')
     return result.caller !== null || result.terminal === true
   } catch {
     return false
@@ -59,7 +58,7 @@ function withOn(rawArgs: readonly string[] | undefined, server: string): string 
   return renderOrchestrationArgv(kept) ?? ''
 }
 
-/** An agent's mail and workers live on its own OrcaVIP; pointing them at another server reaches nobody. */
+/** An agent's mail and workers live on its own Orca; pointing them at another server reaches nobody. */
 export async function refuseAgentServerRoute(
   command: AgentServerRoutedCommand,
   ctx: HandlerContext
@@ -75,7 +74,7 @@ export async function refuseAgentServerRoute(
   if (command === 'check') {
     throw new RuntimeClientError(
       'mailbox_is_local',
-      `Your mailbox is on this OrcaVIP; replies from ${name} arrive here. Drop ${route}.`
+      `Your mailbox is on this Orca; replies from ${name} arrive here. Drop ${route}.`
     )
   }
   const verb = command === 'send' ? 'message an agent' : 'start a worker'
@@ -92,7 +91,7 @@ export async function refuseAgentServerRoute(
   )
 }
 
-/** An older OrcaVIP would drop --on and send the mail to an agent here, so it must carry mail between servers first. */
+/** An older Orca would drop --on and send the mail to an agent here, so it must carry mail between servers first. */
 export async function requirePeerMailCarrier(ctx: HandlerContext): Promise<void> {
   const onClient = ctx.flags.has('on-client')
   if (!ctx.flags.has('on') && !onClient) {
@@ -102,17 +101,17 @@ export async function requirePeerMailCarrier(ctx: HandlerContext): Promise<void>
   if (!result.capabilities?.includes(ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'server_mail_unsupported',
-      'The OrcaVIP running here is too old to carry mail to another server. Update or restart OrcaVIP here, then send again. Nothing was sent.'
+      'The Orca running here is too old to carry mail to another server. Update or restart Orca here, then send again. Nothing was sent.'
     )
   }
-  // An OrcaVIP without it would drop the unknown field and deliver the mail here instead.
+  // An Orca without it would drop the unknown field and deliver the mail here instead.
   if (
     onClient &&
     !result.capabilities?.includes(ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY)
   ) {
     throw new RuntimeClientError(
       'client_mail_unsupported',
-      "The OrcaVIP running here can't message agents on a paired computer yet. Nothing was sent."
+      "The Orca running here can't message agents on a paired computer yet. Nothing was sent."
     )
   }
 }

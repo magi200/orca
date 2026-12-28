@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { LINUX_CLI_COMMAND_NAME } from '../packaged-assets/bundled-cli-launcher-path'
 import { samePathEntry } from '../command-paths/cli-install-path-format'
 import { DEFAULT_MAC_COMMAND_PATH, DEV_COMMAND_NAME } from './cli-install-constants'
 import type { CliInstallerOptions } from './cli-installer-contracts'
 
-/** Which OrcaVIP is registering, on which platform, and the folders it registers from and into. */
+/** Which Orca is registering, on which platform, and the folders it registers from and into. */
 export type CliInstallEnvironment = Readonly<{
   platform: NodeJS.Platform
   isPackaged: boolean
@@ -67,7 +67,7 @@ function resolveCommandName(
     // Why: development builds must not claim the production shell command.
     return DEV_COMMAND_NAME
   }
-  return platform === 'linux' ? LINUX_CLI_COMMAND_NAME : platform === 'win32' ? 'orcavip' : 'orca'
+  return platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'
 }
 
 /** Packaged Windows ships the command itself, so its registration is only the PATH entry. */

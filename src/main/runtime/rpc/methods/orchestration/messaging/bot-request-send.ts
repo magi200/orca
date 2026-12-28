@@ -1,4 +1,4 @@
-/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/groups/bot-group'
 import { loadGroupMember } from '../../../../../bots/groups/bot-group-runtime-registry'
@@ -307,7 +307,14 @@ async function admitBotRequestMail(
     })
   }
   if (groupScope) {
-    return admit(sessionAddress(groupScope.target.sessionId)).receipt
+    const { sessionId } = groupScope.target
+    const { sent, receipt } = admit(sessionAddress(sessionId))
+    // Read only after the receiver is woken, so never for a caller that wakes it later; an unreadable
+    // chat keeps the text above.
+    const held = sent && !args.held ? await failureHeldChat(runtime, sessionId, false) : null
+    return held && typeof receipt === 'object'
+      ? { ...receipt, next: heldChatSentNext(record, held, questionLinked) }
+      : receipt
   }
   // Whoever the sending turn acts for, the request lands where it was addressed; its record says who asked.
   if (receiving.newChat) {

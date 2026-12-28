@@ -1,6 +1,6 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { z } from 'zod'
-import { ConnectorErrorResponse } from '../../shared/connectors/connector-cloud-contract'
+import { ConnectorErrorResponse } from '#shared/connectors/connector-cloud-contract'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import { chromiumNetError } from '../network/chromium-net-error'
 
@@ -67,12 +67,12 @@ export function connectorStop(failure: ConnectorFailure): string | null {
     : null
 }
 
-/** Whether only signing in to OrcaVIP again on this computer lifts the stop. */
+/** Whether only signing in to Orca again on this computer lifts the stop. */
 export function connectorStopNeedsSignIn(stop: string | null): boolean {
   return stop !== null && SIGN_IN_STOPS.has(stop)
 }
 
-/** No account to call as: signed out, switched away, or OrcaVIP quitting. */
+/** No account to call as: signed out, switched away, or Orca quitting. */
 export const SIGNED_OUT: ConnectorFailure = {
   ok: false,
   status: 401,

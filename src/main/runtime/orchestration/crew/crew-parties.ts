@@ -1,12 +1,12 @@
 import { canonicalOrcaSessionFromEdges } from '../addressing/session-lineage/canonical-orca-session-id'
-import type { AgentMessageSender } from '../../../../shared/agent-session/journal/agent-session-message-source'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { isPublicOrchestrationAddress } from '../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+} from '#shared/agent-session/identity/orca-session-address'
+import { isPublicOrchestrationAddress } from '#shared/orchestration/mailbox/orchestration-agent-reference'
 import {
   createCanonicalSessionPaneResolver,
   clearedInto
@@ -66,7 +66,7 @@ export function createCrewPartyRegistry({
         heads[0],
         [...component].sort().map((id) => {
           if (!isOrcaSessionId(id)) {
-            throw new Error(`Not an OrcaVIP session id: ${id}`)
+            throw new Error(`Not an Orca session id: ${id}`)
           }
           return formatOrcaSessionAddress(id)
         })

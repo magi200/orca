@@ -6,7 +6,7 @@ import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/s
 import { notifyManagedOrcadPairingRepaired } from './orcad-managed-pairing-repaired-listener'
 
 // Reservation reports the bind error code as `cause`; Windows excluded ranges answer EACCES.
-const UNBINDABLE_LOCAL_PORT_CODES = new Set<unknown>(['EADDRINUSE', 'EACCES'])
+export const UNBINDABLE_LOCAL_PORT_CODES = new Set<unknown>(['EADDRINUSE', 'EACCES'])
 
 // Retry an unbindable desktop-local port without changing the server’s pairing, identity or projects.
 export async function buildOnBindableLocalPort<T>(
@@ -35,7 +35,7 @@ export async function buildOnBindableLocalPort<T>(
       return build()
     }
     console.warn(
-      `[ssh] Moving the tunnel to this host’s OrcaVIP server from local port ${saved} to ${localPort}: ${error.message}`
+      `[ssh] Moving the tunnel to this host’s Orca server from local port ${saved} to ${localPort}: ${error.message}`
     )
     await moveManagedOrcadLocalPort(userDataPath, environmentId, localPort)
     // Like a repair, the rebind retires transports and status owners still dialing the old port.

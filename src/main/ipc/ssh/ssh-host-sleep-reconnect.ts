@@ -1,6 +1,6 @@
 import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/orcad-managed-loaded-state'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'
 
 let powerMonitorUnsubscribe: (() => void) | null = null
@@ -29,7 +29,7 @@ export function retrySshConnectionsAfterNetworkReturn(): void {
     })
     .catch((err) => {
       console.warn(
-        `[ssh] Failed to recover a managed OrcaVIP tunnel after system resume: ${errorMessage(err)}`
+        `[ssh] Failed to recover a managed Orca tunnel after system resume: ${errorMessage(err)}`
       )
     })
 }

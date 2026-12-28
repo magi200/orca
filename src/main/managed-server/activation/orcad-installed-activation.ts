@@ -53,7 +53,9 @@ import {
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './orcad-transaction-incumbent'
+import { clearOrcadFailedStarts, noteOrcadFailedStart } from './orcad-failed-starts'
 import { withOrcadLogTail } from '../install/orcad-remote-log-tail'
+import { heldDataRootOwnerFromOrcadLog } from '#shared/remote-runtime/orcad-lifecycle/orcad-startup-failure'
 import { orcadCandidateLaunchFailureCode } from '../../orcad/diagnostics/orcad-host-unavailable'
 import { errorMessage } from '../../../shared/errors/error-message'
 
@@ -215,7 +217,7 @@ export async function activateInstalledOrcad(
         notActivated(
           'orcad_update_terminal_census_unavailable',
           'The terminal count went stale before the current server could be stopped, so nothing ' +
-            'was stopped. OrcaVIP will try the update again.'
+            'was stopped. Orca will try the update again.'
         ),
       stop: (stillFenced) => {
         beginMutating()
@@ -239,7 +241,7 @@ export async function activateInstalledOrcad(
     if (fenced.stopped) {
       return notActivated(
         'orcad_outgoing_stop_incomplete',
-        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. OrcaVIP ` +
+        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. Orca ` +
           'requires matching runtime readiness before signaling an incumbent and confirmed exit ' +
           'before snapshotting.'
       )
@@ -259,7 +261,7 @@ export async function activateInstalledOrcad(
       : ''
     throw new Error(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
-        `${reason ? `: ${reason}` : ''}. OrcaVIP's persisted state carries no schema version, so ` +
+        `${reason ? `: ${reason}` : ''}. Orca's persisted state carries no schema version, so ` +
         'without a snapshot a rollback has no way back. Refusing to activate. Fix what stops ' +
         `the copy (often a full disk or quota on ${orcadRemoteBaseDir(options.host, options.remoteHome)}), ` +
         `then reconnect.${restarted}`
@@ -288,6 +290,7 @@ export async function activateInstalledOrcad(
               ? `The candidate did not start because ${describeOrcadLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
               : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
+    let incumbentServing = false
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: orcadSlotDir(options, transaction.candidateVersion),
       launchedVersion: transaction.candidateVersion,
@@ -296,12 +299,28 @@ export async function activateInstalledOrcad(
       restoreState: transaction.snapshot,
       leaveIncumbentStopped: leaveStopped,
       launchOwnership,
-      launchSpawnedPid
+      launchSpawnedPid,
+      onIncumbentServing: () => {
+        incumbentServing = true
+      }
     })
     const located =
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withOrcadLogTail(options, remoteDir, located), {
+    const explained = await withOrcadLogTail(options, remoteDir, located)
+    if (
+      incumbentServing &&
+      launchError === undefined &&
+      verdict.code !== 'orcad_activation_build_mismatch' &&
+      !heldDataRootOwnerFromOrcadLog(explained)
+    ) {
+      await noteOrcadFailedStart(options, {
+        transactionId: transaction.transactionId,
+        build: fullVersion,
+        reason: verdict.reason
+      })
+    }
+    return notActivated(code, explained, {
       startCheckFailed: true,
       ...(launchError instanceof OrcadLaunchBlockedError && !incumbent
         ? { launchBlocked: launchError }
@@ -313,5 +332,6 @@ export async function activateInstalledOrcad(
   transaction = withOrcadActivationCandidateReady(transaction, recordAfter, now())
   await writeOrcadActivationTransaction(options, transaction)
   await writeOrcadActivationRecord(options, recordAfter)
+  await clearOrcadFailedStarts(options)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

@@ -9,10 +9,7 @@ import {
   type Size,
   type WebContents
 } from 'electron'
-import {
-  PET_WINDOW_BOB_PX,
-  type PetWindowPresentation
-} from '../../../shared/pets/pet-window-types'
+import { PET_WINDOW_BOB_PX, type PetWindowPresentation } from '#shared/pets/pet-window-types'
 import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import { isWindowlessLaunch } from '../activation/foreground-activation-policy'
 import { desktopRendererHtmlPath } from '../desktop-bundle-paths'
@@ -30,7 +27,7 @@ const CRASH_WINDOW_MS = 60_000
 export type PetWindowOptions = {
   readAnchor: () => PetWindowAnchor | null
   saveAnchor: (anchor: PetWindowAnchor) => void
-  /** The page keeps failing; the caller should put the pet back inside OrcaVIP. */
+  /** The page keeps failing; the caller should put the pet back inside Orca. */
   onUnusable: () => void
 }
 
@@ -139,7 +136,7 @@ export class PetWindow {
   private create(): void {
     const mac = process.platform === 'darwin'
     const window = new BaseWindow({
-      title: 'OrcaVIP Pet',
+      title: 'Orca Pet',
       width: 1,
       height: 1,
       show: false,
@@ -161,7 +158,7 @@ export class PetWindow {
     })
     window.setAlwaysOnTop(true, 'floating')
     if (mac) {
-      // Why skipTransformProcessType: the default turns OrcaVIP into a Dock-less accessory app.
+      // Why skipTransformProcessType: the default turns Orca into a Dock-less accessory app.
       window.setVisibleOnAllWorkspaces(true, {
         visibleOnFullScreen: true,
         skipTransformProcessType: true

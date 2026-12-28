@@ -1,9 +1,9 @@
 import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
-import { expandWindowsEnvironmentVariables } from '../../../../shared/shell/launch/windows-environment-expansion'
-import { getChromeExtensionOrigin } from '../../../../shared/browser/extensions/browser-extension-url'
-import { parseJsonWithoutByteOrderMark } from '../../../../shared/text/byte-order-mark'
+import { expandWindowsEnvironmentVariables } from '#shared/shell/launch/windows-environment-expansion'
+import { getChromeExtensionOrigin } from '#shared/browser/extensions/browser-extension-url'
+import { parseJsonWithoutByteOrderMark } from '#shared/text/byte-order-mark'
 import {
   loadWindowsNativeRegistry,
   WINDOWS_REG_EXPAND_SZ,
@@ -110,7 +110,7 @@ export type NativeHostResolution =
 /**
  * Finds the host the extension may start. Unlike Chrome, which reads a single location per level,
  * a broken, stale or forbidding manifest in one browser's folder falls through to the next: apps
- * write one per browser they know and OrcaVIP reads several. Forbidden wins over not found.
+ * write one per browser they know and Orca reads several. Forbidden wins over not found.
  */
 export async function resolveNativeMessagingHost(
   name: string,

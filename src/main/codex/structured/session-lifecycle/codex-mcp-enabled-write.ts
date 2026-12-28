@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { observeAgentStateFile } from '../../configuration/codex-path-observation'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import { observeCodexSettingsBaseline } from '../../configuration/settings/config-settings-baseline'
@@ -36,7 +36,7 @@ export function codexMirrorSourceDeclaring(codexHome: string, server: string): s
   }
   const config = observeAgentStateFile(join(source, 'config.toml'))
   if (baseline.kind === 'indeterminate' || config.kind === 'indeterminate') {
-    throw new Error("OrcaVIP couldn't read your Codex settings. Try again.")
+    throw new Error("Orca couldn't read your Codex settings. Try again.")
   }
   if (config.kind === 'absent') {
     return null

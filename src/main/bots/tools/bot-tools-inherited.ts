@@ -1,5 +1,5 @@
 // Inherited MCP tools from the bot owner's agent config, and the names an own tool cannot take.
-import type { BotInheritedTool } from '../../../shared/bot-tools'
+import type { BotInheritedTool } from '#shared/bot-tools'
 import { acpLaunchSpecFor } from '../../agent-acp/acp-launch-registry'
 import { agentOwnMcpConfig } from '../../mcp-servers/agent-own-mcp-server-names'
 import { readClaudeOwnerTools } from './bot-tools-claude'
@@ -39,7 +39,7 @@ export async function ownerServers(
   const inherited = enabledUserServers(effective)
   const taken = new Set<string>()
   for (const [name, state] of effective) {
-    // Active entries (user or OrcaVIP bridge) and name-list disables collide with a same-named own tool.
+    // Active entries (user or Orca bridge) and name-list disables collide with a same-named own tool.
     if (!state.disabled || state.listedOff) {
       taken.add(name)
     }

@@ -30,7 +30,7 @@ const SCOPE_OPTIONS: { value: ClaudeUsageScope; label: string }[] = [
   {
     value: 'orca',
     get label() {
-      return translate('auto.components.stats.ClaudeUsagePane.4f8368c272', 'OrcaVIP worktrees only')
+      return translate('auto.components.stats.ClaudeUsagePane.4f8368c272', 'Orca worktrees only')
     }
   },
   {
@@ -88,6 +88,10 @@ export function ClaudeUsagePane(): React.JSX.Element {
     'Enable Claude usage analytics'
   )
 
+  if (scanState === null && !failureMessage) {
+    return <ClaudeUsageLoadingState title={title} />
+  }
+
   if (!scanState?.enabled) {
     return (
       <UsageTrackingPaneShell
@@ -111,7 +115,7 @@ export function ClaudeUsagePane(): React.JSX.Element {
     !summary &&
     (scanState.isScanning || scanState.lastScanCompletedAt === null)
   ) {
-    return <ClaudeUsageLoadingState />
+    return <ClaudeUsageLoadingState title={title} />
   }
 
   const hasAnyData = summary?.hasAnyClaudeData ?? scanState.hasAnyClaudeData

@@ -1,7 +1,7 @@
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
 
 const firstSeenSchema = lazyZodSchema(() =>
@@ -12,7 +12,7 @@ const firstSeenSchema = lazyZodSchema(() =>
 )
 
 /**
- * When this OrcaVIP first saw each plugin's newest catalog release. Why local: catalogs carry no
+ * When this Orca first saw each plugin's newest catalog release. Why local: catalogs carry no
  * listed-at time, and the auto-update hold-back must survive restarts so takedowns get time to land.
  */
 export class PluginReleaseFirstSeenStore {

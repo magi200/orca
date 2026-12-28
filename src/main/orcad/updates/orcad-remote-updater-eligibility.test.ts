@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { orcadPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+import { orcadPendingActivationPath } from '#shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { writePendingOrcadActivationIntent } from './orcad-remote-updater-eligibility'
 import { resetRemoteServerUpdaterForTests } from '../../runtime/hosts/management/remote-server-updater'
 
@@ -46,7 +46,7 @@ describe('writePendingOrcadActivationIntent', () => {
 
     await expect(writing).rejects.toThrow(/stopping/)
     expect(existsSync(orcadPendingActivationPath(data))).toBe(false)
-    await expect(readdir(join(data, '.orcavip-remote'))).resolves.toEqual([])
+    await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
   })
 
   it('withdraws the request when the stop lands after the publish check has answered', async () => {
@@ -67,6 +67,6 @@ describe('writePendingOrcadActivationIntent', () => {
 
     await expect(writePendingOrcadActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
 
-    await expect(readdir(join(data, '.orcavip-remote'))).resolves.toEqual([])
+    await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
   })
 })

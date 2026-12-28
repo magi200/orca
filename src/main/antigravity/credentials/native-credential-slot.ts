@@ -11,7 +11,7 @@ import {
   type AntigravityNativeCredential
 } from './native-credential-codec'
 import { ANTIGRAVITY_CREDENTIAL_CONFLICT, markPublishedError } from './native-file-credential-stage'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 
 export type AntigravityCredentialSlot = 'legacy' | 'unified'
 export type AntigravityActiveSlot = AntigravityCredentialSlot | 'unreadable'
@@ -210,7 +210,7 @@ export async function writeSlottedAntigravityCredential(input: {
   }
   const source = await input.activeSlot()
   if (source === 'unreadable') {
-    throw new Error('OrcaVIP cannot tell which Antigravity login agy uses; refresh before retrying.')
+    throw new Error('Orca cannot tell which Antigravity login agy uses; refresh before retrying.')
   }
   if (source === target) {
     await input.writeSameSlot(target, contents, expected, input.beforeWrite)

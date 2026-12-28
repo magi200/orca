@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
-import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
+import { E2EE_KEYPAIR_FILENAME } from '#shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
+import { removeTempDirs } from '#shared/testing/remove-temp-dirs.test-support'
 import { readWslAccountFacts, WSL_ACCOUNT_FACTS_COMMAND } from '../orcad/wsl-orcad-account-facts'
 import { wslAccountKeysCommand } from './wsl-host-account-migration'
 import { orcadPublicKeyCommand } from './wsl-host-ssh-orcad-conflict'
@@ -25,8 +25,8 @@ describe.skipIf(process.platform === 'win32')('reading an orcad key file in the 
   function home(contents: string): string {
     const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-key-'))
     dirs.push(dir)
-    mkdirSync(join(dir, '.orcavip'))
-    writeFileSync(join(dir, '.orcavip', E2EE_KEYPAIR_FILENAME), contents)
+    mkdirSync(join(dir, '.orca'))
+    writeFileSync(join(dir, '.orca', E2EE_KEYPAIR_FILENAME), contents)
     return dir
   }
 

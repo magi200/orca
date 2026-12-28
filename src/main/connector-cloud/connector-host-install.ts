@@ -1,4 +1,5 @@
 // The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+import type { LocalMessageTriggers } from '../local-connectors/message-triggers'
 import { BotAvatarSync } from './bot-avatar-sync'
 import { refreshLinearLoginsIfPresent } from './connector-linear-refresh'
 import { withBotsCloudClient } from './bots-cloud-client'
@@ -60,7 +61,7 @@ export type ConnectorHost = {
 
 /**
  * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without OrcaVIP Cloud auth config, so a later sign-in needs no reinstall.
+ * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
  */
 export function installConnectorHost({
   runtime,
@@ -89,7 +90,7 @@ export function installConnectorHost({
   const botFolder = (botId: string): string | null => {
     const bot = store.getBots().find((entry) => entry.id === botId)
     const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orcavip/bots; a remote path is never written as a local one.
+    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
     return folder && !folder.connectionId ? folder.folderPath : null
   }
   const webhooks = new WebhookHostService({
@@ -139,7 +140,7 @@ export function installConnectorHost({
     })
   )
   const stops: (() => void)[] = []
-  // Only a host with OrcaVIP Cloud makes webhooks, as it alone hosts the connector.
+  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
   const connector = runtime.getConnectorCloud()
   const phoneAccess = createPhoneAccountAccess(runtime, kind, authConfig, userDataPath, account)
   runtime.phoneAccess = phoneAccess
@@ -198,7 +199,7 @@ export function installConnectorHost({
       }
     })
   )
-  // A team turning bots on or off, OrcaVIP Cloud answering again, or a sign-in: each is a real step for the
+  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
   stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {
@@ -245,6 +246,10 @@ export function installConnectorHost({
     installLocalThreadMute('telegram', null)
     installLocalThreadMute('lark', null)
   })
+  const messageTriggers: LocalMessageTriggers = {
+    automations: () => store.listAutomations(),
+    run: (automationId, event, gate) => runtime.runAutomationForEvent(automationId, event, gate)
+  }
   const telegramInstall = installTelegramHost({
     deps: {
       userDataPath,
@@ -252,6 +257,7 @@ export function installConnectorHost({
       seam: () => runtime.getExternalConversationSeam(),
       host: () => runtimeConversationHost(runtime),
       updateBot: (id, updater) => runtime.bots.update(id, updater),
+      messageTriggers,
       onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] })
     },
     onInstance: (service) => {
@@ -269,6 +275,7 @@ export function installConnectorHost({
       getBots: () => store.getBots(),
       seam: () => runtime.getExternalConversationSeam(),
       host: () => runtimeConversationHost(runtime),
+      messageTriggers,
       onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] }),
       onOwnerPaired: async (botId, appId, ownerOpenId, metadata) => {
         await runtime.bots

@@ -12,7 +12,10 @@ import type {
   StructuredAgentSessionProviderChild,
   StructuredAgentSessionHostSession
 } from '../host/structured-agent-session-host-types'
-import type { StructuredAgentSessionDeliveryLoopDeps } from './structured-agent-session-delivery-loop-deps'
+import {
+  structuredAgentSessionPermissionRequiresAcquisition,
+  type StructuredAgentSessionDeliveryLoopDeps
+} from './structured-agent-session-delivery-loop-deps'
 import { StructuredAgentSessionInputNotAdmitted } from './structured-agent-session-input-admission'
 import { structuredAgentSessionStartFailure } from '../startup/structured-agent-session-failure-text'
 import { isBoundProviderChildExitedError } from '../startup/structured-agent-session-acquire-aborts'
@@ -84,7 +87,7 @@ export function settlePublishedRestartSelection(
   }
 }
 
-/** Readiness refused this send before handover; its rejection is final. One refused while OrcaVIP
+/** Readiness refused this send before handover; its rejection is final. One refused while Orca
  *  quits stays pending instead: the next open holds it for the person. A refusal over the account
  *  stays final even then, since a held send no longer knows which account it was for. */
 export async function rejectUnreadyInput(
@@ -158,6 +161,20 @@ export async function assertStructuredAgentSessionInputReady(input: {
   const { deps, sessionId, session, binding, next, disposed, signal } = input
   const work = await deps.currentWork(sessionId)
   if (next.liveTurnId !== undefined && work?.activeTurnId() !== next.liveTurnId) {
+    refuseLiveInput()
+  }
+  const immediateMode = deps.immediatePermission?.(sessionId)
+  if (
+    immediateMode &&
+    (next.liveTurnId !== undefined
+      ? deps.adapter.permissionModeRequiresAcquisition?.(sessionId, immediateMode) === true
+      : structuredAgentSessionPermissionRequiresAcquisition(
+          deps.adapter,
+          sessionId,
+          binding.permissionMode,
+          immediateMode
+        ) && deps.adapter.permissionReplacementUnverifiable?.(sessionId) === true)
+  ) {
     refuseLiveInput()
   }
   const waits = await structuredAutomaticMailWaits(session.journal, next, work)

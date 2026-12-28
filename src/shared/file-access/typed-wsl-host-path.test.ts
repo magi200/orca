@@ -11,13 +11,16 @@ it.each([
   ['"\\\\wsl.localhost\\Ubuntu\\home\\d\\my wt"', '/home/d/my wt'],
   ['\\\\wsl$\\Ubuntu\\mnt\\c\\wt', '/mnt/c/wt'],
   [' \\\\wsl.localhost\\Ubuntu\\home\\d ', '/home/d'],
+  ['"//wsl.localhost/Ubuntu/home/d"', '/home/d'],
+  [' //wsl.localhost/Ubuntu/home/d ', '/home/d'],
+  ['"//wsl$/Ubuntu/home/d"', '/home/d'],
   [' wt', ' wt'],
   ['/mnt/c/wt', '/mnt/c/wt'],
   ['~/wt', '~/wt'],
   ['C:', 'C:'],
   ['"/home/d/wt"', '"/home/d/wt"'],
   ['/home/d/a\\b', '/home/d/a\\b'],
-  ['.orcavip/worktrees', '.orcavip/worktrees'],
+  ['.orca/worktrees', '.orca/worktrees'],
   ['"quoted"', '"quoted"'],
   ['', '']
 ])('reads %s for a WSL host as %s', (typed, path) => {
@@ -26,6 +29,7 @@ it.each([
 
 it.each([
   ['\\\\wsl.localhost\\Ubuntu-22.04\\home\\d', { kind: 'other-distro', distro: 'Ubuntu-22.04' }],
+  ['"//wsl.localhost/Ubuntu-22.04/home/d"', { kind: 'other-distro', distro: 'Ubuntu-22.04' }],
   ['"C:\\wt"', { kind: 'windows-drive' }],
   ['\\\\nas\\share', { kind: 'not-wsl' }],
   ['\\\\wsl.localhost\\Ubuntu\\home\\..\\d', { kind: 'not-wsl' }]

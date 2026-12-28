@@ -9,6 +9,7 @@ import { IMessageIcon } from '../icons/IMessageIcon'
 import { LarkIcon } from '../icons/LarkIcon'
 import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
+import { TeamsIcon } from '../icons/TeamsIcon'
 import { TelegramIcon } from '../icons/TelegramIcon'
 import { connectorAskerTagView } from '../../../../shared/connectors/connector-message-asker-view'
 import type { ConnectorMessageAsker } from '../../../../shared/connector-message-asker'
@@ -21,19 +22,20 @@ export const CONNECTOR_SOURCE_ICONS: Record<
   github: GitHubIcon,
   linear: LinearIcon,
   discord: DiscordIcon,
+  teams: TeamsIcon,
   telegram: TelegramIcon,
   lark: LarkIcon,
   imessage: IMessageIcon
 }
 
-/** "Sam Lee · Slack" over a message OrcaVIP delivered from a connector; opens where it was written. */
+/** "Sam Lee · Slack" over a message Orca delivered from a connector; opens where it was written. */
 export function NativeChatConnectorAskerTag({
   asker,
   postedFrom,
   nameless = false
 }: {
   asker: ConnectorMessageAsker
-  /** Typed in OrcaVIP and posted to this place ("#eng thread"), which the tooltip says. */
+  /** Typed in Orca and posted to this place ("#eng thread"), which the tooltip says. */
   postedFrom?: string
   /** Only the place: a sender tag beside it already names who typed it. */
   nameless?: boolean
@@ -42,7 +44,7 @@ export function NativeChatConnectorAskerTag({
   const view = connectorAskerTagView(asker, t)
   const { own, name, place, open } = view
   const label = postedFrom
-    ? t('components.native-chat.slackMirror.postedFrom', 'Posted to {{place}} from OrcaVIP', {
+    ? t('components.native-chat.slackMirror.postedFrom', 'Posted to {{place}} from Orca', {
         place: postedFrom
       })
     : view.label

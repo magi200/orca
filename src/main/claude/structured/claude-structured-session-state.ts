@@ -131,7 +131,7 @@ export type ClaudeSession = ClaudeHeldSendState & {
   confirmedOptions: Set<string>
   /** Inputs carried by launch or accepted controls, independent of provider reports. */
   appliedInputOptions: Map<string, string>
-  /** What OrcaVIP put on this process's command line, and the mode it opened in; this process only. */
+  /** What Orca put on this process's command line, and the mode it opened in; this process only. */
   launchIntent?: { permissionMode?: string; model?: string }
   /** The chat was saved in Plan when this process was acquired. */
   savedPlan?: boolean
@@ -168,6 +168,8 @@ export type ClaudeSession = ClaudeHeldSendState & {
   fastModeAtStart: boolean
   /** Read-only look-around sessions never toggle background compaction. */
   readOnly?: boolean
+  /** Set on a run that saves no transcript, so its tokens still count. */
+  recordUsage?: (message: Record<string, unknown> | null) => void
   /** Last `precomputeCompactionEnabled` value applied to this process, when known. */
   backgroundCompactionApplied?: boolean
   /** True when user/project/policy Claude settings explicitly disabled precompute compaction. */
@@ -379,7 +381,7 @@ export type ClaudeAcquireCallbacks = {
     event: ClaudeStructuredSessionEvent
   ) => void
   handleExit: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
-  /** The root exited during a close OrcaVIP began: finishes that close for this exact child. */
+  /** The root exited during a close Orca began: finishes that close for this exact child. */
   finishClose: (sessionId: string, attempt: ClaudeAcquisitionAttempt) => void
   trackBackgroundWrite?: (write: Promise<void>) => void
   settleExit: (sessionId: string, exit: ClaudeSessionExit) => Promise<void>

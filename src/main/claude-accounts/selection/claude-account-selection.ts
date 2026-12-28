@@ -4,6 +4,7 @@ import type {
   ClaudeRateLimitAccountsState
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { defaultProviderAccountOrder } from '#shared/agent-accounts/provider-account-order'
 import {
   normalizeManagedAccountDisplayName,
   withManagedAccountDisplayName
@@ -39,7 +40,7 @@ import {
 } from './observed-claude-managed-login'
 
 export const CLAUDE_ACCOUNT_FOLDER_IN_USE_MESSAGE =
-  "OrcaVIP couldn't delete this Claude account's folder. Quit any Claude running in this account, then remove it again."
+  "Orca couldn't delete this Claude account's folder. Quit any Claude running in this account, then remove it again."
 
 export type ClaudeAccountSettings = Pick<
   GlobalSettings,
@@ -93,8 +94,8 @@ export class ClaudeAccountSelection {
     }
     const settings = this.store.getSettings()
     const selection = normalizeClaudeRuntimeSelection(settings)
-    const accounts = settings.claudeManagedAccounts
-      .map((account): ClaudeManagedAccountSummary => {
+    const accounts = defaultProviderAccountOrder(
+      settings.claudeManagedAccounts.map((account): ClaudeManagedAccountSummary => {
         try {
           return this.summarize(account, mode)
         } catch (error) {
@@ -102,7 +103,7 @@ export class ClaudeAccountSelection {
           return { ...this.savedSummary(account), needsSignIn: true }
         }
       })
-      .sort((a, b) => b.updatedAt - a.updatedAt)
+    )
     const { router } = this.runtimeAuth
     const userConfigDir = router.userConfigDir()
     const observed =

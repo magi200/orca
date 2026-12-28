@@ -10,18 +10,17 @@ import { isExplicitWorkspaceNameInput, resolveSmartGitHubCreateNames } from '../
 export function useQuickSubmitSourcePreparation(
   groups: Pick<
     ComposerGroups,
-    'sourceContextState' | 'workspaceIdentityState' | 'asyncComposerState' | 'derivedComposerState'
+    | 'sourceContextState'
+    | 'workspaceIdentityState'
+    | 'disabledTuiAgents'
+    | 'asyncComposerState'
+    | 'derivedComposerState'
   >
 ) {
   const { linkedWorkItem, name } = groups.sourceContextState
-  const {
-    baseBranch,
-    branchNameOverride,
-    compareBaseRef,
-    disabledTuiAgents,
-    linkedGitLabMR,
-    pushTarget
-  } = groups.workspaceIdentityState
+  const { baseBranch, branchNameOverride, compareBaseRef, linkedGitLabMR, pushTarget } =
+    groups.workspaceIdentityState
+  const { disabledTuiAgents } = groups
   const { lastAutoNameRef } = groups.asyncComposerState
   const { effectiveLinkedPR, fallbackCreatureName, parsedLinkedIssueNumber } =
     groups.derivedComposerState
@@ -83,7 +82,7 @@ export function useQuickSubmitSourcePreparation(
         return null
       }
 
-      // Retire only OrcaVIP-generated names, not user-entered creature words; linked-item seeds require identity checks absent from mobile’s blank-name path. Keep both submit policies aligned.
+      // Retire only Orca-generated names, not user-entered creature words; linked-item seeds require identity checks absent from mobile’s blank-name path. Keep both submit policies aligned.
       const nameWasGenerated = !name.trim() && workspaceName === fallbackCreatureName
 
       const smartSubmitBaseBranch =

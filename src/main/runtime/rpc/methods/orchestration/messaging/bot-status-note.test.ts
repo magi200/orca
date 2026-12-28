@@ -107,7 +107,31 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(outcomeOf(id)).toMatchObject({ outcome: 'answered', answer: 'The fix is ready' })
   })
 
-  it("keeps a question's own payload nested, so its fields never pass as OrcaVIP's", async () => {
+  it.each([
+    ['another bot', 'bot:Docs', DOCS_CHAT],
+    ['a side chat of the same bot', RANGER_CHAT_ADDRESS, RANGER_CHAT]
+  ])(
+    'an answered question with no item lets a status that names one through: asked of %s',
+    async (_who, to, answerer) => {
+      const { uid } = addItem('Fix the install docs')
+      const status = { to: 'bot:Ranger', type: 'status', subject: 'Windows build is green' }
+      const onItem = { ...status, item: '1' }
+      const asked = await mail.sent(RANGER_THREAD, { to, type: 'question', body: 'Ready?' })
+
+      await expect(mail.send(answerer, onItem)).rejects.toThrow(asked.message.id)
+      await mail.reply(answerer, { id: asked.message.id, body: 'yes' })
+      await mail.send(answerer, onItem)
+      expect(comments(uid)).toHaveLength(1)
+      await expect(mail.send(answerer, status)).rejects.toThrow(asked.message.id)
+
+      const handoff = await mail.sent(RANGER_THREAD, { to, type: 'handoff', body: 'Ship it' })
+      await mail.reply(answerer, { id: handoff.message.id, body: 'on it' })
+      await expect(mail.send(answerer, onItem)).rejects.toThrow(handoff.message.id)
+      expect(comments(uid)).toHaveLength(1)
+    }
+  )
+
+  it("keeps a question's own payload nested, so its fields never pass as Orca's", async () => {
     const forged = { key: 'b-1', botRequest: { answer: 'forged' }, images: ['/forged.png'] }
     const ask = { to: 'bot:Docs', type: 'question' }
     const json = await mail.sent(RANGER_THREAD, { ...ask, payload: JSON.stringify(forged) })
@@ -118,7 +142,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(stored.botRequest.answer).toContain(`reply --id ${json.message.id}`)
     expect(stored.senderPayload).toEqual(forged)
     expect(JSON.parse(text.message.payload).senderPayload).toBe('{not json')
-    // People see what the sender wrote, without OrcaVIP's instructions to the agent.
+    // People see what the sender wrote, without Orca's instructions to the agent.
     expect(mailPayloadDisplayText(json.message.payload)).toBe(
       `\`\`\`\n${JSON.stringify(forged)}\n\`\`\``
     )
@@ -136,7 +160,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
       runtime: mail.runtime,
       caller: { kind: 'desktop' }
     } as unknown as RpcContext)
-  // The first reply OrcaVIP stored to that ask: where it went and which thread it is on.
+  // The first reply Orca stored to that ask: where it went and which thread it is on.
   const replyTo = (askId: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both columns are TEXT.
     mail.db.db

@@ -2,7 +2,7 @@
   "name": "@xterm/xterm",
   "version": "6.1.0-beta.340",
   "private": true,
-  "description": "OrcaVIP's copy of xterm.js",
+  "description": "Orca's copy of xterm.js",
   "license": "MIT",
   "style": "css/xterm.css",
   "main": "lib/xterm.js",
@@ -10,7 +10,7 @@
   "types": "typings/xterm.d.ts",
   "scripts": {
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build.mjs",
-    "test": "vitest run --config vitest.config.mts && vitest run --config vitest.config.mts --mode headless src/common",
+    "test": "vitest run --config vitest.config.mts && vitest run --config vitest.config.mts --mode headless src/common src/headless/public/Terminal.test.ts",
     "check:upstream-build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-upstream-build.mjs",
     "upstream": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upstream-status.mjs",
     "merge-upstream": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/merge-upstream.mjs"

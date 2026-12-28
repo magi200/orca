@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_FALLBACK_SLASH_COMMANDS } from '../../native-chat/input/commands/antigravity-slash-command-descriptions'
 import { getTextDrivenNativeChatCommands } from '../../native-chat/input/commands/native-chat-agent-profiles'
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import {
@@ -24,7 +25,7 @@ const STRUCTURED_AGENT_SESSION_NEW_COMMAND: SlashCommandSuggestion = {
   orcaOwned: true
 }
 
-/** OrcaVIP's MCP panel, offered where the host manages this agent's servers. */
+/** Orca's MCP panel, offered where the host manages this agent's servers. */
 export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   name: 'mcp',
   description: 'Manage MCP servers',
@@ -105,7 +106,14 @@ export function structuredSessionSlashCommands(
     )
   ]
   if (reported === undefined) {
-    return hostOwned
+    if (menuAgent !== 'antigravity') {
+      return hostOwned
+    }
+    const offered = new Set(hostOwned.map(({ name }) => name))
+    return [
+      ...hostOwned,
+      ...ANTIGRAVITY_FALLBACK_SLASH_COMMANDS.filter(({ name }) => !offered.has(name))
+    ]
   }
   const offered = new Set(hostOwned.map(({ name }) => name))
   return [

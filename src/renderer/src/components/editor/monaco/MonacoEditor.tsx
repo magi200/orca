@@ -304,6 +304,7 @@ export default function MonacoEditor({
       target.line,
       target.column,
       revealMatchLength ?? 0,
+      reveal?.diskMatch,
       () => {
         reveal?.onApplied?.()
         // Why: a newer request may arrive during the editor-owned reveal frames.
@@ -393,7 +394,7 @@ export default function MonacoEditor({
         key={modelUri}
         height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
         language={language}
-        // Use defaultValue because OrcaVIP owns later content sync; controlled values would duplicate setValue.
+        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
         defaultValue={content}
         theme={monacoTheme}
         loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
@@ -401,7 +402,7 @@ export default function MonacoEditor({
         options={editorOptions}
         // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
         path={modelUri}
-        // OrcaVIP owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
         saveViewState={false}
         keepCurrentModel
       />

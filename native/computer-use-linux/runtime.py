@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""OrcaVIP Linux computer-use bridge.
+"""Orca Linux computer-use bridge.
 
-The Node sidecar owns OrcaVIP's public API. This process is intentionally a small
+The Node sidecar owns Orca's public API. This process is intentionally a small
 AT-SPI adapter: read one JSON operation file, execute it in the user's desktop
 session, and print one JSON response.
 """
@@ -1537,7 +1537,7 @@ def make_snapshot(query, screenshot_request, window_id=None, window_index=None, 
     window_title = name_of(window)
     screenshot = capture_png(bounds, screenshot_request, app, window) if screenshot_request is not None else None
     if screenshot_request is not None and bounds is None and placement.window_coords:
-        screenshot = screenshot_failure("GTK 4 screenshot skipped: OrcaVIP can't tell where this window sits on screen; "
+        screenshot = screenshot_failure("GTK 4 screenshot skipped: Orca can't tell where this window sits on screen; "
                                         "use --no-screenshot and trust the tree")
     geometry = BudgetedReader(GEOMETRY_BUDGET_SECONDS)
     for item in records:
@@ -1761,7 +1761,7 @@ def activate_focused_entry(app, window):
 
 def screen_point(placed, saved_element=None, x=None, y=None, node=None):
     if placed.window_coords and placed.origin is None:
-        raise RuntimeError("unsupported capability: OrcaVIP can't tell where this GTK 4 window sits on screen, so "
+        raise RuntimeError("unsupported capability: Orca can't tell where this GTK 4 window sits on screen, so "
                            "pointer input would miss; nothing was sent. Use an element's accessibility action or set-value")
     window_rect = placed.screen(placed.window)
     rect = placed.screen(node) if node is not None else None
@@ -2173,6 +2173,22 @@ def key_name(raw):
     return aliases.get(trimmed.lower(), trimmed)
 
 
+def is_known_keysym(keysym):
+    # GDK 3 answers VoidSymbol, not 0, for an unknown name.
+    return keysym not in (0, 0xFFFFFF)
+
+
+def xdotool_knows_key(name):
+    try:
+        x = ctypes.CDLL("libX11.so.6")
+    except OSError:
+        # Why: xdotool may ship its own libX11, so a missing one says nothing about the key.
+        return True
+    x.XStringToKeysym.restype = ctypes.c_ulong
+    x.XStringToKeysym.argtypes = [ctypes.c_char_p]
+    return is_known_keysym(x.XStringToKeysym(name.encode("utf-8")))
+
+
 # Why: xdotool resolves a key through XStringToKeysym, which knows "comma" and not ","; an unknown name is
 # dropped, so ctrl+, pressed only Ctrl.
 X11_PUNCTUATION_KEYSYMS = {
@@ -2231,14 +2247,19 @@ def press_key(raw, window=None):
         return
     if Gdk is None:
         raise RuntimeError("GDK is required for non-character key synthesis")
+    keyval = Gdk.keyval_from_name(name)
+    if not is_known_keysym(keyval):
+        raise RuntimeError(f"unsupported key '{raw}'")
     require_idle_keyboard()
-    Atspi.generate_keyboard_event(Gdk.keyval_from_name(name), None, Atspi.KeySynthType.SYM)
+    Atspi.generate_keyboard_event(keyval, None, Atspi.KeySynthType.SYM)
 
 
 def hotkey(raw, window=None):
     key_spec, has_modifiers, key_part = parse_hotkey_spec(raw)
     xdotool = shutil.which("xdotool")
     if xdotool:
+        if not xdotool_knows_key(key_spec.rsplit("+", 1)[-1]):
+            raise RuntimeError(f"unsupported key '{raw}'")
         require_idle_keyboard()
         subprocess.run([xdotool, "key", key_spec], check=True)
         return

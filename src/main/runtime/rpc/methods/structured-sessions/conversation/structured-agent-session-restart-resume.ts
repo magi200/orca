@@ -95,7 +95,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
         params.sessionIds,
         structuredCallerFor(ctx).callerKey,
         structuredAgentsReadBy(ctx, host.reads.knownAgentIds()),
-        (sessionIds) => ctx.runtime.projectVisibleStructuredAgentSessionTabs(sessionIds)
+        (sessionIds) => ctx.runtime.parts.chats.projectVisibleStructuredAgentSessionTabs(sessionIds)
       )
     }
   }),
@@ -108,7 +108,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartLaunchSettledParams,
     handler: async (params, ctx) => {
-      const launch = ctx.runtime.structuredAgentSessionLaunchContinuation
+      const launch = ctx.runtime.parts.chats.structuredAgentSessionLaunchContinuation
       const caller = structuredCallerFor(ctx).callerKey
       if (params.until === 'taken') {
         const taken = await (ctx.caller?.kind === 'paired-device'
@@ -155,7 +155,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.continueInterrupted',
     permission: 'workspace',
     share: 'not-shared',
-    // Continue a turn OrcaVIP's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
+    // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ContinueInterruptedParams,
     handler: async (params, ctx) => {

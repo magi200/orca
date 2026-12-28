@@ -1,4 +1,4 @@
-import type { RuntimeTerminalSend } from '#shared/terminal/runtime/runtime-terminal-send-contract'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { readReachableCliStatus } from '../runtime/status/reachable-cli-status'
 import { TERMINAL_PROMPT_DELIVERY_RUNTIME_CAPABILITY } from '#shared/terminal/runtime-policy/terminal-runtime-capabilities'
 import type { CommandHandler } from '../dispatch/dispatch'
@@ -9,8 +9,6 @@ import { readRetryRequestFlag } from '../orchestration/recovery/retry-request-fl
 import { RuntimeClientError } from '../runtime/connection/types'
 import { attachUnverifiedTerminalPromptRecovery } from '../runtime/connection/terminal-prompt-mutation-recovery'
 import { getTerminalHandle } from './terminal-selector'
-
-type TerminalSendResult = { send: RuntimeTerminalSend; warnings?: string[] }
 
 export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, json }) => {
   // An empty --text must fail: it would drop to a bare Enter and submit whatever the terminal holds.
@@ -37,7 +35,7 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
     if (!status.result.runtime.reachable) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        'OrcaVIP could not verify prompt-delivery support, so no input was sent. Wait for the execution host to become reachable and retry.'
+        'Orca could not verify prompt-delivery support, so no input was sent. Wait for the execution host to become reachable and retry.'
       )
     }
     promptDeliverySupported =
@@ -48,13 +46,13 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
   if (retryRequest && !promptDeliverySupported) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot honor --retry-request and never recorded this request ID. This attempt sent no input, but an earlier prompt may have been delivered; inspect the terminal and do not resend unless you independently prove it was not delivered, because updating the host cannot make this specific retry idempotent.'
+      'This Orca host cannot honor --retry-request and never recorded this request ID. This attempt sent no input, but an earlier prompt may have been delivered; inspect the terminal and do not resend unless you independently prove it was not delivered, because updating the host cannot make this specific retry idempotent.'
     )
   }
   if (waitSubmitMs && !promptDeliverySupported) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host does not support --wait-submit. No input was sent; update OrcaVIP on the execution host, or omit only --wait-submit for a legacy prompt whose delivery cannot be observed or retried safely.'
+      'This Orca host does not support --wait-submit. No input was sent; update Orca on the execution host, or omit only --wait-submit for a legacy prompt whose delivery cannot be observed or retried safely.'
     )
   }
   const params = {
@@ -68,7 +66,7 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
           ...(waitSubmitMs ? { waitSubmitMs } : {})
         }
       : {}),
-    client: { id: 'orca-cli', type: 'desktop' }
+    client: { id: 'orca-cli', type: 'desktop' as const }
   }
   const options = promptDeliverySupported
     ? {
@@ -80,15 +78,15 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
       ? { legacyTerminalPrompt: true as const }
       : undefined
   const result = options
-    ? await client.call<TerminalSendResult>('terminal.send', params, options)
-    : await client.call<TerminalSendResult>('terminal.send', params)
+    ? await client.call('terminal.send', params, options)
+    : await client.call('terminal.send', params)
   const missingPromptReceipt =
     promptCandidate && result.result.send.accepted && !result.result.send.prompt
   if (missingPromptReceipt && promptDeliverySupported) {
     throw attachUnverifiedTerminalPromptRecovery(
       new RuntimeClientError(
         'incompatible_runtime',
-        'The OrcaVIP host changed after prompt-delivery support was verified and accepted input without returning a durable prompt receipt.'
+        'The Orca host changed after prompt-delivery support was verified and accepted input without returning a durable prompt receipt.'
       )
     )
   }
@@ -104,7 +102,7 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
     }
   }
   const warnings = terminalSendWarnings(result.result.send)
-  printResult(
+  printResult<RpcResultByMethod['terminal.send'] & { warnings?: string[] }>(
     warnings.length > 0 ? { ...result, result: { ...result.result, warnings } } : result,
     json,
     formatTerminalSend

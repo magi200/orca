@@ -2,7 +2,7 @@ import type { z } from 'zod'
 import {
   LEGACY_JOURNAL_RETIREMENT_REASONS,
   legacyJournalDeleteFailureSchema
-} from '../../../../shared/telemetry/schemas/telemetry-legacy-journal-retirement-schema'
+} from '#shared/telemetry/schemas/telemetry-legacy-journal-retirement-schema'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../../sqlite/sqlite-read-failure'
 import type {
   LegacyJournalRetirementEvent,
@@ -94,7 +94,7 @@ export function legacyJournalDeleteFailure(
 /**
  * What a failed attempt reports, by kind only: an error's text can name paths or chats. A refusal
  * reports at once; anything else is tried again, and a check still waiting to settle (a compare,
- * an older OrcaVIP's writes) reads as pending.
+ * an older Orca's writes) reads as pending.
  */
 export function legacyProofFailureOutcome(
   error: unknown,

@@ -1,5 +1,5 @@
-import { BROWSER_AGENT_VIEWPORT_CHANNEL } from '../../../../../shared/browser/automation/browser-agent-activity-contract'
-import type { BrowserViewportOverride } from '../../../../../shared/browser/workspaces/browser-workspace-types'
+import { BROWSER_AGENT_VIEWPORT_CHANNEL } from '#shared/browser/automation/browser-agent-activity-contract'
+import type { BrowserViewportOverride } from '#shared/browser/workspaces/browser-workspace-types'
 import * as cdp from '../../../cdp/debugger/guest-cdp-metrics'
 import type { BrowserGuestLookup } from '../registration/browser-guest-directory'
 import {
@@ -45,7 +45,7 @@ export type HeldAgentViewport = {
   override: BrowserViewportOverride
   /** The guest's session when it was set; another session (SSH route, profile) is another page. */
   session: Electron.Session
-  /** `set device` keeps agent-browser's device user agent instead of OrcaVIP's. */
+  /** `set device` keeps agent-browser's device user agent instead of Orca's. */
   keepUserAgent: boolean
 }
 
@@ -95,7 +95,7 @@ export class BrowserViewportRecords {
     return this.transientPageIds.delete(browserPageId)
   }
 
-  /** OrcaVIP's own identity stands in once the device user agent went with its CDP session. */
+  /** Orca's own identity stands in once the device user agent went with its CDP session. */
   dropKeptUserAgent(browserPageId: string, held: HeldAgentViewport): void {
     this.agentViewportByPageId.set(browserPageId, { ...held, keepUserAgent: false })
   }

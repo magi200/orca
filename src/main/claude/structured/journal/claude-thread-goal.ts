@@ -3,15 +3,15 @@
 import type {
   AgentJournalItemBody,
   AgentJournalThreadGoal
-} from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
 import {
   claudeMessageIdentity,
   claudeRecord,
   claudeText,
   type ClaudeMessageEnvelope
 } from './claude-structured-item-translation'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { isRootClaudeFrame } from '../turns/claude-turn-opening'
 import { claudeGoalCheckInReason } from './claude-stop-hook-feedback'
 import type { ClaudeGoalBackgroundWork } from '../../background-tasks/claude-background-task-tracker'
@@ -79,7 +79,7 @@ function settledRowIdentity(sessionId: string, uuid: string): AgentJournalItemId
   return claudeMessageIdentity({ sessionId, uuid: `${uuid}${SETTLED_ROW_SUFFIX}` })
 }
 
-/** OrcaVIP's own completion row, which later reopens and completions revise in place. */
+/** Orca's own completion row, which later reopens and completions revise in place. */
 function isSettledRow(row: GoalRowRef | null): row is GoalRowRef {
   return row?.identity.provider === 'claude' && row.identity.uuid.endsWith(SETTLED_ROW_SUFFIX)
 }

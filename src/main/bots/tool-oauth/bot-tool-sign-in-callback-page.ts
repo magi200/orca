@@ -1,6 +1,6 @@
 // The page a bot tool's browser return ends on, once the host knows how the sign-in went.
-import type { BotToolSignInFailure } from '../../../shared/bot-tool-sign-in'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import type { BotToolSignInFailure } from '#shared/bot-tool-sign-in'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { orcaCallbackOutcome } from '../../orca-profiles/cloud-auth/profile-cloud-callback-page'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
@@ -15,10 +15,10 @@ function failedLine(failure: BotToolSignInFailure): string {
   if (failure === 'expired') {
     return translate(
       'bots.toolOauth.callback.expired',
-      'This sign-in expired. Start again in OrcaVIP.'
+      'This sign-in expired. Start again in Orca.'
     )
   }
-  return translate('auth.callback.returnAndTryAgain', 'Return to OrcaVIP and try again.')
+  return translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
 }
 
 /** The page's second part, after the exchange: "Signed in" only once the tokens are stored. */
@@ -35,7 +35,7 @@ export function botToolSignInOutcomePage(failure: BotToolSignInFailure | null): 
         heading: translate('bots.toolApp.signedIn', 'Signed in'),
         line: translate(
           'auth.callback.closeTabReturnOrca',
-          'You can close this tab and return to OrcaVIP.'
+          'You can close this tab and return to Orca.'
         )
       })
 }

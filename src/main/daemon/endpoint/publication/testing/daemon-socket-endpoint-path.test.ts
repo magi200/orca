@@ -3,7 +3,7 @@ import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { setAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { DaemonClient } from '../../../transport/client/daemon-client'
 import { checkDaemonHealthWithCoverage } from '../../../health/daemon-health'
 import { createOutOfProcessLauncher } from '../../../launch/daemon-out-of-process-launcher'
@@ -22,7 +22,7 @@ describe.skipIf(process.platform === 'win32')('relocated endpoint binds (#17840)
     try {
       rmdirSync(dirname(shortDaemonSocketDir(runtimeDir, uid)))
     } catch {
-      // Another OrcaVIP instance may still use the shared parent.
+      // Another Orca instance may still use the shared parent.
     }
   })
   it('never connects to a listener planted in a shared relocated dir', async () => {

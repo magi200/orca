@@ -2,11 +2,11 @@
 import type {
   OrcadMigrationCatalogState,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '#shared/orcad-migration/orcad-migration-manifest'
 import type {
   OrcadMigrationSourceCutover,
   OrcadMigrationSourceCutoverPhase
-} from '../../../../shared/orcad-migration/orcad-migration-source-cutover'
+} from '#shared/orcad-migration/orcad-migration-source-cutover'
 import { resolveDurableOrcadCatalogMutation } from './orcad-catalog-durable-mutation'
 import { ORCAD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/orcad-migration-request'
 import { orcadMigrationRequestFits } from '../catalog/orcad-migration-request-budget'
@@ -262,7 +262,7 @@ function committedRefusal(): OrcadMigrationAbortResult {
   return {
     outcome: 'refused',
     code: 'orcad_migration_committed_source_cannot_be_released',
-    reason: 'This host’s OrcaVIP server already holds this migration; it can only move forward.'
+    reason: 'This host’s Orca server already holds this migration; it can only move forward.'
   }
 }
 

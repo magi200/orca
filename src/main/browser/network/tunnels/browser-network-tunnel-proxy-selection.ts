@@ -4,9 +4,9 @@ import {
   normalizeProxyBypassRules,
   normalizeProxyUrl,
   type NetworkProxySettings
-} from '../../../../shared/network/network-proxy'
-import { matchesProxyBypassRules } from '../../../../shared/network/proxy-bypass-rules'
-import type { BrowserNetworkTunnelOpen } from '../../../../shared/browser/network/tunnels/browser-network-tunnel-protocol'
+} from '#shared/network/network-proxy'
+import { matchesProxyBypassRules } from '#shared/network/proxy-bypass-rules'
+import type { BrowserNetworkTunnelOpen } from '#shared/browser/network/tunnels/browser-network-tunnel-protocol'
 
 export type BrowserNetworkTunnelProxy =
   | { kind: 'direct' }
@@ -14,7 +14,7 @@ export type BrowserNetworkTunnelProxy =
   | { kind: 'socks5'; url: URL }
   | { kind: 'unsupported'; protocol: string }
 
-// Match browser sessions: prefer OrcaVIP settings over environment proxies, using their respective bypass lists.
+// Match browser sessions: prefer Orca settings over environment proxies, using their respective bypass lists.
 export function selectBrowserNetworkTunnelProxy(
   target: BrowserNetworkTunnelOpen,
   settings: NetworkProxySettings | null,

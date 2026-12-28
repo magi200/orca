@@ -90,7 +90,7 @@ export class SessionShellReadyBarrier {
       this.readyTimer = setTimeout(() => {
         this.onShellReadyTimeout()
       }, deps.shellReadyTimeoutMs ?? SHELL_READY_TIMEOUT_MS)
-      // Kiro's relay replaces the wrapped shell, so its inner shell never prints OrcaVIP's marker.
+      // Kiro's relay replaces the wrapped shell, so its inner shell never prints Orca's marker.
       this.kiroRelayPromptProbe = createShellPromptReadinessProbe({
         slavePath: deps.subprocess.slavePath,
         shellPath: deps.subprocess.shellPath,
@@ -128,6 +128,10 @@ export class SessionShellReadyBarrier {
   /** A startup command still waits for the shell; it may start an agent with no other event. */
   get hasQueuedInput(): boolean {
     return this.preReadyStdinQueue.length > 0
+  }
+
+  get hasHeldOutput(): boolean {
+    return this.promptMarks.hasHeldOutput
   }
 
   /** Queues `data` when the gate is closed; false means the caller must write it through. */

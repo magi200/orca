@@ -8,16 +8,16 @@ import { UNREADABLE_ANSWER } from '../../connector-cloud/connector-cloud-request
 import { SharedBotHeldSends } from './shared-bot-held-sends'
 import { SHARED_BOT_HOSTS_FILENAME, SharedBotHostStore } from './shared-bot-host-store'
 import { removeOldSharedBotHomes } from './shared-bot-home-cleanup'
-import { SHARED_HOSTS_HOLD_WHILE_AWAY } from '../../../shared/bots/shared-with-me/shared-bot-hosts'
-import { structuredAgentSessionMessageSendMutation } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { SHARED_HOSTS_HOLD_WHILE_AWAY } from '#shared/bots/shared-with-me/shared-bot-hosts'
+import { structuredAgentSessionMessageSendMutation } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { SharedBotHostEntry } from './shared-bot-host-store'
 import { ACCEPT_RETRY_MS, nextPairingStep, sendsHeld, type MineShare } from './shared-bot-pairing'
-import { withoutRefusedCredential } from '../../../shared/remote-runtime/relay/client/shared-host-relay-link'
+import { withoutRefusedCredential } from '#shared/remote-runtime/relay/client/shared-host-relay-link'
 import type { SharedBotsCloud } from './shared-bots-cloud'
 import type {
   ConnectorShareAcceptRequest,
   ConnectorShareHoldRequest
-} from '../../../shared/connector-share-contract'
+} from '#shared/connector-share-contract'
 
 // Held sends are off while SHARED_HOSTS_HOLD_WHILE_AWAY is: their tests run again when it is on.
 const heldIt = it.skipIf(!SHARED_HOSTS_HOLD_WHILE_AWAY)
@@ -242,7 +242,7 @@ describe('a held message and a cloud read that cross', () => {
   it('settles a message kept from an earlier run that the cloud no longer lists, so its chat goes live', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'shared-bot-aged-'))
     dirs.push(dir)
-    // Held, then OrcaVIP quit before any read listed it; the cloud aged it out meanwhile.
+    // Held, then Orca quit before any read listed it; the cloud aged it out meanwhile.
     const kept = entry({
       hostKey: HOST_KEY,
       held: [{ clientMessageId: 'm1', chat: { sessionId: 'chat-0001' }, text: 'Hi', sentAt: 0 }]

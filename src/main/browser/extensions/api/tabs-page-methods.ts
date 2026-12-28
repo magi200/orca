@@ -1,6 +1,6 @@
 /// <reference types="chrome" />
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   BrowserExtensionApiError,
   defineBrowserExtensionMethod,
@@ -8,6 +8,7 @@ import {
   type BrowserExtensionMethod
 } from '../api-runtime/browser-extension-namespace-registry'
 import {
+  createBrowserExtensionTabResolver,
   describeBrowserExtensionTab,
   listBrowserExtensionTabs,
   requireCallerTab,
@@ -16,8 +17,11 @@ import {
 } from '../tabs-and-windows/browser-extension-tab-model'
 import {
   describeBrowserExtensionDiscardedTab,
-  findBrowserExtensionDiscardedTab
+  findBrowserExtensionDiscardedTab,
+  listBrowserExtensionDiscardedTabs,
+  type BrowserExtensionDiscardedTabEntry
 } from '../tabs-and-windows/browser-extension-discarded-tab-model'
+import { FIRST_DISCARDED_BROWSER_TAB_ID } from '../tabs-and-windows/browser-extension-discarded-tabs'
 
 const tabIdSchema = lazyZodSchema(() => z.number().int().nonnegative())
 const optionalTabId = lazyZodSchema(() => z.tuple([tabIdSchema.nullable().optional()]))
@@ -28,7 +32,7 @@ const moveSchema = lazyZodSchema(() =>
     .loose()
 )
 
-// Why its own world: the page's main world must never see (or tamper with) OrcaVIP's reads.
+// Why its own world: the page's main world must never see (or tamper with) Orca's reads.
 const DETECT_LANGUAGE_WORLD_ID = 1_998
 const READ_LANG_SCRIPT = "document.documentElement ? document.documentElement.lang : ''"
 
@@ -66,6 +70,35 @@ function goInHistory(
   }
 }
 
+/** Resolve the whole batch before any closes, sharing indexes only for this synchronous read. */
+export function requireCallerTabs(
+  caller: BrowserExtensionCaller,
+  tabIds: number | readonly number[]
+) {
+  const ids = typeof tabIds === 'number' ? [tabIds] : tabIds
+  if (ids.length === 1) {
+    const [id] = ids
+    return [findBrowserExtensionDiscardedTab(caller.session, id) ?? requireCallerTab(caller, id)]
+  }
+  const resolve = createBrowserExtensionTabResolver()
+  let discarded: Map<number, BrowserExtensionDiscardedTabEntry> | undefined
+  return ids.map((id) => {
+    if (id >= FIRST_DISCARDED_BROWSER_TAB_ID) {
+      if (!discarded) {
+        discarded = new Map()
+        for (const entry of listBrowserExtensionDiscardedTabs(caller.session)) {
+          discarded.set(entry.tab.tabId, entry)
+        }
+      }
+      const tab = discarded.get(id)
+      if (tab) {
+        return tab
+      }
+    }
+    return requireCallerTab(caller, id, resolve)
+  })
+}
+
 /** A BCP 47 tag's language, as Chrome's detector names it; 'und' when the page names none. */
 function languageFromLangAttribute(lang: unknown): string {
   const primary = typeof lang === 'string' ? lang.trim().split(/[-_]/)[0].toLowerCase() : ''
@@ -73,7 +106,7 @@ function languageFromLangAttribute(lang: unknown): string {
 }
 
 /**
- * Small tabs methods OrcaVIP answers without a Chrome equivalent underneath: tab order, discarding
+ * Small tabs methods Orca answers without a Chrome equivalent underneath: tab order, discarding
  * and language detection are approximations (see each), history navigation is real.
  */
 export const tabsPageMethods: Record<string, BrowserExtensionMethod> = {
@@ -83,24 +116,26 @@ export const tabsPageMethods: Record<string, BrowserExtensionMethod> = {
   goForward: defineBrowserExtensionMethod(optionalTabId, (caller, tabId) =>
     goInHistory(caller, tabId, false)
   ),
-  // Why unchanged: OrcaVIP's tab order lives in the renderer's workspace model, which main cannot reorder.
+  // Why unchanged: Orca's tab order lives in the renderer's workspace model, which main cannot reorder.
   move: defineBrowserExtensionMethod(
     z.tuple([z.union([tabIdSchema, z.array(tabIdSchema)]), moveSchema]),
     (caller, tabIds) => {
-      const describe = (id: number): chrome.tabs.Tab =>
-        describeBrowserExtensionTab(caller.extension, requireCallerTab(caller, id))
-      const tabs = (Array.isArray(tabIds) ? tabIds : [tabIds]).map(describe)
+      const tabs = requireCallerTabs(caller, tabIds).map((entry) =>
+        'tab' in entry
+          ? describeBrowserExtensionDiscardedTab(caller.extension, entry)
+          : describeBrowserExtensionTab(caller.extension, entry)
+      )
       return tabs.length === 1 ? tabs[0] : tabs
     }
   ),
-  // Why a loaded tab stays loaded: OrcaVIP cannot unload a shown page; an unloaded one already is.
+  // Why a loaded tab stays loaded: Orca cannot unload a shown page; an unloaded one already is.
   discard: defineBrowserExtensionMethod(optionalTabId, (caller, tabId) => {
     const discarded = tabId == null ? null : findBrowserExtensionDiscardedTab(caller.session, tabId)
     return discarded
       ? describeBrowserExtensionDiscardedTab(caller.extension, discarded)
       : describeBrowserExtensionTab(caller.extension, requireTabOrActive(caller, tabId))
   }),
-  // Why the page's lang attribute: Chrome runs a text classifier OrcaVIP does not have.
+  // Why the page's lang attribute: Chrome runs a text classifier Orca does not have.
   detectLanguage: defineBrowserExtensionMethod(optionalTabId, async (caller, tabId) => {
     const { contents } = requireTabOrActive(caller, tabId)
     const lang: unknown = await contents

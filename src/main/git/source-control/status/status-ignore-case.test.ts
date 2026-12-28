@@ -7,11 +7,11 @@ import {
   buildFolderStatusMap,
   buildStatusMap,
   getPathDecoration
-} from '../../../../shared/git/status/git-path-decoration'
+} from '#shared/git/status/git-path-decoration'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { getStatus } from './status-read'
 
-const GIT_IDENTITY = ['-c', 'user.name=OrcaVIP Test', '-c', 'user.email=orca@example.test']
+const GIT_IDENTITY = ['-c', 'user.name=Orca Test', '-c', 'user.email=orca@example.test']
 
 describe('getStatus ignoreCase for Explorer and tab badges', () => {
   it('reports ignoreCase from core.ignorecase so mismatched-case disk paths match Git badges only when enabled', async () => {

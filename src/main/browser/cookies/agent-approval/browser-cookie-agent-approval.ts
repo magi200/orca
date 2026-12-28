@@ -2,7 +2,7 @@ import { session, webContents } from 'electron'
 import {
   isBrowserCookieImportPromptDecision,
   type BrowserCookieImportPromptAction
-} from '../../../../shared/browser/prompts/browser-cookie-import-prompt'
+} from '#shared/browser/prompts/browser-cookie-import-prompt'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import { hasOwnerBrowserPagePromptViewer } from '../../guest-lifecycle/prompts/browser-page-prompt-viewers'
@@ -17,7 +17,7 @@ export * from './browser-cookie-agent-approval-store'
 
 const MAX_PROMPT_LISTED_SITES = 10
 const NEED_PAGE_ERROR =
-  'Open a browser page in OrcaVIP so the person can approve this sign-in request (pass --page <id>).'
+  'Open a browser page in Orca so the person can approve this sign-in request (pass --page <id>).'
 
 function resolvePromptRequester(
   browserPageId: string | undefined,

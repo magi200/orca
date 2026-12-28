@@ -1,7 +1,7 @@
 import { realpath, rm } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
-import { isQualifiedPluginKey } from '../../../shared/plugins/manifest/plugin-manifest'
-import { removePluginLock } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import { isQualifiedPluginKey } from '#shared/plugins/manifest/plugin-manifest'
+import { removePluginLock } from '#shared/plugins/installation/plugin-install-lockfile'
 import { readPluginLockfile, writePluginLockfile } from './plugin-install-lockfile-store'
 import { serializePluginMutation } from './plugin-mutation-queue'
 import { assertPluginIsNotRequired } from './plugin-team-install-policy'
@@ -30,7 +30,7 @@ export async function removeInstalledPlugin(input: PluginRemovalInput): Promise<
   })
 }
 
-/** Removes a bundled install this OrcaVIP release no longer ships; any other source is left alone. */
+/** Removes a bundled install this Orca release no longer ships; any other source is left alone. */
 export async function retireBundledPlugin(input: PluginRemovalInput): Promise<boolean> {
   return serializePluginMutation(input.pluginsDir, async () => {
     if (!isQualifiedPluginKey(input.pluginKey)) {

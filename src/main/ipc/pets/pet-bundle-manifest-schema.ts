@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { PetManifestLike } from './pet-bundle'
 
 export const PetManifestSchema = lazyZodSchema(() =>
@@ -39,7 +39,7 @@ export const PetManifestSchema = lazyZodSchema(() =>
         )
         .optional()
     })
-    // Accept generator metadata beyond the fields OrcaVIP consumes.
+    // Accept generator metadata beyond the fields Orca consumes.
     .loose()
 )
 

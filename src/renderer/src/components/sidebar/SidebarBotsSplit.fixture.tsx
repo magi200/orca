@@ -95,7 +95,7 @@ function splitAt(sidebarBotsHeight: number | null, { folded = false } = {}) {
           id: owner.folderWorkspaceId,
           projectGroupId: 'bots',
           name: owner.name,
-          folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+          folderPath: `/home/me/.orca/bots/${owner.folder}`
         })
       )
     },
@@ -137,7 +137,7 @@ export const overflowWithWorkspaces = defineFixture({
         id: owner.folderWorkspaceId,
         projectGroupId: 'bots',
         name: owner.name,
-        folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+        folderPath: `/home/me/.orca/bots/${owner.folder}`
       })
     ),
     worktreesByRepo: { 'repo-1': BUILDER_WORKSPACES },
@@ -185,12 +185,21 @@ function OnboardingSidebarFrame(): React.JSX.Element {
   )
 }
 
-function onboarding({ skipped, width = 300 }: { skipped: boolean; width?: number }) {
+function onboarding({
+  skipped,
+  pitched = false,
+  width = 300
+}: {
+  skipped: boolean
+  pitched?: boolean
+  width?: number
+}) {
   return defineFixture({
     width,
     store: {
       persistedUIReady: true,
       onboardingSettled: false,
+      featureTipsSeenIds: pitched ? ['bots-teammate'] : [],
       settings: { ...getDefaultSettings('/home/me'), botsEnabled: !skipped }
     },
     setup: () => stubBots([]),
@@ -204,6 +213,8 @@ function onboarding({ skipped, width = 300 }: { skipped: boolean; width?: number
 
 /** No bots yet: the first-bot card under the Bots header. Enable bots on after a Skip looks the same. */
 export const onboardingCard = onboarding({ skipped: false })
+/** No bots after the card was shown once: only the header and its +. */
+export const onboardingPitched = onboarding({ skipped: false, pitched: true })
 /** Skipped: bots are off, so no Bots section at all and Projects at the top. */
 export const onboardingSkipped = onboarding({ skipped: true })
 export const onboardingSkippedNarrow = onboarding({ skipped: true, width: 220 })

@@ -52,7 +52,7 @@ type BrowserSnapshotDelta =
       treeChange?: { startLine: number; deleteCount: number; lines: string[] }
     }
 
-/** A passkey (WebAuthn) request the page is waiting on; OrcaVIP's browser has no UI to complete it. */
+/** A passkey (WebAuthn) request the page is waiting on; Orca's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
 export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
@@ -96,7 +96,7 @@ export type BrowserActionEffects = {
   consoleErrors?: string[]
   /** Still pending when the page settled. */
   passkeyRequest?: BrowserPasskeyRequest
-  /** The page asked for the system print dialog, which OrcaVIP refused so it would not take the user's screen. */
+  /** The page asked for the system print dialog, which Orca refused so it would not take the user's screen. */
   blockedPrint?: { origin: string }
   /** Snapshot lines changed since the last reading; `full` is the whole new tree. Absent when unread. */
   page?: 'unchanged' | { lines: string[]; removedLines: number; full: boolean; truncated: boolean }
@@ -286,11 +286,14 @@ export type BrowserViewportResetResult = { reset: true }
 export type BrowserGeolocationResult = {
   latitude: number
   longitude: number
-  accuracy: number
+  /** The browser helper answers only the coordinates. */
+  accuracy?: number
 }
 
 export type BrowserInterceptedRequest = {
-  id: string
+  /** Older hosts omit it and send only `requestId`. */
+  id?: string
+  requestId?: string
   url: string
   method: string
   headers: Record<string, string>
@@ -298,6 +301,7 @@ export type BrowserInterceptedRequest = {
 }
 
 export type BrowserInterceptEnableResult = { enabled: boolean; patterns: string[] }
+export type BrowserInterceptListResult = { requests: BrowserInterceptedRequest[] }
 export type BrowserInterceptDisableResult = { disabled: boolean }
 
 export type BrowserConsoleEntry = {
@@ -321,8 +325,8 @@ export type BrowserNetworkEntry = {
 }
 
 export type BrowserNetworkLogResult = { entries: BrowserNetworkEntry[]; truncated: boolean }
-export type BrowserCaptureStartResult = { capturing: boolean }
-export type BrowserCaptureStopResult = { stopped: boolean }
+export type BrowserCaptureStartResult = { started: boolean }
+export type BrowserCaptureStopResult = { path: string; requestCount: number }
 export type BrowserTabCreateResult = {
   browserPageId: string
   /** Layout owner: the frame that shows the created tab; older hosts omit it. */

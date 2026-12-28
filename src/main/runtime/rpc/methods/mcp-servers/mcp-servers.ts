@@ -70,7 +70,7 @@ export async function onHost<T>(
     const written = now !== epoch && now !== announcedEpoch
     if (changes === 'written' ? written : changes && done) {
       announcedEpoch = now
-      context.runtime.notifyMcpServersChanged()
+      context.runtime.parts.events.notifyMcpServersChanged()
       // A shared server removed, unshared or edited stops now, not on its next request.
       void sharedMcpProcesses.reconcile(folder).catch(() => {})
     }
@@ -182,7 +182,7 @@ export const MCP_SERVER_METHODS = [
             const home = await toolsHomeFor(context.runtime, agent, {
               botId: MCP_HOST_LIST_RELAY_OWNER,
               folder,
-              signInFolder: join(folder, '.orcavip', 'sign-in'),
+              signInFolder: join(folder, '.orca', 'sign-in'),
               otherBotFolders: []
             })
             const byName = await botToolProblems(home, { remote, signal, only: names })

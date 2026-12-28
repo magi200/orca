@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, resolve } from 'node:path'
-import { resolveAbsoluteDirOverride } from '../../../../shared/file-access/absolute-dir-override'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { resolveAbsoluteDirOverride } from '#shared/file-access/absolute-dir-override'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { isDirectory } from '../claude-profile-homes'
 
 const MAX_OBSERVED_CONFIG_DIRS = 32
 
-/** Claude config folders OrcaVIP saw in use but the login shell does not name, e.g. a wrapper's CLAUDE_CONFIG_DIR. */
+/** Claude config folders Orca saw in use but the login shell does not name, e.g. a wrapper's CLAUDE_CONFIG_DIR. */
 export class ClaudeObservedConfigDirs {
   private observed: string[] | undefined
   // WSL/remote paths name no folder here; skip re-statting them on every hook.
@@ -18,7 +18,7 @@ export class ClaudeObservedConfigDirs {
     private readonly getSettings: () => Pick<GlobalSettings, 'agentDefaultEnv'>
   ) {}
 
-  /** OrcaVIP's Claude launch-environment setting first, then folders seen in hook transcript paths. */
+  /** Orca's Claude launch-environment setting first, then folders seen in hook transcript paths. */
   list(): string[] {
     this.observed ??= this.load()
     const fromSettings = resolveAbsoluteDirOverride(

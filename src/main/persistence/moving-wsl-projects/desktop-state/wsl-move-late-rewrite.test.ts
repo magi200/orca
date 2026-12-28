@@ -9,10 +9,10 @@ import {
   WSL_MOVE_TYPING_LOCK_RESPONSE_CHANNEL,
   type WslMoveTypingLockRequest,
   type WslMoveUnsavedFile
-} from '../../../../shared/wsl-move/wsl-move-typing-lock'
-import { ORCAD_MIGRATION_DORMANT_STATE_VERSION } from '../../../../shared/orcad-migration/orcad-migration-dormant-state-validation'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+} from '#shared/wsl-move/wsl-move-typing-lock'
+import { ORCAD_MIGRATION_DORMANT_STATE_VERSION } from '#shared/orcad-migration/orcad-migration-dormant-state-validation'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { wslMoveReloadableWindow } from '../../../ipc/wsl/wsl-move-reloadable-window'
 import { wslMoveCutoverFixture } from '../../__fixtures__/wsl-mover/wsl-move-cutover-fixture'
 import { seedWslMoveCutover } from '../../__fixtures__/wsl-mover/wsl-move-journal-seeding'
@@ -191,7 +191,7 @@ it.each([
 })
 
 it.each([
-  ['seeds the tabs again when OrcaVIP exits at', true],
+  ['seeds the tabs again when Orca exits at', true],
   ['keeps a tab closed that the user closes after', false]
 ])('%s a failed flush', async (_what, exits) => {
   const worktreeId = 'repo-1::/home/dev/repo-1'

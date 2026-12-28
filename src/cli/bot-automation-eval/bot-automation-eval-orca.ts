@@ -1,5 +1,5 @@
 // The `orca` a benchmarked bot runs: the real CLI (help, parsing, validation, output) against a
-// recorded stand-in host, so nothing reaches a real OrcaVIP.
+// recorded stand-in host, so nothing reaches a real Orca.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Automation } from '../../shared/automations/automation-definition'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -12,6 +12,7 @@ import { webhookRuleId } from '../../shared/connector-webhook-contract'
 import { nextAutomationOccurrenceAfter } from '../../shared/automations/scheduling/automation-schedule-occurrences'
 import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { EvalHostState } from './bot-automation-eval-host'
 import { refusedCommand } from './bot-automation-eval-refusals'
 import {
@@ -244,7 +245,10 @@ async function serveWithRecord(method: string, params: Record<string, unknown>):
   return result
 }
 
-RuntimeClient.prototype.call = async function call<TResult>(method: string, params?: unknown) {
+RuntimeClient.prototype.call = async function call<TResult>(
+  method: string,
+  params?: unknown
+): Promise<RuntimeRpcSuccess<TResult>> {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the CLI sends object params or none.
   const result = await serveWithRecord(method, (params ?? {}) as Record<string, unknown>)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stand-in answers in each method's shape.

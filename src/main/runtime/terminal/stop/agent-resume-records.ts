@@ -4,6 +4,7 @@ import type { WorkspaceSessionPartitionId } from '#shared/workspace-session/team
 import {
   type PaneLaunchConfigOf,
   type TrackedHookStatus,
+  type HookResumeStatus,
   resumeStatusFromHookRow,
   matchesHookStatusClear,
   hookStatusResumeCommand
@@ -16,7 +17,6 @@ import type {
 } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { sleepingRecordsEquivalentIgnoringCaptureTime } from '#shared/agent-session/lifecycle/resume/agent-resume-record-equivalence'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import type { ResumeRecordStatus } from '#shared/agent-session/lifecycle/resume/agent-resume-record-from-status'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { applyWindowLayoutCommand } from '../layout/runtime-layout-apply'
@@ -26,7 +26,7 @@ export type AgentResumeRecordsHost = {
   getTerminalWorktreeIdForPaneKey(paneKey: string): string | null
   getWorkspaceSessionHostIdForWorktree(worktreeId: string): WorkspaceSessionPartitionId
   getWorkspaceSessionHostIdsForTab(worktreeId: string, tabId: string): WorkspaceSessionPartitionId[]
-  /** Main's word on the OrcaVIP launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf
 }
 /** The saved record that resumes each pane's agent, kept in step with its hook status. */
@@ -170,7 +170,7 @@ export class AgentResumeRecords {
     }
   }
 
-  private async writeStatus(status: ResumeRecordStatus): Promise<void> {
+  private async writeStatus(status: HookResumeStatus): Promise<void> {
     const tabId = parsePaneKey(status.paneKey)?.tabId
     const worktreeId =
       status.worktreeId ?? this.host.getTerminalWorktreeIdForPaneKey(status.paneKey)

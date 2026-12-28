@@ -1,9 +1,9 @@
 import {
   describeTerminalExitCause,
   OPERATOR_CLOSE_EXIT_CAUSE
-} from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
+} from '#shared/terminal/pty/lifecycle/terminal-exit-cause'
 
-export const CLOSED_WORKER_GONE = { reason: 'lost', cause: 'it was closed in OrcaVIP' } as const
+export const CLOSED_WORKER_GONE = { reason: 'lost', cause: 'it was closed in Orca' } as const
 
 /** How a worker's proven agent end settles its Dispatch; `closed`: someone is closing its terminal. */
 export function agentExitEnding(closed: boolean) {

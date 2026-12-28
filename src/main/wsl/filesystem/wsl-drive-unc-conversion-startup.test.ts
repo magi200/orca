@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WorktreeLinkIo } from './wsl-drive-unc-worktree-links'
-import type { WslDriveUncWorktreeLink } from '../../../shared/wsl-move/wsl-drive-unc-conversion-types'
+import type { WslDriveUncWorktreeLink } from '#shared/wsl-move/wsl-drive-unc-conversion-types'
 
 // The link files sit on C:, which this computer may lack: an in-memory drive stands in.
 const drive = vi.hoisted(() => {
@@ -128,7 +128,7 @@ describe("a drive-path conversion's worktree links at startup", () => {
     drive.files.delete(WORKTREE)
     await run()
     expect(linksDone()).toBe(true)
-    // Later, `git worktree repair` in WSL brings the old link back: OrcaVIP never rewrites it now.
+    // Later, `git worktree repair` in WSL brings the old link back: Orca never rewrites it now.
     drive.files.set(WORKTREE, `gitdir: ${WORKTREE_FROM}\n`)
     await run()
     expect(drive.files.get(RECORD)).toBe(`${RECORD_FROM}\n`)

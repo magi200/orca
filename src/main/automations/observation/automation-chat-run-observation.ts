@@ -1,22 +1,22 @@
-import type { AgentJournalSnapshot } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionSendResult } from '../../../shared/agent-session/agent-session-wire'
-import { journalRowReplyText } from '../../../shared/agent-session/view/messages/antigravity-invented-user-turn'
-import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalSnapshot } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionSendResult } from '#shared/agent-session/agent-session-wire'
+import { journalRowReplyText } from '#shared/agent-session/view/messages/antigravity-invented-user-turn'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   readAgentJournalTurn,
   readAgentJournalTurnOutcome
-} from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+} from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { createAutomationOutputSnapshotBuffer } from '../launch/automation-launch'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import {
   automationRunFailure,
   automationRunProviderDetail,
   type AutomationRunFailure
-} from '../../../shared/automations/history/automation-run-failure-copy'
+} from '#shared/automations/history/automation-run-failure-copy'
 import {
   structuredAgentSessionFailureDetail,
   structuredAgentSessionTurnFailureDetail
-} from '../../../shared/agent-session/requests/structured-agent-session-turn-failure'
+} from '#shared/agent-session/requests/structured-agent-session-turn-failure'
 
 export function resolveChatAutomationRun(
   snapshot: AgentJournalSnapshot,
@@ -186,7 +186,7 @@ export function automationAgentDidNotStartFailure(agent: string): AutomationRunF
   return automationRunFailure('agentDidNotStartSlept', { agent })
 }
 
-/** A run sent before OrcaVIP could find its turn again: its chat has finished, but which reply was the run's is unknown. */
+/** A run sent before Orca could find its turn again: its chat has finished, but which reply was the run's is unknown. */
 export function automationRunResultNotRecorded(agent: string): AutomationRunFailure {
   return automationRunFailure('agentResultNotRecorded', { agent })
 }

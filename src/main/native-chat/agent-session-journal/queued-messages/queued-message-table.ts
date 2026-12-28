@@ -32,7 +32,7 @@ export function journalDomainAdmittedPersonal(card: QueuedMessageAuthor): boolea
   return card.unattended !== true && card.body?.from === undefined
 }
 
-/** A person's own text from OrcaVIP, whose queue offers them Resume. Mail, internal cards, automation
+/** A person's own text from Orca, whose queue offers them Resume. Mail, internal cards, automation
  *  runs and connector messages have nobody there to press it. */
 export function queuedByPersonInOrca(card: QueuedMessageAuthor): boolean {
   return journalDomainAdmittedPersonal(card) && card.body?.origin === undefined
@@ -61,6 +61,8 @@ export type QueuedMessageRow = {
   /** Where the journal stood when it was queued: a Stop's pause holds only cards queued before
    *  it. Null on cards from builds before it was recorded, which read as queued before any Stop. */
   queuedAt: AgentJournalCursor | null
+  /** Clock time it was queued; absent on older cards. */
+  sentAt?: number
   options?: AgentSessionExecutionOptions
   /** Agent whose execution options were saved in `options`; absent on legacy cards. */
   optionsAgent?: string

@@ -1,6 +1,6 @@
-import { MAX_ORCAD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
-import type { OrcadMigrationCatalogPayload } from '../../../../shared/orcad-migration/orcad-migration-manifest'
-import { formatFileSize } from '../../../../shared/text/format-bytes'
+import { MAX_ORCAD_MIGRATION_MANIFEST_BYTES } from '#shared/orcad-migration/orcad-migration-manifest-validation'
+import type { OrcadMigrationCatalogPayload } from '#shared/orcad-migration/orcad-migration-manifest'
+import { formatFileSize } from '#shared/text/format-bytes'
 
 export const ORCAD_MIGRATION_MANIFEST_TOO_LARGE = 'orcad_migration_manifest_too_large'
 
@@ -51,7 +51,7 @@ export function describeOversizedOrcadMigrationPayload(
     .slice(0, 3)
   const { trim } = largest[0]
   return (
-    `This SSH host's saved state is too large to move to its OrcaVIP server (limit ` +
+    `This SSH host's saved state is too large to move to its Orca server (limit ` +
     `${formatFileSize(limitBytes)}). Largest parts: ` +
     `${largest.map(({ words, bytes }) => `${words} (${formatFileSize(bytes)})`).join(', ')}. ` +
     `${trim.charAt(0).toUpperCase()}${trim.slice(1)}, then reconnect. ` +

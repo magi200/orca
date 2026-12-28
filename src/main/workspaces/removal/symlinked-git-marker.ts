@@ -1,13 +1,13 @@
 import { lstat, realpath, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { doesLinkedWorktreeAdminMatchPath } from '../../../shared/git/worktrees/git-worktree-admin'
+import { doesLinkedWorktreeAdminMatchPath } from '#shared/git/worktrees/git-worktree-admin'
 import {
   queryWslWorktreeAdmin,
   type LocalWorktreeFilesystemOptions
 } from './local-worktree-filesystem'
 import { wslAdminIdentityScript } from './wsl-worktree-marker-script'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
-import { CheckoutIdentityRefusal } from '../../../shared/worktree/removal/removal'
+import { wslDistroForCommand } from '#shared/file-access/wsl-paths'
+import { CheckoutIdentityRefusal } from '#shared/worktree/removal/removal'
 
 // File identities end in `#<inode>`; symlink identities end in this tag plus the admin dir's dev:ino.
 const SYMLINK_MARKER_TAG = '#symlink:'
@@ -67,11 +67,11 @@ export async function isSymlinkMarkerConversion(
   }
 }
 
-/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before OrcaVIP tears anything down. */
+/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before Orca tears anything down. */
 export function assertGitCanRemoveMarker(worktreePath: string, gitdir: string | undefined): void {
   if (gitdir !== undefined && isSymlinkMarkerIdentity(gitdir)) {
     throw new CheckoutIdentityRefusal(
-      `Git cannot remove ${worktreePath} while its .git is a symlink (git-annex), so OrcaVIP left it in place. Restore the .git file first, for example from an orca.yaml archive hook (the CLI runs it only with --run-hooks).`
+      `Git cannot remove ${worktreePath} while its .git is a symlink (git-annex), so Orca left it in place. Restore the .git file first, for example from an orca.yaml archive hook (the CLI runs it only with --run-hooks).`
     )
   }
 }

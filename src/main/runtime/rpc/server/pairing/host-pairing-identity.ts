@@ -1,4 +1,4 @@
-import type { RuntimeHostDescriptor } from '../../../../../shared/remote-runtime/host-status/runtime-host-descriptor'
+import type { RuntimeHostDescriptor } from '#shared/remote-runtime/host-status/runtime-host-descriptor'
 import { botSharedWithAccount } from '../../../../bots/team-share/bot-share-access'
 import { teamSharingOn } from '../../../../bots/team-share/team-sharing-switch'
 import {
@@ -7,6 +7,7 @@ import {
 } from '../../../host-instance-identity'
 import { publishHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { RuntimeBrowserPart } from '../../../browser/runtime-browser-part'
 import {
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
   E2EE_KEY_UNAVAILABLE_GUIDANCE,
@@ -24,10 +25,9 @@ import { loadOrCreateE2EEKeypair, type E2EEKeypair } from './e2ee-keypair'
 type HostPairingIdentityDeps = {
   userDataPath: string
   enableWebSocket: boolean
-  runtime: Pick<
-    OrcaRuntimeService,
-    'bots' | 'phoneAccess' | 'getRuntimeId' | 'republishClientHostedBrowserRows'
-  >
+  runtime: Pick<OrcaRuntimeService, 'bots' | 'phoneAccess' | 'getRuntimeId'> & {
+    parts: { browser: Pick<RuntimeBrowserPart, 'republishClientHostedBrowserRows'> }
+  }
   pairedDevicesChanged: (change: PairedDevicesChange) => void
 }
 
@@ -92,11 +92,11 @@ export class HostPairingIdentity {
     this.failure = identity.ok ? null : identity.failure
     this.registry?.setOnPairedDevicesChanged((change) => {
       if (!change.labelOnly) {
-        this.deps.runtime.republishClientHostedBrowserRows()
+        this.deps.runtime.parts.browser.republishClientHostedBrowserRows()
       }
       this.deps.pairedDevicesChanged(change)
     })
-    this.deps.runtime.republishClientHostedBrowserRows()
+    this.deps.runtime.parts.browser.republishClientHostedBrowserRows()
     return identity
   }
 
@@ -155,13 +155,13 @@ export class HostPairingIdentity {
 function logHostIdentityOutcome(outcome: HostIdentityOutcome): void {
   if (outcome.kind === 'kept') {
     console.error(
-      '[runtime] Could not apply ORCA_INSTANCE_ID; serving the existing pairing identity unchanged. OrcaVIP retries on the next start.',
+      '[runtime] Could not apply ORCA_INSTANCE_ID; serving the existing pairing identity unchanged. Orca retries on the next start.',
       outcome.error
     )
   } else if (outcome.kind === 'rotated' && outcome.reason === 'instance_changed') {
     // Loud on purpose: a value that changes on every start would un-pair clients each time.
     console.error(
-      '[runtime] ORCA_INSTANCE_ID differs from the value recorded with this pairing identity, so OrcaVIP created a new identity and removed all paired devices. Clients must pair with this host again. If this host was not copied, set ORCA_INSTANCE_ID to a value that stays the same across restarts.'
+      '[runtime] ORCA_INSTANCE_ID differs from the value recorded with this pairing identity, so Orca created a new identity and removed all paired devices. Clients must pair with this host again. If this host was not copied, set ORCA_INSTANCE_ID to a value that stays the same across restarts.'
     )
   } else if (outcome.kind === 'rotated') {
     console.error(

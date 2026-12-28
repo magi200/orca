@@ -1,4 +1,4 @@
-import { BotAccessDecide, BotAccessRedeem } from '../../../../../../shared/rpc-contract/bots-params'
+import { BotAccessDecide, BotAccessRedeem } from '#shared/rpc-contract/bots-params'
 import {
   BOT_ACCESS_HOST_ERRORS,
   botAccessHost as accessHost,
@@ -11,7 +11,7 @@ import { ownerOnly } from './caller-gates'
 
 // Requests to be let onto a bot's Who can ask list.
 export const BOT_ACCESS_METHODS = [
-  // Answered as this host's OrcaVIP account; any paired client may, behind its own confirm.
+  // Answered as this host's Orca account; any paired client may, behind its own confirm.
   defineMethod({
     name: 'bots.access.list',
     permission: 'workspace',
@@ -32,7 +32,7 @@ export const BOT_ACCESS_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotAccessDecide,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only your owner answers access requests, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers access requests, in Orca.')
       const { runtime, pairedDeviceId } = context
       const result = await decideHostAccessRequest(
         accessHost(runtime),

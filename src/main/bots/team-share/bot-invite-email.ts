@@ -1,11 +1,11 @@
-// The invite email for someone a bot was just shared with, sent by OrcaVIP Cloud's sign-in service as
+// The invite email for someone a bot was just shared with, sent by Orca Cloud's sign-in service as
 // this host's signed-in account (the bot's owner). Only the email: the share stands either way.
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { randomUUID } from 'node:crypto'
 import * as z from 'zod'
 import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
-import type { BotMascotId } from '../../../shared/bot-avatar'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import type { BotMascotId } from '#shared/bot-avatar'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const INVITE_TIMEOUT_MS = 15_000
 const InviteAnswer = lazyZodSchema(() => z.object({ sent: z.boolean() }))
@@ -49,7 +49,7 @@ export async function postBotInvite(
   return answer.data?.sent === true
 }
 
-/** Whether the email went out; false (Email not sent yet) on a host with no OrcaVIP Cloud. Never
+/** Whether the email went out; false (Email not sent yet) on a host with no Orca Cloud. Never
  *  throws, since a share is never refused for its email. */
 export async function sendBotInviteEmail(
   call: BotInviteCloudCall | null,

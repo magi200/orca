@@ -1,7 +1,7 @@
 import {
   isAntigravityOrcaContextPrefix as isOrcaContext,
   stripAntigravityOrcaContextPrefix as stripOrcaContext
-} from '../../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
+} from '#shared/agent-session/view/messages/antigravity-orca-context-prefix'
 import { OrderedAvailability } from './acp-history-ordered-availability'
 import { acpWordsDigest, type AcpNativeTurn, type AcpPromptWords } from './acp-history-turn-content'
 
@@ -80,8 +80,8 @@ export class AcpUnansweredPrompts {
     return undefined
   }
 
-  /** Whole, or right after OrcaVIP's own context; one that doesn't say where it ends can't be told
-   *  from words typed outside OrcaVIP, so it never matches. */
+  /** Whole, or right after Orca's own context; one that doesn't say where it ends can't be told
+   *  from words typed outside Orca, so it never matches. */
   private *sentAs(prompt: string, lengths: readonly number[]): Generator<string> {
     if (lengths.includes(prompt.length)) {
       yield acpWordsDigest(prompt)

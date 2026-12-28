@@ -1,6 +1,6 @@
-import type { AiVaultScanIssue } from '../../../shared/ai-vault/contracts/ai-vault-types'
-import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
-import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import type { AiVaultScanIssue } from '#shared/ai-vault/contracts/ai-vault-types'
+import { splitOpenCodeSqliteCandidate } from '#shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
+import { splitOrcaJournalSessionPath } from '#shared/ai-vault/session-display/orca-journal-session-path'
 import type {
   SessionFileCandidate,
   SessionFileDiscovery
@@ -42,7 +42,7 @@ export function sessionSearchEnumeratedContainers(
   discoveries: readonly SessionFileDiscovery[] = []
 ): Map<string, Set<string>> {
   const containers = new Map<string, Set<string>>()
-  // A partial or skipped Devin/OrcaVIP-journal listing cannot prove deletion, even when it returned some rows.
+  // A partial or skipped Devin/Orca-journal listing cannot prove deletion, even when it returned some rows.
   for (const { agent, orcaJournal, sqliteContainer, files } of discoveries) {
     if (!sqliteContainer?.fullyEnumerated) {
       continue

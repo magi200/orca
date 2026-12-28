@@ -1,8 +1,8 @@
 // A bot automation's places (each rule's in=, project= and subject, and where its results post) as refs, where
-// the host's OrcaVIP Cloud takes them; else as the ids and keys an older cloud matches by name.
+// the host's Orca Cloud takes them; else as the ids and keys an older cloud matches by name.
 import {
-  isConnectorTrigger,
-  type AutomationConnectorEventTrigger,
+  isCloudEventTrigger,
+  type AutomationCloudEventTrigger,
   type AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
 import { withTriggerNames } from '../../shared/automation-trigger-filters'
@@ -29,9 +29,9 @@ import {
 export type BotPlaces = { on?: AutomationEventTrigger[]; resultsTo?: AutomationBotResultsTo }
 type ResultPlace = Extract<AutomationBotResultsTo, object>
 
-const NO_LOOKUP = "this computer's OrcaVIP Cloud can't look up names and links yet"
+const NO_LOOKUP = "this computer's Orca Cloud can't look up names and links yet"
 const RUN_REPO_LOOKUP =
-  "github.workflow_finished needs this computer's OrcaVIP Cloud to look up the run's repo, and it can't now: try again once it's connected."
+  "github.workflow_finished needs this computer's Orca Cloud to look up the run's repo, and it can't now: try again once it's connected."
 
 /**
  * One value as a ref, through the cloud. Where it can't say (no cloud that takes refs, a bot it
@@ -83,9 +83,9 @@ export async function withPlaceRefs(
   next: BotPlaces,
   saved: BotPlaces = {}
 ): Promise<BotPlaces> {
-  const savedRules = (saved.on ?? []).flatMap((rule) => (isConnectorTrigger(rule) ? [rule] : []))
+  const savedRules = (saved.on ?? []).flatMap((rule) => (isCloudEventTrigger(rule) ? [rule] : []))
   const placeKey = (
-    source: AutomationConnectorEventTrigger['source'],
+    source: AutomationCloudEventTrigger['source'],
     role: ConnectorRefRole,
     value: string
   ) => `${source}\0${role}\0${value}`
@@ -115,7 +115,7 @@ export async function withPlaceRefs(
     })
   )
   const ruleRef = async (
-    rule: AutomationConnectorEventTrigger,
+    rule: AutomationCloudEventTrigger,
     role: ConnectorRefRole,
     value: string
   ): Promise<{ ref: string; label?: string }> => {
@@ -145,7 +145,7 @@ export async function withPlaceRefs(
     }
     if (role === 'project') {
       // No older cloud matches a project, so only a ref is saved.
-      const refusal = `project= needs this computer's OrcaVIP Cloud to look up "${value}", and it can't now: try again once it's connected.`
+      const refusal = `project= needs this computer's Orca Cloud to look up "${value}", and it can't now: try again once it's connected.`
       return await asRef(resolve, { botId, source: rule.source, role, value }, null, refusal)
     }
     const [legacy, words] =
@@ -157,7 +157,7 @@ export async function withPlaceRefs(
   }
   // A pull request watch names one subject on every rule: look each one up once.
   const looked = new Map<string, Promise<{ ref: string; label?: string }>>()
-  const lookUp = (rule: AutomationConnectorEventTrigger, role: ConnectorRefRole, value: string) => {
+  const lookUp = (rule: AutomationCloudEventTrigger, role: ConnectorRefRole, value: string) => {
     const key = JSON.stringify([rule.source, needsWorkflows(rule), role, value])
     const known = looked.get(key)
     if (known) {
@@ -171,7 +171,7 @@ export async function withPlaceRefs(
     next.on &&
     (await Promise.all(
       next.on.map(async (rule): Promise<AutomationEventTrigger> => {
-        if (!isConnectorTrigger(rule)) {
+        if (!isCloudEventTrigger(rule)) {
           return rule
         }
         const places =

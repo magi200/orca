@@ -12,10 +12,11 @@ import {
 } from '../../../../../shared/editor/saving/editor-auto-save-delay'
 import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { Input } from '../../ui/input'
+import { useSaveNumberBeforeWindowClose } from '../form-controls/use-save-number-before-window-close'
 
 type AutoSaveDelaySettingProps = {
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void
+  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }
 
 export function AutoSaveDelaySetting({
@@ -43,7 +44,7 @@ export function AutoSaveDelaySetting({
     )
   }
 
-  const commitAutoSaveDelay = (): void => {
+  const commitAutoSaveDelay = (): void | Promise<void> => {
     const trimmed = autoSaveDelayDraft.trim()
     if (trimmed === '') {
       setAutoSaveDelayDraftState(createAutoSaveDelayDraftState(settings.editorAutoSaveDelayMs))
@@ -61,11 +62,19 @@ export function AutoSaveDelaySetting({
       MIN_EDITOR_AUTO_SAVE_DELAY_MS,
       MAX_EDITOR_AUTO_SAVE_DELAY_MS
     )
-    updateSettings({ editorAutoSaveDelayMs: next })
     setAutoSaveDelayDraftState((current) =>
       updateAutoSaveDelayDraftState(current, settings.editorAutoSaveDelayMs, String(next))
     )
+    return updateSettings({ editorAutoSaveDelayMs: next })
   }
+
+  useSaveNumberBeforeWindowClose({
+    draft: autoSaveDelayDraft,
+    value: settings.editorAutoSaveDelayMs,
+    min: MIN_EDITOR_AUTO_SAVE_DELAY_MS,
+    max: MAX_EDITOR_AUTO_SAVE_DELAY_MS,
+    commit: commitAutoSaveDelay
+  })
 
   return (
     <SearchableSetting
@@ -76,7 +85,7 @@ export function AutoSaveDelaySetting({
       )}
       description={t(
         'auto.components.settings.GeneralEditorSettingsSection.1bec6d8318',
-        'How long OrcaVIP waits after your last edit before saving automatically.'
+        'How long Orca waits after your last edit before saving automatically.'
       )}
       keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.autoSaveDelay)}
       className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
@@ -88,7 +97,7 @@ export function AutoSaveDelaySetting({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.GeneralEditorSettingsSection.8112cd6dcf',
-            'How long OrcaVIP waits after your last edit before saving automatically. First launch defaults to'
+            'How long Orca waits after your last edit before saving automatically. First launch defaults to'
           )}{' '}
           {DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS}{' '}
           {t('auto.components.settings.GeneralEditorSettingsSection.fc5c5306ff', 'ms.')}
@@ -106,10 +115,10 @@ export function AutoSaveDelaySetting({
           step={250}
           value={autoSaveDelayDraft}
           onChange={(e) => updateAutoSaveDelayDraft(e.target.value)}
-          onBlur={commitAutoSaveDelay}
+          onBlur={() => void commitAutoSaveDelay()}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              commitAutoSaveDelay()
+              void commitAutoSaveDelay()
             }
           }}
           className="number-input-clean w-28 text-right tabular-nums"

@@ -1,4 +1,4 @@
-// Settings › Bots below the switches: each OrcaVIP account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useSyncExternalStore } from 'react'
 import { ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
@@ -26,6 +26,7 @@ import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/lib/host-copy/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
+import { botSettingsKey } from '@/lib/bots/settings/bot-settings-place'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -100,14 +101,14 @@ function BotHostGroup({
   )
 }
 
-/** An OrcaVIP account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
   return (
     <BotHostGroup
       icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'OrcaVIP account')}
+      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
       detail={
         !account.email
           ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
@@ -205,7 +206,7 @@ function ComputerBots({ computer }: { computer: BotSettingsComputer }): React.JS
                 ? t('bots.settingsPage.paused', 'Paused')
                 : t('bots.settingsPage.active', 'Active')
             ].join(' · ')}
-            onOpen={() => openBotSettingsPage(bot.id)}
+            onOpen={() => openBotSettingsPage(botSettingsKey(bot))}
             className="text-sm"
           />
         ))}
@@ -253,8 +254,8 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of OrcaVIP')
-    : t('settings.bots.group.signInChanged', 'OrcaVIP sign-in changed')
+    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {

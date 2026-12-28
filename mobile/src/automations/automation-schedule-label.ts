@@ -16,10 +16,7 @@ export function formatAutomationScheduleDescriptor(
     return t('auto.components.automations.automation.schedule.label.086a5a9fe2', 'Invalid schedule')
   }
   if (descriptor.kind === 'custom') {
-    if (descriptor.expression) {
-      return descriptor.expression
-    }
-    return t('auto.components.automations.automation.schedule.label.ba20c92073', 'Custom schedule')
+    return descriptor.expression
   }
   if (descriptor.kind === 'hourly') {
     return t(
@@ -74,7 +71,7 @@ export function automationScheduleText(
   t: Translate,
   locale: string
 ): string {
-  // A wait or an events-only automation keeps a schedule no OrcaVIP reaches; it isn't its cadence.
+  // A wait or an events-only automation keeps a schedule no Orca reaches; it isn't its cadence.
   if (!hasAutomationSchedule(automation)) {
     return automation.once
       ? t('automations.mobile.once', 'Once')

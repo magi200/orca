@@ -6,6 +6,7 @@ import type { AgentPromptReceipts } from '../../../terminal/input/agent-prompt-r
 import {
   observeUnconfirmedWorkerStart,
   observeWithheldRestartContinue,
+  RESTART_CUT_BEFORE_BRIEF_STAGES,
   type UnconfirmedWorkerStart
 } from './unconfirmed-worker-start'
 import {
@@ -16,10 +17,10 @@ import {
   type UnconfirmedStartDelivery
 } from './unconfirmed-start-evidence'
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
-import { isTerminalHandle } from '../../../../../shared/terminal/terminal-handle-prefix'
-import type { RuntimeTerminalRead } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { RuntimeTerminalPromptSubmitHold } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
+import { isTerminalHandle } from '#shared/terminal/terminal-handle-prefix'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalPromptSubmitHold } from '#shared/terminal/runtime/runtime-terminal-send-contract'
+import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
 
 export type UnconfirmedWorkerStartReporterHost = {
   reportDeps: WorkerTurnStopReportDeps
@@ -32,11 +33,11 @@ export type UnconfirmedWorkerStartReporterHost = {
   readPromptAftermath: AgentPromptReceipts['readAftermath']
 }
 
-/** Tells coordinators about a worker whose prompt OrcaVIP never saw begin a turn. */
+/** Tells coordinators about a worker whose prompt Orca never saw begin a turn. */
 export class UnconfirmedWorkerStartReporter {
   constructor(private readonly host: UnconfirmedWorkerStartReporterHost) {}
 
-  /** Tells the coordinator once about a start whose turn OrcaVIP never saw begin, live or after a
+  /** Tells the coordinator once about a start whose turn Orca never saw begin, live or after a
    *  restart; a terminal's screen shows whether its brief still waits in the prompt. */
   async report(dispatchId: string, delivery?: UnconfirmedStartDelivery): Promise<void> {
     const db = this.host.getDb()
@@ -49,8 +50,12 @@ export class UnconfirmedWorkerStartReporter {
       return
     }
     const dispatch = db.dispatches.getDispatchContextById(dispatchId)
-    // A chat's Dispatch names its session; only a terminal worker has a screen to read.
-    const handle = dispatch?.assignee_orca_session_id ? null : dispatch?.assignee_handle
+    // A chat's Dispatch names its session; only a terminal worker has a screen to read. Before the brief,
+    // that screen may hold a person's draft, so the report must not offer to press Enter there.
+    const handle =
+      dispatch?.assignee_orca_session_id || RESTART_CUT_BEFORE_BRIEF_STAGES.has(worker.stage)
+        ? null
+        : dispatch?.assignee_handle
     const start: UnconfirmedWorkerStart =
       handle && isTerminalHandle(handle) && !isStructuredWorkerHandle(handle)
         ? {

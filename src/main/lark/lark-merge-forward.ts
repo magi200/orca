@@ -1,6 +1,6 @@
 // Expands inbound Feishu/Lark merge_forward messages into bounded forwarded context and child attachments.
-import { botMemberSource } from '../../shared/bot-types'
-import type { ConnectorContextItem } from '../../shared/connectors/connector-cloud-contract'
+import { botMemberSource } from '#shared/bot-types'
+import type { ConnectorContextItem } from '#shared/connectors/connector-cloud-contract'
 import {
   formatInboundPromptWithAttachments,
   type InboundAttachmentItem
@@ -27,7 +27,7 @@ const LARK_FILE_NOT_IN_MSG_CODE = 234003
 const TRUNCATED_MARKER = '\n... [forwarded content truncated]'
 const UNREADABLE_USER_NOTE = "Couldn't read the forwarded messages."
 const UNREADABLE_AGENT_NOTE =
-  "This message is a merged-forwarded conversation, but OrcaVIP couldn't read the forwarded messages."
+  "This message is a merged-forwarded conversation, but Orca couldn't read the forwarded messages."
 
 const parseMs = (v?: string): number => {
   const ms = v ? Number(v) : Number.NaN

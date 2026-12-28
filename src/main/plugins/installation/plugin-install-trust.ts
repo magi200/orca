@@ -1,10 +1,10 @@
-import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import type { PluginInstallSource } from '#shared/plugins/installation/plugin-install-lockfile'
 import {
   isOfficialMarketplaceGitSource,
   isOfficialOrganizationGitSource,
   hasOfficialPluginPublisher,
   isReservedPluginIdentity
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+} from '#shared/plugins/catalog/plugin-marketplace'
 
 export function pluginInstallTrustError(
   pluginKey: string,
@@ -24,5 +24,5 @@ export function pluginInstallTrustError(
     isOfficialMarketplaceGitSource(source.marketplace.url) &&
     isOfficialOrganizationGitSource(source.plugin.url)
     ? null
-    : `${pluginKey} uses a name reserved for official OrcaVIP plugins; OrcaVIP installs it only from its official catalog`
+    : `${pluginKey} uses a name reserved for official Orca plugins; Orca installs it only from its official catalog`
 }

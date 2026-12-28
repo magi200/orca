@@ -1,20 +1,20 @@
-// Chats on any method but a Google account run agy in a home OrcaVIP owns (`--gemini-dir`), whose
+// Chats on any method but a Google account run agy in a home Orca owns (`--gemini-dir`), whose
 // settings.json picks the method, so the person's own ~/.gemini login and settings stay untouched.
 
 import { basename, join } from 'node:path'
 import { resolveProviderChildEnv } from '../../provider-process/provider-process-launch'
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
-import { resolveAntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '#shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import { resolveAntigravityChatAuthConfig } from '#shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   ANTIGRAVITY_API_KEY_MISSING,
   ANTIGRAVITY_API_KEY_UNREADABLE,
   ANTIGRAVITY_CLOUD_PROJECT_MISSING
-} from '../../../shared/agent-accounts/antigravity/antigravity-launch-messages'
+} from '#shared/agent-accounts/antigravity/antigravity-launch-messages'
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
-} from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { ANTIGRAVITY_ACP_HOME } from '../../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
+} from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { ANTIGRAVITY_ACP_HOME } from '#shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import {
   hostFolderAccountBinding,
   type AcpAccountBinding
@@ -24,8 +24,8 @@ import { AgentSessionAcquisitionRefusal } from '../../native-chat/agent-session-
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/agent-session/failures/agent-session-failure'
+import { errorMessage } from '#shared/errors/error-message'
 import { hasAntigravityChatApiKey } from '../chat/antigravity-chat-api-key-store'
 import { envHasGeminiApiKey } from '../chat/antigravity-chat-credential'
 import { copyAgyLoginIntoOrcaHome } from '../login/agy-login-copy'
@@ -57,7 +57,7 @@ import {
 } from '../chat/antigravity-chat-user-skills'
 import { copyAntigravityUserHooks } from '../chat/antigravity-chat-user-hooks'
 
-/** Under OrcaVIP's data folder: new chats on any method but a Google account run here. */
+/** Under Orca's data folder: new chats on any method but a Google account run here. */
 export const ANTIGRAVITY_AGY_CHAT_HOME_FOLDER = 'antigravity-agy-chat'
 const VARIABLE = 'GEMINI_HOME'
 const ORCA_HOME_FOLDERS = [ANTIGRAVITY_AGY_CHAT_HOME_FOLDER, ANTIGRAVITY_CHAT_HOME_FOLDER]
@@ -66,7 +66,7 @@ export function antigravityAgyOrcaAccountHome(stateDirectory: string): AgentSess
   return { variable: VARIABLE, path: join(stateDirectory, ANTIGRAVITY_AGY_CHAT_HOME_FOLDER) }
 }
 
-/** The OrcaVIP home `home` is: this one, or the one OrcaVIP's retired server kept its chats in, which
+/** The Orca home `home` is: this one, or the one Orca's retired server kept its chats in, which
  *  agy reads in place. */
 export function antigravityOrcaHomeFolder(home: AgentSessionAccountHome): string | null {
   if (!isLegacyAgentSessionAccountHome(home) || home.variable !== VARIABLE) {
@@ -138,7 +138,7 @@ function failListingBoundary(purpose: 'chat' | 'listing', error: unknown): never
   throw error
 }
 
-/** An OrcaVIP home's binding: before every start or listing, settings.json for the saved method and
+/** An Orca home's binding: before every start or listing, settings.json for the saved method and
  *  that method's credential. A key chat without a key is refused: agy would fall back to its own
  *  saved login. A Google method uses agy's login; gcloud's ADC is agy's to find. */
 function orcaHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): AcpAccountBinding {
@@ -247,7 +247,7 @@ function orcaHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): 
 
 export const antigravityAgyOrcaAccount = orcaHomeAccount(ANTIGRAVITY_AGY_CHAT_HOME_FOLDER)
 
-/** Chats OrcaVIP's retired server started; agy resumes them in place. */
+/** Chats Orca's retired server started; agy resumes them in place. */
 export const antigravityLegacyOrcaAccount = orcaHomeAccount(ANTIGRAVITY_CHAT_HOME_FOLDER)
 
 /** A chat-naming run's own home, removed with everything agy kept there once agy exits: the chat's

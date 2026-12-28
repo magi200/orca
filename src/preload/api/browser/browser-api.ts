@@ -141,7 +141,7 @@ export type BrowserApi = {
     browserPageId: string
     direction: BrowserPageZoomDirection
   }) => Promise<BrowserPageSiteDisplay | null>
-  /** Null makes the site match OrcaVIP's theme again. */
+  /** Null makes the site match Orca's theme again. */
   setPageSiteColorScheme: (args: {
     browserPageId: string
     colorScheme: BrowserSiteColorScheme | null
@@ -217,7 +217,7 @@ export type BrowserApi = {
   identitySet: (mode: BrowserUserAgentMode) => Promise<BrowserIdentityModeSetResult | null>
   sessionDeleteProfile: (args: { profileId: string }) => Promise<boolean>
   sessionImportCookies: (args: BrowserProfileCookieImportArgs) => Promise<BrowserCookieImportResult>
-  sessionDetectBrowsers: () => Promise<DetectedBrowserInfo[]>
+  sessionDetectBrowsers: (family?: 'firefox') => Promise<DetectedBrowserInfo[]>
   /** Null when the environment's pages are not client-hosted on this desktop. */
   sessionDetectBrowsersForClientHost: (args: {
     environmentId: string

@@ -1,4 +1,5 @@
-import { BotFailureError } from '../../../shared/bots/core/bot-failure-copy'
+import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
+import { HostCopyError } from '#shared/host-copy/host-copy-error'
 import {
   BotToolInputSchema,
   botToolInputError,
@@ -6,7 +7,7 @@ import {
   type BotToolInput,
   type BotToolSecretInput,
   type BotToolServer
-} from '../../../shared/bot-tools'
+} from '#shared/bot-tools'
 import { readBotToolsSnapshot } from './bot-tools-file'
 import {
   botToolCredentialHeaderNames,
@@ -78,7 +79,7 @@ export function resolveBotToolInput(
   const rows = remote ? draft.headers : draft.env
   const validationError = botToolInputError(draft, platform)
   if (validationError) {
-    throw new Error(validationError)
+    throw new HostCopyError(validationError)
   }
   const entries = rows.map((row: BotToolSecretInput): [string, string] => {
     let value = row.value
@@ -133,20 +134,20 @@ function savedValue(
 
 /**
  * A stored tool as an edit starts from: its saved values and the address they're bound to, and a
- * credential id only for OrcaVIP's own sign-in, which the edit keeps.
+ * credential id only for Orca's own sign-in, which the edit keeps.
  */
 export function withSavedBotToolHeaders(folder: string, server: BotToolServer): BotToolServer {
   if (!('url' in server) || !server.credential) {
     return server
   }
   if (readBotToolOAuth(folder, server.credential)) {
-    // Its tokens are OrcaVIP's own sign-in; a generic edit keeps the id and changes no values.
+    // Its tokens are Orca's own sign-in; a generic edit keeps the id and changes no values.
     return server
   }
   const { credential, ...rest } = server
   const saved = readBotToolCredential(folder, credential)
   if (saved?.source) {
-    // Its headers come from a source OrcaVIP fills per call; a generic edit would drop them.
+    // Its headers come from a source Orca fills per call; a generic edit would drop them.
     throw new BotFailureError('toolSourceManaged')
   }
   return saved ? { ...rest, url: saved.url, headers: saved.headers } : rest

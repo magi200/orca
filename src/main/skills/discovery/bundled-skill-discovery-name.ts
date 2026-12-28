@@ -1,5 +1,5 @@
 import { basename, dirname, join } from 'node:path'
-import type { DiscoveredSkill } from '../../../shared/skills/discovery/skills'
+import type { DiscoveredSkill } from '#shared/skills/discovery/skills'
 import { BUNDLED_SKILL_SOURCES } from '../bundled-skill-install/bundled-skill-sources'
 import {
   bundledSkillTextDigest,
@@ -7,7 +7,7 @@ import {
 } from '../bundled-skill-install/bundled-skill-classification'
 import { nativeBundledSkillFilesystem } from '../bundled-skill-install/bundled-skill-filesystem'
 
-/** Former generic names identify OrcaVIP only when their bytes match a shipped version. */
+/** Former generic names identify Orca only when their bytes match a shipped version. */
 export function bundledSkillDiscoveryName(
   name: string | null,
   markdown: string

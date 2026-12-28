@@ -6,10 +6,10 @@
  * Every attempt is a plain no-boot connect with no intent, so it never forces an update, never
  * passes a refused build and never withdraws a Remove.
  */
-import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { isWslHostRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
 import { readConfirmedRunningWslDistros } from '../discovery/wsl-background-distro-gate'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
@@ -40,6 +40,7 @@ export type WslHostLaunchPort = {
     connection?: WslOrcadConnection | null
   ) => void
   onStatusesChanged: (listener: () => void) => () => void
+  connectFailed: (record: WslHostDeploymentRecord, error: unknown) => void
 }
 
 export type WslHostLaunchSkip =
@@ -62,7 +63,7 @@ const RESTING_STATES = new Set<WslHostStatus['state']>(['distro-stopped', 'idle'
 // One launch per service: a second call (a re-registered window) attempts nothing.
 const launched = new WeakSet<WslHostConnector>()
 
-/** The user, or OrcaVIP until the user acts, left this host off: no connect nobody asked for. */
+/** The user, or Orca until the user acts, left this host off: no connect nobody asked for. */
 export function wslHostLeftOff(
   record: WslHostDeploymentRecord,
   status: WslHostStatus | undefined,
@@ -72,7 +73,7 @@ export function wslHostLeftOff(
   if (record.connectOnLaunch === false) {
     return 'opted-out'
   }
-  // OrcaVIP stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
+  // Orca stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
   // a host held after one is never re-dialed from here.
   if (isWslHostIdleStopped(record.environmentId)) {
     return 'idle-stopped'
@@ -94,7 +95,7 @@ export function wslHostLaunchSkip(
   /** The launch's own connect failed, so a Failed status is its own. */
   retry = false
 ): WslHostLaunchSkip | null {
-  // Turned off in Settings → Remote OrcaVIP servers: the row disables Connect, so launch connects nothing.
+  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }
@@ -198,13 +199,20 @@ async function attemptWslHostLaunchConnect(
     }
     if (isNoBootRefusal(error)) {
       deferral.untilRunning(record)
-    } else if (!isFinalLaunchFailure(error)) {
+      return
+    }
+    const final = isFinalLaunchFailure(error)
+    // A retry may follow a wait that connected nothing: then this is the first failure.
+    if (final || (retry && shown?.state === 'failed')) {
+      port.connectFailed(record, error)
+    }
+    if (!final) {
       deferral.retryLater(record)
     }
   }
 }
 
-function isFinalLaunchFailure(error: unknown): boolean {
+export function isFinalLaunchFailure(error: unknown): boolean {
   const blocked = orcadLaunchBlockedCause(error)
   if (blocked && orcadLaunchBlockClearsItself(blocked.reason)) {
     return false

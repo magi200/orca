@@ -1,6 +1,6 @@
 import { BranchSwitchCollisionError, validateNewBranchName } from './branch-switch-target'
-import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
-import type { GitCommitActionResult } from '../../../../shared/git/commands/git-commit-action'
+import { readGitCommandFailureStderr } from '#shared/git/commands/git-command-failure-text'
+import type { GitCommitActionResult } from '#shared/git/commands/git-commit-action'
 import { withCheckoutLock } from './branch-switch'
 import {
   gitOptionsForWorktree,
@@ -28,7 +28,7 @@ export async function createBranch(
         throw new BranchSwitchCollisionError(name)
       }
       throw new Error(
-        "OrcaVIP couldn't create the branch. Check this repository in a terminal, then try again."
+        "Orca couldn't create the branch. Check this repository in a terminal, then try again."
       )
     })
     return { outcome: 'landed', branch: name, commitId: startPoint.toLowerCase() }

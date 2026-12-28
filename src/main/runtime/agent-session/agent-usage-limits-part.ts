@@ -52,10 +52,13 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
   // Switching at a limit
 
   getAutomaticSwitchRuntime(): AutomaticSwitch {
-    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(this.deps, this.paneMoves))
+    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(this.deps, this.paneMoves, () =>
+      this.terminalUsageLimit.clearPendingOnward()
+    ))
   }
 
   noteAutomaticSwitchPtyExited(ptyId: string): void {
+    this.terminalUsageLimit.notePtyExited(ptyId)
     this.cachedAutomaticSwitch?.paneMover.notePtyExited(ptyId)
   }
 
@@ -128,7 +131,7 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
     }
     const detail = submitted
       ? 'Enter was sent, but no turn was observed.'
-      : 'OrcaVIP could not submit the continuation.'
+      : 'Orca could not submit the continuation.'
     observeWithheldRestartContinue(
       db,
       dispatchId,

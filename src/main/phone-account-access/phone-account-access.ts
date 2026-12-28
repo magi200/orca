@@ -1,4 +1,4 @@
-// This computer, for phones signed in to the same OrcaVIP account: it registers with OrcaVIP Cloud, and
+// This computer, for phones signed in to the same Orca account: it registers with Orca Cloud, and
 // answers a phone that asks to open it with a pairing code only that phone can read.
 import * as z from 'zod'
 import {
@@ -8,8 +8,8 @@ import {
   type ComputerRefusal,
   type ComputerRegisterRequest,
   type PendingComputerOpen
-} from '../../shared/connector-computer-contract'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+} from '#shared/connector-computer-contract'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { ConnectorFailure } from '../connector-cloud/connector-cloud-request'
 import type { InviteWakeEvent } from '../connector-cloud/connector-invite-wake'

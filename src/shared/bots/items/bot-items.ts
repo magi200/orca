@@ -33,7 +33,7 @@ export const isOpenBotItemStatus = (status: BotItemStatus): boolean =>
   BOT_ITEM_OPEN_STATUSES.includes(status)
 
 /** Refused writes, by code: an item that isn't there, a closed item's fields, a field write from a bot
- *  that doesn't own it, a file a newer OrcaVIP changed, and a snooze from a view the bot has since changed. */
+ *  that doesn't own it, a file a newer Orca changed, and a snooze from a view the bot has since changed. */
 export const BOT_ITEM_ERROR_CODES = [
   'not_found',
   'item_closed',
@@ -93,14 +93,15 @@ export type BotItemWorkerState =
   | 'missing'
 
 /** A linked worker that may still be working: running, or unreadable. */
-export function isLiveBotItemWorker(state: BotItemWorkerState): boolean {
-  return state === 'working' || state === 'unknown'
-}
+export const isLiveBotItemWorker = (state: BotItemWorkerState): boolean =>
+  state === 'working' || state === 'unknown'
 
 /** An item with a linked worker that may still be working: mobile's In progress glyph spins. */
-export function isBotItemLive(item: Pick<BotItem, 'links'>): boolean {
-  return item.links.some((link) => link.kind === 'dispatch' && isLiveBotItemWorker(link.state))
-}
+export const isBotItemLive = (item: Pick<BotItem, 'links'>): boolean =>
+  item.links.some(
+    (l) =>
+      l.kind === 'dispatch' && (l.state === 'working' ? l.idle !== true : l.state === 'unknown')
+  )
 
 /** An item with a live worker or an active linked wait that will wake the bot for it. */
 export function botItemHasLiveWake(item: Pick<BotItem, 'links'>): boolean {
@@ -151,6 +152,8 @@ export type BotItemLinkView =
       latest: string | null
       title: string | null
       state: BotItemWorkerState
+      /** The turn ended while the dispatch remains open. */
+      idle?: true
       /** The worker's agent, when the host knows it. */
       agent?: string
       /** Its start failed before an agent ran, so there is no worker to open. Absent from older hosts. */

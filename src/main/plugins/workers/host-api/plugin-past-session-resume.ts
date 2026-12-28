@@ -1,19 +1,16 @@
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import {
-  aiVaultHistoryAgents,
-  isAiVaultAgent
-} from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { aiVaultHistoryAgents, isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
 import {
   aiVaultSessionAfterResumePreparation,
   aiVaultTerminalResumeRequest,
   aiVaultTerminalResumeResult,
   type AiVaultPrepareSessionResumeArgs,
   type AiVaultPrepareSessionResumeResult
-} from '../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { ProviderSession } from '../../../../shared/rpc-contract/terminal/agent-session-params'
+} from '#shared/ai-vault/resume/ai-vault-resume-preparation'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { ProviderSession } from '#shared/rpc-contract/terminal/agent-session-params'
 import { codexHomeRolloutRelativePath } from '../../../codex/history/resume/codex-rollout-layout'
 import type { PluginHostMethodContext } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
@@ -79,9 +76,9 @@ async function findPastSession(
 }
 
 /**
- * A session no pane runs, readied as OrcaVIP's own terminal Resume from Agent Session History
+ * A session no pane runs, readied as Orca's own terminal Resume from Agent Session History
  * readies it (the same request and answer handling): an older Codex home's transcript moved
- * where `codex resume` finds it, a session repinned to the selected account, a session an OrcaVIP
+ * where `codex resume` finds it, a session repinned to the selected account, a session an Orca
  * chat owns refused. Answers the transcript to resume from, or undefined when this computer's
  * history does not list the session: the agent then resumes it by id.
  */
@@ -118,7 +115,7 @@ export async function preparePluginPastSession(
     }
     throw new PluginHostCallError(
       'action_failed',
-      'OrcaVIP could not prepare this session to resume',
+      'Orca could not prepare this session to resume',
       undefined,
       error instanceof PluginHostCallError ? (error.detail ?? error.message) : String(error),
       { cause: error }

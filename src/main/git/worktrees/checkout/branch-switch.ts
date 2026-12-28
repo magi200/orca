@@ -12,9 +12,11 @@ import {
 import type { GitStatusResult } from '../../../../shared/git/status/git-status-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { isGitWorktreeMutationInFlight } from '../../command-runner/git-worktree-mutation-state'
+import { literalPathspec } from '../../source-control/git-pathspec'
 import { readOperationInProgress } from '../../source-control/mutations/git-conflict-operation'
 import {
   gitOptionsForWorktree,
+  gitReadOptionsForWorktree,
   type GitRuntimeOptions
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
@@ -22,7 +24,7 @@ import { parseCheckoutOverwriteRefusal, parseCheckoutSkippedPaths } from './chec
 import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-/** A switch OrcaVIP refused before touching the checkout; the message is shown to the user as-is. */
+/** A switch Orca refused before touching the checkout; the message is shown to the user as-is. */
 export class BranchSwitchRefusedError extends Error {
   constructor(message: string) {
     super(message)
@@ -45,7 +47,7 @@ export class BranchSwitchLandedWithWarningError extends Error {
 function filesLeftBehindMessage(branch: string, skippedPaths: readonly string[]): string {
   const files = skippedPaths.length === 1 ? '1 file' : `${skippedPaths.length} files`
   const pronoun = skippedPaths.length === 1 ? 'it' : 'them'
-  return `Switched to ${branch}, but ${files} kept the old branch's content because another program has ${pronoun} open (${skippedPaths[0]}). Close that program, then discard the changes OrcaVIP shows for ${pronoun} to finish the switch.`
+  return `Switched to ${branch}, but ${files} kept the old branch's content because another program has ${pronoun} open (${skippedPaths[0]}). Close that program, then discard the changes Orca shows for ${pronoun} to finish the switch.`
 }
 
 /** Git's own progress lines on stderr; never the reason a switch reported an error. */
@@ -63,10 +65,14 @@ export function gitFailureLine(stderr: string): string | null {
 }
 
 export type BranchSwitchDeps = {
-  /** Status as the panel reads it, so OrcaVIP's own shared-path symlinks don't count as changes. */
+  /** Status as the panel reads it, so Orca's own shared-path symlinks don't count as changes. */
   getStatus: () => Promise<GitStatusResult>
   /** The provider's checkout, so the user's switch keeps the interactive git queue. */
-  checkout: (branch: string, creation?: BranchSwitchCreation) => Promise<{ skippedPaths: string[] }>
+  checkout: (
+    branch: string,
+    creation?: BranchSwitchCreation,
+    leaveSubmodules?: boolean
+  ) => Promise<{ skippedPaths: string[] }>
   /** A user-facing reason when an agent is working in this checkout, else null. */
   getAgentBlocker: () => Promise<string | null>
   /** Record the user's choice before the lock lets a queued first-work rename look at the branch. */
@@ -103,20 +109,24 @@ function changedFilesReason(status: GitStatusResult): string {
   const first = status.entries[0]
   const submodule = status.entries.find((entry) => entry.submodule)
   if (submodule) {
-    return `Commit, stash or clean the changes inside submodule ${submodule.path} before switching branches.`
+    return changedSubmoduleReason(submodule.path)
   }
-  if (first && first.path.startsWith('.orcavip/browser-downloads/')) {
+  if (first && first.path.startsWith('.orca/browser-downloads/')) {
     return `Move or delete the downloaded file ${first.path} before switching branches.`
   }
   const files = count === 1 ? `1 changed file (${first?.path ?? ''})` : `${count} changed files`
   return `Commit or discard ${files} before switching branches.`
 }
 
-/** Submodule `ignore` config hides edits from the panel's status; refuse only on edits inside one. */
-async function firstHiddenSubmoduleEdit(
+function changedSubmoduleReason(path: string): string {
+  return `Commit, stash or clean the changes inside submodule ${path} before switching branches.`
+}
+
+/** Submodule `ignore` config hides edits from the panel's status. */
+async function readHiddenSubmoduleEdits(
   worktreePath: string,
   options: GitRuntimeOptions
-): Promise<string | null> {
+): Promise<{ trackedEdit: string | null; untrackedOnly: string[] }> {
   const execution = gitOptionsForWorktree(worktreePath, {
     ...options,
     admissionTier: 'interactive'
@@ -130,30 +140,70 @@ async function firstHiddenSubmoduleEdit(
     execution
   ).catch(() => null)
   if (index !== null && !index.stdout.split('\0').includes('160000')) {
-    return null
+    return { trackedEdit: null, untrackedOnly: [] }
   }
   const { stdout } = await gitExecFileAsync(
-    ['status', '--porcelain=v2', '--untracked-files=no', '--ignore-submodules=none'],
+    [
+      '-c',
+      'core.quotePath=false',
+      'status',
+      '--porcelain=v2',
+      '--untracked-files=no',
+      '--ignore-submodules=none'
+    ],
     execution
   )
+  const untrackedOnly: string[] = []
   for (const line of stdout.split('\n')) {
-    // `1 XY S<c><m><u> …`: m means tracked edits inside (untracked ones are not listed here and a
-    // switch cannot lose them); a commit mismatch alone is left alone, since checkout never
-    // touches a submodule's working tree.
+    // `1 XY S<c><m><u> …`: m means tracked edits inside, u untracked files; a commit mismatch
+    // alone is left alone, since it is not an edit.
     const fields = line.split(' ')
     const sub = fields[2] ?? ''
-    if (
-      (fields[0] === '1' || fields[0] === '2') &&
-      sub.startsWith('S') &&
-      /[MU]/.test(sub.slice(2))
-    ) {
-      return fields
-        .slice(fields[0] === '1' ? 8 : 9)
-        .join(' ')
-        .split('\t')[0]
+    if ((fields[0] !== '1' && fields[0] !== '2') || !/^S.*[MU]/.test(sub)) {
+      continue
     }
+    const path = fields
+      .slice(fields[0] === '1' ? 8 : 9)
+      .join(' ')
+      .split('\t')[0]
+    if (sub[2] === 'M') {
+      return { trackedEdit: path, untrackedOnly }
+    }
+    untrackedOnly.push(path)
   }
-  return null
+  return { trackedEdit: null, untrackedOnly }
+}
+
+/** Checkout deletes untracked files inside when it recurses or replaces the submodule; a failed read refuses. */
+async function firstSubmoduleAtRisk(
+  worktreePath: string,
+  untrackedOnly: string[],
+  targetRevision: string,
+  options: GitRuntimeOptions
+): Promise<string | null> {
+  const readExecution = gitReadOptionsForWorktree(worktreePath, {
+    ...options,
+    admissionTier: 'interactive'
+  })
+  const recurse = await gitExecFileAsync(
+    ['config', '--bool', '--default', 'false', '--get', 'submodule.recurse'],
+    readExecution
+  ).catch(() => null)
+  if (recurse?.stdout.trim() !== 'false') {
+    return untrackedOnly[0]
+  }
+  const pathspecs = untrackedOnly.map((path) => literalPathspec(path, worktreePath, options))
+  const tree = await gitExecFileAsync(
+    ['ls-tree', '-z', '--full-tree', targetRevision, '--', ...pathspecs],
+    readExecution
+  ).catch(() => null)
+  const keptSubmodules = new Set(
+    tree?.stdout
+      .split('\0')
+      .filter((entry) => entry.startsWith('160000 '))
+      .map((entry) => entry.slice(entry.indexOf('\t') + 1))
+  )
+  return untrackedOnly.find((path) => !keptSubmodules.has(path)) ?? null
 }
 
 async function readRefusal(
@@ -162,12 +212,18 @@ async function readRefusal(
   creating: boolean,
   options: GitRuntimeOptions,
   deps: BranchSwitchDeps,
-  commitTarget: boolean
-): Promise<{ refusal: string | null; previousBranch: string | null; alreadyOnTarget: boolean }> {
+  commitTarget: boolean,
+  targetRevision: string
+): Promise<{
+  refusal: string | null
+  previousBranch: string | null
+  alreadyOnTarget: boolean
+  leaveSubmodules?: boolean
+}> {
   const status = await deps.getStatus()
   if (status.readError !== undefined) {
     return {
-      refusal: `OrcaVIP couldn't read this checkout's changes, so it didn't switch branches. ${status.readError}`,
+      refusal: `Orca couldn't read this checkout's changes, so it didn't switch branches. ${status.readError}`,
       previousBranch: null,
       alreadyOnTarget: false
     }
@@ -201,7 +257,7 @@ async function readRefusal(
       }
     } catch (error) {
       return refuse(
-        `OrcaVIP couldn't read this checkout's changes, so it didn't switch branches. ${errorMessage(error)}`
+        `Orca couldn't read this checkout's changes, so it didn't switch branches. ${errorMessage(error)}`
       )
     }
   }
@@ -217,18 +273,24 @@ async function readRefusal(
       'Another git action is still running in this checkout. Try again when it finishes.'
     )
   }
+  let untrackedOnly: string[] = []
   if (!creating) {
     if (status.entries.length > 0) {
       return refuse(changedFilesReason(status))
     }
-    const hiddenSubmodule = await firstHiddenSubmoduleEdit(worktreePath, options)
-    if (hiddenSubmodule) {
-      return refuse(
-        `Commit, stash or clean the changes inside submodule ${hiddenSubmodule} before switching branches.`
-      )
+    const hidden = await readHiddenSubmoduleEdits(worktreePath, options)
+    if (hidden.trackedEdit) {
+      return refuse(changedSubmoduleReason(hidden.trackedEdit))
     }
+    untrackedOnly = hidden.untrackedOnly
   }
-  return refuse(await deps.getAgentBlocker())
+  const agentBlocker = await deps.getAgentBlocker()
+  if (agentBlocker !== null || untrackedOnly.length === 0) {
+    return refuse(agentBlocker)
+  }
+  // Last, because a fetch can move the target while the checks above run.
+  const atRisk = await firstSubmoduleAtRisk(worktreePath, untrackedOnly, targetRevision, options)
+  return { ...refuse(atRisk && changedSubmoduleReason(atRisk)), leaveSubmodules: true }
 }
 
 /** Switch or create a branch in place, refusing when the checkout is not safe to switch. */
@@ -252,13 +314,18 @@ export async function switchBranchGuarded(
           : await resolveBranchSwitchTarget(worktreePath, target, options)
     const { branch } = resolved
     const creating = typeof target !== 'string' && 'kind' in target && target.kind === 'new'
-    const { refusal, previousBranch, alreadyOnTarget } = await readRefusal(
+    const { refusal, previousBranch, alreadyOnTarget, leaveSubmodules } = await readRefusal(
       worktreePath,
       branch,
       creating,
       options,
       deps,
+      commitTarget,
       commitTarget
+        ? branch
+        : resolved.creation?.kind === 'remote'
+          ? resolved.creation.startPoint
+          : `refs/heads/${branch}`
     )
     if (refusal !== null) {
       throw new BranchSwitchRefusedError(refusal)
@@ -268,7 +335,7 @@ export async function switchBranchGuarded(
     }
     let skippedPaths: string[]
     try {
-      ;({ skippedPaths } = await deps.checkout(branch, resolved.creation))
+      ;({ skippedPaths } = await deps.checkout(branch, resolved.creation, leaveSubmodules))
     } catch (error) {
       // Git can exit non-zero after HEAD already moved (a file it could not replace, a failing
       // post-checkout hook); that switch landed and must be recorded.
@@ -287,7 +354,7 @@ export async function switchBranchGuarded(
         if (commitTarget) {
           throw new Error(
             gitFailureLine(readGitCommandFailureStderr(error) ?? '') ??
-              "OrcaVIP couldn't check out this commit. Check this repository in a terminal, then try again."
+              "Orca couldn't check out this commit. Check this repository in a terminal, then try again."
           )
         }
         throw typeof target === 'string' ? error : branchSwitchFailure(error, branch)

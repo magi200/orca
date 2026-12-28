@@ -1,5 +1,6 @@
 import { access, readFile } from 'node:fs/promises'
 import * as path from 'node:path'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import type {
   GitAbortOperationRequest,
   GitConflictOperation
@@ -28,7 +29,7 @@ export async function detectConflictOperation(
 // Git's sequencer_get_last_command (sequencer.c): the todo's first command names the sequence.
 const SEQUENCER_TODO_COMMAND = /^[ \t\r\n]*(pick|p|revert)[ \t]/
 
-/** The paused operation that OrcaVIP must not move HEAD under, or null when none is paused. */
+/** The paused operation that Orca must not move HEAD under, or null when none is paused. */
 export async function readOperationInProgress(
   worktreePath: string,
   options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
@@ -36,9 +37,21 @@ export async function readOperationInProgress(
   return readOperationInGitDir(await resolveGitDir(worktreePath, options))
 }
 
+/** `throw`: fail where a marker can't be read, instead of taking it for absent. */
 export async function readOperationInGitDir(
-  gitDir: string
+  gitDir: string,
+  onUnreadable: 'ignore' | 'throw' = 'ignore'
 ): ReturnType<typeof readOperationInProgress> {
+  const ifAbsent = <T>(value: T) => {
+    return (error: unknown): T => {
+      if (onUnreadable === 'throw' && !isDefinitiveAbsence(error)) {
+        throw error
+      }
+      return value
+    }
+  }
+  const isPresent = (target: string): Promise<boolean> =>
+    access(target).then(() => true, ifAbsent(false))
   const mergeHead = path.join(gitDir, 'MERGE_HEAD')
   const cherryPickHead = path.join(gitDir, 'CHERRY_PICK_HEAD')
   const revertHead = path.join(gitDir, 'REVERT_HEAD')
@@ -46,11 +59,17 @@ export async function readOperationInGitDir(
   const rebaseApplyDir = path.join(gitDir, 'rebase-apply')
 
   // Probe concurrently without blocking main: each WSL/UNC path can cost a 9p round trip.
-  const todo = readFile(path.join(gitDir, 'sequencer', 'todo'), 'utf8').catch(() => '')
-  const [hasMergeHead, hasCherryPickHead, hasRebaseMergeDir, hasRebaseApplyDir, hasRevertHead] =
-    await Promise.all(
-      [mergeHead, cherryPickHead, rebaseMergeDir, rebaseApplyDir, revertHead].map(pathExists)
-    )
+  const [
+    todo,
+    hasMergeHead,
+    hasCherryPickHead,
+    hasRebaseMergeDir,
+    hasRebaseApplyDir,
+    hasRevertHead
+  ] = await Promise.all([
+    readFile(path.join(gitDir, 'sequencer', 'todo'), 'utf8').catch(ifAbsent('')),
+    ...[mergeHead, cherryPickHead, rebaseMergeDir, rebaseApplyDir, revertHead].map(isPresent)
+  ])
 
   if (hasMergeHead) {
     return 'merge'
@@ -60,7 +79,7 @@ export async function readOperationInGitDir(
   }
   if (hasRebaseApplyDir) {
     // git am shares rebase-apply with apply-backend rebases and marks itself with `applying`.
-    return (await pathExists(path.join(rebaseApplyDir, 'applying'))) ? 'git am' : 'rebase'
+    return (await isPresent(path.join(rebaseApplyDir, 'applying'))) ? 'git am' : 'rebase'
   }
   if (hasCherryPickHead) {
     return 'cherry-pick'
@@ -69,7 +88,7 @@ export async function readOperationInGitDir(
     return 'revert'
   }
   // A sequence paused without its *_HEAD marker (git commit mid-run, a refused or empty step).
-  const command = SEQUENCER_TODO_COMMAND.exec(await todo)?.[1]
+  const command = SEQUENCER_TODO_COMMAND.exec(todo)?.[1]
   if (command) {
     return command === 'revert' ? 'revert' : 'cherry-pick'
   }
@@ -124,12 +143,12 @@ export async function abortRebase(
   request: GitAbortOperationRequest = {}
 ): Promise<void> {
   const lifetime = trackGitOperationWriters(options, true)
-  // Queued Abort runs once in this worktree after any OrcaVIP operation already holding the lane.
+  // Queued Abort runs once in this worktree after any Orca operation already holding the lane.
   await runWithGitWorktreeOperationLock(
     worktreePath,
     options.signal,
     async () => {
-      // Checked inside the lane, so no OrcaVIP operation can start a new run between check and abort.
+      // Checked inside the lane, so no Orca operation can start a new run between check and abort.
       await assertOperationRunIdentity(worktreePath, 'rebase', request.expectedRunIdentity, options)
       return runWithGitReadCacheInvalidation(() =>
         gitExecFileAsync(['rebase', '--abort'], {

@@ -1,5 +1,5 @@
 /** The pairing a WSL connect verifies its server with, and whether a refusal may be repaired. */
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { WslOrcadConnectionDependencies } from './wsl-orcad-connection-types'
 import type { WslOrcadConnectDeployOptions } from './wsl-orcad-launch-contract'
 import { verifyWslOrcadIdentity, type WslOrcadPairingRecovery } from './wsl-orcad-pairing-identity'
@@ -8,7 +8,7 @@ import { verifyWslOrcadIdentity, type WslOrcadPairingRecovery } from './wsl-orca
 export class WslOrcadIdentityUnverifiedError extends Error {
   constructor(distro: string, detail: string) {
     super(
-      `OrcaVIP couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
+      `Orca couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
         'changed. Try again in a moment.'
     )
     this.name = 'WslOrcadIdentityUnverifiedError'

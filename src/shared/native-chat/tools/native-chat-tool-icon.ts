@@ -15,7 +15,7 @@ export type NativeChatToolCategory =
   | 'unknown'
   | 'fileChange'
   | 'webSearch'
-  /** A shell command that drove OrcaVIP's browser through its CLI. */
+  /** A shell command that drove Orca's browser through its CLI. */
   | 'browser'
   | 'mcpToolCall'
   | 'subAgentActivity'
@@ -88,6 +88,8 @@ const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([
   // Antigravity's: it lasts while its subagent answers.
   ['invoke_subagent', 'subAgentActivity'],
   ['webfetch', 'webSearch'],
+  // Grok and GitHub Copilot emit snake_case web_fetch.
+  ['web_fetch', 'webSearch'],
   ['todowrite', 'todoList'],
   ['update_plan', 'todoList'],
   // Antigravity's plan tool; its manage_task and schedule stay uncategorized and get their verbs from the row label.

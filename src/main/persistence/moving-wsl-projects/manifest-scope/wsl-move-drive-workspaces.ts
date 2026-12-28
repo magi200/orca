@@ -4,20 +4,20 @@
  * them under the path the distro's own Git lists. One Git no longer lists keeps its saved copy here,
  * and so does one on another share (`\\nas\…`, another distro), which the host can never open.
  */
-import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
-import { toWindowsWslPath, toWindowsWslUncPath } from '../../../../shared/file-access/wsl-paths'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { toWindowsWslPath, toWindowsWslUncPath } from '#shared/file-access/wsl-paths'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import {
   isShareOutsideWslDistro,
   wslMappedDriveOf,
   wslMoveSourcePathToLinux,
   type WslMappedDrive,
   type WslMoveDriveFolder
-} from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
-import type { WslMoveRefusedProject } from '../../../../shared/wsl-move/wsl-move-driver-types'
+} from '#shared/wsl-move/wsl-mapped-drive-paths'
+import type { WslMoveRefusedProject } from '#shared/wsl-move/wsl-move-driver-types'
 import { getPersistedWorktreeOwnerId } from '../../restoring-sessions/session-worktree-ownership'
 import { isLocalWslMoveRow } from '../quiescence/wsl-move-scope-guard'
 
@@ -185,7 +185,7 @@ export async function readWslMoveDriveWorkspaces(
               onDrive,
               onShare,
               openPaths,
-              // Git for Windows spells drive paths with `/`, and OrcaVIP follows it for a drive project.
+              // Git for Windows spells drive paths with `/`, and Orca follows it for a drive project.
               shownPath: (linux) =>
                 isDrivePath(repo.path)
                   ? withForwardSlashes(toWindowsWslPath(linux, distro))
@@ -233,7 +233,7 @@ async function settleDriveWorkspaces(
   for (const path of project.onDrive) {
     const linux = toLinux(path)
     if (linux && reachable.has(linux)) {
-      // One folder saved under several spellings: the one OrcaVIP shows names the rest.
+      // One folder saved under several spellings: the one Orca shows names the rest.
       const spellings = spellingsOf.get(linux) ?? [path]
       const shown = shownPath(linux)
       const chosen =

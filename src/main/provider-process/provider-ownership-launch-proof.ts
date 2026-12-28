@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import { providerOwnerPidAbsent, type ProviderProcessRow } from './provider-process-row-read'
 import {
   readProviderProcessIdentity,
@@ -21,7 +21,7 @@ export type ProviderOwnershipLaunchRows = {
   watcher: ProviderProcessRow
 }
 
-/** Proves OrcaVIP, the launch leader and its watcher before the CLI runs; the error names each failed check. */
+/** Proves Orca, the launch leader and its watcher before the CLI runs; the error names each failed check. */
 export async function proveProviderOwnershipBeforeLaunch(
   leaderPid: number,
   watcherPid: number,

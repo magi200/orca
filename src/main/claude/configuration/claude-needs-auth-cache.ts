@@ -1,14 +1,14 @@
 // Claude Code skips an HTTP server for a while when this cache names it, keyed by name alone, so an
-// entry left by some other same-named server hides one OrcaVIP delivers with its own credentials.
+// entry left by some other same-named server hides one Orca delivers with its own credentials.
 import { randomUUID } from 'node:crypto'
 import type { Stats } from 'node:fs'
 import { chmod, lstat, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { BoundedMap } from '../../../shared/collections/bounded-map'
-import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
-import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
-import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
+import { BoundedMap } from '#shared/collections/bounded-map'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
+import { parseJsonWithoutByteOrderMark } from '#shared/text/byte-order-mark'
 import { fileIdentityKey } from '../../filesystem/file-identity-key'
 
 const ATTEMPTS = 3

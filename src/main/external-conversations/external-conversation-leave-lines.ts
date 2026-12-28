@@ -1,7 +1,10 @@
 // The "Left this thread" line a bot's thread is owed once the bot left it in a turn: kept on
 // the thread's link with its mute, so it posts once however the turn ends, after a restart too,
 // and is dropped once an @mention brings the bot back.
-import { leaveThreadCloudFeature } from '../../shared/connector-cloud-features'
+import {
+  isLeaveThreadCloudSource,
+  leaveThreadCloudFeature
+} from '../../shared/connector-cloud-features'
 import { cloudConversation } from '../../shared/connectors/connector-cloud-contract'
 import type { JournalConnectorReplyKey } from '../../shared/agent-session/journal/journal-connector-reply'
 import type { ConnectorReplyBody } from '../connector-cloud/connector-replies'
@@ -16,7 +19,7 @@ import {
   type ExternalConversationLinkStore
 } from './external-conversation-links'
 
-/** The line OrcaVIP posts once the thread is left; never the agent's words. */
+/** The line Orca posts once the thread is left; never the agent's words. */
 export const THREAD_LEFT_LINE = 'Left this thread. @mention the agent to bring it back.'
 
 // Waits between tries of a line the cloud didn't take; then the next watch or restart tries again.
@@ -203,7 +206,7 @@ export function leaveLines(deps: LeaveLinesDeps): LeaveLines {
       // Its answer goes first: the reply that carries it (looked up first, and a lookup that fails
       // is tried again), then the end that carries it or the end an owner's failed post holds, read
       // after that lookup so one that arrived meanwhile counts. Its acceptance wakes this; the waits
-      // cover a route that doesn't (OrcaVIP's /replies).
+      // cover a route that doesn't (Orca's /replies).
       const answering =
         owed(link, turnId) &&
         (await Promise.resolve(deps.answerPending?.(link, turnId)).then(
@@ -244,7 +247,7 @@ export function leaveLines(deps: LeaveLinesDeps): LeaveLines {
       // A cloud that may let every reply wake the bot would make the line false: one known to lack
       // support keeps it owed for one that has it; one not yet answered is tried again.
       const requiredFeature = leaveThreadCloudFeature(
-        link.source === 'discord' ? 'discord' : 'slack'
+        isLeaveThreadCloudSource(link.source) ? link.source : 'slack'
       )
       const features = cloud.cloudFeatures()
       if (features && !features.has(requiredFeature)) {
@@ -261,7 +264,7 @@ export function leaveLines(deps: LeaveLinesDeps): LeaveLines {
           conversation,
           turnId,
           text: THREAD_LEFT_LINE,
-          // OrcaVIP's own line, on no one's behalf: no bot hears it as a person's request.
+          // Orca's own line, on no one's behalf: no bot hears it as a person's request.
           turnFor: 'none'
         },
         // An @mention during a retry's wait means it is no longer left.

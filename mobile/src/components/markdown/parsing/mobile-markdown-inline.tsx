@@ -46,15 +46,18 @@ type SpanStyle = TextProps['style']
 // Send web/mail links to system handler; desktop-compatible file:/scheme-less targets go to onOpenFile.
 export function openMarkdownHref(
   href: string,
-  ctx: Pick<MarkdownInlineContext, 'onOpenFile' | 'onOpenItem' | 'onOpenLink' | 'onOpenAnchor'>
+  ctx: Pick<
+    MarkdownInlineContext,
+    'onOpenFile' | 'onOpenItem' | 'onOpenLink' | 'onOpenAnchor' | 'chatMath'
+  >
 ): void {
-  const route = routeMarkdownHref(href)
+  const route = routeMarkdownHref(href, ctx.chatMath)
   if (route.kind === 'none' && href.startsWith('#')) {
     ctx.onOpenAnchor?.(href.slice(1))
     return
   }
   if (route.kind === 'web') {
-    // Mail links skip the screen's choices: the OrcaVIP browser can't open them.
+    // Mail links skip the screen's choices: the Orca browser can't open them.
     if (/^mailto:/i.test(route.url)) {
       // Use link-opening seam: RN Linking inside shell page resolves without opening anything.
       openExternalLink(route.url)
@@ -170,7 +173,7 @@ function renderLink(
   ctx: MarkdownInlineContext,
   outer: SpanStyle
 ): ReactNode {
-  // A link that is a path to a file, as OrcaVIP links one in the text, reads as the path it is.
+  // A link that is a path to a file, as Orca links one in the text, reads as the path it is.
   const path = routeMarkdownHref(url).kind === 'file' && isFilePathCodeSpan(label)
   return (
     <MarkdownText

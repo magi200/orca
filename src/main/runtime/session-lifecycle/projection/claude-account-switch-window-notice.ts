@@ -13,7 +13,7 @@ import type { RuntimeNotifier } from '../../client/events/runtime-notifier-contr
 import { claudeHostAccountSwitch } from './claude-host-account-switch'
 import type { ClaudeRunningPaneMoves } from './claude-running-pane-account-move'
 
-/** After an OrcaVIP restart each read asks the terminal's provider for its screen. */
+/** After an Orca restart each read asks the terminal's provider for its screen. */
 const PROMPT_READ_CONCURRENCY = 4
 
 export type ClaudeAccountSwitchNoticesHost = {

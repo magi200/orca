@@ -1,4 +1,4 @@
-// The Items tab's list part: the bot's items grouped, OrcaVIP's own asks leading Needs you whatever the item
+// The Items tab's list part: the bot's items grouped, Orca's own asks leading Needs you whatever the item
 // read says, then what it says of items: all clear above them; loading, failed, a new bot or nothing matching below.
 import { ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,6 +34,7 @@ const NO_GROUPS: BotItemGroups = {
 export function BotItemsSection({
   bot,
   list,
+  listKey,
   seenEventId,
   filter,
   onFilter,
@@ -51,6 +52,7 @@ export function BotItemsSection({
 }: {
   bot: Bot
   list: BotItemsShownList
+  listKey: string
   /** Null until the first read says where the seen mark was. */
   seenEventId: string | null
   filter: BotItemFilter
@@ -61,7 +63,7 @@ export function BotItemsSection({
   onOpen: (item: BotItem) => void
   /** The bot's own item read. */
   botRead: { state: BotHostReadState; retry: () => void }
-  /** OrcaVIP's asks; they lead Needs you whatever the item read says. */
+  /** Orca's asks; they lead Needs you whatever the item read says. */
   asks: BotNeedsYouAsks
   offline: boolean
   focusFallback: React.RefObject<HTMLElement | null>
@@ -176,6 +178,7 @@ export function BotItemsSection({
         allClear={allClear ? <BotItemsAllClear /> : null}
         bot={bot}
         groups={groups}
+        listKey={listKey}
         seenEventId={seenEventId ?? ''}
         closedTotal={list.closedTotal}
         onMoreClosed={list.loadMoreClosed}

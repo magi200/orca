@@ -1,15 +1,12 @@
-// OrcaVIP's own move tells the user which projects it left on this computer for a path conflict:
+// Orca's own move tells the user which projects it left on this computer for a path conflict:
 // with no dialog, nothing else would say that they still open through the bridge.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type {
-  WslMoveRefusedProject,
-  WslMoveResult
-} from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import type { WslMoveRefusedProject, WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
+import { wslMoveJournalKey } from '#shared/wsl-move/wsl-move-cutover'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import { fakePorts, type Fake } from './wsl-move-orchestrator.test-support'
 import { createWslMoveOrchestratorStore } from './wsl-move-orchestrator-store'

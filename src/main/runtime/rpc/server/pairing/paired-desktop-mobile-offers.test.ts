@@ -5,18 +5,15 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { RemoteRuntimeSharedControlConnection } from '../../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
+import { RemoteRuntimeSharedControlConnection } from '#shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import {
   PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
   PAIRED_DESKTOP_LIST_MOBILE_METHOD,
   PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY,
   PAIRED_DESKTOP_REVOKE_MOBILE_METHOD
-} from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import {
-  decodePairingOffer,
-  parsePairingCode
-} from '../../../../../shared/remote-runtime/pairing/pairing'
-import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+} from '#shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
+import { decodePairingOffer, parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import { pairedRuntimeConnectionFromOffer } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import { OrcaRuntimeService } from '../../../orca-runtime'
 import type { RpcRequest } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
@@ -43,7 +40,7 @@ function mockRelayProvider(mode: 'ok' | 'signed-out') {
   return {
     createPairingRelay: async (relayDeviceId: string) => {
       if (mode === 'signed-out') {
-        throw Object.assign(new Error('Sign in to OrcaVIP to use Relay.'), {
+        throw Object.assign(new Error('Sign in to Orca to use Relay.'), {
           code: 'relay_signed_out'
         })
       }
@@ -124,7 +121,7 @@ describe('paired desktop mobile offers security boundary', () => {
     )
   })
 
-  it.each(['   ', '127.0.0.1', 'localhost:6868', 'http://localhost:6868', '0.0.0.0'])(
+  it.each(['   ', '127.0.0.1', 'localhost:6768', 'http://localhost:6768', '0.0.0.0'])(
     'keeps the detected address when a phone cannot dial the serve pairing address %j',
     async (pairingAddress) => {
       const offers = await startPairedDesktop(pairingAddress)

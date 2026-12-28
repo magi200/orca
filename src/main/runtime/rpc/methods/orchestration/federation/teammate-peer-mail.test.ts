@@ -7,15 +7,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { BOTS_SHARE_WORKSPACES_CAPABILITY } from '../../../../../../shared/bot-runtime-capabilities'
-import { setAppEnvironment } from '../../../../../../shared/app-lifecycle/app-environment'
-import {
-  setSharedHosts,
-  type SharedHost
-} from '../../../../../../shared/remote-runtime/pairing/shared-host-keys'
+import { ORCHESTRATION_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
+import { BOTS_SHARE_WORKSPACES_CAPABILITY } from '#shared/bot-runtime-capabilities'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { setSharedHosts, type SharedHost } from '#shared/remote-runtime/pairing/shared-host-keys'
 import type { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
-import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { createOrchestrationEnvironmentTransport } from '../../../../environments/requests/orchestration-environment-transport'
 import { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -31,7 +28,7 @@ import { ORCHESTRATION_METHODS } from '../orchestration'
 import { PAIRED_SERVER_ASKS_METHODS } from '../../paired-server-asks/paired-server-asks-methods'
 import { makeTestBot } from '../../../../../bots/core/bot.test-fixture'
 import type * as RecipientRouting from '../messaging/recipient-routing'
-import type * as SharedHostKeys from '../../../../../../shared/remote-runtime/pairing/shared-host-keys'
+import type * as SharedHostKeys from '#shared/remote-runtime/pairing/shared-host-keys'
 import {
   DOCS_CHAT,
   journals,
@@ -49,7 +46,7 @@ vi.mock(
   })
 )
 // The one gate every reader of shared hosts passes, watched so a test can see a reader wait on it.
-vi.mock('../../../../../../shared/remote-runtime/pairing/shared-host-keys', async (original) => {
+vi.mock('#shared/remote-runtime/pairing/shared-host-keys', async (original) => {
   const actual = await original<typeof SharedHostKeys>()
   return { ...actual, sharedHostsReady: vi.fn(actual.sharedHostsReady) }
 })
@@ -87,7 +84,7 @@ const RANGER_ASKS = `orca_session_id:${RANGER_THREAD}`
 const OTHER_AGENT = 'orca_session_id:55555555-5555-4555-8555-555555555555'
 // On Dana's computer: her own bot's Home.
 const DOCS_HOME = `orca_session_id:${DOCS_CHAT}`
-// Dana typed in her own bot's chat on her own computer, so her OrcaVIP carries her as its owner.
+// Dana typed in her own bot's chat on her own computer, so her Orca carries her as its owner.
 const DANA_TYPED = {
   kind: 'message',
   role: 'user',
@@ -108,7 +105,7 @@ function share(botId: string, deviceId: string, name: string) {
     devicePublicKeyB64: `${deviceId}-key`,
     pairedAt: 1
   }
-  // The share as Dana's OrcaVIP keeps it: the host's Relay reach and key, and her device there.
+  // The share as Dana's Orca keeps it: the host's Relay reach and key, and her device there.
   const host: SharedHost = {
     name,
     ownerName: 'Jinwoo',
@@ -168,7 +165,7 @@ describe("a teammate's bots and the agent shared with them", () => {
   let dir: string
   let owner: Side
   let dana: Side
-  // What the owner's OrcaVIP says it can do; an older build lacks the teammate capability.
+  // What the owner's Orca says it can do; an older build lacks the teammate capability.
   let ownerCapabilities: (capabilities: string[]) => string[]
   // Dana's kept shares: which are kept, and whether they are loaded yet (a restart reads them late).
   let kept: string[]
@@ -193,11 +190,11 @@ describe("a teammate's bots and the agent shared with them", () => {
       undefined
     )
     vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     return { db, runtime }
   }
 
-  /** Every call from Dana's OrcaVIP, as the owner's computer admits its share's device. */
+  /** Every call from Dana's Orca, as the owner's computer admits its share's device. */
   async function callOwner(
     selector: string,
     method: string,

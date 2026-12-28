@@ -1,4 +1,4 @@
-// What the computer asks of OrcaVIP Cloud when a phone is removed, or its own sign-in ends.
+// What the computer asks of Orca Cloud when a phone is removed, or its own sign-in ends.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import { AccountPhonesStore } from './account-phones-store'
 import { leaveAccount } from './leave-account'
 import { signOutPhone } from './phone-account-access-install'
 
-vi.mock('../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ isPackaged: () => true })
 }))
 

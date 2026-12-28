@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { PLUGIN_HOOK_SPECS } from '../../../shared/plugins/events/plugin-hook-payloads'
-import type { EditorSaveHookDecision } from '../../../shared/plugins/events/plugin-editor-save-hook'
+import { PLUGIN_HOOK_SPECS } from '#shared/plugins/events/plugin-hook-payloads'
+import type { EditorSaveHookDecision } from '#shared/plugins/events/plugin-editor-save-hook'
 import { PluginHookDeniedError, runPluginHook } from '../../plugins/hooks/plugin-hook-dispatch'
 
 /**
@@ -16,7 +16,7 @@ export function registerPluginEditorSaveHookHandler(ipc: IpcHandleRegistrar = ip
       const schema = PLUGIN_HOOK_SPECS['editor.save.before'].payload
       const parsed = schema.safeParse(payload)
       if (!parsed.success) {
-        // Why pass: a buffer the hook cannot carry (say, too large) saves as OrcaVIP would without it.
+        // Why pass: a buffer the hook cannot carry (say, too large) saves as Orca would without it.
         return { kind: 'continue', text: null }
       }
       try {

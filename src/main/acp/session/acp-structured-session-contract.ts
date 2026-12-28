@@ -28,7 +28,7 @@ export type AcpStructuredSession = {
   windowsPathext?: string
   /** Whether this chat currently holds an active orchestration worker dispatch. */
   hasActiveWorkerDispatch?: () => boolean
-  /** Session modes this launch reports as OrcaVIP's permission modes. */
+  /** Session modes this launch reports as Orca's permission modes. */
   permissionModes: Readonly<Partial<Record<AgentChatPermissionMode, string>>> | undefined
   /** The chat's permission choice this agent applies now; a pick moves it once applied. */
   permission: AgentChatPermissionChoice
@@ -43,8 +43,10 @@ export type AcpStructuredSession = {
   options: AcpStructuredOptions
   turns: AcpStructuredTurns
   closeRequested: boolean
-  /** Why OrcaVIP stopped this agent after its own failure (stream loss, a refused journal write). */
+  /** Why Orca stopped this agent after its own failure (stream loss, a refused journal write). */
   failureClose: string | null
+  /** Pending reads of resets omitted by usage limits, keyed by turnItemId. */
+  resetReads?: ReadonlyMap<string, { ready: Promise<void> }>
   /** Null while provider events can still reach the journal. */
   journalClosed: string | null
   historyCatchUp?: AbortController

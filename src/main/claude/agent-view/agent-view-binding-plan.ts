@@ -4,8 +4,8 @@ import {
   CLAUDE_AGENT_VIEW_COMMAND,
   CLAUDE_AGENT_VIEW_SHORTCUTS,
   normalizeClaudeAgentViewChord
-} from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+} from '#shared/agent-hook-listener/providers/claude/view/claude-agent-view'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | null {
   const bindings = config.bindings ?? []
@@ -47,8 +47,8 @@ function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | null {
     : null
 }
 
-export const ownership = { owner: 'orcavip/claude-agent-view' }
-export const markerName = 'orcavip-agent-view.json'
+export const ownership = { owner: 'stablyai/orca/claude-agent-view' }
+export const markerName = 'orca-agent-view.json'
 
 function shortcutOwnership(config: HooksConfig, next: HooksConfig): HooksConfig {
   const block = config !== next && Array.isArray(next.bindings) ? next.bindings.at(-1) : undefined

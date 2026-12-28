@@ -3,7 +3,7 @@ import {
   LEGACY_TERMINAL_PROCESS_LIMIT_HINT,
   PTY_ALLOCATION_HINT,
   TERMINAL_PROCESS_LIMIT_HINT
-} from '../../../shared/terminal/pty/lifecycle/terminal-spawn-error-copy'
+} from '#shared/terminal/pty/lifecycle/terminal-spawn-error-copy'
 
 export type NodePtyDiagnostic = {
   step: string
@@ -68,7 +68,7 @@ export function parseNodePtyDiagnostic(message: string): NodePtyDiagnostic | nul
 
 export function getNodePtyRecoveryHint(diagnostic: NodePtyDiagnostic): string | null {
   if (diagnostic.step === 'posix_spawn' && diagnostic.errno === 2) {
-    return "Daemon's node-pty install is gone (worktree deleted?). Restart OrcaVIP."
+    return "Daemon's node-pty install is gone (worktree deleted?). Restart Orca."
   }
   if (
     PTY_ALLOCATION_STEPS.has(diagnostic.step) &&

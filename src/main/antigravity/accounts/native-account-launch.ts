@@ -1,8 +1,8 @@
 import { UNNAMED_LOGIN } from '../login/agy-login-key'
 import { credentialFileExists } from '../../credentials/credential-file-io'
-import { recognizeAgentProcessFromCommandLine } from '../../../shared/agent-status/process/agent-process-recognition'
-import type { AntigravityTerminalAccountNotice } from '../../../shared/agent-session/lifecycle/agent-session-resume'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { recognizeAgentProcessFromCommandLine } from '#shared/agent-status/process/agent-process-recognition'
+import type { AntigravityTerminalAccountNotice } from '#shared/agent-session/lifecycle/agent-session-resume'
+import { errorMessage } from '#shared/errors/error-message'
 import { envSelectsAgyAdcAuth, envValue } from '../chat/antigravity-chat-credential'
 import { getAntigravityAccountService, getAntigravityAccountVaultPath } from './native-account-host'
 import { AntigravityLaunchRestoreError } from './native-account-login-view'
@@ -81,7 +81,7 @@ export async function prepareAntigravityAccountForLaunch(args: {
   if (args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCAVIP_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)
@@ -222,7 +222,7 @@ export async function prepareAntigravityAccountForTerminalLaunch(args: {
   if (args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCAVIP_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)
@@ -301,7 +301,7 @@ export async function prepareAntigravityAccountForSpawnOptions(args: {
   return antigravityTerminalAccountNotice(prepared)
 }
 
-// The last agy OrcaVIP started on a previous account may have written its login back as it ran.
+// The last agy Orca started on a previous account may have written its login back as it ran.
 AGY_HOST_SELECTION.onOldLoginsGone(() => {
   void prepareAntigravityAccountForLaunch({
     launchAgent: 'antigravity',

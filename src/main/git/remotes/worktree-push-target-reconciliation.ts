@@ -4,11 +4,11 @@ import { listWorktreesSharedStrictAllowingTrueEmpty } from '../worktrees/catalog
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { WORKTREE_ID_SEPARATOR } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
-import { getRepoIdFromWorktreeId, worktreeIdentityKey } from '../../../shared/worktree/id'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import { parseGitRemoteFetchUrls } from '../../../shared/git/remotes/git-remote-url-index'
+} from '#shared/execution-host/execution-host'
+import { WORKTREE_ID_SEPARATOR } from '#shared/terminal/pty/lifecycle/pty-session-id-format'
+import { getRepoIdFromWorktreeId, worktreeIdentityKey } from '#shared/worktree/id'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import { parseGitRemoteFetchUrls } from '#shared/git/remotes/git-remote-url-index'
 import {
   cleanupUnusedWorktreePushTargetRemoteWithExec,
   listRepoPushTargets,
@@ -19,7 +19,7 @@ import {
   type WorktreePushTargetStore
 } from './worktree-push-target-cleanup'
 
-// OrcaVIP-shaped names only narrow candidates; provenance must independently prove ownership.
+// Orca-shaped names only narrow candidates; provenance must independently prove ownership.
 const ORCA_PR_REMOTE_NAME_PATTERN =
   /^pr-(?:head|[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)(?:-[0-9]{1,2})?$/
 
@@ -167,7 +167,7 @@ export async function reconcileOrphanedPrRemotes(
   gitOptions: { wslDistro?: string } = {},
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): Promise<void> {
-  // Without OrcaVIP-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
+  // Without Orca-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
   if (!shouldReconcileNow(repoId) || typeof store?.getAllWorktreeMeta !== 'function') {
     return
   }

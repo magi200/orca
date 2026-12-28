@@ -72,7 +72,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const realFile = join(testDir, 'dotfiles-plugin.js')
-    const linkFile = join(pluginsDir, 'orcavip-opencode-status.js')
+    const linkFile = join(pluginsDir, 'orca-opencode-status.js')
 
     realWrite(realFile, 'initial content', 'utf8')
     symlinkSync(realFile, linkFile)
@@ -103,6 +103,29 @@ describe('opencode-plugin-atomic-write', () => {
       expect(readFileSync(linkFile, 'utf8')).toBe('saved')
       expect(readFileSync(join(testDir, 'dot', 'private', 'config.json'), 'utf8')).toBe('saved')
       expect(readdirSync(testDir).sort()).toEqual(['dot', 'linked'])
+
+      rmSync(testDir, { recursive: true, force: true })
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'never overwrites another file when a dangling link climbs out of a linked or missing folder',
+    () => {
+      const testDir = mkdtempSync(join(tmpdir(), 'opencode-linked-parent-'))
+      mkdirSync(join(testDir, 'dotfiles', 'shared'), { recursive: true })
+      symlinkSync('dotfiles/shared', join(testDir, 'shared'))
+      const linkFile = join(testDir, 'linked.json')
+      const brokenLink = join(testDir, 'broken.json')
+      symlinkSync('shared/../custom.json', linkFile)
+      symlinkSync('missing/../custom.json', brokenLink)
+      fsMock.getRealWrite()?.(join(testDir, 'custom.json'), 'user file')
+
+      writeCanonicalOpenCodePluginAtomically(linkFile, 'saved')
+
+      expect(readFileSync(linkFile, 'utf8')).toBe('saved')
+      expect(readFileSync(join(testDir, 'dotfiles', 'custom.json'), 'utf8')).toBe('saved')
+      expect(() => writeCanonicalOpenCodePluginAtomically(brokenLink, 'saved')).toThrow('ENOENT')
+      expect(readFileSync(join(testDir, 'custom.json'), 'utf8')).toBe('user file')
 
       rmSync(testDir, { recursive: true, force: true })
     }
@@ -165,7 +188,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'overlay', 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const userPlugin = join(testDir, 'user-plugin.js')
-    const overlayPlugin = join(pluginsDir, 'orcavip-opencode-status.js')
+    const overlayPlugin = join(pluginsDir, 'orca-opencode-status.js')
 
     realWrite(userPlugin, 'user original source', 'utf8')
     symlinkSync(userPlugin, overlayPlugin)

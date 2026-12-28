@@ -1,8 +1,8 @@
 import { worktreePreparationGit } from '../../../git/worktrees/creation/worktree-create-git-executor'
 import type { AddWorktreeOptions } from '../../../git/worktrees/worktree-operation-options'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
 import { getLocalProjectWorktreeGitOptions } from '../../execution-host/project-runtime-git-options'
 import type { ProjectRuntimeResolutionStore } from '../../execution-host/local-project-runtime-resolution'
 import { discardRepoPreparations } from './worktree-create-preparation-pool'
@@ -11,7 +11,7 @@ import { preparationHostKey } from './worktree-preparation-discard-retry'
 import { startStalePreparationCleanup } from './worktree-create-preparation-stale-cleanup'
 import { wouldPreparationWorkStartDistro } from './worktree-preparation-stopped-distro'
 
-/** Removal is the last point OrcaVIP knows this repo, so reclaim its armed and crash-left checkouts now. */
+/** Removal is the last point Orca knows this repo, so reclaim its armed and crash-left checkouts now. */
 export function releaseWorktreeCreatePreparationsForRepo(
   store: ProjectRuntimeResolutionStore,
   repo: Repo

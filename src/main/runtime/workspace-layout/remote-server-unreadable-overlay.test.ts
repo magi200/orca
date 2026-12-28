@@ -1,5 +1,5 @@
 // The file with the unsaved texts of paired servers can't be read at startup, and a WSL move writes it later.
-import type * as FileOperations from '../../../shared/file-write/windows-retry-file-operations'
+import type * as FileOperations from '#shared/file-write/windows-retry-file-operations'
 import {
   mkdirSync,
   mkdtempSync,
@@ -12,9 +12,9 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { pureClientDraftTabKey } from '../../../shared/workspace-session/pure-client-desktop-overlay'
-import { unsavedDraftFiles } from '../../../shared/workspace-session/repeated-editor-files'
-import type { PersistedOpenFile } from '../../../shared/workspace-session/workspace-session-state-types'
+import { pureClientDraftTabKey } from '#shared/workspace-session/pure-client-desktop-overlay'
+import { unsavedDraftFiles } from '#shared/workspace-session/repeated-editor-files'
+import type { PersistedOpenFile } from '#shared/workspace-session/workspace-session-state-types'
 import {
   REMOTE_SERVER_DESKTOP_OVERLAY_FILE_NAME,
   RemoteServerDesktopOverlayStore
@@ -25,7 +25,7 @@ const locked = vi.hoisted(() => ({
   lastRead: Promise.resolve(''),
   onSetAside: (_aside: string): void => {}
 }))
-vi.mock('../../../shared/file-write/windows-retry-file-operations', async (original) => {
+vi.mock('#shared/file-write/windows-retry-file-operations', async (original) => {
   const actual = await original<typeof FileOperations>()
   return {
     ...actual,
@@ -127,7 +127,7 @@ it('keeps the texts of every server when a move writes the file later', async ()
   expect(texts('other')).toEqual(['typed since', 'typed in another'])
 })
 
-it('keeps the texts of every server when OrcaVIP quits right after the file became readable', async () => {
+it('keeps the texts of every server when Orca quits right after the file became readable', async () => {
   overlay.applyPatch('other', 'main', draftsSet('typed since'))
   makeReadable()
   overlay.dispose()
@@ -137,7 +137,7 @@ it('keeps the texts of every server when OrcaVIP quits right after the file beca
   expect(texts('other')).toEqual(['typed since', 'typed in another'])
 })
 
-it('saves what was typed when OrcaVIP quits before the file could be read, and keeps the file', async () => {
+it('saves what was typed when Orca quits before the file could be read, and keeps the file', async () => {
   overlay.applyPatch('paired', 'main', draftsSet('typed since'))
   overlay.dispose()
   expect(filesEndingWith('.unreadable')).toHaveLength(1)
@@ -225,7 +225,7 @@ it('writes what was typed beside a file that can be neither read nor renamed at 
   expect(texts('paired')).toEqual(['typed offline', 'typed since'])
 })
 
-it('keeps every server when OrcaVIP quits before the first read ends', async () => {
+it('keeps every server when Orca quits before the first read ends', async () => {
   makeReadable()
   overlay = new RemoteServerDesktopOverlayStore()
   overlay.initialize(directory)
@@ -237,12 +237,12 @@ it('keeps every server when OrcaVIP quits before the first read ends', async () 
   expect(texts('other')).toEqual(['typed at once', 'typed in another'])
 })
 
-it.each(['while OrcaVIP runs', 'only at quit'])(
+it.each(['while Orca runs', 'only at quit'])(
   'does not bring back a removed server when its file is read %s',
   async (when) => {
     overlay.remove('paired')
     makeReadable()
-    if (when === 'while OrcaVIP runs') {
+    if (when === 'while Orca runs') {
       await vi.waitFor(move)
       expect(texts('paired')).toEqual([])
     }

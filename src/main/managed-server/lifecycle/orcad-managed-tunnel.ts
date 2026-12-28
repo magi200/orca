@@ -92,6 +92,15 @@ export async function rebuildOrcadManagedTunnel(
   )
 }
 
+export function rebuildOrcadManagedTunnelOverLiveSsh(
+  userDataPath: string,
+  environment: KnownRuntimeEnvironment
+): Promise<void> {
+  return managedTunnels.rebuildOverLiveSsh(environment, () =>
+    resolveEnvironmentOrNull(userDataPath, environment.id)
+  )
+}
+
 /** Reprove pinned-server refusal before repair; foreign servers must fail identity validation. */
 export function recoverRefusedManagedOrcadPairing(
   userDataPath: string,
@@ -130,7 +139,7 @@ export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment)
   return managedTunnels.verifyServing(environment)
 }
 
-// System SSH forwards have independent processes and can outlive OrcaVIP.
+// System SSH forwards have independent processes and can outlive Orca.
 export function shutdownOrcadManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()
 }

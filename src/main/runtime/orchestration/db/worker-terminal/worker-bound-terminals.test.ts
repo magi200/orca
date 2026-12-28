@@ -11,7 +11,7 @@ import '../attempt-outcome-projection'
 import {
   createOrcaSessionId,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { bindWorkerTerminal, keepPaneOpen, paneAutoCloseState } from './worker-bound-terminals'
 import {
   closeStoppedWorkerTerminals,
@@ -116,7 +116,7 @@ describe('terminals bound to a worker', () => {
     const closed: string[] = []
     return {
       closed,
-      // An OrcaVIP restart mints a new handle for the same pane.
+      // An Orca restart mints a new handle for the same pane.
       remint: (handle: string, next: string) => {
         panes.set(next, panes.get(handle)!)
         panes.delete(handle)

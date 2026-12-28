@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   noteWslBridgeOffline,
   resetWslBridgeOfflineForTests,
@@ -10,7 +10,7 @@ import type { WorktreeRemovalContext } from './worktree-removal-request'
 import { executeWorktreeRemoval } from './execute-worktree-removal'
 
 const NOTES = '\\\\wsl.localhost\\Ubuntu\\home\\me\\notes'
-const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\web-feature'
+const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\web-feature'
 const repo: Repo = {
   id: 'web',
   path: 'C:\\src\\web',

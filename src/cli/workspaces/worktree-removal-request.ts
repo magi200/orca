@@ -14,6 +14,7 @@ import {
   callerStopUnsupportedError,
   type CallerInRemovalTarget
 } from './worktree-removal-caller-in-target'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 export type WorktreeRemovalRequest = {
   worktree: string
@@ -42,7 +43,7 @@ export async function requestWorktreeRemoval(
     waitForBackgroundRemoval: true
   }
   try {
-    return await client.call<RuntimeWorktreeRemoveResult>('worktree.rm', legacy, {
+    return await client.call<RpcResultByMethod['worktree.rm']>('worktree.rm', legacy, {
       timeoutMs: worktreeRemovalReplyTimeoutMs(request.runHooks),
       requestSelection: {
         paramsForStatus: (raw) => {
@@ -50,7 +51,7 @@ export async function requestWorktreeRemoval(
           if (!parsed.success) {
             throw new RuntimeClientError(
               'invalid_runtime_response',
-              'The OrcaVIP host returned an invalid status response.'
+              'The Orca host returned an invalid status response.'
             )
           }
           const capabilities = parsed.data.capabilities ?? []
@@ -66,7 +67,7 @@ export async function requestWorktreeRemoval(
             return deleteBranch === undefined ? params : { ...params, deleteBranch }
           }
           console.error(
-            'warning: This OrcaVIP host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
+            'warning: This Orca host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
           )
           return params
         },
@@ -80,7 +81,7 @@ export async function requestWorktreeRemoval(
     if (dispatched && isReplyLost(error)) {
       throw new RuntimeClientError(
         'worktree_removal_in_progress',
-        `Stopped waiting, but OrcaVIP may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
+        `Stopped waiting, but Orca may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
       )
     }
     throw error

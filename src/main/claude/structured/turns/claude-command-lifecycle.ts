@@ -25,6 +25,11 @@ const UNSTARTED_VERDICT = {
   refused: 'providerRejected'
 } satisfies Record<string, SubmissionRejectionKind>
 
+/** A send Claude is done with; before `started`, it never ran. */
+export function claudeSendEnded(state: unknown): boolean {
+  return state === 'completed' || isTerminalState(state)
+}
+
 function isTerminalState(state: unknown): state is keyof typeof UNSTARTED_VERDICT {
   return state === 'cancelled' || state === 'discarded' || state === 'refused'
 }
@@ -83,7 +88,7 @@ export function claudeStartedUnechoedSend(session: ClaudeSession): ClaudeStarted
     : null
 }
 
-/** Claude also announces resume replays, hook titles and OrcaVIP's own renames; only a title inside the
+/** Claude also announces resume replays, hook titles and Orca's own renames; only a title inside the
  *  user's started rename send is the user's. */
 function claudeUserRenamedSession(
   session: ClaudeSession | null,

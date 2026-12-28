@@ -147,6 +147,19 @@ export function hasPendingWorktreeRemovals(): boolean {
   return pendingWorktreeRemovals.size > 0
 }
 
+/** A later retry sees an unregistered folder and cannot rediscover the detached branch Git saved. */
+export async function recordWorktreeDetachedBranch(
+  worktreeId: string,
+  branch: WorktreeRemovalRecord['preservedBranch']
+): Promise<void> {
+  const pending = pendingWorktreeRemovals.get(worktreeId)
+  if (pending && branch) {
+    pending.preservedBranch = branch
+    markTableDirty()
+    await persistWorktreeRemovalRecords()
+  }
+}
+
 /** Record the moved-aside trash path on the active removal before recursive deletion begins. */
 export async function recordWorktreeTrashPath(
   worktreeId: string,
@@ -191,7 +204,7 @@ export function assertNoPendingWorktreeRemovalConflict(
     throw new Error(
       removal.failure
         ? `Cleanup failed for the workspace at ${removal.worktreePath}. Retry deleting it before reusing its path or branch.`
-        : `OrcaVIP is still deleting the workspace at ${removal.worktreePath}. Cleanup is pending; try again shortly.`
+        : `Orca is still deleting the workspace at ${removal.worktreePath}. Cleanup is pending; try again shortly.`
     )
   }
 }

@@ -138,19 +138,16 @@ export function resolveUnattendedSetupDecision(
   return resolveUnattendedSetupLaunch(repo, requested, trust).decision
 }
 
-/** Safely read persisted hook trust from a runtime service; fails closed when UI state is unavailable. */
-export function readUnattendedSetupTrustContext(runtime: {
-  getCommittedTrustedOrcaHooks?: () => PersistedTrustedOrcaHooks
-  getUIState?: () => { trustedOrcaHooks?: PersistedTrustedOrcaHooks }
-  listRepos?: () => readonly { id: string }[]
-}): UnattendedSetupTrustContext | undefined {
+/** Safely reads the saved hook trust; fails closed when it is unavailable. */
+export function readUnattendedSetupTrustContext(
+  commands: { getCommittedTrustedOrcaHooks(): PersistedTrustedOrcaHooks },
+  catalog: { listRepos(): readonly { id: string }[] }
+): UnattendedSetupTrustContext | undefined {
   try {
-    const trustedOrcaHooks =
-      runtime.getCommittedTrustedOrcaHooks?.() ?? runtime.getUIState?.()?.trustedOrcaHooks
-    if (!trustedOrcaHooks) {
-      return undefined
+    return {
+      trustedOrcaHooks: commands.getCommittedTrustedOrcaHooks(),
+      repos: catalog.listRepos()
     }
-    return { trustedOrcaHooks, repos: runtime.listRepos?.() }
   } catch {
     return undefined
   }
@@ -164,13 +161,13 @@ export function formatUnattendedSetupSkipWarning(args: {
 }): string | undefined {
   // Check mismatch first so command-only defaultTabs mismatches warn even without scripts.setup.
   if (args.setupTrustMismatch) {
-    return 'Project setup hook in orca.yaml was skipped because its content changed since last approval; re-approve it in OrcaVIP or pass --setup run.'
+    return 'Project setup hook in orca.yaml was skipped because its content changed since last approval; re-approve it in Orca or pass --setup run.'
   }
   if (!args.hookFound || args.state !== 'skipped') {
     return undefined
   }
   if (args.skippedUnapprovedSharedHooks) {
-    return 'Project setup hook in orca.yaml was skipped because it has not been approved for this repository; approve it in OrcaVIP or pass --setup run.'
+    return 'Project setup hook in orca.yaml was skipped because it has not been approved for this repository; approve it in Orca or pass --setup run.'
   }
   return undefined
 }

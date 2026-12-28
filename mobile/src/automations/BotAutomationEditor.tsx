@@ -5,7 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { Zap } from 'lucide-react-native'
 import type { AutomationOwnerPrecondition } from '../../../src/shared/automations/ownership/automation-owner-precondition'
-import type { AutomationEventSource } from '../../../src/shared/automation-event-triggers'
+import {
+  hostAnswersThreads,
+  type AutomationEventSource
+} from '../../../src/shared/automation-event-triggers'
 import {
   botEventsHaveThreads,
   missingBotResultsPlace
@@ -62,7 +65,7 @@ export function BotAutomationEditor(props: {
   expectedOwner?: AutomationOwnerPrecondition
   /** The agents it can run as, its own first once found; its own is null when it was deleted. */
   bots: readonly PhoneBot[]
-  /** The agent's computer's OrcaVIP Cloud answers events in their own thread. */
+  /** The agent's computer's Orca Cloud answers events in their own thread. */
   threadReplies: boolean
   online: boolean
   onBack: () => void
@@ -392,7 +395,7 @@ export function BotAutomationEditor(props: {
             bot={bot}
             botRow={botRow}
             agents={agents}
-            threadReplies={props.threadReplies}
+            threadReplies={props.threadReplies || hostAnswersThreads(events)}
             hasEventThread={botEventsHaveThreads(draft.eventsOnly, events)}
             present={props.present}
             disabled={disabled}

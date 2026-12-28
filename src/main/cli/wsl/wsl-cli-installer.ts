@@ -1,4 +1,4 @@
-import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
+import type { CliInstallStatus } from '#shared/cli/cli-install-types'
 import { getDefaultWslDistro } from '../../wsl/discovery/distro-catalog'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { describeWslProcessFailure } from '../../wsl/execution/wsl-process-failure'
@@ -14,7 +14,7 @@ import {
   getWslLauncherMarker,
   parseManagedLauncherTarget
 } from './wsl-cli-scripts'
-import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
 import { buildWslCliInstallCommand } from './wsl-cli-registration-command'
 import {
   buildWslCliStatus,
@@ -44,6 +44,8 @@ type WslCliInstallerOptions = {
   distro?: string | null
   hostInstaller?: Pick<CliInstaller, 'getStatus'>
   wslRunner?: WslCliRun
+  /** For background work: asked before each wsl.exe; the user's own Install and Remove may start the distro. */
+  canStart?: () => Promise<boolean>
 }
 
 type ManagedWslCliRepairResult = {
@@ -62,7 +64,10 @@ export class WslCliInstaller {
     this.platform = options.platform ?? process.platform
     this.distro = options.distro === undefined ? getDefaultWslDistro() : options.distro
     this.hostInstaller = options.hostInstaller ?? new CliInstaller()
-    this.wslRunner = options.wslRunner ?? runWslCommand
+    const { canStart } = options
+    this.wslRunner =
+      options.wslRunner ??
+      ((distro, command, run) => runWslCommand(distro, command, { ...run, canStart }))
   }
 
   async getStatus(): Promise<CliInstallStatus> {
@@ -85,7 +90,7 @@ export class WslCliInstaller {
         state: 'not_installed',
         currentTarget: null,
         pathConfigured: ready.pathConfigured,
-        detail: `Register ${ready.commandPath} to use OrcaVIP from WSL.`
+        detail: `Register ${ready.commandPath} to use Orca from WSL.`
       })
     }
 
@@ -97,7 +102,7 @@ export class WslCliInstaller {
         state: 'conflict',
         currentTarget: null,
         pathConfigured: ready.pathConfigured,
-        detail: `${ready.commandPath} exists but is not an OrcaVIP launcher script.`
+        detail: `${ready.commandPath} exists but is not an Orca launcher script.`
       })
     }
 
@@ -134,7 +139,7 @@ export class WslCliInstaller {
         detail:
           bridgeContent === null || bridgeManaged
             ? `${ready.commandPath} is missing its PowerShell bridge.`
-            : `${ready.bridgePath} exists but is not managed by OrcaVIP.`
+            : `${ready.bridgePath} exists but is not managed by Orca.`
       })
     }
 
@@ -148,10 +153,10 @@ export class WslCliInstaller {
       currentTarget,
       pathConfigured: ready.pathConfigured,
       detail: !managed
-        ? `${ready.commandPath} exists but is not managed by OrcaVIP.`
+        ? `${ready.commandPath} exists but is not managed by Orca.`
         : bridgeConflict
-          ? `${ready.bridgePath} exists but is not managed by OrcaVIP.`
-          : `${ready.commandPath} points to a different OrcaVIP launcher.`
+          ? `${ready.bridgePath} exists but is not managed by Orca.`
+          : `${ready.commandPath} points to a different Orca launcher.`
     })
   }
 
@@ -211,7 +216,7 @@ export class WslCliInstaller {
     }
     if (status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -244,7 +249,7 @@ export class WslCliInstaller {
       return status
     }
     if (status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${status.commandPath}.`)
     }
 
     await this.run(
@@ -295,7 +300,8 @@ async function runWslCommand(
     script: command,
     // Opaque generated payloads are POSIX; the process guard cannot infer their shell dialect.
     shell: 'sh',
-    timeoutMs: WSL_COMMAND_TIMEOUT_MS
+    timeoutMs: WSL_COMMAND_TIMEOUT_MS,
+    canStart: options.canStart
   })
   // A timeout also leaves the environment unresolved; report the more specific diagnosis first.
   if (result.timedOut) {

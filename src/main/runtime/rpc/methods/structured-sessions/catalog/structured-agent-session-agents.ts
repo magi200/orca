@@ -38,7 +38,7 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
           agent: definition.agent,
           capabilities: {
             ...definition.capabilities,
-            // OrcaVIP lists the servers of an agent with no `/mcp` of its own.
+            // Orca lists the servers of an agent with no `/mcp` of its own.
             mcpServers: true
           },
           ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {})
@@ -61,7 +61,7 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
       if (stream.isClosed()) {
         return
       }
-      release = ctx.runtime.subscribeStructuredAgentAvailability((agents) => {
+      release = ctx.runtime.parts.chats.subscribeStructuredAgentAvailability((agents) => {
         const frame: AgentSessionAvailabilityFrame = {
           type: 'availability',
           // Expose only agents the client can open.

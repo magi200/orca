@@ -8,14 +8,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import {
   BACKEND_RUNTIME_CONTROL_INVOKE_METHOD,
   BackendRuntimeControlInvokeParamsSchema
-} from '../../../shared/backend/backend-control-lane'
+} from '#shared/backend/backend-control-lane'
 import {
   BackendPortRpc,
   type BackendPort,
   type BackendPortRpcCallOptions
-} from '../../../shared/backend/backend-port-rpc'
-import { BACKEND_RUNTIME_RPC_LIMITS } from '../../../shared/backend/backend-runtime-contract'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+} from '#shared/backend/backend-port-rpc'
+import { BACKEND_RUNTIME_RPC_LIMITS } from '#shared/backend/backend-runtime-contract'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { createBackendCoreIpcHost } from '../../backend/backend-core-ipc-host'
 import type {
   BackendDesktopCoreCallsDeps,
@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('electron', () => ({
-  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\OrcaVIP', on: vi.fn(), off: vi.fn() },
+  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\Orca', on: vi.fn(), off: vi.fn() },
   BrowserWindow: { fromWebContents: () => null, getAllWindows: () => [] },
   clipboard: {},
   dialog: {

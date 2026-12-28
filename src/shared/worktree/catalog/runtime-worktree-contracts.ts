@@ -17,32 +17,26 @@ import type { AgentChildWorkView } from '../../agent-status/child-work/agent-sta
 import type { AgentSubagentSnapshot } from '../../agent-status/contracts/agent-status-subagent-snapshot'
 import type { RuntimeTerminalInteractiveWait } from '../../terminal/runtime/runtime-terminal-contracts'
 import type { BaseRefSearchResult, Repo } from '../../repository/repo-types'
-import type { CreateWorktreeResult, RemoveWorktreeResult } from '../create-types'
+import type { RemoveWorktreeResult } from '../create-types'
 import type {
   CrossStoreWorkspaceLineage,
   WorkspaceLineageEdge,
   WorkspaceLineage,
-  WorktreeLineage,
-  WorktreeLineageWarning
+  WorktreeLineage
 } from '../lineage-types'
 import type { RuntimeListingHostScope } from '../../execution-host/runtime-listing-host-scope'
 import type { GitWorktreeInfo, Worktree } from '../types'
-import type { WorkspaceStatusWarning } from '../../workspace/status/workspace-status-warning'
 import type { WorktreeStatus } from '../row-display/worktree-status-rollup'
-
-export type RuntimeWorktreeSetResult = {
-  worktree: RuntimeWorktreeRecord
-  /** Older hosts omit warnings; metadata writes still succeed. */
-  warnings?: WorkspaceStatusWarning[]
-}
 
 export type RuntimeWorktreeAgentRow = {
   paneKey: string
   /** What `worker-start --terminal` takes for this agent: its terminal handle, or a chat's session address. Old hosts omit it. */
   address?: string
-  /** The host's OrcaVIP id for this agent's conversation (a chat's /clear root); old hosts omit it. */
+  /** The host's Orca id for this agent's conversation (a chat's /clear root); old hosts omit it. */
   orcaSessionId?: string
   parentPaneKey: string | null
+  /** Nesting from a past assignment: this row's news is still yours, and the parent's title stands. */
+  restoredParent?: true
   state: AgentStatusState
   workingMode?: AgentWorkingMode
   agentType: AgentType | null
@@ -77,7 +71,7 @@ export type RuntimeWorktreeAgentRow = {
   programStatus?: ProgramStatusFacet
   /** How the Agents list shows this agent (from the desktop window, or the owner's host marks when headless). Omitted by old hosts and for a turn newer than a window's last verdicts. */
   activity?: AgentListVerdict
-  /** A bot chat's newest request from a person or automation; null when only OrcaVIP has written to it. Old hosts omit it. */
+  /** A bot chat's newest request from a person or automation; null when only Orca has written to it. Old hosts omit it. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
 }
 
@@ -101,7 +95,7 @@ export type RuntimeWorktreePsSummary = {
   parentWorktreeInstanceId?: string
   parentWorktreeId: string | null
   childWorktreeIds: string[]
-  /** This row's parent in another OrcaVIP store; lineage fields above stay null for it, so older readers show it standalone. */
+  /** This row's parent in another Orca store; lineage fields above stay null for it, so older readers show it standalone. */
   crossStoreParent?: CrossStoreWorkspaceLineage
   /** Its folder workspace parent; null for none, absent from older hosts. Lineage fields above stay null for it. */
   workspaceLineage?: WorkspaceLineageEdge | null
@@ -148,6 +142,7 @@ export type RuntimeWorktreePsSummary = {
   /** The desktop sidebar dot, including failed/interrupted/unconfirmed; older hosts omit it. */
   sidebarStatus?: WorktreeStatus
   agents: RuntimeWorktreeAgentRow[]
+  emptyChatAgentTypes?: AgentType[]
   /** See `Worktree.removing`; sent only to clients that advertise background removal. */
   removing?: true
   /** The owning host committed removal intent before publishing this row. */
@@ -222,26 +217,15 @@ export type RuntimeWorktreeRecord = Worktree & {
   childWorktreeIds: string[]
   lineage: WorktreeLineage | null
   workspaceLineage?: WorkspaceLineage | null
-  /** A parent in another OrcaVIP store (worktree.show); older hosts omit it. */
+  /** A parent in another Orca store (worktree.show); older hosts omit it. */
   crossStoreLineage?: CrossStoreWorkspaceLineage | null
   git: GitWorktreeInfo
-}
-
-export type RuntimeWorktreeCreateResult = {
-  worktree: RuntimeWorktreeRecord
-  lineage: WorktreeLineage | null
-  workspaceLineage?: WorkspaceLineage | null
-  crossStoreLineage?: CrossStoreWorkspaceLineage | null
-  warnings: WorktreeLineageWarning[]
-  warning?: string
-  startupTerminal?: CreateWorktreeResult['startupTerminal']
-  agentTerminalHandle?: string
 }
 
 export type RuntimeWorktreeRemoveResult = RemoveWorktreeResult & {
   removed: boolean
   warning?: string
-  /** Replied on acceptance because the caller runs inside the target; OrcaVIP stops it next, then deletes. */
+  /** Replied on acceptance because the caller runs inside the target; Orca stops it next, then deletes. */
   stopsCaller?: true
 }
 

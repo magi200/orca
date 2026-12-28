@@ -3,7 +3,7 @@
 import {
   AGENT_SHARE_CLOUD_REASONS,
   type AgentShareFailure
-} from '../../shared/telemetry/schemas/telemetry-agent-share-event-schemas'
+} from '#shared/telemetry/schemas/telemetry-agent-share-event-schemas'
 import type { ConnectorFailure } from '../connector-cloud/connector-cloud-request'
 import { track } from './client'
 
@@ -17,7 +17,7 @@ export function reportAgentShareFailure(failure: AgentShareFailure): void {
 
 type CloudReason = (typeof AGENT_SHARE_CLOUD_REASONS)[number]
 
-/** An OrcaVIP Cloud failure as a closed reason: its error code when it is one we name, else its status. */
+/** An Orca Cloud failure as a closed reason: its error code when it is one we name, else its status. */
 export function agentShareCloudReason(
   failure: Pick<ConnectorFailure, 'status' | 'error'>
 ): CloudReason {

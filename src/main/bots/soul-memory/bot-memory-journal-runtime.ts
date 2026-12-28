@@ -1,7 +1,7 @@
 // When a bot's items change, journals the ones that closed since its last pass, one pass per bot
 // at a time and on its memory queue, so journal writes never interleave with a tidy-up's.
-import type { Bot } from '../../../shared/bot-types'
-import type { BotChangeScope } from '../../../shared/bots/core/bot-change-scope'
+import type { Bot } from '#shared/bot-types'
+import type { BotChangeScope } from '#shared/bots/core/bot-change-scope'
 import {
   type BotHomeFilesystem,
   botHomeFolder,
@@ -18,7 +18,7 @@ import {
   journalLines
 } from './bot-memory-journal'
 
-/** How far back a pass looks the first time after a start, so closes while OrcaVIP was down count. */
+/** How far back a pass looks the first time after a start, so closes while Orca was down count. */
 const FIRST_LOOKBACK_MS = 24 * 60 * 60 * 1000
 /** Closed items read per page, by latest activity; a pass reads pages until the window is covered. */
 const CLOSED_READ = 100
@@ -194,7 +194,7 @@ export function journaledItemsNotice(
       journal.itemsChanged(scope.botIds ?? [])
     }
   }
-  // After a restart no notice comes for closes made while OrcaVIP was off: one pass catches up.
+  // After a restart no notice comes for closes made while Orca was off: one pass catches up.
   return Object.assign(notice, {
     catchUp: () => journal.itemsChanged(runtime.bots.list().map(({ id }) => id))
   })

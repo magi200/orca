@@ -1,7 +1,7 @@
 import {
   SERVE_USER_DATA_PATH_ENV,
   isSameUserDataPath
-} from '../../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
+} from '#shared/remote-runtime/serve-supervisor/serve-user-data-path'
 
 /** Reject mismatched serve profiles before locking: a lock loss on the wrong profile can activate the user's desktop. */
 export function checkServeUserDataPath(options: {
@@ -20,5 +20,5 @@ export function checkServeUserDataPath(options: {
   if (isSameUserDataPath(expected, options.userDataPath, options.platform)) {
     return null
   }
-  return `[serve] orca serve chose the profile at ${expected}, but this launch resolved ${options.userDataPath}; refusing to start so it cannot touch another profile's running OrcaVIP.`
+  return `[serve] orca serve chose the profile at ${expected}, but this launch resolved ${options.userDataPath}; refusing to start so it cannot touch another profile's running Orca.`
 }

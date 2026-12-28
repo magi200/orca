@@ -30,6 +30,8 @@ export type MobileRelayHost = {
   runtimeId?: string
   /** The server publishes worktreeRowsChanged, so phones hear its row changes as relayHostRowsChanged. */
   rowChanges?: true
+  /** The desktop drops cached empty chat icons when a relayed VM sleeps. */
+  sleepAwareEmptyChats?: true
   /** This desktop runs the server over SSH, so its update is the desktop's managedServer.update. */
   managedOverSsh?: true
   /** Recipe VM lifecycle when the server is not answering; older phones fall back to `health`. */
@@ -37,9 +39,9 @@ export type MobileRelayHost = {
   /** This desktop's own WSL host, by its distro: the only kind a paired desktop/web client reaches. */
   wsl?: {
     distro: string
-    /** Its OrcaVIP predates relayed desktop/web clients: they can't open it until it updates. */
+    /** Its Orca predates relayed desktop/web clients: they can't open it until it updates. */
     clientsNeedUpdate?: true
-    /** OrcaVIP stopped it idle: a person's own call wakes it, so clients follow it automatically
+    /** Orca stopped it idle: a person's own call wakes it, so clients follow it automatically
      *  (streams, bot reads) only once it is awake again. */
     idle?: true
   }
@@ -71,8 +73,14 @@ export type MobileRelayServerWorktreeRow = Record<string, unknown> & {
 /** coarseActivity: a snapshot poll. retryTooLarge: read a server marked too large once more. */
 export type RelayHostWorktreesOptions = { coarseActivity?: true; retryTooLarge?: true }
 
+export function catalogRuntimeId(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 && value.length <= 128 ? value : undefined
+}
+
 export type MobileRelayHostWorktreesResult = {
   worktrees: MobileRelayServerWorktreeRow[] | null
+  /** Process that supplied this snapshot. The outer RPC envelope names the relaying desktop. */
+  relayRuntimeId?: string
   /** The server's rows no longer fit one reply; the desktop stops reading them until its epoch changes. */
   tooLarge?: true
 }

@@ -7,7 +7,7 @@ import * as gitRunner from '../../command-runner/git-exec-file'
 import { gitFetch, gitPull, gitPush } from '../../remotes/remote'
 import { addWorktree } from '../../worktrees/creation/worktree-add'
 import { getStatus } from '../status/status-read'
-import { hasUsableHostedReviewPushTarget } from '../../../../shared/source-control/hosted-review/hosted-review-push-target'
+import { hasUsableHostedReviewPushTarget } from '#shared/source-control/hosted-review/hosted-review-push-target'
 import { getUpstreamStatus } from './upstream'
 import { clearEffectiveUpstreamStatusCaches } from './effective-upstream-status-cache'
 
@@ -67,13 +67,13 @@ beforeEach(async () => {
   git(root, ['init', '-q', '--bare', '-b', 'main', 'origin.git'])
   await mkdir(pusher)
   git(pusher, ['init', '-q', '-b', 'main'])
-  git(pusher, ['config', 'user.name', 'OrcaVIP Test'])
+  git(pusher, ['config', 'user.name', 'Orca Test'])
   git(pusher, ['config', 'user.email', 'orca@example.invalid'])
   await commitFile(pusher, 'base.txt')
   git(pusher, ['remote', 'add', 'origin', join(root, 'origin.git')])
   git(pusher, ['push', '-q', 'origin', 'main'])
   git(root, ['clone', '-q', join(root, 'origin.git'), 'work'])
-  git(work, ['config', 'user.name', 'OrcaVIP Test'])
+  git(work, ['config', 'user.name', 'Orca Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['worktree', 'add', '-q', '-b', 'feat', sibling, 'main'])
   await commitFile(sibling, 'local.txt')
@@ -135,7 +135,7 @@ describe('gone upstream', () => {
     expect(await getUpstreamStatus(sibling)).toEqual(expected)
   })
 
-  it('reports a gone origin/<other> upstream again once its ref returns outside OrcaVIP', async () => {
+  it('reports a gone origin/<other> upstream again once its ref returns outside Orca', async () => {
     git(sibling, ['push', '-q', '-u', 'origin', 'feat:other'])
     git(sibling, ['push', '-q', 'origin', '--delete', 'other'])
     expect(await poll(sibling)).toMatchObject({ hasUpstream: false })
@@ -150,7 +150,7 @@ describe('gone upstream', () => {
     })
   })
 
-  it('stops offering a linked review Push once a push setting changed outside OrcaVIP', async () => {
+  it('stops offering a linked review Push once a push setting changed outside Orca', async () => {
     git(root, ['init', '-q', '--bare', '-b', 'main', 'fork.git'])
     git(sibling, ['remote', 'add', 'fork', join(root, 'fork.git')])
     git(sibling, ['push', '-q', '-u', 'origin', 'feat'])
@@ -256,7 +256,7 @@ it('tells a renamed branch from others that track the same pushed branch', async
   }
   git(work, ['fetch', '-q'])
   git(work, ['switch', '-q', 'shared'])
-  // OrcaVIP creates both from a commit id: a picked remote branch, and the head commit of a PR.
+  // Orca creates both from a commit id: a picked remote branch, and the head commit of a PR.
   const byRef = join(root, 'by-ref')
   await addWorktree(work, byRef, 'by-ref', 'origin/by-ref')
   const byCommit = join(root, 'by-commit')

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { OpenCodeTextTaskSession } from './opencode-text-task-session'
 import type { createOpenCodeTextTaskHttp } from './opencode-text-task-http'
 
@@ -132,7 +132,7 @@ export async function prepareOpenCodeTextTaskPolicy(
     actualSubtask,
     policy,
     createBody: {
-      title: input.title || `OrcaVIP text generation ${randomUUID()}`,
+      title: input.title || `Orca text generation ${randomUUID()}`,
       ...(agent ? { agent } : {}),
       ...(v2 && input.model
         ? {

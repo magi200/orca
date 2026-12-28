@@ -6,12 +6,15 @@ import {
   BOT_ADDRESS_PREFIX,
   botAddressArgument,
   botSendTarget,
+  pairedBotAddressArgument,
   type BotRosterServer
 } from '../../bot-roster'
+import { stripAnsiEscapeSequences } from '../../terminal/protocol/escape/ansi-escape-sequences'
+import { toSafeDisplayLine } from '../../text/display-text-safety'
 import type { BotChatRow, BotChatUnreachable } from '../chats/bot-chat-row'
 import { isBotGroupMemberSession } from '../groups/bot-group'
 
-/** A chat pick's link scheme; an older OrcaVIP matches only `bot:`, so it never reads one as the bot alone. */
+/** A chat pick's link scheme; an older Orca matches only `bot:`, so it never reads one as the bot alone. */
 export const BOT_CHAT_MENTION_PREFIX = 'bot-chat:'
 
 // The name is escaped as markdown link text is, so no name can close the token early or carry an
@@ -63,7 +66,7 @@ export function botMentionToken(
 }
 
 /** A bot on a computer paired to the chat's host, named by that computer's installation id; an
- *  older OrcaVIP matches no `@client:` token, so it stays plain link text there. */
+ *  older Orca matches no `@client:` token, so it stays plain link text there. */
 export function botClientMentionToken(
   bot: Pick<Bot, 'id' | 'name'>,
   clientInstallationId: string
@@ -204,9 +207,7 @@ export function mentionedBots<B extends Pick<Bot, 'id' | 'paused'>>(
 
 // Bot-written text stays one line of prose: it can't close the block, open another, or end the line.
 function inert(text: string): string {
-  return text
-    .replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ')
-    .trim()
+  return toSafeDisplayLine(stripAnsiEscapeSequences(text))
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -224,7 +225,7 @@ export type BotMentionChat =
 const REFUSED: Record<BotMentionChatRefusal, string> = {
   ended: 'it was closed',
   'other-host': 'it runs on another computer',
-  unverifiable: "OrcaVIP can't confirm it can take messages",
+  unverifiable: "Orca can't confirm it can take messages",
   'not-its-chat': "it isn't one of this bot's chats",
   self: 'it is this chat'
 }
@@ -254,9 +255,7 @@ export function botMentionContext(
         ? `${JSON.stringify(inert(client.name))}, a computer paired to this one`
         : 'a computer paired to this one'
       const address =
-        shown === name && !name.includes('`')
-          ? botAddressArgument(name)
-          : `${BOT_ADDRESS_PREFIX}${id}`
+        shown === name ? pairedBotAddressArgument({ id, name }) : `${BOT_ADDRESS_PREFIX}${id}`
       const target = /^[\w-]+$/.test(id) && /^[\w-]+$/.test(client.installationId)
       return target
         ? `${shown} is an agent on ${computer}. To message it, run \`orca orchestration send --on-client ${client.installationId} --to ${address} --type question|handoff --subject … --body-file …\`; if always-allow is off there, the send still goes through and asks the owner. Don't message it unless asked.`
@@ -264,12 +263,14 @@ export function botMentionContext(
     }
     // A name a code span or the block can't hold as typed is addressed by its id instead.
     const address =
-      shown === name && !name.includes('`')
-        ? botAddressArgument(name)
-        : `${BOT_ADDRESS_PREFIX}${id}`
+      shown !== name || name.includes('`')
+        ? `${BOT_ADDRESS_PREFIX}${id}`
+        : server
+          ? pairedBotAddressArgument({ id, name })
+          : botAddressArgument(name)
     const about = purpose ? inert(purpose) : ''
     const where = server ? ` on their computer ${JSON.stringify(inert(server.name))}` : ''
-    const who = `${shown} is the user's OrcaVIP bot${where}${about ? ` (${JSON.stringify(about)})` : ''}.`
+    const who = `${shown} is the user's Orca bot${where}${about ? ` (${JSON.stringify(about)})` : ''}.`
     if (!chat) {
       return `${who} To ask it, run \`orca orchestration send ${botSendTarget(address, server)} --type question|handoff --subject … --body …\`; don't message it unless asked.`
     }

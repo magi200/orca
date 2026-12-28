@@ -261,14 +261,14 @@ export function configureOrcaUserDataPathEnv(): void {
     throw new Error(serveProfileRefusal)
   }
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
-  process.env.ORCAVIP_USER_DATA_PATH = userDataPath
-  // An OrcaVIP launched from another OrcaVIP terminal must own its CLI children.
+  process.env.ORCA_USER_DATA_PATH = userDataPath
+  // An Orca launched from another Orca terminal must own its CLI children.
   stampRuntimeSourceEnv(process.env, null)
 }
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target OrcaVIP-owned homes; retain installation until every agent has its own seam.
+  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
   return true
 }
 

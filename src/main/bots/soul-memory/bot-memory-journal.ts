@@ -1,16 +1,16 @@
-// The journal OrcaVIP keeps for a bot: one line in memory/journal/YYYY-MM.md each time one of its items
+// The journal Orca keeps for a bot: one line in memory/journal/YYYY-MM.md each time one of its items
 // closes, with its PRs by number (no cached state, which goes stale), taken from Items. No model writes it and
 // no bot needs to, so finished work stays findable after status leaves MEMORY.md.
 import { join } from 'node:path'
-import { botMemoryDate } from '../../../shared/bot-memory-lines'
+import { botMemoryDate } from '#shared/bot-memory-lines'
 import {
   actsForOwner,
   type BotRequestAsker,
   type BotRequestPerson,
   distinctAskers
-} from '../../../shared/bots/access/bot-acts-for'
-import type { BotItem } from '../../../shared/bots/items/bot-items'
-import { CONNECTOR_SOURCE_NAMES } from '../../../shared/connectors/external-conversation-link'
+} from '#shared/bots/access/bot-acts-for'
+import type { BotItem } from '#shared/bots/items/bot-items'
+import { CONNECTOR_SOURCE_NAMES } from '#shared/connectors/external-conversation-link'
 import type { BotHomeFilesystem } from '../workspaces/bot-home'
 import type { BotItemClose } from '../items/bot-items-reads'
 import { cleanBotWorkText } from '../work/bot-work-turn-note'
@@ -23,11 +23,11 @@ export type JournalItem = Pick<BotItem, 'number' | 'title' | 'status' | 'links'>
 
 const ASKER_SOURCE_NAMES: Record<BotRequestPerson['source'], string> = {
   ...CONNECTOR_SOURCE_NAMES,
-  orca: 'OrcaVIP'
+  orca: 'Orca'
 }
 
 /** The label a close for someone other than the owner carries, so the journal never reads as the
- *  owner's work; null for the owner. `askers` is null when OrcaVIP can't tell whom it was for. */
+ *  owner's work; null for the owner. `askers` is null when Orca can't tell whom it was for. */
 function journalCloserLabel(askers: readonly BotRequestAsker[] | null): string | null {
   if (askers && actsForOwner(askers)) {
     return null
@@ -50,7 +50,7 @@ function journalCloserLabel(askers: readonly BotRequestAsker[] | null): string |
 }
 
 /** The label a close carries: none for the owner's own close or a chat that acts for the owner;
- *  a bot's close that saved no askers (from before OrcaVIP kept them) is labeled unknown. */
+ *  a bot's close that saved no askers (from before Orca kept them) is labeled unknown. */
 export function journalCloseLabel(close: BotItemClose | undefined): string | undefined {
   if (close?.actor.kind === 'owner') {
     return undefined
@@ -66,7 +66,7 @@ export function journalLines(item: JournalItem): string[] {
   const prs = [
     ...new Set(
       item.links.flatMap((link) => {
-        if (link.kind !== 'pr' && !(link.kind === 'dispatch' && link.pr)) {
+        if (link.kind !== 'pr' && !(link.kind === 'dispatch' && link.pr?.shown)) {
           return []
         }
         const ref = (link.pr?.shown ? link.pr.ref : link.ref).replace(/^pr:/, '')

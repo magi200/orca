@@ -14,7 +14,7 @@ import { callOrchestrationMutation } from '../recovery/mutation-request'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { isDevCliInvocation } from '../recovery/runtime-compatibility'
 import { resolveCoordinatorTerminalHandle } from '../identity/terminal-identity'
-import { formatWorkerStart, type WorkerReleaseReceipt } from './worker-output'
+import { formatWorkerStart } from './worker-output'
 import {
   isLiveWorkerStart,
   WORKER_START_VIEW,
@@ -52,7 +52,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       ) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'The connected OrcaVIP runtime does not support worker model or effort overrides. Update or restart OrcaVIP and try again.'
+          'The connected Orca runtime does not support worker model or effort overrides. Update or restart Orca and try again.'
         )
       }
     }
@@ -65,7 +65,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const item = getOptionalStringFlag(flags, 'item')
     const forQuestion = getOptionalStringFlag(flags, 'for')
     const on = getPresentStringFlag(flags, 'on')
-    // With --on the terminal lives on that server, so this OrcaVIP's tabs cannot name it.
+    // With --on the terminal lives on that server, so this Orca's tabs cannot name it.
     const terminal = terminalFlag
       ? await resolveRecipientReference(client, terminalFlag, {
           remote: Boolean(on),
@@ -174,7 +174,7 @@ function startsInNewWorkspace(flags: Map<string, string | boolean>): boolean {
 // Every host version serves workerRetain, so older servers keep the worker open too.
 export async function keepWorkerOpen(client: RuntimeClient, dispatch: string): Promise<string> {
   try {
-    const { result } = await client.call<WorkerReleaseReceipt>('orchestration.workerRetain', {
+    const { result } = await client.call('orchestration.workerRetain', {
       dispatch
     })
     // A retained receipt without an owned terminal kept nothing open.

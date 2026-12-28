@@ -34,11 +34,11 @@ describe('orchestration mail to a Pi terminal with a reported draft', () => {
     await hooks.start({ env: 'production' })
     const env = hooks.buildPtyEnv()
     const postPi = async (payload: Record<string, unknown>): Promise<void> => {
-      const response = await fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook/pi`, {
+      const response = await fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/pi`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body: JSON.stringify({
           paneKey: PANE_KEY,
@@ -57,14 +57,14 @@ describe('orchestration mail to a Pi terminal with a reported draft', () => {
         launchAgent: 'pi',
         getAgentStatusSnapshot: () => hooks.getStatusSnapshot()
       })
-      await runtime.listTerminals()
+      await runtime.parts.queries.listTerminals()
       // Pi's screen shows no draft here; only its own report says one is typed.
       // A cancelled turn refuses later posts for a while, but not what they say of the input box.
       await postPi({ hook_event_name: 'agent_end', interrupted: true, composer_draft: false })
       await postPi({ hook_event_name: 'composer_draft', composer_draft: true })
       // Pi's idle title gives the terminal live idle status.
       runtime.parts.ingestion.onPtyData(PTY_ID, '\x1b]0;π - mailbox\x07', 1)
-      await runtime.serializeMainTerminalBuffer(PTY_ID)
+      await runtime.parts.screens.serializeMainTerminalBuffer(PTY_ID)
       const run = createBoundRun(db, 'Pi coordinator')
       insertDirectRunMessage(db, run.id, 'Worker finished')
 

@@ -1,9 +1,9 @@
 import { EventEmitter } from 'node:events'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FrameDecoder } from '../../shared/remote-runtime/relay/relay-frame-decoder'
-import { WSL_HOOK_FS_METHODS } from '../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import { eventSchemas } from '../../shared/telemetry/telemetry-event-registry'
+import { FrameDecoder } from '#shared/remote-runtime/relay/relay-frame-decoder'
+import { WSL_HOOK_FS_METHODS } from '#shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+import { eventSchemas } from '#shared/telemetry/telemetry-event-registry'
 import {
   MessageType,
   encodeJsonRpcFrame,
@@ -197,7 +197,7 @@ describe('WSL hook installation telemetry', () => {
       remoteHooksEnabled: () => true,
       managedHookSettings: () => null,
       blockedForExec: async () => null,
-      hookCoordsEnv: () => ({ ORCAVIP_AGENT_HOOK_PORT: '1234', ORCAVIP_AGENT_HOOK_TOKEN: 'tok' }),
+      hookCoordsEnv: () => ({ ORCA_AGENT_HOOK_PORT: '1234', ORCA_AGENT_HOOK_TOKEN: 'tok' }),
       resolveBundle: () => null,
       warn: vi.fn(),
       reportHookInstall: (o) => {
@@ -227,7 +227,7 @@ describe('WSL hook installation telemetry', () => {
       remoteHooksEnabled: () => true,
       managedHookSettings: () => null,
       blockedForExec: async () => null,
-      hookCoordsEnv: () => ({ ORCAVIP_AGENT_HOOK_PORT: '1234', ORCAVIP_AGENT_HOOK_TOKEN: 'tok' }),
+      hookCoordsEnv: () => ({ ORCA_AGENT_HOOK_PORT: '1234', ORCA_AGENT_HOOK_TOKEN: 'tok' }),
       instanceKey: () => 'test-instance',
       resolveBundle: () => ({ jsPath: '/fake/bundle.js', version: '1.0.0' }),
       bridgePtyPresence: { count: () => 1, onChange: () => () => {} },
@@ -318,10 +318,10 @@ describe('WSL hook installation telemetry', () => {
       expect(spawns.filter((s) => s.distro === 'Ubuntu')).toHaveLength(2)
       expect(spawns.filter((s) => s.distro === 'Debian')).toHaveLength(2)
       expect(mgr.getGuestEndpointFilePath('Ubuntu')).toBe(
-        '/home/u/.orcavip-wsl/orcavip-hooks/instance-test-instance/endpoint.env'
+        '/home/u/.orca-wsl/agent-hooks/instance-test-instance/endpoint.env'
       )
       expect(mgr.getGuestEndpointFilePath('Debian')).toBe(
-        '/home/u/.orcavip-wsl/orcavip-hooks/instance-test-instance/endpoint.env'
+        '/home/u/.orca-wsl/agent-hooks/instance-test-instance/endpoint.env'
       )
       expect(emitted).toEqual([
         {

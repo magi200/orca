@@ -120,7 +120,7 @@ export function GitHubItemDialogIssueHeader({
                   {refreshUnsupported
                     ? t(
                         'auto.components.GitHubItemDialog.refreshTaskUnsupported',
-                        'Update OrcaVIP on this server to refresh tasks here.'
+                        'Update Orca on this server to refresh tasks here.'
                       )
                     : t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
                 </TooltipContent>
@@ -178,7 +178,7 @@ export function GitHubItemDialogIssueHeader({
             <span className="ml-2 font-light text-muted-foreground">#{workItem.number}</span>
           </h1>
           <div className="flex shrink-0 items-center gap-2">
-            {/* Keep OrcaVIP’s primary workspace action prominent. */}
+            {/* Keep Orca’s primary workspace action prominent. */}
             <TaskStartSplit
               size="icon-sm"
               menuLabel={t(
@@ -188,20 +188,20 @@ export function GitHubItemDialogIssueHeader({
               menu={
                 issueAttachedWorkspace || hasReachableBot ? (
                   <>
+                    {issueAttachedWorkspace ? (
+                      <DropdownMenuItem onSelect={() => onUse(workItem)}>
+                        <Plus className="size-4" />
+                        {t('auto.components.GitHubItemDialog.36182aa57f', 'Start new workspace')}
+                      </DropdownMenuItem>
+                    ) : null}
                     {hasReachableBot ? (
                       <SendToBotMenuItem target={githubSendTarget(workItem, 'detail')} />
                     ) : null}
                     {issueAttachedWorkspace ? (
-                      <>
-                        <DropdownMenuItem onSelect={() => onUse(workItem)}>
-                          <Plus className="size-4" />
-                          {t('auto.components.GitHubItemDialog.36182aa57f', 'Start new workspace')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => openAppHttpLink(workItem.url)}>
-                          <ExternalLink className="size-4" />
-                          {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
-                        </DropdownMenuItem>
-                      </>
+                      <DropdownMenuItem onSelect={() => openAppHttpLink(workItem.url)}>
+                        <ExternalLink className="size-4" />
+                        {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
+                      </DropdownMenuItem>
                     ) : null}
                   </>
                 ) : null

@@ -15,11 +15,11 @@ export type SetupTerminalCompletionHost = {
   ): Promise<RuntimeTerminalWait>
 }
 
-/** Whether the setup command OrcaVIP typed into a terminal is still running, and when it ends. */
+/** Whether the setup command Orca typed into a terminal is still running, and when it ends. */
 export class SetupTerminalCompletion {
   constructor(private readonly host: SetupTerminalCompletionHost) {}
 
-  /** Whether the setup OrcaVIP typed into this terminal is still running: its completion token is known
+  /** Whether the setup Orca typed into this terminal is still running: its completion token is known
    *  (none after a restart) and has not printed. Read-only, so a later completion wait still sees it. */
   isRunning(handle: string): boolean {
     const ptyId = this.host.getPtyIdForHandle(handle)
@@ -98,8 +98,13 @@ export class SetupTerminalCompletion {
           })
           .then((wait) => {
             if (wait.satisfied && wait.condition === 'exit' && wait.status === 'exited') {
+              const cause = wait.exitCause?.kind
+              // Hosts record 0 next to a close or a signal; without a token, Setup may have ended before.
+              const cutShort =
+                completionToken !== undefined &&
+                (cause === 'operator_close' || cause === 'signaled')
               // Why recorded: a wait hides an unproven code, and that alone must not fail Setup.
-              finish(this.host.readRecordedExitCode(ptyId))
+              finish(cutShort ? null : this.host.readRecordedExitCode(ptyId))
             }
           })
           .catch(fail)

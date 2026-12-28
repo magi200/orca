@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { classifyExactGitHubOperation } from '../../../shared/github/work-items/exact-work-item-operation'
-import { GITHUB_EXACT_OPERATION_UNSUPPORTED } from '../../../shared/github/work-items/work-item-target'
-import { GITHUB_EXACT_DETAILS_READ_INTENT_RUNTIME_CAPABILITY } from '../../../shared/work-items/task-source-runtime-capabilities'
-import { GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY } from '../../../shared/source-control/runtime/source-control-runtime-capabilities'
-import type { RemoteRuntimePassthroughSocket } from '../../../shared/remote-runtime/remote-runtime-passthrough-socket'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { classifyExactGitHubOperation } from '#shared/github/work-items/exact-work-item-operation'
+import { GITHUB_EXACT_OPERATION_UNSUPPORTED } from '#shared/github/work-items/work-item-target'
+import { GITHUB_EXACT_DETAILS_READ_INTENT_RUNTIME_CAPABILITY } from '#shared/work-items/task-source-runtime-capabilities'
+import { GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY } from '#shared/source-control/runtime/source-control-runtime-capabilities'
+import type { RemoteRuntimePassthroughSocket } from '#shared/remote-runtime/remote-runtime-passthrough-socket'
 import type { RelayedPhoneReplies } from './relayed-phone-frames'
 
 const exactGitHubStatus = lazyZodSchema(() =>
@@ -52,7 +52,7 @@ export function verifyRelayedGitHubAuthority(args: {
       }
       const status = exactGitHubStatus.safeParse(reply)
       if (!status.success) {
-        throw new Error('Unable to confirm the executing OrcaVIP server. Try again.')
+        throw new Error('Unable to confirm the executing Orca server. Try again.')
       }
       if (
         !status.data.result.capabilities?.includes(
@@ -69,7 +69,7 @@ export function verifyRelayedGitHubAuthority(args: {
         status.data.result.runtimeId !== bound.expectedRuntimeSource.runtimeId ||
         status.data.result.hostDescriptor?.installationId !== bound.expectedRuntimeSource.sourceId
       ) {
-        throw new Error('The executing OrcaVIP server changed. Try again.')
+        throw new Error('The executing Orca server changed. Try again.')
       }
     })
 }

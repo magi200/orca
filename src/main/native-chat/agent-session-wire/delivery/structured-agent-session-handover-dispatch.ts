@@ -1,4 +1,8 @@
-import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
+import {
+  readAgentSessionExecutionOptions,
+  type AgentSessionExecutionOptions
+} from '#shared/agent-session/options/protocol/agent-session-execution-options'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   isExternalStagedTarget,
   isStructuredAgentSessionTargetSelection
@@ -91,7 +95,7 @@ export async function dispatchSafely(
   }
 }
 
-/** `sent`, and where OrcaVIP's context ends in it. Its `quoted` spans place the quotes in `own`'s
+/** `sent`, and where Orca's context ends in it. Its `quoted` spans place the quotes in `own`'s
  *  words, so they go only where those words can be found in `sent`. */
 export function dispatchedBody(
   own: AgentJournalMessageItem,
@@ -108,7 +112,7 @@ export function dispatchedBody(
   return { body: unplaced }
 }
 
-/** Where OrcaVIP's context ends in `sent`: every prepend keeps the person's own blocks after it, or
+/** Where Orca's context ends in `sent`: every prepend keeps the person's own blocks after it, or
  *  merges a words-only message into one text block ending with its words. */
 export function prependedContextOf(
   own: AgentJournalMessageItem,
@@ -160,8 +164,9 @@ export function cancelledDispatch(
   }
 }
 
+/** A message from before a switch leaves the old agent's options for those saved with the new one. */
 export function effectiveHandoverExecutionOptions(
-  record: { providerSwitchedAtFence?: number } | null | undefined,
+  record: Pick<AgentSessionRecord, 'providerSwitchedAtFence' | 'options'> | null | undefined,
   submission: { fence: number; targetSelection?: unknown; options?: AgentSessionExecutionOptions }
 ): AgentSessionExecutionOptions | undefined {
   const switched =
@@ -170,7 +175,9 @@ export function effectiveHandoverExecutionOptions(
   const ext =
     isStructuredAgentSessionTargetSelection(submission.targetSelection) &&
     isExternalStagedTarget(submission.targetSelection)
-  return switched && (!submission.targetSelection || ext) ? undefined : submission.options
+  return switched && (!submission.targetSelection || ext)
+    ? (readAgentSessionExecutionOptions(record.options) ?? undefined)
+    : submission.options
 }
 
 /** Run pre-dispatch baseline capture/restore-fence wait; fail closed with a rejected outcome on fence timeout. */

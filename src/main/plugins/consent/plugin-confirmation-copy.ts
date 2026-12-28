@@ -1,6 +1,6 @@
 // @protected-copy: a plugin language pack must not reword what the person is asked to allow.
 import { translateMain } from '../../i18n/main-i18n'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { PluginActionConfirmationRequest } from './plugin-action-confirmation'
 import type {
   PluginConfirmationAutomation,
@@ -64,7 +64,7 @@ function fieldList(fields: readonly AutomationField[]): string {
     .join(translateMain('plugins.actionConfirmation.fieldListSeparator', ', '))
 }
 
-/** The question OrcaVIP shows for a plugin's request. */
+/** The question Orca shows for a plugin's request. */
 export function pluginConfirmationCopy(
   pluginName: string,
   subject: PluginConfirmationSubject

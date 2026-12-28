@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import { AGY_HOST_SELECTION } from '../../../antigravity/accounts/agy-account-selection'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import { HEADLESS_RUNTIME_WINDOW_ID } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   partialRuntimeStore,
   storeFolderWorkspace
@@ -31,7 +31,7 @@ let folder: string
 const createdRuntimes: OrcaRuntimeService[] = []
 afterEach(() => {
   for (const runtime of createdRuntimes.splice(0)) {
-    runtime.onPtyExit(AGY, 0)
+    runtime.parts.exits.onPtyExit(AGY, 0)
   }
   AGY_HOST_SELECTION.note({ selectedAccountId: null, accounts: [] })
   vi.restoreAllMocks()
@@ -42,7 +42,7 @@ function selectHostAccount(accountId: string): void {
   AGY_HOST_SELECTION.note({ selectedAccountId: accountId, accounts: [] })
 }
 
-/** One local terminal running agy in conversation `conv` (or one OrcaVIP doesn't know, with null);
+/** One local terminal running agy in conversation `conv` (or one Orca doesn't know, with null);
  *  `events` records stops and relaunches. */
 async function runtimeWithAgyTerminal(
   options: {
@@ -119,7 +119,7 @@ async function runtimeWithAgyTerminal(
   const runtime = new AgyTerminalTestRuntime(store)
   createdRuntimes.push(runtime)
   const events: string[] = []
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: () => true,
     kill: () => true,
     stopAndWait: async (ptyId: string) => {
@@ -153,7 +153,7 @@ async function runtimeWithAgyTerminal(
     options.isWsl
   )
   if (!conversation) {
-    // An agy OrcaVIP launched, before any hook named its conversation.
+    // An agy Orca launched, before any hook named its conversation.
     runtime.parts.records.ptysById.get(AGY)!.launchAgent = 'antigravity'
   }
   const sleeping = session.sleepingAgentSessionsByPaneKey!
@@ -233,3 +233,23 @@ it.each([
     expect(events.filter((event) => !event.startsWith('launch'))).toEqual(stops)
   }
 )
+
+it('rechecks Antigravity after an inconclusive read even when the cached name has changed to a shell', async () => {
+  const { runtime } = await runtimeWithAgyTerminal()
+  let sampled = false
+  runtime.parts.ptyHost.setPtyController({
+    write: () => true,
+    kill: () => true,
+    getForegroundProcess: async () => (sampled ? 'zsh' : null),
+    confirmForegroundProcess: async () => {
+      if (sampled) {
+        return 'agy'
+      }
+      sampled = true
+      return null
+    }
+  })
+  const moves = runtime.parts.usageLimits.antigravityPaneMoves
+  expect(await moves.isInFront(AGY, 'initial')).toBe('unchecked')
+  expect(await moves.isInFront(AGY, 'retry')).toBe(true)
+})

@@ -14,7 +14,7 @@ export type BrowserExtensionCaller = {
   frame?: Electron.WebFrameMain
   /** Captured by the isolated preload when the page invokes the bridge. */
   userGesture?: boolean
-  /** Set for calls from OrcaVIP's worker shim (the extension's service worker). */
+  /** Set for calls from Orca's worker shim (the extension's service worker). */
   fromWorker?: boolean
 }
 
@@ -96,8 +96,9 @@ export function getBrowserExtensionNamespace(name: string): BrowserExtensionName
 }
 
 type GrantedPermissionsLookup = (
-  extension: Electron.Extension,
-  session: Electron.Session
+  extension: Pick<Electron.Extension, 'id'>,
+  session: Electron.Session,
+  perRequest: boolean
 ) => readonly string[]
 
 let grantedPermissionsLookup: GrantedPermissionsLookup | null = null
@@ -111,24 +112,28 @@ export function setBrowserExtensionGrantedPermissionsLookup(
 
 /** Declared in the manifest, or (given the session) granted through permissions.request. */
 export function extensionHasPermission(
-  extension: Electron.Extension,
+  extension: Pick<Electron.Extension, 'id' | 'manifest'>,
   permission: string,
-  session?: Electron.Session
+  session?: Electron.Session,
+  perRequest = false
 ): boolean {
   const declared: unknown = extension.manifest?.permissions
   if (Array.isArray(declared) && declared.includes(permission)) {
     return true
   }
-  return Boolean(session && grantedPermissionsLookup?.(extension, session).includes(permission))
+  return Boolean(
+    session && grantedPermissionsLookup?.(extension, session, perRequest).includes(permission)
+  )
 }
 
 export function extensionHasNamespacePermission(
   extension: Electron.Extension,
   permission: BrowserExtensionNamespacePermission | undefined,
-  session?: Electron.Session
+  session?: Electron.Session,
+  perRequest = false
 ): boolean {
   return (
     permission === undefined ||
-    [permission].flat().some((name) => extensionHasPermission(extension, name, session))
+    [permission].flat().some((name) => extensionHasPermission(extension, name, session, perRequest))
   )
 }

@@ -1,12 +1,12 @@
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { lastAntigravityChatRunsInOrcaHome } from '../../antigravity/chat/antigravity-chat-route'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import { parseJsoncObject } from '../../../shared/workspace-setup/setup-script-import-parsers'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { parseJsoncObject } from '#shared/workspace-setup/setup-script-import-parsers'
 import { stablePathId } from './skill-discovery-classification'
 import type { SkillScanRoot } from './skill-discovery-sources'
 import { readPluginMetadataFile, safePluginLabel } from './plugin-skill-metadata'
-import { skillSourceLabel } from '../../../shared/host-copy/host-copy'
+import { skillSourceLabel } from '#shared/host-copy/host-copy'
 import { asPlainRecord } from '#shared/validation/plain-record'
 
 // Manifests are parsed synchronously as their reads land. Every read in flight can land in one
@@ -71,7 +71,7 @@ function configuredEnablement(config: string | null): Map<string, boolean> {
 export async function discoverAntigravityPluginSkillSources(args: {
   homeDir: string
   signal?: AbortSignal
-  /** Bypass the last-chat OrcaVIP-home filter so deletion guards still protect host plugins. */
+  /** Bypass the last-chat Orca-home filter so deletion guards still protect host plugins. */
   ignoreChatRoute?: boolean
   /** Pass null for deletion protection so enabled plugins beyond the discovery cap stay guarded. */
   maxPlugins?: number | null

@@ -2,8 +2,8 @@ import { link, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { resolveCodexPaneLaunchAccount } from '../../configuration/homes/codex-pane-launch-account'
 import * as writerLocks from '../shared-store/codex-thread-writer-locks'
 import { CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE } from '../../../pty/host-env/codex-home'
@@ -31,8 +31,8 @@ afterEach(async () => {
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
   dirsToClean.push(root)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
-  // Preparing a home installs its hooks, whose scripts live in ~/.orcavip.
+  vi.stubEnv('ORCA_USER_DATA_PATH', root)
+  // Preparing a home installs its hooks, whose scripts live in ~/.orca.
   vi.stubEnv('HOME', root)
   vi.stubEnv('USERPROFILE', root)
   const systemHome = join(root, 'system-codex')

@@ -21,17 +21,17 @@ export function readWorkspaceAgentModels(
       if (host.kind !== 'local' || getPreflightWslTarget(host.context)) {
         throw new OrchestrationError(
           'capability_unsupported',
-          'This workspace runs agents outside the native OrcaVIP host. Query an OrcaVIP runtime running on its execution host.'
+          'This workspace runs agents outside the native Orca host. Query an Orca runtime running on its execution host.'
         )
       }
       // A catalog read with an unresolved folder can return the host account's models.
-      const workspacePath = await ctx.runtime.modelCatalogWorkspaceFolder.resolve(
+      const workspacePath = await ctx.runtime.parts.chats.modelCatalogWorkspaceFolder.resolve(
         `id:${params.worktreeId}`
       )
       if (!workspacePath || workspacePath !== path) {
         throw new OrchestrationError(
           'resource_server_mismatch',
-          'OrcaVIP could not verify the workspace folder for this model catalog.'
+          'Orca could not verify the workspace folder for this model catalog.'
         )
       }
       const { agents, settings } = await readInstalledAgentsOnHost(ctx.runtime, host, agent)

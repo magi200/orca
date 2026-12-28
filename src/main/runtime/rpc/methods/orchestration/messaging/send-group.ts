@@ -68,7 +68,7 @@ function listRunGroupCandidates(args: {
         warnings.push({
           code: 'recipient_unreachable',
           recipient: to,
-          message: `${to} runs on a remote OrcaVIP server; group fan-out does not relay there. Send --to ${to} instead.`
+          message: `${to} runs on a remote Orca server; group fan-out does not relay there. Send --to ${to} instead.`
         })
       }
       return []
@@ -166,7 +166,7 @@ export async function sendGroupMessage(args: {
   let audienceRunId = worktreeGroup ? undefined : resolveAudienceRunId()
   let agents: GroupAgentSnapshot[] = []
   if (worktreeGroup || !['@all', '@idle'].includes(groupAddress.toLowerCase())) {
-    const { terminals } = await runtime.listTerminals(undefined, undefined, {
+    const { terminals } = await runtime.parts.queries.listTerminals(undefined, undefined, {
       includeVisualLayouts: false
     })
     agents = [...terminals, ...listAddressableStructuredWorkers(db)]
@@ -209,7 +209,10 @@ export async function sendGroupMessage(args: {
       await Promise.all(
         candidates.map(
           async (candidate) =>
-            [candidate.handle, await runtime.getAgentStatusForHandle(candidate.handle)] as const
+            [
+              candidate.handle,
+              await runtime.parts.agents.getAgentStatusForHandle(candidate.handle)
+            ] as const
         )
       )
     )
@@ -264,7 +267,7 @@ export async function sendGroupMessage(args: {
     deliverableRecipients
   )
   if (uniqueRecipients.length === 0) {
-    // A member another OrcaVIP's Task holds names where its mail goes; say that instead of no recipient.
+    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
     const legacy = resolvedRecipients.flatMap((resolution) =>
       !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
     )

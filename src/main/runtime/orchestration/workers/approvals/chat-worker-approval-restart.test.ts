@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { agentJournalItemKey } from '../../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { AgentJournalItemIdentity } from '../../../../../shared/agent-session/journal/agent-session-journal-identity'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalApprovalItem
-} from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   HOST_TEST_NOW,
@@ -61,7 +61,7 @@ afterEach(async () => {
   db = undefined
 })
 
-/** Answers a reported approval through OrcaVIP's real answer path without storing its closing line,
+/** Answers a reported approval through Orca's real answer path without storing its closing line,
  *  reopens the host from disk, then runs startup adoption. */
 async function answerThenAdopt(
   answer: (dispatchId: string) => Promise<unknown>,

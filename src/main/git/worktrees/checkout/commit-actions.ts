@@ -7,15 +7,12 @@ import {
   readOperationInProgress
 } from '../../source-control/mutations/git-conflict-operation'
 import { assertOperationRunIdentity } from '../../source-control/mutations/operation-run-identity'
-import type { GitAbortOperationRequest } from '../../../../shared/git/status/git-status-types'
-import type {
-  GitCommitAction,
-  GitCommitActionResult
-} from '../../../../shared/git/commands/git-commit-action'
+import type { GitAbortOperationRequest } from '#shared/git/status/git-status-types'
+import type { GitCommitAction, GitCommitActionResult } from '#shared/git/commands/git-commit-action'
 import {
   readGitCommandFailureStderr,
   readGitCommandFailureText
-} from '../../../../shared/git/commands/git-command-failure-text'
+} from '#shared/git/commands/git-command-failure-text'
 import { gitFailureLine, withCheckoutLock } from './branch-switch'
 import { runSequencerCommand } from './sequencer-command'
 import { isShallowCloneBoundary } from './shallow-clone-boundary'
@@ -65,7 +62,7 @@ async function commitActionDiffRefs(
 
 const NO_COMMIT_CREATED = 'Git did not create a commit. Check the checkout and try again.'
 
-// git commit's status trailer for an empty commit; OrcaVIP pins Git output to English.
+// git commit's status trailer for an empty commit; Orca pins Git output to English.
 const NOTHING_TO_COMMIT = /^(?:nothing (?:added )?to commit|no changes added to commit)\b/m
 
 // `git ls-files -u` records contain `<mode> <oid> <stage>\t`; unanchored matching ignores WSL login-shell noise even without a trailing newline.

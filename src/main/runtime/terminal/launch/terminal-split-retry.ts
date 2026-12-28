@@ -1,5 +1,5 @@
-import { BoundedMap } from '../../../../shared/collections/bounded-map'
-import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/terminal-topology/terminal-split-outcome'
+import { BoundedMap } from '#shared/collections/bounded-map'
+import { TerminalSplitOutcomeError } from '#shared/workspace-layout/terminal-topology/terminal-split-outcome'
 import { SPLIT_PANE_WAIT_TIMEOUT_MESSAGE } from './terminal-split-wait-timeout'
 
 /** Where main asked the window to split; a retry answers from it without asking again. */
@@ -64,7 +64,7 @@ export function splitPanePendingError(tabId: string, leafId: string): TerminalSp
 
 export function splitRetryUnknownError(tabId: string, leafId: string): TerminalSplitOutcomeError {
   return new TerminalSplitOutcomeError(
-    `This OrcaVIP host has no record of split ${leafId} from this terminal; it was not split again.`,
+    `This Orca host has no record of split ${leafId} from this terminal; it was not split again.`,
     { splitId: leafId, tabId, splitMayStillComplete: false, nextSteps: [LIST_BEFORE_SPLITTING] }
   )
 }

@@ -3,11 +3,11 @@ import { join } from 'node:path'
 import type {
   OrcaProfileCloudSummary,
   OrcaProfileSummary
-} from '../../../shared/orca-profiles/orca-profiles'
+} from '#shared/orca-profiles/orca-profiles'
 import {
   bestEffortFsyncDirectorySync,
   writeDurableSecureJsonFile
-} from '../../../shared/secure-storage/secure-file'
+} from '#shared/secure-storage/secure-file'
 import { clearArtifactCreateIntents } from '../../artifacts/artifact-create-intent-store'
 import { clearArtifactShareRecords } from '../../artifacts/artifact-share-record-store'
 import { getOrcaProfileDirectory } from '../profile-storage-paths'
@@ -124,7 +124,7 @@ function assertArtifactCloudCleanupReady(
     marker?.phase === 'prepared' &&
     marker.targetIdentity === artifactCloudIdentity(currentCloud)
   ) {
-    throw new Error('The OrcaVIP profile transition must be retried before publishing artifacts.')
+    throw new Error('The Orca profile transition must be retried before publishing artifacts.')
   }
 }
 

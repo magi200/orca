@@ -151,7 +151,7 @@ async function attachExtensionsToOpenPage(
 }
 
 /**
- * The extensions setting changed while OrcaVIP runs. Off unloads every profile's extensions and
+ * The extensions setting changed while Orca runs. Off unloads every profile's extensions and
  * keeps their data; on loads them into each profile that has a page open.
  */
 export function switchBrowserExtensionSupport(enabled: boolean): Promise<void> {
@@ -222,10 +222,10 @@ function installBrowserExtensionSupport(): void {
     (profileId) =>
       browserSessionRegistry.getProfile(browserExtensionSourceProfileId(profileId)) !== null
   )
-  setBrowserExtensionGrantedPermissionsLookup((extension, session) => {
+  setBrowserExtensionGrantedPermissionsLookup((extension, session, perRequest) => {
     const profileId = getBrowserExtensionProfileIdForSession(session)
     return profileId
-      ? readBrowserExtensionProfileGrants(profileId, extension.id).grantedPermissions
+      ? readBrowserExtensionProfileGrants(profileId, extension.id, perRequest).grantedPermissions
       : []
   })
   setBrowserExtensionNamespaceLoader(async () => {

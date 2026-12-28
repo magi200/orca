@@ -1,5 +1,5 @@
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import type { MobileRelayStatus } from '../../shared/remote-runtime/relay/mobile-relay-status'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { MobileRelayStatus } from '#shared/remote-runtime/relay/mobile-relay-status'
 import { installRelayHost, type RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { BackendServiceCleanup } from '../backend/service-composition'
@@ -9,7 +9,7 @@ export type OrcadRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted'> & 
 }
 
 /**
- * orcad's relay, as its own OrcaVIP account and keys, so phones reach it without a direct path.
+ * orcad's relay, as its own Orca account and keys, so phones reach it without a direct path.
  * Created before the account so its sign-in and sign-out hooks always find it.
  */
 export function createOrcadRelay(

@@ -25,6 +25,7 @@ import type { McpHostListRead } from '../mcp-host-list-launch'
 import { mcpHostListFolder } from '../mcp-host-list-folder'
 import { agentOwnMcpConfig } from '../agent-own-mcp-server-names'
 import { codexArgsMcpServerNames } from '../../codex/structured/launch/codex-structured-launch-args'
+import { museArgsMcpServerNames } from './terminal-mcp-muse-adapter'
 import { SessionMcpTools, withSessionMcpToolsEnv } from '../session-mcp-tools'
 import { noteTerminalMcpDelivery } from '../mcp-agent-problems'
 import {
@@ -110,7 +111,7 @@ export async function currentTerminalMcpFingerprints<Pane extends FingerprintedP
     return answers
   }
   const hostFolder = deps.hostFolder ?? mcpHostListFolder()
-  // Fresh for each count: an edit made outside OrcaVIP moves no epoch, and a restart stops agents on it.
+  // Fresh for each count: an edit made outside Orca moves no epoch, and a restart stops agents on it.
   const snapshot = await readBotToolsSnapshot(hostFolder).catch(() => null)
   const bySettings = new Map<string, Promise<OfferedTerminalMcpTools | null>>()
   const fingerprintByGroup = new Map<string, string | null>()
@@ -208,7 +209,7 @@ export async function withTerminalMcpServers(
   if (offered.tools.servers.length === 0) {
     return { command: input.command, pane: pane(terminalMcpFingerprint(offered)) }
   }
-  // Clear OrcaVIP's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
+  // Clear Orca's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
   // the actual home/config dir this terminal launches with rather than falling back to defaults.
   const ownEnv: NodeJS.ProcessEnv = {
     ...effectiveLaunchEnv({
@@ -230,18 +231,23 @@ export async function withTerminalMcpServers(
   const ownConfig = !wsl
     ? await agentOwnMcpConfig(adapter.agent, ownEnv, resolvedCwd.cwd ?? null)
     : null
-  // Codex also takes servers from `-c mcp_servers.*` on the user's own command line.
+  // Codex and Muse also take servers from `-c mcp_servers.*` on the user's own command line.
   const parsed =
-    adapter.agent === 'codex'
+    adapter.agent === 'codex' || adapter.agent === 'muse'
       ? tokenizeStartupCommand(command.slice(commandSlice.start, commandSlice.end), input.shell)
       : null
+  const inlineArgNames = parsed?.ok
+    ? adapter.agent === 'codex'
+      ? codexArgsMcpServerNames(parsed.tokens)
+      : museArgsMcpServerNames(parsed.tokens)
+    : []
   const { tools, skipped: shadowed } = offered.tools.beside([
     ...(ownConfig ? [...ownConfig.names, ...ownConfig.bridged] : []),
-    ...(parsed?.ok ? codexArgsMcpServerNames(parsed.tokens) : [])
+    ...inlineArgNames
   ])
   if (shadowed.length > 0) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s own settings already have ${shadowed.join(', ')}; this terminal uses those instead of OrcaVIP's`
+      `[mcp-servers] ${adapter.agent}'s own settings already have ${shadowed.join(', ')}; this terminal uses those instead of Orca's`
     )
   }
   if (tools.servers.length === 0) {
@@ -284,7 +290,7 @@ export async function withTerminalMcpServers(
   )
   if (!delivery.delivered) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s terminal starts without OrcaVIP's servers: ${delivery.reason}`
+      `[mcp-servers] ${adapter.agent}'s terminal starts without Orca's servers: ${delivery.reason}`
     )
     return { command: input.command, pane: pane(null) }
   }

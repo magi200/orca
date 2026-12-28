@@ -1,15 +1,22 @@
-// Whether one bot (or anything acting for one) may mail another: the rules OrcaVIP applies at the
+// Whether one bot (or anything acting for one) may mail another: the rules Orca applies at the
 // receiving bot, whatever address named it. Each refusal is one sentence that says what to do instead.
 // Whom the request is for travels with it as information and never refuses it: every bot runs as the owner.
 import type { Bot } from '../../../shared/bot-types'
-import { botAddressArgument, botOfAddress, botSendTarget } from '../../../shared/bot-roster'
+import {
+  botAddressArgument,
+  botOfAddress,
+  botSendTarget,
+  pairedBotAddressArgument
+} from '../../../shared/bot-roster'
+import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
+import { toSafeDisplayLine } from '#shared/text/display-text-safety'
 import type { CachedPairedBotRoster } from '../hosts/paired-bot-rosters'
 
 /** A bot takes these kinds of mail from outside itself; status is information, with no job in it. */
 export const BOT_REQUEST_PURPOSES = ['status', 'handoff', 'question'] as const
 export type BotRequestPurpose = (typeof BOT_REQUEST_PURPOSES)[number]
 
-/** Status informs: nothing comes back, so OrcaVIP never waits on it or tells its sender how it ended. */
+/** Status informs: nothing comes back, so Orca never waits on it or tells its sender how it ended. */
 export function awaitsAnswer(purpose: BotRequestPurpose): boolean {
   return purpose !== 'status'
 }
@@ -55,15 +62,17 @@ export function botNotFound(
 function pairedSendsTo(name: string, paired: readonly CachedPairedBotRoster[]): string | null {
   const matches = paired.flatMap(({ server, bots }) => {
     const match = botOfAddress(bots, name)
-    return match ? [{ name: match.name, server }] : []
+    return match ? [{ id: match.id, name: match.name, server }] : []
   })
   if (matches.length === 0) {
     return null
   }
-  const sends = matches.map(
-    (match) =>
-      `${match.name} is on ${match.server.name}: use ${botSendTarget(botAddressArgument(match.name), match.server)}`
-  )
+  const sends = matches.map((match) => {
+    const safeName = toSafeDisplayLine(stripAnsiEscapeSequences(match.name)) || match.id
+    const safeServer =
+      toSafeDisplayLine(stripAnsiEscapeSequences(match.server.name)) || match.server.on
+    return `${safeName} is on ${safeServer}: use ${botSendTarget(pairedBotAddressArgument(match), match.server)}`
+  })
   return `There is no bot named ${name} on this computer. ${sends.join('; ')}.`
 }
 

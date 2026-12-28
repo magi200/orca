@@ -1,8 +1,8 @@
 import type { BrowserWindow } from 'electron'
 import { statusesEqual } from '../releases/updater-fallback'
-import { isWindowsSignatureCheckUnavailableFailure } from '../../../shared/updater/updater-windows-signature-check'
-import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
-import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { isWindowsSignatureCheckUnavailableFailure } from '#shared/updater/updater-windows-signature-check'
+import type { UpdateCheckOptions, UpdateStatus } from '#shared/updater/update-status-types'
+import type { UpdaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import { getRetainedLinuxPackageManualInstallStatus } from '../linux-package/linux-package-downloaded-status'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
@@ -12,7 +12,7 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
 import type { UpdaterSettings } from './updater-settings'
 
-/** The update status OrcaVIP shows, and what every change to it settles. */
+/** The update status Orca shows, and what every change to it settles. */
 export class UpdateStatusPublisher {
   private mainWindowSource: () => BrowserWindow | null = () => null
   private status: UpdateStatus = { state: 'idle' }

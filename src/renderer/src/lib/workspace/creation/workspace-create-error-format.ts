@@ -4,6 +4,8 @@ export type WorkspaceCreateErrorDisplay = {
   title: string
   message: string
   help?: string
+  /** `help` in the start page's words; it has no field called Create From. */
+  startPageHelp?: string
 }
 
 const MISSING_BASE_REF_ANCHOR = 'could not resolve a default base ref'
@@ -28,6 +30,10 @@ export function formatWorkspaceCreateError(error: unknown): WorkspaceCreateError
       help: translate(
         'components.toastFallbacks.baseBranchLookupFailedHelp',
         'Try again, or select a base branch in Create From.'
+      ),
+      startPageHelp: translate(
+        'startPage.baseBranchLookupFailedHelp',
+        'Try again, or pick another branch to start from in Options.'
       )
     }
   }
@@ -36,11 +42,15 @@ export function formatWorkspaceCreateError(error: unknown): WorkspaceCreateError
       title: translate('auto.lib.workspace.create.error.format.64555d0014', 'No base branch found'),
       message: translate(
         'auto.lib.workspace.create.error.format.37cf0bc991',
-        'OrcaVIP could not resolve a usable base ref for this workspace.'
+        'Orca could not resolve a usable base ref for this workspace.'
       ),
       help: translate(
         'components.toastFallbacks.missingBaseBranchHelp',
         'Create an initial commit (for example on main), or select an existing branch in Create From, then try again.'
+      ),
+      startPageHelp: translate(
+        'startPage.missingBaseBranchHelp',
+        'Create an initial commit (for example on main), or pick another branch to start from in Options, then try again.'
       )
     }
   }

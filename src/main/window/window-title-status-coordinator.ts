@@ -1,8 +1,5 @@
-import type { AgentStatusPayload } from '../../shared/agent-status/contracts/agent-status-types'
-import {
-  MAIN_WINDOW_KEY,
-  type WorkspaceIdentity
-} from '../../shared/window-ownership/window-claims'
+import type { AgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
+import { MAIN_WINDOW_KEY, type WorkspaceIdentity } from '#shared/window-ownership/window-claims'
 import {
   savedWorkspaceCatalog,
   WORKTREE_METADATA_DOMAINS
@@ -87,7 +84,7 @@ export function shouldInvalidateWindowBaseTitles(
 
 /**
  * Tracks active non-idle agent panes and prefixes each full window's OS title with a status glyph
- * ("● acme-api — OrcaVIP" for needs-attention, "◌ acme-api — OrcaVIP" for working) routed by ownerOf.
+ * ("● acme-api — Orca" for needs-attention, "◌ acme-api — Orca" for working) routed by ownerOf.
  * Base titles are cached per window so agent status transitions are O(1) with zero row scans.
  */
 export class WindowTitleStatusCoordinator {

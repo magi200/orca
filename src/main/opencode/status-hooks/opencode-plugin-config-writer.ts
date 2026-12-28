@@ -4,14 +4,14 @@ import {
   resolveCanonicalPluginWritePath,
   writeCanonicalOpenCodePluginAtomically,
   writeOverlayOpenCodePluginAtomically
-} from '../../../shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write'
+} from '#shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write'
 import {
   openCodeServerPluginPaths,
   readOpenCodeFile,
   writeOpenCodeTuiPlugin,
   writeOpenCodeTuiPluginDirectory,
   type ManagedPlugin
-} from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+} from '#shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
 import { OPENCODE_MARKER } from '../../agent-hooks/installation/opencode-pi-plugin-hook-files'
 import { hasManagedOpenCodeAccounts } from '../accounts/opencode-managed-account-data-dirs'
 
@@ -24,7 +24,7 @@ type InspectedFile = { contents: string | null; isLink: boolean; isForeign: bool
 function inspectFile(path: string): InspectedFile {
   try {
     const folder = dirname(path)
-    // A linked `-tui` folder holds the user's files, not OrcaVIP's.
+    // A linked `-tui` folder holds the user's files, not Orca's.
     const isLink = [path, ...(folder.endsWith('-tui') ? [folder] : [])].some(
       (entry) => resolveCanonicalPluginWritePath(entry) !== entry
     )
@@ -72,7 +72,7 @@ export function writeOpenCodePluginConfig(options: {
   const inspect = (...names: string[]) => inspectFile(join(...names))
   const flat = inspect(paths.flat)
   if (ownership === 'overlay') {
-    // A link in an overlay mirrors a user entry, never OrcaVIP's file.
+    // A link in an overlay mirrors a user entry, never Orca's file.
     if (flat.isLink || flat.contents !== source) {
       writeOverlayOpenCodePluginAtomically(paths.flat, source)
     }
@@ -94,7 +94,9 @@ export function writeOpenCodePluginConfig(options: {
   if (target.contents !== source) {
     writeCanonicalOpenCodePluginAtomically(nest ? paths.nested : paths.flat, source)
   }
-  if (previous.contents !== null && !previous.isLink && !previous.isForeign) {
+  // The user can link the flat file to the nested one; equal contents may be that one file.
+  const mayBeSameFile = flat.isLink && flat.contents === nested.contents
+  if (previous.contents !== null && !previous.isLink && !previous.isForeign && !mayBeSameFile) {
     rmSync(nest ? paths.flat : paths.nested, { force: true })
   }
 }

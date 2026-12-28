@@ -79,7 +79,7 @@ function isFailedHookBlock(block: NativeChatBlock): boolean {
   )
 }
 
-/** A failure about a reply that finished (calls it could not check) explains the turn like OrcaVIP's
+/** A failure about a reply that finished (calls it could not check) explains the turn like Orca's
  *  stop row: it stays visible and leaves that reply the turn's answer. */
 function reportsOnFinishedReply(block: NativeChatBlock): boolean {
   return block.type === 'text' && block.failure?.kind === 'permissionCheckUnavailable'
@@ -141,7 +141,7 @@ function deriveTurnFoldRow(
           isStoppedBeforeStartBlock(block) ||
           (isToolCallBlock(block) && block.mcpApp !== undefined)
       ),
-    // A row about OrcaVIP's own stop is stored red for clients that predate it; it reports no failure.
+    // A row about Orca's own stop is stored red for clients that predate it; it reports no failure.
     reportsFailure: message.blocks.some(
       (block) =>
         block.type === 'text' &&
@@ -208,7 +208,8 @@ export const NATIVE_CHAT_EMPTY_TURN_FOLD: NativeChatTurnFold = {
 
 /** Last assistant prose/system failure per turn, after each steer, before each steer or send-back, leading into each question, and before another reply; no answer means fold all work. */
 export function nativeChatTurnAnswerRows(
-  rows: readonly NativeChatTurnFoldRow[]
+  rows: readonly NativeChatTurnFoldRow[],
+  markerAnswers?: ReadonlyMap<number, number>
 ): ReadonlySet<number> {
   const answers = new Set<number>()
   const latest = new Map<string, number>()
@@ -230,6 +231,10 @@ export function nativeChatTurnAnswerRows(
     const row = rows[index]!
     if (row.goalCheckAnswer) {
       answers.add(index)
+    }
+    const markerAnswer = markerAnswers?.get(index)
+    if (markerAnswer !== undefined) {
+      answers.add(markerAnswer)
     }
     if (row.turnKey === undefined) {
       continue
@@ -298,14 +303,17 @@ export function nativeChatTurnAnswerRows(
 /** Fold settled, unexpanded turns when they gain a duration/status row. Running turns stay open; newly settled turns start collapsed without separate disclosure cleanup. */
 export function nativeChatTurnFold({
   rows,
+  markerAnswers,
   settledTurnKeys,
   expandedTurnKeys
 }: {
   rows: readonly NativeChatTurnFoldRow[]
+  /** The answer each hidden quiet marker follows (`nativeChatQuietAnswers`). */
+  markerAnswers?: ReadonlyMap<number, number>
   settledTurnKeys: ReadonlySet<string>
   expandedTurnKeys: ReadonlySet<string>
 }): NativeChatTurnFold {
-  const answers = nativeChatTurnAnswerRows(rows)
+  const answers = nativeChatTurnAnswerRows(rows, markerAnswers)
   const lastWorkByTurn = new Map<string, number>()
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index]!

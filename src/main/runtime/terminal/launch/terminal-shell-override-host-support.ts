@@ -1,6 +1,6 @@
-import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
-import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { isWslShellName } from '#shared/shell/launch/local-windows-terminal-runtime'
+import type { ProjectExecutionRuntimeResolution } from '#shared/execution-host/project-execution-runtime'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 
 /** Refuse shell overrides the execution host cannot honor; silently substituting a shell also misquotes its startup command. */
 export function terminalShellOverrideRefusal(args: {
@@ -18,7 +18,7 @@ export function terminalShellOverrideRefusal(args: {
   if (args.connectionId) {
     // The shell runs on the SSH host, whose platform and installed shells this runtime cannot see.
     return new Error(
-      `This workspace runs its terminals over SSH, and OrcaVIP cannot apply --shell ${args.shellOverride} there. No terminal was created. Omit --shell, or create the terminal on the execution host itself.`
+      `This workspace runs its terminals over SSH, and Orca cannot apply --shell ${args.shellOverride} there. No terminal was created. Omit --shell, or create the terminal on the execution host itself.`
     )
   }
   if (args.platform !== 'win32') {

@@ -1,11 +1,11 @@
-import { forEachWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { forEachWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import {
   OFFICIAL_MARKETPLACE_OWNER,
   isOfficialMarketplaceGitSource,
   isOfficialOrganizationGitSource,
   isReservedPluginIdentity,
   type PluginMarketplace
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+} from '#shared/plugins/catalog/plugin-marketplace'
 import type { PluginMarketplaceFetchResult } from './plugin-marketplace-fetch'
 import type {
   PluginMarketplaceCachedSnapshot,
@@ -137,7 +137,7 @@ export function validateMarketplaceProvenance(
     }
     if (!official) {
       throw new Error(
-        `${entry.id} uses a name reserved for official OrcaVIP plugins; only OrcaVIP's official catalog may list it`
+        `${entry.id} uses a name reserved for official Orca plugins; only Orca's official catalog may list it`
       )
     }
     if (!isOfficialOrganizationGitSource(entry.source.url)) {

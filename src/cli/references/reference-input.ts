@@ -1,6 +1,5 @@
 import type { WorkspaceAttachment } from '../../shared/worktree/types'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { JiraIssue } from '../../shared/jira/jira-types'
 import { isResolvedJiraIssueMatch, JIRA_ISSUE_KEY_PATTERN } from '../../shared/jira/jira-issue-url'
 import { WORKTREE_LINKED_ITEMS_DELTA_RUNTIME_CAPABILITY } from '../../shared/workspace-attachments/workspace-attachment-capabilities'
 import {
@@ -62,10 +61,10 @@ export async function resolveReferenceInputs(
         if (!target) {
           throw new RuntimeClientError('invalid_argument', 'No Jira site selected for issue keys.')
         }
-        const { result: issue } = await context.client.call<JiraIssue | null>(
-          'jira.lookupIssueSummary',
-          { key: input.key, siteId: target.siteId }
-        )
+        const { result: issue } = await context.client.call('jira.lookupIssueSummary', {
+          key: input.key,
+          siteId: target.siteId
+        })
         if (!issue || !isResolvedJiraIssueMatch(target.site, issue) || !issue.title.trim()) {
           throw new RuntimeClientError(
             'jira_issue_unavailable',
@@ -87,7 +86,7 @@ export async function assertReferenceWritesSupported(client: RuntimeClient): Pro
   if (!status.result.capabilities?.includes(WORKTREE_LINKED_ITEMS_DELTA_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot merge reference changes safely. Update OrcaVIP on the execution host.'
+      'This Orca host cannot merge reference changes safely. Update Orca on the execution host.'
     )
   }
 }

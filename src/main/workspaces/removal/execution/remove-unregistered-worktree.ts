@@ -8,13 +8,13 @@ import {
 } from '../../../runtime/workspaces/removal/removed-local-worktree-proof'
 import { dropOrcaCreatedAgentTrustForRemovedWorktree } from '../../../runtime/workspaces/removal/worktree-removal-agent-trust-cleanup'
 import { usesNativeWindowsRemoval } from '../../../git/worktrees/removal/windows-worktree-removal'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
-import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
-import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import type { LocalProjectWorktreeGitOptions } from '../../execution-host/project-runtime-git-options'
-import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
+import { preservedBranchCleanupScopeKey } from '#shared/git/branches/preserved-branch-cleanup'
 import {
   assertWorktreeDoesNotContainRegisteredWorktree,
   canCleanupUnregisteredOrcaWorktreeDirectory,
@@ -124,7 +124,7 @@ export async function removeUnregisteredWorktree(
       // Any companions listed by now belong to a replacement checkout.
       return forgetRemovedWorktree(removal, 'checkout-missing')
     }
-    // Persisted metadata proves an already-missing path was OrcaVIP-owned; cleanup needs no force.
+    // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(context.store, args.worktreeId, worktreePath, {
       discardSubmoduleWork: args.allowUnverifiedPtyStop,
       force: args.force,
@@ -168,7 +168,7 @@ async function isCheckoutRootAbsent(removal: UnregisteredRemoval): Promise<boole
   return (await readCheckoutRootState(worktreePath, localWorktreeGitOptions)).kind === 'absent'
 }
 
-/** Null unless OrcaVIP made this directory and it is proven to be nobody's worktree now. */
+/** Null unless Orca made this directory and it is proven to be nobody's worktree now. */
 async function proveOrphanedCheckout(
   removal: UnregisteredRemoval
 ): Promise<ProvenOrphanCheckoutGuard | null> {
@@ -227,7 +227,9 @@ async function withWorktreeReleased(
   removal: UnregisteredRemoval,
   deleteDirectory: () => Promise<void>
 ): Promise<void> {
-  const removalGate = await removal.context.runtime.acquireFileWatcherRemoval(removal.worktreePath)
+  const removalGate = await removal.context.runtime.parts.commands.acquireFileWatcherRemoval(
+    removal.worktreePath
+  )
   let removalCompleted = false
   try {
     await stopWorktreePtys(removal)
@@ -244,7 +246,7 @@ async function stopWorktreePtys({ context, args }: UnregisteredRemoval): Promise
   })
 }
 
-/** Drops what OrcaVIP still holds about a worktree whose directory is gone. */
+/** Drops what Orca still holds about a worktree whose directory is gone. */
 async function forgetRemovedWorktree(
   removal: UnregisteredRemoval,
   archiveHookSkipReason: 'not-attempted' | 'checkout-missing'
@@ -268,7 +270,7 @@ async function forgetRemovedWorktree(
   ) {
     return { replacementCheckoutAtPath: true }
   }
-  runtime.clearOptimisticReconcileToken(args.worktreeId)
+  runtime.parts.workspaces.clearOptimisticReconcileToken(args.worktreeId)
   clearFailedWorktreeRemovalRecord(args.worktreeId)
   await removeWorktreeMetadataAndTransientState(
     { store, runtime },

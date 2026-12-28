@@ -1,10 +1,10 @@
 // Reread readiness after unanswered tunnels: another desktop may have restarted orcad on a new port.
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { OrcadManagedServing } from './orcad-managed-serving'
 import type { OrcadManagedServingCheck } from './orcad-managed-tunnel-resume'
 import type { ActiveOrcadTunnel } from './orcad-managed-tunnel-active'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { OrcadManagedTunnelTargeting } from './orcad-managed-tunnel-target'
 
 export type OrcadTunnelServing = OrcadManagedServing & { rebind?: true }
@@ -21,7 +21,7 @@ export async function checkManagedTunnelServing(input: {
   const active = tunnels.get(environment.id)
   const target = active && input.getTarget(active.targetId)
   if (!active || !target || !input.ensureServing) {
-    return { state: 'unverifiable', detail: 'The tunnel to this host’s OrcaVIP server is not up.' }
+    return { state: 'unverifiable', detail: 'The tunnel to this host’s Orca server is not up.' }
   }
   const serving = await input.ensureServing({
     environment,

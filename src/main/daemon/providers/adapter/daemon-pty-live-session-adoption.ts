@@ -1,5 +1,5 @@
-import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
-import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
+import { physicalWorkspaceOf } from '#shared/workspace/identity/person-workspace-key'
+import { parsePtySessionId } from '#shared/terminal/pty/lifecycle/pty-session-id-format'
 import type { CheckpointNeeds } from '../checkpointing/daemon-checkpoint-needs'
 import { loadHeadlessEmulator } from '../../emulation/headless-emulator-loader'
 import type { HistoryReader } from '../../history/restoration/history-reader'
@@ -22,7 +22,7 @@ type LiveSessionAdoptionParts = {
   markSessionDirty: (sessionId: string) => void
 }
 
-/** Takes over sessions the daemon kept running while no OrcaVIP was attached to them. */
+/** Takes over sessions the daemon kept running while no Orca was attached to them. */
 export class DaemonPtyLiveSessionAdoption {
   constructor(private readonly parts: LiveSessionAdoptionParts) {}
 

@@ -27,7 +27,7 @@ export async function loadUpdate(pluginKey: string): Promise<LoadedUpdate> {
   return { preview, installedManifest }
 }
 
-/** The update's minimum OrcaVIP when this OrcaVIP can't run it; null when it can or either is unknown. */
+/** The update's minimum Orca when this Orca can't run it; null when it can or either is unknown. */
 export function requiredNewerOrca(
   preview: PluginMarketplaceHostInstallPreview,
   orcaVersion: string | null | undefined
@@ -58,7 +58,8 @@ async function installOne({ preview, reviewed }: UpdateToInstall): Promise<Updat
       marketplaceSourceId: preview.marketplaceSourceId,
       marketplaceCommit: preview.marketplaceCommit,
       pluginKey: preview.pluginKey,
-      resolvedCommit: preview.resolvedCommit
+      resolvedCommit: preview.resolvedCommit,
+      source: preview.source
     })
     if (!result.ok) {
       return 'failed'

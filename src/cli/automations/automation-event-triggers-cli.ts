@@ -19,7 +19,8 @@ import {
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { getScheduleFlag } from './automation-handler-flags'
-import { callBots, findBot, type BotsListResult } from '../bots/bot'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { callBots, findBot } from '../bots/bot'
 import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
 import type { AutomationListPayload } from './automation-format'
 import type { AutomationOnce } from '../../shared/automation-once'
@@ -66,7 +67,7 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
   return [...triggers.values()]
 }
 
-/** With --on, the schedule is optional; without one the automation keeps a schedule no OrcaVIP reaches. */
+/** With --on, the schedule is optional; without one the automation keeps a schedule no Orca reaches. */
 export function getCreateScheduleFlag(
   flags: Flags,
   on: AutomationEventTrigger[] | undefined,
@@ -95,12 +96,12 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
   if (withRules.length === 0) {
     return listed
   }
-  const { bots, webhooks, connectorStatus, signInServer } = await callBots<BotsListResult>(
+  const { bots, webhooks, connectorStatus, signInServer } = await callBots(
     client,
     'bots.list'
   ).then(
     ({ result }) => result,
-    (): BotsListResult => ({ bots: [], threadReplies: false })
+    (): RpcResultByMethod['bots.list'] => ({ bots: [], threadReplies: false })
   )
   const notes = withRules.flatMap(({ id, bot: target, on }) => {
     // A deleted bot's automation runs nowhere; the listing says nothing more about its rules.

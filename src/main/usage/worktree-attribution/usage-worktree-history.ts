@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import type { UsageCacheSnapshotWriter } from '../cache/usage-cache-snapshot-writer'
 import type {
   UsageFolderWorkspaceRef,
@@ -17,7 +17,7 @@ type HistoryStore = Pick<
 
 const PERSIST_DEBOUNCE_MS = 250
 
-/** Remembers every worktree OrcaVIP has had, so removing one keeps its sessions in the OrcaVIP usage scope. */
+/** Remembers every worktree Orca has had, so removing one keeps its sessions in the Orca usage scope. */
 export class UsageWorktreeHistory implements UsageWorktreeSource {
   private readonly displayNames = new Map<string, string>()
   private writerLoad: Promise<UsageCacheSnapshotWriter> | null = null

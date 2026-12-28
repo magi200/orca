@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import { PAIRING_OFFER_VERSION } from '../../../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import { encodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
+import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import { PAIRING_OFFER_VERSION } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
+import type { RuntimePairingReach } from '#shared/remote-runtime/pairing/runtime-pairing-reach'
 import {
   mobileRelayMintFailureFromUnknown,
   type MobileRelayMintFailure
-} from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
-import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+} from '#shared/remote-runtime/relay/mobile-relay-mint-failure'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { DeviceRegistry } from './device-registry'
 import { isExpiredPairingOffer, type AccountPhone } from './device-entry'
@@ -79,7 +79,7 @@ function relayMintFailed(relayFailure: MobileRelayMintFailure): PairingOfferUnav
     available: false,
     reason: 'relay_mint_failed',
     guidance:
-      'OrcaVIP Relay could not create a pairing invite. Use LAN (Tailscale or same Wi‑Fi) or retry Relay.',
+      'Orca Relay could not create a pairing invite. Use LAN (Tailscale or same Wi‑Fi) or retry Relay.',
     relayFailure
   }
 }
@@ -140,7 +140,7 @@ export async function mintAutomaticMobilePairingOffer(
     return relayMintFailed({
       code: 'relay_provider_unavailable',
       stage: 'provider_missing',
-      message: 'OrcaVIP Relay is not available on this host'
+      message: 'Orca Relay is not available on this host'
     })
   }
   // Mint the Relay invite before writing to orca-devices.json so failed/aborted mints leave no pending rows.
@@ -262,14 +262,17 @@ export async function mintAutomaticMobilePairingOffer(
     webClientUrl,
     offerExpiresAt,
     connectionMode: 'automatic',
-    pairingUrl: encodePairingOffer({
-      v: PAIRING_OFFER_VERSION,
-      endpoint: directEndpoint,
-      deviceToken,
-      publicKeyB64,
-      pairedDeviceId: candidateDeviceId,
-      scope: 'mobile',
-      relay: relayPairing.relay
-    })
+    pairingUrl: encodePairingOffer(
+      {
+        v: PAIRING_OFFER_VERSION,
+        endpoint: directEndpoint,
+        deviceToken,
+        publicKeyB64,
+        pairedDeviceId: candidateDeviceId,
+        scope: 'mobile',
+        relay: relayPairing.relay
+      },
+      relayPairing.now
+    )
   }
 }

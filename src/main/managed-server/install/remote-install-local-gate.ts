@@ -1,5 +1,5 @@
-import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-install-lock-name'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import {
   joinRemotePath,
@@ -108,7 +108,7 @@ export function posixLocalTakeoverEligibility(
   const lock = quotePosixShell(lockDir)
   const record = quotePosixShell(`${lockDir}/${owner.fileName}`)
   const unverified = localInstallLockFailure(
-    `Cannot verify the owner of stale OrcaVIP install lock ${lockDir}. Confirm the installer has stopped before clearing the lock.`
+    `Cannot verify the owner of stale Orca install lock ${lockDir}. Confirm the installer has stopped before clearing the lock.`
   )
   // An ownerless legacy lock can still belong to a direct writer.
   return [
@@ -126,7 +126,7 @@ export function posixPublishLocalLock(lockDir: string, owner: InstallLockOwnerFi
   const pending = quotePosixShell(pendingDir)
   const record = quotePosixShell(`${pendingDir}/${owner.fileName}`)
   const fail = localInstallLockFailure(
-    `Could not publish the owner of OrcaVIP install lock ${lockDir}.`
+    `Could not publish the owner of Orca install lock ${lockDir}.`
   )
   return [
     `[ "$local_gate_held" = 1 ] || { ${fail}; };`,

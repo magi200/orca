@@ -1,12 +1,12 @@
 // Text normalization, SHA-256 prompt matching (with ride-along paragraph tolerance), and message text extraction.
 
 import { createHash } from 'node:crypto'
-import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalItemBody
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { isAntigravityReconcileContextPrefix } from '../../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { isAntigravityReconcileContextPrefix } from '#shared/agent-session/view/messages/antigravity-orca-context-prefix'
 import {
   boundInlineText,
   type JournalPayloadLimits
@@ -105,10 +105,10 @@ export function agyRecordedSlashCommandPrompt(text: string): string | null {
 }
 
 /**
- * Matches an exact normalized prompt or one prefixed with OrcaVIP ride-along paragraphs (`\n\n`),
+ * Matches an exact normalized prompt or one prefixed with Orca ride-along paragraphs (`\n\n`),
  * such as saved chat history, provider handoff, stopped-history carry, automation notes, or bot context.
  * Attachment sends may join prepended blocks with a single `\n`. Pre-#60026 transcripts may also
- * glue recognized OrcaVIP context blocks directly onto the prompt with no separator.
+ * glue recognized Orca context blocks directly onto the prompt with no separator.
  */
 export function matchesAntigravityPromptText(
   transcriptText: string,

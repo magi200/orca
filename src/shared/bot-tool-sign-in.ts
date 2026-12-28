@@ -1,7 +1,9 @@
-// OrcaVIP's own sign-in to a bot's app, as a client sees it: state only, never a token or a URL query.
+// Orca's own sign-in to a bot's app, as a client sees it: state only, never a token or a URL query.
+import { z } from 'zod'
 import { englishTranslate, type CopyTranslate } from './i18n/english-translate'
+import { lazyZodSchema } from './schema/lazy-zod-schema'
 
-/** A tool row's sign-in. Present only on tools OrcaVIP signs in to; any other tool has none. */
+/** A tool row's sign-in. Present only on tools Orca signs in to; any other tool has none. */
 export type BotToolSignInStatus =
   /** `limited`: the app gave no refresh token, so it works until its token expires. */
   | { state: 'signed-in'; limited: boolean }
@@ -32,13 +34,13 @@ export type BotToolSignInFailure =
   | 'issuer-mismatch'
   | 'refused'
   | 'superseded'
-  /** The computer has no system keyring, so OrcaVIP can't keep the tokens a sign-in would return. */
+  /** The computer has no system keyring, so Orca can't keep the tokens a sign-in would return. */
   | 'no-keyring'
-  /** Started from a phone or the web: v1 signs in only from OrcaVIP on the bot's computer. */
+  /** Started from a phone or the web: v1 signs in only from Orca on the bot's computer. */
   | 'desktop-only'
 
 /**
- * How a sign-in failed. `privateOrigin`: with `unavailable`, the sign-in server OrcaVIP refused because
+ * How a sign-in failed. `privateOrigin`: with `unavailable`, the sign-in server Orca refused because
  * it is on a private address while the app is public; a client that predates it reads `code` alone.
  */
 export type BotToolSignInFailed = { code: BotToolSignInFailure; privateOrigin?: string }
@@ -83,7 +85,7 @@ export function botToolSignInFailureWords(
       return privateOrigin
         ? t(
             'bots.tools.signInFailure.privateSignInServer',
-            'This app’s sign-in server, {{origin}}, is on a private address. OrcaVIP blocks that for an app on a public address.',
+            'This app’s sign-in server, {{origin}}, is on a private address. Orca blocks that for an app on a public address.',
             { origin: privateOrigin }
           )
         : t(
@@ -95,10 +97,10 @@ export function botToolSignInFailureWords(
     case 'no-keyring':
       return t(
         'bots.tools.signInFailure.noKeyring',
-        'This computer has no system keyring, so OrcaVIP can’t save a sign-in here.'
+        'This computer has no system keyring, so Orca can’t save a sign-in here.'
       )
     case 'desktop-only':
-      return t('bots.tools.signInFailure.desktopOnly', 'Sign in from OrcaVIP on {{host}}.', { host })
+      return t('bots.tools.signInFailure.desktopOnly', 'Sign in from Orca on {{host}}.', { host })
     case 'denied':
       return t('bots.tools.signInFailure.denied', 'Access wasn’t allowed.')
     case 'expired':
@@ -109,6 +111,45 @@ export function botToolSignInFailureWords(
     case 'superseded':
       return t('bots.tools.signInFailure.couldNotSignIn', 'Couldn’t sign in. Try again.')
   }
+}
+
+const AddressRefusalData = lazyZodSchema(() =>
+  z.object({
+    toolAddress: z.object({
+      code: z.enum(['unsupported', 'unavailable']),
+      privateOrigin: z.string().optional(),
+      /** The server refused, when several were added at once. */
+      server: z.string().optional()
+    })
+  })
+)
+type BotToolAddressData = z.infer<typeof AddressRefusalData>
+
+function addressRefusalWords(
+  { server, ...failure }: BotToolAddressData['toolAddress'],
+  t: CopyTranslate = englishTranslate
+): string {
+  // Neither code's words name the host.
+  const message = botToolSignInFailureWords(failure, '', t)
+  return server === undefined
+    ? message
+    : t('bots.tools.signInFailure.forServer', '{{server}}: {{message}}', { server, message })
+}
+
+/** Why a new tool's address can't be used: RPC sends its English as the message and `data` with it. */
+export class BotToolAddressError extends Error {
+  readonly data: BotToolAddressData
+
+  constructor(toolAddress: BotToolAddressData['toolAddress'], options?: ErrorOptions) {
+    super(addressRefusalWords(toolAddress), options)
+    this.data = { toolAddress }
+  }
+}
+
+/** A refused address in the reader's words; null when an error's `data` holds none known here. */
+export function botToolAddressRefusalText(data: unknown, t: CopyTranslate): string | null {
+  const refusal = AddressRefusalData.safeParse(data).data
+  return refusal ? addressRefusalWords(refusal.toolAddress, t) : null
 }
 
 /**

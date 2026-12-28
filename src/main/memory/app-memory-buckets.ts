@@ -1,5 +1,5 @@
-import { getAppEnvironment, type AppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import type { AppMemory, UsageValues } from '../../shared/diagnostics/process-stats-types'
+import { getAppEnvironment, type AppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { AppMemory, UsageValues } from '#shared/diagnostics/process-stats-types'
 import { getLocalDaemonPid } from './local-daemon-pid'
 import type { ProcIndex } from './process-index'
 import { clampMemoryMetric, optionalCommitField } from './memory-snapshot-values'
@@ -18,7 +18,7 @@ function electronMetricMemoryBytes(
   return clampMemoryMetric(proc.memory?.workingSetSize) * 1024
 }
 
-/** OrcaVIP's own processes (Electron's, and the detached terminal daemon) by main, renderer and other. */
+/** Orca's own processes (Electron's, and the detached terminal daemon) by main, renderer and other. */
 export function bucketElectronMetrics(processIndex: ProcIndex): AppBucketsRaw {
   const main = { cpu: 0, memory: 0, privateMemory: 0 }
   const renderer = { cpu: 0, memory: 0, privateMemory: 0 }

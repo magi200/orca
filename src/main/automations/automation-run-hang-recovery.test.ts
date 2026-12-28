@@ -1,3 +1,4 @@
+import { BOT_WORK_CHOICE_DEFAULTS } from '#shared/bots/settings/bot-work-choices'
 import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -141,7 +142,12 @@ async function botAutomationService(
     couldNotStart: vi.fn()
   }
   const service = new AutomationService(store, {
-    botDispatcher: createBotAutomationDispatcher(sessions, results),
+    botDispatcher: createBotAutomationDispatcher(
+      sessions,
+      results,
+      undefined,
+      () => BOT_WORK_CHOICE_DEFAULTS
+    ),
     ...(opts.onRunNotLaunched ? { onRunNotLaunched: opts.onRunNotLaunched } : {})
   })
   return { store, automation, service, opens, sent, withdrawn, results, release }
@@ -229,7 +235,7 @@ describe('a run that never launches', () => {
 
   it('reruns the newest unclaimed scheduled run once after a restart within Grace', async () => {
     const { store, automation } = await storeWithAutomation()
-    // OrcaVIP stopped with two occurrences queued behind a stuck launch.
+    // Orca stopped with two occurrences queued behind a stuck launch.
     const older = store.parts.automations.createAutomationRun(
       automation,
       new Date('2026-11-30T09:00:00Z').getTime(),
@@ -269,7 +275,7 @@ describe('a run that never launches', () => {
       vi.setSystemTime(new Date('2026-11-30T09:20:00Z'))
       const { store, automation } = await storeWithAutomation()
       vi.spyOn(store.parts.automations, 'getAutomationScheduleSpreadMs').mockReturnValue(spreadMs)
-      // OrcaVIP stopped after saving the 09:30 row and before moving the schedule past it.
+      // Orca stopped after saving the 09:30 row and before moving the schedule past it.
       const held = store.parts.automations.createAutomationRun(
         automation,
         new Date('2026-11-30T09:30:00Z').getTime(),

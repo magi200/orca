@@ -34,10 +34,10 @@ function computerErrorLabel(blocked: BotCreateHostBlock, updatable: boolean, t: 
       return t('bots.new.validation.computerOffline', 'Offline')
     case 'no-bots':
       return updatable
-        ? t('bots.new.validation.updateOrca', 'Update OrcaVIP')
+        ? t('bots.new.validation.updateOrca', 'Update Orca')
         : t('bots.new.validation.botsUnavailable', 'Bots unavailable')
     case 'needs-server':
-      return t('bots.new.hostNeedsServer', 'Needs OrcaVIP server')
+      return t('bots.new.hostNeedsServer', 'Needs Orca server')
   }
 }
 
@@ -51,6 +51,7 @@ export function BotRunsOnPicker({
   keptPermission,
   onAddHost,
   onManageHosts,
+  onLeaveForSettings,
   showSubmitFeedback = false,
   chatDefault,
   agentAsked,
@@ -70,6 +71,8 @@ export function BotRunsOnPicker({
   keptPermission?: BotPermissionIntent
   onAddHost?: (mode: 'ssh' | 'server') => void
   onManageHosts?: () => void
+  /** Closes the dialog for Settings, asking first about an unsaved draft. */
+  onLeaveForSettings: (afterClose: () => void) => void
   showSubmitFeedback?: boolean
   /** Chat default as the Agent menu's first choice (`useBotAgentSetup`). */
   chatDefault?: BotAgentChatDefault
@@ -94,7 +97,7 @@ export function BotRunsOnPicker({
       ? botCreateDefaultUnavailableHint(hostChoice.defaultUnavailable, t)
       : null) ??
     (otherAccount
-      ? t('bots.new.computerAccountHint', 'Where the bot runs, signed in to OrcaVIP as {{account}}.', {
+      ? t('bots.new.computerAccountHint', 'Where the bot runs, signed in to Orca as {{account}}.', {
           account: otherAccount
         })
       : null)
@@ -241,6 +244,7 @@ export function BotRunsOnPicker({
         state={setupState}
         onCancel={wslSetup.cancel}
         onRetry={wslSetup.retry}
+        onLeaveForSettings={onLeaveForSettings}
         onChooseAnother={() => {
           wslSetup.cancel()
           // Opens the Computer list, as a click on the field does.

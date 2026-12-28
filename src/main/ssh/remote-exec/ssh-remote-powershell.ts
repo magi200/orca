@@ -1,8 +1,8 @@
 import {
   encodePowerShellCommand,
   POWERSHELL_UTF8_OUTPUT_PREAMBLE
-} from '../../../shared/shell/launch/powershell-command-encoding'
-import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+} from '#shared/shell/launch/powershell-command-encoding'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
 import { CMD_EXE_COMMAND_LINE_MAX_CHARS } from '../../providers/shell-launch/windows/shell-args'
 
 // Stock sshd reparses exec through cmd.exe; budget below its 8,191-character ceiling for the added /c wrapper.
@@ -20,15 +20,15 @@ export function powerShellCommand(
 ): string {
   const inline = encodedPowerShellCommand(script, executable)
   if (inline.length > WINDOWS_REMOTE_COMMAND_LINE_BUDGET_CHARS) {
-    // Deliver longer scripts with runWindowsScriptFile; a decompress-and-run bootstrap gets the OrcaVIP install quarantined (#23999).
+    // Deliver longer scripts with runWindowsScriptFile; a decompress-and-run bootstrap gets the Orca install quarantined (#23999).
     throw new Error(
-      `Remote Windows command needs ${inline.length} characters; OrcaVIP budgets ${WINDOWS_REMOTE_COMMAND_LINE_BUDGET_CHARS} for a line sshd hands to cmd.exe, which itself refuses more than ${CMD_EXE_COMMAND_LINE_MAX_CHARS}.`
+      `Remote Windows command needs ${inline.length} characters; Orca budgets ${WINDOWS_REMOTE_COMMAND_LINE_BUDGET_CHARS} for a line sshd hands to cmd.exe, which itself refuses more than ${CMD_EXE_COMMAND_LINE_MAX_CHARS}.`
     )
   }
   return inline
 }
 
-/** Runs a script OrcaVIP uploaded as plain text. Reading the text is not a script-file load, so execution policy does not gate it. */
+/** Runs a script Orca uploaded as plain text. Reading the text is not a script-file load, so execution policy does not gate it. */
 export function powerShellScriptFileCommand(scriptPath: string): string {
   return powerShellCommand(
     [

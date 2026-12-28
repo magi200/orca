@@ -25,12 +25,12 @@ export type ResolvedView = {
 export async function requireConnectedLinearStatus(
   client: RuntimeClient
 ): Promise<LinearConnectionStatus> {
-  const statusResponse = await client.call<LinearConnectionStatus>('linear.status')
+  const statusResponse = await client.call('linear.status')
   const status = statusResponse.result
   if (!status.connected) {
     throw new RuntimeClientError(
       'linear_not_connected',
-      'Linear is not connected on this OrcaVIP host. Connect it in Settings > Integrations > Linear, then retry.'
+      'Linear is not connected on this Orca host. Connect it in Settings > Integrations > Linear, then retry.'
     )
   }
   return status
@@ -203,7 +203,7 @@ export async function findLinearView(
 ): Promise<ResolvedView | null> {
   for (const model of models) {
     const response = await readLinearView(target, () =>
-      client.call<LinearCustomViewSummary | null>('linear.getCustomView', {
+      client.call('linear.getCustomView', {
         viewId: target.viewRef,
         model,
         workspaceId: target.workspaceId

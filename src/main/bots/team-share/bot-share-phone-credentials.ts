@@ -1,14 +1,14 @@
-// A teammate's phone's share credential on OrcaVIP Cloud: installed by hash before the phone gets its
+// A teammate's phone's share credential on Orca Cloud: installed by hash before the phone gets its
 // grant, and removed when the phone loses its key. A removal the cloud didn't take waits in an outbox
 // and is tried again, as Relay credential revokes are; a hello that drops the share removes it too.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'
-import { shareDevicePath, UNKNOWN_SHARE_REFUSAL } from '../../../shared/connector-share-contract'
-import { writeSecureFileAsync } from '../../../shared/secure-storage/secure-file-async-write'
+import { shareDevicePath, UNKNOWN_SHARE_REFUSAL } from '#shared/connector-share-contract'
+import { writeSecureFileAsync } from '#shared/secure-storage/secure-file-async-write'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorResult } from '../../connector-cloud/connector-cloud-request'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 export type BotSharePhoneCredential = { botId: string; shareId: string; deviceId: string }
 

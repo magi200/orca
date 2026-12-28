@@ -1,4 +1,4 @@
-// A bot's page opens with its panel showing until the owner closes it there; OrcaVIP then remembers, per bot.
+// A bot's page opens with its panel showing until the owner closes it there; Orca then remembers, per bot.
 // Leaving bots puts back how the panel was before, so other workspaces keep their own choice; that choice
 // lives in the store (and is what persists), so a restart or an unmounted sidebar cannot lose it.
 import { useEffect, useRef } from 'react'
@@ -109,7 +109,8 @@ export function botTabStep(
 
 export function useBotPanelMemory(): void {
   // Creation is no bot's page: the panel from before bots shows there, and a cancel re-enters the bot's page.
-  const bot = useBotForWorkspace(useAppStore(selectRightSidebarOwnerWorktreeId))
+  const hostId = useAppStoreKey('activeWorkspaceExecutionHostId') ?? undefined
+  const bot = useBotForWorkspace(useAppStore(selectRightSidebarOwnerWorktreeId), hostId)
   useResetOtherBotConnectorPage(bot)
   // Popped-out single-tab windows own their right sidebar per window without bot-panel auto-open.
   const botId = isTabWindow() ? null : (bot?.id ?? null)

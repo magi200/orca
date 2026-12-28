@@ -46,7 +46,7 @@ export type BrowserExtensionSurfaceNamespace = {
 
 export type BrowserExtensionSurface = Record<string, BrowserExtensionSurfaceNamespace>
 
-// OrcaVIP owns all action state (Electron's built-ins keep none main can read), so nothing runs natively.
+// Orca owns all action state (Electron's built-ins keep none main can read), so nothing runs natively.
 const ACTION_SURFACE: BrowserExtensionSurfaceNamespace = {
   methods: {
     setTitle: {},
@@ -114,10 +114,13 @@ export const BROWSER_EXTENSION_API_SURFACE: BrowserExtensionSurface = {
   },
   tabs: {
     methods: {
-      // Electron answers url/title (with its permission checks); OrcaVIP adds window and activation.
+      // Electron provides native metadata and audio/mute/autoDiscardable filters; Orca handles
+      // url/title (covering optional grants, activeTab and redaction), window and activation.
       query: {
         native: {
           omitKeys: [
+            'url',
+            'title',
             'active',
             'highlighted',
             'currentWindow',
@@ -163,9 +166,9 @@ export const BROWSER_EXTENSION_API_SURFACE: BrowserExtensionSurface = {
       'onCreatedNavigationTarget'
     ]
   },
-  // Why OrcaVIP's events: Electron never fires these, and a native one would double-fire if it starts.
+  // Why Orca's events: Electron never fires these, and a native one would double-fire if it starts.
   runtime: {
-    // getContexts: Electron's answer plus the side panels OrcaVIP hosts, which Electron never sees.
+    // getContexts: Electron's answer plus the side panels Orca hosts, which Electron never sees.
     methods: { openOptionsPage: {}, getContexts: { native: {} } },
     events: ['onInstalled', 'onStartup']
   },

@@ -97,7 +97,7 @@ export async function spawnAcpStructuredConnection(input: {
           ? undefined
           : await acpLaunchConnect(deps, launch, closedBeforeSpawn)
       const { command, args } = launch
-      // A spec using sharedToolProcess solely for OrcaVIP's shared server needs disk tokens only when
+      // A spec using sharedToolProcess solely for Orca's shared server needs disk tokens only when
       // a shared server pool is active; dedicated single-process launches keep their sealed env.
       const toolLaunch =
         spec.sharedServer && !input.sharedServers
@@ -133,6 +133,7 @@ export async function spawnAcpStructuredConnection(input: {
           ...acpConnectionProtocolOptions(spec),
           // Only a chat can show a URL request's card, so other connections never advertise it.
           clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
+          steerMethod: spec.dialect.steerMethod,
           promptBusy: spec.dialect.promptBusy,
           concurrentPrompts: spec.dialect.promptSteers === true,
           ...(spec.signIn ? { signIn: spec.signIn } : {}),

@@ -1,4 +1,5 @@
 import {
+  chmod,
   lstat,
   mkdir,
   mkdtemp,
@@ -12,7 +13,12 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { botOwnSkillFolders, botOwnSkillsView, linkBotOwnSkills } from './bot-own-skills'
+import {
+  botOwnSkillFolders,
+  botOwnSkillsView,
+  botOwnSkillTexts,
+  linkBotOwnSkills
+} from './bot-own-skills'
 import { MAX_SKILL_COPY_DEPTH, SKILL_COPY_LIMITS } from './bot-skill-copy-tree'
 import { makeTestBot } from '../core/bot.test-fixture'
 import { useBotToolCredentialsRoot } from '../tools/bot-tool-credentials'
@@ -117,18 +123,18 @@ describe('bot own skills on Windows Antigravity', () => {
 
     expect(await lstat(join(home, '.agents/skills/triage')).catch(() => null)).toBeNull()
     expect(await readFile(join(home, '.agents/skills/notes/._notes.md'), 'utf8')).toBe('keep me')
-    expect(await lstat(join(home, '.orcavip/bot-skill-copies.json')).catch(() => null)).toBeNull()
+    expect(await lstat(join(home, '.orca/bot-skill-copies.json')).catch(() => null)).toBeNull()
   })
 
   it('refuses untracked publication when manifest is unavailable, then recovers cleanly', async () => {
     await writeText(home, 'skills/triage/SKILL.md', skillDoc('triage', 'v1'))
-    // Block `.orcavip` with a plain file so the manifest cannot be written.
-    await writeText(home, '.orcavip', 'not-a-dir')
+    // Block `.orca` with a plain file so the manifest cannot be written.
+    await writeText(home, '.orca', 'not-a-dir')
 
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
     expect(await lstat(join(home, '.agents/skills/triage')).catch(() => null)).toBeNull()
 
-    await rm(join(home, '.orcavip'))
+    await rm(join(home, '.orca'))
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
     expect(await readFile(join(home, '.agents/skills/triage/SKILL.md'), 'utf8')).toContain('v1')
 
@@ -167,7 +173,7 @@ describe('bot own skills on Windows Antigravity', () => {
     expect(after.ino).toBe(before.ino)
 
     await writeText(home, 'keep/SKILL.md', skillDoc('keep'))
-    const manifestPath = join(home, '.orcavip/bot-skill-copies.json')
+    const manifestPath = join(home, '.orca/bot-skill-copies.json')
     const raw = await readFile(manifestPath, 'utf8')
     const injected = raw.replace(
       '"entries": {',
@@ -235,7 +241,7 @@ describe('bot own skills on Windows Antigravity', () => {
       'Steps.'
     )
     // Tracking is retained on over-limit destinations so removing the oversized folder reconciles cleanly.
-    expect(await lstat(join(home, '.orcavip/bot-skill-copies.json')).catch(() => null)).not.toBeNull()
+    expect(await lstat(join(home, '.orca/bot-skill-copies.json')).catch(() => null)).not.toBeNull()
     await rm(join(home, '.agents/skills/ok-skill/node_modules'), { recursive: true, force: true })
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
     expect(await readFile(join(home, '.agents/skills/ok-skill/SKILL.md'), 'utf8')).toContain('v2')
@@ -309,7 +315,7 @@ describe('linkBotOwnSkills', () => {
       expect(await readFile(join(home, 'skills/alpha/SKILL.md'), 'utf8')).toContain('Skill alpha')
       expect(await readFile(join(home, 'skills/beta/SKILL.md'), 'utf8')).toContain('Skill beta')
 
-      // Mid-chat addition after migration appears immediately with no OrcaVIP call.
+      // Mid-chat addition after migration appears immediately with no Orca call.
       await writeText(home, 'skills/gamma/SKILL.md', skillDoc('gamma'))
       expect(await readFile(join(home, '.claude/skills/gamma/SKILL.md'), 'utf8')).toContain(
         'Skill gamma'
@@ -379,6 +385,37 @@ describe('botOwnSkillFolders', () => {
 
     expect(await botOwnSkillFolders(home)).toEqual([
       await realpath(join(home, 'skills/mac-control'))
+    ])
+  })
+
+  it('reads the text of real skills only: no link out of the home, no odd or unreadable one', async () => {
+    const home = join(root, 'bot-home')
+    await mkdir(home, { recursive: true })
+    expect(await botOwnSkillTexts(home)).toEqual([])
+
+    await writeText(home, 'skills/notes/SKILL.md', skillDoc('notes', 'Group by area.'))
+    await writeText(home, 'skills/plain/SKILL.md', 'No name or description here.\n')
+    await mkdir(join(home, 'skills/folder/SKILL.md'), { recursive: true })
+    await writeText(root, 'outside/external/SKILL.md', skillDoc('external', 'PRIVATE'))
+    await symlink(
+      join(root, 'outside/external'),
+      join(home, 'skills/external'),
+      process.platform === 'win32' ? 'junction' : 'dir'
+    )
+    // Windows needs a privilege for file links, and has no mode that stops its owner reading.
+    if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+      await mkdir(join(home, 'skills/linked'))
+      await symlink(
+        join(root, 'outside/external/SKILL.md'),
+        join(home, 'skills/linked/SKILL.md'),
+        'file'
+      )
+      await writeText(home, 'skills/locked/SKILL.md', skillDoc('locked'))
+      await chmod(join(home, 'skills/locked/SKILL.md'), 0o000)
+    }
+
+    expect(await botOwnSkillTexts(home)).toEqual([
+      { name: 'notes', description: 'Skill notes', body: 'Group by area.' }
     ])
   })
 })

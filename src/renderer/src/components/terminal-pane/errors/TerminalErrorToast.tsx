@@ -236,10 +236,10 @@ export function TerminalErrorToast({
                   'auto.components.terminal.pane.TerminalErrorToast.retryRunningElsewhere',
                   'This agent session is already running in another tab.'
                 )
-              : isPaneOwnerUnaskedDaemonError(error)
+              : retryResult === 'held' && isPaneOwnerUnaskedDaemonError(error)
                 ? t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryStillHeld',
-                    'Still held. Quit and reopen OrcaVIP.'
+                    'Still held. Quit and reopen Orca.'
                   )
                 : t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryUnavailable',

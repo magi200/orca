@@ -1,8 +1,8 @@
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   CODEX_REMOTE_VIEWER_SSH_CONNECTION,
   REMOTE_VIEWER_CLIPBOARD_ENV
-} from '../../../shared/clipboard/remote-viewer-clipboard-env'
+} from '#shared/clipboard/remote-viewer-clipboard-env'
 
 /** Pi's own opt-in to emit OSC 52 alongside its host clipboard write; inert for every other program. */
 export const PI_CLIPBOARD_OSC52_ENV = 'PI_CLIPBOARD_OSC52'
@@ -24,7 +24,7 @@ function shellWrapsCodexLaunch(shellPath: string | undefined): boolean {
     .pop()
     ?.toLowerCase()
     .replace(/\.exe$/, '')
-  // Absent shellPath uses OrcaVIP's default shell (zsh/bash/fish/PowerShell), all of which install the Codex wrapper.
+  // Absent shellPath uses Orca's default shell (zsh/bash/fish/PowerShell), all of which install the Codex wrapper.
   return !name || CODEX_WRAPPED_SHELLS.has(name)
 }
 

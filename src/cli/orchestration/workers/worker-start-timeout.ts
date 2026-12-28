@@ -1,4 +1,3 @@
-import type { OrchestrationMutationRequestShowResult } from '../../../shared/orchestration/orchestration-mutation-request'
 import type { RuntimeRpcSuccess } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeClient } from '../../runtime/client'
 import {
@@ -25,7 +24,7 @@ export async function reconcileWorkerStartTimeout(
   flags: ReadonlyMap<string, string | boolean>,
   error: unknown
 ): Promise<RuntimeRpcSuccess<WorkerStartAgentReceipt> | undefined> {
-  // Forwarded with --on: this OrcaVIP answered that it lost the server, which may still be starting the worker.
+  // Forwarded with --on: this Orca answered that it lost the server, which may still be starting the worker.
   const serverLost =
     error instanceof RuntimeRpcFailureError && error.code === 'remote_runtime_unavailable'
   if (!(isReplyLost(error) || serverLost) || isRequestUnsent(error)) {
@@ -37,14 +36,15 @@ export async function reconcileWorkerStartTimeout(
     typeof data !== 'object' ||
     !('orchestrationRequestId' in data) ||
     typeof data.orchestrationRequestId !== 'string' ||
-    !data.orchestrationRequestId
+    !data.orchestrationRequestId ||
+    ('startSent' in data && data.startSent === false)
   ) {
     return undefined
   }
   const request = data.orchestrationRequestId
   const showRequest = (server: string | undefined) =>
     client
-      .call<OrchestrationMutationRequestShowResult>(
+      .call(
         'orchestration.requestShow',
         { request, ...(server ? { on: server } : {}) },
         { timeoutMs: RECEIPT_READ_TIMEOUT_MS }
@@ -63,7 +63,7 @@ export async function reconcileWorkerStartTimeout(
     return undefined
   }
   const receipt = record.receipt
-  // This OrcaVIP has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
+  // This Orca has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
   if (record.state === 'completed' && !on && isWorkerStartReceipt(receipt)) {
     return { ...response, result: receipt }
   }
@@ -71,7 +71,7 @@ export async function reconcileWorkerStartTimeout(
   if (!dispatchId) {
     return undefined
   }
-  // An --on start ran on the caller's OrcaVIP; an ambient ORCA_ENVIRONMENT must not reroute its query.
+  // An --on start ran on the caller's Orca; an ambient ORCA_ENVIRONMENT must not reroute its query.
   const target = flags.has('on')
     ? ['--environment', 'local']
     : client.environmentSelector
@@ -90,7 +90,7 @@ export async function reconcileWorkerStartTimeout(
   ]
   const connection = client.isRemote && !client.environmentSelector ? ' using the same pairing' : ''
   const step = `Run ${renderCommand(queryCommand)}${connection} to check this worker's launch.`
-  const message = `OrcaVIP accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
+  const message = `Orca accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
   const originalRecovery = 'recovery' in data ? data.recovery : undefined
   const recoveredData = {
     ...data,

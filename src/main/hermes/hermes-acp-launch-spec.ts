@@ -21,6 +21,7 @@ import {
   warnHermesProfileOnce
 } from './hermes-arguments-profile'
 import { deliverHermesInstructions } from '../acp/launch/acp-instructions'
+import { observeHermesChildSessions } from './hermes-child-session-observer'
 
 // UUID, CLI/gateway/compression `YYYYMMDD_HHMMSS_<hex>`, canonical `local-<64 hex>`, cron `cron_<job>_YYYYMMDD_HHMMSS`.
 const HERMES_SESSION_ID =
@@ -197,7 +198,7 @@ export const HERMES_LAUNCH_SPEC: AcpLaunchSpec = {
   ],
   // 0.23.0 restored ACP after the gateway rewrite broke it.
   minimumVersions: ['0.23.0'],
-  // Its modes only gate edits; command approvals follow the profile, so OrcaVIP answers them in full access.
+  // Its modes only gate edits; command approvals follow the profile, so Orca answers them in full access.
   permissionModeConfig: {
     values: { ask: 'ask', 'accept-edits': 'workspace_session', 'full-access': 'session' },
     fullAccessAnswersRequests: true,
@@ -223,6 +224,7 @@ export const HERMES_LAUNCH_SPEC: AcpLaunchSpec = {
   },
   instructions: deliverHermesInstructions,
   instructionsInWorkspace: true,
+  observeChildSessions: observeHermesChildSessions,
   compaction: true,
   compactionInstructions: true,
   transcriptImport: HERMES_TRANSCRIPT_IMPORT,

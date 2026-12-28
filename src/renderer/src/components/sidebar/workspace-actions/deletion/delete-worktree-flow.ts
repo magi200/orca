@@ -1,7 +1,10 @@
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useAppStore } from '@/store/index'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
+import {
+  getSelectedWorktreeFromState,
+  getWorktreeOnHostFromState
+} from '@/store/workspaces/selection/worktree-on-host-selector'
 import { findRepoForHost } from '@/store/repos/repo-host-identity'
 import {
   showNoDeletableWorkspacesToast,
@@ -16,8 +19,12 @@ import {
   belongsToOfficialOrca,
   maySuggestRemoval
 } from '#shared/worktree/visibility/own-creation-record'
-import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
+  getWorktreeExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
+import {
+  isConfirmedWorktree,
   resolveWorktreeBatchDeleteTargets,
   toWorktreeDeleteIdentities,
   type WorktreeBatchDeleteOptions,
@@ -29,22 +36,41 @@ import {
   openWslOfflineWorkspaceForget,
   wslOfflineWorkspaceDistro
 } from './wsl-offline-workspace-forget'
-import { collectRemovalUnsavedFiles } from '@/components/editor/save/flush/removal-unsaved-editor-files'
+import { collectRemovalUnsavedFiles } from '@/lib/editor/unsaved-files/removal-unsaved-editor-files'
 import { runUnlessUnsavedInOtherWindow } from './other-window-unsaved-files'
+
+function refuseMissingWorktree(worktreeId: string): void {
+  // Folder callers own another deletion route; missing Git records cannot establish that those workspaces vanished.
+  if (parseWorkspaceKey(worktreeId)?.type !== 'folder') {
+    showWorkspaceListChangedToast()
+  }
+}
+
+/** Deletes the workspace a selection names, pinned to the host of its own row. */
+export function runSelectedWorktreeDelete(
+  worktreeId: string,
+  selectedHostId: ExecutionHostId
+): void {
+  const target = getSelectedWorktreeFromState(useAppStore.getState(), worktreeId, selectedHostId)
+  if (!target) {
+    refuseMissingWorktree(worktreeId)
+    return
+  }
+  runWorktreeDelete(worktreeId, {
+    expectedHostId: target.hostId ?? selectedHostId,
+    // The selection names the server, so the row may not be the copy that was selected.
+    forceConfirm: target.hostId !== undefined && target.hostId !== selectedHostId
+  })
+}
 
 /** Standard Git-worktree deletion funnel; stale record/instance guards precede confirmation preferences. */
 export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOptions = {}): void {
   const state = useAppStore.getState()
   // Qualify row actions by host; an unqualified id shared by two hosts resolves to nothing, never the first copy.
   const target = getWorktreeOnHostFromState(state, worktreeId, options.expectedHostId) ?? null
-  const instanceChanged =
-    Object.hasOwn(options, 'expectedInstanceId') &&
-    target?.instanceId !== options.expectedInstanceId
-  if (!target || instanceChanged) {
-    // Folder callers own another deletion route; missing Git records cannot establish that those workspaces vanished.
-    if (parseWorkspaceKey(worktreeId)?.type !== 'folder') {
-      showWorkspaceListChangedToast()
-    }
+  const { expectedIdentity } = options
+  if (!target || (expectedIdentity && !isConfirmedWorktree(target, expectedIdentity))) {
+    refuseMissingWorktree(worktreeId)
     return
   }
   if (target.isMainWorktree) {
@@ -73,7 +99,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     : matchingRepos.length === 1
       ? matchingRepos[0]
       : null
-  // An offline workspace's files can't be reached from Windows; OrcaVIP can only forget it.
+  // An offline workspace's files can't be reached from Windows; Orca can only forget it.
   const offlineDistro = isPairedWebClientWindow() ? null : wslOfflineWorkspaceDistro(state, target)
   if (offlineDistro) {
     openWslOfflineWorkspaceForget(state, target, offlineDistro)
@@ -117,6 +143,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
   // that this app did not make.
   const isOwn = maySuggestRemoval(target)
   const skipConfirm =
+    !options.forceConfirm &&
     isOwn &&
     !target.taskFolderRoot &&
     (state.settings?.skipDeleteWorktreeConfirm ?? false) &&
@@ -141,7 +168,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
           ])
         }
       : {}),
-    ...(hasLineageChildren || !isOwn ? { allowSkipConfirm: false } : {})
+    ...(options.forceConfirm || hasLineageChildren || !isOwn ? { allowSkipConfirm: false } : {})
   })
 }
 

@@ -5,7 +5,7 @@ import {
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_MESSAGE,
   DESKTOP_BROWSER_BRIDGE_UNROUTED_CODE,
   desktopBrowserBridgeUnroutedMessage
-} from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+} from '#shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { isDesktopBrowserBridgeHostEnabled } from '../../runtime/desktop-browser-bridge/desktop-browser-bridge-registry'
 import type { RuntimeBrowserCommandHost } from '../../runtime/browser/commands/browser-command-contracts'
 import {
@@ -14,7 +14,7 @@ import {
 } from '../../runtime/browser/client-pages/browser-client-page-opening'
 
 const HEADLESS_HINT =
-  "Nothing was opened. To use this host's own headless browser, which no OrcaVIP desktop or phone shows, rerun tab create with --headless."
+  "Nothing was opened. To use this host's own headless browser, which no Orca desktop or phone shows, rerun tab create with --headless."
 
 function noVisibleBrowserRefusal(host: RuntimeBrowserCommandHost): {
   code: string

@@ -46,7 +46,7 @@ function linkedLinearRefScope(ref: LinkedLinearIssueRef): string {
   return `${ref.workspaceId ?? ''}::${ref.organizationUrlKey?.toLowerCase() ?? ''}::${sourceScope}`
 }
 
-// Why: Has Workspace is an OrcaVIP workspace view, not a Linear API filter.
+// Why: Has Workspace is an Orca workspace view, not a Linear API filter.
 export function collectLinkedLinearIssueRefsFromWorktrees(
   worktrees: readonly LinkedLinearWorktreeFields[],
   options?: {

@@ -1,5 +1,5 @@
-import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import type { SshConnectionStatus } from '../../shared/remote-runtime/ssh/ssh-types'
+import type { EphemeralVmRuntimeRecord } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
 
 /** Recorded as up, but its host stopped answering. */
 const RECOVERABLE_STATUSES: ReadonlySet<EphemeralVmRuntimeRecord['status']> = new Set([
@@ -15,13 +15,13 @@ export type RecipeVmContactEvidence = {
 }
 
 /**
- * A VM recorded as up whose host OrcaVIP gave up reaching, so the provider likely stopped or
+ * A VM recorded as up whose host Orca gave up reaching, so the provider likely stopped or
  * reclaimed it on its own (#34089). The recipe's resume is then what brings it back.
  * - SSH: the reconnect ladder spent every attempt, minutes of failures.
- * - OrcaVIP server: every health probe and control-socket reconnect failed for minutes.
+ * - Orca server: every health probe and control-socket reconnect failed for minutes.
  * A blip, a reconnect still under way, a host the user disconnected or one never dialed this
  * session is not evidence, and is left to the normal reconnects. Nothing here dials: the
- * evidence comes from dials OrcaVIP already makes, and none are made to a VM the user suspended.
+ * evidence comes from dials Orca already makes, and none are made to a VM the user suspended.
  */
 export function isRecipeVmLostContact(
   runtime: Pick<

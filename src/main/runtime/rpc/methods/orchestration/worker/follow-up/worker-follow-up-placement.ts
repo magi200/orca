@@ -12,7 +12,10 @@ import {
   structuredWorkerSession
 } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import type { WorkerFollowUpPlacement } from './worker-follow-up-choice'
-import { publishChatTabInBackground } from '../../../../../session-tabs/chat/background-chat-tab-publication'
+import {
+  publishChatTabInBackground,
+  type ChatTabPublishing
+} from '../../../../../session-tabs/chat/background-chat-tab-publication'
 import type {
   RetainedWorkerAuthority,
   RetainedWorkerTerminal
@@ -48,7 +51,7 @@ export type WorkerFollowUp = {
   earlierWork?: string
 }
 
-/** `userOpened`: the user's own tab, which stays theirs and is never closed by OrcaVIP. */
+/** `userOpened`: the user's own tab, which stays theirs and is never closed by Orca. */
 export type ReopenedWorker = {
   handle: string
   chat: boolean
@@ -89,7 +92,7 @@ export async function reopenWorkerTerminal(
     case 'held_elsewhere':
       throw new OrchestrationError(
         'worker_unreachable',
-        "The worker's conversation is open somewhere OrcaVIP cannot reach; nothing was sent."
+        "The worker's conversation is open somewhere Orca cannot reach; nothing was sent."
       )
     case 'no_resume_command':
       // Refused before anything spawned, so a fresh agent cannot duplicate it.
@@ -98,7 +101,7 @@ export async function reopenWorkerTerminal(
     case 'create_failed':
       throw new OrchestrationError(
         'worker_reopen_failed',
-        `OrcaVIP could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
+        `Orca could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
       )
   }
 }
@@ -131,10 +134,9 @@ export function placedWorkerParty(
 /** Bring a closed worker's chat back as a background tab in its own conversation; its next turn starts the agent at rest.
  *  Its custody identity comes from the worker when its row was released or stays external. */
 export async function reopenWorkerChat(
-  runtime: Pick<
-    OrcaRuntimeService,
-    'ensureStructuredAgentSessionHost' | 'publishStructuredAgentSessionTab' | 'chatTabPersonOf'
-  >,
+  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'> & {
+    parts: { chats: ChatTabPublishing }
+  },
   db: OrchestrationDb,
   handle: string,
   externalCustody = false
@@ -145,18 +147,18 @@ export async function reopenWorkerChat(
   if (!identity || !host) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${handle} has no chat OrcaVIP can reopen; start a new worker with worker-start.`
+      `Worker ${handle} has no chat Orca can reopen; start a new worker with worker-start.`
     )
   }
   // A `/clear` moved the conversation on; reopen the session that runs it now.
   const running = structuredWorkerSession(identity)
   const sessionId = running.kind === 'here' ? running.sessionId : identity.sessionId
-  // A chat OrcaVIP's release left asleep stays OrcaVIP's; an external chat or a tab the user brought back stays theirs.
+  // A chat Orca's release left asleep stays Orca's; an external chat or a tab the user brought back stays theirs.
   const userOpened =
     externalCustody ||
     (host.tabs.isSessionTabVisible(sessionId) &&
       host.deps.store.getRecord(sessionId)?.sleptAt === undefined)
-  await publishChatTabInBackground(runtime, host, sessionId)
+  await publishChatTabInBackground(runtime.parts.chats, host, sessionId)
   return {
     handle,
     chat: true,
@@ -172,7 +174,7 @@ export async function reopenWorkerChat(
 
 /** Recheck the exact chat and its placement just before claiming the follow-up. */
 export function prepareRetainedWorkerChat(
-  runtime: Pick<OrcaRuntimeService, 'publishStructuredAgentSessionTab' | 'chatTabPersonOf'>,
+  chats: ChatTabPublishing,
   db: OrchestrationDb,
   selected: RetainedWorkerTerminal,
   worktreeId: string | undefined,
@@ -188,7 +190,7 @@ export function prepareRetainedWorkerChat(
   if (!host || !identity || !worktreeId) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${selected.handle} has no chat OrcaVIP can reopen. No effects were applied.`,
+      `Worker ${selected.handle} has no chat Orca can reopen. No effects were applied.`,
       { effectsApplied: false }
     )
   }
@@ -212,7 +214,7 @@ export function prepareRetainedWorkerChat(
       hostScope: JSON.stringify(identity.hostScope)
     },
     publish: async () => {
-      await publishChatTabInBackground(runtime, host, running.sessionId)
+      await publishChatTabInBackground(chats, host, running.sessionId)
       return {
         handle: selected.handle,
         chat: true,

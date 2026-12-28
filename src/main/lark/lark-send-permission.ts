@@ -68,7 +68,7 @@ export const isLarkPermanentSendFailure = (error: unknown): boolean =>
   hasLarkRefusalCode(error) &&
   (isLarkSendPermissionError(error) || PERMANENT_SEND_CODES.has(error.code))
 
-/** A refusal likely to last until someone changes a setting, or one OrcaVIP doesn't know. */
+/** A refusal likely to last until someone changes a setting, or one Orca doesn't know. */
 export const isLarkLastingRefusal = (error: unknown): boolean =>
   hasLarkRefusalCode(error) && !PASSING_SEND_CODES.has(error.code)
 
@@ -130,14 +130,16 @@ export function recordLarkSendOutcome(
     (existing) =>
       existing.installationId === app.installationId &&
       (next ? existing.canSendReplies === false : existing.canSendReplies !== false)
-  ).finally(() => {
-    const remaining = (inFlightOutcomeWrites.get(app.appId) ?? 1) - 1
-    if (remaining <= 0) {
-      inFlightOutcomeWrites.delete(app.appId)
-    } else {
-      inFlightOutcomeWrites.set(app.appId, remaining)
-    }
-  })
+  )
+    .catch(() => undefined)
+    .finally(() => {
+      const remaining = (inFlightOutcomeWrites.get(app.appId) ?? 1) - 1
+      if (remaining <= 0) {
+        inFlightOutcomeWrites.delete(app.appId)
+      } else {
+        inFlightOutcomeWrites.set(app.appId, remaining)
+      }
+    })
 }
 
 export async function runLarkOutboxSend(ctx: {

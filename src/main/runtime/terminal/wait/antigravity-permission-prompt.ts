@@ -1,7 +1,7 @@
 /** Parses Antigravity CLI's interactive tool confirmation dialog from a caught-up terminal screen. */
 import { createHash } from 'node:crypto'
-import { isAntigravityComposerRule } from '../../../../shared/terminal/input/antigravity-composer'
-import type { RuntimeTerminalRowMetadata } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import { isAntigravityComposerRule } from '#shared/terminal/input/antigravity-composer'
+import type { RuntimeTerminalRowMetadata } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { replaceWrappedDispatchCapabilities } from '../../orchestration/terminal-authority/views/worker-terminal-redaction'
 import {
   extractAntigravityPromptContext,
@@ -228,7 +228,7 @@ export function parseAntigravityPermissionPrompt(
     questionIndex,
     rowMeta
   )
-  // Allowing a request OrcaVIP cannot show whole is a person's call, in the worker's terminal.
+  // Allowing a request Orca cannot show whole is a person's call, in the worker's terminal.
   const allow =
     startUnsure || ELEVATION_QUESTION_RE.test(title)
       ? null

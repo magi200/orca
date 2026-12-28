@@ -1,6 +1,6 @@
 // A request's images for its turn, each connector's own way, all into the attachment store.
-import type { ConnectorCloudFeature } from '../../shared/connector-cloud-features'
-import { cloudConversation } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorCloudFeature } from '#shared/connector-cloud-features'
+import { cloudConversation } from '#shared/connectors/connector-cloud-contract'
 import { postConnectorAction } from '../connector-cloud/connector-actions'
 import type { ConnectorTransport } from '../connector-cloud/connector-machine'
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
@@ -14,7 +14,7 @@ async function storeAskerImage(name: string, bytes: Buffer): Promise<string> {
   return await attachments.storeFile(name, bytes)
 }
 
-/** Cloud connectors fetch turn images through OrcaVIP Cloud's `read --download`; local connectors pass
+/** Cloud connectors fetch turn images through Orca Cloud's `read --download`; local connectors pass
  *  their already-saved `images` directly on `ConnectorMessage`. */
 export function connectorTurnImages(sources: {
   cloud: () => (ConnectorTransport & { cloudFeatures(): ReadonlySet<string> | null }) | null

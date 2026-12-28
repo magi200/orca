@@ -1,8 +1,8 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import type { BrowserExtensionSidePanel } from '../../../shared/browser/extensions/browser-extension-side-panel-types'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { BrowserExtensionSidePanel } from '#shared/browser/extensions/browser-extension-side-panel-types'
 import {
   closeBrowserExtensionSidePanelById,
   listBrowserExtensionSidePanels,
@@ -22,7 +22,7 @@ const CHANNELS = [
   'browserExtensions:sidePanelShown'
 ] as const
 
-/** The renderer lays out the panels main opened; only the trusted OrcaVIP renderer may ask. */
+/** The renderer lays out the panels main opened; only the trusted Orca renderer may ask. */
 export function registerBrowserExtensionSidePanelHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
     for (const channel of CHANNELS) {

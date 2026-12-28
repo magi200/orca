@@ -1,11 +1,11 @@
 // Teammates' phones let into a shared agent by their own sign-in. The share and the pass decide, never
 // this computer's own account or phone switch, and nothing here is the owner's own phones'.
-import { MAX_REMOVED_SESSIONS, SessionId } from '../../shared/connector-computer-contract'
+import { MAX_REMOVED_SESSIONS, SessionId } from '#shared/connector-computer-contract'
 import type { AccountPhone } from '../runtime/rpc/server/pairing/device-entry'
 import type { PhonePass, PhonePassVerifier } from './phone-pass-verifier'
 
 export class TeammatePhones {
-  // As OrcaVIP Cloud last listed them, apart from the owner's, so neither can crowd the other out.
+  // As Orca Cloud last listed them, apart from the owner's, so neither can crowd the other out.
   private ended: readonly string[] = []
   private problem: string | null = null
 

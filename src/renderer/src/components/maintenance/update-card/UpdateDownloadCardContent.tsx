@@ -3,6 +3,7 @@ import type { ChangelogData } from '../../../../../shared/updater/update-status-
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import { UPDATER_FAILURE_COPY } from '../../../../../shared/updater/updater-failure-copy'
 import { Button } from '../../ui/button'
+import { Collapse } from '../../ui/collapse'
 import { Progress } from '../../ui/progress'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -37,10 +38,11 @@ export function UpdateDownloadingContent({
   const t = useTranslate()
   const release = changelog?.release
   const releaseNotesUrl = release ? release.releaseNotesUrl : getReleaseNotesUrlForVersion(version)
-  const showMedia =
+  const showMedia = Boolean(
     release?.mediaUrl && !mediaFailed && !(prefersReducedMotion && isAnimatedGif(release.mediaUrl))
+  )
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col p-4">
       <div className="flex items-start justify-between gap-2">
         {release ? (
           <h3 className="text-sm font-semibold">
@@ -61,35 +63,39 @@ export function UpdateDownloadingContent({
           <Minus className="size-3.5" />
         </Button>
       </div>
-      {showMedia && release?.mediaUrl && (
-        <div className="relative overflow-hidden rounded-md">
-          {!mediaLoaded && (
-            <div
-              className="w-full bg-muted/50 animate-pulse rounded-md"
-              style={{ aspectRatio: '16/9' }}
-            />
-          )}
-          <img
-            src={release.mediaUrl}
-            alt=""
-            className={`w-full rounded-md ${mediaLoaded ? '' : 'absolute inset-0'}`}
-            style={!mediaLoaded ? { visibility: 'hidden' } : undefined}
-            onError={onMediaError}
-            onLoad={onMediaLoad}
-          />
-        </div>
-      )}
-      <p className="text-sm text-muted-foreground">
+      <Collapse open={showMedia}>
+        {release?.mediaUrl ? (
+          <div className="pt-3">
+            <div className="relative overflow-hidden rounded-md">
+              {!mediaLoaded && (
+                <div
+                  className="w-full animate-pulse rounded-md bg-muted/50"
+                  style={{ aspectRatio: '16/9' }}
+                />
+              )}
+              <img
+                src={release.mediaUrl}
+                alt=""
+                className={`w-full rounded-md ${mediaLoaded ? '' : 'absolute inset-0'}`}
+                style={!mediaLoaded ? { visibility: 'hidden' } : undefined}
+                onError={onMediaError}
+                onLoad={onMediaLoad}
+              />
+            </div>
+          </div>
+        ) : null}
+      </Collapse>
+      <p className="mt-3 text-sm text-muted-foreground">
         {release
           ? release.description
-          : t('auto.components.UpdateCard.93794ea932', 'OrcaVIP v{{value0}} is downloading.', {
+          : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
               value0: version
             })}
       </p>
       {showReleaseNotes && releaseNotesUrl && (
         <button
           type="button"
-          className="text-xs text-muted-foreground underline hover:text-foreground self-start"
+          className="mt-3 self-start text-xs text-muted-foreground underline hover:text-foreground"
           onClick={(event) => openAppHttpLink(releaseNotesUrl, { event })}
         >
           {release
@@ -97,7 +103,7 @@ export function UpdateDownloadingContent({
             : t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      <div className="flex flex-col gap-2 mt-1">
+      <div className="mt-4 flex flex-col gap-2">
         <Progress value={percent} className="h-1.5" />
         <p className="text-xs text-muted-foreground">
           {t('auto.components.UpdateCard.downloadingPercent', 'Downloading... {{percent}}%', {
@@ -147,18 +153,18 @@ export function UpdateReadyToInstallContent({
         {requiredByOrca
           ? t(
               'updates.emergencyRequired.summary',
-              'OrcaVIP {{version}} is required. Restart to update.',
+              'Orca {{version}} is required. Restart to update.',
               { version }
             )
           : requiredByTeam
             ? t(
                 'updates.teamRequired.summary',
-                'Your team requires OrcaVIP {{version}}. Restart to update.',
+                'Your team requires Orca {{version}}. Restart to update.',
                 { version }
               )
             : t(
                 'auto.components.UpdateCard.6714206e5a',
-                "OrcaVIP v{{value0}} is downloaded. Restart when you're ready.",
+                "Orca v{{value0}} is downloaded. Restart when you're ready.",
                 { value0: version }
               )}
       </p>

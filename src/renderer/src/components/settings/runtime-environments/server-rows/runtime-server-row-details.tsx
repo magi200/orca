@@ -19,6 +19,7 @@ type RuntimeServerRowDetailsProps = {
   remoteUpdate: RemoteServerUpdateEntry | undefined
   /** The raw error, shown as-is for copying; the lead sentence explains it. */
   problem: string | null
+  help?: string
   sshRoute: string | null
   unreachable: boolean
   children?: React.ReactNode
@@ -42,6 +43,7 @@ export function RuntimeServerRowDetails({
   details,
   remoteUpdate,
   problem,
+  help,
   sshRoute,
   unreachable,
   children
@@ -55,7 +57,7 @@ export function RuntimeServerRowDetails({
   const rawError = [problem, updateError].filter(Boolean).join('\n')
   const kind = unreachable ? endpointKind(endpoint) : null
   const lead = unreachable
-    ? t('auto.components.settings.serverList.unreachableLead', 'OrcaVIP couldn’t reach this server.')
+    ? t('auto.components.settings.serverList.unreachableLead', 'Orca couldn’t reach this server.')
     : updateError
       ? t('auto.components.settings.serverList.updateFailedLead', 'The last update didn’t finish.')
       : null
@@ -67,7 +69,7 @@ export function RuntimeServerRowDetails({
           {joinSentences([
             t(
               'auto.components.settings.serverList.unreachableHint',
-              'Check that OrcaVIP is running on the server and that this computer can reach its address.'
+              'Check that Orca is running on the server and that this computer can reach its address.'
             ),
             kind === 'tailscale'
               ? t(
@@ -88,6 +90,7 @@ export function RuntimeServerRowDetails({
           ])}
         </p>
       ) : null}
+      {help ? <p className="text-muted-foreground">{help}</p> : null}
       {remoteUpdate?.phase === 'manual' ? (
         <p className="text-muted-foreground">{getRemoteServerManualUpdateHelp(remoteUpdate, t)}</p>
       ) : null}

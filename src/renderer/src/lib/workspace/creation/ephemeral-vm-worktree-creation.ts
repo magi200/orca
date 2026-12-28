@@ -1,3 +1,4 @@
+import { isPendingCreationInFront } from '@/lib/workspace/creation/worktree-creation-surface'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { prepareEphemeralVmWorkspaceTarget } from '@/runtime/ephemeral-vm/ephemeral-vm-workspace-target'
@@ -54,11 +55,11 @@ async function prepareEphemeralVmRecipeRequest(
         sourceRepo && isProjectRemoteIdentityPending(sourceRepo)
           ? translate(
               'auto.lib.ephemeralVmWorktreeCreation.remoteIdentityPending',
-              "OrcaVIP is still checking this repository's Git remote. Try again shortly."
+              "Orca is still checking this repository's Git remote. Try again shortly."
             )
           : translate(
               'auto.lib.ephemeralVmWorktreeCreation.hostLocalProjectUnsupported',
-              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after OrcaVIP re-checks it, which can take a few minutes.'
+              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after Orca re-checks it, which can take a few minutes.'
             )
     })
     return null
@@ -138,7 +139,7 @@ async function prepareEphemeralVmRecipeRequest(
       status: 'error',
       error: preparedTarget.error
     })
-    if (useAppStore.getState().activePendingCreationId !== creationId) {
+    if (!isPendingCreationInFront(useAppStore.getState(), creationId)) {
       toast.error(preparedTarget.error)
     }
     return null

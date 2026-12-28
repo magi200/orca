@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it, vi } from 'vitest'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { composeWorktreeId } from '../../../../shared/worktree/id'
-import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
+import type { Repo } from '#shared/repository/repo-types'
+import { composeWorktreeId } from '#shared/worktree/id'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import { gitListingDrivePathSpelling } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import type { Store } from '../../../persistence/loading-store/store'
 import { mergeWorktreeMetaForWrite } from '../../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
@@ -75,12 +75,12 @@ it('answers from the last good scan only, and never as proof of what exists', as
     await scan()
     expect(knownPaths()).toEqual(lastListed)
 
-    // Removed outside OrcaVIP: still offered, not authoritative, and its saved record survives the read.
+    // Removed outside Orca: still offered, not authoritative, and its saved record survives the read.
     await git('git', ['worktree', 'remove', linkedPath], { cwd: repoPath })
     expect(knownPaths()).toEqual(lastListed)
     expect(metadata[linkedId]?.displayName).toBe('Task')
 
-    // OrcaVIP knows the project changed, so only a scan may answer.
+    // Orca knows the project changed, so only a scan may answer.
     invalidateDetectedWorktreeScanCache(repo.id)
     expect(knownPaths()).toEqual([])
     await scan()

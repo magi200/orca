@@ -11,7 +11,7 @@ import {
   withOrcadDecommissionStopDispatched
 } from './orcad-decommission-transaction'
 import { FakeOrcadHost, NEW } from '../activation/orcad-activation-host-test-harness'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
+import type { OrcadManagedStopRequest } from '#shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
 
 const T = new Date('2026-02-02T00:00:00.000Z')
 const ID = '7f1c2a7e-6c1b-4a8e-9f0e-0a1b2c3d4e5f'
@@ -26,7 +26,7 @@ const request: OrcadManagedStopRequest = {
   transactionId: ID,
   version: NEW,
   runtimeId: 'runtime-1',
-  instance: { pid: 42, startedAtMs: 5, nonce: 'nonce', lockPath: '/home/u/.orcavip/orcad.lock' },
+  instance: { pid: 42, startedAtMs: 5, nonce: 'nonce', lockPath: '/home/u/.orca/orcad.lock' },
   retireIdleDaemon: true
 }
 const dispatched = withOrcadDecommissionStopDispatched(prepared, request, T)

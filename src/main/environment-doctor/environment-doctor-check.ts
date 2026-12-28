@@ -18,6 +18,8 @@ export type EnvironmentDoctorRunOptions = {
   timeoutMs: number
   /** Disable Git credential UI so a probe fails fast instead of waiting on a prompt. */
   guardGitPrompts?: boolean
+  /** Aborting ends the whole process tree; on POSIX the command then has no terminal to prompt on. */
+  signal?: AbortSignal
 }
 
 export type EnvironmentDoctorDeps = {
@@ -35,7 +37,7 @@ export type EnvironmentDoctorDeps = {
   exists: (path: string) => Promise<boolean>
   isDirectory: (path: string) => Promise<boolean>
   freeBytes: (path: string) => Promise<number | null>
-  /** Runs scripts.setup the way OrcaVIP's setup runner does; only called with runSetup. */
+  /** Runs scripts.setup the way Orca's setup runner does; only called with runSetup. */
   runSetupScript: (args: {
     worktreePath: string
     rootPath: string

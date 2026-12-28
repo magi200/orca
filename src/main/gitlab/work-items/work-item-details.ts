@@ -66,7 +66,12 @@ export async function getWorkItemDetails(
 ): Promise<GitLabWorkItemDetails | null> {
   // Retain the list row's selected project to avoid same-number fork/upstream collisions.
   const projectRef = projectRefOverride
-    ? await resolveAuthorizedGlabProjectRef(projectRefOverride, connectionId, localGitOptions)
+    ? await resolveAuthorizedGlabProjectRef(
+        repoPath,
+        projectRefOverride,
+        connectionId,
+        localGitOptions
+      )
     : (
         await resolveIssueSource(
           repoPath,
@@ -111,7 +116,7 @@ async function fetchIssueDetails(
     glabExecFileAsync(
       [
         'api',
-        ...glabHostnameArgs(projectRef, connectionId),
+        ...glabHostnameArgs(projectRef, repoPath, connectionId, localGitOptions),
         `projects/${encodedProject(projectRef.path)}/issues/${iid}`
       ],
       glabProjectExecOptions(repoPath, projectRef, connectionId, localGitOptions)
@@ -129,7 +134,7 @@ async function fetchIssueDetails(
   const issueRaw = JSON.parse(issueRes.stdout) as GitLabRawIssue
   const item: Omit<GitLabWorkItem, 'repoId'> = (() => {
     const full = mapIssueToWorkItem(issueRaw, projectRef.path, projectRef)
-    // The renderer supplies OrcaVIP repoId; main knows only the repository path.
+    // The renderer supplies Orca repoId; main knows only the repository path.
     const { repoId: _repoId, ...rest } = full
     return rest
   })()
@@ -155,7 +160,7 @@ async function fetchMRDetails(
   const mrRead = glabExecFileAsync(
     [
       'api',
-      ...glabHostnameArgs(projectRef, connectionId),
+      ...glabHostnameArgs(projectRef, repoPath, connectionId, localGitOptions),
       `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}`
     ],
     glabProjectExecOptions(repoPath, projectRef, connectionId, localGitOptions)

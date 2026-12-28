@@ -5,6 +5,7 @@ import { getGeneralWorkspaceSettingKeywords } from './general-search'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { normalizeWorkspaceDirInput } from '../../../../../shared/worktree/paths/workspace-dir-input'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { useSaveBeforeWindowClose } from '@/app-shell/shutdown/use-save-before-window-close'
 import { useTranslate } from '@/i18n/use-translate'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
@@ -46,7 +47,7 @@ export function RemoteWorkspaceDirectorySetting({
 }: {
   hostScope: SettingsHostScope
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void
+  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
   const inputId = useId()
@@ -74,7 +75,7 @@ export function RemoteWorkspaceDirectorySetting({
     setDraftValue(next)
   }
 
-  const commitDraftValue = (): void => {
+  const commitDraftValue = async (): Promise<void> => {
     if (isDisabled) {
       return
     }
@@ -93,7 +94,7 @@ export function RemoteWorkspaceDirectorySetting({
     if (next === confirmedValue) {
       return
     }
-    void workspaceDir.update(next)
+    await workspaceDir.update(next)
   }
 
   const handleBlur = (): void => {
@@ -101,8 +102,16 @@ export function RemoteWorkspaceDirectorySetting({
       skipNextBlurCommitRef.current = false
       return
     }
-    commitDraftValue()
+    void commitDraftValue()
   }
+
+  useSaveBeforeWindowClose(draftValue, async (automatic) => {
+    // Saving creates directories, so an automatic reload must not save a half-typed path.
+    if (automatic || draftValueRef.current === confirmedValue) {
+      return
+    }
+    await commitDraftValue()
+  })
 
   return (
     <SearchableSetting
@@ -113,7 +122,7 @@ export function RemoteWorkspaceDirectorySetting({
       )}
       description={t(
         'auto.components.settings.GeneralWorkspaceSettingsSection.a246f5ce6f',
-        'Where OrcaVIP creates workspace folders.'
+        'Where Orca creates workspace folders.'
       )}
       keywords={getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.folder)}
       className="space-y-2 py-3"
@@ -139,7 +148,7 @@ export function RemoteWorkspaceDirectorySetting({
           }
           if (e.key === 'Enter') {
             skipNextBlurCommitRef.current = true
-            commitDraftValue()
+            void commitDraftValue()
             e.currentTarget.blur()
             return
           }
@@ -157,7 +166,7 @@ export function RemoteWorkspaceDirectorySetting({
           ? getHostSettingUnsupportedNote(hostLabel, t)
           : t(
               'auto.components.settings.WorkspaceDirectorySetting.6f7a8b9cad',
-              'Use a relative path like .orcavip/worktrees per project or an absolute path for a shared folder.'
+              'Use a relative path like .orca/worktrees per project or an absolute path for a shared folder.'
             )}
       </p>
     </SearchableSetting>

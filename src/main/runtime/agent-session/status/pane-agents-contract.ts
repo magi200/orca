@@ -67,7 +67,7 @@ export type PaneAgents = {
   readonly getAgentStatusTerminalHandleForPaneKey: (paneKey: string) => string | undefined
   readonly agentTransitions: AgentTransitionDetector
 
-  /** Rank launch authority first, then foreground evidence for agents OrcaVIP did not launch. */
+  /** Rank launch authority first, then foreground evidence for agents Orca did not launch. */
   getPaneTerminalAgent(ptyId: string | null | undefined): TerminalAgent | null
   getPaneAgentForTuiIdle(ptyId: string | null | undefined): TuiAgent | null
   readPaneAgentIdentity: PaneAgentStatuses['readIdentity']
@@ -130,6 +130,10 @@ export type PaneAgents = {
     title: string | null | undefined,
     observedAt: number
   ): void
+  checkTerminalAgentPresence(
+    handle: string,
+    exitedSince: number
+  ): Promise<'live' | 'unverifiable' | 'exited' | null>
   isTerminalRunningAgent(
     handle: string,
     options?: RuntimeTerminalAgentPresenceOptions
@@ -178,30 +182,3 @@ export type PaneAgentsDeps = {
   workers: Late<AgentWorkers, 'recheckHookAgentPresenceForPty'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle'>
 }
-
-/** What the runtime service offers its callers from here. */
-export const PANE_AGENTS_API = [
-  'agentTransitions',
-  'applyAgentPaneActivity',
-  'checkTerminalAgentPresence',
-  'claimStartupDialogChoice',
-  'confirmTerminalShellAlone',
-  'forgetTerminalAgentExit',
-  'getAgentProviderSessionRows',
-  'getAgentRowsForProviderSession',
-  'getAgentStatusForHandle',
-  'getAgentStatusOrchestrationContextForPaneKey',
-  'getAgentStatusRowsForPane',
-  'getAgentStatusTerminalHandleForPaneKey',
-  'getPaneTerminalAgent',
-  'getTerminalAgentStatus',
-  'identifyLiveTerminalAgent',
-  'isTerminalRunningAgent',
-  'launchedAgentHostProvesAgent',
-  'launchedAgentHostProvesShellAlone',
-  'launchedAgentTerminalIdentity',
-  'readAgentStatusOfPanes',
-  'readCommandMarkForeground',
-  'readLaunchedAgentForeground',
-  'restoreReattachedAgentStatus'
-] as const

@@ -4,6 +4,7 @@ import { MobileNoMatchState, MobileStateView } from '../../components/feedback/M
 import { spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import {
+  isComputerOff,
   isConnectionOutage,
   verdictDisplayLabel
 } from '../../transport/connection/connection-health'
@@ -41,7 +42,7 @@ export function HostWorkspaceListStates(
         title={t('worktree.hostWorkspaceListStates.pairingRefused', 'Pairing was refused')}
         message={t(
           'worktree.hostWorkspaceListStates.pairAgain',
-          'Pair again from OrcaVIP on your computer.'
+          'Pair again from Orca on your computer.'
         )}
         action={{
           label: t('components.authFailedBannerActions.repair', 'Re-pair'),
@@ -71,12 +72,16 @@ export function HostWorkspaceListStates(
     return (
       <MobileStateView
         icon={WifiOff}
-        title={verdictDisplayLabel(connectionVerdict, t)}
+        title={
+          isComputerOff(connectionVerdict)
+            ? t('worktree.hostWorkspaceListStates.computerOffline', 'This computer is offline')
+            : verdictDisplayLabel(connectionVerdict, t)
+        }
         message={
           (isConnectionOutage(connectionVerdict) ? connectionVerdict.detail : undefined) ??
           t(
             'worktree.hostWorkspaceListStates.checkHost',
-            'Check that your computer is awake and OrcaVIP is running'
+            'Check that your computer is awake and Orca is running'
           )
         }
         action={

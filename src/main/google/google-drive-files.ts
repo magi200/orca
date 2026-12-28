@@ -59,7 +59,7 @@ export function driveIdOf(ref: string): string | null {
       return id
     }
     throw new GoogleToolError(
-      'That Google link has no file id OrcaVIP can use. Use the id `orca drive search` prints.'
+      'That Google link has no file id Orca can use. Use the id `orca drive search` prints.'
     )
   }
   return ID.test(trimmed) ? trimmed : null
@@ -166,7 +166,9 @@ export async function resolveFolder(
   )
   url.searchParams.set(
     'fields',
-    purpose === 'search' ? 'files(id,name)' : 'nextPageToken,incompleteSearch,files(id,name)'
+    purpose === 'search'
+      ? 'nextPageToken,files(id,name)'
+      : 'nextPageToken,incompleteSearch,files(id,name)'
   )
   url.searchParams.set('pageSize', String(MAX_FOLDER_CANDIDATES))
   url.searchParams.set('includeItemsFromAllDrives', 'true')
@@ -194,7 +196,7 @@ export async function resolveFolder(
       )
     }
     // A read-only search can show partial results. A write needs an unambiguous target.
-    if (purpose === 'search') {
+    if (purpose === 'search' && matches.size > 0) {
       break
     }
     const token = page.nextPageToken
@@ -202,6 +204,9 @@ export async function resolveFolder(
       page.incompleteSearch ||
       (token && (tokens.has(token) || tokens.size + 1 >= MAX_FOLDER_LIST_PAGES))
     ) {
+      if (purpose === 'search') {
+        break
+      }
       throw new GoogleToolError(
         `Drive returned an incomplete folder search for "${inlineName(trimmed)}". Pass the folder id or link.`
       )

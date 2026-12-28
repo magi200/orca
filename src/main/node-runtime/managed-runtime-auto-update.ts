@@ -1,4 +1,4 @@
-// When OrcaVIP brings its own copy of a pinned runtime up to date without a click, and how often it
+// When Orca brings its own copy of a pinned runtime up to date without a click, and how often it
 // tries. The record outlives the host process: a host that restarts often (orcad idle-exits) must
 // not download a release again on every start after it failed or was cancelled.
 
@@ -6,14 +6,11 @@ import { randomUUID } from 'node:crypto'
 import { readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../shared/app-lifecycle/identity/app-version'
-import type { ManagedRuntimeOperation } from '../../shared/agent-launch/installation/managed-runtime-install'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
-import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { compareAppVersions, isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import type { ManagedRuntimeOperation } from '#shared/agent-launch/installation/managed-runtime-install'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import { runtimeReleaseId, type ManagedRuntimePin } from './managed-runtime-release'
 
 /** Automatic attempts per release; after that only Update fetches it. */
@@ -67,7 +64,7 @@ export function pinnedReleaseAhead(
 
 /** At most three automatic attempts per pinned release, an hour then two apart, kept on disk across
  *  starts; a failure that will recur ends them at once, and a Cancel of any install of that release
- *  declines it until OrcaVIP pins another. */
+ *  declines it until Orca pins another. */
 export class PinnedRuntimeAutoUpdate {
   /** undefined until read; then the record in memory, which disk follows. */
   private record: AutoUpdateRecord | null | undefined = undefined

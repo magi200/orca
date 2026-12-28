@@ -4,7 +4,7 @@ import {
   isLocalPathOpenBlocked,
   showLocalPathOpenBlockedToast
 } from '@/lib/files/os-open/local-path-open-guard'
-import { getLinkSourceLocalOpenOwner } from '@/lib/links/ownership/link-source-local-open-owner'
+import { getLinkSourceLocalOpenOwner } from '@/lib/browser/navigation/link-source-local-open-owner'
 import { useAppStore } from '@/store/index'
 import { openMarkdownExternalUrl } from '@/lib/editor/markdown/markdown-external-url-open'
 import {
@@ -115,7 +115,7 @@ export function handleMarkdownPreviewSystemLinkClick({
   return true
 }
 
-/** Opens the link in an OrcaVIP editor tab when main declines to launch it; null without a workspace. */
+/** Opens the link in an Orca editor tab when main declines to launch it; null without a workspace. */
 export function markdownPreviewLinkEditorOpener(
   href: string,
   filePath: string,

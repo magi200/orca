@@ -3,8 +3,8 @@ import type {
   BrowserLoadStallEvent,
   BrowserPermissionDeniedEvent,
   BrowserPopupEvent
-} from '../../../../shared/browser/guest-lifecycle/browser-guest-events'
-import { redactKagiSessionToken } from '../../../../shared/browser/navigation/browser-url'
+} from '#shared/browser/guest-lifecycle/browser-guest-events'
+import { redactKagiSessionToken } from '#shared/browser/navigation/browser-url'
 import type { BrowserPageEvents } from '../page-activity/browser-page-events'
 
 type PendingPermissionEvent = Omit<BrowserPermissionDeniedEvent, 'browserPageId'>
@@ -138,7 +138,7 @@ export class BrowserGuestEventForwarder {
   }
 
   private sendPopupEvent(browserTabId: string, event: PendingPopupEvent): void {
-    // An OrcaVIP tab is reported where it is requested and a child window where it opens.
+    // An Orca tab is reported where it is requested and a child window where it opens.
     if (event.action !== 'opened-in-orca') {
       this.host.emitPageEvent(browserTabId, {
         kind: 'popup',

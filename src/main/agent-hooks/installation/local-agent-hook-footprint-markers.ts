@@ -1,5 +1,5 @@
-import { ORCA_SCRUB_SAFE_PANE_ENV } from '../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
-import { openCodeTuiPluginDirName } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+import { ORCA_SCRUB_SAFE_PANE_ENV } from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { openCodeTuiPluginDirName } from '#shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
 import { ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES } from '../../antigravity/hooks/hook-events'
 import { ANTIGRAVITY_TUI_STATE_SCRIPT_NAMES } from '../../antigravity/hooks/tui-state-settings'
 import {
@@ -57,7 +57,7 @@ const WHOLE_NAME_MARKERS = [
   'ORCA_ANTIGRAVITY_EVENT',
   'ORCA_COPILOT_HOOK_EVENT'
 ]
-const PREFIX_MARKERS = [OPENCODE_MARKER, 'orcavip-agent-status', 'orcavip-agent-hook-form=']
+const PREFIX_MARKERS = [OPENCODE_MARKER, 'orca-agent-status', 'orca-agent-hook-form=']
 const alternation = (values: readonly string[]): string =>
   [...new Set(values.map((value) => escapeRegex(value.toLowerCase())))].join('|')
 const NAME_MARKER_RE = new RegExp(
@@ -68,8 +68,8 @@ const BLOCK_MARKERS = [
   POSIX_HOOK_ASYNC_FLAG.trim(),
   ...Object.values(KIMI_MANAGED_HOOK_MARKERS),
   ...DSH_HOOK_MARKERS.filter((marker) => marker.startsWith('#')),
-  '# BEGIN ORCAVIP AGENT STATUS HOOKS',
-  '# END ORCAVIP AGENT STATUS HOOKS'
+  '# BEGIN ORCA AGENT STATUS HOOKS',
+  '# END ORCA AGENT STATUS HOOKS'
 ].map((marker) => marker.toLowerCase())
 
 export const hasMarker = (text: string): boolean =>

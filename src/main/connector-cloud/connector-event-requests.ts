@@ -1,5 +1,5 @@
-import type { ConnectorEvent } from '../../shared/connectors/connector-cloud-contract'
-import { CONNECTOR_AUDIENCE_EVENTS_VERSION } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorEvent } from '#shared/connectors/connector-cloud-contract'
+import { CONNECTOR_AUDIENCE_EVENTS_VERSION } from '#shared/connectors/connector-cloud-contract'
 import type { ConversationWatchListener } from '../external-conversations/external-conversation-events'
 import type { ConnectorFailure } from './connector-cloud-request'
 import type { ConnectorTurnEvents } from './connector-turn-events'
@@ -80,7 +80,7 @@ export class ConnectorEventRequests {
     const refusal = JSON.stringify([error, reason, message])
     if (refusal !== this.lastRefusal) {
       this.lastRefusal = refusal
-      console.warn('[connector] OrcaVIP Cloud refused an events batch as invalid', {
+      console.warn('[connector] Orca Cloud refused an events batch as invalid', {
         error,
         reason,
         message,

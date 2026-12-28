@@ -1,4 +1,4 @@
-import type { PiAgentKind } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
+import type { PiAgentKind } from '#shared/agent-launch/catalog/pi-agent-kind'
 
 export function getPiAgentStatusPostQueueSourceLines(kind: PiAgentKind): string[] {
   return [
@@ -20,7 +20,7 @@ export function getPiAgentStatusPostQueueSourceLines(kind: PiAgentKind): string[
     '  postQueue.retryTimer = null',
     '}',
     '',
-    '// Queued posts build their body later and already include newer state; OrcaVIP reads only the input box from a composer_draft.',
+    '// Queued posts build their body later and already include newer state; Orca reads only the input box from a composer_draft.',
     'function hasQueuedPost(): boolean {',
     "  return [postQueue.pendingPost, ...(postQueue.orderedPosts ?? [])].some((post) => post && post.hookEventName !== 'composer_draft') || postQueue.retryTimer !== null",
     '}',

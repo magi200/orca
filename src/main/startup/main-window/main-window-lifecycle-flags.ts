@@ -9,8 +9,8 @@ import {
   getProcessGoneDedupeKey
 } from '../../crash-reporting/process-exits/process-gone-dedupe'
 import { recordCoalescedDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { rendererCrashBreadcrumbOrigin } from '../../../shared/crash-reporting/crash-breadcrumb-origin'
-import { isCrashReportReason } from '../../../shared/crash-reporting/crash-reporting'
+import { rendererCrashBreadcrumbOrigin } from '#shared/crash-reporting/crash-breadcrumb-origin'
+import { isCrashReportReason } from '#shared/crash-reporting/crash-reporting'
 import { isNativeUpdateInstallUnderWay } from '../../updater/updater-service-slot'
 import { mainProcessState as state } from '../main-process-state'
 
@@ -28,7 +28,7 @@ export function getExpectedTeardownScope(
 ): ExpectedTeardownScope {
   return resolveExpectedTeardownScope({
     isQuitting: state.isQuitting,
-    // Preflight and deferred macOS staging leave OrcaVIP live; only native install tears down processes.
+    // Preflight and deferred macOS staging leave Orca live; only native install tears down processes.
     isQuittingForUpdate: isNativeUpdateInstallUnderWay(),
     isExpectedRendererReload:
       webContentsId !== undefined && state.expectedRendererReload.matches(webContentsId),

@@ -1,13 +1,13 @@
-// The workspaces a move took out of an SSH host whose old catalog an older OrcaVIP changed: the server's
+// The workspaces a move took out of an SSH host whose old catalog an older Orca changed: the server's
 // windows show them, so nothing of their old session may be drawn here.
 import {
   parseExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { OrcadMigrationSourceCutover } from '../../../../shared/orcad-migration/orcad-migration-source-cutover'
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/execution-host/execution-host'
+import type { OrcadMigrationSourceCutover } from '#shared/orcad-migration/orcad-migration-source-cutover'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getSshTargetsRevision } from '../../leasing-ssh-ptys/ssh-target-state'
 import type { Store } from '../../loading-store/store'
 import {

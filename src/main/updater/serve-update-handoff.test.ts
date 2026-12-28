@@ -6,7 +6,7 @@ import {
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath,
   parseServeUpdateHandoffState
-} from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/serve-update-handoff'
 
 const { appMock, getCanonicalUserDataPathMock } = vi.hoisted(() => ({
   appMock: { getVersion: vi.fn(() => '1.0.51'), quit: vi.fn() },
@@ -103,7 +103,7 @@ describe('serve update handoff', () => {
   it.runIf(process.platform === 'darwin')(
     "accepts the service's other casing of the same profile directory (#34382)",
     async (context) => {
-      const profile = join(root, 'OrcaVIP')
+      const profile = join(root, 'Orca')
       mkdirSync(profile)
       // Case-sensitive volumes have no second spelling to accept.
       if (!existsSync(join(root, 'orca'))) {

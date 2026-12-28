@@ -1,9 +1,9 @@
-import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
-import type { OrcaUninstallPath } from '../../shared/uninstall/orca-uninstall-types'
+import { collapseHomePath } from '#shared/skills/bundled/bundled-skill-locations'
+import type { OrcaUninstallPath } from '#shared/uninstall/orca-uninstall-types'
 
 const CODEX_ACCOUNT_HOME = /^codex-accounts[\\/][^\\/]+[\\/]home[\\/](.+)$/u
 
-/** Paths inside OrcaVIP's data folder (a managed Codex account home) read as a label, not a long path. */
+/** Paths inside Orca's data folder (a managed Codex account home) read as a label, not a long path. */
 export function describeOrcaUninstallPath(
   path: string,
   roots: { homeDir: string; userDataPath: string }

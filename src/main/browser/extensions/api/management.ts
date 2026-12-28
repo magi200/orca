@@ -1,7 +1,7 @@
 /// <reference types="chrome" />
 import { z } from 'zod'
-import { getChromeExtensionOrigin } from '../../../../shared/browser/extensions/browser-extension-url'
-import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
+import { getChromeExtensionOrigin } from '#shared/browser/extensions/browser-extension-url'
+import type { InstalledBrowserExtension } from '#shared/browser/extensions/browser-extension-types'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import { getBrowserExtensionInstallStore } from '../installation/browser-extension-install-store'
 import { notifyBrowserExtensionListChanged } from '../installation/browser-extension-list-changes'
@@ -15,7 +15,7 @@ import {
 import { hasBrowserExtensionUserGesture } from '../permissions/browser-extension-user-gesture'
 
 /**
- * chrome.management for extensions that declare "management": OrcaVIP's installed list as the
+ * chrome.management for extensions that declare "management": Orca's installed list as the
  * caller's profile sees it. Electron's own getSelf/uninstallSelf stay native.
  */
 

@@ -24,7 +24,7 @@ import {
   PairedServerServersParams,
   PairedServerSetAccessParams,
   type PairedServerListItem
-} from '../../../../../shared/rpc-contract/paired-server-asks-params'
+} from '#shared/rpc-contract/paired-server-asks-params'
 import { pairedServerLabel } from '../../../orchestration/federation/paired-server-asks/paired-server-display-name'
 
 function requirePerson(ctx: RpcContext, what: string): void {
@@ -57,7 +57,7 @@ async function serverNames(
   return new Map(names)
 }
 
-/** One paired server's row: its key and switch, and whether its OrcaVIP can send asks as read so far.
+/** One paired server's row: its key and switch, and whether its Orca can send asks as read so far.
  *  An unread one is read in the background, so the next read knows. */
 async function pairedServerItem(
   ctx: RpcContext,

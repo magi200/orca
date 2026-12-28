@@ -5,8 +5,8 @@ import {
 } from '../../filesystem/local-file-io/local-regular-file-read'
 import { StructuredAgentArgumentsError } from '../../native-chat/agent-launch/structured-agent-arguments-error'
 import { antigravityUserHome } from '../chat/antigravity-chat-user-skills'
-import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
-import { stripWin32LongPathPrefix } from '../../../shared/file-access/windows-path-access'
+import { parseJsonWithoutByteOrderMark } from '#shared/text/byte-order-mark'
+import { stripWin32LongPathPrefix } from '#shared/file-access/windows-path-access'
 import { isWindowsWslUncPath } from '../acp/antigravity-process-cwd'
 
 export const ANTIGRAVITY_SETTINGS_MAX_BYTES = 1024 * 1024
@@ -144,7 +144,7 @@ function resolveLaunchPathValue(
   return expanded
 }
 
-/** Extracts safe `agy acp`-compatible flags from saved Arguments while dropping TUI-only, OrcaVIP-owned, and unknown flags. */
+/** Extracts safe `agy acp`-compatible flags from saved Arguments while dropping TUI-only, Orca-owned, and unknown flags. */
 export function resolveAntigravityUserLaunchArgs(
   tokens: readonly string[],
   homePath?: string,
@@ -206,7 +206,7 @@ export function resolveAntigravityUserLaunchArgs(
       forwarded.push(allowedValue.option, value)
       continue
     }
-    // Anything else (TUI-only, OrcaVIP-owned, unknown, or a bare operand) is dropped: `agy acp` exits on undefined flags.
+    // Anything else (TUI-only, Orca-owned, unknown, or a bare operand) is dropped: `agy acp` exits on undefined flags.
   }
   return forwarded
 }

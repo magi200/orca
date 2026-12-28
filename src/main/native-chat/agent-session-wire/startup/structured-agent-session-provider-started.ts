@@ -56,7 +56,7 @@ export type StructuredAgentSessionProviderStartedContext = {
 }
 
 /** A failure is the adapter's verdict on required provider work or on this child ending before it
- *  was ready, or OrcaVIP refusing what the open answered; `stale` retires only this owner. */
+ *  was ready, or Orca refusing what the open answered; `stale` retires only this owner. */
 export type StructuredAgentSessionProviderStartedOutcome =
   | 'ready'
   | 'stale'
@@ -79,7 +79,7 @@ export async function settleStructuredAgentSessionProviderStarted(
     context.deps.adapter.startupEnding?.(event.sessionId, event.acquisitionGeneration)
   const local: LocalSettlement = { started: false, fenced: false }
   // A death the adapter reports ends the start without waiting on its bookkeeping below, but
-  // never once OrcaVIP's own handle or rewind write began: only that write's answer says whether
+  // never once Orca's own handle or rewind write began: only that write's answer says whether
   // the start may run again, and the contract guard bounds the wait for it.
   const died = context.runtimeState.startupAttempts.rootExit(event.sessionId, child).then(() => {
     const ending = local.started ? undefined : ended()
@@ -212,6 +212,10 @@ function settleReady(
       )
       // A pick saved while the child started wasn't handed to it; it goes ahead of queued sends.
       if (sourceChild?.permissionMode !== undefined) {
+        const unless =
+          event.startupPermissionMode === 'unconfirmed'
+            ? undefined
+            : (event.startupPermissionMode ?? sourceChild.permissionMode)
         applyStructuredAgentSessionPermissionPick(
           context,
           {
@@ -220,7 +224,7 @@ function settleReady(
             publish: () => context.publishStatus?.(event.sessionId),
             logger: context.deps.logger
           },
-          sourceChild.permissionMode
+          unless
         )
       }
       void context.wakeDelivery(event.sessionId)
@@ -238,7 +242,8 @@ function settleReady(
           event.catalogListing,
           () =>
             context.sessions.get(event.sessionId)?.child === sourceChild &&
-            sourceChild?.catalogSource?.() !== false
+            sourceChild?.catalogSource?.() !== false,
+          sourceChild?.catalogSource
         )
       }
       context.publishStatus?.(event.sessionId)

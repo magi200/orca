@@ -2,11 +2,11 @@
 // it on. Then it acts as the owner like gh and orca linear: chats follow the bot's Who can ask, and
 // automation runs use it for their own job (an email-triggered one included). An event's run acts for
 // the automation's creator; what the event says is content, marked so on any request it sends on.
-import type { Bot } from '../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   botGoogleConnectState,
   type GoogleBotConnectState
-} from '../../../shared/google/google-bot-connect-state'
+} from '#shared/google/google-bot-connect-state'
 import { resolveGoogleConnect } from '../../google/google-connect-slot'
 import { BOT_TOKEN_ENDED, botOfToken } from '../access/bot-of-caller'
 
@@ -32,7 +32,7 @@ export function readGoogleRefusal(
 
 /** Owner-only changes to this host's Google setup are refused from a bot's chat and agents' CLI. */
 export const GOOGLE_OWNER_ONLY =
-  'Only your owner can change Google on this computer; ask them in OrcaVIP.'
+  'Only your owner can change Google on this computer; ask them in Orca.'
 
 /** This host's Google, read for one bot: only the accounts it may use. A host without Google has no app. */
 export async function hostGoogleBotState(

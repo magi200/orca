@@ -18,7 +18,7 @@ import { ManageSessionsTable } from './ManageSessionsTable'
 import {
   notifyDaemonSessionInventoryInvalidated,
   subscribeDaemonSessionInventoryInvalidated
-} from '../../../status-bar/resources/inventory/daemon-session-inventory-invalidation'
+} from '../../../shared/daemon-session-inventory-invalidation'
 import { MANAGE_SESSIONS_SECTION_ID } from './open-terminal-manage-sessions'
 import { TerminalTccAttributionNotice } from '../../developer-permissions/TerminalTccAttributionNotice'
 import { translate } from '@/i18n/i18n'
@@ -233,7 +233,7 @@ export function ManageSessionsSection(): React.JSX.Element {
             <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {t(
               'settings.terminal.manageSessions.degraded',
-              'New local shells will end when you quit OrcaVIP. Restart the daemon to restore persistent terminals.'
+              'New local shells will end when you quit Orca. Restart the daemon to restore persistent terminals.'
             )}
           </div>
         ) : null}

@@ -75,7 +75,7 @@ let previousUserDataPath: string | undefined
 function buildLargeConfigToml(workspaceCount: number): string {
   const lines = ['model = "gpt-5"', '']
   for (let i = 0; i < workspaceCount; i += 1) {
-    lines.push(`[projects."/Users/dev/orcavip/workspaces/repo-${i % 20}/workspace-${i}"]`)
+    lines.push(`[projects."/Users/dev/orca/workspaces/repo-${i % 20}/workspace-${i}"]`)
     lines.push('trust_level = "trusted"')
     lines.push('')
   }
@@ -86,8 +86,8 @@ beforeEach(() => {
   rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-hook-perf-'))
   testState.homeDir = rootDir
   mkdirSync(join(rootDir, '.codex'), { recursive: true })
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = join(rootDir, 'user-data')
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = join(rootDir, 'user-data')
   reconcileInternals.resetForTesting()
   scanHookTrustBlocksSpy.mockClear()
 })
@@ -96,9 +96,9 @@ afterEach(() => {
   reconcileInternals.resetForTesting()
   testState.homeDir = ''
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   rmSync(rootDir, { recursive: true, force: true })
 })
@@ -116,9 +116,9 @@ describe('codex real-home hook reconciliation per new terminal', () => {
     })
     await reconcileInternals.settledForTesting()
 
-    // Initial install scans during check, approval upsert, post-write stale check, and verification pass.
+    // Initial install scans during check, missing-approval check, upsert, post-write stale check, and verification pass.
     const scansAfterStartupInstall = scanHookTrustBlocksSpy.mock.calls.length
-    expect(scansAfterStartupInstall).toBe(4)
+    expect(scansAfterStartupInstall).toBe(5)
     expect(readFileSync(tomlPath, 'utf-8')).toContain(testState.hashes.stop)
 
     // Opening 20 new terminals with unchanged files must perform 0 additional TOML scans.
@@ -126,7 +126,7 @@ describe('codex real-home hook reconciliation per new terminal', () => {
       scheduleCodexHookReconcile()
       await reconcileInternals.settledForTesting()
     }
-    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(4)
+    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(5)
 
     // External user edit removing the installed approvals triggers one repair + verification pass.
     writeFileSync(tomlPath, buildLargeConfigToml(1900), 'utf-8')
@@ -134,14 +134,14 @@ describe('codex real-home hook reconciliation per new terminal', () => {
     await reconcileInternals.settledForTesting()
 
     expect(readFileSync(tomlPath, 'utf-8')).toContain(testState.hashes.stop)
-    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(8)
+    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(10)
 
     // Subsequent 10 new terminals after repair again perform 0 additional TOML scans.
     for (let i = 0; i < 10; i += 1) {
       scheduleCodexHookReconcile()
       await reconcileInternals.settledForTesting()
     }
-    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(8)
+    expect(scanHookTrustBlocksSpy).toHaveBeenCalledTimes(10)
   })
 
   it('uses a single TOML scan on an already-installed home and 0 scans on repeat terminals', async () => {

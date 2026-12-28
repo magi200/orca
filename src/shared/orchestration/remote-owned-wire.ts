@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../rpc-contract/orchestration/orchestration-params'
 
-// What a paired server and the OrcaVIP that coordinates a Run on it exchange about that Run's workers
+// What a paired server and the Orca that coordinates a Run on it exchange about that Run's workers
 // (contract-b1-b3). The server owns the workers; these carry its facts home, in its order.
 
 /** The coordinator's Run a call is about, and the conversation its queue items come home under. */
@@ -71,7 +71,9 @@ export const RemoteOwnedWorkerState = lazyZodSchema(() =>
       // started it (a worker's own helper) or that it continues (a follow-up), so home places it.
       worktreeId: z.string().min(1).nullish(),
       creatorDispatchId: z.string().min(1).nullish(),
-      followUpOf: z.string().min(1).nullish()
+      followUpOf: z.string().min(1).nullish(),
+      dispatchedAt: z.string().min(1).max(64).nullish(),
+      completedAt: z.string().min(1).max(64).nullish()
     }),
     task: z.object({
       status: z.enum(['pending', 'ready', 'dispatched', 'completed', 'failed', 'blocked']),

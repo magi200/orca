@@ -78,10 +78,9 @@ export function RemoteBrowserPagePane({
     addressBarInputRef,
     guestFocus
   })
-  const { addressBarValue, setAddressBarValue, setAddressBarValueFromPage, addressBarEditSession } =
+  const { addressBarValue, setAddressBarValue, addressBarEditSession } =
     useBrowserAddressBarEditSession({
-      pageId: browserTab.id,
-      url: browserTab.url,
+      page: browserTab,
       addressBarInputRef,
       startAddressBarFocusGrab
     })
@@ -164,6 +163,7 @@ export function RemoteBrowserPagePane({
   }
 
   const {
+    addressSubmission,
     applyRemoteTabInfo,
     abandonRemoteNavigation,
     stopRemotePage,
@@ -176,7 +176,6 @@ export function RemoteBrowserPagePane({
     browserTab,
     stagedPage,
     addressBarValue,
-    setAddressBarValueFromPage,
     onSetUrl,
     onUpdatePageState,
     setPaneBusy
@@ -323,7 +322,7 @@ export function RemoteBrowserPagePane({
     <div
       data-testid="remote-browser-pane"
       data-browser-annotate-page={browserTab.id}
-      // Zoom chords follow this attribute to the page; hosts without browser.zoom keep OrcaVIP's zoom.
+      // Zoom chords follow this attribute to the page; hosts without browser.zoom keep Orca's zoom.
       data-browser-page-pane-id={zoom.requestZoom ? browserTab.id : undefined}
       className="relative isolate flex h-full min-h-0 flex-1 flex-col bg-background"
     >
@@ -359,6 +358,7 @@ export function RemoteBrowserPagePane({
         remotePageId={remotePageId}
         addressBarValue={addressBarValue}
         onAddressBarChange={setAddressBarValue}
+        addressSubmission={addressSubmission}
         onSubmitAddressBar={submitAddressBar}
         onNavigateToUrl={navigateToUrl}
         onOpenWorkspaceDoc={(docLocation) =>

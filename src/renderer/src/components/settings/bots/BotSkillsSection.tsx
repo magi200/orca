@@ -100,7 +100,7 @@ function ProjectRow(props: {
                   'On another host. {{bot}} can only load skills from projects on its own host.',
                   { bot: bot.name }
                 )
-              : t('settings.bots.skills.missing', 'This project is no longer in OrcaVIP.')
+              : t('settings.bots.skills.missing', 'This project is no longer in Orca.')
         }
         trailing={
           <>
@@ -200,28 +200,24 @@ function OwnSkillsRow({
       label: loadedByLabel(skill.loadedBy, t)
     }))
   ]
-  if (skills.length === 0) {
-    return (
-      <PlainRow
-        icon={folderIcon}
-        name={name}
-        description={t('settings.bots.skills.ownNone', 'No skills of its own yet.')}
-        trailing={
-          <span className="text-xs whitespace-nowrap text-muted-foreground">{skillCount(0)}</span>
-        }
-      />
-    )
-  }
   return (
     <BotConnectorRowFrame
       icon={folderIcon}
       name={name}
-      description={skillCount(skills.length)}
+      description={
+        skills.length > 0
+          ? skillCount(skills.length)
+          : t('settings.bots.skills.ownNone', 'No skills of its own yet.')
+      }
       status={null}
       trailing={null}
     >
-      <SkillList skills={skills} />
-      <FolderLine folder={own.skillsDir} hostId={bot.hostId} />
+      {skills.length > 0 ? <SkillList skills={skills} /> : null}
+      <FolderLine
+        folder={own.skillsDir}
+        hostId={bot.hostId}
+        missing={own.skillsDirMissing === true}
+      />
     </BotConnectorRowFrame>
   )
 }

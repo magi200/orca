@@ -6,9 +6,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   BOT_PACKAGE_MANIFEST_PATH,
   BOT_PACKAGE_NEWER_ERROR
-} from '../../../shared/bots/sharing/bot-package'
-import { BOT_SHARE_ERRORS } from '../../../shared/bots/sharing/bot-share-errors'
-import { SKILL_PACKAGE_CONTENT_TYPE } from '../../../shared/skills/packages/skill-package-manifest'
+} from '#shared/bots/sharing/bot-package'
+import { BOT_SHARE_ERRORS } from '#shared/bots/sharing/bot-share-errors'
+import { SKILL_PACKAGE_CONTENT_TYPE } from '#shared/skills/packages/skill-package-manifest'
 import { writeSkillTarGzip } from '../../skills/package-archive/skill-package-tar'
 import { useBotToolCredentialsRoot } from '../tools/bot-tool-credentials'
 import { BotShareCandidates } from './bot-package-export'
@@ -89,7 +89,7 @@ async function newerSchemaArchive(): Promise<{
       versionId: 'ver_future_1',
       name: 'bot-future',
       displayName: 'Future Bot',
-      description: 'Made by a newer OrcaVIP',
+      description: 'Made by a newer Orca',
       createdAt: '2026-12-01T00:00:00Z',
       files,
       botDigest
@@ -150,7 +150,7 @@ it('logs only step and sanitized status or code on review failure without URLs, 
       packageId: 'pkg_future_1',
       versionId: 'ver_future_1',
       name: 'bot-future',
-      description: 'Made by a newer OrcaVIP',
+      description: 'Made by a newer Orca',
       packageDigest: archive.botDigest,
       archiveSha256: archive.archiveSha256,
       compressedBytes: archive.compressedBytes,

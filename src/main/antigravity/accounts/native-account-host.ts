@@ -1,6 +1,6 @@
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import type { AntigravityAccountTarget } from '../../../shared/agent-accounts/antigravity/antigravity-account-types'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { AntigravityAccountTarget } from '#shared/agent-accounts/antigravity/antigravity-account-types'
 import {
   createEncryptedAntigravityAccountStore,
   type AntigravityAccountStore,
@@ -95,7 +95,7 @@ async function resolveWslAccountDistro(wslDistro: string | null | undefined): Pr
   }
   const distro = wslDistro?.trim() || (await resolveWslDefaultDistro())
   if (typeof distro !== 'string' || !distro) {
-    throw new Error('OrcaVIP could not determine the default WSL distro for Antigravity accounts.')
+    throw new Error('Orca could not determine the default WSL distro for Antigravity accounts.')
   }
   return distro
 }

@@ -8,10 +8,8 @@ import {
   assertWorktreeRemovalOnline
 } from '../local-worktree-removal-admission'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import {
-  getLocalProjectWorktreeGitOptions,
-  type LocalProjectWorktreeGitOptions
-} from '../../execution-host/project-runtime-git-options'
+import type { LocalProjectWorktreeGitOptions } from '../../execution-host/project-runtime-git-options'
+import { getWorktreeRemovalGitOptions } from '../worktree-removal-git-options'
 import { listWorktreesStrict as listGitWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import {
   authorizeUnregisteredWindowsRemoval,
@@ -57,7 +55,7 @@ export async function executeWorktreeRemoval(
   assertWorktreeRemovalOnline(repo, worktreePath)
   const { store } = context
   assertLocalWorktreeRemovalServed(repo, repoId, removalHostId)
-  const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
+  const localWorktreeGitOptions = getWorktreeRemovalGitOptions(store, repo, worktreePath)
   const checkout = { id: args.worktreeId, path: worktreePath, hostId: removalHostId }
   const removedMeta = await readRemovableRecord(store, repo, checkout, {
     wslDistro: localWorktreeGitOptions.wslDistro,

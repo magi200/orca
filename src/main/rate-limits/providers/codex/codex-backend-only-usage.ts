@@ -1,4 +1,4 @@
-import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { readCodexJwtExpiryMs } from '../../../codex-accounts/credentials/codex-auth-identity'
 import {
@@ -55,7 +55,7 @@ async function readTokensUnlessUnparseable(
   }
 }
 
-/** One HTTP read that never spawns Codex, so a login OrcaVIP has not selected never has its tokens rotated. */
+/** One HTTP read that never spawns Codex, so a login Orca has not selected never has its tokens rotated. */
 export async function readCodexBackendOnlyUsage(
   request: CodexBackendRequest,
   options: CodexRateLimitFetchOptions | undefined

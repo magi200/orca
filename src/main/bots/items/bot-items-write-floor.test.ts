@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SyncDatabase from '../../sqlite/sync-database'
 import { migrateSqliteSchema, type SqliteMigration } from '../../sqlite/sqlite-schema-write-floor'
-import { botFailureText, readBotFailure } from '../../../shared/bots/core/bot-failure-copy'
+import { botFailureText, readBotFailure } from '#shared/bots/core/bot-failure-copy'
 import { mapRuntimeError } from '../../runtime/rpc/responses/rpc-response'
 import type { BotItemBotActor } from './bot-items-input'
 import { BOT_ITEMS_MIGRATIONS } from './bot-items-schema'
@@ -28,7 +28,7 @@ const RAISING: SqliteMigration = {
   sql: 'ALTER TABLE items RENAME COLUMN close_note TO closing_note'
 }
 const WORDS =
-  'This OrcaVIP is older than the one that last changed your items. Update OrcaVIP to edit them.'
+  'This Orca is older than the one that last changed your items. Update Orca to edit them.'
 const english = (_key: string, fallback: string): string => fallback
 
 describe('items write floor', () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import type { OrchestrationCheckResult } from '#shared/orchestration/mailbox/orchestration-check-output'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { projectWorkerListFleet } from './worker/fleet/worker-list-projection'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
@@ -10,13 +11,13 @@ import {
 import type { WorkerTerminalListRow } from '../../../orchestration/db/worker-terminal/worker-terminal-list-page-read'
 
 // Only an empty check sees the whole mailbox, so only it says to stop.
-const AWAIT_WAKE = "OrcaVIP wakes you when workers report; end your turn when you're done."
+const AWAIT_WAKE = "Orca wakes you when workers report; end your turn when you're done."
 const CODE_WORK_TIP =
   'Tell your owner once: another agent does this in the background, and they can ask you to make code changes yourself.'
 const FINISH_MAILBOX = 'Finish the rest of your mail.'
 const MORE_MAIL = 'More mail is waiting: run check again.'
 const AWAIT_WORKER_REPORTS =
-  'OrcaVIP wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
+  'Orca wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
 export const WORKER_DONE_RECORDED_NEXT = 'Recorded. End your turn.'
 // From the request, queue time included; the reader's own timeout starts only once a read runs.
 const WORKER_REPORT_WAIT_READ_DEADLINE_MS = 3_000
@@ -100,8 +101,8 @@ export async function withCodeWorkTipNext(
 
 export async function withRunCheckNext(
   runtime: OrcaRuntimeService,
-  result: unknown
-): Promise<unknown> {
+  result: OrchestrationCheckResult
+): Promise<OrchestrationCheckResult> {
   // A batch is capped, so a take that leaves unread mail behind is the one case that needs another check.
   const taken = TakenRunCheck.safeParse(result)
   if (taken.success) {
@@ -109,7 +110,8 @@ export async function withRunCheckNext(
   }
   const empty = EmptyRunCheck.safeParse(result)
   return empty.success && (await awaitsWorkerReports(runtime, empty.data.runId))
-    ? { ...empty.data, next: AWAIT_WORKER_REPORTS }
+    ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a loose schema's output keeps every field of `result`.
+      ({ ...empty.data, next: AWAIT_WORKER_REPORTS } as typeof result & typeof empty.data)
     : result
 }
 

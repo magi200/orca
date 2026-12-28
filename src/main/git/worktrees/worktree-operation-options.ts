@@ -1,3 +1,4 @@
+import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
 import { GIT_READ_TIMEOUT_MS } from '../../../shared/git/commands/git-command-timeout'
 import type {
   LocalBaseRefRefreshResult,
@@ -19,6 +20,8 @@ export type SparseWorktreeCreateError = Error & {
 }
 
 export type GitWorktreeExecOptions = {
+  /** Original macOS folder for markerless cleanup of a resumed worktree removal. */
+  checkoutRootId?: string
   wslDistro?: string
   signal?: AbortSignal
   timeout?: number
@@ -26,7 +29,7 @@ export type GitWorktreeExecOptions = {
   includeCreatePreparations?: boolean
   admissionTier?: GitAdmissionTier
   spawnOnWorkerThread?: boolean
-  /** Background listings only: `git worktree list` looks into every linked folder, which boots a stopped WSL distro. */
+  /** Lists without waking anything: `git worktree list` looks into every linked folder, which boots a stopped WSL distro. */
   keepDistrosStopped?: boolean
   canStart?: () => boolean
   observeChildTermination?: (terminated: Promise<void>, writes: boolean) => void
@@ -46,6 +49,8 @@ export type VerifiedWorktreeBase = {
 
 export type AddWorktreeOptions = GitWorktreeExecOptions & {
   checkoutExistingBranch?: boolean
+  /** Recheck the directory reserved by an archive restore before Git writes or rolls it back. */
+  verifyCheckoutRoot?: () => Promise<void>
   /** The caller saw the target path absent and claimed it, so a failed `-b` add may remove its checkout. */
   pathProvenAbsent?: boolean
   /** Require a remote-tracking start point; set its upstream after creation when Git permits it. */
@@ -77,8 +82,11 @@ export type RemoveWorktreeOptions = GitWorktreeExecOptions & {
   knownRemovedWorktree?: Pick<GitWorktreeInfo, 'branch' | 'head' | 'locked' | 'lockReason'> | null
   /** Stops only `git worktree remove`; a killed branch cleanup could strand a ref lock. */
   checkoutDeleteSignal?: AbortSignal
+  savedDetachedBranch?: RemoveWorktreeResult['preservedBranch']
+  onDetachedCleanupError?: (result: RemoveWorktreeResult) => Promise<void>
   /** Runs inside the acquired deletion slot, immediately before the checkout is deleted. */
   beforeCheckoutDelete?: () => Promise<void>
+  emptyCheckoutBranch?: string
   expectedMarker?: string
   forbidAnyMarker?: boolean
 }
@@ -131,11 +139,11 @@ export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env
 }
 
 export function worktreeAddTimeoutMessage(timeoutMs: number): string {
-  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so OrcaVIP stopped Git.`
+  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so Orca stopped Git.`
   if (timeoutMs >= WORKTREE_ADD_TIMEOUT_MAX_MS) {
     return stopped
   }
-  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts OrcaVIP on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart OrcaVIP there.`
+  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts Orca on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart Orca there.`
 }
 
 export type GitExecOptionsForWorktree = {

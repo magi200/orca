@@ -61,7 +61,7 @@ export type WorkspaceCleanupPreflightResult =
 
 type WorkspaceCleanupRemovalTargetState = Pick<
   AppState,
-  'worktreesByRepo' | 'detectedWorktreesByRepo'
+  'repos' | 'worktreesByRepo' | 'detectedWorktreesByRepo'
 >
 
 function ambiguousHostFailure(
@@ -76,7 +76,7 @@ function ambiguousHostFailure(
       reasonCode: 'host-owner-unclear',
       message: translate(
         'auto.store.slices.workspace.cleanup.hostUnresolved',
-        'OrcaVIP cannot tell which host owns this workspace. Refresh projects and review it again.'
+        'Orca cannot tell which host owns this workspace. Refresh projects and review it again.'
       )
     }
   }

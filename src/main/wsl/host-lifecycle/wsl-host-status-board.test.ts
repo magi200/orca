@@ -1,6 +1,6 @@
 // @orca-isolated-worker -- vi.mock replaces the contact-loss module the board clears.
 import { expect, it, vi } from 'vitest'
-import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { WslHostStatusBoard } from './wsl-host-status-board'
 import { connectWslHostForUser } from './wsl-host-user-connect'
@@ -21,7 +21,7 @@ it("tells every window that a person's start is under way, and takes it back whe
   const seen: unknown[] = []
   const board = new WslHostStatusBoard((s) => seen.push([s.state, s.startingForUser === true]))
   board.set(status('distro-stopped'))
-  // Nobody asked for this one: the distro was started outside OrcaVIP.
+  // Nobody asked for this one: the distro was started outside Orca.
   board.set(status('connecting'))
   board.set(status('distro-stopped'))
   const start = board.duringUserStart(ENV, async () => {

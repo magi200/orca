@@ -4,13 +4,13 @@ import {
   NODE_RUNTIME_PIN,
   nodeRuntimeExecutablePath,
   type NodeRuntimeTarget
-} from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/node-runtime/node-runtime-pin'
 import {
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE,
   ORCAD_RUNTIMES_DIRNAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { remoteSha256Command } from './remote-sha256-command'
 import {
   isWindowsRemoteHost,
@@ -41,7 +41,7 @@ export function nodeRuntimeStoreDir(
   expectedExecutableSha256?: string
 ): string {
   if (expectedExecutableSha256 !== undefined && !/^[a-f0-9]{64}$/.test(expectedExecutableSha256)) {
-    throw new Error('Invalid SHA-256 for the OrcaVIP Node runtime.')
+    throw new Error('Invalid SHA-256 for the Orca Node runtime.')
   }
   const sha256 = expectedExecutableSha256 ?? pinnedNodeRuntimeAsset(target).executableSha256
   return joinRemotePath(

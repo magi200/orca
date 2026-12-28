@@ -85,7 +85,7 @@ export class AcpAgentTurns {
       : { running: this.tools.running(open), ids: () => this.tools.runningIds(open) }
   }
 
-  /** A normal end with calls still running means the agent backgrounded them; after OrcaVIP's own
+  /** A normal end with calls still running means the agent backgrounded them; after Orca's own
    *  cancel they were stopped, not backgrounded. Non-cancel failures settle in-turn tasks to
    *  unverifiable and preserve remaining open calls as unverifiable so idle eviction does not kill
    *  work still running in the agent; concurrent steers transfer live-dock ownership. */
@@ -145,13 +145,11 @@ export class AcpAgentTurns {
     const wakeSettled = this.settleWakePinned(turn, ending.at, join, wakeTurn)
     this.backgroundTasks.touchWakePinned(ending.at)
     const liveInTurn = nextTurn !== undefined && this.dialect.inTurnBackgroundExecute === true
-    const { events, tasks } = this.tools.background(
-      turn,
-      join,
-      liveInTurn
-        ? { liveInTurn: true, liveExecuteOnly: true, ownerTurn: nextTurn, at: ending.at }
-        : { at: ending.at }
-    )
+    const { events, tasks } = this.tools.background(turn, join, {
+      at: ending.at,
+      detaches: this.dialect.canOutliveTurn,
+      ...(liveInTurn ? { liveInTurn: true, liveExecuteOnly: true, ownerTurn: nextTurn } : {})
+    })
     const tracked = this.dialect.detachedCallsReportNoEnd
       ? tasks.map((task) => ({ ...task, wakePinned: true as const }))
       : tasks

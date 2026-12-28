@@ -1,6 +1,5 @@
 // A bot automation run's turn: started before its prompt is sent, it ends when the run's own turn does.
 import { randomUUID } from 'node:crypto'
-import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalTurnOutcome } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import type {
   AgentJournalSubmission,
@@ -21,7 +20,11 @@ import type { StructuredAgentSessionHost } from '../../native-chat/agent-session
 import { createKeyedTrailingEdgeCoalescer } from '../../runtime/client/events/keyed-trailing-edge-coalescer'
 import { observeStructuredSend } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-send-observation'
 import type { BackgroundRunPower } from '../automations/bot-background-run'
-import { createBackgroundWait, resolveRunBackgroundWork } from './bot-run-background-work'
+import {
+  createBackgroundWait,
+  resolveRunBackgroundWork,
+  type BackgroundWaitScope
+} from './bot-run-background-work'
 import { followCarriedSend } from './bot-run-send-follow'
 import { chatClosedOnItsOwnTurn, watchChatClosingOnItsOwnTurn } from './bot-run-chat-own-close'
 
@@ -51,7 +54,7 @@ export type BotTurnEnd =
       refused?: true
       /** Run-owned background work outlasted the awake-time wait cap; settled with latest prose. */
       backgroundTimedOut?: true
-      /** Its turn was cut before recording an outcome, as when its agent exits with OrcaVIP. */
+      /** Its turn was cut before recording an outcome, as when its agent exits with Orca. */
       interrupted?: true
     }
   | { unavailable: BotRunUnavailable }
@@ -92,9 +95,7 @@ async function readRunTurn(
   waitForBackground: boolean,
   capExpired: boolean,
   undecidedIn: string | undefined
-): Promise<
-  BotTurnEnd | { waitingSince: AgentJournalCursor | undefined; undecidedIn?: string } | null
-> {
+): Promise<BotTurnEnd | (BackgroundWaitScope & { undecidedIn?: string }) | null> {
   const liveWork = () => host.reads?.readBackgroundWork?.(send.sessionId)
   // Work that ends during the journal read may open a follow-up turn that read missed.
   const liveBefore = waitForBackground ? liveWork() : undefined
@@ -238,7 +239,7 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
   let ended = false
   let wake = (): void => {}
   let disposeJournal = (): void => {}
-  const stopped = () => new Error('OrcaVIP stopped watching this run before it reported completion.')
+  const stopped = () => new Error('Orca stopped watching this run before it reported completion.')
   const unsubscribeCompletions = host.subscribeTurnCompletions({
     id: `bot-run:${randomUUID()}`,
     emit: (event) => {
@@ -332,7 +333,7 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
             undecidedIn
           ).catch(() => unavailable('unread'))
           if (end && 'waitingSince' in end) {
-            bgWait.arm(end.waitingSince)
+            bgWait.arm(end)
             undecidedIn = end.undecidedIn
           } else if (end && !ended) {
             return end

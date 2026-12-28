@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import { getManagedScript } from './hook-script'
 import { getRemoteManagedEventCommand, getWindowsManagedLifecycleHook } from './hook-settings'
 
@@ -12,7 +12,7 @@ const windows = process.platform === 'win32'
 const systemRoot = process.env.SystemRoot ?? 'C:\\Windows'
 const PLUGIN_ROOT = '/data/claude-hook-plugin/orca-status-hooks'
 
-describe("the plugin's copy of OrcaVIP's Claude hook", () => {
+describe("the plugin's copy of Orca's Claude hook", () => {
   let root: string
   let home: string
   let script: string
@@ -61,9 +61,9 @@ describe("the plugin's copy of OrcaVIP's Claude hook", () => {
         TEMP: root,
         TMP: root,
         ORCA_TEST_HOOK: script,
-        ORCAVIP_AGENT_HOOK_PORT: String(port),
-        ORCAVIP_AGENT_HOOK_TOKEN: 'fixture-token',
-        ORCAVIP_PANE_KEY: 'fixture-pane',
+        ORCA_AGENT_HOOK_PORT: String(port),
+        ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
+        ORCA_PANE_KEY: 'fixture-pane',
         ...env
       },
       input: '{"hook_event_name":"Stop"}',
@@ -79,18 +79,18 @@ describe("the plugin's copy of OrcaVIP's Claude hook", () => {
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } })
 
   // Runs the real hook script about 15 times, which is slow on Windows runners.
-  it('reports only while the settings file Claude reads has no OrcaVIP hook', async () => {
+  it('reports only while the settings file Claude reads has no Orca hook', async () => {
     const file = join(home, '.claude', 'settings.json')
     const plugin = { CLAUDE_PLUGIN_ROOT: PLUGIN_ROOT }
     expect(await postsFor(plugin)).toBe(1)
 
-    const folder = 'C:\\Users\\u\\.orcavip\\orcavip-hooks'
+    const folder = 'C:\\Users\\u\\.orca\\agent-hooks'
     for (const command of [
-      getRemoteManagedEventCommand('Stop', '/home/u/.orcavip/orcavip-hooks/claude-hook.sh'),
+      getRemoteManagedEventCommand('Stop', '/home/u/.orca/agent-hooks/claude-hook.sh'),
       `${folder}\\claude-hook.cmd`,
       `${folder}\\claude-hook.cmd`.replaceAll('\\', '/'),
       `${folder}\\orca-agent-hook.exe`,
-      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.orcavip\\orcavip-hooks\\claude-hook.cmd').command
+      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.orca\\agent-hooks\\claude-hook.cmd').command
     ]) {
       writeFileSync(file, settings(command))
       expect(await postsFor(plugin), command).toBe(0)

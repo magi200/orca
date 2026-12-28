@@ -13,7 +13,7 @@ import {
 import {
   AGENT_STATUS_MAX_FIELD_LENGTH,
   normalizeOptionalField,
-  normalizePromptField,
+  normalizeStatusPromptField,
   AGENT_STATUS_TOOL_INPUT_MAX_LENGTH
 } from '../../agent-status/contracts/agent-status-field-normalization'
 import {
@@ -62,7 +62,7 @@ import { nativeChatStatusTurnOutcome } from '../../native-chat/transcript/contin
 /** Anchor truncation markers at the end so body lookalikes remain content. */
 const BOUNDED_TEXT_MARKERS = [
   /\n\u2026 \(\d+ bytes\)$/,
-  /\n\[OrcaVIP: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+  /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 ]
 
 /** Strip clipping markers and retain truncation state; otherwise file viewers render the marker as a real numbered line and claim completeness. */
@@ -122,6 +122,8 @@ export function projectStructuredItemToNativeChat(
     ? {
         ...agentJournalItemRowOrigin(item),
         ...agentJournalLinkageFields(item),
+        // Not a conditional spread: that costs every row of a chat being opened.
+        turnItemId: item.turnScope?.kind === 'turn' ? item.turnScope.turnItemId : undefined,
         role: projected.role,
         blocks: tookOverGoalBlocks(item.body) ?? projected.blocks,
         // A send mode this build cannot name renders as an ordinary message.
@@ -189,11 +191,13 @@ export type StructuredAgentSessionStatusProjection = Pick<
   toolName?: string
   toolInput?: string
   lastAssistantMessage?: string
-  /** A bot's chat only: who sent its newest request, skipping OrcaVIP's own messages; null if none did. */
+  /** A bot's chat only: who sent its newest request, skipping Orca's own messages; null if none did. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
   /** Idle-only latest-request verdict: turn outcome, host-observed end if absent, or refused-send failure. */
   turnOutcome?: AgentTurnOutcome
   statusStartedAt?: number
+  /** Set only by the host's journal reads. */
+  personSentAt?: number
   /** The newest async question still waiting for the person's next message; set by the host's
    *  journal reads and folded with the person's Skip into the published `awaitsAnswer`. */
   openAsyncQuestion?: AgentSessionAwaitedQuestion
@@ -297,7 +301,7 @@ export function projectStructuredAgentSessionStatusState(
     summary: {
       status,
       ...(commandOnly ? { commandOnly: true as const } : {}),
-      latestPrompt: normalizePromptField(latestPrompt),
+      latestPrompt: normalizeStatusPromptField(latestPrompt),
       ...(botLatestRequest !== undefined ? { botLatestRequest } : {}),
       ...(toolName ? { toolName } : {}),
       ...(toolInput ? { toolInput } : {}),

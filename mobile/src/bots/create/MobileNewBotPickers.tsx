@@ -80,7 +80,7 @@ export function useNewBotAgentChoices(
   return answer && answer.client === client ? answer.choices : null
 }
 
-/** A server signed in to another OrcaVIP account than the paired computer's: that account's email. */
+/** A server signed in to another Orca account than the paired computer's: that account's email. */
 export function useOtherOrcaAccount(
   server: RpcClient | null,
   paired: RpcClient | null
@@ -179,7 +179,7 @@ export function newBotComputerNote(
   return facts.otherAccount
     ? t(
         'bots.new.otherAccount',
-        '{{host}} uses its own OrcaVIP account ({{email}}). Its bots post and connect as that account.',
+        '{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.',
         { host: facts.host, email: facts.otherAccount }
       )
     : null
@@ -258,7 +258,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   pressed: { opacity: 0.7 }
 }))
 
-/** The computer refused a purpose over 200 characters because its OrcaVIP is older. */
+/** The computer refused a purpose over 200 characters because its Orca is older. */
 export function NewBotPurposeUpdateNotice(props: {
   computer: NewBotComputer | undefined
   /** The computer that refused; a later pick of another computer hides the notice. */
@@ -276,7 +276,7 @@ export function NewBotPurposeUpdateNotice(props: {
   )
 }
 
-/** The computer's OrcaVIP is too old to list other apps' bots to import. */
+/** The computer's Orca is too old to list other apps' bots to import. */
 export function NewBotImportUpdateNotice(props: { computer: NewBotComputer | undefined }) {
   const t = useMobileTranslation()
   return (
@@ -300,7 +300,7 @@ function NewBotUpdateNotice(props: { computer: NewBotComputer | undefined; featu
   ) : null
 }
 
-/** The computer refused the purpose for its length because its OrcaVIP is older than the 200-character cap. */
+/** The computer refused the purpose for its length because its Orca is older than the 200-character cap. */
 export function isOlderHostPurposeRefusal(error: unknown, purpose: string): boolean {
   return (
     error instanceof RpcRefusedError &&

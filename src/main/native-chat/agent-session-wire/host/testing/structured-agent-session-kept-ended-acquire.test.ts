@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { StructuredAgentSessionInputNotAdmitted } from '../../delivery/structured-agent-session-input-admission'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   HOST_TEST_NOW,
   HOST_TEST_SESSION as SESSION
@@ -18,7 +18,7 @@ let rig: QueuedMessageTestRig
 
 afterEach(() => rig.dispose())
 
-// A kept agent that ended while OrcaVIP was closed is handed back once, to replay its output: the send
+// A kept agent that ended while Orca was closed is handed back once, to replay its output: the send
 // waiting on it never reached it, so a fresh agent takes it exactly once, after that output.
 it('hands a send queued on an ended kept agent to a fresh agent once, after its output', async () => {
   rig = await createQueuedMessageTestRig({ endedBeforeAcquire: true, restartable: true })

@@ -25,9 +25,11 @@ import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { claudeReadOnlyAskRefusal } from '../../claude-structured-read-only-options'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
 import {
+  candidateOwnContextSnapshotPath,
   candidateSessionAttachmentReadPath,
   claimedAttachmentRealPath,
   defaultClaudeAttachmentReadStore,
+  ownContextSnapshotRealPath,
   type ClaudeAttachmentReadStore
 } from './claude-attachment-read-access'
 
@@ -76,7 +78,7 @@ function asksOnlyForFolder(options: Parameters<CanUseTool>[2]): boolean {
 function denySafeResult(toolUseId: string | undefined): PermissionResult {
   return {
     behavior: 'deny',
-    message: 'OrcaVIP could not decode this permission request.',
+    message: 'Orca could not decode this permission request.',
     ...(toolUseId ? { toolUseID: toolUseId } : {})
   }
 }
@@ -191,10 +193,13 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
       }).then((reply) => (reply === undefined ? denySafeResult(options.toolUseID) : reply))
     if (!needsUserAnswer(toolName, options) && asksOnlyForFolder(options)) {
       const store = (deps.attachmentStore ?? defaultClaudeAttachmentReadStore)()
+      const snapshotPath = candidateOwnContextSnapshotPath(toolName, input, deps.sessionId, store)
       const attachmentPath = candidateSessionAttachmentReadPath(toolName, input, store)
-      if (attachmentPath && store) {
+      if ((snapshotPath || attachmentPath) && store) {
         return raceWithAbort(
-          claimedAttachmentRealPath(attachmentPath, deps.sessionId, store),
+          attachmentPath
+            ? claimedAttachmentRealPath(attachmentPath, deps.sessionId, store)
+            : ownContextSnapshotRealPath(snapshotPath!, String(input.file_path)),
           options.signal
         ).then((outcome) => {
           if (outcome.aborted || options.signal.aborted) {
@@ -238,7 +243,7 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
 
 type ClaudeExitHandler = NonNullable<ClaudeStreamJsonConnectionHandlers['onExit']>
 
-/** One process's permission handlers. Only OrcaVIP's Full access launch grants auto-allow; Own settings
+/** One process's permission handlers. Only Orca's Full access launch grants auto-allow; Own settings
  *  never does, whatever Claude reports, and no other process's launch or reports carry over. */
 export function claudeLaunchPermissions(
   deps: Omit<ClaudePermissionCallbackDeps, 'fullAccessAt' | 'readOnly'>,

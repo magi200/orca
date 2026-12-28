@@ -3,9 +3,9 @@ import type {
   AgentJournalSubmission,
   AgentJournalItemBody,
   AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 
-/** OrcaVIP's own continue after a restart or a usage limit. */
+/** Orca's own continue after a restart or a usage limit. */
 export const ORCA_SEND = { origin: 'host' } satisfies Partial<AgentJournalSubmission>
 
 export function journalSubmission(

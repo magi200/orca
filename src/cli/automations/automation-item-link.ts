@@ -38,10 +38,10 @@ export async function automationItemFlag(
   if (!status.result.capabilities?.includes(BOTS_ITEM_WAITING_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot link automations to items. Update OrcaVIP on that host.'
+      'This Orca host cannot link automations to items. Update Orca on that host.'
     )
   }
-  const shown = await client.call<{ item: BotItem }>('bots.items.show', {
+  const shown = await client.call('bots.items.show', {
     ...caller,
     botId,
     item,

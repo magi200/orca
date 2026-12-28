@@ -1,15 +1,15 @@
 /**
  * The workspaces a move's Sleep left awake. Saved rows can outlive their workspace (a worktree
- * removed outside OrcaVIP), and Sleep cannot find one; it is skipped only when proven gone with no
+ * removed outside Orca), and Sleep cannot find one; it is skipped only when proven gone with no
  * terminal or chat of it left. The move's exit proof still covers every skipped one.
  */
 import {
   AGENT_SESSION_MOVE_PAUSE_REFUSALS,
   type AgentSessionWorkspaceSleepResult
-} from '../../../../shared/agent-session/lifecycle/stopping/agent-session-workspace-sleep'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { WorkspaceSleepOutcome } from '../../../../shared/workspace/lifecycle/workspace-sleep'
-import type { WslMovePauseReason } from '../../../../shared/wsl-move/wsl-move-pause-reason'
+} from '#shared/agent-session/lifecycle/stopping/agent-session-workspace-sleep'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { WorkspaceSleepOutcome } from '#shared/workspace/lifecycle/workspace-sleep'
+import type { WslMovePauseReason } from '#shared/wsl-move/wsl-move-pause-reason'
 import { WORKSPACE_SELECTOR_NOT_FOUND } from '../../../runtime/workspaces/catalog/workspace-selector-candidates'
 import type { WslMoveSleepResult } from './wsl-move-quiesce'
 import {

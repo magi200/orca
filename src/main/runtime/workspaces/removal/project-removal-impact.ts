@@ -1,11 +1,11 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
+} from '#shared/execution-host/execution-host'
+import { splitWorktreeId } from '#shared/worktree/id'
 import { worktreePtyBelongsToHost, type WorktreePtyHostFence } from './worktree-pty-host-fence'
 
 export type ProjectRemovalImpact = {
@@ -69,5 +69,5 @@ export function describeProjectRemovalRefusal(impact: ProjectRemovalImpact): str
   if (parts.length === 0) {
     return null
   }
-  return `This project has ${parts.join(' and ')}. Removing it detaches those terminals from OrcaVIP and deletes the saved workspace details. Re-run with --force to remove it anyway.`
+  return `This project has ${parts.join(' and ')}. Removing it detaches those terminals from Orca and deletes the saved workspace details. Re-run with --force to remove it anyway.`
 }

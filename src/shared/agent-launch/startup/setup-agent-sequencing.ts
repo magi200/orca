@@ -49,7 +49,7 @@ export function createSetupAgentSequenceNonce(): string {
 export function createSequencedSetupAgentCommands(args: {
   runnerScriptPath: string
   startupCommand: string
-  /** Set when OrcaVIP built `startupCommand` to launch this agent. */
+  /** Set when Orca built `startupCommand` to launch this agent. */
   launchAgent?: TuiAgent
   platform: SetupRunnerCommandPlatform
   shell?: SetupRunnerShell
@@ -130,8 +130,12 @@ function buildPosixSetupScript(
 
   return [
     `rm -f ${marker} ${tmp} 2>/dev/null`,
+    // A closed Setup tab must end the agent's wait. Not INT: after Ctrl+C, Setup can run again there.
+    'trap : HUP TERM',
     setupCommand,
     'status=$?',
+    // A closing terminal signals more than once, and `mv` would die of it.
+    "trap '' HUP TERM",
     `printf '%s:%s\\n' ${nonceValue} "$status" > ${tmp}`,
     `mv -f ${tmp} ${marker}`,
     ...(completionToken
@@ -164,7 +168,7 @@ function buildPosixStartupScript(
     `if [ "$seen" = ${nonceValue} ]; then`,
     `rm -f ${marker} ${tmp} 2>/dev/null;`,
     // Announce success so “Waiting for setup...” does not linger. Install launch functions only after setup
-    // may have supplied codex; a fresh bash does not read OrcaVIP’s wrapper.
+    // may have supplied codex; a fresh bash does not read Orca’s wrapper.
     `if [ "$status" = "0" ]; then echo ${quotePosixShellUnlessPlainNoAt(SETUP_COMPLETE_MESSAGE)} >&2;\n${getPosixCodexShellLaunchPreflight() + getPosixClaudeShellFunction()}if [ -n "\${${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}:-}" ]; then eval "\$${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}"; exit "$?"; else ${startupSuccessCommand}; fi; fi;`,
     `echo "${SETUP_FAILED_MESSAGE_PREFIX}\${status:-1}); skipping agent startup. See the Setup terminal for details." >&2;`,
     'exit "${status:-1}";',
@@ -273,7 +277,7 @@ function buildWindowsStartupCommand(
     // to a reporting catch; never rethrow and abort startup over a broken security module.
     "$orcaProgress = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'",
     'try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } ' +
-      'catch { [Console]::Error.WriteLine("OrcaVIP: could not relax the execution policy for this " + ' +
+      'catch { [Console]::Error.WriteLine("Orca: could not relax the execution policy for this " + ' +
       '"session (" + $_.FullyQualifiedErrorId + "). A startup command that runs a .ps1 " + ' +
       '"may be blocked.") }',
     '$ProgressPreference = $orcaProgress',

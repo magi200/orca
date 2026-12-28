@@ -1,8 +1,5 @@
-// Forked so a killed WSL UNC syscall cannot retain a libuv thread in OrcaVIP.
-import {
-  decodeStructuredValue,
-  encodeStructuredValue
-} from '../../../../shared/runtime/structured-json-codec'
+// Forked so a killed WSL UNC syscall cannot retain a libuv thread in Orca.
+import { decodeStructuredValue, encodeStructuredValue } from '#shared/runtime/structured-json-codec'
 import {
   WSL_TRANSCRIPT_FS_STRUCTURED_IPC_ENV,
   type WslTranscriptFsProcessError,

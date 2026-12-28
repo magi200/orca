@@ -20,11 +20,12 @@ export async function startOrcad(options: OrcadOptions = {}): Promise<OrcadHandl
   stampRuntimeSourceEnv(process.env, null)
   const userDataPath = resolveUserDataPath()
   // Override inherited data roots so CLI-shared Codex homes resolve on this host.
-  process.env.ORCAVIP_USER_DATA_PATH = userDataPath
+  process.env.ORCA_USER_DATA_PATH = userDataPath
   startOrcadChildProcessHelper()
   return startBackendCore({
     userDataPath,
     supervised: process.env[ORCA_SERVE_SUPERVISED_ENV] === '1',
+    startedByOrcaServe: process.env[ORCA_SERVE_SUPERVISED_ENV] !== undefined,
     options,
     prepareCliLauncher: prepareOrcadCliLauncher,
     prepareSecrets: prepareOrcadSecretStoreAndMigrate,

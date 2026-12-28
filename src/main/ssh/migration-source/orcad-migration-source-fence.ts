@@ -1,12 +1,12 @@
 /** Persist journal, fence, then profile flush before remote calls. Crashes may leave a non-authoritative stale journal; a fence without a journal requires destination evidence before release. */
 import { randomUUID } from 'node:crypto'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
-import type { OrcadMigrationBlocker } from '../../../shared/orcad-migration/orcad-migration-preflight'
+import { getManagedOrcadFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+import type { OrcadMigrationBlocker } from '#shared/orcad-migration/orcad-migration-preflight'
 import {
   ORCAD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type OrcadMigrationSourceCutover
-} from '../../../shared/orcad-migration/orcad-migration-source-cutover'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/orcad-migration/orcad-migration-source-cutover'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { assertOrcadMigrationRequestFits } from '../../managed-server/migration/catalog/orcad-migration-request-budget'
 import { createOrcadMigrationManifest } from '../../persistence/migrating-orcad-catalog/source/catalog/orcad-migration-manifest-export'
 import {
@@ -32,7 +32,7 @@ import {
 
 export const ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS = 'orcad_migration_leave_behind_terminals'
 export const ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON =
-  'Move anyway needs every terminal on this host closed first, and OrcaVIP could not confirm they all exited. Close them, or end them on the host, then connect again.'
+  'Move anyway needs every terminal on this host closed first, and Orca could not confirm they all exited. Close them, or end them on the host, then connect again.'
 
 export type OrcadMigrationFenceState =
   | { state: 'none' }
@@ -230,9 +230,9 @@ export async function releaseUndeployedMigrationFence(args: {
 function fenceStateReason(state: OrcadMigrationFenceState): string {
   switch (state.state) {
     case 'owned-by-deploy':
-      return 'OrcaVIP already runs on this SSH host.'
+      return 'Orca already runs on this SSH host.'
     case 'fenced-unverifiable':
-      return 'This SSH host is held for a migration whose record is missing. Recover it from this host’s OrcaVIP server first.'
+      return 'This SSH host is held for a migration whose record is missing. Recover it from this host’s Orca server first.'
     case 'stale-journal':
       return 'A migration record names this SSH host but its fence is gone. Resolve that migration first.'
     case 'fenced':

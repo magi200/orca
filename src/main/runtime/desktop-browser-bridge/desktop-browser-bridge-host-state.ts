@@ -6,10 +6,10 @@ import {
   type DesktopBrowserBridgeEvent,
   type DesktopBrowserBridgeResultParams,
   type DesktopBrowserBridgeUnroutedReason
-} from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+} from '#shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import type { StagedResultChunks } from '../browser-host/commands/staged-result-chunks'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 
 export type DesktopBrowserBridgeForward = {
   method: string
@@ -116,7 +116,7 @@ export function getBoundedAffinity<V>(map: Map<string, V>, key: string): V | und
 }
 
 export const DESKTOP_BROWSER_BRIDGE_AMBIGUOUS_MESSAGE =
-  'More than one OrcaVIP desktop is sharing its browser with this host, and this browser command is not associated with a specific desktop. Run it from an OrcaVIP terminal or chat after sending input on the intended desktop, or leave browser sharing enabled on only one desktop, then retry.'
+  'More than one Orca desktop is sharing its browser with this host, and this browser command is not associated with a specific desktop. Run it from an Orca terminal or chat after sending input on the intended desktop, or leave browser sharing enabled on only one desktop, then retry.'
 
 export type DesktopBrowserBridgeAttachmentPeer = {
   peerKey: string

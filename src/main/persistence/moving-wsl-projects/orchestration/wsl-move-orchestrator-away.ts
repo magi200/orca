@@ -1,9 +1,9 @@
 /**
- * OrcaVIP's own moves that wait for the user to step away: re-checked every few minutes on a timer of
+ * Orca's own moves that wait for the user to step away: re-checked every few minutes on a timer of
  * their own (no other commit replaces it) while the last step waited for that, found the distro
  * stopped or could not tell, and reported at most once a day per distro and `reportSlot`.
  */
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import type {
   WslMoveHostReadiness,
   WslMoveOrchestratorEvent,
@@ -12,20 +12,24 @@ import type {
 import { WSL_MOVE_ORCHESTRATOR_UNPAUSED_RETRY_MS } from './wsl-move-orchestrator-failures'
 import type { WslMoveOrchestratorStepEnd } from './wsl-move-orchestrator-step'
 
-/** Ms between checks while OrcaVIP's own move waits for the user to step away. */
+/** Ms between checks while Orca's own move waits for the user to step away. */
 export const WSL_MOVE_ORCHESTRATOR_AWAY_RECHECK_MS = 5 * 60_000
 const REPORT_EVERY_MS = 24 * 60 * 60_000
 
 const REPORT_SLOTS = [
   'user',
   'host-unverified',
+  'host-failed',
   'relayed-phone',
   'relayed-phone-unreadable'
 ] as const
 
 /** Phone waits have their own slots: a wait for the user the same day must not hide them. */
 function reportSlot(
-  end: Exclude<WslMoveOrchestratorStepEnd, { held: true } | { notRunning: true } | undefined>
+  end: Exclude<
+    WslMoveOrchestratorStepEnd,
+    { held: true } | { notRunning: true } | { hostFailed: unknown } | undefined
+  >
 ): (typeof REPORT_SLOTS)[number] {
   if (!('away' in end)) {
     return 'host-unverified'
@@ -72,6 +76,11 @@ export class WslMoveOrchestratorAwayWaits {
       this.unverified.set(key, unverified + 1)
     }
     if (!end || disposed) {
+      return
+    }
+    if ('hostFailed' in end) {
+      const event = { kind: 'host-failed' as const, reason: end.hostFailed }
+      this.reportDaily(key, record, 'host-failed', event)
       return
     }
     const delay =
@@ -159,7 +168,7 @@ export class WslMoveOrchestratorAwayWaits {
   }
 }
 
-/** Why OrcaVIP's own move waits, or nothing when it may go ahead. */
+/** Why Orca's own move waits, or nothing when it may go ahead. */
 export function userPresent(
   ports: Pick<WslMoveOrchestratorPorts, 'presence'>
 ): WslMoveOrchestratorStepEnd {
@@ -167,7 +176,7 @@ export function userPresent(
   return presence === 'away' ? undefined : { away: presence }
 }
 
-/** Whether a step whose host was not readied checks again: only OrcaVIP's `own` move waits for a stopped distro. */
+/** Whether a step whose host was not readied checks again: only Orca's `own` move waits for a stopped distro. */
 export function hostNotReady(
   readiness: WslMoveHostReadiness,
   own: boolean,
@@ -175,6 +184,9 @@ export function hostNotReady(
 ): WslMoveOrchestratorStepEnd {
   if (own && readiness === 'not-running') {
     return { notRunning: true }
+  }
+  if (typeof readiness === 'object') {
+    return { hostFailed: readiness.failed }
   }
   return awayRecheck && readiness === 'unverifiable' ? { unverified: true } : undefined
 }

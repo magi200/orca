@@ -22,6 +22,7 @@ import type { OrchestrationDb } from '../../../../../../orchestration/db/orchest
 import type { AgentPromptExpectedBinding } from '../../../../../../terminal/input/agent-prompt-write-options'
 import { createStructuredWorkerSession } from '../../../structured-workers/orchestration-structured-worker-session'
 import { dispatchReportMailbox } from '../../../../../../orchestration/workers/reports/dispatch-report-mailbox'
+import { WORKER_SETTLED_STATE_SET } from '../../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
 
 export type WorkerEffect = {
   kind: 'worktree' | 'terminal' | 'setup' | 'dispatch_input'
@@ -100,11 +101,11 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   if (args.person === 'no-one') {
     throw new OrchestrationError(
       'worker_starter_unknown',
-      "This worker's starter doesn't share this agent, so OrcaVIP can't open its terminal in the agent's Home. Start it from a chat or terminal of someone the agent is shared with."
+      "This worker's starter doesn't share this agent, so Orca can't open its terminal in the agent's Home. Start it from a chat or terminal of someone the agent is shared with."
     )
   }
   const list = homeTabListOf(args.person, args.worktreeId, args.runtime.bots.list())
-  const terminal = await args.runtime.createTerminal(`id:${args.worktreeId}`, {
+  const terminal = await args.runtime.parts.launches.createTerminal(`id:${args.worktreeId}`, {
     ...(list !== 'host' ? { holder: list } : {}),
     // Resolve ids through agent config; cursor alone opens the desktop app, its CLI is cursor-agent.
     startupAgent: args.agent,
@@ -235,6 +236,10 @@ export function monitorWorkerSetup(args: {
       if (!evidence.changed || setupState === 'succeeded') {
         return
       }
+      // Why: a running setup outlives its released worker; closing it then is no news to the coordinator.
+      if (completion.exitCode === null && WORKER_SETTLED_STATE_SET.has(evidence.worker.state)) {
+        return
+      }
       const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)
       const message = args.db.messages.insertMessage({
         runId: args.runId,
@@ -285,7 +290,7 @@ export function createWorkerTerminalBinder(args: {
       return
     }
     if (args.reusedProcess) {
-      args.runtime.assertTerminalPromptBinding(terminalHandle, args.reusedProcess)
+      args.runtime.parts.input.assertTerminalPromptBinding(terminalHandle, args.reusedProcess)
     }
     if (args.retained) {
       args.retained.assertStarting(dispatchId)

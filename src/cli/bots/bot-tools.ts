@@ -67,7 +67,7 @@ export function formatBotTools(
     const problem = problems[tool.name]
     return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem)})` : ''}`
   })
-  // Show the inherited line whenever OrcaVIP reads it.
+  // Show the inherited line whenever Orca reads it.
   const showInherited = tools.inherited.length > 0 || INHERITED_CONFIG_AGENTS.has(tools.agent)
   return [
     ...(own.length > 0 ? own : ['No tools of its own yet.']),
@@ -151,7 +151,7 @@ function relayPastedAddresses(
 }
 
 /**
- * Signs a paired server's bot in to an app OrcaVIP signs in to: the server runs it, this terminal shows
+ * Signs a paired server's bot in to an app Orca signs in to: the server runs it, this terminal shows
  * the page, and the address the browser lands on is pasted back here.
  */
 export async function runRemoteBotToolSignIn(
@@ -166,9 +166,9 @@ export async function runRemoteBotToolSignIn(
   await assertHostCapability(
     ctx,
     BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
-    `Update OrcaVIP on ${host} to sign in to apps.`
+    `Update Orca on ${host} to sign in to apps.`
   )
-  const started = await ctx.client.call<BotToolSignInAttemptView>('bots.tools.signIn.start', {
+  const started = await ctx.client.call('bots.tools.signIn.start', {
     ...target,
     name,
     mode: 'paste'
@@ -209,25 +209,21 @@ export async function runRemoteBotToolSignIn(
   printResult({ ...started, result: { signedIn: name } }, ctx.json, () => `Signed in to ${name}.`)
 }
 
-/** Whether OrcaVIP signs the bot in to the tool itself, as the host lists it. */
+/** Whether Orca signs the bot in to the tool itself, as the host lists it. */
 async function signsInItself(
   ctx: HandlerContext,
   target: { botId?: string },
   name: string
 ): Promise<boolean> {
-  const { result } = await callBots<BotTools>(ctx.client, 'bots.tools.list', target)
+  const { result } = await callBots(ctx.client, 'bots.tools.list', target)
   return 'own' in result && result.own.some((tool) => tool.name === name && tool.signIn)
 }
 
 export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
   'bot tools': async ({ flags, client, json }) => {
     const params = await target({ flags, client })
-    const listed = await callBots<BotTools>(client, 'bots.tools.list', params)
-    const { result: checked } = await callBots<{ problems: Record<string, BotToolProblem> }>(
-      client,
-      'bots.tools.problems',
-      params
-    )
+    const listed = await callBots(client, 'bots.tools.list', params)
+    const { result: checked } = await callBots(client, 'bots.tools.problems', params)
     printResult(
       { ...listed, result: { ...listed.result, problems: checked.problems } },
       json,
@@ -236,7 +232,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
   },
   'bot tools add': async ({ flags, client, json }) => {
     const name = getPresentNonBlankStringFlag(flags, 'name')
-    const result = await callBots<{ tool: BotOwnTool }>(client, 'bots.tools.add', {
+    const result = await callBots(client, 'bots.tools.add', {
       ...(await target({ flags, client })),
       source: getRequiredStringFlag(flags, 'source'),
       ...(name ? { name } : {})
@@ -251,7 +247,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
     const params = await target({ flags, client })
     const name = getRequiredStringFlag(flags, 'name')
     // The host's remove reports any name as removed, so a typo or inherited tool would "succeed".
-    const { result: tools } = await callBots<BotTools>(client, 'bots.tools.list', params)
+    const { result: tools } = await callBots(client, 'bots.tools.list', params)
     if (!tools.own.some((tool) => tool.name === name)) {
       const inherited = tools.inherited.some((tool) => tool.name === name)
       throw new RuntimeClientError(
@@ -261,7 +257,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
           : `This bot has no tool named ${name}. Run \`orca bot tools\` to see its tools.`
       )
     }
-    const result = await callBots<{ removed: string }>(client, 'bots.tools.remove', {
+    const result = await callBots(client, 'bots.tools.remove', {
       ...params,
       name
     })
@@ -294,7 +290,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
       }
     }
     if (finish) {
-      const finished = await callBots<{ finished: string }>(client, 'bots.tools.finishSignIn', {
+      const finished = await callBots(client, 'bots.tools.finishSignIn', {
         ...(await target({ flags, client })),
         name,
         address: finish
@@ -302,14 +298,10 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
       printResult(finished, json, () => `Signed in to ${name}.`)
       return
     }
-    const result = await callBots<{ authorizationUrl: string | null }>(
-      client,
-      'bots.tools.connect',
-      {
-        ...(await target({ flags, client })),
-        name
-      }
-    )
+    const result = await callBots(client, 'bots.tools.connect', {
+      ...(await target({ flags, client })),
+      name
+    })
     printResult(result, json, ({ authorizationUrl }) =>
       authorizationUrl
         ? `Ask your owner to open this page and sign in to ${name}:\n${authorizationUrl}\nIf their browser then shows a page that can't load, finish with \`orca bot tools connect ${name} --finish <that address>\`.`

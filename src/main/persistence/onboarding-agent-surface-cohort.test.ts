@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import { getDefaultWorkspaceSession } from '../../shared/orca-profiles/constants'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import { profileStateDatabaseFile } from '#shared/orca-profiles/profile-state-storage-paths'
 import type { Store } from './loading-store/store'
 import { initDataPath } from './loading-store/user-data-path'
 import {
@@ -83,7 +83,7 @@ async function close(store: Store): Promise<void> {
 
 it('reserves a new Home without adopting existing files or reseeding on restart', async () => {
   const options = { ...profile(), initializeHomeWorkspace: true }
-  const projects = join(dirname(options.dataFile), 'orcavip', 'projects')
+  const projects = join(dirname(options.dataFile), 'orca', 'projects')
   mkdirSync(join(projects, 'Home'), { recursive: true })
   writeFileSync(join(projects, 'Home', 'private.txt'), 'existing')
   const fresh = await start(options)
@@ -127,6 +127,6 @@ it('preserves the original home folder and active workspace through migration an
     expect(store.getSettings().workspaceDir).toBe(join(home, 'custom'))
     await close(store)
   }
-  expect(existsSync(join(home, 'orcavip'))).toBe(false)
-  expect(existsSync(join(home, 'OrcaVIP Home'))).toBe(false)
+  expect(existsSync(join(home, 'orca'))).toBe(false)
+  expect(existsSync(join(home, 'Orca Home'))).toBe(false)
 })

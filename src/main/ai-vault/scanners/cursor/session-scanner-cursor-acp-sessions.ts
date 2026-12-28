@@ -1,10 +1,7 @@
 import { basename, dirname, join } from 'node:path'
-import type {
-  AiVaultScanIssue,
-  AiVaultSession
-} from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import type { AiVaultScanIssue, AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { wslGatedStat } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import {
   cursorAcpSessionMetaPath,
@@ -36,7 +33,7 @@ const NATIVE_STAT_CONCURRENCY = 8
 // WSL stats cross the 9P bridge through shared gate slots.
 const WSL_STAT_CONCURRENCY = 4
 
-/** Only sessions an OrcaVIP chat owns, by path: no directory walk. */
+/** Only sessions an Orca chat owns, by path: no directory walk. */
 export function cursorAcpDiscoveries(
   options: AiVaultScanOptions,
   wslHomeDirs: readonly string[],

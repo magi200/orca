@@ -40,6 +40,7 @@ type StructuredMailBatchContext = {
   senderSnapshot: SenderSnapshotResolver
   sessionId?: string
   itemOwner?: BotItemOwner | null
+  statusRule?: string
   conversationPlace?: (from: AgentMessageSource) => ChatMailPlace | null
   provenanceCache?: StructuredMailProvenanceCache
   /** `size`: the members fit no one card; `place`: their answers land in different places. */
@@ -97,7 +98,7 @@ export function structuredMailBatchMessage(
     return null
   }
   const { from } = batchSource
-  let text = `[OrcaVIP: ${members.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
+  let text = `[Orca: ${members.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
   const contents = members.map(({ message, followUp, reportItem }) => {
     const formatted = formatMessageBannerWithContent(message, {
       cliCommand: input.cliCommand,

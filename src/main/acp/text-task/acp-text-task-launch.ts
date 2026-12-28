@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, realpath, rm, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { acpLaunchSpecForAccount } from '../launch/acp-launch-command'
 import { prepareAcpLaunch } from '../launch/acp-structured-launch-preparation'
@@ -23,7 +23,7 @@ async function resolveAcpLaunchInvocation(
   return resolution.resolveAcpLaunchInvocation(spec, accountHome, deps)
 }
 
-/** Under OrcaVIP's data folder: per-agent run homes for `AcpLaunchSpec.textTaskHome`. */
+/** Under Orca's data folder: per-agent run homes for `AcpLaunchSpec.textTaskHome`. */
 const TEXT_TASK_HOMES_FOLDER = 'acp-text-task-homes'
 
 const homesRoot = (dataDirectory: string, agent: string): string =>
@@ -130,10 +130,10 @@ export async function acpTextTaskLaunch(
     return null
   }
   await mkdir(homesRoot(deps.dataDirectory, spec.agent), { recursive: true, mode: 0o700 })
-  // A home made through a link would hold the login copy outside OrcaVIP's data folder.
+  // A home made through a link would hold the login copy outside Orca's data folder.
   const root = await realHomesRoot(deps.dataDirectory, spec.agent)
   if (!root) {
-    throw new Error("The text task homes folder isn't a plain folder in OrcaVIP's data folder")
+    throw new Error("The text task homes folder isn't a plain folder in Orca's data folder")
   }
   await sweepRoot(deps.dataDirectory, spec.agent)
   const home = join(root, `run-${randomUUID()}`)

@@ -32,7 +32,7 @@ import {
   remoteInstallDirName,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   readWslGuestIdentity,
@@ -225,7 +225,7 @@ export async function adoptUnrecordedWslOrcad(
     },
     () => {
       throw new WslOrcadUnrecordedInstanceError(
-        'Another OrcaVIP is changing this distro’s server, so an unrecorded orcad cannot be adopted now.'
+        'Another Orca is changing this distro’s server, so an unrecorded orcad cannot be adopted now.'
       )
     }
   )

@@ -13,9 +13,10 @@ import {
 } from '@/lib/remote-pairing/remote-pairing-copy'
 import type { ParseHostAccessLinkResult } from '../../../../../../shared/remote-runtime/pairing/remote-pairing-address'
 import {
-  applyParsedSshHostInput,
-  type EditingTarget
-} from '../../../ssh-host-form/ssh-target-draft'
+  applySshHostInput,
+  shouldRevealPastedJumpHost
+} from '../../../ssh-host-form/pasted-ssh-command'
+import type { EditingTarget } from '../../../ssh-host-form/ssh-target-draft'
 import { SshHostAdvancedFields } from '../../../ssh-host-form/SshHostAdvancedFields'
 
 export function SshHostFields({
@@ -87,7 +88,12 @@ export function SshHostFields({
           value={form.host}
           disabled={disabled}
           autoFocus
-          onBlur={() => onFormChange(applyParsedSshHostInput)}
+          onBlur={(event) => {
+            onFormChange(applySshHostInput)
+            if (shouldRevealPastedJumpHost(form, event.relatedTarget)) {
+              setAdvancedOpen(true)
+            }
+          }}
           onChange={(event) => onFormChange((draft) => ({ ...draft, host: event.target.value }))}
           placeholder={t(
             'auto.components.sidebar.AddRemoteHostDialog.sshHostPlaceholder',
@@ -150,7 +156,7 @@ export function SshHostFields({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.sidebar.AddRemoteHostDialog.identityFileFromConfigHint',
-              'Left empty on purpose: OrcaVIP uses every key ~/.ssh/config resolves for {{value0}}. Type a path to use just that key.',
+              'Left empty on purpose: Orca uses every key ~/.ssh/config resolves for {{value0}}. Type a path to use just that key.',
               { value0: configIdentityAlias }
             )}
           </p>
@@ -227,7 +233,7 @@ export function RemoteServerFields({
     >
       <div className="space-y-1.5">
         <Label htmlFor="add-server-name">
-          {t('auto.components.sidebar.AddRemoteHostDialog.nameInOrca', 'Name in OrcaVIP')}
+          {t('auto.components.sidebar.AddRemoteHostDialog.nameInOrca', 'Name in Orca')}
         </Label>
         <Input
           id="add-server-name"
@@ -263,7 +269,7 @@ export function RemoteServerFields({
         <p id="add-server-pairing-code-help" className="text-xs text-muted-foreground">
           {t(
             'auto.components.sidebar.AddRemoteHostDialog.pairingHelpShareComputer',
-            'Create this under Settings → Remote OrcaVIP Servers → Share this computer on the other computer.'
+            'Create this under Settings → Remote Orca Servers → Share this computer on the other computer.'
           )}
         </p>
         {inputError ? (

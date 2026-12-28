@@ -9,7 +9,7 @@ import {
   appImageCacheDigest,
   appImageNamespaceKey,
   resolveAppImageCacheKey
-} from '../../../shared/desktop-distribution/appimage/appimage-cache-identity'
+} from '#shared/desktop-distribution/appimage/appimage-cache-identity'
 import {
   APPIMAGE_EXTRACTION_TIMEOUT_MS,
   getAppImageActiveExtractionPath,
@@ -43,7 +43,7 @@ export {
   type AppImageExtractRunner
 }
 
-const CACHE_DIR_SEGMENTS = ['orcavip', 'appimage'] as const
+const CACHE_DIR_SEGMENTS = ['orca', 'appimage'] as const
 const EXTRACT_OUTPUT_DIR = 'squashfs-root'
 const MAX_GENERATION_ATTEMPTS = 2
 const EXTRACTION_STAGING_PREFIX = '.extract-'

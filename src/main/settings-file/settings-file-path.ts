@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/orca-profiles/orca-profiles'
-import { SETTINGS_FILE_NAME } from '../../shared/settings/settings-file/settings-file-types'
+import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '#shared/orca-profiles/orca-profiles'
+import { SETTINGS_FILE_NAME } from '#shared/settings/settings-file/settings-file-types'
 import { getOrcaProfileDirectory } from '../orca-profiles/profile-storage-paths'
 
 function defaultUserDataPath(home: string): string | null {
@@ -15,9 +15,9 @@ function defaultUserDataPath(home: string): string | null {
 }
 
 /**
- * The installed app uses ~/.orcavip/settings.json, beside keybindings.json. Dev builds and custom data
+ * The installed app uses ~/.orca/settings.json, beside keybindings.json. Dev builds and custom data
  * folders keep their own file, so running one never edits the user's settings. So does each extra
- * OrcaVIP profile, whose settings are separate from the default profile's.
+ * Orca profile, whose settings are separate from the default profile's.
  */
 export function resolveSettingsFilePath(
   userDataPath: string,
@@ -31,6 +31,6 @@ export function resolveSettingsFilePath(
   const comparable = (path: string): string =>
     process.platform === 'linux' ? resolve(path) : resolve(path).toLowerCase()
   return installed !== null && comparable(installed) === comparable(userDataPath)
-    ? join(home, '.orcavip', SETTINGS_FILE_NAME)
+    ? join(home, '.orca', SETTINGS_FILE_NAME)
     : join(userDataPath, SETTINGS_FILE_NAME)
 }

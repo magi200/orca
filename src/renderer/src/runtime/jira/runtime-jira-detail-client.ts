@@ -16,6 +16,7 @@ import {
   runtimeEnvironmentSupportsCapability
 } from '../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
+import { callRememberedRuntimeWrite } from '../rpc/calls/remembered-runtime-write'
 import { JIRA_AGENT_ACCESS_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-agent-capability'
 import { JIRA_TRANSITION_FIELDS_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-detail-capabilities'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
@@ -85,7 +86,7 @@ export async function jiraUpdateIssueForTarget(
       JIRA_TRANSITION_FIELDS_RUNTIME_CAPABILITY,
       translate(
         'auto.runtime.jira.transitionFieldsNeedsUpdate',
-        'Update the remote OrcaVIP server to submit required transition fields, or complete the transition in Jira.'
+        'Update the remote Orca server to submit required transition fields, or complete the transition in Jira.'
       )
     )
   }
@@ -114,7 +115,7 @@ export async function jiraAddIssueCommentForTarget(
 ): Promise<JiraCommentResult> {
   const args = { key, body, siteId: siteId ?? undefined }
   return target.kind === 'environment'
-    ? callRuntimeRpc(target, 'jira.addIssueComment', args, {
+    ? callRememberedRuntimeWrite<JiraCommentResult>(target, 'jira.addIssueComment', args, {
         timeoutMs: 30_000
       })
     : window.api.jira.addIssueComment(args)

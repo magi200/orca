@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import type * as NodeOs from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { createCodexRuntimeHomeLaunchPreparation } from '../../configuration/homes/codex-runtime-home-launch-preparation'
 import * as codexConfigMirror from '../../configuration/settings/codex-config-mirror'
 import { prepareCodexPinnedLaunchHome } from '../../history/resume/codex-pinned-launch-home-preparation'
@@ -82,7 +82,7 @@ describe('codex hooks-off launch preparation copy counts', () => {
     mockedHome.current = testHome
     vi.stubEnv('CLAUDE_CONFIG_DIR', join(testHome, '.claude'))
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
   })
 

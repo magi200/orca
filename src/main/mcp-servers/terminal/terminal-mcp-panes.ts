@@ -1,10 +1,10 @@
 // What each agent terminal got from the host's MCP server list, by PTY, kept on disk so a terminal
-// that outlives an OrcaVIP restart (its relay token died with the old run) still counts as out of date.
+// that outlives an Orca restart (its relay token died with the old run) still counts as out of date.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { listRegisteredPtys } from '../../memory/pty-registry'
 import { writePluginFileAtomically } from '../../plugins/installation/plugin-atomic-file-write'
 import type { TerminalMcpPaneLaunch } from './terminal-mcp-launch'

@@ -9,7 +9,6 @@ import {
   WSL_GUEST_RUN_SCRIPT_PROBE_NAME
 } from '../../wsl/execution/wsl-guest-runtime-exec'
 
-import type { GuestHelperLaunch } from '../../wsl/guest-program/guest-program-launch'
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
 import {
   MAX_STARTUP_BUFFER_BYTES,
@@ -50,12 +49,12 @@ export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
   return null
 }
 
-// Versioned directories keep parallel OrcaVIP builds from overwriting each other.
+// Versioned directories keep parallel Orca builds from overwriting each other.
 function guestRelayDirExpr(version: string): string {
   return `$HOME/${WSL_HOOK_RELAY_DIR}/${version}`
 }
 
-/** Prefer OrcaVIP's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
+/** Prefer Orca's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   return [
@@ -96,21 +95,18 @@ export function buildGuestInstallScript(bundleJs: Buffer, version: string): stri
 export function spawnWslRelayProcess(
   distro: string,
   env: NodeJS.ProcessEnv,
-  version: string,
-  helper?: GuestHelperLaunch | null
+  version: string
 ): ChildProcessWithoutNullStreams {
   // --exec bypasses login-shell rewriting and passes $HOME verbatim for guest-side expansion.
   const command = `exec sh "${guestRelayDirExpr(version)}/launch.sh"`
-  const child = spawnProcess({
+  return spawnProcess({
     program: resolveWslExecutablePath(),
-    args: buildWslExecArgs(distro, ['sh', '-c', helper?.command(command) ?? command]),
+    args: buildWslExecArgs(distro, ['sh', '-c', command]),
     env,
     stdio: 'pipe',
     // Use a stable Windows cwd so deleting the current worktree cannot break later relay launches.
     cwd: resolveWslInteropSpawnCwd()
   })
-  helper?.watch(child)
-  return child
 }
 
 export async function runWslInstallProcess(
@@ -141,8 +137,6 @@ export type WslRelayLaunchIo = {
   runInstall: typeof runWslInstallProcess
   readBundle: (jsPath: string) => Buffer
   transientRetryDelayMs: number
-  /** Null, without a wait, unless this install runs its helpers on Bun. */
-  startGuestHelper?: (distro: string) => Promise<GuestHelperLaunch> | null
 }
 
 /** Reinstall once on startup failure, retry transient WSL failures, and report missing Node separately. */
@@ -163,8 +157,6 @@ export async function launchWslRelayWithInstall(options: {
   const { distro, env, bundleJsPath, version, io } = options
   let installTried = false
   let transientRetries = 0
-  const pendingHelper = io.startGuestHelper?.(distro)
-  const helper = pendingHelper ? await pendingHelper : null
   const stopped = async (): Promise<boolean> => {
     const blocked = await options.isBlocked()
     // The running list can take seconds; the relay may be torn down meanwhile.
@@ -181,11 +173,10 @@ export async function launchWslRelayWithInstall(options: {
     if (options.isDisposed()) {
       return
     }
-    const child = io.spawnRelay(distro, env, version, helper)
+    const child = io.spawnRelay(distro, env, version)
     options.onChild(child)
     try {
       const transport = await io.waitForSentinel(child)
-      helper?.ready()
       await options.connect(transport, child)
       return
     } catch (err) {
@@ -197,14 +188,7 @@ export async function launchWslRelayWithInstall(options: {
       if (!failure) {
         throw err
       }
-      if (helper?.fellBack(failure.code)) {
-        if (await stopped()) {
-          return
-        }
-        continue
-      }
       if (failure.code === WSL_HOOK_RELAY_NO_NODE_EXIT_CODE) {
-        helper?.noNode()
         options.onNoNode()
         return
       }
@@ -257,15 +241,15 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCAVIP_AGENT_HOOK_PORT: coords.ORCAVIP_AGENT_HOOK_PORT,
-    ORCAVIP_AGENT_HOOK_TOKEN: coords.ORCAVIP_AGENT_HOOK_TOKEN,
-    ORCAVIP_AGENT_HOOK_ENV: coords.ORCAVIP_AGENT_HOOK_ENV,
-    ORCAVIP_AGENT_HOOK_VERSION: coords.ORCAVIP_AGENT_HOOK_VERSION,
+    ORCA_AGENT_HOOK_PORT: coords.ORCA_AGENT_HOOK_PORT,
+    ORCA_AGENT_HOOK_TOKEN: coords.ORCA_AGENT_HOOK_TOKEN,
+    ORCA_AGENT_HOOK_ENV: coords.ORCA_AGENT_HOOK_ENV,
+    ORCA_AGENT_HOOK_VERSION: coords.ORCA_AGENT_HOOK_VERSION,
     [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
-  delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
+  delete env.ORCA_AGENT_HOOK_ENDPOINT
   addOrcaWslInteropEnv(env as Record<string, string>)
   return env
 }

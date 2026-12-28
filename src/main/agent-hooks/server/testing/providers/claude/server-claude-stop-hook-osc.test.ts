@@ -176,7 +176,7 @@ it('follows a held Stop to the key its pane moved to', async () => {
   })
 })
 
-it('saves the held turn with its reply when OrcaVIP quits', async () => {
+it('saves the held turn with its reply when Orca quits', async () => {
   osc('working')
   await stop()
   const statusPath = server.lastStatusPath!
@@ -216,6 +216,71 @@ it('holds a Stop relayed from a remote host the same way', () => {
     connectionId: 'ssh-1',
     lastAssistantMessage: REPLY
   })
+})
+
+const holdSessionTurn = async (session = { session_id: 'session-1' }) => {
+  await hook('UserPromptSubmit', { prompt: 'lead work', ...session })
+  osc('working')
+  await stop(session)
+  published = []
+}
+
+it('keeps a dismissed Claude turn from reappearing across timeout, OSC, prompt, and quit', async () => {
+  const session = { session_id: 'session-1' }
+  await holdSessionTurn(session)
+  server.dropStatusEntry(PANE)
+  vi.advanceTimersByTime(30 * 60_000)
+  server.ingestProgramStatusFacet({ paneKey: PANE, facet: null })
+  expect(published).toEqual([])
+  expect(server.getPublicStatusSnapshotForPane(PANE)).toEqual([])
+  expect(row()).toMatchObject({ providerSessionOnly: true })
+
+  await holdSessionTurn(session)
+  server.dropStatusEntry(PANE)
+  osc('blocked:kind=permission')
+  server.ingestProgramStatusFacet({ paneKey: PANE, facet: null })
+  expect(row().state).toBe('waiting')
+  expect(row().lastAssistantMessage).toBeUndefined()
+
+  await holdSessionTurn(session)
+  server.dropStatusEntry(PANE)
+  await hook('UserPromptSubmit', { prompt: 'next', ...session })
+  expect(published).toEqual(['working:'])
+  expect(row()).toMatchObject({ state: 'working', prompt: 'next' })
+
+  await holdSessionTurn(session)
+  server.dropStatusEntry(PANE)
+  const statusPath = server.lastStatusPath!
+  server.stop()
+  expect(JSON.parse(readSavedStatus(statusPath)).entries[PANE]).toMatchObject({
+    providerSessionOnly: true
+  })
+})
+
+it('forgets a held Stop on launch resume replacement and lands a post-dismiss Stop', async () => {
+  const session = { session_id: 'session-1' }
+  await holdSessionTurn(session)
+  vi.advanceTimersByTime(10)
+  server.recordLaunchResumeIdentity({
+    paneKey: PANE,
+    worktreeId: 'wt-1',
+    agentType: 'claude',
+    providerSession: { key: 'session_id', id: 'session-2' },
+    launchedAt: Date.now()
+  })
+  osc('blocked:kind=permission')
+  server.ingestProgramStatusFacet({ paneKey: PANE, facet: null })
+  expect(row()).toMatchObject({ state: 'waiting', providerSession: { id: 'session-2' } })
+  expect(row().lastAssistantMessage).toBeUndefined()
+
+  await hook('UserPromptSubmit', { prompt: 'post-dismiss', ...session })
+  osc('working')
+  server.dropStatusEntry(PANE)
+  published = []
+  await stop(session)
+  expect(row()).toMatchObject({ state: 'done', lastAssistantMessage: REPLY })
+  expect(row().providerSessionOnly).toBeUndefined()
+  expect(published).toEqual([`done:${REPLY}`])
 })
 
 it('marks a background shell as watched only while this server reads for its end', async () => {

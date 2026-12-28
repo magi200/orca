@@ -1,16 +1,16 @@
 // Tidy-up as operations: the run sees MEMORY.md as numbered, hashed lines and replies with what to do
-// to them, which OrcaVIP checks one by one against that snapshot. A bad op is skipped, never the run.
+// to them, which Orca checks one by one against that snapshot. A bad op is skipped, never the run.
 import { createHash } from 'node:crypto'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   type BotMemoryFact,
   type BotMemoryLine,
   botMemoryLineKey,
   parseBotMemoryFacts
-} from '../../../shared/bot-memory-lines'
-import { isProtectedBotMemoryLine } from '../../../shared/bot-memory-line-kinds'
-import { redactSecretLike } from '../../../shared/crash-reporting/crash-report-redaction'
+} from '#shared/bot-memory-lines'
+import { isProtectedBotMemoryLine } from '#shared/bot-memory-line-kinds'
+import { redactSecretLike } from '#shared/crash-reporting/crash-report-redaction'
 import { TIDY_UP_ARCHIVE } from './bot-memory-tidy-up'
 import { TIDY_UP_TOPIC_NAME, type TidyUpPlan } from './bot-memory-tidy-up-draft'
 
@@ -171,7 +171,7 @@ export function checkTidyUpOps(
     if (op.op === 'demote') {
       const topic = op.topic.trim()
       if (topic === TIDY_UP_ARCHIVE || !TIDY_UP_TOPIC_NAME.test(topic)) {
-        return 'names a topic OrcaVIP can\u2019t write'
+        return 'names a topic Orca can\u2019t write'
       }
       let lines: MemorySnapshotLine[]
       if (op.range) {
@@ -245,7 +245,7 @@ export function checkTidyUpOps(
   }
   ops.forEach((raw, index) => {
     const parsed = OpSchema.safeParse(raw)
-    const why = parsed.success ? apply(parsed.data) : 'is not an op OrcaVIP knows'
+    const why = parsed.success ? apply(parsed.data) : 'is not an op Orca knows'
     if (why) {
       const name = parsed.success ? parsed.data.op : 'op'
       skipped.push(`${name} ${index + 1}: ${why}`)

@@ -1,6 +1,6 @@
-import { parseAgentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import { parseAgentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-types'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { JournalReducerState } from './journal-reducer'
 import type { JournalRow } from '../durable-rows/journal-row-schema'
 
@@ -28,7 +28,7 @@ export function isJournalProviderActivity(
     return false
   }
   const identity = parseAgentJournalItemKey(itemId)
-  // Codex detail rows use OrcaVIP IDs; fallback rows already identify their provider.
+  // Codex detail rows use Orca IDs; fallback rows already identify their provider.
   if (
     !identity ||
     (identity.provider === 'orca' &&

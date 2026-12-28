@@ -75,7 +75,7 @@ export async function parseOpenCodeUsageDatabase(
   const db = new Database(dbPath, { readonly: true, fileMustExist: true })
   try {
     db.pragma('query_only = ON')
-    const events: OpenCodeUsageAttributedEvent[] = []
+    const usage = openCodeUsageAggregation.createAccumulator()
     const claimedBySessionId = new Map<string, boolean>()
     let hasDeferredClaims = false
     for (const row of selectUsageRows(db)) {
@@ -95,12 +95,12 @@ export async function parseOpenCodeUsageDatabase(
       }
       const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
       if (attributed) {
-        events.push(attributed)
+        usage.add(attributed)
       }
     }
     return {
       ...processedDatabase,
-      ...openCodeUsageAggregation.aggregate(events),
+      ...usage.finalize(),
       ownedSessionIds: [...claimedBySessionId.entries()]
         .filter(([, owned]) => owned)
         .map(([sessionId]) => sessionId),
@@ -115,7 +115,7 @@ export async function scanOpenCodeUsageDatabases(
   worktrees: OpenCodeUsageWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned?: (count: number) => void,
-  /** OrcaVIP-managed accounts relocate XDG_DATA_HOME, so the default lookup misses their stores. */
+  /** Orca-managed accounts relocate XDG_DATA_HOME, so the default lookup misses their stores. */
   accountDataDirs: readonly string[] = []
 ): Promise<{
   processedDatabases: OpenCodeUsagePersistedDatabase[]

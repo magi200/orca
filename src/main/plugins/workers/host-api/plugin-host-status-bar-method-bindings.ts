@@ -1,5 +1,5 @@
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
-import type { PluginStatusBarItemPatch } from '../../../../shared/plugins/contributions/plugin-status-bar-item-contribution'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
+import type { PluginStatusBarItemPatch } from '#shared/plugins/contributions/plugin-status-bar-item-contribution'
 import { bind, type BoundPluginHostMethod } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
 
@@ -15,7 +15,7 @@ export const PLUGIN_STATUS_BAR_HANDLERS = {
     api['statusBar.update'],
     async ({ id, ...patch }, { pluginId, services }) => {
       if (!services.statusBar) {
-        throw new PluginHostCallError('unavailable', 'this OrcaVIP has no status bar')
+        throw new PluginHostCallError('unavailable', 'this Orca has no status bar')
       }
       if (!services.statusBar.update(pluginId, id, patch)) {
         throw new PluginHostCallError(

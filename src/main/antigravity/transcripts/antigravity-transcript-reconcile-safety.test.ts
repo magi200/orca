@@ -1,9 +1,9 @@
 import { afterEach, expect, it } from 'vitest'
-import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import { parseAntigravitySessionContent } from '../../ai-vault/scanners/antigravity/session-scanner-antigravity-parser'
 import {
   cleanupAntigravityReconcileHarnesses,
@@ -63,7 +63,7 @@ function summarizeConversation(items: readonly AgentJournalRenderItem[]) {
   })
 }
 
-it('folds OrcaVIP background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
+it('folds Orca background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
   const sessionId = 'session-sta-23485-wakeup-fold'
   const harness = await setupHarness(sessionId)
 

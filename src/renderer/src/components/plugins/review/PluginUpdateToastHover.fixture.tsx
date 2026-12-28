@@ -62,7 +62,7 @@ function hoverSetup(): void {
     manifest('2.1.0', [['.excalidraw', '.excalidraw.json']])
   window.api.plugins.previewMarketplaceUpdate = async () => ({
     marketplaceSourceId: 'official',
-    marketplaceName: 'OrcaVIP Plugins',
+    marketplaceName: 'Orca Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey: installed.pluginKey,

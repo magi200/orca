@@ -1,9 +1,9 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { composeWorktreeId } from '../../../../shared/worktree/id'
+} from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { composeWorktreeId } from '#shared/worktree/id'
 import {
   isCurrentWorktreeCatalogObservation,
   type peekWorktreeCatalog
@@ -17,7 +17,7 @@ import {
 import { createLocalAdminFingerprintVerifier } from './repo-worktree-admin-fingerprint'
 import { runtimePathsEqual } from './runtime-worktree-path-identity'
 
-/** `git worktree add` outside OrcaVIP invalidates nothing, so reusable rows can miss a real checkout.
+/** `git worktree add` outside Orca invalidates nothing, so reusable rows can miss a real checkout.
  * Marks such rows outdated and returns the local worktree id to read again; null when the miss stands. */
 export async function outdateRowsMissingCheckout(args: {
   selector: string
@@ -31,7 +31,7 @@ export async function outdateRowsMissingCheckout(args: {
     return null
   }
   const repo = await findLocalCheckoutOwner(checkout, args.repos)
-  // Listings hide a checkout OrcaVIP is still creating, however fresh the rows are.
+  // Listings hide a checkout Orca is still creating, however fresh the rows are.
   if (!repo || withoutInFlightWorktreeCreates(repo.id, [checkout]).length === 0) {
     return null
   }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { resetOpenSshDefaultShellCacheForTests } from '../../../shared/shell/launch/openssh-default-shell'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
+import { resetOpenSshDefaultShellCacheForTests } from '#shared/shell/launch/openssh-default-shell'
 import { WINDOWS_REG_SZ } from '../../windows/windows-native-registry'
 import type * as WindowsNativeRegistry from '../../windows/windows-native-registry'
 import { resolveManagedSshHostLoginShell } from './managed-ssh-host-login-shell'
@@ -21,7 +21,7 @@ vi.mock('../../windows/windows-native-registry', async (importOriginal) => {
 vi.mock('@orca/process-host', () => ({ runProcessSync }))
 
 const originalPlatform = process.platform
-const managedEnv = { [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: 'C:\\Users\\test\\.orcavip\\server' }
+const managedEnv = { [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: 'C:\\Users\\test\\.orca\\server' }
 
 // Real CP936 (GBK) bytes emitted by reg.exe for "测试": 0xb2 0xe2 0xca 0xd4.
 const CP936_TEST_SHELL_BYTES = Buffer.concat([

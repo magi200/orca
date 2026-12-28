@@ -8,18 +8,18 @@ import {
   isShebangLine,
   parseSetupScriptShebang,
   stripLeadingShebangLine
-} from '../../shared/workspace-setup/setup-script-shebang'
-import { WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE } from '../../shared/agent-launch/startup/setup-runner-command'
+} from '#shared/workspace-setup/setup-script-shebang'
+import { WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE } from '#shared/agent-launch/startup/setup-runner-command'
 
 // Only generated multi-repo batches scope a plain exit to the current repo's subroutine.
 export const WINDOWS_SETUP_CHAIN_LABEL = ':orca_setup_chain'
 
 // Reject POSIX scripts before cmd can leave setup half-applied.
 const WINDOWS_RUNNER_SHEBANG_REFUSAL = [
-  'echo OrcaVIP setup: at least one script starts with a "#!" interpreter line and needs a POSIX shell. 1>&2',
-  'echo OrcaVIP setup: this worktree runs setup through cmd.exe, which cannot execute it. 1>&2',
-  'echo OrcaVIP setup: all linked repositories must use the same setup shell. 1>&2',
-  'echo OrcaVIP setup: select Git Bash and start every script with "#!/usr/bin/env bash", or use cmd syntax throughout. 1>&2',
+  'echo Orca setup: at least one script starts with a "#!" interpreter line and needs a POSIX shell. 1>&2',
+  'echo Orca setup: this worktree runs setup through cmd.exe, which cannot execute it. 1>&2',
+  'echo Orca setup: all linked repositories must use the same setup shell. 1>&2',
+  'echo Orca setup: select Git Bash and start every script with "#!/usr/bin/env bash", or use cmd syntax throughout. 1>&2',
   'exit /b 1',
   ''
 ].join('\r\n')

@@ -140,7 +140,7 @@ import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-wo
 import {
   BACKEND_CONNECTION_CHANGED,
   BACKEND_STALL_REPORT
-} from '../../shared/backend/backend-service-contract'
+} from '#shared/backend/backend-service-contract'
 import type { WebContents } from 'electron'
 
 const emptyStore: UsageWorktreeSource = {
@@ -342,7 +342,7 @@ describe('BackendSupervisor runtime role state machine', () => {
     await vi.advanceTimersByTimeAsync(60_000)
     expect(state.children).toHaveLength(4)
     await expect(supervisor.callRuntimeControl('runtime-call.dispatch', {})).rejects.toThrow(
-      'OrcaVIP backend disconnected'
+      'Orca backend disconnected'
     )
     expect(state.children).toHaveLength(4)
 
@@ -353,7 +353,7 @@ describe('BackendSupervisor runtime role state machine', () => {
     expect(supervisor.getConnectionState().incarnation).toBe('inc-recovered')
     await stopSupervisorWithFakeTimers(supervisor)
     await expect(supervisor.callControl('claudeUsage:getSummary', {})).rejects.toThrow(
-      'OrcaVIP is shutting down.'
+      'Orca is shutting down.'
     )
   })
 

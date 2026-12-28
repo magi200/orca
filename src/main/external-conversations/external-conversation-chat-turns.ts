@@ -219,7 +219,7 @@ export class ChatTurns {
     this.news({ kind: 'prompt', sessionId })
   }
 
-  /** A delivery an already linked chat took joins the turn begun in OrcaVIP it runs, which is the
+  /** A delivery an already linked chat took joins the turn begun in Orca it runs, which is the
    *  conversation's from then. An ended turn is never told again. */
   delivered(paneKey: string, sessionId: string): void {
     const at = this.startedAt.get(paneKey)
@@ -302,7 +302,7 @@ export class ChatTurns {
       }
       // Capture confirmed shown async question ids before readTurn() so a new turn cannot clear them.
       const shownAsyncIds = this.deps.shownAsyncPromptIds?.(paneKey)
-      // A synced OrcaVIP-typed turn the thread didn't hear posts its reply too.
+      // A synced Orca-typed turn the thread didn't hear posts its reply too.
       if (mirrored && !heard) {
         return settle.track(endMirroredTurn(end, mirrored, linked.link, shownAsyncIds))
       }
@@ -312,7 +312,7 @@ export class ChatTurns {
         end.leave.settle()
         return settle.track(endAdoptedTurn(end, this.deps.promptsAudience))
       }
-      // A turn begun in OrcaVIP never reached the conversation, so its end doesn't either.
+      // A turn begun in Orca never reached the conversation, so its end doesn't either.
       if (shared && !told && !heard && !persistedAdopted) {
         end.leave.settle()
         return settle.finish()
@@ -338,7 +338,7 @@ export class ChatTurns {
     }
   }
 
-  /** Signed out or another account: a turn end still being read reaches no one. */
+  /** The seam is gone: a turn end still being read reaches no one. */
   reset(): void {
     this.generation += 1
     this.dates.clear()

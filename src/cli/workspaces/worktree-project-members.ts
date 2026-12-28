@@ -10,6 +10,7 @@ import {
   relativePathInsideRoot
 } from '#shared/file-access/cross-platform-path'
 import type { Project, ProjectHostSetup, ProjectMember } from '#shared/project/project-types'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeRepoList } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import { normalizeTypedName, stripWrappingQuotes } from '#shared/text/typed-name-normalization'
 import { getPresentNonBlankRepeatedStringFlag } from '../arguments/flags'
@@ -137,7 +138,7 @@ async function listProjectsForMemberSelection(client: RuntimeClient): Promise<Pr
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support Multi-Repo Project member selection yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support Multi-Repo Project member selection yet. Update Orca on the server and try again.'
       )
     }
     throw error
@@ -169,7 +170,8 @@ export async function resolveSelectedProjectGitMemberIds(
     )
   }
   const repos = project.members?.some((member) => member.repoId)
-    ? (await client.call<RuntimeRepoList>('repo.list')).result.repos
+    ? (await client.call<Extract<RpcResultByMethod['repo.list'], { repos: unknown }>>('repo.list'))
+        .result.repos
     : []
   return selectProjectGitMemberIds(selectors, project, setup, repos)
 }

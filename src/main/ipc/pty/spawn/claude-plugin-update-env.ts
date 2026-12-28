@@ -1,10 +1,10 @@
-import { getAgentLaunchExecutableName } from '../../../../shared/agent-launch/startup/agent-command-line-intent'
+import { getAgentLaunchExecutableName } from '#shared/agent-launch/startup/agent-command-line-intent'
 import {
   claudeResumeFolderLaunch,
   withClaudeResumeFolderEnv
-} from '../../../../shared/agent-launch/startup/claude-resume-folder'
-import { resolveSetupAgentSequenceLaunchCommand } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
-import type { AgentStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+} from '#shared/agent-launch/startup/claude-resume-folder'
+import { resolveSetupAgentSequenceLaunchCommand } from '#shared/agent-launch/startup/setup-agent-sequencing'
+import type { AgentStartupShell } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   choosesClaudePluginUpdates,
   hostChoosesClaudePluginUpdates
@@ -17,7 +17,7 @@ const COMMAND_SETS_OWN_ENVIRONMENT =
   /\b(?:DISABLE_AUTOUPDATER|DISABLE_UPDATES|CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC|FORCE_AUTOUPDATE_PLUGINS|CLAUDE_CONFIG_DIR)\b|--settings(?:=|\s+)(?!['"]?\{)/i
 
 /**
- * OrcaVIP's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
+ * Orca's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
  * which show no screen. Turn those back on, unless the user or their company chose otherwise.
  */
 export async function keepClaudePluginUpdates(
@@ -29,7 +29,7 @@ export async function keepClaudePluginUpdates(
   projectEnv: Readonly<Record<string, string>>,
   shell: AgentStartupShell
 ): Promise<void> {
-  // The saved launch config holds the user's own variables, never OrcaVIP's updater override.
+  // The saved launch config holds the user's own variables, never Orca's updater override.
   const userEnv = input.args.launchConfig?.agentEnv
   if (
     env?.DISABLE_AUTOUPDATER !== '1' ||

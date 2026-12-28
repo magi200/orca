@@ -1,7 +1,7 @@
 // Removing a bot's tools from the host: the tools file entry goes, and the agent CLI's own
 // sign-in for it is signed out unless another bot on the same account still uses it.
 import { access, rm } from 'node:fs/promises'
-import type { BotToolServer } from '../../../shared/bot-tools'
+import type { BotToolServer } from '#shared/bot-tools'
 import { assertBotHomePresent } from '../workspaces/bot-home'
 import { claudeUnmirrorArgs } from './bot-tools-claude'
 import { changeBotToolServers, readBotToolServers } from './bot-tools-file'
@@ -26,8 +26,8 @@ async function signInShared(cli: BotToolsCli, server: BotToolServer | undefined)
 }
 
 async function signOut(home: BotToolsHome, name: string, server: BotToolServer | undefined) {
-  // Relayed (saved values or OrcaVIP's own sign-in): the CLI never signed in; removal revokes OrcaVIP's.
-  // Another agent has no CLI OrcaVIP signed it in through.
+  // Relayed (saved values or Orca's own sign-in): the CLI never signed in; removal revokes Orca's.
+  // Another agent has no CLI Orca signed it in through.
   if ((server && 'url' in server && server.credential) || !hasBotToolsCli(home)) {
     return
   }

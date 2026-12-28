@@ -3,8 +3,8 @@ import { startBrowserExtensionsForSettings } from '../profile-sessions/browser-e
 import { randomUUID } from 'node:crypto'
 import { rename, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve } from 'node:path'
-import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
-import { BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE } from '../../../../shared/browser/extensions/browser-extension-worker-api'
+import type { InstalledBrowserExtension } from '#shared/browser/extensions/browser-extension-types'
+import { BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE } from '#shared/browser/extensions/browser-extension-worker-api'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import {
   readBrowserExtensionArchive,
@@ -21,7 +21,7 @@ import {
   type BrowserExtensionManifestSummary
 } from './browser-extension-manifest'
 import { summarizeManifestPermissions } from '../permissions/browser-extension-permission-summary'
-import type { BrowserExtensionAccessLists as BrowserExtensionPermissionSummary } from '../../../../shared/browser/extensions/browser-extension-permission-warnings'
+import type { BrowserExtensionAccessLists as BrowserExtensionPermissionSummary } from '#shared/browser/extensions/browser-extension-permission-warnings'
 import {
   forgetHeldBrowserExtensionUpdate,
   getHeldBrowserExtensionUpdate
@@ -92,11 +92,11 @@ export async function stageWebStoreExtension(crx: VerifiedCrx): Promise<StagedWe
       entries.filter((entry) => entry !== manifestEntry),
       directory
     )
-    // Why here: once OrcaVIP's own files are written, a package file at their paths can't be told apart.
+    // Why here: once Orca's own files are written, a package file at their paths can't be told apart.
     await refuseOrcaFileCollisions(directory, manifest)
     const manifestText = JSON.stringify(manifest, null, 2)
     await writeFile(join(directory, 'manifest.json'), manifestText)
-    // Why written here: the manifest OrcaVIP later loads is always the one this prompt shows.
+    // Why written here: the manifest Orca later loads is always the one this prompt shows.
     await writeFile(join(directory, BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE), manifestText)
     return {
       extensionId: crx.extensionId,

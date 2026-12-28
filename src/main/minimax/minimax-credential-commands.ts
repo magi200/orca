@@ -22,7 +22,7 @@ import { clearMiniMaxSessionCookieJar } from '../rate-limits/providers/minimax/m
 import { refreshAfterCredentialChange } from '../rate-limits/service/credential-change-rate-limit-refresh'
 import { getMainHttpClient } from '../network/http-client'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
-import type { MiniMaxCredentialsStatus } from '../../shared/agent-accounts/usage-credentials/minimax-credentials-status'
+import type { MiniMaxCredentialsStatus } from '#shared/agent-accounts/usage-credentials/minimax-credentials-status'
 
 type UsageRefresher = Pick<RateLimitService, 'refresh' | 'invalidateMiniMaxCredentialState'>
 
@@ -85,7 +85,7 @@ export async function saveMiniMaxSessionCookieCredential(
   // Cookie acquisition requires a desktop browser session; refuse unusable credentials elsewhere.
   if (getMainHttpClient().partitionSession === undefined) {
     throw new Error(
-      'MiniMax session cookies need the OrcaVIP desktop app on this computer. Save an API key instead.'
+      'MiniMax session cookies need the Orca desktop app on this computer. Save an API key instead.'
     )
   }
   await saveMiniMaxSessionCookie(cookie)

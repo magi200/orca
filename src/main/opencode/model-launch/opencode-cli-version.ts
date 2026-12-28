@@ -3,12 +3,12 @@ import path from 'node:path'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
-} from '../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+} from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { runProcess } from '@orca/process-host'
 import {
   getOpenCodeCliCapabilities,
   type OpenCodeCliCapabilities
-} from '../../../shared/agent-launch/startup/opencode-cli-version'
+} from '#shared/agent-launch/startup/opencode-cli-version'
 
 export type OpenCodeCliVersionProbe = {
   executablePath: string
@@ -29,7 +29,7 @@ const probes = new Map<string, CachedProbe>()
 const CACHE_TTL_MS = 60_000
 const MAX_CACHED_PROBES = 128
 const PANE_IDENTITY_ENV_KEYS = new Set([
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_TERMINAL_HANDLE',

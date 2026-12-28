@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { BotRequestAsker } from '../../../shared/bots/access/bot-acts-for'
-import type { BotAccountShare } from '../../../shared/bots/sharing/bot-team-shares'
+import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
+import type { BotAccountShare } from '#shared/bots/sharing/bot-team-shares'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { botHomeOfChat } from '../access/bot-conversation-acts-for'
 import { makeTestBot } from '../core/bot.test-fixture'
 
-// OrcaVIP session ids, so a /clear chain resolves to its root.
+// Orca session ids, so a /clear chain resolves to its root.
 const ALICE_SIDE = '00000000-0000-4000-8000-0000000000a1'
 const ALICE_SIDE_CLEARED = '00000000-0000-4000-8000-0000000000a2'
 const ALICE_HOME = '00000000-0000-4000-8000-0000000000b1'

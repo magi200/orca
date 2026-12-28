@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
 import { bind, type BoundPluginHostMethod } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
 import { pluginHostEffect as effect, pluginHostRpc as rpc } from './plugin-host-runtime-call'
@@ -30,7 +30,7 @@ export const PLUGIN_PROJECT_VISIBILITY_HANDLERS = {
     if (hidden !== params.hidden) {
       throw new PluginHostCallError(
         'action_failed',
-        "this project's host could not change it; it may need an OrcaVIP update"
+        "this project's host could not change it; it may need an Orca update"
       )
     }
     return { hostId: project.ownerHostId, hidden }

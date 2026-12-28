@@ -2,11 +2,11 @@ import {
   getPreferredPairedRuntimeConnection,
   getOrcadSshDeployment,
   runtimePairingRepairRoute
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-environment-capability-evidence'
-import { errorMessage } from '../../../../shared/errors/error-message'
-import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { errorMessage } from '#shared/errors/error-message'
+import { isRuntimeRelayEndpoint } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 import {
   managedOrcadPairingFailureStands,
@@ -75,7 +75,7 @@ export async function handleManagedSharedControlRefusal(
     }
     // Lost contact or a foreign answer is not a verdict on the pairing.
     console.warn(
-      '[runtime-environments] Could not re-pair the managed OrcaVIP server:',
+      '[runtime-environments] Could not re-pair the managed Orca server:',
       errorMessage(error)
     )
     return 'retry'

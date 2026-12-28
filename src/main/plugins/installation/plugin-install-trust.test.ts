@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import type { PluginInstallSource } from '#shared/plugins/installation/plugin-install-lockfile'
 import {
   installBundledPlugin,
   installPluginFromLocalPath,
@@ -46,7 +46,7 @@ describe('plugin install trust', () => {
     plugin: { url: plugin, ref: 'main' }
   })
   const refused = (key: string): string =>
-    `${key} uses a name reserved for official OrcaVIP plugins; OrcaVIP installs it only from its official catalog`
+    `${key} uses a name reserved for official Orca plugins; Orca installs it only from its official catalog`
 
   it.each<[string, PluginInstallSource, boolean]>([
     [
@@ -129,7 +129,7 @@ describe('plugin install trust', () => {
       })
     ).resolves.toEqual({
       ok: false,
-      error: "plugin is blocked by OrcaVIP's safety list: Security incident"
+      error: "plugin is blocked by Orca's safety list: Security incident"
     })
   })
 })

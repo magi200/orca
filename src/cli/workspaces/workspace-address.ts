@@ -10,7 +10,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
-/** Which OrcaVIP answered: `local`, a saved environment, or a one-off pairing-code connection (id null). */
+/** Which Orca answered: `local`, a saved environment, or a one-off pairing-code connection (id null). */
 export type WorkspaceEnvironment = { id: string | null; name: string | null }
 
 /** A copyable route to one workspace; `environment` is the exact `--environment` value. */
@@ -219,7 +219,7 @@ function unavailableAddressText(reason: AddressUnavailableReason): string {
     case 'unverifiable-row':
       return "unavailable (this row's host or identity can't be verified)"
     case 'duplicate-folder-id':
-      return 'unavailable (several folder workspaces share this id; remove one in the OrcaVIP app and add its folder again)'
+      return 'unavailable (several folder workspaces share this id; remove one in the Orca app and add its folder again)'
   }
 }
 
@@ -258,7 +258,7 @@ type ShowRecordFacts = {
   hostId?: string | null
   identity?: { key: string }
   parentWorktreeId?: string | null
-  workspaceLineage?: { parentWorkspaceKey: string } | null
+  workspaceLineage?: { parentWorkspaceKey?: string } | null
   crossStoreLineage?: { parent: CrossStoreParentRef } | null
 }
 
@@ -301,7 +301,7 @@ export async function annotateListing(
   rows: readonly AddressableRow[]
 ): Promise<WorkspaceAnnotation[]> {
   const context = await readAddressContext(client, rows, async () => {
-    const response = await localClient().call<{ installationId?: string }>('worktree.lineageList')
+    const response = await localClient().call('worktree.lineageList')
     return response.result.installationId
   })
   return annotateWorkspaces(rows, context).map(annotationFields)

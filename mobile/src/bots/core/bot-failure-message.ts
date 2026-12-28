@@ -1,5 +1,7 @@
 import { translate } from '../../i18n/mobile-i18n'
+import { hostRpcErrorText } from '../../transport/rpc/rpc-refusal-message'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
+import { botToolAddressRefusalText } from '../../../../src/shared/bot-tool-sign-in'
 import {
   botFailureText,
   readBotFailure,
@@ -12,6 +14,15 @@ export function botFailureMessage(error: unknown): string | null {
   return failure ? botFailureText(failure, translate) : null
 }
 
+/** Why the host refused a bot tool or MCP server change, in the phone's language when it sent a code. */
+export function toolChangeErrorText(error: unknown): string {
+  return (
+    botFailureMessage(error) ??
+    (error instanceof RpcRefusedError ? botToolAddressRefusalText(error.data, translate) : null) ??
+    hostRpcErrorText(error, translate)
+  )
+}
+
 function refusalBotFailure(error: unknown): BotFailure | null {
   const data = error instanceof RpcRefusedError ? error.data : undefined
   return readBotFailure(
@@ -19,7 +30,7 @@ function refusalBotFailure(error: unknown): BotFailure | null {
   )
 }
 
-/** The server a group add refused for running an older OrcaVIP; its computer updates it. */
+/** The server a group add refused for running an older Orca; its computer updates it. */
 export function botFailureOutdatedPeer(error: unknown): string | null {
   const failure = refusalBotFailure(error)
   const host = failure?.code === 'groupPeerTooOld' ? failure.params?.host : undefined

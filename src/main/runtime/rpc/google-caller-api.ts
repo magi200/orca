@@ -13,7 +13,7 @@ import {
   botGoogleDefault,
   botMayUseGoogleAccount,
   googleAccountNotAllowed
-} from '../../../shared/google/google-bot-accounts'
+} from '#shared/google/google-bot-accounts'
 import { InvalidArgumentError, type RpcContext } from './core'
 import { readBotWriteTurn } from './methods/bots/access/write-turn'
 
@@ -82,7 +82,7 @@ export async function googleCallerAccount(
   const account = fallback.email
   if (!account) {
     throw new InvalidArgumentError(
-      `No Google account is chosen for ${caller.bot.name}. Ask your owner to choose one in OrcaVIP.`
+      `No Google account is chosen for ${caller.bot.name}. Ask your owner to choose one in Orca.`
     )
   }
   return account

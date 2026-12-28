@@ -1,20 +1,20 @@
 // Who raised a bot chat's prompt, read from the journal message that opened its turn, so every prompt
 // of one turn gets one answer across watches, restarts and later deliveries that join it.
-import type { PendingPrompt } from '../../shared/agent-status/contracts/agent-pending-prompt'
-import { orchestrationMailNotice } from '../../shared/agent-session/journal/agent-session-message-source'
-import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import type { PendingPrompt } from '#shared/agent-status/contracts/agent-pending-prompt'
+import { orchestrationMailNotice } from '#shared/agent-session/journal/agent-session-message-source'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   CONNECTOR_PROMPT_LIMITS,
   type ConnectorPromptAudience
-} from '../../shared/connectors/connector-cloud-contract'
+} from '#shared/connectors/connector-cloud-contract'
 import { fitsConnectorId } from './external-conversation-wire-id'
-import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
 import { opensConversationReport } from './external-conversation-turn-opener'
 
 /**
  * 'conversation' only when the turn's opening message is this conversation's own delivery, as it was
  * stamped when delivered; for a bot's thread chat, also mail finishing its ask. Anything else (mail
- * from another bot or an item, a turn typed in OrcaVIP, a message from before the stamp, a delivery from
+ * from another bot or an item, a turn typed in Orca, a message from before the stamp, a delivery from
  * the conversation the bot's Chat answered before it was linked here) is 'orca', the most restrictive.
  */
 export function promptRaisedBy(

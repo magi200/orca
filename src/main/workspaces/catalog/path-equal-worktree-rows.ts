@@ -1,14 +1,14 @@
-import { composeWorktreeId } from '../../../shared/worktree/id'
+import { composeWorktreeId } from '#shared/worktree/id'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
+} from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import {
   isPosixAbsolutePath,
   isWindowsAbsolutePathLike
-} from '../../../shared/file-access/cross-platform-path'
+} from '#shared/file-access/cross-platform-path'
 import { dedupeWorktreesByPath } from '../../git/worktrees/catalog/worktree-path-comparison'
 
 // Observed scans are never mutated, so one that had no path-equal rows is returned as is on later reads.
@@ -26,7 +26,7 @@ export function collapsePathEqualWorktreeRows(
   // Never apply local macOS/Windows host rules to remote SSH repos whose OS path semantics are unknown.
   const platform: NodeJS.Platform =
     getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID ? process.platform : 'linux'
-  // Keep the spelling OrcaVIP already keys metadata, lineage and `id:` selectors by; ties keep Git's order.
+  // Keep the spelling Orca already keys metadata, lineage and `id:` selectors by; ties keep Git's order.
   const rank = (path: string): number =>
     (path === repo.path ? 2 : 0) + (hasWorktreeMeta(composeWorktreeId(repo.id, path)) ? 1 : 0)
   const collapsed = dedupeWorktreesByPath(worktrees, platform, (kept, duplicate) => {

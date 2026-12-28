@@ -6,7 +6,7 @@ import { relayAckFlags } from '../../provider-relay/relayed-provider-cut-keys'
 import { ProviderRelayCarriedWork } from '../../provider-relay/provider-relay-carried-work'
 import { createCodexRelayAckFloor } from './codex-relay-ack-floor'
 import { CODEX_RELAY_ITEM_CONTINUATION } from './codex-relay-item-continuation'
-import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { createCodexJournalTranslator } from '../structured/journal/codex-structured-journal-translation'
 import { seedKeptCodexCommandOutput } from '../structured/threads/codex-kept-turn-ordinals'
 import { openKeptCodexState } from '../structured/threads/codex-kept-snapshot'
@@ -91,7 +91,7 @@ describe('codex rows across a reattach', () => {
         method: 'item/agentMessage/delta',
         params: { ...at, itemId: 'msg_0', delta: text }
       })
-    // The last run saved "Hello " before OrcaVIP quit.
+    // The last run saved "Hello " before Orca quit.
     const first = translatorFor()
     const send = (translator: typeof first, line: string) => {
       const { method, params }: { method: string; params: Record<string, unknown> } =

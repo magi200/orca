@@ -38,7 +38,7 @@ export class TerminalStreamPosition {
   private seq: number | null = null
   // xterm's parser state equals the stream's at `seq`.
   private exact = false
-  // xterm's parser is known to be at ground: it parsed nothing yet, or OrcaVIP's own CAN-led write last.
+  // xterm's parser is known to be at ground: it parsed nothing yet, or Orca's own CAN-led write last.
   private grounded = true
   private skippedUnknown = 0
   // The escape tail re-armed by the replay that set `seq` ('' for none); null after stream bytes.
@@ -206,6 +206,20 @@ function escapeTailBeforeCut(
   return advancePartialEscapeTail('', cutOff.slice(from))
 }
 
+/** True when `data`, the uncut rest of a chunk, begins at ground and between whole characters. */
+export function cutsAtGround(
+  data: string,
+  delivered: { data: string; midEscape?: true | 'unknown' }
+): boolean {
+  if (delivered.midEscape || !delivered.data.endsWith(data)) {
+    return false
+  }
+  const cutOff = delivered.data.slice(0, delivered.data.length - data.length)
+  return (
+    !/[\u0080-\u009f]|[\ud800-\udbff]$/.test(cutOff) && advancePartialEscapeTail('', cutOff) === ''
+  )
+}
+
 /**
  * Metadata for the kept tail of a chunk whose head was dropped: the tail keeps its true raw range
  * when chars map 1:1 onto the stream, otherwise it loses its position. Either way it starts after
@@ -230,7 +244,7 @@ export function keptSuffixMeta(
   return next
 }
 
-/** Main's drop sentinel: OrcaVIP's recovery bytes (salvaged queries, mode releases), not stream bytes. */
+/** Main's drop sentinel: Orca's recovery bytes (salvaged queries, mode releases), not stream bytes. */
 export function isDropSentinelMeta(meta: PtyDataMeta | undefined): boolean {
   return meta?.droppedOutput === true && !meta.midEscape
 }

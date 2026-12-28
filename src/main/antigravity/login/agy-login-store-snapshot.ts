@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { getAntigravityWindowsHome } from '../credentials/native-windows-credentials'
 import {
   macosCredentialTargetForSlot,
@@ -255,7 +255,7 @@ export async function reconcileAgyDirectLoginFromDisk(options: DirectLoginChange
   }
 }
 
-/** Reconciles direct-login state after OrcaVIP's own in-app `agy login` completes (after any
+/** Reconciles direct-login state after Orca's own in-app `agy login` completes (after any
  *  saved-account update). Skips when a saved account is selected, avoids double-bumping with the
  *  watcher, and falls back to a single bump on platforms without a readable host store (Windows
  *  Credential Manager, Linux desktop keyring). */

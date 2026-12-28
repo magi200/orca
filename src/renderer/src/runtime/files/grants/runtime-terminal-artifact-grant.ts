@@ -20,6 +20,8 @@ export type TerminalArtifactGrantTarget = {
   absolutePath: string
   /** Pinned before the first await so a same-id re-pair cannot retarget a later step. */
   expectedEnvironmentPairingRevision?: number
+  /** Asked by a save, which may start the file's stopped WSL distro. */
+  forSave?: true
 }
 
 export function pinTerminalArtifactGrantTarget<T extends TerminalArtifactGrantTarget>(args: T): T {
@@ -88,7 +90,8 @@ export async function acquireTerminalArtifactGrant(
     {
       worktree: toRuntimeWorktreeSelector(args.worktreeId),
       // Why: no crossWorkspace, so a path another workspace holds still renews as the same grant.
-      pathText: args.absolutePath
+      pathText: args.absolutePath,
+      forSave: args.forSave === true
     },
     {
       timeoutMs: 15_000,
@@ -114,7 +117,7 @@ export async function acquireTerminalArtifactGrant(
         15_000
       ))
     ) {
-      throw new Error('Update OrcaVIP on this host to keep editing files outside its workspaces.')
+      throw new Error('Update Orca on this host to keep editing files outside its workspaces.')
     }
     return null
   }
@@ -169,7 +172,7 @@ export function isSshWorkspaceGrantRefusal(error: unknown): boolean {
   )
 }
 
-/** Older hosts read a granted file only whole and as text, so it opens in OrcaVIP instead of downloading. */
+/** Older hosts read a granted file only whole and as text, so it opens in Orca instead of downloading. */
 export async function hostStreamsGrantedFiles(environmentId: string): Promise<boolean> {
   try {
     return await runtimeEnvironmentSupportsCapability(

@@ -1,15 +1,15 @@
 // What comes back from Google's page: the address the browser returns to, the checks it must pass
 // before a sign-in takes it, and the page its tab shows. Nothing here fetches a returned address.
-import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '../../shared/agent-accounts/host-account-sign-in-types'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
-import type { GoogleSignInPrompt } from '../../shared/google/google-connect-types'
+import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '#shared/agent-accounts/host-account-sign-in-types'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import type { GoogleSignInPrompt } from '#shared/google/google-connect-types'
 import type { LoopbackCallbackHold } from '../orca-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
   orcaCallbackOutcome,
   orcaCallbackReceivedPage
 } from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
-import { englishTranslate } from '../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
 const returnTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
@@ -29,11 +29,11 @@ export const GOOGLE_RETURN_PAGES = {
       heading: translate('bots.google.callback.signedIn', 'Signed in to Google'),
       line: translate(
         'auth.callback.closeTabReturnOrca',
-        'You can close this tab and return to OrcaVIP.'
+        'You can close this tab and return to Orca.'
       )
     })
   },
-  /** Says why, in the same words OrcaVIP and the CLI show. */
+  /** Says why, in the same words Orca and the CLI show. */
   notSignedIn: (reason: string): string => {
     const translate = returnTranslate()
     return orcaCallbackOutcome({
@@ -50,12 +50,12 @@ export const GOOGLE_RETURN_PAGES = {
       heading: translate('bots.google.callback.cancelled', 'Google sign-in was cancelled'),
       line: translate(
         'auth.callback.stoppedWaiting',
-        'OrcaVIP stopped waiting for this sign-in. Return to OrcaVIP to sign in again.'
+        'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
       )
     })
   }
 } as const
-/** A tab whose sign-in ended without an account says what OrcaVIP and the CLI say: a silent stop wins over the step that failed. */
+/** A tab whose sign-in ended without an account says what Orca and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
   if (stopped === 'cancelled') {
     return GOOGLE_RETURN_PAGES.cancelled
@@ -66,7 +66,7 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
       ? HOST_ACCOUNT_SIGN_IN_FAILURE_COPY[stopped === 'silent' ? 'ownerSilent' : 'noPrompt']
       : error instanceof Error
         ? error.message
-        : translate('auth.callback.returnAndTryAgain', 'Return to OrcaVIP and try again.')
+        : translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
   )
 }
 
@@ -77,7 +77,7 @@ export function googleReturnHold(): LoopbackCallbackHold {
     pending: orcaCallbackOutcome({
       ok: null,
       heading: translate('bots.toolApp.finishing', 'Finishing sign-in…'),
-      line: translate('bots.google.callback.returnToFinish', 'Return to OrcaVIP to finish.')
+      line: translate('bots.google.callback.returnToFinish', 'Return to Orca to finish.')
     }),
     ms: 15_000
   }
@@ -99,7 +99,7 @@ function notThisSignInMessage(): string {
   const translate = returnTranslate()
   return translate(
     'bots.google.callback.notThisSignIn',
-    "That address isn't from the Google sign-in OrcaVIP just started on this computer. Start again in OrcaVIP."
+    "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca."
   )
 }
 
@@ -148,7 +148,7 @@ export function googleCallbackQuery(
     throw new Error(
       translate(
         'bots.google.callback.pasteWholeAddress',
-        "That address isn't from the Google sign-in OrcaVIP just started on this computer. Start again in OrcaVIP. Paste the whole address from the browser."
+        "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca. Paste the whole address from the browser."
       )
     )
   }

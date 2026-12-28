@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../../orca-runtime'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../shared/orchestration/workers/orca-dispatch-status-prompt'
-import { buildWindowsDispatchBriefPointer } from '../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '#shared/orchestration/workers/orca-dispatch-status-prompt'
+import { buildWindowsDispatchBriefPointer } from '#shared/orchestration/workers/dispatch-brief-pointer'
 import { sendAgentTurn, type TerminalTurn } from '../../orchestration/turn-delivery/send-agent-turn'
 
 const PTY = 'pty-claude'
@@ -19,8 +19,8 @@ const composer = (rows: string[]): string =>
 const HELD_BRIEF = composer([ORCA_DISPATCH_PROMPT_LEAD_LINE, '[Pasted text #1 +4 lines]'])
 const HELD_PASTE = composer(['[Pasted text #1 +4 lines]'])
 const HELD_POINTER = composer([
-  'You are a worker started by OrcaVIP, the multi-agent IDE you are running in. Get your task from',
-  'OrcaVIP by running `orca orchestration brief --dispatch ctx_1`, then follow it.'
+  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from',
+  'Orca by running `orca orchestration brief --dispatch ctx_1`, then follow it.'
 ])
 const UNKNOWN_MENU =
   '\x1b[2J\x1b[HPick how to go on with this session.\r\n\u276f 1. Yes\r\n  2. No\r\n'
@@ -47,7 +47,7 @@ async function sendBrief(
   const feed = (chunk: string): void => {
     runtime.parts.ingestion.onPtyData(PTY, chunk, Date.now())
   }
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: (_ptyId: string, data: string) => {
       writes.push(data)
       if (data.includes('\x1b[200~')) {
@@ -59,7 +59,7 @@ async function sendBrief(
     getForegroundProcess: async () => 'claude',
     getSize: () => ({ cols: 100, rows: 30 })
   })
-  runtime.registerPty(PTY, 'wt-1')
+  runtime.parts.registry.registerPty(PTY, 'wt-1')
   const pty = records.ptysById.get(PTY)!
   pty.launchAgent = 'claude'
   records.issuePtyHandle(pty)
@@ -68,7 +68,7 @@ async function sendBrief(
   await screens.headlessTerminals.get(PTY)!.writeChain
   const send = sendAgentTurn({
     kind: 'terminal',
-    runtime,
+    input: runtime.parts.input,
     handle,
     turn: { purpose, body, operationId: 'req-1' },
     withholdSubmitOnDialog,
@@ -87,7 +87,7 @@ async function sendBrief(
   )
   await vi.advanceTimersByTimeAsync(60_000)
   const refusal = await send
-  await runtime.onPtyExit(PTY, 0)
+  await runtime.parts.exits.onPtyExit(PTY, 0)
   return { entered: writes.includes('\r'), refusal }
 }
 

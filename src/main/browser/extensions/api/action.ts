@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { getChromeExtensionOrigin } from '../../../../shared/browser/extensions/browser-extension-url'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { getChromeExtensionOrigin } from '#shared/browser/extensions/browser-extension-url'
 import { iconFromImageData } from '../actions/browser-extension-action-icon'
 import {
   getBrowserExtensionActionState,
@@ -97,7 +97,7 @@ function callerBaseUrl(caller: BrowserExtensionCaller, origin: string): string {
 }
 
 // Why: Chrome resolves icon paths against the calling script (Vimium passes ../icons/...) and
-// accepts the extension's own URLs (Tampermonkey); OrcaVIP reads them root-relative from the package.
+// accepts the extension's own URLs (Tampermonkey); Orca reads them root-relative from the package.
 function normalizeIconPaths(
   caller: BrowserExtensionCaller,
   path: string | Record<string, string> | undefined

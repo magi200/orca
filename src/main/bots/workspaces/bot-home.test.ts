@@ -2,8 +2,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { Bot } from '../../../shared/bot-types'
-import { botFolderName } from '../../../shared/bots/folders/bot-folder-name'
+import type { Bot } from '#shared/bot-types'
+import { botFolderName } from '#shared/bots/folders/bot-folder-name'
 import { assertBotOwnsHome, localBotHomeFilesystem as fs, writeBotHome } from './bot-home'
 import { connectorStateFolder } from '../core/profile-state-root'
 
@@ -64,7 +64,7 @@ describe('bot home', () => {
     })
   })
 
-  it('keeps the user’s soul and memory and rewrites only what OrcaVIP owns', async () => {
+  it('keeps the user’s soul and memory and rewrites only what Orca owns', async () => {
     const folder = join(root, 'reviewer')
     await writeBotHome(fs, folder, makeBot())
     await writeFile(join(folder, 'SOUL.md'), 'Terse and kind.\n')

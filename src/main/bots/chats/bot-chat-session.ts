@@ -187,9 +187,9 @@ export function botChatSessions(deps: BotChatDependencies) {
   }
 
   /** Held through admission, so a reset cannot retire the Home between choosing and sending. Queues
-   *  behind a running turn. `from` is absent for a person; `bot-created` is OrcaVIP's own first turn;
+   *  behind a running turn. `from` is absent for a person; `bot-created` is Orca's own first turn;
    *  `card-answer` is an owner's click on a card, which the chat draws as nothing; `took-over` is
-   *  OrcaVIP's turn handing the bot a workspace.
+   *  Orca's turn handing the bot a workspace.
    *  Returns the Chat it went to, and the fingerprint of the body it sent, which a queued card keeps
    *  until it is edited. */
   const send = (
@@ -338,21 +338,23 @@ export function runtimeBotChats(runtime: OrcaRuntimeService) {
         actsFor: { actsFor: botHomeActsFor(bot, of) }
       })
     },
-    showTab: (bot, sessionId) => showBotSessionTab(runtime, bot, sessionId),
+    showTab: (bot, sessionId) => showBotSessionTab(runtime.parts.chats, bot, sessionId),
     isTabActive: (bot, sessionId) =>
-      runtime.isActiveStructuredAgentSessionTab(
+      runtime.parts.chats.isActiveStructuredAgentSessionTab(
         folderWorkspaceKey(bot.folderWorkspaceId),
         sessionId
       ),
     activateTab: async (bot, sessionId) => {
-      await showBotSessionTab(runtime, bot, sessionId, { activate: true })
-      runtime.focusLaunchedChatInHostWindow(folderWorkspaceKey(bot.folderWorkspaceId), sessionId, {
-        inPlace: true
-      })
+      await showBotSessionTab(runtime.parts.chats, bot, sessionId, { activate: true })
+      runtime.parts.chats.focusLaunchedChatInHostWindow(
+        folderWorkspaceKey(bot.folderWorkspaceId),
+        sessionId,
+        { inPlace: true }
+      )
     },
-    holdTabPlace: (sessionId) => runtime.holdChatTabPlace(sessionId),
+    holdTabPlace: (sessionId) => runtime.parts.chats.holdChatTabPlace(sessionId),
     syncVisibleTab: (host, bot, sessionId) =>
-      syncBotSessionTabSnapshot(runtime, host, bot, sessionId),
+      syncBotSessionTabSnapshot(runtime.parts, host, bot, sessionId),
     closeChat: (sessionId) => closeReplacedBotChat(runtime, sessionId),
     holdQuestions: (sessionId) => runtime.holdQuestionSession?.(sessionId) ?? (() => {}),
     handOverRuns: (bot, of, replaced, next) =>

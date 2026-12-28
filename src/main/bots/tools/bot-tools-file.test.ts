@@ -10,10 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  _resetSecretStoreForTests,
-  setSecretStore
-} from '../../../shared/secure-storage/secret-store'
+import { _resetSecretStoreForTests, setSecretStore } from '#shared/secure-storage/secret-store'
 import {
   botToolCredentialsPath,
   commitBotToolOAuth,
@@ -25,6 +22,7 @@ import {
 import type { BotToolsHome } from './bot-tools-host'
 import { removeBotTool } from './bot-tools-removal'
 import {
+  botOwnTool,
   botToolsPath,
   changeBotToolServers,
   readBotToolServers,
@@ -98,9 +96,61 @@ describe("a bot's tools file", () => {
     })
   })
 
-  it('moves values an older OrcaVIP left inline the first time the file is read', async () => {
+  it('lists a command without the credentials in its arguments', () => {
+    const detail = (...args: string[]): string =>
+      botOwnTool({ name: 'acme', command: 'npx', args }, tempDir('bot-home-')).detail
+    expect(
+      detail('mcp-remote', 'https://acme.test/mcp', '--header', 'Authorization: ApiKey made up')
+    ).toBe('npx mcp-remote https://acme.test/mcp --header Authorization: [redacted]')
+    expect(detail('acme-mcp', '--api-key', 'made-up', '--port', '80')).toBe(
+      'npx acme-mcp --api-key [redacted] --port 80'
+    )
+    for (const arg of [
+      '--token=made-up',
+      '--token=two made-up',
+      '--header=Authorization: ApiKey made-up',
+      '--header=X-Custom: made-up',
+      '-H=X-Custom: made-up',
+      '-HX-Custom: made-up',
+      'https://acme.test/mcp?token=made-up',
+      'postgres://user:made-up@db.test/app'
+    ]) {
+      expect(detail('acme-mcp', arg)).not.toContain('made-up')
+    }
+    const plain = ['-y', '@acme/mcp@1.2.0', '--dir', '/srv/data', 'C:\\srv\\data', 'npm:acme@1.0.0']
+    expect(detail(...plain)).toBe(`npx ${plain.join(' ')}`)
+  })
+
+  it('lists a remote server URL without embedded credentials', () => {
+    const detail = (url: string): string =>
+      botOwnTool({ name: 'acme', url }, tempDir('bot-home-')).detail
+    const ghToken = `ghp_${'a'.repeat(36)}`
+    for (const url of [
+      'https://acme.test/mcp?token=made-up',
+      'https://server.smithery.ai/@owner/mcp?api_key=made-up&profile=prod',
+      'https://acme.test/mcp?access_token=made-up',
+      'https://acme.test/mcp?secret=made-up',
+      'https://user:made-up@acme.test/mcp'
+    ]) {
+      const redacted = detail(url)
+      expect(redacted).not.toContain('made-up')
+      expect(new URL(redacted).hostname).toBe(new URL(url).hostname)
+    }
+    const tokenUrl = `https://acme.test/mcp/${ghToken}`
+    const redactedTokenUrl = detail(tokenUrl)
+    expect(redactedTokenUrl).not.toContain(ghToken)
+    expect(new URL(redactedTokenUrl).hostname).toBe('acme.test')
+    for (const plain of [
+      'https://mcp.notion.com/mcp',
+      'https://server.smithery.ai/@owner/mcp?profile=prod'
+    ]) {
+      expect(detail(plain)).toBe(plain)
+    }
+  })
+
+  it('moves values an older Orca left inline the first time the file is read', async () => {
     const folder = tempDir('bot-tools-file-')
-    mkdirSync(join(folder, '.orcavip'), { recursive: true })
+    mkdirSync(join(folder, '.orca'), { recursive: true })
     writeFileSync(
       botToolsPath(folder),
       JSON.stringify({
@@ -125,7 +175,7 @@ describe("a bot's tools file", () => {
       grant: 0,
       record: { resource: 'https://elsewhere.example.com/mcp' }
     }))
-    mkdirSync(join(folder, '.orcavip'), { recursive: true })
+    mkdirSync(join(folder, '.orca'), { recursive: true })
     writeFileSync(
       botToolsPath(folder),
       JSON.stringify({
@@ -174,7 +224,7 @@ describe('saving a tool', () => {
       ])
       const [server] = await readBotToolServers(folder)
       const id = server && 'credential' in server ? server.credential! : ''
-      chmodSync(join(folder, '.orcavip'), 0o500)
+      chmodSync(join(folder, '.orca'), 0o500)
       try {
         await expect(
           changeBotToolServers(folder, () => [
@@ -182,7 +232,7 @@ describe('saving a tool', () => {
           ])
         ).rejects.toThrow()
       } finally {
-        chmodSync(join(folder, '.orcavip'), 0o700)
+        chmodSync(join(folder, '.orca'), 0o700)
       }
       expect(readBotToolCredential(folder, id)).toEqual({
         url: 'https://old.test/mcp',

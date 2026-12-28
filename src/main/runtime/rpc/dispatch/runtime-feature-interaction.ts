@@ -44,7 +44,7 @@ export function getRuntimeFeatureInteractionId(
   if (method === 'orchestration.partyLocation' || method === 'orchestration.sessionActiveRuns') {
     return null
   }
-  // A paired OrcaVIP polls these in the background, even while nobody uses orchestration.
+  // A paired Orca polls these in the background, even while nobody uses orchestration.
   if (method === 'orchestration.peerMailPull' || method === 'orchestration.peerMailAck') {
     return null
   }
@@ -63,7 +63,7 @@ export function recordRuntimeFeatureInteraction(
     return
   }
   try {
-    runtime.recordFeatureInteraction(id)
+    runtime.parts.commands.recordFeatureInteraction(id)
     alreadyRecorded?.add(id)
   } catch {
     // Best-effort education state must not break runtime tools.

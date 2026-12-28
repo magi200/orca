@@ -34,9 +34,9 @@ export type PluginListEntry = {
   categories: readonly string[]
   /** What the catalog says this release contributes; empty when unknown. */
   types: readonly PluginCatalogType[]
-  /** Oldest OrcaVIP the catalog release supports, e.g. "1.6.0". */
+  /** Oldest Orca the catalog release supports, e.g. "1.6.0". */
   minimumOrca: string | null
-  /** A newer catalog version than the installed one that this OrcaVIP can run, if any. */
+  /** A newer catalog version than the installed one that this Orca can run, if any. */
   updateVersion: string | null
   /** Catalog release to reinstall over an installed copy that can't load: same version, other bytes. */
   reinstallVersion?: string | null
@@ -55,7 +55,7 @@ export type PluginListEntry = {
   /** `name` ends with " (publisher)" because another listed plugin shares the name. */
   nameShowsPublisher?: boolean
   /** Listed by (and if installed, installed from) the official or community catalog, so a public
-   *  install count may show. Never for dev, local or Git installs. */
+   *  install count and orca.dev page may show. Never for dev, local or Git installs. */
   installCountEligible?: boolean
 }
 
@@ -122,7 +122,7 @@ function catalogVersion(listing: PluginMarketplaceHostListing): string | null {
   return listing.version ?? listing.release?.version ?? null
 }
 
-/** The minimum OrcaVIP a release needs when this OrcaVIP is older; null when it runs or either is unknown. */
+/** The minimum Orca a release needs when this Orca is older; null when it runs or either is unknown. */
 export function needsNewerOrca(
   minimumOrca: string | null | undefined,
   orcaVersion: string | null
@@ -141,7 +141,7 @@ function newerCatalogVersion(
   if (!version || plugin.source?.kind !== 'marketplace') {
     return null
   }
-  // Why: an update this OrcaVIP can't run isn't one to offer; OrcaVIP itself needs updating first.
+  // Why: an update this Orca can't run isn't one to offer; Orca itself needs updating first.
   if (needsNewerOrca(listing?.release?.minimumOrca, orcaVersion)) {
     return null
   }

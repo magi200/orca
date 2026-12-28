@@ -17,7 +17,7 @@ const pairingCode = encodePairingOffer({
   deviceToken: 'device-token',
   pairedDeviceId: 'paired-client'
 })
-const ports = { localPort: 41000, remotePort: 6868 }
+const ports = { localPort: 41000, remotePort: 6768 }
 
 // #49180: the account a WSL host runs as is pinned once and never follows a default-user change.
 describe('WSL host Linux user pin in the deployment record', () => {

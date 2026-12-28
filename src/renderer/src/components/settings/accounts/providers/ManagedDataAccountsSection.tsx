@@ -47,7 +47,9 @@ export function ManagedDataAccountsSection({
   const name =
     provider === 'opencode'
       ? t('auto.lib.agent.catalog.e7a4ca5103', 'OpenCode')
-      : t('auto.lib.agent.catalog.fc80296033', 'Devin')
+      : provider === 'devin'
+        ? t('auto.lib.agent.catalog.fc80296033', 'Devin')
+        : t('auto.lib.agent.catalog.muse_label', 'Muse')
   const { query, match } = useAccountFilter(name)
   const [state, setState] = useState<ManagedDataAccountsState | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -148,14 +150,14 @@ export function ManagedDataAccountsSection({
             <p>
               {t(
                 'accounts.managedData.description',
-                'Run this command on the OrcaVIP host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.'
+                'Run this command on the Orca host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.'
               )}
             </p>
             {!state && !error && (
               <p>
                 {t(
                   'accounts.managedData.upgrade',
-                  'If accounts do not appear, update or restart the OrcaVIP host.'
+                  'If accounts do not appear, update or restart the Orca host.'
                 )}
               </p>
             )}
@@ -209,7 +211,7 @@ export function ManagedDataAccountsSection({
         <p className="py-2 text-settings-detail text-muted-foreground">
           {t(
             'accounts.managedData.upgrade',
-            'If accounts do not appear, update or restart the OrcaVIP host.'
+            'If accounts do not appear, update or restart the Orca host.'
           )}
         </p>
       )}

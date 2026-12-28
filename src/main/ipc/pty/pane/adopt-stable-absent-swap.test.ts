@@ -10,7 +10,7 @@ import type { Store } from '../../../persistence/loading-store/store'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../../providers/pty/registry'
 import { adoptStablePane } from './adopt-stable'
 import { takeReplacedPaneOwner } from './pane-spawn-operation'
-import type { AdoptStablePaneArgs } from '../ipc/spawn-types'
+import type { AdoptStablePaneArgs } from '../spawn/spawn-types'
 
 const WORKTREE_ID = 'repo-1::/workspace'
 const TAB_ID = 'tab-1'
@@ -130,7 +130,7 @@ describe('a pane whose terminal the host no longer has', () => {
       writeFileSync(join(getDaemonRuntimeDirPath(), 'daemon-v55.pid'), JSON.stringify({ pid }))
     }
 
-    // #37909: an older daemon OrcaVIP never reconnected still runs the agent; a fresh start duplicates it.
+    // #37909: an older daemon Orca never reconnected still runs the agent; a fresh start duplicates it.
     it('holds the pane while that daemon may still run', async () => {
       const { store, retired } = deadBindingStore()
       hostWithoutTheTerminal()

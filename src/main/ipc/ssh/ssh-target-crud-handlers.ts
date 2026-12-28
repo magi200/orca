@@ -74,6 +74,7 @@ function publishRepoReadoptions(repoReadoptions: SshRepoReadoption[]): SshRepoRe
 function omitRendererSshTargetGeneration<
   T extends {
     generation?: unknown
+    portPinned?: unknown
     pendingWorkspaceCleanup?: unknown
     orcadProvisioning?: unknown
     orcadFence?: unknown
@@ -89,6 +90,7 @@ function omitRendererSshTargetGeneration<
 ): Omit<
   T,
   | 'generation'
+  | 'portPinned'
   | 'pendingWorkspaceCleanup'
   | 'orcadProvisioning'
   | 'orcadFence'
@@ -101,6 +103,7 @@ function omitRendererSshTargetGeneration<
 > {
   const {
     generation: _generation,
+    portPinned: _portPinned,
     pendingWorkspaceCleanup: _pendingWorkspaceCleanup,
     orcadProvisioning: _orcadProvisioning,
     orcadFence: _orcadFence,
@@ -133,7 +136,7 @@ async function assertNotManagedServerHost(targetId: string): Promise<void> {
 
 function managedServerHostRemovalError(): Error {
   return new Error(
-    'OrcaVIP runs on this host. Use Stop… under Settings › OrcaVIP on your SSH hosts to stop it and remove it from the host first, or Forget… there if the host is gone.'
+    'Orca runs on this host. Use Stop… under Settings › Orca on your SSH hosts to stop it and remove it from the host first, or Forget… there if the host is gone.'
   )
 }
 
@@ -175,11 +178,12 @@ function updateSshTarget(id: string, updates: SshTargetUpdateInput): SshTarget |
     setDesktopBrowserBridgeHostStopped(id, false)
   }
   const environmentId = getManagedOrcadFenceEnvironmentId(updated ?? undefined)
-  if (environmentId && updated) {
-    // Edited managed hosts need fresh tunnels and transports; unserved hosts have no managed route to redial.
-    const redial =
-      !allowsDirectSshRelay(updated) &&
-      (!before || fingerprintRuntimeSshTarget(before) !== fingerprintRuntimeSshTarget(updated))
+  if (
+    environmentId &&
+    updated &&
+    (!before || fingerprintRuntimeSshTarget(before) !== fingerprintRuntimeSshTarget(updated))
+  ) {
+    const redial = !allowsDirectSshRelay(updated)
     void runTargetLifecycle(id, async () => {
       await loadedManagedOrcadTunnels()?.close(environmentId)
       if (redial) {

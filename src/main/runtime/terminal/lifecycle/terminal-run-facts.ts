@@ -18,7 +18,7 @@ export type TerminalRunFacts = {
   freshSpawn: boolean
   /** When input first drove this process, from any client or driver; null if none has. */
   firstUserInputAt: number | null
-  /** Like firstUserInputAt, but not from OrcaVIP's own orchestration writes. */
+  /** Like firstUserInputAt, but not from Orca's own orchestration writes. */
   firstClientInputAt: number | null
 }
 
@@ -41,7 +41,7 @@ type TerminalRunRecord = {
   /** When main committed a process it started (spawn, split or cold restore); null for one it
    *  attached to, whose start main never saw. */
   processStartedAt: number | null
-  /** Options on the command OrcaVIP started this process with. */
+  /** Options on the command Orca started this process with. */
   launchSessionOptions?: Readonly<Record<string, SessionOptionValue>>
 }
 
@@ -62,6 +62,7 @@ export class TerminalRunFactsRegister {
   private readonly lastAttentionInputAtByPtyId = new Map<string, number>()
   private readonly lastTypedInputAtByPtyId = new Map<string, number>()
   private readonly typedInputRevisionByPtyId = new Map<string, number>()
+  private readonly personTypingByPtyId = new Set<string>()
   private readonly userOpenedByPtyId = new Set<string>()
   private readonly unattributedDraftSeenAtByPtyId = new Map<string, number>()
   private readonly pendingByPtyId = new Map<
@@ -119,6 +120,7 @@ export class TerminalRunFactsRegister {
       this.lastTypedInputAtByPtyId.delete(commit.id)
       this.lastAttentionInputAtByPtyId.delete(commit.id)
       this.typedInputRevisionByPtyId.delete(commit.id)
+      this.personTypingByPtyId.delete(commit.id)
       this.userOpenedByPtyId.delete(commit.id)
       this.unattributedDraftSeenAtByPtyId.delete(commit.id)
     }
@@ -149,6 +151,12 @@ export class TerminalRunFactsRegister {
     const isPointerReport = isTerminalPointerReportOnly(data)
     if (!isPointerReport) {
       this.lastTextInputAtByPtyId.set(ptyId, now)
+      // ESC CR is Shift+Enter, which starts a new line in the draft.
+      if (inputKind === 'driving' && (!data.endsWith('\r') || data.endsWith('\x1b\r'))) {
+        this.personTypingByPtyId.add(ptyId)
+      } else {
+        this.personTypingByPtyId.delete(ptyId)
+      }
     }
     const run = this.runsByPtyId.get(ptyId)
     if (isDrivingInputKind(inputKind)) {
@@ -184,6 +192,16 @@ export class TerminalRunFactsRegister {
     }
   }
 
+  /** The `driving` text just recorded came from a program such as the CLI, not from a person. */
+  noteProgramInput(ptyId: string): void {
+    this.personTypingByPtyId.delete(ptyId)
+  }
+
+  /** Whether a person typed the last text, and no Enter followed it. */
+  isPersonTyping(ptyId: string): boolean {
+    return this.personTypingByPtyId.has(ptyId)
+  }
+
   /** Attaches the launch options to the run main just committed for this incarnation. */
   noteLaunchSessionOptions(
     ptyId: string,
@@ -196,7 +214,7 @@ export class TerminalRunFactsRegister {
     }
   }
 
-  /** The options OrcaVIP launched this process with, only while no input has driven it (pointer
+  /** The options Orca launched this process with, only while no input has driven it (pointer
    *  reports included, as a click can pick in a TUI): after that they may no longer hold. */
   readUntypedLaunchSessionOptions(
     ptyId: string,
@@ -232,7 +250,7 @@ export class TerminalRunFactsRegister {
     return this.lastTextInputAtByPtyId.get(ptyId) ?? null
   }
 
-  /** Like readLastInputAt, but only `driving` input, so OrcaVIP's own launch and orchestration writes don't count. */
+  /** Like readLastInputAt, but only `driving` input, so Orca's own launch and orchestration writes don't count. */
   readLastDrivingInputAt(ptyId: string): number | null {
     return this.lastDrivingInputAtByPtyId.get(ptyId) ?? null
   }
@@ -252,7 +270,7 @@ export class TerminalRunFactsRegister {
     return this.heldMailNoticeAtByPtyId.get(ptyId) ?? null
   }
 
-  /** The last mailbox notice OrcaVIP typed; its delivery can end with no Enter and leave it in the box. */
+  /** The last mailbox notice Orca typed; its delivery can end with no Enter and leave it in the box. */
   noteTypedMailNotice(ptyId: string, notice: string): void {
     this.typedMailNoticeByPtyId.set(ptyId, notice)
   }
@@ -272,7 +290,7 @@ export class TerminalRunFactsRegister {
     return this.typedInputRevisionByPtyId.get(ptyId) ?? 0
   }
 
-  /** When a composer draft no recorded input explains was first seen, e.g. one typed before an OrcaVIP
+  /** When a composer draft no recorded input explains was first seen, e.g. one typed before an Orca
    *  restart into a process main later attached to; null, and forgotten, while there is none. */
   noteUnattributedDraft(ptyId: string, present: boolean, now = Date.now()): number | null {
     if (!present) {
@@ -318,6 +336,7 @@ export class TerminalRunFactsRegister {
     this.lastTypedInputAtByPtyId.delete(ptyId)
     this.lastAttentionInputAtByPtyId.delete(ptyId)
     this.typedInputRevisionByPtyId.delete(ptyId)
+    this.personTypingByPtyId.delete(ptyId)
     this.userOpenedByPtyId.delete(ptyId)
     this.unattributedDraftSeenAtByPtyId.delete(ptyId)
     this.pendingByPtyId.delete(ptyId)

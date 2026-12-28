@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import type {
   BrowserCertificateFailure,
   BrowserCertificateProceedResult
-} from '../../../shared/browser/workspaces/browser-workspace-types'
+} from '#shared/browser/workspaces/browser-workspace-types'
 import {
   isEligibleLocalCertificateHost,
   toSecureCertificateEndpoint
-} from '../../../shared/browser/navigation/browser-url'
+} from '#shared/browser/navigation/browser-url'
 import {
   certificateChallengeIdentityMatches,
   CERTIFICATE_CHALLENGE_TTL_MS,
@@ -21,7 +21,7 @@ import {
   SUPPORTED_CERTIFICATE_ERROR,
   SUPPORTED_CERTIFICATE_ERROR_CODE
 } from './browser-certificate-identity'
-import { normalizeCertificateError } from '../../../shared/browser/certificate-trust/browser-certificate-errors'
+import { normalizeCertificateError } from '#shared/browser/certificate-trust/browser-certificate-errors'
 import { BrowserSessionCertificateDecisions } from './browser-session-certificate-decisions'
 import {
   installBrowserSessionRequestGate,
@@ -33,7 +33,7 @@ export class BrowserCertificateTrustController {
   private readonly navigationSequenceByGuestId = new Map<number, number>()
   private readonly expiryTimerByGuestId = new Map<number, ReturnType<typeof setTimeout>>()
   private readonly decisions = new BrowserSessionCertificateDecisions()
-  // Sessions whose certificate exceptions OrcaVIP answers; others keep Chromium's default denial.
+  // Sessions whose certificate exceptions Orca answers; others keep Chromium's default denial.
   private readonly sessions = new Set<Electron.Session>()
 
   constructor(private readonly dependencies: BrowserCertificateTrustControllerDependencies) {}

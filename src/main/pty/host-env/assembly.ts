@@ -4,10 +4,11 @@ import {
   detectExplicitPiAgentKindFromCommand,
   isPiCompatibleAgentType
 } from '../../../shared/agent-launch/catalog/pi-agent-kind'
-import { applyTerminalGitCredentialPromptGuard } from '../../../shared/shell/launch/terminal-git-credential-guard'
+import { applyTerminalGitCredentialPromptGuard } from '#shared/git/commands/terminal-git-credential-guard'
 import { ensureOpenCodeStartupPromptForLaunch } from '../../opencode/startup-prompts/opencode-startup-prompt-installer'
 import { mimoCodeHookService } from '../../mimo/hook-service'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
+import { ensureMuseManagedHooksForConfigHome } from '../../agent-hooks/installation/managed-agent-hook-registry'
 import { getLoadedWslHookRelayManager } from '../../agent-hooks/wsl-relay/lazy-wsl-hook-relay'
 import { wslInteropHealthMonitor } from '../../wsl/execution/wsl-interop-health'
 import { piTitlebarExtensionService } from '../../pi/managed-extensions/titlebar-extension-service'
@@ -42,6 +43,29 @@ import { applyManagedDataAccountEnvironment } from '../../managed-data-accounts/
 import { applyOpenCodeStatusPluginEnv, captureOpenCodeSourceConfig } from './opencode-config'
 import { applyRemoteViewerClipboardEnv } from './remote-viewer-clipboard-env'
 
+function ensureMuseManagedHooksForPty(
+  museConfigHome: string | undefined,
+  opts: Pick<
+    BuildPtyHostEnvOptions & PtyHookSelection,
+    'isWsl' | 'agentStatusHooksEnabled' | 'disabledTuiAgents' | 'allowLocalHook'
+  >
+): void {
+  if (
+    opts.isWsl ||
+    !museConfigHome ||
+    !opts.agentStatusHooksEnabled ||
+    !isTuiAgentEnabled('muse', opts.disabledTuiAgents) ||
+    opts.allowLocalHook?.('muse') === false
+  ) {
+    return
+  }
+  try {
+    ensureMuseManagedHooksForConfigHome(museConfigHome)
+  } catch (error) {
+    console.warn('[muse] Failed to install managed hooks for Muse account:', error)
+  }
+}
+
 /** Mutate host-local PTY environment only for local execution; SSH cannot use these loopback endpoints or filesystem paths. */
 export function buildPtyHostEnv(
   id: string,
@@ -54,7 +78,11 @@ export function buildPtyHostEnv(
   const { allowLocalHook, disabledTuiAgents } = opts
   const openCode = captureOpenCodeSourceConfig(baseEnv, opts.userDataPath, allowLocalHook)
   const command = resolveSetupAgentSequenceLaunchCommand(baseEnv, opts.launchCommand)
-  applyManagedDataAccountEnvironment(baseEnv, { ...opts, launchCommand: command })
+  const { museConfigHome } = applyManagedDataAccountEnvironment(baseEnv, {
+    ...opts,
+    launchCommand: command
+  })
+  ensureMuseManagedHooksForPty(museConfigHome, opts)
   const claudeAllowed = allowLocalHook?.('claude') !== false || opts.awaitingHookDecision
   const viewOptions = claudeAllowed ? opts : { ...opts, agentStatusHooksEnabled: false }
   claude.applyClaudeAgentViewEnv(baseEnv, viewOptions)
@@ -138,7 +166,7 @@ export function buildPtyHostEnv(
       wslHookRelay.ensureForDistro(distro, opts.selectedCodexHomePath, wslLaunchKind)
       const guestEndpoint = wslHookRelay.getGuestEndpointFilePath(distro)
       if (guestEndpoint) {
-        baseEnv.ORCAVIP_AGENT_HOOK_ENDPOINT = guestEndpoint
+        baseEnv.ORCA_AGENT_HOOK_ENDPOINT = guestEndpoint
       }
       const guestOptions = { ...opts, ...opts.wslClaudePreparation }
       claude.applyWslClaudeAgentViewEnv(baseEnv, guestOptions, wslHookRelay, distro)
@@ -159,7 +187,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Preserve the user's Pi config/session root; install only OrcaVIP-owned extension files.
+  // Preserve the user's Pi config/session root; install only Orca-owned extension files.
   const locate = (agent: 'pi' | 'omp') => opts.awaitingHookDecision && !allowLocalHook?.(agent)
   if (opts.agentStatusHooksEnabled || opts.awaitingHookDecision) {
     clearPiAgentShadowEnv(baseEnv, 'pi')
@@ -286,7 +314,7 @@ export function buildPtyHostEnv(
   // WSL wrapper state and development CLI routing require the owning instance's userData root.
   if (opts.isWsl) {
     wslInteropHealthMonitor.noteActivity(opts.wslDistro ?? null)
-    baseEnv.ORCAVIP_USER_DATA_PATH = opts.userDataPath
+    baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
     // Advertise the managed WSL CLI name for agent guidance.
     baseEnv.ORCA_CLI_COMMAND = getWslCliCommandName(opts.isPackaged)
     const managedCliDir = getManagedWslCliDir(opts)
@@ -295,7 +323,7 @@ export function buildPtyHostEnv(
     }
   } else {
     if (!opts.isPackaged) {
-      baseEnv.ORCAVIP_USER_DATA_PATH ??= opts.userDataPath
+      baseEnv.ORCA_USER_DATA_PATH ??= opts.userDataPath
     }
     delete baseEnv.ORCA_CLI_COMMAND
   }

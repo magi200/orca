@@ -25,7 +25,7 @@ export class WebRuntimeConnectionWaiters {
       return Promise.reject(this.options.getAuthError())
     }
     if (this.options.isIntentionallyClosed()) {
-      return Promise.reject(new Error('Remote OrcaVIP runtime connection closed.'))
+      return Promise.reject(new Error('Remote Orca runtime connection closed.'))
     }
     return new Promise((resolve, reject) => {
       const cleanup = (): void => {
@@ -46,9 +46,10 @@ export class WebRuntimeConnectionWaiters {
           createWebRuntimeTransportError(
             'remote_runtime_unavailable',
             withRemoteRuntimeConnectionHint(
-              'Timed out while connecting to the remote OrcaVIP runtime.',
+              'Timed out while connecting to the remote Orca runtime.',
               this.options.endpoint
-            )
+            ),
+            { requestSent: false }
           )
         )
       }, timeoutMs)
@@ -77,7 +78,7 @@ export class WebRuntimeConnectionWaiters {
     this.rejectAll(
       new Error(
         withRemoteRuntimeConnectionHint(
-          'Could not connect to the remote OrcaVIP runtime.',
+          'Could not connect to the remote Orca runtime.',
           this.options.endpoint
         )
       )

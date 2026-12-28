@@ -1,10 +1,10 @@
-import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
+import type { PtyIncarnationId } from '#shared/terminal/pty/lifecycle/pty-incarnation'
 
 import {
   isDeliberateTerminalExit,
   resolveProcessExitCause,
   type TerminalExitCause
-} from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
+} from '#shared/terminal/pty/lifecycle/terminal-exit-cause'
 import { closedPaneOfExitedPty, type ClosedPaneOfExit } from './closed-pane-of-exited-pty'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import {
@@ -13,9 +13,9 @@ import {
   type TerminalIntentionalStops
 } from '../stop/terminal-intentional-stops'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
+import type { WorkspaceSessionPartitionId } from '#shared/workspace-session/teammate-homes-session-partition'
 import type { PtyPane } from '../surface/pty-pane-query'
-import type { RuntimeTerminalResolvePane } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalResolvePane } from '#shared/terminal/runtime/runtime-terminal-contracts'
 
 export type PtyExitFactsHost = {
   getStore(): RuntimeStore | null
@@ -57,7 +57,7 @@ export class PtyExitFacts {
     }
   }
 
-  /** OrcaVIP's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
+  /** Orca's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
   stoppedUnasked(
     stops: readonly TerminalIntentionalStopKind[],
     pty: RuntimePtyWorktreeRecord | undefined
@@ -69,7 +69,7 @@ export class PtyExitFacts {
     )
   }
 
-  /** Why a worker's process ended, for its Dispatch: a stop OrcaVIP made unasked reads as what the host
+  /** Why a worker's process ended, for its Dispatch: a stop Orca made unasked reads as what the host
    *  saw, or as the end its exit code proves. */
   workerExitCause(
     pty: RuntimePtyWorktreeRecord | undefined,

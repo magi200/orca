@@ -8,8 +8,8 @@
  * no grants (the desktop browser bridge's shape), after legacy-relay-cli-caller.ts bound them.
  */
 import { createHash, randomUUID } from 'node:crypto'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { DESKTOP_BROWSER_BRIDGE_SETTING_LABEL } from '../../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+import { ORCHESTRATION_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
+import { DESKTOP_BROWSER_BRIDGE_SETTING_LABEL } from '#shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import type { RpcResponse } from '../../../runtime/rpc/core'
 import {
@@ -26,7 +26,7 @@ import {
   stringFlag
 } from './legacy-relay-cli-args'
 import type { LegacyRelayCliServer } from '../bridge/legacy-relay-client'
-import { CONNECTOR_REPLY_UNAVAILABLE } from '../../../../shared/rpc-contract/connectors/connector-params'
+import { CONNECTOR_REPLY_UNAVAILABLE } from '#shared/rpc-contract/connectors/connector-params'
 import {
   cappedInboxLimit,
   cappedWait,
@@ -38,7 +38,7 @@ import {
 import { formatLegacyRelayCliResult } from './legacy-relay-cli-output'
 import type { LegacyRelayLivePane } from '../bridge/legacy-relay-bridge-leases'
 import { orchestrationDbClassLoading } from '../../../runtime/orchestration/db/orchestration-db-class'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const METHODS: ReadonlySet<string> = new Set([
   'orchestration.check',
@@ -53,16 +53,16 @@ const COMMANDS: ReadonlySet<string> = new Set(
 )
 
 export const LEGACY_RELAY_CLI_CONTROL_OFF =
-  'This terminal was started by an older version of OrcaVIP. Its orca orchestration commands reach ' +
+  'This terminal was started by an older version of Orca. Its orca orchestration commands reach ' +
   `this desktop only when "${DESKTOP_BROWSER_BRIDGE_SETTING_LABEL}" is on for this host in ` +
   'Settings > SSH. Otherwise, run them in a new terminal on this host.'
 
 export const LEGACY_RELAY_CLI_UNSUPPORTED =
-  'This terminal was started by an older version of OrcaVIP, so only orca orchestration check, ' +
+  'This terminal was started by an older version of Orca, so only orca orchestration check, ' +
   'inbox, send, ask and reply work in it. Run other orca commands in a new terminal on this host.'
 
 const LEGACY_RELAY_CLI_HELP =
-  'This terminal was started by an older version of OrcaVIP. It runs orca orchestration check, ' +
+  'This terminal was started by an older version of Orca. It runs orca orchestration check, ' +
   'inbox, send, ask and reply; open a new terminal on this host for full orca help.'
 
 type LegacyRelayCliServerDeps = {

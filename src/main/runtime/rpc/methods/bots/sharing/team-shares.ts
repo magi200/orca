@@ -1,23 +1,23 @@
-// Who a bot is shared with, by OrcaVIP account or invited email: its owner adds and removes them in OrcaVIP.
+// Who a bot is shared with, by Orca account or invited email: its owner adds and removes them in Orca.
 import { randomUUID } from 'node:crypto'
-import { parseBotAvatar } from '../../../../../../shared/bot-avatar'
-import type { Bot } from '../../../../../../shared/bot-types'
+import { parseBotAvatar } from '#shared/bot-avatar'
+import type { Bot } from '#shared/bot-types'
 import {
   withBotShareInvites,
   withBotShareRenewed,
   withBotSharesEmailed
-} from '../../../../../../shared/bots/sharing/bot-team-shares'
+} from '#shared/bots/sharing/bot-team-shares'
 import {
   BotTeamSharesAdd,
   BotTeamSharesRemove,
   BotTeamSharesResend
-} from '../../../../../../shared/rpc-contract/bots-team-shares-params'
+} from '#shared/rpc-contract/bots-team-shares-params'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 import { ownerOnly, requireTeamSharing } from '../access/caller-gates'
 import { removeBotShare } from '../../../../../bots/team-share/bot-share-access'
 import { sendBotInviteEmail } from '../../../../../bots/team-share/bot-invite-email'
 
-const OWNER_ONLY = 'Only your owner shares you with people, in OrcaVIP.'
+const OWNER_ONLY = 'Only your owner shares you with people, in Orca.'
 
 /** Sharing is the owner's alone: never an agent's CLI, nor a teammate (admission refuses them too). */
 function sharerOnly(context: RpcContext): void {
@@ -29,7 +29,7 @@ function sharerOnly(context: RpcContext): void {
   requireTeamSharing()
 }
 
-/** Emails each invite and marks the ones that went out; the share reaches them in OrcaVIP either way. */
+/** Emails each invite and marks the ones that went out; the share reaches them in Orca either way. */
 async function emailInvites(
   context: RpcContext,
   bot: Bot,

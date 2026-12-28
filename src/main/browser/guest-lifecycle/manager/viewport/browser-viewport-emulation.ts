@@ -1,6 +1,6 @@
 import { webContents } from 'electron'
-import type { BrowserViewportOverride } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { BrowserViewportOverride } from '#shared/browser/workspaces/browser-workspace-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { noteViewportOnlyDebuggerAttach } from '../../../cdp/debugger/electron-debugger-lease'
 import * as viewport from '../../../cdp/debugger/guest-cdp-command'
 import * as cdp from '../../../cdp/debugger/guest-cdp-metrics'
@@ -110,7 +110,7 @@ export class BrowserViewportEmulation {
         viewport.sendGuestViewportOverride(guest, override, attempt?.onMetricsApplied, restoreEpoch)
       ))
     // Record before awaiting again so a later detach cannot be overwritten by stale applied metrics.
-    // A kept device user agent stays the page's identity, so OrcaVIP's mobile one must not follow.
+    // A kept device user agent stays the page's identity, so Orca's mobile one must not follow.
     if (metricsApplied) {
       this.records.recordDeferredMetrics(browserTabId, webContentsId, deferred)
       const identity = options.keepUserAgent ? null : identityPreset

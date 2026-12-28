@@ -1,4 +1,4 @@
-// Typed OMP needs OrcaVIP's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
+// Typed OMP needs Orca's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
 
 const OMP_SUBCOMMANDS = [
   '__complete',
@@ -37,7 +37,7 @@ const OMP_SUBCOMMANDS = [
 
 export function getPosixOmpShellWrapper(): string {
   const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join('|')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
 __orca_omp_should_skip_extension() {
@@ -60,7 +60,7 @@ __orca_omp_cwd_is_usable() {
 }
 __orca_omp_exec() {
   if [[ "\${OSTYPE:-}" == darwin* ]]; then
-    # Why only omp: macOS gives it OrcaVIP's Dock icon, but Claude Code needs the ID to recognize its terminal (#21768).
+    # Why only omp: macOS gives it Orca's Dock icon, but Claude Code needs the ID to recognize its terminal (#21768).
     # Why exec: macOS bash would stay the foreground process instead of omp. The last command keeps
     # the shell's own not-found message, which automations read; an alias would hide that omp is missing.
     ( unset -f omp; unalias omp 2>/dev/null || :; unset __CFBundleIdentifier; command -v omp >/dev/null && exec omp "$@"; command omp "$@" )
@@ -90,11 +90,11 @@ __orca_omp() {
     # Why: a restored shell can retain the deleted directory inode after its path is recreated.
     (
       if [[ -z "$__orca_logical_cwd" ]]; then
-        printf 'OrcaVIP: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
+        printf 'Orca: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
         return 1
       fi
       if ! builtin cd -P -- "$__orca_logical_cwd" 2>/dev/null; then
-        printf 'OrcaVIP: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
+        printf 'Orca: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
         return 1
       fi
       __orca_omp_invoke "$__orca_use_extension" "$@"
@@ -118,30 +118,28 @@ fi
  */
 export function getPowerShellOmpShellWrapper(): string {
   const skip = ['help', '--help', '-h', '--version', '-v', ...OMP_SUBCOMMANDS].join(' ')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
 if ($env:ORCA_OMP_STATUS_EXTENSION -or -not (Test-Path Function:omp)) {
     function Global:omp {
         Set-StrictMode -Off
-        $ext = $env:ORCA_OMP_STATUS_EXTENSION
-        $exe = @(Get-Command omp -Type Application,ExternalScript -ea 0)[0].Source
-        $argv = $args
-        if ('${skip}'.Split(' ') -notcontains $args[0] -and [IO.File]::Exists($ext)) {
-            $argv = '--extension', $ext + $args
-            if ($args[0] -eq 'launch') { $argv[0], $argv[1], $argv[2] = 'launch', '--extension', $ext }
+        $x = $env:ORCA_OMP_STATUS_EXTENSION
+        $e = @(Get-Command omp -Type Application,ExternalScript -ea 0)[0].Source
+        $a = $args
+        if ('${skip}'.Split(' ') -notcontains $args[0] -and [IO.File]::Exists($x)) {
+            $a = '--extension', $x + $args
+            if ($args[0] -eq 'launch') { $a[0], $a[1], $a[2] = 'launch', '--extension', $x }
         }
-        if ($args -match '[\\r\\n]') {
-            if ($exe -match '\\.(bat|cmd)$') {
-                $dir = Split-Path $exe
-                $exe = if ([IO.File]::ReadAllText($exe) -match 'dp0%?\\\\([^"]*@oh-my-pi\\\\[^"]+)"' -and
-                    [IO.File]::Exists(($js = "$dir/$($Matches[1])"))) {
-                    @(Get-Command "$dir/bun.exe", bun.exe, "$dir/node_modules/bun/bin/bun.exe" -Type Application -ea 0)[0].Source
-                }
-                $argv = @($js) + $argv
+        if ($args -match '[\\r\\n]' -and $e -match '\\.(bat|cmd)$') {
+            $d = Split-Path $e
+            $e = if ([IO.File]::ReadAllText($e) -match 'dp0%?\\\\([^"]*@oh-my-pi\\\\[^"]+)"' -and
+                [IO.File]::Exists(($j = "$d/$($Matches[1])"))) {
+                @(Get-Command "$d/bun.exe", bun.exe, "$d/node_modules/bun/bin/bun.exe" -Type Application -ea 0)[0].Source
             }
+            $a = @($j) + $a
         }
-        if ($exe) { $argv = @(__OrcaEscapeNativeArgs $exe $argv); & $exe @argv } else {
+        if ($e) { $a = @(__OrcaEscapeNativeArgs $e $a); if ($MyInvocation.ExpectingInput) { $input | & $e @a } else { & $e @a } } else {
             $global:LASTEXITCODE = 127
             Write-Error "omp not found, or its batch file cuts multi-line prompts"
         }

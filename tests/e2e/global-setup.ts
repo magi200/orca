@@ -34,7 +34,7 @@ const WEB_E2E_BUILD_TIMEOUT_MS = 300_000
 
 export default function globalSetup(): void {
   assertMacGuiLaunchAllowed()
-  // Run from an OrcaVIP terminal, orca-dev.mjs would hand spec CLI calls to that OrcaVIP's CLI instead of the app under test.
+  // Run from an Orca terminal, orca-dev.mjs would hand spec CLI calls to that Orca's CLI instead of the app under test.
   delete process.env.ORCA_CLI_COMMAND
   // Why: workers and teardown need this run's path, never another concurrent run's.
   process.env[E2E_TEST_REPO_PATH_FILE_ENV] = TEST_REPO_PATH_FILE
@@ -48,7 +48,7 @@ export default function globalSetup(): void {
   } else {
     // Use E2E mode to expose window.__store; retain the env flag for older local overrides.
     console.error('[e2e] Building Electron app with electron-vite build --mode e2e...')
-    execSync('npx electron-vite build --mode e2e', {
+    execSync('node config/scripts/desktop-build/execution/run-electron-vite-build.mjs --mode e2e', {
       env: { ...process.env, VITE_EXPOSE_STORE: 'true' },
       cwd: root,
       stdio: 'inherit',
@@ -111,7 +111,7 @@ export function seedTestRepository(): string {
 
   writeFileSync(
     path.join(testRepoDir, 'README.md'),
-    '# OrcaVIP E2E Test Repo\n\nThis repo was created automatically for Playwright tests.\n'
+    '# Orca E2E Test Repo\n\nThis repo was created automatically for Playwright tests.\n'
   )
   writeFileSync(path.join(testRepoDir, 'CLAUDE.md'), '# CLAUDE.md\n\nTest instructions for E2E.\n')
   writeFileSync(

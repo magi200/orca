@@ -51,7 +51,7 @@ export type OrcadDeployOptions = {
   census: OrcadTerminalCensus
   /** Bind census to its incumbent record; a changed locked record makes earlier counts unverifiable. */
   censusRecord?: OrcadActivationRecord
-  /** WSL only: the record and fence this connect read moments ago; skips the same pre-upload reads. */
+  /** The record and fence this connect read moments ago; skips the same pre-upload reads. */
   preRead?: { record: OrcadActivationRecord; fenceOpen: boolean }
   /** WSL only: a same-version deploy skips its fence; the caller's wake re-checks under its own. */
   sameVersionFencedByCaller?: boolean
@@ -60,7 +60,7 @@ export type OrcadDeployOptions = {
   /** Best-effort reopen when incumbent keeps serving; admission also expires server-side. */
   releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
   force?: OrcadUpdateForce
-  /** The OrcaVIP app version activating, recorded so an older client never downgrades the host. */
+  /** The Orca app version activating, recorded so an older client never downgrades the host. */
   appVersion?: string
   /** Reapply version policy under lock because peer activation/stop may land during upload. */
   admitRecord?: (record: OrcadActivationRecord, candidateVersion: string) => string | null

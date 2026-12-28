@@ -23,6 +23,7 @@ import type { TerminalWorkerRestartResume } from '../restart-resume/terminal-wor
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 
 export type RestartWorkerStopReporterHost = {
+  runtimeId: string
   launch: StructuredAgentSessionLaunchContinuationOnce
   messageWaiters: Pick<RuntimeMessageWaiters, 'onWaitEnded'>
   reportDeps: WorkerTurnStopReportDeps
@@ -33,7 +34,7 @@ export type RestartWorkerStopReporterHost = {
   notifyOffersChanged(): void
 }
 
-/** Tells coordinators which of their workers stopped while OrcaVIP was down. */
+/** Tells coordinators which of their workers stopped while Orca was down. */
 export class RestartWorkerStopReporter {
   private firstReport: Promise<void> | null = null
   private readonly dismissalWatched = new WeakSet<object>()
@@ -41,7 +42,7 @@ export class RestartWorkerStopReporter {
   constructor(private readonly host: RestartWorkerStopReporterHost) {}
 
   /** Once per start, after restored terminal authority: tell coordinators about workers that
-   *  stopped while OrcaVIP was down, or that this start did not continue. */
+   *  stopped while Orca was down, or that this start did not continue. */
   reportOnce(): Promise<void> {
     // Restored terminals are placed: workers held for a restart resume reopen now.
     this.host.getRestartResume().settleStartup()
@@ -104,6 +105,7 @@ export class RestartWorkerStopReporter {
         ReturnType<StructuredAgentSessionRestartResume['offeredCuts']>
       >()
       await reportWorkerStopsAcrossRestart({
+        runtimeId: this.host.runtimeId,
         db,
         reportDeps: this.host.reportDeps,
         reportRestingPane: (paneKey) => this.host.getTurnStops().reportRestingPane(paneKey),

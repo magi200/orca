@@ -19,6 +19,8 @@ const MAX_MANIFEST_PROBE_CANDIDATES = 6
 // Well above a release cut's build and publish time. Atom <updated> follows release activity,
 // so a tag that is still unpublished after this long was abandoned.
 const ABANDONED_RELEASE_AGE_MS = 24 * 60 * 60 * 1000
+// Remote-server checks answer a phone's relayed call, which times out at 30 s.
+export const REMOTE_SERVER_FEED_WAIT_MS = 15_000
 
 type ReleaseFeedTag = DatedReleaseTag
 
@@ -54,6 +56,8 @@ export type FetchNewerReleaseTagOptions = {
   skipDaemonProtocolHold?: boolean
   /** Surface REST history failures as unavailable instead of falling back to Atom-only results. */
   failOnHistoryError?: boolean
+  /** Stop waiting for the feed after this long; the shared download keeps running. */
+  feedWaitMs?: number
   signal?: AbortSignal
 }
 
@@ -91,7 +95,11 @@ export async function fetchNewerReleaseTagsWithReadiness(
   if (maxTags <= 0) {
     return { tags: [], state: 'no-newer' }
   }
-  const tags = await fetchReleaseFeedTags(signal)
+  const feedSignals = [
+    ...(signal ? [signal] : []),
+    ...(options.feedWaitMs ? [AbortSignal.timeout(options.feedWaitMs)] : [])
+  ]
+  const tags = await fetchReleaseFeedTags(AbortSignal.any(feedSignals))
   if (!tags || signal?.aborted) {
     return { tags: [], state: 'unavailable', unavailableReason: 'feed' }
   }

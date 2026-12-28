@@ -1,16 +1,16 @@
 import { expect, it, vi } from 'vitest'
-import type { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
+import type { sendRemoteRuntimeRequestOnSocket } from '#shared/remote-runtime/requests/remote-runtime-request-socket'
 import type * as MovedAutomations from '../../../persistence/migrating-orcad-catalog/retained-source/orcad-migration-moved-automations'
-import { ORCAD_MIGRATION_CATALOG_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
+import { ORCAD_MIGRATION_CATALOG_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/orcad-runtime-capabilities'
 import { restoreManagedHostLegacyMigrationState } from './managed-orcad-migration-recovery'
 
 const requested = vi.hoisted((): string[] => [])
 
-vi.mock('../../../../shared/remote-runtime/host-catalog/runtime-environments', () => ({
+vi.mock('#shared/remote-runtime/host-catalog/runtime-environments', () => ({
   getOrcadSshDeployment: () => ({ sshTargetId: 'box' }),
   getPreferredPairingOffer: () => ({
     v: 2,
-    endpoint: 'ws://127.0.0.1:6868',
+    endpoint: 'ws://127.0.0.1:6768',
     deviceToken: 'token',
     publicKeyB64: Buffer.alloc(32, 7).toString('base64')
   })
@@ -33,7 +33,7 @@ vi.mock(
       (await enable({ id: 'nightly', updatedAt: 1, dtstart: 1 } as never)) ? [] : ['nightly']
   })
 )
-vi.mock('../../../../shared/remote-runtime/requests/remote-runtime-request-socket', () => ({
+vi.mock('#shared/remote-runtime/requests/remote-runtime-request-socket', () => ({
   sendRemoteRuntimeRequestOnSocket: async (
     ...[, method, , , , validateStatus]: Parameters<typeof sendRemoteRuntimeRequestOnSocket>
   ) => {

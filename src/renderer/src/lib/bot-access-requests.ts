@@ -1,4 +1,4 @@
-// People asking the account's bots for access, as OrcaVIP Cloud lists them. The owner reviews a request
+// People asking the account's bots for access, as Orca Cloud lists them. The owner reviews a request
 // in the bot's People with access, which confirms first; the host's bots.access.decide adds the person.
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
@@ -38,8 +38,8 @@ const decided = new Set<string>()
 const seenByHost = new Map<ExecutionHostId, Set<string>>()
 const listeners = createListenerSet()
 
-function openBotWhoCanAsk(botId: string): void {
-  openBotSettings(botId, 'who-can-ask')
+function openBotWhoCanAsk(request: HostAccessRequest): void {
+  openBotSettings({ id: request.botId, hostId: request.hostId }, 'who-can-ask')
 }
 
 function sameRequest(a: HostAccessRequest, b: HostAccessRequest): boolean {
@@ -53,7 +53,7 @@ export function reviewAccessRequest(request: HostAccessRequest): void {
     requests = [request, ...requests]
   }
   listeners.notify()
-  openBotWhoCanAsk(request.botId)
+  openBotWhoCanAsk(request)
 }
 
 // One toast for what this window had not listed before: the request itself, or how many asked.
@@ -74,7 +74,7 @@ function announce(fresh: readonly HostAccessRequest[]): void {
       {
         action: {
           label: translate('bots.accessRequest.review', 'Review'),
-          onClick: () => openBotWhoCanAsk(first.botId)
+          onClick: () => openBotWhoCanAsk(first)
         }
       }
     )

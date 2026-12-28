@@ -32,6 +32,7 @@ import type {
 } from './runtime-automation-run-context'
 import type { ConnectorRefResolver } from '../../../connector-cloud/connector-ref-resolution'
 import type { Bot } from '../../../../shared/bot-types'
+import type { LocalTriggerRefLookup } from '../../../local-connectors/message-trigger-refs'
 import type { TriggerPeopleSearch } from '../../../automations/bot-trigger-people'
 import { NO_CLOUD_TRIGGERS } from '../../../automations/bot-trigger-people'
 import type { BotChatLookup, RuntimeAutomationTargetResolvers } from './runtime-automation-target'
@@ -43,13 +44,15 @@ export class RuntimeAutomationController {
   /** Set once this host can make webhooks. */
   readonly webhooks = new AutomationWebhookSaves()
 
-  /** Whether this host's OrcaVIP Cloud binds an event run to its thread; set with the connector. */
+  /** Whether this host's Orca Cloud binds an event run to its thread; set with the connector. */
   takesThreadReplies: () => boolean = () => false
-  /** Looks places up as refs where this host's OrcaVIP Cloud takes them; set with the connector. */
+  /** Looks places up as refs where this host's Orca Cloud takes them; set with the connector. */
   placeRefs: () => ConnectorRefResolver | null = () => null
-  /** Who a rule's from= names, where this host's OrcaVIP Cloud takes it; set with the connector. */
+  /** Who a rule's from= names, where this host's Orca Cloud takes it; set with the connector. */
   triggerPeople: (bot: Bot) => TriggerPeopleSearch | null = () => null
-  /** Which rules this host's OrcaVIP Cloud takes (CloudTriggers); set with the connector. */
+  /** What rules on this host's own chat apps name; set with the runtime, which runs them. */
+  localTriggerRefs: LocalTriggerRefLookup = async (_bot, on) => on
+  /** Which rules this host's Orca Cloud takes (CloudTriggers); set with the connector. */
   cloudTriggers = () => NO_CLOUD_TRIGGERS
   /** A bot's chat a run may continue; set with the runtime, which reads its chats. */
   botChat: BotChatLookup = async () => null
@@ -221,7 +224,7 @@ export class RuntimeAutomationController {
     if (current.bot ? targetChanged : botChanged) {
       throw new Error('An automation cannot move between a bot and a project.')
     }
-    assertThreadReplies(this.takesThreadReplies, updates.bot, current)
+    assertThreadReplies(this.takesThreadReplies, updates.bot, updates.on ?? current.on, current)
     if (current.bot) {
       await patchBotAutomationUpdate(this, store, { ...current, bot: current.bot }, updates, patch)
     }

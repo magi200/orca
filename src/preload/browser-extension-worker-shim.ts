@@ -36,18 +36,18 @@ import {
 } from './browser/extensions/storage/browser-extension-storage-sync'
 
 /**
- * OrcaVIP's API shim for extension service workers, bundled into one standalone script that the
- * extension's own worker loads first (OrcaVIP puts an importScripts or side-effect import at its top).
+ * Orca's API shim for extension service workers, bundled into one standalone script that the
+ * extension's own worker loads first (Orca puts an importScripts or side-effect import at its top).
  * It installs the same `chrome.*` additions as the page preload, over fetch instead of IPC.
  */
 
 const FAILED: BrowserExtensionInvokeReply = {
   ok: false,
-  error: 'OrcaVIP could not handle this extension call'
+  error: 'Orca could not handle this extension call'
 }
 const RECONNECT_DELAY_MS = 1000
 
-// Why captured now: extension code that wraps fetch later must not see or break OrcaVIP's calls.
+// Why captured now: extension code that wraps fetch later must not see or break Orca's calls.
 const nativeFetch = globalThis.fetch.bind(globalThis)
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { lock } from '../../../shared/filesystem/file-lock'
+import { lock } from '#shared/filesystem/file-lock'
 import { APPIMAGE_EXTRACTION_TIMEOUT_MS } from './appimage-extraction-pruning'
 
 const LOCK_TARGET_NAME = '.cli-registration'
@@ -39,9 +39,9 @@ export async function withAppImageRegistrationLock<T>(
     })
   } catch (error) {
     throw new Error(
-      `Timed out waiting for another OrcaVIP process to finish CLI registration ` +
+      `Timed out waiting for another Orca process to finish CLI registration ` +
         `(waited ${Math.round(Math.max(waitMs, 0) / 1000)}s). ` +
-        `If no other OrcaVIP is running, remove ${join(cacheRootPath, LOCK_TARGET_NAME)}.lock and retry.`,
+        `If no other Orca is running, remove ${join(cacheRootPath, LOCK_TARGET_NAME)}.lock and retry.`,
       { cause: error }
     )
   }

@@ -111,7 +111,7 @@ afterEach(async () => {
 })
 
 describe('first-work branch rename against fetched remote branches', () => {
-  it("skips a name a teammate already pushed, so OrcaVIP's first push succeeds", async () => {
+  it("skips a name a teammate already pushed, so Orca's first push succeeds", async () => {
     const repo = await setUp()
     await repo.teammatePublishes('fix-login-redirect')
 
@@ -131,6 +131,17 @@ describe('first-work branch rename against fetched remote branches', () => {
     await repo.rename()
 
     expect(repo.branch()).toBe('og/fix-login-redirect-2')
+  })
+
+  it('can still push when a teammate publishes the prefix after workspace creation', async () => {
+    const repo = await setUp({ branchPrefix: 'custom', branchPrefixCustom: 'team' })
+    git(repo.user, 'branch', '-m', 'team/nautilus')
+    await repo.teammatePublishes('team')
+
+    await repo.rename()
+
+    expect(repo.branch()).toBe('team-fix-login-redirect')
+    await expect(gitPush(repo.user)).resolves.toBeUndefined()
   })
 
   it('keeps the plain name when no remote branch has it', async () => {

@@ -920,7 +920,7 @@ function Assert-OrcaInputAllowed($Process) {
     $ownLevel = [OrcaDesktopWin32]::GetProcessIntegrityLevel($PID)
     # Why: UIPI silently drops input to a higher-integrity process; unknown levels proceed as before.
     if ($targetLevel -lt 0 -or $ownLevel -lt 0 -or $targetLevel -le $ownLevel) { return }
-    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from OrcaVIP; no input was sent"
+    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from Orca; no input was sent"
 }
 
 function Get-OrcaWindowFrame([IntPtr]$WindowHandle, $RootElement) {
@@ -2047,7 +2047,7 @@ function Invoke-OrcaLaunchApp($Operation) {
         if ($name.Contains($fragment.Replace(" ", ""))) { throw "appBlocked(`"$name`")" }
     }
     $activate = [bool]$Operation.activate
-    # Why: OrcaVIP runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
+    # Why: Orca runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
     $startedAt = (Get-Date).AddSeconds(-1)
     try {
@@ -2607,6 +2607,8 @@ function Send-OrcaMouseClick([int]$ScreenX, [int]$ScreenY, [string]$Button, [int
             [OrcaDesktopWin32]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
             Start-Sleep -Milliseconds 35
             [OrcaDesktopWin32]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+            # Apps that sample input once per frame miss a release this short.
+            if ($i + 1 -lt $clickCount) { Start-Sleep -Milliseconds 50 }
         }
         return
     }

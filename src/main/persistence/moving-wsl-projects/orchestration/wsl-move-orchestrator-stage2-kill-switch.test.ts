@@ -4,7 +4,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WslMoveResult } from '../../../../shared/wsl-move/wsl-move-driver-types'
+import type { WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
 import { moved, ready } from './wsl-move-orchestrator.test-support'
 import {
   WAKES,
@@ -14,7 +14,7 @@ import {
 } from './wsl-move-orchestrator-stage2.test-support'
 
 // A fixed percent keeps an install outside the rollout to test with.
-vi.mock('../../../../shared/wsl-move/wsl-move-rollout-stage', async (importOriginal) => ({
+vi.mock('#shared/wsl-move/wsl-move-rollout-stage', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   WSL_MOVE_STAGE2_DEFAULT_ROLLOUT_PERCENT: 50
 }))
@@ -115,7 +115,7 @@ describe('the Stage 2 kill switch', () => {
     await h.orchestrator().trigger('Ubuntu', 'connect')
     expect(h.ports.start).toHaveBeenCalledTimes(1)
     expect(ran).toEqual([])
-    // OrcaVIP's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
+    // Orca's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
     // back on, and the prompt asks again once the park lapses (the safe side).
     const record = h
       .orchestrator()

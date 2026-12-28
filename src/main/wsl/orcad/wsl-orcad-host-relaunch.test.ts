@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import type { OrcadTerminalCensus } from '#shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import type { OrcadSlotOptions } from '../../managed-server/activation/orcad-recovery-slot'
 import type { OrcadRemoteContext } from '../../managed-server/install/orcad-remote-context'
 import type { ServeReadiness } from '../../server/serve-readiness'
@@ -31,7 +31,7 @@ vi.mock(import('../../managed-server/lifecycle/orcad-managed-remote-stop'), asyn
         pid: 1,
         startedAtMs: 2000,
         nonce: 'test-start',
-        lockPath: '/home/qa/.orcavip/orcad.lock'
+        lockPath: '/home/qa/.orca/orcad.lock'
       }
     }
   })

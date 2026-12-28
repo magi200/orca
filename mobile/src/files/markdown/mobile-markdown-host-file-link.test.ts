@@ -96,7 +96,7 @@ describe('Mobile Markdown host file link path normalization', () => {
   it('preserves explicit relativity when normalization exposes host-special syntax and keeps genuine tilde links', () => {
     const attachmentParams = {
       source: 'chatAttachment' as const,
-      absolutePath: '/home/user/.orcavip/agent-session-attachments/upload-1/notes.md'
+      absolutePath: '/home/user/.orca/agent-session-attachments/upload-1/notes.md'
     }
     expect(
       buildMobileMarkdownHostPathRequest(
@@ -137,7 +137,7 @@ describe('Mobile Markdown host file link path normalization', () => {
   it('rejects drive-qualified relative links in chat attachments before normalization', () => {
     const attachmentParams = {
       source: 'chatAttachment' as const,
-      absolutePath: '/home/user/.orcavip/agent-session-attachments/upload-1/notes.md'
+      absolutePath: '/home/user/.orca/agent-session-attachments/upload-1/notes.md'
     }
     expect(
       buildMobileMarkdownHostPathRequest(
@@ -171,7 +171,7 @@ describe('Mobile Markdown host file link resolution', () => {
       sendRequest: async (method, params): Promise<RpcResponse> => {
         requests.push({ method, params: params ?? {} })
         const pathText = readPathTextParam(params)
-        if (pathText === '/home/user/orcavip/workspaces/repo-a/docs/README.md') {
+        if (pathText === '/home/user/orca/workspaces/repo-a/docs/README.md') {
           return {
             id: 'req-1',
             ok: true,
@@ -210,11 +210,11 @@ describe('Mobile Markdown host file link resolution', () => {
     }
 
     const fileUriRoute = routeMarkdownHref(
-      'file:///home/user/orcavip/workspaces/repo-a/docs/README.md#L22'
+      'file:///home/user/orca/workspaces/repo-a/docs/README.md#L22'
     )
     expect(fileUriRoute).toEqual({
       kind: 'file',
-      pathText: 'file:///home/user/orcavip/workspaces/repo-a/docs/README.md#L22'
+      pathText: 'file:///home/user/orca/workspaces/repo-a/docs/README.md#L22'
     })
     if (fileUriRoute.kind !== 'file') {
       throw new Error('Expected file route')
@@ -272,8 +272,9 @@ describe('Mobile Markdown host file link resolution', () => {
         method: 'files.resolveTerminalPath',
         params: {
           worktree: 'id:wt-docs',
-          pathText: '/home/user/orcavip/workspaces/repo-a/docs/README.md',
-          crossWorkspace: true
+          pathText: '/home/user/orca/workspaces/repo-a/docs/README.md',
+          crossWorkspace: true,
+          forSave: false
         }
       },
       {
@@ -282,7 +283,8 @@ describe('Mobile Markdown host file link resolution', () => {
           worktree: 'id:wt-docs',
           pathText: './report.md',
           cwd: '/home/user/notes',
-          crossWorkspace: true
+          crossWorkspace: true,
+          forSave: false
         }
       }
     ])
@@ -378,14 +380,14 @@ describe('Mobile Markdown host file link resolution', () => {
 describe('Mobile rich markdown editor link classification security boundary', () => {
   it('routes file:// and host paths to file opener, web links externally, and blocks unsafe schemes', () => {
     expect(
-      classifyRichMarkdownEditorLink('file:///home/user/orcavip/workspaces/repo-a/docs/README.md#L10')
+      classifyRichMarkdownEditorLink('file:///home/user/orca/workspaces/repo-a/docs/README.md#L10')
     ).toEqual({
       kind: 'file',
-      pathText: 'file:///home/user/orcavip/workspaces/repo-a/docs/README.md#L10'
+      pathText: 'file:///home/user/orca/workspaces/repo-a/docs/README.md#L10'
     })
-    expect(classifyRichMarkdownEditorLink('/home/user/orcavip/workspaces/repo-a/README.md')).toEqual({
+    expect(classifyRichMarkdownEditorLink('/home/user/orca/workspaces/repo-a/README.md')).toEqual({
       kind: 'file',
-      pathText: '/home/user/orcavip/workspaces/repo-a/README.md'
+      pathText: '/home/user/orca/workspaces/repo-a/README.md'
     })
     expect(classifyRichMarkdownEditorLink('https://example.com/docs')).toEqual({
       kind: 'external',

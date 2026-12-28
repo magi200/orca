@@ -1,11 +1,11 @@
 import {
   ORCHESTRATION_FEDERATION_RELEASE_ARCHIVE_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_AUTO_RELEASE_RUNTIME_CAPABILITY
-} from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/orchestration/orchestration-runtime-capabilities'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { errorMessage } from '#shared/errors/error-message'
 import { getOrchestrationPeerCapabilityCache } from '../federation/orchestration-peer-capability-cache'
 import { OrchestrationError } from '../orchestration-error'
 import type { OrchestrationDb } from '../db/orchestration-db'
@@ -195,7 +195,7 @@ export async function releaseFederatedWorker(
     const detail = errorMessage(error)
     return {
       ...receipt,
-      lastError: `The execution host acknowledged ${remote.state}, but OrcaVIP could not apply the confirmed release to the home projection: ${detail}`,
+      lastError: `The execution host acknowledged ${remote.state}, but Orca could not apply the confirmed release to the home projection: ${detail}`,
       recovery: confirmedReleaseProjectionRecovery(args.dispatchId)
     }
   }

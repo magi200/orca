@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { Info } from 'lucide-react'
@@ -9,6 +9,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslHostsSettingOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { useWslHostsAcceptNewWork } from '../../runtime/hosts/wsl/use-wsl-hosts-enabled'
+import { useWslBridgeCardHostSetup } from './wsl-bridge-host-setup'
 import { moveWslBridgeDistro } from './wsl-bridge-move-distro'
 import { refreshWslBridgeDistroRegistry } from './wsl-bridge-distro-registry'
 import {
@@ -37,16 +38,16 @@ export function WslBridgeRemovalNoticeCard({
   notice: WslBridgeRemovalNotice
 }): React.JSX.Element {
   const t = useTranslate()
-  const [busy, setBusy] = useState(false)
+  const { distro, projects, cohort } = notice
+  const { busy, progress } = useWslBridgeCardHostSetup(distro)
   // Setting up a host can take a while: keep the slot so the card isn't swapped out mid-click.
   useHoldWslSidebarAsk('wsl-removal', busy)
-  const { distro, projects, cohort } = notice
   const bridgeOffline = useAppStoreKey('wslBridgeOffline')
   const nextStep =
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move the projects to its host, or remove them from OrcaVIP.',
+          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
@@ -57,7 +58,7 @@ export function WslBridgeRemovalNoticeCard({
           )
         : t(
             'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in OrcaVIP.',
+            'Move them to the {{distro}} host to keep using them in Orca.',
             { distro }
           )
   const act = (): void => {
@@ -65,8 +66,7 @@ export function WslBridgeRemovalNoticeCard({
       void useAppStore.getState().updateSettings({ experimentalWslHosts: true })
       return
     }
-    setBusy(true)
-    void moveWslBridgeDistro(distro).finally(() => setBusy(false))
+    void moveWslBridgeDistro(distro)
   }
   return (
     <SidebarNoticeCard
@@ -91,7 +91,7 @@ export function WslBridgeRemovalNoticeCard({
         {bridgeOffline
           ? t(
               'wslMove.offline.noLongerOpens',
-              'OrcaVIP no longer opens WSL projects from Windows. Your files stay where they are.'
+              'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
             )
           : t(
               'wslMove.removalNotice.why',
@@ -99,6 +99,11 @@ export function WslBridgeRemovalNoticeCard({
             )}{' '}
         {nextStep}
       </p>
+      {progress ? (
+        <p className="text-xs leading-snug text-muted-foreground" aria-live="polite">
+          {progress}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-1.5">
         {cohort === 'wsl1' ? (
           <CopyTextButton
@@ -117,7 +122,9 @@ export function WslBridgeRemovalNoticeCard({
           <Button type="button" size="xs" onClick={act} disabled={busy}>
             {cohort === 'switch-off'
               ? t('wslMove.removalNotice.turnOn', 'Turn on WSL hosts')
-              : t('wslMove.bridgePrompt.move', 'Move…')}
+              : busy
+                ? t('auto.components.sidebar.AddWslHostFormPanel.adding', 'Setting up…')
+                : t('wslMove.bridgePrompt.move', 'Move…')}
           </Button>
         )}
         {cohort === 'wsl1' ? (

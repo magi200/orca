@@ -23,7 +23,7 @@ import {
   resetWslBridgeOfflineForTests,
   setWslBridgeOfflineProjectRoots
 } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
-import { setPtyHostBindings } from '../pty-host-bindings'
+import { setPtyHostBindings } from '../../../runtime/terminal/pty/pty-host-bindings'
 import { disposePtyIpc, installPtyIpc } from '../register-handlers'
 
 type Handler = (event: unknown, args: unknown) => Promise<unknown>
@@ -72,7 +72,7 @@ function installHost(failure: Error): void {
       worktreeId: WORKTREE,
       tabId: 't1',
       leafId: LEAF,
-      env: { ORCAVIP_PANE_KEY: PANE, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: WORKTREE }
+      env: { ORCA_PANE_KEY: PANE, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: WORKTREE }
     })
 }
 
@@ -172,7 +172,7 @@ describe('a start of a pane whose terminal is gone', () => {
       folderWorkspace: null
     })
 
-    await runtime.applyLayoutCommand({
+    await runtime.parts.layout.applyLayoutCommand({
       type: 'restartPane',
       workspace: WORKTREE,
       tabId: 't1',

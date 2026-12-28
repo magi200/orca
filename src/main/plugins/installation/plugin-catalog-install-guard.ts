@@ -1,9 +1,9 @@
-import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import type { PluginInstallSource } from '#shared/plugins/installation/plugin-install-lockfile'
 import {
   installedCatalogSource,
   isSameCatalogSource,
   type CatalogSource
-} from '../../../shared/plugins/catalog/plugin-installed-catalog'
+} from '#shared/plugins/catalog/plugin-installed-catalog'
 
 export type RegisteredCatalogs = readonly { source: CatalogSource }[]
 
@@ -42,7 +42,7 @@ export function installedCatalogMissingError(
 ): string {
   return registered.some(({ source }) => isSameCatalogSource(source, installed))
     ? registeredTwiceError(pluginKey, installed.url)
-    : `plugin ${pluginKey} updates from a catalog that is not on this OrcaVIP host`
+    : `plugin ${pluginKey} updates from a catalog that is not on this Orca host`
 }
 
 function registeredTwiceError(pluginKey: string, url: string): string {

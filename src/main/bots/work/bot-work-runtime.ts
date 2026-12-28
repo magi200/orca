@@ -1,7 +1,7 @@
 // The work record as this runtime reads it: links from the conversation store, workers from
 // orchestration, workspaces from the runtime's worktrees.
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { splitWorktreeId } from '../../../shared/worktree/id'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { splitWorktreeId } from '#shared/worktree/id'
 import {
   findLink,
   findLinkForSession
@@ -9,6 +9,7 @@ import {
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { PaneAgentsPart } from '../../runtime/agent-session/status/pane-agents-part'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import {
   BotWorkRecord,
@@ -49,6 +50,7 @@ export type BotWorkRuntime = Pick<
   | 'ensureStructuredAgentSessionHost'
   | 'getAgentStatusSnapshotFn'
 > & {
+  parts: { agents: Pick<PaneAgentsPart, 'checkTerminalAgentPresence'> }
   showManagedTerminalWorkspace: BotWorkWorkspaceShow
   linkStore: () => BotWorkLinkStore | null
 }
@@ -240,7 +242,7 @@ export function workspaceReader(
 
 /** The bot conversation a session's turn came from. A bot's Chat is its owner's too, so there only
  *  a connector's message names one; its link then names the conversation that wrote last. A thread's
- *  chat keeps its thread for an owner's message typed in OrcaVIP, which is marked asked in the app. */
+ *  chat keeps its thread for an owner's message typed in Orca, which is marked asked in the app. */
 async function readTurnAddress(
   runtime: BotWorkRuntime,
   sessionId: string,

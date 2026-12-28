@@ -166,7 +166,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
   executionHost: 'shared' | undefined
-  /** The host's OrcaVIP id for that provider session's conversation (see `AgentStatusEntry`). */
+  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null
@@ -198,7 +198,8 @@ export function selectRuntimeHookAgentRowForPane(
     if (
       entry.agentType &&
       (entry.providerSessionOnly !== true ||
-        (entry.agentType === 'pi' && entry.providerSession != null)) &&
+        // A resumed idle Pi has only its resume-only row (#10814); after its exit that row stays for resume alone.
+        (entry.agentType === 'pi' && entry.providerSession != null && entry.agentEnded !== true)) &&
       (entry.paneSleep || (entry.evidenceObservedAt ?? entry.receivedAt) >= freshAfter) &&
       (!agent || entry.receivedAt > agent.receivedAt)
     ) {

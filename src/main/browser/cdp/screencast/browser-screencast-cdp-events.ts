@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import type { BrowserScreencastFrameMetadata } from '../../../../shared/browser/screencast/browser-screencast-protocol'
+import type { BrowserScreencastFrameMetadata } from '#shared/browser/screencast/browser-screencast-protocol'
 import { enrichFrameMetadata, readFrameMetadata } from './browser-screencast-frame-metadata'
 import { readBrowserScreencastImageSize } from './browser-screencast-image-size'
 import type {
@@ -8,7 +8,7 @@ import type {
   PendingScreencastFrame
 } from './browser-screencast-stream-types'
 import { isLiveFrameCompatibleWithViewport } from './browser-screencast-viewport-fit'
-import type { BrowserJavaScriptDialogPrompt } from '../../../../shared/browser/prompts/browser-javascript-dialog'
+import type { BrowserJavaScriptDialogPrompt } from '#shared/browser/prompts/browser-javascript-dialog'
 
 export function browserScreencastDialogEvent(
   dialog: BrowserJavaScriptDialogPrompt
@@ -28,7 +28,7 @@ type BrowserScreencastPageEventHandlerDeps = {
   isStopping: () => boolean
   /** Every lane's: static pages may finish navigation without emitting a live frame. */
   scheduleNavigationFrameCapture: () => void
-  /** The page's dialog OrcaVIP still holds; a CDP close can be a second frame's turned-away one. */
+  /** The page's dialog Orca still holds; a CDP close can be a second frame's turned-away one. */
   openDialog: () => BrowserJavaScriptDialogPrompt | null
 }
 
@@ -42,7 +42,7 @@ export function createBrowserScreencastPageEventHandler(
     if (isClosed() || isStopping()) {
       return
     }
-    // Openings come from OrcaVIP's dialog owner (see startBrowserScreencast), which knows the asking frame.
+    // Openings come from Orca's dialog owner (see startBrowserScreencast), which knows the asking frame.
     if (method === 'Page.javascriptDialogClosed') {
       const open = openDialog()
       options.onEvent?.(open ? browserScreencastDialogEvent(open) : { type: 'dialogClosed' })

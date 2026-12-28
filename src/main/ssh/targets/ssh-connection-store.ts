@@ -129,6 +129,8 @@ export class SshConnectionStore {
       typeof updates.identityFile === 'string' && updates.identityFile.trim().length > 0
     const nextUpdates = {
       ...updates,
+      ...(changed('host') ? { hostPinned: true as const } : {}),
+      ...(changed('port') ? { portPinned: true as const } : {}),
       ...(resetsRuntime ? { remoteRuntimeResolution: undefined } : {}),
       ...(clearsIdentityFileNone ? { identityFileNone: undefined } : {}),
       ...(changed('identityFile') ? { identityFiles: undefined } : {})
@@ -343,7 +345,7 @@ export class SshConnectionStore {
           changed.push(updated)
         }
       } else if (routeDuplicates.has(alias)) {
-        // Another name for a machine already in OrcaVIP; inserting it would show its sessions twice.
+        // Another name for a machine already in Orca; inserting it would show its sessions twice.
         continue
       } else {
         const inserted: SshTarget = {

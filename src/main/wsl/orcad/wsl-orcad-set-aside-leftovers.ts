@@ -4,7 +4,7 @@ import {
   type WslHostCopyParams,
   type WslHostCodedText,
   type WslHostStatusDetailCode
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { orcadLaunchBlockedCause } from '../../managed-server/activation/orcad-launch-blocked'
 import { ORCAD_LAUNCH_BLOCKED_FOLDER_KEY } from '../../managed-server/install/orcad-loopback-owner-gone-script'
 import type { OrcadHostTransport } from '../../managed-server/install/orcad-host-transport'
@@ -29,7 +29,7 @@ export class WslSetAsideRefusedError extends Error {
   }
 }
 
-/** OrcaVIP couldn't tell whether an earlier server stopped (or a set-aside try said why): offer the button. */
+/** Orca couldn't tell whether an earlier server stopped (or a set-aside try said why): offer the button. */
 export function offersSetAsideLeftovers(error: unknown): boolean {
   return (
     error instanceof WslSetAsideRefusedError ||

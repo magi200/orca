@@ -1,4 +1,4 @@
-import { GitCommandTimeoutError } from '../../../../shared/git/commands/git-command-timeout'
+import { GitCommandTimeoutError } from '#shared/git/commands/git-command-timeout'
 // Perf contract (#56293): the hourly cleanup runner re-proved every unmerged branch against an
 // unchanged base, ~3.7s of merge-tree each; a repeat proof of the same commits now only resolves them.
 import { execFileSync } from 'node:child_process'
@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   branchHasNoUnmergedChangesOnAnyTarget,
   type GitBranchCleanupExec
-} from '../../../../shared/git/branches/git-branch-cleanup'
-import { GitCapabilityCache } from '../../../../shared/git/commands/git-capability-cache'
+} from '#shared/git/branches/git-branch-cleanup'
+import { GitCapabilityCache } from '#shared/git/commands/git-capability-cache'
 import * as gitRunner from '../../command-runner/git-exec-file'
 import { localBranchHasNoUnmergedChanges } from './local-branch-merge-proof'
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   root = await realpath(await mkdtemp(join(tmpdir(), 'orca-merge-proof-memo-')))
   git(root, ['init', '-q'])
-  git(root, ['config', 'user.name', 'OrcaVIP Test'])
+  git(root, ['config', 'user.name', 'Orca Test'])
   git(root, ['config', 'user.email', 'orca@example.invalid'])
   await commitFile(root, 'base')
   git(root, ['branch', '-M', 'main'])

@@ -1,4 +1,4 @@
-/** A site's own color scheme; a site with none matches OrcaVIP's theme. */
+/** A site's own color scheme; a site with none matches Orca's theme. */
 export type BrowserSiteColorScheme = 'light' | 'dark'
 
 /** What a browser profile remembers about how one site is shown. */
@@ -17,7 +17,8 @@ export type BrowserPageSiteDisplay = {
   /** False while the site uses Default Zoom. */
   siteHasZoom: boolean
   colorScheme: BrowserSiteColorScheme | null
-  fitWidth: boolean
+  /** Older hosts omit it. */
+  fitWidth?: boolean
 }
 
 export function isBrowserSiteColorScheme(value: unknown): value is BrowserSiteColorScheme {

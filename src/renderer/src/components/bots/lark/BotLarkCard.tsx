@@ -12,6 +12,7 @@ import { refreshBotHost } from '@/lib/bot-catalog'
 import { botLarkCalls } from '@/lib/bot-lark-calls'
 import { refreshBotLark, useBotLark } from '@/lib/bot-lark-state'
 import type { Bot, BotLarkApp } from '../../../../../shared/bot-types'
+import { larkEndpoints } from '#shared/connector-bot-lark-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { AttentionDot } from '../needs-you/AttentionDot'
 import { copyConnectorDiagnostics } from '../connectors/bot-connector-diagnostics-copy'
@@ -190,13 +191,24 @@ export function BotLarkCard(p: {
     </Button>
   )
   const pairingCode = face.kind === 'pairing-needed' ? face.live?.pairingCode : undefined
+  // Setting up again replaces every agent's saved credentials, so only the owner may.
+  const unreadable = face.kind === 'credentials-unreadable'
   const lead =
-    face.kind === 'credentials-unreadable' ? (
+    unreadable && bot.shareViewer ? (
+      <LarkCardCallout
+        title={t('bots.connector.credentialsUnreadable', 'Couldn’t read credentials')}
+        detail={t(
+          'bots.connector.credentialsUnreadableOwner',
+          'Couldn’t read the saved credentials on {{host}}. The owner has to set it up again on that computer.',
+          { host: hostLabel }
+        )}
+      />
+    ) : unreadable ? (
       <LarkCardCallout
         title={t('bots.connector.credentialsUnreadable', 'Couldn’t read credentials')}
         detail={t(
           'bots.lark.connection.credentialsUnreadableDetail',
-          'Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of OrcaVIP. Setting it up again replaces saved {{service}} apps for all agents here.',
+          'Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved {{service}} apps for all agents here.',
           { service, host: hostLabel }
         )}
         action={updateCredsBtn}
@@ -206,7 +218,7 @@ export function BotLarkCard(p: {
         title={t('bots.connector.failedToStart', 'Failed to start')}
         detail={t(
           'bots.lark.connection.hostStartFailedDetail',
-          'Couldn’t start {{service}} on {{host}}. Check file permissions or restart OrcaVIP.',
+          'Couldn’t start {{service}} on {{host}}. Check file permissions or restart Orca.',
           { service, host: hostLabel }
         )}
       />
@@ -291,7 +303,7 @@ export function BotLarkCard(p: {
         spaced
         detail={t(
           'bots.lark.manual.pairingPrompt',
-          'Send this message in a direct message to {{name}} in {{service}} so OrcaVIP knows you own the app.',
+          'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
           { name: appName, service }
         )}
         action={
@@ -305,6 +317,30 @@ export function BotLarkCard(p: {
           label={t('bots.lark.manual.copyPairingCode', 'Copy pairing message')}
         />
       </LarkCardCallout>
+    ) : face.overQuota ? (
+      <LarkCardCallout
+        title={t('bots.lark.connection.planLimitReached', '{{service}} plan limit reached', {
+          service
+        })}
+        detail={
+          <>
+            {t(
+              'bots.lark.connection.planLimitDetail',
+              'Your company’s {{service}} plan has no app usage left this month.',
+              { service }
+            )}{' '}
+            <Button
+              type="button"
+              variant="link"
+              size="inlineText"
+              onClick={() => openAppHttpLink(larkEndpoints(app.region).adminConsoleUrl)}
+            >
+              {t('bots.lark.connection.openAdmin', 'Open {{service}} admin', { service })}
+              <ExternalLink className="size-3" />
+            </Button>
+          </>
+        }
+      />
     ) : null
 
   return (

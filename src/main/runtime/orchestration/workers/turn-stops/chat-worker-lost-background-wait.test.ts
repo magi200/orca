@@ -17,9 +17,9 @@ import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionOwnerProbe } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { AgentSessionOwnerProbe } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { StructuredAgentSessionLaunchContinuationOnce } from '../../../agent-session/lifecycle/structured-agent-session-launch-continuation'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import { recordedBackgroundWait } from './chat-worker-background-fallback'
@@ -40,7 +40,7 @@ const statusRow = () => server.getStatusSnapshotForPane(PANE)[0] ?? null
 
 beforeEach(async () => {
   if (!isOrcaSessionId(SESSION)) {
-    throw new Error('test session id must be an OrcaVIP session id')
+    throw new Error('test session id must be an Orca session id')
   }
   db = new OrchestrationDb(':memory:')
   runId = db.runs.createRun({
@@ -91,7 +91,7 @@ function backgroundWaits(): WorkerBackgroundWaits {
   })
 }
 
-/** A real chat turn ends over a background task, then OrcaVIP crashes. */
+/** A real chat turn ends over a background task, then Orca crashes. */
 async function crashWhileWaiting(): Promise<void> {
   const sent = await rig.workingSend()
   await rig.settleAccepted(sent, 'waiting')
@@ -155,6 +155,7 @@ function reportRestart(
   })
   const waits = backgroundWaits()
   return new RestartWorkerStopReporter({
+    runtimeId: 'test-runtime',
     launch,
     getDb: () => db,
     reportDeps: { getDb: () => db, isWaitingForMail: () => false, notify: () => {} },

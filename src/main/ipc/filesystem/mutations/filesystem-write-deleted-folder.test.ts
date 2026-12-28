@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
-import { getDiskBaselineSignature } from '../../../../shared/file-write/disk-baseline-signature'
+import { getDiskBaselineSignature } from '#shared/file-write/disk-baseline-signature'
 import type { IpcHandleListener, IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { registerFilesystemWriteHandlers } from './filesystem-write-handlers'
@@ -26,7 +26,7 @@ registerFilesystemWriteHandlers(
   ipc
 )
 
-/** An open a.ts whose src folder was then deleted outside OrcaVIP (rm -rf, branch switch, git clean). */
+/** An open a.ts whose src folder was then deleted outside Orca (rm -rf, branch switch, git clean). */
 function deletedWithItsFolder(name: string): string {
   const filePath = join(dir, name, 'src', 'lib', 'a.ts')
   mkdirSync(join(dir, name, 'src', 'lib'), { recursive: true })

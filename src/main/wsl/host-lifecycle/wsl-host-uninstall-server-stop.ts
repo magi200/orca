@@ -1,10 +1,10 @@
 // Uninstall only: end each running WSL host's terminals and orcad, so its distro can stop.
 // No paired connection exists by then, so the server's own CLI inside the distro stands in for RPC.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import type { WslHostServerStop } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { errorMessage } from '#shared/errors/error-message'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import type { WslHostServerStop } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { listRunningWslDistrosAsync } from '../discovery/distro-catalog'
 import { readWslHostRecordsQuietly } from './wsl-host-connection-record'
@@ -22,7 +22,7 @@ import type { WslOrcadHostTarget } from '../orcad/wsl-orcad-host-target'
 export const WSL_HOST_UNINSTALL_STOP_TIMEOUT_MS = 30_000
 
 /** orcad writes this launcher into its data root; older slots without a CLI have none. */
-const GUEST_CLI = '"$HOME/.orcavip/cli/bin/orca"'
+const GUEST_CLI = '"$HOME/.orca/cli/bin/orca"'
 
 const TerminalListSchema = lazyZodSchema(() =>
   z.object({

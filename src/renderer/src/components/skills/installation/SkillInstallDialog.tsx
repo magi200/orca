@@ -16,6 +16,8 @@ import {
   type ResolvedSkillShare
 } from '../sharing/skill-share-version-summary'
 import { SkillBundleInstallFlow } from './SkillBundleInstallFlow'
+import { useSkillInstallHostBlock } from './use-skill-install-host-block'
+import { SkillInstallHostBlockNotice } from './SkillInstallHostBlockNotice'
 import { SkillInstallTargetFields } from './SkillInstallTargetFields'
 import { defaultSelectedSkillProviders } from './skill-install-provider-groups'
 import { useSkillInstallDetectedAgents } from './use-skill-install-detected-agents'
@@ -71,6 +73,7 @@ export function SkillInstallDialog({
   const [result, setResult] = useState<SkillInstallResult | null>(null)
   const [destinationPreview, setDestinationPreview] = useState<SkillInstallPreview | null>(null)
   const installProgress = useSkillInstallProgress(open)
+  const hostBlock = useSkillInstallHostBlock(environmentId)
   const detectedAgents = useSkillInstallDetectedAgents({
     environmentId,
     wslDistro: executionTarget?.distro ?? null
@@ -91,7 +94,7 @@ export function SkillInstallDialog({
       setError(
         translate(
           'auto.components.skills.install.enterShareLink',
-          'Enter an OrcaVIP skill share link.'
+          'Enter an Orca skill share link.'
         )
       )
       return
@@ -212,7 +215,7 @@ export function SkillInstallDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectBeforeInstalling',
-                'Reconnect your OrcaVIP account before installing.'
+                'Reconnect your Orca account before installing.'
               )
             : operation.message
         )
@@ -227,7 +230,7 @@ export function SkillInstallDialog({
       setError(
         t(
           'auto.components.skills.install.requestedVersionVerificationFailed',
-          'Installation failed before OrcaVIP could verify the requested version.'
+          'Installation failed before Orca could verify the requested version.'
         )
       )
     } finally {
@@ -309,13 +312,19 @@ export function SkillInstallDialog({
             onBusyChange={setBundleBusy}
           />
         ) : result && result.status !== 'conflict' ? (
-          <SkillInstallOutcome result={result} />
+          <>
+            <SkillInstallOutcome result={result} />
+            {hostBlock && ['partial', 'failed', 'cancelled'].includes(result.status) ? (
+              <SkillInstallHostBlockNotice block={hostBlock} busy={busy} onLeave={close} />
+            ) : null}
+          </>
         ) : (
           <SkillInstallReview
             preview={preview}
             destinationPreview={destinationPreview}
             result={result}
             busy={busy}
+            hostBlocked={hostBlock !== null}
             riskSummary={installRisk!}
             onDiscard={() => void install(true)}
           >
@@ -346,6 +355,8 @@ export function SkillInstallDialog({
               busy={busy}
               runtimeEnvironments={runtimeEnvironments}
               runtimeStatus={runtimeStatus}
+              hostBlock={hostBlock}
+              onLeave={close}
               workspaceChoices={workspaceChoices}
             />
           </SkillInstallReview>
@@ -370,6 +381,7 @@ export function SkillInstallDialog({
           result={result}
           scope={scope}
           workspace={workspace}
+          hostBlocked={hostBlock !== null}
           onCancelInstall={() => void cancelInstall()}
           onClose={close}
           onInspect={() => void inspect()}

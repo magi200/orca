@@ -1,4 +1,4 @@
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+import type { CodexAccountSelectionTarget } from '#shared/agent-accounts/codex/codex-selection-lane'
 import {
   getSystemCodexHomePath,
   syncSystemCodexResourcesIntoManagedHome
@@ -67,7 +67,7 @@ export class ReadOnlyProbeHomes {
       if (hasRecordedLegacySharedCodexPane()) {
         this.deps.mirrorUpkeep.refreshLoginForRetainedPanes()
       }
-      // Pin the native home so nested OrcaVIP cannot inherit a managed-home OAuth conflict (#5370).
+      // Pin the native home so nested Orca cannot inherit a managed-home OAuth conflict (#5370).
       return {
         kind: 'ready',
         codexHomePath: getSystemCodexHomePath(),

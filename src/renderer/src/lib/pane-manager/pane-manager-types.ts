@@ -24,7 +24,14 @@ export type PaneSpawnHints = {
   placement?: TerminalPanePlacement
 }
 
+export type PaneCloseOptions = {
+  /** The user's own close can start at a button elsewhere, yet moves the keyboard on. */
+  closedByUser?: boolean
+  equalize?: boolean
+}
+
 export type PaneSplitOptions = Omit<PaneSpawnHints, 'placement'> & {
+  equalize?: boolean
   ratio?: number
   leafId?: string
   /** False for a split the user did not ask for: the active pane and keyboard focus stay put. */
@@ -85,6 +92,8 @@ export type PaneManagerOptions = {
   /** Takes an in-tab pane drop instead of moving it now: true means `move` runs later or never. */
   takePaneDrop?: PaneDropTaker
   terminalOptions?: (paneId: number) => Partial<ITerminalOptions>
+  equalizeOnPaneClose?: () => boolean
+  animatePaneChanges?: () => boolean
   terminalLigaturesEnabled?: () => boolean
   terminalInlineImagesEnabled?: () => boolean
   terminalTuiScrollSensitivity?: () => number | undefined
@@ -120,7 +129,7 @@ export type PaneStyleOptions = {
 
 export type ManagedPane = {
   id: number
-  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCAVIP_PANE_KEY and
+  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCA_PANE_KEY and
    *  persisted leaf-keyed state; `id` is only the live renderer handle. */
   leafId: TerminalLeafId
   /** Compatibility alias while callers migrate from the older stablePaneId name. */

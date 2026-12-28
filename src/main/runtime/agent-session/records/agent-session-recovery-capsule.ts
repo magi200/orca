@@ -1,6 +1,6 @@
 import { join } from 'node:path'
-import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
+import type { AgentSessionResumeMarker } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import {
   MAX_FAILURE_FIELD_LENGTH,
   normalizeState,
@@ -303,7 +303,7 @@ export class AgentSessionRecoveryCapsule {
     })
   }
 
-  /** Preserve records unreadable to this host for a compatible OrcaVIP. */
+  /** Preserve records unreadable to this host for a compatible Orca. */
   clearAll(now: number, keep: KeepRecord = () => false): Promise<RecoveryDismissal> {
     return this.withLock(async () => {
       let state: Pick<RecoveryCapsuleState, 'entries' | 'failed'>

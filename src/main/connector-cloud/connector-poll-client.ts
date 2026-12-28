@@ -64,7 +64,7 @@ export class ConnectorPollClient {
     this.seam = options.seam
     this.transport = options.transport
     this.random = options.random ?? Math.random
-    this.host = options.machine.conversationHost()
+    this.host = { ...options.machine.conversationHost(), account: options.events.account }
     this.wake = new ConnectorWakePolls(options, this.random, this.stopped.signal)
     this.deliveries = new ConnectorDeliveryAcks({
       seam: this.seam,
@@ -204,7 +204,7 @@ export class ConnectorPollClient {
       }
     }
     if (this.stopReason) {
-      console.warn(`[connector] OrcaVIP Cloud stopped this connection: ${this.stopReason}`)
+      console.warn(`[connector] Orca Cloud stopped this connection: ${this.stopReason}`)
     }
   }
 

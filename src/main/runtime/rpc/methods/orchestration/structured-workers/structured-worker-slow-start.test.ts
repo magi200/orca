@@ -43,7 +43,6 @@ function sendBrief(current: QueuedMessageTestRig) {
     dispatchId: 'ctx_slow',
     preamble: 'the brief',
     from: { kind: 'agent', senders: [], orchestration: null },
-    // Long enough that a loaded runner registers the held start before the brief's wait ends.
     budgetMs: 250
   })
 }
@@ -60,6 +59,12 @@ async function workerWithHeldStart(ceilingMs?: number): Promise<{
   rig = current
   await current.crashRestartHostFromDisk()
   setStructuredAgentSessionHost(current.host)
+  // The brief's budget counts from the held start, however late a loaded runner registers it.
+  const waitForSettlement = current.host.waitForSendSettlement
+  vi.spyOn(current.host, 'waitForSendSettlement').mockImplementation(async (...args) => {
+    await eventually(() => expect(current.host.reads.agentStarting(SESSION)).toBe(true))
+    return waitForSettlement(...args)
+  })
   // The rig's first host already started an agent; count only the held start's acquire from here.
   current.starts.mockClear()
   return { current, release: current.holdNextStart() }
@@ -120,14 +125,14 @@ describe('a structured worker whose agent is slow to start', () => {
   })
 })
 
-// #83924: seen working before its start was marked unknown, a slow worker ran its task while OrcaVIP kept the
+// #83924: seen working before its start was marked unknown, a slow worker ran its task while Orca kept the
 // Task blocked and refused its progress notes until the turn ended.
 it('counts a slow worker as started once its agent takes the brief', async () => {
   const { current, release } = await workerWithHeldStart()
   const db = new OrchestrationDb(':memory:')
   try {
     const runtime = new OrcaRuntimeService(null)
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     const run = db.runs.createRun({
       objective: 'o',
       coordinatorHandle: 'term_coord',

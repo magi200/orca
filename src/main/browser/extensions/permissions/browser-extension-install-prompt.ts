@@ -4,9 +4,9 @@ import {
   BROWSER_EXTENSION_INSTALL_PROMPT_REQUESTED_CHANNEL,
   type BrowserExtensionInstallPromptRequest,
   type BrowserExtensionInstallPromptResponse
-} from '../../../../shared/browser/extensions/browser-extension-webstore'
+} from '#shared/browser/extensions/browser-extension-webstore'
 
-/** Main → renderer round trip for OrcaVIP's install/uninstall confirmation (mirrors the passkey picker). */
+/** Main → renderer round trip for Orca's install/uninstall confirmation (mirrors the passkey picker). */
 
 export const BROWSER_EXTENSION_INSTALL_PROMPT_TIMEOUT_MS = 5 * 60_000
 

@@ -1,4 +1,4 @@
-// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside OrcaVIP.
+// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside Orca.
 import { execFile } from 'node:child_process'
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -83,14 +83,17 @@ function createRemovalContext(repo: Repo): WorktreeIpcContext {
       getProfileStorageDirectory: () => scratchDir
     },
     runtime: {
-      acquireFileWatcherRemoval: () => Promise.resolve({ finish: () => resolved }),
-      closeFileWatchersForRemoval: () => resolved,
-      clearOptimisticReconcileToken: noop,
       parts: {
+        browser: { releaseRemovedWorktreeHostSessions: noop },
+        commands: {
+          acquireFileWatcherRemoval: () => Promise.resolve({ finish: () => resolved }),
+          closeFileWatchersForRemoval: () => resolved
+        },
+        ptyHost: { getPtyLivenessVerdict: () => null },
         stops: { stopTerminalsForWorktree: () => Promise.resolve({ stopped: 0 }) },
+        workspaces: { clearOptimisticReconcileToken: noop },
         workspaceRemoval: { publishWorktreeRemovalChange: noop }
-      },
-      releaseRemovedWorktreeHostSessions: noop
+      }
     },
     worktreeRemovalsInFlight: new Map(),
     options: {}

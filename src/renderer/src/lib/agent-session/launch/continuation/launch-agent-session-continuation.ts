@@ -52,7 +52,8 @@ type LaunchAgentSessionContinuationArgs = {
 export function detectAgentSessionContinuationAgents(worktreeId: string, signal?: AbortSignal) {
   return acquireAgentLaunchChoices(
     worktreeLaunchWorkspace(worktreeId),
-    () => ensureDetectedAgentsForWorktree(useAppStore.getState(), worktreeId),
+    () =>
+      ensureDetectedAgentsForWorktree(useAppStore.getState(), worktreeId, { wakeWslDistro: true }),
     signal
   )
 }
@@ -274,7 +275,7 @@ function notifyDeliveryUnconfirmed(agentLabel: string, prompt: string): void {
   toast.warning(
     translate(
       'components.agentSessionContinuation.deliveryUnconfirmed',
-      'OrcaVIP could not confirm {{agent}} received the session context. Check the new session, and paste it yourself if its input is empty.',
+      'Orca could not confirm {{agent}} received the session context. Check the new session, and paste it yourself if its input is empty.',
       { agent: agentLabel }
     ),
     copyPromptToastAction(prompt)

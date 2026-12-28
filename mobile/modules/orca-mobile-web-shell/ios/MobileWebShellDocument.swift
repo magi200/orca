@@ -12,7 +12,7 @@ private let networkBlockRules = """
   """
 
 /// Compiled once per launch and shared by every view, so later mounts load without waiting; main thread only.
-private enum NetworkBlockRuleList {
+internal enum NetworkBlockRuleList {
   private static var compiled: WKContentRuleList?
 
   /// Synchronous once compiled in this process; nil means isolation is unavailable.
@@ -78,8 +78,12 @@ private let bridgeDeliver = """
   """
 
 private final class MobileWebShellSchemeHandler: NSObject, WKURLSchemeHandler {
-  /// Read up-to-10-MiB assets off WebKit’s main-thread scheme callbacks.
-  private let readQueue = DispatchQueue(label: "dev.orca.mobile-web-shell.read")
+  /// Read up-to-10-MiB assets concurrently off WebKit's main-thread scheme callbacks; liveTasks stays main-thread only.
+  private let readQueue = DispatchQueue(
+    label: "dev.orca.mobile-web-shell.read",
+    qos: .userInitiated,
+    attributes: .concurrent
+  )
   /// Main-thread live-task set prevents stopped-task delivery’s uncatchable Objective-C exception.
   private var liveTasks: Set<ObjectIdentifier> = []
 
@@ -631,7 +635,7 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
     MobileWebShellWarmUp.release()
     clearBridgeTarget()
-    // Jetsam takes WebContent while OrcaVIP is backgrounded; the report can arrive as the app resumes, before it is active.
+    // Jetsam takes WebContent while Orca is backgrounded; the report can arrive as the app resumes, before it is active.
     let background = webView.window == nil || UIApplication.shared.applicationState != .active
     emit(loadState.failed(.renderProcessGone, background: background))
   }

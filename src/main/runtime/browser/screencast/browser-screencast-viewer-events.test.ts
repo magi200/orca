@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { BrowserScreencastResult } from '../../../../shared/browser/runtime/runtime-browser-contracts'
+import type { BrowserScreencastResult } from '#shared/browser/runtime/runtime-browser-contracts'
 
 const watchers = vi.hoisted(() => new Map<string, (event: BrowserScreencastResult) => void>())
 vi.mock('../../../browser/guest-lifecycle/manager/browser-manager', () => ({
@@ -51,10 +51,10 @@ async function finishedDownload(claimLabel?: string): Promise<BrowserScreencastR
 }
 
 describe('screencast viewer download events', () => {
-  it('never offers a paired device a copy of a download a feature in OrcaVIP claimed', async () => {
+  it('never offers a paired device a copy of a download a feature in Orca claimed', async () => {
     const [plain] = await finishedDownload()
     expect(plain).toHaveProperty('copyId')
-    const [claimed] = await finishedDownload('Google setup in OrcaVIP')
+    const [claimed] = await finishedDownload('Google setup in Orca')
     expect(claimed).not.toHaveProperty('copyId')
   })
 })

@@ -1,4 +1,4 @@
-import type { BrowserIdentityModeStatus } from '../../shared/browser/identity/browser-user-agent-mode'
+import type { BrowserIdentityModeStatus } from '#shared/browser/identity/browser-user-agent-mode'
 
 type DiagnosticConsole = Pick<Console, 'debug' | 'error' | 'info' | 'log' | 'warn'>
 type StderrTarget = Pick<NodeJS.WriteStream, 'write'>
@@ -28,7 +28,7 @@ export function emitServeBrowserIdentityActionLine(
 ): void {
   let action: string | null = null
   if (status.identity.state === 'future') {
-    action = 'browser identity data is from a newer version; update OrcaVIP'
+    action = 'browser identity data is from a newer version; update Orca'
   } else if (status.identity.state === 'corrupt' || status.identity.state === 'unreadable') {
     action = `browser identity data is ${status.identity.state}; reset it explicitly`
   }

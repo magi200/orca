@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type {
   AcpConversationBackend,
   AcpConversationBackendLaunch,
@@ -16,7 +16,7 @@ import {
 } from '../../acp/options/acp-option-write-resolution'
 import { acpSelectChoices, acpSelectByCategory } from '../../acp/options/acp-select-choices'
 import { isAntigravityPlaceholderModel } from '../../acp/acp-dialects/antigravity-executor-error'
-import { parseAntigravityLevelModelId } from '../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
+import { parseAntigravityLevelModelId } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { savedChatAuthOverridesAgyHost } from '../chat/antigravity-chat-route'
 
 const MAX_CURSOR_LENGTH = 4096
@@ -205,12 +205,12 @@ function diagnoseReplacementBeforeResume(
       }
     }
     if (recorded !== undefined) {
-      // Pre-fix non-bot sessions on a host with absent MCP config cannot hold stale OrcaVIP servers.
+      // Pre-fix non-bot sessions on a host with absent MCP config cannot hold stale Orca servers.
       return launch.hostMcpConfigAbsent === true && currentHashes.length === 0
         ? undefined
         : { reason: 'mcp-servers-changed', detail: 'pre-mcp-cursor' }
     }
-    // Adopted external conversations never had OrcaVIP MCP servers attached; adding current ones is additive.
+    // Adopted external conversations never had Orca MCP servers attached; adding current ones is additive.
     if (launch.adopted === true) {
       return undefined
     }

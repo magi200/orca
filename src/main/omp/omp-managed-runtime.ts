@@ -1,4 +1,4 @@
-// OrcaVIP's own OMP follows OMP's latest GitHub release, the build its own installer downloads.
+// Orca's own OMP follows OMP's latest GitHub release, the build its own installer downloads.
 
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import { followLatestRelease } from '../node-runtime/managed-runtime-latest-rele
 import { githubLatestReleaseAsset } from '../node-runtime/github-latest-release'
 import { requireRuntimeAnswersVersion } from '../node-runtime/managed-runtime-version-check'
 import { isMuslHost } from '../node-runtime/linux-libc-probe'
-import { parseCliVersion } from '../../shared/app-lifecycle/identity/app-version'
+import { parseCliVersion } from '#shared/app-lifecycle/identity/app-version'
 
 const LABEL = 'OMP'
 
@@ -64,7 +64,7 @@ export const OMP_MANAGED_CLI: ManagedAgentCli = {
     root: (dataDirectory) => join(dataDirectory, 'agent-runtimes', 'omp'),
     ...followLatestRelease(fetchLatestPin),
     // OMP reads this beside its bin folder and leaves updates to the named manager instead of replacing itself.
-    prepare: (folder) => writeFile(join(folder, 'manager.json'), JSON.stringify({ name: 'OrcaVIP' })),
+    prepare: (folder) => writeFile(join(folder, 'manager.json'), JSON.stringify({ name: 'Orca' })),
     validate: (folder, pin, signal) =>
       requireRuntimeAnswersVersion(
         executable(folder),

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { AgentJournalToolCallItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { editFilesFromToolPair } from '../../../shared/native-chat/tools/native-chat-edit-normalize'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import type { AgentJournalToolCallItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { editFilesFromToolPair } from '#shared/native-chat/tools/native-chat-edit-normalize'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { MAX_PRESERVED_EDIT_INPUT_BYTES } from '../../native-chat/agent-session-wire/publication/history/agent-session-bounded-frame-item'
 import { jsonBytes } from '../../native-chat/agent-session-wire/publication/history/json-string-shortening'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
@@ -47,7 +47,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   }
 }
 
-// apply_patch is titled by its bare name, so a patch input OrcaVIP reads already renders as the edit
+// apply_patch is titled by its bare name, so a patch input Orca reads already renders as the edit
 // card; the completion's diffs are the same edits rebuilt from the result's git diff. A cut patch
 // stops rendering, so only one every client receives whole may stand in for the diffs.
 function diffRepeatsCall(call: AgentJournalToolCallItem, diffCount: number): boolean {

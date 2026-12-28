@@ -28,13 +28,13 @@ export type ClaudeFullAccessPolicy = {
  *  runs Full access or Plan entered from it: a Full access launch is that pick, or a kept agent's
  *  live pick (`live`: watching from that pick, so Claude's mode is unknown until it reports).
  *  The SDK answers permission requests straight from its reader while ordinary frames queue
- *  behind OrcaVIP's pausable consumer, and a stdout chunk is read ahead of the requests in it,
+ *  behind Orca's pausable consumer, and a stdout chunk is read ahead of the requests in it,
  *  so each request keeps the mode in effect at its own position in the stream. */
 export function createClaudeFullAccessPolicy(
   providerSessionId: string,
   live = false,
-  /** OrcaVIP learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
-   *  refusal OrcaVIP never reads (settings changed mid-Plan) shows only once Plan ends. */
+  /** Orca learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
+   *  refusal Orca never reads (settings changed mid-Plan) shows only once Plan ends. */
   bypassRefused: () => boolean = () => false
 ): ClaudeFullAccessPolicy {
   const decoder = new StringDecoder('utf8')
@@ -47,6 +47,8 @@ export function createClaudeFullAccessPolicy(
   // Plan keeps the mode it was entered from, as the interactive CLI keeps bypass in Plan.
   let beforePlan: string | null | undefined
   let reattached = live
+  // Until a frame names the launched session, a request may come from another one.
+  let sessionProven = false
   let closed = false
   let partial = ''
 
@@ -63,18 +65,21 @@ export function createClaudeFullAccessPolicy(
     // A redelivered id keeps its first position.
     if (requestId && !modeAtRequest.has(requestId)) {
       const running = mode === 'plan' ? beforePlan : mode
-      const fullAccess = mode === undefined ? !reattached : running === 'full-access'
+      const fullAccess =
+        mode === undefined ? sessionProven && !reattached : running === 'full-access'
       modeAtRequest.set(requestId, picked && fullAccess && (mode === 'plan' ? 'plan' : true))
     }
   }
 
   const observeLine = (line: string): void => {
     // Each relevant key appears literally in its frame; anything else skips the parse. The opened
-    // mode matters only until Claude's first report, so later lines skip that scan.
+    // mode matters only until Claude's first report, and the session only until it is proven, so
+    // later lines skip those scans.
     if (
       !line.includes('"permissionMode"') &&
       !line.includes('"can_use_tool"') &&
-      (mode !== undefined || !line.includes('"current_permission_mode"'))
+      (mode !== undefined || !line.includes('"current_permission_mode"')) &&
+      (sessionProven || !line.includes('"session_id"'))
     ) {
       return
     }
@@ -94,7 +99,7 @@ export function createClaudeFullAccessPolicy(
     if (frame.type === 'control_response') {
       // Initialize's reply resends requests still waiting for an answer.
       const response = isPlainRecord(frame.response) ? frame.response : null
-      // Initialize's reply also names the mode Claude opened in, ahead of any Plan OrcaVIP restores.
+      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Orca restores.
       const opened = readClaudeOpenedPermissionMode(response?.response)
       if (mode === undefined && opened !== null && opened !== 'plan') {
         beforePlan = readClaudePermissionMode(opened)
@@ -111,6 +116,7 @@ export function createClaudeFullAccessPolicy(
     ) {
       return
     }
+    sessionProven = true
     // Absent keeps the last report; ask, dontAsk and unknown modes suspend Full access, and so
     // does Plan entered from them.
     const reported = readClaudeReportedPermissionMode(frame)
@@ -141,7 +147,7 @@ export function createClaudeFullAccessPolicy(
     allows: (requestId) => {
       const atRequest = modeAtRequest.get(requestId)
       modeAtRequest.delete(requestId)
-      // A request OrcaVIP never saw on the wire has no position, so it never inherits a later mode.
+      // A request Orca never saw on the wire has no position, so it never inherits a later mode.
       return picked && (atRequest === 'plan' ? !bypassRefused() : (atRequest ?? false))
     },
     mode: () => mode,

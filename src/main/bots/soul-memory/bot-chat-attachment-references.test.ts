@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   AgentJournalMessageItem,
   AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { formatNativeChatFileReference } from '../../../shared/native-chat/input/composer/agent-image-paste'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { formatNativeChatFileReference } from '#shared/native-chat/input/composer/agent-image-paste'
 import SyncDatabase from '../../sqlite/sync-database'
 import type * as AttachmentClaims from '../../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import {
@@ -17,9 +17,12 @@ import {
   agentSessionAttachmentStoreRoot,
   withoutAgentSessionAttachmentUploads
 } from '../../native-chat/agent-session-attachments/agent-session-attachment-references'
-import { withoutExpiredAttachmentReferences } from './bot-chat-attachment-references'
+import {
+  withoutExpiredAttachmentReferences,
+  withoutExpiredAttachmentReferencesInText
+} from './bot-chat-attachment-references'
 import { ownerChatLines, type TidyUpChat } from './bot-memory-tidy-up'
-import { tidyUpFormat } from './bot-memory-tidy-up-format'
+import { prepareTidyUpFormat, tidyUpFormat } from './bot-memory-tidy-up-format'
 
 const { checkHook } = vi.hoisted(
   (): { checkHook: { wrap: null | ((run: () => Promise<boolean>) => Promise<boolean>) } } => ({
@@ -91,7 +94,7 @@ const turnRecord: AgentJournalRenderItem = {
 }
 
 describe('withoutAgentSessionAttachmentUploads', () => {
-  const root = '/Users/me/Library/Application Support/orcavip/agent-session-attachments'
+  const root = '/Users/me/Library/Application Support/orca/agent-session-attachments'
 
   it('cuts only the swept reference, keeping earlier paths on the line and every other character', () => {
     const text = `Compare /x and ~/x with @"${root}/${SWEPT}/release notes.txt", then ${root}/${KEPT}/logo.png.  Done`
@@ -106,8 +109,8 @@ describe('withoutAgentSessionAttachmentUploads', () => {
   })
 
   it('matches a Windows root with either separator', () => {
-    const windows = 'C:\\Users\\Ann Smith\\AppData\\Roaming\\orcavip\\agent-session-attachments'
-    const text = `See ~/x then C:/Users/Ann Smith/AppData/Roaming/orcavip/agent-session-attachments/${SWEPT}/a.png now`
+    const windows = 'C:\\Users\\Ann Smith\\AppData\\Roaming\\orca\\agent-session-attachments'
+    const text = `See ~/x then C:/Users/Ann Smith/AppData/Roaming/orca/agent-session-attachments/${SWEPT}/a.png now`
     expect(withoutAgentSessionAttachmentUploads(windows, text, new Set([SWEPT]), 'win32')).toBe(
       'See ~/x then a.png now'
     )
@@ -155,8 +158,14 @@ describe('a Tidy-up prompt from chats naming a swept upload', () => {
         }
       }
       const format = (input: readonly TidyUpChat[]) =>
-        tidyUpFormat({ memory: '# Memory\n', files: [], chats: input, today: '2026-12-03', pilot })
-          .prompt
+        tidyUpFormat({
+          memory: '# Memory\n',
+          files: [],
+          skills: '',
+          chats: input,
+          today: '2026-12-03',
+          pilot
+        }).prompt
 
       expect(() => claim(format(chats))).toThrow('no longer stored')
 
@@ -164,6 +173,19 @@ describe('a Tidy-up prompt from chats naming a swept upload', () => {
       expect(prompt).toContain('Remember /x: @"release notes.txt"')
       expect(prompt).toContain(join(root, KEPT, 'logo.png'))
       expect([...claim(prompt).referenced]).toEqual([KEPT])
+
+      const skills = `| Skill notes: Uses @"${join(root, SWEPT, 'style.md')}" and ${join(root, KEPT, 'logo.png')}`
+      const withSkill = await prepareTidyUpFormat({
+        memory: '',
+        files: [],
+        skills: pilot ? '' : skills,
+        chats,
+        today: '2026-12-03',
+        pilot,
+        stripChats: (text) => withoutExpiredAttachmentReferencesInText(root, text)
+      })
+      expect(withSkill.prompt.includes('| Skill notes: Uses @"style.md" and ')).toBe(!pilot)
+      expect([...claim(withSkill.prompt).referenced]).toEqual([KEPT])
     }
   )
 })

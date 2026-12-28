@@ -32,6 +32,8 @@ export type WorkerOutputReference = {
   processIncarnation?: string
   /** The provider transcript a terminal worker's reader opens. */
   sessionId?: string
+  /** Only a session observed at release can resume a live transcript cursor. */
+  providerSessionKey?: ExactWorkerProviderSession['providerSession']['key']
   transcriptPath?: string
   wslDistro?: string
   /** Why a terminal worker left no transcript to read. */
@@ -117,13 +119,14 @@ export function captureWorkerOutputReference(args: {
       agent: session.agent,
       processIncarnation: session.processIncarnation,
       sessionId: session.providerSession.id,
+      providerSessionKey: session.providerSession.key,
       ...(transcriptPath ? { transcriptPath } : {}),
       ...(session.wslDistro ? { wslDistro: session.wslDistro } : {})
     }
   }
 }
 
-/** Where a worker whose process is gone left its output, from what OrcaVIP saved while it ran. */
+/** Where a worker whose process is gone left its output, from what Orca saved while it ran. */
 export function deriveWorkerOutputReferenceFromSavedState(args: {
   resource: Pick<WorkerTerminalResourceRow, 'resume_session' | 'host_scope'>
   structuredWorker?: StructuredWorkerIdentity | null
@@ -239,6 +242,10 @@ export function readWorkerOutputReference(
       reference[name] = value
     }
   }
+  const key = fields.get('providerSessionKey')
+  if (key === 'session_id' || key === 'conversation_id') {
+    reference.providerSessionKey = key
+  }
   return fallbackReason ? { ...reference, fallbackReason } : reference
 }
 
@@ -307,9 +314,9 @@ export function releaseCommitFieldsForCapturedArchive(captured: WorkerOutputArch
 }
 
 const OLDER_READER_NOTE =
-  'This version of OrcaVIP reads released output from the saved copy only. Read it with a newer OrcaVIP, or see its report (worker_done) or task result.'
+  'This version of Orca reads released output from the saved copy only. Read it with a newer Orca, or see its report (worker_done) or task result.'
 
-/** Empty copy fields, so a downgraded OrcaVIP shows a note instead of failing on a reference row. */
+/** Empty copy fields, so a downgraded Orca shows a note instead of failing on a reference row. */
 function olderReaderFields(kind: WorkerTerminalArchiveKind) {
   return kind === 'terminal_tail'
     ? { lines: [], truncated: false, terminalStatus: 'exited', warnings: [OLDER_READER_NOTE] }

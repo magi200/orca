@@ -35,7 +35,7 @@ import {
   type SettingLeftOutOfUpdateReply
 } from './client-readable-settings'
 
-/** Which OrcaVIP cloud services this host registered; hosts that predate them register none. */
+/** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean
@@ -55,6 +55,8 @@ export type RuntimeClientSettings = Pick<
   | 'machineName'
   | 'nativeChatPermissionMode'
   | 'botFollowUps'
+  | 'botCodeWork'
+  | 'botQuestions'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
 > & {

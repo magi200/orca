@@ -4,7 +4,7 @@ import {
   ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { refuseOrcadHostDowngrade } from '../../managed-server/activation/orcad-host-version-admission'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { OrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record'
@@ -40,7 +40,7 @@ import {
 import {
   orcadUpdateChatBlockers,
   type OrcadTerminalCensus
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 
 type WslOrcadReadyLaunch = Extract<WslOrcadLaunch, { outcome: 'ready' }>
 
@@ -197,7 +197,7 @@ export function wslOrcadDeferralFailure(deployed: {
     : { code: deployed.code, reason: deployed.reason }
 }
 
-/** A policy refusal over a host a newer OrcaVIP runs gets its own code: an Update cannot pass it. */
+/** A policy refusal over a host a newer Orca runs gets its own code: an Update cannot pass it. */
 export async function wslOrcadDeferralCode(
   slot: OrcadSlotOptions,
   deployed: { code: string; fullVersion: string },
@@ -226,7 +226,7 @@ export async function readRestoredWslOrcadRecord(
 }
 
 /**
- * Passing live terminals stays an Update (its admission keeps refusing a newer OrcaVIP's host) and
+ * Passing live terminals stays an Update (its admission keeps refusing a newer Orca's host) and
  * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
  * Force defers that back to the confirm.
  */

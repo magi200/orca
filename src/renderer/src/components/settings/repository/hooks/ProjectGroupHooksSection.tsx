@@ -109,9 +109,11 @@ function GroupHooksEditor({
   const example = platform
     ? projectGroupSetupExample(getFolderSourceRepos(repos, groups, group), platform)
     : undefined
-  const updateHookSettings = (hookSettings: NonNullable<ProjectGroup['hookSettings']>): void => {
+  const updateHookSettings = (
+    hookSettings: NonNullable<ProjectGroup['hookSettings']>
+  ): Promise<void> => {
     if (!inspection || inspection.unavailable || inspection.status === 'error') {
-      return
+      return Promise.resolve()
     }
     if (fieldset.current) {
       setInspection({ ...inspection, hookSettings })
@@ -166,6 +168,7 @@ function GroupHooksEditor({
         }
       }
     })
+    return save
   }
   const yamlPresentation = groupHookYamlPresentation(support.archive)
   const inspectionReady =
@@ -192,7 +195,7 @@ function GroupHooksEditor({
           toast.warning(
             t(
               'settings.projectGroup.upgradedToMultiRepoSessionRekeyWarning',
-              'Upgraded "{{name}}" to a Multi-Repo Project, but existing chats could not be re-linked yet. Restart OrcaVIP to finish linking them.',
+              'Upgraded "{{name}}" to a Multi-Repo Project, but existing chats could not be re-linked yet. Restart Orca to finish linking them.',
               { name: group.name }
             )
           )

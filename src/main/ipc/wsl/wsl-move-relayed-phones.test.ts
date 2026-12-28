@@ -1,10 +1,10 @@
-// OrcaVIP's own move must not take a project from a phone that only sees it through another computer,
+// Orca's own move must not take a project from a phone that only sees it through another computer,
 // nor wait forever for a phone that is long gone.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { removeTreeSync } from '../../../shared/file-write/windows-transient-lock-removal'
+import { removeTreeSync } from '#shared/file-write/windows-transient-lock-removal'
 import { DeviceRegistry } from '../../runtime/rpc/server/pairing/device-registry'
 import { DEVICE_REGISTRY_FILENAME } from '../../runtime/rpc/server/pairing/mobile-pairing-files'
 import { PhoneHoldStart } from './wsl-move-phone-hold-start'

@@ -20,7 +20,7 @@ export type GitConflictOperation = 'merge' | 'rebase' | 'cherry-pick' | 'revert'
 export type RebaseFromBaseResult = {
   autostashConflict?: boolean
   integratedUpstreamOid?: string
-  // Resulting HEAD after a proven OrcaVIP rebase, so collision recovery can check whether local moved.
+  // Resulting HEAD after a proven Orca rebase, so collision recovery can check whether local moved.
   headOid?: string
 }
 /** autostashConflict: the pull landed but Git kept the reapplied local edits in the stash. Older hosts omit it. */
@@ -58,7 +58,7 @@ export type ContinueRebaseResult = {
   outcome: ContinueRebaseOutcome
   // Git's own output, kept for diagnostics.
   message?: string
-  /** Set only when `message` is OrcaVIP's own sentence; readers translate by it. */
+  /** Set only when `message` is Orca's own sentence; readers translate by it. */
   messageCode?: string
   // The stop the rebase is at after this call, when it is still paused.
   stop?: RebaseStopToken
@@ -66,9 +66,9 @@ export type ContinueRebaseResult = {
   hasStagedChanges?: boolean
   // Branch the rebase updates (head-name); null when detached.
   branch?: string | null
-  // Set when this Continue finished a rebase OrcaVIP started over an integrated upstream tip.
+  // Set when this Continue finished a rebase Orca started over an integrated upstream tip.
   integratedUpstreamOid?: string
-  // Resulting HEAD when this Continue finished a proven OrcaVIP rebase.
+  // Resulting HEAD when this Continue finished a proven Orca rebase.
   headOid?: string
 }
 export type GitSubmoduleStatus = {
@@ -98,6 +98,8 @@ export type GitUncommittedEntry = GitExecutableBitChange & {
   submodule?: GitSubmoduleStatus
   // Submodule-internal entries carry the parent-relative submodule root for diff routing and read-only gating; parent staging cannot modify them.
   submoduleRoot?: string
+  // An expanded row from the child's index, distinct from a staged change to the parent's gitlink.
+  stagedInSubmodule?: boolean
   // Counts describe this staging area; untracked contents are additions. Undefined means binary or unavailable.
   added?: number
   removed?: number
@@ -144,6 +146,8 @@ export type GitStatusResult = {
   branchLineTotalUnavailable?: string
   // Git's error when status could not be read; empty entries then do not mean a clean tree.
   readError?: string
+  // Commit-range rows of a submodule are missing, but its working rows in entries are complete. Older hosts omit it.
+  submoduleRangeReadError?: string
 }
 
 // Without hasUpstream, ahead/behind 0/0 are placeholders, not proof of sync. Explicit upstream refreshes can fail independently of worktree status.

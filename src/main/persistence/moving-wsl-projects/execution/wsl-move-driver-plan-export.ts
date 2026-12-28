@@ -1,11 +1,8 @@
 /** Exports a planned move, leaving out only the projects whose saved state can't be. */
-import type {
-  WslMoveRefusal,
-  WslMoveRequest
-} from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
-import { wslMoveSourcePathToLinux } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
-import { CrossStoreLinkedWorkspaceMoveError } from '../../../../shared/worktree/lineage/cross-store-lineage-move-refusal'
+import type { WslMoveRefusal, WslMoveRequest } from '#shared/wsl-move/wsl-move-driver-types'
+import { errorMessage } from '#shared/errors/error-message'
+import { wslMoveSourcePathToLinux } from '#shared/wsl-move/wsl-mapped-drive-paths'
+import { CrossStoreLinkedWorkspaceMoveError } from '#shared/worktree/lineage/cross-store-lineage-move-refusal'
 import {
   ORCAD_MIGRATION_SCROLLBACK_OVER_LIMIT,
   type OrcadMigrationScrollbackDigests
@@ -107,7 +104,7 @@ export class NoWslMoveProjectExportsError extends Error {
 
 const RETIRED_NAMES_OVER_LIMIT = 'orcad_migration_dormant_retired_names_over_limit'
 const RETIRED_NAMES_REASON =
-  'OrcaVIP keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
+  'Orca keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
 
 function userFacingReasons(error: unknown): string[] {
   if (error instanceof CrossStoreLinkedWorkspaceMoveError) {
@@ -249,7 +246,7 @@ function namedReasons(
     const why =
       reason === 'saved-state-clash'
         ? ['its saved data clashes with another project in this move']
-        : (details ?? ["OrcaVIP can't move some of its saved data yet"])
+        : (details ?? ["Orca can't move some of its saved data yet"])
     return why.map(
       (detail) => `${projectOf({ kind: kind === 'repo' ? 'repo' : 'folder', id }).name}: ${detail}`
     )

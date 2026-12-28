@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   PAIRING_OFFER_VERSION,
   type PairingOffer
-} from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
 import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 import type { WslOrcadLaunch } from './wsl-orcad-launch-contract'
 import { resolveWslOrcadPairing } from './wsl-orcad-pairing-identity'
@@ -48,7 +48,7 @@ async function refusal(ready: typeof launch): Promise<unknown> {
 }
 
 // QA repro: a pinned host whose user's key was reset came back as an unsealed `foreign` refusal, so
-// liveness retried for ~80 s and ended on the "another OrcaVIP may be using that port" text.
+// liveness retried for ~80 s and ended on the "another Orca may be using that port" text.
 describe("a pinned WSL host's foreign answer after its key file changed", () => {
   it('is sealed with the WSL wording only when the key had already changed', async () => {
     const sealed = await refusal({ ...launch, pairedKeyChanged: true })
@@ -56,7 +56,7 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
     expect(sealed).toMatchObject({ sealed: true })
     expect(sealed).toHaveProperty(
       'message',
-      expect.stringMatching(/^(?!.*another OrcaVIP may be using).*Remove the WSL host and add it/s)
+      expect.stringMatching(/^(?!.*another Orca may be using).*Remove the WSL host and add it/s)
     )
     // Without the key fact it may be a restart: unsealed, so liveness still backs off.
     expect(await refusal(launch)).toMatchObject({ sealed: false })

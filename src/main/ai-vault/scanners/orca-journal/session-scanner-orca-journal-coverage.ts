@@ -1,7 +1,7 @@
 import { basename } from 'node:path'
-import { splitOpenCodeSqliteCandidate } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
-import type { AiVaultAgent } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { isCursorAcpSessionStorePath } from '../../../../shared/ai-vault/session-display/cursor-acp-session-path'
+import { splitOpenCodeSqliteCandidate } from '#shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
+import type { AiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
+import { isCursorAcpSessionStorePath } from '#shared/ai-vault/session-display/cursor-acp-session-path'
 import type { SessionFileDiscovery } from '../../session-scanner-types'
 import { antigravityConversationIdFromTranscriptPath } from '../antigravity/session-scanner-antigravity-paths'
 
@@ -42,7 +42,7 @@ export function nativeSearchableCoverage(
   for (const discovery of nativeDiscoveries) {
     const index = indexFor(discovery.agent)
     for (const file of [...discovery.files, ...(discovery.scopeFiles ?? [])]) {
-      // Cursor ACP store.db rows have no searchable text; OrcaVIP's journal supplies it.
+      // Cursor ACP store.db rows have no searchable text; Orca's journal supplies it.
       if (discovery.agent === 'cursor' && isCursorAcpSessionStorePath(file.path)) {
         continue
       }

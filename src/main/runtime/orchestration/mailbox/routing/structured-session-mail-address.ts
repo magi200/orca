@@ -1,5 +1,5 @@
 /**
- * A structured agent session as a mail address: `orca_session_id:<id>`, the OrcaVIP-minted id every agent is
+ * A structured agent session as a mail address: `orca_session_id:<id>`, the Orca-minted id every agent is
  * told is its public address. Recipient routing and pointer delivery both read these rules off the
  * durable session record, so the two can never disagree about which sessions mail can reach.
  *
@@ -11,12 +11,12 @@
  */
 
 import type { SessionPartyReader } from '../../addressing/session-party-reader'
-import type { AgentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import type { AgentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
-import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
+} from '#shared/agent-session/identity/orca-session-address'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '#shared/orchestration/orchestration-session-caller-codes'
 import { OrchestrationError } from '../../orchestration-error'
 import {
   resolveOrcaSessionParty,
@@ -31,7 +31,7 @@ import {
 
 export type OrcaAgentSessionLookup =
   | { kind: 'found'; record: AgentSessionConversationView }
-  /** The id is a provider's own session id, which rotates on `/clear`; this names the OrcaVIP id. */
+  /** The id is a provider's own session id, which rotates on `/clear`; this names the Orca id. */
   | { kind: 'provider-id'; orcaSessionId: string }
   | { kind: 'unknown' }
 

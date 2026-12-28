@@ -1,10 +1,10 @@
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { CapabilityProbeCache } from '../../../../shared/concurrency/capability-probe-cache'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { CapabilityProbeCache } from '#shared/concurrency/capability-probe-cache'
 
 /** Cache SFTP/PowerShell 7 absence per execution host to avoid per-file probes. */
 type WindowsRemoteWriteCapability = 'sftp-subsystem' | 'pwsh'
 
-// Reprobe so admins can enable SFTP/install PowerShell 7 without restarting OrcaVIP.
+// Reprobe so admins can enable SFTP/install PowerShell 7 without restarting Orca.
 const WINDOWS_WRITE_CAPABILITY_RETRY_INTERVAL_MS = 30 * 60_000
 const MAX_WINDOWS_WRITE_CAPABILITY_HOSTS = 256
 

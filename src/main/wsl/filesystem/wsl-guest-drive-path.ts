@@ -3,8 +3,8 @@
  * (`/mnt/` by default) and applies `wsl.conf` changes on its next start, so the guest resolves the
  * drive's mount directory itself at the moment of use; the host keeps no copy that can go stale.
  */
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { fromWindowsWslNameChars, parseWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { fromWindowsWslNameChars, parseWslUncPath } from '#shared/file-access/wsl-paths'
 import { runWslProcess } from '../execution/wsl-runner'
 
 const DRIVE_PATH = /^([A-Za-z]):[/\\](.*)$/
@@ -55,7 +55,7 @@ export function wslGuestShellPaths(
       const name = `orca_drive_${letter}`
       return (
         `${name}=$(wslpath -u '${letter.toUpperCase()}:\\' 2>/dev/null) && case "$${name}" in /*) ;; *) false ;; esac || ` +
-        `{ echo "OrcaVIP could not find drive ${letter.toUpperCase()}: in this WSL distro" >&2; exit ${Math.trunc(failureExitCode)}; }; `
+        `{ echo "Orca could not find drive ${letter.toUpperCase()}: in this WSL distro" >&2; exit ${Math.trunc(failureExitCode)}; }; `
       )
     })
     .join('')
@@ -102,7 +102,7 @@ export async function resolveWslGuestPaths(
     roots.length !== letters.length ||
     roots.some((root) => !root.startsWith('/'))
   ) {
-    throw new Error(`OrcaVIP could not find the Windows drive mount in WSL distro ${distro}.`)
+    throw new Error(`Orca could not find the Windows drive mount in WSL distro ${distro}.`)
   }
   const rootFor = new Map(letters.map((letter, index) => [letter, roots[index]]))
   return unc.map((path) => {

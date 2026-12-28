@@ -57,7 +57,7 @@ function evaluateOptions(
     hostAccess: (extensionId) =>
       runtime.extensions
         .get(extensionId)
-        ?.hostAccess.access(info.url, info.initiator, info.tabId, info.type) ?? 'denied'
+        ?.hostAccess.access(info.url, info.initiator, info.tabId, info.type, true) ?? 'denied'
   }
 }
 
@@ -160,12 +160,17 @@ function discardUnauthorizedActions(
   ])) {
     const entry = runtime.extensions.get(extensionId)
     const hasHostAccess =
-      entry?.hostAccess.access(info.url, info.initiator, info.tabId, info.type) === 'allowed'
+      entry?.hostAccess.access(info.url, info.initiator, info.tabId, info.type, true) === 'allowed'
     allowed.set(extensionId, hasHostAccess)
     if (
       !entry ||
       (!hasHostAccess &&
-        !extensionHasPermission(entry.rules.extension, 'declarativeNetRequest', runtime.session))
+        !extensionHasPermission(
+          entry.rules.extension,
+          'declarativeNetRequest',
+          runtime.session,
+          true
+        ))
     ) {
       state.allowByExtension.delete(extensionId)
     }
@@ -258,7 +263,7 @@ function decideHeadersReceived(
   return { responseHeaders: modified.headers }
 }
 
-/** declarativeNetRequest inside OrcaVIP's session handlers; one WeakMap lookup when unused. */
+/** declarativeNetRequest inside Orca's session handlers; one WeakMap lookup when unused. */
 export const browserExtensionDnrRequestDecider: BrowserSessionRequestDecider = {
   beforeRequest: (session, details) => {
     const runtime = getDnrSessionRuntime(session)

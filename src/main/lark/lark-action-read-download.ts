@@ -1,5 +1,5 @@
 // On-demand file download handler for `orca lark read <messageRef> --download <fileKey>`.
-import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
+import type { ConnectorActionResponse } from '#shared/connector-action-contract'
 import {
   classifyDownloadedAttachment,
   MAX_INBOUND_FILE_BYTES
@@ -65,7 +65,7 @@ export async function handleLarkReadDownload(
   }
   const store = getAgentSessionAttachmentStore()
   if (!store) {
-    return refuse('unavailable', "OrcaVIP's attachment store isn't ready; couldn't save that file.")
+    return refuse('unavailable', "Orca's attachment store isn't ready; couldn't save that file.")
   }
   let downloaded: { bytes: Buffer; contentType?: string }
   try {

@@ -1,15 +1,15 @@
 // Whose work a Run's worker is, stamped once as it starts (`starter_person`) and read back by every
 // placement of it. Decided from facts no window or terminal state can race: the caller's scope, a
 // teammate terminal's id, a worker's own Run, a chat's stamp. Never worked out from what is around.
-import type { Bot } from '../../../shared/bot-types'
-import { botHomeKey } from '../../../shared/bots/chats/bot-home-of'
-import type { PersonWorkspaceRef } from '../../../shared/workspace/identity/person-workspace-key'
+import type { Bot } from '#shared/bot-types'
+import { botHomeKey } from '#shared/bots/chats/bot-home-of'
+import type { PersonWorkspaceRef } from '#shared/workspace/identity/person-workspace-key'
 import type { RpcCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { DispatchCreator } from '../../runtime/orchestration/db/dispatch-depth'
 import type { BotConversationActsForSources } from '../access/bot-conversation-acts-for'
 import { chatPersonOf, runStarter } from './chat-tab-person'
 
-/** The owner (`owner`), one teammate by account (`botHomeKey`: `account:<id>`), or a starter OrcaVIP
+/** The owner (`owner`), one teammate by account (`botHomeKey`: `account:<id>`), or a starter Orca
  *  cannot name (`no-one`): a worker chat with no Dispatch. A teammate of no agent here (their share
  *  gone) is no one in every Home. */
 export type DispatchStarter = string

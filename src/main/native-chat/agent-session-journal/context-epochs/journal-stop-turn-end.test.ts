@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type {
   AgentJournalRenderItem,
   AgentJournalTurnItem
-} from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { connectorReplyTurnOutcome } from '../../../../shared/agent-session/journal/journal-connector-reply-turn'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { connectorReplyTurnOutcome } from '#shared/agent-session/journal/journal-connector-reply-turn'
 import { claudeTurnEndForResult } from '../../../claude/structured/turns/claude-turn-lifecycle-item'
 import {
   codexTurnLifecycleState,
@@ -142,7 +142,7 @@ describe('a real failure keeps its error', () => {
     expect(saved(codexEnd('failed', NOW - 1))).toMatchObject({ outcome: 'failure' })
   })
 
-  it('when OrcaVIP, not a person, stopped it', () => {
+  it('when Orca, not a person, stopped it', () => {
     stop('host-stop', NOW)
     expect(saved(codexEnd('failed', NOW + 1_000))).toMatchObject({ outcome: 'failure' })
   })

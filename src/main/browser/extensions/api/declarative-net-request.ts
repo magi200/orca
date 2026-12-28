@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { isDnrRegexSupported } from '../declarative-net-request/regex/regex-filter'
 import { hasBrowserExtensionActiveTab } from '../permissions/browser-extension-active-tab'
 import type { DnrExtensionRules } from '../declarative-net-request/session/browser-extension-dnr-extension-rules'
@@ -22,7 +22,7 @@ import { resolveBrowserExtensionTab } from '../tabs-and-windows/browser-extensio
 import { testDnrMatchOutcome, testMatchRequestSchema } from './declarative-net-request-test-match'
 
 /**
- * chrome.declarativeNetRequest. Electron 43 accepts every call and enforces nothing, so OrcaVIP
+ * chrome.declarativeNetRequest. Electron 43 accepts every call and enforces nothing, so Orca
  * replaces the namespace in workers and extension pages and owns the rules
  * (browser-extension-dnr-session.ts). onRuleMatchedDebug stays native: Chrome offers it only to
  * unpacked extensions, for debugging.
@@ -220,12 +220,18 @@ export function registerDeclarativeNetRequestNamespace(): void {
         z.tuple([testMatchRequestSchema]),
         (caller, request) => {
           const { rules, hostAccess } = entryFor(caller)
-          return testDnrMatchOutcome(rules, request, () =>
-            hostAccess.access(
-              request.url,
-              request.initiator ?? null,
-              request.tabId ?? -1,
-              request.type
+          return asApiError(() =>
+            testDnrMatchOutcome(
+              rules,
+              request,
+              (info) => {
+                // Only tabs in the caller's own session may supply an activeTab grant.
+                const tab = info.tabId >= 0 ? resolveBrowserExtensionTab(info.tabId) : null
+                const tabId = tab?.contents.session === caller.session ? info.tabId : -1
+                return hostAccess.access(info.url, info.initiator, tabId, info.type)
+              },
+              () =>
+                !extensionHasPermission(caller.extension, 'declarativeNetRequest', caller.session)
             )
           )
         }

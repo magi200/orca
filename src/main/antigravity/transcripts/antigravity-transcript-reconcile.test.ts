@@ -1,12 +1,12 @@
 import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { openStructuredAgentSessionConversationJournal } from '../../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
 import {
   cleanupAntigravityReconcileHarnesses,
@@ -71,7 +71,7 @@ it('reconciles a rewound cancelled turn and post-rewind turns while preserving e
   const sessionId = 'session-57551-rewind-continue'
   const harness = await setupHarness(sessionId)
 
-  // Step 1-2: Native OrcaVIP chat had a completed turn with a tool call, then a cancelled prompt.
+  // Step 1-2: Native Orca chat had a completed turn with a tool call, then a cancelled prompt.
   const live = await harness.openForWrite()
   const turn1 = await seedCompletedNativeTurn(live, {
     sessionId,
@@ -332,7 +332,7 @@ it('never deletes native turns from an empty, malformed, or compact-only transcr
   )
 })
 
-it('skips reconciliation while a pending OrcaVIP submission exists and protects pre-clear history', async () => {
+it('skips reconciliation while a pending Orca submission exists and protects pre-clear history', async () => {
   const sessionId = 'session-57551-guards'
   const harness = await setupHarness(sessionId)
 
@@ -385,12 +385,12 @@ it('skips reconciliation while a pending OrcaVIP submission exists and protects 
     'assistant:External reply'
   ])
 
-  // With a pending OrcaVIP submission in the journal, external transcript changes must not mutate it.
+  // With a pending Orca submission in the journal, external transcript changes must not mutate it.
   await reopened.journal.appendSubmission({
     clientMessageId: 'msg-pending',
     fence: 1,
     origin: 'client',
-    body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Pending in OrcaVIP' }] },
+    body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Pending in Orca' }] },
     payloadFingerprint: 'fp-pending-1'
   })
   await harness.writeTranscript(
@@ -406,7 +406,7 @@ it('skips reconciliation while a pending OrcaVIP submission exists and protects 
   await harness.refreshAtRest(reopened)
   expect(reopened.journal.cursor()).toEqual(cursorWithPending)
   expect(summarizeConversation(await harness.readItems(reopened.journal))).toContain(
-    'user:Pending in OrcaVIP'
+    'user:Pending in Orca'
   )
 })
 

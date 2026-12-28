@@ -1,18 +1,18 @@
-// An older OrcaVIP opens a moved project over SSH again: its old session gets newer rows and texts of its own.
+// An older Orca opens a moved project over SSH again: its old session gets newer rows and texts of its own.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import * as appEnvironment from '../../../../shared/app-lifecycle/app-environment'
-import type { OrcadMigrationSourceCutoverPhase } from '../../../../shared/orcad-migration/orcad-migration-source-cutover'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import type { PublishedWorkspaceLayout } from '../../../../shared/workspace-layout/published-layout/workspace-layout-published'
-import { pureClientDraftTabKey } from '../../../../shared/workspace-session/pure-client-desktop-overlay'
+import * as appEnvironment from '#shared/app-lifecycle/app-environment'
+import type { OrcadMigrationSourceCutoverPhase } from '#shared/orcad-migration/orcad-migration-source-cutover'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import type { PublishedWorkspaceLayout } from '#shared/workspace-layout/published-layout/workspace-layout-published'
+import { pureClientDraftTabKey } from '#shared/workspace-session/pure-client-desktop-overlay'
 import type {
   PersistedOpenFile,
   WorkspaceSessionState
-} from '../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/workspace-session/workspace-session-state-types'
 import { registerSessionHandlers } from '../../../ipc/session'
 import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { RuntimeRehydrationBarrier } from '../../../runtime/window-ownership/runtime-rehydration-barrier'
@@ -69,8 +69,10 @@ async function launch(): Promise<void> {
     store,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: one window, which owns everything it reads.
     {
-      parts: { resume: { shutdownReconnectFactsFor: (session: unknown) => session } },
-      remoteServerLayouts: { partitions, isRuntimePartitionFrozen: () => false },
+      parts: {
+        layout: { remoteServerLayouts: { partitions, isRuntimePartitionFrozen: () => false } },
+        resume: { shutdownReconnectFactsFor: (session: unknown) => session }
+      },
       windowOwnership: {
         ownerOf: () => 'main',
         hasSecondaryClaims: () => false,
@@ -175,7 +177,7 @@ async function moveAndTypeOnServer(): Promise<string> {
   return migrationId
 }
 
-/** The older OrcaVIP shows the moved project over SSH, and a project is added there. */
+/** The older Orca shows the moved project over SSH, and a project is added there. */
 function useOlderOrca(movedTexts: PersistedOpenFile[]): void {
   addRepo('repo-2', '/srv/added')
   saveOverSsh({ [MOVED]: movedTexts, [ADDED]: [file(ADDED, 'b.ts', 'in the added project')] })
@@ -226,13 +228,13 @@ it('draws no layout of the old session for a moved project', async () => {
 
   const drawn = new Set<string>()
   const watch = (): (() => void) => {
-    const { snapshot, unsubscribe } = new OrcaRuntimeService(store).subscribeWorkspaceLayouts(
-      (event) => {
-        for (const { key } of event.type === 'records' ? event.workspaces : []) {
-          drawn.add(key)
-        }
+    const { snapshot, unsubscribe } = new OrcaRuntimeService(
+      store
+    ).parts.layout.subscribeWorkspaceLayouts((event) => {
+      for (const { key } of event.type === 'records' ? event.workspaces : []) {
+        drawn.add(key)
       }
-    )
+    })
     snapshot.forEach(({ key }) => drawn.add(key))
     return unsubscribe
   }
@@ -255,15 +257,15 @@ it('takes an added project out of the drawn layout once it is moved too', async 
   await readHost(SSH)
 
   const removed: string[] = []
-  const { snapshot, unsubscribe } = new OrcaRuntimeService(store).subscribeWorkspaceLayouts(
-    (event) => {
-      for (const { key, change } of event.type === 'records' ? event.workspaces : []) {
-        if (change === 'removed') {
-          removed.push(key)
-        }
+  const { snapshot, unsubscribe } = new OrcaRuntimeService(
+    store
+  ).parts.layout.subscribeWorkspaceLayouts((event) => {
+    for (const { key, change } of event.type === 'records' ? event.workspaces : []) {
+      if (change === 'removed') {
+        removed.push(key)
       }
     }
-  )
+  })
   expect(snapshot.map(({ key }) => key)).toEqual([ADDED])
   writeCommittedMove(firstMove)
   await Promise.resolve()
@@ -271,10 +273,10 @@ it('takes an added project out of the drawn layout once it is moved too', async 
   expect(removed).toEqual([ADDED])
 })
 
-it('offers a text typed in the older OrcaVIP beside the one of the server, once', async () => {
+it('offers a text typed in the older Orca beside the one of the server, once', async () => {
   await moveAndTypeOnServer()
   useOlderOrca([
-    file(MOVED, 'a.ts', 'typed in the older OrcaVIP'),
+    file(MOVED, 'a.ts', 'typed in the older Orca'),
     file(MOVED, 'c.ts', 'another file')
   ])
   await store.flushPendingOrThrowAsync()
@@ -283,7 +285,7 @@ it('offers a text typed in the older OrcaVIP beside the one of the server, once'
   const read = await readHost(SERVER)
   expect(textsIn(read, MOVED)).toEqual([
     'typed on the server',
-    'typed in the older OrcaVIP',
+    'typed in the older Orca',
     'another file'
   ])
   partitions.applyDesktopOverlayPatch(ENV, 'main', {
@@ -306,16 +308,16 @@ async function restart(): Promise<void> {
   await launch()
 }
 
-it('offers a text typed in the older OrcaVIP when it changed nothing else, once', async () => {
+it('offers a text typed in the older Orca when it changed nothing else, once', async () => {
   await moveAndTypeOnServer()
   saveOverSsh({
-    [MOVED]: [file(MOVED, 'a.ts', 'moved'), file(MOVED, 'c.ts', 'typed in the older OrcaVIP')]
+    [MOVED]: [file(MOVED, 'a.ts', 'moved'), file(MOVED, 'c.ts', 'typed in the older Orca')]
   })
   await restart()
 
   expect(await call('session:list-host-ids')).not.toContain(SSH)
   const read = await readHost(SERVER)
-  expect(textsIn(read, MOVED)).toEqual(['typed on the server', 'typed in the older OrcaVIP'])
+  expect(textsIn(read, MOVED)).toEqual(['typed on the server', 'typed in the older Orca'])
   partitions.applyDesktopOverlayPatch(ENV, 'main', {
     draftsRemove: (read.openFilesByWorktree?.[MOVED] ?? []).map(draftKey)
   })
@@ -357,7 +359,7 @@ it('keeps the moved texts of an earlier version to itself, and offers one typed 
   expect(textsIn(await readHost(SERVER), MOVED)).toEqual(['typed later'])
 })
 
-it('offers a text typed before this version when the older OrcaVIP opened the project since the move', async () => {
+it('offers a text typed before this version when the older Orca opened the project since the move', async () => {
   await moveWithoutRecordOfTexts()
   saveOverSsh({ [MOVED]: [file(MOVED, 'c.ts', 'typed before the update')] }, Date.UTC(2100, 0))
   await restart()
@@ -370,7 +372,7 @@ it.each([
     (texts: PersistedOpenFile[]) => saveOverSsh({ [MOVED]: texts }, Date.UTC(2100, 0))
   ],
   ['added a project', useOlderOrca]
-])('offers a text it only noted before, once the older OrcaVIP %s', async (_, useAgain) => {
+])('offers a text it only noted before, once the older Orca %s', async (_, useAgain) => {
   await moveWithoutRecordOfTexts()
   await partitions.ready()
   settleOnServer()
@@ -402,7 +404,7 @@ it('leaves a text the server holds already as the window saved it', async () => 
   expect((await readHost(SERVER)).openFilesByWorktree).toEqual(before.openFilesByWorktree)
 })
 
-it('offers a moved text whose only copy for the server an older OrcaVIP dropped', async () => {
+it('offers a moved text whose only copy for the server an older Orca dropped', async () => {
   await moveUnsavedText()
   useOlderOrca([file(MOVED, 'a.ts', 'moved')])
   store.parts.sessionSnapshots.setWorkspaceSession(getDefaultWorkspaceSession(), SERVER)

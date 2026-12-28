@@ -83,7 +83,7 @@ type RuntimeServerRowProps = {
   onChanged?: () => void
   /** Re-reads SSH hosts; the route dialog lists them. */
   onRefreshSshTargets?: () => void
-  /** Re-probes every server; offered when the host answered but OrcaVIP didn't. */
+  /** Re-probes every server; offered when the host answered but Orca didn't. */
   onRecheck?: () => void
   rechecking?: boolean
 }
@@ -293,7 +293,8 @@ export function RuntimeServerRow({
             endpoint={endpoint}
             details={row.effectiveDetails}
             remoteUpdate={remoteUpdate}
-            problem={row.problem ?? problemLine?.text ?? null}
+            help={problemLine?.help}
+            problem={row.problem ?? (problemLine?.help ? null : problemLine?.text) ?? null}
             sshRoute={sshRoute}
             unreachable={row.probeFailed}
           >

@@ -48,7 +48,7 @@ export function WorkspaceCleanupSettingsPane({
   )
   const rules = hostRules.state === 'ready' ? hostRules.rules : null
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
-  const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } =
+  const { hostReport, preview, matchesCheck, cleaningUp, cleanUpNow, previewRules, adoptPreview } =
     useWorkspaceCleanupHostActivity(owner, botRuleOnly ? null : rules, supportsBotWorkspaces)
   const matches = useMemo(() => summarizeMatches(preview), [preview])
   const flow = useWorkspaceCleanupChangeFlow<WorkspaceCleanupRules, WorkspaceCleanupRules>({
@@ -86,7 +86,7 @@ export function WorkspaceCleanupSettingsPane({
       <p className="px-1 text-sm text-muted-foreground">
         {t(
           'components.settings.workspaceCleanup.unsupportedHost',
-          'This host runs an OrcaVIP version without automatic cleanup. Update OrcaVIP on it to use these settings.'
+          'This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.'
         )}
       </p>
     )
@@ -143,6 +143,7 @@ export function WorkspaceCleanupSettingsPane({
       rules={currentRules}
       botRule={botRuleOnly ? 'only' : supportsBotWorkspaces ? 'included' : 'hidden'}
       matches={matches}
+      matchesCheck={matchesCheck}
       previewRule={rulePreviews}
       flushAdvanced
       operation={flow.operation}

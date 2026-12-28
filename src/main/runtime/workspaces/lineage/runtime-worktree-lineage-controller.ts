@@ -44,6 +44,7 @@ import {
   type WorktreeLineageInput,
   type WorktreeLineageResolution
 } from './runtime-worktree-lineage-resolution'
+import { WORKSPACE_SELECTOR_NOT_FOUND } from '../catalog/workspace-selector-candidates'
 
 type RuntimeWorktreeLineageDependencies = {
   getStore(): RuntimeStore | null
@@ -61,7 +62,7 @@ type RuntimeWorktreeLineageDependencies = {
 
 function worktreeParent(worktree: ResolvedWorktree): ResolvedWorkspaceParent {
   if (isWorktreeRetiredByRemoval(worktree)) {
-    throw new Error('selector_not_found')
+    throw new Error(WORKSPACE_SELECTOR_NOT_FOUND)
   }
   return {
     type: 'worktree',
@@ -165,7 +166,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "OrcaVIP couldn't find this terminal's workspace."
+          : "Orca couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution
@@ -174,10 +175,10 @@ export class RuntimeWorktreeLineageController {
       parent.type === 'folder' ? { id: parent.workspaceKey } : parent.worktree
     )
     if (!ref) {
-      return { reason: "OrcaVIP couldn't confirm this workspace's identity." }
+      return { reason: "Orca couldn't confirm this workspace's identity." }
     }
     if (!isCrossStoreInferredSource(capture.source)) {
-      return { reason: "OrcaVIP couldn't tell which workspace this command runs in." }
+      return { reason: "Orca couldn't tell which workspace this command runs in." }
     }
     const parentWorkspaceId = parent.type === 'folder' ? parent.workspaceKey : parent.worktree.id
     const parentHostId =
@@ -227,7 +228,7 @@ export class RuntimeWorktreeLineageController {
   async resolveWorktreeParent(selector: string): Promise<ResolvedWorkspaceParent> {
     const candidate = await this.deps.resolveWorkspace(selector)
     if (candidate.kind !== 'worktree') {
-      throw new Error('selector_not_found')
+      throw new Error(WORKSPACE_SELECTOR_NOT_FOUND)
     }
     return worktreeParent(candidate.worktree)
   }

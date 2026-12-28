@@ -1,7 +1,7 @@
 /** `orca environment forget` for a WSL host: drop it without contacting its distro (#49180). */
-import { classifyRuntimeEnvironmentHost } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { OrcadManagedForgetResult } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { classifyRuntimeEnvironmentHost } from '#shared/remote-runtime/host-catalog/runtime-environment-host-kind'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import type { OrcadManagedForgetResult } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { assertWslHostReachable } from '../../../wsl/host-lifecycle/wsl-host-gate'
 import { getWslHostService } from '../../../wsl/host-lifecycle/wsl-host-service-instance'
 
@@ -21,7 +21,7 @@ export async function forgetWslHostEnvironment(
       verdict: 'live',
       code: 'orcad_forget_active_environment',
       reason:
-        'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before forgetting it.'
+        'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before forgetting it.'
     }
   }
   assertWslHostReachable(environment)

@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { EmulatorError } from '../emulator-errors'
-import { emulatorFailureText } from '../../../shared/emulator/emulator-failure-copy'
+import { emulatorFailureText } from '#shared/emulator/emulator-failure-copy'
 import { emulatorProbe, emulatorProbeError } from '../emulator-probe'
 import { SCRCPY_SERVER_VERSION } from './scrcpy-server-deploy'
 
@@ -77,7 +77,7 @@ async function downloadScrcpyServerJar(path: string): Promise<string> {
   return path
 }
 
-/** Follows the release redirects through the app's HTTP stack so OrcaVIP's Network Proxy setting, the OS proxy and headless proxy env apply. */
+/** Follows the release redirects through the app's HTTP stack so Orca's Network Proxy setting, the OS proxy and headless proxy env apply. */
 async function fetchScrcpyServerBytes(
   url: string,
   signal: AbortSignal,

@@ -3,7 +3,7 @@ import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import type { RpcContext } from '../../core'
 import type { RpcCallerIdentity } from '../../callers/rpc-caller-identity'
 import { ORCHESTRATION_WORKER_DOCK_METHODS } from './worker-dock-methods'
-import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 
 // The worker's own process is the only fake: fence and settle run on the real database, and each
 // stop that got past the fence counts one kill.
@@ -138,7 +138,7 @@ it('lets a person on a paired window or phone Clear and Stop from the dock', asy
   }
 })
 
-it("refuses an agent's or a paired OrcaVIP's call even when it says it is a person's window", async () => {
+it("refuses an agent's or a paired Orca's call even when it says it is a person's window", async () => {
   const db = new OrchestrationDb(':memory:')
   databases.push(db)
   const agents: Partial<RpcContext>[] = [

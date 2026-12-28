@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createTaskFolderWorkspace, removeTaskFolderWorkspace } from './task-folder-materializer'
+import { createTaskFolderWorkspace } from './task-folder-materializer'
 
 const execFileAsync = promisify(execFile)
 
@@ -15,7 +15,7 @@ async function initRealGitRepo(
   await fs.mkdir(repoDir, { recursive: true })
   await execFileAsync('git', ['init', '-b', 'main'], { cwd: repoDir })
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], { cwd: repoDir })
-  await execFileAsync('git', ['config', 'user.name', 'OrcaVIP Test'], { cwd: repoDir })
+  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoDir })
   for (const [rel, content] of Object.entries(initialFiles)) {
     const full = path.join(repoDir, rel)
     await fs.mkdir(path.dirname(full), { recursive: true })
@@ -111,7 +111,5 @@ describe('TaskFolder materializer (real git)', () => {
     await expect(fs.lstat(path.join(taskRoot, 'escape.env'))).rejects.toMatchObject({
       code: 'ENOENT'
     })
-
-    await removeTaskFolderWorkspace(created)
   })
 })

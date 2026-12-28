@@ -7,6 +7,7 @@ import type {
   ConnectorTrigger
 } from '../../shared/connectors/connector-cloud-contract'
 import type { ConnectorTurnAutomation } from '../../shared/connector-trigger-event-contract'
+import type { TriggerDelivery } from './connector-triggers'
 import type { TurnAutomations } from './connector-turn-automations'
 import type { RecordHandled, ThreadMuteOutcome } from './connector-thread-mute'
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
@@ -17,14 +18,14 @@ import type { RequestDelivery } from './connector-deliveries'
 
 export type ConnectorRuntimeKind = 'desktop' | 'serve'
 
-/** What the connector needs from this OrcaVIP. */
+/** What the connector needs from this Orca. */
 export type ConnectorMachine = {
   /** The desktop app, or a server: Electron `orca serve` or orcad. */
   runtime: ConnectorRuntimeKind
   orcaVersion: string
   /** Read per hello: the computer's display name (Settings, else macOS ComputerName), never the raw hostname. */
   hostName: () => string
-  /** Read per hello: the signed-in OrcaVIP account's display name, cut to the contract's length. */
+  /** Read per hello: the signed-in Orca account's display name, cut to the contract's length. */
   ownerName?: () => string
   seam: () => ExternalConversationSeam | null
   conversationHost: () => ExternalConversationHost
@@ -34,7 +35,7 @@ export type ConnectorMachine = {
   beforeFirstHello?: () => Promise<void>
   triggers: () => ConnectorTrigger[]
   /** Hands a matched event to its bot automation; false once the automation no longer takes it. */
-  runTrigger: (delivery: Extract<ConnectorDelivery, { kind: 'trigger' }>) => Promise<boolean>
+  runTrigger: (delivery: TriggerDelivery) => Promise<boolean>
   /** The automations a bot's start or send also carries, run in that turn; null for none. */
   turnAutomations?: (entries: readonly ConnectorTurnAutomation[]) => TurnAutomations | null
   /** A request a bot thread's mute handles before the agent (accepted, no turn); null when it goes
@@ -50,7 +51,7 @@ export type ConnectorMachine = {
   ) => Promise<boolean>
   /** Holds the event for the wake of the bot whose worker owns the pull request, if one here does. */
   prEvent?: (delivery: Extract<ConnectorDelivery, { kind: 'pr_event' }>) => Promise<void>
-  /** An invite on a bot's share list signed in as an OrcaVIP account; false once the share isn't that email's. */
+  /** An invite on a bot's share list signed in as an Orca account; false once the share isn't that email's. */
   shareResolved?: (
     delivery: Extract<ConnectorDelivery, { kind: 'share_resolved' }>
   ) => Promise<boolean>

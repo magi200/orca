@@ -2,13 +2,13 @@
 export const AUTOMATION_LIST_HOST_SCOPE_RUNTIME_CAPABILITY =
   'automation.list-host-scope.v1' as const
 export const AUTOMATION_LIST_HOST_SCOPE_UPDATE_REQUIRED_MESSAGE =
-  'Filtering automations by host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Filtering automations by host requires a newer Orca server. Update the HUB and try again.'
 // Owner preconditions prevent mutations against a host the user never saw.
 export const AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY = 'automation.owner-fencing.v1' as const
 export const AUTOMATION_OWNER_FENCING_UPDATE_REQUIRED_MESSAGE =
-  'Editing automations on this host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Editing automations on this host requires a newer Orca server. Update the HUB and try again.'
 export const AUTOMATION_RERUN_UPDATE_REQUIRED_MESSAGE =
-  'Rerunning a past run on this host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Rerunning a past run on this host requires a newer Orca server. Update the HUB and try again.'
 export const AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY =
   'automation.create-idempotency.v1' as const
 // Older hosts strip extraAgentArgs and would run without the user's arguments.
@@ -36,3 +36,9 @@ export const AUTOMATION_RUNTIME_CLIENT_CAPABILITIES = [
   AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY,
   AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY
 ] as const
+/** A client that reads automation rules on messages in the host's own chat apps. */
+export const AUTOMATION_CHAT_APP_MESSAGES_RUNTIME_CAPABILITY =
+  'automations.chat-app-messages.v1' as const
+/** The client reads Telegram message rules too. */
+export const AUTOMATION_TELEGRAM_MESSAGES_RUNTIME_CAPABILITY =
+  'automations.telegram-messages.v1' as const

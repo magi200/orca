@@ -7,6 +7,7 @@ import {
 } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import { renderCommand } from './orchestration-mutation-recovery'
 import { resolveOrchestrationCliExecutable } from './orchestration-recovery-command'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 async function runtimeLacks(client: RuntimeClient, capability: string): Promise<boolean> {
   const status = await client.call<RuntimeStatus>('status.get')
@@ -28,7 +29,7 @@ export async function explainOlderRuntimeRunRequired(
   return older
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This OrcaVIP server is an older version and needs a Run first. Run \`${renderCommand([resolveOrchestrationCliExecutable()])} orchestration run-create --objective "<goal>" --json\`, then run this worker-start again.`
+        `This Orca server is an older version and needs a Run first. Run \`${renderCommand([resolveOrchestrationCliExecutable()])} orchestration run-create --objective "<goal>" --json\`, then run this worker-start again.`
       )
     : error
 }
@@ -41,9 +42,12 @@ export async function findRunOlderRuntimeWillUnbind(
   if (!(await runtimeLacks(client, ORCHESTRATION_RETAINED_RUN_BINDINGS_RUNTIME_CAPABILITY))) {
     return null
   }
-  const current = await client.call<{ run: { id: string } | null }>('orchestration.runCurrent', {
-    from
-  })
+  const current = await client.call<RpcResultByMethod['orchestration.runCurrent']>(
+    'orchestration.runCurrent',
+    {
+      from
+    }
+  )
   return current.result.run?.id ?? null
 }
 
@@ -56,5 +60,5 @@ export function olderRuntimeUnboundRunNext(runId: string): string {
     runId,
     '--json'
   ])
-  return `This OrcaVIP server is an older version and keeps one Run per coordinator; ${runId} is no longer bound to you. Switch back with \`${command}\`.`
+  return `This Orca server is an older version and keeps one Run per coordinator; ${runId} is no longer bound to you. Switch back with \`${command}\`.`
 }

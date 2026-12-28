@@ -266,7 +266,7 @@ export async function handOverBotChatToHome(
         }
         const lead = isRep
           ? `Your previous Home Chat (${label}) was replaced. Its active orchestration Runs, chat-bound waits and open incoming requests were handed over here.`
-          : `Side chat ${label} was ${reason}. OrcaVIP handed its custody over to Home Chat, so worker reports, item mail, and linked waits now route here.`
+          : `Side chat ${label} was ${reason}. Orca handed its custody over to Home Chat, so worker reports, item mail, and linked waits now route here.`
         const aLine = activeAutos.length
           ? `Active waits/automations routed here: ${activeAutos.map((a) => `"${clipTitle(a.name) ?? a.id}"`).join(', ')}.`
           : ''
@@ -298,10 +298,12 @@ export async function handOverBotChatToHome(
           payload,
           orcaAuthored: 'side-chat-notice'
         })
-        rt.notifyMessageArrived?.(to, 'status')
+        // Requests belong to the posted notice even if waking the new Home fails.
         notified = true
+        rt.notifyMessageArrived?.(to, 'status')
       } catch (e) {
-        console.warn('[bots] could not post side-chat handover notice', e)
+        const action = notified ? 'deliver' : 'post'
+        console.warn(`[bots] could not ${action} side-chat handover notice`, e)
       }
     }
     if (matched.length) {

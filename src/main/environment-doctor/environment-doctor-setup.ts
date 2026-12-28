@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
-import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
-import { errorMessage } from '../../shared/errors/error-message'
+import type { EnvironmentDoctorCheck } from '#shared/workspace-setup/environment-doctor/environment-doctor-types'
+import { parseOrcaYaml } from '#shared/workspace-setup/orca-yaml'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   check,
   PROBE_TIMEOUT_MS,
@@ -12,7 +12,7 @@ import {
 } from './environment-doctor-check'
 import type { GitCheckoutProbe } from './environment-doctor-git'
 
-// OrcaVIP writes .cmd or .sh on Windows depending on the script's shell, so look for both.
+// Orca writes .cmd or .sh on Windows depending on the script's shell, so look for both.
 const SETUP_RUNNER_NAMES = ['orca/setup-runner.sh', 'orca/setup-runner.cmd'] as const
 
 export async function checkSetup(

@@ -1,7 +1,7 @@
 import { JSONWorker } from 'monaco-editor/esm/vs/language/json/jsonWorker.js'
 import { decodeURIComponentOrOriginal } from '../../../../../shared/text/lenient-uri-decoding'
 
-// VS Code's JSONC files whose tools accept comments; bare settings.json/keybindings.json stay strict because Claude Code and OrcaVIP parse them as plain JSON.
+// VS Code's JSONC files whose tools accept comments; bare settings.json/keybindings.json stay strict because Claude Code and Orca parse them as plain JSON.
 const JSONC_MODEL_PATH =
   /(?:\.jsonc|(?:^|[/\\])(?:[jt]sconfig(?:[.-][^/\\]*)?\.json|\.vscode[/\\][^/\\]+\.json|\.?devcontainer\.json|\.eslintrc(?:\.json)?|\.babelrc(?:\.json)?|babel\.config\.json|\.jshintrc|typedoc\.json))$/i
 const DIFF_MODEL_URI = /^(?:diff|diff-section):/i
@@ -30,7 +30,7 @@ function isJsoncModel(uri: string): boolean {
   }
   const pieces = decodeURIComponentOrOriginal(uri).split(':')
   if (uri.startsWith('diff-section:')) {
-    // `diff-section:<worktree>:<area>:<path>:<generation>:<side>`; Monaco unescapes the worktree's colons, so read the path from the end.
+    // `diff-section:<worktree>:<scope>:<area>:<path>:<generation>:<side>`; Monaco unescapes their colons, so read the path from the end.
     return JSONC_MODEL_PATH.test(pieces.at(-3) ?? '')
   }
   // `diff:<side>:<owner key>:<model key>`, with each key's `%` escapes written as `~`.

@@ -58,6 +58,8 @@ export type AgentSessionOptionsResult = {
     /** Accepted input origins; an empty map excludes all display-only observations. */
     acceptedInputSources?: AgentSessionAcceptedInputSources
     model?: string
+    /** Original selector when the saved choice is shown as a model and a separate effort. */
+    savedModelSelector?: string
     /** Legacy hosts may include an answer model; clients ignore it when presenting selection. */
     reportedModel?: string
     /** The current child runs this provider fallback in place of `model`; display only, never sent. */
@@ -73,7 +75,7 @@ export type AgentSessionOptionsResult = {
     interactionMode?: 'default' | 'plan'
     /** The permission mode a start runs now; absent from a host or agent with no picker. */
     permissionMode?: string
-    /** Current startup report or accepted fresh-turn policy: null means reported but not a named OrcaVIP mode. */
+    /** Current startup report or accepted fresh-turn policy: null means reported but not a named Orca mode. */
     reportedPermissionMode?: string | null
     /** Provider-reported effective routing, distinct from the next-turn preference. */
     fastModeState?: AgentSessionFastModeState

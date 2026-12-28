@@ -1,8 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
 import { app, session, webFrameMain } from 'electron'
-import { ORCA_BROWSER_PARTITION } from '../../../shared/browser/browser-session-partition'
-import { DOC_PREVIEW_PARTITION } from '../../../shared/document-preview/doc-preview-scheme'
+import { ORCA_BROWSER_PARTITION } from '#shared/browser/browser-session-partition'
+import { DOC_PREVIEW_PARTITION } from '#shared/document-preview/doc-preview-scheme'
 import {
   initializeBrowserProcessUserAgent,
   isBrowserProcessUserAgentInitialized
@@ -49,7 +49,7 @@ vi.mock('electron', async () => {
     isPackaged: true,
     isReady: () => false,
     userAgentFallback:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) OrcaVIP/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Orca/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
     getPath: () => '/tmp/orca-test-userdata'
   })
   const ipcMain = new Emitter()

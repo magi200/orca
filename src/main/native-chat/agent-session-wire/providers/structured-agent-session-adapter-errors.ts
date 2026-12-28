@@ -72,7 +72,7 @@ export function isAgentSessionPreSpawnError(error: unknown): error is AgentSessi
   return error instanceof Error && error.name === 'AgentSessionPreSpawnError'
 }
 
-/** OrcaVIP's own launch preparation on the host failed; a refusal it already named keeps its reason. */
+/** Orca's own launch preparation on the host failed; a refusal it already named keeps its reason. */
 export function launchPreparationFailure(error: unknown): AgentSessionPreSpawnError {
   return isAgentSessionPreSpawnError(error) && error.reason
     ? error
@@ -84,8 +84,10 @@ const LAUNCH_ACCOUNT_FENCED = 'AgentSessionLaunchAccountFenced'
 /** A replayed start resolved its launch to another account than the one its replay was allowed
  *  for (see `StructuredAgentSessionStartupAttempt.accountFence`). Nothing spawned; the host ends
  *  the start with the answer it was replaying. */
-export function launchAccountFencedError(): AgentSessionPreSpawnError {
-  const fenced = new Error('the account changed before a replayed start launched')
+export function launchAccountFencedError(
+  message = 'the account changed before a replayed start launched'
+): AgentSessionPreSpawnError {
+  const fenced = new Error(message)
   fenced.name = LAUNCH_ACCOUNT_FENCED
   return new AgentSessionPreSpawnError(fenced, { reason: 'accountSwitchInProgress' })
 }

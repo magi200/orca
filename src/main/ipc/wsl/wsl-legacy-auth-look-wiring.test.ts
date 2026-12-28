@@ -65,7 +65,7 @@ async function launch(): Promise<{
 
 beforeEach(() => {
   userData = mkdtempSync(join(tmpdir(), 'orca-auth-free-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
   run.mockReset().mockResolvedValue(FREE)
   running.mockReset().mockResolvedValue(true)
   registryId.mockReset().mockResolvedValue('guid-ubuntu')

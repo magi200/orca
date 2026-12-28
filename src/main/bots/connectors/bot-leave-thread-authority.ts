@@ -1,24 +1,24 @@
 // Whether a bot's running turn may leave its Slack thread (`orca bot reply --leave-thread`): read
-// from OrcaVIP's own record of that turn, never the model's say-so. Only the turn now running counts,
+// from Orca's own record of that turn, never the model's say-so. Only the turn now running counts,
 // never an earlier one a worker's report would read back to, and every message it took must be a
-// person who can ask the bot in this thread, the owner typing in OrcaVIP, or one of the bot's own
+// person who can ask the bot in this thread, the owner typing in Orca, or one of the bot's own
 // automations, whose prompt is its owner's instruction for the thread its run answers.
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { isRunningAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { isRunningAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { personSendsOf, typedInOrcaByPerson, type PersonSends } from '../turns/bot-typed-in-orca'
 import { isRootTurnRecord, turnMessages } from '../turns/bot-turn-messages'
 import {
   askedInThread,
   type LeaveThreadConversation
 } from '../../external-conversations/external-conversation-leave-eligibility'
-import { readAutomationRunMessage } from '../../../shared/automations/automation-run-message'
+import { readAutomationRunMessage } from '#shared/automations/automation-run-message'
 
 /** stale: no turn is running, or it took no message. mixed: it took a message that isn't from a
  *  person who can ask the bot here or its own automation (another app, a bot, agent mail, someone
- *  OrcaVIP can't name, or a batch with any of these). */
+ *  Orca can't name, or a batch with any of these). */
 export type LeaveThreadRefusal = 'leave_refused_stale' | 'leave_refused_mixed'
 
 type Conversation = LeaveThreadConversation
@@ -39,7 +39,7 @@ function eligible(
   if (body.origin === undefined) {
     return typedInOrcaByPerson(item, sends)
   }
-  // OrcaVIP marks a run's prompt itself; the event's quoted words never make one.
+  // Orca marks a run's prompt itself; the event's quoted words never make one.
   if (body.origin === 'automation-run') {
     return readAutomationRunMessage(body.automationRun) !== undefined
   }
@@ -50,7 +50,7 @@ function eligible(
     askedInThread(body.asker, conversation) &&
     body.connectorConversation?.source === conversation.source &&
     body.connectorConversation.externalId === conversation.externalId &&
-    // Every message of its batch was such a person's too, as OrcaVIP found when it delivered it.
+    // Every message of its batch was such a person's too, as Orca found when it delivered it.
     body.leaveEligible === true
   )
 }

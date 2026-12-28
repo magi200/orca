@@ -43,7 +43,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
       'orca browser screenshot [--format <png|jpeg>] [--if-changed] [--annotate] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'format', 'if-changed', 'annotate', 'worktree'],
     notes: [
-      "In OrcaVIP's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
+      "In Orca's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
     ]
   },
   {
@@ -238,14 +238,14 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['tab', 'show']],
     summary: 'Show one browser tab by page id',
     usage: 'orca browser tab show --page <id> [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'page', 'worktree']
+    allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
     path: ['browser', 'tab', 'annotations'],
     retiredPaths: [['tab', 'annotations']],
     summary: "Show the notes the user left on a browser tab and hasn't sent yet",
     usage: 'orca browser tab annotations [--page <id>] [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'page', 'worktree']
+    allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
     path: ['browser', 'tab', 'current'],
@@ -260,7 +260,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     summary: 'Switch the active browser tab',
     usage:
       'orca browser tab switch (--index <n> | --page <id>) [--worktree <selector>] [--focus] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'index', 'page', 'worktree', 'focus']
+    allowedFlags: [...GLOBAL_FLAGS, 'index', 'worktree', 'focus']
   },
   {
     path: ['browser', 'tab', 'create'],
@@ -271,7 +271,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     allowedFlags: [...GLOBAL_FLAGS, 'url', 'worktree', 'profile', 'split', 'headless', 'focus'],
     booleanFlags: ['headless'],
     notes: [
-      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the OrcaVIP desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
+      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the Orca desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
     ]
   },
   {

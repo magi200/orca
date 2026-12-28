@@ -44,6 +44,7 @@ type WorktreeTitleInlineRenameProps = {
   inputClassName?: string
   // Longest name the save accepts; the field stops typing past it.
   maxLength?: number
+  tooltipSide?: 'top' | 'right'
   titleWrapper?: (title: React.ReactElement) => React.ReactElement
   wrapTitle?: boolean
   onEditingChange?: (editing: boolean) => void
@@ -65,6 +66,7 @@ export function WorktreeTitleInlineRename({
   editingClassName,
   inputClassName,
   maxLength,
+  tooltipSide = 'right',
   titleWrapper,
   wrapTitle = false,
   onEditingChange,
@@ -274,7 +276,14 @@ export function WorktreeTitleInlineRename({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{title}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={8}>
+      <TooltipContent
+        side={tooltipSide}
+        sideOffset={tooltipSide === 'top' ? 4 : 8}
+        className={cn(
+          tooltipSide === 'top' &&
+            'max-w-[clamp(8rem,var(--radix-tooltip-trigger-width),20rem)] wrap-anywhere'
+        )}
+      >
         {displayName}
       </TooltipContent>
     </Tooltip>

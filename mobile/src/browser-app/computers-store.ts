@@ -14,10 +14,10 @@ export function createComputersStore(
   return {
     available: onScreen.available,
     compareDrafts: true,
-    read: (table, keys) => {
+    read: (table, keys, signal) => {
       const hostId = hostOf(keys)
       return hostId === null
-        ? onScreen.read(table, keys)
+        ? onScreen.read(table, keys, signal)
         : rows.read(
             hostId,
             table,

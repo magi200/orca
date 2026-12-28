@@ -1,12 +1,11 @@
 import { readCallerPaneKey } from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import type { TerminalRpcResults } from '#shared/rpc-contract/terminal/terminal-rpc-results'
 import type { RuntimeClient } from './client'
 import { isPaneRemintUnavailableError } from './connection/client-error-code'
 
 const PANE_IDENTITY_ENV = [
   'ORCA_TERMINAL_HANDLE',
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_AGENT_PANE',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
@@ -15,7 +14,7 @@ const PANE_IDENTITY_ENV = [
 
 let unansweredPaneCheck: { error: unknown } | null = null
 
-/** Rethrows why OrcaVIP never said whose pane this is, so an outage does not read as a missing identity. */
+/** Rethrows why Orca never said whose pane this is, so an outage does not read as a missing identity. */
 export function throwUnansweredPaneCheck(): void {
   if (unansweredPaneCheck) {
     throw unansweredPaneCheck.error
@@ -23,7 +22,7 @@ export function throwUnansweredPaneCheck(): void {
 }
 
 /** Claude Code's daemon gives every background session the env of the pane that started the daemon
- *  (#59285). Only OrcaVIP can tell whether that pane is also where this session came from. */
+ *  (#59285). Only Orca can tell whether that pane is also where this session came from. */
 export async function dropBorrowedPaneIdentity(
   env: NodeJS.ProcessEnv,
   loadLocalClient: () => Promise<Pick<RuntimeClient, 'call'>>
@@ -52,7 +51,7 @@ async function isCallersOwnPane(
   }
   try {
     const client = await loadLocalClient()
-    const { result } = await client.call<TerminalRpcResults['terminal.resolvePane']>(
+    const { result } = await client.call(
       'terminal.resolvePane',
       { paneKey, conversationId },
       { timeoutMs: 10_000 }

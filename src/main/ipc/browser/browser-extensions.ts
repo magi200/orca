@@ -1,12 +1,12 @@
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { z } from 'zod'
-import { isChromeExtensionId } from '../../../shared/browser/extensions/browser-extension-url'
+import { isChromeExtensionId } from '#shared/browser/extensions/browser-extension-url'
 import type {
   BrowserExtensionActionResult,
   BrowserExtensionListResult
-} from '../../../shared/browser/extensions/browser-extension-types'
+} from '#shared/browser/extensions/browser-extension-types'
 import {
   addUnpackedBrowserExtension,
   listBrowserExtensionsForProfile,
@@ -37,7 +37,7 @@ const CHANNELS = [
   'browserExtensions:reviewUpdate'
 ] as const
 
-/** Settings › Browser › Extensions; only the trusted OrcaVIP renderer may manage extensions. */
+/** Settings › Browser › Extensions; only the trusted Orca renderer may manage extensions. */
 export function registerBrowserExtensionHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
     for (const channel of CHANNELS) {

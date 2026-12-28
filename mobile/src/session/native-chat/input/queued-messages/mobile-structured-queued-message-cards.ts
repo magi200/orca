@@ -28,9 +28,11 @@ import {
 export type MobileQueuedMessageCard = QueuedMessageCard & {
   /** The text, or for a card of images alone, the image's name or their count. */
   line: string
-  /** OrcaVIP or an automation, above the line; empty when the line itself says it. */
+  /** Orca or an automation, above the line; empty when the line itself says it. */
   sender?: string
   needsAttention: boolean
+  /** The host marks the queue as held by a usage limit, in place of a pause. */
+  limitHeld?: true
   // Leave plain waits uncaptioned; the question or queue-pause row already explains the hold.
   caption: string | null
   /** Set on the switch that only this chat's background commands hold. */

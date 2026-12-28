@@ -2,8 +2,8 @@ import type Database from '../../../../sqlite/sync-database'
 import { REMOTE_OWNED_WIRE_VERSION } from '../../../../../shared/orchestration/remote-owned-wire'
 
 /**
- * A Run here whose coordinator is a paired OrcaVIP, keyed by the conversation its queue goes home
- * under. It outlives this OrcaVIP's resets, so the conversation keeps its Run ID and its sequence.
+ * A Run here whose coordinator is a paired Orca, keyed by the conversation its queue goes home
+ * under. It outlives this Orca's resets, so the conversation keeps its Run ID and its sequence.
  * Each conversation's next `to_home` sequence is persistent too, so a reset never reuses one.
  * A worker message's Dispatch is recorded when it is filed, before any reroute into the Run.
  */
@@ -46,6 +46,7 @@ CREATE VIEW peer_run_dispatch_state AS
 SELECT d.id AS dispatch_id, pr.conversation_id, pr.home_run_id, pr.run_id AS peer_run_id,
   json_object(
     'id', d.id, 'taskId', d.task_id, 'status', d.status, 'workerState', w.state,
+    'dispatchedAt', d.dispatched_at, 'completedAt', d.completed_at,
     'lastFailure', d.last_failure, 'agent', json_extract(w.start_options, '$.agent'),
     'worktreeId', w.worktree_id, 'creatorDispatchId', d.creator_dispatch_id,
     'followUpOf', d.follow_up_of_dispatch_id

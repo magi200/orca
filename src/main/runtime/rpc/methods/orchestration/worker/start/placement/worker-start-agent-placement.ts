@@ -119,7 +119,7 @@ export async function placeWorkerAgent(
     args.effects.push({
       kind: 'terminal',
       role: 'agent',
-      // Only a resumed tab is OrcaVIP's to clean up; a chat keeps its conversation.
+      // Only a resumed tab is Orca's to clean up; a chat keeps its conversation.
       action: reopened.chat ? 'reused' : 'created',
       id: reopened.handle
     })
@@ -177,7 +177,7 @@ async function launchWorkerAgent(
         args.onStage(stage === 'worktree_create' ? 'worktree_create' : 'terminal_create'),
       workspaces: {
         createRecoveryShell: async (worktreeId) => {
-          const shell = await args.runtime.createTerminal(`id:${worktreeId}`, {
+          const shell = await args.runtime.parts.launches.createTerminal(`id:${worktreeId}`, {
             surfaceOwner: false
           })
           args.effects.push({

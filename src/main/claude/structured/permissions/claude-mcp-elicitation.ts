@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { ElicitationRequest, ElicitationResult } from '@anthropic-ai/claude-agent-sdk'
-import type { AgentSessionPromptResponse } from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import type { AgentSessionPromptResponse } from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   pendingAcpResolution,
   type AcpRequestPresentation
@@ -12,7 +12,7 @@ import {
 } from '../../../acp/requests/acp-form-elicitation'
 import { acpUrlElicitationPresentation } from '../../../acp/requests/acp-url-elicitation'
 import type { ClaudeElicitationForm } from './claude-prompt-registry'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const ACCEPT_ID = 'accept'
 const DECLINE_ID = 'decline'
@@ -93,8 +93,8 @@ function confirmForm(request: ElicitationRequest): ClaudeElicitationForm {
   }
 }
 
-/** An MCP server's request for input, on the cards OrcaVIP already draws for ACP and Codex agents.
- *  Null for a request OrcaVIP cannot show in full; Claude is then told the person declined. */
+/** An MCP server's request for input, on the cards Orca already draws for ACP and Codex agents.
+ *  Null for a request Orca cannot show in full; Claude is then told the person declined. */
 export function claudeElicitationForm(request: ElicitationRequest): ClaudeElicitationForm | null {
   if (request.mode === 'url') {
     try {

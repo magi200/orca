@@ -1,4 +1,4 @@
-// The Connect card a bot asks OrcaVIP to put in its chat (`orca bot connectors --offer`). Older clients and
+// The Connect card a bot asks Orca to put in its chat (`orca bot connectors --offer`). Older clients and
 // the phone paint its `text` as a plain line.
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -6,7 +6,11 @@ import type {
   AgentJournalItemBody,
   AgentJournalPlainStatusItem
 } from '../../agent-session/journal/agent-session-journal-types'
-import { CONNECTOR_SOURCE_NAMES } from '../../connectors/external-conversation-link'
+import {
+  CONNECTOR_OFFER_NAMES,
+  CONNECTOR_OFFER_SOURCES,
+  type ConnectorOfferSource
+} from './bot-connector-offer-sources'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../../bot-types'
 import { googleBotAsk, type GoogleBotConnectState } from '../../google/google-bot-connect-state'
 import { CONNECTOR_OFFER_NO_DIRECTIONS } from './connector-offer-directions'
@@ -17,15 +21,14 @@ import {
   type OrcaSignInServer
 } from '../hosts/host-orca-sign-in'
 
-export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
-export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]
+export {
+  CONNECTOR_OFFER_NAMES,
+  CONNECTOR_OFFER_SOURCES,
+  type ConnectorOfferSource
+} from './bot-connector-offer-sources'
+
 /** The sources whose card a bot's own links decide; Google's depends on this computer too. */
 export type LinkedOfferSource = Exclude<ConnectorOfferSource, 'google'>
-
-export const CONNECTOR_OFFER_NAMES: Record<ConnectorOfferSource, string> = {
-  ...CONNECTOR_SOURCE_NAMES,
-  google: 'Google'
-}
 
 /** What `--offer` takes: the connectors, and webhooks, which are offered only as Sign in. */
 export const OFFER_SOURCES = [...CONNECTOR_OFFER_SOURCES, 'webhook'] as const
@@ -42,7 +45,7 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
     /** Already connected: the card adds access (GitHub repositories or organizations, or another
      *  Slack or Linear workspace). */
     addAccess: z.literal(true).optional(),
-    /** The host is signed out of OrcaVIP: the card is a Sign in line for the source's events. */
+    /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
     signIn: z.literal(true).optional()
   })
 )
@@ -78,16 +81,16 @@ export function connectorOfferText(
   if (offer.signIn || offer.source === 'webhook') {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
-      ? `${signInWhat(offer.source)} need OrcaVIP Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
-      : `${signInWhat(offer.source)} need OrcaVIP Cloud sign-in. Sign in to OrcaVIP Cloud on your computer, then tell ${botName}.`
+      ? `${signInWhat(offer.source)} need Orca Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
+      : `${signInWhat(offer.source)} need Orca Cloud sign-in. Sign in to Orca Cloud on your computer, then tell ${botName}.`
   }
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   if (offer.addAccess && offer.source !== 'google') {
-    return `${botName} asks to add ${addAccessWhat(offer.source)}. Add them from ${name} on ${botName}'s page in OrcaVIP on your computer.`
+    return `${botName} asks to add ${addAccessWhat(offer.source)}. Add them from ${name} on ${botName}'s page in Orca on your computer.`
   }
   const workspace = connectorOfferWorkspace(offer.source, offer.workspace)
   const what = workspace ? `${name} (${workspace})` : name
-  return `${botName} asks to connect ${what}. Connect it from Add connector on ${botName}'s page in OrcaVIP on your computer.`
+  return `${botName} asks to connect ${what}. Connect it from Add connector on ${botName}'s page in Orca on your computer.`
 }
 
 export function connectorOfferBody(
@@ -139,14 +142,14 @@ export function isLinkedConnectorOfferConnected(
 }
 
 /**
- * A host signed out of OrcaVIP offers Sign in for what reaches the bot through OrcaVIP Cloud: webhooks, or a
+ * A host signed out of Orca offers Sign in for what reaches the bot through Orca Cloud: webhooks, or a
  * connector it already has (one it lacks gets the Connect card, whose setup asks for sign-in first).
  * Null when the offer isn't a sign-in one.
  */
 export function signInOfferReply(
   bot: OfferingBot,
   source: OfferSource,
-  /** The host's link to OrcaVIP Cloud (ConnectorCloudStatus); undefined without OrcaVIP Cloud. */
+  /** The host's link to Orca Cloud (ConnectorCloudStatus); undefined without Orca Cloud. */
   status: string | undefined,
   server?: OrcaSignInServer
 ): { offered: boolean; message: string } | null {
@@ -154,11 +157,11 @@ export function signInOfferReply(
   if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
     return null
   }
-  // Only a known link says signed in: no OrcaVIP Cloud at all is no proof of it.
+  // Only a known link says signed in: no Orca Cloud at all is no proof of it.
   if (status === undefined) {
     return {
       offered: false,
-      message: `${thisHost(server)} has no OrcaVIP Cloud connection, so it can't make webhooks; no card was shown.`
+      message: `${thisHost(server)} has no Orca Cloud connection, so it can't make webhooks; no card was shown.`
     }
   }
   if (!signedOut) {
@@ -167,11 +170,11 @@ export function signInOfferReply(
       status === 'ok'
         ? 'Set up the webhook again.'
         : status === 'unreachable'
-          ? "It can't reach OrcaVIP Cloud right now; set up the webhook again once it can."
-          : 'OrcaVIP Cloud refuses its link right now; tell your owner instead of trying again.'
+          ? "It can't reach Orca Cloud right now; set up the webhook again once it can."
+          : 'Orca Cloud refuses its link right now; tell your owner instead of trying again.'
     return {
       offered: false,
-      message: `${thisHost(server)} is signed in to OrcaVIP Cloud, so webhooks need no card; no card was shown. ${why}`
+      message: `${thisHost(server)} is signed in to Orca Cloud, so webhooks need no card; no card was shown. ${why}`
     }
   }
   return {

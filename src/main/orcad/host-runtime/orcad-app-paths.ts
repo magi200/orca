@@ -3,8 +3,8 @@ import { realpathSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
-import type { AppPathName } from '../../../shared/app-lifecycle/app-environment'
-import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
+import type { AppPathName } from '#shared/app-lifecycle/app-environment'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
 
 export { isBunCompiledExecutable }
 
@@ -15,12 +15,12 @@ function env(name: string): string | null {
 }
 
 export function resolveUserDataPath(): string {
-  const explicit = env('ORCAVIP_USER_DATA')
+  const explicit = env('ORCA_USER_DATA')
   if (explicit) {
     return explicit
   }
   const xdg = env('XDG_DATA_HOME')
-  return xdg ? join(xdg, 'OrcaVIP') : join(homedir(), '.orcavip')
+  return xdg ? join(xdg, 'Orca') : join(homedir(), '.orca')
 }
 
 function resolveAppDataPath(): string {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../shared/agent-accounts/antigravity/antigravity-launch-messages'
+import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '#shared/agent-accounts/antigravity/antigravity-launch-messages'
 import {
   resolveCredentialEmail,
   type AntigravityNativeCredential
@@ -85,7 +85,7 @@ export async function saveAntigravityLogin(
   const subject = current.identity?.subject ?? null
   if (!current.identity && !email && options?.keepUnidentified !== true) {
     throw new Error(
-      "OrcaVIP can't tell which Google account agy is signed in to. Run agy once, then save again."
+      "Orca can't tell which Google account agy is signed in to. Run agy once, then save again."
     )
   }
   return deps.withVaultWrite(async () => {

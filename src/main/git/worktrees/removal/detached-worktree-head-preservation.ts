@@ -126,7 +126,7 @@ export async function preserveDetachedHeadBeforeWorktreeRemoval(
   )
   if (unsavedDetachedHead) {
     throw new Error(
-      `OrcaVIP couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
+      `Orca couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
     )
   }
 }
@@ -169,12 +169,12 @@ async function saveDetachedHead(
 }
 
 // After a removal the checkout is gone, so report the recovery instead of failing the delete.
-function unsavedDetachedHeadResult(head: string, reason: unknown): RemoveWorktreeResult {
+export function unsavedDetachedHeadResult(head: string, reason: unknown): RemoveWorktreeResult {
   console.warn(`[git] Failed to preserve detached HEAD ${head}`, reason)
   return {
     branchDeleted: false,
     branchDeleteOutcome: 'detached',
-    warning: `The workspace was deleted, but OrcaVIP couldn't keep its commits on a branch. Recover them with: git branch <name> ${head}`,
+    warning: `The workspace was deleted, but Orca couldn't keep its commits on a branch. Recover them with: git branch <name> ${head}`,
     unsavedDetachedHead: head
   }
 }

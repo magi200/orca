@@ -67,9 +67,14 @@ export function openBotLink(outcome: BotDeepLinkOutcome): void {
   } else if (outcome.kind === 'access-request') {
     void openAccessRequestLink(outcome.token)
   } else if (outcome.kind === 'connector-link') {
-    // The "Open OrcaVIP" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
+    // The "Open Orca" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
     const { source, token } = outcome
     if (source === 'slack' && !readTeamSharingOffered()) {
+      return
+    }
+    if (source === 'teams') {
+      // Teams has no screen yet, so even a link clicked by hand shows nothing.
+      void redeemConnectorLink(source, token)
       return
     }
     void redeemConnectorLink(source, token).then((result) => {

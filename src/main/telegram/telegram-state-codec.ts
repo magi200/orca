@@ -1,6 +1,6 @@
 import { isPlainRecord } from '../../shared/validation/plain-record'
 
-// Serialization/validation helpers for ~/.orcavip/telegram/state.json.
+// Serialization/validation helpers for ~/.orca/telegram/state.json.
 export const TELEGRAM_SEEN_MESSAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export const MAX_SEEN_MESSAGES_PER_BOT = 5_000
 export const MAX_SENT_ANSWERS_PER_BOT = 500
@@ -25,6 +25,8 @@ export type TelegramSeenPerson = {
   userId: string
   name: string
   username?: string
+  /** Another bot, seen in a group. */
+  app?: true
   seenInDm?: boolean
   lastSeenAt: number
 }
@@ -39,6 +41,8 @@ export type TelegramTrackedThread = {
   messageIds: number[]
   updatedAt: number
   lastHandledMessageId?: number
+  /** An automation's run opened it: until a chat takes it, only a mention asks the bot there. */
+  openedByRun?: true
 }
 
 export type TelegramBotRuntimeState = {
@@ -182,7 +186,8 @@ function parseThreads(raw: unknown): Record<string, TelegramTrackedThread> {
         updatedAt: typeof v.updatedAt === 'number' ? v.updatedAt : 0,
         ...(typeof v.lastHandledMessageId === 'number'
           ? { lastHandledMessageId: v.lastHandledMessageId }
-          : {})
+          : {}),
+        ...(v.openedByRun === true ? { openedByRun: true as const } : {})
       }
     }
   }
@@ -200,6 +205,7 @@ function parsePeople(raw: unknown): Record<string, TelegramSeenPerson> {
         userId: v.userId,
         name: v.name,
         ...(typeof v.username === 'string' ? { username: v.username } : {}),
+        ...(v.app === true ? { app: true as const } : {}),
         ...(typeof v.seenInDm === 'boolean' ? { seenInDm: v.seenInDm } : {}),
         lastSeenAt: typeof v.lastSeenAt === 'number' ? v.lastSeenAt : 0
       }
@@ -270,7 +276,9 @@ export function migrateBotThreads(
     }
   }
   bot.threads = nextThreads
-  bot.knownGroupChatIds = bot.knownGroupChatIds.map((id) => (id === oldChatId ? newChatId : id))
+  bot.knownGroupChatIds = [
+    ...new Set(bot.knownGroupChatIds.map((id) => (id === oldChatId ? newChatId : id)))
+  ]
   return migrated
 }
 

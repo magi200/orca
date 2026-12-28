@@ -16,7 +16,7 @@ import {
   type ObservedWebRequestEvent
 } from '../../sessions/requests/browser-session-web-request-observer'
 import { holdBrowserSessionWebRequest } from '../../sessions/requests/browser-session-web-request-owner'
-import { browserExtensionHostPatternsInSession } from '../permissions/browser-extension-session-permissions'
+import { browserExtensionHostPatternsForRequest } from '../permissions/browser-extension-session-permissions'
 import {
   emitBrowserExtensionEvent,
   getBrowserExtensionProfileIdForSession
@@ -29,8 +29,8 @@ import { resolveBrowserExtensionTab } from '../tabs-and-windows/browser-extensio
 
 /**
  * chrome.webRequest, observed rather than blocking. Electron 43 delivers no webRequest events to
- * MV3 workers, and OrcaVIP's own session handlers switch Electron's extension webRequest off anyway,
- * so OrcaVIP forwards what its handlers see. MV3 store extensions cannot block requests in Chrome
+ * MV3 workers, and Orca's own session handlers switch Electron's extension webRequest off anyway,
+ * so Orca forwards what its handlers see. MV3 store extensions cannot block requests in Chrome
  * either (webRequestBlocking is policy-only), so nothing they could do is lost.
  */
 
@@ -54,17 +54,17 @@ function forward(
     browserExtensionRequestFrameFields(details)
   )
   const request = {
-    url: details.url,
+    url: chromeDetails.url,
     initiator: details.initiatorOrigin ?? null,
     tabId: chromeDetails.tabId,
     type: chromeDetails.type
   }
   emitBrowserExtensionEvent(
-    { session },
+    { session, perRequest: true },
     'webRequest',
     event,
     (extension) => {
-      const patterns = browserExtensionHostPatternsInSession(extension, session)
+      const patterns = browserExtensionHostPatternsForRequest(extension, session)
       return canExtensionAccessRequest(extension.id, request, (url) =>
         hasBrowserExtensionHostPermission(patterns, url)
       )
@@ -79,7 +79,7 @@ const releaseObservedSessions = new WeakMap<Electron.Session, () => void>()
 const watchedSessions = new WeakSet<Electron.Session>()
 const OBSERVE_ALL = { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }
 
-/** The events OrcaVIP does not otherwise handle, installed once a webRequest extension loads. */
+/** The events Orca does not otherwise handle, installed once a webRequest extension loads. */
 function observeRemainingEvents(session: Electron.Session): void {
   if (releaseObservedSessions.has(session)) {
     return
@@ -124,7 +124,7 @@ export function observeBrowserExtensionWebRequests(session: Electron.Session): v
   session.extensions.getAllExtensions().forEach(maybeObserve)
 }
 
-/** Extensions turned off: hand the session's request path back to OrcaVIP's own handlers alone. */
+/** Extensions turned off: hand the session's request path back to Orca's own handlers alone. */
 export function stopObservingBrowserExtensionWebRequests(session: Electron.Session): void {
   removeBrowserSessionHeadersReceived(session)
   removeBrowserSessionRequestLifecycle(session)

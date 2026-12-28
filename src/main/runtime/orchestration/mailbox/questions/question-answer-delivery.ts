@@ -1,3 +1,4 @@
+import type { OrchestrationAskResult } from '#shared/orchestration/mailbox/orchestration-ask-result'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
@@ -38,13 +39,13 @@ export function deliverQuestionAnswer(
   return dispatchWaiting
 }
 
-const ASKED_QUESTION_NEXT = 'End your turn; OrcaVIP wakes you with the answer.'
+const ASKED_QUESTION_NEXT = 'End your turn; Orca wakes you with the answer.'
 
 /** The question is recorded and stays pending; its answer arrives as Dispatch mail. */
 export function askedQuestionReceipt(
   questionId: string,
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
-): unknown {
+): OrchestrationAskResult {
   const receipt = {
     answer: null,
     messageId: questionId,
@@ -73,7 +74,7 @@ export async function waitForQuestionAnswer(args: {
   recordMutationReceipt?: (receipt: unknown) => void
   /** Re-proves a restart-recovered asker before each take; false leaves the answer for its worker. */
   callerCurrent?: () => boolean
-}): Promise<unknown> {
+}): Promise<OrchestrationAskResult> {
   const { questionId, timeoutMs } = args
   const unanswered = { answer: null, messageId: questionId, threadId: questionId, timeoutMs }
   args.recordMutationReceipt?.({

@@ -1,8 +1,8 @@
 import { lstat, mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { runKeyedSerializedOperation } from '../../../../shared/concurrency/keyed-serialized-operations'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { resolveWorktreeHostPath } from '#shared/git/metadata/git-metadata-path'
 import { durableWriteTempPath, writeFileDurable } from '../../../filesystem/durable-file-write'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import {
@@ -12,8 +12,8 @@ import {
 import { findEnclosingGitDir } from '../../source-control/resolve-git-dir'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
 
-const BLOCK_START = '# >>> OrcaVIP shared directory links >>>'
-const BLOCK_END = '# <<< OrcaVIP shared directory links <<<'
+const BLOCK_START = '# >>> Orca shared directory links >>>'
+const BLOCK_END = '# <<< Orca shared directory links <<<'
 // Only rule lines may sit between the markers, so a damaged block never swallows the user's own lines.
 const BLOCK = new RegExp(`^${BLOCK_START}\\r?\\n((?:!?/.*\\r?\\n)*)${BLOCK_END}(?:\\r?\\n|$)`, 'm')
 
@@ -112,7 +112,7 @@ async function isLinkedInAnyCheckout(checkouts: readonly string[], link: string)
   return false
 }
 
-/** Drop OrcaVIP's rules once no linked worktree holds the link they were written for. */
+/** Drop Orca's rules once no linked worktree holds the link they were written for. */
 export async function removeUnusedSharedLinkExcludes(
   repoPath: string,
   options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
@@ -127,12 +127,16 @@ export async function removeUnusedSharedLinkExcludes(
       if (file.rules.length === 0) {
         return
       }
-      const checkouts = (
-        await listWorktreesStrict(repoPath, {
-          wslDistro: options.wslDistro,
-          includeCreatePreparations: true
-        })
-      )
+      const worktrees = await listWorktreesStrict(repoPath, {
+        wslDistro: options.wslDistro,
+        includeCreatePreparations: true,
+        keepDistrosStopped: true
+      })
+      // One in a stopped distro may still use a rule; a later removal cleans up.
+      if (worktrees.some((worktree) => worktree.uncheckedInWslDistro)) {
+        return
+      }
+      const checkouts = worktrees
         .filter((worktree) => !worktree.isMainWorktree)
         .map(({ path }) => resolveWorktreeHostPath(path, options) ?? path)
       const used = new Set<string>()

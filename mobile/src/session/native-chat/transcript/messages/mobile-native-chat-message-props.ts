@@ -52,7 +52,7 @@ export type MobileNativeChatMessageProps = {
   reasoningExpanded?: boolean
   onToggleReasoning?: (key: string) => void
   unsentNotice?: string
-  /** The unsent notice is one only a newer OrcaVIP on the chat's computer fixes: its Update shows. */
+  /** The unsent notice is one only a newer Orca on the chat's computer fixes: its Update shows. */
   unsentHostUpdate?: boolean
   receipt?: NativeChatResolvedPrompt
   awaiting?: boolean
@@ -60,6 +60,7 @@ export type MobileNativeChatMessageProps = {
   onToggleUserMessage?: (messageId: string) => void
   /** No copy and ⋯: a group room draws one time line per turn, and a chat only under a settled turn's last words. */
   withoutMeta?: boolean
+  groupPostText?: string
   /** Pre-resolved by the row wrapper so a row subscribes to folded bot mail at most once. */
   foldedIntoRequest?: boolean
 }

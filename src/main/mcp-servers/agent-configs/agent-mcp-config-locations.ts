@@ -12,7 +12,7 @@ import {
   openCodeDiscoveryConfigLocations
 } from './opencode-mcp-config-locations'
 
-/** The agents whose own MCP config OrcaVIP reads, in the order merged rows name them. */
+/** The agents whose own MCP config Orca reads, in the order merged rows name them. */
 export const MCP_CONFIG_AGENTS = [
   'claude',
   'codex',
@@ -24,7 +24,9 @@ export const MCP_CONFIG_AGENTS = [
   'cursor',
   'droid',
   'amp',
-  'antigravity'
+  'antigravity',
+  'muse',
+  'zcode'
 ] as const
 export type McpConfigAgent = (typeof MCP_CONFIG_AGENTS)[number]
 
@@ -32,7 +34,7 @@ export type AgentMcpConfigLocation = {
   agent: McpConfigAgent
   path: string
   format: 'json' | 'toml'
-  /** A repo's own file is shared with the team, so OrcaVIP never moves servers out of it. */
+  /** A repo's own file is shared with the team, so Orca never moves servers out of it. */
   scope: 'user' | 'project'
   /** In-memory config text read from env (e.g. `OPENCODE_CONFIG_CONTENT`) instead of disk. */
   inlineText?: string
@@ -42,14 +44,14 @@ export type AgentMcpConfigContext = {
   homeDir: string
   env: NodeJS.ProcessEnv
   platform: NodeJS.Platform
-  /** `env` is one session's launch environment, not OrcaVIP's own. */
+  /** `env` is one session's launch environment, not Orca's own. */
   forLaunch?: boolean
 }
 
 const envDir = (context: AgentMcpConfigContext, name: string): string | undefined =>
   readEnvironmentVariable(context.env, name, context.platform)?.trim() || undefined
 
-/** Codex's own home: a CODEX_HOME the user set, never one OrcaVIP launched this process with. */
+/** Codex's own home: a CODEX_HOME the user set, never one Orca launched this process with. */
 export function codexSourceHome(context: AgentMcpConfigContext): string {
   const codexHome = readEnvironmentVariable(context.env, 'CODEX_HOME', context.platform)?.trim()
   return codexHome && hasCustomCodexHomeOverride(context.env, context.platform)
@@ -86,7 +88,7 @@ async function userFiles(
   const { homeDir, env } = context
   switch (agent) {
     case 'claude':
-      // A config dir OrcaVIP injected for a managed account is not the user's own.
+      // A config dir Orca injected for a managed account is not the user's own.
       return [await claudeGlobalConfigFile(context, readUserClaudeConfigDir(env, context.platform))]
     case 'codex':
       return [join(codexSourceHome(context), 'config.toml')]
@@ -112,8 +114,10 @@ async function userFiles(
       return [join(envDir(context, 'FACTORY_HOME_OVERRIDE') ?? homeDir, '.factory', 'mcp.json')]
     case 'amp':
       return [join(xdgConfigHome(context), 'amp', 'settings.json')]
+    case 'muse':
+      return [join(xdgConfigHome(context), 'muse', 'settings.json')]
     case 'antigravity': {
-      // Only an OrcaVIP-owned chat home (`--gemini-dir`) relocates the file; agy ignores GEMINI_HOME.
+      // Only an Orca-owned chat home (`--gemini-dir`) relocates the file; agy ignores GEMINI_HOME.
       const geminiHome = context.forLaunch ? env.GEMINI_HOME?.trim() : undefined
       const chatHome =
         geminiHome && antigravityOrcaHomeFolder({ variable: 'GEMINI_HOME', path: geminiHome })
@@ -121,12 +125,28 @@ async function userFiles(
           : undefined
       return [join(chatHome ?? join(homeDir, '.gemini'), 'config', 'mcp_config.json')]
     }
+    case 'zcode': {
+      const cliDir = join(
+        expandLeadingHomePath(
+          envDir(context, 'ZCODE_STORAGE_DIR') ?? join(homeDir, '.zcode'),
+          homeDir
+        ),
+        'cli'
+      )
+      const explicitSettings = envDir(context, 'ZCODE_CLI_SETTINGS_FILE')
+      return [
+        ...(explicitSettings ? [expandLeadingHomePath(explicitSettings, homeDir)] : []),
+        join(cliDir, 'setting.json'),
+        join(cliDir, 'config.json')
+      ]
+    }
   }
 }
 
 function projectFiles(agent: McpConfigAgent, projectPath: string): string[] {
   switch (agent) {
     case 'claude':
+    case 'muse':
       return [join(projectPath, '.mcp.json')]
     case 'codex':
       return [join(projectPath, '.codex', 'config.toml')]
@@ -150,6 +170,7 @@ function projectFiles(agent: McpConfigAgent, projectPath: string): string[] {
     case 'copilot':
     case 'amp':
     case 'antigravity':
+    case 'zcode':
       return []
   }
 }
@@ -273,12 +294,15 @@ export function agentMcpServerBlocks(
     }
     case 'amp':
       return [{ path: ['amp.mcpServers'], dialect: 'mcp-json' }]
+    case 'zcode':
+      return [{ path: ['mcp', 'servers'], dialect: 'mcp-json' }]
     case 'pi':
       return [{ path: ['mcpServers'], dialect: 'pi-json' }]
     case 'copilot':
     case 'cursor':
     case 'droid':
     case 'antigravity':
+    case 'muse':
       return [{ path: ['mcpServers'], dialect: 'mcp-json' }]
   }
 }

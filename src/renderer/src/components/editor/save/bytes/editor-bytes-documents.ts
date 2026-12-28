@@ -6,7 +6,11 @@ import { editorTabFileAccess } from '@/lib/files/access/local-file-access'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { writeRuntimeFileBytes } from '@/runtime/files/mutations/runtime-file-bytes-write'
 import type { CustomEditorBinaryDocument } from '../../plugin-editors/plugin-custom-editor-host-types'
-import type { EditorSaveResult, EditorSaveTrigger } from '../queue/editor-save-disk-precondition'
+import {
+  mayRecreateDeletedFile,
+  type EditorSaveResult,
+  type EditorSaveTrigger
+} from '../queue/editor-save-disk-precondition'
 import {
   clearSelfWrite,
   recordSelfWrite,
@@ -92,7 +96,7 @@ async function sha256InSlices(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  // Why the fallback: a page on plain HTTP, such as OrcaVIP Web on a LAN address, has no crypto.subtle.
+  // Why the fallback: a page on plain HTTP, such as Orca Web on a LAN address, has no crypto.subtle.
   const digest = crypto.subtle
     ? new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
     : await sha256InSlices(bytes)
@@ -261,7 +265,7 @@ export async function saveEditorBytesDraft(
       editorTabFileAccess(getState(), file),
       trigger === 'overwrite'
         ? {}
-        : { expectedSha256: document.savedSha256, allowMissing: trigger !== 'autosave' },
+        : { expectedSha256: document.savedSha256, allowMissing: mayRecreateDeletedFile(trigger) },
       () => {
         assertWriterCurrent?.()
         if (discarded()) {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readdir, rm } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { writePiExtensionFile } from '../launch/pi-extension-file'
 import { inspectProcessLiveness } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
@@ -11,7 +11,7 @@ import {
 
 export type PiBackgroundWorkLaunch = {
   extension: string
-  /** This child's private request folder, named for the OrcaVIP process that owns it; the child creates it. */
+  /** This child's private request folder, named for the Orca process that owns it; the child creates it. */
   directory: string
 }
 

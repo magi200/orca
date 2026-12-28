@@ -54,7 +54,7 @@ export type CallOptions = {
   /** A poll, not the user: it is no use of an idle host. */
   background?: boolean
   onDispatched?: () => void
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle (#46567). */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle (#46567). */
   wake?: boolean
   /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
   personAsked?: boolean
@@ -243,11 +243,25 @@ async function callPairedRuntimeEnvironmentInner(
             markEnvironmentUsedFromResponse(userDataPath, currentEnvironment.id, response)
             return response
           }
-          if (
+          const cachedSend =
             shouldUseCachedRequestConnection(method) &&
             !options?.prepareGuard &&
             !options?.prepareRequest
-          ) {
+          const supportRouted =
+            !cachedSend && shouldRouteCallBySupport(method, currentEnvironment.id)
+          // Only a support-routed send proves its runtime on the socket; others hold to the saved id.
+          const unproven = supportRouted
+            ? null
+            : runtimeEnvironmentRevisionFailure(
+                currentEnvironment,
+                expected.pairingRevision,
+                method,
+                expected.runtimeId
+              )
+          if (unproven) {
+            return unproven
+          }
+          if (cachedSend) {
             const response = await sendRemoteRuntimeConnectionRequestAbortable(
               currentEnvironment.id,
               pairedConnection,
@@ -259,7 +273,7 @@ async function callPairedRuntimeEnvironmentInner(
             markEnvironmentUsedFromResponse(userDataPath, currentEnvironment.id, response)
             return response
           }
-          if (shouldRouteCallBySupport(method, currentEnvironment.id)) {
+          if (supportRouted) {
             return executeSupportRoutedCall({
               userDataPath,
               environment: currentEnvironment,

@@ -1,5 +1,5 @@
 // Perf contracts from the internal desktop-catalog storm report, following #55593's shared catalog
-// owner and #56368: an OrcaVIP create's trailing watcher echoes (the .git watcher mid-add and at add
+// owner and #56368: an Orca create's trailing watcher echoes (the .git watcher mid-add and at add
 // end, then the base marker poller a poll later) collapse into one `git worktree list`, plus one for
 // the create's own immediate notice; a prepared burst's rearm joins that release; workspace-cleanup
 // listings share the sidebar's owner instead of running their own.
@@ -11,10 +11,10 @@ import { promisify } from 'node:util'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { BrowserWindow } from 'electron'
 import type * as WorktreeListReader from '../../../git/worktrees/catalog/worktree-list-reader'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 
 const { worktreeListRuns } = vi.hoisted(() => ({ worktreeListRuns: { count: 0 } }))
 
@@ -193,7 +193,7 @@ function rendererHarness() {
   }
 }
 
-it('lists once per OrcaVIP create while watcher echoes of the add arrive', async () => {
+it('lists once per Orca create while watcher echoes of the add arrive', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
@@ -232,7 +232,7 @@ it('lists once per OrcaVIP create while watcher echoes of the add arrive', async
   expect(worktreeListRuns.count - before).toBe(1)
 })
 
-it('delivers an external add that lands among the echoes of an OrcaVIP create', async () => {
+it('delivers an external add that lands among the echoes of an Orca create', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   await runOrcaWorktreeMutation(repo.id, () =>
@@ -312,17 +312,20 @@ it('projects accepted background removal without rescanning Git and holds mid-re
       getProfileStorageDirectory: () => scratchDir
     },
     runtime: {
-      acquireFileWatcherRemoval: async () => ({
-        finish: async () => {
-          enteredGateFinish()
-          await gateFinishRelease
-        }
-      }),
-      closeFileWatchersForRemoval: async () => {},
-      clearOptimisticReconcileToken: () => {},
-      releaseRemovedWorktreeHostSessions: () => {},
       parts: {
+        browser: { releaseRemovedWorktreeHostSessions: () => {} },
+        commands: {
+          acquireFileWatcherRemoval: async () => ({
+            finish: async () => {
+              enteredGateFinish()
+              await gateFinishRelease
+            }
+          }),
+          closeFileWatchersForRemoval: async () => {}
+        },
+        ptyHost: { getPtyLivenessVerdict: () => null },
         stops: { stopTerminalsForWorktree: async () => ({ stopped: 0 }) },
+        workspaces: { clearOptimisticReconcileToken: () => {} },
         workspaceRemoval: {
           publishWorktreeRemovalChange: (changedRepoId: string) => {
             const scansBeforePublish = worktreeListRuns.count

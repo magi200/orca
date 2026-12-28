@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { AgentStatusIpcPayload } from '../../../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { getFollowUpDispatch } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { bindWorkerTerminal } from '../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { stopRemoteAttachment } from '../../../../../orchestration/legacy-remote/federated-worker-stop-host'
@@ -61,7 +61,7 @@ beforeEach(async () => {
     runtime.terminalRunFacts.recordInput(ptyId, 'orchestration', '\x03')
     return { handle, accepted: true, bytesWritten: 1 }
   })
-  runtime.registerPty(ptyId, 'repo::worktree', null, {
+  runtime.parts.registry.registerPty(ptyId, 'repo::worktree', null, {
     tabId,
     leafId,
     incarnationId: workerIncarnation,
@@ -231,7 +231,7 @@ it.each([
   expect(workerState()).toBe(state === 'stopped' ? 'stopped' : 'abandoned')
 })
 
-it('does not confirm the stop of a worker in a process OrcaVIP attached to', async () => {
+it('does not confirm the stop of a worker in a process Orca attached to', async () => {
   fixture.runtime.terminalRunFacts.recordSpawnCommit({
     id: ptyId,
     incarnationId: 'reattached',
@@ -246,7 +246,7 @@ it.each([true, false])(
   async (keptOpen) => {
     const { db, runtime } = fixture
     const write = vi.fn((_ptyId: string, _data: string) => true)
-    runtime.setPtyController({
+    runtime.parts.ptyHost.setPtyController({
       write,
       writeWithSettlement: settledWriteStub(write),
       kill: () => true,

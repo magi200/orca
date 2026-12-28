@@ -2,7 +2,7 @@ import type { StructuredAgentSessionEndedEvent } from '../../../native-chat/agen
 import type {
   AgentChildWorkEvidence,
   AgentChildWorkLiveObservation
-} from '../../../../shared/agent-status/child-work/agent-status-child-work-evidence'
+} from '#shared/agent-status/child-work/agent-status-child-work-evidence'
 import type { CodexBackgroundCommandChange } from './codex-background-command-tracker'
 import type {
   CodexBackgroundTaskEvent,
@@ -292,7 +292,7 @@ export class CodexChildWorkEvidence {
       ...(facts.totalTokens !== undefined ? { totalTokens: facts.totalTokens } : {}),
       ...(lastMessage ? { lastMessage } : {}),
       ...(spawner && spawner !== this.primaryThreadId ? { ownerId: spawner } : {}),
-      // `turn/interrupt` reaches a child thread's turn on every Codex OrcaVIP runs.
+      // `turn/interrupt` reaches a child thread's turn on every Codex Orca runs.
       stoppable: true
     }
   }

@@ -15,6 +15,9 @@ export type BotWorkWorker = {
   /** Its Dispatch is open but its agent waits, on its coordinator or an answer. */
   idle?: boolean
   waitsOnBackground?: boolean
+  /** Its turn ended without a pending question or background wait. */
+  turnEnded?: boolean
+  phaseKey?: string
   progressNote?: string | null
   progressUpdatedAt?: number | null
   /** Its durable record says it was stopped or abandoned. */
@@ -43,7 +46,7 @@ export type BotWorkWorkspace = {
 export type BotTurnAddress = {
   botId: string
   address: BotWorkAddress
-  /** The turn was asked in OrcaVIP, not through the conversation's connector. */
+  /** The turn was asked in Orca, not through the conversation's connector. */
   askedInApp?: boolean
 }
 
@@ -73,7 +76,7 @@ export type BotWorkRecordDeps = {
     sessionId: string,
     message: Pick<AgentJournalMessageItem, 'origin'>
   ) => Promise<BotTurnAddress | null>
-  /** The session's OrcaVIP CLI command; the shared default when absent. */
+  /** The session's Orca CLI command; the shared default when absent. */
   cliCommand?: (sessionId: string) => string
 }
 

@@ -135,13 +135,15 @@ export const WorktreeRemove = lazyZodSchema(() =>
     allowFailedArchiveHook: OptionalBoolean,
     // Reply with Git's outcome instead of on acceptance; older hosts strip it and answer `removing: true` (#35135).
     waitForBackgroundRemoval: OptionalBoolean,
+    // Older desktops may automatically force-delete any preserved branch with a saved commit.
+    supportsManualBranchRetry: z.literal(true).optional(),
     // The reviewed nested-delete plan; the host re-lists and refuses if it no longer matches.
     approvedNestedWorktrees: z
       .array(z.object({ path: z.string().min(1), head: z.string(), branch: z.string() }))
       .min(1)
       .max(1_000)
       .optional(),
-    // The caller showed that this also destroys the recipe environment OrcaVIP created for the workspace.
+    // The caller showed that this also destroys the recipe environment Orca created for the workspace.
     // Absent: today's removal, which leaves that environment running. Older hosts strip it.
     destroyHost: z.literal(true).optional(),
     // Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. Older hosts strip it.

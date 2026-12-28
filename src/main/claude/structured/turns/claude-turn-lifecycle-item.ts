@@ -11,12 +11,13 @@ export type ClaudeCurrentTurn = {
   sessionId: string
   turnId: string
   startedAt: number
-  /** Host submission time; absent when the provider resumes without an OrcaVIP send. */
+  /** Host submission time; absent when the provider resumes without an Orca send. */
   requestedAt?: number
   /** Anchor to the user echo, an unechoed started submission, or the provider-resumed lifecycle row. */
   userItemId: string
   /** Root turn whose background task notification opened this turn, when idle. */
   originTurnItemId?: string
+  originCallIds?: string[]
   answeredTurnItemIds?: string[]
   command?: ClaudeCommandTurn
 }
@@ -80,10 +81,11 @@ export function claudeTurnLifecycleItem(
   publishCoalescingKey: string
 } {
   const { sessionId, turnId, startedAt, requestedAt, userItemId, originTurnItemId } = turn
-  const { answeredTurnItemIds } = turn
+  const { answeredTurnItemIds, originCallIds } = turn
   const requested = requestedAt === undefined ? {} : { requestedAt }
   const origin = {
     ...(originTurnItemId ? { originTurnItemId } : {}),
+    ...(originCallIds ? { originCallIds } : {}),
     ...(answeredTurnItemIds ? { answeredTurnItemIds } : {})
   }
   return {

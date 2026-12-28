@@ -1,11 +1,8 @@
-import type {
-  DirectSshAuthority,
-  SshProviderEpoch
-} from '../../../../shared/remote-runtime/ssh/ssh-types'
+import type { DirectSshAuthority, SshProviderEpoch } from '#shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../../ssh/connection/ssh-connection'
 import type { SshConnectionManager } from '../../../ssh/connection/ssh-connection-manager'
 import type { Client as SshClient, ClientChannel } from 'ssh2'
-import type { BrowserNetworkTunnelOpen } from '../../../../shared/browser/network/tunnels/browser-network-tunnel-protocol'
+import type { BrowserNetworkTunnelOpen } from '#shared/browser/network/tunnels/browser-network-tunnel-protocol'
 import {
   loadHostProxyEnvironment,
   readSshHostProxyEnvironment
@@ -15,7 +12,7 @@ import {
   type SystemSshDynamicForwardProcess
 } from '../../../ssh/system-transport/forwarding/system-ssh-dynamic-forward-process'
 import { BrowserNetworkDeferredSocket } from './browser-network-deferred-socket'
-import { browserNetworkExecutionHostKey } from '../../../../shared/browser/client-hosting/browser-network-execution-host'
+import { browserNetworkExecutionHostKey } from '#shared/browser/client-hosting/browser-network-execution-host'
 import type {
   BrowserNetworkExecutionRoute,
   BrowserNetworkExecutionRouteContext
@@ -109,7 +106,7 @@ export async function resolveSshBrowserNetworkExecutionRoute(
     releaseInvalidation,
     connectionManager: dependencies.connectionManager,
     isCurrentAuthority: dependencies.isCurrentAuthority,
-    // Destinations leave from the host, so the host's proxy applies, never this machine's OrcaVIP setting.
+    // Destinations leave from the host, so the host's proxy applies, never this machine's Orca setting.
     selectProxy: (target: BrowserNetworkTunnelOpen) =>
       selectBrowserNetworkTunnelProxy(target, null, hostProxyEnvironment())
   }

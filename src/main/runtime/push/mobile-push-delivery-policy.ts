@@ -1,4 +1,11 @@
 import { createHash } from 'node:crypto'
+import { BoundedMap } from '#shared/collections/bounded-map'
+import { allowsMobilePushAlertKind } from '#shared/notifications/mobile-push-alert'
+import {
+  isNotificationCooldownActive,
+  phoneAlertPane,
+  reservePhoneAlertCooldown
+} from '#shared/notifications/notification-burst-cooldown'
 import type { MobileNotificationEvent } from './notifications/runtime-mobile-notification-controller'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 import { NOTIFICATION_PUSH_COVERAGE_MAX_ID_CHARS } from '../../../shared/rpc-contract/notifications/notifications-params'
@@ -62,15 +69,79 @@ export function agentPushTurnId(request: NotificationDispatchRequest): string | 
     .digest('base64url')
 }
 
+export const MAX_PUSH_DELIVERIES = 256
+
+// Local dispatch copies the symbol, while outbound messages only carry the turn ID.
+export const phoneQuestion = Symbol('phoneQuestion')
+export type PhoneQuestion = { live: Map<string, number>; key: string }
+
+export class PhoneAlertFanout {
+  private readonly byKind = new Map<string, number>()
+  private readonly all = new Map<string, number>()
+  private readonly inputOnly = new Map<string, number>()
+  private readonly announced = new BoundedMap<string, true>({ maxEntries: MAX_PUSH_DELIVERIES })
+  // A delivered question can outlive the recent attempts when other phones are filtered.
+  private readonly live = new Map<string, number>()
+  private latestQuestionAt = -Infinity
+
+  prepare(
+    scope: string,
+    request: NotificationDispatchRequest,
+    desktopAllowed: boolean,
+    now: number
+  ) {
+    const { source, agentState } = request
+    const subject = JSON.stringify([desktopAllowed, scope])
+    // Presence is resolved downstream. Keep a new kind eligible when the user steps away.
+    const kind = reservePhoneAlertCooldown(
+      this.byKind,
+      JSON.stringify([desktopAllowed, source, agentState, scope]),
+      request,
+      now
+    )
+    const all = reservePhoneAlertCooldown(this.all, subject, request, now)
+    const filtered =
+      allowsMobilePushAlertKind({ onlyWhenAgentNeedsInput: true }, source, agentState) &&
+      reservePhoneAlertCooldown(this.inputOnly, subject, request, now)
+    const admitted = kind || all || filtered
+    // Only the execution host has a receipt to retire on a suppressed repeat.
+    const at =
+      !request.executionHost && phoneAlertPane(request)?.needsInput && request.agentAttentionAt
+    if (
+      !admitted &&
+      (!at || (!this.announced.size && !this.live.size) || at > this.latestQuestionAt)
+    ) {
+      return
+    }
+    const agentTurnId = agentPushTurnId(request)
+    if (at && agentTurnId) {
+      const key = JSON.stringify([scope, request.paneKey, agentState, agentTurnId])
+      // A repeat can reach newly eligible phones. Later bursts must retire stale receipts.
+      if (admitted) {
+        this.announced.set(key, true)
+        this.latestQuestionAt = Math.max(at, this.latestQuestionAt)
+      } else {
+        const retire =
+          !isNotificationCooldownActive(this.live.get(key), now) && this.live.delete(key)
+        if (!this.announced.delete(key) && !retire) {
+          return
+        }
+      }
+      return { agentTurnId, [phoneQuestion]: { live: this.live, key } }
+    }
+    return admitted ? { agentTurnId } : undefined
+  }
+}
+
 function redactedMobilePushBody(
   content: Pick<PushSendNotification, 'source' | 'agentState'>
 ): string {
   if (content.source === 'agent-task-complete') {
     return content.agentState === 'needs-input'
-      ? 'An agent needs your attention. Open OrcaVIP to view.'
-      : 'An agent finished. Open OrcaVIP to view.'
+      ? 'An agent needs your attention. Open Orca to view.'
+      : 'An agent finished. Open Orca to view.'
   }
-  return 'New notification. Open OrcaVIP to view.'
+  return 'New notification. Open Orca to view.'
 }
 
 /** Shapes the outbound push payload according to the host's privacy mode (redacted omits paths/output). */
@@ -93,7 +164,7 @@ export function buildMobilePushNotificationPayload(
       ...(event.notificationId
         ? { notificationId: redactedMobilePushNotificationId(event.notificationId) }
         : {}),
-      title: 'OrcaVIP',
+      title: 'Orca',
       body: redactedMobilePushBody(content)
     }
   }

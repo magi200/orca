@@ -1,6 +1,6 @@
-import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
-import { BoundedMap } from '../../shared/collections/bounded-map'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { providerDiagnostic } from '#shared/agent-session/failures/agent-session-failure'
+import { BoundedMap } from '#shared/collections/bounded-map'
+import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   ToolRelayFrontCaller,
   ToolRelayFrontGrant,
@@ -178,9 +178,9 @@ export function takeProviderRelayFrontPin(
 }
 
 const FRONT_MOVED_DETAIL =
-  "OrcaVIP's background service restarted while this chat was starting, so nothing ran. Send again."
+  "Orca's background service restarted while this chat was starting, so nothing ran. Send again."
 const FRONT_UNUSED_DETAIL =
-  "OrcaVIP couldn't start this chat under its background service, so nothing ran. Send again."
+  "Orca couldn't start this chat under its background service, so nothing ran. Send again."
 
 /** The daemon start changed between the launch's tools and its spawn; the next send starts afresh. */
 export type ProviderRelayNoSpawnReason = 'daemon-pre-spawn-refusal' | 'no-control-socket'

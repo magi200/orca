@@ -1,6 +1,6 @@
 import { readFile, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { lstatIfPresent } from '../../../filesystem/merged-directory-link'
 import { removeStagedCopy } from '../rollouts/codex-rollout-staged-copy'
 import { replaceImportFile } from './codex-history-import-ledger'
@@ -62,7 +62,7 @@ export async function forgetStagedImport(recordPath: string, staged: string): Pr
 }
 
 /**
- * Removes the staged copies an earlier import left (OrcaVIP quit mid-copy, or a removal failed). One
+ * Removes the staged copies an earlier import left (Orca quit mid-copy, or a removal failed). One
  * import runs per profile, so none is live; this works whether or not its folder is listed again.
  */
 export async function removeAbandonedStagedImports(recordPath: string): Promise<void> {

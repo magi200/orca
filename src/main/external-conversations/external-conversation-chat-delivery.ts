@@ -38,10 +38,11 @@ export type LinkableChat = {
   bot?: ExternalConversationBot
   botSwitch?: BotThreadSwitch
   slackPlace?: SlackPlace
+  account?: string
 }
 
 export function chatLink(key: ConversationKey, chat: LinkableChat): ExternalConversationLink {
-  const { sessionId, agent, bot, slackPlace } = chat
+  const { sessionId, agent, bot, slackPlace, account } = chat
   const opaqueSlackPlace =
     slackPlace &&
     key.source === 'slack' &&
@@ -56,6 +57,7 @@ export function chatLink(key: ConversationKey, chat: LinkableChat): ExternalConv
     agent,
     ...(bot?.kind === 'bot' ? { agentSwitchFence: 0 } : {}),
     ...(bot ? { bot } : {}),
+    ...(account ? { account } : {}),
     ...(opaqueSlackPlace ? { slackPlace: opaqueSlackPlace } : {}),
     createdAt: Date.now()
   }
@@ -73,7 +75,7 @@ export function linkedChat(worktreeId: string, link: ExternalConversationLink): 
 }
 
 export class ChatDeliveries {
-  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not OrcaVIP-typed.
+  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not Orca-typed.
   private readonly delivered = new Set<string>()
   // Chats a delivery is being sent to; their turn may start before the send returns.
   private readonly sending = new Map<string, Set<object>>()

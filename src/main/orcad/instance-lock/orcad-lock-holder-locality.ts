@@ -6,7 +6,7 @@ import { orcadCloneMachineHint, orcadPeerIsLiveCloneMachine } from './orcad-lock
 import {
   orcadStaleLockReclaimCommand,
   type OrcadReclaimHintRuntime
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
 
 /** Same-boot Linux PIDs in another PID namespace are invisible locally; never treat absence as exit. */
 export function isSameBootForeignLinuxPidNamespace(
@@ -116,7 +116,7 @@ export function orcadLockHolderUnverifiableError(lock: {
   return new OrcadInstanceLockError(
     'orcad_instance_lock_holder_unverifiable',
     `${lock.holder} holds the data root ${lock.dataRoot}${lock.foreign || lock.cloneMachine ? ' from another machine' : ''}. ` +
-      'OrcaVIP cannot check from here whether it is still running, because this data root may be ' +
+      'Orca cannot check from here whether it is still running, because this data root may be ' +
       `shared with other machines. Stop it there. If it is not running anywhere, ${reclaim}` +
       `delete ${lock.lockPath} once you are sure.${cloneHint}`
   )

@@ -1,4 +1,4 @@
-// The OrcaVIP installations this phone is paired with directly, from each host's own status on every
+// The Orca installations this phone is paired with directly, from each host's own status on every
 // connect. A page hides a desktop's relayed copy of one of these, and Home's agents do while Home reads
 // the pairing live, so the phone uses one route per server. A pairing the host refused stops counting, so
 // its relayed copy shows again.
@@ -7,14 +7,14 @@ import { isTailscaleEndpoint } from '../../../src/shared/remote-runtime/remote-r
 import type { HostProfile } from '../host-catalog/host-profile'
 
 export type DirectPairing = {
-  installationId: string
+  installationId: string | null
   runtimeId?: string
   staleRuntimeIds?: ReadonlySet<string>
 }
 
 const MAX_STALE_RUNTIME_IDS_PER_HOST = 16
 export const STALE_RUNTIME_TTL_MS = 2 * 60_000
-const pairingByHost = new Map<string, { installationId: string; runtimeId?: string }>()
+const pairingByHost = new Map<string, DirectPairing>()
 const refusedHosts = new Set<string>()
 const offLanHosts = new Set<string>()
 const relayRoutedHosts = new Set<string>()
@@ -122,7 +122,7 @@ export function recordHostInstallation(
   explicitHosts.add(hostId)
   const skippedNextStale = skipNextStaleOnHost.delete(hostId)
   const endpointChanged = Boolean(options?.endpointReplacement) || skippedNextStale
-  if (!installationId) {
+  if (!installationId && !runtimeId) {
     const hadStale = clearHostStale(hostId)
     if (pairingByHost.delete(hostId) || hadStale) {
       changed()
@@ -136,7 +136,12 @@ export function recordHostInstallation(
     }
     return
   }
-  if (endpointChanged || known?.installationId !== installationId || relayRoutedHosts.has(hostId)) {
+  if (
+    !installationId ||
+    endpointChanged ||
+    known?.installationId !== installationId ||
+    relayRoutedHosts.has(hostId)
+  ) {
     clearHostStale(hostId)
   } else if (known.runtimeId !== undefined && runtimeId !== undefined) {
     const now = Date.now()
@@ -196,7 +201,7 @@ export function setHostPairingRefused(hostId: string, refused: boolean): void {
   }
 }
 
-/** Whether the host's pairing reaches it off its own network: through OrcaVIP Relay or Tailscale. */
+/** Whether the host's pairing reaches it off its own network: through Orca Relay or Tailscale. */
 export function setHostReachesOffLan(hostId: string, reaches: boolean): void {
   if (offLanHosts.has(hostId) !== reaches) {
     if (reaches) {
@@ -204,6 +209,7 @@ export function setHostReachesOffLan(hostId: string, reaches: boolean): void {
     } else {
       offLanHosts.delete(hostId)
     }
+    changed()
   }
 }
 
@@ -245,7 +251,7 @@ export function readDirectPairingInstallations(): ReadonlyMap<string, DirectPair
   return acceptedPairings()
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeDirectPairingInstallations(listener: () => void): () => void {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -254,7 +260,11 @@ function subscribe(listener: () => void): () => void {
 
 /** Each directly paired host's installation, less pairings the host refused; re-read as they change. */
 export function useDirectPairingInstallations(): ReadonlyMap<string, DirectPairing> {
-  return useSyncExternalStore(subscribe, acceptedPairings, acceptedPairings)
+  return useSyncExternalStore(
+    subscribeDirectPairingInstallations,
+    acceptedPairings,
+    acceptedPairings
+  )
 }
 
 /** Direct pairings that reach their server at least as far as `viaHostId` (the relaying desktop)
@@ -264,7 +274,7 @@ export function directPairingInstallationIds(viaHostId: string | null): string[]
   return [
     ...new Set(
       [...acceptedPairings()].flatMap(([hostId, { installationId }]) =>
-        viaOffLan && !offLanHosts.has(hostId) ? [] : [installationId]
+        !installationId || (viaOffLan && !offLanHosts.has(hostId)) ? [] : [installationId]
       )
     )
   ]

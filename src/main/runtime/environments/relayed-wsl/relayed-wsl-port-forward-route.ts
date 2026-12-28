@@ -4,15 +4,15 @@
 import {
   parseRelayedWslHostEnvironmentId,
   relayedWslExecutionHost
-} from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
-import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+} from '#shared/remote-runtime/relay/relayed-wsl-host-id'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import type { PairedRuntimeTunnelSubscribe } from '../../../browser/network/execution-routes/paired-runtime-browser-network-transport'
 import { relayedWslHostRefusal, subscribeRelayedWslHost } from './relayed-wsl-host-calls'
 
 /** A relayed tunnel shares its machine's socket with terminals and every other call: a host that
  *  bounds nothing in flight (no connection window) could queue tens of MiB ahead of them. */
 export const RELAYED_WSL_FORWARD_NEEDS_UPDATE =
-  'This WSL host needs an OrcaVIP update to forward its ports through another computer.'
+  'This WSL host needs an Orca update to forward its ports through another computer.'
 
 /** The paired machine a relayed WSL host's forwards dial; null for any other host. Throws when the
  *  machine can't relay to it now: an older one would run the forward on itself, on the wrong host. */

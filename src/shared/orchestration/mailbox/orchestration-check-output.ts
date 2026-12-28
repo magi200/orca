@@ -61,6 +61,14 @@ export type OrchestrationCheckOutput = {
   legacyCompatibility?: LegacyCompatibilityResult
 }
 
+export type OrchestrationCheckResult = OrchestrationCheckOutput & {
+  runId?: string
+  dispatchId?: string
+  /** Why a wait ended after its `--ack` was already applied. */
+  waitInterrupted?: 'consumer_fenced' | 'outcome_unknown'
+  next?: string
+}
+
 export function formatMessageReadOnlyTag(
   message: OrchestrationMessageSummary,
   legacyCompatibilityActive = false
@@ -131,7 +139,7 @@ export function formatOrchestrationCheckText(
 
 export function formatUnacknowledgedDeliveryNotice(deliveryId: string | null | undefined): string {
   return deliveryId
-    ? `\nThis OrcaVIP version does not acknowledge batches automatically. After handling every message, rerun this check with --ack ${deliveryId}.`
+    ? `\nThis Orca version does not acknowledge batches automatically. After handling every message, rerun this check with --ack ${deliveryId}.`
     : ''
 }
 

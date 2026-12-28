@@ -32,7 +32,7 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
   getDb: () => OrchestrationDb | null
   getTerminal: (ptyId: string) => OrchestrationMailboxTerminal | null
   /** Whether the terminal may take the pointer plus Enter now: at rest, or mid-turn (input queues);
-   *  `stopping` while OrcaVIP's Stop holds its typing, a delay that parks nothing. */
+   *  `stopping` while Orca's Stop holds its typing, a delay that parks nothing. */
   isAgentSettledForDelivery: (
     ptyId: string,
     reservedByMailbox?: DeferredReservedTypesByMailbox
@@ -48,6 +48,8 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
 /** How delivery writes a pointer into its PTY and times the Enter after it. */
 export type OrchestrationPointerPty = {
   writePty: (ptyId: string, data: string) => WriteSettlement | Promise<WriteSettlement>
+  /** The bytes that submit a typed notice; Enter when absent. */
+  readSubmitInput?: (ptyId: string) => Promise<string>
   /** When the agent's running turn began; null while it rests or nothing reports its turns. */
   getRunningTurnStart: (ptyId: string) => number | null
   onTerminalInput: TerminalRunFactsRegister['onInput']

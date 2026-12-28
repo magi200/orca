@@ -16,10 +16,10 @@ import {
   ORCHESTRATION_ASK_MAX_TIMEOUT_MS,
   resolveOrchestrationAskClientTimeoutMs
 } from '../../../shared/orchestration/mailbox/orchestration-ask-timeout'
-import type { LegacyCompatibilityResult } from '../../../shared/orchestration/mailbox/orchestration-check-output'
+import type { OrchestrationAskResult } from '#shared/orchestration/mailbox/orchestration-ask-result'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
 import { withReceiptNext } from '../receipt-next-text'
-import { askView, type AskResult } from './ask-agent-view'
+import { askView } from './ask-agent-view'
 import { printOrchestrationResult } from '../agent-view'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import {
@@ -63,25 +63,13 @@ export const ORCHESTRATION_QUESTION_HANDLER: Record<string, CommandHandler> = {
         '--options is only valid when creating a new question.'
       )
     }
-    // Only a new question returns at once, and only from an OrcaVIP that can; resume and --wait still wait.
+    // Only a new question returns at once, and only from an Orca that can; resume and --wait still wait.
     const wait =
       resume !== undefined ||
       flags.has('wait') ||
       (await runtimeLacksAskAtOnce(client).catch(() => true))
     const to = toFlag ? await resolveRecipientReference(client, toFlag) : toFlag
-    const result = await callOrchestrationMutation<{
-      answer: string | null
-      messageId: string | null
-      threadId: string
-      timedOut: boolean
-      timeoutMs?: number
-      cancelled?: boolean
-      connectionLost?: boolean
-      answerMessageId?: string | null
-      pending?: boolean
-      next?: string
-      legacyCompatibility?: LegacyCompatibilityResult
-    }>(
+    const result = await callOrchestrationMutation(
       client,
       flags,
       'orchestration.ask',
@@ -185,7 +173,7 @@ export const ORCHESTRATION_QUESTION_HANDLER: Record<string, CommandHandler> = {
 async function finishLegacyAsk(
   client: RuntimeClient,
   from: string | undefined,
-  value: AskResult
+  value: OrchestrationAskResult
 ): Promise<void> {
   const legacy = value.legacyCompatibility
   const answerAck =

@@ -1,20 +1,20 @@
 import { isDeepStrictEqual } from 'node:util'
 import { parse, YAMLParseError } from 'yaml'
 
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
+import { ORCA_STRUCTURED_SESSION_ENV } from '#shared/agent-launch/environment/structured-session-marker'
 import {
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ORCA_SCRUB_SAFE_PANE_ENV
-} from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+} from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
   RUNTIME_SOURCE_ID_ENV,
   RUNTIME_SOURCE_INCARNATION_ENV,
   RUNTIME_SOURCE_PROFILE_PATH_ENV
-} from '../../shared/remote-runtime/host-catalog/runtime-source-env'
+} from '#shared/remote-runtime/host-catalog/runtime-source-env'
 import { HERMES_PLUGIN_NAME } from './hermes-managed-plugin-source'
 import { updateHermesPluginDocument } from './hermes-config-document'
-import { isPlainRecord } from '../../shared/validation/plain-record'
-import { errorMessage } from '../../shared/errors/error-message'
+import { isPlainRecord } from '#shared/validation/plain-record'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type HermesConfig = Record<string, unknown>
 
@@ -30,13 +30,13 @@ export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
   ORCA_STRUCTURED_SESSION_ENV,
   'ORCA_CLI_COMMAND',
   'ORCA_CLI_BIN_DIR',
-  'ORCAVIP_USER_DATA_PATH',
+  'ORCA_USER_DATA_PATH',
   'ORCA_TAB_ID',
   'ORCA_WORKSPACE_ID',
   'ORCA_WORKTREE_ID',
-  'ORCAVIP_AGENT_HOOK_ENDPOINT',
-  'ORCAVIP_AGENT_HOOK_ENV',
-  'ORCAVIP_AGENT_HOOK_VERSION'
+  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION'
 ]
 
 export type ConfigParseResult =
@@ -203,7 +203,7 @@ export function getConfigEnablement(config: HermesConfig): {
   }
 }
 
-/** A named profile's passthrough, refreshed only while the user keeps orcavip-status enabled there; a
+/** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; a
  *  profile Hermes runs (`wanted`) also gets it enabled unless the user disabled it. Null skips the profile. */
 export function refreshProfileOrcaStatusContent(
   content: string | null,

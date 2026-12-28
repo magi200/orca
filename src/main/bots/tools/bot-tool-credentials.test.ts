@@ -2,11 +2,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { removeTreeSync } from '../../../shared/file-write/windows-transient-lock-removal'
-import {
-  _resetSecretStoreForTests,
-  getSecretStore
-} from '../../../shared/secure-storage/secret-store'
+import { removeTreeSync } from '#shared/file-write/windows-transient-lock-removal'
+import { _resetSecretStoreForTests, getSecretStore } from '#shared/secure-storage/secret-store'
 import {
   botToolCredentialsPath,
   changeBotToolCredentials,
@@ -141,7 +138,7 @@ describe("a bot's sealed tool credentials", () => {
         record: { resource: LINEAR, tokens: { access_token: 'a', token_type: 'Bearer' } }
       }))
     ).toThrow('no system keyring')
-    // A hub entry holds no value of its own; OrcaVIP adds the key per call.
+    // A hub entry holds no value of its own; Orca adds the key per call.
     changeBotToolCredentials(
       folder,
       new Map([['cred-3', { url: LINEAR, headers: {}, source: 'composio' }]])

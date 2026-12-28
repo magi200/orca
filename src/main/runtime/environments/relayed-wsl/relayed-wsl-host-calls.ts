@@ -1,17 +1,17 @@
 // A paired machine's own WSL host, reached through that machine (runtime.client-relay.v1): each call
 // goes on the machine's own control socket, naming the host in `executionHost`.
-import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
+import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '#shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import {
   parseRelayedWslHostEnvironmentId,
   relayedWslExecutionHost,
   type RelayedWslHostTarget
-} from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
-import { getPreferredPairedRuntimeConnection } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+} from '#shared/remote-runtime/relay/relayed-wsl-host-id'
+import { getPreferredPairedRuntimeConnection } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import type {
   RuntimeRpcFailure,
   RuntimeRpcResponse
-} from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { getRuntimeEnvironmentStatusSnapshot } from '../connections/runtime-environment-request-connections'
 import { relayedWslHostConnection } from './relayed-wsl-host-connection'
 import {
@@ -29,14 +29,14 @@ import {
   relayedWslHostStillStarting
 } from './relayed-wsl-host-wake-wait'
 import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
-import type { RuntimeCapability } from '../../../../shared/remote-runtime/protocol/protocol-version'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import type { RuntimeCapability } from '#shared/remote-runtime/protocol/protocol-version'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import type {
   RemoteRuntimeSharedSubscription,
   SharedControlSubscriptionCallbacks
-} from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
-import { remoteRuntimeClientCapabilities } from '../../../../shared/remote-runtime/remote-runtime-client-capabilities'
+} from '#shared/remote-runtime/control/remote-runtime-shared-control-types'
+import { remoteRuntimeClientCapabilities } from '#shared/remote-runtime/remote-runtime-client-capabilities'
 import { desktopRuntimeClientCapabilities } from '../connections/runtime-environment-shared-control-policy'
 import {
   runtimeEnvironmentChangedFailure,
@@ -45,10 +45,10 @@ import {
 import {
   isRuntimeHostContactRevoked,
   isRuntimeHostPairingRefused
-} from '../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
 import { relayedWslPairingRefusal } from './relayed-wsl-pairing-refusal'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
-import { englishTranslate } from '../../../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -85,12 +85,13 @@ export function relayedWslHostRefusal(
     message: verified
       ? translate(
           'relayedWsl.errors.computerNeedsUpdate',
-          'The computer this WSL host runs on needs an OrcaVIP update to open it from here.'
+          'The computer this WSL host runs on needs an Orca update to open it from here.'
         )
       : translate(
           'relayedWsl.errors.computerNotConnected',
           'The computer this WSL host runs on isn’t connected. Reconnect to it, then try again.'
-        )
+        ),
+    data: { requestSent: false }
   }
 }
 
@@ -164,7 +165,7 @@ export async function callRelayedWslHost<TResult = unknown>(
         code: 'forbidden',
         message: translate(
           'relayedWsl.errors.updateFromHostComputer',
-          'Update this WSL host from OrcaVIP on the computer it runs on.'
+          'Update this WSL host from Orca on the computer it runs on.'
         )
       }
     }
@@ -266,7 +267,7 @@ function machineRefusalForThisClient<TResult>(
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const message = translate(
     'relayedWsl.errors.machineCantReach',
-    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in OrcaVIP on {{machine}}, then try again.',
+    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again.',
     { machine: machine.name }
   )
   return { ...response, error: { ...response.error, message } }

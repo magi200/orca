@@ -1,5 +1,5 @@
 import { witnessWslDistroUntilExit } from '../execution/wsl-running-witness'
-import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import { queryWindowsProcess } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   listConfirmedRunningWslDistros,
@@ -136,7 +136,7 @@ export function createWslDistroHolder(dependencies: WslDistroHolderDependencies)
         child.once('spawn', resolve)
         child.once('error', reject)
       })
-      // Unref so the surviving holder cannot keep OrcaVIP alive.
+      // Unref so the surviving holder cannot keep Orca alive.
       child.unref()
       signalWslDistroLaunched(distro)
       const pid = child.pid

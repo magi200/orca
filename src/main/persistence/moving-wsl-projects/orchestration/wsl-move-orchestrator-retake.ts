@@ -5,11 +5,11 @@
 import type {
   WslMoveOrchestratorRecord,
   WslMoveOrchestratorState
-} from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+} from '#shared/wsl-move/wsl-move-orchestrator-types'
 import {
   wslMoveOrchestratorAnsweredState,
   wslMoveOrchestratorAnswerOf
-} from '../../../../shared/wsl-move/wsl-move-orchestrator-answer'
+} from '#shared/wsl-move/wsl-move-orchestrator-answer'
 import {
   isWslMoveInFlight,
   withoutRetake,
@@ -55,7 +55,7 @@ export function withWslMoveUserAskDropped(
   return withWslMoveOrchestratorState(dropped, state, now, answer ? { answer } : {})
 }
 
-/** A wait only OrcaVIP's own moves would end, dropped while they are off: the prompt asks instead. */
+/** A wait only Orca's own moves would end, dropped while they are off: the prompt asks instead. */
 export function withWslMoveOwnWaitDropped(
   ports: Pick<WslMoveOrchestratorPorts, 'autoMovesBridgeProjects' | 'unsettledMove' | 'now'>,
   record: WslMoveOrchestratorRecord
@@ -109,7 +109,7 @@ function withoutNotice(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRe
   return rest
 }
 
-/** A pending notice of OrcaVIP's own move is shown once its journal shows the move committed. */
+/** A pending notice of Orca's own move is shown once its journal shows the move committed. */
 export function withWslMoveAutoMoveNoticeConfirmed(
   record: WslMoveOrchestratorRecord,
   finishedMigrationId: string | undefined

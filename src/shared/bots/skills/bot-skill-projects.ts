@@ -18,6 +18,8 @@ export type BotSkillProjectView = {
 export type BotOwnSkillsView = {
   /** What Open folder shows: skills/, or for an older bot with none there, the agent folder its skills are in. */
   skillsDir: string
+  /** `skillsDir` isn't there yet: the bot's first chat makes it. */
+  skillsDirMissing?: true
   /** One per real folder (`folder` tells two skills of one name apart), with each agent folder that
    *  loads it: empty when something else holds both of its names, absent (unknown) from an earlier
    *  development build. */
@@ -36,7 +38,7 @@ export type BotOwnSkillsView = {
   }[]
 }
 
-/** Agents that skip the linked skill folders OrcaVIP loads project skills from, so their bots get a list instead. */
+/** Agents that skip the linked skill folders Orca loads project skills from, so their bots get a list instead. */
 export const BOT_AGENTS_LISTING_LINKED_SKILLS: readonly string[] = [
   'grok',
   'antigravity',
@@ -47,6 +49,7 @@ export const BOT_AGENTS_LISTING_LINKED_SKILLS: readonly string[] = [
   'goose',
   'kilo',
   'mimo-code',
+  'minimax-code',
   'gemini',
   'droid',
   'qwen-code',
@@ -55,5 +58,6 @@ export const BOT_AGENTS_LISTING_LINKED_SKILLS: readonly string[] = [
   'codebuddy',
   'muse',
   'dsh',
-  'qoder-cn'
+  'qoder-cn',
+  'zcode'
 ]

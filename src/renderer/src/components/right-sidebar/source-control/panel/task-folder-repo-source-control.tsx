@@ -259,7 +259,8 @@ function TaskFolderCompanion({
       'rightSidebarTab',
       'activeView',
       'activePendingCreationId',
-      'pendingWorktreeCreations'
+      'pendingWorktreeCreations',
+      'startPages'
     ],
     (state) =>
       selectRightSidebarPanelsShown(state) &&
@@ -350,7 +351,7 @@ function TaskFolderCompanion({
       <span>
         {t(
           'sourceControl.multiRepo.repoNotLoaded',
-          'This repository’s checkout isn’t loaded in OrcaVIP yet.'
+          'This repository’s checkout isn’t loaded in Orca yet.'
         )}
       </span>
       {canRegister ? (

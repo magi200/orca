@@ -13,20 +13,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { mergeAgentHookRequestHeaders } from '../../../../shared/agent-hook-listener/hook-envelope'
+import { mergeAgentHookRequestHeaders } from '#shared/agent-hook-listener/hook-envelope'
 import {
   scanFileRegionsBackward,
   scanFileRegionsBackwardAsync
-} from '../../../../shared/agent-hook-listener/reverse-file-region-scan'
+} from '#shared/agent-hook-listener/reverse-file-region-scan'
 import {
   readFirstTranscriptRecord,
   readFirstTranscriptRecordAsync
-} from '../../../../shared/agent-hook-listener/transcript-reader'
-import { isMatchingAgentHookToken } from '../../../../shared/agent-hook-listener/transport/agent-hook-token-check'
+} from '#shared/agent-hook-listener/transcript-reader'
+import { isMatchingAgentHookToken } from '#shared/agent-hook-listener/transport/agent-hook-token-check'
 import {
   AGENT_HOOK_CURL_CONFIG_FILE_NAME,
   writeEndpointFile
-} from '../../../../shared/agent-hook-listener/transport/endpoint-publication'
+} from '#shared/agent-hook-listener/transport/endpoint-publication'
 import { getManagedScript as getAntigravityScript } from '../../../antigravity/hooks/hook-script'
 import { getManagedScript as getClaudeScript } from '../../../claude/hooks/hook-script'
 import { getManagedStatusLineScript } from '../../../claude/hooks/statusline-script'
@@ -95,7 +95,7 @@ describe('agent hook token auth and argv isolation', () => {
     })
 
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
-      const endpointDir = join(workDir, 'Application Support', 'orcavip', 'orcavip-hooks')
+      const endpointDir = join(workDir, 'Application Support', 'orca', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
       expect(
         writeEndpointFile(endpointDir, endpointFile, {
@@ -209,11 +209,11 @@ describe('agent hook token auth and argv isolation', () => {
               pathname: '/hook/droid',
               includeLaunchToken: true,
               dataUrlencodeFields: [
-                'paneKey=${ORCAVIP_PANE_KEY}',
+                'paneKey=${ORCA_PANE_KEY}',
                 'tabId=${ORCA_TAB_ID}',
                 'worktreeId=${ORCA_WORKTREE_ID}',
-                'env=${ORCAVIP_AGENT_HOOK_ENV}',
-                'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+                'env=${ORCA_AGENT_HOOK_ENV}',
+                'version=${ORCA_AGENT_HOOK_VERSION}'
               ]
             })
           ].join('\n'),
@@ -248,16 +248,16 @@ describe('agent hook token auth and argv isolation', () => {
                   PATH: `${fakeBin}:/usr/bin:/bin`,
                   HOME: workDir,
                   TMPDIR: workDir,
-                  ORCAVIP_PANE_KEY: PANE_KEY,
+                  ORCA_PANE_KEY: PANE_KEY,
                   ORCA_TAB_ID: 'tab-1',
                   ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
                   ORCA_WORKTREE_ID: 'wt-1',
-                  ORCAVIP_AGENT_HOOK_PORT: String(port),
-                  ORCAVIP_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-                  ORCAVIP_AGENT_HOOK_ENV: 'production',
-                  ORCAVIP_AGENT_HOOK_VERSION: '1',
-                  ORCAVIP_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
-                  ...(withEndpoint ? { ORCAVIP_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
+                  ORCA_AGENT_HOOK_PORT: String(port),
+                  ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+                  ORCA_AGENT_HOOK_ENV: 'production',
+                  ORCA_AGENT_HOOK_VERSION: '1',
+                  ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
+                  ...(withEndpoint ? { ORCA_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
                   ...testCase.extraEnv
                 }
               })
@@ -296,7 +296,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older OrcaVIP) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(
@@ -319,16 +319,16 @@ describe('agent hook token auth and argv isolation', () => {
             PATH: `${fakeBin}:/usr/bin:/bin`,
             HOME: workDir,
             TMPDIR: workDir,
-            ORCAVIP_PANE_KEY: PANE_KEY,
+            ORCA_PANE_KEY: PANE_KEY,
             ORCA_TAB_ID: 'tab-1',
             ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
             ORCA_WORKTREE_ID: 'wt-1',
-            ORCAVIP_AGENT_HOOK_ENDPOINT: endpointFile,
-            ORCAVIP_AGENT_HOOK_PORT: String(port),
-            ORCAVIP_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-            ORCAVIP_AGENT_HOOK_ENV: 'production',
-            ORCAVIP_AGENT_HOOK_VERSION: '1',
-            ORCAVIP_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+            ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
+            ORCA_AGENT_HOOK_PORT: String(port),
+            ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+            ORCA_AGENT_HOOK_ENV: 'production',
+            ORCA_AGENT_HOOK_VERSION: '1',
+            ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
           }
         })
         child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')
@@ -356,16 +356,16 @@ describe('agent hook token auth and argv isolation', () => {
               PATH: `${fakeBin}:/usr/bin:/bin`,
               HOME: workDir,
               TMPDIR: workDir,
-              ORCAVIP_PANE_KEY: PANE_KEY,
+              ORCA_PANE_KEY: PANE_KEY,
               ORCA_TAB_ID: 'tab-1',
               ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
               ORCA_WORKTREE_ID: 'wt-1',
-              ORCAVIP_AGENT_HOOK_ENDPOINT: endpointFile,
-              ORCAVIP_AGENT_HOOK_PORT: String(port),
-              ORCAVIP_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-              ORCAVIP_AGENT_HOOK_ENV: 'production',
-              ORCAVIP_AGENT_HOOK_VERSION: '1',
-              ORCAVIP_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+              ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
+              ORCA_AGENT_HOOK_PORT: String(port),
+              ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+              ORCA_AGENT_HOOK_ENV: 'production',
+              ORCA_AGENT_HOOK_VERSION: '1',
+              ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
             }
           })
           child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')
@@ -378,6 +378,92 @@ describe('agent hook token auth and argv isolation', () => {
         expect(argv).not.toContain(expectedMetaB64)
       } finally {
         chmodSync(metaDir, 0o700)
+      }
+    })
+
+    it('sources rotated coordinates from a Windows endpoint.cmd in sh and keeps Claude on form posts', async () => {
+      const endpointDir = join(workDir, 'win-agent-hooks')
+      const endpointFile = join(endpointDir, 'endpoint.cmd')
+      const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
+      let wrote = false
+      try {
+        Object.defineProperty(process, 'platform', { value: 'win32', configurable: true })
+        wrote = writeEndpointFile(endpointDir, endpointFile, {
+          port,
+          token: SECRET_TOKEN,
+          env: 'production',
+          version: '1',
+          transport: 'raw-json-v1'
+        })
+      } finally {
+        if (originalPlatform) {
+          Object.defineProperty(process, 'platform', originalPlatform)
+        }
+      }
+      expect(wrote).toBe(true)
+
+      const cases: readonly {
+        name: string
+        script: string
+        pathname: string
+        payload: string
+      }[] = [
+        {
+          name: 'claude-win-endpoint',
+          script: getClaudeScript('posix', { source: 'claude' }),
+          pathname: '/hook/claude',
+          payload: '{"hook_event_name":"Stop"}'
+        },
+        {
+          name: 'command-code-win-endpoint',
+          script: buildCommandCodeManagedScript('posix'),
+          pathname: '/hook/command-code',
+          payload: '{"event":"Stop"}'
+        }
+      ]
+
+      for (const testCase of cases) {
+        const scriptPath = join(workDir, `${testCase.name}.sh`)
+        writeFileSync(scriptPath, testCase.script, { mode: 0o700 })
+        const before = received.length
+        const code = await new Promise<number | null>((resolve) => {
+          const child = spawn('/bin/sh', [scriptPath], {
+            env: {
+              PATH: '/usr/bin:/bin',
+              HOME: workDir,
+              TMPDIR: workDir,
+              ORCA_PANE_KEY: PANE_KEY,
+              ORCA_TAB_ID: 'tab-1',
+              ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+              ORCA_WORKTREE_ID: 'wt-1',
+              ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
+              ORCA_AGENT_HOOK_PORT: '1',
+              ORCA_AGENT_HOOK_TOKEN: 'stale-token',
+              ORCA_AGENT_HOOK_ENV: 'stale-env',
+              ORCA_AGENT_HOOK_VERSION: '0',
+              ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+            }
+          })
+          child.stdin.end(testCase.payload)
+          child.on('close', resolve)
+        })
+
+        expect(code).toBe(0)
+        expect(received.length).toBe(before + 1)
+        const req = received.at(-1)
+        if (!req) {
+          throw new Error(`Expected received hook request for ${testCase.name}`)
+        }
+        expect(req.url).toBe(testCase.pathname)
+        expect(req.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+        expect(String(req.headers['content-type'] ?? '')).toContain(
+          'application/x-www-form-urlencoded'
+        )
+        const params = new URLSearchParams(req.body)
+        expect(params.get('paneKey')).toBe(PANE_KEY)
+        expect(params.get('launchToken')).toBe(SECRET_LAUNCH)
+        expect(params.get('env')).toBe('production')
+        expect(params.get('version')).toBe('1')
       }
     })
 

@@ -1,8 +1,8 @@
 import {
   isOrchestrationMessage,
   type AgentMessageSource
-} from '../../../../shared/agent-session/journal/agent-session-message-source'
-import { isBotGroupMemberSession } from '../../../../shared/bots/groups/bot-group'
+} from '#shared/agent-session/journal/agent-session-message-source'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import type Database from '../../../sqlite/sync-database'
 import type { JournalQueuePauseMarks, JournalReopenFloor } from './queued-message-pause-marks'
 import {
@@ -258,7 +258,7 @@ export function journalFailureHoldsMail(
   ).pauses.some(failureHoldsMail)
 }
 
-/** Whether a group seat's new post waits behind an answer OrcaVIP is about to carry on. */
+/** Whether a group seat's new post waits behind an answer Orca is about to carry on. */
 export function journalRoomPostWaits(
   db: Database.Database,
   target: Target,

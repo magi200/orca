@@ -4,6 +4,7 @@ import {
   isOrcaSessionId
 } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
+import { noteQuestionEdge } from '../../db/messages/question-edges'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import { observeWorker } from './worker-presence-report'
 import { START_BLOCKED_FENCE } from './awaiting-worker-start-report'
@@ -36,6 +37,15 @@ const BRIEF_HANDED_OVER_STAGES: ReadonlySet<string> = new Set([
   WORKER_AGENT_STARTING_STAGE
 ])
 
+/** Stages between the agent's terminal or chat opening and its brief: only a restart leaves a start unknown here. */
+export const RESTART_CUT_BEFORE_BRIEF_STAGES: ReadonlySet<string> = new Set([
+  'worktree_creating',
+  'worktree_created',
+  'terminal_readying',
+  'setup_settled',
+  'authority_attached'
+])
+
 export type UnconfirmedWorkerStart =
   | {
       surface: 'terminal'
@@ -45,7 +55,7 @@ export type UnconfirmedWorkerStart =
     }
   | { surface: 'chat' }
 
-/** A start OrcaVIP could not see begin is told to its coordinator once; a turn seen later supersedes it. */
+/** A start Orca could not see begin is told to its coordinator once; a turn seen later supersedes it. */
 export function observeUnconfirmedWorkerStart(
   db: OrchestrationDb,
   dispatchId: string,
@@ -58,17 +68,19 @@ export function observeUnconfirmedWorkerStart(
   const from =
     chat && isOrcaSessionId(chat)
       ? formatOrcaSessionAddress(canonicalOrcaSessionId(chat))
-      : dispatch?.assignee_handle
-  // An older binary could have handed over a chat brief without recording dispatch_input.
-  const attachedChat =
+      : (dispatch?.assignee_handle ?? worker?.agent_terminal_handle)
+  // The brief may still have arrived: a launch can carry it, and older binaries sent it unrecorded.
+  const cutBeforeBrief =
     start.surface === 'chat' &&
-    (worker?.stage === 'authority_attached' || worker?.stage === RETAINED_CHAT_BEFORE_BRIEF_STAGE)
+    worker !== undefined &&
+    (RESTART_CUT_BEFORE_BRIEF_STAGES.has(worker.stage) ||
+      worker.stage === RETAINED_CHAT_BEFORE_BRIEF_STAGE)
   if (
     !dispatch ||
     !from ||
     (dispatch.status !== 'pending' && dispatch.status !== 'dispatched') ||
     worker?.state !== 'start_unknown' ||
-    !(attachedChat || BRIEF_HANDED_OVER_STAGES.has(worker.stage)) ||
+    !(cutBeforeBrief || BRIEF_HANDED_OVER_STAGES.has(worker.stage)) ||
     db.federatedDispatches.getFederatedDispatch(dispatchId)
   ) {
     return
@@ -102,7 +114,7 @@ export function observeUnconfirmedWorkerStart(
   )
 }
 
-/** A resumed terminal worker whose continue prompt OrcaVIP left unsent is told to its coordinator
+/** A resumed terminal worker whose continue prompt Orca left unsent is told to its coordinator
  *  once, with the same advice as a start's; a turn seen later supersedes it. */
 export function observeWithheldRestartContinue(
   db: OrchestrationDb,
@@ -137,10 +149,11 @@ export function observeWithheldRestartContinue(
     },
     deps
   )
+  noteQuestionEdge({ kind: 'dispatch', id: dispatchId })
 }
 
 /** A terminal worker, local or a paired server's, whose mailbox notice stayed in its prompt after
- *  OrcaVIP's Enters is told to its coordinator once per notice; a turn seen later supersedes it. */
+ *  Orca's Enters is told to its coordinator once per notice; a turn seen later supersedes it. */
 export function observeHeldMailNotice(
   db: OrchestrationDb,
   target: WorkerTurnStopDispatch,

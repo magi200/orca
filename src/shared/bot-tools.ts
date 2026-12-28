@@ -3,6 +3,7 @@
 import * as z from 'zod'
 import type { BotToolSignInStatus } from './bot-tool-sign-in'
 import type { BotAgent } from './bot-types'
+import type { ToolInputHostCopyCode } from './host-copy/tool-input-host-copy'
 import { englishTranslate, type CopyTranslate } from './i18n/english-translate'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
@@ -32,7 +33,12 @@ function botToolUrlAuthority(value: string): { userinfo: string; hostPort: strin
 export function botToolUrlOrigin(value: string): string {
   const scheme = /^https?:/i.exec(value)?.[0].toLowerCase() ?? ''
   const hostPort = (botToolUrlAuthority(value)?.hostPort ?? '').toLowerCase()
-  return `${scheme}//${hostPort.replace(scheme === 'https:' ? /:443$/ : /:80$/, '')}`
+  try {
+    // Normalize only the authority: a path `@` (server/@owner/mcp) stays out of the URL parser.
+    return new URL(`${scheme}//${hostPort}`).origin
+  } catch {
+    return `${scheme}//${hostPort.replace(scheme === 'https:' ? /:443$/ : /:80$/, '')}`
+  }
 }
 export const BotToolUrl = lazyZodSchema(() =>
   z
@@ -68,7 +74,7 @@ export const BotToolServerSchema = lazyZodSchema(() =>
           Text.refine((value) => !/[\r\n]/.test(value))
         )
         .optional(),
-      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through OrcaVIP's relay. */
+      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through Orca's relay. */
       credential: z
         .string()
         .regex(/^[A-Za-z0-9_-]{8,64}$/)
@@ -114,14 +120,13 @@ export const BotToolInputSchema = lazyZodSchema(() =>
   ])
 )
 export type BotToolInput = z.infer<typeof BotToolInputSchema>
-/** Why the editor can't save `input`, in the reader's words (English for main and the CLI). */
+/** Why the editor can't save `input`, as a code each reader words. */
 export function botToolInputError(
   input: BotToolInput,
-  platform: NodeJS.Platform,
-  t: CopyTranslate = englishTranslate
-): string | null {
+  platform: NodeJS.Platform
+): ToolInputHostCopyCode | null {
   if (!BotToolInputSchema.safeParse(input).success) {
-    return t('bots.tools.input.invalid', 'Enter a valid server name and URL or executable.')
+    return 'toolInputInvalid'
   }
   const remote = 'url' in input
   const rows = remote ? input.headers : input.env
@@ -129,7 +134,7 @@ export function botToolInputError(
     remote || platform === 'win32' ? row.key.toLowerCase() : row.key
   )
   if (new Set(names).size !== rows.length) {
-    return t('bots.tools.input.namesRepeat', 'Each header or environment name must be unique.')
+    return 'toolInputNamesRepeat'
   }
   if (
     rows.some(
@@ -139,10 +144,7 @@ export function botToolInputError(
         (remote && /[\r\n]/.test(row.value ?? ''))
     )
   ) {
-    return t(
-      'bots.tools.input.rowInvalid',
-      'Enter a valid name and value for every row, or remove the row.'
-    )
+    return 'toolInputRowInvalid'
   }
   return null
 }
@@ -170,12 +172,12 @@ export type BotToolProblem = {
   reason?: 'lost-login'
 }
 
-/** Whether OrcaVIP words this problem itself; a reason from a newer host isn't, so its text is the host's. */
+/** Whether Orca words this problem itself; a reason from a newer host isn't, so its text is the host's. */
 export function botToolProblemOwnWords(problem: BotToolProblem | undefined): boolean {
   return problem?.reason === 'lost-login'
 }
 
-/** A problem's text: OrcaVIP's own words for a cause it knows, else the host's (CLI or server output). */
+/** A problem's text: Orca's own words for a cause it knows, else the host's (CLI or server output). */
 export function botToolProblemText(
   problem: BotToolProblem | undefined,
   t: CopyTranslate = englishTranslate
@@ -185,24 +187,42 @@ export function botToolProblemText(
     : problem?.detail
 }
 
+/** Changes with a tool's real settings, which `detail` redacts; comparable only within one host run. */
+export type BotToolRevision = { hostRun: string; digest: string }
+
+type ListedToolSettings = Pick<ListedBotOwnTool, 'detail' | 'remote' | 'revision'>
+
+/** Whether two listings show the same settings; an older or restarted host's compare as shown. */
+export function sameBotToolSettings(a: ListedToolSettings, b: ListedToolSettings): boolean {
+  const comparable = a.revision && a.revision.hostRun === b.revision?.hostRun
+  return (
+    a.detail === b.detail &&
+    a.remote === b.remote &&
+    (!comparable || a.revision?.digest === b.revision?.digest)
+  )
+}
+
 export type BotOwnTool = {
   name: string
-  /** The URL, or the command line that starts it. */
+  /** The URL, or the command line that starts it with its credentials redacted. */
   detail: string
   /** Signs in in a browser through its agent's CLI (a remote server); a command never does. */
   remote: boolean
-  /** Present only on a tool OrcaVIP signs in to itself, whichever agent the bot runs. */
+  /** Present only on a tool Orca signs in to itself, whichever agent the bot runs. */
   signIn?: BotToolSignInStatus
   /** Its saved key is missing or doesn't open on this computer, and its server offers no sign-in. */
   keyMissing?: true
 }
+
+/** A tool in a list, never in a saved chat card; no `revision` from an older host. */
+export type ListedBotOwnTool = BotOwnTool & { revision?: BotToolRevision }
 
 /** A tool the bot gets from its owner's own config; read-only here. */
 export type BotInheritedTool = { name: string; plugin?: true }
 
 export type BotTools = {
   agent: BotAgent
-  own: BotOwnTool[]
+  own: ListedBotOwnTool[]
   /** The enabled user servers in the owner's own agent config (and Claude Code's plugins). */
   inherited: BotInheritedTool[]
   /** Whether its sessions also take the host's MCP server list; absent from an older host. */

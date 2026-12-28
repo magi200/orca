@@ -3,9 +3,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
-export const botToolsPath = (folder: string): string => join(folder, '.orcavip', 'bot-tools.json')
+export const botToolsPath = (folder: string): string => join(folder, '.orca', 'bot-tools.json')
 
 const ToolsFile = lazyZodSchema(() =>
   z.object({

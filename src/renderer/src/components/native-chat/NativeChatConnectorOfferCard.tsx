@@ -92,7 +92,7 @@ function offerFootnote(source: ConnectorOfferSource): string | null {
     case 'linear':
       return translate(
         'components.native-chat.connectorOffer.linearAsYou',
-        'It can also work in Linear as you, through your own Linear sign-in in OrcaVIP.'
+        'It can also work in Linear as you, through your own Linear sign-in in Orca.'
       )
     case 'slack':
     case 'google':
@@ -113,7 +113,7 @@ function OfferCard({
   note?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
-  const answering = useNativeChatOffer(bot.id, messageId)
+  const answering = useNativeChatOffer(bot.id, messageId, offer.source)
   const setup = useConnectorSetup(bot)
   const connector = BOT_CONNECTORS.find((entry) => entry.id === offer.source)
   const workspace = connectorOfferWorkspace(offer.source, offer.workspace)
@@ -171,7 +171,13 @@ function OfferCard({
       />
     </div>
   )
-  const footer = addButton ? (
+  // Linear and GitHub sign in as the owner.
+  const ownerOnly = bot.shareViewer && (offer.source === 'linear' || offer.source === 'github')
+  const footer = ownerOnly ? (
+    connected ? undefined : (
+      <NativeChatOfferActions offer={answering} />
+    )
+  ) : addButton ? (
     connected ? (
       <NativeChatCardActions>{addButton}</NativeChatCardActions>
     ) : (
@@ -268,7 +274,7 @@ function OfferCard({
 
 /**
  * A server bot's connected source whose events don't reach it: the server's notice, or, when its link
- * to OrcaVIP Cloud is down with no notice of its own (refused, or stopped while signed in), why.
+ * to Orca Cloud is down with no notice of its own (refused, or stopped while signed in), why.
  */
 function ServerOffer(props: OfferProps): React.JSX.Element {
   const t = useTranslate()
@@ -286,7 +292,7 @@ function ServerOffer(props: OfferProps): React.JSX.Element {
   return <SourceOffer {...props} pause={pause} />
 }
 
-/** This computer's bot while it isn't signed in to OrcaVIP Cloud: its events wait on this sign-in. */
+/** This computer's bot while it isn't signed in to Orca Cloud: its events wait on this sign-in. */
 function LocalOffer(
   props: OfferProps & { offer: { source: LinkedOfferSource } }
 ): React.JSX.Element {
@@ -345,7 +351,7 @@ export function NativeChatConnectorOfferCard({
     )
   }
   const source = offer.source
-  // Google's events come from the host's own Google sign-in, not through OrcaVIP Cloud.
+  // Google's events come from the host's own Google sign-in, not through Orca Cloud.
   if (source === 'google') {
     return <NativeChatGoogleOfferCard bot={bot} messageId={messageId} />
   }

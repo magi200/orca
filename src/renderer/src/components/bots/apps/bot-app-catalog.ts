@@ -1,7 +1,8 @@
-// What "Add to <bot>" lists: each app once, under the route that reaches it directly (OrcaVIP's own
+// What "Add to <bot>" lists: each app once, under the route that reaches it directly (Orca's own
 // connector, later an official server), in its natural category; Composio's apps in a section of
 // their own. A new MCP app is one BOT_MCP_APPS entry and its logo in BotAppBrandLogo.
 import { translate } from '@/i18n/i18n'
+import { foldSearchText } from '#shared/locale-lowercase-index'
 import type { BotConnector } from '../connectors/bot-connectors'
 import {
   BOT_APP_CATEGORIES,
@@ -40,7 +41,7 @@ export function botAppCategoryName(category: BotAppCategory): string {
 /** An app the bot reaches directly. `composio` names the same app in Composio's catalog. */
 export type BotDirectApp = { category: BotAppCategory; composio?: readonly string[] } & (
   | {
-      /** One of OrcaVIP's own connectors, set up by its own dialogs. */
+      /** One of Orca's own connectors, set up by its own dialogs. */
       route: 'connector'
       connector: Exclude<BotConnector['id'], 'webhooks'>
     }
@@ -123,6 +124,6 @@ export function curatedComposioApps(connected: ReadonlySet<string>): ComposioCur
 }
 
 export function matchesAppQuery(query: string, ...texts: string[]): boolean {
-  const needle = query.trim().toLocaleLowerCase()
-  return !needle || texts.some((text) => text.toLocaleLowerCase().includes(needle))
+  const needle = foldSearchText(query.trim())
+  return !needle || texts.some((text) => foldSearchText(text).includes(needle))
 }

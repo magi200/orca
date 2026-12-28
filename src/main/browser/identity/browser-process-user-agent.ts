@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import type { BrowserUserAgentMode } from '../../../shared/browser/identity/browser-user-agent-mode'
+import type { BrowserUserAgentMode } from '#shared/browser/identity/browser-user-agent-mode'
 
 export type BrowserProcessUserAgentIdentity = Readonly<{
   mode: BrowserUserAgentMode
@@ -42,7 +42,7 @@ export function initializeBrowserProcessUserAgent(
   if (app.isReady()) {
     throw new Error('Browser process user agent must be initialized before Electron readiness')
   }
-  // WhatsApp Web's server rejects any UA carrying the `OrcaVIP/x` token; Cloudflare only needs Electron's.
+  // WhatsApp Web's server rejects any UA carrying the `Orca/x` token; Cloudflare only needs Electron's.
   const electronUserAgent = stripAppToken(app.userAgentFallback)
   app.userAgentFallback =
     mode === 'clean' ? cleanElectronUserAgent(electronUserAgent) : electronUserAgent

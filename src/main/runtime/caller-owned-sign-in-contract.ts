@@ -1,7 +1,7 @@
 import {
   HOST_ACCOUNT_SIGN_IN_SETTLED_PHASES,
   type HostAccountSignInPhase
-} from '../../shared/agent-accounts/host-account-sign-in-types'
+} from '#shared/agent-accounts/host-account-sign-in-types'
 
 export type SignInFlowStop = 'cancelled' | 'silent' | 'noPrompt'
 
@@ -12,7 +12,7 @@ export type SignInProgress<TProvider extends string, TPrompt> = {
   phase: HostAccountSignInPhase
   prompt?: TPrompt
   error?: string
-  /** Set when `error` is OrcaVIP's own fixed copy, so clients can localize it. */
+  /** Set when `error` is Orca's own fixed copy, so clients can localize it. */
   errorCode?: string
   errorParams?: Record<string, string>
 }

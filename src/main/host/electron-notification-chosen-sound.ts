@@ -1,5 +1,5 @@
 import type { DesktopNotificationSound } from '../runtime/construction/runtime-desktop-surface'
-import { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from '../../shared/notifications/notification-settings-types'
+import { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from '#shared/notifications/notification-settings-types'
 import { focusedFullWindow } from '../window/app-window-registry'
 import { readNotificationAuthorizationStatus } from '../ipc/notifications/notification-authorization-status'
 
@@ -9,7 +9,7 @@ const OS_TONE: ChosenNotificationSound = { silent: false }
 
 /**
  * As for agent alerts, macOS mutes the banner and the window plays the chosen sound; a Focus that
- * may silence OrcaVIP mutes that sound too. Windows and Linux keep the OS tone for a chosen sound
+ * may silence Orca mutes that sound too. Windows and Linux keep the OS tone for a chosen sound
  * (their per-app and DND muting can't be read); `none` is muted everywhere.
  */
 export function resolveChosenNotificationSound(

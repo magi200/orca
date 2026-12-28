@@ -1,9 +1,9 @@
-// A session's own background job waking that session, sent as OrcaVIP's background-wake sender.
+// A session's own background job waking that session, sent as Orca's background-wake sender.
 import {
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
-import { isBackgroundWakeSender } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
+} from '#shared/agent-session/identity/orca-session-address'
+import { isBackgroundWakeSender } from '#shared/orchestration/mailbox/background-wake-sender'
 import type { OrchestrationSessionCaller } from '../../addressing/orchestration-caller-identity'
 import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
 import type { OrchestrationDb } from '../../db/orchestration-db'

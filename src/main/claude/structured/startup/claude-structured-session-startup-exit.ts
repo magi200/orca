@@ -1,5 +1,5 @@
 import { isClaudeQueryClosed } from '../../sdk-transport/claude-agent-sdk-control-requests'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import {
   providerExitObserved,
   startupAcquisitionRefusal,
@@ -34,7 +34,7 @@ export async function claudeStartupAnswerAfterExit(
   ])
 }
 
-/** OrcaVIP's own record of the exit an SDK report describes, which carries what ended it, such as a
+/** Orca's own record of the exit an SDK report describes, which carries what ended it, such as a
  *  missing CLI; the start's verdict weighs it against the report. */
 export async function claudeExitForReport(
   connection: Pick<ClaudeStreamJsonConnection, 'exited'>,

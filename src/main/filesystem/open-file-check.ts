@@ -1,8 +1,8 @@
 import { constants } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { runProcess } from '@orca/process-host'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
-import { errnoCodeOrUnknown } from '../../shared/errors/errno-code'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { errnoCodeOrUnknown } from '#shared/errors/errno-code'
 
 // Past these the answer is "can't tell": a slow check must not hold a launch.
 const LSOF_TIMEOUT_MS = 5_000
@@ -103,7 +103,7 @@ async function openOnWindows(
   return found
 }
 
-// A file that's gone can't be open; one OrcaVIP can't look up makes the answer unknown. One with
+// A file that's gone can't be open; one Orca can't look up makes the answer unknown. One with
 // another name counts as open unasked: that name may be a live Codex's, which a probe would disturb.
 async function resolveTargets(
   files: string[],

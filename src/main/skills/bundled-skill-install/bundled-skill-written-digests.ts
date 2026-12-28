@@ -1,12 +1,12 @@
 import { join } from 'node:path'
-import type { BundledSkillObserved } from '../../../shared/skills/bundled/bundled-skill-plan'
+import type { BundledSkillObserved } from '#shared/skills/bundled/bundled-skill-plan'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
 import { isSkillsUpdaterCopy } from './bundled-skill-updater-lock'
 
 const SHA256_HEX = /^[0-9a-f]{64}$/u
 
 /**
- * Why on the planned host's disk, not in userData: every OrcaVIP build on a host (installed app,
+ * Why on the planned host's disk, not in userData: every Orca build on a host (installed app,
  * dev builds, a CLI, a paired server) shares one skills folder but has its own userData. A build
  * reads what the others wrote, so a copy a newer build installed is not mistaken for a user edit.
  */
@@ -14,7 +14,7 @@ function writtenDigestPath(homeDirectory: string, name: string, digest: string):
   return join(homeDirectory, '.agents', '.orca-skill-digests', name, digest)
 }
 
-/** Whether some OrcaVIP build on this host installed `SKILL.md` text with this digest. */
+/** Whether some Orca build on this host installed `SKILL.md` text with this digest. */
 export async function wasBundledSkillDigestWritten(
   filesystem: BundledSkillFilesystem,
   homeDirectory: string,
@@ -44,8 +44,8 @@ export async function recordBundledSkillDigestWritten(
     .catch(() => undefined)
 }
 
-/** SKILL.md bytes this build never shipped, but another OrcaVIP build on this host wrote or `npx skills`
- *  installed from OrcaVIP's repository: not a user edit. */
+/** SKILL.md bytes this build never shipped, but another Orca build on this host wrote or `npx skills`
+ *  installed from Orca's repository: not a user edit. */
 export async function isOtherBuildCopy(
   filesystem: BundledSkillFilesystem,
   destination: { homeDirectory: string },
@@ -53,7 +53,7 @@ export async function isOtherBuildCopy(
   observed: BundledSkillObserved,
   path: string
 ): Promise<boolean> {
-  // Other entries are not OrcaVIP's; a known older release stays an update to ask about.
+  // Other entries are not Orca's; a known older release stays an update to ask about.
   return (
     observed.kind === 'folder' &&
     observed.skillDigest !== null &&

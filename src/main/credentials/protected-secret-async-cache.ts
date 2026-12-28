@@ -1,4 +1,4 @@
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import { getSecretStore } from '#shared/secure-storage/secret-store'
 
 /** One protected value the next save will write. */
 export type ProtectedSecretPlaintext = { slot: string; plaintext: string }
@@ -205,7 +205,7 @@ export function isSecretUnavailableError(error: unknown): boolean {
   return (
     error.name === 'AbortError' ||
     error.message.startsWith('secrets_unavailable:') ||
-    error.message.includes('OrcaVIP disconnected') ||
+    error.message.includes('Orca disconnected') ||
     error.message.startsWith('Too many ')
   )
 }

@@ -122,7 +122,7 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ),
         description: translate(
           'settings.experimental.macTerminalHostIdentity.description',
-          'Stops terminals on this Mac from losing your local network after an OrcaVIP update or crash.'
+          'Stops terminals on this Mac from losing your local network after an Orca update or crash.'
         ),
         keywords: searchKeywords([
           ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
@@ -157,7 +157,7 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ),
         description: translate(
           'settings.experimental.shallowCloneRepack.description',
-          'Combine Git’s pack files when a clone with partial history collects too many, so Git stays fast. OrcaVIP already does this for full clones. Needs Git 2.56 or later.'
+          'Combine Git’s pack files when a clone with partial history collects too many, so Git stays fast. Orca already does this for full clones. Needs Git 2.56 or later.'
         ),
         keywords: searchKeywords([
           ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
@@ -165,6 +165,22 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
           ['settings.experimental.shallowCloneRepack.kw.repack', 'repack'],
           ['settings.experimental.shallowCloneRepack.kw.maintenance', 'maintenance'],
           ['settings.experimental.shallowCloneRepack.kw.disk', 'disk']
+        ])
+      },
+      unifiedSidebar: {
+        title: translate('settings.experimental.unifiedSidebar.title', 'Unified sidebar'),
+        description: translate(
+          'settings.experimental.unifiedSidebar.description',
+          'Threads and workspaces share one sidebar list, and New opens a start page instead of the create dialog. Replaces the Threads section. Thread history stays on this computer.'
+        ),
+        keywords: searchKeywords([
+          ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
+          ['settings.experimental.unifiedSidebar.kw.sidebar', 'sidebar'],
+          ['settings.experimental.unifiedSidebar.kw.threads', 'threads'],
+          ['settings.experimental.unifiedSidebar.kw.workspaces', 'workspaces'],
+          ['settings.experimental.unifiedSidebar.kw.projects', 'projects'],
+          ['settings.experimental.unifiedSidebar.kw.archive', 'archive'],
+          ['settings.unifiedSidebar.newChatsStartIn', 'New chats start in']
         ])
       }
     }) satisfies Record<string, SettingsSearchEntry>

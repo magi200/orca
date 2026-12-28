@@ -58,7 +58,7 @@ export const terminalCloseHandler: CommandHandler = async ({ flags, client, cwd,
       )
     }
     try {
-      const result = await client.call<RuntimeWorktreeTerminalCloseResult>('terminal.closeAll', {
+      const result = await client.call('terminal.closeAll', {
         worktree: await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
       })
       const failure = terminalCloseAllFailure(result.result)
@@ -78,7 +78,7 @@ export const terminalCloseHandler: CommandHandler = async ({ flags, client, cwd,
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP host does not support closing every terminal in a workspace yet. Update OrcaVIP on the host and try again.'
+          'This Orca host does not support closing every terminal in a workspace yet. Update Orca on the host and try again.'
         )
       }
       throw error
@@ -92,11 +92,9 @@ export const terminalCloseHandler: CommandHandler = async ({ flags, client, cwd,
   }
   const method = flags.get('tab') === true ? 'terminal.closeTab' : 'terminal.close'
   const terminal = await getTerminalHandle(flags, cwd, client)
-  const result = await client
-    .call<{ close: RuntimeTerminalClose }>(method, { terminal })
-    .catch((error: unknown) => {
-      throw explainRuntimeRefusal(error, terminal)
-    })
+  const result = await client.call(method, { terminal }).catch((error: unknown) => {
+    throw explainRuntimeRefusal(error, terminal)
+  })
   // A successful RPC can leave a live or unverified PTY; retain the host receipt in error.data.
   const failure = terminalCloseFailure(result.result.close)
   if (failure) {

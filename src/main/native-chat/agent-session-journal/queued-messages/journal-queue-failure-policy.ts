@@ -1,9 +1,9 @@
-import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { isAgentSessionContextClear } from '../../../../shared/agent-session/conversation-context/agent-session-context-clear'
-import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { parseAgentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { isRootAgentJournalItem } from '../../../../shared/agent-session/journal/agent-session-journal-producer'
-import { isStructuredAgentSessionCommandTurnId } from '../../../../shared/agent-session/view/structured-agent-session-command-turn-identity'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { isAgentSessionContextClear } from '#shared/agent-session/conversation-context/agent-session-context-clear'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
+import { parseAgentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { isRootAgentJournalItem } from '#shared/agent-session/journal/agent-session-journal-producer'
+import { isStructuredAgentSessionCommandTurnId } from '#shared/agent-session/view/structured-agent-session-command-turn-identity'
 
 export function isTurnOrClear(item: AgentJournalRenderItem | undefined): boolean {
   return !!item && (!!readAgentJournalTurn(item.body) || isAgentSessionContextClear(item.body))
@@ -30,7 +30,7 @@ const NOT_REPORTS: ReadonlySet<string> = new Set([
 ])
 
 /** The turn a root failure row reports for, unless it is a command's own verdict: one of the kinds
- * above, or anything OrcaVIP wrote on a command's result identity (its refusals). */
+ * above, or anything Orca wrote on a command's result identity (its refusals). */
 export function reportedTurnItemId(item: AgentJournalRenderItem): string | null {
   const { body, turnScope } = item
   if (

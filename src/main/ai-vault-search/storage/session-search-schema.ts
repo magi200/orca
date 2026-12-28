@@ -2,7 +2,6 @@ import { removeTree } from '../../../shared/file-write/windows-transient-lock-re
 import { randomUUID } from 'node:crypto'
 import type SyncDatabase from '../../sqlite/sync-database'
 import { openVersionedCacheDatabase } from '../../sqlite/versioned-cache-database'
-import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { MAX_TEXT_TASK_REQUEST_MESSAGES } from '../../ai-vault/parsing/text-task-request-sessions'
 import { PARTIAL_FILE_CURSOR } from './session-search-file-cursor'
 import { quoteFtsTerm } from '../query/session-search-query-planner'
@@ -12,7 +11,7 @@ import { TEXT_TASK_PROMPT_OPENINGS } from '../../../shared/text-generation/text-
 // Cache transcript content verbatim; outbound snippet policy belongs at the transport boundary.
 
 // Bump to discard and rebuild this transcript-derived cache.
-export const SESSION_SEARCH_SCHEMA_VERSION = 8
+export const SESSION_SEARCH_SCHEMA_VERSION = 9
 
 // Keep paths and C++ intact; omit # so #123 also matches 123.
 const TOKENIZER = `tokenize="unicode61 tokenchars '_.-/+'"`
@@ -34,6 +33,7 @@ CREATE TABLE IF NOT EXISTS sessions(
   created_at TEXT,
   updated_at TEXT,
   message_count INTEGER NOT NULL DEFAULT 0,
+  subagent_source TEXT,
   resume_command TEXT NOT NULL,
   -- Chained digest of the first N messages; only uncapped digests identify a whole transcript.
   content_hash TEXT,
@@ -124,7 +124,7 @@ const FILES_REPAIR_SQL =
   filesRepairSql('copilot_subagent_files_version', 'copilot') +
   // Droid transcripts indexed before user_only/llm_only messages were skipped.
   filesRepairSql('droid_visibility_files_version', 'droid') +
-  // Antigravity transcripts indexed before leading OrcaVIP context blocks were stripped.
+  // Antigravity transcripts indexed before leading Orca context blocks were stripped.
   filesRepairSql('antigravity_orca_context_files_version', 'antigravity') +
   // Jcode transcripts indexed before injected <system-reminder> messages were skipped.
   filesRepairSql('jcode_system_reminder_files_version', 'jcode') +
@@ -135,13 +135,13 @@ const FILES_REPAIR_SQL =
     'cursor_metadata_title_files_version',
     `sessions.agent = 'cursor' AND sessions.title LIKE '<%'`
   ) +
-  // OrcaVIP journal FTS captures before the messageCount fix saved message_count = 0.
+  // Orca journal FTS captures before the messageCount fix saved message_count = 0.
   sessionFilesRepairSql(
     'orca_journal_message_count_files_version',
     'sessions.message_count = 0',
     '*#orca-journal:*'
   ) +
-  // OrcaVIP journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
+  // Orca journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
   sessionFilesRepairSql('orca_journal_context_clear_files_version', '1 = 1', '*#orca-journal:*') +
   // Codex titles that kept the context Codex puts before the typed request.
   sessionFilesRepairSql(
@@ -157,10 +157,19 @@ const FILES_REPAIR_SQL =
     'claude_harness_title_files_version',
     `sessions.agent = 'claude' AND sessions.title LIKE '<%'`
   ) +
-  // Handed-off sessions titled with the opening of OrcaVIP's hand-off prompt.
+  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
   sessionFilesRepairSql(
     'handed_off_title_files_version',
-    `sessions.title LIKE 'Continue work from the prior OrcaVIP session%' OR sessions.title LIKE 'The saved chat history below provides context%'`
+    `sessions.title LIKE 'Continue work from the prior Orca session%'`
+  ) +
+  sessionFilesRepairSql(
+    'next_message_title_files_version',
+    `sessions.title LIKE 'The saved chat history below provides context%'`
+  ) +
+  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  sessionFilesRepairSql(
+    'recent_chats_title_files_version',
+    `sessions.title LIKE '[Orca: your other chats active%' OR sessions.title LIKE '[Orca: Worker status%'`
   ) +
   // Claude titles opening with editor context, and Codex titles holding a `!` command's record.
   sessionFilesRepairSql(
@@ -248,31 +257,8 @@ export function openSessionSearchDatabase(path: string): SyncDatabase {
         PRAGMA analysis_limit = 400;
         PRAGMA optimize = 0x10002;
       `)
-      addSessionSearchPrefixHashColumn(db)
     }
   })
-}
-
-/** Version 8 indexes predate the column; check under the write lock only when missing. */
-export function addSessionSearchPrefixHashColumn(db: SyncDatabase): void {
-  const tableInfo = db.prepare('PRAGMA table_info(files)')
-  const hasColumn = (): boolean =>
-    tableInfo.all().some((column) => asRecord(column)?.name === 'prefix_hash')
-  if (hasColumn()) {
-    return
-  }
-  db.exec('BEGIN IMMEDIATE')
-  try {
-    if (!hasColumn()) {
-      db.exec('ALTER TABLE files ADD COLUMN prefix_hash TEXT')
-    }
-    db.exec('COMMIT')
-  } catch (error) {
-    if (db.isTransaction) {
-      db.exec('ROLLBACK')
-    }
-    throw error
-  }
 }
 
 /** Async lock retries keep scanner/server deadlines responsive after all workers have retired. */

@@ -13,8 +13,8 @@ import { reportWorkerApprovalClosed } from '../turn-stops/worker-turn-stop-repor
 import type {
   WorkerApprovalAnswerDecision,
   WorkerApprovalPayload
-} from '../../../../../shared/orchestration/approvals/worker-approval-payload'
-import type { RuntimeTerminalRowMetadata } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/orchestration/approvals/worker-approval-payload'
+import type { RuntimeTerminalRowMetadata } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { firstWithin } from './first-within'
 import {
   terminalOptionMissing,
@@ -193,7 +193,7 @@ export class AntigravityTerminalApprovalHolds {
     }
     if (!before) {
       return refused(
-        `OrcaVIP could not read the worker's screen to check ${approvalId}, so it sent no answer. Try again.`
+        `Orca could not read the worker's screen to check ${approvalId}, so it sent no answer. Try again.`
       )
     }
     const liveOption = matchesHoldPrompt(hold, before)?.[decision]
@@ -220,7 +220,7 @@ export class AntigravityTerminalApprovalHolds {
         notOpen,
         written
           ? `The worker's terminal did not take the answer to ${approvalId}, so the prompt is still open. Try again.`
-          : `OrcaVIP could not send the answer to ${approvalId} in the worker's terminal. Try again.`
+          : `Orca could not send the answer to ${approvalId} in the worker's terminal. Try again.`
       )
     }
     hold.state = 'answered'

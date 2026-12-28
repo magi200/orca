@@ -41,7 +41,7 @@ function useComposioProblemFace(
         status: t('bots.composio.keyRejected', 'Key not accepted'),
         fix: {
           label: t('bots.composio.fixKey', 'Fix key'),
-          onClick: () => openBotToolsSettings(bot.id)
+          onClick: () => openBotToolsSettings(bot)
         }
       }
     : {
@@ -89,7 +89,7 @@ export function BotComposioProblemRow({
               )
             : t(
                 'bots.composio.signInsUnreadNote',
-                'OrcaVIP couldn’t ask Composio which apps {{bot}} uses.',
+                'Orca couldn’t ask Composio which apps {{bot}} uses.',
                 {
                   bot: bot.name
                 }

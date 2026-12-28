@@ -2,8 +2,8 @@ import { existsSync, mkdtempDisposableSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { setAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import * as presence from '../../../agent-hooks/installation/local-agent-cli-presence'
 import * as controls from '../../../agent-hooks/installation/managed-agent-hook-controls'
@@ -100,7 +100,7 @@ it.each([30, 300])(
       expect(panes.every((p) => p?.outcome.kind === 'adopted')).toBe(true)
       expect([passes.mock.calls.length, changed.mock.calls.length, visits]).toEqual([1, 1, count])
       expect([...waitingPlugins.values()].some((files) => files.opencode)).toBe(false)
-      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orcavip-opencode-status.js')
+      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orca-opencode-status.js')
       expect(existsSync(plugin(home))).toBe(true)
       const late = join(home, 'late')
       vi.stubEnv('XDG_CONFIG_HOME', late)
@@ -143,7 +143,7 @@ it.each([30, 300])(
             .ORCA_OMP_STATUS_EXTENSION
         const fallback = beforeQuit(false)
         const extension = beforeQuit(true)
-        expect(extension).toBe(join(ompHome, 'extensions', 'orcavip-agent-status.ts'))
+        expect(extension).toBe(join(ompHome, 'extensions', 'orca-agent-status.ts'))
         expect(fallback).not.toBe(extension)
         waitingPlugins.clear()
         const probe = Promise.withResolvers<void>()

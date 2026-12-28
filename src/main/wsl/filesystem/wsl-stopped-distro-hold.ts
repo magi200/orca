@@ -9,12 +9,13 @@ import { onConfirmedRunningWslDistros } from '../discovery/wsl-running-distro-ca
  * How long a background gate trusts a "stopped" read. Passive readers (port scan, skill discovery,
  * hooks checks) re-ask on every focus or poll; under the 15 s running lease each lapse cost one
  * `wsl --list --running`. Main hearing the distro start (a woken note, or a settled confirmed list
- * naming it) ends the hold at once, so only a start outside OrcaVIP with nothing waiting waits it out.
+ * naming it) ends the hold at once, so only a start outside Orca with nothing waiting waits it out.
  */
 export const WSL_STOPPED_DISTRO_HOLD_MS = 60_000
 
 // Keyed by lower-cased distro: WSL names are case-insensitive.
 const holds = new Map<string, number>()
+let holdsEnded = 0
 let unsubscribe: (() => void) | null = null
 
 function key(distro: string): string {
@@ -50,6 +51,11 @@ export async function recheckHeldWslDistros(): Promise<void> {
   }
 }
 
+/** Counts ended holds: a changed count means a "stopped" answer read before may no longer be true. */
+export function wslStoppedDistroHoldsEnded(): number {
+  return holdsEnded
+}
+
 function subscribe(): () => void {
   const stopNotes = onWslDistroGateNote((note) => {
     if (note.kind === 'woken') {
@@ -68,7 +74,9 @@ function subscribe(): () => void {
 
 function release(distros: readonly string[]): void {
   for (const distro of distros) {
-    holds.delete(key(distro))
+    if (holds.delete(key(distro))) {
+      holdsEnded += 1
+    }
   }
   if (holds.size === 0 && unsubscribe) {
     unsubscribe()

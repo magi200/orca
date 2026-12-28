@@ -3,7 +3,7 @@ import { readObservedFileSync } from '../../../filesystem/file-content-observati
 import {
   isBlankFileContent,
   isCrashBlankedFileContent
-} from '../../../../shared/file-content/blank-file-content'
+} from '#shared/file-content/blank-file-content'
 import { resolveHooksJsonWritePath } from './hook-config-write-path'
 
 export function toHookConfigSource<T>(
@@ -29,7 +29,7 @@ export function readCrashNulFilledHookConfigBackup<T>(
   }
   try {
     const backupPath = `${resolveHooksJsonWritePath(configPath)}.bak`
-    // The writers refuse to replace a symlinked .bak, so it is never OrcaVIP's backup.
+    // The writers refuse to replace a symlinked .bak, so it is never Orca's backup.
     if (!lstatSync(backupPath).isFile()) {
       return null
     }

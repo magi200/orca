@@ -6,7 +6,7 @@ import {
   PluginShotEditorParams,
   PluginShotParams,
   PluginShotReplayParams
-} from '../../../../../shared/rpc-contract/plugins/plugins-params'
+} from '#shared/rpc-contract/plugins/plugins-params'
 
 import { resolvePluginViewForRpc, setPluginViewForRpc } from './plugin-rpc-slots'
 
@@ -15,7 +15,7 @@ export { setPluginViewForRpc }
 async function requirePluginView(): Promise<PluginViewDesktop> {
   const view = await resolvePluginViewForRpc()
   if (!view) {
-    throw new Error('Showing plugin panels is only available in the OrcaVIP desktop app')
+    throw new Error('Showing plugin panels is only available in the Orca desktop app')
   }
   return view
 }

@@ -3,6 +3,7 @@ import type { AgentJournalSubmission } from '../../../../../shared/agent-session
 import type {
   AgentSessionHistoryResult,
   AgentSessionMutationResult,
+  AgentSessionQueuedSendReceipt,
   AgentSessionSendResult
 } from '../../../../../shared/agent-session/agent-session-wire'
 import {
@@ -77,13 +78,14 @@ export type StructuredAgentSessionSendAttempt =
       kind: 'answered'
       evidence: StructuredAgentSessionSendEvidence
       submission: AgentJournalSubmission | null
+      queuedState: AgentSessionQueuedSendReceipt['state'] | null
       cursor: AgentJournalCursor | null
       /** The refusal a thrown answer carried: what the host said, though it proves nothing. */
       thrownRefusal: AgentSessionWriteFailure | null
     }
   /** It failed before its request went out, so nothing was sent: why, in the composer's words. */
   | { kind: 'not-sent'; parts: AgentSessionWriteNoticePart[] }
-  /** Held in OrcaVIP Cloud for a shared agent's host that is away, until that host records it. */
+  /** Held in Orca Cloud for a shared agent's host that is away, until that host records it. */
   | { kind: 'held' }
 
 const NOT_SENT = agentSessionWriteNotDoneParts('composer-send')
@@ -232,6 +234,7 @@ export async function attemptStructuredAgentSessionSend(args: {
     kind: 'answered',
     evidence: structuredAgentSessionSendEvidence(answer),
     submission: value && 'submission' in value ? value.submission : null,
+    queuedState: value && 'queued' in value ? value.queued.state : null,
     cursor: answer.kind === 'result' && answer.result.ok ? answer.result.cursor : null,
     thrownRefusal:
       answer.kind === 'thrown' && readAgentSessionErrorRefusal(answer.error)

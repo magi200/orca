@@ -17,6 +17,7 @@ import { setStructuredAgentSessionHost } from '../../../src/main/native-chat/age
 import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { CONNECTOR_METHODS } from '../../../src/main/runtime/rpc/methods/connectors/connector'
+import { noClientBrowserPages } from '../../../src/main/runtime/rpc/testing/no-client-browser-pages.test-fixtures'
 
 const SESSION = '55555555-5555-4555-8555-555555555555'
 const PRIVATE_PATH = ['', 'Users', 'example', 'project', 'file.ts'].join('/')
@@ -73,6 +74,7 @@ function slackThread({
   const posts: ConnectorActionArgs[] = []
   const runtime = {
     getRuntimeId: () => 'test-runtime',
+    parts: { browser: noClientBrowserPages },
     bots: { enabled: () => true, list: () => [bot] },
     getExternalConversationSeam: () => ({
       replyTarget: () => ({
@@ -130,7 +132,7 @@ function slackThread({
     return new Response()
   })
   vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION)
-  vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
+  vi.stubEnv('ORCA_PANE_KEY', undefined)
   vi.stubEnv('ORCA_AGENT_PANE', undefined)
   vi.stubEnv('ORCA_CLI_CWD', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})

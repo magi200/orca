@@ -5,6 +5,9 @@ export const SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY =
   'session-tabs.split-group-placement.v1' as const
 export const SESSION_TABS_CHAT_FORK_CLI_RUNTIME_CAPABILITY =
   'session.tabs.chat-fork-cli.v1' as const
+// Why: older hosts advertising chat-fork-cli.v1 predate Muse CLI forking and refuse it.
+export const SESSION_TABS_CHAT_FORK_CLI_MUSE_RUNTIME_CAPABILITY =
+  'session.tabs.chat-fork-cli.muse.v1' as const
 // Host will follow placeholder session-tabs answers with a published one (#25736); never wait for that on older hosts.
 export const SESSION_TABS_EMPTY_WORKTREE_ANSWER_RUNTIME_CAPABILITY =
   'session-tabs.empty-worktree-answer.v1' as const
@@ -48,7 +51,7 @@ export const AGENT_STATUS_RESTORED_UNCONFIRMED_RUNTIME_CAPABILITY =
 export const SESSION_TERMINAL_SCROLLBACK_READ_RUNTIME_CAPABILITY =
   'session.terminal-scrollback-read.v1' as const
 
-// Why: a host with this answers terminal.agentId, so a client offers Copy OrcaVIP Session ID for its
+// Why: a host with this answers terminal.agentId, so a client offers Copy Orca Session ID for its
 // sleeping panes; older hosts lack the method, so the item stays hidden there.
 export const TERMINAL_AGENT_ID_RUNTIME_CAPABILITY = 'terminal.agent-id.v1' as const
 
@@ -76,6 +79,7 @@ export const SESSION_TABS_RUNTIME_CAPABILITIES = [
   SESSION_TABS_AUTHORITATIVE_INVENTORY_RUNTIME_CAPABILITY,
   SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY,
   SESSION_TABS_CHAT_FORK_CLI_RUNTIME_CAPABILITY,
+  SESSION_TABS_CHAT_FORK_CLI_MUSE_RUNTIME_CAPABILITY,
   SESSION_TABS_CONTINUE_TERMINAL_IN_CHAT_RUNTIME_CAPABILITY,
   SESSION_TABS_EMPTY_WORKTREE_ANSWER_RUNTIME_CAPABILITY,
   SESSION_TABS_PLACEHOLDER_SETTLES_RUNTIME_CAPABILITY,

@@ -2,17 +2,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalItemBody,
   type AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionJournalIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionJournalIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
 import {
   agentJournalTurnBody,
   readAgentJournalTurn
-} from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+} from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { readTestJournalItems } from '../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
 import { createTrackedJournalOpener } from '../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { journalLifecycleItemMutation } from '../../native-chat/agent-session-journal/writing/journal-lifecycle-mutation'
@@ -151,7 +151,7 @@ async function openHarness(options?: { withDividerForTurn?: string }) {
   return { journal, sink: deferred.sink, warnings, logger }
 }
 
-/** A chat-sent turn that ended on OrcaVIP's own note, or on the agent's reply `msg_reply_<id>`. */
+/** A chat-sent turn that ended on Orca's own note, or on the agent's reply `msg_reply_<id>`. */
 function sentTurn(
   id: string,
   words: string,
@@ -270,7 +270,7 @@ describe('ACP history catch-up batch splitting', () => {
 
     expect(warnings).toEqual([])
     const texts = messageTexts(await readTestJournalItems(journal))
-    // Left out: an opener answered only after a follow-up can't be told from one sent outside OrcaVIP.
+    // Left out: an opener answered only after a follow-up can't be told from one sent outside Orca.
     expect(texts.filter((text) => text !== 'Fix the login')).toEqual([
       'Initial prompt',
       'Initial reply',

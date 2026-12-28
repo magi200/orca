@@ -1,9 +1,6 @@
 import { notShared, defineMethod } from '../../core'
 import { projectRepoResultVisibilityForClient } from '../../workspace-client-views/repo-visibility-projection'
-import {
-  RepoCreate,
-  RepoEnclosingGitRepo
-} from '../../../../../shared/rpc-contract/projects/repo-params'
+import { RepoCreate, RepoEnclosingGitRepo } from '#shared/rpc-contract/projects/repo-params'
 
 export const REPO_CREATE_METHODS = [
   defineMethod({
@@ -18,7 +15,7 @@ export const REPO_CREATE_METHODS = [
         context
       )
   }),
-  // Older hosts answer method_not_found; clients then fall back to <host home>/orcavip/projects.
+  // Older hosts answer method_not_found; clients then fall back to <host home>/orca/projects.
   defineMethod({
     name: 'repo.defaultCreateParent',
     ...notShared('workspace'),

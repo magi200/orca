@@ -1,12 +1,12 @@
-import type { BrowserNetworkTunnelOpen } from '../../../shared/browser/network/tunnels/browser-network-tunnel-protocol'
-import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import type { BrowserNetworkTunnelOpen } from '#shared/browser/network/tunnels/browser-network-tunnel-protocol'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import type { PairedRuntimeTunnelSubscribe } from '../../browser/network/execution-routes/paired-runtime-browser-network-transport'
-import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
 import { PairedRuntimeBrowserNetworkTransport } from '../../browser/network/execution-routes/paired-runtime-browser-network-transport'
 import type { BrowserNetworkTunnelClient } from '../../browser/network/tunnels/browser-network-tunnel-client'
 import type { BrowserNetworkTunnelDuplex } from '../../browser/network/tunnels/browser-network-tunnel-duplex'
 import { runtimeHostKeyFingerprint } from '../../runtime/environments/catalog/runtime-environment-host-key'
-import { PHONE_RELAY_OPEN_BUDGET_MS } from '../../../shared/remote-runtime/recipe-vm-wake'
+import { PHONE_RELAY_OPEN_BUDGET_MS } from '#shared/remote-runtime/recipe-vm-wake'
 import {
   BrowserNetworkTunnelOutboundMemoryBudgetRegistry,
   type BrowserNetworkTunnelOutboundMemoryLease
@@ -24,7 +24,7 @@ export type PairedPortForwardDial = {
   /** Why a host that bounds nothing it is sent is refused, when the tunnel shares a socket. */
   connectionWindowRefusal?: string
 }
-/** `wake`: a person's act dials it, which may wake a host OrcaVIP stopped idle; every other dial may not. */
+/** `wake`: a person's act dials it, which may wake a host Orca stopped idle; every other dial may not. */
 export type PairedPortForwardDialOptions = { wake: boolean }
 const outboundMemoryBudgets = new BrowserNetworkTunnelOutboundMemoryBudgetRegistry()
 

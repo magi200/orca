@@ -2,8 +2,8 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
+} from '#shared/execution-host/execution-host'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
 import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -53,7 +53,7 @@ export class InterruptedWorktreeRemovals {
       (record) => interruptedLocalWorktreeRemovalJob(record, this.jobHost(store), 'startup'),
       (record) => interruptedRemovalStoppedDistro(store, record)
     )
-    // A teammate's own workspace whose share went while OrcaVIP was off ends now, as its removal would.
+    // A teammate's own workspace whose share went while Orca was off ends now, as its removal would.
     void this.host.endUnsharedTeammateWorkspaces({ inventory: true }).catch((error: unknown) => {
       console.warn("[team-share] could not end a removed teammate's workspaces", error)
     })
@@ -97,7 +97,8 @@ export class InterruptedWorktreeRemovals {
           options.force,
           options.deleteBranch
         ),
-      options.force
+      options.force,
+      options.beforePtyStop
     )
   }
 

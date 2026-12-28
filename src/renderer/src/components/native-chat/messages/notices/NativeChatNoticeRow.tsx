@@ -8,6 +8,7 @@ import { BotTurnedOffLine } from '@/components/bots/home-chat/BotTurnedOffLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { NativeChatPermissionNextMessageRow } from './NativeChatPermissionNextMessageRow'
+import { NativeChatBotOfflineSkillsRow } from './NativeChatBotOfflineSkillsRow'
 import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
 import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
 import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
@@ -193,6 +194,9 @@ export function NativeChatNoticeRow({
   if (look.kind === 'permission-next-message') {
     return <NativeChatPermissionNextMessageRow look={look} />
   }
+  if (look.kind === 'bot-offline-skills') {
+    return <NativeChatBotOfflineSkillsRow notice={look} />
+  }
   if (look.kind === 'plan') {
     const checklist = PlanChecklist.planDocumentChecklist(block.text)
     return (
@@ -286,7 +290,7 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
-  // Name OrcaVIP and its host as the stop cause; without host context, preserve the original words.
+  // Name Orca and its host as the stop cause; without host context, preserve the original words.
   const { orcaStop } = block
   const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
   // A paired server with no name to show is still a remote server; its id is not a name.

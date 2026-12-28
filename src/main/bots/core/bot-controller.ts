@@ -1,3 +1,4 @@
+import { botWorkChoices, type BotWorkChoices } from '#shared/bots/settings/bot-work-choices'
 import { notifyLocalBotOwnershipGone } from '../../persistence/window-ownership-item-gone'
 import { BotShareNameChanges } from '../sharing/bot-share-name-changes'
 import {
@@ -76,7 +77,7 @@ export type BotControllerDependencies = {
   /** App-owned folder for the bots' drawn Slack icons, outside their homes. */
   slackIconsRoot: () => string
   filesystem: BotHomeFilesystem
-  /** The OrcaVIP account signed in now, recorded on the links a bot gets. */
+  /** The Orca account signed in now, recorded on the links a bot gets. */
   accountUserId?: () => string | null
   /** Drops what this host keeps for a bot outside its record (its Look around), once it is deleted;
    *  the delete answers after it, so teammates' devices are ended by then. */
@@ -88,9 +89,9 @@ export class BotController {
   private tail: Promise<unknown> = Promise.resolve()
   private readonly avatarUploads: BotAvatarUploadGate<BotStore>
 
-  /** Each bot's MEMORY.md as OrcaVIP last recorded it: turn ends restore against it, Forget edits it. */
+  /** Each bot's MEMORY.md as Orca last recorded it: turn ends restore against it, Forget edits it. */
   readonly memory: BotMemoryRecord
-  /** The drawn Slack icons of colored or dressed mascots, kept in OrcaVIP's app data. */
+  /** The drawn Slack icons of colored or dressed mascots, kept in Orca's app data. */
   readonly slackIcons: BotSlackIcons
 
   /** Fires when a teammate Home's title changes (bot-share-name-changes.ts). */
@@ -120,8 +121,13 @@ export class BotController {
     assertHostBotsEnabled(this.deps.getStore()?.getSettings())
   }
 
+  /** How `bot` works now, the host's default included; without one, the default alone. */
+  workChoices(bot: Pick<Bot, 'codeWork' | 'questions'> | null): BotWorkChoices {
+    return botWorkChoices(bot, this.deps.getStore()?.getSettings())
+  }
+
   list(): Bot[] {
-    return this.deps.getStore()?.getBots?.() ?? []
+    return this.deps.getStore()?.getBots() ?? []
   }
 
   /** A fresh Generate can recover a lost profile save. A concurrent catalog change keeps its original guard. */
@@ -195,7 +201,7 @@ export class BotController {
     origin: BotOrigin = {},
     checkpoint?: BotAllocationCheckpoint
   ): Promise<Bot> {
-    const name = freeBotName(store.getBotsIncludingPending?.() ?? store.getBots(), input.name)
+    const name = freeBotName(store.getBotsIncludingPending(), input.name)
     const draft = { ...newBotRecord({ ...input, name }, Date.now()), ...origin }
     const bot = { ...draft, ...(await allocateBotHome(this.deps, store, draft, input, checkpoint)) }
     const reply = input.importFrom?.reply?.trim()
@@ -240,7 +246,7 @@ export class BotController {
             ? await knownBotPicture(this.deps, home)
             : home.bot
       if (updates.name !== undefined) {
-        assertBotNameFree(store.getBotsIncludingPending?.() ?? store.getBots(), updates.name, botId)
+        assertBotNameFree(store.getBotsIncludingPending(), updates.name, botId)
       }
       const updated: Bot = { ...applyBotUpdates(bot, updates), updatedAt: Date.now() }
       // Any picture, color or outfit choice counts, even one that sets the same value again. Every other edit

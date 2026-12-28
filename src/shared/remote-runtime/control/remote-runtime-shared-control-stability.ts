@@ -72,7 +72,7 @@ export class SharedControlReadinessTimer {
             onUnresponsive: (generation) =>
               args.retire(
                 remoteRuntimeUnavailableError(
-                  'Remote OrcaVIP runtime stopped answering requests; resetting the control connection.'
+                  'Remote Orca runtime stopped answering requests; resetting the control connection.'
                 ),
                 generation,
                 'runtime_unresponsive'
@@ -95,13 +95,18 @@ export class SharedControlReadinessTimer {
     this.heartbeat?.noteAnswer()
   }
 
+  /** Immediately check app-level liveness after wake/resume using the configured heartbeat timeout. */
+  probeNow(): void {
+    this.heartbeat?.probeNow()
+  }
+
   armReadyDeadline(generation: number): void {
     this.clear()
     const timer = setTimeout(() => {
       this.timer = null
       this.args.retire(
         remoteRuntimeUnavailableError(
-          'Remote OrcaVIP runtime did not finish connecting; resetting the control connection.'
+          'Remote Orca runtime did not finish connecting; resetting the control connection.'
         ),
         generation,
         'ready_timeout'

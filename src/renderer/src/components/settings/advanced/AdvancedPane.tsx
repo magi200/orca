@@ -21,7 +21,7 @@ import { DeleteAccountSection } from './account-deletion/DeleteAccountSection'
 
 type AdvancedPaneProps = {
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void
+  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }
 
 // Leaving the page unmounts it; the restart notice must survive that.
@@ -122,7 +122,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.AdvancedPane.87a2cb2ac8',
-                    'OrcaVIP applies this networking mode at startup.'
+                    'Orca applies this networking mode at startup.'
                   )}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
       {showAccountDeletion ? (
         <SettingsGroup
           id="advanced-orca-account"
-          title={t('settings.deleteAccount.groupTitle', 'OrcaVIP account')}
+          title={t('settings.deleteAccount.groupTitle', 'Orca account')}
           className={
             matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().deleteAccount])
               ? undefined

@@ -7,6 +7,7 @@ import { getOmpSessionOwnerHandlerSourceLines } from './omp-session-status-owner
 import { getOmpPlanReviewHandlerSourceLines } from './omp-plan-review-source'
 import { getPiAgentStatusUiPromptHandlerSourceLines } from './agent-status-ui-prompt-source'
 import { getPiAgentStatusCompactionHandlerSourceLines } from './agent-status-compaction-source'
+import { getPiHeldTurnEndHandlerSourceLines } from './agent-status-held-turn-end-source'
 import {
   drainExitedSubagentsLine,
   getPiSubagentRosterEventSourceLines,
@@ -167,12 +168,12 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     'export default function (pi): void {',
     ...(kind === 'pi'
       ? [
-          // Plain Pi exits at factory entry; OrcaVIP native chat has no pane key and still needs the child roster.
-          '  const rosterOnly = !process.env.ORCAVIP_PANE_KEY',
+          // Plain Pi exits at factory entry; Orca native chat has no pane key and still needs the child roster.
+          '  const rosterOnly = !process.env.ORCA_PANE_KEY',
           '  if (rosterOnly && !(process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime())) return',
           '  const post: typeof enqueueStatusPost = rosterOnly ? () => {} : enqueueStatusPost'
         ]
-      : ['  if (!process.env.ORCAVIP_PANE_KEY) return', '  const post = enqueueStatusPost']),
+      : ['  if (!process.env.ORCA_PANE_KEY) return', '  const post = enqueueStatusPost']),
     ...primeDaemonWorkerGuard,
     `  const ownerPid = process.env.${ownerEnv}`,
     '  const selfPid = String(process.pid)',
@@ -187,6 +188,9 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     ...(kind === 'omp' ? getPiPrefillHandlerSourceLines('omp', true) : []),
     `  onStatus('before_agent_start', (event${ctxParam}) => {`,
     ...captureSessionMetadata,
+    ...(kind === 'pi'
+      ? ["    piUserTurnPending = event?.messageType !== 'custom' && !piInputFromExtension"]
+      : []),
     "    post('before_agent_start', { prompt: event.prompt ?? '' })",
     '  })',
     '',
@@ -197,7 +201,12 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     '    lifecycleState.runGeneration += 1',
     // Turn start proves no input-holding modal remains; recover missing dialog-close events.
     ...(kind === 'pi'
-      ? ['    piUiPromptDepth = 0', '    piTurnInFlight = true', '    clearReplyFinish()']
+      ? [
+          '    piUiPromptDepth = 0',
+          '    piTurnInFlight = true',
+          '    clearReplyFinish()',
+          '    rememberUserTurnPriorChildren()'
+        ]
       : []),
     "    post('agent_start')",
     '  })',
@@ -211,6 +220,7 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     ...(kind === 'prime-agent' ? [] : getOmpPlanReviewHandlerSourceLines()),
     ...getPiAgentStatusUiPromptHandlerSourceLines(kind),
     ...getPiAgentStatusCompactionHandlerSourceLines(kind),
+    ...getPiHeldTurnEndHandlerSourceLines(kind),
     ...modelSelectHandler,
     '  // message_end finalizes preview text before agent_end, so dashboards see the latest reply sooner.',
     `  onStatus('message_end', (event${ctxParam}) => {`,
@@ -243,6 +253,7 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     drainExitedSubagentsLine,
     '    if (isHeldByChildren()) {',
     '      lifecycleState.waiting = true',
+    ...(kind === 'pi' ? ['      postHeldTurnEnd()'] : []),
     '      return false',
     '    }',
     '    lifecycleState.waiting = false',

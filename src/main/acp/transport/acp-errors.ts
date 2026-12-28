@@ -4,7 +4,7 @@ import { withProviderRequestTimeout } from '../../provider-process/provider-requ
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 
 // Structured metadata is not user-facing diagnostic text.
 export function acpErrorDataWords(data: unknown): string | undefined {
@@ -66,10 +66,10 @@ export class AcpAuthRequiredError extends AcpAgentError {
   }
 }
 
-/** OrcaVIP's sign-in prompt message, distinct from an agent-authored error. */
+/** Orca's sign-in prompt message, distinct from an agent-authored error. */
 export class AcpSignInPromptError extends AcpAuthRequiredError {}
 
-/** Preserve prompt errors so OrcaVIP's diagnostic text is never attributed to the agent. */
+/** Preserve prompt errors so Orca's diagnostic text is never attributed to the agent. */
 export function acpAuthRequiredError(
   error: AcpAgentError,
   authMethods?: AuthMethod[]

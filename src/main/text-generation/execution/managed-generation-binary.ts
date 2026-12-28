@@ -1,8 +1,8 @@
 import { isAbsolute } from 'node:path'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
-import { pathEnvRelativeTo } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { isCodexAppFallback } from '../../../shared/shell/command-resolution/codex-app-launcher'
-import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
+import { wslDistroForCommand } from '#shared/file-access/wsl-paths'
+import { pathEnvRelativeTo } from '#shared/shell/command-resolution/node-cli-command-resolution'
+import { isCodexAppFallback } from '#shared/shell/command-resolution/codex-app-launcher'
+import { mergeCommandEnvironment } from '#shared/shell/launch/command-environment'
 import {
   installedManagedAgentCommand,
   isManagedAgentCli,
@@ -16,9 +16,9 @@ import {
 import { resolveSourceControlAgentProgram } from './source-control-agent-launch'
 import type { LocalGenerationTarget } from '../source-control-text-generation-types'
 
-/** The user's own resolved executable, else OrcaVIP's installed copy; null keeps the planned command.
+/** The user's own resolved executable, else Orca's installed copy; null keeps the planned command.
  *  `useCwdForNative` must match the spawn's flag: a spawn that ignores the workspace cwd resolves
- *  relative PATH entries from OrcaVIP's cwd, never from checkout content. */
+ *  relative PATH entries from Orca's cwd, never from checkout content. */
 export async function managedGenerationBinary(
   agentId: string,
   plan: { binary: string; env?: Record<string, string> },
@@ -56,7 +56,7 @@ export async function managedGenerationBinary(
 }
 
 /** What the generation spawn should run, found before it so the spawn never walks PATH on the main
- *  thread; null when the agent CLI is not installed. An override never runs OrcaVIP's copy. */
+ *  thread; null when the agent CLI is not installed. An override never runs Orca's copy. */
 export async function resolveGenerationBinary(input: {
   agentId: string
   agentCommandOverride?: string

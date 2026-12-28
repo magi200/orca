@@ -62,7 +62,7 @@ export type AgentStatusSlice = {
   /** Durable agent sessions captured on sleep (not live rows); power the one-click CLI resume on wake. */
   sleepingAgentSessionsByPaneKey: Record<string, SleepingAgentSessionRecord>
 
-  /** Ephemeral launch snapshots keyed by pane; hook payloads lack OrcaVIP launch settings, so the renderer supplies them from startup. */
+  /** Ephemeral launch snapshots keyed by pane; hook payloads lack Orca launch settings, so the renderer supplies them from startup. */
   agentLaunchConfigByPaneKey: Record<string, AgentLaunchConfigRegistryEntry>
 
   /** Terminal tabs explicitly closed this session; used to drop late in-flight IPC statuses and stale main-cache replays. */
@@ -70,6 +70,9 @@ export type AgentStatusSlice = {
 
   /** Exact pane authorities retired while sibling panes in the tab stay live. */
   recentlyRetiredAgentStatusPaneKeys: Record<string, true | string>
+
+  /** Saved thread dismissed in each pane, until its agent ends or the pane reports again. */
+  dismissedThreadByPaneKey: Record<string, string>
 
   retireAgentPaneAuthority: (
     paneKey: string,

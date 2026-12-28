@@ -1,7 +1,7 @@
 /** POSIX shell command builders for staged remote orcad installs serialized against install-lock takeover. */
-import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-install-lock-name'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { WSL_INHERIT_DIRECTORY_COMMAND } from './orcad-wsl-stage-directories'
 import { ORCAD_LOG_FILENAME } from './orcad-remote-host-support'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
@@ -277,11 +277,11 @@ export function sweepLockedRemotePosixStagesCommand(
   ].join(' ')
 }
 
-/** A fenced install command found another OrcaVIP window now owns the install lock. */
+/** A fenced install command found another Orca window now owns the install lock. */
 export class OrcadInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(
-      'Another OrcaVIP window took over installing the OrcaVIP server in this distro, so this window stopped its own install. Try connecting again.',
+      'Another Orca window took over installing the Orca server in this distro, so this window stopped its own install. Try connecting again.',
       { cause }
     )
     this.name = 'OrcadInstallTakenOverError'
@@ -292,7 +292,7 @@ export class OrcadInstallTakenOverError extends Error {
 export class OrcadInstallHolderLostError extends Error {
   constructor(cause: unknown) {
     super(
-      'OrcaVIP lost track of its own install in this distro, so it stopped. Try connecting again.',
+      'Orca lost track of its own install in this distro, so it stopped. Try connecting again.',
       {
         cause
       }

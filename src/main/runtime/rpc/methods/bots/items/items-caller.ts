@@ -43,7 +43,7 @@ type CallerRuntime = Pick<
 >
 
 /** The items a call may reach, by the caller the host verified (a chat's or worker's session, a
- *  paired OrcaVIP), else the terminal its call names; never a claimed session id. */
+ *  paired Orca), else the terminal its call names; never a claimed session id. */
 export function itemsAccess(
   context: Pick<RpcContext, 'runtime' | 'orchestrationCaller'> &
     Partial<Pick<RpcContext, 'callerScope' | 'orchestrationCompatibilityEvidence'>>
@@ -74,7 +74,7 @@ export function attendedChatOf(
 }
 
 const ONLY_BOT_CHATS =
-  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in OrcaVIP."
+  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in Orca."
 const BACKGROUND_READ_ONLY =
   'Look around and Tidy-up runs read items but never change them. Suggest the change instead.'
 
@@ -144,5 +144,20 @@ export function itemsWriter(
     get source() {
       return runtime.botItems.chatSource(bot, chatId, root, record?.conversationName ?? null)
     }
+  }
+}
+
+/** A bot's own chat; null for a worker, a background run and anyone's own agent. */
+export function ownBotChat(
+  runtime: RpcContext['runtime'],
+  sessionId: string
+): BotItemWriter | null {
+  try {
+    return itemsWriter(sessionId, { runtime, pairedDeviceId: undefined })
+  } catch (error) {
+    if (error instanceof BotItemError) {
+      return null
+    }
+    throw error
   }
 }

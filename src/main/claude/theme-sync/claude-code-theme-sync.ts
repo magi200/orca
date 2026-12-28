@@ -12,8 +12,8 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
-import { hasErrorCode } from '../../../shared/errors/errno-code'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { hasErrorCode } from '#shared/errors/errno-code'
 import { readHooksJson } from '../../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJson } from '../../agent-hooks/installation/configuration/hooks-json-write'
 import { resolveLinkedWritePath } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
@@ -37,7 +37,7 @@ import {
   type ClaudeThemeOwnership
 } from './claude-code-theme-ownership'
 
-const THEME_SETTING = 'custom:orcavip'
+const THEME_SETTING = 'custom:orca'
 // Why only these: colorblind and ANSI-only themes, and the user's own custom ones, were picked on purpose.
 const REPLACEABLE_THEMES = new Set(['dark', 'light', 'auto'])
 
@@ -46,7 +46,7 @@ export type ClaudeCodeThemeSyncTarget =
   | { enabled: false; terminalBase: string }
 
 function themeFilePath(configDir: string): string {
-  return join(configDir, 'themes', 'orcavip.json')
+  return join(configDir, 'themes', 'orca.json')
 }
 
 async function themeWritePath(path: string): Promise<string> {
@@ -135,7 +135,7 @@ async function applyToConfigDir(
     if (entry?.userChangedTheme) {
       return
     }
-    // Why sync reads and writes: OrcaVIP's in-process hook installer edits this file synchronously.
+    // Why sync reads and writes: Orca's in-process hook installer edits this file synchronously.
     const settings = readHooksJson(settingsPath)
     if (!settings) {
       return
@@ -149,7 +149,7 @@ async function applyToConfigDir(
     if (!isReplaceableTheme(settings.theme)) {
       return
     }
-    // Under the lock, so another OrcaVIP's restore cannot leave its look in the file OrcaVIP now selects.
+    // Under the lock, so another Orca's restore cannot leave its look in the file Orca now selects.
     replaced.push(...(await writeThemeFile(configDir, theme)))
     // The record lands first: a crash between the two writes must still leave a way back.
     await save({
@@ -170,17 +170,17 @@ async function applyToConfigDir(
       throw error
     }
   }).catch((error: unknown) => {
-    console.warn(`[claude-theme] Could not select the OrcaVIP theme in ${settingsPath}:`, error)
+    console.warn(`[claude-theme] Could not select the Orca theme in ${settingsPath}:`, error)
   })
   return replaced
 }
 
-/** The look OrcaVIP's theme file takes on once released, so running sessions show the restored theme. */
+/** The look Orca's theme file takes on once released, so running sessions show the restored theme. */
 function releasedTheme(previousTheme: string | null, terminalBase: string): ClaudeCodeTheme {
   // Claude Code's own default is dark; `auto` follows the terminal background.
   const base =
     previousTheme === null ? 'dark' : previousTheme === 'auto' ? terminalBase : previousTheme
-  return { name: 'OrcaVIP', base, overrides: {} }
+  return { name: 'Orca', base, overrides: {} }
 }
 
 /** Writes the replaced theme back into settings.json; the theme to show running sessions, if it reverted. */
@@ -218,18 +218,19 @@ async function restoreConfigDir(
   terminalBase: string,
   publishedThemeFiles: Set<string>
 ): Promise<{ restored: boolean; replaced: string[] }> {
-  const dirState = removedProfile(recorded.owner, configDir)
-    ? 'gone'
-    : await stat(configDir).then(
-        () => 'present' as const,
-        (error: unknown) =>
-          isDefinitiveAbsence(error) ? ('gone' as const) : ('unreadable' as const)
-      )
   const settingsPath = join(configDir, 'settings.json')
   return await withClaudeThemeOwnership(configDir, async ({ entry, save }) => {
     if (!entry || entry.owner !== recorded.owner) {
       return { restored: true, replaced: [] }
     }
+    // Under the lock: the account can be removed while this pass waits for it.
+    const dirState = removedProfile(recorded.owner, configDir)
+      ? 'gone'
+      : await stat(configDir).then(
+          () => 'present' as const,
+          (error: unknown) =>
+            isDefinitiveAbsence(error) ? ('gone' as const) : ('unreadable' as const)
+        )
     const reverted = revertSettings(settingsPath, entry, dirState)
     if (!reverted.restored) {
       return { restored: false, replaced: [] }
@@ -245,7 +246,7 @@ async function restoreConfigDir(
       !(await isBrokenLink(themeFilePath(configDir)))
     ) {
       // Under the lock and before the record goes, so a failed write is retried and cannot
-      // overwrite the theme another OrcaVIP selects right after.
+      // overwrite the theme another Orca selects right after.
       replaced = await writeThemeFile(
         configDir,
         releasedTheme(reverted.previousTheme, terminalBase)
@@ -266,7 +267,7 @@ function removedProfile(userDataPath: string, dir: string): boolean {
   return Boolean(id && router && !hasSavedHostClaudeAccount(router.savedAccounts(), id))
 }
 
-/** Where Claude Code runs from OrcaVIP: the user's own folder, account homes, and folders hooks reported. */
+/** Where Claude Code runs from Orca: the user's own folder, account homes, and folders hooks reported. */
 async function claudeConfigDirs(userDataPath: string): Promise<string[]> {
   const router = getClaudeProfileRouter()
   return [
@@ -282,7 +283,7 @@ export type ClaudeCodeThemeSyncResult = {
   restorePending: boolean
 }
 
-/** One pass over every Claude Code config dir OrcaVIP's terminals can launch with. */
+/** One pass over every Claude Code config dir Orca's terminals can launch with. */
 export async function syncClaudeCodeThemeConfigDirs(
   target: ClaudeCodeThemeSyncTarget,
   userDataPath: string
@@ -290,7 +291,7 @@ export async function syncClaudeCodeThemeConfigDirs(
   const result: ClaudeCodeThemeSyncResult = { replaced: [], restorePending: false }
   const owned = await readClaudeThemeOwnership()
   if (!owned) {
-    console.warn('[claude-theme] Skipping sync: OrcaVIP cannot read its record of replaced themes')
+    console.warn('[claude-theme] Skipping sync: Orca cannot read its record of replaced themes')
     return { ...result, restorePending: !target.enabled }
   }
   if (target.enabled) {

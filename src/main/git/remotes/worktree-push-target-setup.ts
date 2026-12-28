@@ -144,7 +144,7 @@ export async function findTrackedPushTargetRemoteUrl(
   return presentRefs.length ? targetUrl : null
 }
 
-// Only OrcaVIP-owned remotes may drop existing fetch rules or change tag handling.
+// Only Orca-owned remotes may drop existing fetch rules or change tag handling.
 export async function trackReusedForkBranch(
   execGit: GitRemoteExec,
   repoPath: string,
@@ -179,7 +179,7 @@ export async function prepareWorktreePushTargetWithExec(
     )
     if (existingRemote) {
       remoteName = existingRemote
-      // Reused OrcaVIP remotes retain ownership so removing the final worktree can reclaim them.
+      // Reused Orca remotes retain ownership so removing the final worktree can reclaim them.
       remoteCreated = isRemoteCreatedByKnownWorktree(existingRemote)
       // The migration sweep may drop a wide rule before this branch is stored, so narrow owned remotes now.
       await trackReusedForkBranch(execGit, repoPath, remoteName, target.branchName, remoteCreated)
@@ -271,11 +271,9 @@ export async function configureCreatedWorktreePushTargetWithExec(
   branchName: string,
   target: GitPushTarget
 ): Promise<GitPushTarget> {
+  const ref = `refs/remotes/${target.remoteName}/${target.branchName}`
   try {
-    await execGit(
-      ['branch', `--set-upstream-to=${target.remoteName}/${target.branchName}`, '--', branchName],
-      worktreePath
-    )
+    await execGit(['branch', `--set-upstream-to=${ref}`, '--', branchName], worktreePath)
   } catch (error) {
     if (target.remoteUrl) {
       // Git refuses an upstream the user's own '^' refspec excludes; fetch and push already name the branch.
@@ -288,7 +286,6 @@ export async function configureCreatedWorktreePushTargetWithExec(
     }
     // A pull head can exist without a local tracking ref. Push and pull already use the explicit
     // target, and the first push sets the upstream with --set-upstream.
-    const ref = `refs/remotes/${target.remoteName}/${target.branchName}`
     const { absentRefs } = await probeExactRefs((args) => execGit(args, worktreePath), [ref])
     if (absentRefs.length === 0) {
       throw error

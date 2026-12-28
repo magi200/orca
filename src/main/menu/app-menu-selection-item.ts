@@ -2,12 +2,12 @@ import { BrowserWindow, Menu, webContents } from 'electron'
 import {
   APP_MENU_SELECTION_ACTION_METHODS,
   type AppMenuSelectionAction
-} from '../../shared/ui-chrome/app-menu-selection-action'
+} from '#shared/ui-chrome/app-menu-selection-action'
 import { isNativeBrowserPopupWindow } from '../browser/guest-lifecycle/popups/presentation/native-browser-popup-windows'
 import { translateMain } from '../i18n/main-i18n'
 import { senderIs } from '../window/app-window-registry'
 
-/** Native pages/popups and the space window, which has no menu listener, own Edit actions; null leaves renderer surfaces to OrcaVIP. */
+/** Native pages/popups and the space window, which has no menu listener, own Edit actions; null leaves renderer surfaces to Orca. */
 export function resolveNativeEditTarget(
   focusedWindow: Electron.BrowserWindow
 ): Electron.WebContents | null {

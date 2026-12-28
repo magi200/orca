@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Keep error listeners past transfer settlement: late ssh2 STATUS callbacks emit synchronously from the socket parser, and an unhandled error kills main (#15479). Session-level protection does not cover stream emitters. */
 
@@ -44,7 +44,7 @@ export function describeSandboxedSftpFailure(error: unknown, remotePath: string)
       `Relay install could not reach ${remotePath} over SFTP (${detail}). ` +
         'The host answered the shell channel but its SFTP subsystem sees a different filesystem — ' +
         'typically a bastion or jump host that chroots SFTP to a transfer directory. ' +
-        'OrcaVIP cannot install the relay through a sandboxed SFTP subsystem; connect to the target ' +
+        'Orca cannot install the relay through a sandboxed SFTP subsystem; connect to the target ' +
         'host directly (for example with ProxyJump) or allow SFTP access to the account home.',
       { cause: error }
     ),

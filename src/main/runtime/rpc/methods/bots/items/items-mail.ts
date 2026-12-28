@@ -2,6 +2,7 @@
 // send one orchestration mail to that chat (or Home Chat when it takes no mail) and show a passive chat
 // note; the owner's answer mails the chat that asked instead, while it takes mail; same-bot sibling-chat
 // changes only show the passive chat note without waking the bot.
+import { botWorkChoiceTexts } from '#shared/bots/settings/bot-work-choice-texts'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { botItemEventId, type BotItemActor } from '../../../../../../shared/bots/items/bot-items'
 import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../../../shared/bots/items/bot-item-note-runs'
@@ -173,8 +174,9 @@ export async function sendBotItemMail(
   if (db.inbox.getMessageById(id) || notedSelfEchoes.get(db)?.has(owed.id)) {
     return true
   }
-  const mail = botItemChangeMail(owed.changes)
   const bot = runtime.bots.list().find((entry) => entry.id === owed.ownerBotId)
+  const texts = botWorkChoiceTexts(runtime.bots.workChoices(bot ?? null))
+  const mail = botItemChangeMail(owed.changes, texts)
   // Changes with nothing to say, or a bot that's gone, owe nothing.
   if (!mail || !bot) {
     return true
@@ -241,7 +243,7 @@ export async function sendBotItemMail(
       ? botItemMailWithoutExpiredImages(owed.changes, expired)
       : owed.changes
     const images = botItemMailImages(deliveredChanges)
-    const delivered = expired.size ? (botItemChangeMail(deliveredChanges) ?? mail) : mail
+    const delivered = expired.size ? (botItemChangeMail(deliveredChanges, texts) ?? mail) : mail
     const asker = answerAskedIn(owed)
     const itemOwner = normalizeBotItemOwner(bot.id, bot.name)
     // Only the owner's own writes clear bot memory's outside-source tag; a teammate's (`person`) does not.
@@ -271,7 +273,7 @@ export async function sendBotItemMail(
       type: 'status',
       subject: mail.subject,
       body: expired.size
-        ? `${delivered.body}\n\n[OrcaVIP: Some of the owner's attachments expired before delivery.]`
+        ? `${delivered.body}\n\n[Orca: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
       orcaAuthored: 'item-mail'
@@ -280,7 +282,7 @@ export async function sendBotItemMail(
     runtime.notifyMessageArrived(to, 'status')
   }
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and
-  // OrcaVIP's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
+  // Orca's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
   const actor = leadActor(bot.id, owed.changes)
   const by = actor?.kind === 'orca' ? null : noteBy(runtime, bot, actor)
   if (

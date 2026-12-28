@@ -1,9 +1,9 @@
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { isFreshNonDoneAgentStatus } from '../../../../shared/agent-status/contracts/agent-status-freshness'
-import type { AgentProcessVerdict } from '../../../../shared/agent-status/process/agent-process-presence'
-import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
-import { isPathInsideOrEqual } from '../../../../shared/file-access/cross-platform-path'
-import { isLocalHookConnectionId } from '../../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import { isFreshNonDoneAgentStatus } from '#shared/agent-status/contracts/agent-status-freshness'
+import type { AgentProcessVerdict } from '#shared/agent-status/process/agent-process-presence'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
+import { isLocalHookConnectionId } from '#shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 
 export type AgentSwitchRow = Pick<
   AgentStatusIpcPayload,
@@ -78,7 +78,7 @@ function blockerMessage(row: AgentSwitchRow, onlyProcessIsLive: boolean): string
 
 /**
  * Switching files under a busy agent breaks its work. A busy row blocks while its evidence is
- * recent, or while OrcaVIP verifies that exact agent process is still running (a long silent tool).
+ * recent, or while Orca verifies that exact agent process is still running (a long silent tool).
  * A verified exit, or a newer row that is no longer busy here, releases it. Only this checkout's
  * rows reach liveness, probes and the keyed re-read; the snapshot is walked once per switch.
  */

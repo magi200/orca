@@ -5,9 +5,9 @@ import {
   DESKTOP_BROWSER_BRIDGE_HOST_NOTICE_CHANNEL,
   DESKTOP_BROWSER_BRIDGE_HOST_STOP_CHANNEL,
   type DesktopBrowserBridgeHostNotice
-} from '../../../shared/browser/client-hosting/desktop-browser-bridge-host-control-contract'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/browser/client-hosting/desktop-browser-bridge-host-control-contract'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { isRuntimeOwnedSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
 import { setDesktopBrowserBridgeHostStopped } from '../../runtime/desktop-browser-bridge/desktop-browser-bridge-reconcile'
 
@@ -64,7 +64,7 @@ export function stopDesktopBrowserBridgeHost(
   deps.endHostActivity(targetId)
 }
 
-/** Turns the host's setting off; hosts OrcaVIP created itself are only stopped. */
+/** Turns the host's setting off; hosts Orca created itself are only stopped. */
 export function disallowDesktopBrowserBridgeHost(
   targetId: string,
   deps: DesktopBrowserBridgeHostControlDeps

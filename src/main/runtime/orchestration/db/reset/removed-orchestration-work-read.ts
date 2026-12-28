@@ -6,12 +6,12 @@ import {
   type RemovedWorkEntry,
   type ResetRemovedWork,
   type RunRemovedWork
-} from '../../../../../shared/orchestration/orchestration-removed-work'
+} from '#shared/orchestration/orchestration-removed-work'
 import { POTENTIALLY_LIVE_REMOTE_ATTACHMENT_STATES } from '../federation/remote-attachment-liveness'
-import { DURABLE_EXIT_PROOF } from '../../../../../shared/orchestration/fleet/orchestration-fleet-worker-projection'
+import { DURABLE_EXIT_PROOF } from '#shared/orchestration/fleet/orchestration-fleet-worker-projection'
 import { OrchestrationError } from '../../orchestration-error'
 import { exposeUtcTimestamp } from '../utc-timestamp'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const WORKER_KINDS = "('worker', 'remote_worker', 'federated_worker')"
 const sqlList = (values: readonly string[]): string =>
@@ -21,11 +21,11 @@ const field = (key: string): string => `json_extract(record, '$.${key}')`
 const whenValid = (predicate: string): string =>
   `CASE WHEN json_valid(record) THEN ${predicate} ELSE 0 END`
 
-// Held: OrcaVIP was still supervising the process when tracking stopped, not a verdict about now.
+// Held: Orca was still supervising the process when tracking stopped, not a verdict about now.
 const HELD_WORKER_ROW_SQL = whenValid(`(kind IN ('worker', 'remote_worker')
   AND ${field('state')} IN (${sqlList(POTENTIALLY_LIVE_REMOTE_ATTACHMENT_STATES)}))
   OR (kind = 'federated_worker' AND ${field('dispatchStatus')} IN ('pending', 'dispatched'))`)
-// A settled worker keeps its agent open in a terminal OrcaVIP still owns.
+// A settled worker keeps its agent open in a terminal Orca still owns.
 const HELD_TERMINAL_ROW_SQL = `kind = 'terminal' AND ${whenValid(
   `COALESCE(${field('ownershipState')}, '') NOT IN ('user_owned', 'released')`
 )}`

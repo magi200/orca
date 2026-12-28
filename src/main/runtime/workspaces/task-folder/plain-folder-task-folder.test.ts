@@ -13,7 +13,10 @@ import {
   materializePlainFolderTaskFolder,
   resolvePlainFolderMemberRelativePath
 } from './plain-folder-task-folder'
-import { maybeMaterializePlainFolderTaskFolder } from './plain-folder-task-folder-plan'
+import {
+  maybeMaterializePlainFolderTaskFolder,
+  resolvePlainFolderTaskRootPath
+} from './plain-folder-task-folder-plan'
 
 const tempDirs: string[] = []
 
@@ -66,7 +69,7 @@ function initGitRepo(repoPath: string): void {
     cwd: repoPath,
     stdio: 'ignore'
   })
-  execFileSync('git', ['config', 'user.name', 'OrcaVIP Test'], { cwd: repoPath, stdio: 'ignore' })
+  execFileSync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoPath, stdio: 'ignore' })
   execFileSync('git', ['commit', '--allow-empty', '-m', 'init'], { cwd: repoPath, stdio: 'ignore' })
 }
 
@@ -213,6 +216,42 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(parentCompose).toBe('version: "3.9"\n')
   })
 
+  it('shares a suffix when an unprefixed branch already exists in the second Git member', async () => {
+    const parent = await createTempDir('orca-plain-branches-')
+    const workspaceDir = await createTempDir('orca-plain-workspaces-')
+    const companions = ['api', 'web'].map((id) => ({
+      memberId: id,
+      displayName: id,
+      segment: id,
+      kind: 'git' as const,
+      sourcePath: path.join(parent, id)
+    }))
+    for (const { sourcePath } of companions) {
+      await fs.mkdir(sourcePath)
+      initGitRepo(sourcePath)
+    }
+    execFileSync('git', ['branch', 'billing'], { cwd: path.join(parent, 'web') })
+    const plan = await resolvePlainFolderTaskRootPath({
+      repo: {
+        id: 'parent',
+        path: parent,
+        displayName: 'parent',
+        badgeColor: '#000000',
+        addedAt: 0,
+        kind: 'folder'
+      },
+      companions,
+      settings: { workspaceDir, nestWorkspaces: false, branchPrefix: 'none' },
+      requestedName: 'billing',
+      fallbackId: 'abc123'
+    })
+    expect(Object.fromEntries(plan.memberBranchNames)).toEqual({
+      api: 'billing-2',
+      web: 'billing-2'
+    })
+    expect(await fs.readdir(workspaceDir)).toEqual(['billing-2'])
+  })
+
   it("suffixes every member past one member's remote-only branch, in each repo's prefix case", async () => {
     const parentRoot = await createTempDir('orca-plain-parent-prefix-')
     const workspaceDir = await createTempDir('orca-plain-task-prefix-')
@@ -297,9 +336,9 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(listBranches(webPath)).toEqual(['main', 'neil/old', 'neil/ui-tweaks-2'])
   })
 
-  it('preserves user files in .orcavip after the last checkout is removed', async () => {
+  it('preserves user files in .orca after the last checkout is removed', async () => {
     const taskFolderRoot = await createTempDir('orca-plain-notes-')
-    const notes = path.join(taskFolderRoot, '.orcavip', 'notes.md')
+    const notes = path.join(taskFolderRoot, '.orca', 'notes.md')
     await fs.mkdir(path.dirname(notes))
     await fs.writeFile(notes, 'draft')
     await cleanupCompanionMembersForWorktree({

@@ -1,5 +1,5 @@
 // Observe Antigravity's local Swarm metadata and subagent transcripts and emit child-session
-// updates into OrcaVIP's shared ACP child-session pipeline.
+// updates into Orca's shared ACP child-session pipeline.
 
 import type {
   AcpChildSessionObserver,
@@ -93,7 +93,8 @@ export function createAntigravityChildSessionObserver(
     roster,
     emit,
     isDisposed: () => disposed,
-    isPaused: () => paused
+    isPaused: () => paused,
+    isParentTurnOpen: input.isParentTurnOpen
   })
 
   const killWatch = createSubagentKillWatch(brainDir, providerSessionId, roster, () => {

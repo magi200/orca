@@ -1,5 +1,5 @@
 import type { ClientChannel } from 'ssh2'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { mayUserSshConfigClaimAlias } from '../config/ssh-config-alias-claim'
 import type { SshResolvedConfig } from '../config/ssh-g-config-resolution'
 import type { SshSignIn } from '../authentication/ssh-sign-in'
@@ -80,7 +80,7 @@ export class SystemSshSession {
     return this.orcaControlSocketPath() !== null
   }
 
-  /** The control socket of the login that commands reuse, through OrcaVIP's ControlMaster or the user's own. */
+  /** The control socket of the login that commands reuse, through Orca's ControlMaster or the user's own. */
   sharedLoginSocketPath(): string | null {
     // OpenSSH for Windows cannot share a login, whatever the user's config says.
     if (process.platform === 'win32') {
@@ -272,7 +272,7 @@ export class SystemSshSession {
     let interacted = false
     let extendProbeTimeout: (() => void) | null = null
     const askpassBridge = this.askpassBridge
-    // Without askpass (Windows), OpenSSH cannot tell OrcaVIP that it asked for a security key touch.
+    // Without askpass (Windows), OpenSSH cannot tell Orca that it asked for a security key touch.
     const mayHideTouch = !askpassBridge && this.sshPath !== null
     askpassBridge?.beginProbe({
       onInteractionStart: () => {

@@ -81,7 +81,7 @@ function formatBotAgent(target: NonNullable<Automation['bot']>): string {
   return `agent: ${[setup.agent, ...choices].join(' · ')} (own)`
 }
 
-// An event-only automation keeps a schedule no OrcaVIP reaches; show what starts it instead.
+// An event-only automation keeps a schedule no Orca reaches; show what starts it instead.
 function formatWhen(automation: Automation): string {
   const events = (automation.on ?? []).map(describeAutomationEventTrigger)
   if (automation.once) {
@@ -94,7 +94,7 @@ function formatWhen(automation: Automation): string {
   return events.length > 0 ? `${schedule}  also on ${events.length} event(s)` : schedule
 }
 
-// A wait: one run, then OrcaVIP deletes it.
+// A wait: one run, then Orca deletes it.
 function formatOnce(automation: Automation): string {
   const by = automation.once?.by
   if (by === undefined) {
@@ -105,7 +105,7 @@ function formatOnce(automation: Automation): string {
   // A reminder: no event, so only its time starts it.
   return (automation.on ?? []).length === 0
     ? `runs once at ${formatLocalTime(by, true)}`
-    : `runs once, on an event or at ${new Date(by).toISOString()}, whichever comes first`
+    : `runs once, on an event or at ${formatLocalTime(by, true)}, whichever comes first`
 }
 
 /** A bot automation that runs in a chosen chat, as --runs-in takes it, with that chat's saved title. */
@@ -203,7 +203,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       : []),
     ...projectLines,
     `workspaceMode: ${automation.workspaceMode}`,
-    // The saved choice only: what an unset choice does depends on the host's OrcaVIP version.
+    // The saved choice only: what an unset choice does depends on the host's Orca version.
     ...(automation.workspaceMode === 'new_per_run'
       ? [`setup: ${automation.setupDecision ?? 'not set'}`]
       : []),

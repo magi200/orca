@@ -1,6 +1,6 @@
-import { readGitCommandFailureStderr } from '../../../shared/git/commands/git-command-failure-text'
-import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
-import { WorktreeCreateExactNameTakenError } from '../../../shared/new-workspace/worktree-create-collision'
+import { readGitCommandFailureStderr } from '#shared/git/commands/git-command-failure-text'
+import { GitCommandTimeoutError } from '#shared/git/commands/git-command-timeout'
+import { WorktreeCreateExactNameTakenError } from '#shared/new-workspace/worktree-create-collision'
 import type { StrictBranchConflictKind } from '../../git/refs/resolution/repo-branch-conflict'
 import { getErrorCode } from '../../git/worktrees/worktree-operation-options'
 
@@ -21,7 +21,7 @@ export function exactNameBranchConflict(
 ): 'local' | 'remote' | null {
   if (kind === 'unknown') {
     throw new WorktreeCreateExactNameTakenError(
-      `OrcaVIP couldn't confirm branch "${branchName}" is free. Nothing was created.`
+      `Orca couldn't confirm branch "${branchName}" is free. Nothing was created.`
     )
   }
   return kind
@@ -59,7 +59,7 @@ export async function exactNameLateCollision(
     return error
   }
   return new WorktreeCreateExactNameTakenError(
-    `Branch "${args.branchName}" appeared before OrcaVIP could create it. Nothing was created.`
+    `Branch "${args.branchName}" appeared before Orca could create it. Nothing was created.`
   )
 }
 

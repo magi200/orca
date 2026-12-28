@@ -1,12 +1,12 @@
-import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
+import { FISH_CWD_REPORT_BLOCK } from '#shared/shell/fish-cwd-report'
 /** Use vendor_conf.d to restore XDG_DATA_DIRS and defer agent hooks until after user config. */
-import { getFishCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
-import { getFishClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
-import { MANAGED_DATA_ACCOUNT_FISH_RESTORE } from '../../../shared/shell/launch/agents/managed-data-account-shell'
-import { ORCA_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
+import { getFishCodexShellLaunchPreflight } from '#shared/shell/launch/agents/codex-shell-function'
+import { getFishClaudeShellFunction } from '#shared/shell/launch/agents/claude-shell-function'
+import { MANAGED_DATA_ACCOUNT_FISH_RESTORE } from '#shared/shell/launch/agents/managed-data-account-shell'
+import { ORCA_CLI_FISH_PATH_RESTORE } from '#shared/shell/launch/orca-cli-shell-path'
 import type { ShellWrapperFile } from './shell-wrapper-file-writer'
 
-/** Exactly what OrcaVIP prepended, so the snippet can remove that and nothing else. */
+/** Exactly what Orca prepended, so the snippet can remove that and nothing else. */
 export const FISH_XDG_DATA_DIRS_PREFIX_ENV = 'ORCA_FISH_XDG_DATA_DIRS_PREFIX'
 
 // XDG defaults also apply when fish 4.7+ sees an unset or empty XDG_DATA_DIRS.
@@ -55,7 +55,7 @@ function indentBlock(text: string, prefix: string): string {
 // Scope temporary variables to the function; only the restored env and hooks should survive.
 // Wait for fish_prompt so user-defined functions and PATH changes take precedence.
 export function getFishVendorConfSnippet(): string {
-  return `# OrcaVIP-generated. Loaded only because OrcaVIP put this directory on
+  return `# Orca-generated. Loaded only because Orca put this directory on
 # XDG_DATA_DIRS for one fish launch; the first thing it does is take it off.
 function __orca_fish_xdg_handoff
     set -q ${FISH_XDG_DATA_DIRS_PREFIX_ENV}; or return 0

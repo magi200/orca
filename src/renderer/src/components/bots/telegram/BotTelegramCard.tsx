@@ -123,8 +123,18 @@ export function BotTelegramCard({
     { handle: face.handle, ...HOW_TO_ASK_ESCAPED }
   )
 
+  // Setting up again replaces every agent's saved credentials, so only the owner may.
+  const unreadable = face.kind === 'credentials-unreadable'
   const lead =
-    face.kind === 'credentials-unreadable' ? (
+    unreadable && bot.shareViewer ? (
+      <BotConnectorNotice>
+        {t(
+          'bots.connector.credentialsUnreadableOwner',
+          'Couldn’t read the saved credentials on {{host}}. The owner has to set it up again on that computer.',
+          { host: hostLabel }
+        )}
+      </BotConnectorNotice>
+    ) : unreadable ? (
       <BotConnectorNotice
         actionLabel={t('bots.telegram.card.setUpAgain', 'Set up again')}
         disabled={busy}
@@ -132,7 +142,7 @@ export function BotTelegramCard({
       >
         {t(
           'bots.telegram.card.credentialsUnreadableDetail',
-          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of OrcaVIP. Setting it up again replaces saved Telegram bots for all agents here.',
+          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved Telegram bots for all agents here.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>
@@ -140,7 +150,7 @@ export function BotTelegramCard({
       <BotConnectorNotice>
         {t(
           'bots.telegram.card.hostStartFailedDetail',
-          'Couldn’t start Telegram on {{host}}. Check file permissions or restart OrcaVIP.',
+          'Couldn’t start Telegram on {{host}}. Check file permissions or restart Orca.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>

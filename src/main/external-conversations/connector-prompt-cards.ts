@@ -1,5 +1,5 @@
 // Buttoned prompt cards of desktop connectors (Feishu/Lark, Telegram): one card per prompt, closed
-// when the prompt is answered in OrcaVIP, superseded, or its turn ends. The card is recorded before it
+// when the prompt is answered in Orca, superseded, or its turn ends. The card is recorded before it
 // is posted, so one whose prompt settles mid-post is closed as soon as the post returns.
 import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
 import { isAsyncQuestionPrompt } from './external-conversation-chat-prompts'
@@ -21,6 +21,7 @@ export type PromptCardOps<C> = {
 type Slot<C> = {
   externalId: string
   promptId: string
+  takesWords: boolean
   survivesTurnEnd: boolean
   /** Null while posting, or when the post left no card to close (a note, a text fallback). */
   card: C | null
@@ -90,6 +91,7 @@ export class ConnectorPromptCards<C> {
     const slot: Slot<C> = {
       externalId,
       promptId,
+      takesWords: event.prompt.kind === 'unsupported' && event.prompt.byReply === true,
       survivesTurnEnd: isAsyncQuestionPrompt(event.prompt),
       card: null,
       retired: null
@@ -122,6 +124,16 @@ export class ConnectorPromptCards<C> {
   find(key: string): C | undefined {
     for (const slot of this.slots.values()) {
       if (slot.card && this.cardKey(slot.card) === key) {
+        return slot.card
+      }
+    }
+    return undefined
+  }
+
+  /** The question a conversation shows that a typed message answers. */
+  awaitingWords(externalId: string): C | undefined {
+    for (const slot of this.slots.values()) {
+      if (slot.externalId === externalId && slot.takesWords && slot.card) {
         return slot.card
       }
     }

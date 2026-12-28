@@ -1,5 +1,4 @@
 import type {
-  BrowserIdentityModeSetResult,
   BrowserIdentityModeStatus,
   BrowserUserAgentMode
 } from '../../shared/browser/identity/browser-user-agent-mode'
@@ -11,7 +10,7 @@ import {
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
-import { printResult } from '../output/command-result-output'
+import { printBrowserResult } from './browser-result-output'
 import { withClientHostedPagesNote } from './browser-format'
 import { RuntimeClientError } from '../runtime/connection/types'
 
@@ -21,16 +20,16 @@ async function assertBrowserIdentitySupported({ client }: HandlerContext): Promi
   if (capabilities.includes(BROWSER_IDENTITY_RUNTIME_CAPABILITY)) {
     return
   }
-  // Only a host's OrcaVIP server serves the desktop bridge, and it has no identity setting of its own.
+  // Only a host's Orca server serves the desktop bridge, and it has no identity setting of its own.
   if (capabilities.includes(DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      "Browser identity is a setting of the OrcaVIP desktop app, and this host's OrcaVIP server has none. Change it on your desktop in Settings › Browser."
+      "Browser identity is a setting of the Orca desktop app, and this host's Orca server has none. Change it on your desktop in Settings › Browser."
     )
   }
   throw new RuntimeClientError(
     'incompatible_runtime',
-    'The running OrcaVIP runtime does not support browser identity management. Update or restart OrcaVIP and try again.'
+    'The running Orca runtime does not support browser identity management. Update or restart Orca and try again.'
   )
 }
 
@@ -53,8 +52,8 @@ function formatStatus(status: BrowserIdentityModeStatus): string {
 export const BROWSER_IDENTITY_HANDLERS: Record<string, CommandHandler> = {
   'browser identity get': async (context) => {
     await assertBrowserIdentitySupported(context)
-    const result = await context.client.call<BrowserIdentityModeStatus>('browser.identity.get')
-    printResult(result, context.json, (status) =>
+    const result = await context.client.call('browser.identity.get')
+    printBrowserResult(result, context.json, (status) =>
       withClientHostedPagesNote(formatStatus(status), status)
     )
   },
@@ -63,16 +62,16 @@ export const BROWSER_IDENTITY_HANDLERS: Record<string, CommandHandler> = {
     // Opt-in only: without it the host refuses to overwrite corrupt or newer-version data.
     const reset = context.flags.get('reset') === true
     await assertBrowserIdentitySupported(context)
-    const result = await context.client.call<BrowserIdentityModeSetResult>('browser.identity.set', {
+    const result = await context.client.call('browser.identity.set', {
       mode,
       ...(reset ? { reset: true } : {})
     })
     if (!result.result.ok) {
       throw new RuntimeClientError(result.result.error.code, result.result.error.message)
     }
-    // A remote host's mode applies when that host's OrcaVIP restarts, not this machine's.
-    const restart = context.client.isRemote ? 'restart OrcaVIP on that host' : 'restart OrcaVIP'
-    printResult(result, context.json, (value) =>
+    // A remote host's mode applies when that host's Orca restarts, not this machine's.
+    const restart = context.client.isRemote ? 'restart Orca on that host' : 'restart Orca'
+    printBrowserResult(result, context.json, (value) =>
       withClientHostedPagesNote(
         value.identity.restartRequired
           ? `Browser identity set to ${value.identity.configuredMode}; ${restart} to apply it.`

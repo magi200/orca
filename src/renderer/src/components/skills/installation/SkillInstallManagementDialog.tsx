@@ -11,7 +11,10 @@ import type { SkillCloudPackageDetails } from '../../../../../shared/skills/shar
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import { skillInstallManagementCopy } from './skill-install-management-copy'
 import { useSkillInstallProgress } from './skill-install-progress-state'
-import { summarizeManagedSkillRemoval } from './skill-managed-removal-summary'
+import {
+  managedRemovalKeptForHost,
+  summarizeManagedSkillRemoval
+} from './skill-managed-removal-summary'
 import {
   groupManagedSkillInstalls,
   type SkillManagedInstallGroup
@@ -84,7 +87,7 @@ export function SkillInstallManagementDialog({
       setError(
         translate(
           'auto.components.skills.install.inspectManagedFailed',
-          'OrcaVIP could not inspect managed installs on this machine.'
+          'Orca could not inspect managed installs on this machine.'
         )
       )
     } finally {
@@ -118,7 +121,7 @@ export function SkillInstallManagementDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectForVersionHistory',
-                'Reconnect your OrcaVIP account to load version history.'
+                'Reconnect your Orca account to load version history.'
               )
             : operation.message
         )
@@ -202,7 +205,7 @@ export function SkillInstallManagementDialog({
             operation.status === 'reconnect-required'
               ? t(
                   'auto.components.skills.install.reconnectBeforeVersionChange',
-                  'Reconnect your OrcaVIP account before changing versions.'
+                  'Reconnect your Orca account before changing versions.'
                 )
               : operation.message
           )
@@ -231,7 +234,7 @@ export function SkillInstallManagementDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectBeforeVersionChange',
-                'Reconnect your OrcaVIP account before changing versions.'
+                'Reconnect your Orca account before changing versions.'
               )
             : operation.message
         )
@@ -249,7 +252,7 @@ export function SkillInstallManagementDialog({
       setError(
         t(
           'auto.components.skills.install.versionVerificationFailed',
-          'OrcaVIP could not verify the requested version.'
+          'Orca could not verify the requested version.'
         )
       )
     } finally {
@@ -310,13 +313,17 @@ export function SkillInstallManagementDialog({
       if (summary.removed > 0) {
         notifyInstalledAgentSkillsChanged()
       }
-      if (summary.complete) {
+      const kept = operations.find((operation) => operation.status === 'kept-for-host')
+      if (summary.complete || kept) {
         await load()
+      }
+      if (kept?.status === 'kept-for-host') {
+        setError(managedRemovalKeptForHost(kept, t))
       }
     } catch (cause) {
       console.warn('[skills] managed removal failed:', cause)
       setError(
-        t('auto.components.skills.install.removeFailed', 'OrcaVIP could not safely remove this skill.')
+        t('auto.components.skills.install.removeFailed', 'Orca could not safely remove this skill.')
       )
     } finally {
       setBusy(false)

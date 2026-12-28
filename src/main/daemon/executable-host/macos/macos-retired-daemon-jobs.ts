@@ -4,8 +4,8 @@ import { runProcess, spawnProcess } from '@orca/process-host'
 import {
   mapWithConcurrency,
   mapWithConcurrencyUntilFailure
-} from '../../../../shared/concurrency/map-with-concurrency'
-import { SearchSubprocessLineAccumulator } from '../../../../shared/process-streams/search-subprocess-lines'
+} from '#shared/concurrency/map-with-concurrency'
+import { SearchSubprocessLineAccumulator } from '#shared/process-streams/search-subprocess-lines'
 import { resolveDaemonUnixSocketPath } from '../../endpoint/publication/daemon-socket-endpoint-path'
 import {
   getDaemonPidPath,
@@ -35,7 +35,7 @@ export type RetiredMacDaemonJob = {
 // Only the current profile's rows should count against runProcess's capture limit.
 function profileJobRows(stdout: Readable, prefix: string): Readable {
   const matches = new PassThrough()
-  // A PID, status and exact OrcaVIP label fit in a fraction of this, even with a role suffix.
+  // A PID, status and exact Orca label fit in a fraction of this, even with a role suffix.
   const lines = new SearchSubprocessLineAccumulator(4096, 'discard')
   const keep = (line: string): void => {
     if (line.trimStart().split(/\s+/, 3)[2]?.startsWith(prefix)) {

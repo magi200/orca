@@ -1,5 +1,5 @@
 import { BrowserError } from '../../../browser/browser-error'
-import { BROWSER_COOKIE_AGENT_APPROVAL_RUNTIME_CAPABILITY } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
+import { BROWSER_COOKIE_AGENT_APPROVAL_RUNTIME_CAPABILITY } from '#shared/browser/runtime/browser-runtime-capabilities'
 import type {
   ElectronSidecarPage,
   ElectronSidecarTabRegistry
@@ -25,7 +25,7 @@ export function prepareSidecarAgentCookieApproval(args: {
   if (!capabilities.includes(BROWSER_COOKIE_AGENT_APPROVAL_RUNTIME_CAPABILITY)) {
     throw new BrowserError(
       'browser_unsupported',
-      'Update OrcaVIP on this server to approve agent cookie imports.'
+      'Update Orca on this server to approve agent cookie imports.'
     )
   }
   const targetPage =

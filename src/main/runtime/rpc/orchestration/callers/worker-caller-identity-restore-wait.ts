@@ -1,7 +1,7 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { RpcRequest } from '../../core'
 import type { OrchestrationCallerField } from '../../methods/orchestration/access/orchestration-method-access'
-import { isDispatchMutationMessageType } from '../../../../../shared/rpc-contract/orchestration/orchestration-params'
+import { isDispatchMutationMessageType } from '#shared/rpc-contract/orchestration/orchestration-params'
 
 // The calls a worker makes as itself, each fenced on its terminal's pane and process.
 const WORKER_REPORT_METHODS: ReadonlySet<string> = new Set([
@@ -11,7 +11,7 @@ const WORKER_REPORT_METHODS: ReadonlySet<string> = new Set([
 ])
 
 /**
- * While OrcaVIP restarts, a worker's terminal reads as an unknown pane and process until the startup
+ * While Orca restarts, a worker's terminal reads as an unknown pane and process until the startup
  * restore rebinds it; wait for that before the handler runs the unchanged identity check. Null when
  * nothing needs to wait, so ordinary admission stays synchronous.
  */

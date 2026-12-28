@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { KEYBINDING_DEFINITIONS } from '../../../../shared/keybindings/definitions'
-import { keybindingMatchesAction } from '../../../../shared/keybindings/matching'
-import { isFloatingWorkspaceKeybindingActionId } from '../../../../shared/settings/floating-workspace-cohort'
+import { KEYBINDING_DEFINITIONS } from '#shared/keybindings/definitions'
+import { keybindingMatchesAction } from '#shared/keybindings/matching'
+import { isFloatingWorkspaceKeybindingActionId } from '#shared/settings/floating-workspace-cohort'
 import { isAgentInjectingInput } from '../../cdp/input/agent-input-injection'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 import {
@@ -50,7 +50,7 @@ function findCommand(
   return null
 }
 
-/** Shortcut keys typed into a tab or popout in an extension session; OrcaVIP's shortcuts win. */
+/** Shortcut keys typed into a tab or popout in an extension session; Orca's shortcuts win. */
 export function observeBrowserExtensionCommands(contents: Electron.WebContents): void {
   contents.on('before-input-event', (event, input) => {
     if (

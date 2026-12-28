@@ -77,7 +77,7 @@ export type StructuredAgentSessionCommandRun = {
   running: AgentJournalTurnItem
   /** Only agents declaring `compactInstructions` receive this. */
   instructions?: string
-  /** OrcaVIP compacts an idle chat on its own. */
+  /** Orca compacts an idle chat on its own. */
   idle?: true
 }
 
@@ -91,7 +91,7 @@ export type StructuredAgentSessionEndedEvent = {
   /** Absent means provider exit without extra detail; host faults retain their own classification. */
   failure?: SubmissionRejectionFact
   cause: 'unexpected-exit' | 'requested-close'
-  /** An unexpected exit OrcaVIP caused by stopping the agent after its own failure; log only. */
+  /** An unexpected exit Orca caused by stopping the agent after its own failure; log only. */
   closedByOrca?: true
   deathEvidenceKind?: 'kill-delivered'
   /** Relay connection dropped before exit was observed; exit was not proven from the agent itself. */
@@ -242,6 +242,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   }): Promise<{ ok: true } | { ok: false; rejected: string; goalsDisabled?: true }>
   /** Derive unanswered retained work from the live child; false without one. */
   holdsDispatch?(sessionId: string): boolean
+  /** Settles once a usage limit's missing reset for `turnItemId` was read or given up on. */
+  usageLimitResetRead?(sessionId: string, turnItemId: string): Promise<void> | undefined
   /** Fresh answer before an idle stop: provider-declared work keeps the child; undefined has none to ask. */
   confirmIdle?(sessionId: string): Promise<AgentSessionIdleConfirmation> | undefined
   /** Settle provider child work whose process exited or idle hold elapsed; true when new evidence was queued. */
@@ -303,7 +305,7 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
     response: AgentSessionPromptResponse
     fence: number
     commit: () => Promise<void>
-    /** Called once OrcaVIP handed a reply to the agent's input, with the items whose answers it
+    /** Called once Orca handed a reply to the agent's input, with the items whose answers it
      *  carried; a write that fails after that is not seen here. */
     handedOff?: (itemIds: readonly string[]) => void
   }): Promise<void>

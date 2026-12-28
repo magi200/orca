@@ -273,7 +273,7 @@ export function whoCanAskConnectors({
     }
   }
   const connectors = Object.values(lists).flat()
-  // Someone no list shows (their workspace or org left outside OrcaVIP) can still be removed.
+  // Someone no list shows (their workspace or org left outside Orca) can still be removed.
   const shown = new Set(connectors.flatMap((connector) => connector.listed))
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `lists` is a Record of exactly these keys.
   for (const kind of Object.keys(lists) as BotAccessConnector[]) {

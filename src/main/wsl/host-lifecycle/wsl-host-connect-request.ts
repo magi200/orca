@@ -1,8 +1,8 @@
-import { readOrcadUpdateConsent } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { readOrcadUpdateConsent } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type {
   WslHostConnectIntent,
   WslHostPastLiveTerminals
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 
 export type WslHostConnectRequest = {
   intent?: WslHostConnectIntent
@@ -11,7 +11,7 @@ export type WslHostConnectRequest = {
   withdrawPendingRemoval?: boolean
   /** Move to a replaced distro's host: connects a running distro only; never boots one (main-process callers). */
   noBoot?: boolean
-  /** OrcaVIP's own automatic step, not the user's act: never launches past a held lasting refusal. */
+  /** Orca's own automatic step, not the user's act: never launches past a held lasting refusal. */
   background?: boolean
   /**
    * The user's own click (the host row's Connect, Move to host): only it may pair with the server

@@ -65,9 +65,9 @@ async function buildPlan(
   partition: string,
   includeChanged: boolean,
   record: CookieImportRecord,
-  generation: number
+  generation: number,
+  recordedSites: string[]
 ) {
-  const recordedSites = Object.keys(record.sites)
   const before = await readJarSiteFingerprints(partition, new Set(recordedSites))
   const now = Date.now()
   const changed = recordedSites.filter((s) =>
@@ -130,11 +130,11 @@ export async function recordBrowserCookieImport(
   })
 }
 
-/** Plans which recorded sites to refresh and which changed in OrcaVIP and should be kept. */
+/** Plans which recorded sites to refresh and which changed in Orca and should be kept. */
 export async function prepareCookieRefresh(
   browser: DetectedBrowser,
   partition: string,
-  includeChanged: boolean
+  { includeChanged, approval }: NonNullable<CookieImportOptions['refresh']>
 ): Promise<CookieRefreshPlan | { result: BrowserCookieImportResult }> {
   const generation = readCookieImportPartitionGeneration(partition)
   const record = await readCookieImportRecord(partition)
@@ -146,7 +146,20 @@ export async function prepareCookieRefresh(
   ) {
     return { result: browserCookieImportFailure('noRefreshSource') }
   }
-  return buildPlan(browser, partition, includeChanged, record, generation)
+  const sites = Object.keys(record.sites)
+  if (
+    approval &&
+    (approval.partition !== partition ||
+      approval.generation !== generation ||
+      approval.browserFamily !== source.browserFamily ||
+      approval.profileDirectory !== source.profileDirectory ||
+      sites.length === 0 ||
+      sites.length !== approval.sites.length ||
+      approval.sites.some((site) => !Object.hasOwn(record.sites, site)))
+  ) {
+    return { result: browserCookieImportFailure('notAuthorized') }
+  }
+  return buildPlan(browser, partition, includeChanged, record, generation, sites)
 }
 
 /** Finalizes a refresh: classifies refreshed vs up-to-date sites and updates the import record. */
@@ -155,7 +168,7 @@ export async function finishCookieRefresh(
   plan: CookieRefreshPlan,
   imported: BrowserCookieImportResult | null
 ): Promise<BrowserCookieImportResult> {
-  // A source that signed out or expired leaves OrcaVIP's jar alone rather than failing Refresh.
+  // A source that signed out or expired leaves Orca's jar alone rather than failing Refresh.
   if (
     imported &&
     !imported.ok &&

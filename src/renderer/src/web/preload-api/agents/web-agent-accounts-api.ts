@@ -40,7 +40,7 @@ export function createZcodePlanCredentialsApi(): PreloadApi['zcodePlanCredential
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'GLM Coding Plan keys can only be changed in the desktop app on the computer running OrcaVIP.'
+        'GLM Coding Plan keys can only be changed in the desktop app on the computer running Orca.'
       )
     )
   return {
@@ -60,7 +60,7 @@ export function createDeepSeekCredentialsApi(): PreloadApi['deepseekCredentials'
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'DeepSeek API keys can only be changed in the desktop app on the computer running OrcaVIP.'
+        'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
       )
     )
   return {
@@ -83,7 +83,7 @@ export function createCursorAccountsApi(): NonNullable<Partial<PreloadApi>['curs
         tokenFresh: false,
         error: translate(
           'auto.components.web.preloadApi.cursorAccounts.hostOnly',
-          'Cursor sign-in details are only readable on the computer running OrcaVIP.'
+          'Cursor sign-in details are only readable on the computer running Orca.'
         )
       })
   }
@@ -102,7 +102,7 @@ export function createCopilotAccountsApi(): NonNullable<Partial<PreloadApi>['cop
         mismatchLogin: null,
         error: translate(
           'auto.components.web.preloadApi.copilotAccounts.hostOnly',
-          'Copilot CLI sign-in details are only readable on the computer running OrcaVIP.'
+          'Copilot CLI sign-in details are only readable on the computer running Orca.'
         )
       })
   }
@@ -139,7 +139,7 @@ function rejectHostOnlySignIn(): Promise<never> {
     new Error(
       translate(
         'auto.components.web.preloadApi.accounts.signInHostOnly',
-        'Adding or re-signing an account is only available in the desktop app on the computer running OrcaVIP.'
+        'Adding or re-signing an account is only available in the desktop app on the computer running Orca.'
       )
     )
   )
@@ -154,11 +154,7 @@ export function createClaudeAccountsApi(): PreloadApi['claudeAccounts'] {
     reauthenticate: rejectHostOnlySignIn,
     waitForSignInLink: () => Promise.resolve(null),
     remove: ({ accountId }) =>
-      callRuntimeResult<ClaudeRateLimitAccountsState>(
-        'accounts.removeClaude',
-        { accountId },
-        ACCOUNT_MUTATION_TIMEOUT_MS
-      ),
+      callRuntimeResult('accounts.removeClaude', { accountId }, ACCOUNT_MUTATION_TIMEOUT_MS),
     rename: ({ accountId, displayName }) =>
       callRuntimeResult<ClaudeRateLimitAccountsState>(
         'accounts.renameClaude',
@@ -179,7 +175,7 @@ export function createClaudeAccountsApi(): PreloadApi['claudeAccounts'] {
           )
         )
       }
-      return callRuntimeResult<ClaudeRateLimitAccountsState>(
+      return callRuntimeResult(
         'accounts.selectClaude',
         // This window's switcher moves running sessions itself; the host window must not too.
         { accountId, movesRunningSessions: true },
@@ -199,11 +195,7 @@ export function createCodexAccountsApi(): PreloadApi['codexAccounts'] {
     onPendingLoginUrlChanged: () => () => {},
     reauthenticate: rejectHostOnlySignIn,
     remove: ({ accountId }) =>
-      callRuntimeResult<CodexRateLimitAccountsState>(
-        'accounts.removeCodex',
-        { accountId },
-        ACCOUNT_MUTATION_TIMEOUT_MS
-      ),
+      callRuntimeResult('accounts.removeCodex', { accountId }, ACCOUNT_MUTATION_TIMEOUT_MS),
     rename: ({ accountId, displayName }) =>
       callRuntimeResult<CodexRateLimitAccountsState>(
         'accounts.renameCodex',
@@ -215,16 +207,12 @@ export function createCodexAccountsApi(): PreloadApi['codexAccounts'] {
     // Why: a WSL lane needs the targeted RPC, or a null selection would clear the host lane.
     select: ({ accountId, runtime, wslDistro }) =>
       runtime === 'wsl'
-        ? callRuntimeResult<CodexRateLimitAccountsState>(
+        ? callRuntimeResult(
             'accounts.selectCodexForTarget',
             { accountId, target: { runtime: 'wsl', wslDistro: wslDistro ?? null } },
             ACCOUNT_MUTATION_TIMEOUT_MS
           )
-        : callRuntimeResult<CodexRateLimitAccountsState>(
-            'accounts.selectCodex',
-            { accountId },
-            ACCOUNT_MUTATION_TIMEOUT_MS
-          ),
+        : callRuntimeResult('accounts.selectCodex', { accountId }, ACCOUNT_MUTATION_TIMEOUT_MS),
     // PTY host owns launch-account records; return no stale panes instead of rejecting the sweep.
     listStalePanes: () => Promise.resolve([]),
     // No web-owned lane records; empty results let every pane use derivation.

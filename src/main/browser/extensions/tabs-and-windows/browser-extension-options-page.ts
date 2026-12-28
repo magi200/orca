@@ -1,4 +1,4 @@
-import { getChromeExtensionOrigin } from '../../../../shared/browser/extensions/browser-extension-url'
+import { getChromeExtensionOrigin } from '#shared/browser/extensions/browser-extension-url'
 import { BrowserExtensionApiError } from '../api-runtime/browser-extension-namespace-registry'
 import { openBrowserExtensionTab } from './browser-extension-tab-open'
 import type { BrowserExtensionTabPlacement } from './browser-extension-agent-caller'
@@ -10,7 +10,7 @@ function optionsPagePath(extension: Electron.Extension): string | null {
   return typeof page === 'string' && page.length > 0 ? page : null
 }
 
-/** Opens the extension's options page as an OrcaVIP tab in the given browser profile. */
+/** Opens the extension's options page as an Orca tab in the given browser profile. */
 export async function openBrowserExtensionOptionsPage(
   browserProfileId: string,
   extension: Electron.Extension,

@@ -8,9 +8,9 @@
 import {
   findWslHostDeployment,
   setWslHostDistroId
-} from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
-import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
-import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
+} from '#shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
 import {
   OrcadManagedIdentityError,
   OrcadManagedPairingRejectedError
@@ -83,7 +83,7 @@ export async function connectReplacedWslDistro(
       error instanceof WslHostAccountChangedError || error instanceof OrcadManagedIdentityError
     const found =
       mismatch && !record.linuxUser ? await findPairedWslAccount(userDataPath, record) : null
-    // As an Add would: a server another OrcaVIP reaches over SSH is never taken over as a WSL host.
+    // As an Add would: a server another Orca reaches over SSH is never taken over as a WSL host.
     const sharing = found
       ? null
       : await wslHostSshManagedRefusal(record.distro, userDataPath, (distro) =>
@@ -104,7 +104,7 @@ export async function connectReplacedWslDistro(
   const saved = await findWslHostDeployment(userDataPath, environmentId)
   if (!key || saved?.pairingPublicKeyB64 !== key) {
     throw new Error(
-      `OrcaVIP connected to ${record.distro} but couldn't save its pairing, so nothing was changed. ` +
+      `Orca connected to ${record.distro} but couldn't save its pairing, so nothing was changed. ` +
         'Try again.'
     )
   }

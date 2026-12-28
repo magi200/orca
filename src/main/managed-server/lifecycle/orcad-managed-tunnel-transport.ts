@@ -18,6 +18,7 @@ import {
 } from '../../ssh/port-forwarding/ssh-tcp-forwarding-probe'
 import { Ssh2PortForwardProvider } from '../../ssh/port-forwarding/ssh2-port-forward-provider'
 import {
+  silentSystemSshForwardBuildArgsOptions,
   SystemSshPortForwardProvider,
   systemSshForwardBuildArgsOptions
 } from '../../ssh/port-forwarding/system-ssh-port-forward-provider'
@@ -25,7 +26,7 @@ import { buildSystemSshPortForwardArgs } from '../../ssh/system-transport/forwar
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
 import { cancelMuxedLocalForward } from '../../ssh/system-transport/forwarding/system-ssh-muxed-forward-cancel'
 import type { SystemSshBuildArgsOptions } from '../../ssh/system-transport/system-ssh-args'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type OrcadManagedTunnelTransportDependencies = {
   forwards: SshPortForwardProvider[]
@@ -43,18 +44,9 @@ type OrcadManagedTunnelTransportDependencies = {
 
 /** The forward must not ask for a second login when the bridge can reuse the command login. Without a shared login the bridge would ask once per socket, so the forward may ask. */
 function managedTunnelForwardOptions(conn: SshConnection): SystemSshBuildArgsOptions {
-  const options = systemSshForwardBuildArgsOptions(conn)
-  if (conn.sharedLoginSocketPath() === null) {
-    return options
-  }
-  return {
-    ...options,
-    nonInteractive: true,
-    // `sshPath` marks a host with an `-sk` identity; any other host's ssh may predate the option.
-    skipSecurityKeys: options.sshPath !== undefined,
-    // A jump host's ssh inherits this but not BatchMode. An empty askpass asks nowhere; `never` would ask on a terminal.
-    env: { SSH_ASKPASS: '', SSH_ASKPASS_REQUIRE: 'force' }
-  }
+  return conn.sharedLoginSocketPath() === null
+    ? systemSshForwardBuildArgsOptions(conn)
+    : silentSystemSshForwardBuildArgsOptions(conn)
 }
 
 type ForwardFailure = { failure: string; loginFailed: boolean }
@@ -105,7 +97,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       rememberOrcadTunnelTransport(options.connectionId, 'tcp_forward')
       return outcome
     }
-    console.warn(`[ssh] Managed OrcaVIP server tunnel takes the stdio bridge: ${outcome.failure}`)
+    console.warn(`[ssh] Managed Orca server tunnel takes the stdio bridge: ${outcome.failure}`)
     try {
       return await this.startBridge(conn, options, generation, outcome.failure)
     } catch (error) {
@@ -137,7 +129,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       SSH_CREDENTIAL_TIMEOUT_MS
     )
     if ('failure' in outcome) {
-      console.warn(`[ssh] Managed OrcaVIP server tunnel could not log in: ${outcome.failure}`)
+      console.warn(`[ssh] Managed Orca server tunnel could not log in: ${outcome.failure}`)
       throw bridgeError
     }
     // A rebuild tries the silent login first: the answer may have reached an SSH agent.
@@ -205,7 +197,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
     this.bridgedGenerations.set(conn, generation)
     if (!this.dependencies.stdio.canHandle(conn)) {
       throw new Error(
-        `The tunnel to this host’s OrcaVIP server has no route: ${forwardFailure}, and there is no stdio bridge.`
+        `The tunnel to this host’s Orca server has no route: ${forwardFailure}, and there is no stdio bridge.`
       )
     }
     // Closed/orphaned ssh -L processes may still hold the persisted port.
@@ -225,7 +217,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
   }
 }
 
-/** Cancel only OrcaVIP's persisted forward spec, preserving the user's ControlMaster and other forwards. */
+/** Cancel only Orca's persisted forward spec, preserving the user's ControlMaster and other forwards. */
 export function reserveManagedTunnelLocalPort(
   conn: SshConnection,
   options: PortForwardStartOptions

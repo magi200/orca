@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { AgentJournalConnectorDelivery } from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
-import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalConnectorDelivery } from '#shared/agent-session/journal/agent-journal-bot-message-fields'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { retryAskerOf } from './external-conversation-turn-ends'
 
 const conversation = { source: 'slack', externalId: 'slack:T1:C1:1.2' }
@@ -19,7 +19,7 @@ const place = { kind: 'channel', id: 'C1' } as const
 const asker = { source: 'slack', userId: 'U1', role: 'member', place } as const
 
 // A retry runs only for a turn one request opened and no other joined; it never carries that person's
-// name, so OrcaVIP's own ask isn't shown as theirs.
+// name, so Orca's own ask isn't shown as theirs.
 describe('retryAskerOf', () => {
   it('retries, naming no one, only when the opener carried every request', () => {
     const opener = message({ connectorDelivery: stamp('d1'), asker, origin: 'connector' })

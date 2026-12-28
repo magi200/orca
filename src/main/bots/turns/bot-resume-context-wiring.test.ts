@@ -1,4 +1,8 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
+import {
+  BOT_WORK_CHOICE_DEFAULTS,
+  type BotWorkChoices
+} from '#shared/bots/settings/bot-work-choices'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -6,9 +10,9 @@ import { afterEach, expect, it } from 'vitest'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalMessageItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentSessionMessagePayload } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentSessionMessagePayload } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { claudeCompactionRow } from '../../claude/structured/journal/claude-journal-compactions'
 import {
   HOST_TEST_LOCATION,
@@ -38,7 +42,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -70,7 +74,9 @@ async function setupWiredBotChat(options?: {
     folderWorkspaceId: string
     chatSessionId: string
     firstRun?: true
+    choices: BotWorkChoices
   } = {
+    choices: BOT_WORK_CHOICE_DEFAULTS,
     id: BOT_ID,
     name: 'Pip',
     agent: 'claude',

@@ -1,5 +1,5 @@
 import { setTimeout } from 'node:timers/promises'
-import type { RuntimeUploadFileStreamRequest } from '../../../shared/file-import/runtime-upload-staging-contract'
+import type { RuntimeUploadFileStreamRequest } from '#shared/file-import/runtime-upload-staging-contract'
 import { callRuntimeUploadFileMutation } from './runtime-upload-file-mutation'
 
 const RUNTIME_UPLOAD_SWEEP_ATTEMPTS = 2
@@ -29,7 +29,7 @@ export async function sweepAbandonedRuntimeUploadTempPath(
         timeoutMs: 15_000,
         expectedEnvironmentPairingRevision: args.expectedEnvironmentPairingRevision,
         expectedEnvironmentRuntimeId: args.expectedEnvironmentRuntimeId,
-        // Nobody asked for this cleanup: it must never wake a host OrcaVIP stopped idle.
+        // Nobody asked for this cleanup: it must never wake a host Orca stopped idle.
         background: true
       })
     } catch {

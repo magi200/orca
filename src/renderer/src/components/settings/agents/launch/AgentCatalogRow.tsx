@@ -346,6 +346,7 @@ export function AgentCatalogRow({
                     defaultArgs={defaultArgs}
                     argsOverride={argsOverride}
                     onSaveArgs={onSaveArgs}
+                    savesBeforeWindowClose
                     undoField={`${agentId}:arguments`}
                     choiceChips={
                       permissionChoice?.flag && !permissionChoice.argsSetPermission
@@ -367,7 +368,7 @@ export function AgentCatalogRow({
                       permissionChoice?.argsSetPermission
                         ? t(
                             'settings.agents.permissionArgsTerminalOnly',
-                            'These arguments may set {{agent}} permissions, so OrcaVIP adds no CLI flag. Chats use Permissions above.',
+                            'These arguments may set {{agent}} permissions, so Orca adds no CLI flag. Chats use Permissions above.',
                             { agent: label }
                           )
                         : undefined

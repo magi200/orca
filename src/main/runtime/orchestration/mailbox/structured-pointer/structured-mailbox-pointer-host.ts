@@ -96,7 +96,7 @@ export async function readStructuredMailAdmitFacts(
   }
 }
 
-/** Send admission queues agent mail behind a usage-limited last turn; say whether OrcaVIP will lift it. */
+/** Send admission queues agent mail behind a usage-limited last turn; say whether Orca will lift it. */
 async function readFailedTurnHold(
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   sessionId: string
@@ -292,6 +292,7 @@ export function createStructuredMailboxPointerHost(
             body: input.body,
             // A person's message: queued behind running work or a question, one handed over per turn.
             delivery: 'queue',
+            steerWithRunningTurnOptions: true,
             operationId: input.operationId,
             expectedRuntimeFence: input.expectedRuntimeFence,
             beforeRun: () => {

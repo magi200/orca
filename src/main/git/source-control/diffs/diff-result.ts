@@ -1,11 +1,11 @@
-import { gitDiffExceedsTransportBudget } from '../../../../shared/git/diff/git-diff-transport-budget'
-import type { GitDiffResult } from '../../../../shared/git/diff/git-diff-compare-types'
-import { getLargeDiffRenderLimit } from '../../../../shared/source-control/diff/large-diff-render-limit'
+import { gitDiffExceedsTransportBudget } from '#shared/git/diff/git-diff-transport-budget'
+import type { GitDiffResult } from '#shared/git/diff/git-diff-compare-types'
+import { getLargeDiffRenderLimit } from '#shared/source-control/diff/large-diff-render-limit'
 import {
   IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
   filePreviewExtension,
   isRasterImagePath
-} from '../../../../shared/file-preview/file-preview-kind'
+} from '#shared/file-preview/file-preview-kind'
 import type { GitBlobReadResult } from './git-blob-read'
 
 export function buildBlobDiffResult(
@@ -70,7 +70,7 @@ export async function buildReadableBlobDiffResult(
   // Changes mode (compareAgainstHead) shows the editor's own text, so it still needs the HEAD side.
   if (modified.failed && !compareAgainstHead) {
     throw new Error(
-      `Could not read ${filePath}. Another program may be using it, or OrcaVIP may lack permission.`
+      `Could not read ${filePath}. Another program may be using it, or Orca may lack permission.`
     )
   }
   if (!result.largeDiffRenderLimit && modified.diskBaseline) {

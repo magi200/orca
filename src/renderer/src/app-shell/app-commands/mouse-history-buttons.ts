@@ -3,7 +3,7 @@ import { BROWSER_ANNOTATE_SURFACE_ATTRIBUTE } from '@/components/browser-pane/an
 import { canNavigateWorktreeHistory } from '@/app-shell/chrome/titlebar-worktree-history-controls'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
-import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
+import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useAppStore } from '@/store/index'
 
 export type MouseHistoryDirection = 'back' | 'forward'
@@ -30,7 +30,7 @@ function hasAnyModifier(event: MouseEvent): boolean {
 
 /**
  * Steps worktree history on mouse Back/Forward side buttons (DOM buttons 3/4) when the press
- * starts and ends on an OrcaVIP surface, yielding to embedded browser pages and preventing the host
+ * starts and ends on an Orca surface, yielding to embedded browser pages and preventing the host
  * document from navigating away.
  */
 export function installMouseHistoryButtons(
@@ -107,7 +107,7 @@ export function useMouseHistoryButtons(): void {
       installMouseHistoryButtons(window, (direction) => {
         const store = useAppStore.getState()
         if (
-          selectWorktreeCreationSurfaceShown(store) ||
+          selectPendingCreationShown(store) ||
           !canNavigateWorktreeHistory(store) ||
           isModalBackdropShown()
         ) {

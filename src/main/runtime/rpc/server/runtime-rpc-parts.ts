@@ -197,6 +197,7 @@ export function createRuntimeRpcParts({
     pairedDeviceContexts,
     dispatcher,
     runtime,
+    workspaces: runtime.parts.workspaces,
     buildError
   })
   const socketEvents = new ClientSocketEvents({
@@ -211,7 +212,7 @@ export function createRuntimeRpcParts({
     binaryStreams,
     desktopClients,
     remoteClientReady: onRemoteRuntimeClientReady,
-    placeUnshownTerminals: () => void placeUnshownLiveTerminalsBestEffort(runtime),
+    placeUnshownTerminals: () => void placeUnshownLiveTerminalsBestEffort(runtime.parts.queries),
     forgetPeerViewPicks: (device) => forgetPeerViewPicks(runtime, device),
     sidebar: runtime.parts.sidebar,
     runtime

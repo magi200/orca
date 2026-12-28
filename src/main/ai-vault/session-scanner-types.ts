@@ -29,7 +29,7 @@ export type AiVaultScanOptions = {
   geminiSessionsDir?: string
   antigravityBrainDir?: string
   antigravityAppHome?: string
-  /** OrcaVIP's managed Antigravity chat transcripts; resolved by the host process. */
+  /** Orca's managed Antigravity chat transcripts; resolved by the host process. */
   antigravityChatBrainDir?: string
   /** Per-chat Antigravity session slot parents (`agy-sessions`, plus cross-drive fallback). */
   antigravitySessionSlotsDirs?: readonly string[]
@@ -69,11 +69,12 @@ export type AiVaultScanOptions = {
   clineSessionsDir?: string
   kimiSessionsDir?: string
   museSessionsDir?: string
+  museAccountSessionsDirs?: readonly string[]
   jcodeSessionsDir?: string
   kiroSessionsDir?: string
   kiroV3SessionsDir?: string
   dshSessionsDir?: string
-  /** OrcaVIP's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
+  /** Orca's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
   orcaJournalDbPath?: string
   /** Folder workspace id -> directory path for journal records without a pinned launchDirectory. */
   folderWorkspacePathsById?: Readonly<Record<string, string>>
@@ -150,7 +151,7 @@ export function physicalSessionCandidates(
 export type SessionFileDiscovery = {
   agent: AiVaultAgent
   rootDir: string
-  /** Synthetic candidates read from OrcaVIP's own chat journal database. */
+  /** Synthetic candidates read from Orca's own chat journal database. */
   orcaJournal?: boolean
   files: FileWithMtime[]
   sqliteContainer?: { path: string; fullyEnumerated: boolean }
@@ -222,6 +223,7 @@ export type SessionAccumulator = {
   antigravitySubagent?: boolean
   // Tokens of the last Copilot shutdown that wrote accountingSnapshot; the next such one repeats them.
   copilotCumulativeShutdownTokens?: number
+  sessionOrigin?: 'main' | AiVaultSession['subagentSource']
   firstUserPrompt: string | null
   lastUserPrompt: string | null
   // Recoverable signal for a zero-turn transcript (see AiVaultSession).

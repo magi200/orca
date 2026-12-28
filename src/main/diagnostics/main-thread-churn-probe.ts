@@ -1,5 +1,5 @@
 import { writeStartupDiagnosticLine } from './startup-diagnostics'
-import { createLayoutFallbackDeltaReader } from '../../shared/workspace-layout/layout-fallback-counters'
+import { createLayoutFallbackDeltaReader } from '#shared/workspace-layout/layout-fallback-counters'
 
 export const MAIN_THREAD_DIAGNOSTICS_ENV = 'ORCA_MAIN_THREAD_DIAGNOSTICS'
 
@@ -27,7 +27,7 @@ export function classifySubprocessCommand(command: string, args: readonly string
   let binary = binaryName(command)
   const rest = [...args]
   if (binary === 'wsl') {
-    // Accept external WSL invocations using -- or -e as well as OrcaVIP's --exec.
+    // Accept external WSL invocations using -- or -e as well as Orca's --exec.
     while (rest.length > 0) {
       const arg = rest.shift()
       if (arg === '--' || arg === '--exec' || arg === '-e') {

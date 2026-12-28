@@ -1,4 +1,4 @@
-import { quotePowerShellLiteral } from '../../../../shared/shell/launch/powershell-native-argument'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
 import { WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD } from '../scripts/hook-stdin-contract'
 import {
   wrapWindowsPowerShellEncodedCommand,
@@ -37,7 +37,7 @@ export function buildWindowsHookPowerShellCommand(
   const missingTail = options.stdinMayStayOpen
     ? 'exit 0'
     : `${WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD}; [Console]::In.ReadToEnd() | Out-Null; exit 0`
-  // Answer gates before checking OrcaVIP context, then guard ReadToEnd against abandoned stdin.
+  // Answer gates before checking Orca context, then guard ReadToEnd against abandoned stdin.
   return `${envPrefix}if (Test-Path -LiteralPath ${quoted} -PathType Leaf) { & ${quoted}; exit $LASTEXITCODE }; ${fallback}${missingTail}`
 }
 

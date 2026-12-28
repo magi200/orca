@@ -40,12 +40,12 @@ const REPOS = [
 
 /** A template bot's own skill, and one an older version left in Claude's folder. */
 const OWN: BotOwnSkillsView = {
-  skillsDir: '/Users/owner/.orcavip/bots/pr-review/skills',
+  skillsDir: '/Users/owner/.orca/bots/pr-review/skills',
   skills: [
     {
       name: 'pr-review-checklist',
       description: 'What to check on every pull request',
-      folder: '/Users/owner/.orcavip/bots/pr-review/skills/pr-review-checklist',
+      folder: '/Users/owner/.orca/bots/pr-review/skills/pr-review-checklist',
       loadedBy: ['claude', 'agents']
     }
   ],
@@ -53,7 +53,7 @@ const OWN: BotOwnSkillsView = {
     {
       name: 'house-style',
       description: 'Our review tone',
-      folder: '/Users/owner/.orcavip/bots/pr-review/.claude/skills/house-style',
+      folder: '/Users/owner/.orca/bots/pr-review/.claude/skills/house-style',
       loadedBy: ['claude']
     }
   ]
@@ -118,7 +118,7 @@ const HOST_SERVERS = ['linear', 'sentry', 'postgres', 'context7'].map((name, ind
   sharedProcess: false
 }))
 
-function stubRuntime(hostMcpServers?: boolean): void {
+function stubRuntime(hostMcpServers?: boolean, own: BotOwnSkillsView = OWN): void {
   const answers: Record<string, (params: Record<string, unknown>) => unknown> = {
     'mcpServers.list': () => ({
       servers: HOST_SERVERS,
@@ -140,7 +140,7 @@ function stubRuntime(hostMcpServers?: boolean): void {
     'bots.list': () => ({ bots: [] }),
     'bots.skillProjects.scan': (params) => ({
       projects: Array.isArray(params.repoIds) ? params.repoIds.map((id) => VIEWS[String(id)]) : [],
-      ...(params.botId ? { own: OWN } : {})
+      ...(params.botId ? { own } : {})
     })
   }
   Reflect.set(window.api, 'runtime', {
@@ -177,7 +177,7 @@ export const before = defineFixture({
   render: () => <Page bot={linked} skills={false} />
 })
 
-/** A host that serves MCP servers: the bot can take them with one switch (d13). */
+/** A host that serves MCP servers: the bot can take them with one switch. */
 export const hostMcpServersOn = defineFixture({
   width: 720,
   store: { repos: REPOS },
@@ -223,4 +223,17 @@ export const noneLinked = defineFixture({
   store: { repos: REPOS },
   setup: () => stubRuntime(),
   render: () => <Page bot={atlas()} skills />
+})
+
+/** A bot without skills of its own: the row still opens to the folder to put them in. */
+export const noOwnSkills = defineFixture({
+  width: 720,
+  store: { repos: REPOS },
+  setup: () => stubRuntime(undefined, { skillsDir: OWN.skillsDir, skills: [], agentOnly: [] }),
+  render: () => <Page bot={atlas()} skills />,
+  interact: async (frame) => {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const rows = Array.from(frame.querySelectorAll<HTMLButtonElement>('button[aria-expanded]'))
+    rows.find((button) => button.textContent?.includes('own skills'))?.click()
+  }
 })

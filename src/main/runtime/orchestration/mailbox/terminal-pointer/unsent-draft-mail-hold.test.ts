@@ -50,7 +50,7 @@ async function claudeWithMail() {
   let sequence = 0
   const paint = async (screen: string): Promise<void> => {
     runtime.parts.ingestion.onPtyData(PTY_ID, screen, ++sequence)
-    await runtime.serializeMainTerminalBuffer(PTY_ID)
+    await runtime.parts.screens.serializeMainTerminalBuffer(PTY_ID)
   }
   write.mockImplementation((_ptyId: string, data: string) => {
     if (isMailboxPointer(data)) {
@@ -60,7 +60,7 @@ async function claudeWithMail() {
     }
     return true
   })
-  await runtime.listTerminals()
+  await runtime.parts.queries.listTerminals()
   await paint(claudeComposer())
   await vi.advanceTimersByTimeAsync(4_000)
   const run = createBoundRun(db, 'Unsent draft')
@@ -99,8 +99,8 @@ it('never submits a draft the user left unsent, however old, and delivers once i
 
 it.each([
   { shown: 'an undimmed suggestion', before: '', after: 'run the tests' },
-  { shown: 'text OrcaVIP typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
-  { shown: "OrcaVIP's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
+  { shown: 'text Orca typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
+  { shown: "Orca's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
 ])('still delivers after ten minutes over $shown', async ({ before, after, writer }) => {
   const claude = await claudeWithMail()
   const facts = claude.runtime.terminalRunFacts

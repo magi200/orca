@@ -1,12 +1,12 @@
-import { SHARE_SCOPED } from '../../../../../../shared/bots/sharing/bot-share-rpc-methods'
+import { SHARE_SCOPED } from '#shared/bots/sharing/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../../../bots/team-share/bot-share-scoped-view'
 import { viewedAnswer } from '../../../../../bots/team-share/bot-share-connector-views'
-// `bots.linear.*`: the host account's Linear links, as this host's own OrcaVIP account.
+// `bots.linear.*`: the host account's Linear links, as this host's own Orca account.
 import {
   BotLinearDefaultBot,
   BotLinearMembers,
   BotLinearWorkspace
-} from '../../../../../../shared/rpc-contract/bots-connector-setup-params'
+} from '#shared/rpc-contract/bots-connector-setup-params'
 import { clearWorkspaceLogin } from '../../../../../linear/accounts/linear-login-store'
 import { defineMethod } from '../../../core'
 import { withHostCloudClient } from './bots-slack'

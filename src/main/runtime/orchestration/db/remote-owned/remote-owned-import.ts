@@ -67,7 +67,7 @@ export function importRemoteOwnedItem(
   const imported = runLifecycleWriteTransaction(db.db, 'import_remote_owned_item', () => {
     const link = getRemoteRunLink(db, item.conversationId)
     if (!link || link.environment_id !== server.environment_id) {
-      throw unreadable(item, `it names no Run this OrcaVIP placed on ${server.environment_id}`)
+      throw unreadable(item, `it names no Run this Orca placed on ${server.environment_id}`)
     }
     if (item.sequence <= link.last_imported_sequence) {
       return undefined
@@ -125,7 +125,7 @@ function parseRemoteOwnedItem(item: PulledRemoteOwnedItem): ParsedItem {
   }
   const parsed = parseKind(item.kind, json)
   if (!parsed) {
-    throw unreadable(item, `its kind ${item.kind ?? '(none)'} is not one this OrcaVIP reads`)
+    throw unreadable(item, `its kind ${item.kind ?? '(none)'} is not one this Orca reads`)
   }
   if (!parsed.success) {
     throw unreadable(item, `its payload does not match ${item.kind}: ${parsed.error}`)
@@ -202,7 +202,7 @@ function importWorkerMail(
     from: mail.message.from,
     body: mail.message.body
   })
-  // The server can only say "this computer"; here it has the name this OrcaVIP paired it under.
+  // The server can only say "this computer"; here it has the name this Orca paired it under.
   const signIn = workerReportSignInMessage(
     mail.message.payload,
     link.server_name ?? link.environment_id
@@ -258,10 +258,8 @@ function importWorkerState(
   ) {
     return undefined
   }
-  const record = recordRemoteDispatchState(
-    db,
-    dispatch.id,
-    state.removed
+  const record = recordRemoteDispatchState(db, dispatch.id, {
+    ...(state.removed
       ? // The server deleted it without a stop, as any reset does; keep circuit_broken if already tripped.
         {
           status: [dispatch.status, known.status].includes('circuit_broken')
@@ -276,8 +274,10 @@ function importWorkerState(
           worker_state: dispatch.workerState,
           last_failure: dispatch.lastFailure,
           agent: dispatch.agent
-        }
-  )
+        }),
+    dispatched_at: dispatch.dispatchedAt,
+    completed_at: dispatch.completedAt
+  })
   if (state.removed) {
     // No stop there can prove anything about a Dispatch its reset deleted, so nothing is owed for it.
     abandonRemoteDispatchStop(db, dispatch.id)
@@ -287,7 +287,7 @@ function importWorkerState(
     return undefined
   }
   // The Task here follows the server's Task through the ordinary owner's Task half, unless this
-  // OrcaVIP already settled it for this attempt: the first result stands.
+  // Orca already settled it for this attempt: the first result stands.
   // The server's restart recovery lost its worker and readied its Task: as the local rule does,
   // the Task here is ready for a fresh start. Ready is no result, so it applies even if settled here.
   if (

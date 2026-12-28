@@ -1,8 +1,8 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import type { RemoveWorktreeResult } from '../../../shared/worktree/create-types'
+} from '#shared/execution-host/execution-host'
+import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
 import type { WorktreeRemovalRecord } from './worktree-removal-records'
 import { pendingWorktreeRemovals } from './worktree-removal-table'
 
@@ -68,7 +68,7 @@ export function assertAcceptedBranchChoice(
 ): void {
   if (record && deleteBranch !== undefined && record.deleteBranch !== deleteBranch) {
     throw new Error(
-      `OrcaVIP already accepted removal of ${record.worktreePath} with a different branch choice. That cleanup may already have run; check the branch before retrying.`
+      `Orca already accepted removal of ${record.worktreePath} with a different branch choice. That cleanup may already have run; check the branch before retrying.`
     )
   }
 }

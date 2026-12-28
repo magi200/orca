@@ -5,7 +5,7 @@ import { isConfirmedFileNotFoundError } from '../../../../../shared/file-write/f
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store'
-import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
+import { selectFolderWorkspaceOnHost } from '@/store/workspaces/catalog/folder-workspace-record-index'
 import type { Bot } from '../../../../../shared/bot-types'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { type BotHome, readBotHomeFile, writeBotHomeFile } from './bot-home-files'
@@ -60,7 +60,7 @@ export function useBotHome(bot: Pick<Bot, 'hostId' | 'folderWorkspaceId'> | null
   return useStableBotHome(bot && folderPath ? { bot, folderPath } : null)
 }
 
-/** One file in a bot's home, read on the bot's host and again whenever OrcaVIP regains focus. */
+/** One file in a bot's home, read on the bot's host and again whenever Orca regains focus. */
 export function useBotHomeFile(listedHome: BotHome, relativePath: string): BotHomeFile {
   const home = useStableBotHome(listedHome)
   const [disk, setDisk] = useState<string | null>(null)

@@ -1,10 +1,10 @@
 // Switch and ownership projection for one raw MCP config entry.
-import { rawOrcaBridgeEntry } from '../../../shared/mcp/agent-mcp-bridge-entry'
+import { rawOrcaBridgeEntry } from '#shared/mcp/agent-mcp-bridge-entry'
 import {
   agentMcpConfigEntryDisabled,
   type AgentMcpConfigDialect
-} from '../../../shared/mcp/agent-mcp-config-entry'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+} from '#shared/mcp/agent-mcp-config-entry'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type AgentMcpEntryState = {
   disabled: boolean
@@ -15,7 +15,7 @@ export type AgentMcpEntryState = {
 }
 
 /**
- * A raw entry's on/off switch and OrcaVIP bridge ownership. OpenCode 1 deep-merges its files, so a
+ * A raw entry's on/off switch and Orca bridge ownership. OpenCode 1 deep-merges its files, so a
  * later entry omitting its own switch or transport keeps the earlier file's.
  */
 export function agentMcpEntryState(

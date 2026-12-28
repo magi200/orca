@@ -1,7 +1,7 @@
 import {
   DNS_PREFETCH_DISABLED_ARGUMENT,
   ORCA_BROWSER_GUEST_WEB_PREFERENCES
-} from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
+} from '#shared/browser/guest-lifecycle/browser-guest-web-preferences'
 
 // Derived by Electron from the embedder (zoom follows the host window); everything else is pinned.
 const PLUGIN_FRAME_GUEST_INHERITED_PREFERENCES: ReadonlySet<string> = new Set(['zoomFactor'])
@@ -36,7 +36,7 @@ export function hardenPluginFrameGuestPreferences(
     plugins: false,
     navigateOnDragDrop: false,
     spellcheck: false,
-    // Plugins have OrcaVIP's own UI for prompts; alert/confirm would block the guest silently.
+    // Plugins have Orca's own UI for prompts; alert/confirm would block the guest silently.
     disableDialogs: true,
     enableBlinkFeatures: '',
     disableBlinkFeatures: ''

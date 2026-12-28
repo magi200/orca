@@ -54,7 +54,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   const node = (): Promise<RuntimeDeploy> => deploy(input.localOrcadDir)
   const offer =
     input.host.os === 'linux' ? await readOrcadBunOffer(input.target, input.signal) : null
-  if (!offer || (offer.packed && !(await isBunSlotInstalled(input, offer.version)))) {
+  if (!offer || (offer.packed && !(await isBunSlotInstalled(input, input.target, offer.version)))) {
     return node()
   }
   const { version: bun, bunVersion } = offer
@@ -62,6 +62,8 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   if (!state || !mayMoveOrcadToBun(state, { bun, bunRuntime: bunVersion })) {
     return node()
   }
+  // Pairing below uploads and takes the fence, so later deploys check the host again.
+  input = { ...input, preRead: undefined }
   const nodeVersion = await slotVersion(input.localOrcadDir)
   const { active } = await readOrcadActivationRecord(input)
   if (active !== bun || !orcadRuntimePairOf(state, bun)) {
@@ -93,7 +95,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   }
   // An unanswered check says nothing about the build; the next connect asks again.
   if (!result.startCheckFailed || result.code === 'orcad_candidate_preflight_unanswered') {
-    // The same OrcaVIP version already serves on Node, so there is no update to hold back.
+    // The same Orca version already serves on Node, so there is no update to hold back.
     return active === nodeVersion ? node() : deployed
   }
   console.warn(
@@ -153,7 +155,7 @@ export async function installedFormOfOrcad(
   record: OrcadActivationRecord,
   bundled: string | null
 ): Promise<string | null> {
-  // Partners share an OrcaVIP version, so a host on another one needs no further read.
+  // Partners share an Orca version, so a host on another one needs no further read.
   if (
     !bundled ||
     !record.active ||

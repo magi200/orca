@@ -1,6 +1,6 @@
 /**
  * A brand-new project on a Windows drive (`C:\…`) added while the global default runtime is WSL
- * runs on Windows once WSL hosts take new work: OrcaVIP no longer creates WSL-runtime Windows-drive
+ * runs on Windows once WSL hosts take new work: Orca no longer creates WSL-runtime Windows-drive
  * projects (the bridge is going away). The repo id is queued for a one-time notice, which offers
  * "Keep on C:\, run agents in <distro>" on the WSL host, so the WSL intent is never dropped
  * silently. With WSL hosts off there is no host to point to, so nothing changes.
@@ -10,15 +10,15 @@ import { join } from 'node:path'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   normalizeGlobalWindowsRuntimeDefault,
   type LocalWindowsRuntimePreference
-} from '../../../shared/execution-host/project-runtime-preference'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { Project } from '../../../shared/project/project-types'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import type { Repo } from '../../../shared/repository/repo-types'
+} from '#shared/execution-host/project-runtime-preference'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { Project } from '#shared/project/project-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import { isForeignLink } from '../../git/worktrees/removal/worktree-prune-guard'
 import { wslHostsOptedIn } from '../host-lifecycle/wsl-host-gate'
 import { getWslHostService } from '../host-lifecycle/wsl-host-service-instance'

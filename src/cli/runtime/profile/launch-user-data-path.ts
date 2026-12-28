@@ -9,8 +9,8 @@ function launchesDevApp(env: NodeJS.ProcessEnv): boolean {
 
 /** Resolve absolutely: the launched child runs from the app root, not the caller’s cwd. */
 export function resolveLaunchUserDataPath(env: NodeJS.ProcessEnv = process.env): string {
-  if (env.ORCAVIP_USER_DATA_PATH) {
-    return resolve(env.ORCAVIP_USER_DATA_PATH)
+  if (env.ORCA_USER_DATA_PATH) {
+    return resolve(env.ORCA_USER_DATA_PATH)
   }
   if (launchesDevApp(env)) {
     return resolve(
@@ -26,7 +26,7 @@ export function pinLaunchUserDataPath(
   env: NodeJS.ProcessEnv,
   userDataPath: string
 ): { args: string[]; env: NodeJS.ProcessEnv } {
-  const pinnedEnv: NodeJS.ProcessEnv = { ...env, ORCAVIP_USER_DATA_PATH: userDataPath }
+  const pinnedEnv: NodeJS.ProcessEnv = { ...env, ORCA_USER_DATA_PATH: userDataPath }
   if (launchesDevApp(env)) {
     pinnedEnv.ORCA_DEV_USER_DATA_PATH = userDataPath
   }

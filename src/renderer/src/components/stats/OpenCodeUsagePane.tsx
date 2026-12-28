@@ -20,7 +20,7 @@ const SCOPE_OPTIONS: { value: OpenCodeUsageScope; label: string }[] = [
   {
     value: 'orca',
     get label() {
-      return translate('auto.components.stats.OpenCodeUsagePane.e04c58327c', 'OrcaVIP worktrees only')
+      return translate('auto.components.stats.OpenCodeUsagePane.e04c58327c', 'Orca worktrees only')
     }
   },
   {
@@ -80,6 +80,16 @@ export function OpenCodeUsagePane(): React.JSX.Element {
     'auto.components.stats.OpenCodeUsagePane.f04131b3be',
     'Enable OpenCode usage analytics'
   )
+
+  if (scanState === null && !failureMessage) {
+    return (
+      <ClaudeUsageLoadingState
+        title={title}
+        summaryCardCount={6}
+        summaryGridClassName="md:grid-cols-3"
+      />
+    )
+  }
 
   if (!scanState?.enabled) {
     return (

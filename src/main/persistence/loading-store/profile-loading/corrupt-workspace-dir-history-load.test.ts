@@ -9,8 +9,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { rmSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
-import { getDefaultPersistedState } from '../../../../shared/orca-profiles/constants'
-import { buildKnownOrcaWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
+import { getDefaultPersistedState } from '#shared/orca-profiles/constants'
+import { buildKnownOrcaWorkspaceLayouts } from '#shared/worktree/visibility/ownership'
 import {
   computeWorktreePath,
   getWorktreePathSettings
@@ -57,7 +57,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('drops malformed entries so worktree list/ps layouts build', async () => {
     writeProfileSettings({
-      workspaceDir: 'D:/orcavip/workspaces',
+      workspaceDir: 'D:/orca/workspaces',
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
@@ -73,7 +73,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('never places a worktree inside the repo for a blank workspace directory (#23896)', async () => {
     const repo = { path: '/repos/app' }
-    const defaultWorktreePath = join(homedir(), 'orcavip', 'workspaces', 'app', 'fix')
+    const defaultWorktreePath = join(homedir(), 'orca', 'workspaces', 'app', 'fix')
     writeProfileSettings({ workspaceDir: '', nestWorkspaces: true })
     const store = await createStore()
     const newWorktreePath = (): string =>

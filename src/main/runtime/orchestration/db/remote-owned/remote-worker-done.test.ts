@@ -8,6 +8,7 @@ import { OrchestrationDb } from '../orchestration-db'
 import { createRootDispatch } from '../root-dispatch-test-fixture'
 import type { OrchestrationWorkerServer } from '../../federation/environment-transport'
 import { reconcileLifecycleMessage } from '../../workers/lifecycle/lifecycle-reconciliation'
+import { getRemoteDispatch } from './remote-dispatch-records'
 import { importRemoteOwnedItem } from './remote-owned-import'
 import { recordRemoteStart, reserveRemotePlacement } from './remote-placements'
 import {
@@ -113,6 +114,29 @@ describe('worker_done from a worker on a paired server', () => {
     }
   }
 
+  it('keeps the dispatch times of a worker the server finished, also past an older server', () => {
+    const dispatchId = startOnServer(TASK, 'term_worker')
+    server.db
+      .prepare('UPDATE dispatch_contexts SET dispatched_at = ? WHERE id = ?')
+      .run('2026-01-01 10:00:00', dispatchId)
+    server.db
+      .prepare("UPDATE dispatch_contexts SET status = 'completed', completed_at = ? WHERE id = ?")
+      .run('2026-01-01T10:05:00Z', dispatchId)
+    importQueuedHome()
+    const times = {
+      dispatched_at: '2026-01-01 10:00:00',
+      completed_at: '2026-01-01T10:05:00Z'
+    }
+    expect(getRemoteDispatch(home, dispatchId)).toMatchObject(times)
+
+    server.db.prepare("UPDATE tasks SET status = 'completed' WHERE id = ?").run(TASK)
+    server.db.exec(`UPDATE federation_relay_items
+      SET payload = json_remove(payload, '$.dispatch.dispatchedAt', '$.dispatch.completedAt')`)
+    importQueuedHome()
+    expect(home.tasks.getTask(TASK)?.status).toBe('completed')
+    expect(getRemoteDispatch(home, dispatchId)).toMatchObject(times)
+  })
+
   it('keeps an acknowledged worker report unread until its own coordinator reads it', async () => {
     const dispatchId = startOnServer(TASK, 'term_worker')
     recordRemoteStart(home, {
@@ -169,7 +193,7 @@ describe('worker_done from a worker on a paired server', () => {
     expect(server.inbox.getMessageById(sent.id)?.read).toBe(1)
   })
 
-  it('still rejects a report naming a Dispatch or Task this OrcaVIP does not know', () => {
+  it('still rejects a report naming a Dispatch or Task this Orca does not know', () => {
     const dispatchId = startOnServer(TASK, 'term_worker')
     recordRemoteStart(home, {
       conversationId: link.conversation_id,

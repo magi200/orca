@@ -9,10 +9,8 @@ import {
   AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PROMPT_CARRY_RUNTIME_CAPABILITY
 } from '../../shared/agent-launch/contracts/agent-launch-runtime-capability'
-import type {
-  RuntimeWorktreeCreateResult,
-  RuntimeWorktreeRecord
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { ShownWorktree } from '#shared/rpc-contract/workspaces/worktree-rpc-results'
 import {
   callAgentLaunch,
   formatAgentLaunch,
@@ -35,11 +33,11 @@ import { withSetupDecisionRecovery } from './worktree-setup-decision-recovery'
 import { withCliAgentLaunchRecovery } from '../agents/agent-launch-recovery'
 
 type WorktreeAgentLaunchResult = Pick<
-  RuntimeWorktreeCreateResult,
+  ShownWorktree,
   'lineage' | 'workspaceLineage' | 'crossStoreLineage'
 > & {
   /** Absent only when the host could not show the worktree it just created. */
-  worktree?: RuntimeWorktreeRecord
+  worktree?: ShownWorktree
   launch: AgentLaunchResult
 }
 
@@ -73,7 +71,7 @@ export async function createWorktreeWithAgent(args: {
     if (hasLaunchModelFlags(flags)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host cannot start an agent on a chosen model or effort. Update OrcaVIP on the execution host, or omit --model and --effort.'
+        'This Orca host cannot start an agent on a chosen model or effort. Update Orca on the execution host, or omit --model and --effort.'
       )
     }
     if (launch.surface) {
@@ -87,7 +85,7 @@ export async function createWorktreeWithAgent(args: {
     }
     const response = await withSetupDecisionRecovery(
       withCliAgentLaunchRecovery(
-        client.call<RuntimeWorktreeCreateResult>(
+        client.call<RpcResultByMethod['worktree.create']>(
           'worktree.create',
           params,
           withMemberSelectionCheck(create, params)
@@ -154,9 +152,9 @@ export async function createWorktreeWithAgent(args: {
 async function showLaunchedWorktree(
   client: RuntimeClient,
   worktreeId: string
-): Promise<RuntimeWorktreeRecord | undefined> {
+): Promise<ShownWorktree | undefined> {
   try {
-    const shown = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
+    const shown = await client.call('worktree.show', {
       worktree: `id:${worktreeId}`
     })
     return shown.result.worktree

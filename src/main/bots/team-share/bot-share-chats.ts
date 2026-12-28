@@ -1,29 +1,29 @@
 // A teammate's chats on a shared agent: they reach every one of its chats (teammate-rules.ts, rule 1);
 // whose a chat is (whom it acts for) decides only how it lists, never whether they may read it.
-import type { BotRequestPerson } from '../../../shared/bots/access/bot-acts-for'
+import type { BotRequestPerson } from '#shared/bots/access/bot-acts-for'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   actsForOwner,
   OWNER_ACTS_FOR,
   soleTeammateOfActsFor
-} from '../../../shared/bots/access/bot-acts-for'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+} from '#shared/bots/access/bot-acts-for'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { tabListTeammate, teammateTabListKey, type TabPerson } from './teammate-rules'
-import type { Bot } from '../../../shared/bot-types'
-import type { BotChatTreeChat, BotChatWhose } from '../../../shared/bots/chat-tree/bot-chat-tree'
+import type { Bot } from '#shared/bot-types'
+import type { BotChatTreeChat, BotChatWhose } from '#shared/bots/chat-tree/bot-chat-tree'
 import {
   botChatOfPick,
   botChatPerson,
   botChatPickOfParam
-} from '../../../shared/bots/chats/bot-chat-people'
+} from '#shared/bots/chats/bot-chat-people'
 import {
   botHomeKey,
   botHomePlaceholderAccount,
   botShareGivenName,
   sameBotHome,
   type BotHomeOf
-} from '../../../shared/bots/chats/bot-home-of'
-import { NO_HOME_CHAT_ID } from '../../../shared/bots/chat-tree/bot-chat-tree-model'
+} from '#shared/bots/chats/bot-home-of'
+import { NO_HOME_CHAT_ID } from '#shared/bots/chat-tree/bot-chat-tree-model'
 import { hostChatId } from '../chat-tree/bot-chat-tree-viewer'
 import type {
   BotShareCallerScope,
@@ -43,6 +43,18 @@ export function botShareScopeOf(
   context: Pick<RpcContext, 'callerScope'>
 ): BotShareCallerScope | null {
   return context.callerScope?.kind === 'bot-share' ? context.callerScope : null
+}
+
+/** For ids only their handler can place, as a pairing's: a teammate's call may name only the shared
+ *  agent's. An id of no agent is left to the handler. */
+export function holdToSharedAgent(
+  context: Pick<RpcContext, 'callerScope'>,
+  botId: string | undefined
+): void {
+  const scope = botShareScopeOf(context)
+  if (scope && botId !== undefined && botId !== scope.botId) {
+    throw new Error('method_not_found')
+  }
 }
 
 /** Whose Home a call's chat work lands in: a teammate's own, the owner's on their view of his
@@ -141,7 +153,7 @@ export function chatAuthorOf(scope: RpcCallerScope | undefined): ChatAuthor | un
 
 /** A worker chat's stamp, written as it is created (`stampHomeChatActsFor`), from its Run's starter
  *  (`starter_person`), never its tab: outside a Home a teammate's worker takes the host's one list
- *  and is still theirs. A starter OrcaVIP cannot name records nothing, so it never reads as the owner. */
+ *  and is still theirs. A starter Orca cannot name records nothing, so it never reads as the owner. */
 export function stampWorkerChatActsFor(
   runtime: Pick<OrcaRuntimeService, 'bots' | 'getOrchestrationDb'>,
   workspaceId: string,
@@ -169,7 +181,7 @@ export function stampWorkerChatActsFor(
   }
 }
 
-/** By chat id (its /clear root): the teammate's own when OrcaVIP's record says it acts for them alone.
+/** By chat id (its /clear root): the teammate's own when Orca's record says it acts for them alone.
  *  Whose, not access: it lists their own chats first, never hides another's. */
 export function botShareChatIsTheirs(
   sources: BotConversationActsForSources,
@@ -190,7 +202,7 @@ export function botShareReachesSession(
 }
 
 /** Whose empty chat New chat may open again: one that acts for its opener alone, since reopening
- *  it keeps acting for whom it was made. For the owner (and a view of his list), his own or one OrcaVIP
+ *  it keeps acting for whom it was made. For the owner (and a view of his list), his own or one Orca
  *  never recorded (chats from before records were kept); for a teammate, theirs alone. Never one
  *  started in someone else's list. */
 export function emptyChatReusableBy(

@@ -75,9 +75,9 @@ export type NativeChatTextBlock = {
   failure?: AgentSessionFailureFact
   /** Host also published live retry activity for this root retry row; transcript hides it. */
   liveRetryShown?: true
-  /** On a CI result line: when OrcaVIP recorded the result, shown as the line's time. */
+  /** On a CI result line: when Orca recorded the result, shown as the line's time. */
   ciResultAt?: number
-  /** On the line about a reply OrcaVIP's own stop cut off: why, and the turn it cut. */
+  /** On the line about a reply Orca's own stop cut off: why, and the turn it cut. */
   orcaStop?: AgentSessionOrcaStop & { turnItemId?: string }
   /** On the "Forked from" divider: the source chat it links to. */
   forkedFrom?: AgentSessionForkedFromMark
@@ -239,6 +239,10 @@ export type NativeChatBackgroundTaskBlock = {
   outputFile?: string
   /** Latest total tokens the provider reported FOR THIS TASK. */
   tokens?: number
+  /** A workflow run's agents that a usage limit stopped; its state can still read as done. */
+  usageLimitedAgents?: number
+  /** Turn receiving the quota-stopped run's notice. The task row itself stays on its launch turn. */
+  usageLimitTurnItemId?: string
   startedAt?: number
   /** Epoch ms the row latched terminal. */
   settledAt?: number
@@ -259,6 +263,8 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   goalCheckAnswer?: true
   /** Client projection: the original Claude invocation behind a shortened skill name. */
   skillInvocation?: { name: string; args: string }
+  /** The journal turn a structured row belongs to; absent when it has none or the host states none. */
+  turnItemId?: string
   /** The journal revision a structured row was saved at: a save bumps it, live text keeps it. */
   journalRevision?: number
   /** Stable dedup/list identity across re-reads and appends. */
@@ -293,9 +299,9 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   completedAt?: number
   /** On a conversation command the user sent, such as `/compact`: the command it names. */
   command?: { name: string }
-  /** On a user-role message another agent sent through OrcaVIP: who, as the journal recorded it. */
+  /** On a user-role message another agent sent through Orca: who, as the journal recorded it. */
   from?: AgentMessageSource
-  /** On a user-role message OrcaVIP delivered from a connector: who asked and where, for its tag. */
+  /** On a user-role message Orca delivered from a connector: who asked and where, for its tag. */
   asker?: ConnectorMessageAsker
   /** On a person's message typed on a paired computer under a named account; drawn only when that is
    *  not the viewer (`typistOtherThanViewer`). */
@@ -305,8 +311,8 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   /** What the chat draws in place of its text, which stays the readable form copy and titles use:
    *  a Slack message's markup as Slack shows it (see `slackMarkupShownText`). Display only. */
   drawnMarkdown?: string
-  /** On OrcaVIP's own turn to a bot it just created: a notice row, never the person's bubble. On an
-   *  owner's card answer: nothing, since the card shows its receipt. On OrcaVIP's turn handing the bot a
+  /** On Orca's own turn to a bot it just created: a notice row, never the person's bubble. On an
+   *  owner's card answer: nothing, since the card shows its receipt. On Orca's turn handing the bot a
    *  workspace: a divider, and the owner's goal as their words. */
   orcaNotice?: 'bot-created' | 'card-answer' | 'took-over'
   restartContinuation?: true

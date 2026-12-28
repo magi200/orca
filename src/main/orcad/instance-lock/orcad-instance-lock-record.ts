@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { readBoundedLockFile } from './orcad-instance-lock-reclaim'
 
 const OrcadLockRecordSchema = lazyZodSchema(() =>
@@ -41,5 +41,5 @@ export function parseOrcadInstanceLockRecord(content: string): OrcadLockRecord |
 }
 
 export function describeLockHolder(record: OrcadLockRecord): string {
-  return record.role === 'desktop' ? 'The OrcaVIP desktop app' : 'Another orcad'
+  return record.role === 'desktop' ? 'The Orca desktop app' : 'Another orcad'
 }

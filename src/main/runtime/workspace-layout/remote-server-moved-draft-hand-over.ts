@@ -1,6 +1,6 @@
 // Hands the unsaved texts of moved projects to the windows of a paired server, and follows which windows read them.
 
-import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import type { PerServerJsonFile } from './per-server-json-file'
 import {
   isOverlayEntryEmpty,
@@ -74,7 +74,7 @@ export class MovedDraftHandOver {
   }
 
   /**
-   * What an older OrcaVIP typed in a moved project's old session. On disk when this returns; throws otherwise.
+   * What an older Orca typed in a moved project's old session. On disk when this returns; throws otherwise.
    * `wasUsed`: it surely was opened there. Otherwise the texts can be the moved ones, long saved or discarded.
    */
   addFromOlderSession(

@@ -38,19 +38,19 @@ export function accountStatusCopy(
   if (state === 'unconfigured') {
     return t(
       'auto.components.settings.orcaAccount.unavailable',
-      'OrcaVIP sign-in is unavailable in this build.'
+      'Orca sign-in is unavailable in this build.'
     )
   }
   if (state === 'local') {
     return t(
       'auto.components.settings.orcaAccount.signedOut',
-      'Sign in to use Artifacts, OrcaVIP Relay and other cloud features.'
+      'Sign in to use Artifacts, Orca Relay and other cloud features.'
     )
   }
   return t('auto.components.settings.orcaAccount.checking', 'Checking account status…')
 }
 
-/** An OrcaVIP account's row: who it is, its status line, then the row's actions. */
+/** An Orca account's row: who it is, its status line, then the row's actions. */
 export function OrcaAccountHeader({
   name,
   email,
@@ -74,7 +74,7 @@ export function OrcaAccountHeader({
       </div>
       <div className="min-w-0 grow basis-48 space-y-1">
         <p className="text-sm font-medium wrap-anywhere">
-          {name?.trim() || t('auto.components.settings.orcaAccount.account', 'OrcaVIP account')}
+          {name?.trim() || t('auto.components.settings.orcaAccount.account', 'Orca account')}
         </p>
         <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
       </div>
@@ -146,7 +146,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
               <OrcaSignInButton size="sm" disabled={!canConnect}>
                 {authStatus?.state === 'reconnect-required'
                   ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
-                  : t('auto.components.settings.orcaAccount.signIn', 'Sign in to OrcaVIP')}
+                  : t('auto.components.settings.orcaAccount.signIn', 'Sign in to Orca')}
               </OrcaSignInButton>
             )}
             {connected ? null : <OrcaSignInWaitNotice className="basis-full" />}
@@ -166,7 +166,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
               <p>
                 {t(
                   'auto.components.settings.orcaAccount.managed',
-                  'Your team manages some OrcaVIP settings.'
+                  'Your team manages some Orca settings.'
                 )}
               </p>
               {showReporting && (
@@ -202,7 +202,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
                       <p>
                         {t(
                           'auto.components.settings.orcaAccount.reportingDisclosure',
-                          'The Devices view shows your OrcaVIP version, release channel, device name, platform, update status, required plugins OrcaVIP couldn’t install, and when the device last reported.'
+                          'The Devices view shows your Orca version, release channel, device name, platform, update status, required plugins Orca couldn’t install, and when the device last reported.'
                         )}
                       </p>
                     </div>
@@ -236,7 +236,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
         />
         <SettingsNavigationRow
           icon={<Smartphone className="size-4" />}
-          title={t('auto.components.settings.orcaAccount.relayTitle', 'OrcaVIP Relay')}
+          title={t('auto.components.settings.orcaAccount.relayTitle', 'Orca Relay')}
           description={t(
             'auto.components.settings.orcaAccount.relayDescription',
             'Reach this desktop from your phone on any network.'

@@ -1,9 +1,9 @@
-import type { RelayedClientAudience } from '../../../shared/remote-runtime/relay/relayed-client-audience'
+import type { RelayedClientAudience } from '#shared/remote-runtime/relay/relayed-client-audience'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY } from '../../../shared/source-control/runtime/source-control-runtime-capabilities'
-import type { RemoteRuntimePassthroughSocket } from '../../../shared/remote-runtime/remote-runtime-passthrough-socket'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY } from '#shared/source-control/runtime/source-control-runtime-capabilities'
+import type { RemoteRuntimePassthroughSocket } from '#shared/remote-runtime/remote-runtime-passthrough-socket'
 import type { MobileDesktopRelayHost, MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
 import type { RepoShowOutcome } from './relay-antigravity-repo-override'
 import type { RelayedPhoneReplies } from './relayed-phone-replies'
@@ -12,9 +12,9 @@ import type { RelayedPhoneReplies } from './relayed-phone-replies'
 export const RELAY_ANTIGRAVITY_PREFLIGHT_TIMEOUT_MS = 12_000
 
 export const PREFLIGHT_CANCELED_MSG = 'The relayed request was cancelled.'
-export const PREFLIGHT_TIMEOUT_MSG = 'Timed out confirming the executing OrcaVIP server.'
+export const PREFLIGHT_TIMEOUT_MSG = 'Timed out confirming the executing Orca server.'
 export const PREFLIGHT_CONFIRM_FAILED_MSG =
-  'Unable to confirm the executing OrcaVIP server. Try again.'
+  'Unable to confirm the executing Orca server. Try again.'
 
 export type HostAntigravitySupport = {
   supported: boolean

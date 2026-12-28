@@ -1,20 +1,12 @@
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type {
-  RuntimeWorktreeRecord,
-  RuntimeWorktreeRemoveResult,
-  RuntimeWorktreeSetResult
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
+import type { RuntimeWorktreeRemoveResult } from '../../shared/worktree/catalog/runtime-worktree-contracts'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import {
   FOLDER_WORKSPACE_UNIQUE_ID_MUTATION_RUNTIME_CAPABILITY,
   PROJECT_GROUP_FOLDER_ARCHIVE_RUNTIME_CAPABILITY,
   WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY
 } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import {
-  worktreeRemovalReplyTimeoutMs,
-  type ArchiveHookOverride,
-  type ArchiveHookSkipped
-} from '../../shared/worktree/removal/archive-hook-removal-gate'
+import { worktreeRemovalReplyTimeoutMs } from '../../shared/worktree/removal/archive-hook-removal-gate'
 import {
   folderIdOfSelector,
   folderWorkspaceKey
@@ -49,8 +41,8 @@ function refuseFolderFlags(flags: Flags, refusals: readonly [string, string][]):
 async function showFolderWorkspace(
   client: RuntimeClient,
   folderId: string
-): Promise<RuntimeRpcSuccess<{ worktree: RuntimeWorktreeRecord }>> {
-  return client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
+): Promise<RuntimeRpcSuccess<RpcResultByMethod['worktree.show']>> {
+  return client.call('worktree.show', {
     worktree: folderWorkspaceKey(folderId),
     matchFolderWorkspaces: true
   })
@@ -64,7 +56,7 @@ async function assertUniqueIdMutationSupported(client: RuntimeClient): Promise<R
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP cannot change folder workspaces from the CLI safely. Update OrcaVIP on the computer that owns the folder workspace. Nothing was changed.'
+      'This Orca cannot change folder workspaces from the CLI safely. Update Orca on the computer that owns the folder workspace. Nothing was changed.'
     )
   }
   return status.result
@@ -96,7 +88,7 @@ async function setFolderWorkspace(
   client: RuntimeClient,
   flags: Flags,
   folderId: string
-): Promise<RuntimeRpcSuccess<RuntimeWorktreeSetResult>> {
+): Promise<RuntimeRpcSuccess<RpcResultByMethod['worktree.show']>> {
   const key = folderWorkspaceKey(folderId)
   const serverFlag = followUpServerFlag(flags)
   const suffix = serverFlag ? ` ${serverFlag}` : ''
@@ -123,26 +115,23 @@ async function setFolderWorkspace(
   const workspaceStatus = getOptionalStringFlag(flags, 'workspace-status')
   const { isUnread } = getWorktreeReadFlags(flags)
   await assertUniqueIdMutationSupported(client)
-  const updated = await client.call<{ folderWorkspace: FolderWorkspace | null }>(
-    'folderWorkspace.update',
-    {
-      folderWorkspaceId: folderId,
-      requireUniqueId: true,
-      updates: {
-        ...(displayName !== undefined ? { name: displayName } : {}),
-        ...(comment !== undefined ? { comment } : {}),
-        ...(workspaceStatus !== undefined ? { workspaceStatus } : {}),
-        ...(isUnread !== undefined ? { isUnread } : {})
-      }
+  const updated = await client.call('folderWorkspace.update', {
+    folderWorkspaceId: folderId,
+    requireUniqueId: true,
+    updates: {
+      ...(displayName !== undefined ? { name: displayName } : {}),
+      ...(comment !== undefined ? { comment } : {}),
+      ...(workspaceStatus !== undefined ? { workspaceStatus } : {}),
+      ...(isUnread !== undefined ? { isUnread } : {})
     }
-  )
+  })
   if (!updated.result.folderWorkspace) {
     throw folderGone(folderId, serverFlag)
   }
   return showFolderWorkspace(client, folderId)
 }
 
-/** `worktree rm` on a folder workspace: OrcaVIP forgets it; the folder stays on disk. False for any other selector. */
+/** `worktree rm` on a folder workspace: Orca forgets it; the folder stays on disk. False for any other selector. */
 export async function removeIfFolderWorkspace(
   client: RuntimeClient,
   flags: Flags,
@@ -181,7 +170,7 @@ async function removeFolderWorkspace(
   if (runHooks && !status.capabilities?.includes(PROJECT_GROUP_FOLDER_ARCHIVE_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update OrcaVIP on the computer that owns this folder workspace to run its Archive script. Nothing was changed.'
+      'Update Orca on the computer that owns this folder workspace to run its Archive script. Nothing was changed.'
     )
   }
   const key = folderWorkspaceKey(folderId)
@@ -192,12 +181,7 @@ async function removeFolderWorkspace(
   ) {
     throw callerStopUnsupportedError(caller, key)
   }
-  const removal = await client.call<{
-    deleted: boolean
-    stopsCaller?: true
-    archiveHookOverride?: ArchiveHookOverride
-    archiveHookSkipped?: ArchiveHookSkipped
-  }>(
+  const removal = await client.call(
     'folderWorkspace.delete',
     {
       folderWorkspaceId: folderId,
@@ -230,6 +214,6 @@ async function removeFolderWorkspace(
 export function refuseFolderWorkspaceActivation(folderId: string, serverFlag?: string): never {
   throw new RuntimeClientError(
     'invalid_argument',
-    `Activating a folder workspace from the CLI is not supported yet. Open it from the OrcaVIP sidebar, or inspect it with orca worktree show --worktree ${folderWorkspaceKey(folderId)} --json${serverFlag ? ` ${serverFlag}` : ''}.`
+    `Activating a folder workspace from the CLI is not supported yet. Open it from the Orca sidebar, or inspect it with orca worktree show --worktree ${folderWorkspaceKey(folderId)} --json${serverFlag ? ` ${serverFlag}` : ''}.`
   )
 }

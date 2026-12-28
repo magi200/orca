@@ -22,7 +22,7 @@ const SCOPE_OPTIONS: { value: CodexUsageScope; label: string }[] = [
   {
     value: 'orca',
     get label() {
-      return translate('auto.components.stats.CodexUsagePane.201766b754', 'OrcaVIP worktrees only')
+      return translate('auto.components.stats.CodexUsagePane.201766b754', 'Orca worktrees only')
     }
   },
   {
@@ -79,6 +79,16 @@ export function CodexUsagePane(): React.JSX.Element {
     'auto.components.stats.CodexUsagePane.f7c1affbd5',
     'Enable Codex usage analytics'
   )
+
+  if (scanState === null && !failureMessage) {
+    return (
+      <ClaudeUsageLoadingState
+        title={title}
+        summaryCardCount={6}
+        summaryGridClassName="md:grid-cols-3"
+      />
+    )
+  }
 
   if (!scanState?.enabled) {
     return (

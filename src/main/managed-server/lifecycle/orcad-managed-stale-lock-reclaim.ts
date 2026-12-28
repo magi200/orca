@@ -1,20 +1,20 @@
 // Let the active slot gather lock evidence and apply nonce-pinned confirmation; clients only relay it.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   ORCAD_RECLAIM_STALE_LOCK_FLAG,
   ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
   ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
 import type {
   OrcadManagedStaleLockReclaimRequest,
   OrcadManagedStaleLockReclaimResult
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   ORCAD_LAUNCHER_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+} from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { withOrcadActivationLock } from '../activation/orcad-activation-lock'
 import { readOrcadActivationRecord } from '../activation/orcad-activation-record-store'
 import { followLaunchedServerPort, withManagedOrcadLifecycle } from './orcad-managed-lifecycle'
@@ -26,7 +26,7 @@ import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { wakeStoppedManagedOrcad } from './orcad-managed-wake'
 import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { translateMain } from '../../i18n/main-i18n'
 
 const ReclaimStatusSchema = lazyZodSchema(() =>
@@ -78,7 +78,7 @@ export async function runManagedOrcadStaleLockReclaim(
         return unsupported(
           translateMain(
             'settings.recoverServer.errors.noStaleLockRecovery',
-            'This host’s OrcaVIP server has no stale-lock recovery.'
+            'This host’s Orca server has no stale-lock recovery.'
           )
         )
       }
@@ -135,7 +135,7 @@ async function restartAfterReclaim(
         ? wake.reason
         : translateMain(
             'settings.recoverServer.errors.clearedButDidNotStartOutcome',
-            'The lock was cleared, but this host’s OrcaVIP server did not start ({{outcome}}); reconnect to start it.',
+            'The lock was cleared, but this host’s Orca server did not start ({{outcome}}); reconnect to start it.',
             { outcome: wake.outcome }
           )
     }
@@ -145,7 +145,7 @@ async function restartAfterReclaim(
     // Still return a result so callers can reconnect and clear stale notes.
     return translateMain(
       'settings.recoverServer.errors.clearedButDidNotStartDetail',
-      'The lock was cleared, but this host’s OrcaVIP server did not start: {{detail}}',
+      'The lock was cleared, but this host’s Orca server did not start: {{detail}}',
       { detail: errorMessage(error) }
     )
   }
@@ -162,7 +162,7 @@ async function runOnActiveSlot(
       status: 'unsupported',
       message: translateMain(
         'settings.recoverServer.errors.noActivatedServer',
-        'This host has no activated OrcaVIP server.'
+        'This host has no activated Orca server.'
       )
     }
   }
@@ -200,7 +200,7 @@ async function runOnActiveSlot(
     return unsupported(
       translateMain(
         'settings.recoverServer.errors.predatesRecovery',
-        'This host’s OrcaVIP server predates the stale-lock recovery.'
+        'This host’s Orca server predates the stale-lock recovery.'
       )
     )
   }
@@ -209,7 +209,7 @@ async function runOnActiveSlot(
       status: 'unpinned',
       message: translateMain(
         'settings.recoverServer.errors.serverTooOld',
-        'This host’s OrcaVIP server is too old for OrcaVIP to clear the lock from here.'
+        'This host’s Orca server is too old for Orca to clear the lock from here.'
       )
     }
   }
@@ -220,7 +220,7 @@ async function runOnActiveSlot(
         status: 'no-answer',
         message: translateMain(
           'settings.recoverServer.errors.unreadableAnswer',
-          'This host’s OrcaVIP server gave no answer OrcaVIP understands to the stale-lock check.'
+          'This host’s Orca server gave no answer Orca understands to the stale-lock check.'
         )
       }
 }

@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { addManagedOrcadEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
-import { encodePairingOffer } from '../../../../shared/remote-runtime/pairing/pairing'
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { addManagedOrcadEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -24,9 +24,8 @@ import { fakeOrcadMigrationDestination } from './testing/orcad-migration-destina
 
 // The store's worker runs only in a built app.
 vi.mock(
-  '../../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store',
-  () =>
-    import('../../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations')
+  '#shared/remote-runtime/host-store/runtime-environment-managed-orcad-store',
+  () => import('#shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations')
 )
 
 const TARGET: SshTarget = {
@@ -75,7 +74,7 @@ it('names the folder the server already has when it refuses the new projects, wh
       sshTargetId: TARGET.id,
       sshTargetGeneration: 2,
       localPort: 41000,
-      remotePort: 6868
+      remotePort: 6768
     }
   })
   const store = createSqliteTestStore(Store, { dataFile: join(userDataPath, 'orca-data.json') })

@@ -1,19 +1,15 @@
 import { join } from 'node:path'
 import { HELD_BOT_RULES } from '../turns/bot-turn-rules.test-fixture'
 import { describe, expect, it, vi } from 'vitest'
-import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { botMemoryFactLine } from '../../../shared/bot-memory-fact-line'
-import {
-  addBotMemoryFact,
-  botMemoryChange,
-  parseBotMemoryFacts
-} from '../../../shared/bot-memory-lines'
-import { quickAddBotMemoryChange } from '../../../shared/bot-memory-quick-add'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { botMemoryFactLine } from '#shared/bot-memory-fact-line'
+import { addBotMemoryFact, botMemoryChange, parseBotMemoryFacts } from '#shared/bot-memory-lines'
+import { quickAddBotMemoryChange } from '#shared/bot-memory-quick-add'
 import { createBotMemoryHistory } from './bot-memory-history'
 import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from '../turns/bot-turn-context'
 
-const FOLDER = '/home/me/.orcavip/bots/scout'
+const FOLDER = '/home/me/.orca/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const DAY = 24 * 60 * 60 * 1000
 
@@ -136,7 +132,7 @@ function bot(memory: string, start = Date.UTC(2026, 10, 6)) {
 const OLD = '# Memory\n- 2026-11-01 owner fact\n'
 
 describe("a bot's memory history", () => {
-  it("records a chat's addition and OrcaVIP's put-back, and undoes the addition for good", async () => {
+  it("records a chat's addition and Orca's put-back, and undoes the addition for good", async () => {
     const { read, rows, turnEnded, undo, write } = bot(OLD)
     write('# Memory\n- 2026-11-06 releases go out Tuesdays\n- 2026-11-01 owner fact\n')
     await turnEnded()
@@ -211,7 +207,7 @@ describe("a bot's memory history", () => {
     })
   })
 
-  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and OrcaVIP kept out', async () => {
+  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and Orca kept out', async () => {
     const NOON = '- 2026-11-02 deploys at noon'
     const forgotten = bot(`${OLD}${NOON}\n`)
     const earlier = forgotten.read()
@@ -245,6 +241,43 @@ describe("a bot's memory history", () => {
     ])
     expect(await undo((await rows())[0].id)).toBe(true)
     expect(read()).toBe(OLD)
+  })
+
+  it("keeps a chat's copies when the Undo that found them in the file is undone", async () => {
+    const { read, record, reopened, rows, stored, turnEnded, undo, write } = bot(OLD)
+    await record.change('bot-1', FOLDER, { kind: 'tidy-up' }, (file) =>
+      botMemoryChange(file, '# Memory\n- 2026-11-06 merged fact\n')
+    )
+    const copies = '# Memory\n- owner fact\n- 2026-11-06 owner fact\n'
+    write(`${copies}- 2026-11-06 merged fact\n`)
+    expect(await undo((await rows())[0].id)).toBe(true)
+    expect(read()).toBe(copies)
+    await stored()
+    const [undone] = await reopened().list('bot-1')
+    expect(await undo(undone.id)).toBe(true)
+    expect(read()).toBe(`${copies}- 2026-11-06 merged fact\n`)
+    await turnEnded()
+    expect(read()).toBe(`${copies}- 2026-11-06 merged fact\n`)
+
+    const only = bot(OLD)
+    await only.record.change('bot-1', FOLDER, { kind: 'tidy-up' }, (file) =>
+      botMemoryChange(file, '# Memory\n')
+    )
+    only.write(copies)
+    expect(await only.undo((await only.rows())[0].id)).toBe(true)
+    expect(await only.undo((await only.rows())[0].id)).toBe(false)
+    expect(only.read()).toBe(copies)
+  })
+
+  it('takes the old wording out again when the Undo of a rewording a chat reverted is undone', async () => {
+    const before = `${OLD}- 2026-11-02 deploys at noon\n`
+    const { read, reword, rows, turnEnded, undo, write } = bot(before)
+    await reword('deploys at noon', 'deploys at 1pm')
+    write(before)
+    expect(await undo((await rows())[0].id)).toBe(true)
+    expect(await undo((await rows())[0].id)).toBe(true)
+    await turnEnded()
+    expect(read()).toBe(`${OLD}- 2026-11-02 deploys at 1pm\n`)
   })
 
   it("deletes rows past 90 days from disk, and every bot's on a host's first use", async () => {

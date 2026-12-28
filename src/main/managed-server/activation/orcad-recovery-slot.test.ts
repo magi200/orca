@@ -9,7 +9,7 @@ import { setupFailure } from '../../ssh/host-server/ssh-host-server-setup-failur
 import {
   heldDataRootOwnerFromOrcadLog,
   ORCAD_STARTUP_FAILURE_PREFIX
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-startup-failure'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-startup-failure'
 import {
   acquireOrcadInstanceLock,
   ORCAD_LOCK_FILE_NAME
@@ -45,11 +45,11 @@ const options: OrcadSlotOptions = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: 'node',
-  userDataDir: '/home/u/.orcavip',
+  userDataDir: '/home/u/.orca',
   bindHost: '127.0.0.1',
-  port: 6868
+  port: 6768
 }
-const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orcavip-remote/orcad', buildHash: 'h' }
+const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orca-remote/orcad', buildHash: 'h' }
 
 let dataRoot = ''
 

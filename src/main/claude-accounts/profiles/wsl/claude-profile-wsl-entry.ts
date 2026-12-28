@@ -1,11 +1,12 @@
 import { text } from 'node:stream/consumers'
 import { captureLoginShellEnvironment } from '../../../shell-environment/login-shell-environment'
+import { watchShellProbeLeftovers } from '../../../shell-environment/shell-probe-leftover-watcher'
 import { checkCopiedAddress } from '../setup/claude-profile-copied-address'
 import { wslClaudeProfile } from './claude-profile-wsl-paths'
 import { provisionWslClaudeAccountProfile } from './claude-profile-wsl-provision'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-// Runs inside a WSL distro on OrcaVIP's pinned Node: `<guest home> <distro> <account id>`.
+// Runs inside a WSL distro on Orca's pinned Node: `<guest home> <distro> <account id>`.
 async function main(): Promise<void> {
   const [userHome = '', distro = '', accountId = '', savedId = ''] = process.argv.slice(2)
   if (accountId === 'check:address') {
@@ -13,7 +14,9 @@ async function main(): Promise<void> {
     try {
       const defaults = JSON.parse(await text(process.stdin))
       const capture = async () => {
-        const result = await captureLoginShellEnvironment()
+        const result = await captureLoginShellEnvironment({
+          handOverLeftovers: watchShellProbeLeftovers
+        })
         return result.status === 'captured' ? result.env : null
       }
       process.stdout.write(await checkCopiedAddress(profile, dataRoot, userHome, capture, defaults))

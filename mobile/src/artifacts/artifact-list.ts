@@ -7,7 +7,7 @@ const item = z
     shareUrl: z
       .string()
       .regex(
-        /^https:\/\/(?:share\.onorca\.dev|share\.orcavip\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
+        /^https:\/\/(?:share\.onorca\.dev|share\.orca\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
       ),
     artifact: z.object({
       slug: z.string().min(1),
@@ -25,7 +25,15 @@ const item = z
       shareUrl,
       title,
       updated: Date.parse(artifact.updatedAt) || 0,
-      searchText: [title, artifact.originalFileName].join('\n').toLowerCase()
+      searchText: [
+        title,
+        artifact.originalFileName,
+        artifact.slug,
+        // Keeping `text/` would make "text" match every artifact.
+        artifact.sourceContentType.replace(/^text\//, '')
+      ]
+        .join('\n')
+        .toLowerCase()
     }
   })
 

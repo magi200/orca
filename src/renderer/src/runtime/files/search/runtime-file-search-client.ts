@@ -31,7 +31,7 @@ import { translate } from '@/i18n/i18n'
 function quickOpenRemoteUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.quickOpenUpdateRequired',
-    'Quick Open search requires a newer paired OrcaVIP host. Update the remote host and reconnect.'
+    'Quick Open search requires a newer paired Orca host. Update the remote host and reconnect.'
   )
 }
 
@@ -181,6 +181,8 @@ export async function searchRuntimeFilePaths(
     requestToken?: string
     signal?: AbortSignal
     refresh?: boolean
+    /** Root-relative folder; only paired hosts apply it. */
+    scopePath?: string
   }
 ): Promise<{ files: string[]; truncated: boolean }> {
   const target = context.target
@@ -248,6 +250,7 @@ export async function searchRuntimeFilePaths(
         query: args.query,
         limit,
         excludePaths: args.excludePaths,
+        ...(args.scopePath ? { scopePath: args.scopePath } : {}),
         ...(args.includeIgnored === undefined ? {} : { includeIgnored: args.includeIgnored }),
         ...(args.followSymlinks === undefined ? {} : { followSymlinks: args.followSymlinks }),
         ...(args.allowLegacyIncludeIgnored ? { allowLegacyIncludeIgnored: true } : {}),

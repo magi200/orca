@@ -3,12 +3,12 @@
 import type {
   WslMoveOrchestratorParkReason,
   WslMoveOrchestratorRecord
-} from '../../shared/wsl-move/wsl-move-orchestrator-types'
-import { wslMoveOrchestratorAnswerOf } from '../../shared/wsl-move/wsl-move-orchestrator-answer'
+} from '#shared/wsl-move/wsl-move-orchestrator-types'
+import { wslMoveOrchestratorAnswerOf } from '#shared/wsl-move/wsl-move-orchestrator-answer'
 import {
   bucketWslUsageCount,
   type WslUsageSnapshotProps
-} from '../../shared/telemetry/schemas/telemetry-wsl-usage-event-schemas'
+} from '#shared/telemetry/schemas/telemetry-wsl-usage-event-schemas'
 
 /**
  * An unmoved bridge project's distro move state. `none`: nothing against it (no record, idle,
@@ -36,7 +36,7 @@ export function wslUsageBridgeMoveState(
   record: WslMoveOrchestratorRecord | undefined
 ): WslUsageBridgeMoveState {
   const state = record?.state
-  // The prompt answer outlives later states (#60251); a lost-record hold is OrcaVIP's guess, not one.
+  // The prompt answer outlives later states (#60251); a lost-record hold is Orca's guess, not one.
   const answer =
     record && !(state?.kind === 'parked' && state.stateLost)
       ? wslMoveOrchestratorAnswerOf(record)
@@ -59,7 +59,7 @@ export function wslUsageBridgeMoveState(
     case 'distro-replaced':
       return 'failed'
     case 'parked':
-      // A hold OrcaVIP set after losing a record is its guess, not the user's decline.
+      // A hold Orca set after losing a record is its guess, not the user's decline.
       return state.stateLost ? 'parked' : PARKED_AS[state.reason]
   }
 }

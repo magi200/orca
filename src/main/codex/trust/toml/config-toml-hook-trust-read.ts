@@ -12,7 +12,7 @@ import {
   updateTomlLineScanState
 } from '../../configuration/toml/config-toml-line-scan'
 import { unescapeTomlBasicString } from '../../configuration/toml/config-toml-syntax'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export class CodexHookTrustEntryMap extends Map<string, CodexHookTrustState> {
   override get(key: string): CodexHookTrustState | undefined {
@@ -73,7 +73,7 @@ function readParsedHookTrust(content: string): [string, CodexHookTrustState][] {
   )
 }
 
-// OrcaVIP writes Windows keys in both separator forms; Codex reads and rewrites only the backslash one.
+// Orca writes Windows keys in both separator forms; Codex reads and rewrites only the backslash one.
 function readHookTrustTables(
   content: string,
   blocks: readonly (HookTrustBlockRange & { key: string })[]

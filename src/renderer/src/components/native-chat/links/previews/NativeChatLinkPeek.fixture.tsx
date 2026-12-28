@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
+import { answerWebLinkPreviews } from '@/component-fixtures/fixture-web-link-previews'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import type { LinkActionRequest } from '@/components/link-actions/link-action-request'
 import { NativeChatLinkPeek } from './NativeChatLinkPeek'
@@ -30,7 +31,7 @@ function LinkPreview() {
                 destination: anchor.href,
                 anchorX: bounds.left,
                 anchorY: bounds.top,
-                primary: { label: 'OrcaVIP Browser', external: false, run: () => {} },
+                primary: { label: 'Orca Browser', external: false, run: () => {} },
                 alternate: { label: 'System Browser', external: true, run: () => {} },
                 restoreFocus: () => anchor.focus()
               })
@@ -49,16 +50,13 @@ function LinkPreview() {
 export const opened = defineFixture({
   width: 640,
   setup: () => {
-    window.api.linkPreview.get = async ({ url }) => ({
-      kind: 'page',
-      preview: {
-        url,
-        title: 'Example page',
-        description: 'A preview of the linked page.',
-        siteName: 'Example',
-        imageDataUrl: null,
-        faviconDataUrl: null
-      }
+    answerWebLinkPreviews({
+      url: 'https://example.com/',
+      title: 'Example page',
+      description: 'A preview of the linked page.',
+      siteName: 'Example',
+      imageDataUrl: null,
+      faviconDataUrl: null
     })
   },
   render: () => <LinkPreview />,

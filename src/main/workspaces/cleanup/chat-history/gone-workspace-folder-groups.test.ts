@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
+import { withCatalogReads } from '../../../runtime/construction/test-context/catalog-reads-fixture'
 import * as folders from './deleted-workspace-folders'
 import { sweepGoneWorkspaceFolderGroups } from './gone-workspace-folder-groups'
 
@@ -16,7 +17,7 @@ vi.mock('./deleted-workspace-folders', async (importOriginal) => {
   return { ...real, listedCatalogFingerprint: vi.fn(real.listedCatalogFingerprint) }
 })
 
-// The one repo whose OrcaVIP workspace folder holds the gone worktree.
+// The one repo whose Orca workspace folder holds the gone worktree.
 let repoPath = ''
 vi.mock('../workspace-cleanup-run-evidence', () => ({
   listWorkspaceCleanupOwnedRepos: () => new Map([['repo', { id: 'repo', path: repoPath }]])
@@ -49,7 +50,7 @@ it('re-checks every deletion fresh, rebuilding only what changed', async () => {
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test double with only the catalog reads and write subscription the sweep's checks use.
-  const store = raw as unknown as RuntimeStore
+  const store = withCatalogReads(raw) as unknown as RuntimeStore
   const folder = await folders.goneFolderOf(gone)
   const scope = {
     store,
@@ -107,7 +108,7 @@ it('notices a symlinked folder above a listed path being retargeted', async () =
     getAllWorktreeMetaForHost: () => ({})
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test double with only the catalog reads the listed-folder proof uses.
-  const listed = await folders.readListedFolders(raw as unknown as RuntimeStore)
+  const listed = await folders.readListedFolders(withCatalogReads(raw) as unknown as RuntimeStore)
   expect(await folders.listedLinksUnchanged(listed)).toBe(true)
   unlinkSync(current)
   symlinkSync(join(root, 'b'), current, 'junction')

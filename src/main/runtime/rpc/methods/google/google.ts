@@ -1,9 +1,6 @@
 // google.*: this host's Google client, the accounts signed in on it, and which bots may use them.
 // Tokens stay on this host; clients see emails and per-service states only.
-import {
-  SHARE_BY_BOT,
-  SHARE_SCOPED
-} from '../../../../../shared/bots/sharing/bot-share-rpc-methods'
+import { SHARE_BY_BOT, SHARE_SCOPED } from '#shared/bots/sharing/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../../bots/team-share/bot-share-scoped-view'
 import { readGoogleStatus } from './google-status-read'
 import { GOOGLE_OWNER_ONLY, readGoogleRefusal } from '../../../../bots/connectors/bot-google-access'
@@ -11,12 +8,12 @@ import { botOfToken } from '../../../../bots/access/bot-of-caller'
 import type { GoogleConnect } from '../../../../google/google-connect'
 import { googleSetupRuns } from '../../../../google/google-setup-runs'
 import { resolveGoogleConnect } from '../../../../google/google-connect-slot'
-import type { GoogleStatusView } from '../../../../../shared/google/google-connect-types'
+import type { GoogleStatusView } from '#shared/google/google-connect-types'
 import {
   botAskerKeys,
   botOtherAskers,
   googleWhoCanAskWarning
-} from '../../../../../shared/google/google-who-can-ask-warning'
+} from '#shared/google/google-who-can-ask-warning'
 import {
   GoogleBotAccessSetParams,
   GoogleBotConnectedParams,
@@ -29,16 +26,16 @@ import {
   GoogleSignInStartParams,
   GoogleSignInWaitParams,
   GoogleStatusParams
-} from '../../../../../shared/rpc-contract/google-params'
-import type { Bot } from '../../../../../shared/bot-types'
-import { BotFailureError } from '../../../../../shared/bots/core/bot-failure-copy'
+} from '#shared/rpc-contract/google-params'
+import type { Bot } from '#shared/bot-types'
+import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isAgentRpcCaller, rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { googleCallerAccount } from '../../google-caller-api'
-import { botGoogleAccess } from '../../../../../shared/google/google-bot-accounts'
+import { botGoogleAccess } from '#shared/google/google-bot-accounts'
 import { tellBotCardAnswer } from '../bots/requests/offer-answer'
 
-const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update OrcaVIP on it.'
+const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update Orca on it.'
 
 async function google(): Promise<GoogleConnect> {
   const installed = await resolveGoogleConnect()
@@ -172,7 +169,7 @@ export const GOOGLE_METHODS = [
     name: 'google.signIn.start',
     permission: 'workspace',
     share: 'not-shared',
-    // Its page opens in OrcaVIP's browser on the host, whose own loopback takes the return.
+    // Its page opens in Orca's browser on the host, whose own loopback takes the return.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSignInStartParams,
     handler: async ({ botToken, callerLoopbackPort, account, services, currentApp }, ctx) => {
@@ -201,7 +198,7 @@ export const GOOGLE_METHODS = [
     name: 'google.finishSignIn',
     permission: 'workspace',
     share: 'not-shared',
-    // Pasted back only when nothing could show its page in OrcaVIP's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
+    // Pasted back only when nothing could show its page in Orca's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleFinishSignInParams,
     handler: async ({ flowId, address }, ctx) =>
@@ -294,7 +291,7 @@ export const GOOGLE_METHODS = [
     params: GoogleBotConnectedParams,
     handler: async ({ botToken, botId, account, sessionId }, ctx) => {
       refuseFromBot(botToken, ctx)
-      // The card runs in the owner's OrcaVIP; an agent's CLI never answers for it.
+      // The card runs in the owner's Orca; an agent's CLI never answers for it.
       if (isAgentRpcCaller(ctx.caller)) {
         throw new InvalidArgumentError(GOOGLE_OWNER_ONLY)
       }

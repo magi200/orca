@@ -4,10 +4,10 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import process from 'node:process'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { ORCAD_REMOTE_DIRNAME } from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
-import { ORCAD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/orcad-distribution/orcad-node-runtime-identity'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
+import { ORCAD_REMOTE_DIRNAME } from '#shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+import { ORCAD_NODE_RUNTIME_IDENTITY } from '#shared/remote-runtime/orcad-distribution/orcad-node-runtime-identity'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import {
   ORCAD_INSTALL_MODEL,
   remoteInstallVersionDirRegex
@@ -40,7 +40,7 @@ export async function isQualifiableOrcadSlot(
   env: NodeJS.ProcessEnv = process.env,
   resourcesPath: string | undefined = process.resourcesPath
 ): Promise<boolean> {
-  const userData = env.ORCAVIP_USER_DATA
+  const userData = env.ORCA_USER_DATA
   // The slot is seen with links resolved while the data root keeps its configured spelling.
   const profileOwned = async (): Promise<boolean> =>
     !!userData &&

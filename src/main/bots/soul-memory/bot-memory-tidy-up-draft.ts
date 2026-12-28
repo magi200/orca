@@ -1,5 +1,5 @@
 // A tidy-up's draft: the new MEMORY.md, lines to file into memory/<topic>.md, and the lines a newer
-// one replaced. OrcaVIP checks it against the file the run read, then writes it onto the files as they
+// one replaced. Orca checks it against the file the run read, then writes it onto the files as they
 // are now, so a chat's newer change wins.
 import { botMemoryLineFact } from '../../../shared/bot-memory-line-fact'
 import {
@@ -49,6 +49,8 @@ export type TidyUpPlan = {
   filed: Set<string>
   /** Keys of the lines a newer one replaced. */
   replaced: Set<string>
+  /** Orca cut new lines from the draft, so the next tidy-up reads its chats again. */
+  moreToAdd?: boolean
   /** Ops only: keys of lines merged into one, of retired lines with why, and of lines it learned. */
   merged?: Set<string>
   retired?: Map<string, string>
@@ -100,7 +102,7 @@ const keysOf = (lines: readonly string[]): Set<string> =>
   new Set(lines.flatMap((line) => keyOf(line) ?? []))
 
 /**
- * OrcaVIP's checks on a draft against the MEMORY.md the run read: what it will do, or why nothing
+ * Orca's checks on a draft against the MEMORY.md the run read: what it will do, or why nothing
  * will. Secret-looking new lines are dropped, and lines without a date are never taken out.
  */
 export function checkTidyUpDraft(
@@ -120,7 +122,7 @@ export function checkTidyUpDraft(
       .added.map(({ line }) => line)
       .filter(looksSecret)
   )
-  const index = draft.index
+  let index = draft.index
     .split('\n')
     .filter((line) => !secret.has(line))
     .join('\n')
@@ -187,8 +189,24 @@ export function checkTidyUpDraft(
   if (archived.length > Math.max(Math.ceil(facts / 5), facts - TIDY_UP_TARGET_FACTS)) {
     return { refused: TIDY_UP_FAILURES.tooManyRemoved }
   }
-  if (change.added.length > change.removed.length + TIDY_UP_MAX_NEW_FACTS) {
-    return { refused: TIDY_UP_FAILURES.tooManyAdded }
+  const maxAdded = change.removed.length + TIDY_UP_MAX_NEW_FACTS
+  // By fact, not line: the writer adds a repeated fact once.
+  const newFacts = [...keysOf(change.added.map(({ line }) => line))]
+  const moreToAdd = newFacts.length > maxAdded
+  if (moreToAdd) {
+    const pointers = newFacts.filter((fact) => POINTER.test(fact))
+    // A new line may be what a removed one became, so only a draft that just files is cut.
+    if (archived.length > 0 || draft.replaced.length > 0 || pointers.length > maxAdded) {
+      return { refused: TIDY_UP_FAILURES.tooManyAdded }
+    }
+    const left = new Set(
+      newFacts.filter((fact) => !POINTER.test(fact)).slice(maxAdded - pointers.length)
+    )
+    index = index
+      .split('\n')
+      .filter((line) => !left.has(keyOf(line) ?? ''))
+      .join('\n')
+    change.added = botMemoryChange(before, index).added
   }
   const kept = new Map(
     index.split('\n').flatMap((line) => {
@@ -196,7 +214,7 @@ export function checkTidyUpDraft(
       return key === null ? [] : [[key, line] as const]
     })
   )
-  const plan = { change, kept, topics, filed, replaced: keysOf(draft.replaced) }
+  const plan = { change, kept, topics, filed, replaced: keysOf(draft.replaced), moreToAdd }
   // Past the cap, any shrink helps: the next night carries on from there. Measured on what the
   // writer would make of it, which keeps undated lines and merges repeated facts.
   const lines = countBotMemoryLines(applyBotMemoryChange(before, writerChange(plan, before)))

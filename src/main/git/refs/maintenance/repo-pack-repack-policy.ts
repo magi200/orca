@@ -1,4 +1,4 @@
-import type { PackRepackMaintenanceOutcome } from '../../../../shared/git/maintenance/repo-pack-index-maintenance-policy'
+import type { PackRepackMaintenanceOutcome } from '#shared/git/maintenance/repo-pack-index-maintenance-policy'
 
 /** What one attempt learned about the repo, for telemetry. */
 export type PackRepackFacts = {
@@ -40,7 +40,7 @@ export function repackFailureCause(
   if (/out of memory|cannot allocate memory|mmap failed/i.test(text)) {
     return 'out_of_memory'
   }
-  // Git stops when a branch needs an object the clone lacks; OrcaVIP never downloads it during a repack.
+  // Git stops when a branch needs an object the clone lacks; Orca never downloads it during a repack.
   return /bad (?:(?:tree|blob|commit) )?object|missing (?:tree|blob|commit)|could not parse object|unable to read (?:tree|[0-9a-f]{40})/i.test(
     text
   )

@@ -1,8 +1,9 @@
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type {
-  LaunchToolsRefresh,
-  StructuredAgentSessionDeliveryLoopDeps
+import {
+  structuredAgentSessionPermissionRequiresAcquisition,
+  type LaunchToolsRefresh,
+  type StructuredAgentSessionDeliveryLoopDeps
 } from './structured-agent-session-delivery-loop-deps'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type {
@@ -13,19 +14,19 @@ import type {
 export async function accountSwitchRefreshDue(
   deps: Pick<StructuredAgentSessionDeliveryLoopDeps, 'childOnOtherAccount' | 'retainedWork'>,
   sessionId: string,
-  continuingId: string,
+  next: AgentJournalSubmission,
   signal?: AbortSignal
 ): Promise<boolean> {
   if (signal?.aborted || !deps.childOnOtherAccount) {
     return false
   }
   try {
-    const other = await waitForPromiseWithSignal(deps.childOnOtherAccount(sessionId), signal)
+    const other = await waitForPromiseWithSignal(deps.childOnOtherAccount(sessionId, next), signal)
     if (!other || signal?.aborted) {
       return false
     }
     const retained = deps.retainedWork
-      ? await waitForPromiseWithSignal(deps.retainedWork(sessionId, continuingId), signal)
+      ? await waitForPromiseWithSignal(deps.retainedWork(sessionId, next.clientMessageId), signal)
       : false
     return retained !== true
   } catch (error) {
@@ -53,19 +54,23 @@ export function createFreshInputAdmission(
       const mode = deps.immediatePermission?.(sessionId)
       if (
         mode &&
-        (deps.adapter.permissionModeRequiresAcquisition?.(sessionId, mode) ??
-          mode !== getBinding().permissionMode)
+        structuredAgentSessionPermissionRequiresAcquisition(
+          deps.adapter,
+          sessionId,
+          getBinding().permissionMode,
+          mode
+        )
       ) {
         return { kind: 'acquire' as const, reason: 'permission' as const }
       }
-      // A new turn after OrcaVIP changed the bot's tools starts a child that has them; a send that
+      // A new turn after Orca changed the bot's tools starts a child that has them; a send that
       // joins work still owed goes to this child with the tools it has.
       // Pending too: an outgrown kept child gets no input until it can be replaced.
       if ((await toolsRefresh()) !== 'not-due') {
         return { kind: 'acquire' as const, reason: 'tools' as const }
       }
       const retained = await deps.retainedWork?.(sessionId, next.clientMessageId)
-      if (retained !== true && (await deps.childOnOtherAccount?.(sessionId))) {
+      if (retained !== true && (await deps.childOnOtherAccount?.(sessionId, next))) {
         return { kind: 'acquire' as const, reason: 'account' as const }
       }
       await validate(signal)

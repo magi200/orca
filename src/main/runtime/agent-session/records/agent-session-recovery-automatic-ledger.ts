@@ -1,13 +1,13 @@
-// What OrcaVIP continued on its own, and which cuts a person dismissed, kept beside the offers and
+// What Orca continued on its own, and which cuts a person dismissed, kept beside the offers and
 // written under the capsule's lock. A ledger, not journal counts: a continuation's send looks like
 // a person's, and a run can die before its note.
 
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
-import { restartActivityOnlyWaitsOnPerson } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-restart-activity'
-import { readNodeFileWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { AgentSessionResumeMarker } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
+import { restartActivityOnlyWaitsOnPerson } from '#shared/agent-session/lifecycle/stopping/agent-session-restart-activity'
+import { readNodeFileWithinLimit } from '#shared/file-content/node-bounded-file-reader'
 import { writeRecoveryFileDurable } from './agent-session-recovery-capsule-file'
 import type { RecoveryEntry } from './agent-session-recovery-capsule-entries'
 
@@ -124,7 +124,7 @@ export function writeAutomaticRestartLedger(
   )
 }
 
-/** OrcaVIP continues on its own only a cut from the run that just ended, whose agent was proven to
+/** Orca continues on its own only a cut from the run that just ended, whose agent was proven to
  *  have exited, that is not only asking a person, that it has not continued before, and while it
  *  took fewer than three in five minutes. */
 export function automaticallyContinuable(
@@ -170,7 +170,7 @@ export function dismissedOffer(
 }
 
 /** Call under the capsule's lock. An unreadable ledger is left as it is: replacing it would forget
- *  what OrcaVIP already continued on its own. */
+ *  what Orca already continued on its own. */
 export async function recordDismissedOffers(
   capsulePath: string,
   markers: readonly AgentSessionResumeMarker[]

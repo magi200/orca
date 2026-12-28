@@ -15,7 +15,7 @@ export type MutationReplayNudge =
   | { kind: 'federation'; runId?: string; environmentId?: string }
 
 const CALLER_ORCA_SESSION_ID_KEY = '__orcaCallerOrcaSessionId'
-// A paired OrcaVIP's address names its conversation, so one Run's receipt never answers another's.
+// A paired Orca's address names its conversation, so one Run's receipt never answers another's.
 const PEER_CALLER_KEY = '__orcaPeerCaller'
 
 export function replayStableCallerParams(
@@ -81,7 +81,7 @@ export function readTerminalPromptBindingHash(
   handle: string
 ): string | null {
   try {
-    return hashCanonical(runtime.getTerminalPromptRequestBinding(handle))
+    return hashCanonical(runtime.parts.input.getTerminalPromptRequestBinding(handle))
   } catch {
     return null
   }

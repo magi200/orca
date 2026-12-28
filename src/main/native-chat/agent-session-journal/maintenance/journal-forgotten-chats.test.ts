@@ -12,8 +12,8 @@ import { applyJournalSqlMaintenance } from '../journal-sql-maintenance'
 import { readJournalSqlDatabase } from '../chat-reads/journal-sql-database-read'
 import { JournalSqlBackgroundMaintenance } from './journal-sql-background-maintenance'
 import { JournalSqlActivity } from './journal-sql-activity'
-import { encodeAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/records/agent-session-record-stored-form'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { encodeAgentSessionRecord } from '#shared/agent-session/lifecycle/records/agent-session-record-stored-form'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionRecordFixture } from '../../testing/agent-session-record-test-fixture'
 
 const discardEvents: Record<string, unknown>[] = []
@@ -199,7 +199,7 @@ it('deletes an idle chat with its tab, then every journal row in background page
   expect(count(db, "journal_chat_state WHERE session_id='kept-chat'")).toBe(1)
 })
 
-it('takes the revision a chat awaiting its older-OrcaVIP compare waited on, so no copy brings it back', () => {
+it('takes the revision a chat awaiting its older-Orca compare waited on, so no copy brings it back', () => {
   const db = journal()
   db.prepare(
     `DELETE FROM agent_session_store_meta WHERE key='journal.legacy-revision:gone-chat'`
@@ -229,7 +229,7 @@ const refusals: {
     gone: { lease: { ...RELEASED_LEASE, claimStatus: 'reserved', reservedSpawnToken: 'spawn' } }
   },
   {
-    name: 'OrcaVIP has not reconciled it since launch',
+    name: 'Orca has not reconciled it since launch',
     gone: { lease: { ...RELEASED_LEASE, unreconciled: true } }
   },
   { name: 'it was created since the cutoff', gone: { createdAt: 20_000 } },

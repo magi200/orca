@@ -3,6 +3,7 @@
  * the move; the renderer previews it, starts it, may cancel it before the switch, and follows its
  * progress. Every call refuses with `wsl_move_unavailable` while the internal WSL hosts gate is off.
  */
+import type { WslHostFailureReason } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-reason'
 import type { WslMoveBrowserCookieFreshPartitionReason } from './wsl-move-browser-cookie-copy'
 import type {
   WslMoveCutoverPhase,
@@ -43,7 +44,7 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
-/** Stands in for the chats when OrcaVIP could not read any of them, so it names none to open. */
+/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
 export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
 
 export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
@@ -53,7 +54,7 @@ export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
-  /** Set when the ids are native chats. A field, not a kind: an older OrcaVIP reads the saved list. */
+  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
   chats?: WslMoveBlockingChat[]
 }
 
@@ -70,12 +71,12 @@ export type WslMoveRefusalCode =
   | 'wsl_move_nothing_new'
   /** Another distro now has the name: only the user's Move to host goes on there. */
   | 'wsl_move_distro_replaced'
-  /** OrcaVIP could not read whether it is still the same distro. */
+  /** Orca could not read whether it is still the same distro. */
   | 'wsl_move_distro_unverified'
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'
   /**
-   * The host's server cannot take this move: it runs an older OrcaVIP and must update first, or
+   * The host's server cannot take this move: it runs an older Orca and must update first, or
    * (a `detail`) it runs this version but something other than the WSL host may have started it.
    */
   | 'wsl_move_host_update_required'
@@ -137,6 +138,8 @@ export type WslMoveRefusal = {
    * starts with. Telemetry sends only the fixed reason it maps to.
    */
   errorCode?: string
+  /** With `wsl_move_host_unavailable`, for telemetry. */
+  hostFailure?: WslHostFailureReason
   /** With `wsl_move_pause_failed`, for telemetry; absent when no fixed code fits. */
   pauseReason?: WslMovePauseReason
   /** With `wsl_move_pause_failed`: the tabs of the terminals in the way, for the user only. */
@@ -149,6 +152,8 @@ export type WslMoveRefusal = {
   afterPause?: true
   /** With `wsl_move_nothing_new`, or when no project of the distro exports: which stay, and why. */
   refused?: WslMoveRefusedProject[]
+  /** With `wsl_move_nothing_new`: as for the preview. */
+  heldByHost?: WslMoveRowRef[]
 }
 
 export type WslMoveResult =
@@ -163,7 +168,7 @@ export type WslMoveResult =
        */
       reloadRequired: true
       /**
-       * Automations the host has not turned back on yet; OrcaVIP retries until it confirms. The
+       * Automations the host has not turned back on yet; Orca retries until it confirms. The
        * dialog must say they are off on the host for now, never hide it.
        */
       automationsPending?: string[]
@@ -173,6 +178,7 @@ export type WslMoveResult =
       droppedForMappedDrives?: WslMoveDroppedProject[]
       /** Projects that touch the distro but this move left on this computer, with the reason. */
       refused?: WslMoveRefusedProject[]
+      heldByHost?: WslMoveRowRef[]
     }
   | WslMoveRefusal
   | {
@@ -191,6 +197,7 @@ export type WslMoveResult =
       errorCode?: string
       /** As for `moved`: what this move left on this computer. */
       refused?: WslMoveRefusedProject[]
+      heldByHost?: WslMoveRowRef[]
     }
 
 /** A project that touches the distro but a move leaves on this computer, with the reason. */
@@ -235,7 +242,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: OrcaVIP's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 
@@ -271,6 +278,9 @@ export const WSL_MOVE_THREW_AFTER_PAUSE = 'threw-after-pause'
 
 /** The `detail` of an earlier move committed on the host whose desktop half waits for a restart. */
 export const WSL_MOVE_FINISH_PENDING_DETAIL = 'finish-pending'
+
+/** The `detail` of a `wsl_move_scope_changed` for the user's text that no save keeps. */
+export const WSL_MOVE_TEXT_NOT_KEPT_DETAIL = 'unsaved-text-not-kept'
 
 /** The `detail` of a refusal because an earlier move waits for unsaved text, named in `reasons`. */
 export const WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL = 'earlier-move-waits-for-text'

@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { posix } from 'node:path'
-import type { HostAccountLaunchEnv } from '../../../shared/agent-launch/startup/host-account-launch-env'
+import type { HostAccountLaunchEnv } from '#shared/agent-launch/startup/host-account-launch-env'
 import { claudeProfileMarkerPath } from '../../claude-accounts/profiles/claude-profile-paths'
 import type { ClaudeProfileSetupReport } from '../../claude-accounts/profiles/setup/claude-profile-setup'
 import { wslClaudeProfile } from '../../claude-accounts/profiles/wsl/claude-profile-wsl-paths'
@@ -44,10 +44,10 @@ export function createWslHostClaudeProfileRefresh(
     try {
       profile = wslClaudeProfile(userHome, launchEnv.wslDistro, accountId).profile
     } catch {
-      // Not an OrcaVIP account folder (its id does not parse): nothing of ours to refresh.
+      // Not an Orca account folder (its id does not parse): nothing of ours to refresh.
       return
     }
-    // Why both: only OrcaVIP's own folder for this account is rewritten, and only one the desktop
+    // Why both: only Orca's own folder for this account is rewritten, and only one the desktop
     // already set up; a missing folder is the desktop's to create when the account is added.
     if (profile.home !== configDir || !hasMarker(claudeProfileMarkerPath(profile))) {
       return

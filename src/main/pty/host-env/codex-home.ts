@@ -1,10 +1,10 @@
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   isCodexHomeAuthReadyForLaunch,
   waitForManagedCodexAuthReady
 } from '../../codex-accounts/credentials/managed-codex-auth-readiness'
-import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
+import type { CodexAccountSelectionTarget } from '#shared/agent-accounts/codex/codex-selection-lane'
 import {
   forgetCodexPaneAccount,
   getCodexPaneAccount,
@@ -14,7 +14,7 @@ import type { CodexPaneHomeRoute } from '../../codex/configuration/homes/codex-p
 import { resolveCodexPaneLaunchAccount } from '../../codex/configuration/homes/codex-pane-launch-account'
 import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
 import { isHostCodexHomeForWsl, isWslCodexHomeForHost } from '../shell-startup/codex-home-wsl-env'
-import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
+import { isWslShellName } from '#shared/shell/launch/local-windows-terminal-runtime'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { isWslTerminalSpawn } from './wsl-terminal-spawn'
 
@@ -25,7 +25,7 @@ export function shouldSkipCodexHomeEnvForWindowsShell(
   return isWslTerminalSpawn(shellPath, cwd)
 }
 
-// System-default real-home launches must remove inherited OrcaVIP overrides when no managed home is selected.
+// System-default real-home launches must remove inherited Orca overrides when no managed home is selected.
 export function shouldStripInheritedOrcaCodexHome(args: {
   target: CodexAccountSelectionTarget
   selectedCodexHomePath: string | null
@@ -39,7 +39,7 @@ export function shouldStripInheritedOrcaCodexHome(args: {
 
 export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'ORCA_CODEX_HOME'] as const
 
-// Remove only overrides matching OrcaVIP's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
+// Remove only overrides matching Orca's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
 export function stripInheritedOrcaCodexHomeOverride(baseEnv: Record<string, string>): void {
   for (const key of getLocalOrcaCodexHomeEnvKeysToDelete(baseEnv)) {
     delete baseEnv[key]

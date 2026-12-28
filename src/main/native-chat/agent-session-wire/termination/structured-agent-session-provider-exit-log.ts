@@ -1,5 +1,5 @@
-import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { redactString } from '../../../../shared/observability/redactor'
+import type { SubmissionRejectionFact } from '#shared/agent-session/failures/agent-session-failure'
+import { redactString } from '#shared/observability/redactor'
 import { startSpan } from '../../../observability/tracer'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
@@ -22,7 +22,7 @@ export function logProviderChildExit(
     scope: 'provider-exit',
     sessionId,
     generation: child.generation,
-    // A close OrcaVIP made after its own failure still reads as unexpected to the turn.
+    // A close Orca made after its own failure still reads as unexpected to the turn.
     endedBy:
       end.expected ||
       close ||
@@ -49,7 +49,7 @@ export function logProviderChildExit(
   // A requested end is normal; record it without a failed span.
   try {
     startSpan('agentSession.provider-exit', { attributes: fields }).end()
-    console.info('[agent-session] provider-exit: agent process ended by OrcaVIP', fields)
+    console.info('[agent-session] provider-exit: agent process ended by Orca', fields)
   } catch {
     // Diagnostics never fail the exit they describe.
   }

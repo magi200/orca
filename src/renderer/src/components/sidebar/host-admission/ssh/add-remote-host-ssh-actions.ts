@@ -8,6 +8,7 @@ import {
   hasAdvancedConnectionValues,
   type EditingTarget
 } from '../../../ssh-host-form/ssh-target-draft'
+import { readPastedSshCommand } from '../../../ssh-host-form/pasted-ssh-command'
 import { formatSshErrorOrFallback } from '../../../settings/ssh/targets/ssh-user-facing-error'
 import {
   SSH_CONFIG_HOST_RESULT_LIMIT,
@@ -38,7 +39,7 @@ export type SshFieldError = { field: 'host' | 'port'; message: string }
 
 /** `ssh` is this client's own API or a paired server's (whose hosts never touch local metadata). */
 export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
-  form,
+  form: draft,
   ssh,
   recordSshRepoReadoptions,
   setSshTargetsMetadata,
@@ -55,6 +56,7 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
   setSshTargetsMetadata: (targets: T[]) => void
   recordFeatureInteraction: (feature: 'ssh') => void
 }): Promise<'saved' | SshFieldError | 'failed'> {
+  const form = readPastedSshCommand(draft)
   const { host, configHost, username, port } = getSshTargetDraftConnectionFields(form)
   if (!host) {
     return {
@@ -79,10 +81,13 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
   const jumpHost = form.jumpHost.trim() || undefined
   const systemSshConnectionReuse = form.systemSshConnectionReuse ? undefined : false
   const systemSshProxyConnectionReuse = form.systemSshProxyConnectionReuse ? true : undefined
-  const target = {
+  const hostChangedFromConfig =
+    form.configHostname !== undefined && host !== parseSshHostInput(form.configHostname)?.host
+  const target: SshTargetCreateInput = {
     label: form.label.trim() || getDefaultSshTargetLabel({ host, configHost, username, port }),
     configHost,
     host,
+    ...(hostChangedFromConfig ? { hostPinned: true } : {}),
     port,
     username,
     ...(form.gssapiAuthentication ? { gssapiAuthentication: true } : {}),
@@ -101,7 +106,7 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
         field: 'host',
         message: translate(
           'auto.components.sidebar.AddRemoteHostDialog.sshAlreadyExists',
-          'That SSH host is already in OrcaVIP.'
+          'That SSH host is already in Orca.'
         )
       }
     }
@@ -139,7 +144,7 @@ export async function prefillFormFromSshConfigHost(
     throw new Error(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerRestartRequired',
-        'Restart OrcaVIP to finish applying the SSH config picker update.'
+        'Restart Orca to finish applying the SSH config picker update.'
       )
     )
   }
@@ -183,8 +188,8 @@ export async function addAllSshConfigHostsToOrca({
     toast.success(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshImportSynced',
-        'Added {{count}} hosts to OrcaVIP.',
-        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to OrcaVIP.' }
+        'Added {{count}} hosts to Orca.',
+        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to Orca.' }
       )
     )
     return { kind: 'added', count: result.targets.length }

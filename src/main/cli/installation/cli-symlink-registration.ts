@@ -1,5 +1,5 @@
 import { symlink } from 'node:fs/promises'
-import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
+import type { CliInstallStatus } from '#shared/cli/cli-install-types'
 import { isPermissionError } from '../../filesystem/permission-errors'
 import {
   buildMacPrivilegedSymlinkReadableCommand,
@@ -39,7 +39,7 @@ export class CliSymlinkRegistration {
     const inspected = await this.inspectStableSymlink(commandPath, launcherPath)
     if (inspected.status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
     if (inspected.status.state === 'installed') {
@@ -51,7 +51,7 @@ export class CliSymlinkRegistration {
       await this.runPrivilegedSymlinkTransaction('install', commandPath, launcherPath, inspected)
       const installed = await this.inspectStableSymlink(commandPath, launcherPath)
       if (installed.status.state !== 'installed') {
-        throw new Error(`Could not register the OrcaVIP command at ${commandPath}.`)
+        throw new Error(`Could not register the Orca command at ${commandPath}.`)
       }
       return
     }
@@ -59,7 +59,7 @@ export class CliSymlinkRegistration {
     if (!(await capturedExpectedEntry(quarantine, inspected))) {
       await restoreQuarantinedCommand(quarantine, commandPath)
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -75,14 +75,14 @@ export class CliSymlinkRegistration {
   async remove(commandPath: string): Promise<void> {
     const launcherPath = await this.deps.resolveLauncherPath()
     if (!launcherPath) {
-      throw new Error('The OrcaVIP CLI launcher is no longer available.')
+      throw new Error('The Orca CLI launcher is no longer available.')
     }
     const inspected = await this.inspectStableSymlink(commandPath, launcherPath)
     if (inspected.status.state === 'not_installed') {
       return
     }
     if (inspected.status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${commandPath}.`)
     }
 
     const quarantine = await this.quarantineUnlessPrivileged(commandPath)
@@ -92,7 +92,7 @@ export class CliSymlinkRegistration {
     }
     if (!(await capturedExpectedEntry(quarantine, inspected))) {
       await restoreQuarantinedCommand(quarantine, commandPath)
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${commandPath}.`)
     }
     await discardQuarantinedCommand(quarantine)
   }

@@ -1,4 +1,4 @@
-import { mapSettledWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
+import { mapSettledWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { runOutsideRemoteCliBrowserScope } from '../../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
 import { getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
 import { isAgentRpcCaller } from '../../../runtime/rpc/callers/rpc-caller-identity'
@@ -97,7 +97,7 @@ export class AgentBrowserSessions {
         )
       }
 
-      // Reset daemon sessions that may retain a CDP port from an earlier OrcaVIP process.
+      // Reset daemon sessions that may retain a CDP port from an earlier Orca process.
       await this.host.helperProcess.closeStaleSession(sessionName)
 
       const { control, paintHolds } = this.host.browserManager

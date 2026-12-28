@@ -1,4 +1,4 @@
-/** A distro started outside OrcaVIP (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
+/** A distro started outside Orca (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
 import {
   hasWslDistroWorkDeferred,
   readConfirmedRunningWslDistros
@@ -85,8 +85,12 @@ export function createWslStoppedDistroRecheck(
       return Promise.resolve(false)
     }
     lastReadAt = at
-    // Fresh, since the list cached at the stop keeps answering stopped.
-    const read = readConfirmedRunningWslDistros({ startedAfter: performance.now() })
+    // Fresh, since the list cached at the stop keeps answering stopped; a failed list's backoff may
+    // last minutes, which the user's own act must not wait out.
+    const read = readConfirmedRunningWslDistros({
+      startedAfter: performance.now(),
+      bypassFailureBackoff: true
+    })
       .then(() => true)
       .finally(() => {
         inFlight = null

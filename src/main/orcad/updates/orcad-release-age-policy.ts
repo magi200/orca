@@ -1,5 +1,5 @@
-import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
-import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import { isPerfPrereleaseAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '#shared/updater/release-channel'
 import {
   compareVersions,
   isPrereleaseVersion,
@@ -9,7 +9,7 @@ import { resolveOrcadReleaseBaseUrl } from './orcad-release-source'
 
 const RELEASE_AGE_FETCH_TIMEOUT_MS = 8_000
 const RELEASE_LIST_PAGE_SIZE = 50
-const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'OrcaVIP' }
+const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'Orca' }
 
 export type OrcadUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
 

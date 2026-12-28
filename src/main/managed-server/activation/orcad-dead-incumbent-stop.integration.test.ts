@@ -1,6 +1,7 @@
 // Run the real stop and liveness scripts in /bin/sh against an incumbent that died before readiness (#52171).
-import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,6 +29,15 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
 import { readWslOrcadIncumbent } from '../../wsl/orcad/wsl-orcad-incumbent'
 import { emptyOrcadActivationRecord } from './orcad-activation-record'
+import { ORCAD_LAUNCHER_FILENAME } from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import {
+  orcadSlotProcessCommand,
+  parseOrcadSlotProcess,
+  stopNeverReadyOrcadCommand,
+  type OrcadSlotProcess
+} from '../install/orcad-never-ready-process'
+import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
+import { ORCAD_FENCE_OWNER_FILENAME, runWithOrcadFence } from './orcad-activation-fence-scope'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 let root = ''
@@ -40,7 +50,7 @@ function options(): OrcadSlotOptions {
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: root,
     nodePath: process.execPath,
-    userDataDir: join(root, '.orcavip'),
+    userDataDir: join(root, '.orca'),
     bindHost: '127.0.0.1',
     port: 0
   }
@@ -56,9 +66,9 @@ function deadPid(): string {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-dead-incumbent-'))
-  remoteDir = join(root, '.orcavip-remote', 'orcad-0.1.0+old')
+  remoteDir = join(root, '.orca-remote', 'orcad-0.1.0+old')
   mkdirSync(remoteDir, { recursive: true })
-  mkdirSync(join(root, '.orcavip'), { recursive: true })
+  mkdirSync(join(root, '.orca'), { recursive: true })
   writeFileSync(join(remoteDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
   writeFileSync(join(remoteDir, ORCAD_READINESS_FILENAME), '')
 })
@@ -84,7 +94,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
       join(remoteDir, ORCAD_READINESS_FILENAME),
       JSON.stringify({ type: 'orca_server_ready', health: { pid: process.pid } })
     )
-    writeFileSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+    writeFileSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     expect(await stopOrcadSlot(options(), remoteDir, false)).toBe('unknown')
     expect(await stopTransactionIncumbent(options(), oldSlot(), lockControl())).toMatchObject({
       stopMayBeUnderway: false
@@ -98,12 +108,12 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
       join(remoteDir, ORCAD_READINESS_FILENAME),
       JSON.stringify({ type: 'orca_server_ready', health: { pid } })
     )
-    writeFileSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+    writeFileSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     expect(await stopOrcadSlot(options(), remoteDir, false)).toBe('already-exited')
     expect(await stopTransactionIncumbent(options(), oldSlot(), lockControl())).toMatchObject({
       stopMayBeUnderway: false
     })
-    unlinkSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME))
+    unlinkSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME))
     expect(await stopTransactionIncumbent(options(), oldSlot(), lockControl())).toBeNull()
   })
 
@@ -121,7 +131,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
   // An older launcher recorded a shell that died while its runtime still holds the data root.
   describe('while a live process still owns the data root', () => {
     beforeEach(() => {
-      writeFileSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+      writeFileSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     })
 
     it('does not count the incumbent as stopped', async () => {
@@ -136,9 +146,9 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
 
     it('leaves a failed wake uncounted rather than stopped', async () => {
       await expect(slotProvenStopped(options(), remoteDir)).resolves.toBe(false)
-      writeFileSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: 1 << 22 }))
+      writeFileSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: 1 << 22 }))
       await expect(slotProvenStopped(options(), remoteDir)).resolves.toBe(true)
-      writeFileSync(join(root, '.orcavip', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+      writeFileSync(join(root, '.orca', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
       const incumbent = await readWslOrcadIncumbent(
         {
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a failed wake reads only the record and slot paths.
@@ -172,7 +182,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
 // The incumbent was proven stopped and could not start, so a failed update leaves it stopped, not fenced.
 describeOnPosix('rolling back past an incumbent that could not start', () => {
   it('restores without relaunching the incumbent after the candidate fails', async () => {
-    const candidateDir = join(root, '.orcavip-remote', 'orcad-0.2.0+new')
+    const candidateDir = join(root, '.orca-remote', 'orcad-0.2.0+new')
     mkdirSync(candidateDir, { recursive: true })
     writeFileSync(join(candidateDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
     const lock = lockControl()
@@ -208,3 +218,82 @@ describe.skipIf(process.platform !== 'linux')('recovering from an interrupted Bu
     }
   })
 })
+
+describe.skipIf(process.platform !== 'linux')(
+  'stopping a Node server that never became ready',
+  () => {
+    let server: ChildProcess
+    let target: OrcadSlotProcess
+    const slot = () => ({
+      host: options().host,
+      remoteInstallDir: remoteDir,
+      nodePath: process.execPath
+    })
+    const send = (signal: 'TERM' | 'KILL', named = target) =>
+      execOrcadRemote(options(), stopNeverReadyOrcadCommand(slot(), named, signal, 1)).then((out) =>
+        out.trim().split('\n').at(-1)
+      )
+    const start = async (script: string): Promise<OrcadSlotProcess> => {
+      writeFileSync(
+        script,
+        "process.on('SIGTERM', () => {}); console.log('up'); setInterval(() => {}, 1000)"
+      )
+      server = spawn(process.execPath, [script, '--json'], { stdio: ['ignore', 'pipe', 'ignore'] })
+      await once(server.stdout!, 'data')
+      writeFileSync(join(remoteDir, ORCAD_PID_FILENAME), String(server.pid))
+      const found = parseOrcadSlotProcess(
+        await execOrcadRemote(options(), orcadSlotProcessCommand(slot()))
+      )
+      return found?.process ?? { pid: Number(server.pid), startedAt: 'none' }
+    }
+    const alive = () => server.exitCode === null && server.signalCode === null
+
+    beforeEach(async () => {
+      target = await start(join(remoteDir, ORCAD_LAUNCHER_FILENAME))
+    })
+    afterEach(() => {
+      server.kill('SIGKILL')
+    })
+
+    it('ends one that ignores SIGTERM', async () => {
+      expect(await send('TERM')).toBe('STILL_RUNNING')
+      expect(await send('KILL')).toBe('KILLED')
+    })
+
+    it.each(['TERM', 'KILL'] as const)(
+      'sends no %s to a server it must not stop',
+      async (signal) => {
+        const readiness = join(remoteDir, ORCAD_READINESS_FILENAME)
+        writeFileSync(readiness, `log line\n${JSON.stringify({ type: 'orca_server_ready' })}\n`)
+        expect(await send(signal)).toBe('UNKNOWN')
+        writeFileSync(readiness, '')
+
+        expect(await send(signal, { ...target, startedAt: '1' })).toBe('UNKNOWN')
+
+        server.kill('SIGSTOP')
+        await expect.poll(() => readFileSync(`/proc/${server.pid}/stat`, 'utf8')).toContain(') T ')
+        expect(await send(signal)).toBe('UNKNOWN')
+        server.kill('SIGCONT')
+
+        const lockDir = join(root, 'fence')
+        mkdirSync(lockDir)
+        writeFileSync(join(lockDir, ORCAD_FENCE_OWNER_FILENAME), 'another desktop')
+        await expect(
+          runWithOrcadFence({ lockDir, token: 'ours' }, () => send(signal))
+        ).rejects.toThrow()
+        expect(alive()).toBe(true)
+      }
+    )
+
+    it('leaves a process with another command line alone', async () => {
+      server.kill('SIGKILL')
+      const named = await start(join(root, 'other.js'))
+      expect(named.startedAt).toBe('none')
+      const startedAt = readFileSync(`/proc/${server.pid}/stat`, 'utf8')
+        .split(') ')[1]
+        .split(' ')[19]
+      expect(await send('KILL', { pid: named.pid, startedAt })).toBe('UNKNOWN')
+      expect(alive()).toBe(true)
+    })
+  }
+)

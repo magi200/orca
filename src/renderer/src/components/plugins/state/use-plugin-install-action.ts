@@ -38,7 +38,7 @@ function catalogInstallErrorMessage(cause: unknown): string {
   if (detail.includes('safety list')) {
     return translate(
       'auto.components.settings.pluginInstallAction.blocked',
-      'OrcaVIP’s safety list blocks this plugin.'
+      'Orca’s safety list blocks this plugin.'
     )
   }
   return pluginInstallErrorMessage(cause)
@@ -151,6 +151,7 @@ export function usePluginInstallAction({
           marketplaceCommit: preview.marketplaceCommit,
           pluginKey,
           resolvedCommit: preview.resolvedCommit,
+          source: preview.source,
           ...(isFromInstallLink?.(pluginKey) ? { fromInstallLink: true as const } : {}),
           // Why the fingerprint: main turns on only the exact bytes this preview showed.
           ...(execution === 'data' && !moved

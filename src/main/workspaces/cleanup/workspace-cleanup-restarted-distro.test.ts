@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import { afterEach, expect, it, vi } from 'vitest'
-import { getDefaultWorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { getDefaultWorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type * as DistroCatalog from '../../wsl/discovery/distro-catalog'
@@ -19,7 +19,7 @@ afterEach(() => {
   Object.defineProperty(process, 'platform', { value: platform })
 })
 
-it('sees a distro that was started outside OrcaVIP just before the run', async () => {
+it('sees a distro that was started outside Orca just before the run', async () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   const state = async () => (await blockedWslDistroForPath('', 'made-up'))?.state ?? 'running'
   expect(await state()).toBe('stopped')

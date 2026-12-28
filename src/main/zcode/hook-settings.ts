@@ -12,7 +12,7 @@ import {
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
-import { isPlainRecord } from '../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const ZCODE_SCRIPT_BASE = 'zcode-hook'
 
@@ -54,7 +54,7 @@ export function getZCodeRemoteConfigPath(remoteHome: string): string {
 
 /** npm zcode-app-cli reads this file instead of config.json. */
 export function getZCodeAppCliSettingsPath(): string {
-  // Relative overrides resolve against the zcode process cwd, which OrcaVIP cannot know.
+  // Relative overrides resolve against the zcode process cwd, which Orca cannot know.
   const override = process.env.ZCODE_CLI_SETTINGS_FILE?.trim()
   return override && isAbsolute(override)
     ? override
@@ -146,7 +146,7 @@ export function removeZCodeManagedHooks(
   let changed = false
 
   for (const [eventName, value] of Object.entries(nextEvents)) {
-    // Preserve malformed/non-array values OrcaVIP never owned.
+    // Preserve malformed/non-array values Orca never owned.
     if (!Array.isArray(value)) {
       continue
     }

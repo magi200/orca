@@ -8,6 +8,7 @@ import {
   type BotLinearLink,
   type BotMember,
   type BotSlackLink,
+  type BotTeamsLink,
   type BotTelegramLink
 } from './bots/core/bot-record-schemas'
 import { normalizeTelegramUsername } from './connector-bot-telegram-contract'
@@ -47,6 +48,7 @@ export {
   type BotSlackLink,
   type BotLinearLink,
   type BotDiscordLink,
+  type BotTeamsLink,
   type BotTelegramLink,
   type BotLarkLink
 } from './bots/core/bot-record-schemas'
@@ -92,6 +94,11 @@ export function botDiscordServers(bot: Pick<Bot, 'discordServers'>): BotDiscordL
   return bot.discordServers ?? []
 }
 
+/** Microsoft companies the bot's Teams app is in or being set up in, in saved order. */
+export function botTeamsCompanies(bot: Pick<Bot, 'teamsCompanies'>): BotTeamsLink[] {
+  return bot.teamsCompanies ?? []
+}
+
 /** Connected local Telegram bots, in saved order. */
 export function botTelegramBots(bot: Pick<Bot, 'telegramBots'>): BotTelegramLink[] {
   return bot.telegramBots ?? []
@@ -112,22 +119,29 @@ export function botLarkServiceName(app: Pick<BotLarkLink, 'region'>): 'Feishu' |
   return app.region === 'feishu' ? 'Feishu' : 'Lark'
 }
 
-/** Whether any cloud connector is attached: Slack, Linear, GitHub, or Discord. */
+/** Whether any cloud connector is attached: Slack, Linear, GitHub, Discord, or Teams. */
 export function botHasConnector(
   bot: Pick<
     Bot,
-    'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github' | 'discordServers'
+    | 'slack'
+    | 'slackApps'
+    | 'linear'
+    | 'linearWorkspaces'
+    | 'github'
+    | 'discordServers'
+    | 'teamsCompanies'
   >
 ): boolean {
   return (
     botSlackApps(bot).length > 0 ||
     botLinearWorkspaces(bot).length > 0 ||
     bot.github !== null ||
-    botDiscordServers(bot).length > 0
+    botDiscordServers(bot).length > 0 ||
+    botTeamsCompanies(bot).length > 0
   )
 }
 
-/** Every Bot field that connects an app able to wake the bot from outside OrcaVIP. */
+/** Every Bot field that connects an app able to wake the bot from outside Orca. */
 export const BOT_WAKE_CONNECTION_FIELDS = [
   'slack',
   'slackApps',
@@ -135,6 +149,7 @@ export const BOT_WAKE_CONNECTION_FIELDS = [
   'linearWorkspaces',
   'github',
   'discordServers',
+  'teamsCompanies',
   'telegramBots',
   'larkApps'
 ] as const satisfies readonly (keyof Bot)[]
@@ -142,7 +157,7 @@ export const BOT_WAKE_CONNECTION_FIELDS = [
 export type BotWakeConnectionField = (typeof BOT_WAKE_CONNECTION_FIELDS)[number]
 export type BotWakeConnectionOwner = Partial<Pick<Bot, BotWakeConnectionField>>
 
-/** Whether the bot has any app connection (cloud or local) that can wake it from outside OrcaVIP. */
+/** Whether the bot has any app connection (cloud or local) that can wake it from outside Orca. */
 export function botHasWakeConnection(bot: BotWakeConnectionOwner): boolean {
   return (
     botSlackApps({ slack: bot.slack ?? null, slackApps: bot.slackApps }).length > 0 ||
@@ -150,6 +165,7 @@ export function botHasWakeConnection(bot: BotWakeConnectionOwner): boolean {
       .length > 0 ||
     (bot.github ?? null) !== null ||
     botDiscordServers({ discordServers: bot.discordServers }).length > 0 ||
+    botTeamsCompanies({ teamsCompanies: bot.teamsCompanies }).length > 0 ||
     botTelegramBots({ telegramBots: bot.telegramBots }).length > 0 ||
     botLarkApps({ larkApps: bot.larkApps }).length > 0
   )
@@ -221,6 +237,11 @@ export function linearMembersOf(members: readonly BotMember[], workspaceId: stri
 /** Discord people and roles allowed in one Discord server. */
 export function discordMembersOf(members: readonly BotMember[], guildId: string): BotMember[] {
   return botMembersFrom(members, 'discord').filter((member) => member.workspaceId === guildId)
+}
+
+/** Teams people allowed in one Microsoft company. */
+export function teamsMembersOf(members: readonly BotMember[], companyId: string): BotMember[] {
+  return botMembersFrom(members, 'teams').filter((member) => member.workspaceId === companyId)
 }
 
 /** Feishu/Lark people allowed in one connected app. */

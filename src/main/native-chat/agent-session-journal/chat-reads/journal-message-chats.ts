@@ -1,6 +1,6 @@
 // Finds messages across every chat, without opening any.
 import type Database from '../../../sqlite/sync-database'
-import { structuredAgentSessionMessageSendMutation } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { structuredAgentSessionMessageSendMutation } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { QUEUE_CARD_AUTOMATION_ID_SQL } from '../database/journal-submission-window-indexes'
 import { readJournalDomainQueueRow } from '../journal-domain-queue-rows'
 import type { QueuedMessageRow } from '../queued-messages/queued-message-table'
@@ -21,7 +21,7 @@ export type AutomationQueuedCard = {
 }
 
 /** Chats whose current history holds a message by this id, sent or queued. No index leads with it:
- *  callers read this once per run OrcaVIP lost track of, never per message. */
+ *  callers read this once per run Orca lost track of, never per message. */
 export function readMessageChats(db: Database.Database, messageId: string): string[] {
   const current = 'JOIN journal_chat_state c ON c.session_id=r.session_id AND c.epoch=r.epoch'
   return db

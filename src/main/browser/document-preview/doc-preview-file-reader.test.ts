@@ -13,11 +13,11 @@ vi.mock('../../runtime/environments/catalog/runtime-environment-registry-root', 
   getRuntimeEnvironmentRegistryRoot: () => '/user-data'
 }))
 
-vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
+vi.mock('#shared/remote-runtime/host-store/runtime-environment-store', () => ({
   resolveEnvironment: mocks.resolveEnvironment
 }))
 
-import { DOC_PREVIEW_FILE_CHANGED_MESSAGE } from '../../../shared/document-preview/doc-preview-file-access'
+import { DOC_PREVIEW_FILE_CHANGED_MESSAGE } from '#shared/document-preview/doc-preview-file-access'
 import {
   mintDocPreviewGrant,
   revokeAllDocPreviewGrants,
@@ -26,7 +26,7 @@ import {
 import { readDocPreviewFile } from './doc-preview-file-reader'
 import { streamDocPreviewHtml } from './doc-preview-ranged-read'
 
-const ATTACHMENT_DIR = '/home/host/.local/share/orcavip/agent-session-attachments/item-1'
+const ATTACHMENT_DIR = '/home/host/.local/share/orca/agent-session-attachments/item-1'
 const ATTACHMENT_PATH = `${ATTACHMENT_DIR}/mock.html`
 
 function grantedAttachmentGrant() {

@@ -1,9 +1,9 @@
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import type { TerminalColorOverrides } from '../../shared/terminal-themes/terminal-color-overrides'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { TerminalColorOverrides } from '#shared/terminal-themes/terminal-color-overrides'
 import {
   normalizeTerminalHexColor,
   TERMINAL_ANSI_COLOR_KEYS
-} from '../../shared/terminal-themes/terminal-custom-themes'
+} from '#shared/terminal-themes/terminal-custom-themes'
 import type { KittyConfig } from './parser'
 
 // Maps, not object literals, so option names like `constructor` cannot hit prototype keys.
@@ -51,7 +51,7 @@ function parseNumber(value: string, min: number, max: number): number | null {
 function kittyFontFamily(value: string): string | null {
   // Why: Kitty reads `family=JetBrains\ Mono` shell-style, so an escaped space is part of the name.
   const spec = /(?:^|\s)family=(?:"([^"]+)"|'([^']+)'|((?:\\.|\S)+))/.exec(value)
-  // Other selectors (postscript_name=, full_name=) name a face OrcaVIP cannot look up.
+  // Other selectors (postscript_name=, full_name=) name a face Orca cannot look up.
   if (!spec && /^\w+=/.test(value)) {
     return null
   }

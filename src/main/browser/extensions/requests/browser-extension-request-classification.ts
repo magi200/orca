@@ -1,4 +1,4 @@
-import { CHROME_WEB_STORE_ORIGIN } from '../../../../shared/browser/extensions/browser-extension-webstore'
+import { CHROME_WEB_STORE_ORIGIN } from '#shared/browser/extensions/browser-extension-webstore'
 
 type ChromeResourceType =
   | 'main_frame'
@@ -46,7 +46,7 @@ export function isRequestHiddenFromExtensions(details: {
   if (!WEB_URL.test(details.url)) {
     return true
   }
-  // OrcaVIP's own main-process requests carry neither a webContents nor an initiator.
+  // Orca's own main-process requests carry neither a webContents nor an initiator.
   if (details.webContentsId === undefined && details.initiatorOrigin === undefined) {
     return true
   }

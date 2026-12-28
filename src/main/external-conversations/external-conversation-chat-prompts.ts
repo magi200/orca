@@ -10,8 +10,13 @@ import {
   type ConnectorAnswer
 } from '../../shared/connectors/connector-cloud-contract'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { agentSessionPromptQuestions } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import {
+  AGENT_SESSION_QUESTION_ANSWER_MAX_BYTES,
+  agentSessionPromptQuestions
+} from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { approvalJournalOwnOption } from '../../shared/native-chat/input/approvals/native-chat-approval-journal-copy'
+import { redactPostStrings } from '#shared/connectors/connector-post-redaction'
+import { cutPromptText } from './cut-prompt-text'
 import { formatConnectorApprovalSummary } from './external-conversation-approval-summary'
 import {
   answerAsyncQuestion,
@@ -41,7 +46,7 @@ function pendingItem(
   return chat?.publishedWork(link.sessionId)?.actionablePrompts[0] ?? null
 }
 
-/** One question picked from its options, as buttons can ask it; free text and multi-select stay in OrcaVIP. */
+/** One question picked from its options, as buttons can ask it; free text and multi-select stay in Orca. */
 function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
@@ -53,26 +58,36 @@ function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | nu
     : null
 }
 
-function replyQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
+// Their typed answers are read on this host; other apps' in the cloud.
+const typesHere = ({ source }: ExternalConversationLink): boolean =>
+  source === 'telegram' || source === 'lark'
+
+/** One question answered with typed words, exactly as typed: "1, 3" is the agent's to understand. */
+function replyQuestion(
+  item: AgentJournalRenderItem,
+  link: ExternalConversationLink
+): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
   }
   const questions = agentSessionPromptQuestions(item.body)
   const [question] = questions
-  return questions.length === 1 && question?.freeTextQuestionId && question.options.length === 0
+  return questions.length === 1 &&
+    question?.freeTextQuestionId &&
+    (question.options.length === 0 || (question.multiSelect && typesHere(link)))
     ? question
     : null
 }
 
-function questionText(item: AgentJournalRenderItem): string | undefined {
+function questionText(item: AgentJournalRenderItem, numbered: boolean): string {
   if (item.body.kind !== 'question') {
-    return undefined
+    return ''
   }
   const questions = agentSessionPromptQuestions(item.body)
-  const text = fitOptionMeanings((room) =>
+  return fitOptionMeanings((room) =>
     questions
       .map((question, index) => {
-        const meanings = optionMeanings(question.options, room)
+        const meanings = optionMeanings(question.options, room, numbered)
         return [
           question.header,
           `${questions.length > 1 ? `${index + 1}. ` : ''}${question.question}`,
@@ -83,30 +98,21 @@ function questionText(item: AgentJournalRenderItem): string | undefined {
       })
       .join('\n\n')
   )
-  let result = ''
-  let bytes = 0
-  for (const char of text) {
-    bytes += Buffer.byteLength(char)
-    if (bytes > CONNECTOR_PROMPT_LIMITS.maxTextBytes) {
-      break
-    }
-    result += char
-  }
-  return result || undefined
 }
 
-// OrcaVIP words these agents' approval options itself; any other agent words its own, even as "Allow".
+// Orca words these agents' approval options itself; any other agent words its own, even as "Allow".
 const ORCA_WORDED_AGENTS = new Set(['claude', 'codex', 'pi'])
 
 // Options travel by position: a journal option id can be longer than the wire's ids allow.
 const optionWireId = (index: number): string => String(index + 1)
 
-/** Approvals and one-pick questions are answerable here; anything else only OrcaVIP's chat view can answer. */
+/** Approvals and one-pick questions are answerable here; anything else only Orca's chat view can answer. */
 export function pendingChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink
 ): PendingPrompt | null {
-  const item = pendingItem(chat, link)
+  // Before any of its text is cut; an answer is read from the item itself.
+  const item = redactPostStrings(pendingItem(chat, link))
   if (!item) {
     return pendingAsyncQuestionPrompt(chat, link.sessionId)
   }
@@ -136,11 +142,16 @@ export function pendingChatPrompt(
   }
   const tool = body.kind === 'approval' ? body.displayName || body.title : ''
   if (body.kind !== 'approval' || !tool) {
+    const typed = replyQuestion(item, link) !== null
+    const whole = questionText(item, typed)
+    const text = cutPromptText(whole, CONNECTOR_PROMPT_LIMITS.maxTextBytes)
+    // Shown without words or cut off, it can't tell the chat what a message would answer.
+    const byReply = typed && (!typesHere(link) || (text.trim() !== '' && text === whole))
     return {
       kind: 'unsupported',
       promptId,
       ...(link.bot
-        ? { text: questionText(item), ...(replyQuestion(item) ? { byReply: true as const } : {}) }
+        ? { text: text || undefined, ...(byReply ? { byReply: true as const } : {}) }
         : {})
     }
   }
@@ -164,12 +175,16 @@ export function pendingChatPrompt(
   }
 }
 
-/** The host fields of an answer, as a click in OrcaVIP would send them; null when not offered. */
-function answerFields(item: AgentJournalRenderItem, answer: ConnectorAnswer) {
+/** The host fields of an answer, as a click in Orca would send them; null when not offered. */
+function answerFields(
+  item: AgentJournalRenderItem,
+  link: ExternalConversationLink,
+  answer: ConnectorAnswer
+) {
   const target = { itemId: item.itemId, expectedRevision: item.revision }
   if (answer.text !== undefined) {
-    const question = replyQuestion(item)
-    return question
+    const question = replyQuestion(item, link)
+    return question && Buffer.byteLength(answer.text) <= AGENT_SESSION_QUESTION_ANSWER_MAX_BYTES
       ? {
           kind: 'question' as const,
           fields: {
@@ -219,7 +234,7 @@ export async function answerChatPrompt(
   if (answer.text === undefined && item.body.kind !== 'approval' && !buttonQuestion(item)) {
     return refused('prompt_unsupported')
   }
-  const answering = answerFields(item, answer)
+  const answering = answerFields(item, link, answer)
   if (!answering) {
     return refused('option_not_offered')
   }

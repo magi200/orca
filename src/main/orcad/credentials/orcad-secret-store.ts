@@ -1,5 +1,5 @@
 // Always report available to prevent plaintext fallback; throw on seal/unseal when the key is unavailable.
-import type { SecretStore } from '../../../shared/secure-storage/secret-store'
+import type { SecretStore } from '#shared/secure-storage/secret-store'
 import { sweepStaleRecordStaging } from './orcad-secret-key-record'
 import {
   orcadSecretStatePath,
@@ -41,7 +41,7 @@ export function createOrcadSecretStore(
         case 'plaintext':
           return state.reason
         case 'pending':
-          return "OrcaVIP's headless server has not loaded its credential key yet."
+          return "Orca's headless server has not loaded its credential key yet."
       }
     },
     describeSealing: () => {
@@ -55,7 +55,7 @@ export function createOrcadSecretStore(
         case 'pending':
           return {
             kind: 'none',
-            reason: "OrcaVIP's headless server has not loaded its credential key yet."
+            reason: "Orca's headless server has not loaded its credential key yet."
           }
       }
     },

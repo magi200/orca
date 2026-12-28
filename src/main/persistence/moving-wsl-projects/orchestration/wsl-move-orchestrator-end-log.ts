@@ -1,5 +1,5 @@
-import type { WslMoveResult } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import type { WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { wslMoveOrchestratorTimerDelay } from './wsl-move-orchestrator-transitions'
 
 /** Codes only: a result's texts can hold paths and names. */
@@ -16,7 +16,7 @@ export function logWslMoveNotMoved(
   const blockers = refused?.blockers?.map(({ kind }) => kind).join('+')
   const delay = wslMoveOrchestratorTimerDelay(next, now)
   console.warn(
-    `[wsl-move] OrcaVIP's move ended without moving: ${result.outcome}, code ${code ?? 'none'}` +
+    `[wsl-move] Orca's move ended without moving: ${result.outcome}, code ${code ?? 'none'}` +
       `, pause reason ${refused?.pauseReason ?? 'none'}, busy ${blockers || 'none'}` +
       `, paused ${result.paused === true}, now ${next.state.kind}` +
       `, next try ${delay === null ? 'on the next wake' : `in ${Math.round(delay / 1000)} s`}`

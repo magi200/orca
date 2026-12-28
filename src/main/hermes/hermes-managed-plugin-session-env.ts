@@ -1,12 +1,12 @@
 import {
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
-} from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+} from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../native-chat/conversation-files/native-chat-scratch-env'
 
 export const HERMES_VISUALS_PROMPT_SECTION_ID = 'orca.inline-visuals'
 
-/** Python helpers injected into `orcavip-status/__init__.py` for per-session env and inline visuals prompt delivery. */
+/** Python helpers injected into `orca-status/__init__.py` for per-session env and inline visuals prompt delivery. */
 export function buildHermesSessionEnvPythonSnippet(): string {
   return `VISUALS_PROMPT_FIELD = "${SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD}"
 VISUALS_PROMPT_SECTION_ID = "${HERMES_VISUALS_PROMPT_SECTION_ID}"

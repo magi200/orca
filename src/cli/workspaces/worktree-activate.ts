@@ -4,12 +4,8 @@ import { getRequiredWorktreeSelector } from '../workspace-selection/workspace-se
 import { folderIdOfSelector } from '../../shared/workspace/identity/workspace-scope'
 import { refuseFolderWorkspaceActivation } from './folder-workspace-mutations'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
+import type { WorktreeActivateResult } from '#shared/rpc-contract/workspaces/worktree-rpc-results'
 import { refuseRelayedWslWindowCommand } from '../hosts/relayed-wsl-refusal'
-
-type WorktreeActivateResult = {
-  worktreeId: string
-  hostWindow?: 'requested' | 'none' | 'unavailable'
-}
 
 function formatWorktreeActivate(
   { worktreeId, hostWindow }: WorktreeActivateResult,
@@ -20,15 +16,15 @@ function formatWorktreeActivate(
   const name = environment || null
   const computer = remote ? (name ?? 'the paired computer') : 'this computer'
   if (hostWindow === 'none') {
-    return `No OrcaVIP window is open on ${computer}; nothing was opened.`
+    return `No Orca window is open on ${computer}; nothing was opened.`
   }
   if (hostWindow === 'unavailable') {
-    return `Could not reach the OrcaVIP window on ${computer}; nothing was opened.`
+    return `Could not reach the Orca window on ${computer}; nothing was opened.`
   }
   // Requested means the host submitted it to its window, never that the window switched; an
   // older host does not say whether a window got it.
   return hostWindow === 'requested'
-    ? `Asked the OrcaVIP window on ${computer} to open ${worktreeId}.`
+    ? `Asked the Orca window on ${computer} to open ${worktreeId}.`
     : `Asked ${computer} to open ${worktreeId}.`
 }
 
@@ -41,7 +37,7 @@ export const WORKTREE_ACTIVATE_HANDLERS: Record<string, CommandHandler> = {
     if (folderId !== undefined) {
       refuseFolderWorkspaceActivation(folderId, followUpServerFlag(flags))
     }
-    const result = await client.call<WorktreeActivateResult>('worktree.activate', {
+    const result = await client.call('worktree.activate', {
       worktree,
       // A paired caller's default is its own view; the CLI asks the host window only.
       navigation: 'host'

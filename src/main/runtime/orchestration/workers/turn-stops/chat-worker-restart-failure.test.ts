@@ -2,8 +2,8 @@ import { afterEach, expect, it } from 'vitest'
 import {
   agentSessionFailureFact,
   type AgentSessionFailureKind
-} from '../../../../../shared/agent-session/failures/agent-session-failure'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+} from '#shared/agent-session/failures/agent-session-failure'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import {
@@ -130,7 +130,7 @@ it('never settles a worker whose agent may still be running', async () => {
   expect(mailCount(database)).toBe(1)
 })
 
-it('leaves a worker this OrcaVIP started to its coordinator, since its restart can be retried', async () => {
+it('leaves a worker this Orca started to its coordinator, since its restart can be retried', async () => {
   const { database, dispatchId } = readyWorker(THIS_ORCA)
   const restart = {
     runtimeId: THIS_ORCA,

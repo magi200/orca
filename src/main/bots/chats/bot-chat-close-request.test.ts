@@ -102,9 +102,15 @@ describe('orca bot chats close', () => {
     const runtime = asRuntime({
       ensureStructuredAgentSessionHost: async () => {},
       bots: { list: () => bots, assertEnabled: () => {} },
-      chatTabPeople: (id: string) => tabPeople.get(id) ?? ['owner'],
-      chatTabPersonOf: () => 'owner' as const,
       parts: {
+        chats: {
+          chatTabPeople: (id: string) => tabPeople.get(id) ?? ['owner'],
+          chatTabPersonOf: () => 'owner' as const,
+          captureStructuredAgentSessionPresentation: () => ({ raw: null, saved: [] }),
+          currentLocalStructuredSessionPresentation: () => null,
+          retireStructuredAgentSessionTabFromSnapshot: vi.fn(),
+          removeCapturedStructuredSessionSavedTabs: vi.fn()
+        },
         tabClose: {
           closeChatTabs: async () => {
             await beforeTabGoes.run?.()
@@ -112,10 +118,6 @@ describe('orca bot chats close', () => {
           }
         }
       },
-      captureStructuredAgentSessionPresentation: () => ({ raw: null, saved: [] }),
-      currentLocalStructuredSessionPresentation: () => null,
-      retireStructuredAgentSessionTabFromSnapshot: vi.fn(),
-      removeCapturedStructuredSessionSavedTabs: vi.fn(),
       getExistingOrchestrationDb: () => d,
       getOrchestrationDb: () => d,
       teammateOfTerminalHandle: (handle: string) =>
@@ -218,7 +220,7 @@ describe('orca bot chats close', () => {
       return answer
     })
     expect(await close([TASK_CHAT])).toEqual([
-      'OrcaVIP cannot tell yet whether it is working. Try again.'
+      'Orca cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })

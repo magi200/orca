@@ -1,7 +1,7 @@
 /** Before first activation, rule out hand-started orcad/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
 import { ORCAD_LOCK_FILE_NAME } from '../../orcad/instance-lock/orcad-instance-lock'
-import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { PRIMARY_RUNTIME_METADATA_FILE } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { selectOrcadSlotRuntimeCommand } from '../install/orcad-remote-runtime'
 import {
   isWindowsRemoteHost,
@@ -109,7 +109,7 @@ export function parseInitialOrcadActivationAdmission(
       ...(live[3] ? { liveStartedAt: live[3] } : {}),
       reason:
         `An unmanaged runtime owner is still live according to ${live[1]} (pid ${live[2]}). ` +
-        'Stop that OrcaVIP runtime before converting this data root to OrcaVIP’s server on the host.'
+        'Stop that Orca runtime before converting this data root to Orca’s server on the host.'
     }
   }
   const record = /^UNVERIFIABLE ([^ ]+)$/u.exec(result)?.[1] ?? 'owner record'

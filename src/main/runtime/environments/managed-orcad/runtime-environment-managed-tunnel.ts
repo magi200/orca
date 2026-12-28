@@ -38,7 +38,7 @@ import { prepareRecipeVm } from './runtime-environment-recipe-vm-wake'
 /** `wslStart: 'never'` serves a WSL host only while it runs: a paired phone never boots a distro.
  *  `recipeVmHoldMs` bounds how long an open of a sleeping recipe VM workspace is held.
  *  `background`: a poll, no use of an idle host. `wake`: the user's call, which may boot a WSL
- *  host OrcaVIP stopped idle (nothing else does). `audience`: who a refusal is worded for, when it
+ *  host Orca stopped idle (nothing else does). `audience`: who a refusal is worded for, when it
  *  is not a phone (a paired desktop/web client relayed to the host). */
 export type ManagedRuntimeCallPreparation = {
   wslStart?: 'never'
@@ -130,6 +130,13 @@ export async function wakeIdleStoppedWslHost(environmentId: string): Promise<voi
   }
 }
 
+/** The same for a caller that must not boot the distro: does nothing once that has stopped too. */
+export async function reconnectIdleStoppedWslHost(environmentId: string): Promise<void> {
+  if (isWslHostIdleStopped(environmentId)) {
+    await getWslHostService()?.reconnectRequested(environmentId, true)
+  }
+}
+
 async function prepareWslHostForCall(
   environment: KnownRuntimeEnvironment,
   preparation: ManagedRuntimeCallPreparation | undefined,
@@ -198,6 +205,15 @@ async function prepareNetworkServerForCall(
   }
   const createDeps: Parameters<typeof redeployStoppedManagedOrcad>[1] = () => ({
     ...managedServerUpdateDeps(userDataPath),
+    ensureServing: (environmentId) => verifyOrcadManagedServing(userDataPath, environmentId),
+    stillConnected: (target, environmentId) => {
+      const status = getSshHostServerStatus(target.id)
+      return (
+        connectionManager?.getState(target.id)?.status === 'connected' &&
+        status?.kind === 'managed' &&
+        status.environmentId === environmentId
+      )
+    },
     target: () => {
       const targetId = getOrcadSshDeployment(environment)?.sshTargetId
       return targetId ? (getSshTargetRegistryStore()?.getTarget(targetId) ?? null) : null

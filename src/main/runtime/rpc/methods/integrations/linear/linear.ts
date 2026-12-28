@@ -24,7 +24,7 @@ import {
 
 // No Settings path: a card there changes the app's default host, which may not be this server.
 const LINEAR_ACCESS_CHANGE_REFUSAL =
-  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the OrcaVIP CLI's `linear connect --environment local` with the API key on stdin."
+  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the Orca CLI's `linear connect --environment local` with the API key on stdin."
 
 export const LINEAR_METHODS = [
   defineMethod({
@@ -139,8 +139,14 @@ export const LINEAR_METHODS = [
     share: 'not-shared',
     callers: { phone: 'default-scope-host', teammate: 'refused' },
     params: IssueComment,
-    handler: async (params, { runtime }) =>
-      runtime.linearAddIssueComment(params.issueId.trim(), params.body.trim(), params.workspaceId)
+    handler: (params, context) =>
+      rememberClientWrite('linear.addIssueComment', params.clientWriteId, context, async () =>
+        context.runtime.linearAddIssueComment(
+          params.issueId.trim(),
+          params.body.trim(),
+          params.workspaceId
+        )
+      )
   }),
   defineMethod({
     name: 'linear.issueComments',

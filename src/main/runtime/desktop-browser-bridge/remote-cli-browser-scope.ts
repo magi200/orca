@@ -3,13 +3,13 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { BrowserError } from '../../browser/browser-error'
 import {
   DESKTOP_BROWSER_BRIDGE_SCOPE_CODE,
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
   DESKTOP_BROWSER_BRIDGE_UNROUTED_CODE
-} from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+} from '#shared/browser/client-hosting/desktop-browser-bridge-protocol'
 
 /** The SSH host a bridged command came from, so its tabs can say who is driving them. */
 export type RemoteCliBrowserController = {
@@ -56,7 +56,7 @@ export function captureRemoteCliBrowserRevocation(): (webContentsId?: number) =>
     if (active?.revoked?.aborted) {
       throw new BrowserError(
         DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
-        'The OrcaVIP desktop stopped sharing its browser before this command ran.'
+        'The Orca desktop stopped sharing its browser before this command ran.'
       )
     }
     // Routing may be disabled and the guest remounted while this command queues.
@@ -157,7 +157,7 @@ export function boundRemoteCliBrowserWork<T>(
       interrupt(
         new BrowserError(
           DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
-          'The OrcaVIP desktop stopped sharing its browser while this command ran.'
+          'The Orca desktop stopped sharing its browser while this command ran.'
         )
       )
     timer = setTimeout(

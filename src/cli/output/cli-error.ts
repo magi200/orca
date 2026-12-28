@@ -12,6 +12,7 @@ import {
 } from '../workspace-selection/selector-ambiguity-recovery'
 import type { RuntimeRpcFailure } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
+import { browserTextForTerminal, escapeJsonControls } from '../browser/browser-text-for-terminal'
 import { readableCliErrorMessage } from './cli-error-explanations'
 import {
   resolveInvokedCliCommand,
@@ -86,7 +87,7 @@ export function formatCliError(error: unknown, context: CliErrorContext = {}): s
       : undefined
   if (workspaceChoices) {
     return formatMessageWithNextSteps(
-      `${message}\nWorkspace choices (JSON data):\n${JSON.stringify(workspaceChoices, null, 2)}`,
+      `${message}\nWorkspace choices (JSON data):\n${escapeJsonControls(JSON.stringify(workspaceChoices, null, 2))}`,
       nextStepsFromData(errorData(error))
     )
   }
@@ -144,14 +145,17 @@ function formatRuntimeUnavailableError(message: string, error: RuntimeClientErro
   }
   const command = resolveInvokedCliCommand()
   if (error instanceof RuntimeRpcFailureError) {
-    return `${message}\nOrca is running but not ready for this yet. Wait a few seconds and retry; do not run '${command} open'. If it keeps failing and '${command} status --json' shows app.desktopWindowStatus "openable", OrcaVIP's window is closed: ask the user to reopen it.`
+    return `${message}\nOrca is running but not ready for this yet. Wait a few seconds and retry; do not run '${command} open'. If it keeps failing and '${command} status --json' shows app.desktopWindowStatus "openable", Orca's window is closed: ask the user to reopen it.`
   }
-  // Agents read this; a quit is not a crash, and the CLI works again once OrcaVIP is back.
+  // Agents read this; a quit is not a crash, and the CLI works again once Orca is back.
   return `${message}\nOrca isn't running right now. Your terminal session is still running. Check '${command} status --json' and retry this command later. Run '${command} open' only if the user asks.`
 }
 
 // Streaming commands print one JSON object per line with --json, so their failure is one line too.
 const JSON_LINES_COMMANDS = new Set(['plugin dev watch'])
+
+// Pages and links can choose words in these commands' errors, such as one thrown by `browser eval`.
+const BROWSER_COMMANDS = new Set(['browser', 'open-url'])
 
 export function reportCliError(error: unknown, json: boolean, context: CliErrorContext = {}): void {
   const selector = contextRecovery(error, context)
@@ -176,7 +180,10 @@ export function reportCliError(error: unknown, json: boolean, context: CliErrorC
     }
     console.error(formatOrchestrationErrorLine(cliErrorCode(error) ?? 'runtime_error', first))
   } else {
-    console.error(formatCliError(error, context))
+    const text = formatCliError(error, context)
+    console.error(
+      BROWSER_COMMANDS.has(context.commandPath?.[0] ?? '') ? browserTextForTerminal(text) : text
+    )
   }
 }
 

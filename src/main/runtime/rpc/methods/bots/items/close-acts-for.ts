@@ -1,5 +1,5 @@
 // Whom a bot's closing item was for, kept on the close so the journal says whose work it was.
-import type { BotRequestAsker } from '../../../../../../shared/bots/access/bot-acts-for'
+import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { BotItemsRemote } from '../../../../../bots/items/bot-items-ops'
 import type { RpcContext } from '../../../core'
@@ -19,7 +19,7 @@ export async function closingChatActsFor(
   uid: string
 ): Promise<BotRequestAsker[]> {
   try {
-    // An unreadable item falls back to the chat, as before OrcaVIP kept it.
+    // An unreadable item falls back to the chat, as before Orca kept it.
     const saved = await context.runtime.botItems
       .store()
       .madeActsFor(uid)

@@ -4,8 +4,8 @@ import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 
 const DEFAULT_LOCATION = 'global'
 
@@ -104,7 +104,7 @@ export async function agentPlatformEnvironment(
   env: Readonly<Record<string, string>>
 ): Promise<Record<string, string>> {
   const { project, location } = await resolveAgentPlatformProject(saved, env)
-  // Google's Go client finds ADC under HOME, not CLOUDSDK_CONFIG, so name the file OrcaVIP read.
+  // Google's Go client finds ADC under HOME, not CLOUDSDK_CONFIG, so name the file Orca read.
   const explicitCredentials = readEnvironmentVariable(env, 'GOOGLE_APPLICATION_CREDENTIALS')
   const cloudsdkConfig = readEnvironmentVariable(env, 'CLOUDSDK_CONFIG')
   const adcFile =

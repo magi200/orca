@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RemoteRuntimeTransportSubscription } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RemoteRuntimeTransportSubscription } from '#shared/remote-runtime/requests/remote-runtime-subscription-contract'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
 
 export type RuntimeEnvironmentSubscribeArgs = {
@@ -14,7 +14,7 @@ export type RuntimeEnvironmentSubscribeArgs = {
   expectedEnvironmentRuntimeId?: string | null
   /** An abortable call that is a poll: no use of an idle host, never a wake (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. */
   wake?: boolean
   /** An abortable call that is an explicit act; a feed or stream never sets it. */
   personAsked?: boolean

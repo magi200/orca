@@ -1,4 +1,4 @@
-// General OrcaVIP CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
+// General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
   findCommandSpec,
@@ -41,6 +41,7 @@ import {
   LOCAL_ENVIRONMENT,
   refuseLocalManagementSelector
 } from './hosts/local-environment-selector'
+import { CLI_GLOBAL_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '#shared/cli/cli-argument-boundary'
 import {
   closeAdmittedEnvironmentStore,
   useInlineEnvironmentStoreForCli
@@ -53,7 +54,7 @@ async function loadRuntimeClientClass(): Promise<typeof RuntimeClient> {
   return (await import('./runtime/client.js')).RuntimeClient
 }
 
-/** This host's own OrcaVIP, whichever server the command names. */
+/** This host's own Orca, whichever server the command names. */
 async function loadLocalRuntimeClient(): Promise<RuntimeClient> {
   return new (await loadRuntimeClientClass())(undefined, undefined, null, null)
 }
@@ -67,7 +68,7 @@ export async function runCliMain(
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readOrcaCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the OrcaVIP version for this build.\n')
+      process.stderr.write('Could not determine the Orca version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -94,20 +95,21 @@ export async function runCliMain(
     COMMAND_SPECS,
     parseArgs(commandArgv, COMMAND_PATHS, COMMAND_SPECS)
   )
-  const helpPath = resolveHelpPath(parsed)
+  const helpPath = resolveHelpPath(parsed) ?? (parsed.commandPath.length === 0 ? [] : null)
   if (helpPath !== null) {
     printHelp(COMMAND_SPECS, helpPath)
-    if (
-      helpPath.length > 0 &&
-      !findCommandSpec(COMMAND_SPECS, helpPath) &&
-      !isCommandGroup(COMMAND_SPECS, helpPath)
-    ) {
+    const invalid =
+      helpPath.length === 0
+        ? [...parsed.flags.entries()].some(
+            ([flag, value]) =>
+              !CLI_GLOBAL_FLAGS.includes(flag) ||
+              (CLI_GLOBAL_VALUE_FLAGS.includes(flag) &&
+                (typeof value !== 'string' || value.length === 0))
+          )
+        : !findCommandSpec(COMMAND_SPECS, helpPath) && !isCommandGroup(COMMAND_SPECS, helpPath)
+    if (invalid) {
       process.exitCode = 1
     }
-    return
-  }
-  if (parsed.commandPath.length === 0) {
-    printHelp(COMMAND_SPECS, [])
     return
   }
   if (
@@ -147,7 +149,7 @@ export async function runCliMain(
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
     await refuseLocalManagementSelector(parsed.commandPath, parsed.flags)
     const RuntimeClientClass = await loadRuntimeClientClass()
-    // `--on` runs on the caller's own OrcaVIP, which reaches that server; an inherited selection never reroutes it.
+    // `--on` runs on the caller's own Orca, which reaches that server; an inherited selection never reroutes it.
     if (
       onCallersOrca &&
       (parsed.flags.has('pairing-code') ||
@@ -156,7 +158,7 @@ export async function runCliMain(
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on already names the server; drop --environment. Your own OrcaVIP reaches it.'
+        '--on already names the server; drop --environment. Your own Orca reaches it.'
       )
     }
     const ignoreRemoteSelection = onCallersOrca || localOnly
@@ -290,7 +292,7 @@ function runsOnCallersOrca(
 
 async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
   try {
-    // Forward Claude Code arguments verbatim so new flags work without OrcaVIP changes.
+    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
     const client = await loadLocalRuntimeClient()
     await dispatch(['claude-teams'], {
       flags: new Map(),

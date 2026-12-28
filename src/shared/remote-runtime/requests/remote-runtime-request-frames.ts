@@ -43,7 +43,7 @@ export type ParsedRemoteRuntimeFrame =
   | { type: 'error'; error: RemoteRuntimeClientError }
 
 export function remoteRuntimeUnavailableError(
-  message = 'Remote OrcaVIP runtime closed the connection.'
+  message = 'Remote Orca runtime closed the connection.'
 ): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError('remote_runtime_unavailable', message)
 }
@@ -51,7 +51,7 @@ export function remoteRuntimeUnavailableError(
 export function remoteRuntimeTimeoutError(): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError(
     'runtime_timeout',
-    'Timed out waiting for the remote OrcaVIP runtime to respond.'
+    'Timed out waiting for the remote Orca runtime to respond.'
   )
 }
 
@@ -70,27 +70,31 @@ export function unparsedRemoteRuntimeFrameError(
   const tooLarge = parseError instanceof JsonTextStructureCapacityError
   return new RemoteRuntimeClientError(
     'invalid_runtime_response',
-    'Remote OrcaVIP runtime returned an invalid response frame.',
+    'Remote Orca runtime returned an invalid response frame.',
     { ...details, ...(tooLarge ? { data: { reason: JSON_STRUCTURE_LIMIT_REASON } } : {}) }
   )
 }
 
 /** A whole reply was refused for exceeding the reader's JSON structure limit. */
 export function isJsonStructureLimitError(error: unknown): boolean {
+  return hasErrorReason(error, JSON_STRUCTURE_LIMIT_REASON)
+}
+
+function hasErrorReason(error: unknown, reason: string): boolean {
   if (!(error instanceof RemoteRuntimeClientError)) {
     return false
   }
   const data = error.data
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'reason' in data &&
-    data.reason === JSON_STRUCTURE_LIMIT_REASON
-  )
+  return typeof data === 'object' && data !== null && 'reason' in data && data.reason === reason
 }
 
 // data.reason when the server's E2EE v2 ready frame carries a different public key than pinned.
 export const HOST_KEY_MISMATCH_REASON = 'host_key_mismatch'
+
+/** Another server answered: its key is not the one this client pinned. */
+export function isHostKeyMismatchError(error: unknown): boolean {
+  return hasErrorReason(error, HOST_KEY_MISMATCH_REASON)
+}
 
 export function hostKeyMismatchError(): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError(
@@ -115,19 +119,19 @@ export function remoteRuntimeReadyError(
     case 'invalid':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime returned an invalid E2EE handshake frame.',
+        'Remote Orca runtime returned an invalid E2EE handshake frame.',
         details
       )
     case 'downgrade_refused':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime attempted an E2EE downgrade.',
+        'Remote Orca runtime attempted an E2EE downgrade.',
         details
       )
     case 'unexpected':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime returned an unexpected E2EE handshake frame.',
+        'Remote Orca runtime returned an unexpected E2EE handshake frame.',
         details
       )
   }
@@ -141,12 +145,12 @@ export function remoteRuntimeAuthReplyError(
   }
   if (reply.kind === 'invalid') {
     return invalidRemoteRuntimeResponseError(
-      'Remote OrcaVIP runtime returned an invalid E2EE auth frame.'
+      'Remote Orca runtime returned an invalid E2EE auth frame.'
     )
   }
   return new RemoteRuntimeClientError(
     reply.errorCode === 'unauthorized' ? 'unauthorized' : 'invalid_runtime_response',
-    'Remote OrcaVIP runtime rejected the pairing token.'
+    'Remote Orca runtime rejected the pairing token.'
   )
 }
 
@@ -165,7 +169,7 @@ export function parseRemoteRuntimeRpcFrame(plaintext: string): ParsedRemoteRunti
     return {
       type: 'error',
       error: invalidRemoteRuntimeResponseError(
-        'Remote OrcaVIP runtime returned an invalid response frame.'
+        'Remote Orca runtime returned an invalid response frame.'
       )
     }
   }

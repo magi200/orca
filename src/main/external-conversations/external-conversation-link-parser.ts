@@ -9,7 +9,7 @@ import {
 } from '../../shared/connectors/external-conversation-link'
 import { parseSlackPlace, SLACK_ID, SLACK_TS } from '../../shared/connectors/slack-mirror-state'
 
-// A terminal pane's link from an older OrcaVIP has no session and is skipped.
+// A terminal pane's link from an older Orca has no session and is skipped.
 const ExternalConversationLinkSchema = lazyZodSchema(() =>
   z.object({
     source: z.enum(CONNECTOR_SOURCES),
@@ -24,6 +24,7 @@ const ExternalConversationLinkSchema = lazyZodSchema(() =>
       .optional()
       .catch(undefined),
     slackPlaceChecked: z.literal(true).optional().catch(undefined),
+    teamsChannel: z.literal(true).optional().catch(undefined),
     sessionId: z.string().min(1),
     agent: z.enum(NATIVE_CHAT_AGENTS),
     agentSwitchFence: z.number().int().nonnegative().optional().catch(undefined),
@@ -36,6 +37,7 @@ const ExternalConversationLinkSchema = lazyZodSchema(() =>
       .catch(undefined),
     paneKey: z.string(),
     bot: z.object({ kind: z.enum(['bot', 'bot-chat']), botId: z.string().min(1) }).optional(),
+    account: z.string().optional().catch(undefined),
     title: z.string().optional(),
     place: z.string().optional(),
     lastTurn: z.enum(['conversation', 'orca']).optional(),

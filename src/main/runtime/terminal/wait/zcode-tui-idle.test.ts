@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   createRuntime,
   LAUNCH_TOKEN,
@@ -67,7 +67,7 @@ describe('tui-idle on a launched ZCode (#70200)', () => {
       size: { cols: 200, rows: 50 },
       getAgentStatusSnapshotForPane: (paneKey) => hookRows.filter((r) => r.paneKey === paneKey)
     })
-    await runtime.listTerminals()
+    await runtime.parts.queries.listTerminals()
     const pty = runtime.parts.records.ptysById.get(PTY_ID)
     if (!pty) {
       throw new Error('the harness pane has no runtime record')
@@ -88,7 +88,7 @@ describe('tui-idle on a launched ZCode (#70200)', () => {
     timeoutMs: number,
     eachSecond?: (second: number) => void
   ): Promise<unknown> {
-    const waiting = runtime
+    const waiting = runtime.parts.input
       .waitForTerminal(TERMINAL_HANDLE, { condition: 'tui-idle', timeoutMs })
       .then((result) => result.satisfied)
       .catch((error: Error) => error.message)
@@ -130,7 +130,7 @@ describe('tui-idle on a launched ZCode (#70200)', () => {
     )
   }
 
-  it('settles after a turn once quiet, even when ZCode retitles the pane after OrcaVIP writes `ZCode ready`', async () => {
+  it('settles after a turn once quiet, even when ZCode retitles the pane after Orca writes `ZCode ready`', async () => {
     const runtime = await launchZCode()
     endTurn(runtime)
     await expect(waitOutcome(runtime, WAIT_MS)).resolves.toBe(true)

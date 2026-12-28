@@ -1,4 +1,5 @@
 import { translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
 import type { LocalBaseBranchSyncFailure } from '../../../../../../shared/worktree/base-refs/local-base-branch-sync'
 
 export function notUpdatedTitle(branch: string): string {
@@ -76,7 +77,7 @@ export function failureReason(
     case 'unverifiable':
       return translate(
         'auto.store.slices.worktrees.localBaseRefSyncUnverifiable',
-        'OrcaVIP couldn’t confirm {{value0}} is free.',
+        'Orca couldn’t confirm {{value0}} is free.',
         { value0: branch }
       )
     case 'not_eligible':
@@ -93,7 +94,7 @@ export function failureReason(
     case 'busy':
       return translate(
         'auto.store.slices.worktrees.localBaseRefSyncBusy',
-        'OrcaVIP is still finishing other syncs. Try again.'
+        'Orca is still finishing other syncs. Try again.'
       )
     case 'error':
       return translate('auto.store.slices.worktrees.localBaseRefNotUpdatedError', 'Git error.')
@@ -118,14 +119,10 @@ export function syncTooltip(count: number, remoteBranch: string): string {
   )
 }
 
-export function stopCheckingLabel(branch: string): string {
-  return translate(
-    'auto.store.slices.worktrees.localBaseRefStopChecking',
-    'Stop checking {{value0}}',
-    {
-      value0: branch
-    }
-  )
+export function stopCheckingLabel(branch: string, t: Translate = translate): string {
+  return t('auto.store.slices.worktrees.localBaseRefStopChecking', 'Stop checking {{value0}}', {
+    value0: branch
+  })
 }
 
 export function undoActionLabel(pending: boolean): string {

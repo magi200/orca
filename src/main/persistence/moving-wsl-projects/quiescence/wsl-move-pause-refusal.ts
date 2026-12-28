@@ -1,13 +1,13 @@
-import type { WslMoveRefusal } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import type { WslMovePauseReason } from '../../../../shared/wsl-move/wsl-move-pause-reason'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
+import type { WslMoveRefusal } from '#shared/wsl-move/wsl-move-driver-types'
+import type { WslMovePauseReason } from '#shared/wsl-move/wsl-move-pause-reason'
+import { splitWorktreeId } from '#shared/worktree/id'
 import type { WslMoveQuiesceResult } from './wsl-move-quiesce'
 
 /** The refusal names what stayed awake, since the console is not visible in a packaged build. */
 export function wslMovePauseFailedReasons(failedWorktreeIds: readonly string[]): string[] {
   return failedWorktreeIds.map(
     (worktreeId) =>
-      `OrcaVIP could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
+      `Orca could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
   )
 }
 

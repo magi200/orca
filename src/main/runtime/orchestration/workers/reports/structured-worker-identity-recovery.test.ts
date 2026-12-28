@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import type { OrchestrationSessionCaller } from '../../addressing/orchestration-caller-identity'
 import { createRootDispatch } from '../../db/root-dispatch-test-fixture'
 import { structuredWorkerProcessIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-incarnation'
@@ -42,7 +42,7 @@ describe('structured worker follow-up report', () => {
       sessionId = SESSION_ID
     ) => {
       if (!isOrcaSessionId(sessionId)) {
-        throw new Error('fixture session id must be a valid OrcaVIP session id')
+        throw new Error('fixture session id must be a valid Orca session id')
       }
       const orchestrationCaller: OrchestrationSessionCaller = {
         address: HANDLE,

@@ -2,27 +2,27 @@
 import { loadedBotGroupHomeFolderIds } from '../../bots/groups/bot-group-runtime-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorkspaceCleanupRepoOverride } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
-import { isWorktreeRetiredByRemoval } from '../../../shared/worktree/removal/removal-visibility'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorkspaceCleanupRepoOverride } from '#shared/workspace-cleanup/workspace-cleanup-policy'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import { isWorktreeRetiredByRemoval } from '#shared/worktree/removal/removal-visibility'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey,
   worktreeWorkspaceKey
-} from '../../../shared/workspace/identity/workspace-scope'
+} from '#shared/workspace/identity/workspace-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/execution-host/execution-host'
+import type { RuntimeWorktreePsSummary } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import {
   isOrchestrationLineage,
   isUngroupedCrossStoreLineage,
   type PairedFolderChildren
 } from './workspace-cleanup-paired-folder-children'
-import type { WorktreeLineage } from '../../../shared/worktree/lineage-types'
+import type { WorktreeLineage } from '#shared/worktree/lineage-types'
 
 export function summaryHostId(summary: RuntimeWorktreePsSummary): ExecutionHostId | null {
   return summary.hostId ? normalizeExecutionHostId(summary.hostId) : LOCAL_EXECUTION_HOST_ID
@@ -49,7 +49,7 @@ export type FolderMembershipIndex = {
  * Control lists, attached worktrees and their lineage children alike, on any host. A bot's home is
  * not one piece of work, so its workspaces stay independent.
  *
- * A parent in another OrcaVIP store keeps that link only in the child's store, so each side sees half:
+ * A parent in another Orca store keeps that link only in the child's store, so each side sees half:
  * a child here whose parent is elsewhere may be in a folder there, so it is held (workers and bot
  * hand-overs aside), and this host's folders learn of children in paired servers' stores lazily via
  * `findPairedHeldFolders` only when a local folder actually has a removable member. */
@@ -59,7 +59,7 @@ export function buildFolderMembership(
   runtime?: OrcaRuntimeService
 ): FolderMembershipIndex {
   const botHomes = new Set([
-    ...(store.getBots?.() ?? []).map((bot) => folderWorkspaceKey(bot.folderWorkspaceId)),
+    ...store.getBots().map((bot) => folderWorkspaceKey(bot.folderWorkspaceId)),
     ...(runtime ? loadedBotGroupHomeFolderIds(runtime).map((id) => folderWorkspaceKey(id)) : [])
   ])
   const folderEdges = store.getAllWorkspaceLineage()

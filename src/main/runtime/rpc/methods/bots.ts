@@ -1,3 +1,5 @@
+import { isWorkerSession } from '../../../bots/chats/bot-session-instructions'
+import { botActivityForClient } from '../automation-rules-for-client'
 import { SHARE_BY_BOT, SHARE_SCOPED } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
 import type { BotRosterEntry } from '../../../../shared/bot-roster'
 import { yieldToEventLoop } from '../../../../shared/concurrency/event-loop-yield'
@@ -31,6 +33,7 @@ import {
 import { BOT_LIST_METHOD } from './bots/roster/bots-list'
 import { BOT_CREATE_METHOD } from './bots/roster/bots-create'
 import { updateBot } from './bots-update'
+import { BOT_CONNECTION_SET } from './bots/connectors/bots-connection'
 import { BOT_AGENT_CHOICES_METHOD, hostOffersNewChatAgent } from './bots/roster/agent-choices'
 import { botChatsSummary, readBotChatsNow } from './bots/chats/chat-list'
 import { BOT_CHATS_METHODS } from './bots-chats'
@@ -52,7 +55,7 @@ import { botShareScopeOf, emptyChatReusableBy } from '../../../bots/team-share/b
 import { startBotShareSession } from '../../../bots/team-share/bot-share-session-start'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 
-/** New Home Chat: from OrcaVIP, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.bots.assertEnabled()
@@ -87,6 +90,10 @@ export const BOT_METHODS = [
       // A session id names a chat only on its own host, so a paired client's claim names none.
       const sid = context.pairedDeviceId === undefined ? params.callerSessionId : undefined
       const caller = sid ? botOfSession(runtime.bots, sid) : null
+      // A worker in the bot's home is not the bot: its owner's choices are not for it.
+      const isChat = sid && !isWorkerSession(sid, () => runtime.getOrchestrationDb())
+      const callerChoices =
+        caller && isChat ? { choices: runtime.bots.workChoices(caller) } : undefined
       const records = params.withoutChats
         ? null
         : new Map(runtime.bots.list().map((bot) => [bot.id, bot]))
@@ -116,10 +123,12 @@ export const BOT_METHODS = [
           }
         }
         const entry = chats ? { ...rosterEntry, chats } : rosterEntry
-        own.push(entry.id === caller?.id ? { ...entry, self: true as const } : entry)
+        own.push(
+          entry.id === caller?.id ? { ...entry, self: true as const, ...callerChoices } : entry
+        )
       }
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this OrcaVIP's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const id = paired ? clientAskCallerBotId(runtime, sid ?? params.callerTerminalHandle) : null
       const clients = paired ? connectedClientRosters(runtime, id) : []
@@ -140,6 +149,7 @@ export const BOT_METHODS = [
     params: BotUpdate,
     handler: updateBot
   }),
+  BOT_CONNECTION_SET,
   defineMethod({
     name: 'bots.skillProjects.scan',
     ...notShared('workspace'),
@@ -150,7 +160,7 @@ export const BOT_METHODS = [
         ? runtime.bots.list().find((entry) => entry.id === params.botId)
         : undefined
       const [projects, own] = await Promise.all([
-        botSkillProjectViews(params.repoIds, runtime.listRepos()),
+        botSkillProjectViews(params.repoIds, runtime.parts.catalog.listRepos()),
         bot ? botOwnSkillsView(botHomeFolder(bot)) : undefined
       ])
       return own ? { projects, own } : { projects }
@@ -215,9 +225,11 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: BotActivityRead,
     handler: async (params, context) => ({
-      activity:
+      activity: botActivityForClient(
         (await botShareScopedView(context)?.['bots.activity']()) ??
-        (await readSharedBotActivity(context.runtime, params.botId))
+          (await readSharedBotActivity(context.runtime, params.botId)),
+        context
+      )
     })
   }),
   defineMethod({
@@ -226,7 +238,7 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotDelete,
     handler: (params, context) => {
-      ownerOnly(context, 'Only your owner deletes a bot, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner deletes a bot, in Orca.')
       return deleteBotHandler(params, context.runtime)
     }
   }),
@@ -279,7 +291,7 @@ export const BOT_METHODS = [
       if (empty === null) {
         return { sessionId: await startBotSession(runtime, onAgent, { actsFor }) }
       }
-      await showBotSessionTab(runtime, onAgent, empty).catch((error: unknown) =>
+      await showBotSessionTab(runtime.parts.chats, onAgent, empty).catch((error: unknown) =>
         console.error('[bots] reused chat tab was not opened:', error)
       )
       return { sessionId: empty }

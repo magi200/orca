@@ -58,7 +58,7 @@ describe('daemon endpoint loss', () => {
     }
   })
 
-  it('reports host loss only for panes absent from the replacement daemon', async () => {
+  it.each(['sent', 'lost'])('recovers only missing panes with the list reply %s', async (reply) => {
     dir = mkdtempSync(join(tmpdir(), 'orca-respawn-'))
     const endpoint = { socketPath: getDaemonSocketPath(dir), tokenPath: join(dir, 'daemon.token') }
     const options = {
@@ -82,6 +82,9 @@ describe('daemon endpoint loss', () => {
         }
       }
     })
+    if (reply === 'lost') {
+      adapter.onDaemonIdentityChanged(() => dropControlSockets(server!))
+    }
     const exits: DaemonPtyRouterExitEvent[] = []
     const { promise: hostLossReported, resolve } = Promise.withResolvers<void>()
     adapter.onExit((event) => {
@@ -153,7 +156,7 @@ describe('daemon endpoint loss', () => {
     expect(adapter.getActiveSessionIds()).toEqual([])
   })
 
-  // STA-23829: a daemon kept from an older OrcaVIP (no respawn) must still re-attach its panes after a drop.
+  // STA-23829: a daemon kept from an older Orca (no respawn) must still re-attach its panes after a drop.
   it.skipIf(process.platform === 'win32')('reattaches panes on a kept daemon', async () => {
     dir = mkdtempSync(join(tmpdir(), 'sta-23829-'))
     const socketPath = getDaemonSocketPath(dir)

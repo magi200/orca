@@ -1,11 +1,11 @@
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
-import { normalizeBrowserNavigationUrl } from '../../../../../shared/browser/navigation/browser-url'
+import { ORCA_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
+import { normalizeBrowserNavigationUrl } from '#shared/browser/navigation/browser-url'
 import type { BrowserPageInputCredit } from '../../../routing/input-ownership/browser-page-input-credit'
 import { mintBrowserPageInitialReferrer } from '../../browser-page-initial-referrer'
 import type { BrowserPageEvents } from '../../page-activity/browser-page-events'
 import type { BrowserGuestLookup } from '../registration/browser-guest-directory'
 
-/** A link a headless serve page asked to open as an OrcaVIP tab beside it. */
+/** A link a headless serve page asked to open as an Orca tab beside it. */
 export type OffscreenBrowserTabOpenRequest = {
   worktreeId: string
   profileId: string | null
@@ -18,7 +18,7 @@ export type OffscreenBrowserTabOpenRequest = {
 
 type OpenLinkInTab = (url: string, activate: boolean, httpReferrer?: Electron.Referrer) => void
 
-/** Opens a page's link as an OrcaVIP tab, in the window showing the page or beside a headless one. */
+/** Opens a page's link as an Orca tab, in the window showing the page or beside a headless one. */
 export class BrowserLinkTabs {
   private offscreenTabOpener: ((request: OffscreenBrowserTabOpenRequest) => void) | null = null
 
@@ -63,7 +63,7 @@ export class BrowserLinkTabs {
   ): boolean {
     const renderer = this.guests.rendererForPage(browserTabId)
     const open: OpenLinkInTab | null = renderer
-      ? // The renderer owns OrcaVIP's tab model; forward the validated URL for materialization.
+      ? // The renderer owns Orca's tab model; forward the validated URL for materialization.
         (url, activateTab, referrer) => {
           this.inputCredit.consume(browserTabId)
           const referrerToken = referrer

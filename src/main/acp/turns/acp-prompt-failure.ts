@@ -1,9 +1,9 @@
-import type { AgentSessionAccountKind } from '../../../shared/agent-session/failures/agent-session-availability'
+import type { AgentSessionAccountKind } from '#shared/agent-session/failures/agent-session-availability'
 import {
   agentSessionFailureFact,
   providerDiagnostic,
   type SubmissionRejectionFact
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 
 import type { AcpDialect, AcpTurnEnding } from '../acp-dialects/acp-dialect'
 
@@ -16,7 +16,7 @@ import {
 
 /** Prefer provider error details over generic messages such as Internal error. */
 export function acpPromptErrorDetail(dialect: AcpDialect, error: AcpAgentError): string {
-  // OrcaVIP's sign-in guidance already explains what to do.
+  // Orca's sign-in guidance already explains what to do.
   if (error instanceof AcpSignInPromptError) {
     return ''
   }

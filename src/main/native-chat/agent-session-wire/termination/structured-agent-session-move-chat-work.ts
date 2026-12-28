@@ -1,6 +1,6 @@
 /** Which chats a project move must wait for: only an agent running or starting here can be cut. */
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
 import { openUsageLimitChats } from '../recovery/structured-agent-session-usage-limit-disposition'
 import { sameProviderChild } from '../host/structured-agent-session-provider-child'
@@ -136,7 +136,7 @@ export async function readStructuredAgentSessionMoveBlockingChats(
   return chats.flat()
 }
 
-/** Open chats at their usage limit that OrcaVIP continues by itself, which a pause would cancel. */
+/** Open chats at their usage limit that Orca continues by itself, which a pause would cancel. */
 export async function readStructuredAgentSessionScheduledContinues(
   host: {
     deps: Pick<StructuredAgentSessionHostDeps, 'store'>

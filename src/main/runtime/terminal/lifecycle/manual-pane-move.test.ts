@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: 1_800_000_000_000 })
   const home = mkdtempSync(join(tmpdir(), 'orca-manual-pane-'))
   temporaryDirectories.push(home)
-  for (const key of ['HOME', 'USERPROFILE', 'ORCAVIP_USER_DATA_PATH']) {
+  for (const key of ['HOME', 'USERPROFILE', 'ORCA_USER_DATA_PATH']) {
     vi.stubEnv(key, home)
   }
   for (const key of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'GEMINI_HOME']) {
@@ -140,7 +140,9 @@ it.each([
       if (scenario === 'late stop') {
         vi.setSystemTime(1_800_000_005_000)
       }
-      await runtime.onPtyExit(ptyId, 0, 'mailbox-incarnation', { hostExitConfirmed: true })
+      await runtime.parts.exits.onPtyExit(ptyId, 0, 'mailbox-incarnation', {
+        hostExitConfirmed: true
+      })
       if (scenario === 'superseded') {
         current = false
       }
@@ -204,7 +206,7 @@ it.each([
     }
     if (scenario === 'restarting') {
       const key = paneStartKey({ worktreeId: WORKTREE_ID, leafId: LEAF_ID })
-      runtime.parts.restarts.paneRestartAdmission.restarting.add(key)
+      runtime.parts.restarts.paneRestartAdmission.restarting.set(key, null)
     }
     const offer = await inspectManualPaneMove({
       runtime,

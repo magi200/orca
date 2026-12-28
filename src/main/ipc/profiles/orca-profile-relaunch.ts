@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, type WebContents } from 'electron'
 import { relaunchApp, type AppRelaunchReason } from '../../startup/quit/app-relaunch'
 import { quitProcess } from '../../startup/quit/process-quit-request'
 import { translateMain } from '../../i18n/main-i18n'
-import type { OrcaProfileAppExit } from '../../../shared/orca-profiles/orca-profiles'
+import type { OrcaProfileAppExit } from '#shared/orca-profiles/orca-profiles'
 
 type ProfileRelaunchReason = Extract<AppRelaunchReason, `profile-${string}`>
 
@@ -27,11 +27,11 @@ async function showReopenOrcaNotice(
     defaultId: 0,
     title,
     message: title,
-    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen OrcaVIP to finish.')
+    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Orca to finish.')
   })
 }
 
-/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen OrcaVIP. */
+/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen Orca. */
 export function scheduleProfileRelaunch(
   reason: ProfileRelaunchReason,
   sender: WebContents,
@@ -47,7 +47,7 @@ export function scheduleProfileRelaunch(
   try {
     relaunchApp(reason)
   } catch {
-    // The profile change cannot be undone, so OrcaVIP still quits; relaunchApp recorded the failure.
+    // The profile change cannot be undone, so Orca still quits; relaunchApp recorded the failure.
     if (reopenNotice) {
       void showReopenOrcaNotice(sender, reopenNotice)
         .catch(() => {})

@@ -261,7 +261,7 @@ export async function installRemoteServerUpdate(
       install
     }
     onProgress(next)
-    const replacement = await waitForReplacementRuntime(
+    const { runtime: replacement, failure } = await waitForReplacementRuntime(
       entry.environmentId,
       transport,
       install,
@@ -269,9 +269,10 @@ export async function installRemoteServerUpdate(
     )
     next = {
       ...next,
-      phase: 'updated',
-      currentVersion: replacement.appVersion?.trim() ?? '',
-      runtimeId: replacement.runtimeId,
+      phase: failure ? 'failed' : 'updated',
+      error: failure ? describeRemoteServerUpdateError(transport, failure) : null,
+      currentVersion: replacement.appVersion?.trim() || next.currentVersion,
+      runtimeId: normalizeRuntimeId(replacement.runtimeId) ?? next.runtimeId,
       liveTabCount: replacement.liveTabCount ?? next.liveTabCount,
       liveLeafCount: replacement.liveLeafCount ?? next.liveLeafCount
     }

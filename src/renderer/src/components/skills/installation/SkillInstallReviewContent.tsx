@@ -38,7 +38,7 @@ export function SkillShareLinkInputForm({
       }}
     >
       <Label htmlFor="skill-share-link">
-        {t('auto.components.skills.SkillInstallReviewContent.93eb0fe8c7', 'OrcaVIP skill link')}
+        {t('auto.components.skills.SkillInstallReviewContent.93eb0fe8c7', 'Orca skill link')}
       </Label>
       <Input
         id="skill-share-link"
@@ -126,6 +126,7 @@ export function SkillInstallReview({
   destinationPreview,
   result,
   busy,
+  hostBlocked,
   riskSummary,
   onDiscard,
   children
@@ -134,6 +135,8 @@ export function SkillInstallReview({
   destinationPreview: SkillInstallPreview | null
   result: SkillInstallResult | null
   busy: boolean
+  /** The chosen WSL host can't take an install now. */
+  hostBlocked: boolean
   riskSummary: SkillInstallRiskSummary
   onDiscard: () => void
   children: ReactNode
@@ -188,7 +191,7 @@ export function SkillInstallReview({
             )}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            {t('auto.components.skills.SkillInstallReviewContent.2a31912f14', 'OrcaVIP found')}{' '}
+            {t('auto.components.skills.SkillInstallReviewContent.2a31912f14', 'Orca found')}{' '}
             {result?.conflict?.kind ||
               destinationPreview?.currentState ||
               t('auto.components.skills.SkillInstallReviewContent.37d990b94c', 'changed')}{' '}
@@ -197,7 +200,13 @@ export function SkillInstallReview({
               'content and left it untouched. Keep it, or explicitly discard and replace it with this version.'
             )}
           </p>
-          <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={onDiscard}>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={busy || hostBlocked}
+            onClick={onDiscard}
+          >
             {t(
               'auto.components.skills.SkillInstallReviewContent.89e2601162',
               'Discard and replace'

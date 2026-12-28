@@ -1,3 +1,4 @@
+import { agentShownMessage } from './agent-shown-message'
 /** Share child labels/details across sidebar and chat. Prefer host children views; retain subagents/task-roster builders until no supported publisher/paired host requires each legacy shape. Delete each legacy builder when its last publisher is gone. */
 import { groupedBy } from '../../collections/grouped-by'
 import type { AgentSessionBackgroundTask } from '../../agent-session/background-tasks/agent-session-background-task-wire'
@@ -91,7 +92,7 @@ export function agentChildRowContextForParent(
   }
 }
 
-// A live claim beneath a parent OrcaVIP no longer hears from asserts nothing; settled history stands.
+// A live claim beneath a parent Orca no longer hears from asserts nothing; settled history stands.
 function withFreshness(
   displayState: AgentChildDisplayState,
   context: AgentChildRowContext
@@ -135,7 +136,7 @@ function roleDetail(source: AgentChildRowDetailSource): AgentChildRowDetail | nu
 }
 
 function messageOrRole(source: AgentChildRowDetailSource): AgentChildRowDetail | null {
-  const text = source.lastMessage?.trim()
+  const text = agentShownMessage(source.lastMessage).trim()
   return text ? { kind: 'message', text } : roleDetail(source)
 }
 
