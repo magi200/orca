@@ -12,6 +12,7 @@ export {
 } from 'expo-router/build/hooks/index'
 export { useNavigation } from 'expo-router/build/useNavigation'
 export { useFocusEffect } from 'expo-router/build/useFocusEffect'
+export { useIsFocused } from 'expo-router/build/react-navigation/core/useIsFocused'
 export { useRoute } from 'expo-router/build/react-navigation/core/useRoute'
 export { Redirect } from 'expo-router/build/link/Redirect'
 export { usePreventRemove } from 'expo-router/build/react-navigation/core/usePreventRemove'
