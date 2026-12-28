@@ -12,18 +12,18 @@ vi.mock('node:os', async () => {
 import { getRemoteManagedEventCommand, getWindowsManagedLifecycleHook } from './hook-settings'
 import { getManagedStatusLineCommand } from './statusline-script'
 
-// The pane's claude shell function greps settings.json text with this pattern so it never loads Orca's hooks twice.
+// The pane's claude shell function greps settings.json text with this pattern so it never loads OrcaVIP's hooks twice.
 const detects = (command: string): boolean =>
   new RegExp(CLAUDE_MANAGED_HOOK_COMMAND_PATTERN).test(
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } }, null, 2)
   )
 
 describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
-  it('recognizes every command form Orca writes for Claude', () => {
-    const posix = '/home/u/.orca/agent-hooks/claude-hook.sh'
-    const nativeExe = 'C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe'
+  it('recognizes every command form OrcaVIP writes for Claude', () => {
+    const posix = '/home/u/.orcavip/orcavip-hooks/claude-hook.sh'
+    const nativeExe = 'C:\\Users\\u\\.orcavip\\orcavip-hooks\\orca-agent-hook.exe'
     const encoded = getWindowsManagedLifecycleHook(
-      'C:\\Users\\Zoë & Co\\.orca\\agent-hooks\\claude-hook.cmd'
+      'C:\\Users\\Zoë & Co\\.orcavip\\orcavip-hooks\\claude-hook.cmd'
     ).command
 
     expect(encoded).toMatch(/^\S+powershell\.exe -NoProfile -EncodedCommand \S+$/)
@@ -32,20 +32,20 @@ describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
     expect(detects(getRemoteManagedEventCommand('PostCompact', posix))).toBe(true)
     expect(
       detects(
-        getWindowsManagedLifecycleHook('C:\\Users\\u\\.orca\\agent-hooks\\claude-hook.cmd').command
+        getWindowsManagedLifecycleHook('C:\\Users\\u\\.orcavip\\orcavip-hooks\\claude-hook.cmd').command
       )
     ).toBe(true)
     expect(detects(`${wrapWindowsDirectCmdHookCommand(nativeExe)} claude`)).toBe(true)
     expect(detects(nativeExe)).toBe(true)
-    expect(detects('C:\\Users\\u\\.orca\\agent-hooks\\claude-hook.cmd')).toBe(true)
+    expect(detects('C:\\Users\\u\\.orcavip\\orcavip-hooks\\claude-hook.cmd')).toBe(true)
   })
 
-  // Tools that drop only the `hooks` key leave Orca's statusLine behind (#16771).
-  it("does not take Orca's statusLine for a hook", () => {
+  // Tools that drop only the `hooks` key leave OrcaVIP's statusLine behind (#16771).
+  it("does not take OrcaVIP's statusLine for a hook", () => {
     expect(
-      detects(getManagedStatusLineCommand('/home/u/.orca/agent-hooks/claude-statusline.sh'))
+      detects(getManagedStatusLineCommand('/home/u/.orcavip/orcavip-hooks/claude-statusline.sh'))
     ).toBe(false)
-    expect(detects('C:/Users/u/.orca/agent-hooks/claude-statusline.cmd')).toBe(false)
+    expect(detects('C:/Users/u/.orcavip/orcavip-hooks/claude-statusline.cmd')).toBe(false)
   })
 
   it("leaves a user's own hooks alone", () => {

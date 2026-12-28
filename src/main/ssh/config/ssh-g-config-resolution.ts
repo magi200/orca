@@ -47,7 +47,7 @@ const SSH_G_TIMEOUT_MS = 5000
 /** Windows launches queue on one worker, and an antivirus scan can hold a single one for over 20 s. */
 const SSH_G_WORKER_TIMEOUT_MS = 60_000
 
-/** Win32-OpenSSH can stall after writing to a synchronous stderr pipe, seen when Orca runs under an sshd session (#61551); POSIX keeps 'pipe' for the worker launcher. */
+/** Win32-OpenSSH can stall after writing to a synchronous stderr pipe, seen when OrcaVIP runs under an sshd session (#61551); POSIX keeps 'pipe' for the worker launcher. */
 export const SSH_G_STDIO: StdioOptions =
   process.platform === 'win32' ? ['pipe', 'pipe', 'overlapped'] : 'pipe'
 

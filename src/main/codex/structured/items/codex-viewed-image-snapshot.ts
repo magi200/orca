@@ -17,7 +17,7 @@ import { readCodexThreadItem } from './codex-thread-item-identity'
 
 const snapshotReads = new PrioritySemaphore(4)
 
-/** View events name mutable files. Snapshot only Orca-owned storage for the same chat. */
+/** View events name mutable files. Snapshot only OrcaVIP-owned storage for the same chat. */
 export function snapshotCodexViewedImage(
   sessionId: string,
   method: string,

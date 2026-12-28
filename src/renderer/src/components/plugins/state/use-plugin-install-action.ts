@@ -38,7 +38,7 @@ function catalogInstallErrorMessage(cause: unknown): string {
   if (detail.includes('safety list')) {
     return translate(
       'auto.components.settings.pluginInstallAction.blocked',
-      'Orca’s safety list blocks this plugin.'
+      'OrcaVIP’s safety list blocks this plugin.'
     )
   }
   return pluginInstallErrorMessage(cause)

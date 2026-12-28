@@ -37,7 +37,7 @@ import { answerGoogleSetup, stopGoogleSetup, useGoogleSetupBlocker } from './goo
 import { useNativeChatViewGuard } from '../../../native-chat/pane/ownership/native-chat-view-memory'
 
 function keySource(run: GoogleSetupRun, armed: boolean, remoteHost: boolean): KeySource {
-  // Local Orca browsers and paired client-hosted pages claim the key in main as it downloads;
+  // Local OrcaVIP browsers and paired client-hosted pages claim the key in main as it downloads;
   // guide-browser and remote-host setups watch this desktop's Downloads folder as a fallback.
   if (!armed || !googleSetupAwaitsKey(run)) {
     return null
@@ -289,7 +289,7 @@ export function GoogleSetupStepCard({
   botName: string
   step: GoogleSetupStep
   run: GoogleSetupRun
-  /** Orca writes a waiting step card again at the bottom; only the newest copy acts. */
+  /** OrcaVIP writes a waiting step card again at the bottom; only the newest copy acts. */
   newest: boolean
 }): React.JSX.Element {
   const t = useTranslate()

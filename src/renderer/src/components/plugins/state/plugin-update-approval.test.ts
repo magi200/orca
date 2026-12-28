@@ -17,7 +17,7 @@ function previewFor(
 ): PluginMarketplaceHostInstallPreview {
   return {
     marketplaceSourceId: 'official',
-    marketplaceName: 'Orca Plugins',
+    marketplaceName: 'OrcaVIP Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey,

@@ -15,9 +15,9 @@ export type RemovedProject = { repoId: string; hostId: ExecutionHostId | null }
 /** What a removal deletes besides the unsaved text of open files. */
 export type RemovalLostTexts = {
   chatDrafts: number
-  /** Terminals not open now whose saved text Orca still holds. */
+  /** Terminals not open now whose saved text OrcaVIP still holds. */
   savedTerminals: number
-  /** Files whose text Orca kept when their workspace went missing. */
+  /** Files whose text OrcaVIP kept when their workspace went missing. */
   keptFiles: readonly string[]
 }
 

@@ -252,7 +252,7 @@ function runScriptWithStdinPayload(
   })
 }
 
-describe('direct hook scripts outside Orca', () => {
+describe('direct hook scripts outside OrcaVIP', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     // Leave mkdtempSync directories to OS/runner temp cleanup; never rm a home directory.
@@ -307,11 +307,11 @@ describe('direct hook scripts outside Orca', () => {
 
       const baseOutsideEnv: NodeJS.ProcessEnv = {
         PATH: `${fakeBin}:/usr/bin:/bin`,
-        ORCA_AGENT_HOOK_ENDPOINT: endpointTrap,
-        ORCA_AGENT_HOOK_PORT: '4321',
-        ORCA_AGENT_HOOK_TOKEN: 'outside-token',
-        ORCA_AGENT_HOOK_ENV: 'production',
-        ORCA_AGENT_HOOK_VERSION: '1'
+        ORCAVIP_AGENT_HOOK_ENDPOINT: endpointTrap,
+        ORCAVIP_AGENT_HOOK_PORT: '4321',
+        ORCAVIP_AGENT_HOOK_TOKEN: 'outside-token',
+        ORCAVIP_AGENT_HOOK_ENV: 'production',
+        ORCAVIP_AGENT_HOOK_VERSION: '1'
       }
 
       const cases: {
@@ -325,9 +325,9 @@ describe('direct hook scripts outside Orca', () => {
           name: 'claude-exec-cat',
           path: claudePath,
           expectedStdout: '{}\n',
-          extraEnv: { ORCA_PANE_KEY: '' }
+          extraEnv: { ORCAVIP_PANE_KEY: '' }
         },
-        // default cat reader + dynamic neutral reply + empty alias outside Orca
+        // default cat reader + dynamic neutral reply + empty alias outside OrcaVIP
         {
           name: 'cursor-before-submit',
           path: cursorPath,
@@ -416,10 +416,10 @@ describe('direct hook scripts outside Orca', () => {
       const baseAliasOnlyEnv: NodeJS.ProcessEnv = {
         PATH: `${fakeBin}:/usr/bin:/bin`,
         ORCA_AGENT_PANE: 'alias-only-pane',
-        ORCA_AGENT_HOOK_PORT: '4321',
-        ORCA_AGENT_HOOK_TOKEN: 'alias-token',
-        ORCA_AGENT_HOOK_ENV: 'production',
-        ORCA_AGENT_HOOK_VERSION: '1'
+        ORCAVIP_AGENT_HOOK_PORT: '4321',
+        ORCAVIP_AGENT_HOOK_TOKEN: 'alias-token',
+        ORCAVIP_AGENT_HOOK_ENV: 'production',
+        ORCAVIP_AGENT_HOOK_VERSION: '1'
       }
 
       const cases: {
@@ -460,11 +460,11 @@ describe('direct hook scripts outside Orca', () => {
     }
   )
 
-  it('keeps Claude Windows entry alias admission for dispatch while requiring canonical ORCA_PANE_KEY at missing_impl', () => {
+  it('keeps Claude Windows entry alias admission for dispatch while requiring canonical ORCAVIP_PANE_KEY at missing_impl', () => {
     const claudeEntry = getWindowsClaudeHookEntry()
     expectOrderedSubstrings(
       claudeEntry,
-      'if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}& exit /b 0)',
+      'if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}& exit /b 0)',
       'if not exist "%ORCA_CLAUDE_HOOK_IMPL%" goto :missing_impl',
       'claude windows entry early exit'
     )
@@ -481,12 +481,12 @@ describe('direct hook scripts outside Orca', () => {
     expectOrderedSubstrings(
       missingImplSection,
       'echo {}',
-      'if "%ORCA_PANE_KEY%"=="" exit /b 0',
+      'if "%ORCAVIP_PANE_KEY%"=="" exit /b 0',
       'claude windows missing_impl canonical pane guard'
     )
     expectOrderedSubstrings(
       missingImplSection,
-      'if "%ORCA_PANE_KEY%"=="" exit /b 0',
+      'if "%ORCAVIP_PANE_KEY%"=="" exit /b 0',
       '"%SystemRoot%\\System32\\more.com" >nul 2>nul',
       'claude windows missing_impl drain guard'
     )
@@ -497,50 +497,50 @@ describe('direct hook scripts outside Orca', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
 
     const endpointLoadLine =
-      'if defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul'
+      'if defined ORCAVIP_AGENT_HOOK_ENDPOINT if exist "%ORCAVIP_AGENT_HOOK_ENDPOINT%" call "%%ORCAVIP_AGENT_HOOK_ENDPOINT%%" 2>nul'
 
     const claudeImpl = getClaudeScript('local')
     expectOrderedSubstrings(
       claudeImpl,
-      'if not defined ORCA_PANE_KEY if defined ORCA_AGENT_PANE',
-      'if not defined ORCA_PANE_KEY exit /b 0',
+      'if not defined ORCAVIP_PANE_KEY if defined ORCA_AGENT_PANE',
+      'if not defined ORCAVIP_PANE_KEY exit /b 0',
       'claude windows impl alias restore'
     )
     expectOrderedSubstrings(
       claudeImpl,
-      'if not defined ORCA_PANE_KEY exit /b 0',
+      'if not defined ORCAVIP_PANE_KEY exit /b 0',
       endpointLoadLine,
       'claude windows impl early exit'
     )
-    expect(claudeImpl).not.toContain('if "%ORCA_PANE_KEY%"=="" exit /b 0')
+    expect(claudeImpl).not.toContain('if "%ORCAVIP_PANE_KEY%"=="" exit /b 0')
 
     expectOrderedSubstrings(
       getAntigravityWindowsWrapperScript('Stop'),
-      'if not defined ORCA_PANE_KEY (echo {"decision":""}& exit /b 0)',
+      'if not defined ORCAVIP_PANE_KEY (echo {"decision":""}& exit /b 0)',
       'if not exist "%ORCA_ANTIGRAVITY_CORE%"',
       'antigravity Stop wrapper'
     )
     expectOrderedSubstrings(
       getAntigravityWindowsWrapperScript('PreToolUse'),
-      'if not defined ORCA_PANE_KEY exit /b 0',
+      'if not defined ORCAVIP_PANE_KEY exit /b 0',
       'if not exist "%ORCA_ANTIGRAVITY_CORE%"',
       'antigravity PreToolUse wrapper'
     )
     expectOrderedSubstrings(
       getAntigravityWindowsWrapperScript('PostToolUse'),
-      'if not defined ORCA_PANE_KEY (echo {}& exit /b 0)',
+      'if not defined ORCAVIP_PANE_KEY (echo {}& exit /b 0)',
       'if not exist "%ORCA_ANTIGRAVITY_CORE%"',
       'antigravity PostToolUse wrapper'
     )
     expectOrderedSubstrings(
       getCursorWindowsPromptWrapperScript(),
-      'if not defined ORCA_PANE_KEY (echo {"continue":true}& exit /b 0)',
+      'if not defined ORCAVIP_PANE_KEY (echo {"continue":true}& exit /b 0)',
       'if not exist "%ORCA_CURSOR_HOOK_CORE%"',
       'cursor beforeSubmitPrompt wrapper'
     )
     expectOrderedSubstrings(
       getManagedStatusLineScript('local'),
-      'if not defined ORCA_PANE_KEY exit /b 0',
+      'if not defined ORCAVIP_PANE_KEY exit /b 0',
       'if not "%CLAUDE_JOB_DIR%"=="" exit /b 0',
       'claude statusline windows early exit'
     )
@@ -550,12 +550,12 @@ describe('direct hook scripts outside Orca', () => {
     const expectedExecCatLine =
       'payload=$(if [ -x /bin/cat ]; then exec /bin/cat 2>/dev/null; fi; { command -p cat 2>/dev/null || cat; })'
     const defaultCapture = buildPosixHookPayloadCapture('exit', POSIX_HOOK_STDIN_EXEC)
-    expect(defaultCapture[0]).toBe('[ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] || exit 0')
+    expect(defaultCapture[0]).toBe('[ -n "${ORCAVIP_PANE_KEY-}${ORCA_AGENT_PANE-}" ] || exit 0')
     expect(defaultCapture[1]).toBe(expectedExecCatLine)
 
     const codexPosix = getCodexScript('posix')
     expect(codexPosix.startsWith(`#!/bin/sh\n${expectedExecCatLine}\n`)).toBe(true)
-    expect(codexPosix).not.toContain('[ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] || exit 0')
+    expect(codexPosix).not.toContain('[ -n "${ORCAVIP_PANE_KEY-}${ORCA_AGENT_PANE-}" ] || exit 0')
 
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     const codexWin = getCodexScript('local')
@@ -567,14 +567,14 @@ describe('direct hook scripts outside Orca', () => {
     )
     expectOrderedSubstrings(
       codexWin,
-      'if not defined ORCA_PANE_KEY exit /b 0',
+      'if not defined ORCAVIP_PANE_KEY exit /b 0',
       'if not "%CODEX_THREAD_ID%"=="" exit /b 0',
       'codex windows pane guard before nested codex guard'
     )
     expectOrderedSubstrings(
       codexWin,
       '"%~dp0post\\orca-agent-hook.exe" post codex 6000 >nul 2>nul',
-      'if defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul',
+      'if defined ORCAVIP_AGENT_HOOK_ENDPOINT if exist "%ORCAVIP_AGENT_HOOK_ENDPOINT%" call "%%ORCAVIP_AGENT_HOOK_ENDPOINT%%" 2>nul',
       'codex windows helper before endpoint load'
     )
   })
@@ -582,7 +582,7 @@ describe('direct hook scripts outside Orca', () => {
   it('loads Command Code endpoint once before recovery and keeps fallback coordinate guards without clearing curl config', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     const script = buildCommandCodeManagedScript('local')
-    const clearCurlConfig = 'set "ORCA_AGENT_HOOK_CURL_CONFIG="'
+    const clearCurlConfig = 'set "ORCAVIP_AGENT_HOOK_CURL_CONFIG="'
     expect(script.split(clearCurlConfig)).toHaveLength(2)
     expectOrderedSubstrings(
       script,
@@ -599,12 +599,12 @@ describe('direct hook scripts outside Orca', () => {
     expectOrderedSubstrings(
       script,
       '"%~dp0post\\orca-agent-hook.exe" post command-code 6000 >nul 2>nul',
-      'if "%ORCA_AGENT_HOOK_TOKEN%"=="" exit /b 0',
+      'if "%ORCAVIP_AGENT_HOOK_TOKEN%"=="" exit /b 0',
       'command-code helper before fallback token guard'
     )
     expectOrderedSubstrings(
       script,
-      'if "%ORCA_AGENT_HOOK_PORT%"=="" exit /b 0',
+      'if "%ORCAVIP_AGENT_HOOK_PORT%"=="" exit /b 0',
       'curl.exe',
       'command-code fallback port guard before curl'
     )

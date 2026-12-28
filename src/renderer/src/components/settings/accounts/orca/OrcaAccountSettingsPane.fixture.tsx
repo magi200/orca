@@ -80,8 +80,8 @@ function pane(status: OrcaProfileAuthStatus, width = 720): ReturnType<typeof def
       <div className="settings-view-shell">
         <SettingsSection
           id="orca-account"
-          title="Orca Account"
-          description="Share work instantly and reach your desktop from Orca Mobile wherever you are."
+          title="OrcaVIP Account"
+          description="Share work instantly and reach your desktop from OrcaVIP Mobile wherever you are."
           badgeAccessory={<OrcaAccountOptionalBadge />}
           forceVisible
         >

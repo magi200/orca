@@ -116,7 +116,7 @@ export type RefreshAgentsResult = {
   modelCatalogsExpired?: boolean
 }
 
-/** Refresh login-shell PATH so newly installed CLIs appear without restarting Orca. */
+/** Refresh login-shell PATH so newly installed CLIs appear without restarting OrcaVIP. */
 export async function refreshShellPathAndDetectAgents(
   context?: PreflightRuntimeContext,
   options?: InstalledAgentDetectionOptions,
@@ -252,7 +252,7 @@ async function readPreflightStatus(
           MAX_WSL_PREFLIGHT_DISTRO_ENTRIES
         )
       } else {
-        // Installation and sign-in can change outside Orca while the host stays up.
+        // Installation and sign-in can change outside OrcaVIP while the host stays up.
         cachedLocal = {
           result,
           expiresAt:

@@ -479,7 +479,7 @@ describe('antigravity per-chat session store', () => {
       expect((await lstat(join(emptyAliasSlot, 'plugin_bin'))).isSymbolicLink()).toBe(false)
       await rm(join(canonical, 'plugin_bin'), { force: true })
 
-      // Same alias protection holds for Orca-owned homes during idle strip.
+      // Same alias protection holds for OrcaVIP-owned homes during idle strip.
       const orcaHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
       await mkdir(orcaHomeCanon, { recursive: true })
       const orcaAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')

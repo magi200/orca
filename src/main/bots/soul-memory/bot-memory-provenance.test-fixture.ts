@@ -24,7 +24,7 @@ const NO_READS = {
   sourcesAfterMany: 0,
   latestTurn: 0
 }
-export const FOLDER = '/home/me/.orca/bots/scout'
+export const FOLDER = '/home/me/.orcavip/bots/scout'
 export const MEMORY = join(FOLDER, 'MEMORY.md')
 export const SOUL = join(FOLDER, 'SOUL.md')
 

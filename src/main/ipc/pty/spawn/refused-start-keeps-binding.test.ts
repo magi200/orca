@@ -72,7 +72,7 @@ function installHost(failure: Error): void {
       worktreeId: WORKTREE,
       tabId: 't1',
       leafId: LEAF,
-      env: { ORCA_PANE_KEY: PANE, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: WORKTREE }
+      env: { ORCAVIP_PANE_KEY: PANE, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: WORKTREE }
     })
 }
 

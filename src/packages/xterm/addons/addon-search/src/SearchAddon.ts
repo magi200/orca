@@ -79,7 +79,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
         if (!term || !searchOptions?.decorations) {
           return;
         }
-        // Orca: output must not replace a selection the user made or cleared since the last find.
+        // OrcaVIP: output must not replace a selection the user made or cleared since the last find.
         if (this._selectionChangedByUser || this._selectionShape() !== this._selectionAfterFind) {
           this._refreshHighlights(term, searchOptions);
           return;

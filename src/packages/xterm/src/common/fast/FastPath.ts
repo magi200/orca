@@ -1,5 +1,5 @@
 /**
- * Orca's fast path for headless terminals; see "Fast path" in the package README.
+ * OrcaVIP's fast path for headless terminals; see "Fast path" in the package README.
  * @license MIT
  */
 

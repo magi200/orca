@@ -13,7 +13,7 @@ const UNANSWERABLE_PROMPT = /Install anyways\?/
 const PROMPT_CARRY_CHARS = 32
 
 export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
-  /** Why Orca stopped it, in the words the failure dialog shows; null when it ended on its own. */
+  /** Why OrcaVIP stopped it, in the words the failure dialog shows; null when it ended on its own. */
   stoppedBecause: string | null
 }
 
@@ -40,7 +40,7 @@ export async function runAgentCliUpdater(spec: {
       tail = text.slice(-PROMPT_CARRY_CHARS)
       if (UNANSWERABLE_PROMPT.test(text)) {
         stopFor(
-          "Stopped because the updater asked a question Orca can't answer. Update it the way you installed it, or run the command in a terminal."
+          "Stopped because the updater asked a question OrcaVIP can't answer. Update it the way you installed it, or run the command in a terminal."
         )
       }
     }

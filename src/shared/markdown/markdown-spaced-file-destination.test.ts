@@ -22,7 +22,7 @@ it.each([
     '![a](/Users/ann/Application Support/shot (1).png)',
     '/Users/ann/Application Support/shot (1).png'
   ],
-  ['![a](C:\\Users\\Ann Lee\\.orca\\my shot.png)', 'C:\\Users\\Ann Lee\\.orca\\my shot.png'],
+  ['![a](C:\\Users\\Ann Lee\\.orcavip\\my shot.png)', 'C:\\Users\\Ann Lee\\.orcavip\\my shot.png'],
   ['[a](file:///Users/ann/My Docs/a.md)', 'file:///Users/ann/My Docs/a.md'],
   ['[a](docs/my folder/a.ts:12)', 'docs/my folder/a.ts:12']
 ])('reads the spaced file path in %s', (markdown, url) => {

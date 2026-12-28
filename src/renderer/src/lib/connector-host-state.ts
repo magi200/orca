@@ -1,4 +1,4 @@
-// One account connector's state per host as Orca Cloud reports it (GitHub's link and installs, Linear's
+// One account connector's state per host as OrcaVIP Cloud reports it (GitHub's link and installs, Linear's
 // workspaces): read on demand, shared by every surface for that host, and followed while the owner is
 // away on the provider's page. Each connector supplies only how to read it and what a change is.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -58,7 +58,7 @@ export function createConnectorHostState<View>({
   setupOf,
   connector
 }: {
-  /** Before any answer, and after this window's Orca account changes. */
+  /** Before any answer, and after this window's OrcaVIP account changes. */
   loading: View
   /** One read of the host's state; never rejects. */
   ask: (hostId: ExecutionHostId) => Promise<View>
@@ -68,7 +68,7 @@ export function createConnectorHostState<View>({
   returnUrl: (view: View) => string | null
   /** Re-read when the host broadcasts a bot settings change while this returns true. */
   followBotsSettings?: (view: View) => boolean
-  /** What an answer from Orca Cloud says of the setup, which decides whether it is shown again
+  /** What an answer from OrcaVIP Cloud says of the setup, which decides whether it is shown again
    *  without asking (connection-read-reuse). Absent when the host answers by itself: every show asks. */
   setupOf?: (view: View, hostId: ExecutionHostId) => ConnectionSetup
   /** Whose setups make an answer worth asking for again. */
@@ -252,7 +252,7 @@ export function createConnectorHostState<View>({
 
   let watching = false
   let shownAccount: string | null = null
-  // Another Orca account's state must never show as this window's own host's: it reads as loading and
+  // Another OrcaVIP account's state must never show as this window's own host's: it reads as loading and
   // is asked again at once. Starts on first use, not import: importers may mock the store.
   function watchSignedInAccount(): void {
     if (watching) {

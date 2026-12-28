@@ -31,7 +31,7 @@ const repoAt = (path: string, id = 'repo-1'): Repo => ({
   addedAt: 0
 })
 
-describe("Orca's own move of a distro", () => {
+describe("OrcaVIP's own move of a distro", () => {
   const platform = process.platform
   let userDataPath: string
   let repos: Repo[]

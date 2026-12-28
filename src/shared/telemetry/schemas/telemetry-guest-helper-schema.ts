@@ -24,7 +24,7 @@ const createHost = () => z.enum(['wsl'])
 const createHelper = () => z.enum(GUEST_HELPER_NAMES)
 const createTask = () => z.enum(GUEST_TASK_NAMES)
 
-/** Which runtime starts Orca's helpers on a host while the Bun program rolls out, and why one stayed or went back. */
+/** Which runtime starts OrcaVIP's helpers on a host while the Bun program rolls out, and why one stayed or went back. */
 export const guestHelperRuntimeSchema = lazyZodSchema(() =>
   z.discriminatedUnion('phase', [
     z
@@ -32,7 +32,7 @@ export const guestHelperRuntimeSchema = lazyZodSchema(() =>
         phase: z.literal('started'),
         host: createHost(),
         helper: createHelper(),
-        /** `current` is the launcher that picks Orca's or the user's Node. */
+        /** `current` is the launcher that picks OrcaVIP's or the user's Node. */
         runtime: z.enum(['bun', 'current']),
         start_ms: z.number().int().nonnegative()
       })

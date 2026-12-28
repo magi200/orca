@@ -57,11 +57,11 @@ try {
   await once(server, 'listening')
   Object.assign(process.env, {
     ORCA_BACKGROUND_LAUNCH: '1',
-    ORCA_PANE_KEY: 'completion-proof',
+    ORCAVIP_PANE_KEY: 'completion-proof',
     ORCA_TAB_ID: 'proof-tab',
-    ORCA_AGENT_HOOK_PORT: String(server.address().port),
-    ORCA_AGENT_HOOK_TOKEN: 'isolated-proof-token',
-    ORCA_AGENT_HOOK_ENDPOINT: '',
+    ORCAVIP_AGENT_HOOK_PORT: String(server.address().port),
+    ORCAVIP_AGENT_HOOK_TOKEN: 'isolated-proof-token',
+    ORCAVIP_AGENT_HOOK_ENDPOINT: '',
     ORCA_PI_STATUS_OWNED: '',
     WSL_DISTRO_NAME: ''
   })

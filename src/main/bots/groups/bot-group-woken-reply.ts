@@ -34,7 +34,7 @@ type EndedTurn = Pick<BotGroupTurn, 'outcome' | 'durationMs'> & {
 }
 
 /** Such a record names itself; Codex's always names a prompt, which then exists nowhere. A prompt
- *  typed outside Orca has no send either, but its turn is private to that chat. */
+ *  typed outside OrcaVIP has no send either, but its turn is private to that chat. */
 function openedByMember(
   snapshot: GroupJournal,
   itemId: string,
@@ -92,7 +92,7 @@ function continuedWithin(
 
 /** The operation whose work this turn goes on with: of the turn its record names as its origin, else
  *  of the turn before, back past turns that went on with earlier work too. Null once that reaches a
- *  prompt typed outside Orca, whose work is private to that chat. */
+ *  prompt typed outside OrcaVIP, whose work is private to that chat. */
 async function continuedOperation(
   groups: BotGroupRuntime,
   { sessionId, groupId, threadId }: BotGroupReplyIntent,

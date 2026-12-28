@@ -197,7 +197,7 @@ it('refuses a stale Telegram tap without reopening the card', async () => {
   ).toHaveLength(1)
 })
 
-it('never rewrites a settled Telegram card on double tap, two people, or after Orca answers', async () => {
+it('never rewrites a settled Telegram card on double tap, two people, or after OrcaVIP answers', async () => {
   const h = await createHarness()
   h.bot.members.push({
     id: '500002',
@@ -233,7 +233,7 @@ it('never rewrites a settled Telegram card on double tap, two people, or after O
   expect(h.edits('Pick a color?')).toEqual(['Pick a color?\n\n✓ Selected: Red by Maya'])
   expect(h.answer).toHaveBeenCalledTimes(2)
 
-  // 3) Card answered in Orca keeps its Orca label when tapped afterwards in Telegram.
+  // 3) Card answered in OrcaVIP keeps its OrcaVIP label when tapped afterwards in Telegram.
   h.emit(DM, { kind: 'prompt', prompt: approval('p-orca', 'Edit') })
   await vi.waitFor(() => expect(h.sent('Edit summary')).toHaveLength(1))
   h.emit(DM, {
@@ -244,5 +244,5 @@ it('never rewrites a settled Telegram card on double tap, two people, or after O
   })
   await vi.waitFor(() => expect(h.edits('Edit summary')).toHaveLength(1))
   await h.tap('Edit summary')
-  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow in Orca'])
+  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow in OrcaVIP'])
 })

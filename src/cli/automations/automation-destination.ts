@@ -110,7 +110,7 @@ export async function resolveAutomationDestination(
   return (await resolveAutomationWriteTarget(client, target)).destination
 }
 
-/** A local CLI creates a managed SSH host's automation on its Orca server (#24863), by the ids both share. */
+/** A local CLI creates a managed SSH host's automation on its OrcaVIP server (#24863), by the ids both share. */
 async function routeAutomationCreate(
   client: RuntimeClient,
   target: AutomationDestinationTarget,

@@ -56,7 +56,7 @@ export function resolveAgentStartupPlanInputs(args: {
   /** `AgentLaunchPreferences.listedEfforts`, which admitted the requested effort. */
   listedEfforts?: readonly string[]
   sessionOptionsYieldToAgentArgs?: boolean
-  /** Orca types into this launch after start (worker, automation, handoff), not a user. */
+  /** OrcaVIP types into this launch after start (worker, automation, handoff), not a user. */
   suppressStartupUpdatePrompt?: boolean
 }): AgentStartupPlanInputs {
   const { agent, platform, isRemote, sessionOptions } = args

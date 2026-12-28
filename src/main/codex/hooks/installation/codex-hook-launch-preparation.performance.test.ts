@@ -82,7 +82,7 @@ describe('codex hooks-off launch preparation copy counts', () => {
     mockedHome.current = testHome
     vi.stubEnv('CLAUDE_CONFIG_DIR', join(testHome, '.claude'))
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
   })
 
