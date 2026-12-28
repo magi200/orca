@@ -60,6 +60,8 @@ The stack is every commit from the tip down to the upstream release it stands on
 
 A changed patch ships with the next upstream release. Pushing to `private/main` alone never publishes anything.
 
+The quiet hours and browser recovery patches start on `private/quiet-release-stack` after the other patches. Its `topOnly` entry uses `ownBase` because the two patches edit eight files supplied or changed by earlier patches. The same alternate-base rule described below applies. Their versions for the newer draft tracker layout live on `private/other-versions`. Each patch is optional and the forecast reports conflicts separately.
+
 ### Between two upstream releases
 
 To bring changed patches to installed apps sooner, start a private revision: set `revision` in [`revision.json`](revision.json) to the next number, with `upstream` naming the release that is out now, and push that to this branch. The next hourly run builds it with every check a release gets.

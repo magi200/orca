@@ -12,6 +12,8 @@
     "open-chat-fast": "optional",
     "bot-list-active-highlight": "optional",
     "send-retry": "optional",
+    "quiet-update": "optional",
+    "web-reconnect": "optional",
     "vietnamese": "optional"
   },
   "extraBranches": [
@@ -22,6 +24,13 @@
       "gapReport": "mobile/scripts/report-vi-translation-gaps.mjs",
       "catalog": "mobile/src/i18n/locales/vi.json",
       "english": "mobile/src/i18n/locales/en.json"
+    },
+    {
+      "id": "quiet-release",
+      "branch": "private/quiet-release-stack",
+      "enabled": true,
+      "topOnly": true,
+      "ownBase": true
     }
   ]
 }
