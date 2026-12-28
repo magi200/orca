@@ -27,13 +27,12 @@ import { useAppStore } from '@/store'
 import { previewNestedWorktreeRemoval } from '@/store/slices/worktrees/teardown/preview-nested-worktree-removal'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import type { GitWorktreeInfo, Worktree } from '../../../../../../shared/worktree/types'
+import type { GitWorktreeInfo } from '../../../../../../shared/worktree/types'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { worktreeOwnerMatchesHost } from '@/lib/workspace/ownership/workspace-catalog-owner-index'
 import { resolveQualifiedIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
 import { resolveExactWorktreeRoute } from '@/lib/workspace/ownership/worktree-owner-route'
 import {
@@ -67,13 +66,14 @@ export function DeleteNestedWorktreesDialog({
   const unsavedTargets = useMemo(() => {
     const hostId = target.executionHostId ?? undefined
     const rows = listed ?? []
-    const onHost = (row: Worktree): boolean =>
-      !hostId || row.hostId === hostId || (!row.hostId && worktreeOwnerMatchesHost(row, hostId))
-    const parent = rows.find((row) => row.id === target.id && onHost(row))
+    const parent = rows.find((row) => row.id === target.id && (!hostId || row.hostId === hostId))
     return parent
       ? rows
-          .filter((row) => onHost(row) && isPathInsideOrEqual(parent.path, row.path))
-          .map((row) => ({ id: row.id, hostId: row.hostId ?? hostId }))
+          .filter(
+            (row) =>
+              (!hostId || row.hostId === hostId) && isPathInsideOrEqual(parent.path, row.path)
+          )
+          .map((row) => ({ id: row.id, hostId: row.hostId }))
       : [{ id: target.id, hostId }]
   }, [target, listed])
 
@@ -153,7 +153,10 @@ export function DeleteNestedWorktreesDialog({
             confirmedDiscards
           })
           // Leave once the parent is marked deleting too, so neither it nor a nested row becomes the successor.
-          leaveActiveWorktreeBeingDeleted([...nestedRows, owner])
+          leaveActiveWorktreeBeingDeleted([
+            ...nestedRows,
+            { id: target.id, hostId: target.executionHostId ?? undefined }
+          ])
           const result = await removal
           if (!result.ok) {
             failed(result.error)
