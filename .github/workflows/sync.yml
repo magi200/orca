@@ -122,6 +122,19 @@ jobs:
           bun-version-file: config/.bun-version
           no-cache: true
       - uses: ./.github/actions/install-mobile-dependencies
+      - name: Exercise the quiet clock in a shared worker and restart idle chats in each zone
+        run: |
+          set -eo pipefail
+          for zone in UTC Asia/Ho_Chi_Minh America/New_York; do
+            echo "Testing $zone"
+            TZ="$zone" pnpm test \
+              src/main/update-quiet/activity.test.ts \
+              src/main/updater/lifecycle/windows-administrator-install.test.ts \
+              --maxWorkers=1 --project=bun-shared --reporter=verbose
+            TZ="$zone" pnpm test \
+              src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-quiet-update.test.ts \
+              --maxWorkers=2 --reporter=verbose
+          done
       - name: Upstream's own gate over everything the patches change
         run: pnpm check:changed --base=refs/upstream-base --maxWorkers=4
 
