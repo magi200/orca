@@ -252,7 +252,11 @@ export async function getPlatformManifestStatus(
     } catch {
       return status('not-ready')
     }
-    if (assetNames.length === 0) {
+    const base = getReleaseDownloadUrl(tag) + '/'
+    if (
+      assetNames.length === 0 ||
+      assetNames.some((name) => !new URL(name, base).href.startsWith(base))
+    ) {
       return status('not-ready')
     }
     const assetResults = await Promise.all(
