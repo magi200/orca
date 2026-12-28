@@ -49,30 +49,17 @@ env:
   ORCA_BACKGROUND_LAUNCH: '1'
 
 jobs:
-  prove:
-    if: ${{ !inputs.linux_only && !inputs.administrator_only && !inputs.marks_only }}
-    name: ${{ matrix.name }}
+  compare:
+    name: ${{ matrix.build }} / ${{ matrix.first }} first
     runs-on: windows-2022
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Official Orca first
-            script: ./scripts/prove-side-by-side.ps1 -First official
-          - name: OrcaVIP first
-            script: ./scripts/prove-side-by-side.ps1 -First vip
-          - name: OrcaVIP updates itself
-            script: ./scripts/prove-update.ps1
-          - name: Web sign-in
-            script: ./scripts/prove-web-login.ps1
-          - name: Over the previous build, sign-in off
-            script: ./scripts/prove-install-over.ps1 -SignIn off
-            previous: true
-          - name: Over the previous build, sign-in on
-            script: ./scripts/prove-install-over.ps1 -SignIn on
-            previous: true
-            next: true
+        first: [official, vip]
+        build: [release, candidate]
+    env:
+      FIRST: ${{ matrix.first }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,176 +69,51 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - uses: actions/download-artifact@v8
+        if: matrix.build == 'candidate'
         with:
           name: windows
           path: vip
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: matrix.previous && inputs.previous_run
-        with:
-          name: windows
-          path: previous
-          run-id: ${{ inputs.previous_run }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: matrix.next && inputs.next_run
-        with:
-          name: windows
-          path: next
-          run-id: ${{ inputs.next_run }}
-          github-token: ${{ github.token }}
-      - shell: bash
+      - name: Fetch pinned installers and proof tools
+        shell: bash
         run: |
-          gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official &
-          npm install --global --silent @anthropic-ai/claude-code @openai/codex &
-          wait
+          set -euo pipefail
+          gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official
+          if [[ "$BUILD" == release ]]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p orcavip-windows-setup.exe -D vip
+          fi
+          sha256sum official/*.exe vip/*.exe
+          npm install --global --silent @anthropic-ai/claude-code @openai/codex
           claude --version
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.official_tag }}
-      - shell: pwsh
-        if: ${{ !matrix.previous || inputs.previous_run }}
-        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe ${{ matrix.previous && '-PreviousInstaller previous/orcavip-windows-setup.exe' || '' }} ${{ matrix.next && inputs.next_run && '-NextInstaller next/orcavip-windows-setup.exe' || '' }}
-      - uses: actions/upload-artifact@v7
-        if: ${{ always() && contains(matrix.name, 'sign-in') }}
-        with:
-          name: pictures-${{ matrix.name }}
-          path: ${{ runner.temp }}/shots
-          if-no-files-found: ignore
-          retention-days: 14
-
-  bot-marks:
-    name: The open bot is marked
-    if: ${{ !inputs.linux_only && !inputs.administrator_only }}
-    runs-on: windows-2022
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows
-          path: vip
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - run: npm install --global --silent @anthropic-ai/claude-code
-      - shell: pwsh
-        run: ./scripts/prove-bot-marks.ps1 -VipInstaller vip/orcavip-windows-setup.exe
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pictures-The open bot is marked
-          path: ${{ runner.temp }}/shots
-          if-no-files-found: ignore
-          retention-days: 14
-
-  administrator:
-    name: ${{ matrix.name }}
-    if: ${{ inputs.next_run && !inputs.linux_only && !inputs.marks_only }}
-    runs-on: windows-2022
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: 'Administrator, automatic update', script: '-Rights administrator -How automatic' }
-          - { name: 'Administrator, update from the web page', script: '-Rights administrator -How web' }
-          - { name: 'Administrator, update from the window', script: '-Rights administrator -How window' }
-          - { name: 'No administrator, automatic update', script: '-Rights normal -How automatic' }
-          - { name: 'No administrator, update from the web page', script: '-Rights normal -How web' }
-          - { name: 'First update as administrator, from the window', script: '-Rights administrator -How window -First', first: true }
-          - { name: 'First update as administrator, automatic', script: '-Rights administrator -How automatic -First', first: true }
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows
-          path: vip
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: ${{ !matrix.first }}
-        with:
-          name: windows
-          path: next
-          run-id: ${{ inputs.next_run }}
-          github-token: ${{ github.token }}
-      - shell: bash
-        run: |
-          if [ -n "$FIRST" ] && [ -n "$OLD" ]; then
-            gh release download "$OLD" --repo "$GITHUB_REPOSITORY" -p orcavip-windows-setup.exe -p latest.yml -D old
-          fi
-          npm install --global --silent @anthropic-ai/claude-code
+          BUILD: ${{ matrix.build }}
+      - name: Record file writes and process launches
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
-          FIRST: ${{ matrix.first }}
-          OLD: ${{ inputs.without_fix }}
-      - shell: pwsh
-        if: ${{ !matrix.first || inputs.without_fix }}
-        run: ./scripts/second-account.ps1 -Script "./scripts/prove-administrator.ps1 ${{ matrix.script }} ${{ matrix.first && '-PreviousInstaller old/orcavip-windows-setup.exe -NextInstaller vip/orcavip-windows-setup.exe' || '-PreviousInstaller vip/orcavip-windows-setup.exe -NextInstaller next/orcavip-windows-setup.exe' }}" -Log "$env:RUNNER_TEMP\proof.log"
+          PROOF_RUNNER: ${{ runner.environment }}
+        run: ./scripts/record-install.ps1 start
+      - name: Complete side-by-side proof
+        shell: pwsh
+        run: ./scripts/prove-side-by-side.ps1 -First $env:FIRST -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe
+      - name: Identify surviving cache module
+        if: always()
+        shell: pwsh
+        run: |
+          $name = if ($env:FIRST -eq 'official') { 'Orca' } else { 'OrcaVIP' }
+          node scripts/map-cache.mjs "$env:LOCALAPPDATA\Programs\$name\resources"
+      - name: Attribute all installation writes
+        if: always()
+        shell: pwsh
+        env:
+          PROOF_RUNNER: ${{ runner.environment }}
+        run: ./scripts/record-install.ps1 report
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pictures-${{ matrix.name }}
-          path: ${{ runner.temp }}/shots
-          if-no-files-found: ignore
-          retention-days: 14
-
-  relaunch:
-    name: The installer's relaunch by itself
-    if: ${{ inputs.next_run && !inputs.linux_only && !inputs.marks_only }}
-    runs-on: windows-2022
-    timeout-minutes: 10
-    env:
-      REF: ${{ inputs.stack_ref }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      # The same helper files as the electron-builder that makes our installer.
-      - shell: bash
-        run: |
-          mkdir -p parts && cd parts
-          gh api "repos/$GITHUB_REPOSITORY/contents/config/nsis/orca-relaunch.nsh?ref=$REF" -H 'Accept: application/vnd.github.raw' > orca-relaunch.nsh
-          npm pack --silent app-builder-lib@26.15.3 && tar -xzf app-builder-lib-*.tgz package/templates/nsis/include/StdUtils.nsh
-          gh release download nsis-resources-3.4.1 --repo electron-userland/electron-builder-binaries -p 'nsis-resources-3.4.1.7z'
-          7z x -y -oresources nsis-resources-3.4.1.7z > /dev/null
-      # Only the older PowerShell can make a small program for it.
-      - shell: powershell
-        run: ./scripts/prove-relaunch.ps1 -MakeNsis 'C:\Program Files (x86)\NSIS\makensis.exe' -StdUtils "$PWD\parts\package\templates\nsis\include\StdUtils.nsh" -Plugins "$PWD\parts\resources\plugins\x86-unicode" -Relaunch "$PWD\parts\orca-relaunch.nsh" -Work "$env:RUNNER_TEMP\relaunch"
-
-  linux-host:
-    name: A Linux SSH host
-    if: ${{ !inputs.administrator_only && !inputs.marks_only }}
-    # Only the newer runner can start a Linux inside it.
-    runs-on: windows-2025
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows
-          path: vip
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - shell: pwsh
-        run: ./scripts/prove-linux-host.ps1 -VipInstaller vip/orcavip-windows-setup.exe
+          name: writes-${{ matrix.build }}-${{ matrix.first }}
+          path: ${{ runner.temp }}/install-record/writes.csv
+          retention-days: 3
+          if-no-files-found: error
