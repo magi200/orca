@@ -1,8 +1,8 @@
 {
   "upstream": "stablyai/orca",
   "stackBranch": "private/main",
-  "sourceBranch": "private/source",
-  "otherVersions": ["private/other-versions", "private/versions-1.4.323"],
+  "sourceBranch": "private/trial-quiet-release-324-source",
+  "otherVersions": ["private/trial-quiet-release-324-versions", "private/versions-1.4.323"],
   "patches": {
     "orcavip-identity": "required",
     "fork-updates": "required",
@@ -27,7 +27,7 @@
     },
     {
       "id": "quiet-release",
-      "branch": "private/quiet-release-stack",
+      "branch": "private/trial-quiet-release-324-stack",
       "enabled": true,
       "topOnly": true,
       "ownBase": true
