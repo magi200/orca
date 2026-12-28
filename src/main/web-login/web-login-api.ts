@@ -19,6 +19,7 @@ import {
   type WebPushTestResult
 } from '#shared/web-login/web-login-contract'
 import type { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
+import { watchRestart } from '../update-notice/restart'
 import { KNOWN_BROWSER_COOKIE, readCookie, SESSION_COOKIE, setCookies } from './web-login-cookies'
 import { PasswordCheckBusyError, verifyPassword } from './web-login-password'
 import { WEB_PUSH_SERVICE_WORKER } from './push/web-push-service-worker'
@@ -87,6 +88,14 @@ export class WebLoginApi {
     }
     if (path === WEB_LOGIN_STATE_PATH) {
       await this.state(request, response)
+      return
+    }
+    if (path === '/web-login/restart' && request.method === 'GET') {
+      if (!this.options.sessionOf(request)) {
+        response.writeHead(401).end()
+        return
+      }
+      watchRestart(response)
       return
     }
     if (path === WEB_LOGIN_SERVICE_WORKER_PATH) {
