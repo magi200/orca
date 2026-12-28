@@ -75,7 +75,7 @@ it('names the folder the server already has when it refuses the new projects, wh
       sshTargetId: TARGET.id,
       sshTargetGeneration: 2,
       localPort: 41000,
-      remotePort: 6768
+      remotePort: 6868
     }
   })
   const store = createSqliteTestStore(Store, { dataFile: join(userDataPath, 'orca-data.json') })

@@ -15,7 +15,7 @@ async function initGitRepo(dir: string): Promise<void> {
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], {
     cwd: dir
   })
-  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], {
+  await execFileAsync('git', ['config', 'user.name', 'OrcaVIP Test'], {
     cwd: dir
   })
   await fs.writeFile(path.join(dir, 'a.txt'), 'initial\n', 'utf8')

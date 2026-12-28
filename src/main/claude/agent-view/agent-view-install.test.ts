@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 it('preserves JSONC comments and trailing commas through install and removal', () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-'))
   roots.push(root)
   const path = join(root, 'keybindings.json')
   const original = `{
@@ -62,9 +62,9 @@ it('preserves JSONC comments and trailing commas through install and removal', (
 })
 
 it('never overwrites an unowned skill and removes only its own installation', () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-'))
   roots.push(root)
-  const folder = join(root, 'skills', 'orca-agent-view')
+  const folder = join(root, 'skills', 'orcavip-agent-view')
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, 'SKILL.md'), 'user-owned')
   installClaudeAgentView(join(root, 'settings.json'))
@@ -83,15 +83,15 @@ it('never overwrites an unowned skill and removes only its own installation', ()
 })
 
 it('removes only its recorded binding across reinstalls, preserving other contexts and chords', () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')
   const path = join(root, 'keybindings.json')
   installClaudeAgentView(settings)
   const config = JSON.parse(readFileSync(path, 'utf8'))
   const userBindings = [
-    { context: 'Global', bindings: { 'ctrl+alt+g': 'command:orca-agent-view' } },
-    { context: 'Chat', bindings: { 'ctrl+x': 'command:orca-agent-view' } }
+    { context: 'Global', bindings: { 'ctrl+alt+g': 'command:orcavip-agent-view' } },
+    { context: 'Chat', bindings: { 'ctrl+x': 'command:orcavip-agent-view' } }
   ]
   config.bindings.push(...userBindings)
   writeFileSync(path, JSON.stringify(config))
@@ -100,28 +100,28 @@ it('removes only its recorded binding across reinstalls, preserving other contex
   expect(JSON.parse(readFileSync(path, 'utf8')).bindings).toEqual([...userBindings])
 })
 
-it('retires Orca binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+it('retires OrcaVIP binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')
   const bindings = join(root, 'keybindings.json')
   const seedLegacy = (): void => {
-    const legacy = join(root, 'skills', 'orca-agent-view')
+    const legacy = join(root, 'skills', 'orcavip-agent-view')
     mkdirSync(join(legacy, '.claude-plugin'), { recursive: true })
     writeFileSync(
       join(legacy, '.claude-plugin', 'orca-managed.json'),
       JSON.stringify({
-        owner: 'stablyai/orca/claude-agent-view',
+        owner: 'orcavip/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )
   }
 
-  // Minified user block followed by Orca's appended block (last array element).
+  // Minified user block followed by OrcaVIP's appended block (last array element).
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:orcavip-agent-view"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const minifiedRetired = readFileSync(bindings, 'utf8')
@@ -132,11 +132,11 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
     bindings: [{ context: 'Chat', bindings: { 'ctrl+a': 'user:action' } }]
   })
 
-  // Same-chord reversed pair: Orca's block precedes a user block that binds the same chord.
+  // Same-chord reversed pair: OrcaVIP's block precedes a user block that binds the same chord.
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}},{"context":"Chat","bindings":{"ctrl+alt+g":"user:action"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orcavip-agent-view"}},{"context":"Chat","bindings":{"ctrl+alt+g":"user:action"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const reversedRetired = readFileSync(bindings, 'utf8')
@@ -152,7 +152,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
   const bom = String.fromCharCode(0xfeff)
   writeFileSync(
     bindings,
-    `${bom}{"bindings":[{"context":"Chat","extra":true,"bindings":{"ctrl+alt+g":"command:orca-agent-view",}}]}`
+    `${bom}{"bindings":[{"context":"Chat","extra":true,"bindings":{"ctrl+alt+g":"command:orcavip-agent-view",}}]}`
   )
   await refreshClaudeAgentView(settings)
   const sharedRetired = readFileSync(bindings, 'utf8')
@@ -165,7 +165,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}} // keep\r,{"context":"Chat","bindings":{"ctrl+a":"user"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orcavip-agent-view"}} // keep\r,{"context":"Chat","bindings":{"ctrl+a":"user"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const bareCrRetired = readFileSync(bindings, 'utf8')
@@ -178,7 +178,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
 })
 
 it('never recreates a removed account home across Agent View off/on while keeping external, sign-in and uninstall', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-removed-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-removed-'))
   roots.push(root)
   testHome = join(root, 'home')
   const userData = join(root, 'userData')
@@ -213,8 +213,8 @@ it('never recreates a removed account home across Agent View off/on while keepin
   })
 
   await service.reconcile(settings(true))
-  expect(existsSync(join(removed, 'orca-agent-view.json'))).toBe(true)
-  expect(existsSync(join(orphan, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(removed, 'orcavip-agent-view.json'))).toBe(true)
+  expect(existsSync(join(orphan, 'orcavip-agent-view.json'))).toBe(true)
 
   rmSync(join(userData, 'claude-profiles', 'removed'), { recursive: true, force: true })
   await service.reconcile(settings(false))
@@ -228,22 +228,22 @@ it('never recreates a removed account home across Agent View off/on while keepin
   // Controls: sign-in in progress still gets setup (including a path skipped while missing); uninstall still cleans an existing old folder.
   mkdirSync(provisional, { recursive: true })
   await service.prepareProfile(provisional)
-  expect(existsSync(join(provisional, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(provisional, 'orcavip-agent-view.json'))).toBe(true)
   mkdirSync(removed, { recursive: true })
   await service.prepareProfile(removed)
-  expect(existsSync(join(removed, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(removed, 'orcavip-agent-view.json'))).toBe(true)
   await forgetClaudeAgentViewMarkers()
-  expect(existsSync(join(orphan, 'orca-agent-view.json'))).toBe(false)
+  expect(existsSync(join(orphan, 'orcavip-agent-view.json'))).toBe(false)
 })
 
 it('does not install Agent View before Claude CLI admission after a failed disable', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-admission-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-admission-'))
   roots.push(root)
   testHome = join(root, 'home')
   const userData = join(root, 'userData')
   const home = join(userData, 'claude-profiles', 'acct', 'home')
   const external = join(root, 'external-claude')
-  for (const dir of [testHome, home, join(external, 'orca-agent-view.json')]) {
+  for (const dir of [testHome, home, join(external, 'orcavip-agent-view.json')]) {
     mkdirSync(dir, { recursive: true })
   }
   const service = new ClaudeAgentViewService(userData, {
@@ -267,11 +267,11 @@ it('does not install Agent View before Claude CLI admission after a failed disab
     })
   ])
   expect(existsSync(join(home, 'keybindings.json'))).toBe(false)
-  expect(existsSync(join(home, 'orca-agent-view.json'))).toBe(false)
+  expect(existsSync(join(home, 'orcavip-agent-view.json'))).toBe(false)
 })
 
 it('keeps a working account across a transient empty listing while creating new external folders', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-empty-listing-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-empty-listing-'))
   roots.push(root)
   testHome = join(root, 'home')
   const userData = join(root, 'userData')
@@ -303,15 +303,15 @@ it('keeps a working account across a transient empty listing while creating new 
   await service.reconcile(settings(false))
   emptyOnce = true
   await service.reconcile(settings(true))
-  expect(existsSync(join(working, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(working, 'orcavip-agent-view.json'))).toBe(true)
   expect(claudeAgentViewChord(readFileSync(join(working, 'keybindings.json'), 'utf8'))).toBe(
     'ctrl+alt+g'
   )
-  expect(existsSync(join(newExternal, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(newExternal, 'orcavip-agent-view.json'))).toBe(true)
 })
 
 it('does not recreate an account home removed after listing and before writing', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-raced-'))
+  const root = mkdtempSync(join(tmpdir(), 'orcavip-agent-view-raced-'))
   roots.push(root)
   testHome = join(root, 'home')
   const userData = join(root, 'userData')
@@ -339,7 +339,7 @@ it('does not recreate an account home removed after listing and before writing',
     disabledTuiAgents: []
   })
   expect(existsSync(raced)).toBe(false)
-  expect(existsSync(join(working, 'orca-agent-view.json'))).toBe(true)
+  expect(existsSync(join(working, 'orcavip-agent-view.json'))).toBe(true)
 })
 
 it('clears theme ownership without recreating a removed account home while restoring existing external folders', async () => {
@@ -363,7 +363,7 @@ it('clears theme ownership without recreating a removed account home while resto
   expect(existsSync(removedHome)).toBe(false)
   const remaining = await readClaudeThemeOwnership()
   expect(remaining?.has(removedHome)).toBe(false)
-  expect(existsSync(join(externalHome, 'themes', 'orca.json'))).toBe(true)
+  expect(existsSync(join(externalHome, 'themes', 'orcavip.json'))).toBe(true)
 })
 
 it('keeps theme ownership pending when an unavailable external folder cannot be written yet', async () => {
@@ -390,7 +390,7 @@ it('keeps theme ownership pending when an unavailable external folder cannot be 
 
   rmSync(blocker)
   mkdirSync(externalHome, { recursive: true })
-  writeFileSync(join(externalHome, 'settings.json'), JSON.stringify({ theme: 'custom:orca' }))
+  writeFileSync(join(externalHome, 'settings.json'), JSON.stringify({ theme: 'custom:orcavip' }))
 
   const second = await syncClaudeCodeThemeConfigDirs(
     { enabled: false, terminalBase: 'dark' },

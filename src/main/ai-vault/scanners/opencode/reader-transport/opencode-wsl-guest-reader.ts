@@ -1,4 +1,4 @@
-/** Finds out whether a distro's databases can be read by Orca's Bun program instead of Node. */
+/** Finds out whether a distro's databases can be read by OrcaVIP's Bun program instead of Node. */
 import { GUEST_READER_NAME } from '#shared/runtime/guest-program'
 import { startGuestTask } from '../../../../wsl/guest-program/guest-program-task'
 import { wslGuestHelpersHost } from '../../../../wsl/guest-program/wsl-guest-program-host'

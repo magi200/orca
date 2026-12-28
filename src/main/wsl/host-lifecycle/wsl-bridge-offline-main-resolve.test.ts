@@ -54,7 +54,7 @@ async function launch(): Promise<void> {
   )
 }
 
-// Such a phone holds Orca's own moves, so offline projects would stay offline.
+// Such a phone holds OrcaVIP's own moves, so offline projects would stay offline.
 it.each([
   ['no paired device', () => null, true],
   ['a phone paired directly', () => [{ ...phone(NOW), parentDeviceId: undefined }], true],

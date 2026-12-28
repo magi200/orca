@@ -114,7 +114,7 @@ export function projectOrcadMigrationSessionScrollback(
       }
       if (!ref || !digest) {
         ;(leaveBehind ? leftBehindItems : blockedItems).push(
-          `saved terminal history Orca could not read for tab ${tabId}`
+          `saved terminal history OrcaVIP could not read for tab ${tabId}`
         )
         continue
       }

@@ -244,7 +244,7 @@ export class ClaudeHookService {
     // Remote hook installation targets POSIX hosts regardless of the client platform.
     const remoteConfigPath = getRemoteConfigPath(remoteHome, this.options.settings)
     const remoteScriptFileName = getPosixManagedScriptFileName(this.options.settings)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/${remoteScriptFileName}`
     try {
       const posixOnly = await isPosixOnlyRemoteHook(this.options.agent, sftp, remoteConfigPath)
       const config = await readHooksJsonRemote(sftp, remoteConfigPath)

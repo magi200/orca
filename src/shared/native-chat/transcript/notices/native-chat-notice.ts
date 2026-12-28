@@ -131,7 +131,7 @@ export function nativeChatNoticeBlock(
   )
 }
 
-/** `messageId` is the row's journal item id; an Orca automatic-switch move reads from it. */
+/** `messageId` is the row's journal item id; an OrcaVIP automatic-switch move reads from it. */
 export function nativeChatNoticeLook(
   block: NativeChatTextBlock,
   messageId?: string
@@ -187,7 +187,7 @@ export function nativeChatNoticeLook(
   ) {
     return { kind: 'aside' }
   }
-  // Orca stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
+  // OrcaVIP stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
   if (presentation === AGENT_SESSION_ORCA_STOP_PRESENTATION) {
     return { kind: 'line', tone: 'notice' }
   }

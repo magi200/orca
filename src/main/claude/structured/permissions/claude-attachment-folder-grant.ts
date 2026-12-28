@@ -9,7 +9,7 @@ import type { ClaudeSession } from '../claude-structured-session-state'
 import { claudeTakesFlagSettings } from '../launch/claude-structured-options'
 
 /** Before an input goes to Claude, makes the upload folders this chat claims its working folders,
- *  never the store root: in dontAsk mode Claude refuses any other file without asking Orca. */
+ *  never the store root: in dontAsk mode Claude refuses any other file without asking OrcaVIP. */
 export function grantClaudeAttachmentFolders(
   session: Pick<ClaudeSession, 'attachmentGrant' | 'cliFlag' | 'flagSettingsControl'> & {
     connection: Pick<ClaudeSession['connection'], 'applyFlagSettings' | 'closed'>

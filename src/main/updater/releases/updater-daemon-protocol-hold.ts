@@ -5,7 +5,7 @@ import {
   isDaemonProtocolDowngrade,
   readManifestDaemonProtocolVersion
 } from '../../../shared/updater/daemon-protocol-downgrade'
-import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { updaterCodedMessage, type UpdaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { PlatformManifestStatus } from './updater-release-readiness'
 
 export function isHeldForDaemonProtocol(
@@ -28,7 +28,12 @@ export function isHeldForDaemonProtocol(
 /** Rechecks the manifest electron-updater actually loaded. */
 export function updateInfoDaemonProtocolError(info: {
   version: string
+  files?: { url?: string }[]
 }): UpdaterCodedMessage | null {
+  // The fork's v1.4.321 release installs over official Orca, so no path may offer it.
+  if (info.files?.some(({ url }) => /(?:^|\/)orca-windows-setup/.test(url ?? ''))) {
+    return updaterCodedMessage('releaseNotReady')
+  }
   return daemonProtocolDowngradeError({
     runningVersion: app.getVersion(),
     runningProtocol: PROTOCOL_VERSION,

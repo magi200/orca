@@ -25,7 +25,7 @@ export type GoogleSetupHostBrowser =
       getWorktreeIdForTab(browserPageId: string): string | undefined
       /** True when this desktop is executing a browser command on behalf of a remote host. */
       isRemoteHostedPage?: (browserPageId?: string) => boolean
-      /** Orca's own folder for a key while it's imported; never a workspace. */
+      /** OrcaVIP's own folder for a key while it's imported; never a workspace. */
       keyStagingDir: string
     }
   | {

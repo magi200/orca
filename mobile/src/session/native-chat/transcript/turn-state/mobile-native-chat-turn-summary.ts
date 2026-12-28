@@ -33,7 +33,7 @@ export type MobileNativeChatTurnSummary = {
   /** Kinds of step and their counts: edits first, then in the order the turn first used them. */
   clauses: readonly NativeChatToolRunClause[]
   failed: number
-  /** Orca workers the turn started; their start rows fold into the turn like its steps. */
+  /** OrcaVIP workers the turn started; their start rows fold into the turn like its steps. */
   workers: number
 }
 
@@ -53,7 +53,7 @@ function finishedFine(block: NativeChatBlock): boolean {
 }
 
 /** On a phone a finished or stopped background command or subagent folds with its turn; one still
- *  running or failed stays out of the fold, as Orca cards always do. */
+ *  running or failed stays out of the fold, as OrcaVIP cards always do. */
 export function mobileNativeChatOutlivesTurn(message: NativeChatMessage, shared: boolean): boolean {
   // A worker's start is a step of its turn: the live rail reaches it while it runs, its report after.
   if (!shared || message.agentStart) {
@@ -241,7 +241,7 @@ export function mobileNativeChatTurnSummaries(
     summaryByLastRow.set(lastRow, { rows: turnRows, summary })
     summaries.set(turnKey, summary)
   }
-  // Orca workers the turn started count beside its steps.
+  // OrcaVIP workers the turn started count beside its steps.
   for (const [turnKey, started] of workersByTurn) {
     const steps = summaries.get(turnKey) ?? { clauses: [], failed: 0, workers: 0 }
     summaries.set(turnKey, { ...steps, workers: started.size })

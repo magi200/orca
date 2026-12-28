@@ -4,7 +4,7 @@ import {
 } from '../../../shared/git/commands/git-command-classification'
 import { beginGitRefMutation } from '../refs/git-ref-change-signal'
 
-const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints/'
+const CHECKPOINT_REFS_PREFIX = 'refs/orcavip/checkpoints/'
 
 function isOrcaCheckpointUpdateRef(flags: readonly string[], stdin: string | undefined): boolean {
   if (flags.includes('--stdin')) {

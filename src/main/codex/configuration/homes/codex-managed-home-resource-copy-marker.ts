@@ -72,7 +72,7 @@ export function readCopiedResourceMarker(
   }
 }
 
-/** The source an Orca fallback copy mirrors; null when the entry is a link or the user's own. */
+/** The source an OrcaVIP fallback copy mirrors; null when the entry is a link or the user's own. */
 export async function readCopiedResourceSource(
   managedHomePath: string,
   entryName: string
@@ -91,7 +91,7 @@ export function clearCopiedResourceMarker(managedHomePath: string, entryName: st
   })
 }
 
-/** The marker of a fallback copy Orca made at `targetPath`; null when the entry is not one. */
+/** The marker of a fallback copy OrcaVIP made at `targetPath`; null when the entry is not one. */
 export function readFallbackCopyMarker(
   targetPath: string,
   managedHomePath: string,
@@ -99,13 +99,13 @@ export function readFallbackCopyMarker(
   sourcePath: string
 ): CopiedResourceMarker | null {
   const marker = readCopiedResourceMarker(managedHomePath, entryName)
-  // A file where Orca left a link is the user's: an editor or the user replaced the link.
+  // A file where OrcaVIP left a link is the user's: an editor or the user replaced the link.
   if (marker === null || marker.isLink || !isSameCopySource(marker.sourcePath, sourcePath)) {
     return null
   }
   try {
     const target = lstatSync(targetPath)
-    // Orca only copies a file here. Another kind is the user's, and reading a FIFO can block launch.
+    // OrcaVIP only copies a file here. Another kind is the user's, and reading a FIFO can block launch.
     const isCopy =
       entryName === CODEX_GLOBAL_INSTRUCTIONS_ENTRY ? target.isFile() : !target.isSymbolicLink()
     return isCopy ? marker : null

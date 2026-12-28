@@ -130,7 +130,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: HostAccountLaunchEnvParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind === 'mobile') {
-        throw new Error('Only the Orca desktop that owns this host can set its accounts.')
+        throw new Error('Only the OrcaVIP desktop that owns this host can set its accounts.')
       }
       runtime.setHostAccountLaunchEnv(params)
       return {}
@@ -144,7 +144,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: BeginClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       return runtime.beginClaudeSignIn(params)
     }
@@ -156,7 +156,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: FinishClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       return runtime.finishClaudeSignIn(params)
     }
@@ -168,7 +168,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: FinishClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       await runtime.cancelClaudeSignIn(params)
       return {}
@@ -253,7 +253,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddClaudeFromConfigDirParams,
     handler: async () => {
       throw new Error(
-        'Update the Orca CLI to add accounts. Importing Claude logins is no longer supported.'
+        'Update the OrcaVIP CLI to add accounts. Importing Claude logins is no longer supported.'
       )
     }
   }),
@@ -264,7 +264,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddCodexFromHomeParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Adding Codex accounts is only available on the Orca host runtime.')
+        throw new Error('Adding Codex accounts is only available on the OrcaVIP host runtime.')
       }
       return runtime.addCodexAccountFromHome(params.sourceHome, {
         runtime: params.runtime,

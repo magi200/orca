@@ -1,5 +1,5 @@
-// Which of a bot's tools Orca signs in to: a new address is sorted by what it answers, and a tool
-// that has Orca's sign-in is found by name for Connect and its status.
+// Which of a bot's tools OrcaVIP signs in to: a new address is sorted by what it answers, and a tool
+// that has OrcaVIP's sign-in is found by name for Connect and its status.
 import { hostname } from 'node:os'
 import type { BotOwnTool, BotToolServer } from '../../../shared/bot-tools'
 import {
@@ -22,7 +22,7 @@ import {
 } from './bot-tool-sign-in-flows'
 
 /**
- * A new tool as it should be added: an address that needs a sign-in gets a credential id Orca signs
+ * A new tool as it should be added: an address that needs a sign-in gets a credential id OrcaVIP signs
  * in under (`signIn`, the credential to add with it). One with saved values, or that answers without a sign-in, is added as given.
  * Throws, in the host's words, when the address can't be used.
  */
@@ -67,7 +67,7 @@ export async function sortAddedBotTool(
     : { failure: need.kind }
 }
 
-/** Adds `given` to the bot, as Orca's own sign-in tool when its address needs a sign-in. */
+/** Adds `given` to the bot, as OrcaVIP's own sign-in tool when its address needs a sign-in. */
 export async function addSortedBotTool(
   cli: BotToolsHome,
   given: BotToolServer,
@@ -81,7 +81,7 @@ export async function addSortedBotTool(
 }
 
 /**
- * The tool's sign-in, when Orca signs in to it; null for any other tool. `starting`: a new sign-in
+ * The tool's sign-in, when OrcaVIP signs in to it; null for any other tool. `starting`: a new sign-in
  * starts on it, so a lost saved login (see bot-tool-lost-login) becomes a signed-out sign-in when
  * its server offers one. Throws `BotToolSignInError` when it doesn't.
  */
@@ -118,14 +118,14 @@ export function botToolSignInMessage(failure: BotToolSignInFailed): string {
   return botToolSignInFailureWords(failure, hostname())
 }
 
-/** What an Orca from before `bots.tools.signIn.*` is told for a tool Orca signs in to: no CLI sign-in instead. */
-const BOT_TOOL_SIGN_IN_NEEDS_UPDATE = 'Update Orca on this device to sign in to this app.'
+/** What an OrcaVIP from before `bots.tools.signIn.*` is told for a tool OrcaVIP signs in to: no CLI sign-in instead. */
+const BOT_TOOL_SIGN_IN_NEEDS_UPDATE = 'Update OrcaVIP on this device to sign in to this app.'
 
 /**
- * Connect for a tool Orca signs in to, or with `finish` (the address its browser ended on, for a
+ * Connect for a tool OrcaVIP signs in to, or with `finish` (the address its browser ended on, for a
  * browser that couldn't reach this computer) its `--finish`; null for any other tool. The browser
  * opens on this computer, so only a caller here (its desktop window or CLI) can use it; another
- * device signs in through `bots.tools.signIn.*`, so one calling this is an older Orca.
+ * device signs in through `bots.tools.signIn.*`, so one calling this is an older OrcaVIP.
  */
 export async function connectOwnedBotTool(
   folder: string,
@@ -151,10 +151,10 @@ export async function connectOwnedBotTool(
   }
 }
 
-// The legacy watch's words for a Connect Orca runs itself, so either kind of tool reads the same.
+// The legacy watch's words for a Connect OrcaVIP runs itself, so either kind of tool reads the same.
 const LEGACY_STATUS = { idle: 'none', waiting: 'pending', done: 'done', failed: 'failed' } as const
 
-/** How a tool Orca signs in to stands, in the legacy words and in full; null for any other tool. */
+/** How a tool OrcaVIP signs in to stands, in the legacy words and in full; null for any other tool. */
 export async function ownedBotToolSignInStatus(
   folder: string,
   name: string

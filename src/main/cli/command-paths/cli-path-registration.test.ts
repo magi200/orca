@@ -11,19 +11,19 @@ describe('Windows CLI PATH registration with quoted entries', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'orcavip', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orca.exe'), 'stub')
+      writeFileSync(join(binDir, 'orcavip.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\orcavip\\resources\\bin\\";C:\\Tools`
       const written: [string, boolean][] = []
       const installer = new CliInstaller({
         platform: 'win32',
         isPackaged: true,
         resourcesPath,
         userDataPath: join(root, 'userData'),
-        execPath: join(root, 'Orca.exe'),
+        execPath: join(root, 'OrcaVIP.exe'),
         appPath: root,
         homePath: root,
         localAppDataPath: localAppData,

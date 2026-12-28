@@ -81,7 +81,7 @@ async function roundTrip(
 function posixHome(withRuntime: boolean): string {
   const home = mkdtempSync(join(scratch, 'home-'))
   if (withRuntime) {
-    const bin = join(home, '.orca-remote', 'runtimes', 'node-abc', 'bin')
+    const bin = join(home, '.orcavip-remote', 'runtimes', 'node-abc', 'bin')
     mkdirSync(bin, { recursive: true })
     symlinkSync(process.execPath, join(bin, 'node'))
   }
@@ -380,7 +380,7 @@ describe.runIf(POSIX)('a bridge whose shared login ended', () => {
         socket.write('ping')
       })
     if (sharesElsewhere) {
-      // The user's own terminal logged in at the watched path; Orca's commands use another one.
+      // The user's own terminal logged in at the watched path; OrcaVIP's commands use another one.
       writeFileSync(controlSocket, '')
     }
     if (usedBefore) {

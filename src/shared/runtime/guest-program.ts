@@ -1,4 +1,4 @@
-/** The Bun program that runs Orca's helpers on a WSL distro or SSH host, which may have no Node. */
+/** The Bun program that runs OrcaVIP's helpers on a WSL distro or SSH host, which may have no Node. */
 export const GUEST_HELPERS_PROGRAM = 'orca-guest-helpers'
 export const GUEST_HELPERS_TARGET = 'linux-x64-glibc'
 export const GUEST_HELPERS_ASSET = `${GUEST_HELPERS_PROGRAM}-${GUEST_HELPERS_TARGET}`

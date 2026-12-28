@@ -33,7 +33,7 @@ export function linuxServerTerminalSelection(): LinuxServerSelection {
   return selectTerminals?.() ?? 'off'
 }
 
-/** The same choice for a helper that Orca runs inside WSL distros. */
+/** The same choice for a helper that OrcaVIP runs inside WSL distros. */
 export function guestHelpersSelection(helper: GuestHelperName): LinuxServerSelection {
   return process.env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV] === '1'
     ? 'leave'
