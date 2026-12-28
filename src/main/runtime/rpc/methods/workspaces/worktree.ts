@@ -250,7 +250,7 @@ export const WORKTREE_METHODS = [
     ...notShared('workspace'),
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorktreeRemoveRequest,
-    handler: async ({ worktree, supportsManualBranchRetry: manualRetry, ...request }, context) => {
+    handler: async ({ worktree, ...request }, context) => {
       const { runtime } = context
       const selector = removalSelector(worktree, runtime.parts.host)
       const params = {
@@ -294,7 +294,7 @@ export const WORKTREE_METHODS = [
           }
         )
       const outcome = removeAnsweringCallerFirst(params, selector, remove)
-      return worktreeRemovalReply(context, worktree, request.hostId, outcome, manualRetry)
+      return worktreeRemovalReply(context, worktree, request.hostId, outcome)
     }
   }),
   defineMethod({
