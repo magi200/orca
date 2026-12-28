@@ -72,12 +72,19 @@ function shippedUpstream(number) {
   return status === 'ahead' || status === 'identical'
 }
 
+// This trial carries the two optional patches on its second parent.
+if (process.env.MODE !== 'build-only' || base !== 'd785a30f152398afcc3be6f59f7c3c41b3a38d4c') throw new Error('Wrong trial base')
+git('fetch', '-q', '--depth=12', '--no-tags', 'fork', process.env.GITHUB_SHA)
+const candidate = git('rev-parse', 'FETCH_HEAD^2')
+const released = '7ce003816ceacd611900a75847b94172bffeeec3'
+const trials = readStack({ repo, ref: candidate, depth: 10, isUpstream: sha => sha === released })
 const others = config.otherVersions.flatMap((branch, index) => git('ls-remote', 'fork', `refs/heads/${branch}`)
   ? stackCommits(branch, `refs/other-versions-${index}`, true)
   : [])
 const patches = chooseVersions(repo, base, [
   ...stackCommits(stackRef, 'refs/stack'),
-  ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits)
+  ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits),
+  ...trials
 ], others)
 const known = new Map()
 const shipped = (number) => {
@@ -130,6 +137,10 @@ for (const { gapReport } of config.extraBranches.filter((extra) => extra.enabled
 // The Actions token may not push workflow files, and upstream's must not run here anyway.
 git('rm', '-r', '-q', '--cached', '.github/workflows')
 const patchedTree = git('write-tree')
+if (patchedTree !== git('rev-parse', candidate + '^{tree}')) {
+  saveReport()
+  throw new Error('The composed trial differs from the tested candidate')
+}
 
 // Upstream's gate judges the patches under upstream's names; everything that ships is built from the renamed tree.
 const { GH_TOKEN: _token, ...renameEnv } = process.env
