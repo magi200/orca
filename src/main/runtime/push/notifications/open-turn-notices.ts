@@ -1,13 +1,5 @@
 import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
-
-export type TurnNoticeLinks = {
-  /** On a finished turn: the owner notice its agent raised in that turn, still waiting for an answer. */
-  openNoticeId?: string
-  /** On an owner notice: the pane of the chat that raised it. */
-  raisedByPaneKey?: string
-  /** The bot or project the alert is about; added for paired desktops and the web app. */
-  placeName?: string
-}
+import type { TurnNoticeLinks } from '#shared/notifications/mobile-notification-events'
 
 /** The owner notice each chat raised in its running turn, so that turn's end can point at it. */
 export class OpenTurnNotices {
