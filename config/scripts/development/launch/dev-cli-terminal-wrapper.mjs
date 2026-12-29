@@ -80,12 +80,12 @@ function buildPosixDevCliWrapper({ userDataPath, electronExecutable, cliPath, la
   const cliCommandLine = launcherPath
     ? `export ORCA_CLI_COMMAND=${quotePosixShell(launcherPath)}\n`
     : ''
-  return `#!/usr/bin/env bash\nexport ORCA_USER_DATA_PATH=${quotePosixShell(userDataPath)}\nexport ORCA_DEV_CLI_INVOCATION=1\n${cliCommandLine}export ORCA_APP_EXECUTABLE=${quotePosixShell(electronExecutable)}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nif [ ! -f ${quotePosixShell(cliPath)} ]; then\n  echo ${quotePosixShell(DEV_CLI_NOT_BUILT_HINT)} >&2\n  exit 1\nfi\nexec node ${quotePosixShell(cliPath)} "$@"\n`
+  return `#!/usr/bin/env bash\nexport ORCAVIP_USER_DATA_PATH=${quotePosixShell(userDataPath)}\nexport ORCA_DEV_CLI_INVOCATION=1\n${cliCommandLine}export ORCA_APP_EXECUTABLE=${quotePosixShell(electronExecutable)}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nif [ ! -f ${quotePosixShell(cliPath)} ]; then\n  echo ${quotePosixShell(DEV_CLI_NOT_BUILT_HINT)} >&2\n  exit 1\nfi\nexec node ${quotePosixShell(cliPath)} "$@"\n`
 }
 
 function refreshStalePosixDevShim(content, launcherPath) {
   const isDevShim =
-    /^export ORCA_USER_DATA_PATH=/m.test(content) &&
+    /^export ORCAVIP_USER_DATA_PATH=/m.test(content) &&
     (/^export ORCA_DEV_CLI_INVOCATION=1$/m.test(content) ||
       content.includes('ELECTRON_RUN_AS_NODE=1 exec '))
   if (!isDevShim) {
@@ -147,7 +147,7 @@ export function prepareDevCliTerminalWrappers({
 
   if (platform === 'win32') {
     const cmdCliPath = escapeWindowsBatchValue(cliPath)
-    const cmdContent = `@echo off\r\nset "ORCA_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"\r\nset "ORCA_DEV_CLI_INVOCATION=1"\r\nset "ORCA_APP_EXECUTABLE=${escapeWindowsBatchValue(electronExecutable)}"\r\nset "ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1"\r\nif not exist "${cmdCliPath}" (\r\n  >&2 echo ${DEV_CLI_NOT_BUILT_HINT}\r\n  exit /b 1\r\n)\r\nnode "${cmdCliPath}" %*\r\n`
+    const cmdContent = `@echo off\r\nset "ORCAVIP_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"\r\nset "ORCA_DEV_CLI_INVOCATION=1"\r\nset "ORCA_APP_EXECUTABLE=${escapeWindowsBatchValue(electronExecutable)}"\r\nset "ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1"\r\nif not exist "${cmdCliPath}" (\r\n  >&2 echo ${DEV_CLI_NOT_BUILT_HINT}\r\n  exit /b 1\r\n)\r\nnode "${cmdCliPath}" %*\r\n`
     // Git Bash skips .cmd files, so without extensionless shims it reaches an installed orca.exe.
     const toForwardSlashes = (value) => value.replaceAll('\\', '/')
     const gitBashContent = buildPosixDevCliWrapper({

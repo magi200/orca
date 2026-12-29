@@ -310,7 +310,7 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
     const worktreePath = join(scratchDir, 'recreated')
     await initRepo(repoPath)
     await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature/recreated'], repoPath)
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(scratchDir, 'user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(scratchDir, 'user-data'))
     const agentHome = join(scratchDir, 'agent-home')
     const codexConfig = join(agentHome, '.codex', 'config.toml')
     await mkdir(join(agentHome, '.codex'), { recursive: true })

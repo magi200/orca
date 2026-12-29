@@ -8,7 +8,7 @@ export class WorkerAuthorityStore extends OrchestrationStore {
   prepareStartingWorkerAuthority(params: {
     dispatchId: string
     handle: string
-    /** Both null for a chat, which its Orca session ID identifies instead. */
+    /** Both null for a chat, which its OrcaVIP session ID identifies instead. */
     paneKey: string | null
     processIncarnation: string | null
     launchTokenHash?: string

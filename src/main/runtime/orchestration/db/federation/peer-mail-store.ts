@@ -63,7 +63,7 @@ export class PeerMailStore {
     private readonly orchestration: OrchestrationDb
   ) {}
 
-  /** The conversation this Orca opened for one local agent with one paired server's current pairing; reused for every send. */
+  /** The conversation this OrcaVIP opened for one local agent with one paired server's current pairing; reused for every send. */
   openHomePeerMailConversation(params: {
     environmentId: string
     peerFingerprint: string
@@ -117,8 +117,8 @@ export class PeerMailStore {
     return rows.map((row) => row.environment_id)
   }
 
-  /** Conversations a paired Orca opened here that hold replies it has not acknowledged yet, and, for a
-   *  paired computer that takes asks (`clientEnvironmentId`), this Orca's conversations holding asks for it. */
+  /** Conversations a paired OrcaVIP opened here that hold replies it has not acknowledged yet, and, for a
+   *  paired computer that takes asks (`clientEnvironmentId`), this OrcaVIP's conversations holding asks for it. */
   listPeerConversationIdsWithPendingReplies(
     peerFingerprint: string,
     clientEnvironmentId: string | null = null
@@ -146,11 +146,11 @@ export class PeerMailStore {
     )
   }
 
-  /** The 'peer' conversation a paired Orca opened, created on its first mail; refused for another server's. */
+  /** The 'peer' conversation a paired OrcaVIP opened, created on its first mail; refused for another server's. */
   private openPeerConversation(
     conversationId: string,
     peerFingerprint: string,
-    // Set when the far side is a server this Orca dials: the server opened it for its agents' asks.
+    // Set when the far side is a server this OrcaVIP dials: the server opened it for its agents' asks.
     environmentId: string | null = null
   ): void {
     const conversation = this.getPeerMailConversation(conversationId)
@@ -213,12 +213,12 @@ export class PeerMailStore {
       .run(params.messageId, params.conversationId, params.senderLabel)
   }
 
-  /** Stores mail that crossed from a paired Orca once; a replayed id is a duplicate, even after a reset removed its row. */
+  /** Stores mail that crossed from a paired OrcaVIP once; a replayed id is a duplicate, even after a reset removed its row. */
   insertPeerMailMessage(params: {
     conversationId: string
-    /** Only a 'peer' conversation is created here, by the paired Orca that opened it. */
+    /** Only a 'peer' conversation is created here, by the paired OrcaVIP that opened it. */
     peerFingerprint?: string
-    /** With `peerFingerprint`: the server this Orca dials that opened it. */
+    /** With `peerFingerprint`: the server this OrcaVIP dials that opened it. */
     environmentId?: string
     remoteParty: string | null
     message: MessageInsert & { id: string; from: string }

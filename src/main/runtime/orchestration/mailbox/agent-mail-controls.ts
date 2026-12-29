@@ -150,7 +150,7 @@ export function createAgentMailControls(
   }
 }
 
-/** What Orca calls whoever sent a message. */
+/** What OrcaVIP calls whoever sent a message. */
 function createSenderNames({ host, orchestration, records, sessions }: AgentMailDeps) {
   return new RuntimeOrchestrationSenderNames({
     getHostScope: (id) =>

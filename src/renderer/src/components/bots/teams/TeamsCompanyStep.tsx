@@ -102,12 +102,12 @@ function TeamsCompanyProblem({
               domain
                 ? t(
                     'bots.teams.problem.broken',
-                    '{{name}}’s identity at {{company}} is gone or no longer trusts Orca.',
+                    '{{name}}’s identity at {{company}} is gone or no longer trusts OrcaVIP.',
                     { name, company: domain }
                   )
                 : t(
                     'bots.teams.problem.brokenUnnamed',
-                    '{{name}}’s identity at Microsoft is gone or no longer trusts Orca.',
+                    '{{name}}’s identity at Microsoft is gone or no longer trusts OrcaVIP.',
                     { name }
                   )
             }
@@ -273,12 +273,12 @@ function TeamsCompanyWork({
             {domain
               ? t(
                   'bots.teams.consent.ask',
-                  'A Microsoft admin at {{company}} has to allow Orca once, for everyone there.',
+                  'A Microsoft admin at {{company}} has to allow OrcaVIP once, for everyone there.',
                   { company: domain }
                 )
               : t(
                   'bots.teams.consent.askUnnamed',
-                  'A Microsoft admin of your company has to allow Orca once, for everyone there.'
+                  'A Microsoft admin of your company has to allow OrcaVIP once, for everyone there.'
                 )}
           </p>
           {actionUrl ? <TeamsConsentMessage name={name} link={actionUrl} /> : null}
@@ -293,12 +293,12 @@ function TeamsCompanyWork({
             {domain
               ? t(
                   'bots.teams.allowed.signIn',
-                  'Orca is allowed at {{company}}. Sign in once more to make {{name}}.',
+                  'OrcaVIP is allowed at {{company}}. Sign in once more to make {{name}}.',
                   { company: domain, name }
                 )
               : t(
                   'bots.teams.allowed.signInUnnamed',
-                  'Your company allows Orca. Sign in once more to make {{name}}.',
+                  'Your company allows OrcaVIP. Sign in once more to make {{name}}.',
                   { name }
                 )}
           </p>
@@ -406,6 +406,6 @@ function TeamsCompanyWork({
         />
       )
     case 'unknown':
-      return checkAgain(t('bots.teams.unknown', 'Orca can’t check {{name}} in Teams.', { name }))
+      return checkAgain(t('bots.teams.unknown', 'OrcaVIP can’t check {{name}} in Teams.', { name }))
   }
 }

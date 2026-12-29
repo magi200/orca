@@ -85,7 +85,7 @@ export function orcadLaunchSshAuthSockParts(prepared?: PreparedLaunchSshAuthSock
   const scriptQ = quotePosixShell(prepared.scriptPath)
   return {
     sync: [
-      `orcad_auth_sock_env=; _ad="/tmp/orca-ssh-$(id -u)"; _ash=${scriptQ}; if [ -d "$_ad" ] && [ ! -L "$_ad" ] && [ -O "$_ad" ] && [ -f "$_ash" ] && [ ! -L "$_ash" ] && [ -O "$_ash" ]; then . "$_ash"; rm -f "$_ash" 2>/dev/null || :; fi;`
+      `orcad_auth_sock_env=; _ad="/tmp/orcavip-ssh-$(id -u)"; _ash=${scriptQ}; if [ -d "$_ad" ] && [ ! -L "$_ad" ] && [ -O "$_ad" ] && [ -f "$_ash" ] && [ ! -L "$_ash" ] && [ -O "$_ash" ]; then . "$_ash"; rm -f "$_ash" 2>/dev/null || :; fi;`
     ],
     exportEnv: [
       '{ [ -z "$orcad_auth_sock_env" ] || export SSH_AUTH_SOCK="$orcad_auth_sock_env"; } &&'
@@ -93,8 +93,8 @@ export function orcadLaunchSshAuthSockParts(prepared?: PreparedLaunchSshAuthSock
   }
 }
 
-const PREPARED_SOCK_RE = /^\/tmp\/orca-ssh-\d+\/a-([0-9a-f]{12})(?:-[0-9a-f]{8})?\.sock$/
-const PREPARED_SCRIPT_RE = /^\/tmp\/orca-ssh-\d+\/a-([0-9a-f]{12})-[0-9a-f]{8}\.sh$/
+const PREPARED_SOCK_RE = /^\/tmp\/orcavip-ssh-\d+\/a-([0-9a-f]{12})(?:-[0-9a-f]{8})?\.sock$/
+const PREPARED_SCRIPT_RE = /^\/tmp\/orcavip-ssh-\d+\/a-([0-9a-f]{12})-[0-9a-f]{8}\.sh$/
 
 export function parsePreparedLaunchSshAuthSock(
   output: string,
@@ -150,7 +150,7 @@ export function posixOrcadSshAuthSockSyncSnippet(
   const ownerSeq = String(options.ownerSeq ?? ++nextSshAuthOwnerSeq)
 
   const dirSetup =
-    '_ad="/tmp/orca-ssh-$(id -u)"; { [ -d "$_ad" ] || mkdir -m 700 "$_ad" 2>/dev/null || [ -d "$_ad" ]; } && [ -d "$_ad" ] && [ ! -L "$_ad" ] && [ -O "$_ad" ] && chmod 700 "$_ad" 2>/dev/null'
+    '_ad="/tmp/orcavip-ssh-$(id -u)"; { [ -d "$_ad" ] || mkdir -m 700 "$_ad" 2>/dev/null || [ -d "$_ad" ]; } && [ -d "$_ad" ] && [ ! -L "$_ad" ] && [ -O "$_ad" ] && chmod 700 "$_ad" 2>/dev/null'
   const canReplace =
     '{ { [ ! -e "$_as" ] && [ ! -L "$_as" ]; } || { [ -L "$_as" ] && [ ! -d "$_as" ]; }; }'
   const fnWriteOwner =

@@ -47,7 +47,7 @@ export type JournalRequestStatus = {
   withoutAssistantMessage?: true
   /** The row behind `lastAssistantMessage`; absent while the newest answer is a quiet marker. */
   lastAssistantItemId?: string
-  /** A bot's session: who sent its newest request, skipping Orca's own messages. */
+  /** A bot's session: who sent its newest request, skipping OrcaVIP's own messages. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
 }
 

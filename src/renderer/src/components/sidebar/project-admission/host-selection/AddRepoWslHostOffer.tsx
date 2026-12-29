@@ -104,7 +104,7 @@ export function AddRepoWslHostOffer({
         {addOnNewHost
           ? t(
               'sidebar.wslHostOffer.hostOnlyWhy',
-              'Orca no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
+              'OrcaVIP no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
             )
           : t(
               'sidebar.wslHostOffer.why',
@@ -116,7 +116,7 @@ export function AddRepoWslHostOffer({
           {progress ??
             t(
               'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-              'Installing and starting the Orca server in the distro. The first time can take a minute.'
+              'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
             )}
         </p>
       ) : null}

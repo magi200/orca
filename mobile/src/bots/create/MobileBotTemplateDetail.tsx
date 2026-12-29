@@ -38,7 +38,7 @@ export function MobileBotTemplateDetail(props: {
     <View style={styles.page}>
       <MobileBotFormHeader
         title={botTemplateWord(template, 'name', t)}
-        subtitle={t('bots.templates.byOrca', '{{category}} · by Orca', {
+        subtitle={t('bots.templates.byOrca', '{{category}} · by OrcaVIP', {
           category: label(template.category)
         })}
         onBack={{

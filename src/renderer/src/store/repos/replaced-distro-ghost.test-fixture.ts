@@ -9,7 +9,7 @@ export function replacedDistroGhostState(
     runtimeEnvironments: [
       publicRuntimeEnvironment({
         id: environmentId,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
       })
     ],
     wslMovedProjects: [

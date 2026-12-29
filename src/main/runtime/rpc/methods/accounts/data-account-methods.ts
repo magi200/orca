@@ -27,7 +27,7 @@ export const DATA_ACCOUNT_METHODS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.addDataFromHome']> => {
       if (clientKind !== undefined) {
-        throw new Error('Adding accounts is only available on the Orca host runtime.')
+        throw new Error('Adding accounts is only available on the OrcaVIP host runtime.')
       }
       const { provider, sourceDataHome, sourceConfigHome, label } = params
       const state = await runtime.parts.host.accounts.addDataFromHome(

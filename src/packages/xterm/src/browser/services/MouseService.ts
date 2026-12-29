@@ -441,7 +441,7 @@ export class MouseService implements IMouseService {
       requestedEvents.mousedrag = null;
     } else {
       requestedEvents.mousedrag ??= eventListeners.mousedrag;
-      // Orca: apps re-send ?1000h ?1002h ?1003h mid-press, and ?1000h alone drops the held drag.
+      // OrcaVIP: apps re-send ?1000h ?1002h ?1003h mid-press, and ?1000h alone drops the held drag.
       if (ctx.mouseupListener.value && !ctx.mousedragListener.value) {
         ctx.mousedragListener.value = addDisposableListener(this._getListenerDocument(ctx), 'mousemove', requestedEvents.mousedrag);
       }
@@ -546,10 +546,10 @@ export class MouseService implements IMouseService {
     // encode report and send
     const report = this._mouseStateService.encodeMouseEvent(e);
     if (report) {
-      // Orca: a left press or wheel clears the selection like typing; hover and right-click keep it for copy.
+      // OrcaVIP: a left press or wheel clears the selection like typing; hover and right-click keep it for copy.
       const clearsSelection = e.button === CoreMouseButton.WHEEL || (e.button === CoreMouseButton.LEFT && e.action === CoreMouseAction.DOWN);
       if (this._mouseStateService.isDefaultEncoding) {
-        // Orca: not via onUserInput, whose listeners expect a matching onData that binary reports never send.
+        // OrcaVIP: not via onUserInput, whose listeners expect a matching onData that binary reports never send.
         if (clearsSelection && !this._optionsService.rawOptions.disableStdin && this._selectionService.hasSelection) {
           this._selectionService.clearSelection();
         }

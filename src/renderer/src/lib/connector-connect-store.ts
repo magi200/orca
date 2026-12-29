@@ -16,7 +16,7 @@ import type { ConnectorLinkedAccount } from '#shared/connectors/connector-connec
 /** `linked` carries what the trip linked; the account's state is refreshed before it shows. */
 export type ConnectorConnectView =
   | { status: 'idle' }
-  /** `allowUrl`: Microsoft's page where an admin allows Orca, for a person it stops. */
+  /** `allowUrl`: Microsoft's page where an admin allows OrcaVIP, for a person it stops. */
   | { status: 'waiting'; allowUrl?: string }
   | { status: 'linked'; link: ConnectorLinkedAccount }
   | { status: 'failed'; error: string }
@@ -129,7 +129,7 @@ export function useConnectorConnect(
 let watching = false
 let shownAccount: string | null = null
 
-// A trip on this window's own host belongs to the Orca account that started it; another starts clean.
+// A trip on this window's own host belongs to the OrcaVIP account that started it; another starts clean.
 // Starts on first use, not import: state is pristine until then, and importers may mock the store.
 function watchSignedInAccount(): void {
   if (watching) {

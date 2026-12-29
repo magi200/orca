@@ -30,7 +30,7 @@ function keptRun({ deps }: OwedStopContext, sessionId: string) {
     : null
 }
 
-/** Remembers, until Orca quits, to end the closed chat's agent; true when it already was. */
+/** Remembers, until OrcaVIP quits, to end the closed chat's agent; true when it already was. */
 export function oweKeptAgentStop(
   context: OwedStopContext,
   serialize: Serialize,

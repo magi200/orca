@@ -38,7 +38,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import { MEMBER_FILTERED } from '../../callers/rpc-method-callers'
 import { endSignInWithAccess } from '../../../../bots/team-share/bot-share-chats'
 
-const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update Orca on it.'
+const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update OrcaVIP on it.'
 
 async function google(): Promise<GoogleConnect> {
   const installed = await resolveGoogleConnect()
@@ -172,7 +172,7 @@ export const GOOGLE_METHODS = [
     name: 'google.signIn.start',
     permission: 'workspace',
     share: 'not-shared',
-    // Its page opens in Orca's browser on the host, whose own loopback takes the return.
+    // Its page opens in OrcaVIP's browser on the host, whose own loopback takes the return.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSignInStartParams,
     handler: async ({ botToken, callerLoopbackPort, account, services, currentApp }, ctx) => {
@@ -204,7 +204,7 @@ export const GOOGLE_METHODS = [
     name: 'google.finishSignIn',
     permission: 'workspace',
     share: 'not-shared',
-    // Pasted back only when nothing could show its page in Orca's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
+    // Pasted back only when nothing could show its page in OrcaVIP's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleFinishSignInParams,
     handler: async ({ flowId, address }, ctx) =>
@@ -298,7 +298,7 @@ export const GOOGLE_METHODS = [
     params: GoogleBotConnectedParams,
     handler: async ({ botToken, botId, account, sessionId }, ctx) => {
       refuseFromBot(botToken, ctx)
-      // The card runs in the owner's Orca; an agent's CLI never answers for it.
+      // The card runs in the owner's OrcaVIP; an agent's CLI never answers for it.
       if (isAgentRpcCaller(ctx.caller)) {
         throw new InvalidArgumentError(GOOGLE_OWNER_ONLY)
       }

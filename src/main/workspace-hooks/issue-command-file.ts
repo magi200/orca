@@ -1,4 +1,4 @@
-// .orca/issue-command is local; orca.yaml supplies the tracked project default.
+// .orcavip/issue-command is local; orca.yaml supplies the tracked project default.
 import { createHash } from 'node:crypto'
 import { lstat, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
@@ -26,7 +26,7 @@ import {
 
 type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 
-const ORCA_DIR = '.orca'
+const ORCA_DIR = '.orcavip'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 const pendingWrites = new Map<string, Promise<void>>()
 
@@ -69,7 +69,7 @@ async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
   }
 }
 
-/** A submodule or nested repo at .orca commits the file in an index the outer ls-files never lists. */
+/** A submodule or nested repo at .orcavip commits the file in an index the outer ls-files never lists. */
 async function isOrcaDirNestedRepo(repoPath: string): Promise<boolean> {
   try {
     await lstat(join(repoPath, ORCA_DIR, '.git'))
@@ -217,7 +217,7 @@ async function isIssueCommandUntracked(
   repoPath: string,
   options: IssueCommandGitOptions = {}
 ): Promise<boolean> {
-  // Never auto-trust a symlinked .orca dir or issue-command file: a tracked symlink fools git ls-files.
+  // Never auto-trust a symlinked .orcavip dir or issue-command file: a tracked symlink fools git ls-files.
   if (
     (await hasIssueCommandSymlink(repoPath)) ||
     (await isOrcaDirNestedRepo(repoPath)) ||
@@ -226,7 +226,7 @@ async function isIssueCommandUntracked(
     return false
   }
   try {
-    // icase: macOS/Windows check a committed `.Orca/issue-command` out as this very file.
+    // icase: macOS/Windows check a committed `.OrcaVIP/issue-command` out as this very file.
     const { stdout } = await gitExecFileAsync(
       ['ls-files', '-z', '--', `:(icase,literal)${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
       gitOptionsForWorktree(repoPath, typeof options === 'function' ? options() : options)
@@ -267,7 +267,7 @@ async function ensureOrcaDirIgnored(repoPath: string): Promise<void> {
   try {
     const current = await readFile(gitignorePath).catch(() => Buffer.alloc(0))
     const content = current.toString('utf8')
-    if (/^\.orca\/?$/m.test(content)) {
+    if (/^\.orcavip\/?$/m.test(content)) {
       return
     }
     const separator = current.length > 0 && !content.endsWith('\n') ? '\n' : ''
@@ -283,9 +283,9 @@ async function ensureOrcaDirIgnored(repoPath: string): Promise<void> {
       }
     )
     if (!written.ok) {
-      throw new Error('.gitignore changed while adding the .orca rule')
+      throw new Error('.gitignore changed while adding the .orcavip rule')
     }
   } catch {
-    console.warn('[hooks] Could not update .gitignore to exclude .orca')
+    console.warn('[hooks] Could not update .gitignore to exclude .orcavip')
   }
 }

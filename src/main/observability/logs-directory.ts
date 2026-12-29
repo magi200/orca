@@ -10,12 +10,12 @@ function getUserDataDir(): string {
   }
   const home = homedir()
   if (platform() === 'darwin') {
-    return join(home, 'Library', 'Application Support', 'Orca')
+    return join(home, 'Library', 'Application Support', 'OrcaVIP')
   }
   if (platform() === 'win32') {
-    return join(process.env.APPDATA?.trim() || home, 'Orca')
+    return join(process.env.APPDATA?.trim() || home, 'OrcaVIP')
   }
-  return join(home, '.config', 'Orca')
+  return join(home, '.config', 'OrcaVIP')
 }
 
 export function getLogsDirectory(): string {

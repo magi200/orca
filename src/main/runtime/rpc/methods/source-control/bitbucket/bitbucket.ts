@@ -12,7 +12,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 const CREDENTIAL_WRITE_REFUSAL =
   'Change Bitbucket credentials in Settings > Integrations or with the CLI on this host.'
 
-// Why on the host: its preflight and Bitbucket client read ~/.orca/bitbucket-credential.* there.
+// Why on the host: its preflight and Bitbucket client read ~/.orcavip/bitbucket-credential.* there.
 export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.connect',

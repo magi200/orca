@@ -41,7 +41,7 @@ import {
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 
 export const CLAUDE_ACCOUNT_FOLDER_IN_USE_MESSAGE =
-  "Orca couldn't delete this Claude account's folder. Quit any Claude running in this account, then remove it again."
+  "OrcaVIP couldn't delete this Claude account's folder. Quit any Claude running in this account, then remove it again."
 
 type StateAdds<Field extends keyof ClaudeRateLimitAccountsState> = AddedReplyField<
   ClaudeRateLimitAccountsState,

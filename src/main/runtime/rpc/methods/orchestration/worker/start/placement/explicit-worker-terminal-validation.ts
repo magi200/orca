@@ -139,7 +139,7 @@ export async function assertExplicitWorkerTerminalUsable(args: {
   const targetPane = runtime.parts.records.getTerminalPaneKey(terminal)
   const callerPane = coordinator?.paneKey ?? runtime.parts.records.getTerminalPaneKey(from)
   // Structured coordinators may have no showable terminal; compare their handle/pane identity, or session address for handle-less callers.
-  // A paired Orca's coordinator has no terminal here either; its address is its handle.
+  // A paired OrcaVIP's coordinator has no terminal here either; its address is its handle.
   const coordinatorHandle =
     coordinator?.terminalHandle === null || isPeerCaller(coordinator)
       ? coordinator.address
@@ -213,7 +213,7 @@ export async function explicitWorkerWorkspace(
   return workspaceId ? `id:${workspaceId}` : 'current'
 }
 
-/** A `--terminal` party: a terminal pane, or a chat named by its Orca session ID. */
+/** A `--terminal` party: a terminal pane, or a chat named by its OrcaVIP session ID. */
 export async function assertExplicitWorkerUsable(args: {
   runtime: OrcaRuntimeService
   db: OrchestrationDb
@@ -229,7 +229,7 @@ export async function assertExplicitWorkerUsable(args: {
     : assertExplicitWorkerTerminalUsable({ ...args, terminal: args.terminal.address }))
 }
 
-/** The same refusals for a chat named by its Orca session ID: itself, unreachable, another worktree. */
+/** The same refusals for a chat named by its OrcaVIP session ID: itself, unreachable, another worktree. */
 async function assertExplicitWorkerChatUsable(args: {
   runtime: ChatHostRuntime
   db: OrchestrationDb

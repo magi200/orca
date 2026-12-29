@@ -52,7 +52,7 @@ export async function callOpenAiKeyMethod(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_236)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca server cannot store a voice dictation key yet. Update Orca on the server and try again.'
+        'This OrcaVIP server cannot store a voice dictation key yet. Update OrcaVIP on the server and try again.'
       )
     }
     throw error
