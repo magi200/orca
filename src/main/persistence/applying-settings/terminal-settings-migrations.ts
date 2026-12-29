@@ -3,6 +3,10 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import { getDefaultWorkspaceDir } from '../../../shared/orca-profiles/constants'
 import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import {
+  getOfficialOrcaWorkspaceDir,
+  isSeparateFromOfficialOrca
+} from '../../../shared/orca-profiles/official-orca'
 import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
 import {
   legacyTerminalScrollbackBytesToRows,
@@ -41,6 +45,15 @@ export function normalizeLoadedWorkspaceDirSetting(
   defaults: GlobalSettings
 ): Partial<GlobalSettings> {
   const normalized = normalizeWorkspaceDirSetting(settings)
+  // The default from before this app had its own folder. Not kept in history: that would claim it.
+  if (
+    isSeparateFromOfficialOrca() &&
+    typeof normalized.workspaceDir === 'string' &&
+    normalizeRuntimePathForComparison(normalized.workspaceDir) ===
+      normalizeRuntimePathForComparison(getOfficialOrcaWorkspaceDir(homedir()))
+  ) {
+    return { ...normalized, workspaceDir: defaults.workspaceDir }
+  }
   if (normalized.workspaceDir === settings.workspaceDir) {
     return normalized
   }

@@ -104,6 +104,7 @@ export class ManagedWorktreeRemoval {
           )
         }
         await cleanup?.drained
+        mods.assertRemovalTargetNotOfficialOrca(store, removalTarget, repo, targetHostId)
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
         this.host.assertNoLiveChildWorker(removalTarget.id, cleanupHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
