@@ -97,17 +97,7 @@ export class WebSocketRequests {
       )
       return
     }
-    if (
-      authenticatedSocket &&
-      !isIdlePassiveSocket(authenticatedSocket) &&
-      !isIdleExemptControlMessage(rawMessage, () => false) &&
-      (isIdlePassiveControlSocket(authenticatedSocket) ||
-        /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
-          request.method
-        ))
-    ) {
-      noteClientInput()
-    }
+    noteActiveRequest(authenticatedSocket, rawMessage, request.method)
     const share = authenticatedSocket?.device.botShare
     if (authenticatedSocket && share) {
       await this.host.shareRequests.dispatch(
@@ -288,5 +278,23 @@ export class WebSocketRequests {
       },
       this.host.pairedDeviceContexts.contextFor(device, authenticatedSocket, ws)
     )
+  }
+}
+
+function noteActiveRequest(
+  authenticatedSocket: AuthenticatedMobileSocket | undefined,
+  rawMessage: string,
+  method: string
+): void {
+  if (
+    authenticatedSocket &&
+    !isIdlePassiveSocket(authenticatedSocket) &&
+    !isIdleExemptControlMessage(rawMessage, () => false) &&
+    (isIdlePassiveControlSocket(authenticatedSocket) ||
+      /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
+        method
+      ))
+  ) {
+    noteClientInput()
   }
 }
