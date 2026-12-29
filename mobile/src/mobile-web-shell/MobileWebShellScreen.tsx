@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { Alert, Linking, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useNavigationContainerRef, useRouter } from 'expo-router'
@@ -48,6 +48,8 @@ import {
 import { usePeerBoundPageRoute } from './routing/use-peer-bound-page-route'
 import { isStandaloneSessionHref } from '../navigation/host-stack-navigation'
 import { nativeSessionReturn, nativeStackReturn } from './routing/native-stack-return'
+import { newWorkspaceOverlayHref } from '../new-workspace/new-workspace-overlay-route'
+import { overlayPageRouteHostId } from '../new-workspace/overlay-page-route'
 import { useResponsiveLayout } from '../layout/responsive-layout'
 import {
   isBridgeHostFileVerb,
@@ -87,6 +89,8 @@ export type MobileWebShellScreenProps = {
   // Where the page has navigated inside its own document; without it the location is only held for a fold.
   onPageLocation?: (href: string) => void
   runtime?: MobileWebShellRuntime
+  // Floats over the page while it has nothing of its own open.
+  floating?: ReactNode
   // A native line above the page for what the page itself may be too old to say.
   notice?: string
 }
@@ -100,6 +104,7 @@ export function MobileWebShellScreen({
   onPageLocation,
   onOverlayLoad,
   runtime,
+  floating,
   notice
 }: MobileWebShellScreenProps) {
   const styles = useThemedStyles(stylesSheet)
@@ -197,6 +202,10 @@ export function MobileWebShellScreen({
     if (overlay) {
       return void router.replace(href)
     }
+    const launcherHostId = overlayPageRouteHostId(href)
+    if (launcherHostId !== null) {
+      return void router.push(newWorkspaceOverlayHref([launcherHostId], { overHost: true }))
+    }
     // Return to an existing screen rather than pushing a duplicate over the live one.
     const rootState = navigationContainer.getRootState()
     // A pane request goes to the session's existing entry, whose spent paneKey no longer equals the href's.
@@ -206,7 +215,12 @@ export function MobileWebShellScreen({
       if (count > 0) {
         navigation.dispatch({ type: 'POP', payload: { count }, target, source })
       }
-      navigation.dispatch({ type: 'SET_PARAMS', target, source: routeKey, payload: { params } })
+      navigation.dispatch({
+        type: 'SET_PARAMS',
+        target,
+        source: routeKey,
+        payload: { params }
+      })
       return
     }
     const onStack = rootState ? nativeStackReturn(rootState, href) : null
@@ -235,8 +249,6 @@ export function MobileWebShellScreen({
   useOfferPageCrashOnFailure(state)
   const openTarget = usePageOpenTarget({
     route,
-    hostId,
-    hostStatus,
     sessionId: readySessionId,
     pageVersion: state.kind === 'ready' ? (state.compat.pageVersion ?? 0) : null,
     isFocused: () => navigation.isFocused(),
@@ -252,8 +264,7 @@ export function MobileWebShellScreen({
 
   const bridge = useMobileWebShellBridge({
     hostId,
-    hostStatus: openTarget.hostStatus,
-    homeChatCheck: openTarget.homeChatCheck,
+    hostStatus,
     route: pageRoute,
     safeAreaInsets: pageInsets,
     keyboardInset,
@@ -360,7 +371,6 @@ export function MobileWebShellScreen({
   }, [hostId, unreadable])
 
   const openingLabel = shellOpeningLabel(route, t)
-  const covered = pageFrame === 'unpainted' || openTarget.held
   if (overlay && state.kind !== 'ready') {
     return null
   }
@@ -390,7 +400,6 @@ export function MobileWebShellScreen({
     <View
       ref={pageFold.rootRef}
       onLayout={pageFold.onRootLayout}
-      pointerEvents={openTarget.held ? 'none' : 'auto'}
       style={[
         styles.shellRoot,
         // The page pads system bars from init insets; a visible banner owns the status-bar strip.
@@ -434,7 +443,9 @@ export function MobileWebShellScreen({
           }
         }}
       />
-      {overlay ? null : <ShellPageCover label={openingLabel} visible={covered} />}
+      {overlay ? null : <ShellPageCover label={openingLabel} visible={pageFrame === 'unpainted'} />}
+      {/* A wide window's sidebar, when it is drawn here, has its own. */}
+      {pageFrame === 'painted' && !backClaimed && (!isWideLayout || ownsHostArea) ? floating : null}
       <ShellDevFacts state={state} droppedBinaryFrames={droppedBinaryFrames} />
     </View>
   )
