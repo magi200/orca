@@ -226,6 +226,7 @@ export function SidebarBotsSectionContent({
             collapseAll={collapseAll && { ...collapseAll, toggle: toggleAll }}
             searchOpen={searchOpen}
             facts={facts}
+            pinned={list.pinned?.reached}
             currentChatEntryId={chatEntryId}
             onOpenBot={onOpenBot}
             onRenameBot={handleRenameEntry}
