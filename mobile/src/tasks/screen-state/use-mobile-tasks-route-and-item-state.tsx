@@ -24,7 +24,6 @@ import { DEFAULT_LINEAR_DISPLAY_PROPERTIES } from '../task-list/mobile-tasks-opt
 import { useHiddenTaskSources } from '../task-list/hidden-task-sources'
 import { taskBaseQuery, type TasksView, type TaskState } from '../task-list/task-view'
 import type {
-  GitHubProjectRow,
   GitHubTaskKind,
   LinearDisplayProperty,
   LinearFilter,
@@ -45,6 +44,8 @@ import type {
   PendingHostedMerge,
   PendingHostedStateChange,
   PendingProjectGitHubMerge,
+  HostedMergeStart,
+  ProjectMergeStart,
   TaskItem
 } from '../mobile-tasks-project-workspace-types'
 import { useMobileTasksItemState } from '../item-detail/use-mobile-tasks-item-state'
@@ -252,14 +253,9 @@ export function useMobileTasksRouteAndItemState() {
     itemState.readDetailPayload,
     itemState.reconcilePrFileConnection
   )
-  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(
-    hostId,
-    itemSelection.actionItem
-  )
-  const [mergeMethodTaskItem, setMergeMethodTaskItem] = useState<
-    Extract<TaskItem, { provider: 'github' }> | Extract<TaskItem, { provider: 'gitlab' }> | null
-  >(null)
-  const [mergeMethodProjectRow, setMergeMethodProjectRow] = useState<GitHubProjectRow | null>(null)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(hostId, itemSelection.actionItem)
+  const [mergeMethodTaskItem, setMergeMethodTaskItem] = useState<HostedMergeStart | null>(null)
+  const [mergeMethodProjectRow, setMergeMethodProjectRow] = useState<ProjectMergeStart | null>(null)
   const [pendingHostedMerge, setPendingHostedMerge] = useState<PendingHostedMerge | null>(null)
   const [pendingProjectGitHubMerge, setPendingProjectGitHubMerge] =
     useState<PendingProjectGitHubMerge | null>(null)
