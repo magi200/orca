@@ -64,7 +64,7 @@ function OfflineQueueCards({ queue, agent, sessionId }: Props): React.JSX.Elemen
         send.paused === 'failed'
           ? t('chat.offlineQueue.failed', "Couldn't send — tap Send to retry")
           : send.paused === 'closed'
-            ? t('chat.offlineQueue.closed', 'Not sent before Orca closed')
+            ? t('chat.offlineQueue.closed', 'Not sent before OrcaVIP closed')
             : send.paused
               ? t('chat.queuedMessages.pausedState', 'Paused')
               : behindPaused

@@ -38,7 +38,7 @@ export async function openLocalOrca(
       const reachable = status?.result.runtime.reachable === true
       const down = !reachable && !status?.result.app.restarting
       if (!requested) {
-        // Relaunching a running Orca would hand it the foreground, so ask it to show its own window.
+        // Relaunching a running OrcaVIP would hand it the foreground, so ask it to show its own window.
         const asked = reachable && (await askToOpenWindow(openWindowInBackground))
         if (!asked && windowStatus !== 'available') {
           quittingPid = down ? readProvenProfileLockHolder(userDataPath) : null
@@ -46,7 +46,7 @@ export async function openLocalOrca(
         }
         requested = true
       } else if (quittingPid !== null && !isProcessRunning(quittingPid)) {
-        // A quitting Orca's instance lock refuses the first launch, so launch once more after it exits.
+        // A quitting OrcaVIP's instance lock refuses the first launch, so launch once more after it exits.
         if (
           down &&
           readProvenProfileLockHolder(userDataPath) === null &&
@@ -65,7 +65,7 @@ export async function openLocalOrca(
 
   throw new RuntimeClientError(
     'runtime_open_timeout',
-    'Timed out waiting for an Orca desktop window. The runtime may still be running headlessly.'
+    'Timed out waiting for an OrcaVIP desktop window. The runtime may still be running headlessly.'
   )
 }
 
@@ -88,7 +88,7 @@ async function getStatusForOpen(
   }
 }
 
-/** Launching then would run Orca inside the folder its installer is replacing. */
+/** Launching then would run OrcaVIP inside the folder its installer is replacing. */
 async function installsUpdateOnExit(userDataPath: string, pid: number): Promise<boolean> {
   try {
     return (await readFile(getQuitInstallMarkerPath(userDataPath), 'utf8')) === String(pid)
@@ -110,6 +110,6 @@ async function askToOpenWindow(openWindowInBackground: OpenWindowInBackground): 
 function throwDesktopActivationBlocked(): never {
   throw new RuntimeClientError(
     'desktop_activation_blocked',
-    'Orca is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit Orca normally and start the app again; do not use open -n.'
+    'OrcaVIP is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit OrcaVIP normally and start the app again; do not use open -n.'
   )
 }

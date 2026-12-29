@@ -67,7 +67,7 @@ export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string
   syncSystemCodexRulesIntoManagedHome(systemHomePath, targetHome)
 }
 
-/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from an Orca home. */
+/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from an OrcaVIP home. */
 function resolveGlobalInstructionsHome(systemHomePath: string): string | null {
   const userHome = getUserCodexHomeOverride()
   if (!userHome) {
@@ -224,7 +224,7 @@ function linkSystemCodexResource(
   )
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before OrcaVIP links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {

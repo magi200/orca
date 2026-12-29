@@ -38,7 +38,7 @@ export type TerminalWorkerRestartResumeDeps = {
   /** Resolves once the resumed agent's composer takes input; false when it never does. */
   waitForAgentReady: (handle: string, agent: TuiAgent) => Promise<boolean>
   /** False when the agent provably did not start the turn, 'unobserved' when nothing shows either
-   *  way; the hold when Orca left it unsubmitted. */
+   *  way; the hold when OrcaVIP left it unsubmitted. */
   sendPrompt: (
     handle: string,
     prompt: string,

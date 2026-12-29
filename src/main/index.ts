@@ -189,9 +189,9 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: () => requestDesktopActivation([], 'activate')
 })
 
-// Early, while the process that launched Orca may still run.
+// Early, while the process that launched OrcaVIP may still run.
 holdWindowsParentProcess()
-// Before anything spawns: no child may inherit Orca's std handles.
+// Before anything spawns: no child may inherit OrcaVIP's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // A relaunch or installer inherits the parent's published WSL gate state; this process recomputes.
@@ -273,7 +273,7 @@ if (preflightReady) {
     } catch (error) {
       const detail = errorMessage(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `OrcaVIP could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       if (failureClass !== undefined) {
         recordDurableCrashBreadcrumb(
@@ -338,7 +338,7 @@ if (preflightReady) {
               formatProfileStateStartupFailure(error, translateMain) ??
               translateMain(
                 'startupFailure.finishFailed',
-                'Orca could not finish starting: {{detail}}',
+                'OrcaVIP could not finish starting: {{detail}}',
                 { detail }
               ),
             ...(failureClass === 'recovery-required' || failureClass === 'ambiguous-authority'

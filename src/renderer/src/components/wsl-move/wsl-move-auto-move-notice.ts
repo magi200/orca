@@ -1,5 +1,5 @@
 /**
- * What Orca's own moves (Stage 2) did while the user was away: what moved, that one stopped for
+ * What OrcaVIP's own moves (Stage 2) did while the user was away: what moved, that one stopped for
  * good and needs them, or that the projects left can't move without them. The move reloads the
  * window when it commits and runs while nobody watches, so a passing toast would be missed: the
  * notice stays until dismissed, across reloads and restarts, because main keeps it on the record
@@ -114,23 +114,23 @@ function savedStateText(
   return names
     ? translate(
         'wslMove.orchestrator.autoMovedNoticeBlockedNamed',
-        '{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.',
+        '{{count}} projects stayed on this computer because OrcaVIP can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.',
         {
           count,
           names,
           distro,
           defaultValue_one:
-            '{{count}} project stayed on this computer because Orca can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.'
+            '{{count}} project stayed on this computer because OrcaVIP can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.'
         }
       )
     : translate(
         'wslMove.orchestrator.autoMovedNoticeBlocked',
-        '{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.',
+        '{{count}} projects stayed on this computer because OrcaVIP can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.',
         {
           count,
           distro,
           defaultValue_one:
-            '{{count}} project stayed on this computer because Orca can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.'
+            '{{count}} project stayed on this computer because OrcaVIP can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.'
         }
       )
 }
@@ -188,7 +188,7 @@ function noticeText(
     return {
       title: translate(
         'wslMove.orchestrator.autoMovedNotice',
-        'Orca moved your {{distro}} projects to its WSL host while you were away.',
+        'OrcaVIP moved your {{distro}} projects to its WSL host while you were away.',
         { distro }
       ),
       description: skipped ? `${moved} ${skipped}` : moved
@@ -212,7 +212,7 @@ function noticeText(
   return {
     title: translate(
       'wslMove.orchestrator.autoStoppedNotice',
-      'Orca stopped moving your {{distro}} projects on its own.',
+      'OrcaVIP stopped moving your {{distro}} projects on its own.',
       { distro }
     ),
     description:

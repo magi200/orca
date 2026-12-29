@@ -227,7 +227,7 @@ export class BrowserDownloadIntake {
         return
       }
       if (state === 'interrupted' && isAwaitingManualResume(download.item)) {
-        // Orca offers no manual resume; defer cancellation to avoid nested native observer updates.
+        // OrcaVIP offers no manual resume; defer cancellation to avoid nested native observer updates.
         setImmediate(() => {
           if (
             this.downloads.isTracked(download) &&

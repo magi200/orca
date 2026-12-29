@@ -25,7 +25,7 @@ export function WslDistroStoppedCard({
         startFailed
           ? t(
               'components.native-chat.hostOutage.startFailedNext',
-              'Check it in Settings → Remote Orca Servers.'
+              'Check it in Settings → Remote OrcaVIP Servers.'
             )
           : undefined
       }
@@ -37,7 +37,7 @@ export function WslDistroStoppedCard({
           : unverifiable
             ? t(
                 'components.native-chat.hostOutage.unverifiable',
-                "Orca couldn't check whether {{distro}} is running",
+                "OrcaVIP couldn't check whether {{distro}} is running",
                 { distro }
               )
             : t('components.native-chat.hostOutage.stopped', '{{distro}} is stopped', {

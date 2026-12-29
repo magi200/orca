@@ -27,7 +27,7 @@ page still gets the `keydown`, so the terminal sends `0x1F`. With an input metho
 selected, Ctrl+/ goes to it as before, because some input methods use that key; the alert
 still plays if the input method ignores it. If an Electron upgrade drops the class or
 method, nothing is installed and main logs a warning. With a plain layout, a custom `^/`
-binding in `~/Library/KeyBindings` does not run inside Orca.
+binding in `~/Library/KeyBindings` does not run inside OrcaVIP.
 
 On 2026-12-24, m4air (macOS 27.2.1, arm64) ran the built addon in a hidden Electron
 45.8.2 window with xterm, sending native key events and counting system sound calls:
@@ -35,7 +35,7 @@ Ctrl+/ went from 5 of 5 alerts to 0 of 5 and still sent `0x1F` each time, also i
 window opened later. Caps Lock+Ctrl+/, Ctrl+keypad `/` and layouts that type `/` with
 Shift still play the alert. With the input-source lookup stubbed to report a Korean input
 method, Ctrl+/ still reached AppKit (5 of 5 alerts). A real input method and a physical
-key press in a focused Orca window were not tested.
+key press in a focused OrcaVIP window were not tested.
 
 ## Keyboard type
 
@@ -59,7 +59,7 @@ was removed in the test-suite reduction; the probe above is the remaining manual
 On 2026-11-16, m4air (macOS 27.2, 26B123, arm64), accessed through `orca --environment
 m4air`, reproduced the report's `NSMenu performKeyEquivalent: + 80` exception
 before the fix. The guarded probe passed, including Command+C and a numeric-pad
-shortcut. A hidden Orca Electron 43.8.7 dev instance also passed the native menu
+shortcut. A hidden OrcaVIP Electron 43.8.7 dev instance also passed the native menu
 event and subsequent native text delivery to its search field. Physical ABNT2
 composition and the reported signal-handler spin were not reproduced; an
 isolated Electron exception probe terminated instead of spinning.

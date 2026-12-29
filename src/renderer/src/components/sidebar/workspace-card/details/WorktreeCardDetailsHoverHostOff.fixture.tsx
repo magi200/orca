@@ -21,7 +21,7 @@ const store: Partial<AppState> = {
       runtimeId: null,
       endpoints: [],
       preferredEndpointId: 'e',
-      orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+      orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
     }
   ],
   wslHostStatuses: {

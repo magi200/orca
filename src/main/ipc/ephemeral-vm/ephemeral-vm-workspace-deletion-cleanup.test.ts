@@ -140,7 +140,7 @@ it('asks the managed server of a VM recorded only by its SSH target', async () =
       sshTargetId: 'runtime-ssh-vm',
       sshTargetGeneration: 1,
       localPort: 41000,
-      remotePort: 6768
+      remotePort: 6868
     }
   })
   vmLists([B])
