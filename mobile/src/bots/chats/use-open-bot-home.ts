@@ -42,7 +42,6 @@ type OpenBotHomeOptions = {
   source?: BotHomeSource
   homeDraft?: string
   current?: () => boolean
-  onWaiting?: (waiting: boolean) => void
   item?: number
   accessRequestId?: string
   /** Opens on the bot's Items list, as Feed's line for a bot with several asks does. */
@@ -151,19 +150,17 @@ export function useOpenBotHome({ standalone = false } = {}): (
       const connected = () =>
         clients.getExistingClient(place.pairedHostId) === client &&
         client.getState() === 'connected'
-      const { onWaiting } = options
-      const request = (source || onWaiting) && {
-        ...(source ? { source, failWhenDisconnected: true } : { timeoutMs: 30_000 }),
+      const guarded = source && {
+        source,
+        failWhenDisconnected: true,
         beforeSend: () => {
-          if ((source && !connected()) || current?.() === false) {
+          if (!connected() || current?.() === false) {
             throw new LogicalClientCutoverError()
           }
         }
       }
-      onWaiting?.(true)
-      void ensureBotHomeChat(scoped, bot.id, request).then(({ sessionId, unverified }) => {
+      void ensureBotHomeChat(scoped, bot.id, guarded).then(({ sessionId, unverified }) => {
         if (current?.() !== false) {
-          onWaiting?.(false)
           if ((unverified && (source || place.peer)) || (source && !connected())) {
             Alert.alert(botLinkUnreachableLine(translate, [], getUiIntlLocale()))
             return
