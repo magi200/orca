@@ -7,9 +7,10 @@ export function isSeparateFromOfficialOrca(): boolean {
   return OWN_WORKSPACES !== `~/${OFFICIAL_NAME}/workspaces`
 }
 
-/** Official Orca's default workspaces folder, on any host: its home may be written in any style. */
+/** Official Orca's default workspaces folder, on any host: its home may be written in any style. The same
+ *  names elsewhere, as in `D:\orca\workspaces`, are a folder that somebody chose. */
 const OFFICIAL_WORKSPACES = new RegExp(
-  `[\\\\/]${OFFICIAL_NAME}[\\\\/]+workspaces(?=[\\\\/]|$)`,
+  `(?:[\\\\/](?:users|home)[\\\\/]+[^\\\\/]+|[\\\\/]root)[\\\\/]+${OFFICIAL_NAME}[\\\\/]+workspaces(?=[\\\\/]|$)`,
   'i'
 )
 
