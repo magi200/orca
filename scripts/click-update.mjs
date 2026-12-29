@@ -20,6 +20,7 @@ const offered = async () => {
 if (part === 'offer') {
   const start = Number(process.argv[5])
   await until('An offer nobody asked for', offered, 180)
+  console.log('Automatic check:', (await status()).version)
   console.log(`OK   Offered ${expected} by itself, ${Math.round((Date.now() - start) / 1000)} s after the start`)
   // A person has long finished the first-run pages.
   await evaluate(port, `(await window.api.onboarding.update({ closedAt: Date.now(), outcome: 'dismissed' }), setTimeout(() => location.reload(), 200), true)`)
@@ -39,14 +40,24 @@ if (part === 'quiet') {
 }
 
 if (part === 'install') {
-  if (!(await offered())) {
-    // The gear at the bottom left opens a menu.
-    await tap(port, 'Settings')
+  await evaluate(port, `(() => {
+    window.checkEvents = []
+    window.api.updater.onStatus(({ state, version, userInitiated, messageCode }) =>
+      window.checkEvents.push({ state, version, userInitiated, messageCode }))
+    return true
+  })()`)
+  try {
+    await tap(port, 'Help')
     await new Promise((resolve) => setTimeout(resolve, 1000))
     await picture('2-menu')
     await tap(port, 'Check for Updates')
     await until('The offer after asking', offered, 60)
-    console.log('OK   Offered after Settings (the gear) > Check for Updates')
+    await until('Help started a manual check', () => evaluate(port,
+      "window.checkEvents.some(e => e.state === 'checking' && e.userInitiated)"), 5)
+    console.log('OK   Offered after Help > Check for Updates')
+  } finally {
+    console.log('Help check:', await evaluate(port, 'window.checkEvents'))
+    await picture('2-result')
   }
   await until('The card', async () => (await card()).includes('Update'), 60)
   console.log('Card:', await card())
