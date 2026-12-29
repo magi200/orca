@@ -98,6 +98,7 @@ export function BotAutomationEditor(props: {
     []
   )
   const { client, automationId, expectedOwner } = props
+  const textKey = durableDraftRowKey('botAutomation', '', `${props.hostKey}:${automationId}`)
 
   useEffect(() => {
     if (!client) {
