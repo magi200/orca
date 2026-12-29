@@ -14,7 +14,8 @@
     "send-retry": "optional",
     "vietnamese": "optional",
     "quiet-update": "optional",
-    "web-reconnect": "optional"
+    "web-reconnect": "optional",
+    "update-message": "optional"
   },
   "extraBranches": [
     {
@@ -31,6 +32,12 @@
       "enabled": true,
       "topOnly": true,
       "ownBase": true
+    },
+    {
+      "id": "update-message",
+      "branch": "private/update-message",
+      "enabled": true,
+      "topOnly": true
     }
   ]
 }
