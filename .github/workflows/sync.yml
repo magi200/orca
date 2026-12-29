@@ -32,7 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: ${{ inputs.mode || 'sync' }}
+  MODE: build-only
   STACK_REF: ${{ inputs.stack_ref }}
   ORCA_BACKGROUND_LAUNCH: '1'
 
