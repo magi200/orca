@@ -23,10 +23,10 @@ it.skipIf(process.platform === 'win32')(
           env: {
             PATH: `${binDir}:/usr/bin:/bin`,
             ORCA_OMP_STATUS_EXTENSION: '/bin/sh',
-            __CFBundleIdentifier: 'com.stablyai.orca'
+            __CFBundleIdentifier: 'io.github.magi200.orcavip'
           }
         })
-      ).toBe('UNSET|--extension|/bin/sh|two words|com.stablyai.orca|')
+      ).toBe('UNSET|--extension|/bin/sh|two words|io.github.magi200.orcavip|')
     } finally {
       rmSync(binDir, { recursive: true, force: true })
     }

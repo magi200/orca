@@ -46,7 +46,7 @@ export function callBots<Method extends BotMethod>(
     : client.call<RpcResultByMethod[Method]>(method, params)
 }
 
-/** The bot, with what its host's Orca Cloud takes. */
+/** The bot, with what its host's OrcaVIP Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -60,7 +60,7 @@ export type HostBot = Bot &
     threadReplies: boolean | undefined
   }
 
-/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
+/** The bot named by id or name (any case), with what its host's OrcaVIP Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
@@ -145,7 +145,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Orca cannot close chats yet. Update Orca and try again.'
+          'This OrcaVIP cannot close chats yet. Update OrcaVIP and try again.'
         )
       }
       throw error
@@ -186,7 +186,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
+      // Computers paired to this OrcaVIP: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

@@ -18,7 +18,7 @@ import type { CopyTranslate } from '../../../i18n/english-translate'
 import { nativeChatToolOutputText } from '../../tools/native-chat-tool-output'
 import { formatNativeChatDuration } from './native-chat-turn-status'
 
-/** Orca's ACP handoff names a backgrounded call's task by the call id and reports the call's output tail,
+/** OrcaVIP's ACP handoff names a backgrounded call's task by the call id and reports the call's output tail,
  * never a sentence; provider-reported tasks (Claude, Grok) carry their own ids. Only shell output is collapsed. */
 function reportsCommandOutput(block: NativeChatBackgroundTaskBlock, kind: string): boolean {
   return kind === 'command' && block.parentToolUseId === block.taskId

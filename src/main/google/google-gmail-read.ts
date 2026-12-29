@@ -310,7 +310,7 @@ export async function downloadGmailAttachment(
   const assertFits = (size: number): void => {
     if (size > maxBytes) {
       throw new GoogleToolError(
-        `${attachment.name} is larger than ${formatMegabytes(maxBytes)}, more than Orca hands an agent at once; open it in Gmail.`
+        `${attachment.name} is larger than ${formatMegabytes(maxBytes)}, more than OrcaVIP hands an agent at once; open it in Gmail.`
       )
     }
   }
@@ -328,7 +328,7 @@ export async function downloadGmailAttachment(
   })
   const bytes = await gmailAttachmentBytes(answer)
   if (!bytes) {
-    throw new GoogleToolError('Google answered in a shape Orca does not understand.')
+    throw new GoogleToolError('Google answered in a shape OrcaVIP does not understand.')
   }
   assertFits(bytes.length)
   return { ...attachment, bytes }

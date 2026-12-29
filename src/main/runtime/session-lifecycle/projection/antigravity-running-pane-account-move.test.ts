@@ -42,7 +42,7 @@ function selectHostAccount(accountId: string): void {
   AGY_HOST_SELECTION.note({ selectedAccountId: accountId, accounts: [] })
 }
 
-/** One local terminal running agy in conversation `conv` (or one Orca doesn't know, with null);
+/** One local terminal running agy in conversation `conv` (or one OrcaVIP doesn't know, with null);
  *  `events` records stops and relaunches. */
 async function runtimeWithAgyTerminal(
   options: {
@@ -153,7 +153,7 @@ async function runtimeWithAgyTerminal(
     options.isWsl
   )
   if (!conversation) {
-    // An agy Orca launched, before any hook named its conversation.
+    // An agy OrcaVIP launched, before any hook named its conversation.
     runtime.parts.records.ptysById.get(AGY)!.launchAgent = 'antigravity'
   }
   const sleeping = session.sleepingAgentSessionsByPaneKey!

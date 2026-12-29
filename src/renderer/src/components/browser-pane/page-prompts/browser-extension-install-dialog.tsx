@@ -9,7 +9,7 @@ const BrowserExtensionInstallDialogSurface = lazy(() =>
   }))
 )
 
-/** Orca's confirmation for store installs and store-page removals; main waits on the answer. */
+/** OrcaVIP's confirmation for store installs and store-page removals; main waits on the answer. */
 export function BrowserExtensionInstallDialog(): React.JSX.Element | null {
   const [requests, setRequests] = useState<BrowserExtensionInstallPromptRequest[]>([])
   const [respondingRequestId, setRespondingRequestId] = useState<string | null>(null)

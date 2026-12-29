@@ -39,7 +39,7 @@ describe('ScrcpyDeviceClipboard', () => {
     }
   })
 
-  it("drops the server's report of text Orca wrote, and a repeated report of one copy", () => {
+  it("drops the server's report of text OrcaVIP wrote, and a repeated report of one copy", () => {
     const clipboard = new ScrcpyDeviceClipboard()
     clipboard.noteControlMessage(encodeSetClipboard('typed', true), 1000)
     const echoes = Buffer.concat([clipboardMessage('typed'), clipboardMessage('typed')])

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS rows(
   skipped_records TEXT NOT NULL,
   -- Wall-clock ms the transcript was last parsed or found still on disk. Rows
   -- past an age are re-checked, which is what ends a row whose transcript was
-  -- deleted outside Orca.
+  -- deleted outside OrcaVIP.
   seen_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rows_seen_at ON rows(seen_at);
@@ -70,7 +70,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'codex_environment_context_rows_version',
     `instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '<environment_context> <cwd>') > 0`
   ],
-  // Orca context turns also counted toward messageCount, which no cached field reveals.
+  // OrcaVIP context turns also counted toward messageCount, which no cached field reveals.
   ['antigravity_orca_context_rows_version', `instr(rows.session, '"agent":"antigravity"') > 0`],
   // Copilot rows that counted subagent turns; their resume points drop as orphans on open.
   ['copilot_subagent_rows_version', `instr(rows.session, '"agent":"copilot"') > 0`],
@@ -96,10 +96,10 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
   ],
   // OpenCode rows whose previews held text OpenCode adds for the model only.
   ['opencode_synthetic_text_rows_version', `instr(rows.session, '"agent":"opencode"') > 0`],
-  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
+  // Handed-off sessions titled with the opening of OrcaVIP's hand-off prompt.
   [
     'handed_off_title_rows_version',
-    `instr(rows.session, '"title":"Continue work from the prior Orca session') > 0`
+    `instr(rows.session, '"title":"Continue work from the prior OrcaVIP session') > 0`
   ],
   [
     'next_message_title_rows_version',
@@ -110,15 +110,15 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'injected_block_title_rows_version',
     `(instr(rows.session, '"agent":"claude"') > 0 AND (instr(rows.session, '"<ide_') > 0 OR instr(rows.session, '"<terminal name=') > 0 OR instr(rows.session, '"<browser') > 0)) OR (instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '"<user_shell_command>') > 0)`
   ],
-  // Orca worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
+  // OrcaVIP worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
   [
     'orca_worker_origin_and_title_rows_version',
-    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Orca,') > 0 OR instr(rows.session, '"title":"You are a worker started by Orca,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Orca coordinator') > 0`
+    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside OrcaVIP,') > 0 OR instr(rows.session, '"title":"You are a worker started by OrcaVIP,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my OrcaVIP coordinator') > 0`
   ],
-  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  // Bot chats titled with the recent-chats list or worker warning OrcaVIP puts before the request.
   [
     'recent_chats_title_rows_version',
-    `instr(rows.session, '"title":"[Orca: your other chats active') > 0 OR instr(rows.session, '"title":"[Orca: Worker status') > 0`
+    `instr(rows.session, '"title":"[OrcaVIP: your other chats active') > 0 OR instr(rows.session, '"title":"[OrcaVIP: Worker status') > 0`
   ],
   // Claude and Qoder rows that previewed injected turns as the user's.
   [

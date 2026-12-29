@@ -124,7 +124,7 @@ export function useOwnedSkillShares(): OwnedSkillShares {
       reportError(
         translate(
           'auto.components.settings.shareSkills.revokeFailed',
-          'Orca could not revoke this link.'
+          'OrcaVIP could not revoke this link.'
         ),
         false
       )

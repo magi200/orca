@@ -1,4 +1,4 @@
-/** Orca's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
+/** OrcaVIP's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
 function payloadForPeople(payload: string): string | null {
   if (!payload.startsWith('{"botRequest":')) {
     return payload

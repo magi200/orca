@@ -29,7 +29,7 @@ import { createClaudeKeptLinePump } from './claude-kept-line-pump'
 import { relayWriteNeverReachedAgent } from './claude-relay-write-failure'
 import { isPlainRecord } from '../../../shared/validation/plain-record'
 
-/** Present on a connection to an agent that kept running while Orca was closed. */
+/** Present on a connection to an agent that kept running while OrcaVIP was closed. */
 export type ClaudeKeptAgentRelay = {
   /** Lets the kept output through once the chat can route it. */
   releaseOutput: () => void
@@ -70,7 +70,7 @@ export function noteClaudeAgentReplaced(session: {
     {
       kind: 'status',
       tone: 'neutral',
-      text: 'Orca restarted this chat\u2019s agent to send your message.'
+      text: 'OrcaVIP restarted this chat\u2019s agent to send your message.'
     },
     { turnScope: { kind: 'thread' } }
   )
@@ -99,7 +99,7 @@ function keptInitialization(line: string | null): unknown {
 }
 
 /**
- * Opens a chat's Claude connection: the agent kept running while Orca was closed, else a new one
+ * Opens a chat's Claude connection: the agent kept running while OrcaVIP was closed, else a new one
  * (under the terminal daemon where it can, so it outlives the next restart). A kept agent is always
  * reattached, so no launch starts a second agent beside it; one whose tools changed since is
  * replaced through the chat's own retirement.
@@ -136,7 +136,7 @@ export function claudeChatConnectionOpener(
 const TRANSPORT_TYPES = new Set(['keep_alive', 'transcript_mirror'])
 
 /**
- * The chat's Claude agent that kept running under the terminal daemon while Orca was closed,
+ * The chat's Claude agent that kept running under the terminal daemon while OrcaVIP was closed,
  * driven without the SDK but in its wire format: output since the last ack is replayed as
  * messages, held requests are answered by the chat's own handlers, and the chat's messages, Stop
  * and setting changes go to the agent exactly as the SDK would write them. Null when the chat has
@@ -312,7 +312,7 @@ export async function openKeptClaudeAgentConnection(
       return child.pid
     },
     get closed() {
-      // An agent that ended while Orca was closed stays open until its last output reaches the chat.
+      // An agent that ended while OrcaVIP was closed stays open until its last output reaches the chat.
       return closing || terminalError !== null
     },
     executableMissing: false,

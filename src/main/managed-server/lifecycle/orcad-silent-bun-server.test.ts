@@ -16,7 +16,7 @@ import { leaveSilentBunServer } from './orcad-managed-serving'
 const BUN = '0.2.0+bb01bb01bb01'
 const NODE = '0.2.0+cc01cc01cc01'
 const PID = 9999
-const PREFERRED_PORT = 6768
+const PREFERRED_PORT = 6868
 const PUBLISHED_PORT = 6801
 
 const remote = vi.hoisted(
@@ -135,7 +135,7 @@ function leaveServerAskedForAtPreferredPort(): Promise<boolean> {
       conn: { getConnectGeneration: () => 1, getTarget: () => target } as OrcadHostTransport,
       host: getRemoteHostPlatform('linux-x64'),
       remoteHome: '/home/u',
-      userDataDir: '/home/u/.orca',
+      userDataDir: '/home/u/.orcavip',
       nodePath: '',
       bindHost: '127.0.0.1',
       port: PREFERRED_PORT

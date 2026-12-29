@@ -25,7 +25,7 @@ export type WslMoveLineHost = {
   connectOnLaunch: boolean
   /** Why it is not connected, in the user's language; null when the row already says it. */
   failure?: string | null
-  /** A move would still take a project: without one, Orca's own failed tries concern nobody. */
+  /** A move would still take a project: without one, OrcaVIP's own failed tries concern nobody. */
   hasMovableProjects?: boolean
 }
 
@@ -59,7 +59,7 @@ export function wslMoveOrchestratorLine(
       kind: 'distro-gone',
       text: t(
         'wslMove.orchestrator.distroGone',
-        "{{distro}} isn't installed any more, so projects moved to its host can't open. Remove the host to remove them from Orca, or install {{distro}} again to move to its new host.",
+        "{{distro}} isn't installed any more, so projects moved to its host can't open. Remove the host to remove them from OrcaVIP, or install {{distro}} again to move to its new host.",
         { distro: record.distro }
       )
     }
@@ -92,7 +92,7 @@ export function wslMoveOrchestratorLine(
       kind: 'distro-replaced',
       text: t(
         'wslMove.orchestrator.distroReplacedOrImported',
-        '{{distro}} was replaced, restored or imported again since Orca last used it. If it is the distro you want, choose Move to host and your projects go on there. If not, remove the host from Orca. Nothing in the distro is deleted.',
+        '{{distro}} was replaced, restored or imported again since OrcaVIP last used it. If it is the distro you want, choose Move to host and your projects go on there. If not, remove the host from OrcaVIP. Nothing in the distro is deleted.',
         { distro: record.distro }
       )
     }
@@ -115,7 +115,7 @@ export function wslMoveOrchestratorLine(
             kind: 'declined',
             text: t(
               'wslMove.orchestrator.stateLost',
-              "Orca lost your earlier choice for {{distro}}, so it won't move these projects on its own.",
+              "OrcaVIP lost your earlier choice for {{distro}}, so it won't move these projects on its own.",
               { distro: record.distro }
             )
           }
@@ -162,7 +162,7 @@ export function wslMoveOrchestratorLine(
         kind: 'stuck',
         text: t(
           'wslMove.orchestrator.finishPending',
-          'An earlier move to the {{distro}} host is done there. Orca finishes it here when it restarts, or now with Check again.',
+          'An earlier move to the {{distro}} host is done there. OrcaVIP finishes it here when it restarts, or now with Check again.',
           { distro: record.distro }
         )
       }
@@ -190,7 +190,7 @@ function waitingLine(
           kind: 'waiting',
           text: t(
             'wslMove.orchestrator.finishedEarlierMove',
-            'Orca finished an earlier move to the {{distro}} host. Choose Check again to move the remaining projects now.',
+            'OrcaVIP finished an earlier move to the {{distro}} host. Choose Check again to move the remaining projects now.',
             { distro }
           )
         }
@@ -213,7 +213,7 @@ function waitingLine(
         connectFailed && record.userAsked
           ? t(
               'wslMove.orchestrator.waitingConnectFailed',
-              "Your move to the {{distro}} host is waiting because Orca couldn't connect to it.",
+              "Your move to the {{distro}} host is waiting because OrcaVIP couldn't connect to it.",
               { distro }
             )
           : t(

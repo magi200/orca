@@ -47,7 +47,7 @@ function rejectForwardedSkillFilesystem(ctx: HandlerContext, command: string): v
   }
   throw new RuntimeClientError(
     'invalid_environment',
-    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an Orca terminal on that machine.`
+    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an OrcaVIP terminal on that machine.`
   )
 }
 
@@ -137,7 +137,7 @@ async function callShare(
     if (error instanceof RuntimeRpcFailureError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'update_required',
-        'The connected Orca runtime does not support agent skill sharing yet. Update Orca on that machine and try again.'
+        'The connected OrcaVIP runtime does not support agent skill sharing yet. Update OrcaVIP on that machine and try again.'
       )
     }
     throw error

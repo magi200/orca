@@ -97,7 +97,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       rememberOrcadTunnelTransport(options.connectionId, 'tcp_forward')
       return outcome
     }
-    console.warn(`[ssh] Managed Orca server tunnel takes the stdio bridge: ${outcome.failure}`)
+    console.warn(`[ssh] Managed OrcaVIP server tunnel takes the stdio bridge: ${outcome.failure}`)
     try {
       return await this.startBridge(conn, options, generation, outcome.failure)
     } catch (error) {
@@ -129,7 +129,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       SSH_CREDENTIAL_TIMEOUT_MS
     )
     if ('failure' in outcome) {
-      console.warn(`[ssh] Managed Orca server tunnel could not log in: ${outcome.failure}`)
+      console.warn(`[ssh] Managed OrcaVIP server tunnel could not log in: ${outcome.failure}`)
       throw bridgeError
     }
     // A rebuild tries the silent login first: the answer may have reached an SSH agent.
@@ -197,7 +197,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
     this.bridgedGenerations.set(conn, generation)
     if (!this.dependencies.stdio.canHandle(conn)) {
       throw new Error(
-        `The tunnel to this host’s Orca server has no route: ${forwardFailure}, and there is no stdio bridge.`
+        `The tunnel to this host’s OrcaVIP server has no route: ${forwardFailure}, and there is no stdio bridge.`
       )
     }
     // Closed/orphaned ssh -L processes may still hold the persisted port.
@@ -217,7 +217,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
   }
 }
 
-/** Cancel only Orca's persisted forward spec, preserving the user's ControlMaster and other forwards. */
+/** Cancel only OrcaVIP's persisted forward spec, preserving the user's ControlMaster and other forwards. */
 export function reserveManagedTunnelLocalPort(
   conn: SshConnection,
   options: PortForwardStartOptions

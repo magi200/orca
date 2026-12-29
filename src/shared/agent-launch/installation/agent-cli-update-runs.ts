@@ -25,7 +25,7 @@ export type AgentCliUpdateRun =
       phase: 'failed'
       /** Capped by the host, so the failure view can show all of it. */
       output: string
-      /** What Orca ran; absent when nothing ran. */
+      /** What OrcaVIP ran; absent when nothing ran. */
       command?: string
       /** The release it aimed for; absent when unread or the host predates it. */
       latestVersion?: string

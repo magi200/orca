@@ -13,7 +13,7 @@ import {
 import { errorMessage } from '../../shared/errors/error-message'
 
 // Electron's Chrome UA triggers Atlassian XSRF rejection on token-authenticated writes; no-check does not bypass it.
-const JIRA_API_USER_AGENT = 'Orca'
+const JIRA_API_USER_AGENT = 'OrcaVIP'
 
 export type JiraClientForSite = {
   site: JiraSite

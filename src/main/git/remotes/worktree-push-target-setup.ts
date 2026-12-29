@@ -144,7 +144,7 @@ export async function findTrackedPushTargetRemoteUrl(
   return presentRefs.length ? targetUrl : null
 }
 
-// Only Orca-owned remotes may drop existing fetch rules or change tag handling.
+// Only OrcaVIP-owned remotes may drop existing fetch rules or change tag handling.
 export async function trackReusedForkBranch(
   execGit: GitRemoteExec,
   repoPath: string,
@@ -179,7 +179,7 @@ export async function prepareWorktreePushTargetWithExec(
     )
     if (existingRemote) {
       remoteName = existingRemote
-      // Reused Orca remotes retain ownership so removing the final worktree can reclaim them.
+      // Reused OrcaVIP remotes retain ownership so removing the final worktree can reclaim them.
       remoteCreated = isRemoteCreatedByKnownWorktree(existingRemote)
       // The migration sweep may drop a wide rule before this branch is stored, so narrow owned remotes now.
       await trackReusedForkBranch(execGit, repoPath, remoteName, target.branchName, remoteCreated)

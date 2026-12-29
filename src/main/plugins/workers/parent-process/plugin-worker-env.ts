@@ -95,8 +95,8 @@ const WORKER_ENV_ALLOWLIST = [
   'LOCALAPPDATA',
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
-  // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'ORCA_USER_DATA_PATH',
+  // The profile OrcaVIP runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
+  'ORCAVIP_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -107,7 +107,7 @@ const WORKER_ENV_ALLOWLIST = [
   'GIT_SSL_CAPATH',
   'CURL_CA_BUNDLE',
   'REQUESTS_CA_BUNDLE',
-  // The proxy Orca was started with.
+  // The proxy OrcaVIP was started with.
   ...PROXY_ENVIRONMENT_KEYS,
   'NODE_USE_ENV_PROXY'
 ] as const
@@ -170,7 +170,7 @@ export function buildPluginWorkerEnv(
   }
   bypassProxyForLoopback(env, platform)
   if (userDataPath) {
-    env.ORCA_USER_DATA_PATH = userDataPath
+    env.ORCAVIP_USER_DATA_PATH = userDataPath
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -182,7 +182,7 @@ export function buildPluginWorkerEnv(
   return env
 }
 
-/** The environment a worker starts with, naming the profile this Orca runs from. */
+/** The environment a worker starts with, naming the profile this OrcaVIP runs from. */
 export function pluginWorkerEnv(): Record<string, string> {
   if (!hasAppEnvironment()) {
     return buildPluginWorkerEnv()

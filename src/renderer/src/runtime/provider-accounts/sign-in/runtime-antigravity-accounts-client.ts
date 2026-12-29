@@ -61,7 +61,7 @@ export async function callAntigravityAccounts(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
     )
   }
   const sendUsageMenu =
@@ -138,7 +138,7 @@ export function reorderAntigravityAccounts(
           owner.kind === 'environment' &&
           !status?.capabilities?.includes(ANTIGRAVITY_ACCOUNT_ORDER_RUNTIME_CAPABILITY)
         ) {
-          throw new Error('Update Orca on this host to reorder its saved Antigravity accounts.')
+          throw new Error('Update OrcaVIP on this host to reorder its saved Antigravity accounts.')
         }
         return { target, accountIds }
       }
@@ -158,7 +158,7 @@ export async function selectAntigravityAccount(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
     )
   }
   const terminals =
@@ -196,7 +196,7 @@ async function assertChatSignInHost(owner: RuntimeClientTarget): Promise<void> {
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_SIGN_IN_RUNTIME_CAPABILITY,
-      'This execution host does not support Antigravity chat sign-in yet. Update Orca on that host.'
+      'This execution host does not support Antigravity chat sign-in yet. Update OrcaVIP on that host.'
     )
   }
 }
@@ -261,7 +261,7 @@ export async function callAntigravityChatAuthConfig(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_AUTH_CONFIG_RUNTIME_CAPABILITY,
-      'Update Orca on this host to configure Gemini Enterprise for Antigravity chats.'
+      'Update OrcaVIP on this host to configure Gemini Enterprise for Antigravity chats.'
     )
   }
   return callRuntimeRpc<
@@ -283,7 +283,7 @@ export async function callAntigravityChatApiKey(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY,
-      'Update Orca on this host to sign Antigravity chats in with a Gemini API key.'
+      'Update OrcaVIP on this host to sign Antigravity chats in with a Gemini API key.'
     )
   }
   return action.kind === 'save'
