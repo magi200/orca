@@ -5,8 +5,9 @@ import { UpdaterSetup } from '../lifecycle/updater-setup'
 const { feed, autoUpdater, releases } = await vi.hoisted(async () => {
   const { EventEmitter } = await import('node:events')
   const releases = 'https://github.com/magi200/orca/releases'
+  const tags: string[] = []
   const feed = {
-    tags: [] as string[],
+    tags,
     missing: '',
     pinned: '',
     versions: new Map([
