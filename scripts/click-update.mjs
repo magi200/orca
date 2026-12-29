@@ -22,7 +22,8 @@ if (part === 'offer') {
   await until('An offer nobody asked for', offered, 180)
   console.log('Automatic check:', (await status()).version)
   console.log(`OK   Offered ${expected} by itself, ${Math.round((Date.now() - start) / 1000)} s after the start`)
-  // A person has long finished the first-run pages.
+  // The app rail replaces the sidebar Help button. Use the layout that exposes it.
+  await evaluate(port, '(await window.api.settings.set({ experimentalAppRail: false }), true)')
   await evaluate(port, `(await window.api.onboarding.update({ closedAt: Date.now(), outcome: 'dismissed' }), setTimeout(() => location.reload(), 200), true)`)
   console.log('Card:', await until('The card', async () => (await card()).includes('Update') && card(), 60))
   await picture('1-offer')
