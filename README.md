@@ -60,6 +60,8 @@ The stack is every commit from the tip down to the upstream release it stands on
 
 A changed patch ships with the next upstream release. Pushing to `private/main` alone never publishes anything.
 
+The quiet-update and web-reconnect patches are registered by the top-only stack on `private/quiet-release-stack`. It uses `ownBase` to apply the same alternate-base validation described below to its prerequisite files. On the 1.4.326 layout their complete fitted versions on `private/other-versions` replace those defaults. The forecast reports either optional patch if it stops fitting.
+
 ### Between two upstream releases
 
 To bring changed patches to installed apps sooner, start a private revision: set `revision` in [`revision.json`](revision.json) to the next number, with `upstream` naming the release that is out now, and push that to this branch. The next hourly run builds it with every check a release gets.

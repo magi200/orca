@@ -55,8 +55,8 @@ function stackCommits(ref, local, ownBase = false) {
   }
 }
 
-function branchCommits({ id, branch, topOnly }) {
-  if (topOnly) return stackCommits(branch, `refs/extra/${id}`)
+function branchCommits({ id, branch, topOnly, ownBase }) {
+  if (topOnly) return stackCommits(branch, `refs/extra/${id}`, ownBase === true)
   const [owner] = config.upstream.split('/')
   const { commits, total_commits: total } = api(`repos/${fork}/compare/${owner}:main...${branch}?per_page=100`)
   if (total > commits.length) throw new Error(`${branch} is ${total} commits ahead of upstream; rebase it`)
