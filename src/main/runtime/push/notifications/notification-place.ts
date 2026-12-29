@@ -1,12 +1,9 @@
-import type { Bot } from '../../../../shared/bot-types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
-import {
-  folderWorkspaceKey,
-  parseWorkspaceKey
-} from '../../../../shared/workspace/identity/workspace-scope'
+import type { Bot } from '#shared/bot-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import { folderWorkspaceKey, parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { listLocalBotGroupsForOwnership } from '../../../bots/groups/bot-group-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { MobileNotificationEvent } from './runtime-mobile-notification-controller'

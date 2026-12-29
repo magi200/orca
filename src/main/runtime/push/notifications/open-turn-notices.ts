@@ -1,4 +1,4 @@
-import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
 
 export type TurnNoticeLinks = {
   /** On a finished turn: the owner notice its agent raised in that turn, still waiting for an answer. */

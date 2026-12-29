@@ -3,7 +3,7 @@ import { Languages } from 'lucide-react'
 import type {
   WebLoginSettingsProblem,
   WebLoginSettingsView
-} from '../../../../../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import { Button } from '../../../ui/button'
 import { SettingsRow, SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { useWebLoginSettings } from './use-web-login-settings'

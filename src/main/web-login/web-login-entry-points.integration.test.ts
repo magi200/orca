@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import type { AddressInfo } from 'node:net'
 import { afterEach, expect, it, vi } from 'vitest'
 import { WebSocket, WebSocketServer } from 'ws'
-import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   WEB_LOGIN_ALERTS_PATH,
   WEB_LOGIN_COMPUTER_SOCKET_PREFIX,
@@ -14,7 +14,7 @@ import {
   WEB_LOGIN_SIGN_OUT_PATH,
   WEB_LOGIN_STATE_PATH,
   WEB_LOGIN_VIEWING_PATH
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import { pair } from '../runtime/mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
 import {
   cleanups,
