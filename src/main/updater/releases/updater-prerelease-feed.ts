@@ -279,10 +279,8 @@ async function resolveNewerReleaseTags(
     if (manifestResults[0]?.readiness === 'unavailable') {
       return { tags: [], state: 'unavailable', unavailableReason: 'manifest' }
     }
-    const lastGoodTag = manifestResults.find(({ readiness }) => readiness === 'ready')?.tag
-    return lastGoodTag
-      ? { tags: [], state: 'not-ready', lastGoodTag }
-      : { tags: [], state: 'not-ready' }
+    // Pinning the installed or an older release here would incorrectly report "up to date".
+    return { tags: [], state: 'not-ready' }
   }
 
   if (primaryIndex > 0) {
