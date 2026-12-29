@@ -42,9 +42,12 @@ export type DurableDraftRow = {
   readonly key: string
   readonly state: () => 'pending' | 'loaded'
   /** Reads the row once per page; later calls wait for every earlier read and write. */
-  load: () => Promise<void>
+  load: (mode?: 'retry') => Promise<void>
   save: (timing: 'immediate' | 'deferred', edited?: boolean) => void
   tryEarlySave: () => void
+  /** Re-read a shared row on reopen only when no local edit is outstanding. */
+  refreshIfIdle: () => boolean
+  persisted: (value: unknown, allowMemoryOnly?: boolean) => boolean
 }
 
 const rows = new Map<string, DraftRow>()
@@ -89,6 +92,8 @@ export function workspaceDraftRowKey(
   )
 }
 
+type DeviceStoreDraftOptions = { shrinkOverCap?: (value: unknown) => unknown }
+
 // An older shell grants no store; there the row lives only as long as the page.
 const MEMORY_BACKEND: DurableDraftRowBackend = {
   read: async () => ({ ok: true, value: null }),
@@ -98,7 +103,7 @@ const MEMORY_BACKEND: DurableDraftRowBackend = {
 /** The device store when the shell grants it, else memory only, as before the store existed. */
 export function pageDraftRowBackend(
   key: string,
-  options: { clearOverCap?: boolean } = {}
+  options: DeviceStoreDraftOptions = {}
 ): DurableDraftRowBackend {
   const store = readPageDeviceStore()
   return store?.available() ? deviceStoreDraftBackend(store, key, options) : MEMORY_BACKEND
@@ -211,11 +216,16 @@ function flushPendingOnHide(): void {
   if (document.visibilityState !== 'hidden') {
     return
   }
-  for (const row of rows.values()) {
-    if (row.timer !== null || row.writeFailed) {
-      // Possibly the last chance before a kill, so a read waiting to be retried is tried now.
-      flush(row, true)
-    }
+  for (const key of rows.keys()) {
+    flushPendingDraftRow(key)
+  }
+}
+
+export function flushPendingDraftRow(key: string): void {
+  const row = rows.get(key)
+  if (row && (row.timer !== null || row.writeFailed)) {
+    // Possibly the last chance before a kill, so a read waiting to be retried is tried now.
+    flush(row, true)
   }
 }
 
@@ -252,14 +262,35 @@ export function durableDraftRow(key: string, owner: DurableDraftRowOwner): Durab
       state: () => row.state,
       // Why join: an editor asks again on every keystroke while a read is stalled. A joining call
       // waits for the queue's tail, so it still settles after writes queued since that read.
-      load: () => {
+      load: (mode) => {
         if (row.loading) {
           return row.chain
         }
-        row.loading = enqueue(row, () => load(row)).finally(() => {
+        row.loading = enqueue(row, () => load(row, mode === 'retry')).finally(() => {
           row.loading = null
         })
         return row.loading
+      },
+      persisted: (value, allowMemoryOnly = false) =>
+        row.state === 'loaded' &&
+        (row.backend !== MEMORY_BACKEND || value === null || allowMemoryOnly) &&
+        !row.writeFailed &&
+        row.latestSnapshot === JSON.stringify(value),
+      refreshIfIdle: () => {
+        if (
+          row.state !== 'loaded' ||
+          row.loading ||
+          row.steps ||
+          row.timer !== null ||
+          row.writeFailed ||
+          row.backend === MEMORY_BACKEND
+        ) {
+          return false
+        }
+        row.state = 'pending'
+        row.backend = null
+        row.retryReadAt = 0
+        return true
       },
       tryEarlySave: () => {
         // An oversized draft can still block a reload without needing another snapshot.

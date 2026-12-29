@@ -21,7 +21,7 @@ import {
 import { LaunchPlaceRestore } from '../../navigation/restore/LaunchPlaceRestore'
 import { LAUNCH_PLACE_KEY, launchPlaceReady } from '../../navigation/restore/launch-place-session'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { PageClientCtx } from '../../transport/connection/client-context.web'
+import { PageClientContext } from '../../transport/connection/page-client-context.web'
 import { publishAppNavigator, useAppNavigator } from '../app-navigation'
 import { publishToPages } from '../computer-pages'
 import { openHomePage } from '../home-page'
@@ -49,7 +49,7 @@ export default function BrowserRootLayout() {
   return (
     <RpcClientProvider>
       <OrcaQueryProvider>
-        <PageClientCtx.Provider value={home.client}>
+        <PageClientContext.Provider value={home.client}>
           <BrowserSafeArea>
             <SideRailProvider>
               <SideSafeArea>
@@ -64,7 +64,7 @@ export default function BrowserRootLayout() {
           <SessionKeeper />
           <ComputerUpdateKeeper />
           <LaunchScreen />
-        </PageClientCtx.Provider>
+        </PageClientContext.Provider>
       </OrcaQueryProvider>
     </RpcClientProvider>
   )

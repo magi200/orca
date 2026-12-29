@@ -6,7 +6,7 @@ import {
   updateDurableDraftField
 } from '../../drafts/durable-draft-fields'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
-import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
+import { bareDraftRowKey } from '../../drafts/draft-row-key'
 import { forgetRestoredSource, hasRestoredSource } from './launcher-restored-source'
 
 /** The files line said of each computer, as worded then: the app's language can change. */
@@ -30,8 +30,8 @@ export async function moveLauncherDraft(
   if (from === to) {
     return { project }
   }
-  const source = durableDraftRowKey('workspaceCreate', '', from)
-  const target = durableDraftRowKey('workspaceCreate', '', to)
+  const source = bareDraftRowKey('workspaceCreate', '', from)
+  const target = bareDraftRowKey('workspaceCreate', '', to)
   const loaded = await Promise.all([
     loadDurableDraftFields(source, from, 'retry'),
     loadDurableDraftFields(target, to, 'retry')

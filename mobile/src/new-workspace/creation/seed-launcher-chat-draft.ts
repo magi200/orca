@@ -1,4 +1,4 @@
-import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
+import { bareDraftRowKey } from '../../drafts/draft-row-key'
 import { hostDraftBackend } from '../../drafts/host-draft-backend'
 import {
   isPageStorageKey,
@@ -39,7 +39,7 @@ export function seedLauncherChatDraft(
         return false
       }
       // Check the device row after the slot: a just-finished import takes precedence there.
-      const row = hostDraftBackend(hostId, durableDraftRowKey('chat', worktreeId, ''))
+      const row = hostDraftBackend(hostId, bareDraftRowKey('chat', worktreeId, ''))
       const stored = await row.read()
       if (!stored.ok || parseSavedDrafts(stored.value).has(tabId)) {
         return false
