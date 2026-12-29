@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { expect, it, vi } from 'vitest'
-import { RELEASE_CHANNELS } from '../../../shared/updater/release-channel'
+import { RELEASE_CHANNELS } from '#shared/updater/release-channel'
 import { UpdaterSetup } from '../lifecycle/updater-setup'
 
 const { asked, autoUpdater, nativeUpdater, serve } = await vi.hoisted(async () => {
@@ -30,7 +30,7 @@ const { asked, autoUpdater, nativeUpdater, serve } = await vi.hoisted(async () =
 })
 
 // The automation gives the constant upstream's value while it runs upstream's own tests.
-vi.mock('../../../shared/updater/app-release-repo', () => ({ APP_RELEASE_REPO: 'magi200/orca' }))
+vi.mock('#shared/updater/app-release-repo', () => ({ APP_RELEASE_REPO: 'magi200/orca' }))
 vi.mock('electron', () => ({
   app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.0.0' }),
   autoUpdater: nativeUpdater,
