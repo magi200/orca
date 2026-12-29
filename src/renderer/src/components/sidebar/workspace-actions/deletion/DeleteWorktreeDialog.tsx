@@ -402,9 +402,9 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
             />
           ) : null}
 
-        {otherAppWarning && !isMainWorktree ? (
-          <DialogWarning>{otherAppWarning}</DialogWarning>
-        ) : null}
+          {otherAppWarning && !isMainWorktree ? (
+            <DialogWarning>{otherAppWarning}</DialogWarning>
+          ) : null}
           <DeleteWorktreeWarnings
             task={taskWarning}
             localFiles={atRiskLocalFilesByIdentity}
