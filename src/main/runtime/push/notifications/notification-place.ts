@@ -6,7 +6,7 @@ import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { folderWorkspaceKey, parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { listLocalBotGroupsForOwnership } from '../../../bots/groups/bot-group-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'
-import type { MobileNotificationEvent } from '#shared/notifications/mobile-notification-events'
+import type { MobileNotificationEvent } from './runtime-mobile-notification-controller'
 
 type NamedHome = Pick<Bot, 'name' | 'folderWorkspaceId'>
 
