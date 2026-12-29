@@ -1,3 +1,5 @@
+import { shouldWaitForQuiet } from '../../update-quiet/activity'
+import { hasAutomaticInstallBlockingWork } from './automatic-install-blocking-work'
 import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -20,11 +22,13 @@ import type { AvailableUpdate } from './available-update'
 import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
-import type { UpdaterSettings } from './updater-settings'
+import { automaticInstallEnabled, type UpdaterSettings } from './updater-settings'
 import { AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
 
 /** Offers a found update, downloads it, and passes a finished download on to be installed. */
 export class UpdateDownloads {
+  private quietTimer?: ReturnType<typeof setTimeout>
+
   constructor(
     private readonly updater: {
       settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
@@ -109,11 +113,37 @@ export class UpdateDownloads {
     if (handoff.isRequested) {
       return
     }
-    const automatic = settings.isAutomaticDownloadAndInstallEnabled()
-    status.send(automatic ? { ...download, installing: true } : download, { force: true })
-    if (automatic) {
-      installs.request('automatic')
+    clearTimeout(this.quietTimer)
+
+    if (automaticInstallEnabled(settings) === false) {
+      status.send(download, { force: true })
+      return
     }
+    status.send({ ...download, automaticInstallHeld: true }, { force: true })
+    const retry = () => {
+      const current = status.current
+      const automatic = automaticInstallEnabled(settings)
+      if (
+        current.state !== 'downloaded' ||
+        current.version !== download.version ||
+        !available.isAutomaticDownload(current.version) ||
+        automatic === false
+      ) {
+        return
+      }
+      // A last-minute veto restores the downloaded status, so keep watching until handoff.
+      this.quietTimer = setTimeout(retry, 60_000)
+      this.quietTimer.unref()
+      if (
+        automatic === true &&
+        !handoff.isAdmitted &&
+        !current.installing &&
+        !shouldWaitForQuiet(hasAutomaticInstallBlockingWork)
+      ) {
+        installs.request('automatic')
+      }
+    }
+    retry()
   }
 
   downloadOfferAutomatically(): void {

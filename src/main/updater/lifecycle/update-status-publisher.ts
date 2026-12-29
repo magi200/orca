@@ -1,3 +1,4 @@
+import { publishRestart } from '../../update-notice/restart'
 import type { BrowserWindow } from 'electron'
 import { statusesEqual } from '../releases/updater-fallback'
 import { isWindowsSignatureCheckUnavailableFailure } from '#shared/updater/updater-windows-signature-check'
@@ -12,7 +13,7 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
 import type { UpdaterSettings } from './updater-settings'
 
-/** The update status OrcaVIP shows, and what every change to it settles. */
+/** The update status Orca shows, and what every change to it settles. */
 export class UpdateStatusPublisher {
   private mainWindowSource: () => BrowserWindow | null = () => null
   private status: UpdateStatus = { state: 'idle' }
@@ -66,6 +67,7 @@ export class UpdateStatusPublisher {
     nudges.settleOutcome(status.state, check.publishingWindowLastGood !== null)
 
     const decoratedStatus = this.decorate(status)
+    publishRestart(decoratedStatus.state === 'downloaded' && decoratedStatus.installing === true)
 
     if (status.state !== 'checking') {
       check.attempts.finish()

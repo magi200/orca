@@ -69,17 +69,17 @@ export function buildWindowsAgentHookPostCommand(
     })
   const invoke = (authArg: string): string =>
     [
-      `  ${stdinPrefix}"${env('SystemRoot')}\\System32\\curl.exe" -sS -X POST "http://127.0.0.1:${env('ORCAVIP_AGENT_HOOK_PORT')}/hook/${source}" ^`,
+      `  ${stdinPrefix}"${env('SystemRoot')}\\System32\\curl.exe" -sS -X POST "http://127.0.0.1:${env('ORCA_AGENT_HOOK_PORT')}/hook/${source}" ^`,
       '    --connect-timeout 0.5 --max-time 1.5 ^',
       '    --noproxy "127.0.0.1" ^',
       '    -H "Content-Type: application/x-www-form-urlencoded" ^',
       `    ${authArg} ^`,
-      `    --data-urlencode "paneKey=${env('ORCAVIP_PANE_KEY')}" ^`,
+      `    --data-urlencode "paneKey=${env('ORCA_PANE_KEY')}" ^`,
       `    --data-urlencode "tabId=${env('ORCA_TAB_ID')}" ^`,
       `    --data-urlencode "launchToken=${env('ORCA_AGENT_LAUNCH_TOKEN')}" ^`,
       `    --data-urlencode "worktreeId=${env('ORCA_WORKTREE_ID')}" ^`,
-      `    --data-urlencode "env=${env('ORCAVIP_AGENT_HOOK_ENV')}" ^`,
-      `    --data-urlencode "version=${env('ORCAVIP_AGENT_HOOK_VERSION')}" ^`,
+      `    --data-urlencode "env=${env('ORCA_AGENT_HOOK_ENV')}" ^`,
+      `    --data-urlencode "version=${env('ORCA_AGENT_HOOK_VERSION')}" ^`,
       ...curlExtraFormLines,
       '    --data-urlencode "payload@-" >nul 2>nul'
     ].join('\r\n')
@@ -94,11 +94,11 @@ export function buildWindowsAgentHookPostCommand(
     ...buildWindowsHookCoordinateGuardLines(),
     ...(options.fallbackBeforeCurl ?? []),
     'set "ORCA_HOOK_CURL_CFG="',
-    `if defined ORCAVIP_AGENT_HOOK_CURL_CONFIG if exist "${env('ORCAVIP_AGENT_HOOK_CURL_CONFIG')}" set "ORCA_HOOK_CURL_CFG=${env('ORCAVIP_AGENT_HOOK_CURL_CONFIG')}"`,
+    `if defined ORCA_AGENT_HOOK_CURL_CONFIG if exist "${env('ORCA_AGENT_HOOK_CURL_CONFIG')}" set "ORCA_HOOK_CURL_CFG=${env('ORCA_AGENT_HOOK_CURL_CONFIG')}"`,
     'if defined ORCA_HOOK_CURL_CFG (',
     invoke(`-K "${env('ORCA_HOOK_CURL_CFG')}"`),
     ') else (',
-    invoke(`-H "X-Orca-Agent-Hook-Token: ${env('ORCAVIP_AGENT_HOOK_TOKEN')}"`),
+    invoke(`-H "X-Orca-Agent-Hook-Token: ${env('ORCA_AGENT_HOOK_TOKEN')}"`),
     ')',
     ...(options.fallbackAfterCurl ?? [])
   ].join('\r\n')

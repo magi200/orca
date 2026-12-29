@@ -240,7 +240,7 @@ it('lets saved state follow the branch, hides the old folder and frees the proje
   )
   const { workspaceSession, worktreeMeta: meta, repos } = saved()
   expect(workspaceSession.tabsByWorktree[newId]).toMatchObject([{ startupCwd: `${TARGET}\\src` }])
-  // Not in the journal's list: only OrcaVIP knew of the worktree inside.
+  // Not in the journal's list: only Orca knew of the worktree inside.
   expect(Object.keys(meta).toSorted()).toEqual([newId, innerId].toSorted())
   expect(workspaceSession.openFilesByWorktree?.[innerId]?.[0]?.filePath).toBe(
     `${OLD_SHARE}\\inner\\a.ts`
@@ -472,7 +472,7 @@ it('changes nothing saved for a move that was taken back but left a folder', asy
 it('opens no terminal in the old or the new folder until saved state follows', () => {
   loadWslMoveFence(userDataPath)
   writeDistroWorktreeMove(userDataPath, move)
-  const inFolders = ['/home/dev/feat/src', 'c:\\OrcaVIP\\app\\feat', 'C:/orca/app/feat/src']
+  const inFolders = ['/home/dev/feat/src', 'c:\\Orca\\app\\feat', 'C:/orca/app/feat/src']
   expect(inFolders.map(isWslMoveCwdFenced)).toEqual([true, true, true])
   expect(['C:\\orca\\app', 'C:\\orca\\app\\feat2'].map(isWslMoveCwdFenced)).toEqual([false, false])
   writeDistroWorktreeMove(userDataPath, { ...move, phase: 'profile-rewritten' })

@@ -45,7 +45,7 @@ export function RuntimeEnvironmentSwitchDialog({
               <p>
                 {t(
                   'auto.components.settings.RuntimeEnvironmentsPane.b2290ed203',
-                  'OrcaVIP will focus this host and load its projects. Existing terminals and browser tabs on other hosts stay alive.'
+                  'Orca will focus this host and load its projects. Existing terminals and browser tabs on other hosts stay alive.'
                 )}
               </p>
               {pendingSwitchValue ? (
@@ -111,7 +111,7 @@ export function RuntimeEnvironmentRemoveDialog({
                     )
                   : t(
                       'auto.components.settings.RuntimeEnvironmentsPane.ed3e3f069d',
-                      'This removes the saved server from OrcaVIP. It does not change the default host for new projects.'
+                      'This removes the saved server from Orca. It does not change the default host for new projects.'
                     )}
               </p>
               {pendingRemove ? (

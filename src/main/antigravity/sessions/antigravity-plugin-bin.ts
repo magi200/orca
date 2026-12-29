@@ -28,7 +28,7 @@ function targetIsOutsideSlot(slotReal: string, targetReal: string, plat: NodeJS.
   return rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || isAbsolute(rel)
 }
 
-/** True when any shared `plugin_bin` folder (host canonical, OrcaVIP-owned homes, or OrcaVIP fallback)
+/** True when any shared `plugin_bin` folder (host canonical, Orca-owned homes, or Orca fallback)
  *  resolves to or inside `slotPluginBin`. Fails closed on unexpected realpath errors so cleanup
  *  still strips secrets and never deletes an unreadable alias. */
 export async function isCanonicalPluginBinAliasedInSlot(
@@ -79,7 +79,7 @@ export async function isCanonicalPluginBinAliasedInSlot(
   }
 }
 
-/** Shares canonical `plugin_bin` (or an OrcaVIP-owned fallback outside `agy-sessions` when canonical
+/** Shares canonical `plugin_bin` (or an Orca-owned fallback outside `agy-sessions` when canonical
  *  is absent) without creating a missing canonical home; swaps legacy slot copies atomically. */
 export async function linkAntigravitySlotPluginBin(input: {
   slotDir: string

@@ -47,7 +47,7 @@ export function BundledSkillInstallStatus(props: {
             )
           : t(
               'auto.components.settings.BundledSkillInstallStatus.updateServer',
-              'Update OrcaVIP on the server to install its skills.'
+              'Update Orca on the server to install its skills.'
             )}
       </p>
     )

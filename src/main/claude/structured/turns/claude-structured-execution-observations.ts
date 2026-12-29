@@ -75,7 +75,7 @@ function observeClaudeModelFallback(
   ) {
     return false
   }
-  // The input OrcaVIP sends, which may be an alias of the resolved id Claude names.
+  // The input Orca sends, which may be an alias of the resolved id Claude names.
   const replaced = session.appliedInputOptions.get('model') ?? swap.replaced
   session.modelFallback = { model: swap.model, replaced }
   return true

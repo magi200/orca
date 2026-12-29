@@ -186,7 +186,7 @@ const runPass = (store: IndexStore, roots: ReturnType<typeof isolatedScanRoots>,
     listings: new SessionSearchDirectoryListings()
   })
 
-describe('OrcaVIP journal incremental search indexing', () => {
+describe('Orca journal incremental search indexing', () => {
   let root = ''
 
   beforeEach(async () => {

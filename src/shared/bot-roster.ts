@@ -142,7 +142,7 @@ export function botRosterFields(
   }
 }
 
-/** Where a bot's connectors are linked, by the names OrcaVIP keeps for them. */
+/** Where a bot's connectors are linked, by the names Orca keeps for them. */
 export function botLinkedPlaces(
   bot: Pick<
     Bot,
@@ -231,8 +231,8 @@ export const botRosterCommands = ({ questions }: Pick<BotWorkChoiceTexts, 'quest
     'A bot on another computer: put its `--on <server>` before `--to`, as its "On:" line shows.'
   ].join('\n')
 
-/** A computer paired to this OrcaVIP and connected now, as a server's `bot list` names it: what
- *  `--on-client` takes (its installation id), and its bots its owner always lets this OrcaVIP's agents
+/** A computer paired to this Orca and connected now, as a server's `bot list` names it: what
+ *  `--on-client` takes (its installation id), and its bots its owner always lets this Orca's agents
  *  ask; `moreBots` when it allows more than it named. Its other bots stay private to it. */
 export type BotRosterClient = {
   name: string
@@ -242,7 +242,7 @@ export type BotRosterClient = {
 }
 
 /** A connected paired computer's lines in a server's `bot list`: how to ask the bots it lets this
- *  OrcaVIP ask, and how its owner makes another one askable. Its name and its bots' names are its own
+ *  Orca ask, and how its owner makes another one askable. Its name and its bots' names are its own
  *  words, quoted as data. */
 export function formatPairedClient(client: BotRosterClient): string {
   const on = `--on-client ${quotePosixShellUnlessPlainNoAt(client.onClient)}`

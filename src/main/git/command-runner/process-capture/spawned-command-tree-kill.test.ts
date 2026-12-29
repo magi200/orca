@@ -125,7 +125,7 @@ it('does not raw-kill a reused pid when the root was proven gone at worker loss'
   rawKill.mockRestore()
 })
 
-// A root pid reused by OrcaVIP's own Chromium must be refused: no main-thread rerun and no raw fallback kill.
+// A root pid reused by Orca's own Chromium must be refused: no main-thread rerun and no raw fallback kill.
 it('refuses the post-loss rerun and raw root kill when the root pid is own Chromium', async () => {
   const realRoot = await startRoot()
   let workerAlive = true

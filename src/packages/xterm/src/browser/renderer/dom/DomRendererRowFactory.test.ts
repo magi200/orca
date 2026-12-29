@@ -511,7 +511,7 @@ describe('DomRendererRowFactory', () => {
   function extractHtml(spans: HTMLSpanElement[]): string {
     const element = dom.window.document.createElement('div');
     element.replaceChildren(...spans);
-    return element.innerHTML.replace(/ ?color: ?#/g, 'color:#'); // OrcaVIP: happy-dom adds spaces
+    return element.innerHTML.replace(/ ?color: ?#/g, 'color:#'); // Orca: happy-dom adds spaces
   }
 
   function createEmptyLineData(cols: number): IBufferLine {

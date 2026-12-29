@@ -81,7 +81,7 @@ type ClaudeHookServiceOptions = {
 
 type ClaudeHookInstallOptions = {
   claudeVersion?: string
-  /** Leaves out OrcaVIP's PermissionRequest hook, which disables a variable this host uses. */
+  /** Leaves out Orca's PermissionRequest hook, which disables a variable this host uses. */
   skipsPermissionGuard?: boolean
   spoolClaudeToolEvents?: boolean
   shouldContinue?: () => boolean
@@ -142,7 +142,7 @@ export class ClaudeHookService {
     return hooksJsonErrorStatus(
       this.options.agent,
       configPath,
-      `${configPath} kept changing while OrcaVIP updated it`
+      `${configPath} kept changing while Orca updated it`
     )
   }
 
@@ -268,7 +268,7 @@ export class ClaudeHookService {
     // Remote hook installation targets POSIX hosts regardless of the client platform.
     const remoteConfigPath = getRemoteConfigPath(remoteHome, this.options.settings)
     const remoteScriptFileName = getPosixManagedScriptFileName(this.options.settings)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
     try {
       const posixOnly = await isPosixOnlyRemoteHook(this.options.agent, sftp, remoteConfigPath)
       for (let attempt = 0; attempt < MAX_SETTINGS_WRITE_ATTEMPTS; attempt++) {

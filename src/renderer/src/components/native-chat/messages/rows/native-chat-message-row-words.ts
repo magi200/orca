@@ -10,7 +10,7 @@ import { nativeChatStoppedBeforeStartLabel } from './native-chat-stopped-before-
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
 
-/** A row's blocks as it draws them, with OrcaVIP's stopped-send line in the reader's words. */
+/** A row's blocks as it draws them, with Orca's stopped-send line in the reader's words. */
 export function nativeChatMessageRowBlocks(
   message: NativeChatMessage,
   t?: Translate

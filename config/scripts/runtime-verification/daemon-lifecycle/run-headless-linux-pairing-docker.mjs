@@ -103,8 +103,8 @@ async function validateAuthenticatedPairing() {
     image: images[0],
     launch: 'direct',
     mode: 'json',
-    address: 'ws://orca-pairing-server:6868/runtime?route=runtime',
-    port: '6868',
+    address: 'ws://orca-pairing-server:6768/runtime?route=runtime',
+    port: '6768',
     networkAlias: 'orca-pairing-server'
   })
   const payload = readyJson(server.stdout)

@@ -10,6 +10,6 @@ it('never splits an astral character at a page or truncation boundary', () => {
     total: 16_002
   })
   expect(capToolOutput('ab\u{1f600}z', 'Read a smaller page.', 3)).toBe(
-    'ab\n[OrcaVIP: truncated at 2 of 5 characters. Read a smaller page.]'
+    'ab\n[Orca: truncated at 2 of 5 characters. Read a smaller page.]'
   )
 })

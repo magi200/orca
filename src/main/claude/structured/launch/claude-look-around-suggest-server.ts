@@ -4,7 +4,7 @@ import { LOOK_AROUND_SUGGEST_SERVER } from '../../../bots/bot-look-around-policy
 import type { SuggestInput, SuggestOutcome } from '../../../bots/look-around/bot-look-around-state'
 import { loadClaudeAgentSdk } from '../../claude-agent-sdk-loader'
 
-/** Runs in OrcaVIP over the session's own pipe, so a Bash sandbox that blocks OrcaVIP's socket can stay on. */
+/** Runs in Orca over the session's own pipe, so a Bash sandbox that blocks Orca's socket can stay on. */
 export async function claudeLookAroundSuggestServer(
   suggest: (input: SuggestInput) => SuggestOutcome
 ): Promise<Record<string, McpSdkServerConfigWithInstance>> {

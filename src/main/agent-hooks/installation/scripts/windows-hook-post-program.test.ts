@@ -126,7 +126,7 @@ describe('Windows hook post program placement', () => {
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
     vi.stubEnv('XDG_CONFIG_HOME', join(testHome, '.config'))
     vi.stubEnv('APPDATA', join(testHome, 'AppData', 'Roaming'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
   })
 
@@ -159,7 +159,7 @@ describe('Windows hook post program placement', () => {
       JSON.stringify({
         hooks: {
           Stop: [
-            { hooks: [{ type: 'command', command: '/bin/sh "/old/orcavip-hooks/codex-hook.sh"' }] }
+            { hooks: [{ type: 'command', command: '/bin/sh "/old/agent-hooks/codex-hook.sh"' }] }
           ]
         }
       })

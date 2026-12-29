@@ -137,7 +137,7 @@ export function AiVaultSessionListBar<Value extends string>({
                   </span>
                   {kind === 'subagents' ? (
                     <span className="pr-6 text-2xs text-muted-foreground">
-                      {t('aiVault.includesOrcaWorkers', 'Includes OrcaVIP workers')}
+                      {t('aiVault.includesOrcaWorkers', 'Includes Orca workers')}
                     </span>
                   ) : null}
                 </span>

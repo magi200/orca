@@ -58,7 +58,7 @@ async function getEnforceableExpectUrl(
   if (!capabilities?.includes(requiredCapability)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP runtime cannot check --expect-url yet. Update OrcaVIP on it or drop the flag.'
+      'This Orca runtime cannot check --expect-url yet. Update Orca on it or drop the flag.'
     )
   }
   return expectUrl

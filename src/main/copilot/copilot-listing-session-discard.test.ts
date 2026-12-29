@@ -93,7 +93,7 @@ describe('discardCopilotListingSession', () => {
     const session = writeCopilotSession(
       accountHomePath,
       listingId,
-      `id: ${listingId}\ncwd: '\\\\?\\C:\\Users\\Alice\\AppData\\Local\\OrcaVIP\\run-1'\n`
+      `id: ${listingId}\ncwd: '\\\\?\\C:\\Users\\Alice\\AppData\\Local\\Orca\\run-1'\n`
     )
 
     await discardCopilotListingSession({
@@ -113,7 +113,7 @@ describe('discardCopilotListingSession', () => {
     const foldedCwd = join(
       foldedRoot,
       'Application Support',
-      'orcavip',
+      'orca',
       'acp-listing-sessions',
       'copilot',
       'run-1234567890-abcdef'

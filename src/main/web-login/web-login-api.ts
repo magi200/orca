@@ -1,4 +1,5 @@
 // The sign-in's web addresses. Before a sign-in only the public page files and `state` answer.
+import { noteClientInput } from '../update-quiet/activity'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http'
 import {
@@ -18,6 +19,7 @@ import {
   type WebPushTestResult
 } from '#shared/web-login/web-login-contract'
 import type { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
+import { watchRestart } from '../update-notice/restart'
 import { KNOWN_BROWSER_COOKIE, readCookie, SESSION_COOKIE, setCookies } from './web-login-cookies'
 import { PasswordCheckBusyError, verifyPassword } from './web-login-password'
 import { WEB_PUSH_SERVICE_WORKER } from './push/web-push-service-worker'
@@ -71,12 +73,29 @@ export class WebLoginApi {
       response.writeHead(405).end()
       return
     }
+    if (
+      path === '/mobile-web' &&
+      request.headers['x-orca-input'] === '1' &&
+      this.options.sessionOf(request)
+    ) {
+      noteClientInput()
+      response.writeHead(204).end()
+      return
+    }
     if (path === '/') {
       response.writeHead(302, { Location: '/mobile-web' }).end()
       return
     }
     if (path === WEB_LOGIN_STATE_PATH) {
       await this.state(request, response)
+      return
+    }
+    if (path === '/web-login/restart' && request.method === 'GET') {
+      if (!this.options.sessionOf(request)) {
+        response.writeHead(401).end()
+        return
+      }
+      watchRestart(response)
       return
     }
     if (path === WEB_LOGIN_SERVICE_WORKER_PATH) {

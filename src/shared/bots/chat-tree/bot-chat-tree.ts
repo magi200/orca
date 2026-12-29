@@ -50,7 +50,7 @@ export type BotChatTreeWorker = {
   whose?: BotChatWhose
 }
 
-/** A teammate the bot is shared with, by OrcaVIP account, as their share names them (name, else email). */
+/** A teammate the bot is shared with, by Orca account, as their share names them (name, else email). */
 export type BotChatPerson = { accountId: string; name: string }
 
 /** Whose work a chat or worker is: one teammate's, else the owner's (whose workspace runs it). */

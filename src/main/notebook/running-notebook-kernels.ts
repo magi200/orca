@@ -33,7 +33,7 @@ export async function shutdownNotebookKernelsUnder(rootPath: string): Promise<vo
   await Promise.all(doomed.map((kernel) => kernel.exited))
 }
 
-/** Stops every running kernel on backend shutdown so no kernel can outlive OrcaVIP. */
+/** Stops every running kernel on backend shutdown so no kernel can outlive Orca. */
 export async function shutdownAllRunningNotebookKernels(): Promise<void> {
   if (running.size === 0) {
     return

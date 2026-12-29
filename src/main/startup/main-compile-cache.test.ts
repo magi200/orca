@@ -47,13 +47,13 @@ afterEach(() => {
 })
 
 describe('pruneStaleMacMainCompileCaches', () => {
-  it('prunes only expired versions, preserves concurrent active versions, and never deletes outside OrcaVIP cache root', async () => {
+  it('prunes only expired versions, preserves concurrent active versions, and never deletes outside Orca cache root', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-mac-compile-cache-'))
     tempDirs.push(root)
     const homeDir = join(root, 'home')
     const cacheRoot = resolveMacMainCompileCacheRoot(homeDir)
     const outsideDir = join(root, 'outside-keep')
-    const siblingAppDir = join(homeDir, 'Library', 'Caches', 'io.github.magi200.orcavip', 'ShipIt')
+    const siblingAppDir = join(homeDir, 'Library', 'Caches', 'com.stablyai.orca', 'ShipIt')
     mkdirSync(join(cacheRoot, '1.4.287'), { recursive: true })
     mkdirSync(join(cacheRoot, '1.4.288'), { recursive: true })
     mkdirSync(join(cacheRoot, '1.4.289'), { recursive: true })
@@ -99,10 +99,10 @@ describe('pruneStaleMacMainCompileCaches', () => {
     })
     expect(existsSync(join(cacheRoot, '1.4.288', 'cafebabe'))).toBe(true)
 
-    // Refuses to follow a symlinked cache root pointing outside OrcaVIP's cache folder.
+    // Refuses to follow a symlinked cache root pointing outside Orca's cache folder.
     if (process.platform !== 'win32') {
       const symlinkHome = join(root, 'symlink-home')
-      const symlinkAppDir = join(symlinkHome, 'Library', 'Caches', 'io.github.magi200.orcavip')
+      const symlinkAppDir = join(symlinkHome, 'Library', 'Caches', 'com.stablyai.orca')
       mkdirSync(symlinkAppDir, { recursive: true })
       symlinkSync(outsideDir, join(symlinkAppDir, MAIN_COMPILE_CACHE_DIRNAME))
       await pruneStaleMacMainCompileCaches({

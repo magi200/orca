@@ -183,7 +183,7 @@ export function createHookServerParts(
     aliases.clear()
     aliases.setPersistenceListener(null)
     owner.unload()
-    // Leave the endpoint: stale files fail open, and unlinking can race another OrcaVIP instance.
+    // Leave the endpoint: stale files fail open, and unlinking can race another Orca instance.
     clearAllListenerCaches(rows.state)
     if (!options?.keepStatus) {
       forgetCanonicalStatus()

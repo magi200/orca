@@ -7,7 +7,7 @@ import type { OrchestrationAccessRuleInput } from './orchestration-method-access
 import type { RpcContext } from '../../../core'
 
 /** A person, proven by the transport: the desktop app's own IPC, a phone's pairing, or a paired
- *  window that says so; never the orca CLI, an agent session, or a paired OrcaVIP's forwarded call. */
+ *  window that says so; never the orca CLI, an agent session, or a paired Orca's forwarded call. */
 export function isPersonCaller(
   ctx: Pick<RpcContext, 'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'>
 ): boolean {
@@ -29,7 +29,7 @@ export type WorkerApprovalAccess = { answeredBy: 'person' | 'coordinator'; reaso
  *  the paired computer coordinating this Run); allow for this session always requires a person;
  *  deny allows an agent or a person. A person is proven by the transport: the desktop app's own
  *  IPC, a phone's pairing, or a paired window that says so; the orca CLI never does, so an older
- *  CLI fails closed. An agent session and a paired OrcaVIP's forwarded call are agents. */
+ *  CLI fails closed. An agent session and a paired Orca's forwarded call are agents. */
 export function workerApprovalAccess({
   params,
   ctx
@@ -38,7 +38,7 @@ export function workerApprovalAccess({
   if (params.decision === 'allowForSession' && !person) {
     throw new OrchestrationError(
       'approval_requires_person',
-      `Only a person can allow ${params.prompt} for this session, from OrcaVIP or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`,
+      `Only a person can allow ${params.prompt} for this session, from Orca or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`,
       { effectsApplied: false }
     )
   }
@@ -52,7 +52,7 @@ export function workerApprovalAccess({
   if (params.decision === 'allow' && !person && !(reason && coordinatorAllowed)) {
     throw new OrchestrationError(
       'approval_requires_person',
-      `Only a person can allow ${params.prompt}, from OrcaVIP or the worker itself. You can deny it with a reason, or leave it for the person.`,
+      `Only a person can allow ${params.prompt}, from Orca or the worker itself. You can deny it with a reason, or leave it for the person.`,
       { effectsApplied: false }
     )
   }

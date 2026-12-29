@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, expect, it, vi } from 'vitest'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
+import { noteClientInput, observeUpdateWork } from '../../update-quiet/activity'
 import { UpdaterSetup } from './updater-setup'
 
 const { autoUpdater, nativeUpdater, getWindowsAdministratorStatus } = await vi.hoisted(async () => {
@@ -35,7 +36,12 @@ vi.mock('../releases/updater-prerelease-feed', async (original) => ({
   ...(await original<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
 }))
+vi.mock(import('../../update-quiet/activity'), async (original) => {
+  const activity = await original()
+  return { ...activity, ...activity.createQuietActivity() }
+})
 vi.mock('./automatic-install-blocking-work', () => ({
+  assessAutomaticInstallChats: async () => () => true,
   hasAutomaticInstallBlockingWork: () => false
 }))
 vi.mock('../../windows/windows-administrator-status', () => ({ getWindowsAdministratorStatus }))
@@ -57,8 +63,11 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('waits for the answer about administrator rights before it starts the installer', async () => {
+it('waits for quiet, checks again after elevation and honors a manual restart while busy', async () => {
   vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 0, 1, 23, 59))
+  let working = true
+  observeUpdateWork(() => working)
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   autoUpdater.checkForUpdates.mockImplementation(async () => {
     autoUpdater.emit('checking-for-update')
@@ -75,9 +84,29 @@ it('waits for the answer about administrator rights before it starts the install
   await vi.advanceTimersByTimeAsync(0)
   autoUpdater.emit('update-downloaded', { version: '1.1.0', files: [] })
   await vi.advanceTimersByTimeAsync(1000)
+  expect(updater.getUpdateStatus()).toMatchObject({
+    state: 'downloaded',
+    automaticInstallHeld: true
+  })
+  vi.setSystemTime(new Date(2026, 0, 2, 0))
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(getWindowsAdministratorStatus).not.toHaveBeenCalled()
+  vi.setSystemTime(new Date(2026, 0, 2, 3))
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(getWindowsAdministratorStatus).not.toHaveBeenCalled()
+  working = false
+  await vi.advanceTimersByTimeAsync(61_000)
   expect(getWindowsAdministratorStatus).toHaveBeenCalled()
   expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
+  noteClientInput()
   answer.resolve(null)
-  await vi.advanceTimersByTimeAsync(0)
+  await vi.advanceTimersByTimeAsync(61_000)
+  expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
+  expect(updater.getUpdateStatus()).toMatchObject({
+    state: 'downloaded',
+    automaticInstallHeld: true
+  })
+  expect(updater.quitAndInstall('manual').accepted).toBe(true)
+  await vi.advanceTimersByTimeAsync(1000)
   expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
 })

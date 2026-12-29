@@ -29,7 +29,7 @@ export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'The packaged OrcaVIP launcher did not provide a valid resume command. No question was created.'
+    'The packaged Orca launcher did not provide a valid resume command. No question was created.'
   )
 }
 
@@ -50,12 +50,9 @@ export function isDevCliInvocation(): boolean {
 }
 
 // Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// OrcaVIP terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
+// Orca terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
-  if (process.env.ORCAVIP_CLI_NAME === 'orcavip') {
-    return 'orcavip'
-  }
   if (process.platform !== 'linux') {
     return 'orca'
   }

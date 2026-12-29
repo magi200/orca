@@ -5,7 +5,7 @@ import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import { connectorAskerInitials } from '#shared/connectors/connector-message-asker-view'
 import type { SettingsSidebarPage } from './SettingsSidebarPageNav'
 
-/** The pinned OrcaVIP Account row: who is signed in on this computer, or the way to sign in. */
+/** The pinned Orca Account row: who is signed in on this computer, or the way to sign in. */
 export function SettingsSidebarAccountRow({
   page,
   activeSectionId,
@@ -41,7 +41,7 @@ export function SettingsSidebarAccountRow({
       : authStatus?.state === 'reconnect-required'
         ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
         : authStatus?.state === 'local'
-          ? t('auto.components.settings.orcaAccount.signIn', 'Sign in to OrcaVIP')
+          ? t('auto.components.settings.orcaAccount.signIn', 'Sign in to Orca')
           : null)
   const Icon = page.icon
   const preload = (): void => onPreloadSection?.(sectionId)

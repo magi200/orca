@@ -17,10 +17,10 @@ import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 
 export type NativeChatComposerDraftImage = {
   id: string
-  /** Empty for an image OrcaVIP could not keep. */
+  /** Empty for an image Orca could not keep. */
   path: string
   connectionId?: string
-  /** Set on an image OrcaVIP could not keep: the file name the user must attach again. */
+  /** Set on an image Orca could not keep: the file name the user must attach again. */
   unavailableName?: string
 }
 

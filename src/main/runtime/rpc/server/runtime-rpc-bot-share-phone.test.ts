@@ -1,5 +1,5 @@
 // A teammate's computer asks the shared agent's host for its phone's key through the real dispatcher:
-// the share allowlist admits it, the phone's key is a child of that computer's row, and OrcaVIP Cloud holds
+// the share allowlist admits it, the phone's key is a child of that computer's row, and Orca Cloud holds
 // the phone's credential before the answer. A phone's own key can't ask, and ending it leaves the cloud.
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -154,7 +154,7 @@ function phoneAsk() {
 }
 
 describe('a teammate’s phone key', () => {
-  it('is refused to a phone’s own key, and leaves no row when OrcaVIP Cloud took no credential', async () => {
+  it('is refused to a phone’s own key, and leaves no row when Orca Cloud took no credential', async () => {
     const computer = await teammateComputer()
     const first = await provision(computer, phoneAsk().params)
     const phone = server.getBotShareDevices()!.get(first.deviceId)!
@@ -188,7 +188,7 @@ describe('a phone the share is gone for', () => {
 })
 
 describe('the phone credential outbox', () => {
-  it('keeps a removal OrcaVIP Cloud refused, and one whose write failed, until a later drain takes it', async () => {
+  it('keeps a removal Orca Cloud refused, and one whose write failed, until a later drain takes it', async () => {
     let answers = false
     const deletes: string[] = []
     const cloud = {
@@ -216,7 +216,7 @@ describe('the phone credential outbox', () => {
     await outbox.remove(phoneB)
     outbox.stop()
 
-    // Read back after a restart, and drained once OrcaVIP Cloud takes them.
+    // Read back after a restart, and drained once Orca Cloud takes them.
     const restarted = new BotSharePhoneCredentialOutbox(userDataPath, () => cloud)
     answers = true
     await restarted.drain()

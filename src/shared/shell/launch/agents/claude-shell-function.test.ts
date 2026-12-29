@@ -214,8 +214,8 @@ describe('getPosixClaudeShellFunction', () => {
   )
 })
 
-describe('OrcaVIP hooks in the default Claude home', () => {
-  const orcaHook = { type: 'command', command: '/h/.orcavip/orcavip-hooks/claude-hook.sh' }
+describe('Orca hooks in the default Claude home', () => {
+  const orcaHook = { type: 'command', command: '/h/.orca/agent-hooks/claude-hook.sh' }
 
   it.skipIf(process.platform === 'win32').each([
     { shell: 'bash', path: bashPath, fn: getPosixClaudeShellFunction() },

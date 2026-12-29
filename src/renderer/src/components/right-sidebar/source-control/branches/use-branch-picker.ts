@@ -63,7 +63,7 @@ function useRemoteBranchSearch(
                 err,
                 translate(
                   'sourceControl.branchPicker.discoveryFailed',
-                  "OrcaVIP couldn't find remote branches. You can still switch local branches or create a branch."
+                  "Orca couldn't find remote branches. You can still switch local branches or create a branch."
                 )
               )
             })
@@ -133,7 +133,7 @@ export function useBranchPicker(options: BranchPickerOptions) {
               err,
               translate(
                 'sourceControl.branchPicker.listFailed',
-                "OrcaVIP couldn't list local branches. Try reopening the picker."
+                "Orca couldn't list local branches. Try reopening the picker."
               )
             )
           )
@@ -206,7 +206,7 @@ export function useBranchPicker(options: BranchPickerOptions) {
                 ? failure.message
                 : translate(
                     'sourceControl.branchPicker.switchFailed',
-                    "OrcaVIP couldn't switch branches. Try again."
+                    "Orca couldn't switch branches. Try again."
                   ),
             // Matches the landed warning so the reason and its recovery stay readable.
             duration: 15000,

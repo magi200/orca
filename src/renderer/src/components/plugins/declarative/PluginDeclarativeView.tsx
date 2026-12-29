@@ -63,7 +63,7 @@ const TONE_VARIANT = {
   warning: { solid: 'warning', chip: 'warning-chip', ghost: 'ghost-warning' }
 } as const
 
-/** The shared tone vocabulary on OrcaVIP's button variants: colour only where it marks a role. */
+/** The shared tone vocabulary on Orca's button variants: colour only where it marks a role. */
 function buttonVariant(
   props: PluginDeclarativeProps<'Button' | 'IconButton'>,
   untonedDefault: 'outline' | 'ghost'
@@ -88,7 +88,7 @@ export type PluginDeclarativeViewProps = {
   tree: PluginDeclarativeNode | null
   /** Fires a guest callback; the caller adds the revision the tree came from. */
   onEvent: PluginDeclarativeEmit
-  /** Opens a validated `http(s):`/`mailto:` href outside OrcaVIP, once `gestureId`'s control settled. */
+  /** Opens a validated `http(s):`/`mailto:` href outside Orca, once `gestureId`'s control settled. */
   onOpenLink?: (href: string, gestureId: string, click: PluginLinkClick) => void
   /** Object URL for a plugin-relative image file, or null when it cannot be shown. */
   onLoadImage?: (path: string) => Promise<string | null>
@@ -355,7 +355,7 @@ function PluginDeclarativeNodeView({
   }
 }
 
-/** Renders a validated declarative plugin tree with OrcaVIP's own components. */
+/** Renders a validated declarative plugin tree with Orca's own components. */
 export function PluginDeclarativeView({
   tree,
   onEvent,

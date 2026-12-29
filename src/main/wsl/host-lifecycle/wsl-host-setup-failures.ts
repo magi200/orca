@@ -301,7 +301,7 @@ export async function noteWslHostSetUp(distro: string): Promise<void> {
   await failures?.noteSetUp(distro)
 }
 
-/** OrcaVIP's own move of this distro doesn't get through, though its host may be up. */
+/** Orca's own move of this distro doesn't get through, though its host may be up. */
 export async function noteWslMoveStopped(
   distro: string,
   reason: WslMoveStoppedReason
@@ -309,7 +309,7 @@ export async function noteWslMoveStopped(
   await failures?.keep(moveKey(distro), { reason })
 }
 
-/** OrcaVIP never tries a distro the user answered, so nothing else would tell. */
+/** Orca never tries a distro the user answered, so nothing else would tell. */
 export async function noteWslUserMoveFailed(distro: string, ran: boolean): Promise<void> {
   await failures?.keep((ran ? userMoveKey : userCheckKey)(distro), { reason: 'user_move_failed' })
 }

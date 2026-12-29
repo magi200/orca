@@ -41,12 +41,12 @@ export const AUTOMATION_EVENT_KINDS = {
     'workflow_finished'
   ],
   linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
-  // Heard and matched on the host that holds the app's connection; never sent to OrcaVIP Cloud.
+  // Heard and matched on the host that holds the app's connection; never sent to Orca Cloud.
   lark: ['message'],
   telegram: ['message'],
   // The automation's own URL; whoever holds its key or signature can call it.
   webhook: ['call'],
-  // Checked on the host that holds the Google sign-in; never sent to OrcaVIP Cloud.
+  // Checked on the host that holds the Google sign-in; never sent to Orca Cloud.
   gmail: ['new_email'],
   calendar: ['starting_soon']
 } as const
@@ -90,7 +90,7 @@ export function automationEventKind(source: string, event: string): AutomationEv
 export type ConnectorEventSource = Exclude<AutomationEventSource, 'webhook' | GoogleEventSource>
 /** The apps this host is connected to itself, so it matches their rules. */
 export type LocalChatEventSource = 'lark' | 'telegram'
-/** The apps whose events come through OrcaVIP Cloud. */
+/** The apps whose events come through Orca Cloud. */
 export type CloudEventSource = Exclude<ConnectorEventSource, LocalChatEventSource>
 
 /** One rule that starts the automation; the filters narrow where it listens. */
@@ -114,7 +114,7 @@ export type AutomationLocalChatTrigger = Extract<
   AutomationConnectorEventTrigger,
   { source: LocalChatEventSource }
 >
-/** A Slack, GitHub or Linear rule: the ones OrcaVIP Cloud matches. */
+/** A Slack, GitHub or Linear rule: the ones Orca Cloud matches. */
 export type AutomationCloudEventTrigger = Exclude<
   AutomationConnectorEventTrigger,
   AutomationLocalChatTrigger
@@ -126,7 +126,7 @@ export function isLocalChatTrigger<Rule extends { source: string }>(
   return trigger.source === 'lark' || trigger.source === 'telegram'
 }
 
-/** This host answers threads in its own chat apps; the rest need OrcaVIP Cloud to. */
+/** This host answers threads in its own chat apps; the rest need Orca Cloud to. */
 export function hostAnswersThreads(on: readonly { source: string }[] | undefined): boolean {
   return Boolean(on?.length && on.every(isLocalChatTrigger))
 }
@@ -172,7 +172,7 @@ export type AutomationConnectorEventTrigger = {
 
 /**
  * The automation's webhook, id webhookRuleId(hookId); at most one per automation. A new one is sent
- * with id '' and rev 0, and the host fills both in when OrcaVIP Cloud makes the hook.
+ * with id '' and rev 0, and the host fills both in when Orca Cloud makes the hook.
  */
 export type AutomationWebhookTrigger = WebhookFilters & {
   id: string
@@ -203,7 +203,7 @@ export function automationHookId(automation: {
   return rule ? hookIdOfRule(rule.id) : null
 }
 
-/** What OrcaVIP alone knows about a webhook call, shown outside the quote. */
+/** What Orca alone knows about a webhook call, shown outside the quote. */
 export type AutomationRunWebhookCall = {
   hookId: string
   callId: string
@@ -236,11 +236,11 @@ export type AutomationRunEvent = {
   /** A Feishu/Lark or Telegram message's ref, as this host's own connection named it. */
   messageRef?: string
   webhook?: AutomationRunWebhookCall
-  /** A Gmail or Calendar event: the account it came on and OrcaVIP's ref for the mail or event. */
+  /** A Gmail or Calendar event: the account it came on and Orca's ref for the mail or event. */
   google?: { account: string; ref: string }
   /** The cloud conversation the event came in; a run that answers in the thread links to it. */
   conversation?: { source: AutomationConnectorEventTrigger['source']; externalId: string }
-  /** The OrcaVIP account whose cloud brought that conversation. */
+  /** The Orca account whose cloud brought that conversation. */
   account?: string
   /** The chat that already owns that thread, and whom it acts for (null: not recorded, so the owner
    *  only), as the cloud found it; a run may go into it instead of taking the thread. */
@@ -250,16 +250,16 @@ export type AutomationRunEvent = {
   }
 }
 
-// Said where --results-to thread is refused because the host's OrcaVIP Cloud can't bind the thread.
+// Said where --results-to thread is refused because the host's Orca Cloud can't bind the thread.
 export const THREAD_REPLIES_UNSUPPORTED =
-  "OrcaVIP Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
+  "Orca Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
 
 export const MAX_AUTOMATION_EVENT_TRIGGERS = 20
 // A run remembers this many folded events; a resend older than that is past any source's retries.
 const MAX_RUN_EVENT_KEYS = 50
 export const MAX_AUTOMATION_EVENT_TEXT_LENGTH = 4096
 
-/** An automation that starts only on events keeps a schedule no OrcaVIP reaches, so an older OrcaVIP never runs it. */
+/** An automation that starts only on events keeps a schedule no Orca reaches, so an older Orca never runs it. */
 export const EVENT_ONLY_SCHEDULE = {
   rrule: 'FREQ=DAILY;BYHOUR=0;BYMINUTE=0',
   dtstart: Date.UTC(9999, 0, 1)
