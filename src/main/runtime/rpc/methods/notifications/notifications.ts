@@ -1,13 +1,6 @@
 import type { z } from 'zod'
 import { createNotificationStreamFilter } from './notification-stream-policy'
-import {
-  defineStreamingMethod,
-  defineMethod,
-  InvalidArgumentError,
-  type RpcContext
-} from '../../core'
-import { isPersonCaller } from '../orchestration/access/worker-approval-access'
-import { setThreadNotificationSnooze } from '../../../push/notifications/thread-notification-snoozes'
+import { defineStreamingMethod, defineMethod, type RpcContext } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   NotificationGetMissedSinceParams,
@@ -15,7 +8,6 @@ import {
   type PushCoverageResult,
   NotificationRegisterPushParams,
   NotificationReportDesktopPresenceParams,
-  NotificationSetThreadSnoozeParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from '../../../../../shared/rpc-contract/notifications/notifications-params'
@@ -138,19 +130,6 @@ export const NOTIFICATION_METHODS = [
             }
           : {})
       }
-    }
-  }),
-  defineMethod({
-    name: 'notifications.setThreadSnooze',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
-    params: NotificationSetThreadSnoozeParams,
-    handler: (params, context) => {
-      if (context.plugin || !isPersonCaller(context)) {
-        throw new InvalidArgumentError('Only a person can snooze thread notifications.')
-      }
-      return setThreadNotificationSnooze(context.runtime.parts.host.requireStore(), params)
     }
   }),
   defineMethod({
