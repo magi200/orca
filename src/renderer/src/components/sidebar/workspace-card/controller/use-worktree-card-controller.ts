@@ -1,6 +1,8 @@
+import type { CardThreads } from '../../threads/unified/unified-threads-store'
 import { useCallback, useState } from 'react'
 import { useWorkspaceReferenceDetails } from '../review/use-workspace-reference-details'
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
+import { isThreadHomeWorktree } from '#shared/folder-workspaces/thread-home-worktree'
 import { summarizeWorkspaceReviewChecks } from '../../../../../../shared/workspace-attachments/workspace-review-checks'
 import { canShowWorkspaceDeleteQuickAction } from '../../workspace-actions/deletion/workspace-delete-quick-action'
 import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
@@ -136,6 +138,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   // Why: delete is destructive, so it only appears while holding Option/Alt, not in the ordinary hover chrome.
   const showDeleteQuickAction =
     !props.affiliateListMode &&
+    !isThreadHomeWorktree(worktree) &&
     !belongsToOfficialOrca(worktree.path, worktree) &&
     canShowWorkspaceDeleteQuickAction({
       deleteModifierPressed: linked.deleteModifierPressed,
@@ -226,4 +229,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   }
 }
 
-export type WorktreeCardController = ReturnType<typeof useWorktreeCardController>
+export type WorktreeCardController = ReturnType<typeof useWorktreeCardController> & {
+  /** Unified sidebar only: rows this card draws under its agents. */
+  threadRows?: CardThreads
+}
