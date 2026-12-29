@@ -3,7 +3,7 @@ import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
-import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
+import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
 import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model'
 import { shouldShowWorktreeContextMenuDeleteShortcut } from './use-worktree-context-menu-delete-shortcut'

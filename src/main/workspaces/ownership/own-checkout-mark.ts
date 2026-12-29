@@ -1,8 +1,8 @@
 import { lstat, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
-import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { parseWslUncPath, toWindowsWslPath } from '#shared/file-access/wsl-paths'
+import { parseGitdirMarkerPayload } from '#shared/git/metadata/gitdir-marker-payload'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 
 /** Lies in the checkout's own folder inside `.git/worktrees`, so Git deletes it with the checkout and a
  *  new one at the same path starts without it. */
