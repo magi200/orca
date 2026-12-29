@@ -8033,7 +8033,7 @@
         "later": "Cuối ngày hôm nay",
         "monday": "Thứ Hai",
         "week": "Sau một tuần",
-        "inHours": "Sau {{count}} giờ"
+        "inHours_other": "Sau {{count}} giờ"
       },
       "readFailedTitle": "Không thể tải các mục",
       "ask": {
