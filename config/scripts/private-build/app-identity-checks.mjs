@@ -98,6 +98,15 @@ export function officialFolderLine(file, text) {
   return index === -1 ? null : rest.slice(0, index).split('\n').length
 }
 
+/** The line of a file that ships where a forbidden name is back, or null. */
+export function forbiddenLine({ files, find, allow }, file, text) {
+  if (!files.test(file) || allow?.test(file) || /\.test\.|__fixtures__|\/fixtures\//.test(file)) {
+    return null
+  }
+  const line = text.split('\n').findIndex((value) => find.test(value))
+  return line === -1 ? null : line + 1
+}
+
 /** Finds a file by the end of its path. Upstream sorts files into other folders often, so one that kept
  *  only its name still counts, as long as no other file has that name. */
 export function locateFile(tracked, file) {
