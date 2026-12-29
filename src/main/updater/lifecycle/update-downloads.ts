@@ -1,3 +1,5 @@
+import { shouldWaitForQuiet } from '../../update-quiet/activity'
+import { hasAutomaticInstallBlockingWork } from './automatic-install-blocking-work'
 import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -26,6 +28,8 @@ import { AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
 
 /** Offers a found update, downloads it, and passes a finished download on to be installed. */
 export class UpdateDownloads {
+  private quietTimer?: ReturnType<typeof setTimeout>
+
   constructor(
     private readonly updater: {
       settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
@@ -111,11 +115,34 @@ export class UpdateDownloads {
     if (handoff.isRequested) {
       return
     }
-    const automatic = settings.isAutomaticDownloadAndInstallEnabled()
-    status.send(automatic ? { ...download, installing: true } : download, { force: true })
-    if (automatic) {
-      installs.request('automatic')
+    clearTimeout(this.quietTimer)
+    if (!settings.isAutomaticDownloadAndInstallEnabled()) {
+      status.send(download, { force: true })
+      return
     }
+    status.send({ ...download, automaticInstallHeld: true }, { force: true })
+    const retry = () => {
+      const current = status.current
+      if (
+        current.state !== 'downloaded' ||
+        current.version !== download.version ||
+        !available.isAutomaticDownload(current.version) ||
+        !settings.isAutomaticDownloadAndInstallEnabled()
+      ) {
+        return
+      }
+      // A last-minute veto restores the downloaded status, so keep watching until handoff.
+      this.quietTimer = setTimeout(retry, 60_000)
+      this.quietTimer.unref()
+      if (
+        !handoff.isAdmitted &&
+        !current.installing &&
+        !shouldWaitForQuiet(hasAutomaticInstallBlockingWork)
+      ) {
+        installs.request('automatic')
+      }
+    }
+    retry()
   }
 
   downloadOfferAutomatically(): void {
