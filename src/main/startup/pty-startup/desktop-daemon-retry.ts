@@ -1,7 +1,6 @@
+import { trackDaemonStartFailed } from '../../daemon/observability/daemon-start-failure-event'
 import { noteKeptProviderRelaysUnderAdministrator } from '../../provider-relay/provider-relay-kept-rebind'
 import { recordDaemonStartupFailure } from './daemon-administrator-refusal'
-import { classifyError } from '../../telemetry/classify-error'
-import { track } from '../../telemetry/client'
 import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
 import { isHostStoppingOrShuttingDown } from '../../host/host-shutdown-state'
 import {
@@ -17,7 +16,7 @@ export function reportDaemonError(error: unknown): void {
   console.error(
     `[daemon] STARTUP FAILED — falling back to local PTYs; terminals will not persist across quit. Reason: ${reason}`
   )
-  track('daemon_start_failed', classifyError(error))
+  trackDaemonStartFailed(error)
   void recordDaemonStartupFailure(reason).catch((failure) =>
     console.warn('[daemon] Could not record the startup failure:', failure)
   )
@@ -36,7 +35,9 @@ export function registerDesktopDaemonRetry(
         await start({
           ...ctx,
           lazy: deferred || ctx.manualRestart,
-          shouldInstall: () => ctx.shouldInstall() && !hasInProcessTerminalSessions()
+          // A manual restart ends local terminals itself, once the daemon has started.
+          shouldInstall: () =>
+            ctx.shouldInstall() && (ctx.manualRestart || !hasInProcessTerminalSessions())
         })
         noteKeptProviderRelaysUnderAdministrator(false)
       } catch (error) {
