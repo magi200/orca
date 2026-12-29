@@ -49,7 +49,7 @@ import {
 
 const WORKER_DONE_RETRY_MS = 120_000
 const DUPLICATE_WITHOUT_MESSAGE_TEXT =
-  'An identical request was already made, so nothing new was sent. Orca has no message to show for it and cannot confirm the bot received it.'
+  'An identical request was already made, so nothing new was sent. OrcaVIP has no message to show for it and cannot confirm the bot received it.'
 // Older hosts say this even when no message was stored.
 const UNCONFIRMED_RECEIPT_NEXT = /already has this request, so no second message was sent\.$/
 
@@ -66,7 +66,7 @@ function rejectLifecycleGroupRecipient(type: string | undefined, to: string): vo
 export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
   'orchestration send': async (ctx) => {
     const { flags, client, cwd, json } = ctx
-    // An empty --type/--to/--chat/--item/--run/--thread-id/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Orca.
+    // An empty --type/--to/--chat/--item/--run/--thread-id/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this OrcaVIP.
     const type = getPresentStringFlag(flags, 'type')
     const toFlag = getPresentStringFlag(flags, 'to')
     const chat = getPresentStringFlag(flags, 'chat')
@@ -97,7 +97,7 @@ export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
     const payload = getOptionalStructuredMessagePayload(flags)
     await refuseAgentServerRoute('send', ctx)
     await requirePeerMailCarrier(ctx)
-    // With --on the recipient lives on that server, so this Orca's tabs cannot name it.
+    // With --on the recipient lives on that server, so this OrcaVIP's tabs cannot name it.
     const to = toFlag
       ? await resolveRecipientReference(client, toFlag, {
           remote: Boolean(on)

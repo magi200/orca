@@ -60,7 +60,7 @@ export type BotShareScopedView = EveryScopedMethod<{
     sessionId: string,
     inScope?: (sessionId: string) => boolean
   ) => boolean
-  /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
+  /** The protocol and capabilities a teammate's OrcaVIP checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
   /** The shared bot's Linear workspaces, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
@@ -89,7 +89,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
-/** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
+/** The owner as this host's OrcaVIP sign-in names them to a teammate: display name, else email;
  *  null when signed out or neither is set. */
 export function hostOwnerName(): string | null {
   const account = getOrcaServerSignIn()?.status()
@@ -155,7 +155,7 @@ function sharedGoogleStatus(
   return { bot, view: (view) => (bot ? botShareGoogleStatus(view, bot) : view) }
 }
 
-/** Each must be passed on, even when the status lacks it: a teammate's Orca checks them. */
+/** Each must be passed on, even when the status lacks it: a teammate's OrcaVIP checks them. */
 type CheckedByTeammate =
   | 'appVersion'
   | 'capabilities'

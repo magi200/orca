@@ -6,7 +6,7 @@ type Listener = (payload: unknown) => void
 /**
  * The frame shell's `plugin`, `storage`, `settings` and `secrets` for a mounted test panel, over
  * the mock host's calls: what plugin-panel-shell-facades.ts gives a real guest. `post` stands in
- * for the worker's `orca.panels.post`; `changed` for Orca telling the panel a key changed.
+ * for the worker's `orca.panels.post`; `changed` for OrcaVIP telling the panel a key changed.
  */
 export function createTestingPanelFacades(
   call: (method: string, params?: unknown) => Promise<unknown>
@@ -37,7 +37,7 @@ export function createTestingPanelFacades(
           typeof options === 'object' && options !== null && 'timeoutMs' in options
             ? options.timeoutMs
             : undefined
-        // Clamped like plugin-panel-shell-facades.ts, so mockHost does not refuse a timeout Orca accepts.
+        // Clamped like plugin-panel-shell-facades.ts, so mockHost does not refuse a timeout OrcaVIP accepts.
         return call('plugin.request', {
           name,
           ...(input === undefined ? {} : { input }),

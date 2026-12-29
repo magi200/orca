@@ -246,7 +246,7 @@ export function useMobileNativeChatTailFollow(args: {
     [onEndDistance, pinned]
   )
 
-  // Before Orca scrolls to a row the reader asked for, so new rows cannot pull it away.
+  // Before OrcaVIP scrolls to a row the reader asked for, so new rows cannot pull it away.
   const releaseFollow = useCallback(() => {
     clearUserScrollSettle()
     userScrollActiveRef.current = false

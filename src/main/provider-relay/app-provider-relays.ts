@@ -157,7 +157,7 @@ async function reattachListed(launch: ProviderRelayLaunch): Promise<RelayedProvi
     if (attach) {
       await channel.detach(info.relayId).catch(() => {})
     }
-    // A newer Orca's daemon that lists the relay but won't attach it needs that Orca.
+    // A newer OrcaVIP's daemon that lists the relay but won't attach it needs that OrcaVIP.
     newerRefused = !endedSince && isNewerDaemonRelayClient(channel.client)
   }
   return settleEndedKeptProviderRelay(launch.chatKey, relay, {

@@ -1,7 +1,7 @@
 import { StructuredAgentArgumentsError } from '../../../native-chat/agent-launch/structured-agent-arguments-error'
 import { expandLeadingHome } from '#shared/shell/command-resolution/node-cli-command-resolution'
 
-/** Flags supplied by the SDK or owned by Orca's structured transport. */
+/** Flags supplied by the SDK or owned by OrcaVIP's structured transport. */
 const OWNED_FLAGS = new Set([
   'print',
   'input-format',

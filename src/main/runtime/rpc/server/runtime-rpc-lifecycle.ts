@@ -109,7 +109,7 @@ export class RuntimeRpcLifecycle {
         host.serverRelay.queuePhonesChanged()
         // A connector that said hello before this (orca serve) says it again, now with hostKey.
         host.runtime.parts.bots.notifyBotShareHostKeyReady()
-        // Phone credential removals a quit left queued go to Orca Cloud again.
+        // Phone credential removals a quit left queued go to OrcaVIP Cloud again.
         void host.phoneCredentials.drain()
         host.identity.publishDescriptor(await loadHostDescriptor(options.userDataPath))
         try {

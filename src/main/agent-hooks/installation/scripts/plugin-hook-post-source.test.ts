@@ -8,7 +8,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import { getOpenCodePluginSource } from '../../../opencode/status-hooks/plugin-source/status-plugin-module-source'
 
 // fetch() takes HTTP_PROXY even for 127.0.0.1, which loses the status post and hands the proxy the hook token.
-it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () => {
+it('sends agent plugin posts straight to OrcaVIP when HTTP_PROXY is set', async () => {
   const received: string[] = []
   const listen = async (name: string): Promise<number> => {
     const server = createServer((request, response) => {
@@ -20,7 +20,7 @@ it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () 
     const address = server.address()
     return typeof address === 'object' && address ? address.port : 0
   }
-  const orcaPort = await listen('Orca')
+  const orcaPort = await listen('OrcaVIP')
   const proxyPort = await listen('proxy')
   const dir = mkdtempSync(join(tmpdir(), 'orca-plugin-post-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
@@ -39,12 +39,12 @@ it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () 
       HTTP_PROXY: `http://127.0.0.1:${proxyPort}`,
       // Bun always follows HTTP_PROXY; Node does with this.
       NODE_USE_ENV_PROXY: '1',
-      ORCA_PANE_KEY: 'tab:pane',
-      ORCA_AGENT_HOOK_ENDPOINT: '',
-      ORCA_AGENT_HOOK_PORT: String(orcaPort),
-      ORCA_AGENT_HOOK_TOKEN: 'token'
+      ORCAVIP_PANE_KEY: 'tab:pane',
+      ORCAVIP_AGENT_HOOK_ENDPOINT: '',
+      ORCAVIP_AGENT_HOOK_PORT: String(orcaPort),
+      ORCAVIP_AGENT_HOOK_TOKEN: 'token'
     }
   })
 
-  expect(received).toEqual(['Orca: POST /hook/opencode'])
+  expect(received).toEqual(['OrcaVIP: POST /hook/opencode'])
 })

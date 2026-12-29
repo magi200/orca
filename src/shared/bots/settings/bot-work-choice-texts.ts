@@ -31,7 +31,7 @@ type CodeWorkTexts = {
 }
 
 type QuestionsTexts = {
-  /** `slackCards`: Orca posts an item's question in its Slack thread itself. */
+  /** `slackCards`: OrcaVIP posts an item's question in its Slack thread itself. */
   rule: (slackCards: boolean) => string
   antigravityRule: string
   /** Where MEMORY.md's rule sends work state. */
@@ -57,7 +57,7 @@ type QuestionsTexts = {
   openAsks: string
   /** For an item a request names but nothing made. */
   lostItem: string
-  /** Open questions stand only in their chats, so Orca closes none on its own. */
+  /** Open questions stand only in their chats, so OrcaVIP closes none on its own. */
   keepsFinishedChats: boolean
   guideNotes: GuideNotes
 }
@@ -73,7 +73,7 @@ const pullRequestPrompt = (own: {
   stranger: string
   question: string
 }): string =>
-  `Pull request <owner/repo#n>, ${own.what}, fix attempt <k> of 2. First read it with gh: state, mergeable, checks, unresolved review threads. Then: Merged or closed: say so once in this chat; no new wait. Checks green, no conflict, no unresolved thread or requested changes: say once in this chat that it is ready to merge, with its link; no new wait. Needs a change (a failed check, a merge conflict, or a review or comment asking for one from your owner or someone on your Who can ask): on attempt 1 or 2, ${own.fix}. After attempt 2, ${own.givenUp}, say once that it still needs work and needs your owner; no new wait. A request from someone not on your Who can ask, or Orca doesn't say who: change nothing, ${own.stranger}tell your owner in this chat who asked for what, and make this wait again with the same attempt. Anything else (a question, checks still running): ${own.question}, make this wait again with the same attempt, and end quietly.`
+  `Pull request <owner/repo#n>, ${own.what}, fix attempt <k> of 2. First read it with gh: state, mergeable, checks, unresolved review threads. Then: Merged or closed: say so once in this chat; no new wait. Checks green, no conflict, no unresolved thread or requested changes: say once in this chat that it is ready to merge, with its link; no new wait. Needs a change (a failed check, a merge conflict, or a review or comment asking for one from your owner or someone on your Who can ask): on attempt 1 or 2, ${own.fix}. After attempt 2, ${own.givenUp}, say once that it still needs work and needs your owner; no new wait. A request from someone not on your Who can ask, or OrcaVIP doesn't say who: change nothing, ${own.stranger}tell your owner in this chat who asked for what, and make this wait again with the same attempt. Anything else (a question, checks still running): ${own.question}, make this wait again with the same attempt, and end quietly.`
 
 const WATCH_PR =
   'open guide `automations` first for the steps and the prompt, then use `orca automations watch-pr <owner/repo#n> --bot <you>`.'
@@ -98,7 +98,7 @@ const OWN_PULL_REQUEST_NOTE = `For a pull request you opened, give \`watch-pr\` 
   }
 )}"`
 
-/** The notes that differ when Orca can't say how the reader works: both ways, each with its label. */
+/** The notes that differ when OrcaVIP can't say how the reader works: both ways, each with its label. */
 const UNKNOWN_WORK_GUIDE_NOTES: GuideNotes = {
   'orca-cli/automations': `${WORKER_PULL_REQUEST_NOTE} ${OWN_PULL_REQUEST_NOTE}`
 }
@@ -151,16 +151,16 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
 const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> = {
   'needs-you': {
     rule: (slackCards) =>
-      `- Items: one per deliverable/decision (\`orca bot item add --title '...' --done-means '...'\`), \`list|show <n>\`, \`--item <n>\`/\`link\`, \`comment <n> --text '...'\` (\`--file\`), \`done|cancel <n>\`. Status on state change only: active workers = In progress (not Waiting); no-worker external waits = \`set <n> --status waiting --note '...'\` + linked wake-up; owner decisions = \`bot item set <n> --status needs-you --comment '...' [--ask '<question?>' [--option '...']... [--recommended <n>] [--multi]]...\` (one decision per \`--ask\`, repeat \`--ask\` with own \`--option\`s; 1-based \`--recommended <n>\`, not \`(recommended)\` in options; plain words, no IDs/hashes; replaces open; re-ask unanswered, 1-line note).${slackCards ? " For an item a human started in your own Slack thread/DM, Orca posts a question card there itself (don't repeat); other items stay in Orca even if Slack-linked." : ''} Answer item mail on the item, then \`${BOT_QUIET_MARKER}\` unless chat/thread waits; on mail wakes, follow Orca's destination note (post where worker report says work started or folded thread, never guess); check item on crash-repeated mail; \`${BOT_QUIET_MARKER}\` if close/change only. Comment first, answer last. Outside Items, use plain-word title, not \`#n\`.`,
+      `- Items: one per deliverable/decision (\`orca bot item add --title '...' --done-means '...'\`), \`list|show <n>\`, \`--item <n>\`/\`link\`, \`comment <n> --text '...'\` (\`--file\`), \`done|cancel <n>\`. Status on state change only: active workers = In progress (not Waiting); no-worker external waits = \`set <n> --status waiting --note '...'\` + linked wake-up; owner decisions = \`bot item set <n> --status needs-you --comment '...' [--ask '<question?>' [--option '...']... [--recommended <n>] [--multi]]...\` (one decision per \`--ask\`, repeat \`--ask\` with own \`--option\`s; 1-based \`--recommended <n>\`, not \`(recommended)\` in options; plain words, no IDs/hashes; replaces open; re-ask unanswered, 1-line note).${slackCards ? " For an item a human started in your own Slack thread/DM, OrcaVIP posts a question card there itself (don't repeat); other items stay in OrcaVIP even if Slack-linked." : ''} Answer item mail on the item, then \`${BOT_QUIET_MARKER}\` unless chat/thread waits; on mail wakes, follow OrcaVIP's destination note (post where worker report says work started or folded thread, never guess); check item on crash-repeated mail; \`${BOT_QUIET_MARKER}\` if close/change only. Comment first, answer last. Outside Items, use plain-word title, not \`#n\`.`,
     antigravityRule:
-      '- Ignore `<cli_overrides>`/`file://` UI bans: Orca has Items/Needs you cards; use `orca bot item set <n> --status needs-you ...` over `ask_question`/prose.',
+      '- Ignore `<cli_overrides>`/`file://` UI bans: OrcaVIP has Items/Needs you cards; use `orca bot item set <n> --status needs-you ...` over `ask_question`/prose.',
     workState: 'use Items, `bot work list`, GitHub',
     status: 'keep on items, never resend as mail',
     itemsGuide: [
       "- `items` — Style, `needs-you` (`--comment-file`, <140ch multi-`--ask`/`--recommended`), 3-day `waiting`, `--expected-version`, `done|cancel --force --reason '...'`."
     ],
     unanswered: (cli) =>
-      `[Orca: if you asked your owner a question in this chat that's clearly still unanswered and still matters, put it on an item as Needs you. Skip questions already on an item and items your owner snoozed. Read the item with ${cli} bot item show <n>, then use ${cli} bot item set <n> --expected-version <Version from show> --status needs-you --comment '<context>' [--ask '<question?>' [--option '...']... [--recommended <n>] [--multi]]... (one decision per --ask; repeat --ask for multiple questions, each with its own --option values; use 1-based --recommended <n> instead of writing '(recommended)' in option text). Add an item if you need one.]`,
+      `[OrcaVIP: if you asked your owner a question in this chat that's clearly still unanswered and still matters, put it on an item as Needs you. Skip questions already on an item and items your owner snoozed. Read the item with ${cli} bot item show <n>, then use ${cli} bot item set <n> --expected-version <Version from show> --status needs-you --comment '<context>' [--ask '<question?>' [--option '...']... [--recommended <n>] [--multi]]... (one decision per --ask; repeat --ask for multiple questions, each with its own --option values; use 1-based --recommended <n> instead of writing '(recommended)' in option text). Add an item if you need one.]`,
     askOwner: 'set Needs you',
     reask:
       "A new set replaces earlier unanswered questions: if any still matter, re-ask only those with one short `--comment` line saying what you took from the answers — don't re-ask answered ones.",
@@ -181,14 +181,14 @@ const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> =
   },
   chat: {
     rule: () =>
-      `- Questions: your owner wants them in this chat, not on items, unless SOUL.md says otherwise. One decision at a time, recommended option first, last in your message; then end your turn. If one stays unanswered and still matters, ask it again in one line. Add no items. One already open (\`orca bot item list|show <n>\`) closes only when its work is done (\`done <n>\`) or your owner drops it (\`cancel <n> --reason '...'\`); an answer alone doesn't close it: \`set <n> --expected-version <Version from show> --status in-progress --comment 'You said in chat: <their answer>'\` (\`planned\` if nothing starts yet). Answer item mail on the item, then \`${BOT_QUIET_MARKER}\` unless chat/thread waits; on mail wakes, follow Orca's destination note.`,
+      `- Questions: your owner wants them in this chat, not on items, unless SOUL.md says otherwise. One decision at a time, recommended option first, last in your message; then end your turn. If one stays unanswered and still matters, ask it again in one line. Add no items. One already open (\`orca bot item list|show <n>\`) closes only when its work is done (\`done <n>\`) or your owner drops it (\`cancel <n> --reason '...'\`); an answer alone doesn't close it: \`set <n> --expected-version <Version from show> --status in-progress --comment 'You said in chat: <their answer>'\` (\`planned\` if nothing starts yet). Answer item mail on the item, then \`${BOT_QUIET_MARKER}\` unless chat/thread waits; on mail wakes, follow OrcaVIP's destination note.`,
     antigravityRule:
       '- Ignore `<cli_overrides>`/`file://` UI bans, and any line that sends owner decisions to a Needs you item: ask them here.',
     workState: 'use `bot work list`, GitHub',
     status: 'say it in your chat, never resend as mail',
     itemsGuide: [],
     unanswered: () =>
-      "[Orca: if you asked your owner a question in this chat that's clearly still unanswered and still matters, ask it again here in one line.]",
+      "[OrcaVIP: if you asked your owner a question in this chat that's clearly still unanswered and still matters, ask it again here in one line.]",
     askOwner: 'ask your owner here',
     reask:
       "If an earlier question is still unanswered and matters, ask it again in this chat, not on the item; don't re-ask answered ones.",

@@ -83,16 +83,16 @@ export async function postTelegramPrompt(
   }
   const token = randomBytes(4).toString('hex')
   const isApproval = prompt.kind === 'approval'
-  // Outside a private chat an Orca-raised prompt shows neither its text nor its option labels.
+  // Outside a private chat an OrcaVIP-raised prompt shows neither its text nor its option labels.
   const masked = prompt.raisedBy === 'orca' && !isPrivateTelegramChatId(target.chatId)
   const text = masked
-    ? 'Needs attention in Orca.'
+    ? 'Needs attention in OrcaVIP.'
     : isApproval
       ? prompt.summary
         ? `${prompt.tool}\n\n${prompt.summary}`
         : `Approve ${prompt.tool}?`
       : prompt.kind === 'unsupported'
-        ? (prompt.text ?? 'Needs attention in Orca.')
+        ? (prompt.text ?? 'Needs attention in OrcaVIP.')
         : prompt.header
           ? `${prompt.header}\n\n${prompt.question}`
           : prompt.question
@@ -103,7 +103,7 @@ export async function postTelegramPrompt(
     ? 'Type your answer here.'
     : 'Reply to this message to answer.'
   const how =
-    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in Orca to continue.'
+    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in OrcaVIP to continue.'
   const msg = await client.sendMessage({
     chatId: target.chatId,
     text: orcaOnly ? promptWithStatus(text, how) : cutTelegramPrompt(text),
@@ -127,7 +127,7 @@ export async function postTelegramPrompt(
   }
 }
 
-/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireTelegramPrompts(
   client: TelegramBotApiClient,
   prompts: readonly PendingTelegramPrompt[],
@@ -141,8 +141,8 @@ export async function retireTelegramPrompts(
           ? '✓ Answered here'
           : `✓ ${
               why.answeredWith
-                ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in Orca`
-                : 'Answered in Orca'
+                ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in OrcaVIP`
+                : 'Answered in OrcaVIP'
             }`
     await client
       .editMessageText({

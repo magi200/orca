@@ -47,7 +47,7 @@ export function WslBridgeRemovalNoticeCard({
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
+          '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move the projects to its host, or remove them from OrcaVIP.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
@@ -58,7 +58,7 @@ export function WslBridgeRemovalNoticeCard({
           )
         : t(
             'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in Orca.',
+            'Move them to the {{distro}} host to keep using them in OrcaVIP.',
             { distro }
           )
   const act = (): void => {
@@ -91,7 +91,7 @@ export function WslBridgeRemovalNoticeCard({
         {bridgeOffline
           ? t(
               'wslMove.offline.noLongerOpens',
-              'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
+              'OrcaVIP no longer opens WSL projects from Windows. Your files stay where they are.'
             )
           : t(
               'wslMove.removalNotice.why',

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { resolveGenerationStableLauncherPath } from '../appimage/appimage-generation-stable-launcher'
 import type { CliAppImage } from '../appimage/cli-appimage'
 import type { CliInstallEnvironment } from '../installation/cli-install-environment'
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import { getRegisteredLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { ensureDevLauncher } from './cli-dev-launcher'
 
 /** The launcher a registered command should run, or null when this build has none. */
@@ -30,7 +30,7 @@ export async function resolveCliLauncherPath(
     if (stableLauncher) {
       return stableLauncher
     }
-    const bundledPath = getBundledLauncherPath(platform, resourcesPath)
+    const bundledPath = getRegisteredLauncherPath(platform, resourcesPath)
     return bundledPath && existsSync(bundledPath) ? bundledPath : null
   }
 

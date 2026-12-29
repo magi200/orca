@@ -30,10 +30,10 @@ import { errorMessage } from '../shared/errors/error-message'
 async function main(): Promise<void> {
   // Non-AOT standalone orcad launches this script with BUN_BE_BUN=1; strip it before spawning child CLIs.
   delete process.env.BUN_BE_BUN
-  const windowsPort = Number(process.env.ORCA_AGENT_HOOK_PORT ?? '')
-  const token = process.env.ORCA_AGENT_HOOK_TOKEN ?? ''
+  const windowsPort = Number(process.env.ORCAVIP_AGENT_HOOK_PORT ?? '')
+  const token = process.env.ORCAVIP_AGENT_HOOK_TOKEN ?? ''
   if (!Number.isInteger(windowsPort) || windowsPort <= 0 || token.length === 0) {
-    process.stderr.write('[wsl-hook-relay] missing ORCA_AGENT_HOOK_PORT/TOKEN in env\n')
+    process.stderr.write('[wsl-hook-relay] missing ORCAVIP_AGENT_HOOK_PORT/TOKEN in env\n')
     process.exit(1)
   }
 

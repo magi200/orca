@@ -9,7 +9,7 @@ import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/
 describe('web pairing input', () => {
   const offer: WebPairingOffer = {
     v: 2,
-    endpoint: 'ws://127.0.0.1:6768',
+    endpoint: 'ws://127.0.0.1:6868',
     deviceToken: 'token',
     publicKeyB64: 'public-key'
   }

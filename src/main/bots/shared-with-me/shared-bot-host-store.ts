@@ -1,4 +1,4 @@
-// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
+// The agents other people shared with this OrcaVIP account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.
@@ -62,7 +62,7 @@ export type SharedBotPhone = z.infer<typeof SharedBotPhone>
 const SharedBotHostEntry = lazyZodSchema(() =>
   z.looseObject({
     shareId: BotShareIdSchema,
-    // The Orca account it is kept for, always saved with it; absent from an older build's.
+    // The OrcaVIP account it is kept for, always saved with it; absent from an older build's.
     account: Text.optional(),
     // The paired-server id the app routes this host's calls by; minted once, kept for the share's life.
     environmentId: Text,
@@ -332,7 +332,7 @@ export class SharedBotHostStore {
     this.kept = anyRemoved ? { ...this.kept, shares: unread } : this.kept
     const puts = (changes.put ?? []).filter((entry) => !this.hasUnread(entry.shareId))
     if (puts.length !== (changes.put?.length ?? 0)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this OrcaVIP cannot read')
     }
     puts.forEach((entry) => {
       this.removed.delete(entry.environmentId)
@@ -387,7 +387,7 @@ export class SharedBotHostStore {
   private write(entries: SharedBotHostEntry[]): void {
     // Memory follows only what the file keeps: an unsaved entry would pair with keys nothing keeps.
     if (this.unreadable) {
-      console.warn('[shared-agents] not saving shared agents over a file this Orca cannot read')
+      console.warn('[shared-agents] not saving shared agents over a file this OrcaVIP cannot read')
       return
     }
     this.entries = entries

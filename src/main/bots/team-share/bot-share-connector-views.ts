@@ -217,7 +217,7 @@ export function botShareDiscordState(
   }
 }
 
-/** Its owner there by name, as Slack's installer is; never Telegram's or Orca's error words. */
+/** Its owner there by name, as Slack's installer is; never Telegram's or OrcaVIP's error words. */
 export function botShareTelegramState(
   state: ConnectorTelegramState,
   sharedBotId: string
@@ -257,7 +257,7 @@ const larkApp = (app: ConnectorLarkAppStatus): ConnectorLarkAppStatus => ({
   overQuota: app.overQuota,
   wsState: app.wsState,
   wsFailureReason: app.wsFailureReason,
-  // Orca's own words, naming the malformed setting; any other detail is the SDK's.
+  // OrcaVIP's own words, naming the malformed setting; any other detail is the SDK's.
   wsFailureDetail: app.wsFailureReason === 'config_error' ? app.wsFailureDetail : undefined,
   pairingCode: app.pairingCode,
   lastInboundMessageAt: app.lastInboundMessageAt
@@ -293,7 +293,7 @@ const ERROR_CODES: ReadonlySet<string> = new Set([
   'signed_out'
 ])
 
-/** Only a code Orca knows passes; other words are the host's, a service's or the SDK's own. */
+/** Only a code OrcaVIP knows passes; other words are the host's, a service's or the SDK's own. */
 const errorCode = (error: string): string => (ERROR_CODES.has(error) ? error : 'connect_failed')
 
 const TRIP_ERRORS: ReadonlySet<string> = new Set([...CONNECTOR_CONNECT_ERRORS, 'cancelled'])

@@ -30,7 +30,7 @@ function createFakeCheckout(root, name) {
   mkdirSync(path.join(dir, 'out', 'cli'), { recursive: true })
   writeFileSync(
     path.join(dir, 'out', 'cli', 'index.js'),
-    'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
+    'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCAVIP_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
   )
   return {
     dir,
@@ -85,7 +85,7 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
       mkdirSync(path.join(trickyCheckout, 'out', 'cli'), { recursive: true })
       writeFileSync(
         path.join(trickyCheckout, 'out', 'cli', 'index.js'),
-        'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
+        'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCAVIP_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
       )
 
       const { userDataBinDir } = prepareDevCliTerminalWrappers({
@@ -123,7 +123,7 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
       env: {
         ...homeEnv,
         ORCA_CLI_COMMAND: rawCliCommand,
-        ORCA_USER_DATA_PATH: path.join(root, 'real-profile'),
+        ORCAVIP_USER_DATA_PATH: path.join(root, 'real-profile'),
         ORCA_DEV_USER_DATA_PATH: profileP,
         ORCA_APP_EXECUTABLE: path.join(checkoutA.dir, 'Electron')
       },

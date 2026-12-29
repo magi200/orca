@@ -1,5 +1,5 @@
 // A host's Slack, Linear and GitHub setup (`bots.slack/linear/github/links/connect.*`), run on that host as
-// its own Orca account: this app's runtime for its own bots, a paired server's for the server's.
+// its own OrcaVIP account: this app's runtime for its own bots, a paired server's for the server's.
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
@@ -132,7 +132,7 @@ export function botSlackCalls(hostId: ExecutionHostId) {
               : BOT_SLACK_DESKTOP_ERRORS.failed
         })
       ),
-    /** A one-time code this desktop's own Orca account redeems to create the bot's app. */
+    /** A one-time code this desktop's own OrcaVIP account redeems to create the bot's app. */
     handOff: (args: { botId: string; teamId: string }) => call(hostId, 'bots.slack.handOff', args),
     /** After a hand-off: the host records the app as its cloud reads it. */
     adoptApp: (args: { botId: string; teamId: string }) =>
@@ -237,12 +237,12 @@ export function botTelegramCalls(hostId: ExecutionHostId) {
 
 export function botTeamsCalls(hostId: ExecutionHostId) {
   return {
-    /** Refused with `teams_off` where the computer's Orca account doesn't have Teams. */
+    /** Refused with `teams_off` where the computer's OrcaVIP account doesn't have Teams. */
     offered: () =>
       callRuntimeRpc(botHostTarget(hostId), 'bots.teams.offered').catch(
         (error: unknown): RpcResultByMethod['bots.teams.offered'] => ({
           ok: false,
-          // An owner's older Orca refuses a teammate every question about Teams but its state.
+          // An owner's older OrcaVIP refuses a teammate every question about Teams but its state.
           error:
             isSharedBotHost(hostId) &&
             (isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||

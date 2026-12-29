@@ -5,7 +5,7 @@ import { openDirectorySync } from '../../open-directory'
 
 export type OrcaRootTrace = 'absent' | 'present' | 'unknown'
 
-// Check saved markers first (1 stat); Windows treats any existing Orca folder as a trace.
+// Check saved markers first (1 stat); Windows treats any existing OrcaVIP folder as a trace.
 export function readOrcaRootTrace(
   roots: readonly string[],
   savedProfileMarkers: readonly string[] = [],
@@ -43,7 +43,7 @@ export const savedOrcaProfileMarkers = (userDataPath: string): string[] =>
     join(userDataPath, name)
   )
 
-export const ORCA_FOLDER_NAMES = ['orca', 'Orca', 'orca-dev', 'orca-dev-wt']
+export const ORCA_FOLDER_NAMES = ['orcavip', 'OrcaVIP', 'orca-dev', 'orca-dev-wt']
 export const ORCA_FOLDER_PARENTS = ['.config', '.local/share', 'Library/Application Support']
 
 export function knownOrcaAccountRoots(
@@ -66,14 +66,14 @@ export function knownOrcaAccountRoots(
       .filter((dir): dir is string => Boolean(dir))
   ]
   const isAbsolutePath = platform === 'win32' ? win32.isAbsolute : posix.isAbsolute
-  const inheritedRoots = [env.ORCA_USER_DATA_PATH, env.ORCA_USER_DATA].filter(
+  const inheritedRoots = [env.ORCAVIP_USER_DATA_PATH, env.ORCAVIP_USER_DATA].filter(
     (dir): dir is string => typeof dir === 'string' && isAbsolutePath(dir)
   )
   return [
     ...new Set([
       ...inheritedRoots,
-      join(home, '.orca'),
-      join(home, '.orca-remote'),
+      join(home, '.orcavip'),
+      join(home, '.orcavip-remote'),
       ...parents.flatMap((parent) => ORCA_FOLDER_NAMES.map((name) => join(parent, name)))
     ])
   ]

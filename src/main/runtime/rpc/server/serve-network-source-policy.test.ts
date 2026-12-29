@@ -5,7 +5,7 @@ describe('resolveServeNetworkSourcePolicy', () => {
   it('keeps refusing public sources when the pairing address is link-local or a wildcard', () => {
     for (const pairingAddress of [
       '169.254.10.20',
-      'ws://169.254.10.20:6768',
+      'ws://169.254.10.20:6868',
       '[::ffff:169.254.10.20]',
       '0251.0376.10.20',
       'fe80::1',

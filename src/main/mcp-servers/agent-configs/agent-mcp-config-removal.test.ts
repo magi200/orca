@@ -110,7 +110,7 @@ describe('agent MCP config discovery and move', () => {
       )
     profile('same', '')
     profile('edited', ', "headers": { "Authorization": "Bearer mine" }')
-    // Orca never launches Gemini CLI with its list, so Gemini keeps its copy.
+    // OrcaVIP never launches Gemini CLI with its list, so Gemini keeps its copy.
     const gemini = `{ "mcpServers": { "github": { "httpUrl": "${GITHUB}" } } }`
     write('.gemini/settings.json', gemini)
     const host: AgentMcpImportHost = {
@@ -176,7 +176,7 @@ describe('agent MCP config discovery and move', () => {
     expect(read('orca-data/claude-profiles/edited/home/.claude.json')).toContain('github')
   })
 
-  it('keeps an agent’s copy when Orca stops reaching that agent while Move adds the server', async () => {
+  it('keeps an agent’s copy when OrcaVIP stops reaching that agent while Move adds the server', async () => {
     const reached = new Set(['cursor'])
     const host: AgentMcpImportHost = {
       context: context(),
@@ -189,7 +189,7 @@ describe('agent MCP config discovery and move', () => {
     const row = (await listAgentMcpServers(host)).find((found) => found.name === 'cur')!
     expect(row.removesFrom).toEqual(['cursor'])
 
-    // The user withdraws Orca from Cursor's file while the add is saving.
+    // The user withdraws OrcaVIP from Cursor's file while the add is saving.
     await moveAgentMcpServer(host, row.key, async () => reached.delete('cursor'))
 
     expect(read('.cursor/mcp.json')).toBe(cursor)
@@ -227,7 +227,7 @@ describe('agent MCP config discovery and move', () => {
     expect(cli.detail).toBe('npx acme-mcp --api-key [redacted] --header Authorization: [redacted]')
     expect(plain.detail).toBe('https://mcp.notion.com/mcp')
 
-    // Moving the server still passes the unredacted definition to Orca.
+    // Moving the server still passes the unredacted definition to OrcaVIP.
     const moved: unknown[] = []
     await moveAgentMcpServer(host, remote.key, async (server) => moved.push(server))
     expect(moved).toEqual([{ name: 'remote', url: remoteSecretUrl }])

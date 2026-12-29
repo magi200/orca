@@ -20,7 +20,7 @@ import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-
 import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
 import { BotWorkChoiceDefaultRows } from './BotWorkChoiceRows'
 
-/** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
+/** The bots switch and this computer's bot settings, then each OrcaVIP account and each computer with bots. */
 export function BotsSettingsPane({
   settings,
   updateSettings,

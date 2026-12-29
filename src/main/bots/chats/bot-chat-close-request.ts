@@ -33,7 +33,7 @@ import { savedSessionId } from '../../runtime/agent-session/lifecycle/saved-stru
 import { chatPersonOf } from '../team-share/chat-tab-person'
 
 const WORKING = 'It is working, has a message waiting, or waits for an answer.'
-const UNKNOWN = 'Orca cannot tell yet whether it is working. Try again.'
+const UNKNOWN = 'OrcaVIP cannot tell yet whether it is working. Try again.'
 const CHANGED = 'It changed while it was being closed. Try again.'
 
 /** Closes `chatId`, or leaves it open and says why. `askingChatId` is the chat the request came from. */
@@ -58,7 +58,7 @@ export async function closeBotChatOnRequest(
     return { chatId, title: null, status: 'refused', reason: `${bot.name} has no such chat here.` }
   }
   if (host.deps.store.readOnly) {
-    throw new Error('Orca cannot close chats on this computer right now.')
+    throw new Error('OrcaVIP cannot close chats on this computer right now.')
   }
   const { sessionId } = resolved
   const title = resolved.record.conversationName ?? null
@@ -142,7 +142,7 @@ export async function closeBotChatOnRequest(
       return refused('It has open items.')
     }
   } catch {
-    return refused('Orca could not read its items. Try again.')
+    return refused('OrcaVIP could not read its items. Try again.')
   }
   if (await hasQueuedRecoverableSubmission(host, sessionId)) {
     return refused(WORKING)
@@ -176,7 +176,7 @@ export async function closeBotChatOnRequest(
               isThreadLinkedChat(runtime, chatIds) !== threadLinked
             ? CHANGED
             : threadLinked && tabPinned()
-              ? 'Its tab is pinned. Unpin it in Orca first.'
+              ? 'Its tab is pinned. Unpin it in OrcaVIP first.'
               : keptOpenBecause()
       if (threadLinked && late.reason === null) {
         // Closed fully, it takes no mail, so its next message could not hear back from workers.
@@ -207,6 +207,6 @@ export async function closeBotChatOnRequest(
   const cameBack = host.hasSession(sessionId) || host.reads.agentStarting(sessionId)
   return refused(
     late.reason ??
-      (cameBack ? CHANGED : 'Its agent stopped, but Orca could not close the chat. Try again.')
+      (cameBack ? CHANGED : 'Its agent stopped, but OrcaVIP could not close the chat. Try again.')
   )
 }

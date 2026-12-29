@@ -2,9 +2,9 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 
 type TerminalCaller = { paneKey?: string | null; terminalHandle?: string | null }
 
-/** Whether Orca knows an agent runs in the calling terminal: Orca launched it there, or its own
+/** Whether OrcaVIP knows an agent runs in the calling terminal: OrcaVIP launched it there, or its own
  *  hooks reported it. A title proves nothing: a shell can show the typed command, `--agent claude`
- *  included. False when Orca can't tell. */
+ *  included. False when OrcaVIP can't tell. */
 export async function isAgentTerminal(
   runtime: OrcaRuntimeService,
   { paneKey, terminalHandle }: TerminalCaller

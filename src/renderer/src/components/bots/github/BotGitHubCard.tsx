@@ -101,7 +101,7 @@ export function BotGitHubCard({
         installation && asked.partial
           ? t(
               'bots.github.connection.removeOrgNote',
-              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.',
+              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The OrcaVIP app stays installed there.',
               { org: installation.accountLogin }
             )
           : teammate
@@ -111,7 +111,7 @@ export function BotGitHubCard({
               )
             : t(
                 'bots.github.connection.removeNote',
-                'People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.'
+                'People can no longer ask it on GitHub, and its GitHub people are cleared. The OrcaVIP app stays installed.'
               ),
       confirmLabel: t('bots.github.connection.removeConfirm', 'Remove'),
       confirmVariant: 'destructive',

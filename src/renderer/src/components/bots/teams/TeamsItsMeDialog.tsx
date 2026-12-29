@@ -1,5 +1,5 @@
 // @protected-copy: a Microsoft sign-in the person starts from Teams
-// "It's me" in Teams: links the Microsoft account of whoever pressed it to this computer's Orca account.
+// "It's me" in Teams: links the Microsoft account of whoever pressed it to this computer's OrcaVIP account.
 import React, { useEffect } from 'react'
 import { CircleCheck, ExternalLink } from 'lucide-react'
 import { TeamsIcon } from '@/components/icons/TeamsIcon'
@@ -37,7 +37,7 @@ function TeamsItsMeFlow({ pressed, title }: { pressed: string; title: string }):
             <p className="text-sm">
               {t(
                 'bots.teams.itsMe.which',
-                'Sign in with the account you use in Teams at the company where you pressed It’s me. It is linked to your Orca account.'
+                'Sign in with the account you use in Teams at the company where you pressed It’s me. It is linked to your OrcaVIP account.'
               )}
             </p>
             <DialogFooter>

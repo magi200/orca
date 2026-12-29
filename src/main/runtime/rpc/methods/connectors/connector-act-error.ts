@@ -43,7 +43,7 @@ export function localTextOnlyRefusal(source: ConnectorSource): ConnectorActError
   )
 }
 
-/** The host signed out of Orca, for the bot to relay: a headless server names itself and how it signs in. */
+/** The host signed out of OrcaVIP, for the bot to relay: a headless server names itself and how it signs in. */
 export function signedOutError(host: {
   server: OrcaSignInServer
   botName: string
@@ -52,8 +52,8 @@ export function signedOutError(host: {
   return new ConnectorActError(
     'connector_not_connected',
     steps
-      ? `${hostNotSignedIn(host.server)}, so it can't reach Orca Cloud. ${steps} Then try again.`
-      : `${hostNotSignedIn(host.server)}: sign in to Orca Cloud on this computer, then try again.`
+      ? `${hostNotSignedIn(host.server)}, so it can't reach OrcaVIP Cloud. ${steps} Then try again.`
+      : `${hostNotSignedIn(host.server)}: sign in to OrcaVIP Cloud on this computer, then try again.`
   )
 }
 
@@ -71,39 +71,39 @@ export function actFailure(
     if (verb === 'set') {
       return new ConnectorActError(
         'connector_set_unknown',
-        `Orca Cloud didn't answer, so the change may have been made. Read ${ref ?? 'the issue'} before trying again.`
+        `OrcaVIP Cloud didn't answer, so the change may have been made. Read ${ref ?? 'the issue'} before trying again.`
       )
     }
     if (verb === 'post' || verb === 'attach' || verb === 'reply') {
       return new ConnectorActError(
         'connector_post_unknown',
-        `Orca Cloud didn't answer, so the ${verb === 'post' ? 'post' : 'file'} may have gone. Read ${ref ?? (verb === 'reply' ? 'the thread that woke you' : 'the place')} before trying again.`
+        `OrcaVIP Cloud didn't answer, so the ${verb === 'post' ? 'post' : 'file'} may have gone. Read ${ref ?? (verb === 'reply' ? 'the thread that woke you' : 'the place')} before trying again.`
       )
     }
     if (verb === 'canvas' || verb === 'list') {
       return new ConnectorActError(
         'connector_post_unknown',
-        `Orca Cloud didn't answer, so the ${verb} may have been created. Check ${ref ?? 'the channel'} before trying again.`
+        `OrcaVIP Cloud didn't answer, so the ${verb} may have been created. Check ${ref ?? 'the channel'} before trying again.`
       )
     }
     return new ConnectorActError(
       'connector_unavailable',
       verb === 'edit' || verb === 'delete'
-        ? `Orca Cloud didn't answer, so the ${verb} may have gone through. Read ${ref ?? 'the message'} before trying again.`
-        : "Orca Cloud didn't answer; nothing was done. Try again in a moment."
+        ? `OrcaVIP Cloud didn't answer, so the ${verb} may have gone through. Read ${ref ?? 'the message'} before trying again.`
+        : "OrcaVIP Cloud didn't answer; nothing was done. Try again in a moment."
     )
   }
   if (failure.status === 404 && failure.error === 'unknown_bot') {
     return new ConnectorActError(
       'bot_not_in_cloud',
-      "This bot isn't on Orca Cloud from this machine yet: connect it to Slack, Linear or GitHub, or wait a moment after connecting it."
+      "This bot isn't on OrcaVIP Cloud from this machine yet: connect it to Slack, Linear or GitHub, or wait a moment after connecting it."
     )
   }
   const reason = failure.error ?? `HTTP ${failure.status}`
   return failure.status === 400
     ? new ConnectorActError(
         'connector_invalid_request',
-        `Orca Cloud refused the request (${reason}).`
+        `OrcaVIP Cloud refused the request (${reason}).`
       )
-    : new ConnectorActError('connector_refused', `Orca Cloud refused it (${reason}).`)
+    : new ConnectorActError('connector_refused', `OrcaVIP Cloud refused it (${reason}).`)
 }

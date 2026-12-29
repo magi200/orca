@@ -1,4 +1,4 @@
-/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
 
 import type {
   OrchestrationSendResult,
@@ -216,7 +216,7 @@ async function admitBotRequestMail(
         duplicate: true,
         next: earlier
           ? `${target.name} already has this request, so no second message was sent.`
-          : `Orca cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
+          : `OrcaVIP cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
       }
     }
   }

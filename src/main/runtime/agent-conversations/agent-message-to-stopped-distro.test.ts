@@ -77,7 +77,7 @@ it('refuses an agent’s send to a stopped distro, and the same request goes thr
   })
   expect(current.dispatch).not.toHaveBeenCalled()
 
-  // The user starts it, and nothing in Orca notices before the retry.
+  // The user starts it, and nothing in OrcaVIP notices before the retry.
   list.mockResolvedValue(['agent-send'])
   expect(await send()).toMatchObject({ ok: true, result: { status: 'accepted' } })
   await eventually(() => expect(current.dispatch).toHaveBeenCalledTimes(1))

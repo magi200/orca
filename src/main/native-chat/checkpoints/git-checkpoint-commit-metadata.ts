@@ -2,8 +2,8 @@ import { runCheckpointGit, type CheckpointGitTarget } from './git-checkpoint-env
 import { isValidLfsFilterName } from './git-checkpoint-lfs-filters'
 
 const CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
-const CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
-const CHECKPOINT_UNOPENED_FOLDERS_TRAILER = 'Orca-Checkpoint-Unopened-Folders: '
+const CHECKPOINT_LFS_FILTERS_TRAILER = 'OrcaVIP-Checkpoint-Lfs-Filters: '
+const CHECKPOINT_UNOPENED_FOLDERS_TRAILER = 'OrcaVIP-Checkpoint-Unopened-Folders: '
 const COMMIT_OID_RE = /^[0-9a-f]{40,64}$/
 const CHECK_ATTR_SENTINELS = new Set(['unspecified', 'unset', 'set'])
 
@@ -74,7 +74,7 @@ function parseTrailer(commitMessage: string, trailer: string): string[] {
     : []
 }
 
-/** Parse capture-time LFS filter names from an Orca checkpoint commit message, returning `[]` if absent or malformed. */
+/** Parse capture-time LFS filter names from an OrcaVIP checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   return parseTrailer(commitMessage, CHECKPOINT_LFS_FILTERS_TRAILER).filter(
     isRecordableLfsFilterName

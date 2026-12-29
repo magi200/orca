@@ -29,7 +29,7 @@ export type ExternalConversationHost = {
   workers?: ConversationWorkersHost
   /** A local bridge watches with it (asLocalBridge): it routes or masks prompts by who raised them. */
   localBridge?: true
-  /** The Orca account whose cloud watches and delivers. */
+  /** The OrcaVIP account whose cloud watches and delivers. */
   account?: string
 }
 
@@ -62,7 +62,7 @@ export type ExternalConversationSeamDeps = {
   namePlace?: ConversationPlaceNamer
   /** The images a bot's request carries, fetched so its turn sees them; absent, the turn gets words. */
   askerImages?: AskerImages
-  /** Whom a bot chat acts for, as its cloud thread keeps it; undefined while Orca hasn't recorded it. */
+  /** Whom a bot chat acts for, as its cloud thread keeps it; undefined while OrcaVIP hasn't recorded it. */
   actsForOf?: (sessionId: string) => ConnectorActsFor | undefined
   freesGoneChats?: () => boolean
   /** Whether the cloud routes a bot's prompts by who raised them, so it may see prompts of turns

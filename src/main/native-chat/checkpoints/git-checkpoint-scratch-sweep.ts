@@ -14,7 +14,7 @@ const SCRATCH_DIR_RE = new RegExp(`^orca-restore-checkout-${UUID_PATTERN}$`)
 
 const lastSweepByRoot = new Map<string, number>()
 
-/** Throttled sweep of orphaned Orca scratch `.lock` files and checkout folders under `gitCommonDir` older than ten minutes.
+/** Throttled sweep of orphaned OrcaVIP scratch `.lock` files and checkout folders under `gitCommonDir` older than ten minutes.
  *  Orphaned `objects/tmp_objdir-*` dirs are left to `git prune`, which already expires them. */
 export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise<void> {
   const now = Date.now()
