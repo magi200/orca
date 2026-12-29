@@ -536,7 +536,8 @@ export async function buildMobileWebAppBundle({
   // Names already hash final bytes, so hashedAsset must reproduce them.
   const scriptAsset = hashedAsset(script, 'js')
   const catalogChunkSet = new Set(catalogChunks)
-  const appFileSet = new Set(appFiles)
+  // The browser serves Home and Settings itself, without a native shell.
+  const appFileSet = new Set(browserAppFlavor ? [] : appFiles)
   const assetOf = (output) => ({
     ...hashedAsset(output.bytes, extname(output.name).slice(1)),
     // Shells that read catalogs from the host skip these; older shells download them as before.
