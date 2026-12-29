@@ -34,6 +34,7 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
   )
   const {
     client,
+    hostId,
     activeGitHubProjectHost: host,
     projectMutating,
     projectCommentDraft: text,
@@ -44,8 +45,12 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
     patchOpenProjectRowDetail,
     isProjectRowOpen
   } = model
-  const [posting, setPosting] = useProjectRowCommentDraft(model.hostId, model.projectRowItem, `posting:${host}`)
-  const scope = JSON.stringify([model.hostId, host, model.projectRowItem?.id])
+  const [posting, setPosting] = useProjectRowCommentDraft(
+    hostId,
+    model.projectRowItem,
+    `posting:${host}`
+  )
+  const scope = JSON.stringify([hostId, host, model.projectRowItem?.id])
   const latest = useRef<{ scope: string; text: string; client: typeof client } | null>(null)
   useLayoutEffect(() => {
     latest.current = { scope, text, client }
@@ -98,7 +103,7 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
               writeId = clientWriteId
               setPosting(`pending:${clientWriteId}`)
               // Save the id before sending when possible, without waiting on a stalled device store.
-              await withTimeout(flushProjectRowCommentDraft(model.hostId, row), 2_000, undefined)
+              await withTimeout(flushProjectRowCommentDraft(hostId, row), 2_000, undefined)
               if (!stillOpen()) {
                 throw new Error(postFailed())
               }
@@ -145,7 +150,19 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
         setProjectMutating(false)
       }
     },
-    [client, busy, scope, text, retryId, host, setText, setPosting, t, unconfirmedPostNotice]
+    [
+      client,
+      hostId,
+      busy,
+      scope,
+      text,
+      retryId,
+      host,
+      setText,
+      setPosting,
+      t,
+      unconfirmedPostNotice
+    ]
   )
   return {
     addProjectRowComment,
