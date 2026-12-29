@@ -1,8 +1,8 @@
 {
   "upstream": "stablyai/orca",
   "stackBranch": "private/main",
-  "sourceBranch": "private/source",
-  "otherVersions": ["private/other-versions", "private/versions-1.4.323"],
+  "sourceBranch": "private/trial-update-message-source",
+  "otherVersions": ["private/trial-update-message-versions", "private/versions-1.4.323"],
   "patches": {
     "orcavip-identity": "required",
     "fork-updates": "required",
@@ -14,7 +14,8 @@
     "send-retry": "optional",
     "vietnamese": "optional",
     "quiet-update": "optional",
-    "web-reconnect": "optional"
+    "web-reconnect": "optional",
+    "update-message": "optional"
   },
   "extraBranches": [
     {
@@ -31,6 +32,12 @@
       "enabled": true,
       "topOnly": true,
       "ownBase": true
+    },
+    {
+      "id": "update-message",
+      "branch": "private/trial-update-message-stack",
+      "enabled": true,
+      "topOnly": true
     }
   ]
 }
