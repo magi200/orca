@@ -1,11 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { PAGE_STORAGE_MAX_VALUE_CHARS } from '../../../../mobile-web-shell/page-storage/page-storage-keys'
 import { readPageDeviceStore } from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
 import { persistMirroredReadBack } from '../../../../storage/mirrored-storage-keys'
 import { unsavedDraftRows } from '../../../../drafts/unsaved-draft-rows'
 import { mobileNativeChatDraftMerge } from './mobile-native-chat-draft-merge'
 import {
-  fitSavedDrafts,
   parseSavedDrafts,
   savedDraftsValue,
   type MobileNativeChatSavedDraft
@@ -13,68 +11,144 @@ import {
 import {
   deviceStoreDraftBackend,
   fitsDeviceStore,
+  type DurableDraftRow,
   type DurableDraftRowBackend
 } from '../../../../drafts/durable-draft-rows'
+import { encodeLegacySlot, readLegacySlot } from './mobile-native-chat-fallback-draft-slot'
+import {
+  type ClearedTextSnapshot,
+  type PersistedDraftTracker
+} from './mobile-native-chat-persisted-draft-tracker'
+import {
+  fitSavedDrafts,
+  remainingUnmigratedLegacyDrafts
+} from './mobile-native-chat-saved-draft-fit'
 
-const encodeLegacySlot = (value: unknown): string | null =>
-  value === null ? null : JSON.stringify(value)
-
-async function readLegacySlot(key: string): Promise<Map<string, MobileNativeChatSavedDraft>> {
-  const raw = await AsyncStorage.getItem(key)
-  try {
-    return parseSavedDrafts(JSON.parse(raw ?? 'null'))
-  } catch {
-    return new Map()
-  }
+export type DraftStorage = {
+  row: DurableDraftRow
+  omittedText: Set<string>
+  snapshotClearSeq: number
+  tracker: PersistedDraftTracker
+  unmigratedLegacy: Map<string, MobileNativeChatSavedDraft> | null
+  legacyPruneChain: Promise<void>
 }
 
-function legacyBackend(key: string, omittedText: Set<string>): DurableDraftRowBackend {
+function pruneUnmigratedLegacy(
+  workspace: DraftStorage,
+  legacyKey: string,
+  seq: number,
+  value: unknown,
+  kept: ReadonlyMap<string, MobileNativeChatSavedDraft>,
+  clearedText: ClearedTextSnapshot
+): Promise<void> {
+  if (!workspace.unmigratedLegacy) {
+    return Promise.resolve()
+  }
+  const run = async (): Promise<void> => {
+    if (!workspace.unmigratedLegacy || !workspace.tracker.isCurrentCommit(seq)) {
+      return
+    }
+    const remaining = remainingUnmigratedLegacyDrafts(
+      workspace.unmigratedLegacy,
+      workspace.tracker.movedTabs(),
+      value,
+      kept,
+      clearedText
+    )
+    const nextLegacy = encodeLegacySlot(savedDraftsValue(remaining))
+    try {
+      if (
+        (await persistMirroredReadBack(legacyKey, nextLegacy)) === nextLegacy &&
+        workspace.tracker.isCurrentCommit(seq)
+      ) {
+        workspace.unmigratedLegacy = remaining.size > 0 ? remaining : null
+        workspace.tracker.clearObservedClears(clearedText.seq)
+      }
+    } catch {
+      // Retry legacy cleanup on the next successful device-store save.
+    }
+  }
+  workspace.legacyPruneChain = workspace.legacyPruneChain.then(run, run)
+  return workspace.legacyPruneChain
+}
+
+function legacyBackend(key: string, workspace: DraftStorage): DurableDraftRowBackend {
   return {
     read: async () => {
       try {
-        return { ok: true, value: savedDraftsValue(await readLegacySlot(key)) }
+        const drafts = await readLegacySlot(key)
+        workspace.tracker.resetFromRead(drafts)
+        return { ok: true, value: savedDraftsValue(drafts) }
       } catch {
         return { ok: false }
       }
     },
     write: async (value) => {
-      const fitted = fitSavedDrafts(
+      const clearedText = workspace.tracker.snapshotClearedText()
+      if (workspace.tracker.hasUnconfirmedWrite()) {
+        const readAtSeq = workspace.tracker.writeSeq()
+        try {
+          workspace.tracker.reconcile(readAtSeq, await readLegacySlot(key))
+        } catch {
+          return false
+        }
+      }
+      const seq = workspace.tracker.beginWrite()
+      const { encoded, kept } = fitSavedDrafts(
         value,
         encodeLegacySlot,
-        (encoded) => (encoded?.length ?? 0) <= PAGE_STORAGE_MAX_VALUE_CHARS,
-        omittedText
+        (candidate) => (candidate?.length ?? 0) <= PAGE_STORAGE_MAX_VALUE_CHARS,
+        workspace.omittedText,
+        {
+          persisted: workspace.tracker.current(),
+          clearedText: workspace.tracker.clearedTabsFor(clearedText)
+        }
       )
       // Page stores can resolve a dropped write; reading back what stuck makes the next save retry it.
-      return (await persistMirroredReadBack(key, fitted)) === fitted
+      const ok = await persistMirroredReadBack(key, encoded).then(
+        (stored) => stored === encoded,
+        () => false
+      )
+      if (ok) {
+        workspace.tracker.commit(seq, kept, clearedText.seq)
+      } else {
+        workspace.tracker.markAmbiguous(seq)
+      }
+      return ok
     }
   }
 }
 
 // Each load imports the legacy slot (a document on an older build can write it again), store tabs winning, then deletes it.
 export function mobileNativeChatDraftBackend(
-  rowKey: string,
-  omittedText: Set<string>,
+  workspace: DraftStorage,
   legacyKey: string
 ): DurableDraftRowBackend {
   const store = readPageDeviceStore()
   if (!store?.available()) {
-    return legacyBackend(legacyKey, omittedText)
+    return legacyBackend(legacyKey, workspace)
   }
-  const fit = (value: unknown) =>
-    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, omittedText)
-  const merge = store.compareDrafts ? mobileNativeChatDraftMerge(fit) : null
-  const row = deviceStoreDraftBackend(store, rowKey, merge ? { merge: merge.recompose } : {})
-  const write = async (value: unknown, signal?: AbortSignal) => {
-    if (!merge) {
-      return row.write(fit(value), signal)
-    }
-    const written = await row.write(merge.compose(value))
-    if (written) {
-      merge.landed()
-    }
-    unsavedDraftRows.mark(rowKey, !written)
-    return written
-  }
+  const merge = store.compareDrafts
+    ? mobileNativeChatDraftMerge(
+        (value, stored) =>
+          fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
+            persisted: stored,
+            unmigratedLegacy: workspace.unmigratedLegacy
+              ? workspace.tracker.rekey(workspace.unmigratedLegacy)
+              : undefined,
+            clearedText: workspace.tracker.clearedTabsFor(
+              workspace.tracker.snapshotClearedText(),
+              workspace.unmigratedLegacy
+            )
+          }).encoded
+      )
+    : null
+  const row = deviceStoreDraftBackend(
+    store,
+    workspace.row.key,
+    merge ? { merge: merge.recompose } : {}
+  )
+
   return {
     startEarlyWrite: store.startEarlyWrite,
     readBack: async () => {
@@ -86,19 +160,74 @@ export function mobileNativeChatDraftBackend(
         row.read(),
         readLegacySlot(legacyKey).catch(() => new Map<string, MobileNativeChatSavedDraft>())
       ])
-      if (stored.ok) {
-        merge?.loaded(stored.value)
-      }
-      if (!stored.ok || legacy.size === 0) {
+      if (!stored.ok) {
         return stored
       }
-      const merged = new Map([...legacy, ...parseSavedDrafts(stored.value)])
+      merge?.loaded(stored.value)
+      const storedDrafts = parseSavedDrafts(stored.value)
+      if (legacy.size === 0) {
+        workspace.tracker.resetFromRead(storedDrafts)
+        return stored
+      }
+      const merged = new Map([...legacy, ...storedDrafts])
       const value = savedDraftsValue(merged)
-      if (await (merge ? write(value) : row.write(value))) {
-        await persistMirroredReadBack(legacyKey, null)
+      workspace.tracker.resetFromRead(storedDrafts)
+      const seq = workspace.tracker.beginWrite()
+      workspace.unmigratedLegacy = new Map(
+        [...legacy].filter(([tabId]) => !storedDrafts.has(tabId))
+      )
+      const migrated = await row.write(merge ? merge.compose(value) : value)
+      if (migrated) {
+        const kept = merge?.landed() ?? merged
+        workspace.tracker.commit(seq, kept)
+        await pruneUnmigratedLegacy(
+          workspace,
+          legacyKey,
+          seq,
+          value,
+          kept,
+          workspace.tracker.snapshotClearedText()
+        )
+      } else {
+        workspace.tracker.markAmbiguous(seq)
       }
       return { ok: true, value }
     },
-    write
+    write: async (value, signal) => {
+      const clearedText = workspace.tracker.snapshotClearedText()
+      // Reconcile the durable row before an over-cap replacement if any earlier write is unconfirmed.
+      if (!merge && workspace.tracker.hasUnconfirmedWrite() && !fitsDeviceStore(value)) {
+        const readAtSeq = workspace.tracker.writeSeq()
+        const live = await row.read()
+        if (!live.ok) {
+          return false
+        }
+        workspace.tracker.reconcile(readAtSeq, parseSavedDrafts(live.value))
+      }
+      const seq = workspace.tracker.beginWrite()
+      const unmigratedLegacy = workspace.unmigratedLegacy
+        ? workspace.tracker.rekey(workspace.unmigratedLegacy)
+        : undefined
+      const fittedRow = merge
+        ? null
+        : fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
+            persisted: workspace.tracker.current(),
+            unmigratedLegacy,
+            clearedText: workspace.tracker.clearedTabsFor(clearedText, workspace.unmigratedLegacy)
+          })
+      const ok = await row.write(merge ? merge.compose(value) : fittedRow!.encoded, signal)
+      if (merge) {
+        unsavedDraftRows.mark(workspace.row.key, !ok)
+      }
+      if (ok) {
+        const kept = merge ? merge.landed() : fittedRow!.kept
+        if (workspace.tracker.commit(seq, kept, clearedText.seq, workspace.unmigratedLegacy)) {
+          await pruneUnmigratedLegacy(workspace, legacyKey, seq, value, kept, clearedText)
+        }
+      } else {
+        workspace.tracker.markAmbiguous(seq)
+      }
+      return ok
+    }
   }
 }
