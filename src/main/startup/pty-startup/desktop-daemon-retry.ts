@@ -1,4 +1,5 @@
-import { trackDaemonStartFailed } from '../../daemon/observability/daemon-start-failure-event'
+import { classifyError } from '../../telemetry/classify-error'
+import { track } from '../../telemetry/client'
 import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
 import { isHostStoppingOrShuttingDown } from '../../host/host-shutdown-state'
 import {
@@ -14,7 +15,7 @@ export function reportDaemonError(error: unknown): void {
   console.error(
     `[daemon] STARTUP FAILED — falling back to local PTYs; terminals will not persist across quit. Reason: ${reason}`
   )
-  trackDaemonStartFailed(error)
+  track('daemon_start_failed', classifyError(error))
 }
 
 type StartDesktopDaemon = (context: DeferredDaemonInitContext & { lazy: boolean }) => Promise<void>
@@ -30,9 +31,7 @@ export function registerDesktopDaemonRetry(
         await start({
           ...ctx,
           lazy: deferred || ctx.manualRestart,
-          // A manual restart ends local terminals itself, once the daemon has started.
-          shouldInstall: () =>
-            ctx.shouldInstall() && (ctx.manualRestart || !hasInProcessTerminalSessions())
+          shouldInstall: () => ctx.shouldInstall() && !hasInProcessTerminalSessions()
         })
       } catch (error) {
         if (!ctx.signal.aborted) {
