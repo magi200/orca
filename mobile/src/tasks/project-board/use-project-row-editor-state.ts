@@ -9,10 +9,10 @@ import type {
 import { editableProjectFields, projectFieldDraftValue } from './mobile-tasks-project-fields'
 
 /** Everything the editors of the open board row hold: typed text, the choices to pick from, and one busy mark. */
-export function useProjectRowEditorState(row: GitHubProjectRow | null) {
+export function useProjectRowEditorState(hostId: string, row: GitHubProjectRow | null) {
   const [projectTitleDraft, setProjectTitleDraft] = useState('')
   const [projectBodyDraft, setProjectBodyDraft] = useState('')
-  const [projectCommentDraft, setProjectCommentDraft] = useProjectRowCommentDraft(row)
+  const [projectCommentDraft, setProjectCommentDraft] = useProjectRowCommentDraft(hostId, row)
   const [projectEditingCommentId, setProjectEditingCommentId] = useState<string | null>(null)
   const [projectEditingCommentDraft, setProjectEditingCommentDraft] = useState('')
   const [projectReviewersDraft, setProjectReviewersDraft] = useState('')

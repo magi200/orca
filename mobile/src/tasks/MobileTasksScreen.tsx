@@ -41,7 +41,7 @@ export function MobileTasksScreen() {
   const stage2 = useMobileTasksWorkspaceAndProjectState(stage1)
   const openProjectRow = useOpenProjectRow(stage1.setError)
   const projectBoardState = useProjectBoardState()
-  const projectRowEditorState = useProjectRowEditorState(openProjectRow.projectRowItem)
+  const projectRowEditorState = useProjectRowEditorState(stage1.hostId, openProjectRow.projectRowItem)
   const workspaceCreationState = useWorkspaceCreationState()
   const stage3 = useMobileTasksProjectProjection(stage2)
   const stage4 = useMobileTasksItemReviewers(stage3)
