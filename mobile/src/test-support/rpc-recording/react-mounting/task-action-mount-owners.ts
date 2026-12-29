@@ -35,7 +35,7 @@ function useTaskStateAndSelection(
     itemState.reconcilePrFileConnection
   )
   // The comment box is kept per item, so its fixture text goes in once the item is selected.
-  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(selection.actionItem)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft('host', selection.actionItem)
   const state = { ...itemState, itemCommentDraft, setItemCommentDraft }
   const { resetDurableDraftFieldsForTests } = modules.load<typeof DurableDraftFieldsModule>(
     'mobile/src/drafts/durable-draft-fields.ts'
