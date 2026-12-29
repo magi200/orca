@@ -149,7 +149,7 @@ export function DeleteNestedWorktreesDialog({
       getSshTargetIdForExecutionHost(owner.hostId) ??
       (serverRepo?.kind === 'resolved' ? getRepoSshConnectionId(serverRepo.owner) : null)
     const nestedRows = plan.slice(0, -1).flatMap((item) => {
-      const row = getWorktreeOnHostFromState(state, `${repoId}::${item.path}`, hostId)
+      const row = getWorktreeOnHostFromState(state, composeWorktreeId(repoId, item.path), hostId)
       return row ? [row] : []
     })
     appStoreActions.markWorktreesDeleting(nestedRows)
