@@ -6,7 +6,7 @@ import { parseScpRemoteUrl } from '#shared/git/remotes/git-remote-identity'
 import { getPublicForgeProviderForHost } from '../../../shared/git/remotes/public-forge-host'
 import { decodeURIComponentOrOriginal } from '../../../shared/text/lenient-uri-decoding'
 
-// Scoped local fork of the hosted-git-info@9.0.3 behavior Orca used.
+// Scoped local fork of the hosted-git-info@9.0.3 behavior OrcaVIP used.
 // Keep only the provider parsing and file/commit URL construction needed by source links.
 type HostedRemoteProvider = 'github' | 'gitlab' | 'bitbucket'
 

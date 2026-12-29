@@ -51,7 +51,7 @@ describe('gitPullRebaseFromBase against a real remote', () => {
         stdio: ['ignore', 'pipe', 'pipe']
       })
     const write = (file: string, text: string) => writeFileSync(join(repoPath, file), text)
-    git('config', 'user.name', 'Orca Test')
+    git('config', 'user.name', 'OrcaVIP Test')
     git('config', 'user.email', 'orca@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
@@ -78,7 +78,7 @@ describe('gitPullRebaseFromBase against a real remote', () => {
     const upstreamPath = join(repoPath, '..', 'upstream')
     git('clone', '--quiet', git('remote', 'get-url', 'origin').trim(), upstreamPath)
     const upstreamGit = (...args: string[]) => git('-C', upstreamPath, ...args)
-    upstreamGit('config', 'user.name', 'Orca Test')
+    upstreamGit('config', 'user.name', 'OrcaVIP Test')
     upstreamGit('config', 'user.email', 'orca@example.test')
     upstreamGit('config', 'commit.gpgSign', 'false')
     upstreamGit('config', 'core.hooksPath', '.git/no-hooks')

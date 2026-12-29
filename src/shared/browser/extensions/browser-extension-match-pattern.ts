@@ -43,7 +43,7 @@ export function matchesExtensionMatchPattern(pattern: string, rawUrl: string): b
     return false
   }
   const scheme = url.protocol.slice(0, -1)
-  // Orca loads all extensions with allowFileAccess: false, so file:// URLs never match.
+  // OrcaVIP loads all extensions with allowFileAccess: false, so file:// URLs never match.
   if (scheme === 'file') {
     return false
   }

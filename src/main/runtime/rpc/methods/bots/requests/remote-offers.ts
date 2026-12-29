@@ -20,7 +20,7 @@ import { sendOfferKickoff } from '../chats/bots-kickoff'
 import { botShareCreateDeps } from '../sharing/share-create-deps'
 
 async function offerHost(context: RpcContext, expected?: string) {
-  const refusal = 'Only your owner accepts bot offers, in Orca.'
+  const refusal = 'Only your owner accepts bot offers, in OrcaVIP.'
   if (!context.caller || context.plugin) {
     throw new InvalidArgumentError(refusal)
   }
@@ -30,7 +30,7 @@ async function offerHost(context: RpcContext, expected?: string) {
     getPublishedHostDescriptor(runtime.parts.host.getRuntimeId())?.installationId ??
     (await runtime.parts.host.readStoreInstallationId())
   if (!id || (expected !== undefined && id !== expected)) {
-    throw new InvalidArgumentError('This offer request names a different Orca installation.')
+    throw new InvalidArgumentError('This offer request names a different OrcaVIP installation.')
   }
   return id
 }

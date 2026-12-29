@@ -131,9 +131,9 @@ it('reads the computers of a page once in a release, and leaves none out', async
     shown = [resolved, useTroubleshootDiagnostics().hostEndpoints]
     return null
   }
-  phone.stored = [{ id: 'scanned', publicKeyB64: 'key', endpoint: 'ws://192.168.1.2:6768' }]
+  phone.stored = [{ id: 'scanned', publicKeyB64: 'key', endpoint: 'ws://192.168.1.2:6868' }]
   await draw(Page)
-  expect(shown).toEqual([false, ['ws://192.168.1.2:6768']])
+  expect(shown).toEqual([false, ['ws://192.168.1.2:6868']])
   expect(phone.asked).toEqual([['scanned']])
   expect(phone.lists).toBe(2)
   expect(count).toMatchObject({ reads: 0, subscriptions: 0, requests: 0 })

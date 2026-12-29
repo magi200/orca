@@ -65,12 +65,12 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
             {linkedWorktrees
               ? t(
                   'wslDriveUnc.reviewWorktreeLinks',
-                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
+                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
                   { drivePath }
                 )
               : t(
                   'wslDriveUnc.review',
-                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
+                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
                   { drivePath }
                 )}
           </DialogDescription>
@@ -89,7 +89,7 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
               ? wayBack
               : t(
                   'wslDriveUnc.opensThroughWsl',
-                  'Orca opens this project through WSL again for now.'
+                  'OrcaVIP opens this project through WSL again for now.'
                 )}
           </p>
         ) : null}
@@ -97,7 +97,7 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
           start={
             problem && remove ? (
               <Button type="button" variant="ghost" size="sm" onClick={remove}>
-                {t('wslMove.offline.remove', 'Remove from Orca…')}
+                {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
               </Button>
             ) : undefined
           }

@@ -44,7 +44,7 @@ async function callReference<Method extends 'reference.list' | 'reference.find'>
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_228)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca host does not support reference commands yet. Update Orca on the execution host.'
+        'This OrcaVIP host does not support reference commands yet. Update OrcaVIP on the execution host.'
       )
     }
     // The host sees only the cwd; when workspaces share it, the caller's own workspace decides.

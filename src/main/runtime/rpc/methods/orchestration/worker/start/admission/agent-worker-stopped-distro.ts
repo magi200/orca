@@ -67,7 +67,7 @@ async function workerStartHold(
   return null
 }
 
-/** False when Orca can't tell: a person at a terminal may start the distro. */
+/** False when OrcaVIP can't tell: a person at a terminal may start the distro. */
 async function isKnownAgent(caller: WorkerCaller): Promise<boolean> {
   if (sessionCallerOf(caller.callerSession) || caller.helperCreator) {
     return true

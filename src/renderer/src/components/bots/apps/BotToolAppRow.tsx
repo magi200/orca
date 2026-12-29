@@ -1,4 +1,4 @@
-// An app the bot has as a tool, as a row of its connectors. Orca holds the sign-in of an app added
+// An app the bot has as a tool, as a row of its connectors. OrcaVIP holds the sign-in of an app added
 // now, whichever agent the bot runs; an older one's is held by the bot's agent's CLI.
 import React, { useContext, useState } from 'react'
 import { Pencil } from 'lucide-react'
@@ -90,7 +90,7 @@ export function BotToolAppRow({
   const rawKeyFix = useBotToolKeyFix(tool, busy)
   const keyFix = isTeammate ? null : rawKeyFix
   const problemText = botToolProblemText(problem, t)
-  // Orca's own sentence is the row's line; the mono body is for host text only.
+  // OrcaVIP's own sentence is the row's line; the mono body is for host text only.
   const reasonLine =
     problem?.kind === 'failed' && botToolProblemOwnWords(problem) ? problemText : undefined
   const signInPicker =

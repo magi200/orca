@@ -75,7 +75,7 @@ describe('adoptSessionToolCaller', () => {
         join(home, 'orca-sessions', 'local-b.json'),
         JSON.stringify({
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'token-b',
-          ORCA_USER_DATA_PATH: '/orca-b',
+          ORCAVIP_USER_DATA_PATH: '/orca-b',
           ORCA_STRUCTURED_SESSION: '1',
           ORCA_ENVIRONMENT: '',
           ORCA_PAIRING_CODE: null,
@@ -89,7 +89,7 @@ describe('adoptSessionToolCaller', () => {
         ...inherited(),
         HERMES_HOME: home,
         HERMES_SESSION_ID: 'local-b',
-        ORCA_USER_DATA_PATH: '/stale-gateway',
+        ORCAVIP_USER_DATA_PATH: '/stale-gateway',
         ORCA_ENVIRONMENT: 'stale-remote',
         ORCA_PAIRING_CODE: 'stale-pair',
         ORCA_RUNTIME_SOURCE_ID: 'stale-src'
@@ -97,7 +97,7 @@ describe('adoptSessionToolCaller', () => {
       let seenDuringTrade: Record<string, string | undefined> | undefined
       await adoptSessionToolCaller(env, async (token) => {
         seenDuringTrade = {
-          ORCA_USER_DATA_PATH: env.ORCA_USER_DATA_PATH,
+          ORCAVIP_USER_DATA_PATH: env.ORCAVIP_USER_DATA_PATH,
           ORCA_ENVIRONMENT: env.ORCA_ENVIRONMENT,
           ORCA_PAIRING_CODE: env.ORCA_PAIRING_CODE,
           ORCA_RUNTIME_SOURCE_ID: env.ORCA_RUNTIME_SOURCE_ID,
@@ -106,7 +106,7 @@ describe('adoptSessionToolCaller', () => {
         return token === 'token-b' ? { env: { ORCA_AGENT_SESSION_ID: 'chat-b' } } : { env: null }
       })
       expect(seenDuringTrade).toEqual({
-        ORCA_USER_DATA_PATH: '/orca-b',
+        ORCAVIP_USER_DATA_PATH: '/orca-b',
         ORCA_ENVIRONMENT: '',
         ORCA_PAIRING_CODE: undefined,
         ORCA_RUNTIME_SOURCE_ID: 'src-b',
@@ -115,7 +115,7 @@ describe('adoptSessionToolCaller', () => {
       expect(env).toMatchObject({
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'token-b',
         ORCA_AGENT_SESSION_ID: 'chat-b',
-        ORCA_USER_DATA_PATH: '/orca-b',
+        ORCAVIP_USER_DATA_PATH: '/orca-b',
         ORCA_STRUCTURED_SESSION: '1',
         ORCA_ENVIRONMENT: '',
         ORCA_RUNTIME_SOURCE_ID: 'src-b',
@@ -138,7 +138,7 @@ describe('adoptSessionToolCaller', () => {
         join(appDataDir, 'orca-sessions', 'conv-1.json'),
         JSON.stringify({
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'agy-token-1',
-          ORCA_USER_DATA_PATH: '/orca-agy',
+          ORCAVIP_USER_DATA_PATH: '/orca-agy',
           ORCA_STRUCTURED_SESSION: '1'
         })
       )
@@ -160,7 +160,7 @@ describe('adoptSessionToolCaller', () => {
         token === 'agy-token-1' ? { env: { ORCA_AGENT_SESSION_ID: 'agy-chat-1' } } : { env: null }
       )
       expect(sharedEnv.ORCA_AGENT_SESSION_ID).toBe('agy-chat-1')
-      expect(sharedEnv.ORCA_USER_DATA_PATH).toBe('/orca-agy')
+      expect(sharedEnv.ORCAVIP_USER_DATA_PATH).toBe('/orca-agy')
 
       // Standalone terminal or nested non-Antigravity structured session ignores Antigravity's file.
       for (const extra of [{}, { ORCA_STRUCTURED_SESSION: '1' }]) {

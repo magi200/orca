@@ -110,6 +110,6 @@ it('preserves the original home folder and active workspace through migration an
     expect(store.getSettings().workspaceDir).toBe(join(home, 'custom'))
     await close(store)
   }
-  expect(existsSync(join(home, 'orca'))).toBe(false)
-  expect(existsSync(join(home, 'Orca Home'))).toBe(false)
+  expect(existsSync(join(home, 'orcavip'))).toBe(false)
+  expect(existsSync(join(home, 'OrcaVIP Home'))).toBe(false)
 })

@@ -27,7 +27,7 @@ export type WslDriveUncWorktreeLink = {
 export type WslDriveUncConversionBlocker =
   /** A conversion is waiting for the restart that runs it. */
   | { kind: 'conversion-pending' }
-  /** Not a UNC Windows-drive project Orca can convert in place (wsl-drive-unc-project-scope.ts). */
+  /** Not a UNC Windows-drive project OrcaVIP can convert in place (wsl-drive-unc-project-scope.ts). */
   | {
       kind: 'not-convertible'
       id: string
@@ -50,7 +50,7 @@ export type WslDriveUncConversionBlocker =
       /** Why each can't be taken over; absent from older hosts. */
       records?: WslWorktreeRepairBlockedRecord[]
     }
-  /** Worktree records could not be read, so Orca could not verify Windows Git can take the repo. */
+  /** Worktree records could not be read, so OrcaVIP could not verify Windows Git can take the repo. */
   | { kind: 'worktree-links-unreadable'; repoId: string; path: string }
   /** Its saved state can't be re-keyed; `cause` is optional for older hosts. */
   | {

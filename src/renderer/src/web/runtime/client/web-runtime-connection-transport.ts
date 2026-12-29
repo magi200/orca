@@ -108,10 +108,10 @@ export class WebRuntimeConnectionTransport {
     this.requestRegistry.rejectAll(
       createWebRuntimeTransportError(
         'remote_runtime_unavailable',
-        'Remote Orca runtime connection closed.'
+        'Remote OrcaVIP runtime connection closed.'
       )
     )
-    this.connectionWaiters.rejectAll(new Error('Remote Orca runtime connection closed.'))
+    this.connectionWaiters.rejectAll(new Error('Remote OrcaVIP runtime connection closed.'))
     this.subscriptionRegistry.close(options.notifySubscriptions ?? true)
     closeWebRuntimeSocket(this)
   }
@@ -192,7 +192,7 @@ export class WebRuntimeConnectionTransport {
     this.requestRegistry.rejectAll(
       createWebRuntimeTransportError(
         'remote_runtime_unavailable',
-        'Remote Orca runtime connection interrupted.'
+        'Remote OrcaVIP runtime connection interrupted.'
       )
     )
     this.subscriptionRegistry.handleInterrupted()

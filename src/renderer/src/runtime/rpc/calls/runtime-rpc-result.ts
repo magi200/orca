@@ -44,7 +44,7 @@ export function unwrapRuntimeRpcResult<TResult>(response: RuntimeRpcResponse<TRe
 }
 
 export function runtimeRpcErrorData(error: unknown): object {
-  // Orca Web's transport errors carry it themselves.
+  // OrcaVIP Web's transport errors carry it themselves.
   const data =
     error instanceof RuntimeRpcCallError
       ? error.response.error.data

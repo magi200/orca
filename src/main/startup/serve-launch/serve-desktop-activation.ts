@@ -4,7 +4,7 @@ type ActivationGateState = Exclude<RuntimeDesktopWindowStatus, 'available' | 'op
 
 export type DesktopActivationRequest = {
   background?: boolean
-  /** The user launched Orca again, so a hidden background process must show its window. */
+  /** The user launched OrcaVIP again, so a hidden background process must show its window. */
   userLaunch?: boolean
 }
 
@@ -27,7 +27,7 @@ export function settleServeDesktopActivation(
     gate.markBlocked(SERVE_DESKTOP_ACTIVATION_BLOCKED_REASON)
     return
   }
-  // Nobody sees a window on Orca's own Xvfb, and it keeps rendering until serve restarts (#64575).
+  // Nobody sees a window on OrcaVIP's own Xvfb, and it keeps rendering until serve restarts (#64575).
   if (options.onOwnVirtualDisplay) {
     gate.markBlocked(SERVE_OWN_VIRTUAL_DISPLAY_BLOCKED_REASON)
     return

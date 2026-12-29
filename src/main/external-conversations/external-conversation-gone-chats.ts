@@ -1,4 +1,4 @@
-// A linked chat deleted in Orca: its conversation's link goes, and a cloud that frees threads
+// A linked chat deleted in OrcaVIP: its conversation's link goes, and a cloud that frees threads
 // (threads.owner) is told, so the thread's next message starts a new chat.
 import { isLocalChatAppSource } from '#shared/connectors/chat-app-registry'
 import { CHAT_GONE_REFUSAL } from '../../shared/connectors/connector-cloud-contract'

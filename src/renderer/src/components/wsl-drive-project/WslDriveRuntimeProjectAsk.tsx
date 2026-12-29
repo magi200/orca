@@ -83,7 +83,7 @@ export function WslDriveRuntimeProjectAsk({
       })
     } catch {
       setStep({ kind: 'ask' })
-      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'OrcaVIP could not check this project.'))
     }
   }
   const convert = async (preview: WslDriveProjectPreview): Promise<void> => {
@@ -111,7 +111,7 @@ export function WslDriveRuntimeProjectAsk({
           toast.error(
             t(
               'wslDriveRuntimeAsk.project.lineEndingsFailed',
-              'Orca could not set core.autocrlf in this repo.'
+              'OrcaVIP could not set core.autocrlf in this repo.'
             )
           )
         })

@@ -90,7 +90,7 @@ async function requiresInheritedOriginal(
   if (!fork) {
     throw new Error('Fork support is unavailable')
   }
-  // Orca copies a reply the agent's own latest-only fork can't, so no original is needed.
+  // OrcaVIP copies a reply the agent's own latest-only fork can't, so no original is needed.
   if (fork !== 'tip' || capabilities.portableFork) {
     return false
   }

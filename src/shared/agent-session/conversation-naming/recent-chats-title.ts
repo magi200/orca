@@ -1,9 +1,9 @@
 import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-blocks'
 
-const RECENT_CHATS = '[Orca: your other chats active in the last 48 h, newest first. `'
-const LIVE_WORK = '[Orca: your live work now, from your Items and '
-const WORKER_WARNING = '[Orca: Worker status is unavailable. Earlier workers may still be running.]'
-const NO_LIVE_WORK = '[Orca: you have no live work now: no open items or running workers.]'
+const RECENT_CHATS = '[OrcaVIP: your other chats active in the last 48 h, newest first. `'
+const LIVE_WORK = '[OrcaVIP: your live work now, from your Items and '
+const WORKER_WARNING = '[OrcaVIP: Worker status is unavailable. Earlier workers may still be running.]'
+const NO_LIVE_WORK = '[OrcaVIP: you have no live work now: no open items or running workers.]'
 
 function isClippedHeader(text: string, header: string): boolean {
   return (
@@ -32,9 +32,9 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
       return text
     }
     const clippedWarning =
-      text.startsWith('[Orca: Worker status') && isClippedHeader(text, WORKER_WARNING)
+      text.startsWith('[OrcaVIP: Worker status') && isClippedHeader(text, WORKER_WARNING)
     const clippedChats =
-      (hasWarning || prompt.startsWith('[Orca: your other chats active')) &&
+      (hasWarning || prompt.startsWith('[OrcaVIP: your other chats active')) &&
       isClippedHeader(prompt, RECENT_CHATS)
     return clippedWarning || clippedChats ? '' : text
   }

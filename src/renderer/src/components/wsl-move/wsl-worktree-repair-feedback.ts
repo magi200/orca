@@ -55,7 +55,7 @@ export function reportWslWorktreeRepair(
     toast.error(
       t(
         'wslMove.repair.recordsUnreadable',
-        'Orca could not read this repository’s worktree records at {{path}}. Check that the folder is reachable, then choose Repair again.',
+        'OrcaVIP could not read this repository’s worktree records at {{path}}. Check that the folder is reachable, then choose Repair again.',
         { path: result.path }
       )
     )
@@ -127,7 +127,7 @@ function blockedRecordLine(record: WslWorktreeRepairBlockedRecord, t: Translate)
     case 'unreadable':
       return t(
         'wslMove.repair.blockedUnreadable',
-        '{{path}} (Orca can’t access its folder)',
+        '{{path}} (OrcaVIP can’t access its folder)',
         record
       )
     case 'out-of-reach':
@@ -150,7 +150,7 @@ function notRepairedMessage(
   return records.some(({ reason }) => reason === 'unreadable')
     ? t(
         'wslMove.repair.notRepairedUnreadable',
-        'These couldn’t be repaired: {{list}}. For a folder Orca can’t access, connect its drive or check its permissions, then choose Repair again.',
+        'These couldn’t be repaired: {{list}}. For a folder OrcaVIP can’t access, connect its drive or check its permissions, then choose Repair again.',
         { list }
       )
     : t('wslMove.repair.notRepaired', 'These couldn’t be repaired: {{list}}.', { list })
@@ -182,7 +182,7 @@ export function reportWslWorktreeRepairThrew(t: Translate = translate): void {
   toast.error(
     t(
       'wslMove.repair.failed',
-      'Orca couldn’t repair these worktrees. Nothing was deleted. Check them with git worktree list, then try again.'
+      'OrcaVIP couldn’t repair these worktrees. Nothing was deleted. Check them with git worktree list, then try again.'
     )
   )
 }

@@ -1,4 +1,4 @@
-// The Orca web console, where team and admin settings are managed. The desktop only links to it;
+// The OrcaVIP web console, where team and admin settings are managed. The desktop only links to it;
 // main opens the page in the system browser through a single-use ticket URL from auth.
 import type { OrcaProfileAuthStatus } from './orca-profiles/orca-profiles'
 

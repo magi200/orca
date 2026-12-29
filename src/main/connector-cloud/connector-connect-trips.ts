@@ -1,6 +1,6 @@
 // A Linear or GitHub connect run on this host for whichever client asks: the client opens the page
 // (for a server, in that server's own browser session, whose loopback is the server's), and the host
-// waits for the return and redeems it as its own Orca account.
+// waits for the return and redeems it as its own OrcaVIP account.
 import { randomUUID } from 'node:crypto'
 import { BOT_SLACK_DESKTOP_ERRORS, type BotSlackResult } from '#shared/connector-bot-slack-contract'
 import type { ConnectorConnectSource } from '#shared/connectors/connector-cloud-contract'

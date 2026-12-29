@@ -106,7 +106,7 @@ export class RemoteRuntimeRequestResponseRouter<TResult> {
       this.options.finishError(
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
-          'Remote Orca runtime returned an invalid E2EE auth frame.',
+          'Remote OrcaVIP runtime returned an invalid E2EE auth frame.',
           { pairingStage: 'host-identity' }
         )
       )
@@ -116,7 +116,7 @@ export class RemoteRuntimeRequestResponseRouter<TResult> {
       const code =
         authenticated.errorCode === 'unauthorized' ? 'unauthorized' : 'invalid_runtime_response'
       this.options.finishError(
-        new RemoteRuntimeClientError(code, 'Remote Orca runtime rejected the pairing token.', {
+        new RemoteRuntimeClientError(code, 'Remote OrcaVIP runtime rejected the pairing token.', {
           pairingStage: code === 'unauthorized' ? 'access-grant' : 'host-identity'
         })
       )
@@ -146,11 +146,11 @@ export class RemoteRuntimeRequestResponseRouter<TResult> {
     }
     const parsed = parseRuntimeRpcEnvelope(raw)
     if (!parsed || '_keepalive' in parsed) {
-      this.invalidResponse('Remote Orca runtime returned an invalid response frame.')
+      this.invalidResponse('Remote OrcaVIP runtime returned an invalid response frame.')
       return
     }
     if (parsed.id !== this.awaitingRequestId) {
-      this.invalidResponse('Remote Orca runtime returned a mismatched response id.')
+      this.invalidResponse('Remote OrcaVIP runtime returned a mismatched response id.')
       return
     }
     if (this.awaitingStatus && this.options.validateStatus) {

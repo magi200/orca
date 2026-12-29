@@ -19,10 +19,10 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps &
     getFolderWorkspacePath?: (worktreeId: string) => string | undefined
     isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
     isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
-    /** Require Orca creation provenance before renaming a branch. */
+    /** Require OrcaVIP creation provenance before renaming a branch. */
     canRenameOrcaCreatedBranch: (worktreeId: string) => boolean
     /**
-     * A name the user picked wins; `replaces` is Orca's own earlier title. `branchPending` keeps any
+     * A name the user picked wins; `replaces` is OrcaVIP's own earlier title. `branchPending` keeps any
      * naming error saved until the branch rename lands.
      */
     setDisplayName: (

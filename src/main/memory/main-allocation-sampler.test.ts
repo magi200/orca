@@ -15,7 +15,7 @@ it('keeps only function names and script basenames in allocation stacks', () => 
   })
   const head = frame(0, '(root)', '', [
     frame(1, 'saveSession', 'file:///Users/alice/Apps/Orca.app/out/main/index.js', [
-      frame(2, 'client acme', 'C:\\Users\\alice\\AppData\\Orca\\out\\main\\index.js?x=1'),
+      frame(2, 'client acme', 'C:\\Users\\alice\\AppData\\OrcaVIP\\out\\main\\index.js?x=1'),
       frame(3, '/home/alice/notes/key', '/home/alice/notes/alice plan.js')
     ])
   ])

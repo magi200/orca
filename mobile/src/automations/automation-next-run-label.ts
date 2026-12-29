@@ -35,7 +35,7 @@ export function automationNextRunShortLabel(
   if (pausedBot) {
     return automationBotPausedLabel(pausedBot, t)
   }
-  // A wait or an events-only automation keeps a schedule no Orca reaches.
+  // A wait or an events-only automation keeps a schedule no OrcaVIP reaches.
   const dueAt = hasAutomationSchedule(automation) ? automation.nextRunAt : waitRunsAt(automation)
   if (dueAt === undefined) {
     return t('automations.botEvents.nextRun', 'Runs on events')

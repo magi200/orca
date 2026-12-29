@@ -138,7 +138,7 @@ export async function readRuntimeFileRange(
   } catch (error) {
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_251)) {
       throw new Error(
-        'Large CSV previews require a newer Orca server. Update the server and retry.'
+        'Large CSV previews require a newer OrcaVIP server. Update the server and retry.'
       )
     }
     throw error

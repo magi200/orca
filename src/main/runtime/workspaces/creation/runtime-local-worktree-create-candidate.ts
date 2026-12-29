@@ -300,7 +300,7 @@ async function claimFreePath(
   sanitizedName: string
 ): Promise<string | null> {
   const worktreePath = getCandidatePath(args, sanitizedName)
-  // Orca owns the path until background removal settles, and while it is archived.
+  // OrcaVIP owns the path until background removal settles, and while it is archived.
   const isFree =
     !isWorktreePathReserved(args.store, args.repo, worktreePath) &&
     !(await runtimePathExists(worktreePath)) &&

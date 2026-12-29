@@ -13,7 +13,7 @@ export function mapLinearReadFailure(error: unknown): LinearAgentAccessError {
   }
   if (isLinearAuthError(error)) {
     return linearError('linear_auth_expired', 'Linear authentication expired.', {
-      nextSteps: ['Reconnect Linear from Orca settings.']
+      nextSteps: ['Reconnect Linear from OrcaVIP settings.']
     })
   }
   // listIssues/getIssue/searchIssues rethrow expired auth as a plain Error(LINEAR_AUTHENTICATION_ERROR).

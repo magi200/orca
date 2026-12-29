@@ -1,5 +1,5 @@
 // @protected-copy: drawn inside the security-surface setup dialog
-// Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones.
+// Slack asks about OrcaVIP once for the whole workspace; OrcaVIP then adds this bot and later ones.
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -50,16 +50,16 @@ export function SlackOrcaStep({
   const words = {
     first: t(
       'bots.slack.orca.first',
-      'Approve Orca in Slack to add {{name}}. You only do this once.',
+      'Approve OrcaVIP in Slack to add {{name}}. You only do this once.',
       { name: botName }
     ),
     already: t(
       'bots.slack.orca.already',
-      '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
+      '{{workspace}} already has OrcaVIP in Slack. Press Allow there to add {{name}}.',
       { workspace: step.teamName ?? step.teamId, name: botName }
     ),
-    declined: t('bots.slack.orca.declined', 'Orca wasn’t approved in Slack.'),
-    unopened: t('bots.slack.orca.unopened', 'Approve Orca in Slack to add {{name}}.', {
+    declined: t('bots.slack.orca.declined', 'OrcaVIP wasn’t approved in Slack.'),
+    unopened: t('bots.slack.orca.unopened', 'Approve OrcaVIP in Slack to add {{name}}.', {
       name: botName
     }),
     waiting: null
@@ -81,7 +81,7 @@ export function SlackOrcaStep({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.orca.waitingDetail',
-              'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
+              'Finish in Slack. If an admin has to approve OrcaVIP, come back here once they do.'
             )}
           </p>
         </div>

@@ -167,7 +167,7 @@ export const BotSessionStart = lazyZodSchema(() =>
   })
 )
 
-/** The owner handed the bot a workspace, already moved under its home: Orca tells the bot in its Home
+/** The owner handed the bot a workspace, already moved under its home: OrcaVIP tells the bot in its Home
  *  (a bot just made for it) or in a new chat. */
 export const BotTakeOverParams = lazyZodSchema(() =>
   BotChat.extend({

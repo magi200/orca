@@ -77,7 +77,7 @@ it.skipIf(!isWindows)(
             `$env:PATH = ${quotePowerShellLiteral(`${root};`)} + $env:PATH`,
             getPowerShellEscapeNativeArgsFunction(),
             getPowerShellCodexShellLaunchPreflight(),
-            // A pinned home of the user keeps its own login store; an Orca account home reads auth.json.
+            // A pinned home of the user keeps its own login store; an OrcaVIP account home reads auth.json.
             `$env:ORCA_CODEX_HOME = ${quotePowerShellLiteral(own)}; '' | codex own`,
             `$env:ORCA_CODEX_HOME = ${quotePowerShellLiteral(account)}; '' | codex managed`,
             '$env:ORCA_CODEX_HOME = $null',
@@ -90,14 +90,14 @@ it.skipIf(!isWindows)(
           ...Object.fromEntries(
             Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))
           ),
-          ORCA_PANE_KEY: 'pane'
+          ORCAVIP_PANE_KEY: 'pane'
         }
       })
       expect(result.code, JSON.stringify(result)).toBe(17)
       expect(result.stdout.split(/\r?\n/).filter(Boolean)).toEqual([
-        "--no-daemon|-c|shell_environment_policy.set.ORCA_PANE_KEY='pane'|own",
-        "--no-daemon|-c|shell_environment_policy.set.ORCA_PANE_KEY='pane'|-c|cli_auth_credentials_store=file|managed",
-        "--no-daemon|-c|shell_environment_policy.set.ORCA_PANE_KEY='pane'|arg & value",
+        "--no-daemon|-c|shell_environment_policy.set.ORCAVIP_PANE_KEY='pane'|own",
+        "--no-daemon|-c|shell_environment_policy.set.ORCAVIP_PANE_KEY='pane'|-c|cli_auth_credentials_store=file|managed",
+        "--no-daemon|-c|shell_environment_policy.set.ORCAVIP_PANE_KEY='pane'|arg & value",
         'from stdin'
       ])
     } finally {

@@ -35,13 +35,13 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
 const managers = []
 const transcripts = []
 try {
-  process.env.ORCA_AGENT_HOOK_PORT = String(server.address().port)
-  process.env.ORCA_AGENT_HOOK_TOKEN = 'test-token'
-  delete process.env.ORCA_AGENT_HOOK_ENDPOINT
+  process.env.ORCAVIP_AGENT_HOOK_PORT = String(server.address().port)
+  process.env.ORCAVIP_AGENT_HOOK_TOKEN = 'test-token'
+  delete process.env.ORCAVIP_AGENT_HOOK_ENDPOINT
   delete process.env.ORCA_PI_STATUS_OWNED
   process.title = 'omp'
   for (const kind of ['omp', 'pi']) {
-    process.env.ORCA_PANE_KEY = `transcript-${kind}`
+    process.env.ORCAVIP_PANE_KEY = `transcript-${kind}`
     process.env.ORCA_AGENT_LAUNCH_TOKEN = `transcript-${kind}`
     const extensionPath = join(scratch, `${kind}-agent-status.ts`)
     await writeFile(extensionPath, getPiAgentStatusExtensionSource(kind))
@@ -112,7 +112,7 @@ try {
       producers: ['omp', 'pi'],
       reports: posts.length,
       proof:
-        'Actual OMP loader and persistent SessionManager, custom directory, lazy creation, new-session switch, HTTP metadata, Orca transcript reader, child suppression',
+        'Actual OMP loader and persistent SessionManager, custom directory, lazy creation, new-session switch, HTTP metadata, OrcaVIP transcript reader, child suppression',
       modelCalls: 0,
       rendered: false
     })
