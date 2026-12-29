@@ -2,11 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { config, fork } from './lib.mjs'
 import { splitTypeErrors } from './type-errors.mjs'
-import { FORECAST } from './signal-issue.mjs'
-
-// A candidate must prove the forecast without changing the live issue.
-const clearSignal = (_issue, message) => console.log(message)
-const raiseSignal = (_issue, _state, message) => { throw new Error(message) }
+import { clearSignal, FORECAST, raiseSignal } from './signal-issue.mjs'
 
 const { base, applied, dropped, conflicts, rename } = JSON.parse(readFileSync('compose-report.json', 'utf8'))
 const runUrl = `https://github.com/${fork}/actions/runs/${process.env.GITHUB_RUN_ID}`
