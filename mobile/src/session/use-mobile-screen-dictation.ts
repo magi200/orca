@@ -83,7 +83,7 @@ export function useMobileScreenDictation(
     shown ? host.getDictation : host.getIdleDictation
   )
   const busyElsewhere = useSyncExternalStore(host.subscribe, host.getUnderway) && !shown
-  // A refusal only a newer OrcaVIP fixes names this screen's computer, or the server it runs on.
+  // A refusal only a newer Orca fixes names this screen's computer, or the server it runs on.
   const hostUpdate = useHostUpdateToast(hostId)
   // Share dictation error handling for start rejection and live errors so disabled host setup always opens the setup sheet.
   const reportDictationFailure = useCallback(
@@ -96,7 +96,7 @@ export function useMobileScreenDictation(
       triggerError()
       showToast({
         message: dictationFailureMessage(message, translate, hostUpdate.message),
-        // A refusal only a newer OrcaVIP fixes carries the shared notice's Update.
+        // A refusal only a newer Orca fixes carries the shared notice's Update.
         action: isDictationHostUpdateRefusal(message) ? hostUpdate.action : null
       })
     },
@@ -226,7 +226,9 @@ export function useMobileScreenDictation(
     if (!dictationCanStart) {
       return
     }
-    if (dictationNeedsSetupRef.current && !phoneDictation.readyRef.current) {
+    const needsSetup = dictationNeedsSetupRef.current
+    const usesHost = phoneDictation.usesHostRef.current
+    if (needsSetup && usesHost) {
       // Explain setup before the OS microphone prompt: mic access cannot help until the host can transcribe.
       setShowDictationSetup(true)
       return
@@ -239,6 +241,7 @@ export function useMobileScreenDictation(
       instance,
       sessionKey,
       client,
+      setupIfHost: needsSetup && usesHost === null,
       hostId,
       target:
         target?.field === 'chat'
@@ -270,7 +273,7 @@ export function useMobileScreenDictation(
     route.href,
     startHost,
     instance,
-    phoneDictation.readyRef,
+    phoneDictation.usesHostRef,
     removeFillerWords,
     dictationTerms,
     silenceSeconds,

@@ -9,13 +9,13 @@ import type {
   ShellOpenExternalEditorResult,
   ShellOpenFileResult,
   ShellOpenLocalPathResult
-} from '../../../shared/shell/opening/shell-open-types'
-import type { RuntimeFileOpenPosition } from '../../../shared/file-access/runtime-editor-file-open'
-import { MAX_REPO_ICON_UPLOAD_BYTES } from '../../../shared/repository/appearance/repo-icon'
+} from '#shared/shell/opening/shell-open-types'
+import type { RuntimeFileOpenPosition } from '#shared/file-access/runtime-editor-file-open'
+import { MAX_REPO_ICON_UPLOAD_BYTES } from '#shared/repository/appearance/repo-icon'
 import {
   repoIconPickFailure,
   type RepoIconPickResult
-} from '../../../shared/repository/appearance/repo-icon-pick-failure-copy'
+} from '#shared/repository/appearance/repo-icon-pick-failure-copy'
 import { approvePickedUncPaths, type ShellCorePort } from './shell-core-port'
 import {
   launchExternalEditor,
@@ -29,7 +29,7 @@ import {
 } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
 import { safeMailtoUrl } from './safe-mailto-url'
-import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { toSshExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   isEditorSshHostForOwner,
   listAppRuntimeEnvironments,
@@ -71,7 +71,9 @@ async function openInExternalEditor(
     if (!posix.isAbsolute(request.path) && !win32.isAbsolute(request.path)) {
       return { ok: false, reason: 'not-absolute' }
     }
-    const remoteLaunch = await resolveRemoteSshEditorLaunchSpec(command, request.path, sshTarget)
+    const remoteLaunch = await resolveRemoteSshEditorLaunchSpec(command, request.path, sshTarget, {
+      targetIsDirectory: request.isDirectory
+    })
     if (!remoteLaunch.ok) {
       return remoteLaunch
     }
@@ -89,8 +91,10 @@ async function openInExternalEditor(
   }
   try {
     // VS Code and Cursor derive --remote wsl+<distro> from UNC paths.
-    const { path, sharePath: wslSharePath } = target
-    await launchExternalEditor(resolveExternalEditorLaunchSpec(command, path, { wslSharePath }))
+    const { path, sharePath: wslSharePath, isDirectory: targetIsDirectory } = target
+    await launchExternalEditor(
+      resolveExternalEditorLaunchSpec(command, path, { wslSharePath, targetIsDirectory })
+    )
     return { ok: true }
   } catch {
     return { ok: false, reason: 'launch-failed' }
@@ -100,7 +104,7 @@ async function openInExternalEditor(
 /**
  * Open a linked file with the OS default app unless that would run it. Launchable binaries and
  * bundles are revealed; launchable text (scripts) opens only in a known editor and is
- * otherwise revealed, or with `textInEditor` left to the caller to show in OrcaVIP. Main decides; the
+ * otherwise revealed, or with `textInEditor` left to the caller to show in Orca. Main decides; the
  * renderer only learns the outcome.
  */
 async function openWithSystemDefault(
@@ -197,7 +201,7 @@ export function registerShellHandlers(
     'shell:openFileUri',
     async (_event, rawUri: string, ownerHostId: unknown): Promise<ShellOpenFileResult> => {
       const filePath = localFileUriPath(rawUri)
-      // Callers of this channel show `open-in-editor` results in an OrcaVIP editor tab.
+      // Callers of this channel show `open-in-editor` results in an Orca editor tab.
       return filePath === null ? 'failed' : openWithSystemDefault(core, filePath, ownerHostId, true)
     }
   )

@@ -11,7 +11,7 @@ import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { useHostBots } from '@/lib/bot-catalog'
 import { botGitHubCalls } from '@/lib/bot-connector-host-calls'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { connectAnotherAccount, useConnectorConnect } from '@/lib/connector-connect-state'
+import { startConnectorConnect, useConnectorConnect } from '@/lib/connector-connect-state'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { awaitGitHubChange, refreshBotGitHub, useBotGitHub } from '@/lib/bot-github-state'
 import { GITHUB_INSTALL_FOLLOW } from '@/lib/bot-github-install-record'
@@ -75,11 +75,10 @@ function GitHubLoginRow({
   login: ConnectorGitHubLinkedAccount
   /** Sent to the cloud only when it links several users; an older one has just this one. */
   userId: string | undefined
-  /** Set when this user sees no installation of the OrcaVIP app. */
+  /** Set when this user sees no installation of the Orca app. */
   installUrl: string | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const connect = useConnectorConnect(hostId, 'github')
   const pagesOpen = useBotHostPagesOpen(hostId)
   const bots = useHostBots(hostId)
   const bot = bots.find(({ id }) => id === login.defaultBotId) ?? bots[0]
@@ -95,9 +94,9 @@ function GitHubLoginRow({
     }
     await refreshBotGitHub(hostId)
   }
-  // A wrong user is fixed by signing in again as the right one; its sign-in replaces this link.
+  // Never unlinks: the same user is refreshed, another one joins the list. Pressing again restarts it.
   const reconnect = (): void =>
-    void connectAnotherAccount(hostId, 'github', () => botGitHubCalls(hostId).unlink({ userId }))
+    void startConnectorConnect(hostId, 'github', { switchAccount: true })
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
@@ -108,15 +107,15 @@ function GitHubLoginRow({
         {installUrl ? (
           <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <span className={STATUS_DOT_CLASSES.attention} aria-hidden />
-            {t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')}
+            {t('settings.bots.githubStatus.notInstalled', 'Orca not installed')}
           </p>
         ) : (
           <p className="truncate text-xs text-muted-foreground">
             {hostName
-              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s OrcaVIP account', {
+              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Orca account', {
                   host: hostName
                 })
-              : t('bots.github.account.linked', 'Linked to this OrcaVIP account')}
+              : t('bots.github.account.linked', 'Linked to this Orca account')}
           </p>
         )}
       </div>
@@ -148,12 +147,7 @@ function GitHubLoginRow({
         </Button>
       ) : null}
       {isPairedWebClientWindow() || !pagesOpen ? null : (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={connect.status === 'waiting'}
-          onClick={reconnect}
-        >
+        <Button size="sm" variant="outline" onClick={reconnect}>
           {t('bots.github.account.reconnect', 'Reconnect')}
         </Button>
       )}
@@ -165,7 +159,7 @@ function GitHubLoginRow({
 }
 
 /**
- * Settings › GitHub: the GitHub users a host's OrcaVIP account is linked as, each with its default
+ * Settings › GitHub: the GitHub users a host's Orca account is linked as, each with its default
  * agent. `hostName` names a paired server; null is this computer.
  */
 export function GitHubAccountSettings({
@@ -253,7 +247,7 @@ export function GitHubAccountSettings({
           {isPairedWebClientWindow()
             ? t(
                 'bots.github.account.linkFromApp',
-                'Link GitHub from OrcaVIP on a computer paired to {{host}}.',
+                'Link GitHub from Orca on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(

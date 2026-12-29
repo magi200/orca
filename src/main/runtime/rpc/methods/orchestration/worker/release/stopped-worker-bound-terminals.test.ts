@@ -50,13 +50,13 @@ describe('a worker whose unconfirmed stop is settled by its exit', () => {
     return worker
   }
 
-  /** The exit settled the stop, but OrcaVIP ended before it closed the bound terminals. */
+  /** The exit settled the stop, but Orca ended before it closed the bound terminals. */
   async function stoppedByExit(userKeeps = false) {
     const worker = await unconfirmedStop(userKeeps)
     const { db, runtime } = fixture
     observeTerminalWorkerExit(
       db,
-      runtime.getRuntimeId(),
+      runtime.parts.host.getRuntimeId(),
       {
         handle: 'term_worker',
         paneKey: workerPaneKey,
@@ -96,7 +96,7 @@ describe('a worker whose unconfirmed stop is settled by its exit', () => {
         leafId,
         incarnationId
       })
-      runtime.registerPreAllocatedHandleForPty(ptyId, 'term_worker')
+      runtime.parts.records.registerPreAllocatedHandleForPty(ptyId, 'term_worker')
 
       await runtime.parts.exits.onPtyExit(ptyId, 0, incarnationId, { providerExitObserved: true })
 

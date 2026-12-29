@@ -60,7 +60,7 @@ function installRuntimeRpc(
   if (isE2E && (!Number.isInteger(e2eWsPort) || e2eWsPort < 0 || e2eWsPort > 65_535)) {
     throw new Error(`Invalid ORCA_E2E_RUNTIME_WS_PORT value: ${requestedE2EWsPort}`)
   }
-  // STA-1511: separate dev port from packaged OrcaVIP so pairing/repro URLs do not fall back unpredictably.
+  // STA-1511: separate dev port from packaged Orca so pairing/repro URLs do not fall back unpredictably.
   const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
     orcadSidecar: isOrcadSidecarLaunch(),
@@ -186,14 +186,14 @@ async function launchDesktopMode(
   // Restore filters and secondary openers were registered before launch; drop claims for any window that did not open.
   void appWindowList
     .restoreSecondaryWindowsAfterPrimary(win, {
-      prepareRestore: () => state.core.runtime?.windowOwnership.claimsReady,
+      prepareRestore: () => state.core.runtime?.parts.window.windowOwnership.claimsReady,
       onComplete: async () => {
-        await state.core.runtime?.windowOwnership.finishRestore()
+        await state.core.runtime?.parts.window.windowOwnership.finishRestore()
       }
     })
     .catch((error) => {
       console.warn('[window-list] Secondary window restore failed:', error)
-      void state.core.runtime?.windowOwnership.finishRestore()
+      void state.core.runtime?.parts.window.windowOwnership.finishRestore()
     })
   chatJournalHostServing()
   if (!runtimeRpcStartResult.ok) {
@@ -275,7 +275,7 @@ export async function initializeMainProcessRuntimeLaunch(
     installProcessWindowOwnershipAdapter(runtime)
     // Subscribe synchronously and start the async read off the primary window's critical path.
     beginSavedWindowRestore(
-      runtime,
+      runtime.parts.window.windowOwnership,
       state.activeOrcaProfile.profileDirectory,
       app.getPath('userData')
     )

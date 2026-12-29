@@ -10,7 +10,7 @@ import { admitQueuedTerminalDelivery } from '../messaging/send-delivery-admissio
 
 const NOTHING_DELIVERED = { effectsApplied: false } as const
 
-/** Stores peer mail for an agent that is no bot (or a reply to one) as this OrcaVIP's own mail, once.
+/** Stores peer mail for an agent that is no bot (or a reply to one) as this Orca's own mail, once.
  *  `landedAgain` reads whether a copy landed while the recipient was being prepared; `received`
  *  makes the answer for a stored copy from its mailbox and whether a waiter takes it. */
 export async function storePeerMailForAgent<R>(
@@ -29,12 +29,12 @@ export async function storePeerMailForAgent<R>(
     to: string
     body: string | undefined
     peerFingerprint: string
-    /** The server this OrcaVIP dials that opened the conversation, for mail it pulled. */
+    /** The server this Orca dials that opened the conversation, for mail it pulled. */
     environmentId?: string
     senderSnapshot: string | undefined
     /** Whether the resolved recipient may take it; otherwise it is dropped with a warning. */
     admits?: (to: string) => boolean
-    /** A reply coming home to this OrcaVIP's own asker: see `resolveBareOrchestrationRecipient`. */
+    /** A reply coming home to this Orca's own asker: see `resolveBareOrchestrationRecipient`. */
     noSenderToRefuse?: true
     /** Drops mail for a Run that no longer exists, so it can't hold its conversation. */
     dropIfRunMissing?: true
@@ -44,7 +44,7 @@ export async function storePeerMailForAgent<R>(
   landedAgain: () => R | null | Promise<R | null>,
   received?: (to: string, takenByWaiter: boolean) => R | Promise<R>
 ): Promise<R | null> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const { to } = params
   const terminalRecipient = await prepareSessionRecipient(runtime, to)
   // Read again after the wait: a copy of this delivery may have landed meanwhile.
@@ -103,8 +103,8 @@ export async function storePeerMailForAgent<R>(
   // direct peerMailDeliver calls still refuse permanently unreadable terminals before insert.
   const messageType = params.type ?? 'status'
   const takenByWaiter = params.noSenderToRefuse
-    ? runtime.hasMessageWaiterFor(mailbox.to, messageType)
-    : admitQueuedTerminalDelivery(runtime, db, mailbox.to, messageType, false)
+    ? runtime.parts.mail.hasMessageWaiterFor(mailbox.to, messageType)
+    : admitQueuedTerminalDelivery(runtime.parts.mail, db, mailbox.to, messageType, false)
   const stored = db.peerMail.insertPeerMailMessage({
     conversationId: params.conversationId,
     peerFingerprint: params.peerFingerprint,
@@ -125,7 +125,7 @@ export async function storePeerMailForAgent<R>(
     }
   })
   if (!stored.duplicate) {
-    runtime.notifyMessageArrived(stored.message.to_handle, stored.message.type)
+    runtime.parts.mail.notifyMessageArrived(stored.message.to_handle, stored.message.type)
   }
   return received ? received(mailbox.to, takenByWaiter) : null
 }

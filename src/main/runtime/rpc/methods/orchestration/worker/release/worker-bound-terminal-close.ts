@@ -69,18 +69,18 @@ async function closeBound(
   })
 }
 
-// Handles are reminted when OrcaVIP restarts, so a recorded one that no longer resolves is found by its
+// Handles are reminted when Orca restarts, so a recorded one that no longer resolves is found by its
 // pane. Either way the handle must still name the bound pane, or it is someone else's terminal now.
 function liveHandle(
   runtime: BoundTerminalCloseRuntime,
   bound: WorkerBoundTerminalRow
 ): string | null {
-  const recorded = runtime.getTerminalPaneKey(bound.terminal_handle)
+  const recorded = runtime.parts.records.getTerminalPaneKey(bound.terminal_handle)
   if (recorded) {
     return isEquivalentPaneKey(recorded, bound.pane_key) ? bound.terminal_handle : null
   }
-  const handle = runtime.getTerminalHandleForPaneKey(bound.pane_key)
-  const paneKey = handle ? runtime.getTerminalPaneKey(handle) : null
+  const handle = runtime.parts.records.getTerminalHandleForPaneKey(bound.pane_key)
+  const paneKey = handle ? runtime.parts.records.getTerminalPaneKey(handle) : null
   return handle && paneKey && isEquivalentPaneKey(paneKey, bound.pane_key) ? handle : null
 }
 

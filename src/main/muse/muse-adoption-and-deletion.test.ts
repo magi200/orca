@@ -442,7 +442,7 @@ describe('Muse managed accounts: hooks, broken profiles, and usage switch', () =
       expect(existsSync(profileSettingsPath)).toBe(true)
       const installedSettings = JSON.parse(await readFile(profileSettingsPath, 'utf8'))
       expect(installedSettings.managed_hooks_path).toBe(getMuseManagedHooksPath())
-      expect(installedSettings.managed_hooks_env_vars).toContain('ORCAVIP_PANE_KEY')
+      expect(installedSettings.managed_hooks_env_vars).toContain('ORCA_PANE_KEY')
 
       // Even if the default settings.json is malformed, remove() still cleans up managed profiles.
       const defaultSettingsPath = getMuseConfigPath()

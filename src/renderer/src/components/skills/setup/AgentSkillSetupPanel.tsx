@@ -109,13 +109,18 @@ function BundledAgentSkillSetupPanel({
     if (installing) {
       return
     }
+    if (action.kind === 'replace') {
+      const setup = onBeforeInstall ? { run: onBeforeInstall } : undefined
+      void install(activeSkillNames, action.paths, setup)
+      return
+    }
     void (async () => {
       try {
         await onBeforeInstall?.()
       } catch {
         return
       }
-      await install(activeSkillNames, action.kind === 'replace' ? action.paths : undefined)
+      await install(activeSkillNames)
     })()
   }
 
@@ -147,7 +152,7 @@ function BundledAgentSkillSetupPanel({
               : installedButton === 'replace'
                 ? t(
                     'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                    'Replace with OrcaVIP’s'
+                    'Replace with Orca’s'
                   )
                 : action.kind === 'run' && action.changes
                   ? bundledSkillSetupActionLabel(action.changes, t)
@@ -178,7 +183,7 @@ function BundledAgentSkillSetupPanel({
         <p className="basis-full text-[12px] leading-snug text-muted-foreground">
           {t(
             'auto.components.settings.AgentSkillSetupPanel.hostUnavailable',
-            "OrcaVIP can't install skills on this workspace's machine yet."
+            "Orca can't install skills on this workspace's machine yet."
           )}
         </p>
       )}

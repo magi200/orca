@@ -52,7 +52,7 @@ type BrowserSnapshotDelta =
       treeChange?: { startLine: number; deleteCount: number; lines: string[] }
     }
 
-/** A passkey (WebAuthn) request the page is waiting on; OrcaVIP's browser has no UI to complete it. */
+/** A passkey (WebAuthn) request the page is waiting on; Orca's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
 export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
@@ -96,7 +96,7 @@ export type BrowserActionEffects = {
   consoleErrors?: string[]
   /** Still pending when the page settled. */
   passkeyRequest?: BrowserPasskeyRequest
-  /** The page asked for the system print dialog, which OrcaVIP refused so it would not take the user's screen. */
+  /** The page asked for the system print dialog, which Orca refused so it would not take the user's screen. */
   blockedPrint?: { origin: string }
   /** Snapshot lines changed since the last reading; `full` is the whole new tree. Absent when unread. */
   page?: 'unchanged' | { lines: string[]; removedLines: number; full: boolean; truncated: boolean }
@@ -140,6 +140,8 @@ export type BrowserScreencastReadyResult = {
   tab: BrowserTabInfo
   // Echo of `frameAck: 1`: the host holds frames until the viewer acks them.
   frameAck?: true
+  /** The host accepts x/y directly on browser.mouseWheel. */
+  positionedWheel?: true
   // Echo of `binaryControl: 1`: the host accepts binary Ack and UpdateViewport control frames on this stream.
   binaryControl?: true
   /** Present only when asked with `pointerEvents: 1`; older hosts omit it. */
@@ -167,7 +169,11 @@ export type BrowserScreencastResult =
   | BrowserScreencastViewportUpdateFailedResult
   | BrowserScreencastErrorResult
 
-export type BrowserEvalResult = { result: string; origin: string }
+export type BrowserEvalResult = {
+  result: string
+  origin: string
+  resultEncoding?: 'string' | 'json'
+}
 
 export type BrowserTabInfo = {
   generation?: number

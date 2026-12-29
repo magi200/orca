@@ -29,7 +29,7 @@ const CANCEL_TIMEOUT_MS = 120_000
 // Enough to keep one slow server from holding every other owed action back.
 const RESEND_CONCURRENCY = 4
 
-/** Codes that mean the server never answered, or this OrcaVIP never sent: a resend keeps its key. */
+/** Codes that mean the server never answered, or this Orca never sent: a resend keeps its key. */
 const NO_ANSWER_CODES = new Set([
   ...REMOTE_SERVER_UNREACHABLE_CODES,
   'invalid_runtime_response',
@@ -40,7 +40,7 @@ const NO_ANSWER_CODES = new Set([
   'remote_link_closed'
 ])
 
-/** Whether the server got the call and answered it, rather than this OrcaVIP never reaching it. */
+/** Whether the server got the call and answered it, rather than this Orca never reaching it. */
 export function serverAnswered(error: unknown): boolean {
   return error instanceof OrchestrationError && !NO_ANSWER_CODES.has(error.code)
 }
@@ -55,13 +55,15 @@ async function closeOnPairingChange(
     error instanceof OrchestrationError &&
     (error.code === 'server_pairing_changed' || error.code === 'runtime_environment_changed')
   ) {
-    const now = await runtime.resolveOrchestrationWorkerServer(link.environment_id)
+    const now = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(
+      link.environment_id
+    )
     if (!remoteRunLinkPinMatches(link, remoteServerPin(now))) {
       closeRemoteRunLink(
-        runtime.getOrchestrationDb(),
+        runtime.parts.orchestration.getOrchestrationDb(),
         link.conversation_id,
         `The pairing with ${now.name} was re-made.`,
-        (handle, type) => runtime.notifyMessageArrived(handle, type)
+        (handle, type) => runtime.parts.mail.notifyMessageArrived(handle, type)
       )
       return true
     }
@@ -78,7 +80,7 @@ export async function sendOwedRemoteStop(
   record: RemoteDispatchRow,
   now: () => number = Date.now
 ): Promise<unknown> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const link = getRemoteRunLink(db, record.conversation_id)
   if (!link) {
     return undefined
@@ -91,14 +93,14 @@ export async function sendOwedRemoteStop(
       requestId: remoteStopKey(record),
       whileLink: ['open']
     })
-    const latestDb = runtime.getOrchestrationDb()
+    const latestDb = runtime.parts.orchestration.getOrchestrationDb()
     if (recordStopProofSettlement(latestDb, record, receipt, now())) {
       latestDb.crewChanges.notify()
     }
     return receipt
   } catch (error) {
     if (!(await closeOnPairingChange(runtime, link, error))) {
-      deferRemoteDispatchStop(runtime.getOrchestrationDb(), record, {
+      deferRemoteDispatchStop(runtime.parts.orchestration.getOrchestrationDb(), record, {
         answered: serverAnswered(error),
         error: errorMessage(error),
         retryAt: remoteResendRetryAt(record.stop_retries, now())
@@ -121,7 +123,7 @@ export async function sendOwedRemoteRunCancel(
     return
   }
   const settle = (update: { closed: boolean; answered: boolean; error: string | null }): void => {
-    runtime
+    runtime.parts.orchestration
       .getOrchestrationDb()
       .db.prepare(
         `UPDATE remote_run_links SET
@@ -171,7 +173,7 @@ export async function sendOwedRemoteRunCancel(
   }
 }
 
-/** Everything this OrcaVIP owes one server, resent from its pull loop until the server answers for it. */
+/** Everything this Orca owes one server, resent from its pull loop until the server answers for it. */
 export async function resendOwedRemoteActions(
   runtime: RemoteOwnedRuntime,
   db: OrchestrationDb,

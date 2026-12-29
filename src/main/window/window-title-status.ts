@@ -52,8 +52,8 @@ export const clearWindowTitleAgentStatus = (paneKey: string): void =>
 
 const formatFullWindowBaseTitle = (windowKey: string, ownedTitle: string): string =>
   windowKey === MAIN_WINDOW_KEY || !ownedTitle || ownedTitle === windowKey
-    ? 'OrcaVIP'
-    : translateMain('menu.windowTitleFormat', '{{title}} — OrcaVIP', { title: ownedTitle })
+    ? 'Orca'
+    : translateMain('menu.windowTitleFormat', '{{title}} — Orca', { title: ownedTitle })
 
 export type WindowTitleSource = {
   describeWindowTitle(windowKey: string): string
@@ -79,7 +79,7 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
     getBaseTitle: (windowKey) =>
       formatFullWindowBaseTitle(windowKey, source.describeWindowTitle(windowKey)),
     getAllBaseTitles: () => {
-      const titles = new Map<string, string>([[MAIN_WINDOW_KEY, 'OrcaVIP']])
+      const titles = new Map<string, string>([[MAIN_WINDOW_KEY, 'Orca']])
       for (const [windowKey, ownedTitle] of source.describeAllWindowTitles()) {
         titles.set(windowKey, formatFullWindowBaseTitle(windowKey, ownedTitle))
       }
@@ -133,22 +133,19 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
 }
 
 export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dispose(): void } {
-  const core = installWindowTitleCoordinator(runtime.windowOwnership)
+  const { windowOwnership } = runtime.parts.window
+  const core = installWindowTitleCoordinator(windowOwnership)
   const { coordinator } = core
 
   const botNeedsYouSync = installBotWindowTitleNeedsYouSync(runtime, coordinator)
-  const unsubscribeOwnership = runtime.windowOwnership.onStateChanged(() => {
+  const unsubscribeOwnership = windowOwnership.onStateChanged(() => {
     botNeedsYouSync.syncOnOwnershipChanged()
     coordinator.invalidateBaseTitles()
   })
   const unsubscribeStore = mainProcessState.store?.onStateWritten((domains, options) => {
     if (
-      !runtime.windowOwnership.hasSecondaryClaims() ||
-      !shouldInvalidateWindowBaseTitles(
-        domains,
-        options,
-        runtime.windowOwnership.groups.hasTabWindows()
-      )
+      !windowOwnership.hasSecondaryClaims() ||
+      !shouldInvalidateWindowBaseTitles(domains, options, windowOwnership.groups.hasTabWindows())
     ) {
       return
     }

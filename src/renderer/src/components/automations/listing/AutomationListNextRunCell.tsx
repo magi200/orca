@@ -15,13 +15,14 @@ export function AutomationListNextRunCell({
   needsMigration = false,
   setupSkipped = false
 }: {
+  /** False when paused, itself or by its bot; `nextRunLabel` says which. */
   enabled: boolean
   nextRunLabel: string
   /** The full date behind the compact label. */
   nextRunTitle?: string
   /** A moved project's local copy: the host runs it, never this computer. */
   movedToDistro?: string | null
-  /** A copy its host's OrcaVIP server now serves: it runs only once migrated. */
+  /** A copy its host's Orca server now serves: it runs only once migrated. */
   needsMigration?: boolean
   /** The last run skipped setup whose commands changed and still need approval. */
   setupSkipped?: boolean
@@ -39,14 +40,15 @@ export function AutomationListNextRunCell({
   }
   if (!enabled) {
     return (
-      <span className={cn(CELL_CLASS, 'inline-flex items-center gap-1.5 text-muted-foreground')}>
+      <span
+        className={cn(CELL_CLASS, 'inline-flex items-center gap-1.5 text-muted-foreground')}
+        title={nextRunLabel}
+      >
         <span
           aria-hidden="true"
           className="size-1.5 shrink-0 rounded-full border border-muted-foreground"
         />
-        <span className="truncate">
-          {t('auto.components.automations.AutomationDetail.b09b2384fd', 'Paused')}
-        </span>
+        <span className="truncate">{nextRunLabel}</span>
       </span>
     )
   }

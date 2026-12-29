@@ -71,12 +71,7 @@ export function useGitLabRateLimitSnapshot(
         const params = force ? { force: true } : undefined
         const res =
           target.kind === 'environment'
-            ? await callRuntimeRpc<GetGitLabRateLimitResult>(
-                target,
-                'gitlab.rateLimit',
-                params ?? {},
-                { timeoutMs: 30_000 }
-              )
+            ? await callRuntimeRpc(target, 'gitlab.rateLimit', params ?? {}, { timeoutMs: 30_000 })
             : ((await window.api.gl.rateLimit(params)) as GetGitLabRateLimitResult | undefined)
         if (token !== latestToken.current) {
           return
@@ -183,7 +178,7 @@ export function GitLabRateLimitPanel({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.gitlab.gitlab.rate.limit.display.2f9c16d6c3',
-              'OrcaVIP uses REST through the GitLab CLI.'
+              'Orca uses REST through the GitLab CLI.'
             )}
           </p>
         </div>

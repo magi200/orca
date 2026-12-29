@@ -36,7 +36,7 @@ export async function attachOrcadRuntimeServices(args: {
   const { runtime, store, userDataPath, registerCleanup } = args
   // Open existing assignments before attaching the status store can restart a limited worker.
   await loadStoredBotGroups(runtime)
-  // Agent detection answers RPC before release reclaim, and must count OrcaVIP's copies then too.
+  // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
   const { provideManagedAgentDetection } =
     await import('../../runtime/rpc/methods/host-management/managed-copy-detection')
   provideManagedAgentDetection()
@@ -156,7 +156,7 @@ export async function maintainOrcadOrchestrationDbAtQuit(
 ): Promise<void> {
   const { maintainOrchestrationDbAtQuit } =
     await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
-  await maintainOrchestrationDbAtQuit(runtime, { convert: false })
+  await maintainOrchestrationDbAtQuit(runtime.parts.orchestration, { convert: false })
 }
 
 export function sweepOrcadWorktreeTrash(store: Store, signal: AbortSignal): void {
@@ -180,8 +180,8 @@ export function registerOrcadRuntimeShutdownSteps(
   // Run after RPC stops and before final profile flush; capture live agent resume records for restarts.
   registerCleanup(() => persistLocalQuitResumeRecords(runtime.parts.resume, store))
   // Run after RPC stops; later dismissal records save synchronously until exit.
-  registerCleanup(() => runtime.closeNotificationDismissals())
+  registerCleanup(() => runtime.parts.events.mobileNotifications.closeDismissals())
   // Stop recovery retries before final profile flush.
-  registerCleanup(() => runtime.stopRestoredMailRedrive())
+  registerCleanup(() => runtime.parts.mail.stopRestoredMailRedrive())
   registerCleanup(() => runtime.parts.workers.stopLegacyWorkerTerminalRecovery())
 }

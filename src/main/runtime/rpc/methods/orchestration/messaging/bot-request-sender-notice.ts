@@ -1,5 +1,5 @@
 /** Telling a bot request's sender how it ended: the outcome and its notice commit together, by the
- *  route the request came on, and only to a sender OrcaVIP can verify. */
+ *  route the request came on, and only to a sender Orca can verify. */
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -54,7 +54,7 @@ export async function ensureSenderRecords(
   requests: readonly (MessageRow | null | undefined)[]
 ): Promise<void> {
   if (requests.some((request) => request && mayNameSession(request.from_handle))) {
-    await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+    await runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
   }
 }
 
@@ -158,7 +158,7 @@ type Notice = {
 }
 
 /** Sends a notice by the route the request came on: over its paired conversation, from the bot's
- *  own address, or to its local sender once OrcaVIP can verify it. The claim and the mail commit
+ *  own address, or to its local sender once Orca can verify it. The claim and the mail commit
  *  together. */
 function deliverNotice(
   runtime: OrcaRuntimeService,
@@ -227,7 +227,7 @@ function deliverNotice(
   })
   if (told) {
     // After any write this runs inside commits: the nudge routes mail in a transaction of its own.
-    queueMicrotask(() => runtime.notifyMessageArrived(told.to_handle, told.type))
+    queueMicrotask(() => runtime.parts.mail.notifyMessageArrived(told.to_handle, told.type))
   }
   return told ? 'told' : 'skipped'
 }

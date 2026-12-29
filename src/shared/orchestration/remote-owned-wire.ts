@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../rpc-contract/orchestration/orchestration-params'
 
-// What a paired server and the OrcaVIP that coordinates a Run on it exchange about that Run's workers
+// What a paired server and the Orca that coordinates a Run on it exchange about that Run's workers
 // (contract-b1-b3). The server owns the workers; these carry its facts home, in its order.
 
 /** The coordinator's Run a call is about, and the conversation its queue items come home under. */
@@ -50,7 +50,10 @@ export const RemoteOwnedWorkerMail = lazyZodSchema(() =>
       /** The message a reply answers; an older server omits it. */
       replyTo: z.string().nullable().optional()
     }),
-    dispatchId: z.string().min(1).nullable(),
+    dispatchId: z
+      .string()
+      .regex(/^[A-Za-z0-9._-]{1,128}$/)
+      .nullable(),
     taskId: z.string().min(1).nullable()
   })
 )
@@ -61,7 +64,7 @@ export const RemoteOwnedWorkerState = lazyZodSchema(() =>
   z.object({
     ...createHeader(),
     dispatch: z.object({
-      id: z.string().min(1),
+      id: z.string().regex(/^[A-Za-z0-9._-]{1,128}$/),
       taskId: z.string().min(1),
       status: z.enum(['pending', 'dispatched', 'completed', 'failed', 'circuit_broken']),
       workerState: z.string().min(1).nullable(),

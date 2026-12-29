@@ -11,9 +11,7 @@ async function readHostStatus(
   ctx: HandlerContext
 ): Promise<Pick<RuntimeStatus, 'headlessServer' | 'machineName'> | undefined> {
   try {
-    return (
-      await ctx.client.call<Pick<RuntimeStatus, 'headlessServer' | 'machineName'>>('status.get')
-    ).result
+    return (await ctx.client.call('status.get')).result
   } catch {
     return undefined
   }
@@ -31,11 +29,11 @@ export async function readPublishingServerName(
 export async function publishingHostSignInError(ctx: HandlerContext): Promise<RuntimeClientError> {
   const server = await readPublishingServerName(ctx)
   if (server == null) {
-    return new RuntimeClientError('authentication_required', 'Sign in to OrcaVIP and try again.')
+    return new RuntimeClientError('authentication_required', 'Sign in to Orca and try again.')
   }
-  return new RuntimeClientError('authentication_required', `${server} isn't signed in to OrcaVIP.`, {
+  return new RuntimeClientError('authentication_required', `${server} isn't signed in to Orca.`, {
     nextSteps: [
-      `In OrcaVIP Settings > OrcaVIP Account, select ${server} and sign in, or run \`orca auth login\` on ${server}.`
+      `In Orca Settings > Orca Account, select ${server} and sign in, or run \`orca auth login\` on ${server}.`
     ]
   })
 }

@@ -27,7 +27,7 @@ export function decodeAntigravityTranscriptRecord(
     (type === 'USER_INPUT' || type === 'REQUEST')
   ) {
     const raw = extractAntigravityUserRequest(content)
-    // Retain raw text when only OrcaVIP context exists so at-rest reconciliation keeps turn alignment;
+    // Retain raw text when only Orca context exists so at-rest reconciliation keeps turn alignment;
     // display projection hides pure-context imported user items.
     const text = raw ? stripAntigravityOrcaContextPrefix(raw) || raw : ''
     return text
@@ -74,18 +74,18 @@ export function rawAntigravityTranscriptText(
   return message.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
 }
 
-/** Unstripped user message copy when stripping changed a prompt exceeding `maxBytes`, for matching pre-fix truncated imports. */
-export function oversizedRawAntigravityUserMessage(
-  rawText: string,
+/** User message copy holding `savedText` when it differs from the decoded prompt and either exceeds `maxBytes`, for matching older truncated imports. */
+export function oversizedSavedAntigravityUserMessage(
+  savedText: string,
   message: NativeChatMessage,
   maxBytes: number
 ): NativeChatMessage | null {
   const first = message.blocks[0]
   return message.role === 'user' &&
     first?.type === 'text' &&
-    first.text !== rawText &&
-    Buffer.byteLength(rawText, 'utf8') > maxBytes
-    ? { ...message, blocks: [{ type: 'text', text: rawText }] }
+    first.text !== savedText &&
+    [first.text, savedText].some((text) => Buffer.byteLength(text, 'utf8') > maxBytes)
+    ? { ...message, blocks: [{ type: 'text', text: savedText }] }
     : null
 }
 

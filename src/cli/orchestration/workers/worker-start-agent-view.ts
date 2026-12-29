@@ -5,35 +5,13 @@ import {
   renderOrchestrationArgv,
   type OrchestrationAgentView
 } from '../agent-view'
-import { createdWorktreeField, formatLinkedItem, type WorkerStartReceipt } from './worker-output'
+import { createdWorktreeField, formatLinkedItem } from './worker-output'
+import type {
+  WorkerFollowUpReceipt,
+  WorkerStartReceipt
+} from '#shared/orchestration/workers/orchestration-worker-start-result'
 
-type LaunchChoice = {
-  agent?: string | null
-  model?: string | null
-  effort?: string | null
-}
-
-export type WorkerStartAgentReceipt = WorkerStartReceipt & {
-  runId?: string
-  readyBy?: string
-  blockedReason?: string
-  screen?: string
-  mode?: { mode?: string; preferred?: string; detail: string }
-  launch?: { requested?: LaunchChoice; effective?: LaunchChoice }
-  recovery?: string
-  stage?: string
-  turnStart?: string
-  next?: string
-  keptOpen?: true
-  /** Whether to keep it open when the caller asked nothing; older hosts send none. */
-  keepOpenByDefault?: boolean
-  /** `--for`: whether the worker was linked to that question, and why not. */
-  forQuestion?: { question: string; linked: boolean; why?: string }
-  /** Started without `--for` by a caller holding an unanswered question. */
-  openQuestion?: string
-  /** Terminals in use on the worker's computer, sent only near its cap. */
-  terminals?: string
-}
+export type WorkerStartAgentReceipt = WorkerStartReceipt & { keptOpen?: true }
 
 // A hook-capable agent that has not shown its turn yet is usually slow, not dead; a resend duplicates the task.
 export function isUnobservedTurnStart(value: WorkerStartAgentReceipt): boolean {
@@ -43,7 +21,7 @@ export function isUnobservedTurnStart(value: WorkerStartAgentReceipt): boolean {
   )
 }
 
-/** Its agent wasn't ready at the budget; OrcaVIP still waits on it and types the task in once it is. */
+/** Its agent wasn't ready at the budget; Orca still waits on it and types the task in once it is. */
 export function isAwaitingAgent(value: Pick<WorkerStartAgentReceipt, 'state'>): boolean {
   return value.state === 'starting'
 }
@@ -68,7 +46,7 @@ type WorkerStartFields = {
   workspace?: string
   baseRef?: string
   failedStage?: string
-  lastError?: string
+  lastError?: string | null
   warning?: string
   residualResources?: string[]
   nextCommands?: string[]
@@ -125,7 +103,7 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         reminder: value.openQuestion,
         terminals: value.terminals,
         next: unobserved
-          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; OrcaVIP wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv(['orca', 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
+          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; Orca wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv(['orca', 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
           : value.recovery
             ? value.recovery
             : value.next
@@ -158,12 +136,6 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
                 message: `${value.failedStage ?? 'start'}: ${value.lastError ?? value.state}`
               }
   }
-
-/** A send a finished worker took as its next Task: worker-start's receipt plus where it went. */
-export type WorkerFollowUpReceipt = WorkerStartAgentReceipt & {
-  delivery: 'follow_up' | 'reopened' | 'started_fresh'
-  followUpOf: string
-}
 
 type WorkerFollowUpFields = Omit<WorkerStartFields, 'mode' | 'modeDetail'> & {
   delivery: WorkerFollowUpReceipt['delivery']

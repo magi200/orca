@@ -173,7 +173,7 @@ it('also sleeps the terminals of folders inside, and an agent asleep there block
   )
 })
 
-// OrcaVIP may stop right after the branches moved: the next start has to know.
+// Orca may stop right after the branches moved: the next start has to know.
 it('journals the choice of line endings with the move', async () => {
   const worktrees = ['one', 'two'].map(movable)
   await startDistroWorktreeMove(deps, { projectId: 'p', worktrees, alignLineEndings: true })

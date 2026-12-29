@@ -84,7 +84,7 @@ const RANGER_ASKS = `orca_session_id:${RANGER_THREAD}`
 const OTHER_AGENT = 'orca_session_id:55555555-5555-4555-8555-555555555555'
 // On Dana's computer: her own bot's Home.
 const DOCS_HOME = `orca_session_id:${DOCS_CHAT}`
-// Dana typed in her own bot's chat on her own computer, so her OrcaVIP carries her as its owner.
+// Dana typed in her own bot's chat on her own computer, so her Orca carries her as its owner.
 const DANA_TYPED = {
   kind: 'message',
   role: 'user',
@@ -105,7 +105,7 @@ function share(botId: string, deviceId: string, name: string) {
     devicePublicKeyB64: `${deviceId}-key`,
     pairedAt: 1
   }
-  // The share as Dana's OrcaVIP keeps it: the host's Relay reach and key, and her device there.
+  // The share as Dana's Orca keeps it: the host's Relay reach and key, and her device there.
   const host: SharedHost = {
     name,
     ownerName: 'Jinwoo',
@@ -165,7 +165,7 @@ describe("a teammate's bots and the agent shared with them", () => {
   let dir: string
   let owner: Side
   let dana: Side
-  // What the owner's OrcaVIP says it can do; an older build lacks the teammate capability.
+  // What the owner's Orca says it can do; an older build lacks the teammate capability.
   let ownerCapabilities: (capabilities: string[]) => string[]
   // Dana's kept shares: which are kept, and whether they are loaded yet (a restart reads them late).
   let kept: string[]
@@ -184,8 +184,8 @@ describe("a teammate's bots and the agent shared with them", () => {
     const runtime = new OrcaRuntimeService(null, undefined, transport)
     vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue(machine)
     vi.spyOn(runtime.parts.records, 'getTerminalHandleForPaneKey').mockReturnValue(null)
-    vi.spyOn(runtime.bots, 'list').mockReturnValue(bots)
-    vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
+    vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue(bots)
+    vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
     vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
       undefined
     )
@@ -194,7 +194,7 @@ describe("a teammate's bots and the agent shared with them", () => {
     return { db, runtime }
   }
 
-  /** Every call from Dana's OrcaVIP, as the owner's computer admits its share's device. */
+  /** Every call from Dana's Orca, as the owner's computer admits its share's device. */
   async function callOwner(
     selector: string,
     method: string,
@@ -210,7 +210,7 @@ describe("a teammate's bots and the agent shared with them", () => {
       params.waitMs = Math.min(Number(params.waitMs ?? 0), 100)
     }
     if (method === 'status.get') {
-      const status = owner.runtime.getStatus()
+      const status = owner.runtime.parts.host.getStatus()
       return {
         id: 'status',
         ok: true,
@@ -219,7 +219,7 @@ describe("a teammate's bots and the agent shared with them", () => {
           capabilities: ownerCapabilities(status.capabilities ?? []),
           hostDescriptor: { installationId: 'install_owner' }
         },
-        _meta: { runtimeId: owner.runtime.getRuntimeId() }
+        _meta: { runtimeId: owner.runtime.parts.host.getRuntimeId() }
       }
     }
     const principal = botSharePrincipalOf(shareDevice)
@@ -301,8 +301,8 @@ describe("a teammate's bots and the agent shared with them", () => {
 
   afterEach(async () => {
     await ownerServer?.stop()
-    dana.runtime.stopOrchestrationFederationRelay()
-    owner.runtime.stopOrchestrationFederationRelay()
+    dana.runtime.parts.orchestration.stopOrchestrationFederationRelay()
+    owner.runtime.parts.orchestration.stopOrchestrationFederationRelay()
     dana.db.close()
     owner.db.close()
     setSharedHosts(null)
@@ -361,7 +361,7 @@ describe("a teammate's bots and the agent shared with them", () => {
     call('pairedServerAsks.setServerAccess', { environmentId, allowed })
   /** Dana's computer listens to the share, as it does once one of her agents is active. */
   async function danaListens(count = 1): Promise<void> {
-    dana.runtime.ensureOrchestrationFederationRelay()
+    dana.runtime.parts.orchestration.ensureOrchestrationFederationRelay()
     await vi.waitFor(() =>
       expect(listeningClients(owner.runtime, 'install_dana')).toHaveLength(count)
     )

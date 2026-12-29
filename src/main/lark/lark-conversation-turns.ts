@@ -84,7 +84,7 @@ export class LarkConversationTurns {
     if (!slot) {
       const open = await this.unanswered(run.externalId, { unfilledOnly: true })
       const named = open.filter((row) => answers.includes(row.deliveryId))
-      // None left of those named (typed in OrcaVIP, or sent into a turn that ended without them): the
+      // None left of those named (typed in Orca, or sent into a turn that ended without them): the
       // turn answers the messages the chat has taken.
       ids = idsOf(named.length > 0 ? named : open.filter((row) => !row.queued))
       // One turn runs at a time: the card of a mention still waiting shows this one too.
@@ -225,10 +225,11 @@ export class LarkConversationTurns {
     void (slot && (slot.turnId = turnId))
   }
 
-  unlinked({ externalId }: LarkRun): void {
+  unlinked({ externalId }: LarkRun, keep?: LarkTurnSlot): void {
     this.running.delete(externalId)
     const { turnUi } = this.deps
-    ;[...(turnUi.turns.get(externalId) ?? [])].forEach((slot) => turnUi.shiftTurn(externalId, slot))
+    const retired = turnUi.turns.get(externalId)?.filter((slot) => slot !== keep)
+    retired?.forEach((slot) => turnUi.shiftTurn(externalId, slot))
   }
 
   /** Takes the ended turn's requests off its card: the card itself when it stood for no other. */

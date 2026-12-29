@@ -4,6 +4,7 @@ import React from 'react'
 import { Check, ExternalLink, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTarget, type BotRef } from '@/lib/bot-hosts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
@@ -37,7 +38,7 @@ import { answerGoogleSetup, stopGoogleSetup, useGoogleSetupBlocker } from './goo
 import { useNativeChatViewGuard } from '../../../native-chat/pane/ownership/native-chat-view-memory'
 
 function keySource(run: GoogleSetupRun, armed: boolean, remoteHost: boolean): KeySource {
-  // Local OrcaVIP browsers and paired client-hosted pages claim the key in main as it downloads;
+  // Local Orca browsers and paired client-hosted pages claim the key in main as it downloads;
   // guide-browser and remote-host setups watch this desktop's Downloads folder as a fallback.
   if (!armed || !googleSetupAwaitsKey(run)) {
     return null
@@ -183,7 +184,10 @@ export function GoogleSetupProgressCard({
           state ? (
             <span className="inline-flex items-center gap-1">
               {view.state === 'working' ? (
-                <LoaderCircle className="size-3 animate-spin" aria-hidden />
+                <AgentWorkingSpinner
+                  size={12}
+                  classic={<LoaderCircle className="size-3 animate-spin" aria-hidden />}
+                />
               ) : null}
               {state}
             </span>
@@ -289,7 +293,7 @@ export function GoogleSetupStepCard({
   botName: string
   step: GoogleSetupStep
   run: GoogleSetupRun
-  /** OrcaVIP writes a waiting step card again at the bottom; only the newest copy acts. */
+  /** Orca writes a waiting step card again at the bottom; only the newest copy acts. */
   newest: boolean
 }): React.JSX.Element {
   const t = useTranslate()

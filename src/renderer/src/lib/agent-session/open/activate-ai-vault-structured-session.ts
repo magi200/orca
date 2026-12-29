@@ -103,7 +103,8 @@ export async function activateAiVaultStructuredSession(
       options?.deps?.current?.() !== false &&
       focusOpenSessionInTwinRow(
         session.structuredSession.workspaceId,
-        session.structuredSession.sessionId
+        session.structuredSession.sessionId,
+        { host: session.executionHostId ?? host }
       )
     ) {
       return true
@@ -270,7 +271,7 @@ function presentDesktopStructuredSession(
           : result.failure.workspaceKind === 'project'
             ? translate(
                 'auto.lib.activateAiVaultStructuredSession.projectRemoved',
-                'The project was removed from OrcaVIP.'
+                'The project was removed from Orca.'
               )
             : translate(
                 'auto.lib.activateAiVaultStructuredSession.worktreeDeleted',

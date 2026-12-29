@@ -4,7 +4,7 @@ import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { optionalConnectorAvatarUrl } from './connector-message-asker'
 import { salvagingArray } from './validation/zod-salvage'
 
-/** The token from orca://bot/access-request?t=<token>, the owner's "Review in OrcaVIP": single use. */
+/** The token from orca://bot/access-request?t=<token>, the owner's "Review in Orca": single use. */
 export const ACCESS_REQUEST_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 /** Someone asking the owner for access to a bot, as their connector vouched for them. */
@@ -12,7 +12,7 @@ export const ConnectorAccessRequest = lazyZodSchema(() =>
   z.object({
     requestId: z.string().min(1).max(128),
     botId: z.string().min(1).max(128),
-    source: z.enum(['slack', 'linear']),
+    source: z.enum(['slack', 'linear', 'teams']),
     workspaceId: z.string().min(1),
     workspaceName: z.string(),
     requester: z.object({
@@ -20,7 +20,7 @@ export const ConnectorAccessRequest = lazyZodSchema(() =>
       name: z.string(),
       /** The connector's handle: Slack's username, or Linear's display name, which anyone can edit. */
       handle: z.string(),
-      /** A real name (Slack) or the email Linear verified, which identifies a Linear person. */
+      /** A real name (Slack), or the email Linear or the address Microsoft says, which identifies the person. */
       detail: z.string(),
       /** Slack's picture of them; left out for Linear, or by a cloud that predates it. */
       avatarUrl: optionalConnectorAvatarUrl
@@ -49,7 +49,7 @@ export type ConnectorAccessRequestList = z.infer<typeof ConnectorAccessRequestLi
 
 export type BotAccessDecision = 'granted' | 'declined'
 
-/** What a client's redeem of an owner's "Review in OrcaVIP" link came to, on one host. */
+/** What a client's redeem of an owner's "Review in Orca" link came to, on one host. */
 export type BotAccessRedeemOutcome =
   | { kind: 'redeemed'; botId: string; request: ConnectorAccessRequest }
   /** The link's bot is not on this host, so the token was left unspent for the host that has it. */

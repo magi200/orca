@@ -1,4 +1,4 @@
-// What a chat draws for a message OrcaVIP delivered from a connector, on desktop and phone alike: the
+// What a chat draws for a message Orca delivered from a connector, on desktop and phone alike: the
 // "Sam Lee · Slack" tag over it and the folded lines from people without access that came with it.
 import type { ConnectorMessageAsker, ConnectorNoAccessLine } from '../connector-message-asker'
 import { CONNECTOR_SOURCE_NAMES, type ConnectorSource } from './external-conversation-link'
@@ -27,7 +27,11 @@ export type ConnectorNoAccessView = {
 }
 
 export function connectorAskerInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
+  // Not a note after the name, like "(guest)".
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .filter((word, at) => at === 0 || !word.startsWith('('))
   const letters = words.length > 1 ? [words[0], words.at(-1) ?? ''] : [name.trim()]
   return letters
     .map((word) => Array.from(word)[0] ?? '')
@@ -68,7 +72,7 @@ export function connectorAskerTagView(
   const person = own
     ? t('components.native-chat.connectorAsker.you', 'You')
     : (asker.name ?? unnamed)
-  // Another OrcaVIP bot wrote it on their behalf: "Sam Lee via Scout".
+  // Another Orca bot wrote it on their behalf: "Sam Lee via Scout".
   const name = asker.via
     ? t('components.native-chat.connectorAsker.via', '{{name}} via {{bot}}', {
         name: person,

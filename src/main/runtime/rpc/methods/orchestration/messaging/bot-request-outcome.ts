@@ -57,7 +57,7 @@ export async function settleBotRequestFailure(
   runtime: OrcaRuntimeService,
   failure: StructuredAgentSessionRequestFailure
 ): Promise<void> {
-  const bot = botOfSession(runtime.bots, failure.sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, failure.sessionId)
   if (!bot) {
     return
   }
@@ -78,11 +78,15 @@ export async function settleBotRequestFailure(
     return
   }
   const why = (await continuesAfterUsageLimit(failure.sessionId)) ? 'failed-continues' : 'failed'
-  const text = await failureNamingHostCap(runtime.getOrchestrationDb(), failure, error)
+  const text = await failureNamingHostCap(
+    runtime.parts.orchestration.getOrchestrationDb(),
+    failure,
+    error
+  )
   // The reason is mailed to other agents and paired computers, so redact it as worker escalations do.
   const reason = text ? redactFailure(text) : undefined
   noteBotQuestionFailure(failure.sessionId, { requestId: failure.id, why, reason })
-  // A send never handed to the agent never reached it: the request is still open, and OrcaVIP hands it
+  // A send never handed to the agent never reached it: the request is still open, and Orca hands it
   // over again on the chat's next turn that starts (or its Retry card does), so its sender hears
   // that, and is never told to take it over. The mail lane keeps a rejected send held and resends
   // it once a later send in that chat is accepted (settleStructuredMailAttempt's 'rejected' case).
@@ -100,14 +104,14 @@ export async function settleBotRequestFailure(
 }
 
 /** The open requests a send never handed to its agent carried each get their one notice. A sender
- *  OrcaVIP can't verify yet is not told now; the request stays open, so it still ends as it would. */
+ *  Orca can't verify yet is not told now; the request stays open, so it still ends as it would. */
 async function tellPendingNotStarted(
   runtime: OrcaRuntimeService,
   failure: StructuredAgentSessionRequestFailure,
   submission: AgentJournalSubmission,
   reason: string | undefined
 ): Promise<void> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const { sessionId } = failure
   const { journal } = await (await requireStructuredHost(runtime)).conversation(sessionId)
   const requestIds = await botRequestsTurnAnswered(
@@ -166,11 +170,11 @@ async function settleBotRequests(
   }
 ): Promise<void> {
   // Every chat's turn ends here; only a bot's can be on a request.
-  const bot = botOfSession(runtime.bots, sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, sessionId)
   if (!bot) {
     return
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const reads = await (await requireStructuredHost(runtime)).journalReads(sessionId)
   const { requestIds, noticeIds, turnMailIds, wokenParentIds } = await readBotTurnRequests(
     db,
@@ -237,7 +241,7 @@ async function settleBotRequests(
   }
 }
 
-/** OrcaVIP sends the chat "continue" once the limit resets, which runs the failed turn's work again.
+/** Orca sends the chat "continue" once the limit resets, which runs the failed turn's work again.
  *  Nothing else reruns a failed turn on its own: Resume releases only the mail queued behind it. */
 async function continuesAfterUsageLimit(sessionId: string): Promise<boolean> {
   const host = getStructuredAgentSessionHost()
@@ -269,7 +273,7 @@ export async function dropUnreadBotRequests(
   onlyTo?: string
 ): Promise<void> {
   try {
-    const db = runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getOrchestrationDb()
     const matchesTarget = (message: MessageRow) => !onlyTo || message.to_handle.endsWith(onlyTo)
     const unread = db.botRequestOutcomes
       .listUnreadBotRequests(botId)
@@ -327,5 +331,5 @@ export async function dropUnreadBotRequests(
     console.warn('[bots] could not tell senders of dropped bot requests', error)
   }
   // A paused or deleted bot's chat no longer takes mail: a question it read waits on nothing now.
-  runtime.questionReconciler?.decideAll()
+  runtime.parts.bots.questionReconciler?.decideAll()
 }

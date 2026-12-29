@@ -1,5 +1,8 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { existsSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { TypedCallRest, TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printPluginResult, requirePluginPathArg } from './plugin-cli-output'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
@@ -13,19 +16,11 @@ import {
 import { isQualifiedPluginKey } from '#shared/plugins/frames/plugin-tab-key'
 import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 
-export type DevLoadResult = {
-  path: string
-  pluginKey: string
-  added: boolean
-  approval: 'content-only' | 'approve-flag' | 'already-approved'
-  plugin: PluginHostListEntry | null
-}
-export type LogsResult = {
-  pluginKey: string
-  lines: { ts: number; level: string; line: string }[]
-  /** Absent on hosts older than the `after` cursor. */
-  cursor?: string
-}
+export type DevLoadResult = RpcResultByMethod['plugins.devLoad']
+export type LogsResult = RpcResultByMethod['plugins.getLogs']
+
+/** The plugin methods whose reply is in the shared map. */
+export type PluginMethod = Extract<TypedReplyMethod, `plugins.${string}`>
 
 const APPROVAL_CODES = new Set(['approval_required', 'approval_stale'])
 
@@ -43,11 +38,11 @@ export function translatePluginRpcError(
     return error
   }
   const { code, message, data } = error.response.error
-  if (code === 'method_not_found') {
+  if (isMethodMissing(error, HOSTS_BEFORE.v1_4_252)) {
     return new RuntimeClientError(
       'runtime_unsupported',
-      `The OrcaVIP host this command reached is too old for \`${method}\`.`,
-      { nextSteps: ['Update OrcaVIP on that host, then run the command again.'] }
+      `The Orca host this command reached is too old for \`${method}\`.`,
+      { nextSteps: ['Update Orca on that host, then run the command again.'] }
     )
   }
   const fingerprint = approvalFingerprintOf(data)
@@ -73,28 +68,34 @@ export function translatePluginRpcError(
   return new RuntimeClientError(code, message, { ...data, command, nextSteps })
 }
 
-export async function callPlugins<T>(
+/** `Arm` names the reply these params ask for, where a method has several. */
+export function callPlugins<Method extends PluginMethod, Arm = unknown>(
   ctx: HandlerContext,
-  method: string,
+  method: Method,
+  ...rest: TypedCallRest<Method, { timeoutMs?: number }>
+): Promise<Extract<RpcResultByMethod[Method], Arm>>
+export async function callPlugins<Method extends PluginMethod>(
+  ctx: HandlerContext,
+  method: Method,
   params?: unknown,
   options?: { timeoutMs?: number }
-): Promise<T> {
+) {
   try {
     const reply = options
-      ? await ctx.client.call<T>(method, params, options)
-      : await ctx.client.call<T>(method, params)
+      ? await ctx.client.call<RpcResultByMethod[Method]>(method, params, options)
+      : await ctx.client.call<RpcResultByMethod[Method]>(method, params)
     return reply.result
   } catch (error) {
     throw translatePluginRpcError(ctx, method, error)
   }
 }
 
-/** Development folders are paths on the OrcaVIP host, which may not be this machine. */
+/** Development folders are paths on the Orca host, which may not be this machine. */
 export function resolveHostPluginPath(ctx: HandlerContext, value: string): string {
   if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      'This shell forwards orca to an OrcaVIP host on another machine, which cannot read this folder. Run the command on the machine that runs OrcaVIP, or pass --environment for an OrcaVIP server that has the folder.'
+      'This shell forwards orca to an Orca host on another machine, which cannot read this folder. Run the command on the machine that runs Orca, or pass --environment for an Orca server that has the folder.'
     )
   }
   if (isAbsolute(value)) {
@@ -103,7 +104,7 @@ export function resolveHostPluginPath(ctx: HandlerContext, value: string): strin
   if (ctx.client.isRemote) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Pass an absolute path on the OrcaVIP server; a relative path names a folder on this machine.'
+      'Pass an absolute path on the Orca server; a relative path names a folder on this machine.'
     )
   }
   return resolve(ctx.cwd, value)
@@ -135,14 +136,14 @@ function formatDevLoad(result: DevLoadResult): string {
   return [
     `${result.added ? 'Loaded' : 'Reloaded'} ${result.pluginKey} from ${result.path} (${how}).`,
     result.plugin ? formatPluginRow(result.plugin) : '',
-    'OrcaVIP reloads it (and restarts its worker) when its files change; `orca plugin logs` shows what it printed.'
+    'Orca reloads it (and restarts its worker) when its files change; `orca plugin logs` shows what it printed.'
   ]
     .filter(Boolean)
     .join('\n')
 }
 
 async function devLoad(ctx: HandlerContext, path: string): Promise<void> {
-  const result = await callPlugins<DevLoadResult>(ctx, 'plugins.devLoad', {
+  const result = await callPlugins(ctx, 'plugins.devLoad', {
     path,
     approvalFingerprint: stringFlag(ctx, 'approve')
   })
@@ -183,7 +184,7 @@ export function requirePluginKey(ctx: HandlerContext): string {
 
 async function setEnabled(ctx: HandlerContext, enabled: boolean): Promise<void> {
   const pluginKey = requirePluginKey(ctx)
-  const list = await callPlugins<PluginHostListEntry[]>(ctx, 'plugins.setEnabled', {
+  const list = await callPlugins(ctx, 'plugins.setEnabled', {
     pluginKey,
     enabled,
     ...(enabled ? { approvalFingerprint: stringFlag(ctx, 'approve') } : {})
@@ -197,11 +198,7 @@ async function setEnabled(ctx: HandlerContext, enabled: boolean): Promise<void> 
 }
 
 async function setSystemEnabled(ctx: HandlerContext, enabled: boolean): Promise<void> {
-  const result = await callPlugins<{ enabled: boolean; plugins: PluginHostListEntry[] }>(
-    ctx,
-    'plugins.setSystemEnabled',
-    { enabled }
-  )
+  const result = await callPlugins(ctx, 'plugins.setSystemEnabled', { enabled })
   const rows = result.plugins.map(formatPluginRow)
   printPluginResult(
     ctx,
@@ -214,7 +211,7 @@ async function setSystemEnabled(ctx: HandlerContext, enabled: boolean): Promise<
 
 export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
   'plugin list': async (ctx) => {
-    const plugins = await callPlugins<PluginHostListEntry[]>(ctx, 'plugins.list')
+    const plugins = await callPlugins(ctx, 'plugins.list')
     printPluginResult(
       ctx,
       { plugins },
@@ -222,7 +219,7 @@ export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'plugin logs': async (ctx) => {
-    const result = await callPlugins<LogsResult>(ctx, 'plugins.getLogs', {
+    const result = await callPlugins(ctx, 'plugins.getLogs', {
       pluginKey: requirePluginKey(ctx)
     })
     printPluginResult(
@@ -236,11 +233,7 @@ export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'plugin restart': async (ctx) => {
-    const result = await callPlugins<{ pluginKey: string; plugin: PluginHostListEntry | null }>(
-      ctx,
-      'plugins.restart',
-      { pluginKey: requirePluginKey(ctx) }
-    )
+    const result = await callPlugins(ctx, 'plugins.restart', { pluginKey: requirePluginKey(ctx) })
     printPluginResult(
       ctx,
       result,
@@ -259,30 +252,24 @@ export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
       await devLoad(ctx, resolveHostPluginPath(ctx, dir))
       return
     }
-    const plugins = await callPlugins<PluginHostListEntry[]>(ctx, 'plugins.refresh')
+    const plugins = await callPlugins(ctx, 'plugins.refresh')
     printPluginResult(ctx, { plugins }, `Reloaded ${plugins.length} plugin(s).`)
   },
   'plugin dev inspect': async (ctx) => {
-    const result = await callPlugins<{ pluginKey: string; opened: number }>(
-      ctx,
-      'plugins.devInspect',
-      { pluginKey: requirePluginKey(ctx) }
-    )
+    const result = await callPlugins(ctx, 'plugins.devInspect', {
+      pluginKey: requirePluginKey(ctx)
+    })
     printPluginResult(
       ctx,
       result,
       result.opened === 0
-        ? `${result.pluginKey} has no open panel or editor; open one in OrcaVIP, then run this again.`
+        ? `${result.pluginKey} has no open panel or editor; open one in Orca, then run this again.`
         : `Opened DevTools for ${result.opened} ${result.pluginKey} frame(s).`
     )
   },
   'plugin dev unload': async (ctx) => {
     const params = devTargetParams(ctx, requirePluginPathArg(ctx, 'target'))
-    const result = await callPlugins<{ path: string; pluginKey: string | null }>(
-      ctx,
-      'plugins.devUnload',
-      params
-    )
+    const result = await callPlugins(ctx, 'plugins.devUnload', params)
     printPluginResult(ctx, result, `Unloaded ${result.pluginKey ?? 'the folder'} (${result.path}).`)
   }
 }

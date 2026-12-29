@@ -6,9 +6,11 @@ import {
   botLinearWorkspaces,
   botMembersFrom,
   botSlackApps,
+  botTeamsCompanies,
   gitHubMembersOf,
   linearMembersOf,
   slackMembersOf,
+  teamsMembersOf,
   type BotMember
 } from '../../../../src/shared/bot-types'
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
@@ -24,6 +26,7 @@ import {
   slackTeamState,
   type BotSlackResult
 } from '../../../../src/shared/connector-bot-slack-contract'
+import { botConnectorTitles } from '../../../../src/shared/bots/connectors/bot-connector-titles'
 import { CONNECTOR_SOURCE_NAMES } from '../../../../src/shared/connectors/external-conversation-link'
 import { CONNECTOR_CLIENT_LIMITS } from '../../../../src/shared/connectors/connector-cloud-contract'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -118,6 +121,7 @@ export function whoCanAskConnectors({
   const lists: Record<BotAccessConnector, WhoCanAskConnector[]> = {
     slack: [],
     linear: [],
+    teams: [],
     ...chatAppConnectors({ client, bot, hostName, t, titled, ...chatApps }),
     github: []
   }
@@ -272,8 +276,28 @@ export function whoCanAskConnectors({
       })
     }
   }
+  // Teams is set up on the computer; here each company's people can be seen and removed.
+  const companies = botTeamsCompanies(bot)
+  const companyTitles = botConnectorTitles(
+    companies.map(({ companyId: key, domain }) => ({
+      key,
+      service: CONNECTOR_SOURCE_NAMES.teams,
+      // One name for two companies tells neither apart; their ids do.
+      place: companies.filter((other) => other.domain === domain).length === 1 ? domain : null,
+      hints: [key]
+    })),
+    separator
+  )
+  for (const { companyId, domain = null } of companies) {
+    const listed = teamsMembersOf(bot.members, companyId)
+    if (listed.length > 0) {
+      const title = titled(CONNECTOR_SOURCE_NAMES.teams, companyTitles.get(companyId)?.name ?? null)
+      const row = unreachable('teams', title, listed, '')
+      lists.teams.push({ ...row, key: `teams:${companyId}`, workspace: domain })
+    }
+  }
   const connectors = Object.values(lists).flat()
-  // Someone no list shows (their workspace or org left outside OrcaVIP) can still be removed.
+  // Someone no list shows (their workspace or org left outside Orca) can still be removed.
   const shown = new Set(connectors.flatMap((connector) => connector.listed))
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `lists` is a Record of exactly these keys.
   for (const kind of Object.keys(lists) as BotAccessConnector[]) {

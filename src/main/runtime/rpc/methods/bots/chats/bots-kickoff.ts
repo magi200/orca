@@ -11,7 +11,7 @@ import { botShareScopeOf } from '../../../../../bots/team-share/bot-share-chats'
 import { callerHomeOf } from './caller-home'
 
 /** A kickoff retry reads each send's fingerprint first, and the chat from its start only once that
- *  shows OrcaVIP's kickoff (and, on Try again, the owner's sends to check none reached the agent).
+ *  shows Orca's kickoff (and, on Try again, the owner's sends to check none reached the agent).
  *  Naming every send keeps a refused one that left no row. */
 function kickoffReads(runtime: RpcContext['runtime']) {
   const reads = async (id: string) => (await requireStructuredHost(runtime)).journalReads(id)
@@ -34,7 +34,7 @@ export async function sendOfferKickoff(runtime: RpcContext['runtime'], bot: Bot)
   if (!bot.firstRun) {
     return
   }
-  runtime.bots.assertEnabled()
+  runtime.parts.bots.records.assertEnabled()
   if (bot.chatSessionId && (await kickoffReads(runtime).fingerprints(bot.chatSessionId)).length) {
     return
   }
@@ -58,10 +58,11 @@ export const BOT_KICKOFF_METHODS = [
     params: BotChat,
     handler: async (params, context) => {
       const { runtime } = context
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       const of = callerHomeOf(botShareScopeOf(context))
       const chats = runtimeBotChats(runtime)
-      const current = () => runtime.bots.list().find((entry) => entry.id === params.botId)
+      const current = () =>
+        runtime.parts.bots.records.list().find((entry) => entry.id === params.botId)
       // Under the Home's lock, a Home replaced before replaced Homes were renamed is renamed too.
       const sessionId = await chats.withChat(params.botId, of, async (id) => {
         const opened = current()
@@ -89,8 +90,8 @@ export const BOT_KICKOFF_METHODS = [
     params: BotChat,
     // A new bot's Try again: its first turn ended without a word.
     handler: async (params, { runtime }) => {
-      runtime.bots.assertEnabled()
-      const bot = runtime.bots.list().find((entry) => entry.id === params.botId)
+      runtime.parts.bots.records.assertEnabled()
+      const bot = runtime.parts.bots.records.list().find((entry) => entry.id === params.botId)
       if (!bot) {
         throw new InvalidArgumentError('bot_not_found')
       }

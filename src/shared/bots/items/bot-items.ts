@@ -33,7 +33,7 @@ export const isOpenBotItemStatus = (status: BotItemStatus): boolean =>
   BOT_ITEM_OPEN_STATUSES.includes(status)
 
 /** Refused writes, by code: an item that isn't there, a closed item's fields, a field write from a bot
- *  that doesn't own it, a file a newer OrcaVIP changed, and a snooze from a view the bot has since changed. */
+ *  that doesn't own it, a file a newer Orca changed, and a snooze from a view the bot has since changed. */
 export const BOT_ITEM_ERROR_CODES = [
   'not_found',
   'item_closed',
@@ -308,8 +308,8 @@ export type BotItem = BotItemDescriptionFields & {
   /** Only in the item's own view, while its newest comment is unanswered. Older hosts omit it. */
   commentMail?: BotItemCommentMail
   closeNote: string | null
-  /** Waiting: what it waits on, and when that was set. */
-  wait: { text: string; at: number } | null
+  /** Waiting: what it waits on, and when that was set. Absent from hosts before v1.4.272. */
+  wait?: { text: string; at: number } | null
   links: BotItemLinkView[]
   version: number
   lastEventId: string

@@ -133,6 +133,8 @@ export const WorktreeRemove = lazyZodSchema(() =>
     runHooks: OptionalBoolean,
     // Waive failed-hook refusal explicitly and record it; independent of force and whether hooks run (#19334).
     allowFailedArchiveHook: OptionalBoolean,
+    // A phone's delete, forwarded to its recipe environment: force keeps the other repositories' changes. Older hosts strip it.
+    keepCompanionChanges: OptionalBoolean,
     // Reply with Git's outcome instead of on acceptance; older hosts strip it and answer `removing: true` (#35135).
     waitForBackgroundRemoval: OptionalBoolean,
     // Older desktops may automatically force-delete any preserved branch with a saved commit.
@@ -143,7 +145,7 @@ export const WorktreeRemove = lazyZodSchema(() =>
       .min(1)
       .max(1_000)
       .optional(),
-    // The caller showed that this also destroys the recipe environment OrcaVIP created for the workspace.
+    // The caller showed that this also destroys the recipe environment Orca created for the workspace.
     // Absent: today's removal, which leaves that environment running. Older hosts strip it.
     destroyHost: z.literal(true).optional(),
     // Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. Older hosts strip it.

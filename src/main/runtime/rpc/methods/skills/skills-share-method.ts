@@ -7,6 +7,7 @@ import {
 import { discoverSkillsOnTarget } from '../../../../skills/discovery/skill-discovery-target'
 import { runAsWslUserAct, wslDistroForPath } from '../../../../wsl/filesystem/wsl-unc-access-gate'
 import { resolveDiscoveryTarget } from './skills-discovery-target'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 export const SKILLS_SHARE_METHOD = defineMethod({
   name: 'skills.share',
@@ -14,19 +15,22 @@ export const SKILLS_SHARE_METHOD = defineMethod({
   share: 'not-shared',
   callers: { phone: 'refused', teammate: 'refused' },
   params: AgentSkillShareRequestSchema,
-  handler: async (params, { runtime, signal, clientKind }) => {
+  handler: async (
+    params,
+    { runtime, signal, clientKind }
+  ): Promise<RpcResultByMethod['skills.share']> => {
     runtime.assertAgentSkillSharingAllowed()
     if (clientKind !== undefined) {
       throw new AgentSkillSharingError(
         AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
-        'Publishing skills through a paired client is not supported. Run the command from OrcaVIP on the machine that stores the skills.'
+        'Publishing skills through a paired client is not supported. Run the command from Orca on the machine that stores the skills.'
       )
     }
     const resolvedTarget = await resolveDiscoveryTarget(params.target ?? {}, runtime.parts.catalog)
     if (resolvedTarget.kind !== 'native-host') {
       throw new AgentSkillSharingError(
         AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
-        'Publishing skills from a forwarded WSL session is not supported yet. Run the command from OrcaVIP on the machine that stores the skills.'
+        'Publishing skills from a forwarded WSL session is not supported yet. Run the command from Orca on the machine that stores the skills.'
       )
     }
     // Sharing named skills is a user act: it may start the workspace's distro.

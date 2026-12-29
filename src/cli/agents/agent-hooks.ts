@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { join } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
@@ -114,7 +115,7 @@ async function updateRunningRuntime(client: RuntimeClient, enabled: boolean): Pr
     if (status.legacyPidRunning) {
       throw new RuntimeClientError(
         'runtime_error',
-        'OrcaVIP is running but unavailable. Retry when it responds, or stop OrcaVIP before changing agent hooks offline.'
+        'Orca is running but unavailable. Retry when it responds, or stop Orca before changing agent hooks offline.'
       )
     }
     return false
@@ -128,9 +129,7 @@ async function readRunningRuntimeHooksEnabled(client: RuntimeClient): Promise<bo
   if (!(await client.getOfflineRuntimeAdmission()).reachable) {
     return null
   }
-  const response = await client.call<{
-    settings: Pick<GlobalSettings, 'agentStatusHooksEnabled'>
-  }>('settings.get')
+  const response = await client.call('settings.get')
   return response.result.settings.agentStatusHooksEnabled !== false
 }
 
@@ -190,12 +189,12 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
     if (client.isRemote) {
       let response: RuntimeRpcSuccess<AgentHooksStatusResult>
       try {
-        response = await client.call<AgentHooksStatusResult>('agentHooks.status')
+        response = await client.call('agentHooks.status')
       } catch (error) {
-        if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+        if (isMethodMissing(error, HOSTS_BEFORE.v1_4_313)) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'This OrcaVIP server does not report agent hook status yet. Update the server and try again.'
+            'This Orca server does not report agent hook status yet. Update the server and try again.'
           )
         }
         throw error
@@ -216,7 +215,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
     const settingsPath = await getSettingsPath()
     if ((await client.getOfflineRuntimeAdmission()).reachable) {
       try {
-        const response = await client.call<AgentHooksStatusResult>('agentHooks.status')
+        const response = await client.call('agentHooks.status')
         const result: AgentHookCommandResult = {
           enabled: response.result.enabled,
           settingsPath,
@@ -230,7 +229,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
         return
       } catch (error) {
         // Older local runtimes predate `agentHooks.status`; fall back to local-only reporting.
-        if (!(error instanceof RuntimeClientError && error.code === 'method_not_found')) {
+        if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_313)) {
           throw error
         }
       }

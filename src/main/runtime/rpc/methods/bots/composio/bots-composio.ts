@@ -1,6 +1,6 @@
 import { botShareScopedView } from '../../../../../bots/team-share/bot-share-scoped-view'
-// `bots.composio.*`: a bot's Composio apps. OrcaVIP reads the app list and the bot's sign-ins with the
-// owner's key on the bot's host; the key itself is set only from a person's OrcaVIP (the owner's or a
+// `bots.composio.*`: a bot's Composio apps. Orca reads the app list and the bot's sign-ins with the
+// owner's key on the bot's host; the key itself is set only from a person's Orca (the owner's or a
 // teammate's on a shared bot), never by a bot.
 import { randomUUID } from 'node:crypto'
 import { composioSetupCardBody } from '../../../../../../shared/composio/composio-setup-card'
@@ -58,10 +58,11 @@ export function instanceOf(runtime: OrcaRuntimeService) {
     const bots: ComposioBots = new ComposioBots({
       keys: { read: readComposioKey, save: saveComposioKey, clear: clearComposioKey },
       cliOf: async (botId) => botToolsHome(runtime, botOf(runtime, botId)),
-      botIds: () => runtime.bots.list().map((bot) => bot.id),
-      botExists: (botId) => runtime.bots.list().some((bot) => bot.id === botId),
-      nameOf: (botId) => runtime.bots.list().find((bot) => bot.id === botId)?.name ?? botId,
-      onChange: () => runtime.notifyBotsChanged({ kinds: ['settings'] }),
+      botIds: () => runtime.parts.bots.records.list().map((bot) => bot.id),
+      botExists: (botId) => runtime.parts.bots.records.list().some((bot) => bot.id === botId),
+      nameOf: (botId) =>
+        runtime.parts.bots.records.list().find((bot) => bot.id === botId)?.name ?? botId,
+      onChange: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['settings'] }),
       onProjectRekeyed: (from, to) => events.rekeyed(from, to),
       onConnectEnded: (botId, app, connection, card, by) => {
         if (card) {
@@ -113,7 +114,7 @@ export function composioBotsOf(runtime: OrcaRuntimeService): ComposioBots {
 }
 
 function botOf(runtime: OrcaRuntimeService, botId: string) {
-  const bot = runtime.bots.list().find((entry) => entry.id === botId)
+  const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
   if (!bot) {
     throw new InvalidArgumentError('bot_not_found')
   }
@@ -121,7 +122,7 @@ function botOf(runtime: OrcaRuntimeService, botId: string) {
 }
 
 export function composio(context: RpcContext, botId?: string): ComposioBots {
-  context.runtime.bots.assertEnabled()
+  context.runtime.parts.bots.records.assertEnabled()
   if (botId) {
     botOf(context.runtime, botId)
   }
@@ -134,10 +135,10 @@ export function setupBot(
   context: RpcContext
 ) {
   const { runtime } = context
-  runtime.bots.assertEnabled()
+  runtime.parts.bots.records.assertEnabled()
   const bot = botOfCaller(runtime, params.callerSessionId, context.pairedDeviceId)
   if (bot) {
-    if (params.callerSessionId && runtime.lookAround.botOfLook(params.callerSessionId)) {
+    if (params.callerSessionId && runtime.parts.bots.lookAround.botOfLook(params.callerSessionId)) {
       throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
     }
     return bot
@@ -166,7 +167,7 @@ export const BOT_COMPOSIO_METHODS = [
     params: ComposioSetKey,
     handler: async ({ key, botId, app }, context) => {
       // The key goes from the owner's dialog to this host; a bot never handles it.
-      ownerOnly(context, 'Your owner adds the Composio key in OrcaVIP.')
+      ownerOnly(context, 'Your owner adds the Composio key in Orca.')
       const bots = composio(context, botId)
       const home = botId ? await composioPresserHome(context, botId) : null
       // In the events lane, so no events setup or upkeep is part way through on the old key.
@@ -193,13 +194,13 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: 'accountWide' },
     params: ComposioRemoveKey,
     handler: async (params, context) => {
-      ownerOnly(context, 'Your owner removes the Composio key in OrcaVIP.')
+      ownerOnly(context, 'Your owner removes the Composio key in Orca.')
       const bots = composio(context)
       const { events } = instanceOf(context.runtime)
       await events.exclusive(async () => {
         if (params?.alsoEvents) {
           // While the key still works.
-          await events.turnOffNow(context.runtime.bots.list().map((bot) => bot.id))
+          await events.turnOffNow(context.runtime.parts.bots.records.list().map((bot) => bot.id))
         }
         await bots.removeKey()
       })
@@ -302,7 +303,7 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioStartSetup,
     handler: async ({ botId, from, app }, context) => {
-      ownerOnly(context, 'Your owner starts Composio setup from OrcaVIP.')
+      ownerOnly(context, 'Your owner starts Composio setup from Orca.')
       composio(context, botId)
       await startComposioSetupHome(context, botId)
       await instanceOf(context.runtime).setup.start(botId, from, app)
@@ -331,7 +332,7 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioKeyDeclined,
     handler: async ({ botId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       await instanceOf(context.runtime).setup.in(home).keyDeclined(botId)

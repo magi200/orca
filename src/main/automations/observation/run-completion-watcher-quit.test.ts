@@ -42,7 +42,7 @@ function freshHistory(): RunHistory {
   return { run: dispatchedRun(), results: [] }
 }
 
-/** One OrcaVIP process: its window graph, its view of the agent's status, and the run history it writes. */
+/** One Orca process: its window graph, its view of the agent's status, and the run history it writes. */
 function startOrca(history: RunHistory) {
   let graphAvailable = true
   let quitting = false
@@ -50,9 +50,9 @@ function startOrca(history: RunHistory) {
   const rows: AgentTurnStatusRow[] = []
   let idle = false
   const host: AutomationRunTerminalHost = {
-    getTerminalHandleForPaneKey: () => 'term-1',
-    canOpenRunTerminals: () => graphAvailable,
     parts: {
+      records: { getTerminalHandleForPaneKey: () => 'term-1' },
+      window: { canOpenRunTerminals: () => graphAvailable },
       queries: {
         readTerminal: async () => ({ tail: idle ? ['DONE', '$ '] : ['working'] })
       },
@@ -111,7 +111,7 @@ function startOrca(history: RunHistory) {
 
 const settle = () => vi.runAllTimersAsync()
 
-describe('AutomationRunCompletionWatcher across an OrcaVIP quit', () => {
+describe('AutomationRunCompletionWatcher across an Orca quit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

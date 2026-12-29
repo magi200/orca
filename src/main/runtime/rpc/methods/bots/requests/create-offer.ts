@@ -1,4 +1,4 @@
-// `orca bot create --offer`: a bot proposes a new bot, and OrcaVIP puts a card in its chat. Nothing is
+// `orca bot create --offer`: a bot proposes a new bot, and Orca puts a card in its chat. Nothing is
 // created until the owner presses Create bot on it.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
@@ -57,7 +57,7 @@ const OfferDestinationAgents = lazyZodSchema(() =>
 
 async function resolveOfferServer(runtime: OrcaRuntimeService, selector: string) {
   try {
-    return await runtime.resolveOrchestrationWorkerServer(selector)
+    return await runtime.parts.orchestration.resolveOrchestrationWorkerServer(selector)
   } catch (error) {
     if (error instanceof RuntimeEnvironmentStoreError && error.code === 'invalid_argument') {
       throw new InvalidArgumentError(error.message)
@@ -121,7 +121,7 @@ async function readBotOfferDestination(
 ): Promise<{ destination: BotOfferDestination; nameTaken: boolean }> {
   const read = async <T>(method: string, schema: z.ZodType<T>, params?: unknown): Promise<T> => {
     const result = schema.safeParse(
-      await runtime.callOrchestrationWorkerServer(
+      await runtime.parts.orchestration.callOrchestrationWorkerServer(
         server.environmentId,
         method,
         params,
@@ -142,18 +142,18 @@ async function readBotOfferDestination(
   if (!status.capabilities?.includes(BOTS_CREATE_RUNTIME_CAPABILITY)) {
     throw new RemoteRuntimeClientError(
       'incompatible_runtime',
-      `${server.name} does not support bot creation. Update OrcaVIP on that server and try again.`
+      `${server.name} does not support bot creation. Update Orca on that server and try again.`
     )
   }
   const installationId = status.hostDescriptor?.installationId
   if (!installationId) {
-    throw new InvalidArgumentError(`Could not verify the identity of OrcaVIP on ${server.name}.`)
+    throw new InvalidArgumentError(`Could not verify the identity of Orca on ${server.name}.`)
   }
   const choices = await read('bots.agentChoices', OfferDestinationAgents, { proposedName: name })
   if (!choices.offer) {
     throw new RemoteRuntimeClientError(
       'incompatible_runtime',
-      `Update OrcaVIP on ${server.name} so it can check a remote bot offer.`
+      `Update Orca on ${server.name} so it can check a remote bot offer.`
     )
   }
   if (!choices.offer.botsEnabled) {
@@ -161,7 +161,7 @@ async function readBotOfferDestination(
   }
   if (!choices.offer.nameTaken) {
     if (!choices.offer.accountReady) {
-      throw new InvalidArgumentError(`Ask your owner to sign in to OrcaVIP on ${server.name} first.`)
+      throw new InvalidArgumentError(`Ask your owner to sign in to Orca on ${server.name} first.`)
     }
     if (!choices.agents.includes(agent) || choices.unavailable?.[agent]) {
       throw new InvalidArgumentError(
@@ -210,19 +210,22 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
   callers: { phone: 'refused', teammate: 'refused' },
   params: BotCreateOfferRequest,
   handler: async ({ callerSessionId, on, ...proposal }, { runtime, pairedDeviceId }) => {
-    runtime.bots.assertEnabled()
+    runtime.parts.bots.records.assertEnabled()
     // A session id names a chat only on its own host.
-    const bot = pairedDeviceId === undefined ? botOfSession(runtime.bots, callerSessionId) : null
+    const bot =
+      pairedDeviceId === undefined
+        ? botOfSession(runtime.parts.bots.records, callerSessionId)
+        : null
     if (!bot) {
       throw new InvalidArgumentError("Run this from a bot's chat.")
     }
-    if (runtime.lookAround.botOfLook(callerSessionId)) {
+    if (runtime.parts.bots.lookAround.botOfLook(callerSessionId)) {
       throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
     }
     const wanted = proposal.name.toLowerCase()
     if (
       on === undefined &&
-      runtime.bots.list().some((entry) => entry.name.toLowerCase() === wanted)
+      runtime.parts.bots.records.list().some((entry) => entry.name.toLowerCase() === wanted)
     ) {
       return {
         offered: false,
@@ -234,7 +237,7 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
     // Null for a session this host doesn't run.
     const chat = await host?.captureAgentStartDestination(callerSessionId)
     if (!host || !chat) {
-      throw new InvalidArgumentError('Run this from your chat in OrcaVIP.')
+      throw new InvalidArgumentError('Run this from your chat in Orca.')
     }
     const agent = proposal.agent ?? bot.agent
     const model = proposal.launch?.model

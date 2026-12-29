@@ -217,7 +217,7 @@ describe('orchestration.check audience isolation on bound external conversations
         message,
         allowWhole: false,
         cliCommand: 'orca',
-        senderSnapshot: runtime.orchestrationSenderNames.snapshotReader(),
+        senderSnapshot: runtime.parts.mail.orchestrationSenderNames.snapshotReader(),
         followUp: undefined,
         sessionId: SESSION
       })
@@ -227,7 +227,7 @@ describe('orchestration.check audience isolation on bound external conversations
     return { db, runtime, ctx, run, mailbox, addRunMessage, pointerOpenerFor }
   }
 
-  it('keeps unread OrcaVIP-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
+  it('keeps unread Orca-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
     const { db, ctx, run, mailbox, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const connectorMsg = addRunMessage('connector', 0, {
       alreadyOffered: true,

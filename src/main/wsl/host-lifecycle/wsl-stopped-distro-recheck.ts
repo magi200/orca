@@ -1,4 +1,4 @@
-/** A distro started outside OrcaVIP (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
+/** A distro started outside Orca (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
 import {
   hasWslDistroWorkDeferred,
   readConfirmedRunningWslDistros
@@ -8,8 +8,8 @@ import { peekConfirmedRunningWslDistrosObservation } from '../discovery/wsl-runn
 // App focus and a user's calls share one read per window; a running list never boots a distro.
 export const WSL_STOPPED_DISTRO_RECHECK_MS = 5_000
 
-// Work a running answer resumes: liveness's stop of a connected host and a launch connect.
-const RESUMABLE_DEFERRALS = ['wsl-orcad-liveness:', 'wsl-host-launch:']
+// Work a running answer resumes: liveness's stop of a connected host, a launch connect, agent mail.
+const RESUMABLE_DEFERRALS = ['wsl-orcad-liveness:', 'wsl-host-launch:', 'agent-mail:']
 // A renderer's refused read (explorer, Git status, preflight), live or past its poll lifetime.
 const READ_WAIT_DEFERRALS = ['renderer-reask:']
 /** Focus lists for read waits at most this often (STA-25141), yet a return still recovers promptly. */

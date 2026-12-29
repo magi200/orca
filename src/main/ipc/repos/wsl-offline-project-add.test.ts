@@ -28,10 +28,10 @@ const DISTRO_FOLDER = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\app'
 beforeEach(() => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
 })
-afterEach(() => {
+afterEach(async () => {
   Object.defineProperty(process, 'platform', platform)
   resetWslBridgeOfflineForTests()
-  closeTestStores()
+  await closeTestStores()
 })
 
 it('saves a distro folder only while the bridge is online, and still finds it afterwards', async () => {
@@ -39,7 +39,7 @@ it('saves a distro folder only while the bridge is online, and still finds it af
   noteWslBridgeOffline(true)
   expect(await addLocalRepoFromPath(store, DISTRO_FOLDER, 'folder')).toEqual({
     error:
-      "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore. Add /home/dev/app on the Ubuntu host instead. No Ubuntu host yet? In OrcaVIP on the Windows PC, choose Add Project and pick this folder."
+      "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore. Add /home/dev/app on the Ubuntu host instead. No Ubuntu host yet? In Orca on the Windows PC, choose Add Project and pick this folder."
   })
   expect(store.getRepos()).toEqual([])
 
@@ -63,7 +63,7 @@ it('saves a Windows folder picked through any distro once, at its drive path', a
     await addLocalRepoFromPath(store, '\\\\wsl.localhost\\Ubuntu\\mnt\\c\\gone', 'folder')
   ).toEqual({
     error:
-      "OrcaVIP can't open Windows folders through WSL distro 'Ubuntu' anymore. Add C:\\gone instead."
+      "Orca can't open Windows folders through WSL distro 'Ubuntu' anymore. Add C:\\gone instead."
   })
 })
 
@@ -95,17 +95,20 @@ it('writes nothing into a distro project that is already saved', async () => {
   noteWslBridgeOffline(true)
   const cloneOf = (url: string) => admitClonePath(store, DISTRO_FOLDER, url)
   expect((await cloneOf('https://github.com/acme/app')).saved?.id).toBe(saved.id)
+  await expect(cloneOf('ssh://git@ssh.github.com:443/acme/app.git')).resolves.toMatchObject({
+    saved: { gitRemoteIdentity: { canonicalKey: 'github.com/acme/app' } }
+  })
   await expect(cloneOf('https://github.com/acme/other')).rejects.toThrow(
-    "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore."
+    "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore."
   )
   await expect(
     admitNestedImport(store, {
       parentPath: DISTRO_FOLDER,
       projectPaths: [`${DISTRO_FOLDER}\\api`]
     })
-  ).rejects.toThrow("OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore.")
+  ).rejects.toThrow("Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore.")
   expect(() => store.addRepo({ ...saved, id: 'other' })).toThrow(
-    "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore."
+    "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore."
   )
 })
 

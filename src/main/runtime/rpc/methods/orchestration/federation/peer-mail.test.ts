@@ -39,7 +39,7 @@ const CHAT_ON_B = 'orca_session_id:22222222-2222-4222-8222-222222222222'
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired OrcaVIP servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -65,7 +65,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new OrcaRuntimeRpcServer({
@@ -122,12 +122,12 @@ describe('agent mail between paired OrcaVIP servers', () => {
     hasEnvironment: () => hasEnvironment(),
     call: async (_selector, method, params) => {
       if (method === 'status.get') {
-        const status = b.runtime.getStatus()
+        const status = b.runtime.parts.host.getStatus()
         return {
           id: 'status',
           ok: true,
           result: { ...status, capabilities: bCapabilities(status.capabilities ?? []) },
-          _meta: { runtimeId: b.runtime.getRuntimeId() }
+          _meta: { runtimeId: b.runtime.parts.host.getRuntimeId() }
         }
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
@@ -164,8 +164,8 @@ describe('agent mail between paired OrcaVIP servers', () => {
       await server.stop()
     }
     cliServers.clear()
-    a.runtime.stopOrchestrationFederationRelay()
-    b.runtime.stopOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.stopOrchestrationFederationRelay()
+    b.runtime.parts.orchestration.stopOrchestrationFederationRelay()
     a.db.close()
     b.db.close()
     rmSync(dir, { recursive: true, force: true })
@@ -198,7 +198,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       { held, opener: sending?.opener, others: sending ? [sender.record] : [] }
     )
     if (sending) {
-      vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])
+      vi.spyOn(a.runtime.parts.bots.records, 'list').mockReturnValue([sender.bot])
       vi.spyOn(a.runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
         undefined
       )
@@ -265,7 +265,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     expect(mailFor(b, 'term_b').map((m) => m.id)).toEqual([first, second])
 
     await cli(b, 'reply', '--id', second, '--body', '5173', '--from', 'term_b')
-    a.runtime.ensureOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.ensureOrchestrationFederationRelay()
     await vi.waitFor(() => expect(mailFor(a, 'term_a')).toHaveLength(1))
 
     expect(mailFor(a, 'term_a')[0]).toMatchObject({ thread_id: first, reply_to: second })
@@ -286,13 +286,13 @@ describe('agent mail between paired OrcaVIP servers', () => {
     const [onB] = mailFor(b, 'term_b')
     await mutation(b, 'orchestration.reply', { id: onB!.id, body: 'Done.', from: 'term_b' })
 
-    a.runtime.stopOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.stopOrchestrationFederationRelay()
     a.db.close()
     b.db.close()
     b = openSide('b', 'Build Box')
     a = openSide('a', "Jinwoo's Mac", transport)
 
-    a.runtime.ensureOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.ensureOrchestrationFederationRelay()
     await vi.waitFor(() => expect(mailFor(a, 'term_a')).toHaveLength(1))
     expect(b.db.peerMail.listPeerConversationIdsWithPendingReplies('fingerprint_a')).toEqual([])
   })
@@ -354,7 +354,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     ).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another OrcaVIP coordinates', async () => {
+  it('refuses mail to a worker another Orca coordinates', async () => {
     vi.spyOn(b.db.remoteStops, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined
@@ -378,13 +378,13 @@ describe('agent mail between paired OrcaVIP servers', () => {
       to: 'term_b',
       subject: 'Ask'
     })
-    a.runtime.stopOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.stopOrchestrationFederationRelay()
     const [onB] = mailFor(b, 'term_b')
     await mutation(b, 'orchestration.reply', { id: onB!.id, body: 'Kept.', from: 'term_b' })
 
     b.db.resets.resetTasks()
 
-    a.runtime.ensureOrchestrationFederationRelay()
+    a.runtime.parts.orchestration.ensureOrchestrationFederationRelay()
     await vi.waitFor(() =>
       expect(mailFor(a, 'term_a').map((message) => message.body)).toEqual(['Kept.'])
     )

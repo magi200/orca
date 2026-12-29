@@ -1,3 +1,5 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   normalizeExecutionHostId,
@@ -99,14 +101,14 @@ export async function resolveProjectCreateTarget(
   if (!projectHostSetupId && !projectId && !host) {
     return undefined
   }
-  let result: RuntimeRpcSuccess<{ setups: ProjectHostSetup[] }>
+  let result: RuntimeRpcSuccess<RpcResultByMethod['projectHostSetup.list']>
   try {
-    result = await client.call<{ setups: ProjectHostSetup[] }>('projectHostSetup.list')
+    result = await client.call('projectHostSetup.list')
   } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_68)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
       )
     }
     throw error
@@ -211,6 +213,6 @@ export async function getCreateRepoTarget(
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'Missing repo selector. Pass --repo or run from inside an OrcaVIP-managed worktree.'
+    'Missing repo selector. Pass --repo or run from inside an Orca-managed worktree.'
   )
 }

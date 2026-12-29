@@ -133,15 +133,14 @@ function room(threadId?: string) {
     db.close()
     rmSync(directory, { recursive: true, force: true })
   })
+  const dbs = { getOrchestrationDb: () => db, getExistingOrchestrationDbForReceipts: () => db }
+  const records = { assertEnabled: () => {}, enabled: () => true, list: () => BOTS }
+  const window = { windowOwnership: { isFrozenForQuit: () => false } }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settling and room reads use only these runtime ports.
   const runtime = {
-    getOrchestrationDb: () => db,
-    getExistingOrchestrationDbForReceipts: () => db,
-    bots: { assertEnabled: () => {}, enabled: () => true, list: () => BOTS },
-    notifyBotGroupsChanged: () => {}
+    parts: { bots: { notifyBotGroupsChanged: () => {}, records }, orchestration: dbs, window }
   } as unknown as OrcaRuntimeService
   const members = BOTS.map(({ id }) => ({ botId: id, sessionId: session(id) }))
-  const elsewhere = BOTS.map(({ id }) => ({ botId: id, sessionId: `${session(id)}-main` }))
   const group: BotGroup = {
     id: 'room',
     name: 'Cafe',
@@ -150,7 +149,7 @@ function room(threadId?: string) {
     folder: '/work/cafe',
     folderWorkspaceId: 'folder:cafe',
     createdAt: 0,
-    members: threadId ? elsewhere : members,
+    members: threadId ? members.map((m) => ({ ...m, sessionId: `${m.sessionId}-main` })) : members,
     ...(threadId ? { threads: [{ id: threadId, createdAt: 0, members }] } : {}),
     replyMode: { kind: 'all' }
   }
@@ -229,7 +228,7 @@ function room(threadId?: string) {
         at(),
         at().store.room('room', threadId),
         threadId,
-        at().runtime.bots.list(),
+        at().runtime.parts.bots.records.list(),
         [bot]
       )
       const lines: { text: string }[] = JSON.parse([...contexts.values()][0]!)
@@ -304,7 +303,7 @@ it('puts an answer that ends while a post is being sent below it, so the member 
 })
 
 it.each(['before its end was noted', 'before its place was saved'])(
-  'places an answer once when OrcaVIP stopped %s',
+  'places an answer once when Orca stopped %s',
   async (crash) => {
     const cafe = room()
     cafe.post('slow', ['juno'])
@@ -358,7 +357,7 @@ it('finds an answer and a report lost to a crash however far back their posts ar
   ])
 })
 
-it('places stopped and failed work where it ended, and moves it when OrcaVIP carries it on', async () => {
+it('places stopped and failed work where it ended, and moves it when Orca carries it on', async () => {
   const cafe = room()
   cafe.post('stopped', ['juno'])
   cafe.post('failed', ['milo'])
@@ -568,8 +567,8 @@ it('names no request for a report from a turn two posts shared', async () => {
 
 it.each([
   ['a report', undefined, ['The photos are ready.']],
-  ['an answer to a prompt typed outside OrcaVIP, which stays private', 'claude:native:prompt', []]
-])('keeps the earlier answer when OrcaVIP carries on %s', async (_, userItemId, shown) => {
+  ['an answer to a prompt typed outside Orca, which stays private', 'claude:native:prompt', []]
+])('keeps the earlier answer when Orca carries on %s', async (_, userItemId, shown) => {
   const cafe = room()
   cafe.post('photos', ['juno'])
   turn('juno', 'j1', 'photos-juno', 'Started.')
@@ -704,7 +703,7 @@ it('posts no old report after an answer that was running during the update lands
   expect(await cafe.shown()).toEqual(['slow', 'later', 'Northbean. ^slow'])
 })
 
-it('saves what else ended while OrcaVIP was closed when one answer fails', async () => {
+it('saves what else ended while Orca was closed when one answer fails', async () => {
   const cafe = room()
   cafe.post('all', ['juno', 'milo'])
   cafe.post('aside', [])
@@ -733,11 +732,11 @@ it('saves what else ended while OrcaVIP was closed when one answer fails', async
   expect((await cafe.shown()).at(-1)).toBe('Milo first ^all')
 })
 
-// Every agent's row keeps its start as its own time, with the end beside it, or when OrcaVIP found it cut.
+// Every agent's row keeps its start as its own time, with the end beside it, or when Orca found it cut.
 it.each([
   ['Juno last', { completedAt: 900 }],
   ['unverifiable', { state: 'unverifiable', completedAt: undefined, recoveredAt: 900 }]
-] as const)('orders what ended while OrcaVIP was closed by when it ended: %s', async (last, end) => {
+] as const)('orders what ended while Orca was closed by when it ended: %s', async (last, end) => {
   const cafe = room()
   cafe.post('both', ['juno', 'milo'])
   cafe.post('aside', [])
@@ -750,7 +749,7 @@ it.each([
   expect(cafe.groups.store.listing()[0]?.latest?.text).toBe(newest)
 })
 
-it('keeps the link of a report that a restart cut and OrcaVIP carried on', async () => {
+it('keeps the link of a report that a restart cut and Orca carried on', async () => {
   const cafe = room()
   cafe.post('photos', ['juno'])
   turn('juno', 'j1', 'photos-juno', 'Started.')

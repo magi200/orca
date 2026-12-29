@@ -1,4 +1,5 @@
 /** Only positive death proof earns exited; lazy respawn leaves a gap until the next terminal. */
+import type { TerminalDaemonLivenessReport } from '#shared/rpc-contract/terminal/terminal-daemon-rpc-results'
 import { parseLinuxStartTicks } from '../../agent-hooks/installation/locking/managed-hook-owner-identity'
 import { checkDaemonHealthWithCoverage, type DaemonHealthCheck } from './daemon-health'
 import {
@@ -15,13 +16,7 @@ import {
   type PtyProcessCeilingState
 } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
-export type TerminalDaemonLivenessReport = {
-  verdict: 'live' | 'unverifiable' | 'exited'
-  pid: number | null
-  detail: string
-  /** Only for a live daemon: a dead one's record says nothing about the next one. */
-  processCeiling: PtyProcessCeilingState | null
-}
+export type { TerminalDaemonLivenessReport }
 
 export type DaemonLivenessDependencies = {
   endpoint: () => { socketPath: string; tokenPath: string } | null
@@ -74,7 +69,7 @@ export async function readTerminalDaemonLiveness(
     ? {
         verdict: 'exited',
         pid,
-        detail: `pid ${record.pid} is gone; OrcaVIP starts a new daemon with the next terminal`,
+        detail: `pid ${record.pid} is gone; Orca starts a new daemon with the next terminal`,
         processCeiling: null
       }
     : {

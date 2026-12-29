@@ -1,3 +1,4 @@
+import type { HostSettingsReply } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { useCallback, useState } from 'react'
 import { Trans } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -7,10 +8,7 @@ import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import {
-  useServerSettingValue,
-  type HostSettingsReply
-} from '@/components/settings/host-scope/use-host-setting'
+import { useServerSettingValue } from '@/components/settings/host-scope/use-host-setting'
 import {
   hostAcceptsSettingWrite,
   readHostOwnedSetting
@@ -192,7 +190,7 @@ export function GiteaServerUrlForm({
             i18n={i18n}
             defaults={t(
               'settings.integrations.gitea.remoteHostUnsupported',
-              'Update OrcaVIP on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.',
+              'Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.',
               GITEA_BASE_URL_ENV
             )}
             values={GITEA_BASE_URL_ENV}

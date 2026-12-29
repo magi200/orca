@@ -174,7 +174,7 @@ export async function saveClipboardImageAsTempFileInRuntime(
     throw new Error(CLIPBOARD_IMAGE_TOO_LARGE_ERROR)
   }
   const connectionId = args?.connectionId ?? null
-  const startResponse = await callRuntimeEnvelope<{ uploadId: string }>(
+  const startResponse = await callRuntimeEnvelope(
     'clipboard.startImageUpload',
     {
       expectedBase64Length: contentBase64.length,
@@ -188,7 +188,7 @@ export async function saveClipboardImageAsTempFileInRuntime(
       startResponse.error.code === 'method_not_found' &&
       contentBase64.length <= CLIPBOARD_IMAGE_SINGLE_FRAME_FALLBACK_BASE64_CHARS
     ) {
-      return callRuntimeResult<string>(
+      return callRuntimeResult(
         'clipboard.saveImageAsTempFile',
         { contentBase64, connectionId },
         CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS
@@ -217,7 +217,7 @@ export async function saveClipboardImageAsTempFileInRuntime(
         CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS
       )
     }
-    return await callRuntimeResult<string>(
+    return await callRuntimeResult(
       'clipboard.commitImageUpload',
       { uploadId },
       CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS
@@ -249,7 +249,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   forStructuredChat?: boolean
   eventImage?: Blob
   png?: Uint8Array
-  /** The name `png` (an image OrcaVIP drew) is saved under, as on desktop. */
+  /** The name `png` (an image Orca drew) is saved under, as on desktop. */
   fileName?: string
 }) {
   if (!requireActiveEnvironmentOrNull()) {
@@ -258,7 +258,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   // A drawn notes image passes the same whole-PNG, size and decoded-rows check as on desktop before
   // it is sent.
   if (args?.png && !(await generatedNoteImageRowsDecode(args.png))) {
-    throw new Error('Notes image is not a PNG OrcaVIP can save.')
+    throw new Error('Notes image is not a PNG Orca can save.')
   }
   const rawPngBlob = args?.png
     ? new Blob([new Uint8Array(args.png)], { type: 'image/png' })
@@ -266,7 +266,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   if (!rawPngBlob) {
     return null
   }
-  // Only an image OrcaVIP drew keeps a name; a clipboard picture is named like any paste.
+  // Only an image Orca drew keeps a name; a clipboard picture is named like any paste.
   const named =
     args?.png && args.fileName && /\.png$/i.test(args.fileName) ? args.fileName : undefined
   const pngBlob =

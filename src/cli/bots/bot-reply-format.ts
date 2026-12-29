@@ -1,4 +1,5 @@
 // What `orca bot reply` prints for each thing it did.
+import type { ConnectorReplyAnswer } from '#shared/rpc-contract/connectors/connector-rpc-results'
 import type { ActionResult } from '../slack/slack-action-format'
 
 // Each says what was true and what to do instead; a Home chat or automation run is the common case.
@@ -12,15 +13,6 @@ export const REPLY_REFUSALS: Readonly<Record<string, string>> = {
   reply_not_saved: 'Nothing was posted: the reply could not be saved.'
 }
 
-// notices: why the reply can't wake an OrcaVIP bot it mentions.
-// local: queued on this host for a Telegram, Feishu / Lark or iMessage chat.
-export type ConnectorReply = {
-  status: 'posted' | 'queued'
-  place?: string
-  local?: true
-  notices?: string[]
-}
-
 export type BotReplyCardResult = {
   status: 'posted' | 'queued'
   place: string
@@ -31,7 +23,7 @@ export type BotReplyCardResult = {
 
 export type BotReplyResult = {
   reacted?: string
-  reply?: ConnectorReply
+  reply?: ConnectorReplyAnswer
   attached?: ActionResult & { files: number; posts: number; place?: string; unconfirmed?: true }
   offered?: ActionResult & { choices: number; place?: string; unconfirmed?: true }
   card?: BotReplyCardResult
@@ -41,7 +33,7 @@ export function formatCard(card: BotReplyCardResult): string {
   const status =
     card.status === 'posted'
       ? `Posted the card to ${card.place}.`
-      : `Sent the card; OrcaVIP Cloud will post it to ${card.place}.${card.unconfirmed ? " OrcaVIP couldn't confirm it posted; read the thread before sending it again." : ''}`
+      : `Sent the card; Orca Cloud will post it to ${card.place}.${card.unconfirmed ? " Orca couldn't confirm it posted; read the thread before sending it again." : ''}`
   return [status, ...(card.url ? [card.url] : []), ...(card.notices ?? [])].join('\n')
 }
 
@@ -54,7 +46,7 @@ export function formatOffered(offered: NonNullable<BotReplyResult['offered']>): 
   }
   return [
     offered.queued
-      ? `Sent with ${buttons}; OrcaVIP Cloud will post it to ${place}.${offered.unconfirmed ? " OrcaVIP couldn't confirm it posted; read the thread before sending it again." : ''}`
+      ? `Sent with ${buttons}; Orca Cloud will post it to ${place}.${offered.unconfirmed ? " Orca couldn't confirm it posted; read the thread before sending it again." : ''}`
       : `Posted to ${place} with ${buttons}.`,
     // The agent waits on this, so it should know what a press looks like when it comes.
     "A press comes back to you as that person's next message in this thread, with the button's label as its text.",
@@ -62,14 +54,14 @@ export function formatOffered(offered: NonNullable<BotReplyResult['offered']>): 
   ].join('\n')
 }
 
-export function formatReply(reply: ConnectorReply): string {
+export function formatReply(reply: ConnectorReplyAnswer): string {
   const place = reply.place ?? 'the thread'
   return [
     reply.status === 'posted'
       ? `Posted to ${place}.`
       : reply.local
         ? `Queued for ${place}.`
-        : `Sent; OrcaVIP Cloud will post it to ${place}.`,
+        : `Sent; Orca Cloud will post it to ${place}.`,
     ...(reply.notices ?? [])
   ].join('\n')
 }
@@ -82,11 +74,11 @@ export function formatAttached(attached: NonNullable<BotReplyResult['attached']>
       ? `${attached.files} files, one message each,`
       : `${attached.files} files`
   const place = attached.place ?? attached.target?.label ?? 'the thread'
-  const queued = `${what} went to OrcaVIP Cloud, which posts ${one ? 'it' : 'them'} to ${place} shortly.`
+  const queued = `${what} went to Orca Cloud, which posts ${one ? 'it' : 'them'} to ${place} shortly.`
   const status = !attached.queued
     ? `${what} posted to ${place}.`
     : attached.unconfirmed
-      ? `${queued} OrcaVIP couldn't confirm ${one ? 'it' : 'they'} posted; read the thread before sending ${one ? 'it' : 'them'} again.`
+      ? `${queued} Orca couldn't confirm ${one ? 'it' : 'they'} posted; read the thread before sending ${one ? 'it' : 'them'} again.`
       : queued
   return [status, ...(attached.notices ?? [])].join('\n')
 }

@@ -16,7 +16,10 @@ import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/envir
 import { resolveClaudeCommandAsync } from '../../../codex-cli/command'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
-import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
+import {
+  overlayEnvironmentVariables,
+  readEnvironmentVariable
+} from '../../../../shared/shell/launch/environment-overlay'
 import {
   inheritWindowsDiscoveryPath,
   readWindowsDiscoveryPath
@@ -42,19 +45,28 @@ export type ClaudeEnvDeps = {
   }) => Promise<StructuredAgentCommand> | StructuredAgentCommand
   /** Refresh once after command lookup misses; absent disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Cwd used to resolve relative PATH entries; defaults to OrcaVIP's cwd. */
+  /** Cwd used to resolve relative PATH entries; defaults to Orca's cwd. */
   resolveWorkingDirectory?: () => Promise<string> | string
   resolveEnv?: () =>
     | Promise<Record<string, string> | undefined>
     | Record<string, string>
     | undefined
-  /** Inherited environment before auth policy; defaults to OrcaVIP's process environment. */
+  /** Inherited environment before auth policy; defaults to Orca's process environment. */
   resolveInheritedEnv?: () => Promise<Record<string, string>>
 }
 
 export type ClaudeChildEnvSources = StructuredAgentCommand & {
   overlay: Record<string, string> | undefined
   inheritedEnv: Record<string, string>
+}
+
+/** The home Claude itself resolves `~/` from, for the Arguments setting. */
+export function claudeChildHomePath({
+  inheritedEnv,
+  overlay
+}: Pick<ClaudeChildEnvSources, 'inheritedEnv' | 'overlay'>): string | undefined {
+  const env = overlayEnvironmentVariables(inheritedEnv, overlay, process.platform)
+  return readEnvironmentVariable(env, process.platform === 'win32' ? 'USERPROFILE' : 'HOME')
 }
 
 export function resolveClaudeChildEnvSources(deps: ClaudeEnvDeps): Promise<ClaudeChildEnvSources> {

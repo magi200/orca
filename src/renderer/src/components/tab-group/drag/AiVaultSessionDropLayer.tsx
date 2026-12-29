@@ -1,3 +1,7 @@
+import {
+  antigravityTranscriptReferencePrompt,
+  isAntigravityReferenceSession
+} from '#shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { getAiVaultResumeWorkspaceWslDistro } from '@/lib/agent-session/resume/history/ai-vault-resume-shell'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -227,7 +231,7 @@ export default function AiVaultSessionDropLayer({
         toast.error(
           translate(
             'auto.components.tab.group.AiVaultSessionDropLayer.oldPayload',
-            'This session was dragged from an older OrcaVIP window. Resume it from Session History instead.'
+            'This session was dragged from an older Orca window. Resume it from Session History instead.'
           )
         )
         return true
@@ -257,11 +261,11 @@ export default function AiVaultSessionDropLayer({
               result.substituteCodexHome
                 ? translate(
                     'auto.components.tab.group.AiVaultSessionDropLayer.legacyDragCannotRetarget',
-                    'This session was dragged from an older OrcaVIP window, so OrcaVIP cannot retarget it to the selected Codex account. Resume it from the Session History panel instead.'
+                    'This session was dragged from an older Orca window, so Orca cannot retarget it to the selected Codex account. Resume it from the Session History panel instead.'
                   )
                 : translate(
                     'auto.components.tab.group.AiVaultSessionDropLayer.legacyDragPrepareFailed',
-                    'OrcaVIP could not prepare this legacy Codex session. Retry resume.'
+                    'Orca could not prepare this legacy Codex session. Retry resume.'
                   )
             )
           }
@@ -279,6 +283,12 @@ export default function AiVaultSessionDropLayer({
             ...(startup.envToDelete ? { envToDelete: startup.envToDelete } : {}),
             ...(startup.launchConfig ? { launchConfig: startup.launchConfig } : {}),
             ...(providerSession ? { providerSession } : {}),
+            ...(isAntigravityReferenceSession({
+              agent: payload.agent,
+              filePath: payload.sessionFilePath
+            }) && payload.sessionFilePath
+              ? { prompt: antigravityTranscriptReferencePrompt(payload.sessionFilePath) }
+              : {}),
             ...(payload.sessionTitle
               ? { aiVaultTitle: { title: payload.sessionTitle, kind: payload.sessionTitleKind } }
               : {}),

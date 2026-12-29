@@ -1,3 +1,5 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeClient } from '../runtime/client'
 import { normalizeTypedName } from '../../shared/text/typed-name-normalization'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
@@ -95,29 +97,29 @@ export function crossKindNextSteps(
   const environment = findEnvironmentByName(alternatives.environments, name)
   if (requested !== 'ssh' && ssh) {
     steps.push(
-      `"${name}" is an SSH target on this OrcaVIP host, not a paired server. Use --host ssh:${ssh.id}.`
+      `"${name}" is an SSH target on this Orca host, not a paired server. Use --host ssh:${ssh.id}.`
     )
   }
   if (requested !== 'environment' && environment) {
     steps.push(
-      `"${name}" is a paired OrcaVIP server, not an SSH target. Use ${formatSavedEnvironmentSelector(environment)}.`
+      `"${name}" is a paired Orca server, not an SSH target. Use ${formatSavedEnvironmentSelector(environment)}.`
     )
   }
   return steps
 }
 
-/** Older hosts expose summaries through listTargets; propagate errors other than method_not_found. */
-export async function fetchSshTargetSummaries<T extends { id: string }>(
+/** Older hosts expose summaries through listTargets; propagate any other error. */
+export async function fetchSshTargetSummaries(
   client: RuntimeClient
-): Promise<{ targets: T[]; legacy: boolean }> {
+): Promise<RpcResultByMethod['ssh.listTargetSummaries'] & { legacy: boolean }> {
   try {
-    const result = await client.call<{ targets: T[] }>('ssh.listTargetSummaries')
+    const result = await client.call('ssh.listTargetSummaries')
     return { targets: result.result.targets, legacy: false }
   } catch (error) {
-    if (!(error instanceof Error && 'code' in error && error.code === 'method_not_found')) {
+    if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_153)) {
       throw error
     }
-    const legacy = await client.call<{ targets: T[] }>('ssh.listTargets')
+    const legacy = await client.call('ssh.listTargets')
     return { targets: legacy.result.targets, legacy: true }
   }
 }
@@ -125,7 +127,7 @@ export async function fetchSshTargetSummaries<T extends { id: string }>(
 // Best-effort discovery avoids replacing selector errors with SSH enumeration failures.
 async function readSshTargetSummaries(client: RuntimeClient) {
   try {
-    return await fetchSshTargetSummaries<SshTargetSummary>(client)
+    return await fetchSshTargetSummaries(client)
   } catch {
     return { targets: [], legacy: false }
   }
@@ -143,12 +145,7 @@ async function enrichLegacySshTargetStates(
   return Promise.all(
     targets.map(async (target) => {
       try {
-        const response = await client.call<{
-          state: {
-            status?: string
-            remotePlatform?: 'linux' | 'darwin' | 'win32'
-          } | null
-        }>('ssh.getState', { targetId: target.id })
+        const response = await client.call('ssh.getState', { targetId: target.id })
         const state = response.result.state
         return {
           ...target,
@@ -172,7 +169,7 @@ export async function resolveSshHostTargetId(
   bareName = false
 ): Promise<string> {
   // Strict listing: an unreachable host must not read as "no such target".
-  const { targets, legacy } = await fetchSshTargetSummaries<SshTargetSummary>(client)
+  const { targets, legacy } = await fetchSshTargetSummaries(client)
   const matched = findSshTargetByName(targets, targetId)
   if (matched) {
     return matched.id
@@ -194,8 +191,8 @@ export async function resolveSshHostTargetId(
   throw new RuntimeClientError(
     'invalid_argument',
     bareName
-      ? `Unknown host in ${flagSpelling}: it is not this machine or a paired OrcaVIP server the command can use, and the connected OrcaVIP host has no SSH target named ${targetId}. Run \`orca host list\` to see every name.`
-      : `Unknown SSH target in ${flagSpelling}: this OrcaVIP host has no SSH target named or with id ${targetId}.`,
+      ? `Unknown host in ${flagSpelling}: it is not this machine or a paired Orca server the command can use, and the connected Orca host has no SSH target named ${targetId}. Run \`orca host list\` to see every name.`
+      : `Unknown SSH target in ${flagSpelling}: this Orca host has no SSH target named or with id ${targetId}.`,
     {
       knownSshTargets: diagnosticTargets,
       knownEnvironments: environments,
@@ -203,7 +200,7 @@ export async function resolveSshHostTargetId(
         ...crossKindNextSteps(targetId, { sshTargets: targets, environments }, 'ssh'),
         ...(targets.length > 0
           ? [`Known SSH targets: ${targets.map((target) => target.label).join(', ')}.`]
-          : ['This OrcaVIP host has no SSH targets registered.'])
+          : ['This Orca host has no SSH targets registered.'])
       ]
     }
   )

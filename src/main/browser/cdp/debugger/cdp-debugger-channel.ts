@@ -3,6 +3,7 @@ import type { WebContents } from 'electron'
 import { acquireElectronDebugger, type ElectronDebuggerLease } from './electron-debugger-lease'
 import type { CdpClientResponseWriter } from '../transport/cdp-client-response-writer'
 import type { CdpSyntheticSessionRegistry } from '../transport/cdp-synthetic-session-registry'
+import { capPageTextInEvent } from './cdp-page-text-cap'
 import { readSettingsEpoch } from './guest-cdp-metrics'
 import { sendGuestCdpCommand, viewerOwnsViewport } from './guest-cdp-command'
 import {
@@ -68,7 +69,7 @@ export class CdpDebuggerChannel {
         Record<string, unknown>,
         string | undefined
       ]
-      // Hide OrcaVIP-owned frame sessions and drags that the client did not request.
+      // Hide Orca-owned frame sessions and drags that the client did not request.
       if (
         isOrcaFrameSessionTraffic(this.webContents, method, params, sessionId || undefined) ||
         isOrcaInterceptedDrag(this.webContents, method)
@@ -80,7 +81,7 @@ export class CdpDebuggerChannel {
         return
       }
       // Electron uses an empty root session ID; agent-browser expects its attachToTarget ID.
-      const msg: Record<string, unknown> = { method, params }
+      const msg: Record<string, unknown> = { method, params: capPageTextInEvent(method, params) }
       msg.sessionId = sessionId || this.sessions.rootEventSessionId(method)
       try {
         this.responder.send(msg, client)

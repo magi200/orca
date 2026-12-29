@@ -10,11 +10,15 @@ type Caller = Parameters<typeof forwardedChatLineage>[3]
 function runtimeWith(serverCapabilities: string[]): Runtime {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the lineage read and the capability probe use only these members.
   return {
-    bots: { list: () => [{ folderWorkspaceId: 'home-1' }] },
-    callOrchestrationWorkerServer: async () => ({
-      runtimeId: 'server-runtime',
-      capabilities: serverCapabilities
-    })
+    parts: {
+      bots: { records: { list: () => [{ folderWorkspaceId: 'home-1' }] } },
+      orchestration: {
+        callOrchestrationWorkerServer: async () => ({
+          runtimeId: 'server-runtime',
+          capabilities: serverCapabilities
+        })
+      }
+    }
   } as unknown as Runtime
 }
 
@@ -30,7 +34,7 @@ describe('a chat-lineage start on a paired server', () => {
   })
   afterEach(() => db.close())
 
-  it('is honoured on the server only from the paired OrcaVIP coordinating the Run', () => {
+  it('is honoured on the server only from the paired Orca coordinating the Run', () => {
     const runtime = runtimeWith([])
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the caller kind is read for a paired claim.
     const peer = { kind: 'peer' } as Caller

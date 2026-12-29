@@ -41,9 +41,13 @@ export type McpConnectCaller = {
 }
 
 type CallerRuntime = {
-  bots: Pick<BotController, 'enabled' | 'list'>
-  lookAround: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'>
-  parts: { catalog: Pick<WorkspaceLookupsPart, 'listRepos'> }
+  parts: {
+    bots: {
+      records: Pick<BotController, 'enabled' | 'list'>
+      lookAround: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'>
+    }
+    catalog: Pick<WorkspaceLookupsPart, 'listRepos'>
+  }
   listProjects?: () => readonly Project[]
   listVisibleProjectHostSetups?: () => readonly ProjectHostSetup[]
 }
@@ -63,14 +67,14 @@ function callerTarget(
   const session = caller.callerSessionId
   if (
     session &&
-    (runtime.lookAround.botOfLook(session) !== null ||
-      runtime.lookAround.botOfTidyUp(session) !== null)
+    (runtime.parts.bots.lookAround.botOfLook(session) !== null ||
+      runtime.parts.bots.lookAround.botOfTidyUp(session) !== null)
   ) {
     throw notForCaller('A read-only session gets no MCP servers.')
   }
   const byToken = botOfToken(runtime, caller.botToken, undefined, relay)
   if (byToken.kind === 'ended') {
-    throw notForCaller('This bot run’s OrcaVIP token has ended.')
+    throw notForCaller('This bot run’s Orca token has ended.')
   }
   // An agent that starts its MCP servers with a bare environment drops the token and session id;
   // its working folder still names the bot's home.
@@ -78,8 +82,8 @@ function callerTarget(
     byToken.kind === 'bot'
       ? byToken.bot
       : (botOfCaller(runtime, session, undefined) ??
-        (runtime.bots.enabled()
-          ? botOfHomeWorkspace(runtime.bots.list(), caller.workspaceId)
+        (runtime.parts.bots.records.enabled()
+          ? botOfHomeWorkspace(runtime.parts.bots.records.list(), caller.workspaceId)
           : null))
   if (bot) {
     if (!bot.hostMcpServers) {
@@ -159,7 +163,7 @@ export async function mcpServerConnection(
     }
   }
   if (!('url' in server)) {
-    // A command OrcaVIP runs once for every agent is reached through the relay, as chats reach it.
+    // A command Orca runs once for every agent is reached through the relay, as chats reach it.
     return (await sharedMcpProcessServer(caller.id, folder))?.name === server.name
       ? viaRelay((origin) => relayProcessUrl(origin, caller.id))
       : { on: true, command: server.command, args: server.args, env: server.env ?? {} }

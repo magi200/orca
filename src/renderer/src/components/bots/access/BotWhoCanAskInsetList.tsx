@@ -46,7 +46,7 @@ export function BotWhoCanAskInsetList({
       {list.requestsWaitOnSignIn ? (
         <OrcaCloudSignInLine
           className="mb-2"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need OrcaVIP sign-in.')}
+          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
           onSignedIn={refreshAccessRequests}
         />
       ) : null}
@@ -109,7 +109,7 @@ export function BotWhoCanAskInsetList({
               <span
                 className={cn(
                   'min-w-0 flex-1 font-medium',
-                  member.kind === 'group' ? 'break-words' : 'truncate',
+                  member.source === 'lark' ? 'break-words' : 'truncate',
                   isDeletedRole && 'text-muted-foreground line-through'
                 )}
               >

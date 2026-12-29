@@ -14,7 +14,7 @@ import { callerBotChat } from '../bots/chats/chat-list'
 import { botHomeOfChat } from '../../../../bots/access/bot-conversation-acts-for'
 
 const GROUP_ROOM_SEAT_AUTOMATION_REFUSAL =
-  "Only the human owner or that seat's own bot can schedule or edit an automation that runs in a group room seat. Do it in the OrcaVIP app as the human owner, or from that bot's own chats."
+  "Only the human owner or that seat's own bot can schedule or edit an automation that runs in a group room seat. Do it in the Orca app as the human owner, or from that bot's own chats."
 
 /** Group room runs post as the owner, so only the human owner or that seat's own bot may schedule or edit them. */
 export function assertBotGroupRoomAutomationCaller(
@@ -52,7 +52,9 @@ function isSeatBotChat(
   if (caller === seat) {
     return true
   }
-  const bot = isBotGroupMemberSession(caller) ? null : botOfSession(runtime.bots, caller)
+  const bot = isBotGroupMemberSession(caller)
+    ? null
+    : botOfSession(runtime.parts.bots.records, caller)
   return bot?.id === botId && botHomeOfChat(runtime, bot, caller) === 'owner'
 }
 
@@ -63,7 +65,7 @@ export function withCallerHome(
   caller: string | undefined,
   target: AutomationBotTarget
 ): AutomationBotTarget {
-  const bot = caller ? botOfSession(runtime.bots, caller) : null
+  const bot = caller ? botOfSession(runtime.parts.bots.records, caller) : null
   if (!caller || bot?.id !== target.botId) {
     return target
   }
@@ -95,7 +97,7 @@ export async function targetInCallerChat(
     const room = botGroupRoomChat(runtimeBotGroups(runtime), { id: target.botId }, caller)
     return room ? { ...target, runsIn: 'chat', chat: { sessionId: caller } } : target
   }
-  const bot = botOfSession(runtime.bots, caller)
+  const bot = botOfSession(runtime.parts.bots.records, caller)
   if (bot?.id !== target.botId) {
     return target
   }
@@ -105,7 +107,7 @@ export async function targetInCallerChat(
   }
   const toConversation =
     once &&
-    runtime
+    runtime.parts.bots
       .getExternalConversationSeam()
       ?.conversationTurn(runtimeChatHost(runtime), chat.sessionId)
   return {

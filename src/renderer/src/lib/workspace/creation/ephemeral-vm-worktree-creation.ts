@@ -55,11 +55,11 @@ async function prepareEphemeralVmRecipeRequest(
         sourceRepo && isProjectRemoteIdentityPending(sourceRepo)
           ? translate(
               'auto.lib.ephemeralVmWorktreeCreation.remoteIdentityPending',
-              "OrcaVIP is still checking this repository's Git remote. Try again shortly."
+              "Orca is still checking this repository's Git remote. Try again shortly."
             )
           : translate(
               'auto.lib.ephemeralVmWorktreeCreation.hostLocalProjectUnsupported',
-              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after OrcaVIP re-checks it, which can take a few minutes.'
+              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after Orca re-checks it, which can take a few minutes.'
             )
     })
     return null
@@ -115,17 +115,22 @@ async function prepareEphemeralVmRecipeRequest(
         undefined,
         'vm'
       )
-      if (!isCancelled() && approval.decision === 'run') {
-        activeRecipe = {
-          ...activeRecipe,
-          ...(approval.approvedContentHash
-            ? { approvedRecipeHash: approval.approvedContentHash }
-            : {})
+      if (!isCancelled()) {
+        if (approval.decision === 'run') {
+          activeRecipe = {
+            ...activeRecipe,
+            ...(approval.approvedContentHash
+              ? { approvedRecipeHash: approval.approvedContentHash }
+              : {})
+          }
+          useAppStore.getState().updatePendingWorktreeCreation(creationId, {
+            request: { ...request, ephemeralVmRecipe: activeRecipe }
+          })
+          preparedTarget = await runProvision(activeRecipe.approvedRecipeHash)
+        } else {
+          useAppStore.getState().removePendingWorktreeCreation(creationId)
+          return null
         }
-        useAppStore.getState().updatePendingWorktreeCreation(creationId, {
-          request: { ...request, ephemeralVmRecipe: activeRecipe }
-        })
-        preparedTarget = await runProvision(activeRecipe.approvedRecipeHash)
       }
     }
   } finally {
@@ -155,6 +160,7 @@ async function prepareEphemeralVmRecipeRequest(
   }
   const preparedRequest: WorktreeCreationRequest = {
     ...request,
+    ephemeralVmRecipe: activeRecipe,
     repoId: preparedTarget.setup.repo.id,
     ...(preparedTarget.checkoutMode === 'provisioned-root'
       ? { baseBranch: request.baseBranch, compareBaseRef: request.compareBaseRef }

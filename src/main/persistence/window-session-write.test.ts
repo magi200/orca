@@ -6,8 +6,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const handlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>())
-vi.mock('electron', async (original) => ({
-  ...(await original<object>()),
+vi.mock('electron', () => ({
   ipcMain: {
     handle: (channel: string, handler: (...args: unknown[]) => unknown) =>
       handlers.set(channel, handler)
@@ -284,7 +283,8 @@ const NAMES_VIEW = /person(?::|%3A)|teammate-view(?::|%3A)/i
 const SESSION_RUNTIME = {
   parts: {
     layout: { remoteServerLayouts: new RemoteServerLayoutManager(() => ({ kind: 'all' })) },
-    resume: { shutdownReconnectFactsFor: (session: unknown) => session }
+    resume: { shutdownReconnectFactsFor: (session: unknown) => session },
+    window: { windowOwnership: undefined }
   }
 } as unknown as OrcaRuntimeService
 const PAIRED_HOST: ExecutionHostId = 'runtime:env-1'
@@ -401,6 +401,7 @@ describe('a window save', () => {
     expect(viewed).toEqual(own)
 
     // Orphaned owned editor file ID without any openFilesByWorktree row still drops on patch.
+    await closeTestStores()
     const store = freshStore()
     registerSessionHandlers(store, SESSION_RUNTIME, ipcMain)
     await invoke('session:patch-entries', {
@@ -604,7 +605,7 @@ describe('loading an older build’s local session', () => {
     const ownerViewEnv = teammateViewOwner(ownerView)
     const ownerViewHostId = teammateViewHostId(ownerView)
     const ghostRepoId = '32a0226d-9f33-42e8-8b7b-24867dea06d4'
-    const ghostWorktreeId = `${ghostRepoId}::/Users/jinwoo/orcavip/workspaces/orca/pencilfish-1572`
+    const ghostWorktreeId = `${ghostRepoId}::/Users/jinwoo/orca/workspaces/orca/pencilfish-1572`
     const leakedTabId = 'web-terminal-27fc86c9-b8e8-4bf8-96fc-ef44e2df486a'
     const leakedLeafId = '00000000-0000-4000-8000-000000000099'
     const leakedPtyId = toRemoteRuntimePtyId(

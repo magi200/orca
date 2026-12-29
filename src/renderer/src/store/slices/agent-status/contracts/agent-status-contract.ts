@@ -57,6 +57,8 @@ export type AgentStatusPayload = ParsedAgentStatusPayload & {
   paneSleep?: AgentStatusEntry['paneSleep']
   subagentObservation?: AgentStatusEntry['subagentObservation']
   personSentAt?: AgentStatusEntry['personSentAt']
+  pendingPromptIds?: AgentStatusEntry['pendingPromptIds']
+  turnFaultId?: AgentStatusEntry['turnFaultId']
   /** The host's child views for a structured session; see `AgentStatusEntry.children`. */
   children?: AgentStatusEntry['children']
   orchestration?: AgentStatusOrchestrationContext
@@ -96,7 +98,7 @@ export type AgentStatusMetadata = {
   structuredHostOwned?: true
   providerSession?: AgentProviderSessionMetadata
   orcaSessionId?: string | null
-  /** Null is a host statement that no OrcaVIP launch runs; absent says nothing. */
+  /** Null is a host statement that no Orca launch runs; absent says nothing. */
   launchConfig?: SleepingAgentLaunchConfig | null
   launchToken?: string
   terminalResumeEligible?: false

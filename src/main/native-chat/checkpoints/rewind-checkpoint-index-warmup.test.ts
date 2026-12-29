@@ -161,7 +161,7 @@ it('recovers file rewind each time new files made a capture run out of time', as
   expect(await t.canRestore('turn-2')).toBe(false)
   await t.release()
   expect((await t.keptIndex()).files).toContain('big.slow')
-  expect(await git(t.repo, ['for-each-ref', 'refs/orcavip/checkpoints'])).toBe('')
+  expect(await git(t.repo, ['for-each-ref', 'refs/orca/checkpoints'])).toBe('')
 
   await t.hold()
   await writeFile(path.join(t.repo, 'more.slow'), 'more\n')

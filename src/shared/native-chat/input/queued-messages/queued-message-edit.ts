@@ -25,16 +25,16 @@ export type QueuedMessageImageBlock = Extract<
 /** What Save writes: the text, and when `images` is given, the complete ordered image set. */
 export type QueuedMessageEdit = {
   text: string
-  images?: readonly QueuedMessageImageBlock[]
+  images?: QueuedMessageImageBlock[]
   /** Present means complete replacement, including an empty set; omitted preserves legacy editing. */
-  skills?: readonly AgentJournalSkillRef[]
+  skills?: AgentJournalSkillRef[]
 }
 
 export type QueuedMessageEditResult =
   | { ok: true; body: AgentJournalMessageItem }
   | { ok: false; reason: 'not-editable' | 'empty' | 'too-large' | 'too-many-blocks' }
 
-export const ORCA_SENDER = 'OrcaVIP'
+export const ORCA_SENDER = 'Orca'
 export const ORCA_SENDS: ReadonlySet<unknown> = new Set([
   'bot-created',
   'card-answer',
@@ -42,7 +42,7 @@ export const ORCA_SENDS: ReadonlySet<unknown> = new Set([
   'automation-run'
 ])
 
-/** What a card shows for a send of OrcaVIP's, never its internal text; undefined for any other. */
+/** What a card shows for a send of Orca's, never its internal text; undefined for any other. */
 export function orcaSendText(body: AgentJournalMessageItem): string | undefined {
   if (!ORCA_SENDS.has(body.origin)) {
     return undefined
@@ -53,7 +53,7 @@ export function orcaSendText(body: AgentJournalMessageItem): string | undefined 
   return (body.origin === 'took-over' && readTookOverNotice(body.tookOver)?.workspace) || ''
 }
 
-/** Clear all takes the person's cards and automation runs, never another agent's or OrcaVIP's own. */
+/** Clear all takes the person's cards and automation runs, never another agent's or Orca's own. */
 export function clearAllTakes(card: { hold: string; from?: unknown; orca?: unknown }): boolean {
   const orcas = card.orca !== undefined && card.orca !== 'automation-run'
   return card.hold !== 'sending' && !card.from && !orcas
@@ -62,7 +62,7 @@ export function clearAllTakes(card: { hold: string; from?: unknown; orca?: unkno
 /** The text an in-place edit starts from, or null when the card is not editable: a command is
  *  not a draft, and a block this edit cannot carry over unchanged refuses rather than drops. */
 export function queuedMessageEditableText(body: AgentJournalMessageItem): string | null {
-  // OrcaVIP's sends, an automation's run included, are not the person's words.
+  // Orca's sends, an automation's run included, are not the person's words.
   if (
     body.command ||
     ORCA_SENDS.has(body.origin) ||
@@ -178,7 +178,7 @@ export function queuedMessageWithEdit(
     return { ok: true, body }
   }
   // Plain-text edits cannot retain which occurrence owned a picked file. Edited text is the
-  // person's own, no longer the labelled message OrcaVIP delivered.
+  // person's own, no longer the labelled message Orca delivered.
   const {
     skills: _pickedSkills,
     origin: _delivered,

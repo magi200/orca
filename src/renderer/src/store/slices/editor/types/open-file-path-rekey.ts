@@ -1,4 +1,4 @@
-/** One tab's migration in an OrcaVIP-owned move; precomputed by the move coordinator. */
+/** One tab's migration in an Orca-owned move; precomputed by the move coordinator. */
 export type OpenFilePathRekey = {
   oldFileId: string
   newFileId: string
@@ -10,5 +10,8 @@ export type OpenFilePathRekey = {
   /** Explicit rename of an untitled file consumes its untitled status. */
   consumeUntitled?: boolean
 }
+
+/** An open file's tabs in one workspace. */
+export type EditorFilePlacement = { worktreeId: string; fileId: string }
 
 export type RekeyOpenFilesResult = { ok: true } | { ok: false; reason: 'collision' | 'stale' }

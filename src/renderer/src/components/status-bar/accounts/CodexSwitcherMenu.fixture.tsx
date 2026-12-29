@@ -137,7 +137,7 @@ function managed(account: SampleAccount): CodexManagedAccount {
   return {
     id: account.id,
     email: account.email,
-    managedHomePath: `/home/me/.orcavip/codex/${account.id}`,
+    managedHomePath: `/home/me/.orca/codex/${account.id}`,
     managedHomeRuntime: account.wslDistro ? 'wsl' : 'host',
     wslDistro: account.wslDistro ?? null,
     providerAccountId: `provider-${account.id}`,

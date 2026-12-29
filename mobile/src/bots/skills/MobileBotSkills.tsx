@@ -8,6 +8,7 @@ import {
   includesComposedSearchText,
   toComposedSearchQuery
 } from '../../../../src/shared/quick-open/quick-open-path-search'
+import { foldSearchText } from '../../../../src/shared/locale-lowercase-index'
 import { MobileSearchField } from '../../components/controls/MobileSearchField'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
@@ -93,7 +94,7 @@ export function useBotSkillScan(
   return scan
 }
 
-/** How many sources the Skills row counts, as the desktop's: its own skills, then each project still in OrcaVIP. */
+/** How many sources the Skills row counts, as the desktop's: its own skills, then each project still in Orca. */
 export function botSkillSourceCount(scan: PhoneSkillScan | null): number | null {
   if (!scan) {
     return null
@@ -133,7 +134,7 @@ function ProjectRow(props: {
         project.status === 'remote'
           ? t('bots.skills.remoteShort', 'On another host')
           : project.status === 'missing'
-            ? t('bots.skills.missingShort', 'No longer in OrcaVIP')
+            ? t('bots.skills.missingShort', 'No longer in Orca')
             : count > 0
               ? skillCount(t, count)
               : t('bots.skills.none', 'No skills in this project yet')
@@ -347,11 +348,11 @@ function LinkProjectPage(
     props.reads
   )
   const views = new Map(scan?.projects.map((project) => [project.repoId, project]))
-  const needle = toComposedSearchQuery(query.trim())
+  const needle = toComposedSearchQuery(foldSearchText(query.trim()))
   const shown = [
     ...(repos ?? []),
     ...unlisted.map((id) => ({ id, displayName: views.get(id)?.name ?? id }))
-  ].filter((repo) => includesComposedSearchText(repo.displayName.toLowerCase(), needle))
+  ].filter((repo) => includesComposedSearchText(foldSearchText(repo.displayName), needle))
   const detail = (view: PhoneSkillProject | undefined) => {
     if (!view) {
       return undefined

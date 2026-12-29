@@ -105,13 +105,13 @@ export const FOLDER_WORKSPACE_METHODS = [
     name: 'folderWorkspace.delete',
     permission: 'workspace',
     share: 'not-shared',
-    // A folder row's Delete removes the OrcaVIP workspace on its host, as desktop's Remove Workspace does.
+    // A folder row's Delete removes the Orca workspace on its host, as desktop's Remove Workspace does.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: FolderWorkspaceDelete,
     handler: async (params, context) => {
       const { runtime } = context
       assertMobileCanChangeFolder(context, params.folderWorkspaceId)
-      assertNotBotGroupHomeFolderWorkspace(runtime, params.folderWorkspaceId)
+      assertNotBotGroupHomeFolderWorkspace(runtime.parts.orchestration, params.folderWorkspaceId)
       const remove = (beforeCallerStop?: BeforeCallerStop) =>
         runtime.deleteFolderWorkspace(params.folderWorkspaceId, {
           requireUniqueId: params.requireUniqueId,

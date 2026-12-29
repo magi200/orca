@@ -1,3 +1,4 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import {
   addOrUpdateEnvironmentFromPairingCode,
@@ -58,7 +59,9 @@ async function verifyPairingCode(
     }
   }
   try {
-    const response = await sendRemoteRuntimeRequestOnSocket<RuntimeStatus>(
+    const response = await sendRemoteRuntimeRequestOnSocket<
+      Extract<RpcResultByMethod['status.get'], RuntimeStatus>
+    >(
       pairedRuntimeConnectionFromOffer(parsed.value.pairing),
       'status.get',
       undefined,
@@ -214,7 +217,7 @@ function classifyPairingVerificationError(error: unknown, endpoint: string): Rem
       return {
         ok: false,
         kind: 'host-identity-mismatch',
-        message: `OrcaVIP reached ${endpoint}, but that host does not match this access link.`
+        message: `Orca reached ${endpoint}, but that host does not match this access link.`
       }
     }
     if (error.pairingStage === 'runtime') {
@@ -248,6 +251,6 @@ function unreachableHostResult(endpoint: string): RemotePairingFailure {
   return {
     ok: false,
     kind: 'host-unreachable',
-    message: `Cannot reach OrcaVIP at ${endpoint}. Confirm the other host is running and reachable.`
+    message: `Cannot reach Orca at ${endpoint}. Confirm the other host is running and reachable.`
   }
 }

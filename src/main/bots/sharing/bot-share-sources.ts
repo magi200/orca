@@ -27,6 +27,7 @@ import {
   type BotPackageV1,
   type BotShareLeftOut
 } from '../../../shared/bots/sharing/bot-package'
+import { COMPOSIO_SESSION_MCP_URL } from '#shared/composio/composio-apps'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { assertBotHomePresent, botHomeFolder } from '../workspaces/bot-home'
 import { wslBridgeOfflineDistroOfPath } from '../../wsl/host-lifecycle/wsl-bridge-offline'
@@ -60,10 +61,10 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orcavip/bot-tools.json`, as the tools file module names it. */
+/** `.orca/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
-const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; OrcaVIP shares only the bot's own files."
+const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; Orca shares only the bot's own files."
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -195,7 +196,7 @@ async function readMemory(
     .sort((left, right) => left.topic.localeCompare(right.topic, 'en-US'))
 }
 
-/** The bot's tools file, read only when neither it nor `.orcavip` is a link. */
+/** The bot's tools file, read only when neither it nor `.orca` is a link. */
 async function readOwnToolServers(
   home: Home,
   leftOut: BotShareable['leftOut']
@@ -232,18 +233,19 @@ async function readAvatar(
   return { avatar: undefined, avatarImage: null }
 }
 
-/** The accounts a copy needs: what the bot is connected to, and what its automations post to or
- *  listen on. Never picked by the sharer. */
+/** The accounts a copy needs: what the bot is connected to, what its automations post to or listen
+ *  on, and Composio for its tool. */
 export function deriveConnectors(
   bot: Bot,
-  parts: Pick<BotShareable, 'schedules' | 'eventSuggestions'>
+  parts: Pick<BotShareable, 'tools' | 'schedules' | 'eventSuggestions'>
 ): BotPackageConnector[] {
   const kinds = new Set<BotPackageConnector>()
   const connected: [boolean, BotPackageConnector][] = [
     [botSlackApps(bot).length > 0, 'slack'],
     [botLinearWorkspaces(bot).length > 0, 'linear'],
     [bot.github !== null, 'github'],
-    [bot.google === true, 'google']
+    [bot.google === true, 'google'],
+    [parts.tools.some((tool) => COMPOSIO_SESSION_MCP_URL.test(tool.url)), 'composio']
   ]
   for (const [on, kind] of connected) {
     if (on) {
@@ -326,15 +328,16 @@ export async function readBotShareable(
     readMemory(home, leftOut),
     readAvatar(input.bot, home, leftOut)
   ])
+  const tools = readTools(servers, homePath, leftOut)
   return {
     soul,
     purpose: landingLine(soulDescription(soul) ?? '', BOT_PACKAGE_PURPOSE_MAX),
     ...avatar,
     skills,
-    tools: readTools(servers, homePath, leftOut),
+    tools,
     ...automationParts,
     memory,
     leftOut,
-    connectors: deriveConnectors(input.bot, automationParts)
+    connectors: deriveConnectors(input.bot, { ...automationParts, tools })
   }
 }

@@ -1,4 +1,5 @@
 import { stripCodexDaemonOverride } from '../shared-server/codex-daemon-socket-path-guard'
+import { stripCodexManagedAuthStore } from './config-toml-managed-auth-store'
 import { stripCodexSharedSqliteHome } from './config-toml-shared-sqlite-home'
 import {
   createTomlLineScanState,
@@ -178,7 +179,7 @@ export function createRuntimeOwnedTomlSectionSlotReader(
   home: ResolvedCodexHome
 ): (section: TomlSection) => string | null {
   const homeFiles = ['hooks.json', 'config.toml'].flatMap((file) => {
-    // WSL homes require Linux separators even when OrcaVIP runs on Windows.
+    // WSL homes require Linux separators even when Orca runs on Windows.
     const logicalPath = `${home.path.replace(/[\\/]+$/, '')}/${file}`
     return [logicalPath, getResolvedHomeCodexHookSourcePath(logicalPath, () => home.realPath)].map(
       (path) => ({ file, path })
@@ -315,8 +316,10 @@ export function extractOrdinaryCodexSettings(config: string): string {
       .filter((section) => isRuntimeProjectTomlSection(section))
       .map((section) => getTomlSectionHeaderKey(section))
   )
-  // The daemon override and shared sqlite_home belong to the managed home and must not be promoted.
+  // The daemon override, managed auth store and shared sqlite_home belong to the managed home and must not be promoted.
   return stripCodexSharedSqliteHome(
-    stripCodexDaemonOverride(stripRuntimeOwnedTomlSections(config, projectHeaders))
+    stripCodexManagedAuthStore(
+      stripCodexDaemonOverride(stripRuntimeOwnedTomlSections(config, projectHeaders))
+    )
   ).trimEnd()
 }

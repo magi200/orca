@@ -34,8 +34,9 @@ import { isAgentRpcCaller, rpcCallerOperationKey } from '../../callers/rpc-calle
 import { googleCallerAccount } from '../../google-caller-api'
 import { botGoogleAccess } from '#shared/google/google-bot-accounts'
 import { tellBotCardAnswer } from '../bots/requests/offer-answer'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
-const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update OrcaVIP on it.'
+const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update Orca on it.'
 
 async function google(): Promise<GoogleConnect> {
   const installed = await resolveGoogleConnect()
@@ -143,7 +144,7 @@ export const GOOGLE_METHODS = [
       const connect = await google()
       if (setup) {
         await googleSetupRuns().load(setup.botId)
-        if (!ctx.runtime.bots.list().some((bot) => bot.id === setup.botId)) {
+        if (!ctx.runtime.parts.bots.records.list().some((bot) => bot.id === setup.botId)) {
           throw new InvalidArgumentError('No such bot.')
         }
         const run = googleSetupRuns().get(setup.botId)
@@ -169,7 +170,7 @@ export const GOOGLE_METHODS = [
     name: 'google.signIn.start',
     permission: 'workspace',
     share: 'not-shared',
-    // Its page opens in OrcaVIP's browser on the host, whose own loopback takes the return.
+    // Its page opens in Orca's browser on the host, whose own loopback takes the return.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSignInStartParams,
     handler: async ({ botToken, callerLoopbackPort, account, services, currentApp }, ctx) => {
@@ -198,7 +199,7 @@ export const GOOGLE_METHODS = [
     name: 'google.finishSignIn',
     permission: 'workspace',
     share: 'not-shared',
-    // Pasted back only when nothing could show its page in OrcaVIP's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
+    // Pasted back only when nothing could show its page in Orca's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleFinishSignInParams,
     handler: async ({ flowId, address }, ctx) =>
@@ -210,7 +211,8 @@ export const GOOGLE_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSignInFlowParams,
-    handler: async ({ flowId }, ctx) => (await google()).cancelSignIn(flowOwner(ctx), flowId)
+    handler: async ({ flowId }, ctx): Promise<RpcResultByMethod['google.signIn.cancel']> =>
+      (await google()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
     name: 'google.disconnect',
@@ -252,8 +254,8 @@ export const GOOGLE_METHODS = [
       ctx
     ) => {
       refuseFromBot(botToken, ctx)
-      ctx.runtime.bots.assertEnabled()
-      const bot = await ctx.runtime.bots.update(botId, (current) => {
+      ctx.runtime.parts.bots.records.assertEnabled()
+      const bot = await ctx.runtime.parts.bots.records.update(botId, (current) => {
         if (on && confirmedAskers && !sameKeys(confirmedAskers, botAskerKeys(current))) {
           throw new InvalidArgumentError(GOOGLE_ASKERS_CHANGED)
         }
@@ -291,11 +293,11 @@ export const GOOGLE_METHODS = [
     params: GoogleBotConnectedParams,
     handler: async ({ botToken, botId, account, sessionId }, ctx) => {
       refuseFromBot(botToken, ctx)
-      // The card runs in the owner's OrcaVIP; an agent's CLI never answers for it.
+      // The card runs in the owner's Orca; an agent's CLI never answers for it.
       if (isAgentRpcCaller(ctx.caller)) {
         throw new InvalidArgumentError(GOOGLE_OWNER_ONLY)
       }
-      ctx.runtime.bots.assertEnabled()
+      ctx.runtime.parts.bots.records.assertEnabled()
       // Nothing reaches the bot before tellBotCardAnswer, so a failure here is a refusal: the card can
       // be pressed again.
       let line: string

@@ -1,3 +1,4 @@
+import type { PluginDevEmitResult } from '#shared/plugins/events/plugin-dev-replies'
 import {
   PLUGIN_NOT_FOUND_CODE,
   PLUGIN_INVALID_CODE,
@@ -35,13 +36,6 @@ export type PluginDevEmitService = PluginDevFolderLookup & {
   }
 }
 
-export type PluginDevEmitResult = {
-  pluginKey: string
-  event: PluginEventName
-  /** `panels`: open panels of this plugin that subscribed with `orca.on(event)`. */
-  delivered: { worker: boolean; panels: number }
-}
-
 const LOGS_HINT =
   'Handler errors appear in `orca plugin logs <plugin-key>` and `orca plugin dev watch`.'
 
@@ -49,7 +43,7 @@ function parseEventName(event: string): PluginEventName {
   const known = PLUGIN_EVENT_NAMES.find((name) => name === event)
   const resolved = known ?? PLUGIN_V1_EVENT_ALIASES.get(event)
   if (!resolved) {
-    throw new PluginCliError('invalid_argument', `${event} is not an OrcaVIP plugin event.`, {
+    throw new PluginCliError('invalid_argument', `${event} is not an Orca plugin event.`, {
       events: [...PLUGIN_EVENT_NAMES],
       nextSteps: [`Pass one of: ${PLUGIN_EVENT_NAMES.join(', ')}.`]
     })
@@ -132,7 +126,7 @@ export function assertPluginSystemEnabled(service: {
   if (!service.options.isPluginSystemEnabled()) {
     throw new PluginCliError(
       PLUGIN_SYSTEM_DISABLED_CODE,
-      'Plugins are turned off on this OrcaVIP host.',
+      'Plugins are turned off on this Orca host.',
       {
         nextSteps: ['Turn plugins on (Settings → Plugins, or `orca plugin system on`).']
       }

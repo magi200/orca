@@ -1379,7 +1379,7 @@ declare module '@xterm/xterm' {
      * {@link buffer} to reflect the change in the write.
      */
     write(data: string | Uint8Array, callback?: (() => void) & {
-      /** OrcaVIP: a throwing handler discarded this write before parsing completed. */
+      /** Orca: a throwing handler discarded this write before parsing completed. */
       onWriteFailure?: (error: unknown) => void;
     }): void;
 

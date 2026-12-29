@@ -33,7 +33,7 @@ export type MobileStructuredMcpPanel = {
   manage: (() => void) | null
   /** The chat's agent, as the tray names it. */
   agentLabel: string
-  /** The host's list of MCP servers, which OrcaVIP checks and signs in to itself before the agent
+  /** The host's list of MCP servers, which Orca checks and signs in to itself before the agent
    *  starts; null on a host without one. */
   orca: { client: RpcClient; agent: string; hostId: string; online: boolean } | null
 }
@@ -108,7 +108,7 @@ export function useMobileStructuredMcpPanel<TCommands extends object>(
       if (!client || !sessionId) {
         return { status: 'failed', message: null }
       }
-      return await callAgentSession<AgentSessionMcpResult>(
+      return await callAgentSession(
         client,
         'agentSession.mcp',
         { sessionId, operation },

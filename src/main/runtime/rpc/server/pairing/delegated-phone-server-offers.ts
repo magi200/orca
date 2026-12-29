@@ -1,5 +1,6 @@
 /** Chained mobile pairing offers minted on behalf of an already-paired caller (a relayed phone or
  *  a paired desktop). Never widens the listener (STA-2370); revoking the caller revokes the offer. */
+import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import type {
   DelegatedPhoneServerOfferParams,
   DelegatedPhoneServerOfferResult
@@ -26,13 +27,13 @@ import type { OrcaRuntimeRpcServer } from '../runtime-rpc'
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
 const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with OrcaVIP Relay on your computer, or open this server to your network.'
+  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
 
 const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use OrcaVIP Relay instead.'
+  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
 
 const NO_ROUTE_GUIDANCE =
-  'Sign this server in to OrcaVIP so your phone can reach it through OrcaVIP Relay while your computer sleeps.'
+  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
 
 export type ChainedOfferServer = Pick<
   OrcaRuntimeRpcServer,
@@ -195,7 +196,12 @@ function answer(offer: MobilePairingOffer, direct: boolean): PairedDesktopMobile
       available: false,
       reason: offer.reason,
       guidance: phoneGuidance(offer),
-      ...(offer.relayFailure ? { relayFailure: offer.relayFailure } : {})
+      ...(offer.relayFailure
+        ? ({ relayFailure: offer.relayFailure } satisfies AddedReplyField<
+            Extract<PairedDesktopMobileOfferResult, { available: false }>,
+            'relayFailure'
+          >)
+        : {})
     }
   }
   return {
@@ -216,9 +222,9 @@ function phoneGuidance(offer: PairingOfferUnavailable): string {
     case 'relay_signed_out':
       return NO_ROUTE_GUIDANCE
     case 'relay_not_entitled':
-      return 'OrcaVIP Relay isn’t included with the OrcaVIP account this server is signed in to.'
+      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
     default:
-      return 'OrcaVIP Relay could not create a pairing invite for this server. Try again.'
+      return 'Orca Relay could not create a pairing invite for this server. Try again.'
   }
 }
 

@@ -47,7 +47,7 @@ const copy = {
   refused: () =>
     translate(
       'components.native-chat.rewind.refused',
-      "OrcaVIP couldn't go back to this message. Check the conversation before continuing."
+      "Orca couldn't go back to this message. Check the conversation before continuing."
     ),
   unavailable: () =>
     translate(
@@ -57,7 +57,7 @@ const copy = {
   'returned-unknown': () =>
     translate(
       'components.native-chat.rewind.outcomeUnknownReturned',
-      "OrcaVIP couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and OrcaVIP checks the conversation before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent."
     ),
   timeout: () =>
     translate(
@@ -77,12 +77,12 @@ const copy = {
   'folder-changed': () =>
     translate(
       'components.native-chat.rewind.folderChanged',
-      "OrcaVIP can't confirm this drive letter still leads to the folder the snapshot was taken in. Nothing was changed."
+      "Orca can't confirm this path still leads to the folder the snapshot was taken in. Nothing was changed."
     ),
   'folder-unverified': () =>
     translate(
       'components.native-chat.rewind.folderUnverified',
-      "OrcaVIP couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update OrcaVIP."
+      "Orca couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Orca."
     ),
   'workspace-busy': () =>
     translate(
@@ -97,12 +97,17 @@ const copy = {
   'file-restore-failed': () =>
     translate(
       'components.native-chat.rewind.fileRestoreFailed',
-      'OrcaVIP could not restore the workspace files for this message. Nothing was changed.'
+      'Orca could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': () =>
     translate(
       'components.native-chat.rewind.filesRestoreFailedAfterRewind',
       'Chat was rewound, but workspace files could not be restored. File changes on disk were kept.'
+    ),
+  'files-kept-after-rewind': () =>
+    translate(
+      'components.native-chat.rewind.filesKeptAfterRewind',
+      "Some files were kept because Orca couldn't tell whether they were there before this message."
     ),
   'files-restore-partial-after-rewind': (left) =>
     left
@@ -136,12 +141,12 @@ export function sayNativeChatRewindCheckpointUnavailable(
     case 'folder-changed':
       return translate(
         'components.native-chat.rewind.unavailableFolderChanged',
-        "OrcaVIP can't confirm this drive letter still leads to the folder the snapshot was taken in."
+        "Orca can't confirm this path still leads to the folder the snapshot was taken in."
       )
     case 'folder-unverified':
       return translate(
         'components.native-chat.rewind.unavailableFolderUnverified',
-        "OrcaVIP couldn't check where this drive leads. Try again. If this keeps happening, restart or update OrcaVIP."
+        "Orca couldn't check where this drive leads. Try again. If this keeps happening, restart or update Orca."
       )
     case 'workspace-busy':
       return translate(

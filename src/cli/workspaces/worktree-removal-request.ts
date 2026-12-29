@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import {
   WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY,
   WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY
@@ -47,14 +46,13 @@ export async function requestWorktreeRemoval(
       timeoutMs: worktreeRemovalReplyTimeoutMs(request.runHooks),
       requestSelection: {
         paramsForStatus: (raw) => {
-          const parsed = BranchPolicyStatus.safeParse(raw)
-          if (!parsed.success) {
+          const capabilities = parseBranchPolicyCapabilities(raw)
+          if (capabilities === null) {
             throw new RuntimeClientError(
               'invalid_runtime_response',
-              'The OrcaVIP host returned an invalid status response.'
+              'The Orca host returned an invalid status response.'
             )
           }
-          const capabilities = parsed.data.capabilities ?? []
           if (
             caller &&
             !capabilities.includes(WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY)
@@ -67,7 +65,7 @@ export async function requestWorktreeRemoval(
             return deleteBranch === undefined ? params : { ...params, deleteBranch }
           }
           console.error(
-            'warning: This OrcaVIP host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
+            'warning: This Orca host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
           )
           return params
         },
@@ -81,11 +79,30 @@ export async function requestWorktreeRemoval(
     if (dispatched && isReplyLost(error)) {
       throw new RuntimeClientError(
         'worktree_removal_in_progress',
-        `Stopped waiting, but OrcaVIP may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
+        `Stopped waiting, but Orca may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
       )
     }
     throw error
   }
 }
 
-const BranchPolicyStatus = z.object({ capabilities: z.array(z.string()).optional() })
+function parseBranchPolicyCapabilities(raw: unknown): readonly string[] | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return null
+  }
+  if (!('capabilities' in raw) || raw.capabilities === undefined) {
+    return []
+  }
+  if (!Array.isArray(raw.capabilities)) {
+    return null
+  }
+  const result: string[] = []
+  for (let i = 0; i < raw.capabilities.length; i += 1) {
+    const entry: unknown = raw.capabilities[i]
+    if (typeof entry !== 'string') {
+      return null
+    }
+    result.push(entry)
+  }
+  return result
+}

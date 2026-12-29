@@ -1,8 +1,5 @@
-import {
-  RuntimeRpcEnvelopeSchema,
-  type RuntimeRpcResponse,
-  isKeepaliveFrame
-} from '../rpc/runtime-rpc-envelope'
+import type { RuntimeRpcResponse } from '../rpc/runtime-rpc-envelope'
+import { isKeepaliveFrame, parseRuntimeRpcEnvelope } from '../rpc/runtime-rpc-envelope-parse'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
 import {
   assertJsonTextStructureWithinLimits,
@@ -43,7 +40,7 @@ export type ParsedRemoteRuntimeFrame =
   | { type: 'error'; error: RemoteRuntimeClientError }
 
 export function remoteRuntimeUnavailableError(
-  message = 'Remote OrcaVIP runtime closed the connection.'
+  message = 'Remote Orca runtime closed the connection.'
 ): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError('remote_runtime_unavailable', message)
 }
@@ -51,7 +48,7 @@ export function remoteRuntimeUnavailableError(
 export function remoteRuntimeTimeoutError(): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError(
     'runtime_timeout',
-    'Timed out waiting for the remote OrcaVIP runtime to respond.'
+    'Timed out waiting for the remote Orca runtime to respond.'
   )
 }
 
@@ -70,7 +67,7 @@ export function unparsedRemoteRuntimeFrameError(
   const tooLarge = parseError instanceof JsonTextStructureCapacityError
   return new RemoteRuntimeClientError(
     'invalid_runtime_response',
-    'Remote OrcaVIP runtime returned an invalid response frame.',
+    'Remote Orca runtime returned an invalid response frame.',
     { ...details, ...(tooLarge ? { data: { reason: JSON_STRUCTURE_LIMIT_REASON } } : {}) }
   )
 }
@@ -119,19 +116,19 @@ export function remoteRuntimeReadyError(
     case 'invalid':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime returned an invalid E2EE handshake frame.',
+        'Remote Orca runtime returned an invalid E2EE handshake frame.',
         details
       )
     case 'downgrade_refused':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime attempted an E2EE downgrade.',
+        'Remote Orca runtime attempted an E2EE downgrade.',
         details
       )
     case 'unexpected':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime returned an unexpected E2EE handshake frame.',
+        'Remote Orca runtime returned an unexpected E2EE handshake frame.',
         details
       )
   }
@@ -145,12 +142,12 @@ export function remoteRuntimeAuthReplyError(
   }
   if (reply.kind === 'invalid') {
     return invalidRemoteRuntimeResponseError(
-      'Remote OrcaVIP runtime returned an invalid E2EE auth frame.'
+      'Remote Orca runtime returned an invalid E2EE auth frame.'
     )
   }
   return new RemoteRuntimeClientError(
     reply.errorCode === 'unauthorized' ? 'unauthorized' : 'invalid_runtime_response',
-    'Remote OrcaVIP runtime rejected the pairing token.'
+    'Remote Orca runtime rejected the pairing token.'
   )
 }
 
@@ -164,14 +161,14 @@ export function parseRemoteRuntimeRpcFrame(plaintext: string): ParsedRemoteRunti
   if (isKeepaliveFrame(raw)) {
     return { type: 'keepalive' }
   }
-  const parsed = RuntimeRpcEnvelopeSchema.safeParse(raw)
-  if (!parsed.success || '_keepalive' in parsed.data) {
+  const parsed = parseRuntimeRpcEnvelope(raw)
+  if (!parsed || '_keepalive' in parsed) {
     return {
       type: 'error',
       error: invalidRemoteRuntimeResponseError(
-        'Remote OrcaVIP runtime returned an invalid response frame.'
+        'Remote Orca runtime returned an invalid response frame.'
       )
     }
   }
-  return { type: 'response', response: parsed.data as RuntimeRpcResponse<unknown> }
+  return { type: 'response', response: parsed }
 }

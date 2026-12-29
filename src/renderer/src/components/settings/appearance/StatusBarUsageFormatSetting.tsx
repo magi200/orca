@@ -111,7 +111,7 @@ export function StatusBarUsageFormatSetting({
       <span id={hintId} className="sr-only">
         {t(
           'auto.components.settings.StatusBarUsageFormatSetting.previewBuiltin',
-          'Leave empty to use OrcaVIP’s built-in format.'
+          'Leave empty to use Orca’s built-in format.'
         )}
       </span>
       <div className="pb-[9px] text-2xs text-muted-foreground">

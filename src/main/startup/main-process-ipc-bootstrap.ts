@@ -75,7 +75,7 @@ export function registerMainProcessIpcHandlers(): void {
     }).finally(() => {
       // Only the pass after terminal reconnect leaves every restored worker terminal resolvable.
       if (options?.afterReconnect === true) {
-        state.core.runtime?.startupWorkerAuthority.finish()
+        state.core.runtime?.parts.orchestration.startupWorkerAuthority.finish()
         void state.core.runtime?.parts.recovery.reportWorkerStopsAcrossRestartOnce()
       }
     })
@@ -101,7 +101,7 @@ export function registerMainProcessIpcHandlers(): void {
   ipcMain.handle('ui:consumePendingSkillShare', () => state.deepLinks.consumeSkillShare())
   ipcMain.handle('ui:consumePendingBotLink', async () => {
     const { areHostBotsEnabled } = await import('../bots/access/bot-team-policy')
-    // Bots off: the link only brings OrcaVIP forward.
+    // Bots off: the link only brings Orca forward.
     if (!areHostBotsEnabled(state.store?.getSettings())) {
       state.deepLinks.discardConnectorLinks()
       state.deepLinks.consumeBotLink()
@@ -115,6 +115,10 @@ export function registerMainProcessIpcHandlers(): void {
     const accessRequest = state.deepLinks.consumeAccessRequest()
     if (accessRequest) {
       return { kind: 'access-request', ...accessRequest }
+    }
+    const teamsItsMe = state.deepLinks.consumeTeamsItsMe()
+    if (teamsItsMe) {
+      return { kind: 'teams-its-me', ...teamsItsMe }
     }
     const botShareId = state.deepLinks.consumeBotShare()
     if (botShareId) {

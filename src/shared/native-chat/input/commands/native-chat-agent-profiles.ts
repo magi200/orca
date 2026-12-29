@@ -122,7 +122,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   },
   // Goose reports its skills as commands, at rest too.
   goose: null,
-  // OrcaVIP knows no skill folders of theirs; their sessions report what they load as commands.
+  // Orca knows no skill folders of theirs; their sessions report what they load as commands.
   kilo: null,
   'mimo-code': null,
   'minimax-code': null,

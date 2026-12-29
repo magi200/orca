@@ -42,6 +42,7 @@ import type { BrowserGrabApi } from './browser-grab-api'
 import type {
   BrowserContextMenuDismissedEvent,
   BrowserContextMenuRequestedEvent,
+  BrowserFrameSpellingSelection,
   BrowserDownloadFinishedEvent,
   BrowserDownloadProgressEvent,
   BrowserDownloadRequestedEvent,
@@ -122,6 +123,7 @@ export type BrowserApi = {
   onDevToolsDockChanged: (
     callback: (event: { browserPageId: string; docked: boolean }) => void
   ) => () => void
+  replaceFrameMisspelling: (args: BrowserFrameSpellingSelection) => Promise<void>
   addWordToDictionary: (args: { browserPageId: string; word: string }) => Promise<boolean>
   copyImageAt: (args: {
     browserPageId: string
@@ -141,7 +143,7 @@ export type BrowserApi = {
     browserPageId: string
     direction: BrowserPageZoomDirection
   }) => Promise<BrowserPageSiteDisplay | null>
-  /** Null makes the site match OrcaVIP's theme again. */
+  /** Null makes the site match Orca's theme again. */
   setPageSiteColorScheme: (args: {
     browserPageId: string
     colorScheme: BrowserSiteColorScheme | null

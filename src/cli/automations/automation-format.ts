@@ -14,6 +14,7 @@ import {
 } from './automation-event-trigger-spec'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/chats/bot-chat-row'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { printResult } from '../output/command-result-output'
 import { formatLocalTime } from '../output/local-time'
@@ -22,19 +23,9 @@ import { formatAutomationResultsTo } from './automation-results-to'
 import { formatAutomationRunWaitingDetail } from './automation-run-waiting-format'
 import { columnField, formatAutomationRunPrecheck } from './automation-runs-format'
 
-export type AutomationListPayload = RuleWarnings & {
-  automations: Automation[]
-  /** Present only when the authority qualifies its rows; an older host sends none. */
-  items?: AutomationListItem[]
-  /** Waits whose one run has started; an older host sends none. */
-  firedWaits?: string[]
-}
+export type AutomationListPayload = RuleWarnings & RpcResultByMethod['automation.list']
 
-export type AutomationShowPayload = RuleWarnings & {
-  automation: Automation
-  /** Present only when the authority can project an owner; an older host sends none. */
-  owner?: AutomationOwnerPrecondition
-}
+export type AutomationShowPayload = RuleWarnings & RpcResultByMethod['automation.show']
 
 /** An event-only automation stores a placeholder schedule so older Orcas never run it; JSON shows none. */
 export function automationJson(automation: Automation) {
@@ -81,7 +72,7 @@ function formatBotAgent(target: NonNullable<Automation['bot']>): string {
   return `agent: ${[setup.agent, ...choices].join(' · ')} (own)`
 }
 
-// An event-only automation keeps a schedule no OrcaVIP reaches; show what starts it instead.
+// An event-only automation keeps a schedule no Orca reaches; show what starts it instead.
 function formatWhen(automation: Automation): string {
   const events = (automation.on ?? []).map(describeAutomationEventTrigger)
   if (automation.once) {
@@ -94,7 +85,7 @@ function formatWhen(automation: Automation): string {
   return events.length > 0 ? `${schedule}  also on ${events.length} event(s)` : schedule
 }
 
-// A wait: one run, then OrcaVIP deletes it.
+// A wait: one run, then Orca deletes it.
 function formatOnce(automation: Automation): string {
   const by = automation.once?.by
   if (by === undefined) {
@@ -203,7 +194,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       : []),
     ...projectLines,
     `workspaceMode: ${automation.workspaceMode}`,
-    // The saved choice only: what an unset choice does depends on the host's OrcaVIP version.
+    // The saved choice only: what an unset choice does depends on the host's Orca version.
     ...(automation.workspaceMode === 'new_per_run'
       ? [`setup: ${automation.setupDecision ?? 'not set'}`]
       : []),

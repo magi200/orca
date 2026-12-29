@@ -78,7 +78,7 @@ export async function settleTeammateRig(): Promise<void> {
 /** The app's data folder, where a started chat's agent home is made: the test's own. */
 export function stubUserData(): void {
   userData ??= mkdtempSync(join(tmpdir(), 'orca-teammate-user-data-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
 }
 
 const share = (accountId: string, name: string) => ({
@@ -172,7 +172,8 @@ export async function rig(
         TEAMMATE_HOMES_SESSION_PARTITION
       )
     }
-    const { botConversationActsFor: store } = opened.runtime.getOrchestrationDb()
+    const { botConversationActsFor: store } =
+      opened.runtime.parts.orchestration.getOrchestrationDb()
     for (const sessionId of [B, C, ...Object.keys(chats)]) {
       store.recordBotConversationActsFor(sessionId, { actsFor: [botShareAsker(SHARED, SCOPE)] })
     }

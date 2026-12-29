@@ -43,7 +43,7 @@ process.on(${JSON.stringify(PROVIDER_SUPERVISOR_REAP_NOW_SIGNAL)}, () => {
   sigtermGraceCut = true
   stopProviderGroup('SIGTERM')
 })
-// OrcaVIP can die before this runs; spawning then would start a provider nothing watches.
+// Orca can die before this runs; spawning then would start a provider nothing watches.
 if (ownerGone()) process.exit(1)
 const childEnv = { ...process.env, ...spec.nodeEnv }
 delete childEnv.ORCA_PROVIDER_SUPERVISOR_SPEC
@@ -55,7 +55,7 @@ const exitWithSpawnFailure = (error, thrown) => {
   try { require('node:fs').writeSync(2, ${JSON.stringify(PROVIDER_SPAWN_FAILURE_MARKER)} + JSON.stringify(report) + '\\n') } catch {}
   process.exit(127)
 }
-// OrcaVIP opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
+// Orca opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
 const reports = typeof process.send === 'function'
 const ownerFd = Number.isInteger(spec.ownerDeathFd) && spec.ownerDeathFd >= 3 ? spec.ownerDeathFd : null
 const shield = reports || ownerFd !== null ? require('node:fs').openSync('/dev/null', 'r') : null
@@ -251,13 +251,16 @@ export function supervisedPosixLaunch(
   assertGraceWithin('stdin-end', stdinEndGraceMs, PROVIDER_STDIN_END_GRACE_MS)
   assertGraceWithin('SIGTERM', sigtermGraceMs, PROVIDER_SIGTERM_GRACE_MS)
   // Keep prompts in argv: Linux caps individual env strings at 128 KiB; Node startup options belong only in the spec.
-  const supervisorEnv = { ...childEnv }
+  const strippedKeys = new Set<string>(PROVIDER_ONLY_NODE_ENV_KEYS)
+  const supervisorEnv: NodeJS.ProcessEnv = {}
   const nodeEnv: Record<string, string> = {}
-  for (const key of PROVIDER_ONLY_NODE_ENV_KEYS) {
-    const value = supervisorEnv[key]
-    delete supervisorEnv[key]
-    if (value !== undefined) {
-      nodeEnv[key] = value
+  for (const [key, value] of Object.entries(childEnv)) {
+    if (strippedKeys.has(key)) {
+      if (value !== undefined) {
+        nodeEnv[key] = value
+      }
+    } else {
+      supervisorEnv[key] = value
     }
   }
   // Preserve explicit ELECTRON_RUN_AS_NODE requested by providers (e.g. bundled Electron runtimes).
@@ -314,6 +317,10 @@ export function createProviderSpawnSpec(
   assertGraceWithin('stdin-end', stdinEndGraceMs, PROVIDER_STDIN_END_GRACE_MS)
   assertGraceWithin('SIGTERM', sigtermGraceMs, PROVIDER_SIGTERM_GRACE_MS)
   const supervised = platform !== 'win32'
+  const env = resolveProviderChildEnv(launch, baseEnv)
+  if (supervised && launch.env?.ELECTRON_RUN_AS_NODE === undefined) {
+    delete env.ELECTRON_RUN_AS_NODE
+  }
   const owner = (): string =>
     scriptOwner ? process.execPath : (ownerExecutable ?? resolveProviderExecPath(platform))
   return {
@@ -331,7 +338,7 @@ export function createProviderSpawnSpec(
         ]
       : launch.args,
     command: launch.command,
-    env: resolveProviderChildEnv(launch, baseEnv),
+    env,
     cwd: launch.cwd ?? process.cwd(),
     detached: supervised,
     supervised,

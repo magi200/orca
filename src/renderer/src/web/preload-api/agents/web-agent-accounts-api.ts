@@ -1,9 +1,5 @@
 import { translate } from '@/i18n/i18n'
 import type { PreloadApi } from '../../../../../preload/api-types'
-import type {
-  ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState
-} from '../../../../../shared/agent-accounts/managed-account-types'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { fetchAccountsSnapshot } from './web-rate-limits-api'
 import { renameUnsupportedOnOldHost } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
@@ -40,7 +36,7 @@ export function createZcodePlanCredentialsApi(): PreloadApi['zcodePlanCredential
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'GLM Coding Plan keys can only be changed in the desktop app on the computer running OrcaVIP.'
+        'GLM Coding Plan keys can only be changed in the desktop app on the computer running Orca.'
       )
     )
   return {
@@ -60,7 +56,7 @@ export function createDeepSeekCredentialsApi(): PreloadApi['deepseekCredentials'
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'DeepSeek API keys can only be changed in the desktop app on the computer running OrcaVIP.'
+        'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
       )
     )
   return {
@@ -83,7 +79,7 @@ export function createCursorAccountsApi(): NonNullable<Partial<PreloadApi>['curs
         tokenFresh: false,
         error: translate(
           'auto.components.web.preloadApi.cursorAccounts.hostOnly',
-          'Cursor sign-in details are only readable on the computer running OrcaVIP.'
+          'Cursor sign-in details are only readable on the computer running Orca.'
         )
       })
   }
@@ -102,7 +98,7 @@ export function createCopilotAccountsApi(): NonNullable<Partial<PreloadApi>['cop
         mismatchLogin: null,
         error: translate(
           'auto.components.web.preloadApi.copilotAccounts.hostOnly',
-          'Copilot CLI sign-in details are only readable on the computer running OrcaVIP.'
+          'Copilot CLI sign-in details are only readable on the computer running Orca.'
         )
       })
   }
@@ -139,7 +135,7 @@ function rejectHostOnlySignIn(): Promise<never> {
     new Error(
       translate(
         'auto.components.web.preloadApi.accounts.signInHostOnly',
-        'Adding or re-signing an account is only available in the desktop app on the computer running OrcaVIP.'
+        'Adding or re-signing an account is only available in the desktop app on the computer running Orca.'
       )
     )
   )
@@ -156,7 +152,7 @@ export function createClaudeAccountsApi(): PreloadApi['claudeAccounts'] {
     remove: ({ accountId }) =>
       callRuntimeResult('accounts.removeClaude', { accountId }, ACCOUNT_MUTATION_TIMEOUT_MS),
     rename: ({ accountId, displayName }) =>
-      callRuntimeResult<ClaudeRateLimitAccountsState>(
+      callRuntimeResult(
         'accounts.renameClaude',
         { accountId, displayName },
         ACCOUNT_MUTATION_TIMEOUT_MS
@@ -197,7 +193,7 @@ export function createCodexAccountsApi(): PreloadApi['codexAccounts'] {
     remove: ({ accountId }) =>
       callRuntimeResult('accounts.removeCodex', { accountId }, ACCOUNT_MUTATION_TIMEOUT_MS),
     rename: ({ accountId, displayName }) =>
-      callRuntimeResult<CodexRateLimitAccountsState>(
+      callRuntimeResult(
         'accounts.renameCodex',
         { accountId, displayName },
         ACCOUNT_MUTATION_TIMEOUT_MS

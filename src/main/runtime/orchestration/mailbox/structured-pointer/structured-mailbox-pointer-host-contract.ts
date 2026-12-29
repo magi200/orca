@@ -43,6 +43,8 @@ export type StructuredMailboxPointerHost = {
     stillOwed: () => boolean
     /** Restored mail to it is refused at admission unless an agent is attached and answering. */
     mailboxHandle?: string
+    /** Called once mail refused for a stopped distro may go. */
+    distroRunning?: () => void
     /** The chat's journal has it: called as admission returns, before any wait for the agent. */
     admitted?: () => void
   }) => Promise<StructuredPointerSendOutcome>
@@ -66,14 +68,19 @@ export type StructuredMailboxPointerHost = {
   /** The session owner may narrow selected mail before it is sent, to mail one turn can carry;
    *  `ended` is mail it will never carry, retired so selection moves past it. */
   narrowBatch?: StructuredMailOwner['narrowBatch']
+  /** Its owner holds the chat's mail, or the chat's distro is stopped. */
   mailHeld?: StructuredMailOwner['mailHeld']
+  /** The owner's part alone: a person may still send a card that waits for a distro. */
+  ownerHoldsMail?: StructuredMailOwner['mailHeld']
+  /** Holds the chat's mail while its distro is stopped; `run` is called once it may go. */
+  checkDistro?: (sessionId: string, mailboxHandle: string, run: () => void) => Promise<void>
   /** The chat's agent is running, not still starting. */
   agentReady?: (sessionId: string) => boolean
   /** The operation id of the send its running agent was started for. */
   agentStartedFor?: (sessionId: string) => string | undefined
   /** Restored mail may go to this chat now: its agent runs, or recovery may start it. */
   takesRestoredMail?: (sessionId: string, mailboxHandle: string) => boolean
-  /** No agent runs in this chat and OrcaVIP removed its workspace: mail can never start it. */
+  /** No agent runs in this chat and Orca removed its workspace: mail can never start it. */
   chatGone?: (sessionId: string) => boolean
 }
 
@@ -101,7 +108,7 @@ export type StructuredMailReportItem = (
   message: MessageRow
 ) => Promise<BotItemReportFact | null>
 
-/** The owning bot of an OrcaVIP-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
+/** The owning bot of an Orca-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
 export type StructuredMailItemOwner = (message: MessageRow) => BotItemOwner | null
 
 export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationMessageWaiter> = {
@@ -121,18 +128,18 @@ export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationM
   /** Why no chat resolves a mailbox; read from the database unless a test supplies it. */
   unresolvedCustody?: (mailboxHandle: string) => 'elsewhere' | 'unverifiable'
   /** The CLI name the recipient runs, for the reply line and the oversized-message pointer. */
-  getCliCommand: () => OrchestrationCliCommand
+  getCliCommand: (sessionId: string) => OrchestrationCliCommand
   /** What a chat's mail offers in place of `[Reply:]`; a finished report's follow-up unless the runtime says. */
   replyFollowUp?: StructuredMailFollowUp
   /** The item a finished worker's report names, read at each delivery. */
   reportItem?: StructuredMailReportItem
-  /** The owning bot of OrcaVIP-authored item mail, read at each delivery. */
+  /** The owning bot of Orca-authored item mail, read at each delivery. */
   itemOwner?: StructuredMailItemOwner
   /** Where the reading chat says its work stands; the general rule unless the runtime says. */
   statusRule?: (sessionId: string) => string
   /** The chat's bound conversation and whether its answer to this mail lands there; null if unbound. */
   conversationPlace?: (sessionId: string, from: AgentMessageSource) => ChatMailPlace | null
-  /** What OrcaVIP calls a sender now, snapshotted onto the message; null when it has no name. */
+  /** What Orca calls a sender now, snapshotted onto the message; null when it has no name. */
   senderSnapshotReader?: () => SenderSnapshotResolver
   senderSnapshot: SenderSnapshotResolver
   /** Backoff schedule for retrying transient start/admission failures; defaults to exponential backoff. */

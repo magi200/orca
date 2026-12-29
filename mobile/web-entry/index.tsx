@@ -79,6 +79,7 @@ import { publishHapticsNotifier } from '../src/platform/haptics/haptics.web'
 import { startBlurringOnKeyboardClose } from '../src/platform/keyboard/keyboard-close-blur.web'
 import { publishShellKeyboardSource } from '../src/platform/keyboard/keyboard-occlusion.web'
 import { startKeepingArrowKeysInTextFields } from '../src/platform/keyboard/text-field-arrow-keys.web'
+import { startAnsweringStatusBarTaps } from '../src/platform/status-bar/status-bar-tap.web'
 // Select the page-client provider explicitly; the builder aliases extensionless screen imports to this same web module.
 import { RpcClientProvider } from '../src/transport/connection/client-context.web'
 import { OrcaQueryProvider } from '../src/query/orca-query-provider.web'
@@ -159,7 +160,7 @@ function renderShellTooOldPanel(container: HTMLElement): void {
     'justify-content:center;gap:8px;padding:24px;text-align:center'
   const title = document.createElement('div')
   title.style.cssText = 'font-weight:600'
-  title.textContent = translate('webShell.shellTooOld.title', 'Update OrcaVIP to open this workspace')
+  title.textContent = translate('webShell.shellTooOld.title', 'Update Orca to open this workspace')
   const body = document.createElement('div')
   body.style.cssText = 'color:#9a9a9a;font-size:14px'
   body.textContent = translate(
@@ -268,6 +269,7 @@ bootstrapShellPage({
     })
     startBlurringOnKeyboardClose()
     startKeepingArrowKeysInTextFields()
+    startAnsweringStatusBarTaps()
     // Without a host in init, leave every storage key unwritable for older shells.
     publishPageStorage(
       session.storage,

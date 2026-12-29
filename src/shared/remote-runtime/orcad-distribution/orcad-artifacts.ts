@@ -43,7 +43,7 @@ export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'
 /** The pinned Node executableSha256 enters the version hash here. Never ship .build-target in Node slots:
  * Bun-era selectors exit 78 without bun-runtime. */
 export const ORCAD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
-/** Beside the slot dirs and shared across OrcaVIP versions: `runtimes/node-<sha256>/bin/node`. */
+/** Beside the slot dirs and shared across Orca versions: `runtimes/node-<sha256>/bin/node`. */
 export const ORCAD_RUNTIMES_DIRNAME = 'runtimes'
 export const ORCAD_NODE_RUNTIME_DIR_PREFIX = 'node-'
 export const ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
@@ -244,7 +244,12 @@ export function orcadMobileWebAssetFilenames(manifestText: string): string[] {
   if (!Array.isArray(catalogs)) {
     throw new Error(`${ORCAD_MOBILE_WEB_MANIFEST} catalogs is not a list`)
   }
-  const filenames = [...assets, ...catalogs].flatMap((asset: unknown) => {
+  const app = manifest && typeof manifest === 'object' && 'app' in manifest ? manifest.app : null
+  const appAssets = app && typeof app === 'object' && 'assets' in app ? app.assets : []
+  if (!Array.isArray(appAssets)) {
+    throw new Error(`${ORCAD_MOBILE_WEB_MANIFEST} app assets is not a list`)
+  }
+  const filenames = [...assets, ...appAssets, ...catalogs].flatMap((asset: unknown) => {
     const entry = asset && typeof asset === 'object' ? asset : {}
     const path = 'path' in entry ? entry.path : undefined
     if (typeof path !== 'string' || !isOrcadMobileWebAssetPath(path)) {

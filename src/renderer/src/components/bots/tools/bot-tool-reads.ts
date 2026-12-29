@@ -41,7 +41,7 @@ type Check = {
 export type ToolList = { pending: Promise<BotTools>; ready?: BotTools }
 
 function fetchToolList(bot: BotRef): ToolList {
-  const pending = callBotRpc<BotTools>(bot, 'bots.tools.list', { botId: bot.id })
+  const pending = callBotRpc(bot, 'bots.tools.list', { botId: bot.id })
   const list: ToolList = { pending }
   void pending.then(
     (tools) => {
@@ -212,7 +212,7 @@ function stopUnfinishedChecks(read: BotToolReads): void {
   checksChanged()
 }
 
-/** The tools whose state only the scope's check tells; a sign-in OrcaVIP holds or a missing key is known. */
+/** The tools whose state only the scope's check tells; a sign-in Orca holds or a missing key is known. */
 export const toolsToCheck = (
   own: readonly ListedBotOwnTool[],
   scope: CheckScope
@@ -253,7 +253,7 @@ export function holdCheck(
     const order = ++checksStarted
     const started: Check = {
       own,
-      problems: callBotRpc<{ problems: Problems }>(
+      problems: callBotRpc(
         read.bot,
         'bots.tools.problems',
         { botId: read.bot.id, scope },

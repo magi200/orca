@@ -2,7 +2,6 @@
 // Use @electron/rebuild API to skip optional ssh2 cpu-features: missing buildcheck.gypi/unsupported Electron V8 APIs can block install; ssh2 falls back to JS.
 // electron-builder install-app-deps lacks ignoreModules (26.x); this script also serves beforeBuild.
 
-import { rebuild } from '@electron/rebuild'
 import {
   hasAdoptedSharedElectronDist,
   resolveSharedElectronDistEntry
@@ -79,8 +78,6 @@ const NATIVE_MODULES = ['cpu-features', ...nativeRuntimeModules(rebuildPlatform)
 const onlyModules = NATIVE_MODULES.filter((m) => !ignoreModules.includes(m))
 // Global pnpm store shares packages across worktrees; publish per-ABI build beside build/Release instead of mutating it.
 const sharedModules = new Set(onlyModules.filter((m) => isSharedNativePackage(m, projectDir)))
-// Loaded only when needed, so a normal install runs exactly the code it always did.
-const sharedNativeBuild = sharedModules.size > 0 ? await import('./shared-native-build.mjs') : null
 /** Whether this rebuild targets something other than the machine running it. */
 const isCrossHostRebuild = rebuildPlatform !== osPlatform() || rebuildArch !== process.arch
 const forceRebuild =
@@ -142,10 +139,10 @@ if (!ignoreModules.includes('cpu-features')) {
 }
 
 try {
-  // Keep stale-addon deletion inside lock-classifying try: running OrcaVIP can hold it and cause EPERM.
+  // Keep stale-addon deletion inside lock-classifying try: running Orca can hold it and cause EPERM.
   assertNodePtyConptySourceDeniesMsysBreakaway()
   for (const moduleName of modulesToRebuild.filter((m) => sharedModules.has(m))) {
-    buildSharedElectronModule(moduleName)
+    await buildSharedElectronModule(moduleName)
   }
   modulesToRebuild = modulesToRebuild.filter((m) => !sharedModules.has(m))
   if (
@@ -160,6 +157,7 @@ try {
   }
   disableMsbuildFileTrackingOnWindows()
   if (modulesToRebuild.length > 0) {
+    const { rebuild } = await import('@electron/rebuild')
     await rebuild({
       buildPath: projectDir,
       electronVersion,
@@ -180,7 +178,7 @@ try {
   if (isWindowsNativeLockError(err)) {
     console.error(
       '[rebuild] A Windows process appears to be using a native .node file. ' +
-        'Close running OrcaVIP/Electron/dev processes for this worktree, then rerun `pnpm install` ' +
+        'Close running Orca/Electron/dev processes for this worktree, then rerun `pnpm install` ' +
         'or `pnpm run rebuild:electron`.'
     )
     if (isPostinstall() && process.env.ORCA_STRICT_NATIVE_REBUILD !== '1') {
@@ -242,7 +240,8 @@ function assertNodePtyConptySourceDeniesMsysBreakaway() {
   })
 }
 
-function buildSharedElectronModule(moduleName) {
+async function buildSharedElectronModule(moduleName) {
+  const sharedNativeBuild = await import('./shared-native-build.mjs')
   const target = { platform: rebuildPlatform, arch: rebuildArch }
   // An N-API build serves Electron and Node alike, so either can vouch for it on this host.
   const { executable, failure } = resolveNativeProbeExecutable(
@@ -518,7 +517,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Require patched native spawn/job ownership: loadable upstream prebuilds may lack OrcaVIP’s changes.
+  // Require patched native spawn/job ownership: loadable upstream prebuilds may lack Orca’s changes.
   const artifactPaths = nodePtyBuildArtifactPaths(
     resolve(projectDir, 'node_modules', 'node-pty'),
     rebuildPlatform
@@ -624,7 +623,7 @@ function loadNativeModule(moduleName) {
       throw new Error(
         'node-pty resolved to ' +
           native.dir +
-          '; expected build/Release so OrcaVIP\\'s node-pty patch is active'
+          '; expected build/Release so Orca\\'s node-pty patch is active'
       )
     }
     return

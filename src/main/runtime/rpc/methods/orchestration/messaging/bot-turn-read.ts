@@ -39,7 +39,9 @@ export async function readBotTurn(
   actsFor: BotRequestAsker[]
   triggeredBy: AutomationTriggeredBy | null
 }> {
-  const target = runtime.getExternalConversationSeam()?.replyTarget(chatPaneKey(sessionId))
+  const target = runtime.parts.bots
+    .getExternalConversationSeam()
+    ?.replyTarget(chatPaneKey(sessionId))
   const conversation: BotRequestConversation | null = target
     ? {
         source: target.key.source,
@@ -53,7 +55,7 @@ export async function readBotTurn(
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before OrcaVIP recorded this, and ones a person opened: their first message
+    // Conversations from before Orca recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(
       db,
@@ -85,7 +87,7 @@ function botTurnPeople(
   runtime: OrcaRuntimeService,
   sessionId: string
 ): Required<Pick<BotActingTurnLookups, 'bot' | 'personName'>> {
-  const bot = botOfSession(runtime.bots, sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, sessionId)
   return {
     bot,
     personName: (accountId) => (bot && botShareAskerOf(bot, accountId).name) ?? null

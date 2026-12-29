@@ -50,7 +50,7 @@ const aliceShare: BotAccountShare = {
 const bot = makeTestBot({ chatSessionId: 'owner-home', shares: [aliceShare] })
 const personName = (accountId: string) => (accountId === ALICE_ID ? 'Alice' : null)
 
-// Chats of the agent: whom each acts for, as OrcaVIP recorded it.
+// Chats of the agent: whom each acts for, as Orca recorded it.
 const ACTS_FOR: Record<string, BotRequestAsker[]> = {
   'alice-chat': [alice],
   'owner-chat': OWNER
@@ -66,9 +66,13 @@ const db = {
 } as unknown as OrchestrationDb
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stamping reads the agent list and these records.
 const runtime = {
-  bots: { list: () => [bot] },
-  getOrchestrationDb: () => db,
-  getExistingOrchestrationDb: () => db,
+  parts: {
+    bots: { records: { list: () => [bot] } },
+    orchestration: {
+      getOrchestrationDb: () => db,
+      getExistingOrchestrationDb: () => db
+    }
+  },
   listAutomationRuns: () => [],
   showAutomation: () => {
     throw new Error('gone')

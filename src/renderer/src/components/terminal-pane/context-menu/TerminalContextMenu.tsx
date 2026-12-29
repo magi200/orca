@@ -133,6 +133,12 @@ export default function TerminalContextMenu(props: TerminalContextMenuProps): Re
           // xterm reclaiming focus after contextmenu is not an outside dismissal.
           e.preventDefault()
         }}
+        onEscapeKeyDown={(e) => {
+          // xterm still has the focus, so the Escape that closes the menu would also reach the program.
+          if (open && Date.now() - menuOpenedAtRef.current >= 100) {
+            e.stopPropagation()
+          }
+        }}
         onPointerDownOutside={(e) => {
           if (
             shouldIgnoreTerminalMenuPointerDownOutside({
@@ -328,19 +334,19 @@ function TerminalContextMenuItems({
             copy={{
               label: t(
                 'components.terminalPane.TerminalContextMenu.copyOrcaSessionId',
-                'Copy OrcaVIP Session ID'
+                'Copy Orca Session ID'
               ),
               tooltip: t(
                 'components.terminalPane.TerminalContextMenu.orcaSessionIdTooltip',
-                "OrcaVIP's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through OrcaVIP."
+                "Orca's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
               ),
               copied: t(
                 'components.terminalPane.TerminalContextMenu.orcaSessionIdCopied',
-                'OrcaVIP session ID copied'
+                'Orca session ID copied'
               ),
               failed: t(
                 'components.terminalPane.TerminalContextMenu.orcaSessionIdCopyFailed',
-                'Unable to copy OrcaVIP session ID'
+                'Unable to copy Orca session ID'
               )
             }}
           />

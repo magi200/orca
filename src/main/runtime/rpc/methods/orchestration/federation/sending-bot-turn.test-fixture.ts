@@ -1,4 +1,4 @@
-// A bot chat whose running turn a person opened, as the structured host serves it to OrcaVIP's readers.
+// A bot chat whose running turn a person opened, as the structured host serves it to Orca's readers.
 import { vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentSessionConversationView } from '../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
@@ -22,7 +22,7 @@ export function botChat(name: string, sessionId: string) {
   return { bot, record }
 }
 
-/** A teammate's Slack message, as the cloud stamps it, and whom OrcaVIP records it for. */
+/** A teammate's Slack message, as the cloud stamps it, and whom Orca records it for. */
 export const DANA_OPENER = {
   kind: 'message',
   role: 'user',
@@ -108,8 +108,8 @@ export function receiveBotHomeMail(
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture implements the native host calls Home admission and journal notes use.
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
-  vi.spyOn(runtime.bots, 'list').mockReturnValue([home.bot])
-  vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
+  vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue([home.bot])
+  vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
   vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
   vi.spyOn(runtime.parts.chats, 'publishStructuredAgentSessionTab').mockResolvedValue()
   vi.spyOn(runtime.parts.mail, 'notifyMessageArrived').mockImplementation(() => {})

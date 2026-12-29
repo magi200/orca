@@ -3,6 +3,7 @@ export type SpeechModelType =
   | 'transducer'
   | 'paraformer'
   | 'whisper'
+  | 'qwen3-asr'
   | 'senseVoice'
   | 'nemo-ctc'
   | 'openai'
@@ -42,11 +43,12 @@ export type SpeechModelManifest = {
   sizeBytes?: number
   downloadFiles?: SpeechModelDownloadFile[]
   files?: string[]
-  /** The sherpa-onnx files an earlier OrcaVIP downloaded for this model; they no longer run. */
+  /** The sherpa-onnx files an earlier Orca downloaded for this model; they no longer run. */
   legacyDownloadFiles?: SpeechModelDownloadFile[]
   sampleRate: number
   streaming: boolean
   recommended?: boolean
+  hiddenByDefault?: boolean
   /** Languages one-click setup offers this model for, ahead of the recommended default. */
   suggestedFor?: readonly string[]
   /** Retired: never offered for selection, and a saved selection moves to this model on load. */

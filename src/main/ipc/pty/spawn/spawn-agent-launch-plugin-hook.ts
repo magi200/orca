@@ -9,6 +9,7 @@ import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
+import type { ChatHostRuntime } from '../../../runtime/session-tabs/chat/structured-chat-host-contract'
 import { getWslContextFromWorktreeId } from '../../../providers/local-pty/local-pty-launch-context'
 
 type AgentSpawnArgs = {
@@ -28,11 +29,11 @@ type AgentSpawnArgs = {
 /**
  * `agent.launch.before` at the one place every agent terminal starts (window, runtime, CLI,
  * automation, orchestration), before the spawn goes to its host, so SSH, WSL and daemon terminals
- * are decided on this OrcaVIP. Restores and resumes are not launches. Throws PluginHookDeniedError.
+ * are decided on this Orca. Restores and resumes are not launches. Throws PluginHookDeniedError.
  */
 export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
   args: Args,
-  runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined
+  runtime: ChatHostRuntime | undefined
 ): Promise<Args> {
   const { launchAgent, command } = args
   if (
@@ -82,7 +83,7 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
           }
     await assertLegacyAiVaultResumeCommandAllowed(
       decided.command,
-      () => runtime?.ensureStructuredAgentSessionHost() ?? Promise.resolve(),
+      () => runtime?.parts.chatHost.ensureStructuredAgentSessionHost() ?? Promise.resolve(),
       scope
     )
   }

@@ -1,4 +1,5 @@
 import { realpathSync } from 'node:fs'
+import { splitByteOrderMark } from '#shared/text/byte-order-mark'
 import {
   observeResolvedFilePath,
   observeResolvedFilePathError
@@ -50,7 +51,7 @@ export function codexDaemonSocketPathExceedsLimit(
 
 const unguardableHomesWarned = new Set<string>()
 
-/** Applies (or removes) OrcaVIP's daemon override so it tracks the home's current path. */
+/** Applies (or removes) Orca's daemon override so it tracks the home's current path. */
 export function applyCodexDaemonOverride(
   config: string,
   homePath: string,
@@ -72,16 +73,10 @@ export function applyCodexDaemonOverride(
     // Inline/array features tables block upsert; warn once so an ineffective guard is visible.
     unguardableHomesWarned.add(homePath)
     console.warn(
-      `[codex-config] Could not turn off Codex daemon auto-start in ${homePath}: its config defines features in a form OrcaVIP cannot extend. Codex may fail with "path must be shorter than SUN_LEN"; add daemon_auto_start = false to features in ~/.codex/config.toml.`
+      `[codex-config] Could not turn off Codex daemon auto-start in ${homePath}: its config defines features in a form Orca cannot extend. Codex may fail with "path must be shorter than SUN_LEN"; add daemon_auto_start = false to features in ~/.codex/config.toml.`
     )
   }
   return guarded
-}
-
-export function isOnlyCodexDaemonOverride(config: string): boolean {
-  return (
-    config.includes(CODEX_DAEMON_OVERRIDE_MARKER) && stripCodexDaemonOverride(config).trim() === ''
-  )
 }
 
 /** Remove marked lines and emptied features tables so the override never reaches the real ~/.codex. */
@@ -89,8 +84,9 @@ export function stripCodexDaemonOverride(config: string): string {
   if (!config.includes(CODEX_DAEMON_OVERRIDE_MARKER)) {
     return config
   }
-  const usesCrlf = config.includes('\r\n')
-  const lines = config.split('\n')
+  const { bom, text } = splitByteOrderMark(config)
+  const usesCrlf = text.includes('\r\n')
+  const lines = text.split('\n')
   const kept: string[] = []
   let featuresHeaderIndex = -1
   let removedFromFeatures = false
@@ -131,5 +127,5 @@ export function stripCodexDaemonOverride(config: string): string {
   while (kept.at(-1)?.trim() === '') {
     kept.pop()
   }
-  return kept.length === 0 ? '' : joinPreservingTrailingNewline(kept, usesCrlf)
+  return kept.length === 0 ? '' : `${bom}${joinPreservingTrailingNewline(kept, usesCrlf)}`
 }

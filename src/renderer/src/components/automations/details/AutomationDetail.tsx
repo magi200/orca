@@ -35,6 +35,8 @@ import type { AutomationHostRecoveryAction } from '../hosts/automation-host-stat
 
 type AutomationDetailProps = {
   automation: Automation | null
+  /** The paused bot stopping it. */
+  pausedBot?: string
   runs: AutomationRun[]
   projectName: string
   workspaceName: string
@@ -52,7 +54,7 @@ type AutomationDetailProps = {
   onOpenRun: (run: AutomationRun) => void
   back: AutomationPageBack
   onShowAllRuns: () => void
-  /** Moves a row its host's OrcaVIP server now serves onto that server. */
+  /** Moves a row its host's Orca server now serves onto that server. */
   onMigrate?: (automation: Automation) => void
   isMigrating?: boolean
 }
@@ -125,6 +127,7 @@ function DetailNotice({ children }: { children: React.ReactNode }): React.JSX.El
 
 export function AutomationDetail({
   automation,
+  pausedBot,
   runs,
   projectName,
   workspaceName,
@@ -180,7 +183,8 @@ export function AutomationDetail({
   const latestRunSkipReason = latestRun ? automationRunSkipReason(latestRun, agentLabel) : null
 
   const whenLabel = automationCadenceLabel(automation, t, intlLocale)
-  const statusLabel = !automation.enabled
+  const on = automation.enabled && !pausedBot
+  const statusLabel = !on
     ? t('auto.components.automations.enablement.paused', 'Paused')
     : needsMigration
       ? t('auto.components.automations.AutomationDetail.needsMigration', 'Needs migration')
@@ -318,8 +322,8 @@ export function AutomationDetail({
           <AutomationsPageTitle back={back} title={automation.name}>
             {automation.name}
           </AutomationsPageTitle>
-          <Badge variant={automation.enabled ? 'secondary' : 'outline'} className="shrink-0">
-            {automation.enabled && !needsMigration ? (
+          <Badge variant={on ? 'secondary' : 'outline'} className="shrink-0">
+            {on && !needsMigration ? (
               <span className="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
             ) : null}
             {statusLabel}
@@ -359,7 +363,7 @@ export function AutomationDetail({
         <DetailNotice>
           {t(
             'auto.components.automations.AutomationDetail.dbef8dc110',
-            'This SSH automation runs only while OrcaVIP can reach the SSH host. If reconnect needs interactive credentials or the host is unavailable, the run is recorded as skipped.'
+            'This SSH automation runs only while Orca can reach the SSH host. If reconnect needs interactive credentials or the host is unavailable, the run is recorded as skipped.'
           )}
         </DetailNotice>
       ) : null}
@@ -395,6 +399,7 @@ export function AutomationDetail({
         runsUnavailable={Boolean(runsNotice)}
         latestRun={latestRun}
         now={now}
+        pausedBot={pausedBot}
         onOpenRun={onOpenRun}
       />
 

@@ -13,6 +13,13 @@ import type { DaemonEndpointIdentity } from '../../protocol/daemon-hello-protoco
 import type { MacDaemonBundle } from './macos-daemon-bundle'
 import type { MacRecoveryApproval } from './macos-retired-daemon-recovery'
 
+/** Filled in during a launch, for telemetry. */
+export type MacDaemonStartTrace = {
+  runtime: 'node' | 'bun' | 'node_after_bun'
+  /** Whether Node's checked copy was there before the launch; absent when only Bun ran. */
+  nodeCopy?: 'ready' | 'made' | 'unfinished'
+}
+
 export type MacDaemonLaunchOptions = Omit<
   DaemonChildSpawnOptions,
   'forkEntryPath' | 'relocatedExecPath'
@@ -23,6 +30,7 @@ export type MacDaemonLaunchOptions = Omit<
   stagedMacHandover?: boolean
   entryFileName?: 'daemon-entry.js' | 'daemon-relay-entry.js'
   onLiveOwnerObserved?: (owner: DaemonEndpointIdentity) => void
+  trace?: MacDaemonStartTrace
 }
 
 export function buildMacDaemonLaunchJob(
@@ -32,7 +40,7 @@ export function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    ORCAVIP_USER_DATA_PATH: options.userDataPath,
+    ORCA_USER_DATA_PATH: options.userDataPath,
     ORCA_PROVIDER_HOST: '1'
   }
   // Neither runtime uses Electron’s Node-mode switch or inherited IPC descriptors.
@@ -61,7 +69,7 @@ export function buildMacDaemonLaunchJob(
     RunAtLoad: true,
     KeepAlive: false,
     AbandonProcessGroup: true,
-    // Associate plist-launched jobs with OrcaVIP for Local Network access.
+    // Associate plist-launched jobs with Orca for Local Network access.
     AssociatedBundleIdentifiers: [LOCAL_BUILD_COMPATIBILITY_CONTRACT.appId],
     ProcessType: 'Interactive',
     // launchd disables cloud-file downloads for jobs unless asked; shells need them like Terminal.app.

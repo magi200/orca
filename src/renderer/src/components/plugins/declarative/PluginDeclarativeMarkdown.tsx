@@ -52,7 +52,7 @@ const PLUGIN_MARKDOWN: CommentMarkdownExtension = {
   components
 }
 
-/** GitHub-flavoured Markdown through OrcaVIP's sanitized renderer, with plugin-safe links and images. */
+/** GitHub-flavoured Markdown through Orca's sanitized renderer, with plugin-safe links and images. */
 export function PluginDeclarativeMarkdown({ content }: { content: string }): React.JSX.Element {
   const gestureId = pluginDeclarativeGestureId.markdown(content)
   const trackRef = useGestureTrackRef(gestureId)
@@ -64,7 +64,7 @@ export function PluginDeclarativeMarkdown({ content }: { content: string }): Rea
           variant="document"
           extension={PLUGIN_MARKDOWN}
           renderMermaid={false}
-          unknownHtmlAsText
+          htmlAsText="unknown"
         />
       </div>
     </MarkdownGestureContext.Provider>

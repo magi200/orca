@@ -1,10 +1,10 @@
-import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { readMetadata } from '../profile/metadata'
 import { sendRequest } from '../connection/transport'
 
 const DESKTOP_STATUS_TIMEOUT_MS = 10_000
 
-/** The OrcaVIP running on this computer, if it advertises the capability; null when none does. */
+/** The Orca running on this computer, if it advertises the capability; null when none does. */
 export async function desktopWithCapability(
   userDataPath: string,
   capability: string,
@@ -12,7 +12,7 @@ export async function desktopWithCapability(
 ): Promise<ReturnType<typeof readMetadata> | null> {
   try {
     const metadata = readMetadata(userDataPath)
-    const status = await sendRequest<RuntimeStatus>(
+    const status = await sendRequest<RpcResultByMethod['status.get']>(
       metadata,
       'status.get',
       undefined,

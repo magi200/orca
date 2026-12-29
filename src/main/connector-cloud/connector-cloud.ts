@@ -1,4 +1,4 @@
-// This host's link to the OrcaVIP Cloud connector, as whichever OrcaVIP account it is signed in to.
+// This host's link to the Orca Cloud connector, as whichever Orca account it is signed in to.
 import { connectorOutboundBody } from './connector-item-links'
 import { previewTriggerOmissions } from './connector-trigger-preview'
 import { connectorAccountName } from './connector-token-mint'
@@ -60,8 +60,18 @@ export class ConnectorCloud {
     })
   }
 
-  /** The signed-in OrcaVIP account the connector acts as, or null. */
+  private readonly accountListeners = new Set<(account: string | null) => void>()
+
+  /** Hears each sign-out as it starts (null) and each account signed in after another, at once. */
+  onAccountSwitched(listener: (account: string | null) => void): void {
+    this.accountListeners.add(listener)
+  }
+
+  /** The signed-in Orca account the connector acts as, or null. */
   readonly signedInAccount = (): string | null => this.activeAccount()
+
+  /** Whether a sign-out runs: its account is left already, though the profile names it to the end. */
+  readonly isSigningOut = (): boolean => this.signingOut
 
   // The account the last sign-in hook saw (null signing out or fenced for quit), from memory: no profile read.
   readonly knownAccount = (): string | null => (this.options.isFenced() ? null : this.lastAccount)
@@ -75,6 +85,7 @@ export class ConnectorCloud {
       if (account) {
         this.reach.accountSwitched()
       }
+      this.accountListeners.forEach((listener) => listener(account))
     }
   }
 
@@ -84,7 +95,7 @@ export class ConnectorCloud {
   /** The poll answered (after its own outage or not), or a sign-in: a bot picture owed may go again. */
   readonly onBack: ConnectorReach['onBack'] = (listener) => this.reach.onBack(listener)
 
-  /** From now on, hold the poll whenever an OrcaVIP account is signed in and the machine wants the connection. */
+  /** From now on, hold the poll whenever an Orca account is signed in and the machine wants the connection. */
   connect(): void {
     if (this.connected) {
       return
@@ -117,6 +128,12 @@ export class ConnectorCloud {
     }
   }
 
+  /** Which of these shares the cloud holds, waiting a short time for it to take them; signed out, none. */
+  async sharesHeld(shareIds: readonly string[]): Promise<string[]> {
+    this.reconcile()
+    return (await this.client?.sharesHeld(shareIds)) ?? []
+  }
+
   /** The desktop signed in, switched accounts or refreshed its sign-in. */
   accountChanged(): void {
     // A new sign-in may lift a stop the cloud made; a fresh client asks again.
@@ -128,7 +145,7 @@ export class ConnectorCloud {
     this.options.onStatusChanged?.()
   }
 
-  /** Whether the cloud stopped the connection until this computer signs in to OrcaVIP again. */
+  /** Whether the cloud stopped the connection until this computer signs in to Orca again. */
   needsSignIn(): boolean {
     return connectorStopNeedsSignIn(this.clientStop)
   }
@@ -141,7 +158,7 @@ export class ConnectorCloud {
   }
 
   /**
-   * Signed out (or refused until it signs in again), a running poll that can't reach OrcaVIP Cloud, one
+   * Signed out (or refused until it signs in again), a running poll that can't reach Orca Cloud, one
    * the cloud refuses with a reason for the owner, or fine.
    */
   status(): ConnectorCloudStatus {
@@ -187,7 +204,7 @@ export class ConnectorCloud {
     this.options.onStatusChanged?.()
   }
 
-  /** Where OrcaVIP Cloud's connector routes are, for a device that calls them with its own credential. */
+  /** Where Orca Cloud's connector routes are, for a device that calls them with its own credential. */
   readonly origin = (): string => this.options.origin
 
   /** An authorized call as the signed-in account, polling or not; refused while signing out or quitting. */
@@ -335,7 +352,7 @@ export class ConnectorCloud {
   /** Whether this host currently holds an active connector hello. */
   readonly hasActiveHello = (): boolean => this.client?.hasActiveHello() === true
 
-  /** The signed-in OrcaVIP account's name, as a mirrored Slack post names its author. */
+  /** The signed-in Orca account's name, as a mirrored Slack post names its author. */
   readonly orcaAccountName = (): string => connectorAccountName(this.options.userDataPath)
 
   /** Whether a rule's run can answer in its event's thread; an older cloud would bind none and drop the post. */
@@ -371,14 +388,14 @@ export class ConnectorCloud {
   /** Delivery ids of replies refused as invalid under the current hello. */
   readonly setAsideReplyIds = (): readonly string[] => this.events?.setAsideReplyIds() ?? []
 
-  /** Null while no client runs: signed out, no bot the cloud can reach, or OrcaVIP quitting. */
+  /** Null while no client runs: signed out, no bot the cloud can reach, or Orca quitting. */
   reply(
     ...args: Parameters<ConnectorPollClient['reply']>
   ): ReturnType<ConnectorPollClient['reply']> | null {
     return this.client?.reply(...args) ?? null
   }
 
-  /** Null while no client runs: signed out, no bot the cloud can reach, or OrcaVIP quitting. */
+  /** Null while no client runs: signed out, no bot the cloud can reach, or Orca quitting. */
   postAsBot(
     ...args: Parameters<ConnectorPollClient['postAsBot']>
   ): ReturnType<ConnectorPollClient['postAsBot']> | null {

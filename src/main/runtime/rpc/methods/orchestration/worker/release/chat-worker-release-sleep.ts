@@ -59,7 +59,7 @@ export function workspaceMadeForWorker(
 export type ChatWorkerReleaseSleep = 'slept' | 'refused' | 'unproven' | 'not_applicable'
 
 /** Whether the workspace provably holds nothing but this worker's chat: Sleep stops and hides
- *  everything in it, so anything OrcaVIP cannot see for certain counts as something else. */
+ *  everything in it, so anything Orca cannot see for certain counts as something else. */
 async function workspaceHoldsOnlyWorkerChat(
   { tabs, workspaces }: WorkerTerminalReleaseRuntime['parts'],
   worktreeId: string,
@@ -116,7 +116,7 @@ export async function sleepChatWorkerForRelease(args: {
   const worktreeId = resource.worktree_id ?? structured.worktreeId
   if (
     !worktreeId ||
-    !startedForBot(db, dispatchId, (id) => botOfSession(runtime.bots, id) !== null) ||
+    !startedForBot(db, dispatchId, (id) => botOfSession(runtime.parts.bots.records, id) !== null) ||
     !workspaceMadeForWorker(db, dispatchId, worktreeId)
   ) {
     return 'not_applicable'

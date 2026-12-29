@@ -64,7 +64,7 @@ export function createWebWorkspaceSpaceApi(): PreloadApi['workspaceSpace'] {
       throw new Error(
         translate(
           'components.workspace.cleanup.scan.pairedServerDisconnected',
-          'The paired OrcaVIP server is disconnected.'
+          'The paired Orca server is disconnected.'
         )
       )
     }
@@ -146,7 +146,7 @@ export function createWebWorkspaceSpaceApi(): PreloadApi['workspaceSpace'] {
                 if (!fallingBackToUnary && isUnsupportedStreamError(response.error)) {
                   fallingBackToUnary = true
                   closeStream()
-                  void callEnvironmentEnvelope<WorkspaceSpaceAnalyzeResult>(
+                  void callEnvironmentEnvelope(
                     environment.id,
                     ANALYZE_UNARY_METHOD,
                     { scanId },

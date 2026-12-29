@@ -19,7 +19,7 @@ export const WINDOW_ID_CURRENT = -2
 export type BrowserExtensionWindowEntry = {
   window: BrowserWindow
   type: 'normal' | 'popup'
-  /** OrcaVIP's own window: every browser tab lives here and extensions may not close it. */
+  /** Orca's own window: every browser tab lives here and extensions may not close it. */
   isMain: boolean
 }
 
@@ -41,7 +41,7 @@ function isOrcaWindowFocused(): boolean {
   )
 }
 
-// Why one closed listener per window: OrcaVIP's core already puts ~9 on the main window, so extras trip Node's leak warning.
+// Why one closed listener per window: Orca's core already puts ~9 on the main window, so extras trip Node's leak warning.
 function watchWindowEvents(
   window: BrowserWindow,
   /** A popout's events reach only its profile; the main window's reach every profile. */
@@ -86,7 +86,7 @@ function watchWindowEvents(
 }
 
 /**
- * Called when OrcaVIP creates its main window; tabs.* and windows.* answer relative to it. Tracked
+ * Called when Orca creates its main window; tabs.* and windows.* answer relative to it. Tracked
  * on late enable too, since switching extensions on does not recreate the window.
  */
 export function trackBrowserExtensionMainWindow(window: BrowserWindow): void {
@@ -115,7 +115,7 @@ function findWindow(windowId: number): BrowserExtensionWindowEntry | null {
     : null
 }
 
-/** A window an extension in `sess` may see: OrcaVIP's main window, or one of its own profile's popouts. */
+/** A window an extension in `sess` may see: Orca's main window, or one of its own profile's popouts. */
 export function getBrowserExtensionWindow(
   windowId: number,
   sess: Electron.Session
@@ -124,11 +124,19 @@ export function getBrowserExtensionWindow(
   return popout && popout.session !== sess ? null : findWindow(windowId)
 }
 
-export function listBrowserExtensionWindows(sess: Electron.Session): BrowserExtensionWindowEntry[] {
+export function listBrowserExtensionWindows(
+  sess: Electron.Session,
+  windowTypes?: readonly string[]
+): BrowserExtensionWindowEntry[] {
+  // Chromium treats an empty windowTypes list as no filter.
+  const allowed = {
+    normal: !windowTypes?.length || windowTypes.includes('normal'),
+    popup: !windowTypes?.length || windowTypes.includes('popup')
+  }
   const ids = [getBrowserExtensionMainWindow()?.id, ...popoutsByWindowId.keys()]
   return ids.flatMap((id) => {
     const entry = id === undefined ? null : getBrowserExtensionWindow(id, sess)
-    return entry ? [entry] : []
+    return entry && allowed[entry.type] ? [entry] : []
   })
 }
 
@@ -159,10 +167,13 @@ export function listPopoutWindowsInSession(sess: Electron.Session): BrowserWindo
 }
 
 /** The most recently focused window `sess` may see; another profile's popouts never count. */
-export function getLastFocusedBrowserExtensionWindowId(sess: Electron.Session): number | null {
+export function getLastFocusedBrowserExtensionWindowId(
+  sess: Electron.Session,
+  windowTypes?: readonly string[]
+): number | null {
   let lastFocused: BrowserWindow | null = null
   let lastOrder = -1
-  for (const { window } of listBrowserExtensionWindows(sess)) {
+  for (const { window } of listBrowserExtensionWindows(sess, windowTypes)) {
     const order = focusOrderByWindowId.get(window.id) ?? 0
     if (order > lastOrder) {
       lastFocused = window
@@ -200,10 +211,10 @@ export function describeBrowserExtensionWindow(
   }
 }
 
-/** `whenAppActive`: an agent's window, shown without focus once the user is in OrcaVIP. */
+/** `whenAppActive`: an agent's window, shown without focus once the user is in Orca. */
 export type BrowserExtensionWindowPresentation = 'focused' | 'unfocused' | 'whenAppActive'
 
-/** Focus or reveal per OrcaVIP's launch policy; automated (background) runs never take the foreground. */
+/** Focus or reveal per Orca's launch policy; automated (background) runs never take the foreground. */
 export function presentBrowserExtensionWindow(
   window: BrowserWindow,
   presentation: BrowserExtensionWindowPresentation
@@ -248,7 +259,7 @@ export function createBrowserExtensionPopout(
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
-      // Why: framed extension pages need OrcaVIP's preload (safety: main-window-webview-security.ts).
+      // Why: framed extension pages need Orca's preload (safety: main-window-webview-security.ts).
       nodeIntegrationInSubFrames: true,
       webSecurity: true
     }
@@ -277,7 +288,7 @@ export function createBrowserExtensionPopout(
   markNativeBrowserPopupWindow(window)
   recordBrowserSessionInput(window.webContents)
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  // Why: the popout gets no OrcaVIP guest policies, so it may only move within its extension or to web URLs.
+  // Why: the popout gets no Orca guest policies, so it may only move within its extension or to web URLs.
   window.webContents.on('will-navigate', (event, url) => {
     const isWeb = /^https?:/i.test(url) && normalizeBrowserNavigationUrl(url) !== null
     if (!isWeb && !isSameExtensionNavigation(window.webContents.getURL(), url)) {

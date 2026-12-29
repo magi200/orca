@@ -231,15 +231,11 @@ export function NativeChatNoticeRow({
   }
   if (look.kind === 'auto-review-denied') {
     return (
-      <NativeChatAutoReviewDenialRow
-        denial={look.denial}
-        agent={agentName ?? look.agent}
-        itemId={messageId}
-      />
+      <NativeChatAutoReviewDenialRow denial={look.denial} agent={look.agent} itemId={messageId} />
     )
   }
   if (look.kind === 'settled-permission' || look.kind === 'codex-notice') {
-    const agent = agentName ?? look.agent
+    const { agent } = look
     const summary =
       look.kind === 'codex-notice'
         ? look.label === 'configuration'
@@ -290,7 +286,7 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
-  // Name OrcaVIP and its host as the stop cause; without host context, preserve the original words.
+  // Name Orca and its host as the stop cause; without host context, preserve the original words.
   const { orcaStop } = block
   const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
   // A paired server with no name to show is still a remote server; its id is not a name.

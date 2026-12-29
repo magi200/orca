@@ -17,23 +17,13 @@ export function filterHostCapabilityBlocks(markdown: string, enabled: ReadonlySe
   )
 }
 
-type SharingSettings = {
-  artifactSharingEnabled?: boolean
-  artifactSharingBlockedByTeam?: boolean
-  agentSkillSharingEnabled?: boolean
-}
-
 /** Mirrors the publish commands' targets; any unreadable state hides the blocks (fail closed). */
 export async function readEnabledHostCapabilities(
   ctx: HandlerContext
 ): Promise<ReadonlySet<GuideHostCapability>> {
   const enabled = new Set<GuideHostCapability>()
   try {
-    const response = await ctx.client.call<{ settings?: SharingSettings }>(
-      'settings.get',
-      undefined,
-      { timeoutMs: 2_000 }
-    )
+    const response = await ctx.client.call('settings.get', undefined, { timeoutMs: 2_000 })
     const settings = response.result?.settings
     if (
       settings?.artifactSharingEnabled === true &&
@@ -50,7 +40,7 @@ export async function readEnabledHostCapabilities(
       enabled.add('skill-publishing')
     }
   } catch {
-    // OrcaVIP not running, sandboxed, or an older host; the publish commands still enforce the real gate.
+    // Orca not running, sandboxed, or an older host; the publish commands still enforce the real gate.
   }
   return enabled
 }

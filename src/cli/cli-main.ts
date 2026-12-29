@@ -1,4 +1,4 @@
-// General OrcaVIP CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
+// General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
   findCommandSpec,
@@ -21,10 +21,13 @@ import {
   environmentFlag,
   followUpServerFlag
 } from './hosts/remote-server-selection'
+// Loaded up front: an app update can replace these files before a waiting command fails.
 import { cliErrorCode, reportCliError } from './output/cli-error'
 import { RuntimeClientError } from './runtime/connection/types'
 import { cliErrorExitCode } from './output/cli-exit-code'
 import { printHelp } from './discovery/help'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { RpcSendParamsExcept } from '#shared/rpc-contract/rpc-send-params'
 import type { RuntimeClient } from './runtime/client'
 import { COMMAND_SPECS } from './specs'
 import { resolveOrchestrationCliExecutable } from './orchestration/recovery/orchestration-recovery-command'
@@ -54,7 +57,7 @@ async function loadRuntimeClientClass(): Promise<typeof RuntimeClient> {
   return (await import('./runtime/client.js')).RuntimeClient
 }
 
-/** This host's own OrcaVIP, whichever server the command names. */
+/** This host's own Orca, whichever server the command names. */
 async function loadLocalRuntimeClient(): Promise<RuntimeClient> {
   return new (await loadRuntimeClientClass())(undefined, undefined, null, null)
 }
@@ -68,7 +71,7 @@ export async function runCliMain(
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readOrcaCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the OrcaVIP version for this build.\n')
+      process.stderr.write('Could not determine the Orca version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -149,7 +152,7 @@ export async function runCliMain(
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
     await refuseLocalManagementSelector(parsed.commandPath, parsed.flags)
     const RuntimeClientClass = await loadRuntimeClientClass()
-    // `--on` runs on the caller's own OrcaVIP, which reaches that server; an inherited selection never reroutes it.
+    // `--on` runs on the caller's own Orca, which reaches that server; an inherited selection never reroutes it.
     if (
       onCallersOrca &&
       (parsed.flags.has('pairing-code') ||
@@ -158,7 +161,7 @@ export async function runCliMain(
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on already names the server; drop --environment. Your own OrcaVIP reaches it.'
+        '--on already names the server; drop --environment. Your own Orca reaches it.'
       )
     }
     const ignoreRemoteSelection = onCallersOrca || localOnly
@@ -188,7 +191,7 @@ export async function runCliMain(
           listSshTargets: listSshTargetsForSuggestion,
           verifySshTargets: async () => {
             const client = await loadLocalRuntimeClient()
-            return (await fetchSshTargetSummaries<{ id: string; label: string }>(client)).targets
+            return (await fetchSshTargetSummaries(client)).targets
           },
           pairingCode: typeof pairingCode === 'string' ? pairingCode : null,
           environmentSelector:
@@ -292,7 +295,7 @@ function runsOnCallersOrca(
 
 async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
   try {
-    // Forward Claude Code arguments verbatim so new flags work without OrcaVIP changes.
+    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
     const client = await loadLocalRuntimeClient()
     await dispatch(['claude-teams'], {
       flags: new Map(),
@@ -313,9 +316,7 @@ const AGENT_TEAMS_TMUX_SHIM_TIMEOUT_MS = 30_000
 async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
   try {
     const client = new (await loadRuntimeClientClass())(undefined, AGENT_TEAMS_TMUX_SHIM_TIMEOUT_MS)
-    const response = await client.call<{
-      tmux: { stdout: string; stderr: string; exitCode: number }
-    }>(
+    const response = await client.call<RpcResultByMethod['agentTeams.tmuxCompat']>(
       'agentTeams.tmuxCompat',
       {
         teamId: process.env.ORCA_AGENT_TEAMS_TEAM_ID,
@@ -323,7 +324,7 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
         envPane: process.env.TMUX_PANE,
         cwd: process.cwd(),
         argv
-      },
+      } satisfies RpcSendParamsExcept<'agentTeams.tmuxCompat', 'teamId' | 'token' | 'envPane'>,
       { timeoutMs: AGENT_TEAMS_TMUX_SHIM_TIMEOUT_MS }
     )
     process.stdout.write(response.result.tmux.stdout)

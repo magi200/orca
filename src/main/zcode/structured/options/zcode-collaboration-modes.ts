@@ -7,7 +7,7 @@ import {
 } from '../../app-server/zcode-json-record'
 
 // ZCode native modes: build (ask), edit (accept-edits), yolo (full-access), plan (interactionMode).
-// ZCode reserves "auto" and denies every tool call under it (`mode.auto.unimplemented`), so OrcaVIP
+// ZCode reserves "auto" and denies every tool call under it (`mode.auto.unimplemented`), so Orca
 // never writes "auto" and always maps an incoming "auto" to ask/build.
 const PERMISSION_BY_ZCODE_MODE: Record<string, string> = {
   build: 'ask',
@@ -71,7 +71,6 @@ export class ZcodeCollaborationModes {
   private planEnabled = false
   private legacyPlanMode = false
   private pendingPlanSync = false
-  private v4Unsupported = false
   private modeWriteUncertain = false
 
   adopt(mode: unknown, planEnabled?: unknown): void {
@@ -140,16 +139,13 @@ export class ZcodeCollaborationModes {
   }
 
   get needsPlanSync(): boolean {
-    return !this.v4Unsupported && (this.pendingPlanSync || this.planEnabled)
+    return !this.legacyPlanMode && (this.pendingPlanSync || this.planEnabled)
   }
 
-  clearPlanSync(): void {
-    this.pendingPlanSync = false
-  }
-
-  markV4Unsupported(): void {
-    this.v4Unsupported = true
-    this.pendingPlanSync = false
+  clearPlanSync(sentPlan: boolean): void {
+    if (sentPlan === this.planEnabled) {
+      this.pendingPlanSync = false
+    }
   }
 
   get permissionMode(): string | undefined {
@@ -258,11 +254,7 @@ export class ZcodeCollaborationModes {
     if (nextPlan) {
       // ZCode 4.2+ session/setMode preserves the prior planEnabled until v4/command sendText runs;
       // preserve legacyPlanMode when older ZCode reports mode: 'plan' without a planEnabled boolean.
-      if (reported.mode === 'plan' && typeof reported.planEnabled !== 'boolean') {
-        this.legacyPlanMode = true
-      } else if (typeof reported.planEnabled === 'boolean') {
-        this.legacyPlanMode = false
-      }
+      this.legacyPlanMode = reported.mode === 'plan' && reported.planEnabled === undefined
       this.planEnabled = true
       this.pendingPlanSync = true
       return { interactionMode: value }

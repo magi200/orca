@@ -161,7 +161,7 @@ function TerminalLimitField({ scope }: { scope: SettingsHostScope }): React.JSX.
         : status?.source === 'environment'
           ? t(
               'settings.terminal.limit.environment',
-              'This OrcaVIP instance has a terminal limit set by its environment. Remove the override on this host to edit it here.'
+              'This Orca instance has a terminal limit set by its environment. Remove the override on this host to edit it here.'
             )
           : null
   const label = t('settings.terminal.limit.label', 'Maximum running terminals')
@@ -264,6 +264,10 @@ function TerminalLimitField({ scope }: { scope: SettingsHostScope }): React.JSX.
                   void commit()
                 }
                 if (event.key === 'Escape') {
+                  if (draft !== null && draft !== String(status?.maxTerminals)) {
+                    // Settings closes on an Escape nothing has handled.
+                    event.preventDefault()
+                  }
                   setDraft(null)
                   setFailed(false)
                 }

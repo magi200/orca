@@ -77,10 +77,10 @@ export function initializePaneConnectionContext(
     session.workspaceEnv.ORCA_PROJECT_GROUP_ID = session.folderWorkspace.projectGroupId
     session.workspaceEnv.ORCA_WORKSPACE_ROOT = session.folderWorkspace.folderPath
   }
-  // Inject opaque ORCAVIP_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
+  // Inject opaque ORCA_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
   session.paneIdentityEnv = {
     ...session.workspaceEnv,
-    ORCAVIP_PANE_KEY: session.cacheKey,
+    ORCA_PANE_KEY: session.cacheKey,
     ORCA_TAB_ID: session.deps.tabId,
     ORCA_WORKTREE_ID: session.deps.worktreeId,
     ...(session.launchToken ? { ORCA_AGENT_LAUNCH_TOKEN: session.launchToken } : {})
@@ -123,7 +123,9 @@ export function initializePaneConnectionContext(
   // Recovery generations cannot join replaced spawns; StrictMode preserves generation and may share in-flight work.
   session.pendingSpawnKey = JSON.stringify([session.cacheKey, session.tabGeneration])
   session.settlePaneAttachAttempt = (status: 'success' | 'failed' | 'timed-out'): void => {
-    settleTerminalPaneRecovery(session.deps.tabId, session.terminalRecoveryGeneration, status)
+    settleTerminalPaneRecovery(session.deps.tabId, session.terminalRecoveryGeneration, status, {
+      paneKey: session.cacheKey
+    })
     if (status === 'success') {
       session.withdrawHealedRecoveryOffer()
     }

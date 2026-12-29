@@ -102,7 +102,7 @@ function overrideProbeCommands(
 export async function detectInstalledAgents(
   context?: PreflightRuntimeContext,
   options?: InstalledAgentDetectionOptions
-): Promise<string[]> {
+): Promise<TuiAgent[]> {
   const runtime = getPreflightWslTarget(context) ? 'wsl' : process.platform
   const commands = activeDetectionCommands(options)
   // Why: a CLI outside PATH (e.g. agy in a custom install dir) is reachable only through its override.
@@ -118,7 +118,7 @@ export async function detectInstalledAgents(
     ...(options?.useCachedPathOnly ? { useCachedPathOnly: true } : {})
   })
   const detected = resolveDetectedTuiAgentIds(commands, found, runtime)
-  // OrcaVIP's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
+  // Orca's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
   if (runtime !== 'wsl') {
     const enabled = new Set(commands.map((command) => command.id))
     for (const id of await readInstalledManagedAgents()) {
@@ -142,7 +142,7 @@ export async function detectInstalledAgents(
 export async function detectInstalledAgentsWithShellPathHydration(
   context?: PreflightRuntimeContext,
   options?: InstalledAgentDetectionOptions
-): Promise<string[]> {
+): Promise<TuiAgent[]> {
   await hydrateShellPathForAgentDetection(context)
   return detectInstalledAgents(context, options)
 }

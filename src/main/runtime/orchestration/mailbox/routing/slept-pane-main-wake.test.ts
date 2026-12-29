@@ -35,7 +35,7 @@ const READY_TITLE = {
   codex: '\x1b]0;Codex done\x07',
   antigravity: '\x1b]0;Antigravity ready\x07'
 }
-/** OrcaVIP's own title at the end of a turn, which the tab keeps after the agent exits. */
+/** Orca's own title at the end of a turn, which the tab keeps after the agent exits. */
 const SAVED_READY_TITLE = { codex: 'Codex ready', antigravity: 'Antigravity ready' }
 const CODEX_HEADER = '>_ OpenAI Codex (v0.150.0)\r\nmodel: gpt-5\r\ndirectory: ~/repo\r\n'
 const SIBLING_LEAF_ID = '33333333-3333-4333-8333-333333333333'
@@ -262,14 +262,18 @@ async function agentSleptPane(
   if (oldScreen) {
     runtime.parts.ingestion.onPtyData(PTY_ID, oldScreen, 1)
   }
-  const handle = runtime.getTerminalHandleForPaneKey(PANE_KEY)!
+  const handle = runtime.parts.records.getTerminalHandleForPaneKey(PANE_KEY)!
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the slept-pane paths read only paneKey, receivedAt and paneSleep.
   rows.push({
     paneKey: PANE_KEY,
     receivedAt: 1,
     paneSleep: { ptyId: PTY_ID }
   } as AgentStatusIpcPayload)
-  const settleStop = runtime.intentionalPtyStops.mark(PTY_ID, 'reversible', 'mailbox-incarnation')
+  const settleStop = runtime.parts.records.intentionalPtyStops.mark(
+    PTY_ID,
+    'reversible',
+    'mailbox-incarnation'
+  )
   await runtime.parts.exits.onPtyExit(PTY_ID, 0, 'mailbox-incarnation', {
     providerExitObserved: true
   })
@@ -339,7 +343,7 @@ function recordStarts(runtime: Awaited<ReturnType<typeof createRuntime>>['runtim
       incarnationId: 'woken-incarnation'
     })
     if (name) {
-      runtime.registerPreAllocatedHandleForPty(WOKEN_PTY_ID, name)
+      runtime.parts.records.registerPreAllocatedHandleForPty(WOKEN_PTY_ID, name)
     }
     queueMicrotask(() =>
       runtime.parts.ingestion.onPtyData(WOKEN_PTY_ID, '\x1b]0;Codex done\x07', 1)
@@ -380,8 +384,8 @@ function resumeUnderOldTerminalId(
       terminalHandle: name,
       agentLaunchAuthority: { launchToken: 'woken-launch', launchAgent: agent }
     })
-    runtime.registerPreAllocatedHandleForPty(PTY_ID, name)
-    runtime.vouchSpawnedTerminal(PTY_ID)
+    runtime.parts.records.registerPreAllocatedHandleForPty(PTY_ID, name)
+    runtime.parts.records.vouchSpawnedTerminal(PTY_ID)
     return PTY_ID
   }
 }

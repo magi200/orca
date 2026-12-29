@@ -28,11 +28,12 @@ export async function deliverFederatedWorkerBrief(args: {
     taskId: params.taskId,
     dispatchId: params.dispatchId,
     taskSpec: params.taskSpec,
-    coordinatorHandle: 'Run home (relayed by OrcaVIP)',
+    coordinatorHandle: 'Run home (relayed by Orca)',
     workerHandle: terminalHandle,
     devMode: params.devMode,
     // Enforce the execution host's nesting cap using its own setting.
-    canDispatchSubWorkers: (params.depth ?? 1) < runtime.getNestedWorkerMaxDepth(),
+    canDispatchSubWorkers:
+      (params.depth ?? 1) < runtime.parts.orchestration.getNestedWorkerMaxDepth(),
     subWorkersInOwnRun: true,
     ...(await resolveDeliveryDispatchCliTarget(runtime, terminalHandle, {
       recheckLiveForeground: Boolean(params.terminal),

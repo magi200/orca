@@ -293,28 +293,27 @@ function leaver(
       return answer
     }
   }
+  const bots = {
+    lookAround: { botOfTidyUp: () => null, botOfLook: () => null },
+    // A cloud that marks a reply mentioning the bot, so a mention can bring it back.
+    getConnectorCloud: () => ({ cloudFeatures: () => new Set(features) }),
+    getExternalConversationSeam: () => ({
+      replyTarget: () => ({ key: FIRST, turnId: TURN_ID }),
+      // The thread's queue: deliveries ahead of the leave run first.
+      queued:
+        queue ??
+        (async (_key: unknown, work: (signal: AbortSignal) => Promise<unknown>) => {
+          await ahead
+          return void (await work(new AbortController().signal))
+        })
+    }),
+    records: { enabled: () => true }
+  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: leaving reads only these runtime fields.
   const context = {
-    runtime: {
-      bots: { enabled: () => true },
-      lookAround: { botOfTidyUp: () => null, botOfLook: () => null },
-      requireStore: () => store,
-      // A cloud that marks a reply mentioning the bot, so a mention can bring it back.
-      getConnectorCloud: () => ({ cloudFeatures: () => new Set(features) }),
-      getExternalConversationSeam: () => ({
-        replyTarget: () => ({ key: FIRST, turnId: TURN_ID }),
-        // The thread's queue: deliveries ahead of the leave run first.
-        queued:
-          queue ??
-          (async (_key: unknown, work: (signal: AbortSignal) => Promise<unknown>) => {
-            await ahead
-            await work(new AbortController().signal)
-            return undefined
-          })
-      })
-    }
+    runtime: { parts: { bots, host: { requireStore: () => store } } }
   } as unknown as Parameters<typeof CONNECTOR_LEAVE_THREAD_METHOD.handler>[1]
-  // As OrcaVIP verified the caller: the bot's own chat, unless a test names another.
+  // As Orca verified the caller: the bot's own chat, unless a test names another.
   const leave = (caller = 'session-bot1') =>
     CONNECTOR_LEAVE_THREAD_METHOD.handler(
       { sessionId: 'session-bot1' },
@@ -456,7 +455,7 @@ describe('a bot that leaves its thread', () => {
     expect(await leave()).toEqual({ ok: true, already: true })
     expect(readThreadMute(store, FIRST)).toEqual({ botId: 'bot1', muted: true, leaveLine: TURN_ID })
 
-    // OrcaVIP quit before the turn ended: the line owed is posted once it watches again, then no more.
+    // Orca quit before the turn ended: the line owed is posted once it watches again, then no more.
     await closeTestStores()
     const reopened = createStore()
     expect(readThreadMute(reopened, FIRST)).toEqual({

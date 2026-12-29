@@ -49,6 +49,8 @@ export type AgentSessionRewindResult = {
   epoch: string
   sequence?: number
   filesRestored?: boolean
+  /** The restore kept untracked files because it could not tell whether they predate the message. */
+  filesKeptOfUnknownAge?: boolean
   filesRollbackIncomplete?: boolean
   filesPartlyRestored?: AgentSessionRewindPartlyRestored
 }
@@ -63,6 +65,7 @@ export const AgentSessionRewindRecordSchema = lazyZodSchema(() =>
     expectedEpoch: Key,
     restoreFiles: z.boolean().optional(),
     filesRestored: z.boolean().optional(),
+    filesKeptOfUnknownAge: z.boolean().optional(),
     filesRollbackIncomplete: z.boolean().optional(),
     filesPartlyRestored: z.object({ folder: z.string(), backupDir: z.string() }).optional(),
     contextClearOperationId: Key.optional(),
@@ -126,7 +129,7 @@ export const portableRewindContextId = (operationId: string) => REWIND_CONTEXT +
 export const portableRewindOfContext = (contextId: string | undefined) =>
   contextId?.startsWith(REWIND_CONTEXT) ? contextId.slice(REWIND_CONTEXT.length) : undefined
 
-// Accepted messages keep OrcaVIP's key until a rewind rebuilds the epoch with provider keys.
+// Accepted messages keep Orca's key until a rewind rebuilds the epoch with provider keys.
 export function savedRewindKeys(submissions: readonly AgentJournalSubmission[]) {
   const providerKeys = new Map<string, string>()
   const omitted = new Set<string>()
@@ -158,7 +161,7 @@ export function isAgentSessionRewindTarget(
   item: Pick<AgentJournalRenderItem, 'itemId' | 'body' | 'turnScope'>,
   turnOpener: (turnItemId: string) => string | undefined
 ): boolean {
-  // An automation's run was OrcaVIP's send, not the person's turn to take back; refused for every client.
+  // An automation's run was Orca's send, not the person's turn to take back; refused for every client.
   if (
     item.body.kind !== 'message' ||
     item.body.role !== 'user' ||

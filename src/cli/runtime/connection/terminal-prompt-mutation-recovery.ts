@@ -1,6 +1,6 @@
 import { attachMutationRecovery, hasNoEffects, rewordClientError } from './client-error-recovery'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
-import { PLUGIN_HOOK_DENIED_CODE } from '../../../shared/plugins/contributions/plugin-hook-contribution'
+import { PLUGIN_HOOK_DENIED_CODE } from '../../../shared/plugins/contributions/plugin-hook-denied-code'
 import { errorMessage } from '../../../shared/errors/error-message'
 
 const INSPECT_STEP = 'Inspect the terminal output and agent state without sending input.'
@@ -45,7 +45,7 @@ export function attachLegacyTerminalPromptRecovery(error: unknown): unknown {
     'The legacy host cannot prove whether the prompt was delivered',
     [
       INSPECT_STEP,
-      'Update OrcaVIP on the execution host before future prompt sends that need durable retry.'
+      'Update Orca on the execution host before future prompt sends that need durable retry.'
     ]
   )
 }
@@ -57,10 +57,10 @@ export function attachUnverifiedTerminalPromptRecovery(error: unknown): RuntimeC
       : new RuntimeClientError('runtime_error', errorMessage(error))
   return attachUnknownTerminalPromptRecovery(
     normalized,
-    'OrcaVIP cannot prove whether the prompt was delivered by the prompt-delivery-capable runtime from the preflight',
+    'Orca cannot prove whether the prompt was delivered by the prompt-delivery-capable runtime from the preflight',
     [
       INSPECT_STEP,
-      'A different OrcaVIP runtime answered than the one whose prompt-delivery support was verified; confirm which runtime serves this host before sending again.'
+      'A different Orca runtime answered than the one whose prompt-delivery support was verified; confirm which runtime serves this host before sending again.'
     ]
   )
 }

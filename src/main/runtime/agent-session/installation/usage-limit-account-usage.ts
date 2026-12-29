@@ -38,7 +38,7 @@ type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']
 >
 
-/** OrcaVIP's managed account behind a reading; a different login in the same home changes it. Null
+/** Orca's managed account behind a reading; a different login in the same home changes it. Null
  *  for System Default, where nothing on main names the login a reading saw. */
 function readingIdentity(
   provider: 'claude' | 'codex',
@@ -278,6 +278,21 @@ export function usageLimitAutoContinueSwitchDeps(
     isEnabled: () => continuesAfterUsageLimit(settings()),
     manualSwitchAt: (provider: string) =>
       isSwitchProvider(provider) ? (settings().automaticAccountSwitchFloors?.[provider] ?? 0) : 0,
+    followsPickedAccount: (provider: string) => {
+      const s = settings()
+      if (s.automaticAccountSwitching !== true || (provider !== 'claude' && provider !== 'codex')) {
+        return false
+      }
+      const picked = hostSelectionId(provider, s)
+      const accounts =
+        (provider === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts) ?? []
+      return accounts.some(
+        (a) =>
+          a.id === picked &&
+          (a.signedOutAt ?? -Infinity) < a.lastAuthenticatedAt &&
+          !switchDestinationBlock(a, readPausedAccountIds(s, provider))
+      )
+    },
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {

@@ -187,9 +187,9 @@ export function botChatSessions(deps: BotChatDependencies) {
   }
 
   /** Held through admission, so a reset cannot retire the Home between choosing and sending. Queues
-   *  behind a running turn. `from` is absent for a person; `bot-created` is OrcaVIP's own first turn;
+   *  behind a running turn. `from` is absent for a person; `bot-created` is Orca's own first turn;
    *  `card-answer` is an owner's click on a card, which the chat draws as nothing; `took-over` is
-   *  OrcaVIP's turn handing the bot a workspace.
+   *  Orca's turn handing the bot a workspace.
    *  Returns the Chat it went to, and the fingerprint of the body it sent, which a queued card keeps
    *  until it is edited. */
   const send = (
@@ -259,12 +259,12 @@ export async function startBotSession(
 ): Promise<string> {
   const sessionId = input.sessionId ?? randomUUID()
   if (input.actsFor) {
-    const { botConversationActsFor } = runtime.getOrchestrationDb()
+    const { botConversationActsFor } = runtime.parts.orchestration.getOrchestrationDb()
     botConversationActsFor.recordBotConversationActsFor(sessionId, input.actsFor)
   }
   const permissionMode = bot.permissionMode && newChatPermissionMode(bot.agent, bot.permissionMode)
   // A model the agent no longer lists still goes through: the agent's own failure names it, as for any chat.
-  const settings = () => runtime.requireStore().getSettings()
+  const settings = () => runtime.parts.host.requireStore().getSettings()
   const saved = botStartOptions(settings, bot, input.background === true)
   const launch = supportedStructuredSeedOptions(bot.agent, saved)
   const dropped = Object.keys(saved).filter((key) => !(key in launch))
@@ -329,7 +329,7 @@ export async function startBotSession(
 
 export function runtimeBotChats(runtime: OrcaRuntimeService) {
   return botChatSessions({
-    bots: runtime.bots,
+    bots: runtime.parts.bots.records,
     host: () => requireStructuredHost(runtime),
     moveRunChat: (run, from, to) => runtime.moveAutomationRunChat(run, from, to),
     createChat: async (bot, sessionId, of) => {
@@ -356,7 +356,7 @@ export function runtimeBotChats(runtime: OrcaRuntimeService) {
     syncVisibleTab: (host, bot, sessionId) =>
       syncBotSessionTabSnapshot(runtime.parts, host, bot, sessionId),
     closeChat: (sessionId) => closeReplacedBotChat(runtime, sessionId),
-    holdQuestions: (sessionId) => runtime.holdQuestionSession?.(sessionId) ?? (() => {}),
+    holdQuestions: (sessionId) => runtime.parts.bots.holdQuestionSession(sessionId),
     handOverRuns: (bot, of, replaced, next) =>
       handOverReplacedBotChatRuns(runtime, bot, replaced, next, of),
     dropUnreadMail: (bot, replaced) => dropReplacedChatMail(runtime, bot.id, replaced),

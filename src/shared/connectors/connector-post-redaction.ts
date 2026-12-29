@@ -1,5 +1,5 @@
 // Takes keys and login tokens out of posts this computer sends to a chat app itself. Mirror of the
-// token rules OrcaVIP Cloud applies to the posts it sends; a guard against accidents, not a boundary.
+// token rules Orca Cloud applies to the posts it sends; a guard against accidents, not a boundary.
 // Whole, or cut off before its end: then its lines, real or written-out breaks, up to a blank line.
 const PRIVATE_KEY =
   /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:(?:(?!-----BEGIN )[\s\S]){1,16384}?-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|(?:[ \t]*(?:\r?\n|(?:\\r)?\\n)[ \t>]*[A-Za-z0-9+/=]{16,})+(?:[ \t]*(?:\r?\n|(?:\\r)?\\n)[ \t>]*[A-Za-z0-9+/=]{1,15}(?=[ \t]*(?:["'\u2026\\]|\.{3}|$|\r?\n[ \t>]*(?:[\r\n]|$|\x60{3}))))?)/g
@@ -12,6 +12,10 @@ const KEYS: readonly [RegExp, string][] = [
   [
     /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{21,}[A-Za-z0-9])(?![A-Za-z0-9])/g,
     '[GitHub token removed]'
+  ],
+  [
+    /(?<![A-Za-z0-9-])glpat-(?:[A-Za-z0-9_-]{19,}[A-Za-z0-9]|[A-Za-z0-9_-]{20})(?![A-Za-z0-9])/g,
+    '[login token removed]'
   ],
   [
     /(?<![A-Za-z0-9-])(?:xoxe\.xox[abprs]|xox[abprse]|xapp)-[A-Za-z0-9-]{19,}[A-Za-z0-9](?![A-Za-z0-9])/g,

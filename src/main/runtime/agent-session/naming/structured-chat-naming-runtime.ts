@@ -123,7 +123,7 @@ export function structuredChatNamingDeps(
       if (useChatAgent && !canChatAgentGenerateName(record.provider, current)) {
         return null
       }
-      // agy names a chat by sending OrcaVIP's prompt on the chat's sign-in, so only once opted in.
+      // agy names a chat by sending Orca's prompt on the chat's sign-in, so only once opted in.
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
       if (useChatAgent && chatAgentNamingPath(record.provider) === 'native') {
@@ -153,8 +153,10 @@ export function structuredChatNamingDeps(
             return { name }
           }
           return chatNamingFailure('chatNameEmptyAfterSanitization')
-        } catch (error) {
-          logger.warn('Native chat naming failed', { ...log, error })
+        } catch {
+          // An agent exit's message is its stderr, so only this fixed line is logged; the person
+          // sees the fixed native failure copy, without that stderr.
+          logger.warn('Native chat naming failed', { scope: 'conversation-name' })
           return chatNamingFailure(
             record.provider === 'grok'
               ? 'grokFailed'
@@ -222,10 +224,17 @@ export function structuredChatNamingDeps(
       if (result.success) {
         return { name: result.name }
       }
-      logger.warn(result.error, log)
-      return result.canceled
-        ? null
-        : { error: result.error, errorCode: result.errorCode, failureOutput: result.failureOutput }
+      if (result.canceled) {
+        return null
+      }
+      // The error can quote the agent's stderr, so it stays out of the log. The person sees it
+      // only when this is the final, still-current attempt and its output is still retained.
+      logger.warn('Chat name generation returned a failure', { scope: 'conversation-name' })
+      return {
+        error: result.error,
+        errorCode: result.errorCode,
+        failureOutput: result.failureOutput
+      }
     },
     onNamed: (workspaceId, sessionId) => {
       try {

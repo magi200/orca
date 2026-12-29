@@ -1,3 +1,4 @@
+import type { DaemonEndpointIdentity } from '../../protocol/daemon-hello-protocol'
 import { checkpointTerminalPaneAccounts } from '../../../pty/pane/terminal-pane-account-registry'
 import { bindDeferredDaemonPreview } from './daemon-deferred-preview'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../../providers/pty/registry'
@@ -102,7 +103,8 @@ export const ensureDaemonPtyProviderInitialized = () =>
   ensureDeferredDaemonProviderInitialized(() => adapter)
 export const ensureDaemonPtyProviderInitializedWithOutcome = () =>
   ensureDeferredDaemonProviderInitializedWithOutcome(() => adapter)
-export const startDeferredDaemonForManualRestart = () => startManualRestartDeferred(() => adapter)
+export const startDeferredDaemonForManualRestart = (restartOwner?: DaemonEndpointIdentity) =>
+  startManualRestartDeferred(() => adapter, restartOwner)
 export const getDaemonSpawner = (): DaemonSpawner | null => spawner
 
 export const withDeferredDaemonEmptyProof = <T>(
@@ -196,7 +198,7 @@ export function replaceDaemonProvider(newAdapter: DaemonProvider): void {
   setLocalPtyProvider(newAdapter)
 }
 
-// Preserve warm sessions and unclean history so crashes while OrcaVIP is closed remain recoverable.
+// Preserve warm sessions and unclean history so crashes while Orca is closed remain recoverable.
 export async function disconnectDaemon(): Promise<void> {
   await cancelDeferredDaemonProviderInit('disconnect')
   await adapter?.disconnectOnly()

@@ -62,7 +62,7 @@ export function forgetAgyLogin(
     }
   }
   const launchHome = sharedAgyLaunchHome(runtime)
-  // OrcaVIP's homes list with agy's Google login too (Enterprise, the retired server's chats).
+  // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
   const own = [...antigravityHostCatalogFingerprints(), ...antigravityOrcaHomeCatalogFingerprints()]
   agentModelCatalogStore.forgetSeenRows(own)
   agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
@@ -84,8 +84,8 @@ export async function syncAntigravityUsageAfterAccountMutation(
   target: AntigravityAccountTarget,
   usageMenu = false
 ): Promise<void> {
-  await runtime
-    .getUsageRateLimits?.()
+  await runtime.parts.host.accounts
+    .usageRateLimits()
     ?.syncAntigravityAccountsSnapshot(target, {
       refreshIfActiveChanged: true,
       ...(usageMenu ? { origin: 'usage-menu' as const } : {})
@@ -97,8 +97,8 @@ export async function refreshAntigravityUsageAfterSignIn(
   runtime: OrcaRuntimeService,
   outgoingAccountId: string | null
 ): Promise<void> {
-  await runtime
-    .getUsageRateLimits?.()
+  await runtime.parts.host.accounts
+    .usageRateLimits()
     ?.refreshForAntigravityAccountChange(
       { runtime: 'host', wslDistro: null },
       outgoingAccountId ? { outgoingAccountId } : undefined
@@ -106,7 +106,7 @@ export async function refreshAntigravityUsageAfterSignIn(
     .catch(() => {})
 }
 
-/** OrcaVIP's sign-in had agy rewrite its keychain item in place, so the login read before it no
+/** Orca's sign-in had agy rewrite its keychain item in place, so the login read before it no
  *  longer names it. Pre-spawn clears pass `strict: true` so sign-in never runs with stale cache. */
 export async function forgetAgyLoginRead(strict = false): Promise<void> {
   try {

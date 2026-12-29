@@ -26,7 +26,7 @@ export type MobileStructuredInterruptedContinue = {
   dismissFailure: () => void
 }
 
-// Desktop's Continue on an OrcaVIP-stopped turn; the host rechecks the cut before it sends anything.
+// Desktop's Continue on an Orca-stopped turn; the host rechecks the cut before it sends anything.
 export function useMobileStructuredInterruptedContinue(
   input: {
     client: RpcClient | null
@@ -84,7 +84,7 @@ export function useMobileStructuredInterruptedContinue(
     const turnItemId = offeredTurnItemId
     setHeld({ sessionKey, attempt: { asked: turnItemId, failedOn: null } })
     void nativeChatInterruptedContinueAccepted(
-      callAgentSession<{ outcome?: string }>(client, 'agentSession.continueInterrupted', {
+      callAgentSession(client, 'agentSession.continueInterrupted', {
         sessionId,
         turnItemId
       })

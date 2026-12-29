@@ -1,9 +1,9 @@
 // "Connect Linear" / "Connect GitHub" and Google's sign-in from the phone, as the desktop does for a paired
-// server: the host runs the trip (Linear and GitHub as its own OrcaVIP account), its page opens in OrcaVIP's browser
+// server: the host runs the trip (Linear and GitHub as its own Orca account), its page opens in Orca's browser
 // on the host (in the bot's workspace, so the 127.0.0.1 return reaches the host), and the phone waits there.
 // The trip lives with the bot's workspace screen, so it keeps waiting while the panel closes to show that page.
 // Where nothing can show it (a host with no browser of its own, and no paired computer showing it here), the page
-// opens in this phone's browser instead: Linear's and GitHub's come back through "Open OrcaVIP", Google's by paste.
+// opens in this phone's browser instead: Linear's and GitHub's come back through "Open Orca", Google's by paste.
 import {
   createContext,
   useCallback,
@@ -41,7 +41,7 @@ export type ConnectAsk =
   | { source: 'linear' | 'github'; switchAccount: boolean }
   | ({ source: 'google' } & GoogleSignInAsk)
 
-/** The page couldn't open in OrcaVIP's browser on the host. */
+/** The page couldn't open in Orca's browser on the host. */
 export const CONNECT_NOT_ROUTED = 'not_routed'
 
 type PhoneConnectTrips = {
@@ -58,6 +58,14 @@ type PhoneConnectTrips = {
   cancelSignIn: () => void
   /** Google's sign-in in this phone's browser: the address it ended on, pasted. */
   finish: ((address: string) => Promise<void>) | null
+}
+
+/** Where a cancelled sign-in returns: a page that opened on it would start it again, so its opener. */
+function beforeSignIn(back: ConnectorPage): ConnectorPage {
+  return back.kind === 'google-sign-in' ||
+    ((back.kind === 'linear-setup' || back.kind === 'github-setup') && back.signIn)
+    ? back.from
+    : back
 }
 
 export const PhoneConnectTripContext = createContext<PhoneConnectTrips | null>(null)
@@ -122,7 +130,7 @@ export function usePhoneConnectTrips(
           setCurrent({ source, trip })
         } else if (back) {
           setCurrent({ source, trip })
-          callbacks.current.reopen(back)
+          callbacks.current.reopen(trip.status === 'idle' ? beforeSignIn(back) : back)
         } else {
           // Nobody is looking: the next setup starts fresh, as it did before the trip.
           setCurrent(null)
@@ -249,13 +257,7 @@ export function usePhoneConnectTrips(
     if (current) {
       cancel(current.source)
     }
-    // A page that opened on the sign-in would start it again, so Cancel returns where it came from.
-    callbacks.current.reopen(
-      back.kind === 'google-sign-in' ||
-        ((back.kind === 'linear-setup' || back.kind === 'github-setup') && back.signIn)
-        ? back.from
-        : back
-    )
+    callbacks.current.reopen(beforeSignIn(back))
   }, [cancel, current])
 
   const page = current?.trip.status === 'waiting' ? current.trip.page : null

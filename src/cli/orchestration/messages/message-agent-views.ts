@@ -28,7 +28,7 @@ export type MessageView = {
   followUp?: string
   /** The open item a finished worker was started for, and how to update it. */
   forItem?: string
-  // Kept nested so sender-written payload can never stand in for OrcaVIP's own fields.
+  // Kept nested so sender-written payload can never stand in for Orca's own fields.
   payload?: Record<string, unknown> | string
 }
 
@@ -161,10 +161,11 @@ type CheckFields = {
   messages: MessageView[]
   deliveryId?: string
   replayed?: true
-  acknowledged?: string
+  acknowledged?: string | string[]
   timedOut?: true
   cancelled?: true
   connectionLost?: true
+  waitInterrupted?: OrchestrationCheckOutput['waitInterrupted']
   legacyCompatibility?: OrchestrationCheckOutput['legacyCompatibility']
   next?: string
 }
@@ -189,6 +190,7 @@ export function checkView(
         timedOut: value.timedOut ? true : undefined,
         cancelled: value.cancelled ? true : undefined,
         connectionLost: value.connectionLost ? true : undefined,
+        waitInterrupted: value.waitInterrupted,
         legacyCompatibility: value.legacyCompatibility,
         next: value.next
       }

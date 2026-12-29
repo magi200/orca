@@ -1,5 +1,6 @@
 // Drive built Electron/orcad server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
 // Boot/port/host.platform can pass with dead PTYs when renderer fallback times out; both targets must satisfy the same end-to-end contract.
+import '../../test-runtime/environment/remove-live-orca-env.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -170,7 +171,7 @@ function resolveLaunch(userDataDir) {
       label: `orcad (${ORCAD_ENTRY})`,
       command: packagedNodeRuntimePath(ORCAD_DIR, currentTarget()),
       args: [ORCAD_ENTRY, '--port', String(PORT), '--json'],
-      env: { ORCAVIP_USER_DATA: userDataDir }
+      env: { ORCA_USER_DATA: userDataDir }
     }
   }
   if (target !== 'electron') {
@@ -334,7 +335,7 @@ async function main() {
       )
     }
     log('terminal round trip OK')
-    if (launch.env.ORCAVIP_USER_DATA && process.platform !== 'win32') {
+    if (launch.env.ORCA_USER_DATA && process.platform !== 'win32') {
       const cliNonce = randomBytes(8).toString('hex')
       orca(pairingCode, [
         'terminal',

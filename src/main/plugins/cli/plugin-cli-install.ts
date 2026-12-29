@@ -1,3 +1,7 @@
+import type {
+  PluginCliInstallApproval,
+  PluginCliInstallOutcome
+} from '#shared/plugins/installation/plugin-cli-replies'
 import {
   buildPluginApprovalRequest,
   pluginNeedsCliApproval,
@@ -12,7 +16,6 @@ import {
   pluginSourceLabel
 } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { parsePluginGitInstallInput } from '../../../shared/plugins/installation/plugin-git-install-input'
-import type { PluginInstallSourceInfo } from '../../../shared/plugins/installation/plugin-install-source-info'
 import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import type { RpcCallerIdentity } from '../../runtime/rpc/callers/rpc-caller-identity'
 import type { PluginPolicySource } from '../activation/plugin-activation-policy'
@@ -30,11 +33,7 @@ import {
   type PluginCliInstallCandidate,
   type PluginInstallLocation
 } from './plugin-cli-install-candidates'
-import {
-  approvePluginFromCli,
-  type PluginCliApprovalOutcome,
-  type PluginCliApprovalService
-} from './plugin-cli-approval'
+import { approvePluginFromCli, type PluginCliApprovalService } from './plugin-cli-approval'
 import { assertPluginSystemEnabled } from '../development/plugin-dev-folders'
 import { assertTeamAllowsUncatalogedPlugin } from '../installation/plugin-team-install-policy'
 
@@ -57,19 +56,6 @@ export type PluginCliInstallSpec =
   | { kind: 'git'; input: string }
   | { kind: 'local-path'; path: string }
 
-/** `kept`: an update that asks for nothing new keeps the running version's approval. */
-export type PluginCliInstallApproval = PluginCliApprovalOutcome | 'kept' | 'not-approved'
-
-export type PluginCliInstallOutcome = {
-  pluginKey: string
-  version: string
-  previousVersion: string | null
-  contentHash: string
-  resolvedCommit: string | null
-  approval: PluginCliInstallApproval
-  source: PluginInstallSourceInfo
-}
-
 export function candidateHost(deps: PluginCliInstallDeps): PluginCliCandidateHost {
   const { options } = deps.service
   return {
@@ -86,7 +72,7 @@ export function candidateHost(deps: PluginCliInstallDeps): PluginCliCandidateHos
 const GIT_INPUT_ERRORS: Record<string, string> = {
   'missing-git-url': 'Pass a repository such as owner/repo or a Git URL.',
   'git-url-credentials':
-    "Remove the username or token from the URL. OrcaVIP uses the OrcaVIP host's own Git sign-in (credential helper or SSH agent).",
+    "Remove the username or token from the URL. Orca uses the Orca host's own Git sign-in (credential helper or SSH agent).",
   'invalid-git-url':
     'Use owner/repo, an https:// or ssh:// repository URL, git@host:owner/repo.git, or a release, tag, tree or file page URL.',
   'invalid-git-ref': "The version after @ or # isn't a valid tag, branch or commit name."
@@ -141,7 +127,7 @@ function locationOf(source: PluginInstallSource): PluginInstallLocation | null {
 
 function locationLabel(location: PluginInstallLocation | null): string {
   if (!location) {
-    return 'OrcaVIP (bundled)'
+    return 'Orca (bundled)'
   }
   return location.kind === 'folder' ? location.path : pluginSourceLabel(location)
 }

@@ -10,11 +10,11 @@ import { pairedLabelComputer } from '../../../../../../shared/orchestration/mail
 import { readPeerMailAskers } from './peer-mail-askers'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
-// Deliveries being admitted on this OrcaVIP, by message id.
+// Deliveries being admitted on this Orca, by message id.
 const admitting = new Set<string>()
 
-/** Peer mail that reaches a bot is admitted as this OrcaVIP's own bot mail is, for the owner and whoever
- *  else the sending turn acts for: a paired computer has full access here. A teammate's OrcaVIP, over
+/** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
+ *  else the sending turn acts for: a paired computer has full access here. A teammate's Orca, over
  *  the share of one bot, reaches only that bot, and its mail is that teammate's ask, in their Home.
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
@@ -23,11 +23,11 @@ export async function deliverPeerMailToBot(
   peerFingerprint: string,
   senderSnapshot: string | undefined,
   teammate: Pick<BotShareCallerScope, 'botId' | 'accountId'> | null,
-  /** Mail a server this OrcaVIP dials queued for it: its conversation names that server, and
+  /** Mail a server this Orca dials queued for it: its conversation names that server, and
    *  `alsoOnAdmitted` commits with the request's admission. */
   pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
 ): Promise<'delivered' | { to: string; body?: string }> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   // The label is no party here, so the request reads as the owner's own.
   const sender = {
     address: params.senderLabel,
@@ -61,7 +61,7 @@ export async function deliverPeerMailToBot(
   if (admitting.has(params.messageId)) {
     throw new OrchestrationError(
       'delivery_in_progress',
-      `This mail is still being delivered on ${runtime.readMachineName()}; nothing more was applied.`,
+      `This mail is still being delivered on ${runtime.parts.host.readMachineName()}; nothing more was applied.`,
       { effectsApplied: false, retryable: true }
     )
   }
@@ -97,7 +97,7 @@ export async function deliverPeerMailToBot(
         carriedAskers: readPeerMailAskers(params.askers ?? []),
         ...(teammate ? { teammate: { accountId: teammate.accountId } } : {}),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
-        // computer's catalog name for it, a client by its OrcaVIP's name for itself. It grants nothing here.
+        // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
         pairedSender: {
           computer: pulled
             ? pulled.serverName
@@ -138,7 +138,7 @@ async function requireSharedBot(
   if (reached?.bot.id !== botId) {
     throw new OrchestrationError(
       'bot_not_shared',
-      `Only the agent shared with you on ${runtime.readMachineName()} takes mail from your agents, and ${to} is not it. Nothing was delivered.`,
+      `Only the agent shared with you on ${runtime.parts.host.readMachineName()} takes mail from your agents, and ${to} is not it. Nothing was delivered.`,
       { effectsApplied: false }
     )
   }

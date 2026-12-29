@@ -178,7 +178,7 @@ it('takes a token out of questions, buttons and status lines, and keeps what ans
     { kind: 'prompt', prompt: cleaned, answeredWith: `Use ${GONE}` },
     { kind: 'activity', text: `Reading ${GONE}` }
   ])
-  // What OrcaVIP itself shows is read from the same prompt.
+  // What Orca itself shows is read from the same prompt.
   expect(prompt.question).toContain(TOKEN)
 })
 
@@ -197,7 +197,13 @@ it('takes a token out of command line posts and edits, and out of file names', a
   )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a local action reads only the seam here.
   const context = {
-    runtime: { getExternalConversationSeam: () => null }
+    runtime: {
+      parts: {
+        bots: {
+          getExternalConversationSeam: () => null
+        }
+      }
+    }
   } as unknown as Parameters<typeof dispatchLocalConnectorAction>[1]
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stub adapter never reads its bot.
   const bot = { id: 'b-1' } as Parameters<typeof dispatchLocalConnectorAction>[0]['bot']

@@ -27,14 +27,14 @@ export async function openMutationReceiptAccess(
   if (loading) {
     await loading
   }
-  const existingDb = runtime.getExistingOrchestrationDbForReceipts()
+  const existingDb = runtime.parts.orchestration.getExistingOrchestrationDbForReceipts()
   if (!existingDb && requireExisting) {
     throw retryNotReplayable(requestId, 'receipt_absent')
   }
   if (!existingDb && method === 'agent.send') {
     await refuseUnsupportedFreshAgentSend(runtime, params)
   }
-  const db = existingDb ?? runtime.getOrchestrationDbForReceipts()
+  const db = existingDb ?? runtime.parts.orchestration.getOrchestrationDbForReceipts()
   const callerFingerprint =
     callerFingerprintOverride ??
     (requireExisting
@@ -54,11 +54,11 @@ async function refuseUnsupportedFreshAgentSend(
     typeof params === 'object' && params !== null && 'id' in params && typeof params.id === 'string'
       ? params.id
       : ''
-  const resolved = await resolveAgentConversation(runtime, id)
+  const resolved = await resolveAgentConversation(runtime.parts.host, id)
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This OrcaVIP host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
     )
   }
 }

@@ -15,7 +15,7 @@ import { agentSessionMessagePayload } from '#shared/agent-session/requests/struc
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { selfSentRunReceipt, sendRunPromptKeptAtRestart } from './self-sent-run-restart-recovery'
 
-// OrcaVIP quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
+// Orca quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
 // its chat by the prompt's id and sends the kept prompt exactly once, however often recovery runs.
 let rig: QueuedMessageTestRig | null = null
 const live = new AbortController().signal
@@ -65,7 +65,7 @@ async function sendRunPrompt(chat: QueuedMessageTestRig): Promise<void> {
   expect(sent).toMatchObject({ ok: true })
 }
 
-/** OrcaVIP quit while the run's prompt waited for its agent to start. */
+/** Orca quit while the run's prompt waited for its agent to start. */
 async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
   const chat = await createQueuedMessageTestRig({
     starting: true,
@@ -82,8 +82,12 @@ async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
 function runtimeOf(chat: QueuedMessageTestRig): OrcaRuntimeService {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the runtime calls recovery makes
   return {
-    ensureStructuredAgentSessionHost: async () => {},
-    openAgentSessionRecordStore: async () => chat.store
+    parts: {
+      host: {
+        openAgentSessionRecordStore: async () => chat.store
+      },
+      chatHost: { ensureStructuredAgentSessionHost: async () => {} }
+    }
   } as unknown as OrcaRuntimeService
 }
 
@@ -115,7 +119,7 @@ it('sends a run prompt kept at restart once, straight from a cold start', async 
   })
 })
 
-/** Restarts again, as OrcaVIP does after the person acted on the kept prompt. */
+/** Restarts again, as Orca does after the person acted on the kept prompt. */
 async function restartAgain(chat: QueuedMessageTestRig): Promise<void> {
   await chat.crashRestartHostFromDisk()
   setStructuredAgentSessionHost(chat.host)

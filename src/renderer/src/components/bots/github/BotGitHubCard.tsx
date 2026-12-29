@@ -15,7 +15,7 @@ import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
 import { gitHubHowToAsk } from './bot-github-copy'
 import {
   type ConnectorGitHubInstallation,
-  gitHubLoginFor
+  gitHubUserFor
 } from '../../../../../shared/connector-bot-github-contract'
 import { connectorAddAccessLabel } from '../connectors/bot-connectors'
 import { useConnectorSetup } from '../connectors/ConnectorSetupDialogs'
@@ -41,7 +41,7 @@ export function useGitHubCard(
   const view = useBotGitHub(bot.hostId)
   const login =
     view.status === 'ready' && installation
-      ? gitHubLoginFor(view.github, installation.installationId)
+      ? gitHubUserFor(view.github, installation.installationId)?.login
       : null
   const hostName = useBotHostLabel(bot.hostId)
   const face =
@@ -101,7 +101,7 @@ export function BotGitHubCard({
         installation && asked.partial
           ? t(
               'bots.github.connection.removeOrgNote',
-              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The OrcaVIP app stays installed there.',
+              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.',
               { org: installation.accountLogin }
             )
           : teammate
@@ -111,7 +111,7 @@ export function BotGitHubCard({
               )
             : t(
                 'bots.github.connection.removeNote',
-                'People can no longer ask it on GitHub, and its GitHub people are cleared. The OrcaVIP app stays installed.'
+                'People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.'
               ),
       confirmLabel: t('bots.github.connection.removeConfirm', 'Remove'),
       confirmVariant: 'destructive',

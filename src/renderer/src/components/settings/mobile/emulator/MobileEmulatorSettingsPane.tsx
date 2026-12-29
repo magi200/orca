@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { cn } from '@/lib/class-names'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -120,11 +121,9 @@ export function MobileEmulatorSettingsPane({
   const refreshAvailability = useCallback(async (): Promise<void> => {
     setRefreshing(true)
     try {
-      const result = (await callRuntimeRpc(
-        { kind: 'local' },
-        'emulator.availability',
-        {}
-      )) as EmulatorAvailability
+      const result = await callRuntimeRpc<
+        Extract<RpcResultByMethod['emulator.availability'], { android: unknown }>
+      >({ kind: 'local' }, 'emulator.availability', {})
       setAvailability(result)
     } catch (error) {
       setAvailability({
@@ -165,7 +164,7 @@ export function MobileEmulatorSettingsPane({
           )}
           description={t(
             'auto.components.settings.MobileEmulatorSettingsPane.bc39d0f115',
-            'Configure mobile emulator support for OrcaVIP and coding agents.'
+            'Configure mobile emulator support for Orca and coding agents.'
           )}
           keywords={getMobileEmulatorSearchEntries().flatMap((entry) => entry.keywords ?? [])}
           className="divide-y divide-border"
@@ -292,7 +291,7 @@ export function MobileEmulatorSettingsPane({
           )}
           description={t(
             'auto.components.settings.MobileEmulatorSettingsPane.19d39113b6',
-            'Let coding agents control the active mobile emulator with OrcaVIP CLI commands.'
+            'Let coding agents control the active mobile emulator with Orca CLI commands.'
           )}
           keywords={getMobileEmulatorSearchEntries()[3]?.keywords}
         >

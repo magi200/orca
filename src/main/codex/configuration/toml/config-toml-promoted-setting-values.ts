@@ -1,3 +1,4 @@
+import { splitByteOrderMark } from '#shared/text/byte-order-mark'
 import {
   createTomlLineScanState,
   getTomlTableHeader,
@@ -39,8 +40,9 @@ export function readPromotedSettingValuesFromContent(
   config: string
 ): Map<string, TopLevelSettingValue> {
   const result = new Map<string, TopLevelSettingValue>()
-  // Keep OrcaVIP's runtime-only daemon override out of the canonical config.
-  for (const setting of scanStructuredSettingLines(stripCodexDaemonOverride(config).split('\n'))) {
+  // Keep Orca's runtime-only daemon override out of the canonical config.
+  const { text } = splitByteOrderMark(stripCodexDaemonOverride(config))
+  for (const setting of scanStructuredSettingLines(text.split('\n'))) {
     if (PROMOTED_STRUCTURED_KEYS.includes(setting.structuredKey)) {
       result.set(setting.structuredKey, { raw: setting.raw, multiline: setting.multiline })
     }

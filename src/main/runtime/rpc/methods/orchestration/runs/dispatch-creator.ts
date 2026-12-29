@@ -20,7 +20,7 @@ export function startingDispatchCreator(
   const creator = resolveDispatchCreator(runtime, callerHandle, callerSession)
   return {
     ...creator,
-    starter: dispatchStarterOf(runtime, runtime.bots.list(), creator, callerScope)
+    starter: dispatchStarterOf(runtime, runtime.parts.bots.records.list(), creator, callerScope)
   }
 }
 
@@ -41,7 +41,7 @@ export function resolveDispatchCreator(
   })
   // A chat's workers report where the turn that started them came from.
   const chatSession = sessionCallerOf(callerSession)
-  const seam = runtime.getExternalConversationSeam()
+  const seam = runtime.parts.bots.getExternalConversationSeam()
   const chats = runtimeChatHost(runtime)
   const fromConversation = Boolean(
     chatSession && seam?.conversationTurn(chats, chatSession.sessionId)
@@ -53,19 +53,21 @@ export function resolveDispatchCreator(
     ? { turnSource: 'connector' as const, ...(answerDeliveryId ? { answerDeliveryId } : {}) }
     : {}
   if (caller.terminalHandle === null) {
-    // A handle-less session: its OrcaVIP session id is its whole identity.
+    // A handle-less session: its Orca session id is its whole identity.
     return caller.orcaSessionId
       ? { kind: 'session', orcaSessionId: caller.orcaSessionId, ...turnSource }
       : { kind: 'system' }
   }
-  const authority = runtime.getOrchestrationDispatchAuthority?.(caller.terminalHandle)
+  const authority = runtime.parts.orchestration.getOrchestrationDispatchAuthority(
+    caller.terminalHandle
+  )
   return {
     kind: 'terminal',
     handle: caller.terminalHandle,
     paneKey:
       authority?.paneKey ??
       caller.paneKey ??
-      runtime.getTerminalPaneKey(caller.terminalHandle) ??
+      runtime.parts.records.getTerminalPaneKey(caller.terminalHandle) ??
       undefined,
     processIncarnation: authority?.processIncarnation ?? undefined,
     ...(caller.orcaSessionId ? { orcaSessionId: caller.orcaSessionId } : {}),

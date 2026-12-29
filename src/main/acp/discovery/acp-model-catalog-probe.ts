@@ -80,7 +80,7 @@ export function createAcpModelCatalogProbe(
     operation?: StructuredAgentResolutionOperation
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
-    // A host install can list differently from OrcaVIP's managed one, so the account picks the spec.
+    // A host install can list differently from Orca's managed one, so the account picks the spec.
     const accountSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
     const discovery = accountSpec.modelDiscovery
     if (discovery.kind === 'unavailable') {
@@ -231,22 +231,27 @@ export function createAcpModelCatalogProbe(
                       spec.dialect.effortChangesModel || spec.dialect.probesModelEfforts
                         ? ready
                         : undefined
-                    return readSessionModels(
+                    return readSessionModels({
                       spec,
                       listing,
                       connection,
-                      sessionCwd,
+                      workspace: sessionCwd,
                       operation,
                       selectedModels,
-                      model,
-                      sessionReady,
-                      hooks.onProgress,
-                      hooks.deferred,
-                      gate.onSession(started),
-                      { ...resolved, launchArgs: args, launchCwd: sessionLaunch.cwd, launchedAtMs },
+                      launchedModel: model,
+                      ready: sessionReady,
+                      publish: hooks.onProgress,
+                      deferred: hooks.deferred,
+                      onSessionStarted: gate.onSession(started),
+                      authContext: {
+                        ...resolved,
+                        launchArgs: args,
+                        launchCwd: sessionLaunch.cwd,
+                        launchedAtMs
+                      },
                       configEfforts,
-                      project?.confirm
-                    )
+                      confirmListing: project?.confirm
+                    })
                   },
                   run
                 )

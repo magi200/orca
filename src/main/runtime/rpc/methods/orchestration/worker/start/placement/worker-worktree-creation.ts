@@ -89,7 +89,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
       if (isWorkspaceSelectorNotFound(error)) {
         throw new OrchestrationError(
           'invalid_argument',
-          `The dispatching terminal's workspace could not be resolved to a git worktree OrcaVIP manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
+          `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
         )
       }
       throw error
@@ -294,7 +294,8 @@ export async function createWorkerWorktree(args: {
         : terminal.handle === setupTerminalHandle
           ? 'setup'
           : 'configured_tab'
-    const paneKey = role === 'agent' ? null : runtime.getTerminalPaneKey(terminal.handle)
+    const paneKey =
+      role === 'agent' ? null : runtime.parts.records.getTerminalPaneKey(terminal.handle)
     if (role !== 'agent' && paneKey) {
       // They close with the worker; release checks each handle still names this pane.
       bindWorkerTerminal(db, { dispatchId, terminalHandle: terminal.handle, paneKey, role })

@@ -45,10 +45,11 @@ async function locateParty(
   const located = locateOrchestrationParty(
     params.address,
     {
-      db: runtime.getOrchestrationDb(),
+      db: runtime.parts.orchestration.getOrchestrationDb(),
       records,
-      terminalPaneKey: (handle) => runtime.getTerminalPaneKey(handle),
-      terminalHandleForPaneKey: (paneKey) => runtime.getTerminalHandleForPaneKey(paneKey)
+      terminalPaneKey: (handle) => runtime.parts.records.getTerminalPaneKey(handle),
+      terminalHandleForPaneKey: (paneKey) =>
+        runtime.parts.records.getTerminalHandleForPaneKey(paneKey)
     },
     params.messageIds
   )
@@ -83,7 +84,7 @@ function closedWorkerHandle(
 
 function sessionParty(sessionId: string, db: OrchestrationDb): OrchestrationSessionParty {
   if (!isOrcaSessionId(sessionId)) {
-    throw new OrchestrationError(CODES.unknown, `${sessionId} is not an OrcaVIP session ID.`, {
+    throw new OrchestrationError(CODES.unknown, `${sessionId} is not an Orca session ID.`, {
       effectsApplied: false
     })
   }
@@ -110,12 +111,15 @@ export const ORCHESTRATION_CALLER_METHODS = [
               live: true
             }
           : null,
-      // An OrcaVIP-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
+      // An Orca-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
       terminal:
         !orchestrationCaller &&
-        runtime.verifyOrchestrationCompatibilityCaller(orchestrationCompatibilityEvidence, {
-          currentRuntimeLaunchSufficient: true
-        }) !== null
+        runtime.parts.orchestration.verifyOrchestrationCompatibilityCaller(
+          orchestrationCompatibilityEvidence,
+          {
+            currentRuntimeLaunchSufficient: true
+          }
+        ) !== null
     })
   }),
   defineOrchestrationMethod({
@@ -127,7 +131,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
     params: SessionAddressParams,
     // Only host records know the chat's /clear root.
     handler: (params, { runtime }): OrchestrationSessionAddressResult => {
-      const party = sessionParty(params.sessionId, runtime.getOrchestrationDb())
+      const party = sessionParty(params.sessionId, runtime.parts.orchestration.getOrchestrationDb())
       return { orcaSessionId: formatOrcaSessionAddress(party.orcaSessionId) }
     }
   }),
@@ -139,7 +143,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: SessionAddressParams,
     handler: (params, { runtime }): OrchestrationSessionActiveRunsResult => {
-      const db = runtime.getOrchestrationDb()
+      const db = runtime.parts.orchestration.getOrchestrationDb()
       const bound = db.runs.runsBoundToCoordinator(sessionParty(params.sessionId, db))
       return {
         runIds: activeRunIds(
@@ -152,7 +156,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
   }),
   defineOrchestrationMethod({
     name: 'orchestration.partyLocation',
-    // Answered from this OrcaVIP's records, as partyOpen is: a paired server's answer is in its own terms.
+    // Answered from this Orca's records, as partyOpen is: a paired server's answer is in its own terms.
     access: { kind: 'localOnly', targets: { address: 'party', messageIds: 'message' } },
     permission: 'workspace',
     share: 'not-shared',
@@ -169,10 +173,10 @@ export const ORCHESTRATION_CALLER_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: PartyLocationParams,
-    // The lookup, except that a terminal worker OrcaVIP closed resumes its conversation in a new terminal.
+    // The lookup, except that a terminal worker Orca closed resumes its conversation in a new terminal.
     handler: async (params, ctx): Promise<OrchestrationPartyLocationResult> => {
       const located = await locateParty(params, ctx)
-      const db = ctx.runtime.getOrchestrationDb()
+      const db = ctx.runtime.parts.orchestration.getOrchestrationDb()
       const handle = db && closedWorkerHandle(params.address, located, db)
       const reopened = handle ? await openClosedWorkerTerminal(ctx.runtime, db, handle) : null
       return reopened ? { location: reopened } : located

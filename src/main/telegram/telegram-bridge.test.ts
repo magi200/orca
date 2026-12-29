@@ -208,7 +208,7 @@ describe('TelegramBridge', () => {
     })
     bridge.startWatching()
 
-    // Group prompt raised by OrcaVIP masks sensitive tool/summary details.
+    // Group prompt raised by Orca masks sensitive tool/summary details.
     watchListener!({
       kind: 'prompt',
       conversation: { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },
@@ -226,7 +226,7 @@ describe('TelegramBridge', () => {
     await vi.waitFor(() => {
       expect(
         fake.recordedCalls.some(
-          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in OrcaVIP.'
+          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Orca.'
         )
       ).toBe(true)
     })
@@ -314,7 +314,7 @@ describe('TelegramBridge', () => {
       )
     ).toBe(true)
 
-    // A failed callback acknowledgement, then a refused answer: no check mark, prompt still open.
+    // Telegram's own failure loses no tap; a refused answer leaves no check mark, prompt still open.
     const tapAsOwner = async (updateId: number) => {
       const tap = await router.routeUpdate(CRED, {
         update_id: updateId,
@@ -333,11 +333,10 @@ describe('TelegramBridge', () => {
       errorCode: 500,
       description: 'Internal Server Error'
     })
-    await tapAsOwner(902)
-    expect(answerSpy).not.toHaveBeenCalled()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: one refused Delivery from the accepted-only spy
     answerSpy.mockResolvedValueOnce({ outcome: 'refused', reason: 'chat_gone' } as never)
     await tapAsOwner(903)
+    expect(answerSpy).toHaveBeenCalledTimes(1)
     expect(fake.recordedCalls.some((c) => c.method === 'editMessageText')).toBe(false)
     await tapAsOwner(904)
     expect(fake.recordedCalls.some((c) => c.method === 'editMessageText')).toBe(true)

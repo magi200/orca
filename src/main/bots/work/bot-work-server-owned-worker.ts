@@ -1,8 +1,8 @@
-// A worker a paired server runs as its own (worker-start --on): known here only by this OrcaVIP's
+// A worker a paired server runs as its own (worker-start --on): known here only by this Orca's
 // record of it, as worker-show reads it, never by a call there.
 import { buildOrchestrationTaskDisplayMetadata } from '#shared/orchestration/orchestration-task-display'
 import type { OrchestrationSessionWorkerState } from '#shared/orchestration-session-workers'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runtime-orchestration-part'
 import {
   ABANDONED_HERE,
   isRemoteDispatchTerminal,
@@ -14,10 +14,14 @@ import { remoteServerName } from '../../runtime/orchestration/federation/remote-
 import type { ServerOwnedWorkerRow } from './bot-work-server-owned-worker-rows'
 import type { BotWorkWorker } from './bot-work-types'
 
-type ServerOwnedRuntime = Pick<
-  OrcaRuntimeService,
-  'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
->
+type ServerOwnedRuntime = {
+  parts: {
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
+    >
+  }
+}
 
 function workerState(
   record: Pick<RemoteDispatchRow, 'status' | 'worker_state' | 'task_settled_here'>,
@@ -79,7 +83,7 @@ export function projectServerOwnedWorker(
     startFailed: record.worker_state === null && record.status === 'failed',
     host: record.environment_id,
     hostName,
-    // The workspace is the server's; this OrcaVIP's record doesn't name it.
+    // The workspace is the server's; this Orca's record doesn't name it.
     worktreeId: null,
     startedAt: epochMs(record.created_at) ?? Date.now(),
     settledAt: state === 'working' || state === 'unverifiable' ? null : epochMs(record.updated_at)
@@ -97,7 +101,7 @@ export async function readServerOwnedWorkers(
     return out
   }
   const rows = await orchestrationReader().read(
-    runtime.getOrchestrationDb(),
+    runtime.parts.orchestration.getOrchestrationDb(),
     'serverOwnedWorkerRows',
     { dispatchIds: unique }
   )

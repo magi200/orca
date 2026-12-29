@@ -16,7 +16,11 @@ import { botOfSession } from '../../../../bots/chats/bot-session-tabs'
 import type { BotRequestAsker } from '../../../../../shared/bots/access/bot-acts-for'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { RuntimeBotsPart } from '../../../agent-session/runtime-bots-part'
+import type { TerminalRecordsPart } from '../../../terminal/records/terminal-records-part'
+import type { RuntimeHostPart } from '../../../construction/runtime-host-part'
+import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
+import type { AgentMailPart } from '../../mailbox/agent-mail-part'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { PeerMailConversationRow } from '../../db/federation/peer-mail-store'
@@ -24,25 +28,25 @@ import { generateId } from '../../db/generated-id'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 
-export type PeerMailRuntime = Pick<
-  OrcaRuntimeService,
-  | 'getRuntimeId'
-  | 'getOrchestrationDb'
-  | 'resolveOrchestrationWorkerServer'
-  | 'callOrchestrationWorkerServer'
-  | 'notifyMessageArrived'
-  | 'readMachineName'
-  | 'getTerminalHandleForPaneKey'
-  | 'orchestrationSenderNames'
-  | 'bots'
->
+export type PeerMailRuntime = {
+  parts: {
+    bots: Pick<RuntimeBotsPart, 'records'>
+    records: Pick<TerminalRecordsPart, 'getTerminalHandleForPaneKey'>
+    host: Pick<RuntimeHostPart, 'getRuntimeId' | 'readMachineName'>
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      'getOrchestrationDb' | 'resolveOrchestrationWorkerServer' | 'callOrchestrationWorkerServer'
+    >
+    mail: Pick<AgentMailPart, 'notifyMessageArrived' | 'orchestrationSenderNames'>
+  }
+}
 
 const NOTHING_SENT = { effectsApplied: false } as const
 const RuntimeStatusCapabilities = lazyZodSchema(() =>
   z.object({ capabilities: z.array(z.string()).optional() })
 )
 const DELIVER_TIMEOUT_MS = 15_000
-// An older server returns none; one this OrcaVIP cannot read is dropped, since the mail is already stored.
+// An older server returns none; one this Orca cannot read is dropped, since the mail is already stored.
 const PeerMailDeliverResult = lazyZodSchema(() =>
   z.object({ warnings: z.array(z.unknown()).max(8).optional() })
 )
@@ -54,22 +58,21 @@ const PeerMailDeliveryHeld = lazyZodSchema(() =>
   })
 )
 
-/** "term_9f3c on Jinwoo's Mac": who sent it, and the OrcaVIP server it came from. */
+/** "term_9f3c on Jinwoo's Mac": who sent it, and the Orca server it came from. */
 export function peerMailSenderLabel(runtime: PeerMailRuntime, sender: string): string {
-  return `${sender} on ${runtime.readMachineName()}`
+  return `${sender} on ${runtime.parts.host.readMachineName()}`
 }
 
-/** Who is sending, from this OrcaVIP's own records, for the receiving card; it grants nothing there. */
+/** Who is sending, from this Orca's own records, for the receiving card; it grants nothing there. */
 export function peerMailSender(runtime: PeerMailRuntime, address: string): PeerMailSender {
-  const named = runtime.orchestrationSenderNames.sender(address)
+  const named = runtime.parts.mail.orchestrationSenderNames.sender(address)
   const sessionId = named.party.orcaSessionId ?? parseOrcaSessionAddress(address)
-  const bot = sessionId ? botOfSession(runtime.bots, sessionId) : null
-  const runtimeId = typeof runtime.getRuntimeId === 'function' ? runtime.getRuntimeId() : undefined
-  const hostId = runtimeId ? getPublishedHostDescriptor(runtimeId)?.installationId : undefined
+  const bot = sessionId ? botOfSession(runtime.parts.bots.records, sessionId) : null
+  const hostId = getPublishedHostDescriptor(runtime.parts.host.getRuntimeId())?.installationId
   return {
     name: named.name,
     ...(named.agent ? { agent: named.agent } : {}),
-    computer: runtime.readMachineName(),
+    computer: runtime.parts.host.readMachineName(),
     ...(hostId ? { hostId } : {}),
     ...(bot ? { bot: { id: bot.id, name: bot.name, avatar: bot.avatar } } : {})
   }
@@ -100,16 +103,16 @@ export function takesPeerMailFromHere(
   )
 }
 
-/** Refuses before any effect when the server's OrcaVIP cannot receive mail or queue its replies. */
+/** Refuses before any effect when the server's Orca cannot receive mail or queue its replies. */
 export async function requirePeerMailServer(
   runtime: PeerMailRuntime,
   selector: string,
   toBot = false,
   type?: z.infer<typeof PeerMailMessageType>
 ): Promise<OrchestrationWorkerServer & { takesFiles: boolean }> {
-  const server = await runtime.resolveOrchestrationWorkerServer(selector)
+  const server = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(selector)
   const status = RuntimeStatusCapabilities.safeParse(
-    await runtime.callOrchestrationWorkerServer(
+    await runtime.parts.orchestration.callOrchestrationWorkerServer(
       server.environmentId,
       'status.get',
       undefined,
@@ -121,7 +124,7 @@ export async function requirePeerMailServer(
   if (status.success && !takesPeerMailFromHere(server, status.data.capabilities)) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `${server.name} is shared with you from a computer running an older OrcaVIP, which can't take mail from your agents. Ask its owner to update OrcaVIP, then send again. Nothing was sent.`,
+      `${server.name} is shared with you from a computer running an older Orca, which can't take mail from your agents. Ask its owner to update Orca, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -131,7 +134,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older OrcaVIP that cannot receive agent mail from another server. Update OrcaVIP on ${server.name}, then send again. Nothing was sent.`,
+      `Server ${server.name} runs an older Orca that cannot receive agent mail from another server. Update Orca on ${server.name}, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -141,7 +144,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older OrcaVIP that cannot take questions or mail for its bots from another server. Update OrcaVIP on ${server.name}, then send again. Nothing was sent.`,
+      `Server ${server.name} runs an older Orca that cannot take questions or mail for its bots from another server. Update Orca on ${server.name}, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -157,7 +160,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older OrcaVIP that cannot receive --type ${type} agent mail. Nothing was sent. Update OrcaVIP on ${server.name}, or send it again as --type status, which it accepts.`,
+      `Server ${server.name} runs an older Orca that cannot receive --type ${type} agent mail. Nothing was sent. Update Orca on ${server.name}, or send it again as --type status, which it accepts.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -166,7 +169,7 @@ export async function requirePeerMailServer(
   return { ...server, takesFiles }
 }
 
-/** The pairing credential the server knows this OrcaVIP by; a re-pair starts new conversations under it. */
+/** The pairing credential the server knows this Orca by; a re-pair starts new conversations under it. */
 export function peerMailPairing(server: OrchestrationWorkerServer): string {
   return server.homePeerFingerprint ?? server.peerFingerprint
 }
@@ -195,7 +198,7 @@ export async function deliverPeerMail(
     askers?: readonly BotRequestAsker[]
   }
 ): Promise<z.infer<typeof PeerMailDeliveryHeld>[]> {
-  const result = await runtime.callOrchestrationWorkerServer(
+  const result = await runtime.parts.orchestration.callOrchestrationWorkerServer(
     server.environmentId,
     'orchestration.peerMailDeliver',
     {
@@ -224,7 +227,7 @@ export async function deliverPeerMail(
   return warnings.flatMap((warning) => PeerMailDeliveryHeld.safeParse(warning).data ?? [])
 }
 
-/** Queues one reply on a conversation a paired OrcaVIP opened here, for it to pull. It names the
+/** Queues one reply on a conversation a paired Orca opened here, for it to pull. It names the
  *  message it answers, which is how the opener settles that one ask and no other. */
 export function queuePeerMailReply(
   db: OrchestrationDb,
@@ -243,7 +246,7 @@ export function queuePeerMailReply(
 
 /** A word to the opener about a request still open (its chat's agent never started for it):
  *  plain mail that names no request and no thread, so neither side reads it as an answer or as the
- *  notice that ends it; an older OrcaVIP stores it the same way. */
+ *  notice that ends it; an older Orca stores it the same way. */
 export function queuePeerMailNotice(
   db: OrchestrationDb,
   conversationId: string,
@@ -270,7 +273,7 @@ export function peerMailLocalRecipient(
 ): string {
   const party = conversation.local_party ?? ''
   const reminted = conversation.local_pane_key
-    ? runtime.getTerminalHandleForPaneKey(conversation.local_pane_key)
+    ? runtime.parts.records.getTerminalHandleForPaneKey(conversation.local_pane_key)
     : null
   return reminted ?? party
 }

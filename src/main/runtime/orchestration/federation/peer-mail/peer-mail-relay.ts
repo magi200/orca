@@ -25,7 +25,7 @@ import { peerMailAcknowledgment } from '../../db/peer-runs/peer-worker-reports'
 const PULL_WAIT_MS = 20_000
 const PULL_TIMEOUT_MS = PULL_WAIT_MS + 15_000
 
-/** What this OrcaVIP's pull loop last heard from a paired server; nothing until its first pull settles. */
+/** What this Orca's pull loop last heard from a paired server; nothing until its first pull settles. */
 export type PeerServerAnswerStatus = {
   /** When the server last answered a pull (an idle pull answers after its wait). */
   answeredAt?: number
@@ -42,9 +42,9 @@ type Loop = asksLoop.PairedServerAsksHolder & {
   restart?: boolean
 }
 
-/** One pull loop per paired server this OrcaVIP opened conversations with or coordinates Runs on. The
+/** One pull loop per paired server this Orca opened conversations with or coordinates Runs on. The
  *  server never dials back: each pull waits there for queued items, imports them, then acknowledges
- *  them. Stops and cancels this OrcaVIP owes the server go out on the same loop. */
+ *  them. Stops and cancels this Orca owes the server go out on the same loop. */
 export class PeerMailRelay {
   private readonly loops = new Map<string, Loop>()
   private readonly answers = new Map<string, PeerServerAnswerStatus>()
@@ -68,7 +68,7 @@ export class PeerMailRelay {
         this.ensure(id, o)
       }
     })
-    const db = this.runtime.getOrchestrationDb()
+    const db = this.runtime.parts.orchestration.getOrchestrationDb()
     for (const environmentId of targetEnvironmentId === undefined
       ? peerMailRelayEnvironments(db)
       : [targetEnvironmentId]) {
@@ -120,7 +120,7 @@ export class PeerMailRelay {
     return (
       !loop.stopped &&
       this.loops.get(environmentId) === loop &&
-      this.runtime.getOrchestrationDb() === loop.db
+      this.runtime.parts.orchestration.getOrchestrationDb() === loop.db
     )
   }
 
@@ -145,7 +145,7 @@ export class PeerMailRelay {
         asksLoop.afterPairedServerPull(this.runtime, loop.asks)
         retryRemoteAskNotices(environmentId)
         if (failures > 0) {
-          // The server answers again: what this OrcaVIP owes it goes out now, not after its backoff.
+          // The server answers again: what this Orca owes it goes out now, not after its backoff.
           remoteRunLinks.dueRemoteResendsNow(loop.db, environmentId)
           this.resendOwed(environmentId, loop)
           loop.asksStale = true
@@ -196,12 +196,13 @@ export class PeerMailRelay {
 
   private async pullOnce(environmentId: string, loop: Loop): Promise<void> {
     // A re-pair is noticed here, not only by the next call through a link: its held Tasks fail now.
-    const server = await this.runtime.resolveOrchestrationWorkerServer(environmentId)
+    const server =
+      await this.runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
     settleRepairedServer(this.runtime, loop.db, server)
     await asksLoop.refreshPairedServerAsks(this.runtime, loop, server, this.transport())
     this.resendOwed(environmentId, loop)
     const { holdBack, waitMs } = loop.held.forPull(Date.now(), PULL_WAIT_MS)
-    const response = await this.runtime
+    const response = await this.runtime.parts.orchestration
       .callOrchestrationWorkerServer(
         environmentId,
         'orchestration.peerMailPull',
@@ -266,9 +267,9 @@ export class PeerMailRelay {
             })
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
         if (stored?.type === 'escalation') {
-          this.runtime.notifyCommittedEscalation(stored.to, item.messageId)
+          this.runtime.parts.mail.notifyCommittedEscalation(stored.to, item.messageId)
         } else if (stored) {
-          this.runtime.notifyMessageArrived(stored.to, stored.type)
+          this.runtime.parts.mail.notifyMessageArrived(stored.to, stored.type)
         }
       } catch (error) {
         stuck.set(item.conversationId, error)
@@ -285,7 +286,7 @@ export class PeerMailRelay {
     const pin = remoteRunLinks.remoteServerPin(server)
     const ack = await peerMailAcknowledgment(loop.db, pin, through, workerReports)
     if (ack && this.isCurrent(environmentId, loop)) {
-      await this.runtime.callOrchestrationWorkerServer(
+      await this.runtime.parts.orchestration.callOrchestrationWorkerServer(
         environmentId,
         'orchestration.peerMailAck',
         ack,
@@ -322,7 +323,7 @@ export class PeerMailRelay {
       })
   }
 
-  /** A Run this OrcaVIP coordinates there owns its conversation's items; any other is a peer-mail reply. */
+  /** A Run this Orca coordinates there owns its conversation's items; any other is a peer-mail reply. */
   private async importItem(
     db: OrchestrationDb,
     environmentId: string,
@@ -330,10 +331,11 @@ export class PeerMailRelay {
     replyOptions?: { verifiedHostId?: string; stripBotIdentity?: boolean }
   ): Promise<{ to: string; type: MessageRow['type'] } | undefined> {
     if (remoteRunLinks.getRemoteRunLink(db, item.conversationId)) {
-      const server = await this.runtime.resolveOrchestrationWorkerServer(environmentId)
+      const server =
+        await this.runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
       return importRemoteOwnedItem(db, remoteRunLinks.remoteServerPin(server), item, {
         name: server.name,
-        notify: (handle, type) => this.runtime.notifyMessageArrived(handle, type),
+        notify: (handle, type) => this.runtime.parts.mail.notifyMessageArrived(handle, type),
         deletedChat: deletedCoordinatorChat
       })
     }

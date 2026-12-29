@@ -1,6 +1,7 @@
 // `orca bot connectors`: per service, the tool a bot uses, who it acts as, whether it is signed in on
-// this computer, and whether OrcaVIP Cloud wakes it there; with the workspaces it is in, as refs.
+// this computer, and whether Orca Cloud wakes it there; with the workspaces it is in, as refs.
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../../bot-types'
+import { isLocalChatTrigger } from '../../automation-event-triggers'
 import {
   CONNECTOR_SOURCE_NAMES,
   type ConnectorSource
@@ -39,7 +40,7 @@ export type BotConnectorService = {
   connectionUnknown?: true
   /** The one line to tell the owner when it isn't signed in. */
   gap?: string
-  /** Connected to OrcaVIP Cloud or local host, which wakes the bot there. */
+  /** Connected to Orca Cloud or local host, which wakes the bot there. */
   wakes: boolean
   /** A link the owner opens to approve what the bot's app newly needs. */
   approveUrl?: string
@@ -62,7 +63,7 @@ export type BotConnectorsView = {
   workspacesNote?: string
 }
 
-/** The GitHub line while gh is signed out: on a headless OrcaVIP server, by its name (orcaSignInServer). */
+/** The GitHub line while gh is signed out: on a headless Orca server, by its name (orcaSignInServer). */
 export function ghSignedOutGap(server: string | null): string {
   return server
     ? `gh is signed out on ${server}. Ask your owner to run \`gh auth login\` on ${server}.`
@@ -70,7 +71,7 @@ export function ghSignedOutGap(server: string | null): string {
 }
 export const GH_MISSING = 'Install the GitHub CLI (gh) on this computer, then run `gh auth login`.'
 export const GH_UNREAD =
-  "OrcaVIP couldn't read gh's sign-in on this computer; `gh auth status` shows it."
+  "Orca couldn't read gh's sign-in on this computer; `gh auth status` shows it."
 export const LINEAR_NO_KEY =
   'Connect Linear to your bot, or add a Linear API key in Settings › Integrations.'
 
@@ -79,7 +80,7 @@ export const LINEAR_NO_KEY =
 // googleApp: whether this computer has a Google app (client) to sign in with.
 // googleDefault: this computer's default as the host reads it: an account, none, or unreadable.
 // gh: absent when gh's sign-in couldn't be read (a timeout, a locked keyring), so it isn't called signed out.
-// server: this host's name when it is a headless OrcaVIP server; null on a computer with OrcaVIP's window.
+// server: this host's name when it is a headless Orca server; null on a computer with Orca's window.
 export type LocalChatConnectorState = {
   source: 'lark' | 'telegram' | 'imessage'
   tool: string
@@ -173,11 +174,11 @@ function googleService(
 
 const SLACK_NO_APP = 'Run `orca bot connectors --offer slack` to show your owner a Connect card.'
 const SLACK_NOT_INSTALLED =
-  "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in OrcaVIP."
+  "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in Orca."
 
 export type CloudSourceVerb = { status: string; reason?: string }
 
-/** What OrcaVIP Cloud says a bot can act through; Slack is listed once its app is installed. */
+/** What Orca Cloud says a bot can act through; Slack is listed once its app is installed. */
 export type CloudSource = {
   source: string
   approveUrl?: string
@@ -185,7 +186,7 @@ export type CloudSource = {
 }
 
 /**
- * Each service's row, from the bot's links and what this computer is signed in to. `cloud`: OrcaVIP
+ * Each service's row, from the bot's links and what this computer is signed in to. `cloud`: Orca
  * Cloud's sources, when it answered; a local app record alone does not confirm an install.
  */
 export function botConnectorServices(
@@ -193,7 +194,7 @@ export function botConnectorServices(
     Bot,
     'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github' | 'google' | 'googleAccounts'
   > &
-    Partial<Pick<Bot, 'discordServers'>>,
+    Partial<Pick<Bot, 'discordServers' | 'teamsCompanies'>>,
   local: LocalSignIns,
   cloud?: readonly CloudSource[]
 ): BotConnectorService[] {
@@ -282,7 +283,7 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
     service.source !== 'github' && service.source !== 'linear'
       ? null
       : service.wakes
-        ? `  Connected: OrcaVIP wakes ${botName} on @mentions and watched events here.`
+        ? `  Connected: Orca wakes ${botName} on @mentions and watched events here.`
         : `  Not connected for wakes: \`orca bot connectors --offer ${service.source}\` to be @mentioned or to watch.`
   return [
     `${name}: \`${service.tool}\`, ${as}. ${state}`,
@@ -294,6 +295,10 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
 
 const AUTOMATION_WORKSPACE_SOURCES: ReadonlySet<string> = new Set(['slack', 'github', 'linear'])
 
+function isAutomationWorkspace(workspace: BotConnectorWorkspace): boolean {
+  return AUTOMATION_WORKSPACE_SOURCES.has(workspace.source) || isLocalChatTrigger(workspace)
+}
+
 function formatWorkspaceLines(workspaces: readonly BotConnectorWorkspace[]): string[] {
   return workspaces.flatMap((workspace) => [
     `${workspace.ref}  ${workspace.source}: ${workspace.label}`,
@@ -302,11 +307,9 @@ function formatWorkspaceLines(workspaces: readonly BotConnectorWorkspace[]): str
 }
 
 export function formatBotConnectors(view: BotConnectorsView): string {
-  const automationPlaces = formatWorkspaceLines(
-    view.workspaces.filter((workspace) => AUTOMATION_WORKSPACE_SOURCES.has(workspace.source))
-  )
+  const automationPlaces = formatWorkspaceLines(view.workspaces.filter(isAutomationWorkspace))
   const otherPlaces = formatWorkspaceLines(
-    view.workspaces.filter((workspace) => !AUTOMATION_WORKSPACE_SOURCES.has(workspace.source))
+    view.workspaces.filter((workspace) => !isAutomationWorkspace(workspace))
   )
   const placeLines =
     automationPlaces.length > 0

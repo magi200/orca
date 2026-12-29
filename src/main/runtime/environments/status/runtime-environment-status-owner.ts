@@ -1,3 +1,4 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { receiptFeed } from './receipt-feed'
 import { isRuntimeRelayEndpoint } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
@@ -149,7 +150,7 @@ export function createRuntimeEnvironmentStatusOwner(
           'supported'
       )
         ? transport.request(signal)
-        : sendRemoteRuntimeRequestOnSocket<RuntimeStatus>(
+        : sendRemoteRuntimeRequestOnSocket<Extract<RpcResultByMethod['status.get'], RuntimeStatus>>(
             connection,
             'status.get',
             undefined,
@@ -163,7 +164,7 @@ export function createRuntimeEnvironmentStatusOwner(
           ))
     } catch (error) {
       response = runtimeHostStatusError(error)
-      // The tunnel led to another OrcaVIP; rebuilding it tells that from a replaced server.
+      // The tunnel led to another Orca; rebuilding it tells that from a replaced server.
       wrongServer =
         environment.connectionDependency === 'ssh-tunnel' && isHostKeyMismatchError(error)
       if (!wrongServer && (response.ok || response.error.code !== 'unauthorized')) {

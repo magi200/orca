@@ -89,7 +89,7 @@ export type RuntimeOrchestrationEnvelope = {
   orchestrationCapability?: string
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  /** A paired OrcaVIP acting as the coordinator of one of its Runs on this server. */
+  /** A paired Orca acting as the coordinator of one of its Runs on this server. */
   orchestrationPeerRun?: RemoteOwnedPeerRun
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -118,14 +118,7 @@ export type ExpectedRuntimeSource = {
 
 export type RuntimeRpcKeepaliveFrame = z.infer<typeof Keepalive>
 
-export function isKeepaliveFrame(frame: unknown): frame is RuntimeRpcKeepaliveFrame {
-  return (
-    typeof frame === 'object' &&
-    frame !== null &&
-    '_keepalive' in frame &&
-    (frame as { _keepalive: unknown })._keepalive === true
-  )
-}
+export { isKeepaliveFrame } from './runtime-rpc-envelope-parse'
 
 /** Select request params from the status of the socket that will send them. */
 export type RuntimeRequestSelection = {

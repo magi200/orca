@@ -77,7 +77,7 @@ export type DistroWorktreeMovePlan =
       distro: string
       worktrees: DistroWorktreeMoveCheck[]
       chats: DistroWorktreeChat[] | null
-      /** Other checkouts OrcaVIP knows inside one of these folders; they stay there. */
+      /** Other checkouts Orca knows inside one of these folders; they stay there. */
       nestedCheckouts: string[]
       /** Workspaces WSL Git made on the drive, as it names them; absent when there are none. */
       onDrive?: {
@@ -97,15 +97,15 @@ export type DistroWorktreeMovePlan =
   /** Not a WSL-runtime project with its repos on a Windows drive. */
   | { outcome: 'not-applicable' }
 
-/** A move OrcaVIP took back, but not completely here, because a folder was changed meanwhile. */
+/** A move Orca took back, but not completely here, because a folder was changed meanwhile. */
 export type LeftDistroWorktree = {
   /** The old folder as the distro names it. */
   path: string
   targetPath: string
   branch: string | null
-  /** False when OrcaVIP had removed the new folder again. */
+  /** False when Orca had removed the new folder again. */
   hasNewFolder: boolean
-  /** The old folder has its branch; only the new folder stayed, with files that aren't OrcaVIP's. */
+  /** The old folder has its branch; only the new folder stayed, with files that aren't Orca's. */
   branchIsBack?: true
 }
 
@@ -166,7 +166,7 @@ export type DistroWorktreeMoveResult =
    * folders say where, since it may be a folder project inside a listed worktree.
    */
   | { outcome: 'agents-open'; openChats: string[]; folders: string[] }
-  /** OrcaVIP saved different data under the old and the new folder. */
+  /** Orca saved different data under the old and the new folder. */
   | { outcome: 'saved-data-conflict'; detail: string }
   | { outcome: 'terminals-blocked'; blockers: WslMoveBlocker[] }
   | { outcome: 'pause-failed'; detail: string }

@@ -3,7 +3,8 @@
 import { open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute } from 'node:path'
-import { satisfies, validRange } from 'semver'
+import satisfies from 'semver/functions/satisfies'
+import validRange from 'semver/ranges/valid'
 import { resolveCliCommandAsync } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
 import { BACKGROUND_PROBE_NO_INSTALL_ENV } from '../lib/background-probe-no-install-env'
@@ -15,7 +16,7 @@ import type { OwnAgentCli } from './agent-cli-own-install'
 const NODE_VERSION_TTL_MS = 60_000
 const nodeVersions = new Map<string, AgentCliCachedLookup<string>>()
 
-/** The Node beside the command, as npm's shims and OrcaVIP's launches prefer, else PATH's. */
+/** The Node beside the command, as npm's shims and Orca's launches prefer, else PATH's. */
 async function nodeVersionFor({ program, env }: OwnAgentCli): Promise<string | null> {
   const pathEnv = [dirname(program), readWindowsDiscoveryPath(env)].filter(Boolean).join(delimiter)
   const node = await resolveCliCommandAsync('node', { pathEnv, installDirAllowed: () => false })

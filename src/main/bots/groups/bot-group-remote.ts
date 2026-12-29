@@ -152,7 +152,7 @@ export async function resolveNewGroupRemoteMembers(
   return resolveRemoteMembers(groups, localBots, input, undefined, computers)
 }
 
-/** The paired computer, refused with the group's own words when its OrcaVIP can't take bot questions. */
+/** The paired computer, refused with the group's own words when its Orca can't take bot questions. */
 async function requireRemoteComputer(groups: BotGroupRuntime, environmentId: string) {
   // Agent mail has no identity through a paired computer's relay to its WSL host, so its bots
   // can't take a group's questions yet; refused before any call, so nothing dials or wakes it.
@@ -161,7 +161,9 @@ async function requireRemoteComputer(groups: BotGroupRuntime, environmentId: str
   }
   let name = environmentId
   try {
-    name = (await groups.runtime.resolveOrchestrationWorkerServer(environmentId)).name
+    name = (
+      await groups.runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
+    ).name
     return await requirePeerMailServer(groups.runtime, environmentId, true, 'question')
   } catch (error) {
     if (error instanceof OrchestrationError && error.code === 'server_mail_unsupported') {
@@ -195,7 +197,7 @@ export async function deliverRemoteAsks(
   }
   try {
     const group = groups.store.get(message.groupId)
-    const machine = groups.runtime.readMachineName()
+    const machine = groups.runtime.parts.host.readMachineName()
     await Promise.all(
       [...Map.groupBy(asks, (ask) => ask.environmentId)].map(
         async ([environmentId, computerAsks]) => {
@@ -209,7 +211,7 @@ export async function deliverRemoteAsks(
             }
             return
           }
-          const conversation = groups.runtime
+          const conversation = groups.runtime.parts.orchestration
             .getOrchestrationDb()
             .peerMail.openHomePeerMailConversation({
               environmentId: server.environmentId,
@@ -241,7 +243,7 @@ export async function deliverRemoteAsks(
             }
           } finally {
             // Its answers come back on this conversation, even when only the acknowledgement was lost.
-            groups.runtime.ensureOrchestrationPeerMailRelay(server.environmentId)
+            groups.runtime.parts.mail.ensureOrchestrationPeerMailRelay(server.environmentId)
           }
         }
       )

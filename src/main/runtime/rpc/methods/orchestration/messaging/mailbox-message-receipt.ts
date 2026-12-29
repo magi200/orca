@@ -109,7 +109,7 @@ export function finishedDispatchReceipt(
 ) {
   return {
     ...deliveryReceipt({ mailbox, batch: undefined, acknowledged: undefined, format }),
-    next: `Dispatch ${mailbox.dispatchId} is finished, so check no longer reads its mail. To see mail left there, run your OrcaVIP CLI's \`orchestration inbox --terminal dispatch:${mailbox.dispatchId}\`. Run check without --dispatch for your other mail.`
+    next: `Dispatch ${mailbox.dispatchId} is finished, so check no longer reads its mail. To see mail left there, run your Orca CLI's \`orchestration inbox --terminal dispatch:${mailbox.dispatchId}\`. Run check without --dispatch for your other mail.`
   }
 }
 
@@ -196,7 +196,7 @@ export async function withReportItems<T>(
     messages.map((message: ReportReceipt) => message.id)
   )
   const items = new Map<string, BotItemReportFact>()
-  const readItem = botItemOfReport(runtime.botItems)
+  const readItem = botItemOfReport(runtime.parts.bots.botItems)
   await Promise.all(
     reports.map(async (message: ReportReceipt) => {
       const row = rows.get(message.id)

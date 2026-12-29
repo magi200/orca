@@ -1,5 +1,6 @@
 // agent.launch shares desktop/mobile policy; absent --surface uses the host's Chat | CLI choice for the agent.
 
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { randomUUID } from 'node:crypto'
 import type {
   AgentLaunchPrompt,
@@ -24,7 +25,6 @@ import {
 import { ANTIGRAVITY_EFFORT_LEVELS } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { parseAgentSessionOperationTimestamp } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
@@ -120,12 +120,12 @@ export function hasLaunchModelFlags(flags: Flags): boolean {
 
 // An older host strips `surface` and follows its own setting, so an explicit pick never reaches it.
 export const SURFACE_UNSUPPORTED_MESSAGE =
-  'This OrcaVIP host cannot start an agent as a chat or a terminal on request. Update OrcaVIP on the execution host, or omit --surface.'
+  'This Orca host cannot start an agent as a chat or a terminal on request. Update Orca on the execution host, or omit --surface.'
 
 export async function getAgentLaunchCapabilities(
   client: RuntimeClient
 ): Promise<readonly string[] | null> {
-  const status = await client.call<RuntimeStatus>('status.get')
+  const status = await client.call('status.get')
   const capabilities = status.result.capabilities ?? []
   return capabilities.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY) ? capabilities : null
 }
@@ -147,7 +147,7 @@ export async function callAgentLaunch(
   if (launch.prompt && !capabilities.includes(AGENT_LAUNCH_PROMPT_CARRY_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot safely carry launch prompts. Update OrcaVIP on the execution host.'
+      'This Orca host cannot safely carry launch prompts. Update Orca on the execution host.'
     )
   }
   if (launch.surface && !capabilities.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)) {
@@ -160,7 +160,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start Pi on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start Pi on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -170,7 +170,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start DeepSeek Harness on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -180,7 +180,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start OpenCode 2 on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start OpenCode 2 on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -193,7 +193,7 @@ export async function callAgentLaunch(
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot honor CLI launch focus or background behavior. Update OrcaVIP on the execution host.'
+      'This Orca host cannot honor CLI launch focus or background behavior. Update Orca on the execution host.'
     )
   }
   const operationId = replaySupported
@@ -206,7 +206,7 @@ export async function callAgentLaunch(
     launchSource: 'cli'
   }
   const result = await withCliAgentLaunchRecovery(
-    client.call<AgentLaunchResult>(
+    client.call<RpcResultByMethod['agent.launch' | 'agent.launchReplay']>(
       operationId ? 'agent.launchReplay' : 'agent.launch',
       params,
       request.target.kind === 'create-worktree'

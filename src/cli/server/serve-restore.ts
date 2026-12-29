@@ -38,7 +38,7 @@ function formatLegacyRestores(records: readonly LegacyRestoreRecord[] | undefine
   return [
     '',
     '',
-    `This host refused ${count} from an older OrcaVIP client and kept them here:`,
+    `This host refused ${count} from an older Orca client and kept them here:`,
     ...lines
   ].join('\n')
 }
@@ -65,7 +65,7 @@ function formatAutomaticWorkResumeMessage(result: AutomaticWorkResumeResponse): 
 
 export const SERVE_RESTORE_HANDLERS: Record<string, CommandHandler> = {
   'serve restore resume': async ({ client, json }) => {
-    const response = await client.call<AutomaticWorkResumeResponse>('runtime.automaticWork.resume')
+    const response = await client.call('runtime.automaticWork.resume')
     printResult(response, json, formatAutomaticWorkResume)
   }
 }

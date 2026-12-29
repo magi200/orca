@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -217,7 +218,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'terminal.fontSize': 12 })
   })
 
-  it('writes a change on the next launch when OrcaVIP stopped before saving the file', async () => {
+  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })
@@ -244,7 +245,7 @@ describe('settings.json', () => {
   })
 })
 
-// The first builds with the file wrote OrcaVIP's own keys and values.
+// The first builds with the file wrote Orca's own keys and values.
 describe('settings.json with old names', () => {
   const oldFile = [
     '{',
@@ -311,8 +312,10 @@ describe.skipIf(process.platform === 'win32')('settings.json in a dotfiles repo'
 
   beforeEach(() => {
     mkdirSync(dotfiles())
-    writeFileSync(join(dotfiles(), 'orca.json'), '{"terminal.fontSize": 18}', { mode: 0o640 })
-    symlinkSync(join(dotfiles(), 'orca.json'), path)
+    const target = join(dotfiles(), 'orca.json')
+    writeFileSync(target, '{"terminal.fontSize": 18}')
+    chmodSync(target, 0o640)
+    symlinkSync(target, path)
   })
 
   it('writes through the link and keeps it and the file mode', async () => {

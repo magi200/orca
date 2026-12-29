@@ -1,3 +1,8 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { RpcSendParams, RpcSendParamsExcept } from '#shared/rpc-contract/rpc-send-params'
+import type { TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { getOptionalPositiveIntegerValueFlag } from '../orchestration/numeric-flags'
@@ -46,16 +51,15 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
           })
         ).result.worktree.id
       : undefined
-    const result = await callAgentMethod<WithAnnotatedHostScope<AgentListResult>>(
-      client,
-      'agent.list',
-      { ...(worktreeId ? { worktreeId } : {}), ...(state ? { state } : {}) }
-    )
+    const result = await callAgentMethod(client, 'agent.list', {
+      ...(worktreeId ? { worktreeId } : {}),
+      ...(state ? { state } : {})
+    })
     await annotateOmittedHostScope(result.result, client.environmentSelector)
     printResult(result, json, formatAgentList)
   },
   'agent show': async ({ flags, client, json }) => {
-    const result = await callAgentMethod<AgentShowResult>(client, 'agent.show', {
+    const result = await callAgentMethod(client, 'agent.show', {
       id: normalizeAgentReference(getRequiredStringFlag(flags, 'id'))
     })
     printResult(result, json, formatAgentShow)
@@ -68,7 +72,7 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
         `--limit can be at most ${AGENT_READ_MAX_LIMIT}.`
       )
     }
-    const result = await callAgentMethod<AgentReadResult>(client, 'agent.read', {
+    const result = await callAgentMethod(client, 'agent.read', {
       id: normalizeAgentReference(getRequiredStringFlag(flags, 'id')),
       ...(limit !== undefined ? { limit } : {})
     })
@@ -76,22 +80,33 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
   }
 }
 
-async function callAgentMethod<TResult>(client: RuntimeClient, method: string, params: unknown) {
-  return client.call<TResult>(method, params).catch((error: unknown) => {
+async function callAgentMethod<Method extends TypedReplyMethod>(
+  client: RuntimeClient,
+  method: Method,
+  params: Method extends 'agent.list'
+    ? RpcSendParamsExcept<'agent.list', 'state'>
+    : RpcSendParams<Method>
+): Promise<RuntimeRpcSuccess<RpcResultByMethod[Method]>>
+async function callAgentMethod(
+  client: RuntimeClient,
+  method: string,
+  params: unknown
+): Promise<RuntimeRpcSuccess<unknown>> {
+  return client.call<unknown>(method, params).catch((error: unknown) => {
     if (!(error instanceof RuntimeClientError)) {
       throw error
     }
-    if (error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_262)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host has no agent commands yet. Update OrcaVIP on that host to use agent commands.'
+        'This Orca host has no agent commands yet. Update Orca on that host to use agent commands.'
       )
     }
     // Chat reads answer with bare wire codes; say what they mean.
     if ([error.code, error.message].includes('structured_agent_session_unsupported')) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        "This OrcaVIP host can't read that chat from the CLI. Update OrcaVIP on that host, or check that it has chats turned on."
+        "This Orca host can't read that chat from the CLI. Update Orca on that host, or check that it has chats turned on."
       )
     }
     if (isUnattachedAgentSessionReadRefusal(error)) {
@@ -107,7 +122,7 @@ async function callAgentMethod<TResult>(client: RuntimeClient, method: string, p
 function address(row: { orcaSessionId: string | null }): string {
   return row.orcaSessionId
     ? `${ORCA_SESSION_ADDRESS_PREFIX}${row.orcaSessionId}`
-    : 'none yet (OrcaVIP names a terminal agent after its first report)'
+    : 'none yet (Orca names a terminal agent after its first report)'
 }
 
 function formatAgentRow(row: AgentConversationRow): string {
@@ -156,11 +171,11 @@ function formatTool(tool: AgentReadTool): string {
 function formatAgentRead(result: AgentReadResult): string {
   const lines = result.entries.map((entry) =>
     entry.shortened
-      ? `${formatEntry(entry)}\n[shortened to fit; open it in OrcaVIP to see it whole]`
+      ? `${formatEntry(entry)}\n[shortened to fit; open it in Orca to see it whole]`
       : formatEntry(entry)
   )
   if (result.limited) {
-    lines.push('[Some conversation content was omitted or shortened; open it in OrcaVIP to see more.]')
+    lines.push('[Some conversation content was omitted or shortened; open it in Orca to see more.]')
   } else if (lines.length === 0) {
     lines.push('Nothing new.')
   }

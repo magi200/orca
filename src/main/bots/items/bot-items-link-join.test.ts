@@ -49,7 +49,7 @@ it('preserves a resting follow-up across the item wire without settling its disp
 })
 
 it('matches a pr link to its cached PR when the repository casing differs', () => {
-  const url = 'https://github.com/StablyAI/OrcaVIP/pull/42'
+  const url = 'https://github.com/StablyAI/Orca/pull/42'
   const join = new BotItemLinkJoin(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: PR links read no worker state.
     {} as never,
@@ -85,7 +85,7 @@ it('matches a pr link to its cached PR when the repository casing differs', () =
 })
 
 it('matches a www.github.com issue link to its cached issue', () => {
-  const url = 'https://github.com/StablyAI/OrcaVIP/issues/42'
+  const url = 'https://github.com/StablyAI/Orca/issues/42'
   const join = new BotItemLinkJoin(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: URL links read no worker state.
     {} as never,
@@ -150,11 +150,10 @@ describe('item worker links', () => {
   }
 
   function newJoin(): BotItemLinkJoin {
+    const dbs = { getOrchestrationDb: () => db, getOrchestrationFleetAgentStatusSnapshot: () => [] }
+    const host = { getAgentStatusSnapshotFn: null }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a worker with no terminal reads the DB and an empty status snapshot only.
-    const runtime = {
-      getOrchestrationDb: () => db,
-      getOrchestrationFleetAgentStatusSnapshot: () => []
-    } as unknown as BotWorkRuntime
+    const runtime = { parts: { orchestration: dbs, host } } as unknown as BotWorkRuntime
     const join = new BotItemLinkJoin(runtime, () => ({ pr: {}, issue: {} }))
     db.workerStatusListener = (dispatchId, change) =>
       join.workersWritten(dispatchId === null ? [] : [dispatchId], change === 'deleted')

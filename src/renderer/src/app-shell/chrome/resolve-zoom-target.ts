@@ -65,13 +65,16 @@ export function resolveZoomTarget(args: {
   if (focusedBrowserPageId(activeElement)) {
     return 'browser'
   }
+  if (startPageShown && terminalInputFocused) {
+    return 'terminal'
+  }
   if (activeView !== 'terminal' || startPageShown) {
     return 'ui'
   }
   if (activeTabType === 'simulator') {
     return 'simulator'
   }
-  // Why: with focus outside the pane, the chord belongs to OrcaVIP's own zoom.
+  // Why: with focus outside the pane, the chord belongs to Orca's own zoom.
   if (activeTabType === 'browser') {
     return 'ui'
   }

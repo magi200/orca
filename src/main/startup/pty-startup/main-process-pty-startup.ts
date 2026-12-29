@@ -118,7 +118,7 @@ async function sweepRestoredStatusesAgainstLocalPtys(): Promise<void> {
   if (
     process.platform === 'win32' &&
     isWslAgentHookRelayEnabled() &&
-    agentHookServer.buildPtyEnv().ORCAVIP_AGENT_HOOK_PORT
+    agentHookServer.buildPtyEnv().ORCA_AGENT_HOOK_PORT
   ) {
     void import('../../agent-hooks/wsl-relay/wsl-daemon-pane-sessions')
       .then(({ restoreDaemonWslHookRelays }) => restoreDaemonWslHookRelays(provider))
@@ -166,7 +166,11 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
         macosLoginSessionWatch: process.platform === 'darwin' && !state.isServeMode,
         // Desktop and serve share one per-machine restore budget.
         spawnAdmission: resolveTerminalSpawnAdmissionMode(),
+        // Headless serve has nobody to confirm the Restart that clears a hung daemon.
+        preserveUnresponsiveWork: !state.isServeMode,
         manualRestart: options.manualRestart,
+        onDemand: lazy,
+        restartOwner: options.restartOwner,
         shouldInstall: options.shouldInstall,
         shouldKillOnAbort: options.shouldKillOnAbort,
         onCommitted: lazy ? options.onCommitted : undefined,
@@ -284,7 +288,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
         armDeferredStartup()
       }
     }),
-    // Restored PTYs need live ORCAVIP_AGENT_HOOK_* endpoint state before reconnecting.
+    // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
     startAgentHookServer: async () => {
       const settings = state.store?.getSettings()
       logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })

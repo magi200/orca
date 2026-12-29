@@ -15,7 +15,7 @@ const { postConnectorAction, journal } = vi.hoisted(() => {
 vi.mock('../../../../bots/chats/bot-session-tabs', () => ({
   botOfSession: () => ({ id: 'bot-1', name: 'Scout' })
 }))
-// The chat's journal as OrcaVIP stored it; whom the turn acts for is read from it by the real reader.
+// The chat's journal as Orca stored it; whom the turn acts for is read from it by the real reader.
 vi.mock('../../../../bots/chats/bot-chat-session', () => ({
   requireStructuredHost: async () => ({
     journalReads: async () => ({
@@ -105,20 +105,26 @@ function context(callerSessionId?: string) {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an action reaches the cloud reading only these runtime fields.
   return {
     runtime: {
-      bots: { enabled: () => true },
-      lookAround: { botOfTidyUp: () => null, botOfLook: () => null },
-      getConnectorCloud: () => ({
-        cloudFeatures: () => new Set(['actions']),
-        status: () => 'ready'
-      }),
-      getExternalConversationSeam: () => ({
-        replyTarget: () => ({
-          key: { source: 'slack', externalId: 'T1:C1:1712.1:UBOT' },
-          turnId: 2
-        })
-      }),
-      getOrchestrationDb: () => actsForDb,
-      getExistingOrchestrationDb: () => actsForDb,
+      parts: {
+        bots: {
+          lookAround: { botOfTidyUp: () => null, botOfLook: () => null },
+          getConnectorCloud: () => ({
+            cloudFeatures: () => new Set(['actions']),
+            status: () => 'ready'
+          }),
+          getExternalConversationSeam: () => ({
+            replyTarget: () => ({
+              key: { source: 'slack', externalId: 'T1:C1:1712.1:UBOT' },
+              turnId: 2
+            })
+          }),
+          records: { enabled: () => true }
+        },
+        orchestration: {
+          getOrchestrationDb: () => actsForDb,
+          getExistingOrchestrationDb: () => actsForDb
+        }
+      },
       listAutomationRuns: () => []
     },
     ...(callerSessionId
@@ -160,7 +166,7 @@ describe('connector.act read on a chat a teammate started', () => {
     postConnectorAction.mockResolvedValue({ ok: true, value: { ok: true, result: {} } })
   })
 
-  it('trusts no caller OrcaVIP didn’t verify as the chat itself', async () => {
+  it('trusts no caller Orca didn’t verify as the chat itself', async () => {
     runningTurn(typed, true)
     // No verified session (a paired client, or no evidence): a read says nothing, a post none.
     expect(await readSends()).toBeUndefined()
@@ -197,7 +203,7 @@ describe('connector.act read on the owner’s chat', () => {
     postConnectorAction.mockResolvedValue({ ok: true, value: { ok: true, result: {} } })
   })
 
-  it('says owner only when no device OrcaVIP can’t place as the owner typed the turn', async () => {
+  it('says owner only when no device Orca can’t place as the owner typed the turn', async () => {
     runningTurn({ ...message, typedBy: { by: 'device', deviceId: 'd1', own: true } }, true)
     journal.actsFor = [{ kind: 'owner' }]
     expect(await readSends(CHAT)).toBe('owner')

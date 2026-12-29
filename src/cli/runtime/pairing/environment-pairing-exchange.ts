@@ -4,7 +4,7 @@ import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile
 import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { RuntimeClientError } from '../connection/types'
 
 // `environment add` works offline; a short probe keeps an unreachable host from stalling it.
@@ -13,14 +13,14 @@ const STATUS_PROBE_TIMEOUT_MS = 5_000
 function pairingCodeRefused(): RuntimeClientError {
   return new RuntimeClientError(
     'unauthorized',
-    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote OrcaVIP Servers in OrcaVIP) and run `orca environment add` again.'
+    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote Orca Servers in Orca) and run `orca environment add` again.'
   )
 }
 
 function mobileOnlyLink(): RuntimeClientError {
   return new RuntimeClientError(
     'invalid_argument',
-    'This link grants mobile-only access. Generate a link for another OrcaVIP client.'
+    'This link grants mobile-only access. Generate a link for another Orca client.'
   )
 }
 
@@ -43,9 +43,9 @@ export async function probeCliPairingCode(
   if (offer.scope === 'mobile') {
     throw mobileOnlyLink()
   }
-  let status: RuntimeRpcResponse<RuntimeStatus>
+  let status: RuntimeRpcResponse<RpcResultByMethod['status.get']>
   try {
-    status = await send<RuntimeStatus>(
+    status = await send<RpcResultByMethod['status.get']>(
       pairedRuntimeConnectionFromOffer(offer),
       'status.get',
       undefined,

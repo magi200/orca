@@ -3,11 +3,12 @@ import type {
   ResetRemovedWork,
   RunRemovedWork
 } from '../../../shared/orchestration/orchestration-removed-work'
+import { orchestrationCliName } from '../agent-view'
 
 const count = (n: number, noun: string, plural = `${noun}s`): string =>
   `${n} ${n === 1 ? noun : plural}`
 const listCommand = (runId: string, serverFlag?: string): string =>
-  `orca orchestration run-show --id ${runId} --removed${serverFlag ? ` ${serverFlag}` : ''}`
+  `${orchestrationCliName()} orchestration run-show --id ${runId} --removed${serverFlag ? ` ${serverFlag}` : ''}`
 
 function partialNote(removed: RunRemovedWork): string {
   return removed.coverage === 'partial'
@@ -72,7 +73,7 @@ export function formatRemovedWorkListing(
 ): string {
   if (!removed) {
     // Also shown when a host could not read its record; run-show omits the field either way.
-    return 'No record of removed work is available from this OrcaVIP host.'
+    return 'No record of removed work is available from this Orca host.'
   }
   const entries = removed.entries ?? []
   if (entries.length === 0) {

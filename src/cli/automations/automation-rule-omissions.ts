@@ -1,12 +1,12 @@
 import type { Automation } from '#shared/automations/automation-definition'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
-export type RuleWarnings = {
+export type RuleWarnings = Pick<
+  RpcResultByMethod['automation.create'],
+  'hearingNotes' | 'omittedTriggerIds'
+> & {
   /** Connector notes added to the listing by the CLI. */
   wontFire?: Record<string, string>
-  /** By automation ID, on a save: why a chat app may hide the messages a rule waits for. */
-  hearingNotes?: Record<string, string>
-  /** By automation ID. Older hosts omit this. */
-  omittedTriggerIds?: Record<string, string[]>
 }
 
 export function ruleWarnings(result: RuleWarnings, automation: Automation): string[] {
@@ -21,7 +21,7 @@ export function ruleWarnings(result: RuleWarnings, automation: Automation): stri
     )
     if (rules.length) {
       warnings.push(
-        `Warning: this host cannot register ${rules.join(', ')} within the OrcaVIP Cloud limit. Pause or remove unused event rules, then check again.`
+        `Warning: this host cannot register ${rules.join(', ')} within the Orca Cloud limit. Pause or remove unused event rules, then check again.`
       )
     }
   }

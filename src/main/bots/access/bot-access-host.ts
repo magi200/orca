@@ -1,4 +1,4 @@
-// Request access asks for this host's bots, answered on the host as the desktop's OrcaVIP account, for any paired client.
+// Request access asks for this host's bots, answered on the host as the desktop's Orca account, for any paired client.
 import type { Bot } from '#shared/bot-types'
 import { botTakesAccessRequest, grantAccessRequest } from '#shared/bots/access/bot-access-request'
 import type {
@@ -13,25 +13,29 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 
 export type BotAccessHostDeps = {
   bots: () => readonly Bot[]
-  /** Null when this host has no signed-in OrcaVIP account (orca serve today). */
+  /** Null when this host has no signed-in Orca account (orca serve today). */
   cloud: () => Pick<ConnectorCloud, 'call'> | null
   updateBot: (botId: string, edit: (bot: Bot) => BotUpdateParams['updates']) => Promise<Bot>
 }
 
 /** The runtime the desktop window and paired clients share. */
 export type BotAccessRuntime = {
-  bots: {
-    list: () => readonly Bot[]
-    update: (botId: string, edit: (bot: Bot) => BotUpdateParams['updates']) => Promise<Bot>
+  parts: {
+    bots: {
+      records: {
+        list: () => readonly Bot[]
+        update: (botId: string, edit: (bot: Bot) => BotUpdateParams['updates']) => Promise<Bot>
+      }
+      getConnectorCloud: () => Pick<ConnectorCloud, 'call'> | null
+    }
   }
-  getConnectorCloud: () => Pick<ConnectorCloud, 'call'> | null
 }
 
 export function botAccessHost(runtime: BotAccessRuntime): BotAccessHostDeps {
   return {
-    bots: () => runtime.bots.list(),
-    cloud: () => runtime.getConnectorCloud(),
-    updateBot: (botId, edit) => runtime.bots.update(botId, edit)
+    bots: () => runtime.parts.bots.records.list(),
+    cloud: () => runtime.parts.bots.getConnectorCloud(),
+    updateBot: (botId, edit) => runtime.parts.bots.records.update(botId, edit)
   }
 }
 

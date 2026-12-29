@@ -61,7 +61,20 @@ export function syncSourcePill(
     }
   }
   dispatch(pillsToText(editor.state, SOURCE_NODE, (node) => node.attrs.token === linked?.token))
-  if (linked && !hasSourcePill(editor.state.doc)) {
+  if (linked && hasSourcePill(editor.state.doc)) {
+    const tr = editor.state.tr
+    editor.state.doc.descendants((node, pos) => {
+      if (
+        node.type.name === SOURCE_NODE &&
+        (node.attrs.title !== linked.title || node.attrs.kind !== linked.kind)
+      ) {
+        tr.setNodeMarkup(pos, undefined, linked)
+      }
+    })
+    if (tr.docChanged) {
+      dispatch(tr)
+    }
+  } else if (linked) {
     dispatch(pillLinkedText(editor.state, linked))
   }
 }
@@ -91,7 +104,7 @@ export const NativeChatSource = Node.create<object, SourceStorage>({
   renderText: ({ node }) => node.attrs.token,
   renderHTML: ({ node }) => ['span', { 'data-native-chat-source': '' }, node.attrs.token],
   onTransaction({ editor, transaction }) {
-    // Only the user's own edit unlinks; a draft OrcaVIP loads or clears does not.
+    // Only the user's own edit unlinks; a draft Orca loads or clears does not.
     if (
       transaction.docChanged &&
       !transaction.getMeta('preventUpdate') &&

@@ -1,5 +1,7 @@
 import { join, posix as pathPosix } from 'node:path'
-import semver from 'semver'
+import satisfies from 'semver/functions/satisfies'
+import valid from 'semver/functions/valid'
+import validRange from 'semver/ranges/valid'
 import type { SFTPWrapper } from 'ssh2'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { openDirectory } from '#shared/open-directory'
@@ -20,7 +22,7 @@ import {
 const MAX_DSH_PROFILES = 64
 const MAX_DSH_PROFILE_DIR_ENTRIES = 256
 
-/** The package OrcaVIP's patch row names; DSH imports it from each profile. */
+/** The package Orca's patch row names; DSH imports it from each profile. */
 export const DSH_HOOK_EXECUTOR_PACKAGE = '@deepseek-ai/dsh-hooks-claude-code'
 
 /** The DSH engine ships every executor peer except the hook protocol, so profiles must carry both. */
@@ -38,11 +40,11 @@ export function isDshVersionCompatibleWithRange(runtimeVersion: string, range: s
   if (!trimmed || trimmed === '*' || trimmed === 'workspace:*') {
     return true
   }
-  const validRuntime = semver.valid(runtimeVersion.trim())
-  if (!validRuntime || !semver.validRange(trimmed, { includePrerelease: true })) {
+  const validRuntime = valid(runtimeVersion.trim())
+  if (!validRuntime || !validRange(trimmed, { includePrerelease: true })) {
     return true
   }
-  return semver.satisfies(validRuntime, trimmed, { includePrerelease: true })
+  return satisfies(validRuntime, trimmed, { includePrerelease: true })
 }
 
 type DshProfileCheck = {
@@ -86,7 +88,7 @@ function resolveProfileEngineVersion(
       const spec = deps[pkg]
       if (typeof spec === 'string') {
         const cleaned = spec.replace(/^[~^=]/, '').trim()
-        if (semver.valid(cleaned)) {
+        if (valid(cleaned)) {
           return cleaned
         }
       }
@@ -191,7 +193,7 @@ function summarizeProfiles(
         : group.map(({ profileDir }) => profileDir).join(', ')
     return `\`pnpm add ${packages}\` in ${directories}`
   }).join('; ')
-  const base = `These DSH profiles cannot load OrcaVIP's hooks, so their sessions send no events to OrcaVIP: ${list}. Run ${installs} (npm latest is an older, incompatible line).`
+  const base = `These DSH profiles cannot load Orca's hooks, so their sessions send no events to Orca: ${list}. Run ${installs} (npm latest is an older, incompatible line).`
   return truncationNote ? `${base} ${truncationNote}` : base
 }
 

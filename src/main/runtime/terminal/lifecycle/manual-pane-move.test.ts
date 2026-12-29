@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: 1_800_000_000_000 })
   const home = mkdtempSync(join(tmpdir(), 'orca-manual-pane-'))
   temporaryDirectories.push(home)
-  for (const key of ['HOME', 'USERPROFILE', 'ORCAVIP_USER_DATA_PATH']) {
+  for (const key of ['HOME', 'USERPROFILE', 'ORCA_USER_DATA_PATH']) {
     vi.stubEnv(key, home)
   }
   for (const key of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'GEMINI_HOME']) {
@@ -190,14 +190,14 @@ it.each([
     Object.assign(agents, {
       readLaunchedAgentForeground: async () => {
         if (scenario === 'new input') {
-          runtime.terminalRunFacts.recordInput('new', 'driving', 'my draft')
+          runtime.parts.records.terminalRunFacts.recordInput('new', 'driving', 'my draft')
         }
         return 'agent'
       },
       launchedAgentHostProvesAgent: () => true
     })
     if (scenario.startsWith('unsent')) {
-      runtime.terminalRunFacts.recordInput(PTY_ID, 'driving', 'unsent text')
+      runtime.parts.records.terminalRunFacts.recordInput(PTY_ID, 'driving', 'unsent text')
       runtime.parts.ingestion.onPtyData(PTY_ID, '❯ unsent text', 1)
     }
     const { snapshot } = await scanAutomaticPaneHolders(terminal, 'b')

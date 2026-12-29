@@ -67,11 +67,14 @@ export function AiVaultPanelSearch({
   search,
   noAgents,
   listed,
+  listIncomplete,
   children
 }: {
   search: ReturnType<typeof useAiVaultPanelSearch>
   noAgents: boolean
   listed: boolean
+  /** Only listed sessions are matched, and the list is still refreshing. */
+  listIncomplete: boolean
   children: ReactNode
 }) {
   const t = useTranslate()
@@ -125,12 +128,12 @@ export function AiVaultPanelSearch({
   } else if (unavailable === 'no-service') {
     message = t(
       'sessionSearch.panel.noService',
-      'Search is unavailable on this computer. It may need an OrcaVIP update or a runtime with search support.'
+      'Search is unavailable on this computer. It may need an Orca update or a runtime with search support.'
     )
   } else if (unavailable === 'unsupported-agent') {
     message = t(
       'sessionSearch.panel.unsupportedAgent',
-      'This computer does not support history search for the selected agent. Update OrcaVIP on that computer or select another agent.'
+      'This computer does not support history search for the selected agent. Update Orca on that computer or select another agent.'
     )
   } else if (unavailable === 'scope-unknown') {
     message = t(
@@ -202,6 +205,17 @@ export function AiVaultPanelSearch({
           ) : null}
         </div>
       )}
+      {/* Its own live region, so a refresh doesn't re-announce the notice above. */}
+      <div role="status" className="text-xs text-muted-foreground">
+        {listIncomplete && !noAgents && (
+          <p className="px-3 py-2">
+            {t(
+              'sessionSearch.panel.listIncomplete',
+              'Session list loading; results may be incomplete.'
+            )}
+          </p>
+        )}
+      </div>
       {children}
       {response?.kind === 'results' && response.page.hasMore && (
         <div className="border-t border-sidebar-border p-2">

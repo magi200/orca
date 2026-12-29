@@ -6,7 +6,7 @@ import {
   type Bot,
   type BotTeamsLink
 } from '#shared/bot-types'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { RuntimeBotsPart } from '../../../../agent-session/runtime-bots-part'
 
 // Which disconnect took each bot's company off, so a state asked for before it never brings it back.
 let disconnects = 0
@@ -49,14 +49,14 @@ function withSeen(bot: Bot, seen: readonly ConnectorBotTeamsCompany[], domain?: 
 
 /** False when it could not be saved, or the account changed since it was asked for. */
 export async function recordTeams(
-  runtime: Pick<OrcaRuntimeService, 'bots'>,
+  runtime: { parts: { bots: Pick<RuntimeBotsPart, 'records'> } },
   botId: string,
   change: TeamsRecordChange,
   accountChanged: () => boolean
 ): Promise<boolean> {
   let current = true
   try {
-    await runtime.bots.update(botId, (bot) => {
+    await runtime.parts.bots.records.update(botId, (bot) => {
       if (accountChanged()) {
         current = false
         return null
@@ -65,7 +65,7 @@ export async function recordTeams(
         return withSeen(bot, stillConnected(botId, change.seen, change.asked), change.domain)
       }
       disconnectedAt.set(`${botId}:${change.remove}`, ++disconnects)
-      // Written even with no such row (an older OrcaVIP drops them): its people go with this write.
+      // Written even with no such row (an older Orca drops them): its people go with this write.
       return {
         teamsCompanies: botTeamsCompanies(bot).filter((link) => link.companyId !== change.remove)
       }
@@ -79,15 +79,20 @@ export async function recordTeams(
 
 /** `seen` as it was saved: without a company there was no room for, or an older state landing late. */
 export function savedOf(
-  runtime: Pick<OrcaRuntimeService, 'bots'>,
+  runtime: { parts: { bots: Pick<RuntimeBotsPart, 'records'> } },
   botId: string,
   seen: readonly ConnectorBotTeamsCompany[]
 ): ConnectorBotTeamsCompany[] {
-  const links = runtime.bots.list().find((bot) => bot.id === botId)?.teamsCompanies ?? []
+  const links =
+    runtime.parts.bots.records.list().find((bot) => bot.id === botId)?.teamsCompanies ?? []
   return seen.flatMap((company) => {
-    const { companyId, state, since } = company
+    const { companyId, state, since, needsOwner } = company
     const link = links.find((entry) => entry.companyId === companyId)
     const same = link?.state === state && link.since === since
-    return !link ? [] : same ? company : { companyId, state: link.state, since: link.since }
+    return !link
+      ? []
+      : same
+        ? company
+        : { companyId, state: link.state, since: link.since, needsOwner }
   })
 }

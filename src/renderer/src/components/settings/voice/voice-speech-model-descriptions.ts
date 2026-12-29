@@ -1,7 +1,7 @@
 import type { SpeechModelManifest } from '../../../../../shared/speech/speech-types'
 import type { Translate } from '@/i18n/use-translate'
 
-/** One line on what a model is good at; claims follow the catalog's languages and OrcaVIP's speech bench. */
+/** One line on what a model is good at; claims follow the catalog's languages and Orca's speech bench. */
 export function speechModelDescription(
   manifest: SpeechModelManifest,
   t: Translate
@@ -32,6 +32,12 @@ export function speechModelDescription(
       return t(
         'components.settings.voice.models.about.parakeetUnifiedEn',
         'English only. Words appear as you speak.'
+      )
+    case 'qwen3-asr-0.6b':
+      return t(
+        'components.settings.voice.models.about.qwen3Asr',
+        'Automatically detects {{languages}} languages, including Cantonese and Hindi.',
+        { languages }
       )
     case 'whisper-tiny':
       return t(

@@ -7,7 +7,6 @@ import {
   DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
   DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY
 } from '../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printBrowserResult } from './browser-result-output'
@@ -15,21 +14,21 @@ import { withClientHostedPagesNote } from './browser-format'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 async function assertBrowserIdentitySupported({ client }: HandlerContext): Promise<void> {
-  const status = await client.call<RuntimeStatus>('status.get')
+  const status = await client.call('status.get')
   const capabilities = status.result.capabilities ?? []
   if (capabilities.includes(BROWSER_IDENTITY_RUNTIME_CAPABILITY)) {
     return
   }
-  // Only a host's OrcaVIP server serves the desktop bridge, and it has no identity setting of its own.
+  // Only a host's Orca server serves the desktop bridge, and it has no identity setting of its own.
   if (capabilities.includes(DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      "Browser identity is a setting of the OrcaVIP desktop app, and this host's OrcaVIP server has none. Change it on your desktop in Settings › Browser."
+      "Browser identity is a setting of the Orca desktop app, and this host's Orca server has none. Change it on your desktop in Settings › Browser."
     )
   }
   throw new RuntimeClientError(
     'incompatible_runtime',
-    'The running OrcaVIP runtime does not support browser identity management. Update or restart OrcaVIP and try again.'
+    'The running Orca runtime does not support browser identity management. Update or restart Orca and try again.'
   )
 }
 
@@ -69,8 +68,8 @@ export const BROWSER_IDENTITY_HANDLERS: Record<string, CommandHandler> = {
     if (!result.result.ok) {
       throw new RuntimeClientError(result.result.error.code, result.result.error.message)
     }
-    // A remote host's mode applies when that host's OrcaVIP restarts, not this machine's.
-    const restart = context.client.isRemote ? 'restart OrcaVIP on that host' : 'restart OrcaVIP'
+    // A remote host's mode applies when that host's Orca restarts, not this machine's.
+    const restart = context.client.isRemote ? 'restart Orca on that host' : 'restart Orca'
     printBrowserResult(result, context.json, (value) =>
       withClientHostedPagesNote(
         value.identity.restartRequired

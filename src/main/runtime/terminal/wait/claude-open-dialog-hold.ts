@@ -1,7 +1,7 @@
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 
 // Why a cap: Esc posts no hook, so with no screen to read a dismissed dialog's row can outlive it;
-// a draft can be misread or OrcaVIP's own.
+// a draft can be misread or Orca's own.
 export const USER_INPUT_HOLD_CAP_MS = 10 * 60_000
 // A dialog is painted at the bottom of the screen; older rows are scrollback.
 const DIALOG_REGION_LINES = 14
@@ -66,6 +66,11 @@ export function showsClaudeDialog(lines: readonly string[]): boolean {
     CLAUDE_DIALOG_FOOTER_RE.test(joinedFooter(region)) ||
     hasCursoredOptionList(region)
   )
+}
+
+/** Only the footer of an open dialog, never older rows or a typed list that look like one. */
+export function endsInClaudeDialog(lines: readonly string[]): boolean {
+  return CLAUDE_DIALOG_FOOTER_RE.test(joinedFooter(dialogRegion(lines)))
 }
 
 /** Without a hook, require both the active option list and the question's keyboard footer. */

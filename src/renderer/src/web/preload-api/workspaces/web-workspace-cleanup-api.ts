@@ -129,7 +129,7 @@ function scanPairedHost(
       new Error(
         translate(
           'components.workspace.cleanup.scan.pairedServerDisconnected',
-          'The paired OrcaVIP server is disconnected.'
+          'The paired Orca server is disconnected.'
         )
       )
     )
@@ -191,7 +191,7 @@ function scanPairedHost(
                 fallingBackToUnary = true
                 // Keep the scan registered while the unary request runs so cancelScan still stops waiting.
                 closeStream()
-                void callEnvironmentEnvelope<WorkspaceCleanupScanResult>(
+                void callEnvironmentEnvelope(
                   environment.id,
                   'workspaceCleanup.scan',
                   rpcParams,

@@ -39,9 +39,9 @@ const FOLDER_A = folderWorkspaceKey(BOT_A.folderWorkspaceId)
 const FOLDER_B = folderWorkspaceKey(BOT_B.folderWorkspaceId)
 const makeRuntime = () =>
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the page check reads the bots and only uses the runtime as a map key.
-  ({ getRuntimeId: () => 'rt-vps', bots: { list: () => [BOT_A, BOT_B] } }) as unknown as Parameters<
+  ({ parts: { bots: { records: { list: () => [BOT_A, BOT_B] } } } }) as unknown as Parameters<
     typeof requireSetupPageInAgentWorkspace
-  >[0] & { getRuntimeId(): string }
+  >[0]
 const checkPage = (
   rt: ReturnType<typeof makeRuntime>,
   botId: string,
@@ -298,7 +298,7 @@ describe('Google setup page-text withholding', () => {
     expect(blockedRuns.isLoaded()).toBe(false)
 
     // Once the unreadable blocker clears, passive retries stay fail-closed until the cooldown elapses,
-    // then recover automatically without restarting OrcaVIP.
+    // then recover automatically without restarting Orca.
     rmSync(blockedPath, { recursive: true, force: true })
     now += 4_000
     expect(await blockedCheck({ browserPageId: 'page-wt-1', workspaceId: 'wt-1' })).toBe(true)

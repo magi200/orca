@@ -6,7 +6,7 @@ const SESSION_ID = '55555555-5555-4555-8555-555555555555'
 
 beforeEach(() => {
   vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-  vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
+  vi.stubEnv('ORCA_PANE_KEY', undefined)
   vi.stubEnv('ORCA_AGENT_PANE', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
@@ -47,5 +47,22 @@ it('names a page from its title text, not from the character references that spe
   await expect(replyWithHtmlPages(text, stage, async (names) => names)).resolves.toStrictEqual({
     files: 1,
     sent: ['q-a-bob-s-café-plan.html']
+  })
+})
+
+it('names pages from titles with comparison signs and never after a Windows device', async () => {
+  const text = [
+    '<title data-test="a > b">Budget < $500</title  >',
+    '<!-- <title> --><script>"<title>"</script><title>Report</title>',
+    '<title>COM¹</title>',
+    '<title>com1</title>'
+  ]
+    .map((head) => `\`\`\`html\n<html><head>${head}</head></html>\n\`\`\``)
+    .join('\n')
+  const stage = async (files: LocalFile[]) => files.map((file) => file.name)
+
+  await expect(replyWithHtmlPages(text, stage, async (names) => names)).resolves.toStrictEqual({
+    files: 4,
+    sent: ['budget-500.html', 'report.html', '_com1.html', '_com1-2.html']
   })
 })

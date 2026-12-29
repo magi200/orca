@@ -162,7 +162,8 @@ export type AiVaultSession = {
   installedAgentCommand?: string
   /** Independently listed workers, distinct from on-demand child transcripts. */
   subagentSource?: 'orca' | 'codex'
-  subagent: AiVaultSessionSubagentInfo | null
+  /** Hosts before v1.4.133 omit it. */
+  subagent?: AiVaultSessionSubagentInfo | null
   /** Present only when the negotiated client can open the native structured owner. */
   structuredSession?: {
     sessionId: string
@@ -260,7 +261,7 @@ export type AiVaultListArgs = {
   /** An automatic refresh (focus, a new session), not the user: it is no use of an idle host and
    *  never wakes one. A host never receives it; it only tags this client's call to the host. */
   background?: boolean
-  /** A person asked for this one host's list (Refresh, a host pick): it may start the host if OrcaVIP
+  /** A person asked for this one host's list (Refresh, a host pick): it may start the host if Orca
    *  stopped it idle, as the person's other calls do. Never set with `background`. */
   wake?: boolean
 }

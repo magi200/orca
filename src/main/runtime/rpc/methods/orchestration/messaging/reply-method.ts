@@ -78,7 +78,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
     { orchestrationCaller, runtime, recordMutationReceipt, orchestrationMutation, signal },
     access
   ) => {
-    const db = runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getOrchestrationDb()
     const { original } = access
     const answerWithHold = <T>(
       receipt: T,
@@ -90,7 +90,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
         return recordReceiptBeforeNudge(
           recordMutationReceipt,
           receipt,
-          () => runtime.ensureOrchestrationFederationRelay(question.run_id),
+          () => runtime.parts.orchestration.ensureOrchestrationFederationRelay(question.run_id),
           { kind: 'federation', runId: question.run_id }
         )
       }
@@ -117,9 +117,26 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
           orchestrationCallerIdentity(runtime, {
             handle: params.from ?? '',
             session: orchestrationCaller,
-            paneKey: orchestrationCaller ? undefined : runtime.getTerminalPaneKey(params.from ?? '')
+            paneKey: orchestrationCaller
+              ? undefined
+              : runtime.parts.records.getTerminalPaneKey(params.from ?? '')
           })
         ),
+        body: params.body
+      })
+      const receipt = {
+        message: exposeMessage(answered.message),
+        question: answered.question,
+        duplicate: answered.duplicate
+      }
+      return answerWithHold(receipt, question, answered.duplicate)
+    }
+    if (access.kind === 'addressee') {
+      const { question, addressee } = access
+      const answered = db.questions.answerQuestion({
+        messageId: question.message_id,
+        runId: question.run_id,
+        addressee,
         body: params.body
       })
       const receipt = {
@@ -141,7 +158,9 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
           orchestrationCallerIdentity(runtime, {
             handle: params.from ?? '',
             session: orchestrationCaller,
-            paneKey: orchestrationCaller ? undefined : runtime.getTerminalPaneKey(params.from ?? '')
+            paneKey: orchestrationCaller
+              ? undefined
+              : runtime.parts.records.getTerminalPaneKey(params.from ?? '')
           })
         ),
         body: params.body
@@ -177,7 +196,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
     if (params.on !== undefined) {
       throw new OrchestrationError(
         'invalid_argument',
-        `${params.id} did not come from another server, so its reply stays on this OrcaVIP. Drop --on. No reply was sent.`,
+        `${params.id} did not come from another server, so its reply stays on this Orca. Drop --on. No reply was sent.`,
         { effectsApplied: false }
       )
     }
@@ -218,7 +237,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
       : await prepareGroupMailBinding(runtime, inGroup ? orchestrationCaller : undefined)
     const senderDispatchId = db.dispatchLookup.getActiveDispatchForIdentity(
       replyFrom,
-      runtime.getTerminalPaneKey(replyFrom) ?? undefined
+      runtime.parts.records.getTerminalPaneKey(replyFrom) ?? undefined
     )?.id
     // Read before the reply is stored, so a reply to one's own mail never counts as newer mail.
     const supersededWarning = supersededReplyWarning(db, original)
@@ -256,9 +275,9 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
       message: exposeMessage(reply),
       ...(warnings.length > 0 ? { warnings } : {})
     }
-    const takenByWaiter = runtime.hasMessageWaiterFor(reply.to_handle, reply.type)
+    const takenByWaiter = runtime.parts.mail.hasMessageWaiterFor(reply.to_handle, reply.type)
     const recorded = recordReceiptBeforeNudge(recordMutationReceipt, receipt, () =>
-      runtime.notifyMessageArrived(reply.to_handle, reply.type)
+      runtime.parts.mail.notifyMessageArrived(reply.to_handle, reply.type)
     )
     return withDeliveryHoldWarning(recorded, runtime, db, reply.to_handle, takenByWaiter)
   }
@@ -291,7 +310,7 @@ function refuseFinishedSenderOnUnreachable<T>(
   }
 }
 
-// The answer turn awaited: a bare sender may have taken another OrcaVIP's Task meanwhile, wherever it routed.
+// The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
@@ -301,7 +320,10 @@ function refuseNewlyLegacyAttachedSender(
   const from = original.from_handle
   // Cheap first for a terminal handle; a session address names its terminal only through the resolver.
   const session = from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) || isOrcaSessionId(from)
-  if (!session && !legacyAttachmentRefusal(db, from, runtime.getLiveTerminalPaneKey(from))) {
+  if (
+    !session &&
+    !legacyAttachmentRefusal(db, from, runtime.parts.records.getLiveTerminalPaneKey(from))
+  ) {
     return
   }
   const current = resolveBareOrchestrationRecipient({

@@ -158,7 +158,7 @@ describe('the offline end state for leftover bridge projects', () => {
           git(folder, 'commit', '-q', '--allow-empty', '-m', 'initial')
         }
         const checkpointsIn = (folder: string) =>
-          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orcavip').trim()
+          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orca').trim()
         writeFileSync(join(root, windowsSystem32Binary('wsl.exe')), FAKE_WSL)
         chmodSync(join(root, windowsSystem32Binary('wsl.exe')), 0o755)
         vi.stubEnv('PATH', `${root}:${process.env.PATH}`)
@@ -222,8 +222,11 @@ describe('the offline end state for leftover bridge projects', () => {
             ),
             getRecord
           )
+          // On a slow computer the capture's time limit would leave no checkpoint.
+          vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
           await checkpoints.captureTurnBaseline('r1', 'message-1')
           await checkpoints.captureTurnBaseline('repo-1', 'message-1')
+          vi.useRealTimers()
           expect(checkpointsIn('moved')).toMatch(/^refs\/orca\/\S+$/)
           expect(checkpointsIn('unmoved')).toBe('')
 
@@ -239,6 +242,7 @@ describe('the offline end state for leftover bridge projects', () => {
             expect(() => gitIn(rows['repo-1'])).toThrow(WslBridgeOfflineError)
           })
         } finally {
+          vi.useRealTimers()
           clock.mockRestore()
           vi.unstubAllEnvs()
           move.cleanup()

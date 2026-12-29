@@ -96,7 +96,7 @@ export function scheduleRichMarkdownBlobImageImport({
         }
         destination.assertCurrent?.()
         // Why: the temp file is local, as for OS clipboard images; the import uploads it to SSH/runtime owners.
-        const tempPath = await callRuntimeRpc<string>(
+        const tempPath = await callRuntimeRpc(
           { kind: 'local' },
           'clipboard.saveImageAsTempFile',
           { contentBase64 },
@@ -131,7 +131,7 @@ export function scheduleRichMarkdownBlobImageImport({
       toast.error(
         translate(
           'auto.components.editor.richMarkdownBlobImagePaste.saveFailed',
-          "Couldn't save a pasted image beside the document. It may not load after OrcaVIP restarts."
+          "Couldn't save a pasted image beside the document. It may not load after Orca restarts."
         )
       )
     }

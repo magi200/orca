@@ -1,5 +1,4 @@
 import type { JiraSite } from '../../shared/jira/jira-types'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { JIRA_AGENT_ACCESS_RUNTIME_CAPABILITY } from '../../shared/jira/jira-agent-capability'
 import {
   getMatchingJiraSites,
@@ -35,11 +34,11 @@ export async function resolveJiraTarget(
       `Choose one Jira site ID; --${siteFlag} all is unsupported.`
     )
   }
-  const runtime = await context.client.call<RuntimeStatus>('status.get')
+  const runtime = await context.client.call('status.get')
   if (!runtime.result.capabilities?.includes(JIRA_AGENT_ACCESS_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update OrcaVIP on the execution host to use verified Jira commands.'
+      'Update Orca on the execution host to use verified Jira commands.'
     )
   }
   const { result: status } = await context.client.call('jira.status')
@@ -55,7 +54,7 @@ export async function resolveJiraTarget(
     throw new RuntimeClientError(
       'invalid_argument',
       candidates.length === 0
-        ? 'No matching connected Jira site. Check orca jira connection and OrcaVIP Jira settings.'
+        ? 'No matching connected Jira site. Check orca jira connection and Orca Jira settings.'
         : `Multiple Jira sites match. Select one with --${siteFlag} using orca jira connection.`
     )
   }

@@ -11,6 +11,7 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { build } from 'esbuild'
 import type { TestInfo } from '@playwright/test'
+import { docklessElectronDist } from '../electron-fixtures/dockless-electron'
 
 const TEMP_PREFIX = 'orca-9749-dg-'
 
@@ -86,7 +87,7 @@ function assertDisposableRoot(rootDir: string): void {
   }
   for (const userDataDir of knownOrcaUserDataDirs()) {
     if (isEqualToOrInside(rootDir, userDataDir)) {
-      throw new Error('Refusing daemon-generation fixture inside real OrcaVIP user data')
+      throw new Error('Refusing daemon-generation fixture inside real Orca user data')
     }
   }
 }
@@ -96,7 +97,9 @@ export function resolveElectronExecutable(repoRoot: string): string {
     path.join(repoRoot, 'node_modules', 'electron', 'path.txt'),
     'utf8'
   ).trim()
-  const executable = path.join(repoRoot, 'node_modules', 'electron', 'dist', relativePath)
+  const dist =
+    docklessElectronDist(repoRoot) ?? path.join(repoRoot, 'node_modules', 'electron', 'dist')
+  const executable = path.join(dist, relativePath)
   if (!existsSync(executable)) {
     throw new Error(`Local Electron executable is missing: ${executable}`)
   }

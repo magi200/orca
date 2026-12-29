@@ -1,5 +1,5 @@
 import { realpath, stat } from 'node:fs/promises'
-import { dirname, extname, isAbsolute, parse, relative, sep } from 'node:path'
+import { basename, dirname, extname, isAbsolute, parse, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export type BrowserFileWebRequest = {
@@ -7,11 +7,11 @@ export type BrowserFileWebRequest = {
   resourceType?: string
   pageUrl?: string
   /**
-   * Unset for loads OrcaVIP or the user started, including across their redirects; a page-started
+   * Unset for loads Orca or the user started, including across their redirects; a page-started
    * load keeps the page's origin across redirects.
    */
   initiatorOrigin?: string
-  /** Folder of the file the user or OrcaVIP last opened in this tab; file pages may move within it. */
+  /** Folder of the file the user or Orca last opened in this tab; file pages may move within it. */
   localRoot?: string
 }
 
@@ -135,12 +135,8 @@ const OTHER_EXTENSIONS = new Set([
   '.vtt'
 ])
 
-function hasRelativeDotSegment(directoryPath: string, targetPath: string): boolean {
-  const rel = relative(directoryPath, targetPath)
-  if (!rel) {
-    return false
-  }
-  return rel.split(sep).some((segment) => segment.startsWith('.'))
+function isDotfileName(filePath: string): boolean {
+  return basename(filePath).startsWith('.')
 }
 
 function isAllowedSubresourceExtension(
@@ -224,10 +220,7 @@ export async function isAllowedBrowserFileRequest(
     if (request.resourceType === 'mainFrame') {
       return true
     }
-    if (
-      hasRelativeDotSegment(folder, targetPath) ||
-      hasRelativeDotSegment(canonicalFolder, canonicalTarget)
-    ) {
+    if (isDotfileName(targetPath) || isDotfileName(canonicalTarget)) {
       return false
     }
     return (

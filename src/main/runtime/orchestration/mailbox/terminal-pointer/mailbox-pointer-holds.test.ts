@@ -84,7 +84,7 @@ async function setUp() {
         subject: 'News',
         type
       })
-      runtime.notifyMessageArrived(mailbox, type)
+      runtime.parts.mail.notifyMessageArrived(mailbox, type)
     }
     await vi.advanceTimersByTimeAsync(1_000)
   }
@@ -112,13 +112,13 @@ async function setUp() {
     await title('zsh')
     await title(WORKING)
   }
-  /** Output that repeats no title, until OrcaVIP gives up on the working one. */
+  /** Output that repeats no title, until Orca gives up on the working one. */
   const titleGoesStale = async () => {
     runtime.parts.ingestion.onPtyData(PTY_ID, 'thinking', 1)
     await vi.advanceTimersByTimeAsync(3_100)
   }
   const press = async (key: string) => {
-    runtime.terminalRunFacts.recordInput(PTY_ID, 'driving', key)
+    runtime.parts.records.terminalRunFacts.recordInput(PTY_ID, 'driving', key)
     await vi.advanceTimersByTimeAsync(5_000)
   }
   return {

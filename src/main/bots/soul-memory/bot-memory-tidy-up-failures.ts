@@ -5,7 +5,7 @@ import type { Bot } from '#shared/bot-types'
 import {
   failedLooksInARow,
   LOOK_FAILURES_TO_TURN_OFF,
-  lookFailureIsQuiet
+  nightlyRunFailureIsQuiet
 } from '../look-around/bot-look-around-failures'
 import type { BotTidyUpState } from './bot-memory-tidy-up'
 
@@ -23,18 +23,19 @@ export function tidyUpFailureLimitReached(
   return failedLooksInARow(tidyUpRunsSinceOn(state, bot)) >= LOOK_FAILURES_TO_TURN_OFF
 }
 
-/** Whether OrcaVIP, not the owner, turned it off: the error it stopped on, else null. */
+/** Whether Orca, not the owner, turned it off: the error it stopped on, else null. */
 export function tidyUpTurnedOff(state: BotTidyUpState, bot: Pick<Bot, 'tidyUp'>): string | null {
   return !botTidyUp(bot).on && tidyUpFailureLimitReached(state, bot)
     ? (state.runs.at(-1)?.error ?? null)
     : null
 }
 
-/** A failed run the owner needn't hear of: its streak since Tidy-up was turned on already alerted. */
+/** A failed run the owner needn't hear of, by its runs since Tidy-up was turned on. */
 export function tidyUpFailureIsQuiet(
   state: BotTidyUpState,
   bot: Pick<Bot, 'tidyUp'>,
-  sessionId: string
+  sessionId: string,
+  usageLimited: boolean
 ): boolean {
-  return lookFailureIsQuiet(tidyUpRunsSinceOn(state, bot), sessionId)
+  return nightlyRunFailureIsQuiet(tidyUpRunsSinceOn(state, bot), sessionId, usageLimited)
 }

@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { getOptionalStringFlag, getPresentNonBlankStringFlag } from '../../arguments/flags'
 import type { RuntimeClient } from '../../runtime/client'
 import { RuntimeClientError } from '../../runtime/connection/types'
@@ -64,7 +65,7 @@ async function isLiveTerminalHandle(handle: string, client: RuntimeClient): Prom
     if (isStaleTerminalIdentityError(err)) {
       return false
     }
-    if (getClientErrorCode(err) === 'method_not_found') {
+    if (isMethodMissing(err, HOSTS_BEFORE.v1_4_199)) {
       // Hosts without the identity probe also predate structured workers, so terminal.show is sufficient.
       return await showResolvesTerminalHandle(handle, client)
     }
@@ -146,33 +147,33 @@ function structuredSessionRefusal(flagName: 'from' | 'terminal'): RuntimeClientE
       `and no terminal handle names it — every live handle belongs to a different pane, and passing one ` +
       `would consume that pane's mailbox. To start other work, put its task in --prompt on ` +
       `agent launch or worktree create --agent and follow it with agent read; otherwise tell the ` +
-      `user this chat cannot send OrcaVIP mail.`
+      `user this chat cannot send Orca mail.`
   )
 }
 
 export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'from'): never {
   throwUnansweredPaneCheck()
-  // A dropped foreign handle is not an env filter's doing; say which OrcaVIP the terminal belongs to.
+  // A dropped foreign handle is not an env filter's doing; say which Orca the terminal belongs to.
   if (wasForeignTerminalHandleDropped()) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
-      'This terminal was opened by a different OrcaVIP than the one this command reached (for example, ' +
-        'a WSL shell started from a Windows OrcaVIP pane), so its terminal handle means nothing here. ' +
-        `Run the command from a terminal of the OrcaVIP you want to reach, or pass --${flagName} with ` +
-        "your own terminal's handle on that OrcaVIP."
+      'This terminal was opened by a different Orca than the one this command reached (for example, ' +
+        'a WSL shell started from a Windows Orca pane), so its terminal handle means nothing here. ' +
+        `Run the command from a terminal of the Orca you want to reach, or pass --${flagName} with ` +
+        "your own terminal's handle on that Orca."
     )
   }
   // Lifecycle sends can refuse before the structured guard; distinguish missing identity from stale handles.
   if (hasStructuredSessionMarker() && !process.env.ORCA_TERMINAL_HANDLE) {
     throw structuredSessionRefusal(flagName)
   }
-  // Codex sets CODEX_THREAD_ID after the env filter that can drop OrcaVIP identity (#25775).
+  // Codex sets CODEX_THREAD_ID after the env filter that can drop Orca identity (#25775).
   if (process.env.CODEX_THREAD_ID && !process.env.ORCA_TERMINAL_HANDLE) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
       'Codex ran this orchestration command without ORCA_TERMINAL_HANDLE. If Codex was started in ' +
-        'an OrcaVIP terminal, its shell_environment_policy removed it, and relaunching the same way ' +
-        'will not restore it. Start Codex by typing `codex` in an OrcaVIP terminal, or set ' +
+        'an Orca terminal, its shell_environment_policy removed it, and relaunching the same way ' +
+        'will not restore it. Start Codex by typing `codex` in an Orca terminal, or set ' +
         'inherit = "all" with include_only listing the variables to keep plus "ORCA_*". ' +
         `Pass --${flagName} only with your own terminal's handle — another pane's handle would act on ` +
         'its mailbox.'
@@ -182,6 +183,6 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
     'no_active_sender_terminal',
     'Could not determine the calling terminal for this orchestration command. ' +
       `Pass --${flagName} with your own terminal's handle — another pane's handle would act on its mailbox — ` +
-      'or run the command inside a live OrcaVIP terminal with ORCA_TERMINAL_HANDLE set.'
+      'or run the command inside a live Orca terminal with ORCA_TERMINAL_HANDLE set.'
   )
 }

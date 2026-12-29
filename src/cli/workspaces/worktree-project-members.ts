@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
@@ -133,12 +134,12 @@ function resolveSingleMemberSelector(
 
 async function listProjectsForMemberSelection(client: RuntimeClient): Promise<Project[]> {
   try {
-    return (await client.call<{ projects: Project[] }>('project.list')).result.projects
+    return (await client.call('project.list')).result.projects
   } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_68)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support Multi-Repo Project member selection yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support Multi-Repo Project member selection yet. Update Orca on the server and try again.'
       )
     }
     throw error

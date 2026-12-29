@@ -15,7 +15,7 @@ export type MutationReplayNudge =
   | { kind: 'federation'; runId?: string; environmentId?: string }
 
 const CALLER_ORCA_SESSION_ID_KEY = '__orcaCallerOrcaSessionId'
-// A paired OrcaVIP's address names its conversation, so one Run's receipt never answers another's.
+// A paired Orca's address names its conversation, so one Run's receipt never answers another's.
 const PEER_CALLER_KEY = '__orcaPeerCaller'
 
 export function replayStableCallerParams(
@@ -50,7 +50,7 @@ export function replayStableCallerParams(
     const paneKey =
       property === 'from' && typeof source.senderPaneKey === 'string'
         ? source.senderPaneKey
-        : runtime.getTerminalPaneKey(handle)
+        : runtime.parts.records.getTerminalPaneKey(handle)
     if (paneKey) {
       const leafId = parsePaneKey(paneKey)?.leafId
       result[property] = leafId ? { paneLeafId: leafId } : { paneKey }
@@ -122,12 +122,9 @@ export function shouldObserveCompletedMutation(
   return Array.isArray(stages) && !stages.includes('turn_started')
 }
 
-export function attachMutationReplayNudge(
-  receipt: unknown,
-  replayNudge: MutationReplayNudge
-): unknown {
+export function attachMutationReplayNudge<T>(receipt: T, replayNudge: MutationReplayNudge): T {
   return receipt && typeof receipt === 'object' && !Array.isArray(receipt)
-    ? { ...(receipt as Record<string, unknown>), [REPLAY_NUDGE_KEY]: replayNudge }
+    ? { ...receipt, [REPLAY_NUDGE_KEY]: replayNudge }
     : receipt
 }
 

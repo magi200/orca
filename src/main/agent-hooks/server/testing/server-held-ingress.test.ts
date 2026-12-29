@@ -25,7 +25,7 @@ describe('a hook server started with its ingress held', () => {
   })
 
   it('leaves hooks queued while no server ran unread until it is opened', async () => {
-    const spool = join(root, 'orca', 'orcavip-hooks', 'spool')
+    const spool = join(root, 'orca', 'agent-hooks', 'spool')
     mkdirSync(spool, { recursive: true })
     const queued = join(spool, 'pane-queued.jsonl')
     // ast-grep-ignore: test-no-wall-clock -- the spool drops records older than a week by the real clock

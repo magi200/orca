@@ -23,7 +23,7 @@ function startsFresh(record: BotSessionLaunch): boolean {
   return record.instructionsEachStart || record.providerHandleChain.length === 0
 }
 
-/** OrcaVIP's Tools and Rules reach the context only when its prompt is built now: a fork may carry on
+/** Orca's Tools and Rules reach the context only when its prompt is built now: a fork may carry on
  *  its source's thread, so only an agent that rebuilds its prompt or switched harness counts it as given. */
 function rulesDelivered(record: BotSessionLaunch): boolean {
   return (
@@ -49,6 +49,8 @@ type BotSessionLaunch = Pick<
   instructionsEachStart: boolean
   /** Connected iMessage bot id on this host, if paired. */
   imessageBotId?: string | null
+  /** Whether Orca Cloud lists Teams for this host's account. */
+  cloudHasTeams?: boolean
 }
 
 /** Whether the agent needs no linked-skills update: its prompt had `section`, or none was ever linked. */
@@ -80,6 +82,7 @@ export function createBotSessionInstructionsResolver(
   deps: {
     store: () => BotProjectRuntimeEnvStore
     imessageBotId?: () => string | null
+    cloudHasTeams?: () => boolean
     orchestrationDb?: () => SessionPartyReader | null
   }
 ) {
@@ -89,7 +92,7 @@ export function createBotSessionInstructionsResolver(
           Partial<Pick<Bot, 'skillProjects' | 'projectId'>> &
           BotRulesOwner)
       | null,
-    record: Omit<BotSessionLaunch, 'instructionsEachStart' | 'imessageBotId'>,
+    record: Omit<BotSessionLaunch, 'instructionsEachStart' | 'imessageBotId' | 'cloudHasTeams'>,
     launchDirectory: string,
     linkedSkills: string | null = null,
     instructionsEachStart = false
@@ -112,7 +115,12 @@ export function createBotSessionInstructionsResolver(
     const instructions = await botSessionInstructions(
       context,
       bot ? [bot] : [],
-      { ...record, instructionsEachStart, imessageBotId: deps.imessageBotId?.() ?? null },
+      {
+        ...record,
+        instructionsEachStart,
+        imessageBotId: deps.imessageBotId?.() ?? null,
+        cloudHasTeams: deps.cloudHasTeams?.()
+      },
       launchDirectory,
       linkedSkills
     )
@@ -123,11 +131,19 @@ export function createBotSessionInstructionsResolver(
 /** Resolves a bot's live connected chat apps for turn-level rules updates. */
 export function botTurnChatApps(
   botById: (botId: string) => BotChatAppLinks | undefined,
-  imessageBotId?: () => string | null
+  {
+    imessageBotId,
+    cloudHasTeams
+  }: { imessageBotId?: () => string | null; cloudHasTeams?: () => boolean }
 ): (botId: string) => readonly ChatAppSource[] | null {
   return (botId) => {
     const bot = botById(botId)
-    return bot ? botConnectedChatApps(bot, { imessageBotId: imessageBotId?.() ?? null }) : null
+    return bot
+      ? botConnectedChatApps(bot, {
+          imessageBotId: imessageBotId?.() ?? null,
+          cloudHasTeams: cloudHasTeams?.()
+        })
+      : null
   }
 }
 
@@ -152,6 +168,7 @@ export async function botSessionInstructions(
       launchDirectory,
       provider: record.provider,
       imessageBotId: record.imessageBotId,
+      cloudHasTeams: record.cloudHasTeams,
       location: record.location
     },
     fs,

@@ -31,7 +31,7 @@ export type AutomationPrecheck = {
   timeoutSeconds: number
 }
 
-/** Who created an automation, when OrcaVIP knows it was not the person. Set by OrcaVIP, never by the
+/** Who created an automation, when Orca knows it was not the person. Set by Orca, never by the
  *  creator; `name` is the plugin's name then, so the label survives the plugin's removal. */
 export type AutomationCreator = {
   kind: 'plugin'
@@ -48,7 +48,8 @@ export type Automation = {
   creationKey?: string
   name: string
   prompt: string
-  precheck: AutomationPrecheck | null
+  /** Hosts before v1.4.36 omit it. */
+  precheck?: AutomationPrecheck | null
   agentId: TuiAgent
   surface?: 'chat' | 'terminal'
   launchSetup?: AutomationLaunchSetup
@@ -85,7 +86,8 @@ export type Automation = {
   setupDecision?: SetupDecision
   /** Hash of the setup content approved with `run`; a run whose branch content differs skips setup. Older automations omit it. */
   setupTrustHash?: string
-  reuseSession: boolean
+  /** Hosts before v1.4.11 omit it. */
+  reuseSession?: boolean
   timezone: string
   /**
    * The owner named the zone (`--timezone`), so it holds on every host. Otherwise it is the zone
@@ -103,6 +105,9 @@ export type Automation = {
   updatedAt: number
   createdBy?: AutomationCreator
 }
+
+/** What this version stores and sends, with the fields older hosts omit. */
+export type SentAutomation = Automation & Required<Pick<Automation, 'precheck' | 'reuseSession'>>
 
 export type AutomationCreateInput = {
   /** Optional idempotency key; repeated creates return the original record. */

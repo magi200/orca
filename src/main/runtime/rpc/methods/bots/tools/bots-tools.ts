@@ -62,7 +62,7 @@ const botToolSignInFolder = (botId: string): string =>
 
 /** The bot's tools on this host, with the agent CLI and account its next turn runs for Claude Code and Codex. */
 export async function botToolsHome(rt: OrcaRuntimeService, bot: Bot, agent = bot.agent) {
-  const bots = rt.bots.list()
+  const bots = rt.parts.bots.records.list()
   const current = bots.find((entry) => entry.id === bot.id)
   return toolsHomeFor(rt, agent, {
     botId: bot.id,
@@ -113,7 +113,7 @@ export async function toolsHomeFor(
 const scrubs = new WeakMap<OrcaRuntimeService, ClaudeMirrorScrubs>()
 
 /**
- * Moves saved values an older OrcaVIP left in the bot's tools file, and in the Claude config of the
+ * Moves saved values an older Orca left in the bot's tools file, and in the Claude config of the
  * account its CLI runs on now, to the credential store; throws when that can't be done.
  */
 export async function scrubBotToolSecrets(rt: OrcaRuntimeService, bot: Bot, agent = bot.agent) {
@@ -247,8 +247,9 @@ export const BOT_TOOLS_METHODS = [
   }),
   defineMethod({
     name: 'bots.tools.details',
-    ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotToolTarget,
     handler: async (params, context) =>
       readBotToolDetails(

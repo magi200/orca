@@ -43,7 +43,7 @@ function describeSessions(count: number | null): string {
 function formatDaemonLiveness(daemon: DaemonLiveness | undefined): string[] {
   if (!daemon) {
     return [
-      'Terminal daemon: unverifiable — this OrcaVIP server does not report whether it is running.'
+      'Terminal daemon: unverifiable — this Orca server does not report whether it is running.'
     ]
   }
   const lines = [
@@ -76,13 +76,13 @@ export function formatSeveredDaemonStatus(
 
 export const TERMINAL_DAEMON_HANDLERS: Record<string, CommandHandler> = {
   'terminal-daemon status': async ({ flags, client, json }) => {
-    const result = await client.call<SeveredStatusResult>('terminalDaemon.severedStatus')
+    const result = await client.call('terminalDaemon.severedStatus')
     printResult(result, json, (value) =>
       formatSeveredDaemonStatus(value, followUpServerFlag(flags))
     )
   },
   'terminal-daemon restart': async ({ client, json, flags }) => {
-    const status = await client.call<SeveredStatusResult>('terminalDaemon.severedStatus')
+    const status = await client.call('terminalDaemon.severedStatus')
     const severed = status.result.severed
     if (!severed) {
       printResult(status, json, () => REFUSAL_MESSAGES['not-severed'])
@@ -94,7 +94,7 @@ export const TERMINAL_DAEMON_HANDLERS: Record<string, CommandHandler> = {
         `Restarting the terminal daemon ends ${describeSessions(severed.liveSessionCount)}. Re-run with --yes to confirm.`
       )
     }
-    const result = await client.call<RestartResult>('terminalDaemon.restartSevered', {
+    const result = await client.call('terminalDaemon.restartSevered', {
       pid: severed.pid,
       linuxStartTicks: severed.linuxStartTicks,
       bootId: severed.bootId

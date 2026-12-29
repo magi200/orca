@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import { checkCloneTarget } from './clone-target-check'
 import { getSavedProjectPathKeys } from './repo-clone-path'
 import { reuseSavedCloneTarget } from './saved-clone-target'
@@ -69,24 +69,24 @@ describe('reuseSavedCloneTarget', () => {
   it('refuses an unborn clone without tracking metadata, as Git 2.25 leaves during fetch', async () => {
     const path = checkout(url, { finished: false })
     git(path, 'symbolic-ref', 'HEAD', 'refs/heads/master')
-    await expect(decide(saved(path))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses an empty clone with duplicate origin URLs or incomplete tracking metadata', async () => {
     const path = checkout(url, { commits: false })
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
     git(path, 'config', '--replace-all', 'remote.origin.url', url)
     const head = execFileSync('git', ['-C', path, 'symbolic-ref', '--short', 'HEAD'], {
       encoding: 'utf8'
     }).trim()
     git(path, 'config', '--unset', `branch.${head}.merge`)
-    await expect(decide(saved(path))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses a finished clone of a different URL with the same folder name', async () => {
     const project = saved(checkout('https://github.com/me/orca.git'))
-    await expect(decide(project)).rejects.toThrow('"orca" is already an OrcaVIP project')
+    await expect(decide(project)).rejects.toThrow('"orca" is already an Orca project')
   })
 
   it('refuses another HTTP port while the folder holds a clone, and keeps settings once it is deleted', async () => {
@@ -108,7 +108,7 @@ describe('reuseSavedCloneTarget', () => {
         LOCAL_EXECUTION_HOST_ID
       )
     await expect(decide(project, remoteUrl)).resolves.toBe(project)
-    await expect(decide(saved(path), otherPort)).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path), otherPort)).rejects.toThrow('already an Orca project')
     await expect(check(remoteUrl)).resolves.toMatchObject({ status: 'free' })
     await expect(check(otherPort)).resolves.toMatchObject({
       status: 'taken',
@@ -133,6 +133,20 @@ describe('reuseSavedCloneTarget', () => {
     await expect(result).rejects.toThrow('recorded as a different repository')
     await expect(result).rejects.not.toThrow('synthetic-secret')
     await expect(result).rejects.not.toThrow(project.gitRemoteIdentity?.remoteUrl ?? '')
+  })
+
+  it('allows a missing SSH clone to be recreated at the default HTTPS endpoint only', async () => {
+    const project = saved(join(tmpdir(), 'orca-saved-clone-target-absent'), {
+      gitRemoteIdentity: {
+        canonicalKey: 'ssh.github.com/stablyai/orca',
+        remoteName: 'origin',
+        remoteUrl: 'ssh://git@ssh.github.com:443/stablyai/orca.git'
+      }
+    })
+    await expect(decide(project, url)).resolves.toBeNull()
+    await expect(decide(project, 'https://github.com:8443/stablyai/orca.git')).rejects.toThrow(
+      'recorded as a different repository'
+    )
   })
 
   it('keeps missing IPv6 clone settings when the saved key predates bracketed host parsing', async () => {
@@ -172,14 +186,14 @@ describe('reuseSavedCloneTarget', () => {
       remoteUrl: url
     }
     const path = checkout(url, { finished: false })
-    await expect(decide(saved(path))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
     await expect(decide(saved(path, { gitRemoteIdentity: identity }))).resolves.toBeNull()
   })
 
   it('does not reuse a clone whose origin also lists another URL', async () => {
     const path = checkout('https://github.com/me/orca.git')
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses to re-clone into a fork project whose stored identity is its upstream', async () => {
@@ -190,13 +204,13 @@ describe('reuseSavedCloneTarget', () => {
       remoteUrl: url
     }
     await expect(decide(saved(path, { gitRemoteIdentity: upstream }))).rejects.toThrow(
-      'already an OrcaVIP project'
+      'already an Orca project'
     )
   })
 
   it('does not reuse a folder that only sits inside a clone of the URL', async () => {
     const nested = join(checkout(url), 'orca')
     mkdirSync(nested)
-    await expect(decide(saved(nested))).rejects.toThrow('already an OrcaVIP project')
+    await expect(decide(saved(nested))).rejects.toThrow('already an Orca project')
   })
 })

@@ -22,13 +22,14 @@ function callingBot(
   callerSessionId: string,
   pairedDeviceId: string | undefined
 ) {
-  runtime.bots.assertEnabled()
+  runtime.parts.bots.records.assertEnabled()
   // A session id names a chat only on its own host.
-  const bot = pairedDeviceId === undefined ? botOfSession(runtime.bots, callerSessionId) : null
+  const bot =
+    pairedDeviceId === undefined ? botOfSession(runtime.parts.bots.records, callerSessionId) : null
   if (!bot) {
     throw new InvalidArgumentError("Run this from a bot's chat.")
   }
-  if (runtime.lookAround.botOfLook(callerSessionId)) {
+  if (runtime.parts.bots.lookAround.botOfLook(callerSessionId)) {
     throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
   }
   return bot
@@ -40,7 +41,7 @@ async function writeCard(sessionId: string, body: AgentJournalPlainStatusItem, k
   // Null for a session this host doesn't run.
   const destination = await host?.captureAgentStartDestination(sessionId)
   if (!host || !destination) {
-    throw new InvalidArgumentError('Run this from your chat in OrcaVIP.')
+    throw new InvalidArgumentError('Run this from your chat in Orca.')
   }
   await host.appendAgentStart(
     destination,
@@ -57,11 +58,11 @@ export const BOT_IMPORT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotImportSources,
     handler: async (_params, { runtime }) => {
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       return {
         sources: await findBotImportSources(
           { home: homedir(), platform: process.platform, env: process.env },
-          runtime.bots.list()
+          runtime.parts.bots.records.list()
         )
       }
     }

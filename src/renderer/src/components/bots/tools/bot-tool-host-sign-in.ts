@@ -1,4 +1,4 @@
-// OrcaVIP's own sign-in to a bot's app run on the bot's host for this window (`bots.tools.signIn.*`):
+// Orca's own sign-in to a bot's app run on the bot's host for this window (`bots.tools.signIn.*`):
 // the page opens routed through the host, or on this device with its address pasted back.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import {
@@ -39,7 +39,7 @@ const HOST_RETRY_MS = 2_000
 
 export { useBotToolHostSignIn } from '@/lib/bots/settings/bot-tool-sign-in-state'
 
-/** The name of each bot host's computer as it last said it, for "Update OrcaVIP on …". */
+/** The name of each bot host's computer as it last said it, for "Update Orca on …". */
 const hostNames = new Map<ExecutionHostId, string>()
 export function botToolHostName(hostId: ExecutionHostId): string | null {
   return hostNames.get(hostId) ?? null
@@ -54,7 +54,7 @@ async function hostSignsInForDevices(hostId: ExecutionHostId): Promise<boolean> 
 }
 
 /**
- * OrcaVIP's own sign-in run on the bot's host for this window. `routed`: the page opens in the bot's
+ * Orca's own sign-in run on the bot's host for this window. `routed`: the page opens in the bot's
  * workspace browser, whose traffic goes through the host, so the app returns to the host's own
  * listener; when it can't open there, it signs in by paste instead. `paste`: the page opens in this
  * device's browser and the address it lands on is pasted back. Answers the page, to open again.
@@ -87,7 +87,7 @@ export async function signInOnHost(
         return null
       }
     }
-    const view = await callBotRpc<BotToolSignInAttemptView>(bot, 'bots.tools.signIn.start', {
+    const view = await callBotRpc(bot, 'bots.tools.signIn.start', {
       botId: bot.id,
       name,
       mode,
@@ -111,7 +111,7 @@ export async function signInOnHost(
           }
         },
         () =>
-          callBotRpc<BotToolSignInAttemptView>(bot, 'bots.tools.signIn.finish', {
+          callBotRpc(bot, 'bots.tools.signIn.finish', {
             flowId: view.flowId,
             query
           }),
@@ -266,7 +266,7 @@ function take(key: string, view: BotToolSignInAttemptView): void {
 async function followOnHost(key: string, flowId: string): Promise<void> {
   for (let attempt = current(key, flowId); attempt; attempt = current(key, flowId)) {
     const { view } = attempt
-    const next = await callBotRpc<BotToolSignInAttemptView>(
+    const next = await callBotRpc(
       attempt.bot,
       'bots.tools.signIn.wait',
       { flowId, afterRevision: view.revision },
@@ -302,7 +302,7 @@ export async function finishOnHost(key: string, address: string): Promise<void> 
   try {
     take(
       key,
-      await callBotRpc<BotToolSignInAttemptView>(held.bot, 'bots.tools.signIn.finish', {
+      await callBotRpc(held.bot, 'bots.tools.signIn.finish', {
         flowId: view.flowId,
         query
       })

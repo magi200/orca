@@ -38,6 +38,8 @@ export type AutomationListRow = {
   hostLabel: string
   /** What the owning authority reported; null means unknown, never zero. */
   usageSummary: AutomationUsageSummary | null
+  /** The name of the paused bot stopping it; see `withPausedBots`. */
+  pausedBot?: string
 }
 
 const ROW_KEY_NAMESPACE = 'row'
@@ -68,7 +70,7 @@ export function unscopedAutomationListRows(
   }))
 }
 
-/** A project moved to its host's OrcaVIP server keeps its id, so a leftover still names it. */
+/** A project moved to its host's Orca server keeps its id, so a leftover still names it. */
 export function automationProjectName(
   automation: Automation,
   repo: Repo | null | undefined,

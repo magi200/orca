@@ -1,6 +1,6 @@
-// The phone's connect trip, through its real hook and RPC operations: a page OrcaVIP's browser can show (the
+// The phone's connect trip, through its real hook and RPC operations: a page Orca's browser can show (the
 // host's own, or a paired computer's relayed here) keeps today's trip; only where nothing can, on a host that
-// takes it back, the page moves to this phone's browser and "Open OrcaVIP"'s link redeems on that host alone.
+// takes it back, the page moves to this phone's browser and "Open Orca"'s link redeems on that host alone.
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -37,6 +37,7 @@ import {
   publishConnectorReturnReach,
   takeConnectorReturn
 } from './connector-return-link'
+import type { ConnectorPage } from './connector-pages'
 import { usePhoneConnectTrips } from './use-phone-connect-trip'
 
 const opened = vi.hoisted((): string[] => [])
@@ -57,7 +58,10 @@ let trips: Trips | null = null
 let renderer: ReactTestRenderer | null = null
 
 function Harness({ client }: { client: RpcClient }) {
-  trips = usePhoneConnectTrips(client, 'wt-1', { show: () => {}, reopen: () => {} })
+  trips = usePhoneConnectTrips(client, 'wt-1', {
+    show: () => {},
+    reopen: (back) => reopened.push(back)
+  })
   const here =
     trips.current?.source === 'google' && trips.current.trip.status === 'waiting'
       ? (trips.current.trip.here ?? null)
@@ -66,6 +70,7 @@ function Harness({ client }: { client: RpcClient }) {
   return null
 }
 
+const reopened: ConnectorPage[] = []
 let answered = 0
 /** Answers the oldest request still open, which must be `method`; returns its params. */
 async function answer(client: FakeRpcClient, method: string, result: unknown): Promise<unknown> {
@@ -106,6 +111,7 @@ async function startLinear(client: FakeRpcClient): Promise<void> {
 beforeEach(() => {
   answered = 0
   opened.length = 0
+  reopened.length = 0
 })
 afterEach(() => {
   publishConnectorReturnReach(false)
@@ -143,7 +149,7 @@ it('drops a replaced fallback start that finishes in flight without opening or c
   expect(client.requests.slice(answered)).toEqual([])
 })
 
-it('routes GitHub Open OrcaVIP links strictly to the claiming document, resists stray links, and blocks resume swap through redemption', async () => {
+it('routes GitHub Open Orca links strictly to the claiming document, resists stray links, and blocks resume swap through redemption', async () => {
   const previousDocument = globalThis.document
   // Minimal idle DOM stub so createPageSwapSafety answers true when no trip is active.
   const idleDoc = {
@@ -490,4 +496,20 @@ it('does not let a keyboard-inset reassert from an earlier claimant steal same-p
     await disposeBridgePortPair(hostA)
     await disposeBridgePortPair(hostB)
   }
+})
+
+it('returns to the page Reconnect was pressed on when the host cancels a sign-in shown on the phone', async () => {
+  const client = await connected([])
+  await startLinear(client)
+  await answer(client, 'browser.tabCreate', { browserPageId: 'page-1' })
+  const from: ConnectorPage = { kind: 'github', installationId: '1' }
+  act(() => {
+    trips!.showSignIn!({ kind: 'github-setup', from, signIn: true })
+    trips!.shown.current = null
+  })
+  await answer(client, 'bots.connect.wait', {
+    state: 'done',
+    result: { ok: false, error: 'cancelled' }
+  })
+  expect(reopened).toEqual([from])
 })

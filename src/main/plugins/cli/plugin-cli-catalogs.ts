@@ -1,3 +1,4 @@
+import type { PluginCliCatalogEntry } from '#shared/plugins/installation/plugin-cli-replies'
 import {
   buildPluginCatalogApprovalRequest,
   PluginCatalogApprovalRequiredError
@@ -9,18 +10,6 @@ import type { PluginMarketplaceSourceState } from '../catalog/plugin-marketplace
 import { matchesCatalogSelector, type PluginCliCatalogs } from './plugin-cli-catalog-candidates'
 import { gitFailure, type PluginCliCandidateHost } from './plugin-cli-install-candidates'
 import { assertPluginSystemEnabled } from '../development/plugin-dev-folders'
-
-export type PluginCliCatalogEntry = {
-  id: string
-  url: string
-  ref: string
-  name: string | null
-  owner: string | null
-  official: boolean
-  fetchedAt: number | null
-  stale: boolean
-  error: string | null
-}
 
 type CatalogDeps = {
   catalogs: PluginCliCatalogs
@@ -60,7 +49,7 @@ export async function addPluginCatalogFromCli(
     throw new PluginCliError(
       'invalid_argument',
       parsed.reason === 'git-url-credentials'
-        ? "Remove the username or token from the URL. OrcaVIP uses the OrcaVIP host's own Git sign-in."
+        ? "Remove the username or token from the URL. Orca uses the Orca host's own Git sign-in."
         : 'Pass the catalog repository as owner/repo, an https:// or ssh:// URL, or git@host:owner/repo.git.',
       { nextSteps: ['Fix the URL and run the command again.'] }
     )
@@ -81,7 +70,7 @@ export async function addPluginCatalogFromCli(
   return { added: true, catalog: pluginCliCatalogEntry(added) }
 }
 
-/** Removing a catalog only takes trust away, so it needs no approval. OrcaVIP's own cannot be removed. */
+/** Removing a catalog only takes trust away, so it needs no approval. Orca's own cannot be removed. */
 export async function removePluginCatalogFromCli(
   deps: CatalogDeps,
   selector: string
@@ -94,14 +83,14 @@ export async function removePluginCatalogFromCli(
     throw new PluginCliError(
       matches.length === 0 ? PLUGIN_NOT_FOUND_CODE : 'invalid_argument',
       matches.length === 0
-        ? `No catalog on this OrcaVIP host matches ${selector}.`
+        ? `No catalog on this Orca host matches ${selector}.`
         : `${selector} matches more than one catalog; pass its id.`,
       { nextSteps: ['`orca plugin catalog list` shows each catalog id.'] }
     )
   }
   const [state] = matches
   if (state.official) {
-    throw new PluginCliError('invalid_argument', "OrcaVIP's official catalog cannot be removed.", {
+    throw new PluginCliError('invalid_argument', "Orca's official catalog cannot be removed.", {
       nextSteps: []
     })
   }

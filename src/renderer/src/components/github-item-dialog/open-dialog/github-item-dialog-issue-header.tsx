@@ -19,10 +19,10 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { parseGitHubItemRepository as parseOwnerRepoFromItemUrl } from '../../../../../shared/github/work-items/work-item-target'
-import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
+import { RelativeTimeLabel } from '@/components/relative-time-label'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import { WorkItemIssueSourceIndicator } from './work-item-issue-source-indicator'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -66,7 +66,6 @@ export function GitHubItemDialogIssueHeader({
 }): React.JSX.Element {
   const t = useTranslate()
   const hasReachableBot = useHasReachableBot(useBotsEnabled())
-  const intlLocale = useIntlLocale()
   const ownerRepo = parseOwnerRepoFromItemUrl(workItem.url)
   const issueStateBadgeTone =
     localState === 'closed' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
@@ -120,7 +119,7 @@ export function GitHubItemDialogIssueHeader({
                   {refreshUnsupported
                     ? t(
                         'auto.components.GitHubItemDialog.refreshTaskUnsupported',
-                        'Update OrcaVIP on this server to refresh tasks here.'
+                        'Update Orca on this server to refresh tasks here.'
                       )
                     : t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
                 </TooltipContent>
@@ -178,7 +177,7 @@ export function GitHubItemDialogIssueHeader({
             <span className="ml-2 font-light text-muted-foreground">#{workItem.number}</span>
           </h1>
           <div className="flex shrink-0 items-center gap-2">
-            {/* Keep OrcaVIP’s primary workspace action prominent. */}
+            {/* Keep Orca’s primary workspace action prominent. */}
             <TaskStartSplit
               size="icon-sm"
               menuLabel={t(
@@ -266,13 +265,15 @@ export function GitHubItemDialogIssueHeader({
               />
             </span>
             <span className="text-muted-foreground/80">
-              {t(
-                'auto.components.GitHubItemDialog.middotUpdatedRelativeTime',
-                '· updated {{time}}',
-                {
-                  time: formatRelativeTime(workItem.updatedAt, intlLocale)
+              <RelativeTimeLabel at={workItem.updatedAt}>
+                {(time) =>
+                  t(
+                    'auto.components.GitHubItemDialog.middotUpdatedRelativeTime',
+                    '· updated {{time}}',
+                    { time }
+                  )
                 }
-              )}
+              </RelativeTimeLabel>
             </span>
           </span>
           <WorkItemIssueSourceIndicator

@@ -1,5 +1,4 @@
 import { BOT_NOTED_GUIDES, botGuideNote } from '#shared/bots/settings/bot-work-choice-texts'
-import { BOT_WORK_CHOICE_DEFAULTS } from '#shared/bots/settings/bot-work-choices'
 import { readCallerBot } from '../bots/caller-bot'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -110,7 +109,7 @@ async function requireReference(
   if (markdown.trim().length === 0) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Reference "${requested}" for ${guide.name} is unavailable: the OrcaVIP feature it covers is turned off on this host.`
+      `Reference "${requested}" for ${guide.name} is unavailable: the Orca feature it covers is turned off on this host.`
     )
   }
   return { name: match.name, markdown }
@@ -145,7 +144,7 @@ async function withBotNote(
 ): Promise<string> {
   const noted = topics.some((topic) => BOT_NOTED_GUIDES.has(topic))
   const choices = noted ? (await readCallerBot(ctx.client))?.choices : undefined
-  const note = botGuideNote(choices ?? BOT_WORK_CHOICE_DEFAULTS, topics)
+  const note = botGuideNote(choices ?? null, topics)
   if (!note) {
     return markdown
   }

@@ -1,6 +1,6 @@
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { createOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerDock } from '../../orchestration/dock/worker-dock-read'
@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
 }))
 
 // The stop mark these tests set by hand is the one killPtyFromRuntimeController makes (ipc/pty/runtime/kill.ts).
-// Only a close someone asked for is operator_close; a stop OrcaVIP makes for a fault or cleanup is not.
+// Only a close someone asked for is operator_close; a stop Orca makes for a fault or cleanup is not.
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -51,9 +51,15 @@ function expectShownFailure(db: OrchestrationDb, id: string) {
   expect(seen(db, id)).toEqual({ status: 'failed', reason: 'exited', dock: ['failed'] })
 }
 
-async function start() {
+async function createWorkerRuntime() {
   const db = new OrchestrationDb(':memory:')
+  onTestFinished(() => db.close())
   const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+  return { db, runtime }
+}
+
+async function start() {
+  const { db, runtime } = await createWorkerRuntime()
   const id = seedReadyWorker(db, { presence: 'working' })
   db.db
     .prepare('UPDATE dispatch_contexts SET creator_orca_session_id = ? WHERE id = ?')
@@ -113,10 +119,9 @@ it.each(['acknowledged', 'lost reply', 'new user close', 'overlapping user close
 
 it.each([
   { stop: 'closed by someone', replaced: false, reason: 'operator_close', dock: [] },
-  { stop: 'replaced by OrcaVIP', replaced: true, reason: null, dock: ['failed'] }
+  { stop: 'replaced by Orca', replaced: true, reason: null, dock: ['failed'] }
 ])('settles a start whose terminal was $stop', async ({ replaced, reason, dock }) => {
-  const db = new OrchestrationDb(':memory:')
-  const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+  const { db, runtime } = await createWorkerRuntime()
   const run = db.runs.createRun({
     objective: 'start',
     coordinatorHandle: 'term_coordinator',
@@ -135,7 +140,7 @@ it.each([
     .waitForTerminal(TERMINAL_HANDLE, { condition: 'tui-idle' })
     .catch((error: unknown) => error)
   if (replaced) {
-    runtime.intentionalPtyStops.mark(PTY_ID, 'replaced', 'mailbox-incarnation')
+    runtime.parts.records.intentionalPtyStops.mark(PTY_ID, 'replaced', 'mailbox-incarnation')
   }
   runtime.parts.ptyHost.markPtyStopRequested(PTY_ID)
   await runtime.parts.exits.onPtyExit(PTY_ID, 1, 'mailbox-incarnation', { hostExitConfirmed: true })

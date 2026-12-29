@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
@@ -25,7 +26,7 @@ export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
       ...(flags.get('now') === true ? { now: true } : {})
     }
     const response = await client
-      .call<AgentSendResult>(
+      .call(
         'agent.send',
         params,
         // An explicit retry may only replay its receipt; with none left on the host it sends nothing.
@@ -52,7 +53,7 @@ export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
     }
     const timeoutMs = seconds === undefined ? AGENT_WAIT_DEFAULT_MS : seconds * 1000
     const response = await client
-      .call<AgentWaitResult>(
+      .call(
         'agent.wait',
         { requestId: getRequiredStringFlag(flags, 'request-id'), timeoutMs },
         { timeoutMs: timeoutMs + AGENT_WAIT_CLIENT_GRACE_MS }
@@ -81,7 +82,7 @@ function hostName(client: RuntimeClient): string {
   return client.environmentSelector ?? 'this computer'
 }
 
-/** A host that predates the verb, named so the user knows which OrcaVIP to update. */
+/** A host that predates the verb, named so the user knows which Orca to update. */
 function agentMethodMissing(
   error: unknown,
   client: RuntimeClient,
@@ -90,10 +91,11 @@ function agentMethodMissing(
 ): unknown {
   // An older host also refuses a replay-only retry's contract before looking the method up.
   return error instanceof RuntimeClientError &&
-    (error.code === 'method_not_found' || error.code === 'orchestration_migration_required')
+    (isMethodMissing(error, HOSTS_BEFORE.v1_4_287) ||
+      error.code === 'orchestration_migration_required')
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This OrcaVIP host doesn't have \`orca agent ${verb}\` yet. Update OrcaVIP on ${hostName(client)}.${tail}`
+        `This Orca host doesn't have \`orca agent ${verb}\` yet. Update Orca on ${hostName(client)}.${tail}`
       )
     : error
 }
@@ -183,11 +185,11 @@ function formatAgentWait(result: AgentWaitResult, environment: string, pairingNo
       return `timed_out: ${result.stage === 'queued' ? 'the message is still queued' : result.stage === 'submitted' ? "the agent hasn't started a turn for it yet" : 'its turn is still running'}${result.blockedOn ? `, waiting for a person to answer a ${result.blockedOn === 'permission' ? 'permission request' : 'question'}` : ''}. Run the same wait again to keep waiting.`
     case 'unproven':
       if (result.reason === 'receipt_unavailable') {
-        return `unproven (${result.reason}): OrcaVIP found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
+        return `unproven (${result.reason}): Orca found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
       }
-      return `unproven (${result.reason}): OrcaVIP can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
+      return `unproven (${result.reason}): Orca can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
     case 'fenced':
-      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so OrcaVIP can't follow that turn.`
+      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so Orca can't follow that turn.`
     case 'refused':
       return `refused (${result.reason}): ${result.message ?? 'the agent refused the message before any turn; it was not answered.'}`
   }

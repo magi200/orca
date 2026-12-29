@@ -47,7 +47,7 @@ export type ConversationCommandParams = {
   /** Only /compact queues: the drain delivers provider messages; /clear needs host-side execution. */
   delivery?: 'queue-if-active'
   userSend?: true
-  /** /compact only: OrcaVIP compacts an idle chat on its own. */
+  /** /compact only: Orca compacts an idle chat on its own. */
   idle?: true
 }
 export function runStructuredConversationCommand(

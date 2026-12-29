@@ -1,4 +1,4 @@
-// Ownership classification for OrcaVIP-written per-chat session files inside agent homes.
+// Ownership classification for Orca-written per-chat session files inside agent homes.
 
 import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
@@ -93,7 +93,7 @@ export async function isRemovableOrcaSessionFile(
   ) {
     return nowMs - file.mtimeMs >= CLOSED_BOT_MARK_MS
   }
-  const fileUserData = record.ORCAVIP_USER_DATA_PATH
+  const fileUserData = record.ORCA_USER_DATA_PATH
   const rawToken = record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
   return (
     typeof fileUserData === 'string' &&

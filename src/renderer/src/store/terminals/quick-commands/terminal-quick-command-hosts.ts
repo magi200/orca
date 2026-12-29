@@ -49,7 +49,7 @@ function readCommands(result: unknown): TerminalQuickCommand[] {
   const raw = (result as { terminalQuickCommands?: unknown } | null)?.terminalQuickCommands
   const commands = parseNormalizedTerminalQuickCommands(raw)
   if (!commands) {
-    throw new Error('Remote OrcaVIP returned invalid quick commands.')
+    throw new Error('Remote Orca returned invalid quick commands.')
   }
   return commands
 }
@@ -106,7 +106,7 @@ async function mutateRemoteCommands(
   const request = previous.then(async () => {
     const connectionGeneration = getRuntimeEnvironmentConnectionGeneration(environmentId)
     try {
-      const result = await callRuntimeRpc<{ terminalQuickCommands: unknown }>(
+      const result = await callRuntimeRpc(
         { kind: 'environment', environmentId },
         'settings.updateTerminalQuickCommands',
         { mutation },
@@ -222,7 +222,7 @@ export const createTerminalQuickCommandHostsSlice: StateCreator<
         }
         await (mutationChains.get(trimmed) ?? Promise.resolve())
         const mutationRevision = mutationRevisions.get(trimmed) ?? 0
-        const result = await callRuntimeRpc<{ terminalQuickCommands: unknown }>(
+        const result = await callRuntimeRpc(
           { kind: 'environment', environmentId: trimmed },
           'settings.getTerminalQuickCommands',
           undefined,

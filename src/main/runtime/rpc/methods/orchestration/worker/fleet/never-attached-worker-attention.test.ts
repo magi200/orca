@@ -135,7 +135,10 @@ it.each(['accepted', 'worktree_creating', 'terminal_creating'])(
     const dispatchId = startingDispatch(`cut at ${stage}`)
     db.workerStages.recordWorkerStage({ dispatchId, stage })
 
-    expect(settleRestartCutStart(db, dispatchId, runtime)).toMatchObject({ state: 'failed', stage })
+    expect(settleRestartCutStart(db, dispatchId, runtime, runtime.parts.mail)).toMatchObject({
+      state: 'failed',
+      stage
+    })
 
     await expectRow(dispatchId, 'missing_status', stillActionable)
   }
@@ -175,7 +178,7 @@ it.each([
     expect(mail).toEqual([
       {
         subject: "Worker's brief may not have been submitted",
-        body: expect.stringContaining('OrcaVIP never saw worker term_opened start task')
+        body: expect.stringContaining('Orca never saw worker term_opened start task')
       }
     ])
     // Text in its prompt may be a person's draft, so nothing tells the coordinator to submit it.

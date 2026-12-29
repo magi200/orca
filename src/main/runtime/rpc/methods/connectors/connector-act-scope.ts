@@ -70,7 +70,7 @@ export function scopeCloudResponse(
   }
 }
 
-/** Dispatches a local desktop connector action without requiring OrcaVIP Cloud, or returns null for cloud sources. */
+/** Dispatches a local desktop connector action without requiring Orca Cloud, or returns null for cloud sources. */
 export async function dispatchLocalConnectorAction(
   input: {
     bot: Bot
@@ -102,7 +102,8 @@ export async function dispatchLocalConnectorAction(
   }
   const { runtime } = context
   const target =
-    runtime.getExternalConversationSeam()?.replyTarget(chatPaneKey(input.sessionId)) ?? null
+    runtime.parts.bots.getExternalConversationSeam()?.replyTarget(chatPaneKey(input.sessionId)) ??
+    null
   const { text } = input.args
   const args = text ? { ...input.args, text: redactPostText(text) } : input.args
   const answer = await adapter.act(

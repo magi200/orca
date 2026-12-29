@@ -25,7 +25,7 @@ import { replySubject } from '../../../../../../shared/orchestration/mailbox/rep
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** A reply to mail that came from another OrcaVIP goes back over that mail's conversation. */
+/** A reply to mail that came from another Orca goes back over that mail's conversation. */
 export async function replyOverPeerMail(args: {
   runtime: OrcaRuntimeService
   original: MessageRow
@@ -36,12 +36,12 @@ export async function replyOverPeerMail(args: {
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
 }) {
   const { runtime, original, route, params } = args
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const conversation = db.peerMail.getPeerMailConversation(route.conversation_id)
   if (!conversation) {
     throw new OrchestrationError(
       'request_mismatch',
-      `The conversation ${original.id} came on is gone from this OrcaVIP. No reply was sent.`,
+      `The conversation ${original.id} came on is gone from this Orca. No reply was sent.`,
       NOTHING_SENT
     )
   }
@@ -145,7 +145,7 @@ export async function replyOverPeerMail(args: {
       server: server.name,
       ...(held.length > 0 ? { warnings: held } : {})
     },
-    () => runtime.ensureOrchestrationPeerMailRelay(server.environmentId),
+    () => runtime.parts.mail.ensureOrchestrationPeerMailRelay(server.environmentId),
     { kind: 'federation', environmentId: server.environmentId }
   )
 }

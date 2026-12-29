@@ -1,8 +1,8 @@
 import type { CommandHandler } from '../dispatch/dispatch'
-import type { EmulatorTabRow } from '../../shared/emulator/emulator-tab-contracts'
 import { EMULATOR_TABS_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { getOptionalStringFlag, getPresentStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { readReachableCliStatus } from '../runtime/status/reachable-cli-status'
@@ -17,7 +17,7 @@ async function requireTabsSupport(client: RuntimeClient, what: string): Promise<
   if (runtime.reachable && !runtime.capabilities?.includes(EMULATOR_TABS_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      `This OrcaVIP host does not support ${what}. Update OrcaVIP on it and retry.`
+      `This Orca host does not support ${what}. Update Orca on it and retry.`
     )
   }
 }
@@ -35,7 +35,10 @@ export async function getCloseTabParam(
 }
 
 /** Attach's `--split` params. */
-export async function getAttachSplitParam(flags: Flags, client: RuntimeClient) {
+export async function getAttachSplitParam(
+  flags: Flags,
+  client: RuntimeClient
+): Promise<Pick<RpcSendParams<'emulator.attach'>, 'split'>> {
   const direction = getOptionalStringFlag(flags, 'direction')
   if (direction !== undefined && direction !== 'horizontal' && direction !== 'vertical') {
     throw new RuntimeClientError('invalid_argument', '--direction must be horizontal or vertical')
@@ -60,7 +63,7 @@ export async function getAttachSplitParam(flags: Flags, client: RuntimeClient) {
 export const EMULATOR_TAB_HANDLERS: Record<string, CommandHandler> = {
   'emulator tabs': async ({ flags, client, cwd, json }) => {
     await requireTabsSupport(client, 'emulator tabs')
-    const res = await client.call<{ tabs: EmulatorTabRow[] }>('emulator.listTabs', {
+    const res = await client.call('emulator.listTabs', {
       worktree: await getEmulatorWorktreeSelector(flags, cwd, client)
     })
     printResult(res, json, ({ tabs }) =>
@@ -86,7 +89,7 @@ export const EMULATOR_TAB_HANDLERS: Record<string, CommandHandler> = {
       )
     }
     await requireTabsSupport(client, 'emulator close-tab')
-    const res = await client.call<{ closedTabs: string[] }>('emulator.closeTab', {
+    const res = await client.call('emulator.closeTab', {
       ...(tab ? { tab } : {}),
       ...(scoped ? { worktree } : {})
     })

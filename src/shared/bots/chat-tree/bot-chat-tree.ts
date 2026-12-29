@@ -50,7 +50,7 @@ export type BotChatTreeWorker = {
   whose?: BotChatWhose
 }
 
-/** A teammate the bot is shared with, by OrcaVIP account, as their share names them (name, else email). */
+/** A teammate the bot is shared with, by Orca account, as their share names them (name, else email). */
 export type BotChatPerson = { accountId: string; name: string }
 
 /** Whose work a chat or worker is: one teammate's, else the owner's (whose workspace runs it). */
@@ -65,6 +65,9 @@ export type BotChatTreeChat = {
   /** Another person's Home Chat, by their name; the row draws a house. Absent from older hosts. */
   homeOf?: string
   live: 'replying' | 'needs-you' | 'idle'
+  /** With `replying`: its reply has ended and only its own background task runs. Absent from older
+   *  hosts, which leave such a chat at `replying`. */
+  waitsOnBackground?: true
   /** The session running the chat now, when a /clear moved it past `chatId`: its status is keyed
    *  by this id. Absent from older hosts. */
   liveSessionId?: string

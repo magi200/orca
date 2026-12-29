@@ -1,9 +1,13 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 
 // Copy Tab ID copies the workspace tab id (`orcaTabId`), while `--terminal`/`--to` expect a
-// terminal handle and `agent show`/`read`/`send` expect an OrcaVIP session id.
+// terminal handle and `agent show`/`read`/`send` expect an Orca session id.
 
 type InventoryTab =
   | {
@@ -78,7 +82,7 @@ export function chatSessionForTabId(value: string): string | null {
   return prefix ? id.slice(prefix.length) || null : null
 }
 
-/** Normalize a copied chat tab id for `agent show`/`read`/`send`; OrcaVIP session ids pass through. */
+/** Normalize a copied chat tab id for `agent show`/`read`/`send`; Orca session ids pass through. */
 export function normalizeAgentReference(id: string): string {
   return chatSessionForTabId(id) ?? id
 }
@@ -97,11 +101,16 @@ export async function resolveRecipientReference(
 }
 
 /** Only an older host's missing method passes the value through; other failures surface as they are. */
-async function callUnlessMissing<T>(client: RuntimeClient, method: string, params: unknown) {
+async function callUnlessMissing<Method extends TypedReplyMethod>(
+  client: RuntimeClient,
+  method: Method,
+  params: RpcSendParams<Method> | null
+): Promise<RpcResultByMethod[Method] | null>
+async function callUnlessMissing(client: RuntimeClient, method: string, params: unknown) {
   try {
-    return (await client.call<T>(method, params)).result
+    return (await client.call<unknown>(method, params)).result
   } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_5)) {
       return null
     }
     throw error
@@ -127,11 +136,7 @@ export async function resolveTerminalReference(
   if (!tabId) {
     return terminal
   }
-  const inventory = await callUnlessMissing<SessionTabsInventory>(
-    client,
-    'session.tabs.listAll',
-    null
-  )
+  const inventory = await callUnlessMissing(client, 'session.tabs.listAll', null)
   const panes =
     inventory && Array.isArray(inventory.snapshots) ? findTerminalsForTabId(inventory, tabId) : []
   if (panes.length === 0) {
@@ -145,7 +150,7 @@ export async function resolveTerminalReference(
     throw new RuntimeClientError(
       'terminal_not_ready',
       `Tab ${tabId} has no running terminal yet.`,
-      { nextSteps: ['Open the tab in OrcaVIP, then retry.'] }
+      { nextSteps: ['Open the tab in Orca, then retry.'] }
     )
   }
   // A split tab holds several terminals; picking one would act on a pane the user did not mean.

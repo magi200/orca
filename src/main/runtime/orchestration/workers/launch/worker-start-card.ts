@@ -57,7 +57,7 @@ export function startedAgentSender(
   agent: AgentType | null,
   dispatchId?: string
 ): AgentMessageSender {
-  const sender = runtime.orchestrationSenderNames.sender(address, dispatchId)
+  const sender = runtime.parts.mail.orchestrationSenderNames.sender(address, dispatchId)
   return sender.agent || !agent ? sender : { ...sender, agent }
 }
 
@@ -91,7 +91,7 @@ export async function prepareWorkerStartCard(
   runtime: OrcaRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): Promise<(args: WorkerStarted) => void> {
-  // A paired OrcaVIP has no chat here to show the card in, and is no bot here.
+  // A paired Orca has no chat here to show the card in, and is no bot here.
   const callerSession = sessionCallerOf(caller)
   const sessionId = callerSession?.sessionId
   const member = isBotGroupMemberSession(sessionId)
@@ -106,9 +106,10 @@ export async function prepareWorkerStartCard(
   const publish = prepareAgentCreationCard(sessionId)
   const botWork = prepareBotWorkerStart(
     {
-      bots: runtime.bots,
-      botWork: runtime.botWork,
-      hostOf: (dispatchId) => botWorkHostOf(runtime.getOrchestrationDb(), dispatchId)
+      bots: runtime.parts.bots.records,
+      botWork: runtime.parts.bots.botWork,
+      hostOf: (dispatchId) =>
+        botWorkHostOf(runtime.parts.orchestration.getOrchestrationDb(), dispatchId)
     },
     callerSession
   )

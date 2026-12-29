@@ -1,4 +1,5 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
+import type { AgentMailPart } from '../../mailbox/agent-mail-part'
 import { exposeUtcTimestamp } from '../../db/utc-timestamp'
 import {
   countRemoteDispatches,
@@ -9,13 +10,18 @@ import { remoteDispatchProgress } from '../../db/remote-owned/remote-dispatch-pr
 import { getRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import type { PeerServerAnswerStatus } from '../peer-mail/peer-mail-relay'
 
-type ReadsRuntime = Pick<
-  OrcaRuntimeService,
-  'getOrchestrationDb' | 'resolveOrchestrationWorkerServer' | 'getPeerServerAnswerStatus'
->
+type ReadsRuntime = {
+  parts: {
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
+    >
+    mail: Pick<AgentMailPart, 'getPeerServerAnswerStatus'>
+  }
+}
 
 /**
- * A remote worker's server as this OrcaVIP names it. `asOf` is when this OrcaVIP recorded the server's
+ * A remote worker's server as this Orca names it. `asOf` is when this Orca recorded the server's
  * latest state for the worker; `repaired` means the pairing was re-made since, so the server no
  * longer reports this worker here.
  */
@@ -39,28 +45,33 @@ async function remoteWorkerServer(
   }
 }
 
-/** The paired server's name; one removed from this OrcaVIP since keeps the name a link recorded, else its environment ID. */
+/** The paired server's name; one removed from this Orca since keeps the name a link recorded, else its environment ID. */
 export async function remoteServerName(
-  runtime: Pick<ReadsRuntime, 'resolveOrchestrationWorkerServer'>,
+  runtime: {
+    parts: { orchestration: Pick<RuntimeOrchestrationPart, 'resolveOrchestrationWorkerServer'> }
+  },
   environmentId: string,
   recorded?: string | null
 ): Promise<string> {
   try {
-    return (await runtime.resolveOrchestrationWorkerServer(environmentId)).name
+    return (await runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)).name
   } catch {
     return recorded ?? environmentId
   }
 }
 
 /**
- * worker-show for a worker a paired server runs: always this OrcaVIP's record, never a call there, so
+ * worker-show for a worker a paired server runs: always this Orca's record, never a call there, so
  * it answers at once whether the server is awake, asleep or off, and agrees with worker-list. The
  * note says when the record is from and what the pull loop last heard from the server. Metadata
  * only: the worker's output stays on its server (worker-read), and a prompt wait arrives as mail.
  */
 export async function remoteWorkerShow(runtime: ReadsRuntime, record: RemoteDispatchRow) {
   const progress = remoteDispatchProgress(record)
-  const link = getRemoteRunLink(runtime.getOrchestrationDb(), record.conversation_id)
+  const link = getRemoteRunLink(
+    runtime.parts.orchestration.getOrchestrationDb(),
+    record.conversation_id
+  )
   const server = await remoteWorkerServer(
     record,
     link?.state,
@@ -68,11 +79,11 @@ export async function remoteWorkerShow(runtime: ReadsRuntime, record: RemoteDisp
   )
   const heard = server.repaired
     ? undefined
-    : runtime.getPeerServerAnswerStatus(record.environment_id)
+    : runtime.parts.mail.getPeerServerAnswerStatus(record.environment_id)
   const reachable = heard?.unreachableSince ? false : heard?.answeredAt ? true : undefined
   const closedBecause = link?.state === 'closed' ? link.last_error : null
   const owedStop = record.stop_owed
-    ? ` A stop is owed; this OrcaVIP sends it when ${server.name} answers.`
+    ? ` A stop is owed; this Orca sends it when ${server.name} answers.`
     : ''
   return {
     dispatch: {
@@ -163,10 +174,10 @@ type WorkerListPage = {
 }
 
 /**
- * Workers paired servers run for the listed Runs join the first page after this OrcaVIP's own, newest
+ * Workers paired servers run for the listed Runs join the first page after this Orca's own, newest
  * first, at most `maxRows` of them and as each server last reported them; no server is asked. So
  * the first page can hold up to twice its limit, and nothing is pushed past it. Every page's `total` counts
- * them. Later pages follow this OrcaVIP's own cursor, and a terminal-state filter leaves them out,
+ * them. Later pages follow this Orca's own cursor, and a terminal-state filter leaves them out,
  * since only their server knows their terminals.
  */
 export async function withRemoteWorkerRows<Page extends WorkerListPage>(
@@ -178,7 +189,7 @@ export async function withRemoteWorkerRows<Page extends WorkerListPage>(
   if (params.terminalState) {
     return page
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const total = countRemoteDispatches(db, params.run)
   if (total === 0) {
     return page

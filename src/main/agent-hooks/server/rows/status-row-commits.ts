@@ -3,6 +3,7 @@ import type { ClaudePaneContinuations } from '../claude/claude-pane-continuation
 import type { PaneClaudeAgentViews } from '../claude/pane-claude-agent-views'
 import type { ChildWorkExpiry } from '../turns/child-work-expiry'
 import type { ClaudeHelperKills } from '../turns/claude-helper-kills'
+import type { OpenDialogRenewals } from './open-dialog-renewals'
 import type { ProviderSessionStatusRows } from './provider-session-status-rows'
 import { semanticRowsEqual, toMutationIdentity } from './status-row-comparison'
 import type { EnrichedAgentHookEventPayload } from './status-row-types'
@@ -22,6 +23,7 @@ export class StatusRowCommits {
       claudeViews: Pick<PaneClaudeAgentViews, 'followRow'>
       terminalHandles: Pick<TerminalHandlePanes, 'followRow'>
       providerSessionRows: Pick<ProviderSessionStatusRows, 'updatePane'>
+      openDialogs: Pick<OpenDialogRenewals, 'followRow'>
       subscribers: Pick<StatusSubscribers, 'rowMutations' | 'freshness'>
     }
   ) {}
@@ -32,6 +34,7 @@ export class StatusRowCommits {
     this.followers.helperKills.followCommit(before, after)
     this.followers.childWorkExpiry.followRow(before, after)
     this.followers.terminalHandles.followRow(before, after)
+    this.followers.openDialogs.followRow(after)
     for (const key of new Set([before?.paneKey, after?.paneKey])) {
       if (key) {
         this.followers.providerSessionRows.updatePane(key)
@@ -56,7 +59,7 @@ export class StatusRowCommits {
   }
 
   /** A Codex question, or a wait over one, keeps its row identical across hooks, so their arrival renews its freshness.
-   *  OrcaVIP's own restatements, polls and replays are no evidence that the agent still runs. */
+   *  Orca's own restatements, polls and replays are no evidence that the agent still runs. */
   commitApplied(before: Row, row: EnrichedAgentHookEventPayload, fromAgentHook: boolean): void {
     if (
       this.commit(before, row) ||

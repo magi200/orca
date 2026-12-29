@@ -89,10 +89,12 @@ export type GitHubWorkItem = {
   repoId: string
   /** Repo ids can repeat across hosts; stamp the producing host so actions cannot target a same-id twin. */
   repoHostId?: ExecutionHostId
+  /** The search was this item's number or link, so it stays first whatever its age. */
+  namedBySearch?: boolean
 }
 
 export type GitHubWorkItemDetails = {
-  // Main lacks OrcaVIP Repo.id; renderer stamps it when storing details.
+  // Main lacks Orca Repo.id; renderer stamps it when storing details.
   item: Omit<GitHubWorkItem, 'repoId'>
   body: string
   /** True when the description could not be read, so `body` is not known to be empty. */

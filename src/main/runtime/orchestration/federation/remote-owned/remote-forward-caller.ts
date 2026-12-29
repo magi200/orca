@@ -1,15 +1,21 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { TerminalRecordsPart } from '../../../terminal/records/terminal-records-part'
+import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
 import type { RpcContext } from '../../../rpc/core'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { remoteForwardRequestId } from './remote-owned-calls'
 
 /**
  * Who is asking, as a retry of the same request must find it again: the caller's session, else
- * its terminal's pane, which survives a restart, else the person at this OrcaVIP outside any terminal.
+ * its terminal's pane, which survives a restart, else the person at this Orca outside any terminal.
  * Never one shared identity for every terminal, so two callers reusing an ID never collide.
  */
 export function remoteForwardCallerNamespace(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'getTerminalPaneKey'>,
+  runtime: {
+    parts: {
+      records: Pick<TerminalRecordsPart, 'getTerminalPaneKey'>
+      orchestration: Pick<RuntimeOrchestrationPart, 'getOrchestrationDb'>
+    }
+  },
   ctx: Pick<RpcContext, 'orchestrationCaller' | 'orchestrationCompatibilityEvidence'>,
   callerHandle: string | undefined
 ): string {
@@ -20,17 +26,22 @@ export function remoteForwardCallerNamespace(
   const handle = callerHandle ?? ctx.orchestrationCompatibilityEvidence?.terminalHandle
   const pane =
     ctx.orchestrationCompatibilityEvidence?.paneKey ??
-    (handle ? runtime.getTerminalPaneKey(handle) : null)
+    (handle ? runtime.parts.records.getTerminalPaneKey(handle) : null)
   return pane
     ? `pane:${pane}`
-    : `local:${runtime.getOrchestrationDb().mutationReceipts.getOrCreateLocalMutationCallerFingerprint()}`
+    : `local:${runtime.parts.orchestration.getOrchestrationDb().mutationReceipts.getOrCreateLocalMutationCallerFingerprint()}`
 }
 
 /** The key a forwarded call goes out under, and how to say it back in the caller's own terms. */
 export type RemoteForwardKey = { key: string; requestId: string }
 
 export function remoteForwardKey(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'getTerminalPaneKey'>,
+  runtime: {
+    parts: {
+      records: Pick<TerminalRecordsPart, 'getTerminalPaneKey'>
+      orchestration: Pick<RuntimeOrchestrationPart, 'getOrchestrationDb'>
+    }
+  },
   ctx: Pick<RpcContext, 'orchestrationCaller' | 'orchestrationCompatibilityEvidence'>,
   callerHandle: string | undefined,
   requestId: string | undefined
@@ -46,7 +57,7 @@ export function remoteForwardKey(
     : undefined
 }
 
-/** A retry or receipt lookup for a start this OrcaVIP already took locally stays local, whatever the server runs now. */
+/** A retry or receipt lookup for a start this Orca already took locally stays local, whatever the server runs now. */
 export function holdsLocalMutationReceipt(
   db: OrchestrationDb,
   ctx: Pick<RpcContext, 'authenticatedCallerFingerprint'>,
@@ -66,7 +77,12 @@ export function holdsLocalMutationReceipt(
  * have started it with `--from <handle>`, which the lookup does not carry, so its placement names the pane.
  */
 export function resolveRequestShowForwardKey(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'getTerminalPaneKey'>,
+  runtime: {
+    parts: {
+      records: Pick<TerminalRecordsPart, 'getTerminalPaneKey'>
+      orchestration: Pick<RuntimeOrchestrationPart, 'getOrchestrationDb'>
+    }
+  },
   ctx: Pick<RpcContext, 'orchestrationCaller' | 'orchestrationCompatibilityEvidence'>,
   environmentId: string,
   requestId: string
@@ -78,7 +94,11 @@ export function resolveRequestShowForwardKey(
     key:
       (identified
         ? undefined
-        : paneScopedPlacementKey(runtime.getOrchestrationDb(), environmentId, requestId)) ??
+        : paneScopedPlacementKey(
+            runtime.parts.orchestration.getOrchestrationDb(),
+            environmentId,
+            requestId
+          )) ??
       remoteForwardRequestId(remoteForwardCallerNamespace(runtime, ctx, undefined), requestId),
     requestId
   }

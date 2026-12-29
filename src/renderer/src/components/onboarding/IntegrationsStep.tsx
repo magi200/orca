@@ -31,6 +31,7 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
   const { compact = false } = props
   const preflightStatus = useAppStoreKey('preflightStatus')
   const preflightStatusLoading = useAppStoreKey('preflightStatusLoading')
+  const preflightFailed = useAppStoreKey('preflightStatusError', (error) => error !== null)
   const refreshPreflightStatus = appStoreActions.refreshPreflightStatus
 
   const state: GitHubSetupState = preflightStatusLoading
@@ -64,7 +65,9 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
                 </IntegrationStatusPill>
               ) : (
                 <IntegrationStatusPill tone="neutral">
-                  {t('auto.components.onboarding.IntegrationsStep.c1547656f0', 'Checking…')}
+                  {preflightFailed && !preflightStatusLoading
+                    ? t('components.integrations.statusUnavailable', 'Unavailable')
+                    : t('auto.components.onboarding.IntegrationsStep.c1547656f0', 'Checking…')}
                 </IntegrationStatusPill>
               )}
             </div>
@@ -224,7 +227,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.browseIssues',
-    fallback: 'Browse GitHub issues and pull requests in the Tasks view without leaving OrcaVIP'
+    fallback: 'Browse GitHub issues and pull requests in the Tasks view without leaving Orca'
   },
   {
     key: 'components.onboarding.integrations.capabilities.reviewStatus',
@@ -232,7 +235,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.managePullRequests',
-    fallback: 'Read, comment on, and merge pull requests without leaving OrcaVIP'
+    fallback: 'Read, comment on, and merge pull requests without leaving Orca'
   }
 ] as const
 

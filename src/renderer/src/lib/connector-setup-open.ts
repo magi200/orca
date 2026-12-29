@@ -2,7 +2,7 @@
 // started is confirmed there instead of sending the owner to Settings, and connection reads stay live.
 import { useLayoutEffect } from 'react'
 
-export type SetupConnector = 'slack' | 'github' | 'linear' | 'discord' | 'lark'
+export type SetupConnector = 'slack' | 'github' | 'linear' | 'discord' | 'lark' | 'teams'
 
 // Long enough to finish one in the browser after its dialog closed.
 export const CONNECTOR_SETUP_RECENT_MS = 10 * 60_000
@@ -24,7 +24,7 @@ export function isConnectorSetupRecent(at: number, connector?: SetupConnector): 
   )
 }
 
-/** Whether an open setup confirms an account link that comes back through OrcaVIP; Slack's links come
+/** Whether an open setup confirms an account link that comes back through Orca; Slack's links come
  *  back to its own wait. */
 export function isConnectorSetupOpen(): boolean {
   return Array.from(openCounts).some(([name, count]) => name !== 'slack' && count > 0)

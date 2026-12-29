@@ -142,7 +142,7 @@ export function SidebarSectionsIntroCard({
           {intro ? (
             <div className="mb-1.5 inline-flex items-center gap-1.5 text-2xs font-medium text-unread">
               <Sparkles className="size-3" aria-hidden="true" />
-              {t('appRail.intro.eyebrow', 'New in OrcaVIP')}
+              {t('appRail.intro.eyebrow', 'New in Orca')}
             </div>
           ) : null}
           <h2 id={HEADING_ID} className="text-[16px] leading-snug font-semibold tracking-[-0.02em]">
@@ -155,11 +155,11 @@ export function SidebarSectionsIntroCard({
               ? showThreads
                 ? t(
                     'settings.sidebarSections.intro.body',
-                    'Show only the sections you use: Projects, Bots, or the new Threads view.'
+                    'Show only the sections you use. Try the new Threads view.'
                   )
                 : t(
                     'settings.sidebarSections.intro.bodyWithoutThreads',
-                    'Show only the sections you use: Projects or Bots.'
+                    'Show only the sections you use.'
                   )
               : t(
                   'settings.sidebarSections.intro.previewBody',

@@ -9,7 +9,7 @@ import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structur
 import { structuredWorkerIdentities } from '../../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 
 /** Each Dispatch's worker as its lineage's newest Dispatch, read in one batch; a server-owned one from
- *  this OrcaVIP's record of it. Null when its records are gone; left out when it can't be read. */
+ *  this Orca's record of it. Null when its records are gone; left out when it can't be read. */
 export async function readWorkers(
   runtime: BotWorkRuntime,
   dispatchIds: readonly string[],
@@ -19,7 +19,7 @@ export async function readWorkers(
   if (dispatchIds.length === 0) {
     return new Map()
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   // Every lineage and its Tasks/WorkerDispatches/FederatedDispatches in one batch on the reader thread:
   // no per-dispatch N+1 queries, and none of them on the runtime's thread.
   const { lineages, rows: prefetched } = await orchestrationReader().read(db, 'workerLineageRows', {

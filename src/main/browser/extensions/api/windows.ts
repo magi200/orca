@@ -118,7 +118,7 @@ function applyWindowUpdate(
   byAgent: boolean
 ): void {
   const { window } = entry
-  // Why: extensions may focus OrcaVIP's main window but never move, resize or minimize it.
+  // Why: extensions may focus Orca's main window but never move, resize or minimize it.
   if (!entry.isMain) {
     // Why not for an agent: restoring, maximizing or fullscreen can show or raise the window.
     if (!byAgent || info.state === 'minimized') {
@@ -153,9 +153,9 @@ export function registerWindowsNamespace(): void {
       getAll: defineBrowserExtensionMethod(
         z.tuple([queryOptionsSchema.optional()]),
         (caller, options) =>
-          listBrowserExtensionWindows(caller.session)
-            .filter((entry) => !options?.windowTypes || options.windowTypes.includes(entry.type))
-            .map((entry) => describe(caller, entry, options))
+          listBrowserExtensionWindows(caller.session, options?.windowTypes).map((entry) =>
+            describe(caller, entry, options)
+          )
       ),
       get: defineBrowserExtensionMethod(
         z.tuple([windowIdSchema, queryOptionsSchema.optional()]),
@@ -170,12 +170,14 @@ export function registerWindowsNamespace(): void {
       getLastFocused: defineBrowserExtensionMethod(
         z.tuple([queryOptionsSchema.optional()]),
         (caller, options) => {
-          const windowId = getLastFocusedBrowserExtensionWindowId(caller.session)
-          return describe(
-            caller,
-            requireCallerWindow(caller, windowId ?? WINDOW_ID_CURRENT),
-            options
+          const windowId = getLastFocusedBrowserExtensionWindowId(
+            caller.session,
+            options?.windowTypes
           )
+          if (windowId === null) {
+            throw new BrowserExtensionApiError('No last-focused window')
+          }
+          return describe(caller, requireCallerWindow(caller, windowId), options)
         }
       ),
       create: defineBrowserExtensionMethod(
@@ -216,7 +218,7 @@ export function registerWindowsNamespace(): void {
       remove: defineBrowserExtensionMethod(z.tuple([windowIdSchema]), (caller, windowId) => {
         const entry = requireCallerWindow(caller, windowId)
         if (entry.isMain) {
-          throw new BrowserExtensionApiError("Extensions cannot close OrcaVIP's main window")
+          throw new BrowserExtensionApiError("Extensions cannot close Orca's main window")
         }
         entry.window.close()
       })

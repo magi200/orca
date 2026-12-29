@@ -1,5 +1,5 @@
 // Connect GitHub as a page inside the bot's settings: the desktop's BotGitHubSetupDialog. The account link
-// returns to 127.0.0.1 on the host, so it opens in OrcaVIP's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
 // phone waits; GitHub's install page works in any browser, so it opens in the phone's, and the host
 // notices the install.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -27,7 +27,7 @@ import { connectorAccountErrorMessage } from './mobile-connector-account-copy'
 import { MobileConnectorTryIt } from './MobileConnectorTryIt'
 import type { ConnectorPage } from './connector-pages'
 import type { PhoneGitHubView } from './use-phone-connector-account'
-import { usePhoneConnectTrip, useSignInOnOpen } from './use-phone-connect-trip'
+import { usePhoneConnectTrip } from './use-phone-connect-trip'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 /** The repositories as one line, as the desktop's gitHubInstallationLabel. */
@@ -44,7 +44,7 @@ export function MobileBotGitHubSetup(props: {
   client: RpcClient | null
   bot: PhoneBot
   github: { view: PhoneGitHubView; refresh: () => Promise<void> }
-  /** Opens on GitHub's sign-in with the account picker. */
+  /** Opened for a sign-in its opener started; once that is cancelled, the page closes. */
   signIn: boolean
   hostName: string
   online: boolean
@@ -64,7 +64,14 @@ export function MobileBotGitHubSetup(props: {
   const [opened, setOpened] = useState(false)
   const [done, setDone] = useState(false)
   const { trip, start, cancel, showSignIn, here } = usePhoneConnectTrip('github', github.refresh)
-  useSignInOnOpen(props.signIn, trip, start)
+  // The sign-in may show here a moment after the page opens, so only one seen running can be cancelled.
+  const running = useRef(false)
+  useEffect(() => {
+    if (props.signIn && running.current && trip.status === 'idle') {
+      props.onClose()
+    }
+    running.current = trip.status === 'waiting'
+  })
   useBackClaim(() => {
     if (done) {
       props.onDone()
@@ -81,8 +88,8 @@ export function MobileBotGitHubSetup(props: {
         ? 'checking'
         : !state
           ? 'failed'
-          : // A sign-in this page opened for that failed shows its error, not the account it replaced.
-            !state.account || (props.signIn && trip.status === 'failed')
+          : // Until the sign-in this page opened for links, it never shows the accounts linked before.
+            !state.account || (props.signIn && trip.status !== 'linked')
             ? 'connect'
             : state.installations.length === 0
               ? 'install'
@@ -97,7 +104,7 @@ export function MobileBotGitHubSetup(props: {
       setDone(true)
     }
   }
-  // The sign-in was for turning the bot on: once it links with OrcaVIP installed, it turns on.
+  // The sign-in was for turning the bot on: once it links with Orca installed, it turns on.
   const resumed = useRef(false)
   useEffect(() => {
     if (trip.status === 'linked' && step === 'turn-on' && !resumed.current) {
@@ -174,12 +181,12 @@ export function MobileBotGitHubSetup(props: {
                 failed
                   ? undefined
                   : joinSentences([
-                      t('bots.connect.opensOnHost', 'Opens in OrcaVIP’s browser on {{host}}.', {
+                      t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
                         host: hostName
                       }),
                       t(
                         'bots.github.connect.readsOnly',
-                        'OrcaVIP only reads your GitHub username and id.'
+                        'Orca only reads your GitHub username and id.'
                       )
                     ])
               }
@@ -234,21 +241,21 @@ export function MobileBotGitHubSetup(props: {
             <ListRow
               leading={<ArrowUpRight size={18} color={colors.accentBlue} />}
               accent
-              title={t('bots.github.setup.install', 'Install the OrcaVIP app')}
+              title={t('bots.github.setup.install', 'Install the Orca app')}
               subtitle={
                 state?.ipAllowListBlocked
                   ? t(
                       'bots.github.connect.ipAllowList',
-                      'Your organization\'s IP allow list blocks OrcaVIP. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
+                      'Your organization\'s IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
                     )
                   : trip.status === 'linked' && trip.link?.install === 'requested'
                     ? t(
                         'bots.github.connect.requested',
-                        'An owner of the organization has been asked to approve the OrcaVIP app.'
+                        'An owner of the organization has been asked to approve the Orca app.'
                       )
                     : t(
                         'bots.github.connect.notInstalled',
-                        'The OrcaVIP app is not on any of your repositories yet.'
+                        'The Orca app is not on any of your repositories yet.'
                       )
               }
               subtitleLines={state?.ipAllowListBlocked ? 0 : 2}

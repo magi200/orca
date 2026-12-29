@@ -272,7 +272,13 @@ it('saves no rule that could never start: one on replies, or on people of anothe
   const { service, bots } = await setUp([])
   const bot = bots[0]!
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the host is read.
-  const runtime = { larkHost: service } as unknown as Parameters<typeof larkTriggerRef>[0]
+  const runtime = {
+    parts: {
+      bots: {
+        larkHost: service
+      }
+    }
+  } as unknown as Parameters<typeof larkTriggerRef>[0]
   await expect(larkTriggerRef(runtime, bot, 'person', `${GROUP}:omt_1`)).rejects.toThrow(
     'take people'
   )
@@ -293,7 +299,7 @@ it('saves no rule that could never start: one on replies, or on people of anothe
 
 describe('where these rules are read', () => {
   const saved = automation('triage')
-  it('never goes to OrcaVIP Cloud, nor to a client from before it', () => {
+  it('never goes to Orca Cloud, nor to a client from before it', () => {
     expect(connectorTriggers([{ ...saved, missedRunGraceMinutes: 60 }])).toEqual([])
     expect(automationForClient(saved, { clientCapabilities: [] }).on).toEqual([])
     expect(automationForClient(saved, { clientCapabilities: undefined }).on).toHaveLength(1)

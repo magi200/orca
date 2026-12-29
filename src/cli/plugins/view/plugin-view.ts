@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
+import type { PluginShotNotShown } from '#shared/plugins/view/plugin-view-replies'
 import type { CommandHandler, HandlerContext } from '../../dispatch/dispatch'
 import { getOptionalPositiveIntegerFlag } from '../../arguments/flags'
 import { printPluginResult } from '../plugin-cli-output'
@@ -19,31 +20,7 @@ import { takePluginScenarioShot } from './plugin-shot-scenario'
 import { runPluginEditorShot } from './plugin-shot-editor'
 import { chromeShotRegion, runPluginChromeShot } from './plugin-shot-chrome'
 
-/** What `plugins.shot` answers; `png` is base64. */
-export type PluginShotReply = {
-  pluginKey: string
-  panelId: string
-  title: string
-  ui: 'components' | 'html'
-  png: string
-  width: number
-  height: number
-  colorScheme: 'light' | 'dark'
-  themeApplied: boolean
-  /** Absent on hosts that predate it. */
-  themeReason?: string
-  settled: boolean
-  errors: string[]
-  /** Host calls still unanswered at the capture (components panels); absent on older hosts. */
-  pendingRequests?: number
-  /** Present when `acts` were sent; absent from hosts that predate --act. */
-  actions?: PluginShotActResult[]
-  /** With acts: the panel's atoms were put back after the capture; absent on older hosts. */
-  restored?: boolean
-}
-
-/** `ifShown` and the panel was not on screen: the host opened, switched and captured nothing. */
-export type PluginShotNotShown = { pluginKey: string; panelId: string; notShown: string }
+type PluginShotSkipped = Omit<PluginShotNotShown, 'title'>
 
 export type PluginShotSaved = {
   path: string
@@ -65,16 +42,12 @@ export type PluginShotSaved = {
   notes?: string[]
 }
 
-type PluginOpenReply =
-  | { pluginKey: string; kind: 'panel'; panelId: string; title: string }
-  | { pluginKey: string; kind: 'editor'; editorId: string; title: string; filePath: string }
-
 // Why above the host's 20s: the host waits up to 15s for the panel to draw, then captures.
 const SHOT_RPC_TIMEOUT_MS = 30_000
 // Above the host's 4s per act.
 const SHOT_RPC_ACT_TIMEOUT_MS = 5_000
 
-/** `.orcavip/` ignores itself in Git, so shots next to a plugin never get committed. */
+/** `.orca/` ignores itself in Git, so shots next to a plugin never get committed. */
 export function defaultPluginShotPath(dir: string, pluginKey: string, panelId: string): string {
   return join(dir, `${pluginKey}-${panelId}.png`)
 }
@@ -84,7 +57,7 @@ export function resolveLocalShotPath(ctx: HandlerContext, value: string): string
   if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      'orca plugin shot writes the PNG on the machine that runs it, but this shell forwards orca to the OrcaVIP host. Run it on the machine that should keep the image.'
+      'orca plugin shot writes the PNG on the machine that runs it, but this shell forwards orca to the Orca host. Run it on the machine that should keep the image.'
     )
   }
   return isAbsolute(value) ? value : resolve(ctx.cwd, value)
@@ -121,21 +94,18 @@ type PluginShotRequest = {
 async function shoot(
   ctx: HandlerContext,
   request: PluginShotRequest & { ifShown?: true }
-): Promise<PluginShotSaved | PluginShotNotShown> {
+): Promise<PluginShotSaved | PluginShotSkipped> {
   const { outFor, ...params } = request
-  const reply = await callPlugins<PluginShotReply | PluginShotNotShown>(
-    ctx,
-    'plugins.shot',
-    params,
-    { timeoutMs: SHOT_RPC_TIMEOUT_MS + (params.acts?.length ?? 0) * SHOT_RPC_ACT_TIMEOUT_MS }
-  )
+  const reply = await callPlugins(ctx, 'plugins.shot', params, {
+    timeoutMs: SHOT_RPC_TIMEOUT_MS + (params.acts?.length ?? 0) * SHOT_RPC_ACT_TIMEOUT_MS
+  })
   if ('notShown' in reply) {
     return { pluginKey: reply.pluginKey, panelId: reply.panelId, notShown: reply.notShown }
   }
   if (params.acts && !reply.actions) {
     throw new RuntimeClientError(
       'runtime_unsupported',
-      'This OrcaVIP does not run shot --act (it captured without acting); update OrcaVIP, then run it again.'
+      'This Orca does not run shot --act (it captured without acting); update Orca, then run it again.'
     )
   }
   const path = outFor(reply.panelId)
@@ -174,7 +144,7 @@ export async function takePluginShot(
 export function takePluginShotIfShown(
   ctx: HandlerContext,
   request: PluginShotRequest
-): Promise<PluginShotSaved | PluginShotNotShown> {
+): Promise<PluginShotSaved | PluginShotSkipped> {
   return shoot(ctx, { ...request, ifShown: true })
 }
 
@@ -184,7 +154,7 @@ export function formatPluginShot(shot: PluginShotSaved, requestedTheme?: string)
     ...(shot.notes ?? []).map((note) => `  note: ${note}.`),
     ...(requestedTheme && !shot.themeApplied
       ? [
-          `  note: ${requestedTheme} was not applied (${shot.themeReason ?? 'OrcaVIP could not paint it'}); it shows ${shot.theme}.`
+          `  note: ${requestedTheme} was not applied (${shot.themeReason ?? 'Orca could not paint it'}); it shows ${shot.theme}.`
         ]
       : []),
     ...(shot.settled
@@ -251,7 +221,7 @@ export const PLUGIN_VIEW_HANDLERS: Record<string, CommandHandler> = {
     if (panelId !== undefined && editor !== undefined) {
       throw new RuntimeClientError('invalid_argument', 'Pass --panel or --editor, not both.')
     }
-    const result = await callPlugins<PluginOpenReply>(ctx, 'plugins.open', {
+    const result = await callPlugins(ctx, 'plugins.open', {
       pluginKey,
       ...(panelId === undefined ? {} : { panelId }),
       ...(editor === undefined ? {} : { filePath: resolveHostPluginPath(ctx, editor) })
@@ -260,7 +230,7 @@ export const PLUGIN_VIEW_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       result,
       result.kind === 'panel'
-        ? `Showing ${result.title} (${result.pluginKey}/${result.panelId}) in OrcaVIP's right sidebar.`
+        ? `Showing ${result.title} (${result.pluginKey}/${result.panelId}) in Orca's right sidebar.`
         : `Opened ${result.filePath} in ${result.title} (${result.pluginKey}/${result.editorId}).`
     )
   },

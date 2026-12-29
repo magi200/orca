@@ -8,8 +8,7 @@ import {
 } from '#shared/orca-account-runtime-capabilities'
 import {
   isOrcaAccountApprovalPrompt,
-  type OrcaAccountServerStatus,
-  type OrcaAccountSignInStatus
+  type OrcaAccountServerStatus
 } from '#shared/orca-account-server-sign-in'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
@@ -22,7 +21,7 @@ function assertHostSupportsSignIn(
   return assertHostCapability(
     ctx,
     capability,
-    'The running OrcaVIP on this host is too old to sign in from the terminal. Update OrcaVIP on this host and try again.'
+    'The running Orca on this host is too old to sign in from the terminal. Update Orca on this host and try again.'
   )
 }
 
@@ -44,11 +43,11 @@ function formatStatus(status: OrcaAccountServerStatus): string {
     lines.push(`Signed in as ${status.email ?? 'unknown'}${org}`)
     if (status.lastConfirmedAt) {
       lines.push(
-        `Last confirmed by OrcaVIP Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
+        `Last confirmed by Orca Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
       )
     }
   } else if (status.state === 'unconfigured') {
-    lines.push('OrcaVIP account sign-in is not configured for this build.')
+    lines.push('Orca account sign-in is not configured for this build.')
   } else {
     lines.push(
       status.state === 'reconnect-required' ? 'Signed out: sign in again.' : 'Not signed in.'
@@ -61,7 +60,7 @@ function formatStatus(status: OrcaAccountServerStatus): string {
   if (warning) {
     lines.push(warning)
   } else if (status.storage.kind === 'refused') {
-    lines.push(`OrcaVIP can't save a sign-in on this host: ${status.storage.reason}`)
+    lines.push(`Orca can't save a sign-in on this host: ${status.storage.reason}`)
   }
   return lines.join('\n')
 }
@@ -93,7 +92,7 @@ export async function runAuthLogin(
   }
   // Hosts from before approve-in-browser would show a paste prompt this command no longer reads.
   await assertHostSupportsSignIn(ctx, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const started = await ctx.client.call<OrcaAccountSignInStatus>('orcaAccount.signIn.start', {
+  const started = await ctx.client.call('orcaAccount.signIn.start', {
     switchAccount: ctx.flags.get('switch') === true,
     approveInBrowser: true
   })
@@ -107,11 +106,11 @@ export async function runAuthLogin(
       if (!isOrcaAccountApprovalPrompt(prompt)) {
         return
       }
-      const before = (await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.status')).result
+      const before = (await ctx.client.call('orcaAccount.status')).result
       const warning = describeStorageWarning(before)
       process.stderr.write(
         [
-          `Sign in OrcaVIP on ${prompt.machineLabel}:`,
+          `Sign in Orca on ${prompt.machineLabel}:`,
           '',
           `  ${prompt.verificationUrl}`,
           '',
@@ -140,7 +139,7 @@ export async function runAuthLogin(
   let account = done.account
   if (typeof orgFlag === 'string') {
     account = (
-      await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.selectOrg', {
+      await ctx.client.call('orcaAccount.selectOrg', {
         orgId: findOrg(account, orgFlag)
       })
     ).result
@@ -161,7 +160,7 @@ export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   'auth status': async (ctx) => {
     rejectRemoteFlags(ctx, 'orca auth status')
     await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.status')
+    const status = await ctx.client.call('orcaAccount.status')
     printResult(status, ctx.json, formatStatus)
     if (status.result.state !== 'signed-in') {
       process.exitCode = 1
@@ -170,7 +169,7 @@ export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   'auth logout': async (ctx) => {
     rejectRemoteFlags(ctx, 'orca auth logout')
     await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.signOut')
+    const status = await ctx.client.call('orcaAccount.signOut')
     printResult(status, ctx.json, formatStatus)
   }
 }

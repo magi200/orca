@@ -103,7 +103,7 @@ function revealWorkspaceOfGoneTerminal(
   return revealWorkerWorkspace(worker.worktreeId, hostId, true)
 }
 
-/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal OrcaVIP closed reopens;
+/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal Orca closed reopens;
  *  a terminal that is gone for good (its workspace removed, say) shows the conversation's log instead,
  *  and with no log to show, the worker's workspace. */
 export async function openOrchestrationWorker(
@@ -164,11 +164,9 @@ export async function openWorkerTranscript(
   if (target.kind === 'local') {
     let result: OrchestrationWorkerTranscriptResult | null = null
     try {
-      result = await callRuntimeRpc<OrchestrationWorkerTranscriptResult>(
-        target,
-        ORCHESTRATION_WORKER_TRANSCRIPT_METHOD,
-        { dispatch: dispatchId }
-      )
+      result = await callRuntimeRpc(target, ORCHESTRATION_WORKER_TRANSCRIPT_METHOD, {
+        dispatch: dispatchId
+      })
     } catch {
       // An older host has no transcript method; it falls through to noLog.
     }

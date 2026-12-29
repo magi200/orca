@@ -1,4 +1,4 @@
-// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks OrcaVIP to put a
+// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Orca to put a
 // Connect card in its chat, instead of telling its owner where to click.
 import { noWindowAnswersGoogleCards } from '../../../../../google/google-card-reach'
 import { randomUUID } from 'node:crypto'
@@ -18,6 +18,9 @@ import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../../../bots/groups/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { RuntimeBotsPart } from '../../../../agent-session/runtime-bots-part'
+import type { RuntimeHostPart } from '../../../../construction/runtime-host-part'
+import type { ChatHostRuntime } from '../../../../session-tabs/chat/structured-chat-host-contract'
 import { defineMethod, InvalidArgumentError } from '../../../core'
 import { orcaSignInServer } from '../../../../../bots/hosts/orca-sign-in-server'
 import {
@@ -35,11 +38,12 @@ function offeringBot(
   pairedDeviceId: string | undefined
 ): Bot {
   // A session id names a chat only on its own host.
-  const bot = pairedDeviceId === undefined ? botOfSession(runtime.bots, callerSessionId) : null
+  const bot =
+    pairedDeviceId === undefined ? botOfSession(runtime.parts.bots.records, callerSessionId) : null
   if (!bot) {
     throw new InvalidArgumentError("Run this from a bot's chat.")
   }
-  if (runtime.lookAround.botOfLook(callerSessionId)) {
+  if (runtime.parts.bots.lookAround.botOfLook(callerSessionId)) {
     throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
   }
   return bot
@@ -50,19 +54,19 @@ export async function postConnectorOffer(
   callerSessionId: string,
   bot: Pick<Bot, 'name'>,
   offer: ConnectorOffer,
-  runtime: Pick<OrcaRuntimeService, 'servesWithoutWindow'>
+  runtime: { parts: { host: Pick<RuntimeHostPart, 'servesWithoutWindow'> } }
 ): Promise<boolean> {
   refuseBotGroupRoomCard(callerSessionId)
   const host = getStructuredAgentSessionHost()
   // Null for a session this host doesn't run.
   const destination = await host?.captureAgentStartDestination(callerSessionId)
   if (!host || !destination) {
-    throw new InvalidArgumentError('Run this from your chat in OrcaVIP.')
+    throw new InvalidArgumentError('Run this from your chat in Orca.')
   }
   return host.appendAgentStart(
     destination,
     {
-      body: connectorOfferBody(offer, bot.name, orcaSignInServer(runtime)),
+      body: connectorOfferBody(offer, bot.name, orcaSignInServer(runtime.parts.host)),
       messageId: `connector-offer:${randomUUID()}`
     },
     Date.now()
@@ -70,20 +74,19 @@ export async function postConnectorOffer(
 }
 
 export const CONNECTOR_OFFER_NOT_SHOWN =
-  'No card was shown: this chat changed while OrcaVIP was adding it. Run the same command again.'
+  'No card was shown: this chat changed while Orca was adding it. Run the same command again.'
 
 /**
  * Posts the card and answers for it: when its chat answers a Slack, Linear or GitHub thread, the
- * answer says the card is only in OrcaVIP and gives the line that sends the owner to it.
+ * answer says the card is only in Orca and gives the line that sends the owner to it.
  */
 export async function offerConnectorCard(
-  runtime: Pick<
-    OrcaRuntimeService,
-    | 'servesWithoutWindow'
-    | 'requireStore'
-    | 'getExternalConversationSeam'
-    | 'ensureStructuredAgentSessionHost'
-  >,
+  runtime: {
+    parts: {
+      bots: Pick<RuntimeBotsPart, 'getExternalConversationSeam'>
+      host: Pick<RuntimeHostPart, 'servesWithoutWindow' | 'requireStore'>
+    }
+  } & ChatHostRuntime,
   callerSessionId: string,
   bot: Pick<Bot, 'id' | 'name'>,
   offer: ConnectorOffer,
@@ -105,22 +108,24 @@ export async function offerConnectorCard(
   }
 }
 
-/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in OrcaVIP. */
+/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Orca. */
 function answeredThread(
-  runtime: Pick<
-    OrcaRuntimeService,
-    'requireStore' | 'getExternalConversationSeam' | 'ensureStructuredAgentSessionHost'
-  >,
+  runtime: {
+    parts: {
+      bots: Pick<RuntimeBotsPart, 'getExternalConversationSeam'>
+      host: Pick<RuntimeHostPart, 'requireStore'>
+    }
+  } & ChatHostRuntime,
   sessionId: string,
   bot: Pick<Bot, 'id'>
 ) {
   try {
-    const seam = runtime.getExternalConversationSeam()
+    const seam = runtime.parts.bots.getExternalConversationSeam()
     if (!seam?.conversationTurn(runtimeChatHost(runtime), sessionId)) {
       return null
     }
     return (
-      findLinksForSession(runtime.requireStore(), sessionId).find(
+      findLinksForSession(runtime.parts.host.requireStore(), sessionId).find(
         (entry) => entry.link.bot?.botId === bot.id
       )?.link ?? null
     )
@@ -137,13 +142,13 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
   callers: { phone: 'refused', teammate: 'refused' },
   params: BotConnectorOffer,
   handler: async ({ callerSessionId, source, workspace }, { runtime, pairedDeviceId }) => {
-    runtime.bots.assertEnabled()
+    runtime.parts.bots.records.assertEnabled()
     const bot = offeringBot(runtime, callerSessionId, pairedDeviceId)
     const signIn = signInOfferReply(
       bot,
       source,
-      runtime.getConnectorCloud()?.status(),
-      orcaSignInServer(runtime)
+      runtime.parts.bots.getConnectorCloud()?.status(),
+      orcaSignInServer(runtime.parts.host)
     )
     if (signIn) {
       if (signIn.offered) {

@@ -105,7 +105,7 @@ beforeEach(() => {
   }))
   vi.spyOn(runtime.parts.orchestration, 'getOrchestrationDb').mockReturnValue(db)
   vi.spyOn(runtime.parts.orchestration, 'getExistingOrchestrationDb').mockReturnValue(db)
-  vi.spyOn(runtime.bots, 'list').mockReturnValue([SHARED])
+  vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue([SHARED])
   vi.spyOn(runtime.parts.catalog, 'listVisibleRepos').mockReturnValue(fake(store.getRepos()))
   vi.spyOn(runtime, 'listVisibleFolderWorkspaces').mockReturnValue(
     fake(store.getFolderWorkspaces())
@@ -228,7 +228,7 @@ const StreamedEvent = z.looseObject({
 })
 
 describe('a workspace teammate on a shared agent', () => {
-  it('is admitted to workspace methods only when its OrcaVIP works in workspaces, never to the owner’s own', async () => {
+  it('is admitted to workspace methods only when its Orca works in workspaces, never to the owner’s own', async () => {
     expect(await call(CHATS_ONLY, 'repo.list', {})).toMatchObject({ code: 'forbidden' })
     expect(await call(TEAMMATE, 'repo.list', {})).toHaveProperty('result')
     for (const method of ['notifications.subscribe', 'accounts.subscribe', 'settings.set']) {
@@ -340,7 +340,7 @@ async function clientEvents(
     runtime.parts.events.emitClientEvent(event)
   }
   await vi.waitFor(() => expect(received.at(-1)?.type).toBe('agentListChanged'))
-  runtime.cleanupSubscription(subscriptionId)
+  runtime.parts.events.subscriptions.cleanup(subscriptionId)
   await done
   return received.slice(0, -1)
 }

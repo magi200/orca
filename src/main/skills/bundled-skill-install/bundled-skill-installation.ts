@@ -16,7 +16,14 @@ export type BundledSkillServiceInput = Omit<BundledSkillExecuteInput, 'filesyste
 
 function withDefaults(input: BundledSkillServiceInput): BundledSkillExecuteInput {
   return {
-    ...input,
+    destination: input.destination,
+    agents: input.agents,
+    providerRootOverrides: input.providerRootOverrides,
+    names: input.names,
+    force: input.force,
+    installedOnly: input.installedOnly,
+    stateDirectory: input.stateDirectory,
+    lockTimeoutMs: input.lockTimeoutMs,
     filesystem: input.filesystem ?? nativeBundledSkillFilesystem,
     sources: input.sources ?? BUNDLED_SKILL_SOURCES
   }
@@ -36,9 +43,21 @@ export async function installBundledSkills(
   return executeBundledSkillPlan(withDefaults(input), planDigest)
 }
 
-/** Silent path: updates only hash-verified OrcaVIP copies of `names`, planned under the same locks. */
+/** Silent path: updates only hash-verified Orca copies of `names`, planned under the same locks. */
 export async function autoUpdateInstalledBundledSkills(
   input: BundledSkillServiceInput & { names: readonly string[]; recordOnly?: boolean }
 ): Promise<BundledSkillInstallResult> {
-  return autoUpdateBundledSkills({ ...withDefaults(input), names: input.names })
+  return autoUpdateBundledSkills({
+    destination: input.destination,
+    agents: input.agents,
+    providerRootOverrides: input.providerRootOverrides,
+    names: input.names,
+    force: input.force,
+    installedOnly: input.installedOnly,
+    stateDirectory: input.stateDirectory,
+    lockTimeoutMs: input.lockTimeoutMs,
+    filesystem: input.filesystem ?? nativeBundledSkillFilesystem,
+    sources: input.sources ?? BUNDLED_SKILL_SOURCES,
+    recordOnly: input.recordOnly
+  })
 }

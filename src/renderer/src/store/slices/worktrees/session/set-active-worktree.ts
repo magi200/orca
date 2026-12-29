@@ -149,7 +149,7 @@ export function createSetActiveWorktree(
           activeWorkspaceKey: null,
           activeWorkspaceExecutionHostId: null,
           // Why: clearing/activating a worktree must dismiss the background-creation panel so the user isn't stranded on it.
-          activePendingCreationId: null
+          activePendingCreationId: options?.keepPendingCreation ? s.activePendingCreationId : null
         }
       }
 
@@ -238,7 +238,7 @@ export function createSetActiveWorktree(
         activeWorkspaceKey: nextActiveWorkspaceKey,
         activeWorkspaceExecutionHostId: executionHostId ?? null,
         activePendingCreationId: null,
-        // The user left for this workspace; one OrcaVIP picked changes only what lies under the page.
+        // The user left for this workspace; one Orca picked changes only what lies under the page.
         startPages: isAutomaticWorkspaceOpen() ? s.startPages : leaveStartPage(s.startPages),
         activeFileId,
         activeBrowserTabId,

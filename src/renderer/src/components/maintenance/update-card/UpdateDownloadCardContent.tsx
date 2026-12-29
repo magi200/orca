@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Minus } from 'lucide-react'
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
@@ -82,7 +83,7 @@ export function UpdateDownloadingContent({
       <p className="text-sm text-muted-foreground">
         {release
           ? release.description
-          : t('auto.components.UpdateCard.93794ea932', 'OrcaVIP v{{value0}} is downloading.', {
+          : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
               value0: version
             })}
       </p>
@@ -114,6 +115,7 @@ export function UpdateReadyToInstallContent({
   requiredByTeam,
   requiredByOrca,
   automaticInstallHeld,
+  localCliBusy = false,
   onRestart,
   onClose
 }: {
@@ -121,10 +123,15 @@ export function UpdateReadyToInstallContent({
   requiredByTeam?: boolean
   requiredByOrca?: boolean
   automaticInstallHeld?: boolean
+  localCliBusy?: boolean
   onRestart: () => void
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const cliBusyId = useId()
+  const cliBusyMessage = localCliBusy
+    ? t('updates.ready.cliBusy', 'Waiting for local agent CLI update to finish')
+    : undefined
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -147,18 +154,18 @@ export function UpdateReadyToInstallContent({
         {requiredByOrca
           ? t(
               'updates.emergencyRequired.summary',
-              'OrcaVIP {{version}} is required. Restart to update.',
+              'Orca {{version}} is required. Restart to update.',
               { version }
             )
           : requiredByTeam
             ? t(
                 'updates.teamRequired.summary',
-                'Your team requires OrcaVIP {{version}}. Restart to update.',
+                'Your team requires Orca {{version}}. Restart to update.',
                 { version }
               )
             : t(
                 'auto.components.UpdateCard.6714206e5a',
-                "OrcaVIP v{{value0}} is downloaded. Restart when you're ready.",
+                "Orca v{{value0}} is downloaded. Restart when you're ready.",
                 { value0: version }
               )}
       </p>
@@ -170,7 +177,22 @@ export function UpdateReadyToInstallContent({
           )}
         </p>
       )}
-      <Button variant="default" size="sm" onClick={onRestart} className="w-full">
+      {cliBusyMessage && (
+        <p
+          id={cliBusyId}
+          className="rounded-md bg-status-warning-background px-2.5 py-1.5 text-xs text-status-warning-text"
+        >
+          {cliBusyMessage}
+        </p>
+      )}
+      <Button
+        variant="default"
+        size="sm"
+        disabled={localCliBusy}
+        aria-describedby={cliBusyMessage ? cliBusyId : undefined}
+        onClick={onRestart}
+        className="w-full"
+      >
         {t('auto.components.UpdateCard.68b235d264', 'Restart to Update')}
       </Button>
     </div>

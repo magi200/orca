@@ -57,7 +57,7 @@ describe('Push target guard for branches tracking upstream/base remotes (real Gi
       }
     }
     cfg({
-      'user.name': 'OrcaVIP Test',
+      'user.name': 'Orca Test',
       'user.email': 'orca@example.test',
       'commit.gpgSign': 'false',
       'core.hooksPath': '.git/no-hooks'
@@ -243,7 +243,7 @@ describe('Push target guard for branches tracking upstream/base remotes (real Gi
     expect(remoteBranchTip('origin', 'missing')).toBeNull()
   })
 
-  it('Fetch in a narrow clone prunes only the deleted branches OrcaVIP recorded', async () => {
+  it('Fetch in a narrow clone prunes only the deleted branches Orca recorded', async () => {
     const { git, repoPath } = createMultiRemoteRepo()
     git('config', 'remote.origin.fetch', '+refs/heads/main:refs/remotes/origin/main')
     git('push', '-q', 'origin', 'main:refs/pull/7/head')

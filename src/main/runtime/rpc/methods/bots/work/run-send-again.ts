@@ -1,4 +1,4 @@
-// `bots.sendRunAgain`: the owner's Send again on a run that couldn't start. OrcaVIP sends the text its
+// `bots.sendRunAgain`: the owner's Send again on a run that couldn't start. Orca sends the text its
 // card kept, with the same run, to the chat the card is in, once ever: the first attempt spends the run
 // in the orchestration database before it sends, and any later one, from any client or after a
 // restart, is refused.
@@ -102,9 +102,9 @@ export const BOT_RUN_SEND_AGAIN_METHOD = defineMethod({
   params: BotRunSendAgainParams,
   handler: async ({ botId, sessionId, runId }, context) => {
     const { runtime } = context
-    runtime.bots.assertEnabled()
-    ownerOnly(context, 'Only your owner sends a run again, in OrcaVIP.')
-    const bot = runtime.bots.list().find((entry) => entry.id === botId)
+    runtime.parts.bots.records.assertEnabled()
+    ownerOnly(context, 'Only your owner sends a run again, in Orca.')
+    const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
     if (!bot) {
       throw new InvalidArgumentError('bot_not_found')
     }
@@ -112,7 +112,10 @@ export const BOT_RUN_SEND_AGAIN_METHOD = defineMethod({
     return sendRunAgain(
       {
         host: await requireStructuredHost(runtime),
-        claim: (id, chat) => runtime.getOrchestrationDb().botRunResends.claimBotRunResend(id, chat),
+        claim: (id, chat) =>
+          runtime.parts.orchestration
+            .getOrchestrationDb()
+            .botRunResends.claimBotRunResend(id, chat),
         send: async (text, run) => {
           try {
             return {

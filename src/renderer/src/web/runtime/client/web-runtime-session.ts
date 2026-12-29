@@ -182,7 +182,8 @@ export function removeActiveRuntimeEnvironment(): void {
 }
 
 export function manuallyDisconnectedResponse(
-  environment: StoredWebRuntimeEnvironment
+  environment: StoredWebRuntimeEnvironment,
+  data?: { requestSent: false }
 ): RuntimeRpcResponse<never> {
   return {
     id: 'runtime.manualDisconnect',
@@ -192,7 +193,8 @@ export function manuallyDisconnectedResponse(
       message: translate(
         'auto.web.webPreloadApi.runtimeEnvironmentManuallyDisconnected',
         'Runtime environment is manually disconnected.'
-      )
+      ),
+      ...(data ? { data } : {})
     },
     _meta: { runtimeId: environment.runtimeId }
   }
@@ -206,7 +208,7 @@ export function resolveEnvironment(selector: string): StoredWebRuntimeEnvironmen
   if (environment.compatibleEnvironmentIds?.includes(selector)) {
     return environment
   }
-  throw new Error(`Unknown OrcaVIP runtime environment: ${selector}`)
+  throw new Error(`Unknown Orca runtime environment: ${selector}`)
 }
 
 export function requireActiveEnvironment(): StoredWebRuntimeEnvironment {
@@ -214,7 +216,7 @@ export function requireActiveEnvironment(): StoredWebRuntimeEnvironment {
     webRuntimeState.activeEnvironment ?? readStoredWebRuntimeEnvironment()
   if (!webRuntimeState.activeEnvironment) {
     throw new Error(
-      translate('web.runtime.pairServerFirst', 'Pair this web client with an OrcaVIP server first.')
+      translate('web.runtime.pairServerFirst', 'Pair this web client with an Orca server first.')
     )
   }
   return webRuntimeState.activeEnvironment
@@ -230,7 +232,7 @@ registerActiveWebEnvironmentReader((mode) =>
   mode === 'loaded' ? webRuntimeState.activeEnvironment : requireActiveEnvironmentOrNull()
 )
 
-const PAIRING_CHANGED_MESSAGE = 'The paired OrcaVIP server changed while the request was in progress.'
+const PAIRING_CHANGED_MESSAGE = 'The paired Orca server changed while the request was in progress.'
 
 export function assertActiveEnvironment(environmentId: string): void {
   if (requireActiveEnvironment().id !== environmentId) {

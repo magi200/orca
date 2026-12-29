@@ -56,7 +56,9 @@ export function transcriptPromptCandidates(
   const u = turn.user
   const list = [
     ...new Set(
-      [u.fullText, u.boundedText, u.rawBoundedText, u.altFullText].filter((s) => s !== undefined)
+      [u.fullText, u.boundedText, u.rawBoundedText, u.trimmedBoundedText, u.altFullText].filter(
+        (s) => s !== undefined
+      )
     )
   ]
   cache?.candidatesByTurn.set(turn, list)
@@ -105,10 +107,10 @@ export function agyRecordedSlashCommandPrompt(text: string): string | null {
 }
 
 /**
- * Matches an exact normalized prompt or one prefixed with OrcaVIP ride-along paragraphs (`\n\n`),
+ * Matches an exact normalized prompt or one prefixed with Orca ride-along paragraphs (`\n\n`),
  * such as saved chat history, provider handoff, stopped-history carry, automation notes, or bot context.
  * Attachment sends may join prepended blocks with a single `\n`. Pre-#60026 transcripts may also
- * glue recognized OrcaVIP context blocks directly onto the prompt with no separator.
+ * glue recognized Orca context blocks directly onto the prompt with no separator.
  */
 export function matchesAntigravityPromptText(
   transcriptText: string,

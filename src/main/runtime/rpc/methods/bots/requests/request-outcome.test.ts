@@ -29,7 +29,9 @@ const dbFor = (fromBotId: string | null) => ({
 function contextFor(db: object, caller: RpcCallerIdentity, callerScope?: RpcCallerScope) {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads only these context fields.
   return {
-    runtime: { getOrchestrationDb: () => db },
+    runtime: {
+      parts: { orchestration: { getOrchestrationDb: () => db } }
+    },
     caller,
     callerScope,
     pairedDeviceId: caller.kind === 'paired-device' ? caller.deviceId : undefined
@@ -50,13 +52,13 @@ function readAs(
 describe('bots.request.outcome', () => {
   it('refuses an agent over a paired device', () => {
     const agent = { kind: 'paired-device', deviceId: 'desktop_b', agent: true } as const
-    expect(() => readAs(agent)).toThrow('Bot requests are read in OrcaVIP.')
+    expect(() => readAs(agent)).toThrow('Bot requests are read in Orca.')
     expect(() =>
       BOT_REQUEST_OUTCOME_METHOD.handler(
         { messageId: 'msg_1', onClient: true },
         contextFor(dbFor(null), agent)
       )
-    ).toThrow('Bot requests are read in OrcaVIP.')
+    ).toThrow('Bot requests are read in Orca.')
   })
 
   it('marks delivered only once the request is admitted with its mail stored, not while pending or reserved', () => {

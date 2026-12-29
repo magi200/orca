@@ -11,6 +11,8 @@ import type { BotItemSource } from '../../../../../bots/items/bot-items-schema'
 import { createCanonicalOrcaSessionResolver } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { readAgentSessionRecordStore } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { RuntimeBotsPart } from '../../../../agent-session/runtime-bots-part'
+import type { RuntimeOrchestrationPart } from '../../../../orchestration/runtime-orchestration-part'
 import { InvalidArgumentError, type RpcContext } from '../../../core'
 import { isBotOwnChat } from '../../../../../bots/chats/bot-own-chat'
 import {
@@ -31,19 +33,18 @@ export type BotItemWriter = {
   actsForAccounts: readonly string[] | null
 }
 
-type CallerRuntime = Pick<
-  OrcaRuntimeService,
-  | 'bots'
-  | 'lookAround'
-  | 'botItems'
-  | 'getOrchestrationDb'
-  | 'getExistingOrchestrationDb'
-  | 'listAutomationRuns'
-  | 'showAutomation'
->
+type CallerRuntime = Pick<OrcaRuntimeService, 'listAutomationRuns' | 'showAutomation'> & {
+  parts: {
+    bots: Pick<RuntimeBotsPart, 'records' | 'lookAround' | 'botItems'>
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      'getOrchestrationDb' | 'getExistingOrchestrationDb'
+    >
+  }
+}
 
 /** The items a call may reach, by the caller the host verified (a chat's or worker's session, a
- *  paired OrcaVIP), else the terminal its call names; never a claimed session id. */
+ *  paired Orca), else the terminal its call names; never a claimed session id. */
 export function itemsAccess(
   context: Pick<RpcContext, 'runtime' | 'orchestrationCaller'> &
     Partial<Pick<RpcContext, 'callerScope' | 'orchestrationCompatibilityEvidence'>>
@@ -70,11 +71,11 @@ export function attendedChatOf(
     return null
   }
   const record = readAgentSessionRecordStore()?.getRecord(sessionId) ?? { sessionId }
-  return isBotBackgroundRun(context.runtime.lookAround, record) ? null : sessionId
+  return isBotBackgroundRun(context.runtime.parts.bots.lookAround, record) ? null : sessionId
 }
 
 const ONLY_BOT_CHATS =
-  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in OrcaVIP."
+  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in Orca."
 const BACKGROUND_READ_ONLY =
   'Look around and Tidy-up runs read items but never change them. Suggest the change instead.'
 
@@ -93,7 +94,7 @@ export function itemsReader(
 ): Bot {
   const { runtime } = context
   if (params.botId) {
-    const named = runtime.bots.list().find((bot) => bot.id === params.botId)
+    const named = runtime.parts.bots.records.list().find((bot) => bot.id === params.botId)
     if (!named) {
       throw new InvalidArgumentError('bot_not_found')
     }
@@ -113,25 +114,25 @@ export function itemsWriter(
 ): BotItemWriter {
   const runtime: CallerRuntime = context.runtime
   const sessionId = claimedSession(callerSessionId, context)
-  if (!sessionId || !runtime.bots.enabled()) {
+  if (!sessionId || !runtime.parts.bots.records.enabled()) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }
   const store = readAgentSessionRecordStore()
   const record = store?.getRecord(sessionId) ?? null
   const background =
-    runtime.lookAround.botOfLook(sessionId) !== null ||
-    runtime.lookAround.botOfTidyUp(sessionId) !== null ||
-    (record !== null && isBotBackgroundRun(runtime.lookAround, record))
+    runtime.parts.bots.lookAround.botOfLook(sessionId) !== null ||
+    runtime.parts.bots.lookAround.botOfTidyUp(sessionId) !== null ||
+    (record !== null && isBotBackgroundRun(runtime.parts.bots.lookAround, record))
   if (background) {
     throw new BotItemError('invalid_argument', BACKGROUND_READ_ONLY)
   }
-  const bot = botOfSession(runtime.bots, sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, sessionId)
   if (!bot || !store || !record || !isOrcaSessionId(sessionId)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }
   const rootOf = createCanonicalOrcaSessionResolver(store)
   const root = (id: string) => (isOrcaSessionId(id) ? rootOf(id) : id)
-  if (!isBotOwnChat(record, runtime.getOrchestrationDb(), store)) {
+  if (!isBotOwnChat(record, runtime.parts.orchestration.getOrchestrationDb(), store)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }
   const chatId = root(sessionId)
@@ -142,7 +143,12 @@ export function itemsWriter(
     actsForAccounts: botItemPeopleOfChat(runtime, chatId),
     // Read only by writes that make an item or ask on one: it lists the bot's thread chats and runs.
     get source() {
-      return runtime.botItems.chatSource(bot, chatId, root, record?.conversationName ?? null)
+      return runtime.parts.bots.botItems.chatSource(
+        bot,
+        chatId,
+        root,
+        record?.conversationName ?? null
+      )
     }
   }
 }

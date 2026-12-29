@@ -82,7 +82,7 @@ export async function googleCallerAccount(
   const account = fallback.email
   if (!account) {
     throw new InvalidArgumentError(
-      `No Google account is chosen for ${caller.bot.name}. Ask your owner to choose one in OrcaVIP.`
+      `No Google account is chosen for ${caller.bot.name}. Ask your owner to choose one in Orca.`
     )
   }
   return account
@@ -99,7 +99,7 @@ async function readGoogleWriteTurn(
   if (
     bot.kind !== 'bot' ||
     !sessionId ||
-    botOfSession(context.runtime.bots, sessionId)?.id !== bot.bot.id
+    botOfSession(context.runtime.parts.bots.records, sessionId)?.id !== bot.bot.id
   ) {
     return null
   }

@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { preflightProfileStateRuntime } from '../../persistence/profile-state/startup/profile-state-runtime-preflight'
 import {
+  ORCAD_ARTIFACT_IDENTITY_MESSAGE,
+  ORCAD_ARTIFACTS_ALTERED_MESSAGE,
   ORCAD_RECORD_STARTUP_QUALIFICATION_ENV,
   ORCAD_STARTUP_PREFLIGHT_FLAG,
   ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -118,7 +120,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
     const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? OrcadBundledRuntimeError : Error
-    throw new Failure(`The bundled OrcaVIP runtime failed readiness: ${result.stderr}`)
+    throw new Failure(`The bundled Orca runtime failed readiness: ${result.stderr}`)
   }
   try {
     parseOrcadProfilePreflight(
@@ -128,9 +130,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
       identity
     )
   } catch (cause) {
-    throw new OrcadBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
-      cause
-    })
+    throw new OrcadBundledRuntimeError(ORCAD_ARTIFACT_IDENTITY_MESSAGE, { cause })
   }
 }
 
@@ -157,7 +157,7 @@ export async function runOrcadProfilePreflight(
     try {
       artifactVersion = await readOrcadArtifactIdentity(directory)
     } catch (cause) {
-      throw new OrcadBundledRuntimeError('The bundled OrcaVIP artifacts are incomplete or altered', {
+      throw new OrcadBundledRuntimeError(ORCAD_ARTIFACTS_ALTERED_MESSAGE, {
         cause
       })
     }
@@ -239,7 +239,7 @@ async function readInstalledVersion(directory: string): Promise<string> {
     )
   } catch (cause) {
     throw new OrcadBundledRuntimeError(
-      'The installed OrcaVIP artifact version is missing or invalid',
+      'The installed Orca artifact version is missing or invalid',
       {
         cause
       }

@@ -13,6 +13,7 @@ import { wakeLeavingFailedBun } from './orcad-managed-bun-wake'
 import { readMachineBoot, type MachineBoot } from './orcad-machine-boot'
 import { ManagedOrcadEventWindow } from './orcad-managed-event-window'
 import { onForgetManagedOrcadAutomaticFailures } from './orcad-managed-loaded-state'
+import { trackManagedOrcadStart } from './orcad-managed-start-tracking'
 import type { wakeStoppedManagedOrcad } from './orcad-managed-wake'
 
 export const MAX_FAILED_RUNS_PER_WINDOW = 3
@@ -184,6 +185,10 @@ export function wakeManagedOrcadUnlessCrashLooping(
     return wakeUnlessEngaged(environmentId, epoch, hostLabel, slot, onStarting)
   })()
   wakes.set(environmentId, wake)
+  trackManagedOrcadStart(
+    environmentId,
+    wake.then(({ outcome }) => outcome === 'started' || outcome === 'not-activated')
+  )
   void wake
     .catch(() => {})
     .finally(() => {
@@ -333,7 +338,7 @@ async function crashLoopDetail(
       detail = await withOrcadLogTail(slot, slotDir, withLastFailure(message))
     }
   } catch (error) {
-    console.warn(`[ssh] Could not read the managed OrcaVIP server's log on ${hostLabel}:`, error)
+    console.warn(`[ssh] Could not read the managed Orca server's log on ${hostLabel}:`, error)
   }
   console.warn(`[ssh] ${detail.split('\n')[0]}`)
   brake.setDetail(environmentId, detail)
@@ -342,7 +347,7 @@ async function crashLoopDetail(
 
 function crashLoopMessage(hostLabel: string, logPath: string): string {
   return (
-    `OrcaVIP stopped restarting its server on ${hostLabel}: it failed or exited unexpectedly ` +
+    `Orca stopped restarting its server on ${hostLabel}: it failed or exited unexpectedly ` +
     `${MAX_FAILED_RUNS_PER_WINDOW} times in ${FAILED_RUN_WINDOW_MS / 60_000} minutes. ` +
     `Check ${logPath} on the host, fix the cause, then disconnect and reconnect the host to try again.`
   )

@@ -40,7 +40,7 @@ export function withSendDispatchQuestion(
   return (receipt) => {
     try {
       const questionLink = linkActiveDispatchToQuestion(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         dispatchId,
         forQuestion,
         caller
@@ -57,13 +57,13 @@ export function withSendDispatchQuestion(
       const warning: SendRecipientWarning = {
         code: 'question_link_failed',
         recipient: `dispatch:${dispatchId}`,
-        message: `Message was sent, but OrcaVIP could not link Dispatch ${dispatchId} to question ${forQuestion}.`
+        message: `Message was sent, but Orca could not link Dispatch ${dispatchId} to question ${forQuestion}.`
       }
       return withQuestionLink(
         {
           question: forQuestion,
           linked: false,
-          why: `OrcaVIP could not link Dispatch ${dispatchId} to question ${forQuestion}`
+          why: `Orca could not link Dispatch ${dispatchId} to question ${forQuestion}`
         },
         { ...wrapped, warnings: [...(wrapped.warnings ?? []), warning] }
       )

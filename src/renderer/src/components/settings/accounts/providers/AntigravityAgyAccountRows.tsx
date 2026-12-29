@@ -9,6 +9,7 @@ import type { AntigravityChatSignInControls } from '../../../provider-accounts/u
 import { AccountCard, AccountCardPlaceholder, AccountCardTag } from '../account-card'
 import type { AccountsPanePaused } from '../accounts-pane-types'
 import { SavedAccountList } from '../provider-account-list'
+import { AgyFailedListFocus } from './agy-failed-list-focus'
 import { AntigravityAgySignedInCard } from './AntigravityAgySignedInCard'
 import {
   AntigravitySavedAccountCard,
@@ -21,7 +22,7 @@ export type AntigravityAccountAction = 'List' | 'ReadCurrent' | 'AddCurrent' | '
 export type AntigravityAccountError = { message: string; accountId: string | null }
 
 /** agy's Google logins, which agy in the terminal and Google-account chats share: the current
- *  login, then saved accounts. With `signIn`, signing in and adding an account run in OrcaVIP. */
+ *  login, then saved accounts. With `signIn`, signing in and adding an account run in Orca. */
 export function AntigravityAgyAccountRows({
   state,
   view = agyAccountView(state),
@@ -50,7 +51,7 @@ export function AntigravityAgyAccountRows({
   reorder?: (accountIds: string[]) => void
   rename?: AntigravityAccountRename
   pause?: AccountsPanePaused
-  /** This host's in-app agy sign-in; absent where OrcaVIP can't run it (a WSL distro). */
+  /** This host's in-app agy sign-in; absent where Orca can't run it (a WSL distro). */
   signIn?: AntigravityChatSignInControls
   /** Chats sign in another way, so agy's active account serves only the terminal. */
   terminalOnly?: boolean
@@ -58,7 +59,7 @@ export function AntigravityAgyAccountRows({
   const t = useTranslate()
   const locale = useIntlLocale()
   const signingIn = signIn?.ownFlow || signIn?.pending
-  // Until OrcaVIP reads agy's login it can't tell which account holds it, so nothing changed yet.
+  // Until Orca reads agy's login it can't tell which account holds it, so nothing changed yet.
   const unread = state?.currentAccount?.unread === true
   const { currentExpiredAt, launchesUse, readings } = view
   // agy started with AGY_ADC_AUTH signs in with gcloud; the Google logins below wait unused.
@@ -133,7 +134,7 @@ export function AntigravityAgyAccountRows({
         }
         detail={
           <span className="min-w-0">
-            {/* Chats in OrcaVIP's own agy home (Gemini API key, Enterprise) launch without it. */}
+            {/* Chats in Orca's own agy home (Gemini API key, Enterprise) launch without it. */}
             {state?.chatUsesAgy || state?.chatAgySignedOut
               ? t(
                   'accounts.antigravity.adcAuth',
@@ -162,7 +163,18 @@ export function AntigravityAgyAccountRows({
         attention
         detail={<ActionError message={error.message} />}
         actions={
-          <Button size="xs" variant="ghost-muted" disabled={busy} onClick={() => run('List')}>
+          // aria-disabled, not disabled: a disabled button would drop keyboard focus mid-retry.
+          <Button
+            size="xs"
+            variant="ghost-muted"
+            className="aria-disabled:cursor-default"
+            aria-disabled={busy || undefined}
+            onClick={() => {
+              if (!busy) {
+                run('List')
+              }
+            }}
+          >
             <RefreshCw />
             {t('accounts.antigravity.retry', 'Retry')}
           </Button>
@@ -351,7 +363,7 @@ export function AntigravityAgyAccountRows({
       </p>
     )
   } else if (showSetup && !signIn && !adc && state?.currentAccount) {
-    // Where OrcaVIP can't run agy's sign-in (a WSL distro), adding an account takes these steps.
+    // Where Orca can't run agy's sign-in (a WSL distro), adding an account takes these steps.
     cards.push(
       <p
         key="add-help"
@@ -365,7 +377,7 @@ export function AntigravityAgyAccountRows({
       </p>
     )
   }
-  return <>{cards}</>
+  return <AgyFailedListFocus failed={Boolean(error && !state)}>{cards}</AgyFailedListFocus>
 }
 
 /** Detail lines that each start on their own line once they don't fit side by side. */

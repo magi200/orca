@@ -1,4 +1,4 @@
-/** A terminal worker OrcaVIP closed keeps its conversation; resume it in a terminal of the user's so any client can open it. */
+/** A terminal worker Orca closed keeps its conversation; resume it in a terminal of the user's so any client can open it. */
 
 import { randomUUID } from 'node:crypto'
 import { isResumableTuiAgent } from '../../../../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -27,7 +27,7 @@ export async function openClosedWorkerTerminal(
     !isResumableTuiAgent(session.agent) ||
     (resource.ownership_state !== 'released' && resource.release_state !== 'released') ||
     // An issued handle outlives its pane; only a connected PTY means the terminal is still there.
-    runtime.getLiveTerminalPaneKey(handle) !== null
+    runtime.parts.records.getLiveTerminalPaneKey(handle) !== null
   ) {
     return null
   }

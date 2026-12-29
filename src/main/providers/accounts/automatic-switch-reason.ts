@@ -192,7 +192,7 @@ export function automaticAccountSwitchReasonText(
       if (provider === 'codex') {
         return translate(
           'accounts.automaticSwitchReason.noOtherCodexAccount',
-          "{{agent}} is out of usage, and there's no other saved {{agent}} account to switch to. Automatic switching only moves to accounts saved in OrcaVIP, not System default.",
+          "{{agent}} is out of usage, and there's no other saved {{agent}} account to switch to. Automatic switching only moves to accounts saved in Orca, not System default.",
           { agent }
         )
       }
@@ -216,7 +216,7 @@ export function automaticAccountSwitchReasonText(
     case 'not-signed-in':
       return translate(
         'accounts.automaticSwitchReason.notSignedIn',
-        '{{agent}} is out of usage. Your other accounts need signing in again before OrcaVIP can switch.',
+        '{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.',
         { agent }
       )
     case 'could-not-check':
@@ -236,11 +236,7 @@ export function automaticAccountSwitchReasonText(
 
 // Desktops and phones read this exact English (readAutomaticSwitchMove) and show their own words.
 export function automaticAccountSwitchOnwardMovedText(from: string, to: string): string {
-  return translate(
-    'accounts.automaticSwitchReason.onwardMoved',
-    "{{from}} isn't signed in. Switched to {{to}}.",
-    { from, to }
-  )
+  return `${from} isn't signed in. Switched to ${to}.`
 }
 
 export function automaticAccountSwitchOnwardStoppedText(from: string, agent: string): string {

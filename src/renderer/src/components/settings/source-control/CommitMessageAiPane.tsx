@@ -1,3 +1,4 @@
+import type { HostSettingsReply } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { useMemo, useRef } from 'react'
 import type React from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -29,7 +30,7 @@ import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/setti
 import { searchKeywords } from '../search/settings-search-keywords'
 import { getSettingOwnershipSummary } from '../page/setting-ownership'
 import { useTranslate } from '@/i18n/use-translate'
-import { useServerSettingValue, type HostSettingsReply } from '../host-scope/use-host-setting'
+import { useServerSettingValue } from '../host-scope/use-host-setting'
 import { normalizeDisabledTuiAgents } from '#shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { HostedReviewCreationDefaults } from './HostedReviewCreationDefaults'
@@ -140,7 +141,7 @@ export function CommitMessageAiPane({
       title: t('auto.components.settings.CommitMessageAiPane.47e45cbd5a', 'Custom command'),
       description: t(
         'auto.components.settings.CommitMessageAiPane.1ef29f8c29',
-        'Command line OrcaVIP runs when a text recipe uses Custom command.'
+        'Command line Orca runs when a text recipe uses Custom command.'
       ),
       keywords: searchKeywords(
         [
@@ -222,7 +223,7 @@ export function CommitMessageAiPane({
         title={t('auto.components.settings.CommitMessageAiPane.47e45cbd5a', 'Custom command')}
         description={t(
           'auto.components.settings.CommitMessageAiPane.1ef29f8c29',
-          'Command line OrcaVIP runs when a text recipe uses Custom command.'
+          'Command line Orca runs when a text recipe uses Custom command.'
         )}
         keywords={customCommandSearchEntry.keywords}
         className="space-y-2 py-3"

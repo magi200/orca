@@ -1,3 +1,4 @@
+import { BotWorkIntroSchema } from '../../bots/settings/bot-work-intro'
 import { BotCodeWorkSchema, BotQuestionsSchema } from '../../bots/settings/bot-work-choices'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -54,7 +55,7 @@ export const NativeChatSessionOptionPick = lazyZodSchema(() =>
   ])
 )
 
-// Any agent OrcaVIP launches: picks are keyed by agent id, and every native chat agent remembers them.
+// Any agent Orca launches: picks are keyed by agent id, and every native chat agent remembers them.
 const NativeChatSessionOptionAgent = lazyZodSchema(() =>
   z.string().refine(isTuiAgent, { message: 'Unknown agent' })
 )
@@ -167,6 +168,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
       botFollowUps: z.enum(['queue', 'steer']).optional(),
       botCodeWork: BotCodeWorkSchema.optional(),
       botQuestions: BotQuestionsSchema.optional(),
+      botWorkIntro: BotWorkIntroSchema.optional(),
       nativeChatQueueFollowUps: z.boolean().optional(),
       nativeChatCiResultLines: z.boolean().optional(),
       chatNaming: HostChatNamingUpdateSchema.optional(),

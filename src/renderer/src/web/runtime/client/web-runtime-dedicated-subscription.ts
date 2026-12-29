@@ -102,7 +102,14 @@ export async function enrollWebRuntimeSubscription({
   throwIfSignalAborted(options?.signal)
   options?.assertCurrent?.()
   const id = nextId()
-  const subscription = { id, method, params, callbacks, needsReplay: false }
+  const subscription = {
+    id,
+    method,
+    params,
+    callbacks,
+    needsReplay: false,
+    awaitingFirstResponse: true
+  }
   subscriptions.set(id, subscription)
   if (
     !sendEncrypted({
@@ -113,7 +120,7 @@ export async function enrollWebRuntimeSubscription({
     })
   ) {
     subscriptions.delete(id)
-    throw new Error('Remote OrcaVIP runtime is not connected.')
+    throw new Error('Remote Orca runtime is not connected.')
   }
   return {
     unsubscribe: () => {

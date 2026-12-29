@@ -29,7 +29,7 @@ export type EmulatorDropDevice = {
 
 export type DroppedFiles = {
   paths: string[]
-  /** Where an OrcaVIP drag came from; absent for files dropped from outside OrcaVIP on this computer. */
+  /** Where an Orca drag came from; absent for files dropped from outside Orca on this computer. */
   sourceHostId?: ExecutionHostId
   /** Why other files of the same drop could not be read. */
   failures?: string[]
@@ -122,7 +122,7 @@ export async function addFilesToEmulator(
       if (target.kind === 'environment' && !sourceHostId) {
         copy = await stageFileOnServer(device.worktreeId, target.environmentId, source)
       }
-      const result = await callRuntimeRpc<EmulatorAddedFile>(
+      const result = await callRuntimeRpc(
         target,
         'emulator.addFile',
         { path: copy?.path ?? source, device: device.deviceId, worktree: device.worktreeId },

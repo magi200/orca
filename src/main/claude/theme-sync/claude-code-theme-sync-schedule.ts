@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { resolveTerminalPalette } from '../../../shared/terminal-themes/terminal-theme-selection'
+import {
+  resolveTerminalPalette,
+  touchesTerminalPalette
+} from '../../../shared/terminal-themes/terminal-theme-selection'
 import { claudeCodeThemeFromTerminal } from './claude-code-theme'
 import { withClaudeThemeFileLock } from './claude-code-theme-ownership'
 import {
@@ -29,7 +32,7 @@ async function republishThemeFile(path: string, attempt: number): Promise<void> 
   }
 }
 
-/** Null while on but the palette has no readable colors: OrcaVIP then leaves Claude Code as it is. */
+/** Null while on but the palette has no readable colors: Orca then leaves Claude Code as it is. */
 function syncTarget(
   settings: SyncSettings,
   systemPrefersDark: boolean
@@ -42,20 +45,6 @@ function syncTarget(
   }
   return theme ? { enabled: true, theme } : null
 }
-
-const SYNC_SETTING_KEYS: readonly (keyof GlobalSettings)[] = [
-  'claudeCodeThemeSync',
-  'theme',
-  'terminalThemeDark',
-  'terminalThemeLight',
-  'terminalUseSeparateLightTheme',
-  'terminalCustomThemes',
-  'terminalPluginPalettes',
-  'terminalColorOverrides',
-  'terminalColorOverridesLight',
-  'pluginSystemEnabled',
-  'disabledPlugins'
-]
 
 function warnSyncFailed(error: unknown): void {
   console.warn('[claude-theme] Sync failed:', error)
@@ -125,7 +114,7 @@ export function startClaudeCodeThemeSync(host: {
     timer = setTimeout(sync, SYNC_DEBOUNCE_MS)
   }
   host.onSettingsChanged((updates) => {
-    if (SYNC_SETTING_KEYS.some((key) => key in updates)) {
+    if ('claudeCodeThemeSync' in updates || touchesTerminalPalette(updates)) {
       schedule()
     }
   })

@@ -3,7 +3,6 @@ import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
 } from '../../../../../shared/remote-runtime/remote-runtime-client-error-classification'
-import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   runtimeHostContactRegainedSince,
   subscribeRuntimeHostContactRegained,
@@ -68,10 +67,10 @@ async function deleteFromAnsweringHost(host: TempFileHost, params: unknown): Pro
   const options = {
     timeoutMs: 15_000,
     expectedEnvironmentPairingRevision: host.expectedEnvironmentPairingRevision,
-    // Nobody asked for this cleanup: it must never wake a host OrcaVIP stopped idle.
+    // Nobody asked for this cleanup: it must never wake a host Orca stopped idle.
     background: true
   }
-  const status = await callRuntimeRpc<RuntimeStatus>(host.target, 'status.get', undefined, options)
+  const status = await callRuntimeRpc(host.target, 'status.get', undefined, options)
   assertFileMutationOwnershipCapability(status)
   await callRuntimeRpc(host.target, 'files.delete', params, {
     ...options,

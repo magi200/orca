@@ -1,4 +1,4 @@
-// An older OrcaVIP opens a moved project over SSH again: its old session gets newer rows and texts of its own.
+// An older Orca opens a moved project over SSH again: its old session gets newer rows and texts of its own.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -71,15 +71,17 @@ async function launch(): Promise<void> {
     {
       parts: {
         layout: { remoteServerLayouts: { partitions, isRuntimePartitionFrozen: () => false } },
-        resume: { shutdownReconnectFactsFor: (session: unknown) => session }
-      },
-      windowOwnership: {
-        ownerOf: () => 'main',
-        hasSecondaryClaims: () => false,
-        getWindowView: () => null,
-        shareOf: () => null,
-        updateWindowView: () => {},
-        runtimeRehydration: new RuntimeRehydrationBarrier()
+        resume: { shutdownReconnectFactsFor: (session: unknown) => session },
+        window: {
+          windowOwnership: {
+            ownerOf: () => 'main',
+            hasSecondaryClaims: () => false,
+            getWindowView: () => null,
+            shareOf: () => null,
+            updateWindowView: () => {},
+            runtimeRehydration: new RuntimeRehydrationBarrier()
+          }
+        }
       }
     } as unknown as OrcaRuntimeService,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the tests pass each channel its own arguments.
@@ -177,7 +179,7 @@ async function moveAndTypeOnServer(): Promise<string> {
   return migrationId
 }
 
-/** The older OrcaVIP shows the moved project over SSH, and a project is added there. */
+/** The older Orca shows the moved project over SSH, and a project is added there. */
 function useOlderOrca(movedTexts: PersistedOpenFile[]): void {
   addRepo('repo-2', '/srv/added')
   saveOverSsh({ [MOVED]: movedTexts, [ADDED]: [file(ADDED, 'b.ts', 'in the added project')] })
@@ -273,10 +275,10 @@ it('takes an added project out of the drawn layout once it is moved too', async 
   expect(removed).toEqual([ADDED])
 })
 
-it('offers a text typed in the older OrcaVIP beside the one of the server, once', async () => {
+it('offers a text typed in the older Orca beside the one of the server, once', async () => {
   await moveAndTypeOnServer()
   useOlderOrca([
-    file(MOVED, 'a.ts', 'typed in the older OrcaVIP'),
+    file(MOVED, 'a.ts', 'typed in the older Orca'),
     file(MOVED, 'c.ts', 'another file')
   ])
   await store.flushPendingOrThrowAsync()
@@ -285,7 +287,7 @@ it('offers a text typed in the older OrcaVIP beside the one of the server, once'
   const read = await readHost(SERVER)
   expect(textsIn(read, MOVED)).toEqual([
     'typed on the server',
-    'typed in the older OrcaVIP',
+    'typed in the older Orca',
     'another file'
   ])
   partitions.applyDesktopOverlayPatch(ENV, 'main', {
@@ -308,16 +310,16 @@ async function restart(): Promise<void> {
   await launch()
 }
 
-it('offers a text typed in the older OrcaVIP when it changed nothing else, once', async () => {
+it('offers a text typed in the older Orca when it changed nothing else, once', async () => {
   await moveAndTypeOnServer()
   saveOverSsh({
-    [MOVED]: [file(MOVED, 'a.ts', 'moved'), file(MOVED, 'c.ts', 'typed in the older OrcaVIP')]
+    [MOVED]: [file(MOVED, 'a.ts', 'moved'), file(MOVED, 'c.ts', 'typed in the older Orca')]
   })
   await restart()
 
   expect(await call('session:list-host-ids')).not.toContain(SSH)
   const read = await readHost(SERVER)
-  expect(textsIn(read, MOVED)).toEqual(['typed on the server', 'typed in the older OrcaVIP'])
+  expect(textsIn(read, MOVED)).toEqual(['typed on the server', 'typed in the older Orca'])
   partitions.applyDesktopOverlayPatch(ENV, 'main', {
     draftsRemove: (read.openFilesByWorktree?.[MOVED] ?? []).map(draftKey)
   })
@@ -359,7 +361,7 @@ it('keeps the moved texts of an earlier version to itself, and offers one typed 
   expect(textsIn(await readHost(SERVER), MOVED)).toEqual(['typed later'])
 })
 
-it('offers a text typed before this version when the older OrcaVIP opened the project since the move', async () => {
+it('offers a text typed before this version when the older Orca opened the project since the move', async () => {
   await moveWithoutRecordOfTexts()
   saveOverSsh({ [MOVED]: [file(MOVED, 'c.ts', 'typed before the update')] }, Date.UTC(2100, 0))
   await restart()
@@ -372,7 +374,7 @@ it.each([
     (texts: PersistedOpenFile[]) => saveOverSsh({ [MOVED]: texts }, Date.UTC(2100, 0))
   ],
   ['added a project', useOlderOrca]
-])('offers a text it only noted before, once the older OrcaVIP %s', async (_, useAgain) => {
+])('offers a text it only noted before, once the older Orca %s', async (_, useAgain) => {
   await moveWithoutRecordOfTexts()
   await partitions.ready()
   settleOnServer()
@@ -404,7 +406,7 @@ it('leaves a text the server holds already as the window saved it', async () => 
   expect((await readHost(SERVER)).openFilesByWorktree).toEqual(before.openFilesByWorktree)
 })
 
-it('offers a moved text whose only copy for the server an older OrcaVIP dropped', async () => {
+it('offers a moved text whose only copy for the server an older Orca dropped', async () => {
   await moveUnsavedText()
   useOlderOrca([file(MOVED, 'a.ts', 'moved')])
   store.parts.sessionSnapshots.setWorkspaceSession(getDefaultWorkspaceSession(), SERVER)

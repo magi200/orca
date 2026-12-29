@@ -24,7 +24,7 @@ import {
 
 // No Settings path: a card there changes the app's default host, which may not be this server.
 const LINEAR_ACCESS_CHANGE_REFUSAL =
-  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the OrcaVIP CLI's `linear connect --environment local` with the API key on stdin."
+  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the Orca CLI's `linear connect --environment local` with the API key on stdin."
 
 export const LINEAR_METHODS = [
   defineMethod({
@@ -87,7 +87,10 @@ export const LINEAR_METHODS = [
     callers: { phone: 'default-scope-host', teammate: 'refused' },
     params: SearchIssues,
     handler: async (params, { runtime }) =>
-      runtime.linearSearchIssues(params.query, params.limit, params.workspaceId)
+      runtime.linearSearchIssues(params.query, params.limit, params.workspaceId, {
+        filter: params.filter,
+        teamIds: params.teamIds
+      })
   }),
   LINEAR_ISSUE_LIST_METHOD,
   LINEAR_MCP_ISSUE_LIST_METHOD,

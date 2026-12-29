@@ -1,5 +1,5 @@
 // MEMORY.md as the owner sees it: one fact per list line, optionally dated, everything else kept byte for byte.
-// OrcaVIP, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
+// Orca, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
 
 import { botMemoryPutBack } from './bot-memory-anchors'
 import { BOT_MEMORY_FENCE, botMemoryFenceOpeners } from './bot-memory-fences'
@@ -13,7 +13,7 @@ export type BotMemoryFact = {
   /** `YYYY-MM-DD`, when the line starts with one. */
   date: string | null
   text: string
-  /** Where OrcaVIP saw it come from; null for the owner's own and the owner's chat. */
+  /** Where Orca saw it come from; null for the owner's own and the owner's chat. */
   source: string | null
 }
 
@@ -25,7 +25,9 @@ export const BOT_MEMORY_SEED_INTRO =
   'One line per fact, newest first. Longer notes go in memory/<topic>.md.'
 // Headings ("# x", never "#123"), table rows, HTML comments and rules (---, ***, ===, * * *).
 const NOT_A_FACT = /^(?:#{1,6}(?:\s|$)|\||<!--|[\s*_=:-]+$)/
-const DATED_TEXT = /^(\d{4}-\d{2}-\d{2})(?:\s*[:\uFF1A\u2013\u2014-]\s*|\s+)(.*)$/
+// Colons and hyphens separate the date when attached or standalone. Keep :root, -20°C and --dry-run.
+const DATED_TEXT =
+  /^(\d{4}-\d{2}-\d{2})(?:\s*[\u2013\u2014]\s*|[:\uFF1A-]\s*|\s+[:\uFF1A-](?:\s+|$)|\s+)(.*)$/
 
 function splitLines(text: string): { lines: string[]; eol: string } {
   return { lines: text.split(/\r?\n/), eol: text.includes('\r\n') ? '\r\n' : '\n' }
@@ -116,7 +118,7 @@ function factParts(raw: string): FactParts | null {
 }
 
 /**
- * OrcaVIP's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
+ * Orca's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
  * the line was rewritten, keeps its old mark or none; a new one gets `label` (null: the owner's).
  * Whatever source a changed line claims is dropped either way.
  */
@@ -168,7 +170,7 @@ export function dropBotMemoryFact(text: string, fact: string): { text: string; d
 export type BotMemoryLine = {
   line: string
   after: string | null
-  /** An Undo put it back in OrcaVIP's record only: the file already had the fact. */
+  /** An Undo put it back in Orca's record only: the file already had the fact. */
   alreadyInFile?: boolean
 }
 
@@ -281,13 +283,13 @@ export function applyBotMemoryChange(text: string, change: BotMemoryChange): str
   return changed ? kept.join(eol) : text
 }
 
-/** A source's words and its link, as OrcaVIP writes them: "Slack, Dana <https://…>". */
+/** A source's words and its link, as Orca writes them: "Slack, Dana <https://…>". */
 export function botMemorySourceLink(source: string): { text: string; url: string | null } {
   const linked = /^(.*?)\s*<(https:\/\/[^\s<>]+)>$/.exec(source)
   return linked ? { text: linked[1], url: linked[2] } : { text: source, url: null }
 }
 
-/** A fact's identity: its text without OrcaVIP's mark, spacing aside. */
+/** A fact's identity: its text without Orca's mark, spacing aside. */
 function factKey(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }

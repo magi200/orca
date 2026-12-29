@@ -8,7 +8,7 @@ import { botGitHubErrorMessage } from '../github/bot-github-copy'
 import { botLinearErrorMessage } from '../linear/bot-linear-copy'
 import { botSlackErrorMessage } from '../slack/bot-slack-copy'
 
-// Teams has no screen yet.
+// Teams' sign-in ends in its own setup dialog.
 type CopiedSource = Exclude<ConnectorConnectSource, 'teams'>
 
 /** Sign in with Slack's own trip codes; the rest are Slack setup's. */
@@ -24,7 +24,7 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
     case 'wrong_account':
       return translate(
         'bots.slack.errors.wrongAccount',
-        'This sign-in was started from another OrcaVIP account. Sign in with Slack again from this one.'
+        'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
       )
     default:
       return botSlackErrorMessage(code, hostName)

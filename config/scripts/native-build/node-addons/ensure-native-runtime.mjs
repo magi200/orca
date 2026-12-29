@@ -384,7 +384,7 @@ function loadNodePtyNativeModule() {
   assertNodePtyJobOwnership({ nativeName, native, addonPath })
   if (requiresPatchedNodePtySourceBuild() && !isSourceBuildDir(native?.dir)) {
     throw new Error(
-      `node-pty resolved to ${native.dir}; expected build/Release so OrcaVIP's node-pty patch is active`
+      `node-pty resolved to ${native.dir}; expected build/Release so Orca's node-pty patch is active`
     )
   }
 }
@@ -407,7 +407,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Loadable upstream prebuilds lack OrcaVIP patches; require source-built build/Release artifacts on both platforms.
+  // Loadable upstream prebuilds lack Orca patches; require source-built build/Release artifacts on both platforms.
   const nodePtyDir = resolve(projectDir, 'node_modules', 'node-pty')
   const artifactPaths = nodePtyBuildArtifactPaths(nodePtyDir)
   const missingArtifact = artifactPaths.find((artifactPath) => !existsSync(artifactPath))
@@ -475,6 +475,14 @@ function buildSharedNodeRuntimeModule(moduleName, packageDir) {
 
 function runNodeGyp(moduleName, { args, cwd }) {
   const env = nativeBuildEnvironment()
+  // MSBuild still writes .lastbuildstate with file tracking off. Keep it under build/ on deep pnpm paths.
+  if (
+    process.platform === 'win32' &&
+    moduleName === '@vscode/windows-process-tree' &&
+    !Object.keys(env).some((key) => key.toLowerCase() === 'tloglocation')
+  ) {
+    env.TLogLocation = 'tlog\\'
+  }
   const result = runProcessSync({
     program: process.execPath,
     args,

@@ -23,7 +23,7 @@ export class DaemonPtyDaemonRespawn {
     private readonly respawnFn: DaemonPtyAdapterOptions['respawn'] | null
   ) {}
 
-  /** False for a daemon kept from an older OrcaVIP. */
+  /** False for a daemon kept from an older Orca. */
   get canRespawn(): boolean {
     return Boolean(this.respawnFn)
   }
@@ -57,7 +57,7 @@ export class DaemonPtyDaemonRespawn {
   }
 
   private async doRespawn(
-    message = '[daemon] Daemon died — respawning',
+    message = '[daemon] Daemon is gone or not answering — recovering',
     reason: DaemonRespawnReason = 'daemon_died'
   ): Promise<void> {
     if (this.parts.closure.adoptionClosed) {

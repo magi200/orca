@@ -27,6 +27,7 @@ const PLACES: Record<BotAccessConnector, { connector: string; workspace: string 
   github: { connector: 'GitHub', workspace: null },
   linear: { connector: 'Linear', workspace: 'Acme' },
   discord: { connector: 'Discord', workspace: 'Northstar Labs' },
+  teams: { connector: 'Microsoft Teams', workspace: 'acme.example' },
   telegram: { connector: 'Telegram', workspace: '@scout_a8f29c10fe_bot' },
   lark: { connector: 'Feishu', workspace: 'Northstar Labs' }
 }
@@ -97,7 +98,7 @@ function accessFixture(options: {
       // The confirm reads the bot as listed now, so the host lists this scenario's bot.
       stub({ linearLinked: false, composio: false, bots: [subject] })
       if (options.unknownMode) {
-        // The agent's own permission: OrcaVIP can't read where new conversations start.
+        // The agent's own permission: Orca can't read where new conversations start.
         useAppStore.setState((state) =>
           state.settings ? { settings: { ...state.settings, agentPermissionDefault: 'own' } } : {}
         )

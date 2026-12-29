@@ -23,26 +23,35 @@ type WebConnectProps = {
   initialPairingInput: string | null
   /** The link points at a different server than the saved one; wait for the user to connect. */
   confirmReplacingSavedServer?: boolean
+  canKeepSavedServer: boolean
   onConnected: () => void
 }
 
 export default function WebConnect({
   initialPairingInput,
   confirmReplacingSavedServer = false,
+  canKeepSavedServer,
   onConnected
 }: WebConnectProps): React.JSX.Element {
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'OrcaVIP Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
   const [connecting, setConnecting] = useState(false)
   const parsedOffer = useMemo(() => parseWebPairingInput(pairingCode), [pairingCode])
   const autoConnectAttempted = useRef(false)
+  const pendingClient = useRef<WebRuntimeClient | null>(null)
   const sessionGuidance = webSessionPairingGuidance(readWebDeviceKeySupport(), t)
   const replacedEnvironment = confirmReplacingSavedServer ? existingEnvironment : null
+
+  const stopConnecting = (): void => {
+    pendingClient.current?.close()
+    pendingClient.current = null
+    setConnecting(false)
+  }
 
   const connect = async (): Promise<void> => {
     setError(null)
@@ -50,7 +59,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.invalidPairingInput',
-          'Enter a valid OrcaVIP pairing URL or pairing code.'
+          'Enter a valid Orca pairing URL or pairing code.'
         )
       )
       return
@@ -59,7 +68,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this OrcaVIP server → New Link.'
+          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
         )
       )
       return
@@ -68,7 +77,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mixedContentWebSocket',
-          'This HTTPS page cannot connect to a plain ws:// OrcaVIP server. Open the web client over HTTP or pair with a wss:// endpoint.'
+          'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
         )
       )
       return
@@ -80,8 +89,13 @@ export default function WebConnect({
       previousEnvironment: existingEnvironment
     })
     const client = new WebRuntimeClient(pairedRuntimeConnectionFromOffer(parsedOffer))
+    pendingClient.current = client
     try {
-      const response = await client.call('status.get', undefined, { timeoutMs: 15_000 })
+      const response = await client.call('status.get', undefined, { totalTimeoutMs: 15_000 })
+      // A reply can arrive after Keep or Clear has dismissed this attempt.
+      if (pendingClient.current !== client) {
+        return
+      }
       if (!response.ok) {
         throw new Error(response.error.message)
       }
@@ -91,7 +105,7 @@ export default function WebConnect({
         setError(
           t(
             'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this OrcaVIP server → New Link.'
+            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
           )
         )
         return
@@ -103,15 +117,17 @@ export default function WebConnect({
       })
       onConnected()
     } catch (err) {
-      setError(errorMessage(err))
+      if (pendingClient.current === client) {
+        setError(errorMessage(err))
+      }
     } finally {
-      client.close()
-      setConnecting(false)
+      if (pendingClient.current === client) {
+        stopConnecting()
+      }
     }
   }
 
-  // Why: a deep-linked offer that reaches this screen either has mobile scope
-  // or unknown legacy scope; run the same connect path to reject/probe it.
+  // Check deep links here before replacing a saved server, unless confirmation is required.
   const autoConnect = useEffectEvent(() => void connect())
   useEffect(() => {
     if (
@@ -126,7 +142,13 @@ export default function WebConnect({
     autoConnect()
   }, [confirmReplacingSavedServer, initialPairingInput, parsedOffer])
 
+  const keep = (): void => {
+    stopConnecting()
+    onConnected()
+  }
+
   const clear = (): void => {
+    stopConnecting()
     clearStoredWebRuntimeEnvironment()
     setPairingCode('')
     setError(null)
@@ -141,12 +163,12 @@ export default function WebConnect({
           </div>
           <div className="min-w-0">
             <h1 className="text-base font-semibold leading-6">
-              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to OrcaVIP')}
+              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Orca')}
             </h1>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
               {t(
                 'auto.web.WebConnect.3affe7de3a',
-                'Paste a pairing URL from an OrcaVIP server that this browser can reach.'
+                'Paste a pairing URL from an Orca server that this browser can reach.'
               )}
             </p>
           </div>
@@ -214,8 +236,8 @@ export default function WebConnect({
         )}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-          {replacedEnvironment ? (
-            <Button type="button" variant="outline" onClick={onConnected}>
+          {existingEnvironment && canKeepSavedServer ? (
+            <Button type="button" variant="outline" onClick={keep}>
               {t('auto.web.WebConnect.keepSavedServer', 'Keep saved server')}
             </Button>
           ) : (

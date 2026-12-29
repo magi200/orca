@@ -37,7 +37,7 @@ export type AutomationCreateDestinationCheck =
   | { ok: false; notice: AutomationActionNotice }
 
 export type AutomationCreateDestinationInput = {
-  /** False whenever the dialog is closed or is not creating an OrcaVIP automation. */
+  /** False whenever the dialog is closed or is not creating an Orca automation. */
   open: boolean
   catalog: AutomationHostCatalog
   entries: readonly AutomationHostCatalogEntry[]
@@ -165,7 +165,7 @@ export function useAutomationCreateDestination(
             translate(
               'auto.components.automations.createDestination.projectMismatch',
               'That project is not on {host}. Choose a project on that host, or another host.'
-            ).replace('{host}', revalidated.entry.label)
+            ).replace('{host}', () => revalidated.entry.label)
           )
         }
       }

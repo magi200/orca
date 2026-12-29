@@ -8,12 +8,14 @@ import {
   botLarkApps,
   botLarkServiceName,
   botLinearWorkspaces,
+  botTeamsCompanies,
   botTelegramBots,
   botTelegramHandle,
   type Bot,
   type BotDiscordServer,
   type BotLarkApp,
   type BotLinear,
+  type BotTeamsLink,
   type BotTelegramLink
 } from '../../bot-types'
 import type { BotOwnTool, BotToolProblem } from '../../bot-tools'
@@ -59,6 +61,7 @@ type UntitledEntry<Connection, Tool extends AppTool> = { key: string; needsOwner
     }
   | { kind: 'linear'; linear: BotLinear }
   | { kind: 'discord'; discord: BotDiscordServer }
+  | { kind: 'teams'; teams: BotTeamsLink }
   | { kind: 'imessage'; imessage: IMessageCard }
   | { kind: 'telegram'; telegram: BotTelegramLink }
   | { kind: 'lark'; lark: BotLarkApp }
@@ -90,12 +93,13 @@ export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends Ap
   }
   linearNeedsOwner: (workspace: BotLinear) => boolean
   discordNeedsOwner?: (server: BotDiscordServer) => boolean
+  teamsNeedsOwner?: (company: BotTeamsLink) => boolean
   telegramNeedsOwner?: (tg: BotTelegramLink) => boolean
   larkNeedsOwner?: (app: BotLarkApp) => boolean
   /** iMessage's card when it answers for this bot; the bot's own record doesn't say. */
   imessage?: IMessageCard | null
   github: {
-    /** The orgs OrcaVIP is installed in where the host is linked; none until read. */
+    /** The orgs Orca is installed in where the host is linked; none until read. */
     installations: readonly ConnectorGitHubInstallation[]
     /** GitHub as a whole needs the owner (shown while no org is). */ needsOwner: boolean
   }
@@ -124,6 +128,7 @@ type ConnectorBot = Pick<
   | 'linear'
   | 'linearWorkspaces'
   | 'discordServers'
+  | 'teamsCompanies'
   | 'telegramBots'
   | 'larkApps'
   | 'members'
@@ -141,7 +146,7 @@ export function botToolAppEntryKey(name: string): string {
   return `app:${name}`
 }
 
-/** Saved values go through OrcaVIP's relay, so neither OrcaVIP nor its agent's CLI signs in. */
+/** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
 export function botToolAppSignsIn({
   tool,
   app
@@ -225,6 +230,17 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         needsOwner: facts.discordNeedsOwner?.(server) ?? false
       },
       { service: 'Discord', place: server.guildName }
+    )
+  }
+  for (const company of botTeamsCompanies(bot)) {
+    add(
+      {
+        kind: 'teams',
+        key: `teams:${company.companyId}`,
+        teams: company,
+        needsOwner: facts.teamsNeedsOwner?.(company) ?? false
+      },
+      { service: 'Microsoft Teams', place: company.domain ?? null, hints: [company.companyId] }
     )
   }
   for (const tg of botTelegramBots(bot)) {

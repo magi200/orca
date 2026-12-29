@@ -4,12 +4,13 @@ import type { WorkerRequestTransport } from '../worker-threads/worker-thread-tra
 import type { SttRecognizerInit } from './stt-recognizer'
 
 /** Electron reports it as the utility process's name when it exits. */
-export const STT_UTILITY_PROCESS_NAME = 'OrcaVIP Speech'
+export const STT_UTILITY_PROCESS_NAME = 'Orca Speech'
 
 export const STT_WORKER_EXITED_ERROR = 'The speech engine stopped unexpectedly. Try again.'
 export const STT_WORKER_HUNG_ERROR = 'The speech engine stopped responding. Try again.'
 
 export type SttWorkerRequest =
+  | { type: 'probe-backends'; speechModulesDir: string }
   | ({ type: 'init' } & SttRecognizerInit)
   | { type: 'open'; streamId: string; vocabulary: string[] }
   | { type: 'feed'; streamId: string; samples: Float32Array; sampleRate: number }

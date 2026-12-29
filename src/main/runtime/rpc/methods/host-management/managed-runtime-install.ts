@@ -24,10 +24,13 @@ import {
 } from '../../../agent-session/launch/structured-agent-launch-support'
 import { isPathInsideOrEqual } from '../../../../../shared/file-access/cross-platform-path'
 import { defineMethod, defineStreamingMethod, notShared } from '../../core'
+import { settledModelRequirements } from '../../../../agent-cli-update/agent-cli-model-requirements'
+import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
   installedManagedAgentCommand,
+  installedManagedAgentVersion,
   isManagedAgentCli,
   MANAGED_AGENT_CLI_IDS,
   managedAgentCli,
@@ -42,11 +45,12 @@ import { noteManagedReleasesRead, provideManagedAgentDetection } from './managed
 import { hasExplicitTuiLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import { agentSessionInstallCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { removeTree } from '../../../../../shared/file-write/windows-transient-lock-removal'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
 
-/** What OrcaVIP keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
+/** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
   const cli = isManagedAgentCli(agent)
   const server = Boolean(acpLaunchSpecFor(agent)?.managedRuntime) || !cli
@@ -90,13 +94,13 @@ function selectedInstallation(
   return installationOf(agent, selected, runtime)
 }
 
-// An older client may still offer Install for agy, which OrcaVIP no longer downloads.
+// An older client may still offer Install for agy, which Orca no longer downloads.
 function noRuntimeError(agent: string): Error {
   const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
   return new Error(
     command
-      ? `OrcaVIP no longer installs agy. Install it with: ${command}`
-      : `OrcaVIP installs no runtime for ${agent}.`
+      ? `Orca no longer installs agy. Install it with: ${command}`
+      : `Orca installs no runtime for ${agent}.`
   )
 }
 
@@ -111,9 +115,9 @@ function managedRuntimeUpdatePolicy(
     isTuiAgentEnabled(agent, settings.disabledTuiAgents) &&
     spec?.managedRuntimeUpdatesAllowed?.(settings) !== false
   return {
-    updatesEnabled: () => allows(runtime.requireStore().getSettings()),
+    updatesEnabled: () => allows(runtime.parts.host.requireStore().getSettings()),
     watchUpdatesEnabled: (onDisabled: () => void) =>
-      runtime.requireStore().onSettingsChanged?.((_updates, settings) => {
+      runtime.parts.host.requireStore().onSettingsChanged?.((_updates, settings) => {
         if (!allows(settings)) {
           onDisabled()
         }
@@ -134,7 +138,7 @@ function acpInstallation(
   const releases = spec.managedRuntime.root(dataDirectory)
   // Use the launch's own lookup to find external runtimes.
   const findExternalCommand = async (): Promise<boolean> => {
-    const settings = runtime.requireStore().getSettings()
+    const settings = runtime.parts.host.requireStore().getSettings()
     const env = {
       ...(await resolveHostStructuredAgentLaunchEnvironment(agent, settings)),
       ...spec.env
@@ -159,7 +163,8 @@ function acpInstallation(
     program: 'server',
     // New chats start on a ready host program instead, so it needs no install.
     findExternal: async () =>
-      (await findExternalCommand()) || (await structuredAgentHostAlternativeReady(agent, runtime)),
+      (await findExternalCommand()) ||
+      (await structuredAgentHostAlternativeReady(agent, runtime.parts.host)),
     ...managedRuntimeUpdatePolicy(runtime, spec.agent, spec),
     // Chats, starts, copies, sign-ins and children not proven gone all hold the gate's fence.
     fence: (work) =>
@@ -170,7 +175,7 @@ function acpInstallation(
   })
 }
 
-/** These chats run the user's own install when the host has one, so OrcaVIP's copy is the fallback. */
+/** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
   runtime: OrcaRuntimeService,
@@ -180,7 +185,7 @@ function agentCliInstallation(
   const dataDirectory = getProfileUserDataPath()
   const spec = acpLaunchSpecFor(agent)
   const findExternal = async (): Promise<boolean> => {
-    const settings = runtime.requireStore().getSettings()
+    const settings = runtime.parts.host.requireStore().getSettings()
     if (!spec?.ignoreAgentCommandSetting && hasExplicitTuiLaunchCommand(settings, agent)) {
       return true
     }
@@ -191,7 +196,7 @@ function agentCliInstallation(
     if (found === null || isPathInsideOrEqual(managedRuntime.root(dataDirectory), found)) {
       return false
     }
-    // Keep an existing OrcaVIP-managed Codex active ahead of the desktop-app fallback.
+    // Keep an existing Orca-managed Codex active ahead of the desktop-app fallback.
     return !(
       agent === 'codex' &&
       isCodexAppFallback(found, readWindowsDiscoveryPath(env) ?? env.PATH ?? env.Path) &&
@@ -231,11 +236,11 @@ export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeServic
   noteManagedReleasesRead()
 }
 
-/** OrcaVIP's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
+/** Orca's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
 function removeRetiredAgyCopies(dataDirectory: string): void {
   for (const name of ['agy', 'antigravity']) {
     void removeTree(join(dataDirectory, 'agent-runtimes', name)).catch((error: unknown) =>
-      console.warn(`[managed-runtime] OrcaVIP's old ${name} copy not removed yet:`, error)
+      console.warn(`[managed-runtime] Orca's old ${name} copy not removed yet:`, error)
     )
   }
 }
@@ -254,6 +259,30 @@ function checkForUpdateOnUse(key: string): void {
   }
 }
 
+const MODEL_LOOKUP_MIN_AGE_MS = 5 * 60_000
+const readingModels = new Set<string>()
+
+/** Forgets a remembered release that is, like the copy, too old for a listed model, so the check looks now. */
+async function checkModelsThenUpdate(agent: 'claude' | 'codex'): Promise<void> {
+  if (readingModels.has(agent)) {
+    return
+  }
+  readingModels.add(agent)
+  const { needs } = await settledModelRequirements()
+  readingModels.delete(agent)
+  const { runtime } = managedAgentCli(agent)
+  const tooOld = (version?: string | null) =>
+    version != null && compareAppVersions(version, needs[agent]) < 0
+  if (
+    tooOld(installedManagedAgentVersion(agent)) &&
+    tooOld(runtime.pin()?.version) &&
+    runtime.invalidatePin?.(MODEL_LOOKUP_MIN_AGE_MS)
+  ) {
+    lastUseCheck.delete(`cli:${agent}`)
+  }
+  checkForUpdateOnUse(`cli:${agent}`)
+}
+
 function checkForUpdate(key: string): void {
   void installations
     .get(key)
@@ -261,7 +290,7 @@ function checkForUpdate(key: string): void {
     .catch((error: unknown) => console.warn(`[managed-runtime] ${key} update check failed:`, error))
 }
 
-/** Keep OrcaVIP's own copies current without a client ever prompting: once after launch, then as they're used.
+/** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
   if (autoUpdatesStarted) {
@@ -277,7 +306,11 @@ export function startManagedRuntimeAutoUpdates(): void {
     onManagedServerUse((agent) => checkForUpdateOnUse(`server:${agent}`))
   }, AUTO_UPDATE_FIRST_CHECK_MS).unref()
   // The release lookup itself is cached for an hour.
-  onManagedAgentUse((agent) => checkForUpdateOnUse(`cli:${agent}`))
+  onManagedAgentUse((agent) =>
+    agent === 'claude' || agent === 'codex'
+      ? void checkModelsThenUpdate(agent)
+      : checkForUpdateOnUse(`cli:${agent}`)
+  )
 }
 
 export const MANAGED_RUNTIME_INSTALL_METHODS = [
@@ -300,7 +333,10 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     ...notShared('host-admin'),
     callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
-    handler: async ({ agent, program }, { runtime }) => {
+    handler: async (
+      { agent, program },
+      { runtime }
+    ): Promise<RpcResultByMethod['managedRuntime.install']> => {
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()
       return installation.status()
@@ -311,7 +347,10 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     ...notShared('host-admin'),
     callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeCancelParams,
-    handler: async ({ agent, operationId }, { runtime }) => {
+    handler: async (
+      { agent, operationId },
+      { runtime }
+    ): Promise<RpcResultByMethod['managedRuntime.cancel']> => {
       // The outcome once the run has unwound: `cancelled`, or `succeeded` if it had committed.
       const running = installationPrograms(agent)
         .map((program) => installationOf(agent, program, runtime))
@@ -324,7 +363,10 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     ...notShared('host-admin'),
     callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
-    handler: async ({ agent, program }, { runtime }) => {
+    handler: async (
+      { agent, program },
+      { runtime }
+    ): Promise<RpcResultByMethod['managedRuntime.remove']> => {
       // An older client names a program this host no longer has; removing another would surprise.
       if (program && !installationPrograms(agent).includes(program)) {
         throw new Error('That runtime is no longer used on this host.')

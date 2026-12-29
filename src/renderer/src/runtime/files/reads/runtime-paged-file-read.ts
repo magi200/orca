@@ -1,3 +1,5 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { BINARY_PROBE_BYTES } from '../../../../../shared/file-preview/binary-buffer'
 import {
   IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
@@ -38,7 +40,7 @@ export const REMOTE_FILE_CHANGED_DURING_READ_MESSAGE =
 export const REMOTE_PATH_IS_DIRECTORY_MESSAGE = 'Remote path is a directory'
 // Why: an older server has no files.stat/readChunk, so a truncated files.read cannot be completed.
 export const REMOTE_FILE_PAGED_READ_UNSUPPORTED_MESSAGE =
-  'Remote file is larger than the 512 KB this OrcaVIP server can send. Update the server to open it.'
+  'Remote file is larger than the 512 KB this Orca server can send. Update the server to open it.'
 
 export type RendererRuntimeFilePreviewResult = RuntimeFilePreviewResult & {
   /** Raw decoded bytes when a paged remote binary read skips re-encoding to base64. */
@@ -238,7 +240,7 @@ export async function readRemoteFilePreview(
   const remote = pinRemoteFileAddress(address)
   try {
     const { method, params } = remoteFileRequest(remote.worktree, remote, 'preview')
-    return await callRuntimeRpc<RuntimeFilePreviewResult>(remote.target, method, params, {
+    return await callRuntimeRpc<RpcResultByMethod[typeof method]>(remote.target, method, params, {
       timeoutMs: 15_000,
       expectedEnvironmentPairingRevision: remote.expectedEnvironmentPairingRevision
     })
@@ -294,7 +296,7 @@ async function nullWhenUnsupported<TResult>(call: () => Promise<TResult>): Promi
   try {
     return await call()
   } catch (error) {
-    if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_252)) {
       return null
     }
     throw error

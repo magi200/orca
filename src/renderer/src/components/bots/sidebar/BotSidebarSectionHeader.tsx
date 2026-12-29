@@ -23,6 +23,7 @@ export function BotSidebarSectionHeader({
   collapseAll,
   searchOpen,
   facts,
+  pinned,
   currentChatEntryId,
   onOpenBot,
   onRenameBot,
@@ -49,6 +50,7 @@ export function BotSidebarSectionHeader({
   searchOpen: boolean
   currentChatEntryId: string | null
   facts: React.ComponentProps<typeof BotCollapsedPreview>['facts']
+  pinned: React.ComponentProps<typeof BotCollapsedPreview>['pinned']
   onOpenBot: () => void
   onRenameBot: (entryKey: string) => void
   hasEntries: boolean
@@ -105,6 +107,7 @@ export function BotSidebarSectionHeader({
         collapsed ? (
           <BotCollapsedPreview
             facts={facts}
+            pinned={pinned}
             currentChatEntryId={currentChatEntryId}
             onOpenBot={onOpenBot}
             onRenameBot={onRenameBot}

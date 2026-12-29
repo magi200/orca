@@ -59,7 +59,7 @@ export function googleSetupAnswerLine(card: GoogleSetupCard, values: readonly st
   return `Card google-setup/${card} answered: ${values.join(', ')}`
 }
 
-/** The line the bot reads when its owner starts a setup from OrcaVIP. */
+/** The line the bot reads when its owner starts a setup from Orca. */
 export function googleSetupStartLine(from: string, newApp?: true): string {
   const what = newApp ? 'Setup of a new Google app' : 'Google setup'
   return `${what} started by your owner (from ${from}). Run \`orca bot google-setup show\` and carry on from there.`
@@ -72,8 +72,8 @@ export function whose(
   context: RpcContext
 ): { botId: string; actor: GoogleSetupActor } {
   const { runtime } = context
-  runtime.bots.assertEnabled()
-  if (params.callerSessionId && runtime.lookAround.botOfLook(params.callerSessionId)) {
+  runtime.parts.bots.records.assertEnabled()
+  if (params.callerSessionId && runtime.parts.bots.lookAround.botOfLook(params.callerSessionId)) {
     throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
   }
   const caller = botOfToken(runtime, params.botToken, context.pairedDeviceId)
@@ -90,7 +90,7 @@ export function whose(
   if (!params.botId) {
     throw new InvalidArgumentError("Run this from a bot's chat, or name the bot.")
   }
-  if (!runtime.bots.list().some((entry) => entry.id === params.botId)) {
+  if (!runtime.parts.bots.records.list().some((entry) => entry.id === params.botId)) {
     throw new InvalidArgumentError('No such bot.')
   }
   return { botId: params.botId, actor: isAgentRpcCaller(context.caller) ? 'bot' : 'owner' }
@@ -155,7 +155,7 @@ export async function withBlocker(context: RpcContext, botId: string, read?: Goo
   return { run, blocker, keyMissing: open && keyMissing(run, google) }
 }
 
-/** OrcaVIP's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
+/** Orca's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
 export async function recordGoogleSetupKeyMissed(
   runtime: OrcaRuntimeService,
   botId: string,
@@ -181,7 +181,7 @@ async function routeBotStart(
   botId: string,
   callerSessionId: string | undefined
 ): Promise<GoogleSetupStartRouted | null> {
-  const bot = context.runtime.bots.list().find((entry) => entry.id === botId)
+  const bot = context.runtime.parts.bots.records.list().find((entry) => entry.id === botId)
   if (!bot || googleSetupRuns().get(botId)?.state === 'running') {
     return null
   }
@@ -199,7 +199,8 @@ async function routeBotStart(
     // names, it never authorizes.
     const home = callerSetupHome(context, botId)
     const ranFrom =
-      callerSessionId && botOfSession(context.runtime.bots, callerSessionId)?.id === botId
+      callerSessionId &&
+      botOfSession(context.runtime.parts.bots.records, callerSessionId)?.id === botId
         ? callerSessionId
         : undefined
     const sessionId = home ? botHome(bot, home) : ranFrom
@@ -273,9 +274,9 @@ export const GOOGLE_SETUP_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSetupAnswer,
     handler: async ({ botId, card, values, runId, copy }, context) => {
-      // Card buttons run in the owner's OrcaVIP; an agent's CLI never answers for them.
+      // Card buttons run in the owner's Orca; an agent's CLI never answers for them.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner answers setup cards, in OrcaVIP.')
+        throw new InvalidArgumentError('Only your owner answers setup cards, in Orca.')
       }
       const { actor } = whose({ botId }, context)
       const expected = await requireGoogleSetupRun(context, botId, runId)
@@ -299,9 +300,9 @@ export const GOOGLE_SETUP_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSetupStart,
     handler: async ({ botId, from, newApp }, context) => {
-      // Set up Google is a button in the owner's OrcaVIP; a bot starts its own run with the CLI.
+      // Set up Google is a button in the owner's Orca; a bot starts its own run with the CLI.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner starts Google setup from OrcaVIP.')
+        throw new InvalidArgumentError('Only your owner starts Google setup from Orca.')
       }
       whose({ botId }, context)
       await googleSetupRuns().load(botId)

@@ -13,7 +13,7 @@ import * as readyIdentity from './daemon-ready-identity'
 
 describe('commandLineMatchesDaemon', () => {
   const winPipe = '\\\\?\\pipe\\orca-terminal-host-v72-0123456789ab'
-  const winToken = 'C:\\Users\\alice\\AppData\\Roaming\\OrcaVIP\\daemon-runtime\\daemon-v72.token'
+  const winToken = 'C:\\Users\\alice\\AppData\\Roaming\\Orca\\daemon-runtime\\daemon-v72.token'
 
   it('rejects unrelated Windows processes even when command line contains the named pipe path', () => {
     expect(
@@ -32,14 +32,14 @@ describe('commandLineMatchesDaemon', () => {
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd /c C:\\Program Files\\OrcaVIP\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd.exe /c C:\\Program Files\\OrcaVIP\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd.exe /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -87,7 +87,7 @@ it.skipIf(process.platform === 'win32')(
 )
 
 it.skipIf(process.platform === 'win32')(
-  'recognizes a macOS host whose start report trails ps, without widening the check that allows a kill',
+  'recognizes a macOS host whose start report trails ps, without widening the check that allows a kill unless its nonce is required',
   async () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-pid-identity-'))
     using _cleanup = { [Symbol.dispose]: () => rmSync(dir, { recursive: true, force: true }) }
@@ -96,7 +96,7 @@ it.skipIf(process.platform === 'win32')(
     const pid = 2_147_483_647
     using _kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     using _ps = vi.spyOn(processIdentityQuery, 'getPsProcessIdentityAsync').mockResolvedValue({
-      commandLine: `node /app/daemon-entry.js --socket ${socketPath} --token ${tokenPath}`,
+      commandLine: `node /app/daemon-entry.js --socket ${socketPath} --token ${tokenPath} --launch-nonce kept`,
       startedAtMs: 1_798_104_594_000
     })
     const verifiedPid = async (startedAtMs: number) => {
@@ -110,12 +110,15 @@ it.skipIf(process.platform === 'win32')(
     expect(await verifiedPid(1_798_104_597_500)).toBeUndefined()
     // A process started after the recorded host is not that host.
     expect(await verifiedPid(1_798_104_592_000)).toBeUndefined()
-    expect(
-      await inspectDaemonProcessIdentity(pid, {
+    const inspect = (requiredLaunchNonce?: string) =>
+      inspectDaemonProcessIdentity(pid, {
         socketPath,
         tokenPath,
-        recorded: { startedAtMs: trailing }
+        recorded: { startedAtMs: trailing },
+        requiredLaunchNonce
       })
-    ).toBe('unknown')
+    expect(await inspect()).toBe('unknown')
+    expect(await inspect('kept')).toBe('match')
+    expect(await inspect('other')).toBe('mismatch')
   }
 )

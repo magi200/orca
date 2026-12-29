@@ -6,7 +6,7 @@ import {
 } from '../../git/command-runner/git-environment/git-process-env'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 
-export const CHECKPOINT_REFS_PREFIX = 'refs/orcavip/checkpoints'
+export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const CHECKPOINT_INDEX_CONFIG = [
   '-c',
   'core.fsmonitor=false',
@@ -19,6 +19,12 @@ export const CHECKPOINT_INDEX_CONFIG = [
   '-c',
   'core.ignorestat=false'
 ] as const
+
+/**
+ * For `git status`: with the cache, it warns about a folder it can't open only once. Not for
+ * `git add`, which never uses the cache but would drop it from the index of a changed submodule.
+ */
+export const NO_UNTRACKED_CACHE = ['-c', 'core.untrackedCache=false'] as const
 
 export const CHECKPOINT_IDENTITY_ENV: NodeJS.ProcessEnv = CHECKPOINT_IDENTITY_GIT_ENV
 
@@ -59,7 +65,7 @@ export function isGitIndexLockedError(error: unknown): boolean {
   )
 }
 
-/** Run Git through OrcaVIP's command runner so admission, WSL routing, and timeouts apply uniformly. */
+/** Run Git through Orca's command runner so admission, WSL routing, and timeouts apply uniformly. */
 export async function runCheckpointGit(
   target: CheckpointGitTarget,
   args: readonly string[],

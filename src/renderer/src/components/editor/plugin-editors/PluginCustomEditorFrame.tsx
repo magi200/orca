@@ -56,6 +56,7 @@ type PluginCustomEditorFrameProps = {
   /** Set for a binary editor: its bytes once loaded (null before). Text props are then unused. */
   binaryDocument?: CustomEditorBinaryDocument | null
   onBytesChange?: (document: CustomEditorBinaryDocument) => void
+  visible?: boolean
 }
 
 function FrameMessage({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -78,7 +79,8 @@ export default function PluginCustomEditorFrame({
   onSave,
   onDirtyHint,
   binaryDocument,
-  onBytesChange
+  onBytesChange,
+  visible = true
 }: PluginCustomEditorFrameProps): React.JSX.Element {
   const t = useTranslate()
   const [refusal, setRefusal] = useState<CustomEditorEditRefusal | null>(null)
@@ -215,6 +217,7 @@ export default function PluginCustomEditorFrame({
     frameKey,
     sessionToken: entry.status === 'ready' ? entry.sessionToken : null,
     editor: host.channel,
+    visible,
     onUnresponsive: markUnresponsive,
     onGuestGone: () => {
       // A dead guest cannot answer the reload's flush.
@@ -314,7 +317,7 @@ export default function PluginCustomEditorFrame({
               )
             : t(
                 'auto.components.editor.PluginCustomEditorFrame.editsHeld',
-                '{{value0}} is sending changes too quickly; OrcaVIP applies the latest one shortly.',
+                '{{value0}} is sending changes too quickly; Orca applies the latest one shortly.',
                 { value0: editor.title }
               )}
         </div>

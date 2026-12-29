@@ -57,6 +57,46 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     defaultBindings: platformBindings(['Mod+F'])
   },
   {
+    id: 'chat.increaseEffort',
+    title: 'Increase reasoning effort',
+    group: 'Chat',
+    scope: 'chat',
+    // Why: global and tab chords run before the message box sees the key.
+    conflictGroups: ['global', 'tabs', 'chat'],
+    searchKeywords: [
+      'shortcut',
+      'chat',
+      'reasoning',
+      'effort',
+      'thinking',
+      'increase',
+      'raise',
+      'up'
+    ],
+    defaultBindings: platformBindings(['Shift+ArrowUp']),
+    allowShiftOnlyKeybindings: true
+  },
+  {
+    id: 'chat.decreaseEffort',
+    title: 'Decrease reasoning effort',
+    group: 'Chat',
+    scope: 'chat',
+    // Why: global and tab chords run before the message box sees the key.
+    conflictGroups: ['global', 'tabs', 'chat'],
+    searchKeywords: [
+      'shortcut',
+      'chat',
+      'reasoning',
+      'effort',
+      'thinking',
+      'decrease',
+      'lower',
+      'down'
+    ],
+    defaultBindings: platformBindings(['Shift+ArrowDown']),
+    allowShiftOnlyKeybindings: true
+  },
+  {
     id: 'terminal.toggleNativeChat',
     title: 'Switch between Chat UI and terminal',
     group: 'Chat',
@@ -165,7 +205,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
       linux: [],
       win32: []
     },
-    // Why: macOS uses Shift+Space as an input-source shortcut; OrcaVIP otherwise rejects Shift-only bindings to avoid stealing typed text.
+    // Why: macOS uses Shift+Space as an input-source shortcut; Orca otherwise rejects Shift-only bindings to avoid stealing typed text.
     allowShiftOnlyKeybindings: true
   },
   {

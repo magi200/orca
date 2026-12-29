@@ -71,7 +71,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsSetUp,
     handler: async ({ botId, hookId, trigger, config, replace, byHand }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { bots, events, setup } = instanceOf(context.runtime)
@@ -79,7 +79,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
       await (byHand
         ? events.finishByHand(botId, hookId, trigger, settings, byHand)
         : events.setUp(botId, hookId, trigger, settings, replace === true))
-      context.runtime.notifyBotsChanged({ kinds: ['settings'] })
+      context.runtime.parts.bots.notifyBotsChanged({ kinds: ['settings'] })
       const name = await bots
         .withKey((api) => api.triggerType(trigger))
         .then(
@@ -97,12 +97,12 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsByHand,
     handler: async ({ botId, hookId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { events, setup } = instanceOf(context.runtime)
       const ingress = await events.byHand(botId, hookId)
-      context.runtime.notifyBotsChanged({ kinds: ['settings'] })
+      context.runtime.parts.bots.notifyBotsChanged({ kinds: ['settings'] })
       await setup.in(home).eventsByHand(botId, ingress)
       return { hookId: ingress }
     }
@@ -110,7 +110,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
 ]
 
 /**
- * OrcaVIP's own filter on the hook: only the bot's Composio user's events start it, whatever the
+ * Orca's own filter on the hook: only the bot's Composio user's events start it, whatever the
  * bot's --on said, since every bot's events in the project reach one address. The clause added,
  * or undefined when it was there.
  */

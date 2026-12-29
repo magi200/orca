@@ -7,7 +7,7 @@ import type { WslMoveQuiesceResult } from './wsl-move-quiesce'
 export function wslMovePauseFailedReasons(failedWorktreeIds: readonly string[]): string[] {
   return failedWorktreeIds.map(
     (worktreeId) =>
-      `OrcaVIP could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
+      `Orca could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
   )
 }
 
@@ -62,6 +62,9 @@ export function wslMoveQuiesceRefusal(
     code: 'wsl_move_pause_failed',
     detail: quiesced.detail ? `${quiesced.reason}: ${quiesced.detail}` : quiesced.reason,
     pauseReason: quiescePauseReason(quiesced),
+    ...(quiesced.missingWorkspaceReason
+      ? { missingWorkspaceReason: quiesced.missingWorkspaceReason }
+      : {}),
     ...(quiesced.otherDaemon ? { otherDaemon: quiesced.otherDaemon } : {}),
     ...(quiesced.terminalNames?.length ? { terminalNames: quiesced.terminalNames } : {}),
     ...(quiesced.windowTitle ? { windowTitle: quiesced.windowTitle } : {}),

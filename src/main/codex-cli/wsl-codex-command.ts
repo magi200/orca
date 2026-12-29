@@ -67,9 +67,9 @@ export function buildWslCodexLoginArgs(
     '  exit 127',
     'fi',
     `export CODEX_HOME=${quotePosixShell(linuxHomePath)}`,
-    // Avoid a second tab when OrcaVIP opens the link.
+    // Avoid a second tab when Orca opens the link.
     ...(options.orcaOpensSignInLink ? ['export BROWSER=true'] : []),
-    'exec "$resolved" login'
+    'exec "$resolved" -c cli_auth_credentials_store=file login'
   ].join('\n')
   return buildWslCodexShellArgs(distro, command)
 }

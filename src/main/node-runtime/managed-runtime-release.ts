@@ -37,8 +37,9 @@ export type ManagedRuntime = {
   pinWithFreshness?(): { value: ManagedRuntimePin | null; fresh: boolean }
   /** Runtimes that follow a published latest release look it up here; pin() answers from it. */
   refreshPin?(signal?: AbortSignal): Promise<void>
-  /** Marks any cached pin stale so the next refreshPin looks up again, keeping the last pin until it answers. */
-  invalidatePin?(): void
+  /** Marks any cached pin stale so the next refreshPin looks up again, keeping the last pin until it answers.
+   *  False, and nothing marked, when a lookup (running or failed too) began within `unlessAskedWithinMs`. */
+  invalidatePin?(unlessAskedWithinMs?: number): boolean
   /** An installed copy older than pin() is brought up to it without a click, as this build ships it. */
   updatesToPin?: true
   /** Validate startup without user credentials before publishing/reusing this pinned copy. */
@@ -56,12 +57,12 @@ export type ManagedAgentCli = {
 }
 
 const serverUseListeners = new Set<(agent: string) => void>()
-/** Told each time a chat starts on OrcaVIP's installed server, so an update that failed is retried on use. */
+/** Told each time a chat starts on Orca's installed server, so an update that failed is retried on use. */
 export function onManagedServerUse(listener: (agent: string) => void): () => void {
   serverUseListeners.add(listener)
   return () => serverUseListeners.delete(listener)
 }
-/** A launch resolved to `version` of OrcaVIP's `runtime`; only runtimes that follow their pin listen. */
+/** A launch resolved to `version` of Orca's `runtime`; only runtimes that follow their pin listen. */
 export function noteManagedServerUse(
   agent: string,
   runtime: ManagedRuntime | undefined,

@@ -1,4 +1,6 @@
 // One `agentSessionAttachment.*` call on the host that holds a chat's attachment store.
+import type { TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import type { AgentSessionAttachmentUploadTarget } from '#shared/agent-session/agent-session-attachments'
 import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
@@ -23,11 +25,16 @@ export type AgentSessionAttachmentCallOptions = {
   onDispatched?: () => void
 }
 
+type AgentSessionAttachmentUploadMethod = Extract<
+  TypedReplyMethod,
+  `agentSessionAttachment.upload${string}`
+>
+
 /** One `agentSessionAttachment.*` call on the store's host; `abort` is the cleanup call, sent even
  *  after the transfer's signal fired. */
-export type AgentSessionAttachmentCall = (
-  method: string,
-  params: unknown,
+export type AgentSessionAttachmentCall = <Method extends AgentSessionAttachmentUploadMethod>(
+  method: Method,
+  params: RpcSendParams<Method>,
   options?: AgentSessionAttachmentCallOptions
 ) => Promise<unknown>
 
@@ -38,7 +45,7 @@ export function environmentCall(context: AttachmentCallContext): AgentSessionAtt
     }
     const timeoutMs = options?.timeoutMs ?? ATTACHMENT_CALL_TIMEOUT_MS
     const signal = options?.abort ? undefined : (options?.signal ?? context.signal)
-    // The abort is cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle.
+    // The abort is cleanup nobody asked for: it must never wake a host Orca stopped idle.
     const background = options?.abort === true
     // A WSL host relayed through a paired machine goes on that machine's relay, naming the host.
     const response = await (relayedWslHostCall(context.userDataPath, {

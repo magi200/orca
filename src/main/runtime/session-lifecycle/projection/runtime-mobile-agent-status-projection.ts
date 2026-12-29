@@ -93,6 +93,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
     stateStartedAt,
     paneKey: status.paneKey,
     stateHistory: [],
+    ...(status.personSentAt !== undefined ? { personSentAt: status.personSentAt } : {}),
     ...(status.agentType ? { agentType: status.agentType } : {}),
     // The model outlives the turn, not the agent: a shell title means it quit (#26191).
     ...(terminalTitleBlocksExplicitAgentStatus(pty.lastOscTitle)
@@ -166,7 +167,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
   executionHost: 'shared' | undefined
-  /** The host's OrcaVIP id for that provider session's conversation (see `AgentStatusEntry`). */
+  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null

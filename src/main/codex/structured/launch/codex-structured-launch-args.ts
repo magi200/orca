@@ -1,4 +1,8 @@
-import { CODEX_DISABLE_PLUGINS_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+import {
+  CODEX_DISABLE_PLUGINS_ARGS,
+  CODEX_FILE_AUTH_STORE_ARGS
+} from '../../../codex-cli/codex-read-only-app-server-args'
+import { isPerAccountManagedCodexHome } from '#shared/ai-vault/resume/ai-vault-resume-preparation'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { CODEX_PERMISSION_CONFIG_ROOTS } from '../../../../shared/agent-launch/permissions/agent-permission-args'
 import { parse as parseToml } from 'smol-toml'
@@ -73,7 +77,7 @@ function isPermissionConfig(value: string): boolean {
   return CODEX_PERMISSION_CONFIG_ROOTS.some((root) => root === key)
 }
 
-/** Accept only root CLI options; OrcaVIP sets permissions on the thread RPC. */
+/** Accept only root CLI options; Orca sets permissions on the thread RPC. */
 export function codexStructuredLaunchArgs(tokens: readonly string[]): string[] {
   const args: string[] = []
   for (let index = 0; index < tokens.length; index += 1) {
@@ -120,10 +124,15 @@ export function codexAppServerArgs(
   prefixArgs: readonly string[],
   codexHome: string,
   userArgs: readonly string[],
-  readOnly: boolean
+  readOnly: boolean,
+  /** Known from the selection: an account home behind a symlink has another path. */
+  onManagedAccount: boolean
 ): string[] {
   return [
     ...prefixArgs,
+    ...(onManagedAccount || isPerAccountManagedCodexHome(codexHome)
+      ? CODEX_FILE_AUTH_STORE_ARGS
+      : []),
     ...codexOrcaHooksOffArgs(codexHome),
     ...userArgs,
     ...(readOnly ? CODEX_DISABLE_PLUGINS_ARGS : []),
@@ -134,7 +143,7 @@ export function codexAppServerArgs(
 /**
  * The MCP server names the user's own `-c`/`--config` overrides set (`mcp_servers.<name>.…`, or a
  * whole `mcp_servers={…}` table, which replaces the ones before it), applied in order as Codex
- * does. Codex loads them beside config.toml, so a server from OrcaVIP of the same name would merge
+ * does. Codex loads them beside config.toml, so a server from Orca of the same name would merge
  * into one of them.
  */
 export function codexArgsMcpServerNames(tokens: readonly string[]): string[] {

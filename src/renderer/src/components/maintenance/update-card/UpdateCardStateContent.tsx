@@ -45,6 +45,7 @@ export function UpdateCardStateContent({
   linuxPackageRecovery,
   isLocalBuild,
   hasStartedDownload,
+  localCliBusy,
   prefersReducedMotion,
   mediaFailed,
   mediaLoaded,
@@ -52,6 +53,7 @@ export function UpdateCardStateContent({
   onMediaLoad,
   onUpdate,
   onInstallRetry,
+  onReadyRestart,
   onDismiss,
   onCollapse
 }: {
@@ -64,6 +66,7 @@ export function UpdateCardStateContent({
   } | null
   isLocalBuild: boolean
   hasStartedDownload: boolean
+  localCliBusy: boolean
   prefersReducedMotion: boolean
   mediaFailed: boolean
   mediaLoaded: boolean
@@ -71,6 +74,7 @@ export function UpdateCardStateContent({
   onMediaLoad: () => void
   onUpdate: () => void
   onInstallRetry: () => void
+  onReadyRestart: () => void
   onDismiss: () => void
   onCollapse: () => void
 }): React.JSX.Element | null {
@@ -95,7 +99,7 @@ export function UpdateCardStateContent({
           unsupported
             ? t(
                 'macosUpdateRequirement.settingsStatus',
-                'OrcaVIP {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
+                'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
                 { version: unsupported.version, macos: unsupported.minimumMacosVersion }
               )
             : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
@@ -135,7 +139,7 @@ export function UpdateCardStateContent({
           <p className="text-sm text-muted-foreground">
             {t(
               'updates.installBlock.preparingSummary',
-              'Checking running OrcaVIP instances before restarting.'
+              'Checking running Orca instances before restarting.'
             )}
           </p>
         </div>
@@ -151,7 +155,10 @@ export function UpdateCardStateContent({
         />
       )
     }
-    return hasStartedDownload && !status.automaticDownload && !status.requiredByTeam ? (
+    return hasStartedDownload &&
+      !status.automaticDownload &&
+      !status.requiredByTeam &&
+      !localCliBusy ? (
       <div className="p-4">
         <p className="text-sm">{t('auto.components.UpdateCard.09a55c39b5', 'Installing...')}</p>
       </div>
@@ -161,7 +168,8 @@ export function UpdateCardStateContent({
         requiredByTeam={status.requiredByTeam}
         requiredByOrca={status.requiredByOrca}
         automaticInstallHeld={status.automaticInstallHeld}
-        onRestart={onInstallRetry}
+        localCliBusy={localCliBusy}
+        onRestart={onReadyRestart}
         onClose={onCollapse}
       />
     )

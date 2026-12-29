@@ -1,5 +1,6 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { TOOL_OUTPUT_MAX_CHARS } from '#shared/tool-output-limits'
 import { withBrowserPageTarget } from './browser-page-target'
 import { BROWSER_IDENTITY_SPECS } from './browser-identity'
 import { BROWSER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/browser/automation/browser-wait-timeout'
@@ -43,7 +44,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
       'orca browser screenshot [--format <png|jpeg>] [--if-changed] [--annotate] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'format', 'if-changed', 'annotate', 'worktree'],
     notes: [
-      "In OrcaVIP's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
+      "In Orca's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
     ]
   },
   {
@@ -115,7 +116,12 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['eval']],
     summary: 'Evaluate JavaScript in the browser page context',
     usage: 'orca browser eval --expression <js> [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'expression', 'worktree']
+    allowedFlags: [...GLOBAL_FLAGS, 'expression', 'worktree'],
+    notes: [
+      `On desktop, --json keeps result.result as text and adds result.value for serializable values up to ${TOOL_OUTPUT_MAX_CHARS} characters.`,
+      'When value is absent, parse result.result only when result.resultEncoding is "json". Older desktops and non-JSON values such as undefined have no encoding.',
+      'Headless servers return native values such as false and 42 in result.result.'
+    ]
   },
   {
     path: ['browser', 'wait'],
@@ -271,7 +277,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     allowedFlags: [...GLOBAL_FLAGS, 'url', 'worktree', 'profile', 'split', 'headless', 'focus'],
     booleanFlags: ['headless'],
     notes: [
-      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the OrcaVIP desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
+      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the Orca desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
     ]
   },
   {

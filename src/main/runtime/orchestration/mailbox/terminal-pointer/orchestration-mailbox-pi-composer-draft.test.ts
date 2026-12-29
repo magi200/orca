@@ -34,11 +34,11 @@ describe('orchestration mail to a Pi terminal with a reported draft', () => {
     await hooks.start({ env: 'production' })
     const env = hooks.buildPtyEnv()
     const postPi = async (payload: Record<string, unknown>): Promise<void> => {
-      const response = await fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook/pi`, {
+      const response = await fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/pi`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body: JSON.stringify({
           paneKey: PANE_KEY,
@@ -68,13 +68,13 @@ describe('orchestration mail to a Pi terminal with a reported draft', () => {
       const run = createBoundRun(db, 'Pi coordinator')
       insertDirectRunMessage(db, run.id, 'Worker finished')
 
-      runtime.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
-      expect(runtime.readTerminalMailHold(`run:${run.id}`)).toEqual({ kind: 'draft' })
+      runtime.parts.mail.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
+      expect(runtime.parts.mail.readTerminalMailHold(`run:${run.id}`)).toEqual({ kind: 'draft' })
 
       await postPi({ hook_event_name: 'composer_draft', composer_draft: false })
       expect(pointerCount(write)).toBe(0)
-      expect(runtime.readTerminalMailHold(`run:${run.id}`)).toBeNull()
-      runtime.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
+      expect(runtime.parts.mail.readTerminalMailHold(`run:${run.id}`)).toBeNull()
+      runtime.parts.mail.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
       await vi.waitFor(() => expect(pointerCount(write)).toBe(1))
     } finally {
       db.close()

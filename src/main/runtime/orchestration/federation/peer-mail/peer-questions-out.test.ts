@@ -9,10 +9,17 @@ describe('questions asked of an agent on a paired computer', () => {
   let notified: string[]
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these paths read only the stubbed members.
   const runtime = {
-    getLiveTerminalPaneKey: () => null,
-    getTerminalHandleForPaneKey: () => null,
-    notifyMessageArrived: (handle: string) => void notified.push(handle),
-    notifyPeerMailReturned: () => {}
+    parts: {
+      records: {
+        getLiveTerminalPaneKey: () => null,
+        getTerminalHandleForPaneKey: () => null
+      },
+      host: { getRuntimeId: () => 'runtime-1' },
+      mail: {
+        notifyMessageArrived: (handle: string) => void notified.push(handle),
+        notifyPeerMailReturned: () => {}
+      }
+    }
   } as unknown as OrcaRuntimeService
 
   beforeEach(() => {
@@ -88,7 +95,7 @@ describe('questions asked of an agent on a paired computer', () => {
       .all()
       .map((row) => row.message_id)
 
-  it("settles the oldest open question of its thread for an older OrcaVIP's reply, once per reply", () => {
+  it("settles the oldest open question of its thread for an older Orca's reply, once per reply", () => {
     asked('msg_q1', 'fp-1', 'thread_1')
     asked('msg_q2', 'fp-1', 'thread_1')
     asked('msg_q3', 'fp-1', 'thread_1')

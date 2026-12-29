@@ -1,5 +1,5 @@
 // Whose items a caller sees by default: the one place that decides it. Each item acts for the owner
-// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by OrcaVIP
+// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by Orca
 // account. The owner, on his own devices and in his own chats, sees everyone's; a chat for teammates
 // sees the items acting for someone in it; any other chat the owner's. It only picks the default
 // view: teammates are trusted, so any caller still reads and changes any item it names, and lists
@@ -31,7 +31,7 @@ export function botItemPeopleOfAudience(audience: BotTurnAudience): readonly str
   return audience.kind === 'teammates' ? audience.people.map((person) => person.accountId) : null
 }
 
-/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one OrcaVIP never recorded, reaches the owner's). */
+/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one Orca never recorded, reaches the owner's). */
 export function botItemAccessOfAudience(audience: BotTurnAudience): BotItemAccess {
   return audience.kind === 'owner'
     ? BOT_ITEMS_EVERYONE
@@ -95,7 +95,7 @@ export function botItemAccessOfCaller(
   if (identity.sessionId && readBotConversationActsFor(sources, rootOf(identity.sessionId))) {
     return botItemAccessOfChat(sources, identity.sessionId)
   }
-  const dispatch = sources
+  const dispatch = sources.parts.orchestration
     .getOrchestrationDb()
     .dispatchLookup.getActiveDispatchForIdentity(identity.handle, identity.paneKey ?? undefined)
   if (!dispatch?.acts_for) {

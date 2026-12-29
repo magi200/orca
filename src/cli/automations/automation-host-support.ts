@@ -6,15 +6,14 @@ import {
   EXTRA_AGENT_ARGS_HOST_UPDATE_REQUIRED,
   hasExtraAgentArgs
 } from '../../shared/agent-launch/startup/automation-extra-agent-args'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 const SETUP_CHOICE_HOST_UPDATE_REQUIRED =
-  "This host's OrcaVIP is too old for --setup on automations. Update OrcaVIP on that host, or run the command without --setup."
+  "This host's Orca is too old for --setup on automations. Update Orca on that host, or run the command without --setup."
 
 export async function readAutomationHostCapabilities(client: RuntimeClient) {
-  return (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+  return (await client.call('status.get')).result.capabilities ?? []
 }
 
 // Older runtimes silently strip these fields and would run without the requested arguments or setup choice.

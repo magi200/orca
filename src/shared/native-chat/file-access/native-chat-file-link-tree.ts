@@ -7,10 +7,15 @@ import {
 } from '../../terminal/links/terminal-links'
 import { ROOTED_PATH_START_PATTERN } from '../../terminal/links/terminal-file-link-detection-ranges'
 import { preferLongestNonOverlappingMatches } from '../../text/longest-non-overlapping-matches'
+import {
+  endsInsideRawAnchor,
+  INLINE_CONTAINERS,
+  INLINE_PHRASING_WRAPPERS
+} from '../../github/markdown/github-reference-links'
 import { stripNativeChatRootName } from './native-chat-root-name'
 
 /**
- * A chat link's mdast `data` says where it came from: OrcaVIP found the path in plain text, or the
+ * A chat link's mdast `data` says where it came from: Orca found the path in plain text, or the
  * author wrote the link and `nativeChatAuthoredUrl` is the destination they wrote before it was
  * re-encoded. `data` stays `unknown` here so any mdast tree (desktop or mobile) can be passed in.
  */
@@ -18,13 +23,13 @@ function linkData(node: { data?: unknown }): object | null {
   return typeof node.data === 'object' && node.data !== null ? node.data : null
 }
 
-/** Whether OrcaVIP, not the author, made this link from a plain-text path. */
+/** Whether Orca, not the author, made this link from a plain-text path. */
 export function isDetectedNativeChatPathLink(node: { data?: unknown }): boolean {
   const data = linkData(node)
   return data !== null && 'nativeChatDetectedPath' in data && data.nativeChatDetectedPath === true
 }
 
-/** The destination the author wrote, when OrcaVIP has since re-encoded the link. */
+/** The destination the author wrote, when Orca has since re-encoded the link. */
 export function authoredNativeChatLinkUrl(node: { data?: unknown }): string | undefined {
   const data = linkData(node)
   return data && 'nativeChatAuthoredUrl' in data && typeof data.nativeChatAuthoredUrl === 'string'
@@ -300,7 +305,15 @@ function inlineCodeFileLink(
   return link ? createFileLinkNode(link, node) : null
 }
 
-function transformFileLinks(node: MarkdownNode, find: FindFileLink, windowsHost: boolean): void {
+type GroupProse = (children: MarkdownNode[]) => MarkdownNode
+
+function transformFileLinks(
+  node: MarkdownNode,
+  find: FindFileLink,
+  windowsHost: boolean,
+  groupProse?: GroupProse,
+  insideAnchor = false
+): boolean {
   if (node.type === 'link') {
     const route = routeNativeChatHref(node.url)
     if (route.kind === 'file' && route.pathKind !== 'literal') {
@@ -312,26 +325,46 @@ function transformFileLinks(node: MarkdownNode, find: FindFileLink, windowsHost:
       // Resolve URL syntax once before wrapping literal location text.
       node.url = createNativeChatFileHref(formatFileLinkLocation(route))
     }
-    return
+    return false
+  }
+  if (node.type === 'linkReference' || node.type === 'footnoteReference') {
+    return false
   }
   if (!node.children || node.type === 'image') {
-    return
+    return insideAnchor
   }
 
   const children: MarkdownNode[] = []
-  for (const child of node.children) {
-    if (child.type === 'text' && child.value !== undefined) {
+  let runStart = 0
+  let split = false
+  for (let index = 0; index < node.children.length; index++) {
+    const child = node.children[index]
+    if (!insideAnchor && child.type === 'text' && child.value !== undefined) {
+      const start = children.length
       appendTextNode(child.value, find, windowsHost, children)
+      // Literal tags are separate text siblings, but the host joins them into the same Find run.
+      split ||= children.length > start + 1 || children[start]?.type === 'link'
+      if (groupProse && split && node.children[index + 1]?.type !== 'text') {
+        if (children.length > runStart + 1) {
+          children.push(groupProse(children.splice(runStart)))
+        }
+        split = false
+      }
       continue
     }
-    if (child.type === 'inlineCode') {
+    if (!insideAnchor && child.type === 'inlineCode') {
       children.push(inlineCodeFileLink(child, find, windowsHost) ?? child)
-      continue
+    } else {
+      insideAnchor =
+        child.type === 'html' && child.value && INLINE_CONTAINERS.has(node.type)
+          ? endsInsideRawAnchor(child.value, insideAnchor)
+          : transformFileLinks(child, find, windowsHost, groupProse, insideAnchor)
+      children.push(child)
     }
-    transformFileLinks(child, find, windowsHost)
-    children.push(child)
+    runStart = children.length
   }
   node.children = children
+  return insideAnchor && INLINE_PHRASING_WRAPPERS.has(node.type)
 }
 
 /** Explicit markdown links stay links; detected paths in an mdast tree link only once `exists` confirms them, in place. */
@@ -339,7 +372,8 @@ export function linkNativeChatFilePaths(
   tree: MarkdownNode,
   exists: FileLinkExists,
   windowsHost = false,
-  rootName?: string
+  rootName?: string,
+  groupProse?: GroupProse
 ): void {
   const find: FindFileLink = (link) => {
     if (exists(link)) {
@@ -349,5 +383,5 @@ export function linkNativeChatFilePaths(
     const stripped = pathText === null ? null : { ...link, pathText }
     return stripped && exists(stripped) ? stripped : null
   }
-  transformFileLinks(tree, find, windowsHost)
+  transformFileLinks(tree, find, windowsHost, groupProse)
 }

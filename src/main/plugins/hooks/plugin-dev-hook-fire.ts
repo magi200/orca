@@ -1,8 +1,8 @@
+import type { PluginDevHookResult } from '#shared/plugins/events/plugin-dev-replies'
 import { PluginCliError } from '../../../shared/plugins/approval/plugin-cli-approval'
 import {
   isPluginHookName,
-  PLUGIN_HOOK_NAMES,
-  type PluginHookName
+  PLUGIN_HOOK_NAMES
 } from '../../../shared/plugins/contributions/plugin-hook-contribution'
 import { PLUGIN_HOOK_SPECS } from '../../../shared/plugins/events/plugin-hook-payloads'
 import { PLUGIN_WORKER_READY_TIMEOUT_MS } from '../../../shared/plugins/workers/plugin-host-protocol'
@@ -21,12 +21,6 @@ export type PluginDevHookService = PluginDevFolderLookup & {
   eventDelivery: PluginEventDeliveryContext
 }
 
-export type PluginDevHookResult = {
-  pluginKey: string
-  event: PluginHookName
-  decision: { kind: 'continue'; event: unknown } | { kind: 'deny'; reason: string }
-}
-
 function refuse(message: string, nextSteps: string[]): PluginCliError {
   return new PluginCliError('invalid_argument', message, { nextSteps })
 }
@@ -41,7 +35,7 @@ export async function firePluginDevHook(input: {
   const { service, event } = input
   assertPluginSystemEnabled(service)
   if (!isPluginHookName(event)) {
-    throw refuse(`${event} is not an OrcaVIP plugin hook.`, [
+    throw refuse(`${event} is not an Orca plugin hook.`, [
       `Pass one of: ${PLUGIN_HOOK_NAMES.join(', ')}.`
     ])
   }

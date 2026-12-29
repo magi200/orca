@@ -36,8 +36,7 @@ import {
 import { registerWslMoveLocalAutomationsStore } from './wsl-move-local-automations-rewrite'
 import { registerWslMoveMainRewriteStores } from './wsl-move-main-rewrite-stores'
 
-vi.mock('electron', async (original) => ({
-  ...(await original<object>()),
+vi.mock('electron', async () => ({
   ipcMain: new (await import('node:events')).EventEmitter()
 }))
 
@@ -191,7 +190,7 @@ it.each([
 })
 
 it.each([
-  ['seeds the tabs again when OrcaVIP exits at', true],
+  ['seeds the tabs again when Orca exits at', true],
   ['keeps a tab closed that the user closes after', false]
 ])('%s a failed flush', async (_what, exits) => {
   const worktreeId = 'repo-1::/home/dev/repo-1'

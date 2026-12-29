@@ -1,3 +1,4 @@
+import type { HostSettingsReply } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { useMemo, useState } from 'react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import {
@@ -24,8 +25,7 @@ import {
   getHostSettingUnsupportedNote,
   getHostSettingUpdateFailedMessage,
   useServerSettingValue,
-  useSettingsHostLabel,
-  type HostSettingsReply
+  useSettingsHostLabel
 } from '../../host-scope/use-host-setting'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { searchKeywords } from '../../search/settings-search-keywords'
@@ -150,7 +150,7 @@ export function ServerTerminalThemeSection({
   const pickerDescription = isLightTarget
     ? t(
         'auto.components.settings.TerminalThemeSections.d56af60e6f',
-        'Choose the theme used when OrcaVIP is in light mode.'
+        'Choose the theme used when Orca is in light mode.'
       )
     : t(
         'auto.components.settings.TerminalThemeSections.7add204bd5',

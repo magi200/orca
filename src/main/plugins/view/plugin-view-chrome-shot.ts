@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
+import type { PluginChromeShotResult } from '#shared/plugins/view/plugin-view-replies'
 import type { WebContents } from 'electron'
 import type {
   PluginChromeRegion,
@@ -11,24 +13,10 @@ import { pluginShotThemeDecision } from './plugin-shot-policy'
 import { resolvePluginViewLive } from './plugin-view-target'
 import type { PluginViewDesktopDeps } from './plugin-view-desktop'
 
-export type PluginChromeShotResult = {
-  pluginKey: string
-  region: PluginChromeRegion
-  /** Base64 PNG, one pixel per window point. */
-  png: string
-  width: number
-  height: number
-  colorScheme: PluginViewColorScheme
-  themeApplied: boolean
-  themeReason?: string
-  /** What the plugin logged as errors during the capture. */
-  errors: string[]
-}
-
 const CHROME_TIMEOUT_MS = 10_000
 const MAX_ERRORS = 20
 
-/** `shot --status-bar` / `--window`: captures OrcaVIP's own chrome, hidden window included, where
+/** `shot --status-bar` / `--window`: captures Orca's own chrome, hidden window included, where
  *  plugins draw outside their panels (status bar items, for one). */
 export async function shootPluginChrome(
   deps: PluginViewDesktopDeps,
@@ -64,7 +52,7 @@ export async function shootPluginChrome(
         })
       }
       if (!reply.panel) {
-        throw new Error(`OrcaVIP did not report where its ${region} is drawn.`)
+        throw new Error(`Orca did not report where its ${region} is drawn.`)
       }
       const image = await capturePluginPanelPng(contents, reply.panel.rect)
       const logged = deps
@@ -79,7 +67,9 @@ export async function shootPluginChrome(
         height: image.height,
         colorScheme: reply.panel.colorScheme,
         themeApplied: reply.panel.themeApplied,
-        ...(themeReason ? { themeReason } : {}),
+        ...(themeReason
+          ? ({ themeReason } satisfies AddedReplyField<PluginChromeShotResult, 'themeReason'>)
+          : {}),
         errors: logged.slice(0, MAX_ERRORS)
       }
     } finally {

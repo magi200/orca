@@ -1,6 +1,7 @@
 // Pure setup state machine and display helpers for the Feishu/Lark connector dialog.
 import {
   LARK_CONNECT_ERRORS,
+  LARK_FIND_COLLEAGUES_SCOPES,
   LARK_SETUP_TENANT_SCOPES,
   larkEndpoints,
   type ConnectorLarkAppStatus,
@@ -192,6 +193,10 @@ export const larkAppSettingsUrl = (region: LarkRegion, appId: string): string =>
 export const larkAppPermissionsUrl = (region: LarkRegion, appId: string): string =>
   `${larkEndpoints(region).openApiBaseUrl}/app/${encodeURIComponent(appId)}/auth`
 
+/** The same page with what searching for colleagues needs already filled in. */
+export const larkFindColleaguesUrl = (region: LarkRegion, appId: string): string =>
+  `${larkAppPermissionsUrl(region, appId)}?q=${LARK_FIND_COLLEAGUES_SCOPES.join(',')}&op_from=openapi&token_type=tenant`
+
 export const larkAdminApprovalUrl = (region: LarkRegion, appId: string): string =>
   `${region === 'feishu' ? 'https://feishu.cn' : 'https://www.larksuite.com'}/admin/app/${encodeURIComponent(appId)}`
 
@@ -203,7 +208,7 @@ export const larkManualPermissionsJson = (): string =>
 
 export const formatLarkPairingCommand = (code: string): string => `pair ${code}`
 
-/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the OrcaVIP agent name. */
+/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the Orca agent name. */
 export function larkAppDisplayName(
   appBotName: string | undefined,
   fallbackBotName: string,

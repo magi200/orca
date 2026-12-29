@@ -45,7 +45,9 @@ export type BotWhoCanAskService = {
   /** Optional live role metadata (color and deleted status) for saved role entries. */
   roleMeta?: (memberId: string) => { color?: number; deleted?: boolean } | null
   /** What an empty search says, naming the query and where it looked. */
-  noMatch: (query: string) => { title: string; detail: string }
+  noMatch: (query: string, findsColleagues?: boolean) => { title: string; detail: string }
+  /** Where the owner lets a Feishu/Lark app look up the whole company, linked while it may not. */
+  findColleaguesUrl?: string
   /** Shown instead of people while the search box is empty, for a service that can't list them. */
   idleHint?: { title: string; detail: string }
   /** The owner's own account here, listed as the owner rather than offered; null when unknown. */
@@ -231,11 +233,11 @@ export function BotWhoCanAskList({
       {requests.length > 0 ? (
         <AccessRequestRows requests={requests} onReview={review} onDecline={decline} />
       ) : null}
-      {/* Requests come through OrcaVIP Cloud: signed out, nobody's shows, so say why. */}
+      {/* Requests come through Orca Cloud: signed out, nobody's shows, so say why. */}
       {requestsWaitOnSignIn ? (
         <OrcaCloudSignInLine
           className="mb-3"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need OrcaVIP sign-in.')}
+          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
           onSignedIn={refreshAccessRequests}
         />
       ) : null}

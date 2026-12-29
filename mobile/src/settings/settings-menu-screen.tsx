@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useRouter } from 'expo-router'
+import { useRouteHandoff } from '../navigation/route-handoff'
 import { DefaultAgentViewCard } from './default-agent-view-card'
 import { MobileSettingsSection, type MobileSettingsMenuItem } from './mobile-settings-menu'
 import { mobileSettingsMenuGroups } from './mobile-settings-menu-items'
@@ -21,13 +21,13 @@ export default function SettingsMenuScreen({
   openExternal: (url: string) => Promise<unknown>
   /** About's row value: the installed version, or that an update is out. */
   aboutValue?: string
-  /** Alone above the other groups, where the phone has an OrcaVIP account to show. */
+  /** Alone above the other groups, where the phone has an Orca account to show. */
   accountItem?: MobileSettingsMenuItem
   /** Notices that need the user, between the surfaces and help. */
   children?: ReactNode
 }) {
   const t = useMobileTranslation()
-  const router = useRouter()
+  const router = useRouteHandoff()
   const preference = useMobileAppearancePreference()
   const [hosts, looks, surfaces, help] = mobileSettingsMenuGroups({
     push,

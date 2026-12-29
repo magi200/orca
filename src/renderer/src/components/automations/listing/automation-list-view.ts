@@ -28,6 +28,7 @@ export type AutomationListViewItem =
       kind: 'local'
       id: string
       name: string
+      /** On, with no paused bot stopping it. */
       enabled: boolean
       lastRunAt: number | null
       lastRun: AutomationLastRunSnapshot
@@ -146,7 +147,7 @@ export function buildAutomationListViewItems(
       kind: 'local',
       id: row.key,
       name: row.automation.name,
-      enabled: row.automation.enabled,
+      enabled: row.automation.enabled && !row.pausedBot,
       lastRunAt: lastRun.at,
       lastRun,
       agentId: row.automation.agentId,
@@ -211,7 +212,7 @@ export function filterAutomationListRows(
   return rows.filter(
     (row) =>
       matchesHostFilter(row.catalogRef ? hostStableKey(row.catalogRef) : null, hostKeys) &&
-      matchesStatusFilter(row.automation.enabled, filter.status) &&
+      matchesStatusFilter(row.automation.enabled && !row.pausedBot, filter.status) &&
       matchesLastRunFilter(getAutomationRowLastRunSnapshot(row, t), filter.lastRun) &&
       (filter.agentIds.length === 0 ||
         (!runsOnChatAgent(row.automation) && filter.agentIds.includes(row.automation.agentId))) &&
@@ -222,7 +223,7 @@ export function filterAutomationListRows(
   )
 }
 
-/** External jobs have no OrcaVIP agent or bot, so an agent or bot filter excludes them. */
+/** External jobs have no Orca agent or bot, so an agent or bot filter excludes them. */
 export function filterExternalAutomationListEntries(
   entries: readonly ExternalAutomationListEntry[],
   filter: AutomationListFilter,

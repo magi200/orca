@@ -28,7 +28,7 @@ export const PREFLIGHT_ADAPTER: HostIntegrationAdapter<
   notConnected: null,
   readStatus: async (target, signal, fresh = false) =>
     target.kind === 'environment'
-      ? callRuntimeRpc<PreflightStatus>(
+      ? callRuntimeRpc(
           target,
           'preflight.check',
           { force: fresh },
@@ -79,7 +79,7 @@ export const BITBUCKET_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.bitbucket.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Bitbucket credentials from here.',
+      'Update Orca on {{host}} to change its Bitbucket credentials from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>

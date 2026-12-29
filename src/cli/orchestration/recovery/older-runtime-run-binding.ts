@@ -1,6 +1,5 @@
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { RuntimeClient } from '../../runtime/client'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   ORCHESTRATION_RETAINED_RUN_BINDINGS_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_START_IMPLICIT_RUN_RUNTIME_CAPABILITY
@@ -10,7 +9,7 @@ import { resolveOrchestrationCliExecutable } from './orchestration-recovery-comm
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 async function runtimeLacks(client: RuntimeClient, capability: string): Promise<boolean> {
-  const status = await client.call<RuntimeStatus>('status.get')
+  const status = await client.call('status.get')
   return !status.result.capabilities?.includes(capability)
 }
 
@@ -29,7 +28,7 @@ export async function explainOlderRuntimeRunRequired(
   return older
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This OrcaVIP server is an older version and needs a Run first. Run \`${renderCommand([resolveOrchestrationCliExecutable()])} orchestration run-create --objective "<goal>" --json\`, then run this worker-start again.`
+        `This Orca server is an older version and needs a Run first. Run \`${renderCommand([resolveOrchestrationCliExecutable()])} orchestration run-create --objective "<goal>" --json\`, then run this worker-start again.`
       )
     : error
 }
@@ -60,5 +59,5 @@ export function olderRuntimeUnboundRunNext(runId: string): string {
     runId,
     '--json'
   ])
-  return `This OrcaVIP server is an older version and keeps one Run per coordinator; ${runId} is no longer bound to you. Switch back with \`${command}\`.`
+  return `This Orca server is an older version and keeps one Run per coordinator; ${runId} is no longer bound to you. Switch back with \`${command}\`.`
 }

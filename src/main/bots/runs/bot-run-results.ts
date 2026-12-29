@@ -66,19 +66,19 @@ export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
       from: AgentMessageSource,
       messageId: string
     ): Promise<unknown>
-    /** Null when OrcaVIP Cloud is not connected. */
+    /** Null when Orca Cloud is not connected. */
     postAsBot(
       bot: Bot,
       body: ConnectorBotPostBody
     ): Promise<ConnectorResult<ConnectorBotPostAnswer>> | null
-    /** This host is signed out of OrcaVIP, so nothing posts through OrcaVIP Cloud. */
+    /** This host is signed out of Orca, so nothing posts through Orca Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
     signInServer?(): OrcaSignInServer
-    /** An OrcaVIP note in the run's own conversation, where its result shows. */
+    /** An Orca note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
-     *  chat; null when OrcaVIP Cloud is not connected. */
+     *  chat; null when Orca Cloud is not connected. */
     replyInThread(
       conversation: ConversationKey,
       replyId: string,
@@ -296,9 +296,11 @@ export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults
             chatTookRunResult(chats.sendToChat(bot.id, home, text, from, { messageId }), messageId),
           noteToChat: resultNote.runtimeNoteToChat(runtime, chats),
           homeOf: (bot, target) => automationHome(runtime, bot, target),
-          postAsBot: (bot, body) => runtime.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
-          cloudSignedOut: () => orcaCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-          signInServer: () => orcaSignInServer(runtime),
+          postAsBot: (bot, body) =>
+            runtime.parts.bots.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
+          cloudSignedOut: () =>
+            orcaCloudNeedsSignIn(runtime.parts.bots.getConnectorCloud()?.status()),
+          signInServer: () => orcaSignInServer(runtime.parts.host),
           noteToRun: async (sessionId, noteId, text) =>
             writeStructuredAgentSessionOrcaNote(
               await requireStructuredHost(runtime),

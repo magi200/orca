@@ -1,3 +1,4 @@
+import type { OrchestrationSendResult } from '#shared/orchestration/mailbox/orchestration-send-result'
 import type { z } from 'zod'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
 import {
@@ -51,7 +52,7 @@ export async function sendClientAsk(args: {
   attestedCaller: OrchestrationCompatibilityCallerAuthority | undefined
   orchestrationMutation: { callerFingerprint: string; requestId: string } | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
-}): Promise<unknown> {
+}): Promise<OrchestrationSendResult> {
   const { params, runtime } = args
   const to = params.to
   if (params.on !== undefined) {
@@ -79,7 +80,7 @@ export async function sendClientAsk(args: {
   if (params.payload !== undefined || params.chat !== undefined || params.item !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on-client carries a subject and body; --chat, --item and payload fields name work on this OrcaVIP only. Nothing was sent.',
+      '--on-client carries a subject and body; --chat, --item and payload fields name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -118,7 +119,7 @@ export async function sendClientAsk(args: {
     { installationId: client.installationId, computer: client.name },
     client.bots
   )
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const environmentId = clientEnvironmentId(client.deviceId, client.installationId)
   const conversation = db.peerMail.openHomePeerMailConversation({
     environmentId,
@@ -172,7 +173,7 @@ export async function sendClientAsk(args: {
         {
           code: 'files_not_sent',
           recipient: to,
-          message: `${client.name} can't receive files from this OrcaVIP, so the message went without them.`
+          message: `${client.name} can't receive files from this Orca, so the message went without them.`
         }
       ]
     : []

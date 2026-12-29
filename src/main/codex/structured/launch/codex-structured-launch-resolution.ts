@@ -92,7 +92,7 @@ export type CodexStructuredInvocationDeps = Pick<
   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
   /** Refresh after a missing binary; absence disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Resolve relative PATH entries from the spawn directory; defaults to OrcaVIP's cwd. */
+  /** Resolve relative PATH entries from the spawn directory; defaults to Orca's cwd. */
   resolveWorkingDirectory?: () => Promise<string> | string
 }
 
@@ -229,7 +229,7 @@ export function codexStructuredLaunchPart(
     }
     const linkedSkills = await basis.linkedSkills()
     const developerInstructions = await basis.instructions(linkedSkillsSection(linkedSkills, []))
-    // Codex merges a same-named server from OrcaVIP into one of its own, so that one runs alone.
+    // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).
     // A passive reattach asks too: without a front, a kept agent's tools read as ending with this app.
@@ -281,7 +281,13 @@ export function codexStructuredLaunchPart(
         ...(configuredProgram ? { customCommand: true } : {}),
         // A token this app's tool relay issued for this run ends with it, so the agent does too.
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
-        args: launchArgs.codexAppServerArgs(prefixArgs, codexHome, args, Boolean(basis.readOnly)),
+        args: launchArgs.codexAppServerArgs(
+          prefixArgs,
+          codexHome,
+          args,
+          Boolean(basis.readOnly),
+          launchAccount.route === 'managed'
+        ),
         codexHome: accountHome.path,
         launchAccount,
         ...(checkNamed ? { checkNamed } : {}),

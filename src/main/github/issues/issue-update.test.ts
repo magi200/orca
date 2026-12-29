@@ -146,10 +146,10 @@ describe('saving a description others edited meanwhile', () => {
     },
     {
       name: 'keeps every step when they swap two and we reword one',
-      base: '1. Open OrcaVIP\n2. Click Save\n3. See error',
-      theirs: '1. Click Save\n2. Open OrcaVIP\n3. See error',
-      mine: '1. Open OrcaVIP\n2. Click Save twice\n3. See error',
-      saved: '1. Open OrcaVIP\n2. Click Save twice\n3. See error'
+      base: '1. Open Orca\n2. Click Save\n3. See error',
+      theirs: '1. Click Save\n2. Open Orca\n3. See error',
+      mine: '1. Open Orca\n2. Click Save twice\n3. See error',
+      saved: '1. Open Orca\n2. Click Save twice\n3. See error'
     },
     {
       name: 'keeps our note when they add the same note under an item above it',

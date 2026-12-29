@@ -41,7 +41,7 @@ export function MobilePairingWebAppLink({
       <p className="text-center text-xs text-muted-foreground">
         {t(
           'components.settings.mobile.webApp.description',
-          'Or use OrcaVIP without the app: open this web link in Safari or another browser that can reach this computer.'
+          'Or use Orca without the app: open this web link in Safari or another browser that can reach this computer.'
         )}
       </p>
       <div className="flex flex-wrap justify-center gap-2">

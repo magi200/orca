@@ -23,6 +23,7 @@ import {
   type OrcadDeployResult
 } from '../install/orcad-remote-deploy'
 import { installOrcadBundle } from '../install/orcad-remote-install'
+import type { InstallOrcadBundleOptions } from '../install/orcad-remote-stage-reuse'
 import { preflightInstalledOrcad } from '../install/orcad-remote-preflight'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
@@ -37,7 +38,8 @@ type OrcadSlotInstallInput = Pick<
   DeployInput,
   'conn' | 'host' | 'remoteHome' | 'target' | 'localOrcadDir'
 > &
-  Partial<DeployInput>
+  Partial<DeployInput> &
+  Pick<InstallOrcadBundleOptions, 'replaceInstalled'>
 
 /** The result, with the bundle the host was left on or offered last. */
 type RuntimeDeploy = { result: OrcadDeployResult; localOrcadDir: string }
@@ -95,7 +97,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   }
   // An unanswered check says nothing about the build; the next connect asks again.
   if (!result.startCheckFailed || result.code === 'orcad_candidate_preflight_unanswered') {
-    // The same OrcaVIP version already serves on Node, so there is no update to hold back.
+    // The same Orca version already serves on Node, so there is no update to hold back.
     return active === nodeVersion ? node() : deployed
   }
   console.warn(
@@ -155,7 +157,7 @@ export async function installedFormOfOrcad(
   record: OrcadActivationRecord,
   bundled: string | null
 ): Promise<string | null> {
-  // Partners share an OrcaVIP version, so a host on another one needs no further read.
+  // Partners share an Orca version, so a host on another one needs no further read.
   if (
     !bundled ||
     !record.active ||

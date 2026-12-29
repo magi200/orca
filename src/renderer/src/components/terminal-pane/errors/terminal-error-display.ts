@@ -37,6 +37,10 @@ const STALE_DAEMON_CWD_MARKERS = [
   'node-pty: daemon_cwd failed: ENOENT'
 ]
 
+// Thrown by daemon-stale-replacement.ts and daemon-preflight-guard.ts; arrives IPC-wrapped.
+const UNANSWERING_DAEMON_MARKER =
+  'Daemon replacement aborted: the existing daemon could not be confirmed stopped'
+
 // Thrown by ipc/pty.ts when a persisted pane owner can't be proven alive or dead (STA-3536).
 const PANE_OWNER_UNVERIFIED_MARKER = 'terminal_pane_owner_unverified'
 
@@ -118,6 +122,11 @@ export function shouldOfferDaemonRestart(error: string): boolean {
   )
 }
 
+/** The local daemon does not answer and may still run work, so only a confirmed restart replaces it. */
+export function isUnansweringDaemonError(error: string): boolean {
+  return error.includes(UNANSWERING_DAEMON_MARKER)
+}
+
 export function isExplainedTerminalError(error: string): boolean {
   return error
     .split('\n')
@@ -143,7 +152,7 @@ export function isPaneOwnerUnverifiedError(error: string): boolean {
   return lines.length > 0 && lines.every((line) => line.includes(PANE_OWNER_UNVERIFIED_MARKER))
 }
 
-/** Held while a daemon this host never asked may still run the pane; quitting OrcaVIP releases it. */
+/** Held while a daemon this host never asked may still run the pane; quitting Orca releases it. */
 export function isPaneOwnerUnaskedDaemonError(error: string): boolean {
   return error.includes(PANE_OWNER_UNASKED_DAEMON_ERROR)
 }
@@ -163,7 +172,7 @@ export function isPaneOwnerRecoveryError(error: string): boolean {
 function humanizeUnreattachableSession(error: string, t: Translate = translate): string {
   const explanation = t(
     'auto.components.terminal.pane.TerminalErrorToast.sessionUnavailable',
-    "OrcaVIP couldn't reattach to this pane's terminal session on the host. Open a new terminal to continue."
+    "Orca couldn't reattach to this pane's terminal session on the host. Open a new terminal to continue."
   )
   // Why a replacer: a translation containing `$&` or `$1` would otherwise be read as a substitution.
   return UNREATTACHABLE_SESSIONS.reduce(
@@ -202,17 +211,17 @@ export function humanizeTerminalError(
     const explanation = isPaneOwnerUnverifiedError(humanized)
       ? t(
           'auto.components.terminal.pane.TerminalErrorToast.42b283ecfc',
-          "OrcaVIP couldn't safely reconnect this terminal because the host couldn't verify its saved session. OrcaVIP left the saved session unchanged. Click Retry to try reconnecting now. If it still cannot reconnect, open a new terminal."
+          "Orca couldn't safely reconnect this terminal because the host couldn't verify its saved session. Orca left the saved session unchanged. Click Retry to try reconnecting now. If it still cannot reconnect, open a new terminal."
         )
       : t(
           'auto.components.terminal.pane.TerminalErrorToast.ownerUnknown',
-          "OrcaVIP couldn't verify this terminal's owner."
+          "Orca couldn't verify this terminal's owner."
         )
     humanized = humanized
       .replaceAll(PANE_OWNER_UNASKED_DAEMON_ERROR, () =>
         t(
           'auto.components.terminal.pane.TerminalErrorToast.ownerUnaskedDaemon',
-          "An older terminal service may still be running this terminal, so OrcaVIP didn't start a second copy. Quit and reopen OrcaVIP to try reconnecting it."
+          "An older terminal service may still be running this terminal, so Orca didn't start a second copy. Quit and reopen Orca to try reconnecting it."
         )
       )
       .replaceAll(PANE_OWNER_UNVERIFIED_MARKER, () => explanation)
@@ -220,7 +229,7 @@ export function humanizeTerminalError(
   humanized = humanized.replaceAll(PANE_OWNER_CHANGED_MARKER, () =>
     t(
       'auto.components.terminal.pane.TerminalErrorToast.ownerUnknown',
-      "OrcaVIP couldn't verify this terminal's owner."
+      "Orca couldn't verify this terminal's owner."
     )
   )
   humanized = humanized.replace(SOURCE_RESTORE_REQUIRED.replaceAll, () =>
@@ -232,7 +241,7 @@ export function humanizeTerminalError(
   humanized = humanized.replace(OWNER_HOST_MISMATCH.replaceAll, () =>
     t(
       'auto.components.terminal.pane.TerminalErrorToast.ownerHostMismatch',
-      "This terminal's saved session belongs to another host connection, so OrcaVIP can't reattach it here. Open a new terminal to continue."
+      "This terminal's saved session belongs to another host connection, so Orca can't reattach it here. Open a new terminal to continue."
     )
   )
   if (humanized.includes(REMOTE_TERMINAL_CLOSED_MARKER)) {

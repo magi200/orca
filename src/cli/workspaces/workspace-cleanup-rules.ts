@@ -1,3 +1,7 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { ParamsThen } from '#shared/rpc-contract/rpc-typed-call'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   readHostWorkspaceCleanupRules,
@@ -19,9 +23,9 @@ import { RuntimeClientError, type RuntimeCallOptions } from '../runtime/connecti
 const READ_TIMEOUT_MS = 15_000
 const APPLY_RPC_TIMEOUT_MS = WORKSPACE_CLEANUP_APPLY_TIMEOUT_MS + 5_000
 const UNSUPPORTED_MSG =
-  'This OrcaVIP host does not support automatic workspace cleanup rules. Update OrcaVIP on that host.'
+  'This Orca host does not support automatic workspace cleanup rules. Update Orca on that host.'
 const UNSUPPORTED_WRITE_MSG =
-  'This OrcaVIP host does not support updating automatic workspace cleanup rules from the CLI yet. Update OrcaVIP on that host.'
+  'This Orca host does not support updating automatic workspace cleanup rules from the CLI yet. Update Orca on that host.'
 const INDETERMINATE_CODE_RE =
   /^(runtime_(timeout|unavailable|disconnected|connection_failed)|remote_runtime_unavailable|invalid_runtime_response)$/
 const RULE_ENTRIES = [
@@ -33,12 +37,10 @@ const RULE_ENTRIES = [
   ['orchestration-workers', 'orchestrationWorkers']
 ] as const
 
-type SettingsReply = { settings?: { workspaceCleanupPolicy?: unknown } }
-
 function formatRules(rules: WorkspaceCleanupRules, supportsBot: boolean): string {
   const rows = RULE_ENTRIES.map(([name, key]) => {
     if (key === 'botWorkspaces' && !supportsBot) {
-      return `${name}: unsupported (update OrcaVIP on this host)`
+      return `${name}: unsupported (update Orca on this host)`
     }
     const r = rules[key]
     const age = 'afterDays' in r ? `; after ${r.afterDays} day(s)` : ''
@@ -61,18 +63,23 @@ function readRulesHint(flags: Map<string, string | boolean>): string {
   return flags.has('pairing-code') ? `\`${cmd}\` on the same paired host` : `\`${cmd}\``
 }
 
-async function callRuleRpc<TResult>(
+async function callRuleRpc<Method extends 'settings.get' | 'workspaceCleanup.applyRules'>(
+  client: HandlerContext['client'],
+  method: Method,
+  ...rest: ParamsThen<RpcSendParams<Method>, [options?: RuntimeCallOptions]>
+): Promise<RuntimeRpcSuccess<RpcResultByMethod[Method]>>
+async function callRuleRpc(
   client: HandlerContext['client'],
   method: 'settings.get' | 'workspaceCleanup.applyRules',
   params?: unknown,
   options?: RuntimeCallOptions
-): Promise<RuntimeRpcSuccess<TResult>> {
+): Promise<RuntimeRpcSuccess<unknown>> {
   const timeoutMs =
     method === 'workspaceCleanup.applyRules' ? APPLY_RPC_TIMEOUT_MS : READ_TIMEOUT_MS
   try {
-    return await client.call<TResult>(method, params, { timeoutMs, ...options })
+    return await client.call<unknown>(method, params, { timeoutMs, ...options })
   } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_307)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
         method === 'workspaceCleanup.applyRules' ? UNSUPPORTED_WRITE_MSG : UNSUPPORTED_MSG
@@ -83,7 +90,7 @@ async function callRuleRpc<TResult>(
 }
 
 async function readSnapshot(client: HandlerContext['client']) {
-  const snapshot = await callRuleRpc<SettingsReply>(client, 'settings.get')
+  const snapshot = await callRuleRpc(client, 'settings.get')
   const parsed = readHostWorkspaceCleanupRules(snapshot.result?.settings)
   if (!parsed.supported) {
     throw new RuntimeClientError('incompatible_runtime', UNSUPPORTED_MSG)
@@ -120,7 +127,7 @@ export const WORKSPACE_CLEANUP_RULE_HANDLERS: Record<string, CommandHandler> = {
     if (rule === 'bot-workspaces' && !parsed.supportsBotWorkspaces) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host does not support the bot-workspaces cleanup rule yet. Update OrcaVIP on that host.'
+        'This Orca host does not support the bot-workspaces cleanup rule yet. Update Orca on that host.'
       )
     }
     const nextRules: WorkspaceCleanupRules = {
@@ -140,26 +147,21 @@ export const WORKSPACE_CLEANUP_RULE_HANDLERS: Record<string, CommandHandler> = {
     }
     let response: RuntimeRpcSuccess<WorkspaceCleanupApplyResult>
     try {
-      response = await callRuleRpc<WorkspaceCleanupApplyResult>(
-        client,
-        'workspaceCleanup.applyRules',
-        params,
-        {
-          preflightRuntimeId: runtimeId,
-          requestSelection: {
-            paramsForStatus: (s) => {
-              const observed = typeof s === 'object' && s && 'runtimeId' in s ? s.runtimeId : null
-              if (!runtimeId || observed !== runtimeId) {
-                throw new RuntimeClientError(
-                  'runtime_environment_changed',
-                  'The host changed after reading its cleanup rules. Read the rules again before retrying.'
-                )
-              }
-              return params
+      response = await callRuleRpc(client, 'workspaceCleanup.applyRules', params, {
+        preflightRuntimeId: runtimeId,
+        requestSelection: {
+          paramsForStatus: (s) => {
+            const observed = typeof s === 'object' && s && 'runtimeId' in s ? s.runtimeId : null
+            if (!runtimeId || observed !== runtimeId) {
+              throw new RuntimeClientError(
+                'runtime_environment_changed',
+                'The host changed after reading its cleanup rules. Read the rules again before retrying.'
+              )
             }
+            return params
           }
         }
-      )
+      })
     } catch (error) {
       if (
         error instanceof RuntimeClientError &&

@@ -2,8 +2,6 @@ import { basename, extname } from 'node:path'
 import type {
   ArtifactCloudOperation,
   ArtifactCloudOptions,
-  ArtifactListPage,
-  ArtifactListItem,
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
 import { ARTIFACT_CLI_MAX_RPC_BYTES } from '../../shared/artifacts/artifacts'
@@ -64,7 +62,7 @@ async function rejectArtifactRemoteSelectionFlags(ctx: HandlerContext): Promise<
     ctx.flags,
     server === null
       ? 'artifact commands; artifacts use the signed-in desktop account.'
-      : `artifact commands. Publishes as the OrcaVIP account signed in on ${server ?? 'this host'}.`
+      : `artifact commands. Publishes as the Orca account signed in on ${server ?? 'this host'}.`
   )
 }
 
@@ -86,7 +84,7 @@ async function readStdinWithinLimit(maxBytes: number): Promise<string> {
     if (bytes > maxBytes) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Artifact is too large for the OrcaVIP CLI transport. Use the browser upload page instead.'
+        'Artifact is too large for the Orca CLI transport. Use the browser upload page instead.'
       )
     }
     chunks.push(buffer)
@@ -98,7 +96,7 @@ async function readStdinWithinLimit(maxBytes: number): Promise<string> {
 async function preflightPublishCapability(ctx: HandlerContext): Promise<void> {
   let settings: { artifactSharingEnabled?: boolean; artifactSharingBlockedByTeam?: boolean }
   try {
-    const response = await ctx.client.call<{ settings?: typeof settings }>('settings.get')
+    const response = await ctx.client.call('settings.get')
     settings = response.result?.settings ?? {}
   } catch {
     return
@@ -143,7 +141,7 @@ async function readArtifactRequest(ctx: HandlerContext): Promise<ArtifactWriteRe
   if (localRead?.status === 'too-large') {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Artifact is too large for the OrcaVIP CLI transport. Use the browser upload page instead.'
+      'Artifact is too large for the Orca CLI transport. Use the browser upload page instead.'
     )
   }
   const content = remoteInput
@@ -164,7 +162,7 @@ async function readArtifactRequest(ctx: HandlerContext): Promise<ArtifactWriteRe
   if (Buffer.byteLength(JSON.stringify(request), 'utf8') > ARTIFACT_CLI_MAX_RPC_BYTES) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Artifact is too large for the OrcaVIP CLI transport. Use the browser upload page instead.'
+      'Artifact is too large for the Orca CLI transport. Use the browser upload page instead.'
     )
   }
   return request
@@ -188,13 +186,10 @@ const ARTIFACT_COMMANDS: Record<string, CommandHandler> = {
     await rejectArtifactRemoteSelectionFlags(ctx)
     const cursor = stringFlag(ctx, 'cursor')
     const apiUrl = stringFlag(ctx, 'api-url')
-    const response = await ctx.client.call<ArtifactCloudOperation<ArtifactListPage>>(
-      'artifacts.list',
-      {
-        ...cloudOptions(ctx),
-        ...(cursor ? { cursor } : {})
-      }
-    )
+    const response = await ctx.client.call('artifacts.list', {
+      ...cloudOptions(ctx),
+      ...(cursor ? { cursor } : {})
+    })
     const value = await requireOperation(ctx, response.result)
     printResult({ ...response, result: value }, ctx.json, (page) =>
       formatArtifactListPage(page, apiUrl)
@@ -202,19 +197,13 @@ const ARTIFACT_COMMANDS: Record<string, CommandHandler> = {
   },
   'artifacts share': async (ctx) => {
     await rejectArtifactRemoteSelectionFlags(ctx)
-    const response = await ctx.client.call<ArtifactCloudOperation<ArtifactListItem>>(
-      'artifacts.share',
-      await readArtifactRequest(ctx)
-    )
+    const response = await ctx.client.call('artifacts.share', await readArtifactRequest(ctx))
     const value = await requireOperation(ctx, response.result)
     printResult({ ...response, result: value }, ctx.json, formatArtifactShared)
   },
   'artifacts update': async (ctx) => {
     await rejectArtifactRemoteSelectionFlags(ctx)
-    const response = await ctx.client.call<ArtifactCloudOperation<ArtifactListItem>>(
-      'artifacts.update',
-      await readArtifactRequest(ctx)
-    )
+    const response = await ctx.client.call('artifacts.update', await readArtifactRequest(ctx))
     const value = await requireOperation(ctx, response.result)
     printResult({ ...response, result: value }, ctx.json, formatArtifactShared)
   },
@@ -223,7 +212,7 @@ const ARTIFACT_COMMANDS: Record<string, CommandHandler> = {
     const remoteInput = parseRemoteArtifactInput(process.env[REMOTE_ARTIFACT_INPUT_ENV])
     const sourceKey =
       remoteInput?.sourceKey ?? resolveCallerFilePath(requireStringFlag(ctx, 'file'), ctx.cwd)
-    const response = await ctx.client.call<ArtifactCloudOperation<void>>('artifacts.unshare', {
+    const response = await ctx.client.call('artifacts.unshare', {
       sourceKey,
       ...cloudOptions(ctx)
     })
@@ -232,7 +221,7 @@ const ARTIFACT_COMMANDS: Record<string, CommandHandler> = {
   },
   'artifacts delete': async (ctx) => {
     await rejectArtifactRemoteSelectionFlags(ctx)
-    const response = await ctx.client.call<ArtifactCloudOperation<void>>('artifacts.delete', {
+    const response = await ctx.client.call('artifacts.delete', {
       id: requireStringFlag(ctx, 'id'),
       ...cloudOptions(ctx)
     })

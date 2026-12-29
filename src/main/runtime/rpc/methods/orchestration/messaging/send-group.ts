@@ -1,3 +1,4 @@
+import type { OrchestrationSendResult } from '#shared/orchestration/mailbox/orchestration-send-result'
 import type {
   MessagePriority,
   MessageType
@@ -68,16 +69,18 @@ function listRunGroupCandidates(args: {
         warnings.push({
           code: 'recipient_unreachable',
           recipient: to,
-          message: `${to} runs on a remote OrcaVIP server; group fan-out does not relay there. Send --to ${to} instead.`
+          message: `${to} runs on a remote Orca server; group fan-out does not relay there. Send --to ${to} instead.`
         })
       }
       return []
     }
     const paneKey =
       row.paneKey ??
-      (row.agentTerminalHandle ? runtime.getLiveTerminalPaneKey(row.agentTerminalHandle) : null)
+      (row.agentTerminalHandle
+        ? runtime.parts.records.getLiveTerminalPaneKey(row.agentTerminalHandle)
+        : null)
     const handle =
-      (paneKey ? runtime.getTerminalHandleForPaneKey(paneKey) : null) ??
+      (paneKey ? runtime.parts.records.getTerminalHandleForPaneKey(paneKey) : null) ??
       row.agentTerminalHandle ??
       to
     // Nested coordinators consume their child Run mailbox, not their parent Dispatch mailbox.
@@ -122,7 +125,7 @@ export async function sendGroupMessage(args: {
   revalidateLegacyCoordinator: (() => string) | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
   withSendWarnings: SendReceipt
-}): Promise<unknown> {
+}): Promise<OrchestrationSendResult> {
   const {
     params,
     runtime,
@@ -263,11 +266,17 @@ export async function sendGroupMessage(args: {
     ? `${senderRecipient.runId ?? ''}\u0000${senderRecipient.to}`
     : undefined
   const uniqueRecipients = filterReadableGroupRecipients(
-    { runtime, db, senderMailboxKey, warnings: groupWarnings, messageType: params.type },
+    {
+      mail: runtime.parts.mail,
+      db,
+      senderMailboxKey,
+      warnings: groupWarnings,
+      messageType: params.type
+    },
     deliverableRecipients
   )
   if (uniqueRecipients.length === 0) {
-    // A member another OrcaVIP's Task holds names where its mail goes; say that instead of no recipient.
+    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
     const legacy = resolvedRecipients.flatMap((resolution) =>
       !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
     )
@@ -319,8 +328,8 @@ export async function sendGroupMessage(args: {
   }
   return recordReceiptBeforeNudge(recordMutationReceipt, receipt, () => {
     for (const message of messages) {
-      runtime.notifyMessageArrived(message.to_handle, message.type)
+      runtime.parts.mail.notifyMessageArrived(message.to_handle, message.type)
     }
-    armStrandedGroupMessages(runtime, db, messages)
+    armStrandedGroupMessages(runtime, messages)
   })
 }

@@ -215,7 +215,7 @@ export function useNativeChatInterruptedContinuation(input: {
     setAttempt({ asked: turnItemId, failedOn: null })
     reportComposerError(null)
     void nativeChatInterruptedContinueAccepted(
-      callStructuredAgentSession<{ outcome?: string }>(target, 'agentSession.continueInterrupted', {
+      callStructuredAgentSession(target, 'agentSession.continueInterrupted', {
         sessionId,
         turnItemId
       })
@@ -244,8 +244,6 @@ export function useNativeChatInterruptedContinuation(input: {
       usageLimitContinueAt,
       queueUsageLimitContinueAt,
       usageLimitLimitedAccount,
-      onUsageLimitHandOffStarted:
-        usageLimitAutoContinue?.kind === 'scheduled' ? usageLimitAutoContinue.cancel : undefined,
       usageLimitContinueDisabled: usageCapability === 'unknown',
       continueUsageLimit
     }),
@@ -297,7 +295,7 @@ export function NativeChatInterruptedContinueButton({
   onContinue: (hadFocus?: boolean) => void
   disabled?: boolean
   label?: string
-  /** What Continue does here, when it is not picking up a reply OrcaVIP's stop cut off. */
+  /** What Continue does here, when it is not picking up a reply Orca's stop cut off. */
   explanation?: string
 }): React.JSX.Element {
   const t = useTranslate()

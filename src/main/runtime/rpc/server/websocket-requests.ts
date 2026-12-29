@@ -6,7 +6,8 @@ import {
 } from '../mobile/mobile-socket-idle-passive'
 import type { WebSocket } from 'ws'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { RuntimeBotsPart } from '../../agent-session/runtime-bots-part'
+import type { RuntimeHostPart } from '../../construction/runtime-host-part'
 import type { RuntimeWorkspacesPart } from '../../workspaces/runtime-workspaces-part'
 import type { RpcRequest } from '../core'
 import type { RpcDispatcher } from '../dispatcher'
@@ -41,7 +42,12 @@ type WebSocketRequestsHost = {
   deviceRequests: Pick<DeviceRequests, 'dispatch'>
   pairedDeviceContexts: Pick<PairedDeviceContexts, 'contextFor'>
   dispatcher: Pick<RpcDispatcher, 'ensureMethodLoaded'>
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'getClientDefaultScopeHost'>
+  runtime: {
+    parts: {
+      bots: Pick<RuntimeBotsPart, 'records'>
+      host: Pick<RuntimeHostPart, 'getClientDefaultScopeHost'>
+    }
+  }
   workspaces: Pick<RuntimeWorkspacesPart, 'ownsRecipeWorkspaceRemoval'>
   buildError: BuildRpcError
 }
@@ -91,17 +97,7 @@ export class WebSocketRequests {
       )
       return
     }
-    if (
-      authenticatedSocket &&
-      !isIdlePassiveSocket(authenticatedSocket) &&
-      !isIdleExemptControlMessage(rawMessage, () => false) &&
-      (isIdlePassiveControlSocket(authenticatedSocket) ||
-        /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
-          request.method
-        ))
-    ) {
-      noteClientInput()
-    }
+    noteActiveRequest(authenticatedSocket, rawMessage, request.method)
     const share = authenticatedSocket?.device.botShare
     if (authenticatedSocket && share) {
       await this.host.shareRequests.dispatch(
@@ -143,7 +139,7 @@ export class WebSocketRequests {
     const route = routeOwnerDeviceViewRequest(
       request,
       { deviceId: device.deviceId, view: authenticatedSocket?.device.teammateView },
-      this.host.runtime.bots.list()
+      this.host.runtime.parts.bots.records.list()
     )
     if (route.kind === 'refused') {
       reply(
@@ -206,7 +202,7 @@ export class WebSocketRequests {
       if (isUntaggedTrackerCall(request) && authenticatedSocket && !device.parentDeviceId) {
         request = await withDefaultScopeServer(
           request,
-          this.host.runtime,
+          this.host.runtime.parts.host,
           this.host.webLoginServers.hostsFor(device, this.host.serverRelay.hostCatalog)
         )
       }
@@ -282,5 +278,23 @@ export class WebSocketRequests {
       },
       this.host.pairedDeviceContexts.contextFor(device, authenticatedSocket, ws)
     )
+  }
+}
+
+function noteActiveRequest(
+  authenticatedSocket: AuthenticatedMobileSocket | undefined,
+  rawMessage: string,
+  method: string
+): void {
+  if (
+    authenticatedSocket &&
+    !isIdlePassiveSocket(authenticatedSocket) &&
+    !isIdleExemptControlMessage(rawMessage, () => false) &&
+    (isIdlePassiveControlSocket(authenticatedSocket) ||
+      /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
+        method
+      ))
+  ) {
+    noteClientInput()
   }
 }

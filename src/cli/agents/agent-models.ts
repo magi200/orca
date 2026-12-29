@@ -1,3 +1,5 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { z } from 'zod'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { AgentSessionModelCatalogResult } from '#shared/agent-session/agent-session-wire'
@@ -34,6 +36,8 @@ const CatalogHostStatus = z.object({
   capabilities: z.array(z.string()).optional()
 })
 
+type CatalogMethod = 'agentSession.modelCatalog' | 'preflight.agentModels'
+
 async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   let selector: string | undefined
   let callerHost: string | undefined
@@ -44,7 +48,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
     if (getWslCallerDistro(cwd) || host?.kind === 'wsl') {
       throw new RuntimeClientError(
         'capability_unsupported',
-        'To list models in WSL, query an OrcaVIP runtime running inside that distro.'
+        'To list models in WSL, query an Orca runtime running inside that distro.'
       )
     }
     if (process.env.ORCA_CLI_CWD && !host) {
@@ -75,13 +79,16 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   ) {
     throw new RuntimeClientError(
       'worktree_execution_host_unresolved',
-      'OrcaVIP could not verify the execution host for this workspace. Check its address with orca worktree show.'
+      'Orca could not verify the execution host for this workspace. Check its address with orca worktree show.'
     )
   }
   return response
 }
 
-async function modelCatalogRequest(ctx: HandlerContext, agent: TuiAgent) {
+async function modelCatalogRequest(
+  ctx: HandlerContext,
+  agent: TuiAgent
+): Promise<{ method: CatalogMethod; params: Record<string, unknown>; runtimeId: string }> {
   const workspace = await modelWorkspace(ctx)
   if (workspace) {
     const { worktree } = workspace.result
@@ -136,13 +143,13 @@ function listedCatalog(agent: string, catalog: AgentSessionModelCatalogResult) {
 
 async function readModelCatalogResponse(
   client: HandlerContext['client'],
-  method: string,
+  method: CatalogMethod,
   params: Record<string, unknown>,
   runtimeId: string
 ) {
   const deadline = Date.now() + AGENT_MODEL_CATALOG_REQUEST_TIMEOUT_MS
   const callOnce = (timeoutMs: number) =>
-    client.call<AgentSessionModelCatalogResult>(method, params, {
+    client.call<RpcResultByMethod[CatalogMethod]>(method, params, {
       timeoutMs,
       requestSelection: {
         paramsForStatus: (raw) => {
@@ -153,13 +160,13 @@ async function readModelCatalogResponse(
           ) {
             throw new RuntimeClientError(
               'incompatible_runtime',
-              'Update OrcaVIP on the connected host to discover provider model IDs.'
+              'Update Orca on the connected host to discover provider model IDs.'
             )
           }
           if (status.data.runtimeId !== runtimeId) {
             throw new RuntimeClientError(
               'runtime_unavailable',
-              'The connected OrcaVIP runtime changed after selecting the agent or workspace. Run the command again.'
+              'The connected Orca runtime changed after selecting the agent or workspace. Run the command again.'
             )
           }
           return params
@@ -253,10 +260,9 @@ async function listAllAgentModels(ctx: HandlerContext): Promise<void> {
         return listedCatalog(agent, response.result)
       } catch (error) {
         if (
-          error instanceof RuntimeClientError &&
-          (error.code === 'method_not_found' ||
-            error.code === 'incompatible_runtime' ||
-            error.code === 'runtime_unavailable')
+          isMethodMissing(error, HOSTS_BEFORE.v1_4_288) ||
+          (error instanceof RuntimeClientError &&
+            (error.code === 'incompatible_runtime' || error.code === 'runtime_unavailable'))
         ) {
           throw error
         }
@@ -295,10 +301,10 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
         models.map(formatModelRow).join('\n')
       )
     } catch (error) {
-      if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+      if (isMethodMissing(error, HOSTS_BEFORE.v1_4_288)) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'Update OrcaVIP on the connected host and the workspace host to list agent models.'
+          'Update Orca on the connected host and the workspace host to list agent models.'
         )
       }
       throw error
