@@ -189,7 +189,7 @@ const APP_DATA = `'orca')`
  *  A file is found by the end of its path, and must be the only one; common names need their folder. */
 export const EDITS = [
   at('profile-state-root.ts', `join(paths.appData, ${APP_DATA}`, `join(paths.appData, '${slug}')`),
-  at('codex-home-paths.ts', APP_DATA, `'${slug}')`, 3),
+  at('codex-home-path-resolution.ts', APP_DATA, `'${slug}')`, 3),
   at('profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
