@@ -109,3 +109,13 @@ export class UpdaterSettings {
     return localMode
   }
 }
+
+export function automaticInstallEnabled(
+  settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
+): boolean | undefined {
+  try {
+    return settings.isAutomaticDownloadAndInstallEnabled()
+  } catch {
+    return undefined
+  }
+}
