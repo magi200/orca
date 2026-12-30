@@ -5,3 +5,7 @@ export const OrcaPlayStorePresence = null
 export const OrcaReservedRegions = null
 export const warmUpWebShell = (): void => {}
 export const currentWebViewProvider = (): null => null
+export const rememberLaunchPage = (): void => {}
+export const liftLaunchCover = (): Promise<null> => Promise.resolve(null)
+export const launchCoverIsPicture = (): boolean => false
+export const keepLaunchPicture = (): void => {}

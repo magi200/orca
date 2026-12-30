@@ -89,7 +89,7 @@ export function chatTranscriptStoreKey(identity: string): string {
 }
 
 // An identity opens with its source, `[hostId, worktreeId]`, each encoded as JSON.
-function hostOfTranscript(identity: string): string | null {
+export function hostOfTranscript(identity: string): string | null {
   try {
     const [source]: unknown[] = JSON.parse(identity)
     const [hostId]: unknown[] = JSON.parse(String(source))
