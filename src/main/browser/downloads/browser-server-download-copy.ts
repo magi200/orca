@@ -177,7 +177,7 @@ export async function copyBrowserServerDownloadHere(
         getRuntimeEnvironmentRegistryRoot(),
         machineId,
         'browser.downloadCopyStream',
-        // OrcaVIP's own window asked, not an agent: no browser-use interaction to record.
+        // Orca's own window asked, not an agent: no browser-use interaction to record.
         withBrowserPaneUiRuntimeRpcSource({ copyId }),
         COPY_START_TIMEOUT_MS,
         {

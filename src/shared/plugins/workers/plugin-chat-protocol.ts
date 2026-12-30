@@ -4,7 +4,7 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /**
  * `orca.chat` on the worker fork channel: requests of the shared envelope (plugin-protocol.ts).
- * Everything a chat app plugin says is read here and nowhere else. Fields OrcaVIP does not know are
+ * Everything a chat app plugin says is read here and nowhere else. Fields Orca does not know are
  * dropped, and a word it does not know never counts as a success or as more trust.
  */
 
@@ -19,7 +19,7 @@ export const CHAT_WORKER_METHODS = {
 /** worker → host: the plugin's `Chat`. Only `orca.chat` may send them, never `orca.host.call`. */
 export const CHAT_HOST_METHODS = {
   received: 'chat.received',
-  /** A message the worker could not read, so that OrcaVIP can tell the owner. */
+  /** A message the worker could not read, so that Orca can tell the owner. */
   refused: 'chat.refused',
   status: 'chat.status'
 } as const
@@ -188,7 +188,7 @@ export function readChatSendResult(answer: unknown): ChatSendResult {
 }
 
 export type ChatOutgoing = {
-  /** A UUID, the same when OrcaVIP tries again. */
+  /** A UUID, the same when Orca tries again. */
   id: string
   chat: string
   thread?: string

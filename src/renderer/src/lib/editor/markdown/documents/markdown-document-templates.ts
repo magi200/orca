@@ -8,7 +8,7 @@ import { basename, joinPath } from '../../../path'
 import { normalizeRelativePath } from '../../../../../../shared/file-access/cross-platform-path'
 import { foldWhitespace } from '../../../../../../shared/text/whitespace-folding'
 
-const MARKDOWN_TEMPLATE_ROOT = '.orcavip/templates'
+const MARKDOWN_TEMPLATE_ROOT = '.orca/templates'
 const MARKDOWN_TEMPLATE_MAX_DEPTH = 8
 const MARKDOWN_TEMPLATE_MAX_COUNT = 100
 

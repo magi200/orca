@@ -10,7 +10,7 @@ import {
   type RpcRequest
 } from './mock-server-rpc-handlers'
 
-const PORT = Number(process.env.PORT) || 6868
+const PORT = Number(process.env.PORT) || 6768
 const AUTH_TOKEN = 'mock-device-token'
 
 // Print server public key for pairing QR; MOCK_SERVER_KEY_FILE preserves it across restarts for pinned devices.

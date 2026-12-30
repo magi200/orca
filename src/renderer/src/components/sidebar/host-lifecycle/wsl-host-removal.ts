@@ -34,13 +34,13 @@ async function removeWslHostImpl(environmentId: string): Promise<void> {
 /** Says what a WSL host's Remove left behind; true when it warned. Shared by every Remove entry. */
 export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined): boolean {
   if (serverStop?.stopped === true && serverStop.keptForOtherDesktops?.length) {
-    // Another OrcaVIP on this computer shares the server, so only this OrcaVIP let go of it.
-    // Several unnamed peers all read "another OrcaVIP"; say it once.
+    // Another Orca on this computer shares the server, so only this Orca let go of it.
+    // Several unnamed peers all read "another Orca"; say it once.
     const names = [...new Set(serverStop.keptForOtherDesktops)].join(', ')
     toast.info(
       translate(
         'auto.components.sidebar.wslHostRemoval.keptForOthers',
-        'Removed from this OrcaVIP. The host keeps running for {{value0}}.',
+        'Removed from this Orca. The host keeps running for {{value0}}.',
         { value0: names }
       )
     )
@@ -50,11 +50,11 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
     return false
   }
   if (serverStop.forgotten) {
-    // #49180: a repeated Remove (or forget) dropped a host whose server OrcaVIP couldn't stop.
+    // #49180: a repeated Remove (or forget) dropped a host whose server Orca couldn't stop.
     toast.warning(
       translate(
         'auto.components.sidebar.wslHostRemoval.forgotten',
-        'Removed the host from OrcaVIP without stopping its server, which may still be running in the distro: {{value0}}',
+        'Removed the host from Orca without stopping its server, which may still be running in the distro: {{value0}}',
         { value0: wslHostStopReasonMessage(serverStop) }
       ),
       { duration: Infinity }
@@ -62,11 +62,11 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
     return true
   }
   if (serverStop.kept) {
-    // A stop OrcaVIP couldn't prove keeps the host listed, so Remove can retry it.
+    // A stop Orca couldn't prove keeps the host listed, so Remove can retry it.
     toast.warning(
       translate(
         'auto.components.sidebar.wslHostRemoval.pending',
-        'OrcaVIP didn’t remove the host yet: {{value0}} Remove it again to retry; if OrcaVIP still can’t stop its server, it removes the host anyway. Or connect it to keep it.',
+        'Orca didn’t remove the host yet: {{value0}} Remove it again to retry; if Orca still can’t stop its server, it removes the host anyway. Or connect it to keep it.',
         { value0: wslHostStopReasonMessage(serverStop) }
       ),
       { duration: Infinity }

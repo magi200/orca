@@ -228,7 +228,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.browseIssues',
-    fallback: 'Browse GitHub issues and pull requests in the Tasks view without leaving OrcaVIP'
+    fallback: 'Browse GitHub issues and pull requests in the Tasks view without leaving Orca'
   },
   {
     key: 'components.onboarding.integrations.capabilities.reviewStatus',
@@ -236,7 +236,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.managePullRequests',
-    fallback: 'Read, comment on, and merge pull requests without leaving OrcaVIP'
+    fallback: 'Read, comment on, and merge pull requests without leaving Orca'
   }
 ] as const
 

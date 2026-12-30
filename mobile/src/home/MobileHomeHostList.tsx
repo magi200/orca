@@ -86,7 +86,7 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
   // One row needs no fold, and a list with nothing else would hide every computer.
   const folds = away.length > 1 && active.length > 0
   const shown = folds ? active : props.hosts
-  // OrcaVIP must confirm a new computer. An opened one takes only a pass that is still good, also from OrcaVIP.
+  // Orca must confirm a new computer. An opened one takes only a pass that is still good, also from Orca.
   const waitsForOrca =
     account.problem === 'unreachable' &&
     (isOneHeldBack(props.hosts, account) ||

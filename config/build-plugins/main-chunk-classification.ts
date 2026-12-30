@@ -257,13 +257,6 @@ export function classifyMainBuildModule(
     return 'packed-worker-stt'
   }
   if (sets.zodFreeWorkerIds.has(id)) {
-    // The Warp parser needs the color helpers without the profile and history writers.
-    if (
-      normalizedId.endsWith('/src/shared/terminal-themes/terminal-custom-themes.ts') ||
-      normalizedId.endsWith('/src/shared/color/color-validation.ts')
-    ) {
-      return 'packed-worker-themes'
-    }
     return 'packed-worker-zodfree'
   }
   if (sets.packedWorkerIds.has(id)) {

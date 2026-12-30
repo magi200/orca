@@ -18,9 +18,9 @@ export type ExitedSplitPaneFacts = {
   freshSpawn: boolean
   /** A person, or a client or agent acting for one, drove the process. */
   clientInputSeen: boolean
-  /** OrcaVIP itself drove the process: a dispatched prompt, mail or a relayed message. */
+  /** Orca itself drove the process: a dispatched prompt, mail or a relayed message. */
   orchestrationInputSeen: boolean
-  /** OrcaVIP was asked to stop the process, so its exit code is no failure. */
+  /** Orca was asked to stop the process, so its exit code is no failure. */
   stopRequested: boolean
   outputSeen: boolean
   /** A client's view of the pane was showing when it ended. */
@@ -66,7 +66,7 @@ export function exitedSplitPaneFacts(
     exitCode: Number.isFinite(exitCode) ? exitCode : UNVERIFIED_PROCESS_EXIT_CODE,
     local: pty?.connectionId == null,
     freshSpawn: run.freshSpawn,
-    // Excludes OrcaVIP's own 'launch' writes so untouched startup failures stay visible for diagnostics.
+    // Excludes Orca's own 'launch' writes so untouched startup failures stay visible for diagnostics.
     clientInputSeen,
     orchestrationInputSeen: !clientInputSeen && run.firstUserInputAt !== null,
     // A kill sent straight to the daemon (Manage sessions) marks no request; only its cause tells.

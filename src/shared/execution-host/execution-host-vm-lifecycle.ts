@@ -27,7 +27,7 @@ export function applyEphemeralVmHostLifecycles(
     const hostId = toRuntimeExecutionHostId(environmentId)
     const host = hosts.get(hostId)
     const vmState = getEphemeralVmHostState(lifecycle.status, lifecycle.waking)
-    // A server that verified after the transition (e.g. resumed outside OrcaVIP) wins over a stale record.
+    // A server that verified after the transition (e.g. resumed outside Orca) wins over a stale record.
     const statusEntry = statusByEnvironmentId?.get(environmentId)
     const confirmed =
       statusEntry?.status != null || statusEntry?.snapshot?.verification === 'blocked'

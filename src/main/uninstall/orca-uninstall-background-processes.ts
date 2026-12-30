@@ -1,4 +1,4 @@
-// The `orca serve` service and the terminal daemon: the processes OrcaVIP leaves running.
+// The `orca serve` service and the terminal daemon: the processes Orca leaves running.
 import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {

@@ -21,7 +21,7 @@ const git = (cwd: string, ...args: string[]): string =>
     stdio: ['ignore', 'pipe', 'pipe']
   }).trim()
 
-describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
+describe('recovering from dangling Orca checkpoint refs (real Git)', () => {
   let root = ''
   let remote = ''
   let work = ''
@@ -37,7 +37,7 @@ describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
 
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote])
     execFileSync('git', ['init', '-q', '-b', 'main', work])
-    git(work, 'config', 'user.name', 'OrcaVIP Test')
+    git(work, 'config', 'user.name', 'Orca Test')
     git(work, 'config', 'user.email', 'orca@example.invalid')
     writeFileSync(join(work, 'file.txt'), 'base\n')
     git(work, 'add', 'file.txt')
@@ -70,12 +70,12 @@ describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
 
   it('drops only the unusable checkpoint ref and completes Fetch', async () => {
     writeDanglingCheckpointRef()
-    git(work, 'update-ref', 'refs/orcavip/checkpoints/session/turn-2', 'HEAD')
+    git(work, 'update-ref', 'refs/orca/checkpoints/session/turn-2', 'HEAD')
 
     await gitFetch(work)
 
-    expect(git(work, 'for-each-ref', 'refs/orcavip/checkpoints', '--format=%(refname)')).toBe(
-      'refs/orcavip/checkpoints/session/turn-2'
+    expect(git(work, 'for-each-ref', 'refs/orca/checkpoints', '--format=%(refname)')).toBe(
+      'refs/orca/checkpoints/session/turn-2'
     )
     expect(git(work, 'rev-parse', 'origin/topic')).toBe(git(other, 'rev-parse', 'HEAD'))
   })
@@ -86,28 +86,28 @@ describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
     await gitPull(work)
 
     expect(git(work, 'rev-parse', 'HEAD')).toBe(git(other, 'rev-parse', 'HEAD'))
-    expect(git(work, 'for-each-ref', 'refs/orcavip/checkpoints', '--format=%(refname)')).toBe('')
+    expect(git(work, 'for-each-ref', 'refs/orca/checkpoints', '--format=%(refname)')).toBe('')
   })
 
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'keeps a checkpoint ref whose commit exists but cannot be read',
     async () => {
       const oid = git(work, 'commit-tree', 'HEAD^{tree}', '-m', 'checkpoint')
-      git(work, 'update-ref', 'refs/orcavip/checkpoints/session/turn-2', oid)
+      git(work, 'update-ref', 'refs/orca/checkpoints/session/turn-2', oid)
       chmodSync(join(work, '.git', 'objects', oid.slice(0, 2), oid.slice(2)), 0o000)
       writeDanglingCheckpointRef()
 
       await expect(gitFetch(work)).rejects.toThrow('Permission denied')
 
-      expect(git(work, 'for-each-ref', 'refs/orcavip/checkpoints', '--format=%(refname)')).toBe(
-        'refs/orcavip/checkpoints/session/turn-1\nrefs/orca/checkpoints/session/turn-2'
+      expect(git(work, 'for-each-ref', 'refs/orca/checkpoints', '--format=%(refname)')).toBe(
+        'refs/orca/checkpoints/session/turn-1\nrefs/orca/checkpoints/session/turn-2'
       )
     }
   )
 
   it('keeps a checkpoint ref whose pack lost its index', async () => {
     const oid = git(work, 'commit-tree', 'HEAD^{tree}', '-m', 'checkpoint')
-    git(work, 'update-ref', 'refs/orcavip/checkpoints/session/turn-2', oid)
+    git(work, 'update-ref', 'refs/orca/checkpoints/session/turn-2', oid)
     const packBase = join(work, '.git', 'objects', 'pack', 'pack')
     const packHash = execFileSync('git', ['pack-objects', '-q', packBase], {
       cwd: work,
@@ -117,10 +117,10 @@ describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
     git(work, 'prune-packed')
     renameSync(`${packBase}-${packHash}.idx`, join(root, 'moved.idx'))
 
-    await expect(gitFetch(work)).rejects.toThrow('bad object refs/orcavip/checkpoints/session/turn-2')
+    await expect(gitFetch(work)).rejects.toThrow('bad object refs/orca/checkpoints/session/turn-2')
 
-    expect(git(work, 'for-each-ref', 'refs/orcavip/checkpoints', '--format=%(refname)')).toBe(
-      'refs/orcavip/checkpoints/session/turn-2'
+    expect(git(work, 'for-each-ref', 'refs/orca/checkpoints', '--format=%(refname)')).toBe(
+      'refs/orca/checkpoints/session/turn-2'
     )
   })
 
@@ -128,21 +128,21 @@ describe('recovering from dangling OrcaVIP checkpoint refs (real Git)', () => {
     git(work, 'config', 'remote.origin.promisor', 'true')
     writeDanglingCheckpointRef()
 
-    await expect(gitFetch(work)).rejects.toThrow('bad object refs/orcavip/checkpoints/session/turn-1')
+    await expect(gitFetch(work)).rejects.toThrow('bad object refs/orca/checkpoints/session/turn-1')
 
-    expect(git(work, 'for-each-ref', 'refs/orcavip/checkpoints', '--format=%(refname)')).toBe(
-      'refs/orcavip/checkpoints/session/turn-1'
+    expect(git(work, 'for-each-ref', 'refs/orca/checkpoints', '--format=%(refname)')).toBe(
+      'refs/orca/checkpoints/session/turn-1'
     )
   })
 
   it('leaves a symbolic checkpoint ref and its target alone', async () => {
     const missingOid = '1'.repeat(40)
     writeFileSync(join(work, '.git', 'refs', 'heads', 'missing-target'), `${missingOid}\n`)
-    git(work, 'symbolic-ref', 'refs/orcavip/checkpoints/session/alias', 'refs/heads/missing-target')
+    git(work, 'symbolic-ref', 'refs/orca/checkpoints/session/alias', 'refs/heads/missing-target')
 
     await expect(pruneDanglingCheckpointRefs(work, {})).resolves.toBe(0)
 
-    expect(git(work, 'symbolic-ref', 'refs/orcavip/checkpoints/session/alias')).toBe(
+    expect(git(work, 'symbolic-ref', 'refs/orca/checkpoints/session/alias')).toBe(
       'refs/heads/missing-target'
     )
     expect(readFileSync(join(work, '.git', 'refs', 'heads', 'missing-target'), 'utf8').trim()).toBe(

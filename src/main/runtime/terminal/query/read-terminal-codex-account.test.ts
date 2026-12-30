@@ -27,7 +27,7 @@ const read = () => {
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'orca-codex-old-record-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', dir)
+  vi.stubEnv('ORCA_USER_DATA_PATH', dir)
   paneAccountRegistryInternals.resetCache()
 })
 

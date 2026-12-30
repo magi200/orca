@@ -34,7 +34,7 @@ const identity = {
 }
 const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
 
-/** The signed-in session as OrcaVIP Cloud last gave it, with the sharing flag `on`. */
+/** The signed-in session as Orca Cloud last gave it, with the sharing flag `on`. */
 function session(on: boolean) {
   return {
     accessToken: 'access',

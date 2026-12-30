@@ -136,7 +136,7 @@ describe.skipIf(!has('zsh'))('a bridge pane whose login shell is zsh', () => {
 
   it.each([
     {
-      pane: 'accounts chosen in OrcaVIP',
+      pane: 'accounts chosen in Orca',
       env: chosen,
       homes: '/orca/codex /orca/opencode',
       osc: true

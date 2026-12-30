@@ -140,7 +140,7 @@ describe('desktop re-add of a removed project (#40409)', () => {
     expect(repo.id).not.toBe(OLD)
     // An editor shot removes the project it added, so a saved one must never be reported as new.
     expect(await add()).toMatchObject({ repo: { id: repo.id }, alreadyExisted: true })
-    // A folder project's root id is `<repoId>::<path>`, which OrcaVIP records as a git-worktree location.
+    // A folder project's root id is `<repoId>::<path>`, which Orca records as a git-worktree location.
     expect(chats.locations()).toEqual([
       { workspaceId: `${repo.id}::${dir}`, workspaceKind: 'git-worktree' }
     ])

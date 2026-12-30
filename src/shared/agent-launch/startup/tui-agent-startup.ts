@@ -49,10 +49,10 @@ type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
   agentEnv?: Record<string, string> | null
   /** Remote Linux deploys orca, so skip the local-only orca-ide rename. */
   isRemote?: boolean
-  /** OrcaVIP types into this launch after start, so a startup update prompt would take that input. */
+  /** Orca types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
   antigravityAgentViewOnStart?: true
-  /** OrcaVIP pastes a prompt or draft into this launch after start rather than carrying it on the line. */
+  /** Orca pastes a prompt or draft into this launch after start rather than carrying it on the line. */
   pastesPromptAfterStart?: boolean
 }
 
@@ -85,7 +85,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     ...commandInputs,
     agentArgs: usesQuery ? null : args.agentArgs,
     suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt,
-    // Agent View on Start takes whatever OrcaVIP types or pastes after start; an argv prompt reaches the composer.
+    // Agent View on Start takes whatever Orca types or pastes after start; an argv prompt reaches the composer.
     suppressAntigravityAgentView:
       args.antigravityAgentViewOnStart &&
       Boolean(args.suppressStartupUpdatePrompt || args.pastesPromptAfterStart)
@@ -178,7 +178,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     }
     return {
       agent,
-      // Hermes chat --query owns readiness/submission; OrcaVIP only bounds and quotes its native invocation.
+      // Hermes chat --query owns readiness/submission; Orca only bounds and quotes its native invocation.
       launchCommand: queryPlan.command,
       expectedProcess: config.expectedProcess,
       followupPrompt: null,

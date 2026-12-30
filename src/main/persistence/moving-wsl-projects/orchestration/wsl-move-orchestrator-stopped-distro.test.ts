@@ -1,4 +1,4 @@
-// Nothing tells OrcaVIP that a stopped distro was started from outside: its own move keeps checking.
+// Nothing tells Orca that a stopped distro was started from outside: its own move keeps checking.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import { WSL_MOVE_TURN_LIMIT_MS } from './wsl-move-one-at-a-time'

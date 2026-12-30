@@ -11,4 +11,4 @@ export const accountTextStylesSheet = themedStyleSheet((colors) => ({
 
 /** Never the computer's name, which comes from a list that nobody confirmed. */
 export const updateNeededText = (t: Translate): string =>
-  t('account.computers.updateNeeded', 'Some computers need an OrcaVIP update to show up here.')
+  t('account.computers.updateNeeded', 'Some computers need an Orca update to show up here.')

@@ -30,11 +30,11 @@ export type LinuxTerminalOrcaCliShimOptions = {
   resourcesPath?: string | null
   /** Trusted caller override; production requires the complete AppImage runtime identity. */
   appImagePath?: string | null
-  /** Test seam — defaults to $XDG_CACHE_HOME/orcavip/appimage. */
+  /** Test seam — defaults to $XDG_CACHE_HOME/orca/appimage. */
   appImageCacheRootPath?: string
 }
 
-// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME OrcaVIP.
+// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME Orca.
 export function ensureLinuxTerminalOrcaCliShimDir(
   options: LinuxTerminalOrcaCliShimOptions
 ): string | null {
@@ -46,7 +46,7 @@ export function ensureLinuxTerminalOrcaCliShimDir(
     : (resolveAppImageRuntimeIdentity({ resourcesPath })?.appImagePath ?? null)
   const hasUnverifiedAppImage =
     !hasExplicitAppImagePath && !appImagePath && hasAppImagePathEnvironment()
-  // apt/dnf upgrade deb/rpm files in place while OrcaVIP runs, so an inherited APPIMAGE must not pin them.
+  // apt/dnf upgrade deb/rpm files in place while Orca runs, so an inherited APPIMAGE must not pin them.
   const packageType =
     hasUnverifiedAppImage && resourcesPath
       ? readPayloadMarker(
@@ -165,7 +165,7 @@ launcher=${quotedLauncherPath}
 expected_runtime_identity=${expectedRuntimeIdentity}
 expected_launcher_identity=${expectedLauncherIdentity}
 fail() {
-  printf 'OrcaVIP CLI is unavailable; reopen OrcaVIP or register the CLI again.\\n' >&2
+  printf 'Orca CLI is unavailable; reopen Orca or register the CLI again.\\n' >&2
   exit 1
 }
 runtime_identity="$(stat -Lc '%d:%i:%s:%Y:%Z' -- "$runtime_root" 2>/dev/null)" || fail

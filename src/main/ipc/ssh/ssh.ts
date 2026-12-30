@@ -54,7 +54,7 @@ export async function registerSshHandlers(
       return listener(...args)
     })
   )
-  // COMPAT(legacy-relay-bridge): terminals an older OrcaVIP's relay still runs.
+  // COMPAT(legacy-relay-bridge): terminals an older Orca's relay still runs.
   registerLegacyRelayBridgeIpc({ runtime: () => runtime ?? null })
 
   const result = await started

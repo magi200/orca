@@ -18,7 +18,7 @@ import type { SettingsUpdate } from '../../../../shared/rpc-contract/client-ui/c
 import type { SettingLeftOutOfUpdateReply } from '#shared/rpc-contract/client-ui/client-readable-setting-declarations'
 import { withoutSettingsLeftOutOfUpdateReply } from './client-readable-settings'
 
-/** Which OrcaVIP cloud services this host registered; hosts that predate them register none. */
+/** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean

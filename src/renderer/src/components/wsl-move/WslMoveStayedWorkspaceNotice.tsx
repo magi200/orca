@@ -36,7 +36,7 @@ export function WslMoveStayedWorkspaceText({
     tabsKept === 'host-has-tabs'
       ? t(
           'wslMove.stayedWorkspace.hostHasTabs',
-          'Some tabs are kept on this computer because this workspace has tabs of its own. To bring over its terminal and browser tabs, close all tabs here and restart OrcaVIP.'
+          'Some tabs are kept on this computer because this workspace has tabs of its own. To bring over its terminal and browser tabs, close all tabs here and restart Orca.'
         )
       : null,
     tabsKept === 'not-taken'
@@ -45,7 +45,7 @@ export function WslMoveStayedWorkspaceText({
     textOpensAtNextStart
       ? t(
           'wslMove.stayedWorkspace.textAtNextStart',
-          'Unsaved edits in this workspace open the next time OrcaVIP starts.'
+          'Unsaved edits in this workspace open the next time Orca starts.'
         )
       : null,
     outputKept

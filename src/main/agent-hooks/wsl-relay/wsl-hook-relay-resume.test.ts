@@ -67,7 +67,7 @@ it.each<[string, string, (relays: Relays) => Promise<void>]>([
     remoteHooksEnabled: () => true,
     managedHookSettings: () => null,
     blockedForExec: async () => null,
-    hookCoordsEnv: () => ({ ORCAVIP_AGENT_HOOK_PORT: '1234', ORCAVIP_AGENT_HOOK_TOKEN: 'tok' }),
+    hookCoordsEnv: () => ({ ORCA_AGENT_HOOK_PORT: '1234', ORCA_AGENT_HOOK_TOKEN: 'tok' }),
     instanceKey: () => 'test-instance',
     resolveBundle: () => (bundleFound ? { jsPath: '/fake/bundle.js', version: '1.0.0' } : null),
     bridgePtyPresence: { count: () => 1, onChange: () => () => {} },

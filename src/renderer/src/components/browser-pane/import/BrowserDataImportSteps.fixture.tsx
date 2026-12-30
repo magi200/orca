@@ -170,7 +170,7 @@ function Picker({ many = false }: { many?: boolean }) {
               }
             }}
             error={files.error}
-            destination="Into your Default profile in OrcaVIP"
+            destination="Into your Default profile in Orca"
             locate={() => {
               setInitial(undefined)
               setLocating(true)

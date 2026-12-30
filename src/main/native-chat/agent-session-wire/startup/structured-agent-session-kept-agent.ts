@@ -50,7 +50,7 @@ async function mustWaitForDistro(
   return (await readBackgroundStartHold(deps, sessionId, 'relay-rebind')) !== null
 }
 
-/** Reattaches the agent the terminal host kept running for this chat while OrcaVIP was closed. */
+/** Reattaches the agent the terminal host kept running for this chat while Orca was closed. */
 export async function rebindKeptStructuredAgentSessionAgent(
   open: (sessionId: string) => Promise<unknown>,
   context: StructuredAgentSessionAttachContext,

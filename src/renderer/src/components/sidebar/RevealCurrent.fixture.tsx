@@ -116,7 +116,7 @@ const HOMES = BOTS.map((owner) =>
     id: owner.folderWorkspaceId,
     projectGroupId: 'bots',
     name: owner.name,
-    folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+    folderPath: `/home/me/.orca/bots/${owner.folder}`
   })
 )
 

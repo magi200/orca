@@ -62,10 +62,10 @@ export async function answerConversation(
         }
       }
     : undefined
-  // The cloud knows of its own answer, so it is never told as answered in OrcaVIP. Taken before the
+  // The cloud knows of its own answer, so it is never told as answered in Orca. Taken before the
   // agent hears it: the agent may work on before the answer settles.
   let keep: (() => void) | undefined
-  // Kept unless it surely landed: an unproven one at worst reads answered in OrcaVIP, as before.
+  // Kept unless it surely landed: an unproven one at worst reads answered in Orca, as before.
   let outcome: Delivery | null = null
   try {
     const chat = currentChat(host.chat) ?? (await host.chat?.ensure()) ?? null

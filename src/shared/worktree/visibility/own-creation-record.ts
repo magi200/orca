@@ -29,13 +29,13 @@ export function hasOwnCreationRecord(record: CreationRecord | null | undefined):
   )
 }
 
-/** Official OrcaVIP can share a project with this app and keep its workspaces anywhere, so removal is only
+/** Official Orca can share a project with this app and keep its workspaces anywhere, so removal is only
  *  suggested for a workspace this app has on record as its own. */
 export function maySuggestRemoval(record: CreationRecord | null | undefined): boolean {
   return !isSeparateFromOfficialOrca() || hasOwnCreationRecord(record)
 }
 
-/** In official OrcaVIP's folder and not on record here: never this app's to delete, even when asked. */
+/** In official Orca's folder and not on record here: never this app's to delete, even when asked. */
 export function belongsToOfficialOrca(
   path: string,
   record: CreationRecord | null | undefined
@@ -61,12 +61,12 @@ export function assertMayDeleteWithRecord(
   const folder = getOfficialOrcaWorkspaceDir(homeDir)
   if (relativePathInsideRoot(folder, path) !== null || belongsToOfficialOrca(path, record)) {
     throw new Error(
-      `OrcaVIP did not create the workspace at ${path}, so it left it in place. Only a person may decide to delete it: in the app that made it, or with: git worktree remove "${path}"`
+      `Orca did not create the workspace at ${path}, so it left it in place. Only a person may decide to delete it: in the app that made it, or with: git worktree remove "${path}"`
     )
   }
   if (!confirmed) {
     throw new Error(
-      `OrcaVIP did not create the workspace at ${path}, so it left it in place. ${getOfficialOrcaName()} may still be using it. Only a person can delete it: in the OrcaVIP window, web app or phone app, which ask first.`
+      `Orca did not create the workspace at ${path}, so it left it in place. ${getOfficialOrcaName()} may still be using it. Only a person can delete it: in the Orca window, web app or phone app, which ask first.`
     )
   }
 }
