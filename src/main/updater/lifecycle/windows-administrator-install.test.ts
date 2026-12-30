@@ -36,6 +36,10 @@ vi.mock('../releases/updater-prerelease-feed', async (original) => ({
   ...(await original<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
 }))
+vi.mock(import('../../update-quiet/activity'), async (original) => {
+  const activity = await original()
+  return { ...activity, ...activity.createQuietActivity() }
+})
 vi.mock('./automatic-install-blocking-work', () => ({
   hasAutomaticInstallBlockingWork: () => false
 }))
