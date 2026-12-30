@@ -15,8 +15,8 @@ import { readCheckoutMetadata } from '../../filesystem/checkout-marker-file'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 import { NESTED_WORKTREE_REMOVAL_PREFIX } from '../../../shared/worktree/removal/nested-removal'
-import { isSeparateFromOfficialOrca } from '../../../shared/orca-profiles/official-orca'
-import { hasOwnCreationRecord } from '../../../shared/worktree/visibility/own-creation-record'
+import { isSeparateFromOfficialOrca } from '#shared/orca-profiles/official-orca'
+import { hasOwnCreationRecord } from '#shared/worktree/visibility/own-creation-record'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import {
   containsPath,
