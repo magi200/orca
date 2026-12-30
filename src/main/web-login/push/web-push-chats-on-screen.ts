@@ -1,7 +1,4 @@
-import {
-  WEB_VIEWING_LEASE_MS,
-  WEB_VIEWING_RENEWAL_MS
-} from '../../../shared/web-login/web-login-contract'
+import { WEB_VIEWING_LEASE_MS, WEB_VIEWING_RENEWAL_MS } from '#shared/web-login/web-login-contract'
 
 /** Word this fresh may have left the device before the alert was raised, so it proves nothing. */
 const IN_FLIGHT_MS = 5_000

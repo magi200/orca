@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { WebLoginSettingsView } from '../../../../../../shared/web-login/web-login-contract'
+import type { WebLoginSettingsView } from '#shared/web-login/web-login-contract'
 import { Checkbox } from '../../../ui/checkbox'
 import { Label } from '../../../ui/label'
 import type { WebLoginText } from './web-login-copy'

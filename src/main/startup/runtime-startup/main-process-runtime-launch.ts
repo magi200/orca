@@ -211,7 +211,7 @@ async function launchDesktopMode(
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.
   startDesktopPushService(runtimeRpc)
-  startWebLogin(runtimeRpc)
+  startWebLogin(runtimeRpc, state.core.runtime)
   // Request macOS notification permission after reveal or the maximized window can hide it.
   win.once('show', () => {
     // Await i18n so the one-time prompt is not stuck in the English fallback.
