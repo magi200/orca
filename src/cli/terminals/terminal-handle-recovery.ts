@@ -48,7 +48,7 @@ export function terminalHandleRecovery(
   }
   if (context.remoteServerSelected === false) {
     nextSteps.push(
-      `Terminal handles belong to the Orca server that issued them. If this handle came from a paired server (for example \`${command} terminal list --environment <server>\`), pass the same --environment <server> to this command.`
+      `Terminal handles belong to the OrcaVIP server that issued them. If this handle came from a paired server (for example \`${command} terminal list --environment <server>\`), pass the same --environment <server> to this command.`
     )
   }
   return nextSteps.length ? { terminalHandle, nextSteps } : undefined

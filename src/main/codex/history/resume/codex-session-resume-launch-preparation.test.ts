@@ -70,8 +70,8 @@ afterEach(async () => {
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
   dirsToClean.push(root)
-  vi.stubEnv('ORCA_USER_DATA_PATH', root)
-  // Preparing a home installs its hooks, whose scripts live in ~/.orca.
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
+  // Preparing a home installs its hooks, whose scripts live in ~/.orcavip.
   vi.stubEnv('HOME', root)
   vi.stubEnv('USERPROFILE', root)
   const systemHome = join(root, '.codex')
@@ -302,7 +302,7 @@ describe('R1490 real-start Codex resume routing', () => {
           command: `codex resume ${THREAD_ID}`,
           resumeOrigin: 'saved',
           resumeProviderSession: { ...providerSession, transcriptPath },
-          env: { ORCA_PANE_KEY: paneKey, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: worktreeId }
+          env: { ORCAVIP_PANE_KEY: paneKey, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: worktreeId }
         })
       return { env, starts, main, window, ptyId }
     }

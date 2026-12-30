@@ -58,7 +58,7 @@ export async function callRememberedRuntimeWrite<TResult>(
   params: object,
   options: RuntimeRpcCallOptions = {}
 ): Promise<TResult> {
-  // In Orca Web, `local` is its paired server.
+  // In OrcaVIP Web, `local` is its paired server.
   if (target.kind === 'local' && !isPairedWebClientWindow()) {
     return callRuntimeRpc<TResult>(target, method, params, options)
   }

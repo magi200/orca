@@ -3,7 +3,7 @@
  * so a worktree link WSL Git wrote as `<root>c/src/app/.git/worktrees/x` maps back to `C:\…`.
  * Only requested commands may start a distro. Background probes require a confirmed start.
  * A stop clears the root since `wsl.conf` takes effect on the next start. A restart between probes
- * goes unseen, so Orca's own wake also allows a re-read.
+ * goes unseen, so OrcaVIP's own wake also allows a re-read.
  */
 import { runProcess } from '@orca/process-host'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
@@ -135,7 +135,7 @@ export function settleWslAutomountRoot(
     }
     if (!readSinceStart.has(key)) {
       throw new Error(
-        `Orca couldn't read where WSL distro ${distro} mounts Windows drives. Try again in a moment.`
+        `OrcaVIP couldn't read where WSL distro ${distro} mounts Windows drives. Try again in a moment.`
       )
     }
   })()
@@ -208,7 +208,7 @@ async function coldRootReader(): Promise<WslAutomountRootReader> {
     READ_TIMEOUT_MS
   )
   if (!launch.ok) {
-    throw new Error('Orca could not prepare the WSL drive mount lookup.')
+    throw new Error('OrcaVIP could not prepare the WSL drive mount lookup.')
   }
   const [program, cwd] = launch.value
   return (distro) => queryRoot(distro, program, cwd, COLD_READ_TIMEOUT_MS)

@@ -1,4 +1,4 @@
-/** Drop inherited Orca history paths so nested apps cannot reuse the outer pane's worktree history. */
+/** Drop inherited OrcaVIP history paths so nested apps cannot reuse the outer pane's worktree history. */
 
 /** Must match hashWorktreeId. */
 const WORKTREE_HASH = '[0-9a-f]{16}'
@@ -13,8 +13,8 @@ const ORCA_MINTED_HISTFILE = new RegExp(
     // Desktop WSL retains this tail after translation to /mnt/<drive>/... .
     `terminal-history-wsl/[^/]+/${WORKTREE_HASH}/${HISTORY_FILE}` +
     '|' +
-    // Relay: ~/.orca-remote/terminal-history/<hash>-<file>
-    `\\.orca-remote/terminal-history/${WORKTREE_HASH}-${HISTORY_FILE}` +
+    // Relay: ~/.orcavip-remote/terminal-history/<hash>-<file>
+    `\\.orcavip-remote/terminal-history/${WORKTREE_HASH}-${HISTORY_FILE}` +
     ')$'
 )
 

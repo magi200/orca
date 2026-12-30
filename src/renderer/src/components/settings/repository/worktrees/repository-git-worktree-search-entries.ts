@@ -13,7 +13,7 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
       ),
       description: t(
         'auto.components.settings.repository.search.externalWorktreesDescription',
-        'Override whether worktrees created outside Orca appear for this project.'
+        'Override whether worktrees created outside OrcaVIP appear for this project.'
       ),
       keywords: searchKeywords(
         [
@@ -21,7 +21,7 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
           [
             'auto.components.settings.repository.search.external',
             'external',
-            { aliases: ['non-Orca'] }
+            { aliases: ['non-OrcaVIP'] }
           ],
           ['auto.components.settings.repository.search.visibility', 'visibility'],
           ['auto.components.settings.repository.search.sidebar', 'sidebar']

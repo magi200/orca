@@ -51,13 +51,13 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
     expect([mine, extra]).toEqual(['/usr/local/bin/mine.sh', []])
     expect(command).not.toMatch(/OSTYPE|powershell|\.cmd/)
 
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.orcavip', 'orcavip-hooks', 'claude-hook.sh')
     writeFileSync(script, 'printf "ran:"; cat', { mode: 0o755 })
     const run = (env: Record<string, string>): string =>
       spawnSync('/bin/sh', ['-c', command], { env, input: 'payload', encoding: 'utf8' }).stdout
-    expect(run({ HOME: home, ORCA_PANE_KEY: 'pane' })).toBe('ran:payload')
+    expect(run({ HOME: home, ORCAVIP_PANE_KEY: 'pane' })).toBe('ran:payload')
     expect(run({ HOME: home })).toBe('{}\n')
-    expect(run({ ORCA_PANE_KEY: 'pane' })).toBe('{}\n')
+    expect(run({ ORCAVIP_PANE_KEY: 'pane' })).toBe('{}\n')
   })
 
   it('keeps the Windows branch when the config folder links onto a Windows drive', async () => {
@@ -71,7 +71,7 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
   })
 
   it('treats a local link onto a Windows drive and an unresolvable folder as reachable', async () => {
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.orcavip', 'orcavip-hooks', 'claude-hook.sh')
     const config = join(home, '.claude', 'settings.json')
     expect(await isPosixOnlyHook('claude', config, script)).toBe(false)
 

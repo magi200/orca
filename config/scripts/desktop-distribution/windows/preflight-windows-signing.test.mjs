@@ -13,12 +13,12 @@ function seedValidWorkspace(
   const manifestEntries = {}
 
   for (const [arch, unpackedName, updateManifest, installerName] of [
-    ['x64', 'win-unpacked', 'latest.yml', 'orca-windows-setup.exe'],
-    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'orca-windows-setup-arm64.exe']
+    ['x64', 'win-unpacked', 'latest.yml', 'orcavip-windows-setup.exe'],
+    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'orcavip-windows-setup-arm64.exe']
   ].filter(([arch]) => arches.includes(arch))) {
     const unpacked = join(rootDir, 'dist', unpackedName)
     for (const rel of [
-      'Orca.exe',
+      'OrcaVIP.exe',
       'resources/bin/orca.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',
@@ -37,7 +37,7 @@ function seedValidWorkspace(
     )
 
     const listRelPaths = [
-      'Orca.exe',
+      'OrcaVIP.exe',
       'resources/bin/orca.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',
@@ -112,7 +112,7 @@ describe('preflight-windows-signing', () => {
     // Corrupt files[0].sha512 to null while keeping top-level sha512 populated.
     writeFileSync(
       join(rootDir, 'dist', 'latest.yml'),
-      'version: 1.4.302\nfiles:\n  - url: orca-windows-setup.exe\n    sha512:\n    size: 1000\npath: orca-windows-setup.exe\nsha512: abc123==\n'
+      'version: 1.4.302\nfiles:\n  - url: orcavip-windows-setup.exe\n    sha512:\n    size: 1000\npath: orcavip-windows-setup.exe\nsha512: abc123==\n'
     )
     // Flip needsSigning to false even though signed entries exist.
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')

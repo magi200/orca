@@ -73,7 +73,7 @@ function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallSt
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 
-/** Read-only: lists what Orca added outside its own folders. */
+/** Read-only: lists what OrcaVIP added outside its own folders. */
 export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<OrcaUninstallPlan> {
   const registryAgents: OrcaUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)
@@ -92,7 +92,7 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
     detail: null
   }))
   const cli = await host.getCliStatus().catch(() => null)
-  const scripts = join(host.homeDir, '.orca', 'agent-hooks')
+  const scripts = join(host.homeDir, '.orcavip', 'orcavip-hooks')
   const scriptsMissing = await access(scripts).catch(() => true)
   return {
     installKind: host.identity.installKind,
@@ -241,9 +241,9 @@ async function runHookScripts(
     return { ...entry, state: 'kept-shared', detail: stillUsedByAgentsDetail(names) }
   }
   try {
-    const dir = join(host.homeDir, '.orca', 'agent-hooks')
+    const dir = join(host.homeDir, '.orcavip', 'orcavip-hooks')
     await rm(dir, { recursive: true, force: true })
-    const orcaDir = join(host.homeDir, '.orca')
+    const orcaDir = join(host.homeDir, '.orcavip')
     if ((await readdir(orcaDir).catch(() => ['?'])).length === 0) {
       await rmdir(orcaDir)
     }
@@ -292,7 +292,7 @@ export async function runOrcaUninstallStep(
 ): Promise<OrcaUninstallPlan> {
   const filter = only && only.length > 0 ? new Set(only) : null
   switch (step) {
-    case 'agent-hooks':
+    case 'orcavip-hooks':
       return { ...plan, agents: await runAgentHooks(plan, host, filter) }
     case 'cli-command':
       return { ...plan, cliCommand: await runCliCommand(plan, host) }

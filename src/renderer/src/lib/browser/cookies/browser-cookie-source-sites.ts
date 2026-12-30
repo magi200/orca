@@ -36,7 +36,7 @@ export async function listBrowserCookieImportSourceSites(args: {
       reason: isMethodMissing(error, HOSTS_BEFORE.v1_4_307)
         ? translate(
             'browser.cookieImport.errors.serverCantImportSites',
-            'Update Orca on this server to import chosen sites.'
+            'Update OrcaVIP on this server to import chosen sites.'
           )
         : (readIpcErrorDetail(error) ?? String(error))
     }

@@ -16,7 +16,7 @@ export function mapLinearReadFailure(error: unknown): LinearAgentAccessError {
   if (sdkAuthError || errorMessage(error) === LINEAR_AUTHENTICATION_ERROR) {
     const message = sdkAuthError ? 'Linear authentication expired.' : LINEAR_AUTHENTICATION_ERROR
     return linearError('linear_auth_expired', message, {
-      nextSteps: ['Reconnect Linear from Orca settings.']
+      nextSteps: ['Reconnect Linear from OrcaVIP settings.']
     })
   }
   return toLinearAccessError(error)
