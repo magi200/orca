@@ -35,11 +35,11 @@ describe('resetServeHostIdentity', () => {
     expect(loadOrCreateE2EEKeypair(before.dir).publicKeyB64).toBe(publicKeyB64)
   })
 
-  it('refuses while an Orca holds the profile lock and changes nothing', async () => {
+  it('refuses while an OrcaVIP holds the profile lock and changes nothing', async () => {
     const before = pairedProfile()
     const lock = acquireOrcadInstanceLock(before.dir)
     try {
-      await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
+      await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop OrcaVIP/)
     } finally {
       lock.release()
     }
@@ -54,7 +54,7 @@ describe('resetServeHostIdentity', () => {
       chmodSync(before.dir, 0o755)
       const lock = acquireOrcadInstanceLock(before.dir, { role: 'desktop' })
       try {
-        await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
+        await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop OrcaVIP/)
       } finally {
         lock.release()
       }

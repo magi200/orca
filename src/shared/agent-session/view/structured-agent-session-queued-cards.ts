@@ -72,7 +72,7 @@ export type QueuedMessageCard = Pick<
   from?: AgentMessageSource
   /** An automation's run, never the viewer's own message. */
   automationRun?: true
-  /** A send of Orca's own, automation runs included; `text` is only what it names. */
+  /** A send of OrcaVIP's own, automation runs included; `text` is only what it names. */
   orca?: AgentSessionQueuedMessage['body']['origin']
   /** Who typed it on a paired computer; drawn only when not the viewer (`typistOtherThanViewer`). */
   typist?: PersonTypist
@@ -145,13 +145,13 @@ export function projectQueuedMessageCards(
     submitted.length === 0 ? submitted : submitted.filter((row) => row.dispatchState !== 'rejected')
   )
   const sorted = [...queuedMessages].sort((left, right) => left.position - right.position)
-  // Only the queue's next card may interrupt; cards not drawn here (mail, Orca's own sends) count.
+  // Only the queue's next card may interrupt; cards not drawn here (mail, OrcaVIP's own sends) count.
   const leading = sorted.find(
     (message) => message.state === 'waiting' && !message.paused && !handedOff.has(message.messageId)
   )?.messageId
   const ordered = sorted
     .filter((message) => !session.steersInTranscript || !queuedMessageSteersIn(message, session))
-    // Orca's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
+    // OrcaVIP's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
     .filter((message) => queuedMessageShowsAsCard(message, session.queuePaused === true))
   // Establish semantic membership before handoff filtering, including during catch-up.
   let agent = session.chatAgent

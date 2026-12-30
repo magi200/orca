@@ -27,7 +27,7 @@ it.each<[string, Partial<PublicKnownRuntimeEnvironment>]>([
         sshTargetId: 'runtime-ssh-vm',
         sshTargetGeneration: 1,
         localPort: 41000,
-        remotePort: 6768
+        remotePort: 6868
       }
     }
   ]

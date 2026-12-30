@@ -28,7 +28,7 @@ const { postConnectorAction, journal } = vi.hoisted(() => {
 vi.mock('../../../../bots/chats/bot-session-tabs', () => ({
   botOfSession: () => ({ id: 'bot-1', name: 'Scout' })
 }))
-// The chat's journal as Orca stored it; whom the turn acts for is read from it by the real reader.
+// The chat's journal as OrcaVIP stored it; whom the turn acts for is read from it by the real reader.
 vi.mock('../../../../bots/chats/bot-chat-session', () => ({
   requireStructuredHost: async () => ({
     journalReads: async () => ({
@@ -218,7 +218,7 @@ describe('connector.act read on a chat a teammate started', () => {
     postConnectorAction.mockResolvedValue({ ok: true, value: { ok: true, result: {} } })
   })
 
-  it('trusts no caller Orca didn’t verify as the chat itself', async () => {
+  it('trusts no caller OrcaVIP didn’t verify as the chat itself', async () => {
     runningTurn(typed, true)
     // No verified session (a paired client, or no evidence): it is no one's post, and no owner's read.
     expect(await readSends()).toBe('someone_else')
@@ -255,11 +255,11 @@ describe('connector.act read on the owner’s chat', () => {
     postConnectorAction.mockResolvedValue({ ok: true, value: { ok: true, result: {} } })
   })
 
-  it('says owner only when no device Orca can’t place as the owner typed the turn', async () => {
+  it('says owner only when no device OrcaVIP can’t place as the owner typed the turn', async () => {
     runningTurn({ ...message, typedBy: { by: 'device', deviceId: 'd1', own: true } }, true)
     journal.actsFor = [{ kind: 'owner' }]
     expect(await readSends(CHAT)).toBe('owner')
-    // Another account's is someone else; an account Orca couldn't compare may be the owner's.
+    // Another account's is someone else; an account OrcaVIP couldn't compare may be the owner's.
     for (const [typedBy, said] of [
       [{ by: 'device', deviceId: 'd2', accountId: 'a2', own: false }, 'someone_else'],
       [{ by: 'device', deviceId: 'd3', accountId: 'a3' }, undefined],
@@ -300,7 +300,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
     { ...message, blocks: [{ type: 'text', text: NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE }] }
   ]
   /** How the owner's messages arrive with no sender: a card's answer, a taken-over workspace, a new
-   *  bot's first turn, and one queued before Orca kept who typed it. */
+   *  bot's first turn, and one queued before OrcaVIP kept who typed it. */
   const unsent = [
     { ...message, origin: 'card-answer' },
     { ...message, origin: 'took-over' },
@@ -317,7 +317,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
   type Said = 'owner' | 'someone_else' | undefined
   type Turn = { opens: unknown; joins?: unknown[]; asks?: unknown[] | null }
   // The chat acts for `chat`; `asks` is whom the request that opens or joins the turn is for (null:
-  // Orca can't read it). A post is the owner's only when its read is. `continued`: a read once Orca
+  // OrcaVIP can't read it). A post is the owner's only when its read is. `continued`: a read once OrcaVIP
   // continued the turn, where that differs.
   const CASES: [string, unknown[], Turn, Said, { continued: Said }?][] = [
     // The owner's chat.
@@ -408,7 +408,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
       undefined
     ],
     ['a request of someone unnamed', [OWNER], { opens: requestMail, asks: [NOBODY] }, undefined],
-    ['a request Orca can’t read', [OWNER], { opens: requestMail, asks: null }, 'someone_else'],
+    ['a request OrcaVIP can’t read', [OWNER], { opens: requestMail, asks: null }, 'someone_else'],
     // An asker's chat, or a Member's.
     ['an asker in their chat', [DANA], { opens: fromDana }, 'someone_else'],
     ['the owner in Slack, in an asker’s chat', [DANA], { opens: fromOwnerInSlack }, undefined],
@@ -439,7 +439,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
       { opens: requestMail, asks: [OWNER] },
       'someone_else'
     ],
-    // A full-access teammate's chat, and one from before Orca kept whom a chat acts for.
+    // A full-access teammate's chat, and one from before OrcaVIP kept whom a chat acts for.
     ['a full-access teammate', [ROWAN], { opens: requestMail, asks: [ROWAN] }, undefined],
     [
       'a request of the owner to a full-access teammate’s chat',
@@ -568,7 +568,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
         run([OWNER], { opens: fromDana }, next)
         expect(await said()).toEqual(says('owner'))
       }
-      // Nor does the owner pressing Continue, on an Orca that kept no typist.
+      // Nor does the owner pressing Continue, on an OrcaVIP that kept no typist.
       runningTurn(continued[1], true)
       journal.actsFor = [OWNER]
       expect(await said()).toEqual(says('owner'))
@@ -604,13 +604,13 @@ describe('whom a turn is for, in its reads and its posts', () => {
     expect(await said()).toEqual(says(undefined))
   })
 
-  it('is someone else’s when Orca can’t read the turn', async () => {
+  it('is someone else’s when OrcaVIP can’t read the turn', async () => {
     run([OWNER], { opens: typed })
     journal.unreadable = true
     expect(await said()).toEqual(says('someone_else'))
   })
 
-  it('goes on for whoever got an empty answer when Orca asks for it again', async () => {
+  it('goes on for whoever got an empty answer when OrcaVIP asks for it again', async () => {
     const again = {
       ...message,
       origin: 'connector',
@@ -636,7 +636,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
     ] as const) {
       run([...chat], { opens }, report)
       expect(await said()).toEqual(says(read))
-      // Nor does Orca continuing the report's turn change whom it is for.
+      // Nor does OrcaVIP continuing the report's turn change whom it is for.
       for (const next of continued) {
         journal.items = [
           ...journal.items,
@@ -655,7 +655,7 @@ describe('whom a turn is for, in its reads and its posts', () => {
     expect(await said()).toEqual(says('owner'))
   })
 
-  it('reads for a caller Orca didn’t verify', async () => {
+  it('reads for a caller OrcaVIP didn’t verify', async () => {
     run([NOBODY], { opens: requestMail, asks: [NOBODY] })
     expect(await readSends()).toBeUndefined()
     expect(await readSends(OTHER_CHAT)).toBe('someone_else')

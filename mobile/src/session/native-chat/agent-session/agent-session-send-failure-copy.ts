@@ -198,7 +198,7 @@ export function sendFailureCopy(t: Translate) {
     writeFailed: (values) =>
       t(
         'session.failure.writeFailed',
-        "Orca couldn't hand this message to the agent, so it was not sent.",
+        "OrcaVIP couldn't hand this message to the agent, so it was not sent.",
         values
       ),
     cancelled: (values) =>

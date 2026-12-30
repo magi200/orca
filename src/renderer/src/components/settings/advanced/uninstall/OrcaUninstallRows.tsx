@@ -122,8 +122,8 @@ function HookPath({ entry }: { entry: OrcaUninstallPath }): React.JSX.Element {
   }
   const place =
     entry.orcaData.kind === 'codex-account'
-      ? t('settings.uninstall.path.codexAccount', 'Orca-managed Codex account')
-      : t('settings.uninstall.path.appData', 'Orca app data')
+      ? t('settings.uninstall.path.codexAccount', 'OrcaVIP-managed Codex account')
+      : t('settings.uninstall.path.appData', 'OrcaVIP app data')
   return (
     <span className="block" title={entry.path}>
       <span className="font-sans">{place}</span> · {entry.orcaData.relative}
@@ -141,8 +141,8 @@ function AgentSubRow({
   const t = useTranslate()
   const agent = isTuiAgent(entry.agent) ? entry.agent : null
   const running =
-    (model.runningStep === 'agent-hooks' && entry.state === 'present') ||
-    model.retrying.has(orcaUninstallRetryKey('agent-hooks', entry.agent))
+    (model.runningStep === 'orcavip-hooks' && entry.state === 'present') ||
+    model.retrying.has(orcaUninstallRetryKey('orcavip-hooks', entry.agent))
   const kind = getOrcaUninstallSlotKind([entry.state], running)
   return (
     <div className={SUB_ROW_CLASS}>
@@ -161,7 +161,7 @@ function AgentSubRow({
             <Button
               variant="outline"
               size="xs"
-              onClick={() => model.retry({ step: 'agent-hooks', only: [entry.agent] })}
+              onClick={() => model.retry({ step: 'orcavip-hooks', only: [entry.agent] })}
             >
               {t('settings.uninstall.retry', 'Retry')}
             </Button>
@@ -173,7 +173,7 @@ function AgentSubRow({
 }
 
 // The scripts are what the agents' hook entries run, and a host's step only turns its hooks off.
-const HOOK_STEPS: readonly OrcaUninstallStep[] = ['agent-hooks', 'hook-scripts', 'ssh-hosts']
+const HOOK_STEPS: readonly OrcaUninstallStep[] = ['orcavip-hooks', 'hook-scripts', 'ssh-hosts']
 
 function HookScriptsSubRow({
   model,

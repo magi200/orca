@@ -70,11 +70,11 @@ export type HostBotsRead =
       needsYou: Readonly<Record<string, number>>
       /** When those counts next change, as one goes stale or a snoozed one comes back. */
       needsYouChangeInMs?: number
-      /** The host's Orca Cloud link; absent from an older host, which keeps today's card line. */
+      /** The host's OrcaVIP Cloud link; absent from an older host, which keeps today's card line. */
       connectorStatus?: ConnectorCloudStatus
-      /** Its Orca Cloud answers an event in that event's thread, for an automation's results. */
+      /** Its OrcaVIP Cloud answers an event in that event's thread, for an automation's results. */
       threadReplies?: boolean
-      /** Whether its Orca account has Microsoft Teams, where the host knows. */
+      /** Whether its OrcaVIP account has Microsoft Teams, where the host knows. */
       teams?: boolean
     }
   | { kind: 'no-capability' }

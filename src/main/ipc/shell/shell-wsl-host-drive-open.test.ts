@@ -14,7 +14,7 @@ vi.mock('electron', () => ({
   ipcMain: { handle: vi.fn(), on: vi.fn() },
   shell: { showItemInFolder: reveal, openExternal: vi.fn() },
   BrowserWindow: { fromWebContents: vi.fn() },
-  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\Orca' }
+  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\OrcaVIP' }
 }))
 vi.mock('../../wsl/host-lifecycle/wsl-host-service-instance', () => ({
   getWslHostService: () => ({ recordForEnvironment: async () => ({ distro: 'Ubuntu' }) })

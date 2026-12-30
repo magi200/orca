@@ -17,7 +17,7 @@ function environment(index: number): PublicKnownRuntimeEnvironment {
         id: `ws-${index}`,
         kind: 'websocket',
         label: 'WebSocket',
-        endpoint: 'ws://localhost:6768'
+        endpoint: 'ws://localhost:6868'
       }
     ],
     preferredEndpointId: `ws-${index}`

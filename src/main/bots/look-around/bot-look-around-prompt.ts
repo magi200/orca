@@ -61,9 +61,9 @@ export function lookAroundIdleItemFacts(items: readonly BotIdleItem[], agent?: B
 /** How every look's prompt opens; older looks are known by it. */
 export const LOOK_AROUND_PROMPT_OPENING = 'Look around: find what is waiting on your owner'
 
-/** Codex's POSIX sandbox blocks the CLI's connection to Orca. */
+/** Codex's POSIX sandbox blocks the CLI's connection to OrcaVIP. */
 function posixCodexSandboxEscalationRule(cli: string): string {
-  return `If a sandboxed \`${cli}\` command is blocked from connecting to Orca or reading Orca runtime metadata (EPERM or EACCES), the sandbox cannot reach Orca: re-run that command, and later \`${cli}\` commands including \`${cli} bot suggest\`, with escalated permissions, never chained with \`git\` or \`gh\`.`
+  return `If a sandboxed \`${cli}\` command is blocked from connecting to OrcaVIP or reading OrcaVIP runtime metadata (EPERM or EACCES), the sandbox cannot reach OrcaVIP: re-run that command, and later \`${cli}\` commands including \`${cli} bot suggest\`, with escalated permissions, never chained with \`git\` or \`gh\`.`
 }
 
 export function lookAroundPrompt(input: {
@@ -85,7 +85,7 @@ export function lookAroundPrompt(input: {
   return [
     `${LOOK_AROUND_PROMPT_OPENING} and suggest up to ${SUGGESTION_LIMITS.perRun} next steps for their Suggestions list.`,
     '',
-    'Orca started this background run. This run only reads. Read files, run read-only commands (`gh pr view|list|checks|diff`, `gh issue|run view|list`, `git log|show|diff|status|rev-parse|ls-files`, ' +
+    'OrcaVIP started this background run. This run only reads. Read files, run read-only commands (`gh pr view|list|checks|diff`, `gh issue|run view|list`, `git log|show|diff|status|rev-parse|ls-files`, ' +
       `\`${cli} bot connectors|list|chats\`, \`${cli} bot item list|show\`, \`${cli} bot work list\`, \`${cli} slack find|read|check\`, \`${cli} linear issue|search|list-issues\`, \`${cli} automations list|show\`, \`${cli} repo list\`, \`${cli} worktree ps\`), and suggest. ` +
       'Put the subcommand first (`git -C` and `cd` are refused). You may chain reads with `;`, `&&` or `||` and end one with `2>&1`; pipes, `$(...)` and other redirects are refused. Anything else is refused; do not retry it, suggest it instead. Do not edit MEMORY.md or any other file.',
     ...(sandboxRule

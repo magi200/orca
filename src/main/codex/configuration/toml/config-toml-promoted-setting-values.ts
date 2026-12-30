@@ -40,7 +40,7 @@ export function readPromotedSettingValuesFromContent(
   config: string
 ): Map<string, TopLevelSettingValue> {
   const result = new Map<string, TopLevelSettingValue>()
-  // Keep Orca's runtime-only daemon override out of the canonical config.
+  // Keep OrcaVIP's runtime-only daemon override out of the canonical config.
   const { text } = splitByteOrderMark(stripCodexDaemonOverride(config))
   for (const setting of scanStructuredSettingLines(text.split('\n'))) {
     if (PROMOTED_STRUCTURED_KEYS.includes(setting.structuredKey)) {
