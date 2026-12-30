@@ -10,7 +10,7 @@ import { PluginHostCallError } from '../workers/host-api/plugin-host-call-scope'
 
 type WslHosts = readonly PluginViewWslHost[] | null
 
-/** What a worker's `editor.open` and `commands.run` ask of Orca's window. */
+/** What a worker's `editor.open` and `commands.run` ask of OrcaVIP's window. */
 export type PluginHostRendererActions = {
   openFile(worktreeId: string, relativePath: string, wslHosts: WslHosts): Promise<void>
   runAction(action: PluginCommandAliasActionId): Promise<void>
@@ -33,7 +33,7 @@ export function setPluginHostRendererRequest(next: PluginHostRendererRequest | n
 async function ask(body: PluginViewRequestBody): Promise<void> {
   const pending = request?.(body) ?? null
   if (!pending) {
-    throw new PluginHostCallError('unavailable', 'Orca has no window open to do this in')
+    throw new PluginHostCallError('unavailable', 'OrcaVIP has no window open to do this in')
   }
   const reply = await pending.catch((error: unknown) => {
     throw new PluginHostCallError('unavailable', errorMessage(error))

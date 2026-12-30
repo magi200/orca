@@ -43,7 +43,7 @@ export function deliverQuestionAnswer(
   return checkWaiting ? 'check' : null
 }
 
-const ASKED_QUESTION_NEXT = 'End your turn; Orca wakes you with the answer.'
+const ASKED_QUESTION_NEXT = 'End your turn; OrcaVIP wakes you with the answer.'
 
 /** The question is recorded and stays pending; its answer arrives as Dispatch mail. */
 export function askedQuestionReceipt(

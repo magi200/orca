@@ -146,7 +146,7 @@ const list = (...computers: ReturnType<typeof listed>[]): PhoneComputersState =>
 const scanned: HomeComputer = {
   id: 'host-1',
   name: 'Studio Mac',
-  endpoint: 'ws://192.168.1.2:6768',
+  endpoint: 'ws://192.168.1.2:6868',
   publicKeyB64: 'studio',
   lastConnected: 1,
   credentialStatus: 'ready',
@@ -156,7 +156,7 @@ const scanned: HomeComputer = {
 const paired: HostProfile = {
   id: 'host-1',
   name: 'Studio Mac',
-  endpoint: 'ws://192.168.1.2:6768',
+  endpoint: 'ws://192.168.1.2:6868',
   deviceToken: 'token',
   publicKeyB64: 'studio',
   lastConnected: 1

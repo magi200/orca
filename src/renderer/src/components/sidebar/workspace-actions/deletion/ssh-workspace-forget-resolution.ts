@@ -12,7 +12,7 @@ export type SshWorkspaceForgetResolution =
   | { kind: 'saved'; targetId: string }
   // Removed targets keep only their local records.
   | { kind: 'ghost'; targetId: string }
-  // A local workspace inside a WSL distro Orca no longer opens from Windows.
+  // A local workspace inside a WSL distro OrcaVIP no longer opens from Windows.
   | { kind: 'wsl-offline'; distro: string; executionHostId: ExecutionHostId | null }
 
 export function resolveSshWorkspaceForget(args: {
@@ -21,7 +21,7 @@ export function resolveSshWorkspaceForget(args: {
   sshTargetLabels: ReadonlyMap<string, string>
 }): SshWorkspaceForgetResolution {
   const host = parseExecutionHostId(args.route?.executionHostId)
-  // An Orca server deletes the SSH workspaces it serves; this app's main serves no ssh: host, connected or not.
+  // An OrcaVIP server deletes the SSH workspaces it serves; this app's main serves no ssh: host, connected or not.
   if (
     host?.kind !== 'ssh' ||
     args.route?.runtimeEnvironmentId ||

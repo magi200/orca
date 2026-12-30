@@ -29,7 +29,7 @@ export const installedAppVersionLabel = ((): string => {
   return build ? `${version} (${String(build)})` : version
 })()
 
-/** The GitHub APK's package. Orca moved to Google Play as dev.orca.app, so this app gets no more updates. */
+/** The GitHub APK's package. OrcaVIP moved to Google Play as dev.orca.app, so this app gets no more updates. */
 export const isRetiredGithubAndroidApp =
   Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
 

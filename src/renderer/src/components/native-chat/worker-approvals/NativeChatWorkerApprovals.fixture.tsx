@@ -15,7 +15,7 @@ import type {
   WorkerApprovalPayload
 } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 
-const command = `cd ~/orca/workspaces/orca/github-install && python3 - <<'EOF'
+const command = `cd ~/orcavip/workspaces/orca/github-install && python3 - <<'EOF'
 import json, pathlib
 spec = json.loads(pathlib.Path("dialog.json").read_text())
 print(f"\`{spec['title']}\` -> \${spec['id']}")

@@ -115,7 +115,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       expect((await readFile(filterLogPath, 'utf8')).trim().length).toBeGreaterThan(0)
       await writeFile(filterLogPath, '', 'utf8')
 
-      const ref = 'refs/orca/checkpoints/sta23486/retargeted'
+      const ref = 'refs/orcavip/checkpoints/sta23486/retargeted'
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       await rm(path.join(repo, 'attrs-link'))
@@ -162,7 +162,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(regRepo, ['add', '.'])
       await git(regRepo, ['commit', '-m', 'init'])
 
-      const regRef = 'refs/orca/checkpoints/sta23486/reg-to-symlink'
+      const regRef = 'refs/orcavip/checkpoints/sta23486/reg-to-symlink'
       await captureGitCheckpoint({ cwd: regRepo }, regRef)
 
       await rm(path.join(regRepo, 'attrs'))
@@ -195,7 +195,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(starRepo, ['add', '.'])
       await git(starRepo, ['commit', '-m', 'init star'])
 
-      const starRef = 'refs/orca/checkpoints/sta23486/star-retarget'
+      const starRef = 'refs/orcavip/checkpoints/sta23486/star-retarget'
       await captureGitCheckpoint({ cwd: starRepo }, starRef)
 
       await rm(path.join(starRepo, 'attrs-link'))
@@ -234,7 +234,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init ext escape'])
 
-      const extRef = 'refs/orca/checkpoints/sta23486/ext-escape'
+      const extRef = 'refs/orcavip/checkpoints/sta23486/ext-escape'
       await captureGitCheckpoint({ cwd: repo }, extRef)
 
       await rm(path.join(repo, 'attrs-link'))
@@ -257,7 +257,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(repo, ['add', 'attrs-link'])
       await git(repo, ['commit', '-m', 'bounce through external symlink'])
 
-      const bounceRef = 'refs/orca/checkpoints/sta23486/ext-bounce'
+      const bounceRef = 'refs/orcavip/checkpoints/sta23486/ext-bounce'
       await captureGitCheckpoint({ cwd: repo }, bounceRef)
 
       await writeFile(path.join(repo, 'reentry-lfs.attrs'), '', 'utf8')
@@ -279,7 +279,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(repo, ['add', '.gitignore', 'attrs-link'])
       await git(repo, ['commit', '-m', 'point attrs-link to gitignored file'])
 
-      const ignRef = 'refs/orca/checkpoints/sta23486/ignored-target'
+      const ignRef = 'refs/orcavip/checkpoints/sta23486/ignored-target'
       await captureGitCheckpoint({ cwd: repo }, ignRef)
 
       await rm(path.join(repo, 'attrs-link'))
@@ -304,7 +304,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(loopRepo, ['add', '.'])
       await git(loopRepo, ['commit', '-m', 'init loop'])
 
-      const loopRef = 'refs/orca/checkpoints/sta23486/loop'
+      const loopRef = 'refs/orcavip/checkpoints/sta23486/loop'
       await captureGitCheckpoint({ cwd: loopRepo }, loopRef)
 
       await rm(path.join(loopRepo, 'a'))
@@ -340,7 +340,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(superRepo, ['add', '.'])
       await git(superRepo, ['commit', '-m', 'super with symlink into submodule'])
 
-      const subBoundaryRef = 'refs/orca/checkpoints/sta23486/sub-boundary'
+      const subBoundaryRef = 'refs/orcavip/checkpoints/sta23486/sub-boundary'
       await captureGitCheckpoint({ cwd: superRepo }, subBoundaryRef)
 
       await rm(path.join(superRepo, 'attrs-link'))
@@ -366,7 +366,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       await git(superRepo, ['add', '-A'])
       await git(superRepo, ['commit', '-m', 'update sub'])
 
-      const subEscapeRef = 'refs/orca/checkpoints/sta23486/sub-escape-super'
+      const subEscapeRef = 'refs/orcavip/checkpoints/sta23486/sub-escape-super'
       await captureGitCheckpoint({ cwd: superRepo }, subEscapeRef)
 
       await rm(path.join(subDir, 'sub-attrs-link'))

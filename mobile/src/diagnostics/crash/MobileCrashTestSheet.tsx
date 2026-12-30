@@ -6,7 +6,7 @@ import { crashApp, crashNativeCode, crashTestRun } from './crash-test-parts'
 export const CRASH_TEST_TAPS = 7
 
 function BrokenScreen({ run }: { run: string }): never {
-  throw new Error(`Orca crash test: screen render ${run}`)
+  throw new Error(`OrcaVIP crash test: screen render ${run}`)
 }
 
 /** Forces each kind of crash on a release build; opened by tapping About's version seven times. */

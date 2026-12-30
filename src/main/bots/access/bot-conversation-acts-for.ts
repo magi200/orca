@@ -1,4 +1,4 @@
-// Whom a bot conversation acts for, as every check reads it: Orca's record, less the unknown causer an
+// Whom a bot conversation acts for, as every check reads it: OrcaVIP's record, less the unknown causer an
 // event run recorded before runs acted for their creator alone, when its automation proves that safe.
 import { actsForOwner, type BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import type { BotConversationActsFor } from '../../runtime/orchestration/db/bot-requests/bot-conversation-acts-for-store'

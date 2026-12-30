@@ -5,7 +5,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 
 export type ServerUnsavedFileCount = number | 'not-running' | 'unknown'
 
-/** Only the running Orca knows them; not knowing never blocks the removal. */
+/** Only the running OrcaVIP knows them; not knowing never blocks the removal. */
 export async function countServerUnsavedFiles(
   client: RuntimeClient,
   environmentId: string
@@ -31,7 +31,7 @@ export function formatRemovedEnvironment(
   const lines = [`Removed environment ${removed.name} (${removed.id}).`]
   if (unsaved === 'not-running') {
     lines.push(
-      "Orca isn't running. When it starts, it deletes any unsaved edits kept for this server."
+      "OrcaVIP isn't running. When it starts, it deletes any unsaved edits kept for this server."
     )
   } else if (typeof unsaved === 'number' && unsaved > 0) {
     lines.push(`Discarded unsaved edits in ${unsaved} ${unsaved === 1 ? 'file' : 'files'}.`)

@@ -32,7 +32,7 @@ export type UsageMachineView = {
   followLabel: string | null
   shownHostId: ExecutionHostId | null
   shownLabel: string | null
-  /** True when Orca knows a machine besides this computer, so a pick is possible. */
+  /** True when OrcaVIP knows a machine besides this computer, so a pick is possible. */
   hasOtherMachines: boolean
 }
 
@@ -179,7 +179,7 @@ export type MachineLabel = {
   label: string
 }
 
-/** This computer, then every Orca server whether or not it answers. */
+/** This computer, then every OrcaVIP server whether or not it answers. */
 export function useMachineLabels(): MachineLabel[] {
   const environmentIds = useAppStoreFields(
     ['runtimeEnvironments'],
@@ -211,7 +211,7 @@ export function useMachineLabels(): MachineLabel[] {
   )
 }
 
-/** Local machine first, then each Orca server; unreachable remotes stay listed if pinned or active. */
+/** Local machine first, then each OrcaVIP server; unreachable remotes stay listed if pinned or active. */
 export function useUsageMachineOptions(
   pickedHostId: ExecutionHostId | null,
   followHostId: ExecutionHostId | null = null
