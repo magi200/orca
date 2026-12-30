@@ -16,7 +16,7 @@ import {
   hasOwnCreationRecord
 } from '../../../shared/worktree/visibility/own-creation-record'
 import { canonicalWorktreePath } from '../../git/worktrees/catalog/worktree-path-comparison'
-import { listCompanionCheckouts } from '../../ipc/workspace-cleanup/workspace-cleanup-companion-checkouts'
+import { listCompanionCheckouts } from '../cleanup/scan/workspace-cleanup-companion-checkouts'
 import {
   readAllWorktreeMetaForHost,
   readWorktreeMetaForHost
