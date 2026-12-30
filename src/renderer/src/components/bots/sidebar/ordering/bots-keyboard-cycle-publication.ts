@@ -99,6 +99,7 @@ export function useBotsActiveHome(
       'activeView',
       'activeWorkspaceKey',
       ...workspaceOwnerKeys,
+      'startPages',
       'activePendingCreationId',
       'pendingWorktreeCreations',
       'activeGroupIdByWorktree',
