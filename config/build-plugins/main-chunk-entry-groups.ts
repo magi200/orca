@@ -158,7 +158,6 @@ export const MAIN_CHUNK_TIERS: readonly { name: string; priority: number }[] = [
   { name: 'packed-worker-extensions', priority: 32 },
   { name: 'packed-worker-watchdog', priority: 31.5 },
   { name: 'packed-worker-stt', priority: 31.2 },
-  { name: 'packed-worker-themes', priority: 31.1 },
   { name: 'packed-worker-zodfree', priority: 31 },
   { name: 'packed-workers-pdf', priority: 30 },
   { name: 'packed-workers-startup', priority: 28 },
