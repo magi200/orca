@@ -33,7 +33,7 @@ export const cleanup: (() => void)[] = []
 export const companions = (filename: string) =>
   [filename, `${filename}-wal`, `${filename}-shm`].filter((name) => existsSync(name))
 
-/** A message an older OrcaVIP left waiting in the original's queue. */
+/** A message an older Orca left waiting in the original's queue. */
 export function queue(filename: string, sessionId: string, text: string) {
   const db = new Database(filename)
   db.prepare(
@@ -77,7 +77,7 @@ export async function fakeLease(filename: string) {
   }
 }
 
-/** An older OrcaVIP's writable open of the original, adding one chat with saved history. */
+/** An older Orca's writable open of the original, adding one chat with saved history. */
 export function olderOrcaChat(filename: string, sessionId: string): void {
   const { db } = openJournalDatabase(filename)
   runJournalTransaction(db, () => {
@@ -93,11 +93,11 @@ export function olderOrcaChat(filename: string, sessionId: string): void {
   db.close()
 }
 
-/** A profile an OrcaVIP at `copiedBy` copied, holding one unconverted chat with history. */
+/** A profile an Orca at `copiedBy` copied, holding one unconverted chat with history. */
 export async function profile(
   options: {
     copiedBy?: string
-    /** Writes the original's chat, as an older OrcaVIP did; by default one unconverted chat. */
+    /** Writes the original's chat, as an older Orca did; by default one unconverted chat. */
     original?: (filename: string) => void
     seed?: (db: Database.Database) => void
     /** Converting this chat fails with this error, as a reader would. */
@@ -235,30 +235,30 @@ export async function profile(
     }
   }
   const errors: unknown[] = []
-  /** A launch of the OrcaVIP at `version`, owning the profile unless told otherwise. */
+  /** A launch of the Orca at `version`, owning the profile unless told otherwise. */
   const launch = (
     version: string | null = '1.0.1',
     owns: boolean | (() => boolean) = true,
     lock = native ? acquireJournalLegacyFileLock : fakeLease,
-    eligibility?: ConstructorParameters<typeof JournalLegacyRetirement>[9],
+    eligibility?: ConstructorParameters<typeof JournalLegacyRetirement>[0]['eligibility'],
     // A build that deletes unless a test says otherwise: most of these test what the proof requires.
     deletes: boolean | (() => boolean) = true,
     boundary: () => Promise<boolean> = async () => true
   ) =>
-    new JournalLegacyRetirement(
-      root,
+    new JournalLegacyRetirement({
+      directory: root,
       writer,
       readers,
       conversions,
       boundary,
-      (error) => errors.push(error),
-      typeof owns === 'function' ? owns : () => owns,
+      report: (error) => errors.push(error),
+      ownsProfile: typeof owns === 'function' ? owns : () => owns,
       lock,
-      undefined,
-      eligibility ?? (native ? undefined : { check: async () => {}, present: () => {} }),
+      eligibility:
+        eligibility ?? (native ? undefined : { check: async () => {}, present: () => {} }),
       version,
       deletes
-    )
+    })
   return {
     root,
     filename,

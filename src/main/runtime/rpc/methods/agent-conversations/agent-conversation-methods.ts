@@ -21,11 +21,12 @@ import { resolveAgentConversation } from '../../../agent-conversations/agent-con
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
+import { MEMBER_FILTERED } from '../../callers/rpc-method-callers'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
-/** `orca agent list/show/read/send/wait`: agents by their OrcaVIP session ID. Only `send` writes: one
+/** `orca agent list/show/read/send/wait`: agents by their Orca session ID. Only `send` writes: one
  *  message into a chat, kept under its request ID; the rest never send to, start or wake an agent. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
@@ -33,7 +34,7 @@ export const AGENT_CONVERSATION_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     // Agent ids, chat records and transcripts live on the host that runs the agent.
-    callers: { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
     params: AgentListParams,
     handler: async (params, { runtime }): Promise<AgentListResult> =>
       projectAgentConversationList(

@@ -111,7 +111,7 @@ function startWait(): void {
 }
 
 /** Only GitHub saving ends the record's waiting (or Close, ✕ and Turn on). A wait that stops for
- *  anything else (a failed read, the OrcaVIP account signing in after a restart) is followed again. */
+ *  anything else (a failed read, the Orca account signing in after a restart) is followed again. */
 function onGitHubRead(): void {
   if (!record?.waiting) {
     return
@@ -243,7 +243,7 @@ export function expandGitHubInstall(): void {
   update({ surface: 'dialog' })
 }
 
-/** A trip to GitHub's install page: in OrcaVIP's browser the dialog minimizes so the page is free. */
+/** A trip to GitHub's install page: in Orca's browser the dialog minimizes so the page is free. */
 export function tripToGitHubInstall(
   destinationHost: ExecutionHostId,
   destination: HttpLinkDestination,
@@ -331,7 +331,8 @@ export function resumeGitHubInstall(): void {
   save({ ...saved, surface: 'pill' })
   const hostId = saved.bot.hostId
   void refreshBotGitHub(hostId).then(() => {
-    if (!record) {
+    // The bot ref survives dialog/pill updates, but closing and reopening creates a new setup.
+    if (!record?.waiting || record.bot !== saved.bot) {
       return
     }
     if (gitHubInstallChanged(record, readBotGitHub(hostId))) {

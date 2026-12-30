@@ -6,7 +6,7 @@ import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { folderWorkspaceKey, parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { listLocalBotGroupsForOwnership } from '../../../bots/groups/bot-group-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'
-import type { MobileNotificationEvent } from './runtime-mobile-notification-controller'
+import type { MobileNotificationEvent } from '#shared/notifications/mobile-notification-events'
 
 type NamedHome = Pick<Bot, 'name' | 'folderWorkspaceId'>
 
@@ -20,7 +20,7 @@ export type NotificationPlaceSource = {
   }
 }
 
-/** Names the bot or project an alert is about. Never the workspace: OrcaVIP can name one after its first prompt. */
+/** Names the bot or project an alert is about. Never the workspace: Orca can name one after its first prompt. */
 export function withNotificationPlace(
   runtime: OrcaRuntimeService,
   event: MobileNotificationEvent

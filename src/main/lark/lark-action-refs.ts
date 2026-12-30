@@ -145,7 +145,13 @@ export function resolveLarkCardMentions(
 
 /** Strips any trailing "Nothing sent/changed/deleted." before appending a partial-delivery note. */
 export function stripNothingSent(message: string): string {
-  return message.replace(/\s*Nothing (?:sent|changed|deleted)\.?/gi, '').trim()
+  return message
+    .trim()
+    .replace(
+      /(?:^|\s)Nothing (?:sent|changed|deleted)\.?(?=$| Try again in \d+(?:\.\d+)?s\.$)/i,
+      ''
+    )
+    .trim()
 }
 
 const NOT_IN_CHAT_CODES = new Set([230002, 230027])
@@ -227,7 +233,7 @@ export function mapLarkActionError(
       return {
         ok: false,
         refusal: 'no_permission',
-        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in OrcaVIP.${nothingDone}`
+        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in Orca.${nothingDone}`
       }
     }
   }

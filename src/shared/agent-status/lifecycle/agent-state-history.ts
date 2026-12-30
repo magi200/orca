@@ -7,10 +7,12 @@ export type AgentStateHistoryEntry = {
   prompt: string
   /** When this state was first reported. */
   startedAt: number
+  /** The row's `attentionTurnAt` when this state was left; unread checks read it over `startedAt`. */
+  attentionTurnAt?: number
   /** The switching write's updatedAt orders/identifies this entry; startedAt may move backwards when an answered ask returns to its turn end. */
   observedAt?: number
   /** True when this `done` was a cancellation (agent hook like Claude `is_interrupt`,
-   *  or OrcaVIP's guarded fallback). Always falsy for non-`done` states so retention logic can preserve it. */
+   *  or Orca's guarded fallback). Always falsy for non-`done` states so retention logic can preserve it. */
   interrupted?: boolean
   /** The main agent's own status when this state was left, copied with `interrupted` by
    *  `agentVerdictFields`; read the verdict through `agentMainAgentVerdict`. */

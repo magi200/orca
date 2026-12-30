@@ -58,8 +58,9 @@ import {
   changedBotAnswer
 } from '../../../bots/team-share/bot-share-scoped-view'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { MEMBER_FILTERED, MEMBER_SCOPED } from '../callers/rpc-method-callers'
 
-/** New Home Chat: from OrcaVIP, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.parts.bots.records.assertEnabled()
@@ -83,7 +84,7 @@ export const BOT_METHODS = [
     name: 'bots.roster',
     permission: 'workspace',
     share: SHARE_SCOPED,
-    callers: { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
     params: BotRoster,
     handler: async (params, context) => {
       const { runtime } = context
@@ -133,7 +134,7 @@ export const BOT_METHODS = [
         )
       }
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this OrcaVIP's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const id = paired ? clientAskCallerBotId(runtime, sid ?? params.callerTerminalHandle) : null
       const clients = paired ? connectedClientRosters(runtime, id) : []
@@ -193,7 +194,7 @@ export const BOT_METHODS = [
     name: 'bots.avatar.read',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotAvatarRead,
     handler: async (params, { runtime }) => {
       if (params.catalogRevision !== undefined) {
@@ -235,7 +236,7 @@ export const BOT_METHODS = [
     name: 'bots.activity',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotActivityRead,
     handler: async (params, context) => ({
       activity: botActivityForClient(
@@ -251,7 +252,7 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotDelete,
     handler: (params, context) => {
-      ownerOnly(context, 'Only your owner deletes a bot, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner deletes a bot, in Orca.')
       return deleteBotHandler(params, context.runtime)
     }
   }),
@@ -260,7 +261,7 @@ export const BOT_METHODS = [
     name: 'bots.chat.reset',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotChatReset,
     handler: newHomeChat
   }),
@@ -269,7 +270,7 @@ export const BOT_METHODS = [
     name: 'bots.session.start',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotSessionStart,
     handler: async (params, context) => {
       const { runtime } = context
@@ -290,24 +291,31 @@ export const BOT_METHODS = [
         }
         return { sessionId: await startBotShareSession(runtime, onAgent, share, params.newChatId) }
       }
-      // Like a blank page: an empty chat already open is the new chat, not one more.
+      // Reuse an empty chat only in the pane that asked for one.
       const empty = await openEmptyBotChat(
         runtimeBotChatTreeHost(runtime),
         onAgent,
-        emptyChatReusableBy(runtime, null)
+        emptyChatReusableBy(runtime, null),
+        params.tabGroupId
       ).catch((error: unknown) => {
         console.error('[bots] failed to look for an empty chat to reuse:', error)
         return null
       })
       // The owner's own chat, as Home Chat is: recorded so a /clear never leaves it unattributed.
       const actsFor = { actsFor: [...OWNER_ACTS_FOR] }
+      // Echo the group so only a compatible host receives it on a missing-tab reveal.
+      const placement = params.tabGroupId ? { tabGroupId: params.tabGroupId } : {}
       if (empty === null) {
-        return { sessionId: await startBotSession(runtime, onAgent, { actsFor }) }
+        const sessionId = await startBotSession(runtime, onAgent, {
+          actsFor,
+          tabGroupId: params.tabGroupId
+        })
+        return { sessionId, ...placement }
       }
-      await showBotSessionTab(runtime.parts.chats, onAgent, empty).catch((error: unknown) =>
-        console.error('[bots] reused chat tab was not opened:', error)
-      )
-      return { sessionId: empty }
+      await showBotSessionTab(runtime.parts.chats, onAgent, empty, {
+        placement: params.tabGroupId ? { groupId: params.tabGroupId } : undefined
+      }).catch((error: unknown) => console.error('[bots] reused chat tab was not opened:', error))
+      return { sessionId: empty, ...placement }
     }
   })
 ]

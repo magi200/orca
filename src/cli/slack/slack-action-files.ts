@@ -1,9 +1,9 @@
 // The files a bot's connector verbs carry, moved here, straight between this machine and the source:
-// one it attaches goes from disk to the source's upload URL, and one it downloads comes from OrcaVIP
-// Cloud's stream to disk. Neither passes through the host as bytes, and OrcaVIP sets no size cap.
+// one it attaches goes from disk to the source's upload URL, and one it downloads comes from Orca
+// Cloud's stream to disk. Neither passes through the host as bytes, and Orca sets no size cap.
 import { randomUUID } from 'node:crypto'
 import { createReadStream, openAsBlob } from 'node:fs'
-import { open, realpath, stat, unlink, type FileHandle } from 'node:fs/promises'
+import { lstat, open, realpath, stat, unlink, type FileHandle } from 'node:fs/promises'
 import { basename, extname, resolve } from 'node:path'
 import { isCommittedAgentSessionAttachmentPath } from '../../shared/agent-session/agent-session-attachments'
 import {
@@ -145,7 +145,7 @@ async function openDownload(
   }
 }
 
-// OrcaVIP Cloud's own answers when it can't stream the file, as `{ error, message }`.
+// Orca Cloud's own answers when it can't stream the file, as `{ error, message }`.
 const DownloadErrorSchema = (body: unknown): { error: string; message?: string } | null =>
   body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
     ? {
@@ -177,8 +177,15 @@ async function downloadRefusal(
       )
 }
 
-/** A downloaded file, streamed from OrcaVIP Cloud to where the bot asked or beside it under its own
- *  name; never over a file, and never left half-written. OrcaVIP Cloud passes Slack's bytes through as
+// The open handle keeps its inode from being reused by a replacement.
+async function stillOwnsDownload(path: string, handle: FileHandle): Promise<boolean> {
+  const opened = await handle.stat({ bigint: true })
+  const current = await lstat(path, { bigint: true })
+  return current.dev === opened.dev && current.ino === opened.ino
+}
+
+/** A downloaded file, streamed from Orca Cloud to where the bot asked or beside it under its own
+ *  name; never over a file, and never left half-written. Orca Cloud passes Slack's bytes through as
  *  they come; when the stream breaks off (a long download outlives one request), the rest is asked
  *  for from where it stopped, for as long as each try brings more. */
 export async function saveDownload(
@@ -194,7 +201,7 @@ export async function saveDownload(
     if (!resolved || !isCommittedAgentSessionAttachmentPath(resolved)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Refused to read a download outside the OrcaVIP attachment store.'
+        'Refused to read a download outside the Orca attachment store.'
       )
     }
     storedPath = resolved
@@ -203,7 +210,7 @@ export async function saveDownload(
   if (file.data === undefined && !storedPath && !link) {
     throw new RuntimeClientError(
       'cloud_lacks_direct_files',
-      "OrcaVIP Cloud didn't send a link to the file; update OrcaVIP and try again."
+      "Orca Cloud didn't send a link to the file; update Orca and try again."
     )
   }
   const { path, handle } = await openDownload(cwd, out, file)
@@ -221,10 +228,10 @@ export async function saveDownload(
     saved = true
     return toWslCallerPath(path)
   } finally {
-    await handle.close()
-    if (!saved) {
+    if (!saved && (await stillOwnsDownload(path, handle).catch(() => false))) {
       await unlink(path).catch(() => {})
     }
+    await handle.close()
   }
 }
 
@@ -250,7 +257,7 @@ async function streamDownload(
       }
       throw new RuntimeClientError(
         'unavailable',
-        "OrcaVIP Cloud didn't answer; nothing was saved. Try again in a moment."
+        "Orca Cloud didn't answer; nothing was saved. Try again in a moment."
       )
     }
     if (!response.ok || !response.body) {

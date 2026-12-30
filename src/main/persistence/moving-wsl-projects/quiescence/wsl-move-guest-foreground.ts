@@ -1,7 +1,7 @@
 /**
  * What a bridge WSL pane is running, read inside its distro. On Windows the pane's own process is
  * `wsl.exe`, which every live pane has, so the host process table cannot tell an idle shell from a
- * running program. Each guest process of a pane inherits `ORCAVIP_PANE_KEY`.
+ * running program. Each guest process of a pane inherits `ORCA_PANE_KEY`.
  *
  * Idle means the pane's shell has nothing else: no foreground program, no background job (`&`,
  * `nohup`, `disown`), no daemon it started (`setsid` keeps the key), and no script it runs (a waiting
@@ -17,6 +17,8 @@ import { isShellProcess } from '#shared/agent-status/process/shell-process-detec
 export type WslGuestPaneForeground =
   | 'shell-idle'
   | 'process-running'
+  /** Nothing else runs than OpenCode's shared service, which outlives its window. */
+  | 'opencode-service'
   | 'unverifiable'
   | { agent: string }
 
@@ -32,6 +34,8 @@ export type WslGuestProcessRow = {
   argc: number | null
   paneKey: string | null
   comm: string
+  /** Its whole command line is `opencode serve --service`; npm names the program `opencode.exe` on Linux too. */
+  isOpenCodeService?: true
   /** The process's working directory, from /proc/<pid>/cwd; read for pane processes only. */
   cwd?: string
 }
@@ -41,7 +45,7 @@ const TAGGED = 'ORCA_PROCESS_TABLE_TAGGED'
 const END = 'ORCA_PROCESS_TABLE_END'
 
 /**
- * Every process's /proc/<pid>/stat in one `cat`, then the pane key, argc and cwd of the OrcaVIP pane
+ * Every process's /proc/<pid>/stat in one `cat`, then the pane key, argc and cwd of the Orca pane
  * processes one `grep` over every environ finds. Untagged processes stay in the table, so a job
  * started without the key (`env -i`) still keeps its pane busy; the per-process work follows the
  * pane processes, not the distro's process count. POSIX sh and BusyBox tools only.
@@ -50,12 +54,16 @@ export const WSL_GUEST_PANE_PROCESS_SCRIPT = [
   `echo ${BEGIN}`,
   'cat /proc/[0-9]*/stat 2>/dev/null',
   `echo ${TAGGED}`,
-  "for e in $(grep -l -s 'ORCAVIP_PANE_KEY=' /proc/[0-9]*/environ); do",
+  "for e in $(grep -l -s 'ORCA_PANE_KEY=' /proc/[0-9]*/environ); do",
   '  d=${e%/environ}',
-  `  k=$(tr '\\0' '\\n' < "$e" 2>/dev/null | sed -n 's/^ORCAVIP_PANE_KEY=//p' | head -n 1)`,
+  `  k=$(tr '\\0' '\\n' < "$e" 2>/dev/null | sed -n 's/^ORCA_PANE_KEY=//p' | head -n 1)`,
   `  n=$(tr '\\0' '\\n' < "$d/cmdline" 2>/dev/null | wc -l)`,
+  '  s=',
+  `  [ "$n" -eq 3 ] && case "$(tr '\\0' ' ' < "$d/cmdline" 2>/dev/null)" in`,
+  "    'opencode serve --service '|*'/opencode serve --service '|*'/opencode.exe serve --service ') s=opencode-service;;",
+  '  esac',
   '  w=$(readlink "$d/cwd" 2>/dev/null)',
-  `  printf '%s\\t%s\\t%s\\t%s\\n' "\${d#/proc/}" "$n" "$k" "$w"`,
+  `  printf '%s\\t%s\\t%s\\t%s\\t%s\\n' "\${d#/proc/}" "$n" "$k" "$s" "$w"`,
   'done',
   `echo ${END}`
 ].join('\n')
@@ -87,7 +95,7 @@ export function parseWslGuestPaneProcesses(stdout: string): WslGuestProcessRow[]
   }
   for (const line of lines.slice(tagged + 1, end)) {
     // The cwd is last and may itself hold a tab.
-    const [pid, argc, paneKey, ...cwd] = line.split('\t')
+    const [pid, argc, paneKey, service, ...cwd] = line.split('\t')
     const row = rows.get(Number(pid))
     if (!row || paneKey === undefined) {
       continue
@@ -97,6 +105,7 @@ export function parseWslGuestPaneProcesses(stdout: string): WslGuestProcessRow[]
       ...row,
       argc: Number.isInteger(Number(argc?.trim())) ? Number(argc.trim()) : null,
       paneKey: paneKey.trim() || null,
+      ...(service === 'opencode-service' ? { isOpenCodeService: true as const } : {}),
       ...(readableCwd(folder) ? { cwd: folder } : {})
     })
   }
@@ -146,7 +155,9 @@ export function classifyWslGuestPaneForeground(
   ) {
     return { agent: agents[0].agent }
   }
-  return 'process-running'
+  return busy.every((row) => row.isOpenCodeService && row.sid !== shell.sid)
+    ? 'opencode-service'
+    : 'process-running'
 }
 
 /** The folder the pane's shell is in; null unless exactly one shell owns the pane. */

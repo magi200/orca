@@ -3,7 +3,7 @@
 // on this computer, so no request ever brought it back. Real service and phone gate; fake WSL side.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
 import type * as ConnectionRecord from './wsl-host-connection-record'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
@@ -273,7 +273,7 @@ it('drops an attempt that hangs once the user connects, and never connects for i
   expect(connect).toHaveBeenCalledTimes(2)
 })
 
-it('wakes a host OrcaVIP stopped idle for a workspace switch, never for one OrcaVIP opened itself', async () => {
+it('wakes a host Orca stopped idle for a workspace switch, never for one Orca opened itself', async () => {
   const { connect, created, distro, environmentId } = await crashedHost()
   noteWslHostIdleStop(environmentId)
   withWslHostIdleStop(distro, null, { state: 'idle', terminals: 'unverifiable' })

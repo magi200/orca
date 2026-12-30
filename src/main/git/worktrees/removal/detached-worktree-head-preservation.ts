@@ -1,9 +1,8 @@
-import { join } from 'node:path'
-import { readGitAdminFile } from '../../../../shared/git/metadata/git-common-directory'
+import { readGitOperationMarker } from '#shared/git/worktrees/git-worktree-ref-reader'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
 import { getRuntimePathBasename } from '../../../../shared/file-access/cross-platform-path'
 import { sanitizeBranchSlug } from '../../../../shared/source-control/ai/naming/branch-name-from-work'
-import { CHECKPOINT_REFS_PREFIX } from '../../../native-chat/checkpoints/git-checkpoint-env'
+import { CHECKPOINT_REFS_PREFIX } from '../../../native-chat/checkpoints/git/git-checkpoint-env'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { resolveGitDir } from '../../source-control/resolve-git-dir'
 import { resolveUniqueBranchName } from '../checkout/branch-rename'
@@ -51,7 +50,7 @@ async function skipRebaseCopies(
 ): Promise<string> {
   const gitDir = await resolveGitDir(worktreePath, options)
   // Only the merge backend: the apply backend also logs hand-resolved commits as picks.
-  const rebasing = await readGitAdminFile(join(gitDir, 'rebase-merge', 'head-name'), options.signal)
+  const rebasing = await readGitOperationMarker(gitDir, 'rebase-merge/head-name', options.signal)
   if (!rebasing?.startsWith('refs/heads/')) {
     return head
   }
@@ -126,7 +125,7 @@ export async function preserveDetachedHeadBeforeWorktreeRemoval(
   )
   if (unsavedDetachedHead) {
     throw new Error(
-      `OrcaVIP couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
+      `Orca couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
     )
   }
 }
@@ -174,7 +173,7 @@ export function unsavedDetachedHeadResult(head: string, reason: unknown): Remove
   return {
     branchDeleted: false,
     branchDeleteOutcome: 'detached',
-    warning: `The workspace was deleted, but OrcaVIP couldn't keep its commits on a branch. Recover them with: git branch <name> ${head}`,
+    warning: `The workspace was deleted, but Orca couldn't keep its commits on a branch. Recover them with: git branch <name> ${head}`,
     unsavedDetachedHead: head
   }
 }

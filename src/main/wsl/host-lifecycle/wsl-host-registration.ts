@@ -19,7 +19,7 @@ import { abandonWslHostAdd, connectForWslHostAdd } from './wsl-host-first-connec
 import { noteWslHostSetupError } from './wsl-host-setup-failures'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { wslHostSshManagedRefusal } from './wsl-host-ssh-orcad-conflict'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
 import { readdPendingWslHost } from './wsl-host-removal'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'
@@ -28,7 +28,7 @@ export type WslHostAddRequest = {
   distro: string
   startIfStopped?: boolean
   setAsideLeftovers?: boolean
-  /** OrcaVIP's own Add: a distro that stopped since the list was read is never started again. */
+  /** Orca's own Add: a distro that stopped since the list was read is never started again. */
   noBoot?: true
 }
 

@@ -8,6 +8,7 @@ import {
   agentSkillSharingDisabledError
 } from '#shared/skills/sharing/agent-skill-sharing-gate'
 import { normalizeSkillBundleName } from '#shared/skills/packages/skill-bundle-name'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { SkillCloudOperation } from '#shared/skills/sharing/skill-cloud-contract'
 import type { SkillDiscoveryResult } from '#shared/skills/discovery/skills'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -48,7 +49,7 @@ function rejectForwardedSkillFilesystem(ctx: HandlerContext, command: string): v
   }
   throw new RuntimeClientError(
     'invalid_environment',
-    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an OrcaVIP terminal on that machine.`
+    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an Orca terminal on that machine.`
   )
 }
 
@@ -81,7 +82,7 @@ async function requireCloudOperation<T>(
   throw new RuntimeClientError('authentication_unconfigured', operation.message)
 }
 
-function installedSummary(result: SkillDiscoveryResult): InstalledSkillSummary[] {
+function installedSummary(result: Pick<SkillDiscoveryResult, 'skills'>): InstalledSkillSummary[] {
   return result.skills.map(({ id, name, description, providers, sourceKind, sourceLabel }) => ({
     id,
     name,
@@ -136,7 +137,7 @@ async function callShare(
     if (error instanceof RuntimeRpcFailureError && isMethodMissing(error, HOSTS_BEFORE.v1_4_187)) {
       throw new RuntimeClientError(
         'update_required',
-        'The connected OrcaVIP runtime does not support agent skill sharing yet. Update OrcaVIP on that machine and try again.'
+        'The connected Orca runtime does not support agent skill sharing yet. Update Orca on that machine and try again.'
       )
     }
     throw error
@@ -146,7 +147,9 @@ async function callShare(
 export const SKILL_SHARING_HANDLERS: Record<string, CommandHandler> = {
   'skills installed': async (ctx) => {
     rejectForwardedSkillFilesystem(ctx, 'installed')
-    const response = await ctx.client.call<SkillDiscoveryResult>('skills.discover', {
+    const response = await ctx.client.call<
+      Extract<RpcResultByMethod['skills.discover'], { sources: unknown }>
+    >('skills.discover', {
       cwd: ctx.cwd
     })
     const skills = installedSummary(response.result)

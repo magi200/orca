@@ -84,7 +84,7 @@ async function requestRemoteAccountsRefresh(
   }
 }
 
-/** A remote host (SSH-managed server or paired OrcaVIP) that owns the shown usage. */
+/** A remote host (SSH-managed server or paired Orca) that owns the shown usage. */
 export type RemoteUsageOwner = {
   environmentId: string | null
   /** Set when this desktop stands in for a WSL host's distro, whose accounts it manages. */
@@ -303,7 +303,8 @@ export function useAccountOwnerUsage(
     const target = rateLimits.codexTarget
     const matchesRuntime =
       authFailureAccount.runtime === target.runtime &&
-      (!target.wslDistro || authFailureAccount.wslDistro === target.wslDistro)
+      (!target.wslDistro ||
+        authFailureAccount.wslDistro?.toLowerCase() === target.wslDistro?.toLowerCase())
     const activeAccountId = !ownerId
       ? localActiveCodexId
       : hostCodexAccounts && getCodexStatusActiveId(hostCodexAccounts, authFailureAccount)

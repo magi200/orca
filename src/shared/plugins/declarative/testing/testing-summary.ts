@@ -1,4 +1,5 @@
 import type { TestElement } from './testing-tree'
+import { directChildrenOf } from './testing-visibility'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 
 // Past this, a summary stops being a glance; `tree()` has the rest.
@@ -57,15 +58,13 @@ function summaryLine(element: TestElement, tabs: ReadonlyMap<string, string>): s
  */
 export function summarizeElements(
   elements: readonly TestElement[],
-  /** The selected tab's label per Tabs path, as OrcaVIP shows it. */
+  /** The selected tab's label per Tabs path, as Orca shows it. */
   tabs: ReadonlyMap<string, string>
 ): string[] {
   const lines: string[] = []
   for (const element of elements) {
     if (element.type === 'List') {
-      const items = elements.filter(
-        (item) => item.type === 'ListItem' && item.path.startsWith(`${element.path}/`)
-      ).length
+      const items = directChildrenOf(element, elements, 'ListItem').length
       lines.push(`List ${quote(element.label)}: ${items} item(s)`)
       continue
     }

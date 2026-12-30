@@ -1,3 +1,4 @@
+import { stripJiraTableCode } from '#shared/jira/jira-table-code'
 import { adfChildren, adfRecord, adfString, type AdfRecord } from './adf-nodes'
 
 const PHRASE_MARKS = new Map([
@@ -14,7 +15,8 @@ const CODE_LANGUAGES = new Set(
 const WIKI_SYNTAX = new RegExp(
   [
     '[{[\\]|]',
-    '(?<![\\p{L}\\p{N}])(?:[*_+^~!-]|\\?(?=\\?))(?=\\S)', // phrases, images
+    '(?<![\\p{L}\\p{N}])(?:[*_+!-]|\\?(?=\\?))(?=\\S)', // phrases, images
+    '[~^](?=\\S)', // Jira opens super/subscript beside letters and digits too, as in `10^6^`
     '[#*-](?<=^\\s*.)(?=[#*-]*\\s)', // lists
     '\\((?=(?:[-+/!?ixyn]|\\*[rgby]?|on|off)\\))', // icons
     '[:;](?=-?[()DPp](?![\\p{L}\\p{N}]))',
@@ -245,7 +247,7 @@ function collapseCodeBlocks(text: string): string {
 }
 
 function wikiProse(text: string): string {
-  return collapseCodeBlocks(text.replace(CODE_SPAN, ''))
+  return collapseCodeBlocks(stripJiraTableCode(text).replace(CODE_SPAN, ''))
 }
 
 function isWikiSource(prose: string): boolean {
@@ -254,12 +256,12 @@ function isWikiSource(prose: string): boolean {
   )
 }
 
-/** Whether a stored Server/DC body is Markdown, as OrcaVIP used to send it. */
+/** Whether a stored Server/DC body is Markdown, as Orca used to send it. */
 export function isMarkdownSource(text: string): boolean {
   return MARKDOWN_SOURCE.test(text) && !isWikiSource(wikiProse(text))
 }
 
-/** Converts Markdown typed in OrcaVIP into the wiki markup Server/DC stores; typed wiki markup is kept. */
+/** Converts Markdown typed in Orca into the wiki markup Server/DC stores; typed wiki markup is kept. */
 export async function markdownToWikiMarkup(text: string): Promise<string> {
   const prose = wikiProse(text)
   if (

@@ -160,6 +160,22 @@ export class StructuredAgentSessionHost {
 
   private now = (): number => this.deps.now?.() ?? Date.now()
 
+  closeForMove = async (id: string) => {
+    if (
+      this.runtimeState.hasDeliveryWork(id) ||
+      this.startingSessionIds().includes(id) ||
+      this.clientDelivery.childWorkOpen(id) ||
+      this.sessions.get(id)?.child ||
+      this.deps.adapter.holdsDispatch?.(id)
+    ) {
+      return false
+    }
+    const work = await this.currentWork(id)
+    if (work?.working() || work?.actionablePromptIds().length) {
+      return false
+    }
+    return !this.sessions.has(id) || this.lifetime.closeConversation(id)
+  }
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   firstStartFellBackToAsk = (sessionId: string): boolean =>
     firstStartFellBackToAsk(this.sessions.get(sessionId) ?? null)
@@ -267,7 +283,7 @@ export class StructuredAgentSessionHost {
 
   readonly continuationContext: ReturnType<typeof contextReader>
 
-  /** Opens the conversation at rest, starting no agent; OrcaVIP's own notes write through it. */
+  /** Opens the conversation at rest, starting no agent; Orca's own notes write through it. */
   conversation = (sessionId: string) => this.lifetime.conversation(sessionId)
   observeConversationPublications = this.sessions.observeConversationPublications
   forkBoundary: Background['forkBoundary'] = (...a) => this.background.forkBoundary(...a)

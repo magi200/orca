@@ -30,7 +30,7 @@ import type { JournalWriterCommit } from '../../agent-session-journal/writing/jo
 import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SetAgentSessionUserName } from '../../../runtime/agent-session/records/agent-session-record-conversation-name'
-import type { AgentSessionRecoveryCapsule } from '../../../runtime/agent-session/records/agent-session-recovery-capsule'
+import type { AgentSessionRecoveryCapsule } from '../../../runtime/agent-session/records/recovery/agent-session-recovery-capsule'
 import type { AgentSessionSpawnTokenScan } from '../../../runtime/agent-session/ownership/agent-session-spawn-token-process-scan'
 import type { JournalSqlDatabase } from '../../agent-session-journal/database/journal-sql-database'
 import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
@@ -208,10 +208,14 @@ export type StructuredAgentSessionHostDeps = {
   resolveLaunchArgs?: (
     provider: AgentSessionRecord['provider']
   ) => Promise<string[] | undefined> | string[] | undefined
-  resolveLaunchEnv?: (
-    provider: AgentSessionRecord['provider']
-  ) => Promise<Record<string, string> | undefined> | Record<string, string> | undefined
-  /** The account `agent` launches under in this chat's location, for a queued cross-agent send. */
+  /** Whether the agent's current launch arguments set an effort. */
+  launchArgsSetEffort?: (provider: AgentSessionRecord['provider']) => Promise<boolean>
+  /** The environment a chat of `provider` starts from now; its saved conversations are found there. */
+  resolveLaunchEnv?: (provider: AgentSessionRecord['provider']) => Promise<Record<string, string>>
+  openCodeProfileStatus?: (
+    record: AgentSessionRecord
+  ) => 'present' | 'removed' | 'unknown' | undefined
+  /** Resolve the target login on this chat's host, including a replacement for a removed profile. */
   resolveSwitchAccountHome?: accounts.SwitchAccountHomeResolver
   /** Release gate for send-bound agent selections; production uses the shared gate. */
   isProviderSwitchReleased?: () => boolean
@@ -221,7 +225,7 @@ export type StructuredAgentSessionHostDeps = {
   checkpointFolder: (location: AgentSessionRecord['location'], folder: string) => string | null
   /** Scoped incremental path resolver sharing one repo/folder/metadata lookup across calls. */
   createWorkspacePathResolver?: () => (workspaceId: string) => Promise<string | null>
-  /** Whether OrcaVIP no longer has the workspace a chat ran in; absent: never. */
+  /** Whether Orca no longer has the workspace a chat ran in; absent: never. */
   isWorkspaceGone?: (workspaceId: string, hostId: ExecutionHostId) => boolean
   /** Whether picking another saved Antigravity account moves this usage-limited chat; absent: never. */
   canSwitchAntigravityAccount?: (record: AgentSessionRecord) => Promise<boolean>
@@ -335,14 +339,14 @@ export type StructuredAgentSessionHostDeps = {
     record: AgentSessionRecord,
     purpose?: 'read' | 'identity'
   ) => Promise<AccountHome | null>
-  /** The MCP servers a chat's agent launched with from OrcaVIP (a bot's own, the host list's), against
+  /** The MCP servers a chat's agent launched with from Orca (a bot's own, the host list's), against
    *  what its next launch would get; a chat that got none never refreshes for tools. */
   launchTools?: {
-    /** Rereads the tools, so it also sees edits made outside OrcaVIP. */
+    /** Rereads the tools, so it also sees edits made outside Orca. */
     changed: (sessionId: string) => Promise<boolean>
-    /** No I/O: whether OrcaVIP itself changed or signed in to the tools since launch. */
+    /** No I/O: whether Orca itself changed or signed in to the tools since launch. */
     outdated: (sessionId: string) => boolean
-    /** The host-list servers the running chat got that OrcaVIP has since removed or changed. */
+    /** The host-list servers the running chat got that Orca has since removed or changed. */
     hostChanges?: (sessionId: string) => Promise<ReadonlyMap<string, 'removed' | 'changed'>>
   }
   conversationNaming?: StructuredAgentSessionConversationNaming

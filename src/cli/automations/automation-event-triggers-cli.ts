@@ -67,7 +67,7 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
   return [...triggers.values()]
 }
 
-/** With --on, the schedule is optional; without one the automation keeps a schedule no OrcaVIP reaches. */
+/** With --on, the schedule is optional; without one the automation keeps a schedule no Orca reaches. */
 export function getCreateScheduleFlag(
   flags: Flags,
   on: AutomationEventTrigger[] | undefined,
@@ -96,7 +96,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
   if (withRules.length === 0) {
     return listed
   }
-  const { bots, webhooks, connectorStatus, signInServer } = await callBots(
+  const { bots, webhooks, teamsEvents, connectorStatus, signInServer } = await callBots(
     client,
     'bots.list'
   ).then(
@@ -112,6 +112,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
         {
           ...bot,
           webhooks,
+          teamsEvents: teamsEvents === true,
           cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
           ...(signInServer !== undefined ? { signInServer } : {})
         },

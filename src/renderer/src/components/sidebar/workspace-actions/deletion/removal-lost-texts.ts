@@ -6,7 +6,7 @@ import { listUnsavedFileNames } from '@/lib/editor/unsaved-files/unsaved-file-na
 import { textsOfRemovedWorkspaces } from '@/lib/workspace/persistence/stranded-editor-drafts'
 import { captureWorkspaceChatDraftKeys } from '@/store/slices/worktrees/teardown/removed-worktree-chat-drafts'
 import { countWorkspaceChatDrafts } from '@/store/slices/worktrees/teardown/workspace-chat-draft-count'
-import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/worktree-purge-target'
+import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/purge/worktree-purge-target'
 import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import type { RemovedTwinEntityIds } from '@/store/repos/removed-twin-entity-ids'
@@ -16,9 +16,9 @@ export type RemovedProject = { repoId: string; hostId: ExecutionHostId | null }
 /** What a removal deletes besides the unsaved text of open files. */
 export type RemovalLostTexts = {
   chatDrafts: number
-  /** Terminals not open now whose saved text OrcaVIP still holds. */
+  /** Terminals not open now whose saved text Orca still holds. */
   savedTerminals: number
-  /** Files whose text OrcaVIP kept when their workspace went missing. */
+  /** Files whose text Orca kept when their workspace went missing. */
   keptFiles: readonly string[]
 }
 

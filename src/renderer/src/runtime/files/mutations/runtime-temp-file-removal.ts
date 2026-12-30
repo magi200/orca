@@ -10,6 +10,7 @@ import {
 } from '../../hosts/connections/runtime-host-contact-regained'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
+import { isIdleStopRefusal } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import { getRuntimeEnvironmentRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
 import { isRuntimeConnectionChangedError } from './runtime-file-mutation-rpc'
 
@@ -58,6 +59,7 @@ export async function removeRuntimeTempFile(
 function hostNotReached(error: unknown): boolean {
   return (
     isRuntimeConnectionChangedError(error) ||
+    isIdleStopRefusal(error) ||
     isRecoverableRemoteRuntimeConnectionError(toRemoteRuntimeClientErrorLike(error))
   )
 }
@@ -67,7 +69,7 @@ async function deleteFromAnsweringHost(host: TempFileHost, params: unknown): Pro
   const options = {
     timeoutMs: 15_000,
     expectedEnvironmentPairingRevision: host.expectedEnvironmentPairingRevision,
-    // Nobody asked for this cleanup: it must never wake a host OrcaVIP stopped idle.
+    // Nobody asked for this cleanup: it must never wake a host Orca stopped idle.
     background: true
   }
   const status = await callRuntimeRpc(host.target, 'status.get', undefined, options)

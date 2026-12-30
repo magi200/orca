@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import {
-  PLUGIN_CONTRIBUTION_POINTS,
+  PLUGIN_READABLE_CONTRIBUTION_POINTS,
   type PluginContributionPoint
 } from './plugin-contribution-points'
 import type { PluginManifest } from '../manifest/plugin-manifest'
@@ -25,10 +25,10 @@ export const pluginContributionSummarySchema = z
     z
       .object({
         kind: z
-          .enum(PLUGIN_CONTRIBUTION_POINTS)
+          .enum(PLUGIN_READABLE_CONTRIBUTION_POINTS)
           .meta(pluginFieldDoc('Contribution point.', NEXT, ['themes'])),
         name: safePluginDisplayText(z.string().min(1).max(160)).meta(
-          pluginFieldDoc('What the item is called in OrcaVIP.', NEXT, ['Dusk'])
+          pluginFieldDoc('What the item is called in Orca.', NEXT, ['Dusk'])
         ),
         detail: z
           .string()
@@ -37,7 +37,7 @@ export const pluginContributionSummarySchema = z
           .optional()
           .meta(pluginFieldDoc('Extra context, such as file extensions.', NEXT))
       })
-      .meta({ id: 'CatalogContribution', description: 'One thing the release adds to OrcaVIP.' })
+      .meta({ id: 'CatalogContribution', description: 'One thing the release adds to Orca.' })
       // Why per item: a newer catalog's unknown kind must drop only that item, not the summary.
       .optional()
       .catch(undefined)
@@ -104,7 +104,8 @@ export function pluginContributionSummary(
     ),
     // Each item's text, or its id when it shows only an icon.
     ...named('statusBarItems', c.statusBarItems, (item) => item.text || item.id),
-    ...named('mcpServers', c.mcpServers, (server) => server.name, pluginMcpServerSummaryDetail)
+    ...named('mcpServers', c.mcpServers, (server) => server.name, pluginMcpServerSummaryDetail),
+    ...named('chatApps', c.chatApps ?? [], (chatApp) => chatApp.name)
   ].slice(0, PLUGIN_CONTRIBUTION_SUMMARY_LIMIT)
 }
 

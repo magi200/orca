@@ -9,7 +9,7 @@ import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtim
 import { handleSharedControlRefusal } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { traceSharedControlSocketClose } from '../status/runtime-environment-control-socket-close-trace'
 import { prepareRecipeVmServerSleepCheck } from '../../../ephemeral-vm/recipe-vm-asleep'
-import { isWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-environment-id'
+import { isWslOrcadEnvironmentId } from '#shared/remote-runtime/wsl-hosts/wsl-host-environment-id'
 import {
   isWslHostIdleStopped,
   noteWslHostIdleStop
@@ -50,7 +50,7 @@ export function sharedControlEnvironmentPolicy(
     ...(isWslOrcadEnvironmentId(environmentId)
       ? {
           isIdleStopped: () => isWslHostIdleStopped(environmentId),
-          onIdleStop: () => noteWslHostIdleStop(environmentId)
+          onIdleStop: (terminalsGone) => noteWslHostIdleStop(environmentId, terminalsGone)
         }
       : {}),
     prepareSleepCheck: () => prepareRecipeVmServerSleepCheck(environmentId),
@@ -64,7 +64,7 @@ export function sharedControlEnvironmentPolicy(
  * Only a WSL host's sockets are passive, since only WSL wakes a host that idled out under an open
  * desktop; their ordinary requests still count as use. An SSH host stays held up by an open
  * desktop, as before (#46567). An older orcad ignores the unknown capability and stays held.
- * A shared agent's host is told this OrcaVIP works in the agent's workspaces: its home is the host's
+ * A shared agent's host is told this Orca works in the agent's workspaces: its home is the host's
  * own, which a chats-only teammate could not list.
  */
 export function desktopRuntimeClientCapabilities(

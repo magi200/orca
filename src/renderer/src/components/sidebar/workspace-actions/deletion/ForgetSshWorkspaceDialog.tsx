@@ -13,6 +13,10 @@ import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useWslBridgeDistroRegistry } from '@/components/wsl-move/wsl-bridge-distro-registry'
+import { wslDistroNotInstalled } from '@/components/wsl-move/wsl-bridge-offline'
+import { wslUncPathSubject } from '#shared/file-access/wsl-paths'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   toSshExecutionHostId,
@@ -85,6 +89,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
         : undefined
     }
   )
+  const registry = useWslBridgeDistroRegistry((s) => s.registry)
   const [busy, setBusy] = useState(false)
   const mountedRef = useMountedRef()
   const unsavedTargets = useMemo(
@@ -106,6 +111,13 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     return null
   }
   const { worktreeId, displayName, resolution } = modalData
+  // A Windows drive seen through the distro keeps its files.
+  const goneDistro =
+    resolution.kind === 'wsl-offline' &&
+    wslDistroNotInstalled(registry, resolution.distro) &&
+    !wslUncPathSubject(splitWorktreeIdForFilesystem(worktreeId)?.worktreePath ?? '')?.drive
+      ? resolution.distro
+      : null
   // The workspace's named SSH target, or its own local host, is the host confirmed for removal.
   const removalTarget: WorktreeRemovalTarget = {
     id: worktreeId,
@@ -139,7 +151,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     }
   }
 
-  // Forget only OrcaVIP’s records; remote files, worktrees and branches survive.
+  // Forget only Orca’s records; remote files, worktrees and branches survive.
   const handleForget = async (): Promise<void> => {
     if (!isSelectedWorkspaceCurrent()) {
       refuseReplacedSelection()
@@ -178,35 +190,41 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <DialogTitle>
             {t(
               'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
-              'Remove {{name}} from OrcaVIP?',
+              'Remove {{name}} from Orca?',
               { name: displayName }
             )}
           </DialogTitle>
           <DialogDescription>
-            {resolution.kind === 'wsl-offline'
+            {goneDistro
               ? t(
-                  'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
-                  '{{name}} has files in {{distro}}, which OrcaVIP no longer opens from Windows. OrcaVIP stops its terminals and forgets it, leaving every file where it is.',
-                  { name: displayName, distro: resolution.distro }
+                  'wslMove.offline.removeNotInstalled',
+                  'This only removes {{name}} from Orca. Its files were in {{distro}}, which WSL no longer lists as installed.',
+                  { name: displayName, distro: goneDistro }
                 )
-              : resolution.kind !== 'saved'
+              : resolution.kind === 'wsl-offline'
                 ? t(
-                    'components.sidebar.ForgetSshWorkspaceDialog.ghostHostLine',
-                    '{{host}} is no longer a saved host. Its files stay on it.',
-                    { host: hostLabel }
+                    'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
+                    '{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is.',
+                    { name: displayName, distro: resolution.distro }
                   )
-                : // Why only disconnected: other states may still recover, so the copy stays neutral.
-                  connectionStatus === 'disconnected'
+                : resolution.kind !== 'saved'
                   ? t(
-                      'components.sidebar.ForgetSshWorkspaceDialog.disconnectedHostLine',
-                      '{{host}} isn’t connected. Its files stay on the host.',
+                      'components.sidebar.ForgetSshWorkspaceDialog.ghostHostLine',
+                      '{{host}} is no longer a saved host. Its files stay on it.',
                       { host: hostLabel }
                     )
-                  : t(
-                      'components.sidebar.ForgetSshWorkspaceDialog.filesStayLine',
-                      'Its files stay on {{host}}.',
-                      { host: hostLabel }
-                    )}
+                  : // Why only disconnected: other states may still recover, so the copy stays neutral.
+                    connectionStatus === 'disconnected'
+                    ? t(
+                        'components.sidebar.ForgetSshWorkspaceDialog.disconnectedHostLine',
+                        '{{host}} isn’t connected. Its files stay on the host.',
+                        { host: hostLabel }
+                      )
+                    : t(
+                        'components.sidebar.ForgetSshWorkspaceDialog.filesStayLine',
+                        'Its files stay on {{host}}.',
+                        { host: hostLabel }
+                      )}
           </DialogDescription>
         </DialogHeader>
 
@@ -224,7 +242,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <Button size="sm" onClick={() => void handleForget()} disabled={busy}>
             {busy
               ? t('components.sidebar.ForgetSshWorkspaceDialog.removing', 'Removing…')
-              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from OrcaVIP')}
+              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
           </Button>
         </DialogFooter>
       </DialogContent>

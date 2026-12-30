@@ -97,6 +97,26 @@ export function quoteStartupArg(value: string, shell: AgentStartupShell): string
   return quotePortableUnixArg(value)
 }
 
+/** Quotes the tokens of a typed line again. A typed `~/` stays outside the quotes, where it is the
+ *  home folder of whichever Unix shell runs the line, also over SSH; a typed `'~/x'` stays text. */
+export function typedStartupArgQuoter(
+  typed: string,
+  shell: AgentStartupShell
+): (token: string) => string {
+  const parsed = isPosixStartupShell(shell) ? tokenizeStartupCommand(typed, shell) : null
+  const homePaths = new Set<string>()
+  if (parsed?.ok) {
+    const isBare = (index: number): boolean => typed.startsWith('~/', parsed.spans[index].start)
+    parsed.tokens.forEach((token, index) => isBare(index) && homePaths.add(token))
+    // The same path typed quoted as well can't be told apart later, so both stay text.
+    parsed.tokens.forEach((token, index) => isBare(index) || homePaths.delete(token))
+  }
+  return (token) =>
+    homePaths.has(token)
+      ? `~/${quoteStartupArg(token.slice(2), shell)}`
+      : quoteStartupArg(token, shell)
+}
+
 export function buildShellCommandFromArgv(
   args: readonly string[],
   shell: AgentStartupShell
@@ -110,7 +130,7 @@ export function buildShellCommandFromArgv(
 
 const ENV_VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 
-/** Clear in the calling shell using self-contained fish/sh branches: copied commands may run without OrcaVIP wrappers. unset is absent in fish; sh set -e enables errexit.
+/** Clear in the calling shell using self-contained fish/sh branches: copied commands may run without Orca wrappers. unset is absent in fish; sh set -e enables errexit.
  * Guard branches independently (already-unset fish erase fails), bypass test aliases with command test, and finish with true for a clean prompt status.
  * Use --erase so a false fish_pid match cannot enable sh errexit; -g preserves user universal variables while revealing any value shadowed by injected globals.
  * Known limit: sh set -u aborts on unset fish_pid; nounset-safe expansion does not parse in fish. Avoid executable probes such as math: they can launch arbitrary PATH programs (measured 10.4s).
@@ -185,6 +205,6 @@ export function planAgentCliArgsSuffix(
   }
   return {
     ok: true,
-    suffix: tokenized.tokens.map((token) => quoteStartupArg(token, shell)).join(' ')
+    suffix: tokenized.tokens.map(typedStartupArgQuoter(trimmed, shell)).join(' ')
   }
 }

@@ -28,6 +28,7 @@ import type { ReplyTarget } from '../../../../external-conversations/external-co
 import { defineMethod, type RpcContext } from '../../core'
 import type { z } from 'zod'
 import type { BotActingTurn } from '../../../../bots/access/bot-request-asker'
+import { readIsForAnother } from '../../../../bots/turns/bot-read-for'
 import { botTurnFor } from '../../../../bots/turns/bot-turn-for'
 import { sessionCallerOf } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { noteBotRequestPost } from '../orchestration/messaging/bot-request-outcome'
@@ -44,7 +45,11 @@ import {
   signedOutError
 } from './connector-act-error'
 import { orcaCloudNeedsSignIn } from '../../../../../shared/bots/hosts/host-orca-sign-in'
-import { requireCloudCapabilities, requireStillPostable } from './connector-act-capabilities'
+import {
+  requireCloudCapabilities,
+  requireStillPostable,
+  stillTaken
+} from './connector-act-capabilities'
 
 export { actFailure, ConnectorActError } from './connector-act-error'
 
@@ -85,7 +90,7 @@ function connectedCloud(runtime: RpcContext['runtime'], botName: string) {
   const cloud = runtime.parts.bots.getConnectorCloud()
   const features = cloud?.cloudFeatures()
   const cloudStatus = cloud?.status()
-  // Signed out, or a sign-in OrcaVIP Cloud refused after its hello (features stay cached): say so, and
+  // Signed out, or a sign-in Orca Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
   if (orcaCloudNeedsSignIn(cloudStatus)) {
     throw signedOutError({ server: orcaSignInServer(runtime.parts.host), botName })
@@ -95,7 +100,7 @@ function connectedCloud(runtime: RpcContext['runtime'], botName: string) {
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
         ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
-        : "OrcaVIP isn't connected to OrcaVIP Cloud: sign in to OrcaVIP Cloud and connect a bot to Slack, Linear or GitHub, then try again."
+        : "Orca isn't connected to Orca Cloud: sign in to Orca Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }
   return { cloud, features }
@@ -159,7 +164,8 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   enforceScopedSource(source, ref, args.workspace)
   const localAnswer = await dispatchLocalConnectorAction(
     { bot, sessionId, source, verb, ref, args },
-    context
+    context,
+    { verifiedSessionId, turn }
   )
   if (localAnswer !== null) {
     return localAnswer
@@ -176,12 +182,15 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   const acknowledge = slackActionAcknowledgement(sessionId, target, verb, ref, args)
   const place = verb === 'find' && args.search && !ref ? searchedWorkspace(target) : ref
   const actsFor = await botTurnFor(runtime, sessionId, { verifiedSessionId }, turn)
-  // A post (its words, or a file and its comment) shows another OrcaVIP bot whom its turn acts for.
-  // Any other verb says only owner: the cloud believes a host's other answer over its own record.
+  // A post (its words, or a file and its comment) shows another Orca bot whom its turn acts for.
+  // Any other verb says owner, or that it is for someone else.
+  const posts = verb === 'post' || verb === 'reply' || verb === 'attach'
   const turnFor =
-    verb === 'post' || verb === 'reply' || verb === 'attach' || actsFor === 'owner'
+    posts || actsFor === 'owner'
       ? actsFor
-      : undefined
+      : (await readIsForAnother(runtime, bot.id, sessionId, verifiedSessionId, turn))
+        ? 'someone_else'
+        : undefined
   requireStillPostable(request, cloud.cloudFeatures())
   const toSlack =
     proactiveCard ||
@@ -205,7 +214,9 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
       ...(conversation && target?.turnId != null ? { turnId: target.turnId } : {}),
       ...(turnFor ? { turnFor } : {})
     },
-    signal
+    signal,
+    undefined,
+    () => stillTaken(request, cloud.cloudFeatures())
   )
   const certain = certainlyNotPosted(answer)
   if (certain) {
@@ -230,7 +241,7 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   if (verb === 'reply' && scoped.ok && verifiedSessionId === sessionId) {
     await noteReplyFiles(request, scoped.result.queued)
   }
-  // A reply lands in the conversation that woke the run, which the bot names as OrcaVIP does.
+  // A reply lands in the conversation that woke the run, which the bot names as Orca does.
   return verb === 'reply' && scoped.ok && target
     ? { ...scoped, result: { ...scoped.result, place: target.place } }
     : scoped

@@ -8,7 +8,7 @@ import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-comma
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { OrcadHostTransport } from '../install/orcad-host-transport'
-import { WslOrcadLaunchDeferredError } from '../../wsl/orcad/wsl-orcad-connection-errors'
+import { WslOrcadLaunchDeferredError } from '../../wsl/orcad/connection/wsl-orcad-connection-errors'
 import { offersSetAsideLeftovers } from '../../wsl/orcad/wsl-orcad-set-aside-leftovers'
 import { emptyOrcadActivationRecord } from './orcad-activation-record'
 import { FakeOrcadHost, NEW } from './orcad-activation-host-test-harness'
@@ -59,7 +59,7 @@ it('a refused first Add offers to set old server files aside', async () => {
       host: getRemoteHostPlatform('linux-x64'),
       remoteHome: '/home/u',
       nodePath: '/usr/bin/node',
-      userDataDir: '/home/u/.orcavip',
+      userDataDir: '/home/u/.orca',
       bindHost: '127.0.0.1',
       port: 7777,
       localOrcadDir: '/tmp/orcad',
@@ -69,7 +69,7 @@ it('a refused first Add offers to set old server files aside', async () => {
       releaseIncumbentAdmission: async () => {}
     },
     NEW,
-    `/home/u/.orcavip-remote/orcad-${NEW}`,
+    `/home/u/.orca-remote/orcad-${NEW}`,
     { retain: () => {}, retainOnError: () => {}, recovered: () => {} }
   )
   if (result.outcome !== 'installed-not-activated') {

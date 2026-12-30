@@ -78,12 +78,16 @@ const HELD_ACTION_BINDINGS: readonly ActionBinding[] = [
   ['terminal.copySessionId', { type: 'copySessionId' }]
 ]
 
+const FOCUS_PANE_BINDINGS: readonly ActionBinding[] = [
+  ['terminal.focusPreviousPane', { type: 'focusPane', direction: 'previous' }],
+  ['terminal.focusNextPane', { type: 'focusPane', direction: 'next' }]
+]
+
 // In precedence order: the first match wins.
 const FIRST_PRESS_ACTION_BINDINGS: readonly ActionBinding[] = [
   ['terminal.search', { type: 'toggleSearch' }],
   ['terminal.clear', { type: 'clearActivePane' }],
-  ['terminal.focusPreviousPane', { type: 'focusPane', direction: 'previous' }],
-  ['terminal.focusNextPane', { type: 'focusPane', direction: 'next' }],
+  ...FOCUS_PANE_BINDINGS,
   ['terminal.equalizePaneSizes', { type: 'equalizePaneSizes' }],
   ['terminal.expandPane', { type: 'toggleExpandActivePane' }],
   ['terminal.setTitle', { type: 'setTitle' }],
@@ -95,14 +99,18 @@ const FIRST_PRESS_ACTION_BINDINGS: readonly ActionBinding[] = [
   ['terminal.splitDown', { type: 'splitActivePane', direction: 'horizontal' }]
 ]
 
-/** Resolve platform-aware OrcaVIP shortcuts and byte fallbacks before xterm encoding. */
+/** Resolve platform-aware Orca shortcuts and byte fallbacks before xterm encoding. */
 export function resolveTerminalShortcutAction(
   event: TerminalShortcutEvent,
   context: TerminalShortcutContext
 ): TerminalShortcutAction | null {
   const boundAction =
     matchBoundAction(HELD_ACTION_BINDINGS, event, context) ??
-    (event.repeat ? null : matchBoundAction(FIRST_PRESS_ACTION_BINDINGS, event, context))
+    matchBoundAction(
+      event.repeat ? FOCUS_PANE_BINDINGS : FIRST_PRESS_ACTION_BINDINGS,
+      event,
+      context
+    )
   if (boundAction) {
     return boundAction
   }

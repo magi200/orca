@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
@@ -28,7 +29,6 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { errorMessage } from '../../../../../shared/errors/error-message'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { notifyCookieRefreshSourcesChanged } from './browser-cookie-refresh-events'
 
 export type BrowserCookieRefreshRoute = {
@@ -185,14 +185,14 @@ export async function runBrowserCookieRefresh(
               { profileId: route.profileId, includeChanged },
               { timeoutMs: 30_000, expectedEnvironmentPairingRevision: pairingRevision }
             ).catch((error: unknown) => {
-              if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
+              if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_307)) {
                 throw error
               }
               return {
                 ok: false as const,
                 reason: translate(
                   'browser.cookieRefresh.errors.serverCantRefresh',
-                  'Update OrcaVIP on this server to refresh imported cookies.'
+                  'Update Orca on this server to refresh imported cookies.'
                 )
               }
             })

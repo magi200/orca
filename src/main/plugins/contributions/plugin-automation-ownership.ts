@@ -12,8 +12,8 @@ type PluginStateSource = {
 }
 
 type AutomationSource = {
-  listAutomationsForScope(params: Record<string, never>): { automations: readonly Automation[] }
-  updateAutomations(
+  listForScope(params: Record<string, never>): { automations: readonly Automation[] }
+  updateMany(
     entries: readonly {
       id: string
       updates: Pick<AutomationUpdateInput, 'enabled' | 'createdBy'>
@@ -23,7 +23,7 @@ type AutomationSource = {
 
 /**
  * Whether the person took the plugin away from this automation: uninstalled it after creating it
- * (`removedAt`), disabled it or all plugins, or OrcaVIP blocked it. Only these settings and the
+ * (`removedAt`), disabled it or all plugins, or Orca blocked it. Only these settings and the
  * uninstall itself count; a plugin missing from a discovery (an unreadable folder, a failed scan)
  * keeps its automations.
  */
@@ -42,7 +42,7 @@ export function pluginOwnershipEnded(
 }
 
 /**
- * Pauses the automations of a plugin the person uninstalled or disabled, or OrcaVIP blocked, and ends
+ * Pauses the automations of a plugin the person uninstalled or disabled, or Orca blocked, and ends
  * its ownership, so neither re-enabling it nor a later install under the same key resumes or edits
  * them without the person. Sweeps only once the plugin service has loaded.
  */
@@ -65,7 +65,7 @@ export function installPluginAutomationOwnershipEnd(
     try {
       do {
         again = false
-        const ended = automations.listAutomationsForScope({}).automations.filter(
+        const ended = automations.listForScope({}).automations.filter(
           (automation) =>
             automation.createdBy?.kind === 'plugin' &&
             automation.createdBy.endedAt === undefined &&
@@ -80,7 +80,7 @@ export function installPluginAutomationOwnershipEnd(
         const endedAt = Date.now()
         // Why one batch: per-row updates rewrite and persist the whole list once per automation.
         const results = await automations
-          .updateAutomations(
+          .updateMany(
             ended.map((automation) => ({
               id: automation.id,
               updates: {

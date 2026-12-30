@@ -10,6 +10,7 @@ import {
   botLinearWorkspaces,
   botMembersFrom,
   botSlackApps,
+  botPluginAccounts,
   botTeamsCompanies,
   botTelegramBots
 } from '../../../../src/shared/bot-types'
@@ -61,6 +62,7 @@ export function connectorNames(bot: PhoneBot, hasHooks: boolean, t: Translate): 
     teams: botTeamsCompanies(bot).map(() => CONNECTOR_SOURCE_NAMES.teams),
     telegram: botTelegramBots(bot).map(() => CONNECTOR_SOURCE_NAMES.telegram),
     lark: botLarkApps(bot).map(botLarkServiceName),
+    plugin: botPluginAccounts(bot).map(({ appName }) => appName),
     github: bot.github ? [BOT_CONNECTOR_NAMES.github] : []
   }
   return [
@@ -95,6 +97,8 @@ export type ConnectorRowsInput = {
   webhooksRow: ReactNode
   rereadComposio: () => void
   hostName: string
+  /** The host said that its Orca account doesn't have Microsoft Teams. */
+  teamsOff: boolean
   online: boolean
   setPage: (page: ConnectorPage) => void
   /** Settings' save, which Add back uses; null while it can't save. */
@@ -168,7 +172,7 @@ function linearStatus(
       ? t('settings.bots.linearStatus.unlinked', 'Not linked')
       : linked.installed
         ? undefined
-        : t('settings.bots.linearStatus.notInstalled', 'OrcaVIP not installed')
+        : t('settings.bots.linearStatus.notInstalled', 'Orca not installed')
 }
 
 function githubStatus(
@@ -179,7 +183,7 @@ function githubStatus(
   return !state || orgs.length > 0
     ? undefined
     : state.account
-      ? t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')
+      ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
       : t('settings.bots.githubStatus.unlinked', 'Not linked')
 }
 
@@ -268,7 +272,7 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
             onPress={() => setPage({ kind: 'github', installationId: org?.installationId ?? null })}
           />
         )
-        // Orgs taken off the bot that still have OrcaVIP installed (RemovedGitHubOrgs), after its last org.
+        // Orgs taken off the bot that still have Orca installed (RemovedGitHubOrgs), after its last org.
         if (!org || org.installationId === githubOrgs.at(-1)?.installationId) {
           rows.push(...removedGitHubRows(input))
         }
@@ -295,6 +299,8 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
       case 'discord':
       case 'telegram':
       case 'lark':
+      case 'plugin':
+      case 'teams':
         rows.push(
           <ListRow
             key={entry.key}
@@ -302,14 +308,17 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
             title={title}
             subtitle={manageOn}
             subtitleLines={1}
-            navigates
-            onPress={() => setPage({ kind: 'people', key: entry.key })}
+            {...(entry.kind === 'teams' && input.teamsOff
+              ? {}
+              : {
+                  navigates: true,
+                  onPress: () => setPage({ kind: 'people', key: entry.key })
+                })}
           />
         )
         break
-      case 'teams':
       case 'imessage':
-        // No page of its own: only the owner asks in iMessage, and the host keeps Teams' calls from a phone.
+        // No page of its own: only the owner asks in iMessage.
         rows.push(
           <ListRow
             key={entry.key}
@@ -406,7 +415,7 @@ function composioProblemLine(problem: 'key' | 'unread', t: Translate): string {
     : t('bots.composio.signInsUnreadShort', 'Couldn’t read sign-ins')
 }
 
-/** Orgs taken off the bot that still have OrcaVIP installed, each with Add back. */
+/** Orgs taken off the bot that still have Orca installed, each with Add back. */
 function removedGitHubRows(input: ConnectorRowsInput): ReactNode[] {
   const { bot, githubState, t } = input
   const removed = bot.github?.removedInstallationIds ?? []

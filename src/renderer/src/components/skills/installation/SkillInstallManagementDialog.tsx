@@ -39,12 +39,15 @@ export function SkillInstallManagementDialog({
   const [selectedKey, setSelectedKey] = useState('')
   const [details, setDetails] = useState<SkillCloudPackageDetails | null>(null)
   const [versionId, setVersionId] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [loadingInstalls, setLoadingInstalls] = useState(false)
+  const [loadingDetails, setLoadingDetails] = useState(false)
+  const [mutating, setMutating] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [result, setResult] = useState<SkillInstallResult | null>(null)
   const [bundleResult, setBundleResult] = useState<SkillBundleInstallResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [installingSkills, setInstallingSkills] = useState<string[]>([])
   const installProgress = useSkillInstallProgress(open)
   const loadGeneration = useRef(0)
   const detailGeneration = useRef(0)
@@ -55,6 +58,10 @@ export function SkillInstallManagementDialog({
     [groups, selectedKey]
   )
   const selectedInstall = selected?.installs[0] ?? null
+  // Not the row's key: an upgrade changes the version in it and can split the row while it runs.
+  const selectedSkills = (selected?.installs ?? []).map((install) =>
+    JSON.stringify([environmentId, install.destinationIdentity, install.packageId, install.name])
+  )
 
   const load = useCallback(async (): Promise<void> => {
     const generation = ++loadGeneration.current
@@ -62,7 +69,8 @@ export function SkillInstallManagementDialog({
     if (!open) {
       return
     }
-    setBusy(true)
+    setLoadingInstalls(true)
+    setLoadingDetails(false)
     setError(null)
     try {
       const operation = await window.api.skills.listManagedInstalls(
@@ -87,12 +95,12 @@ export function SkillInstallManagementDialog({
       setError(
         translate(
           'auto.components.skills.install.inspectManagedFailed',
-          'OrcaVIP could not inspect managed installs on this machine.'
+          'Orca could not inspect managed installs on this machine.'
         )
       )
     } finally {
       if (generation === loadGeneration.current) {
-        setBusy(false)
+        setLoadingInstalls(false)
       }
     }
   }, [environmentId, open])
@@ -105,7 +113,7 @@ export function SkillInstallManagementDialog({
     const generation = ++detailGeneration.current
     setSelectedKey(group.key)
     setDetails(null)
-    setBusy(true)
+    setLoadingDetails(true)
     setError(null)
     setNotice(null)
     setResult(null)
@@ -121,7 +129,7 @@ export function SkillInstallManagementDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectForVersionHistory',
-                'Reconnect your OrcaVIP account to load version history.'
+                'Reconnect your Orca account to load version history.'
               )
             : operation.message
         )
@@ -142,13 +150,14 @@ export function SkillInstallManagementDialog({
       )
     } finally {
       if (generation === detailGeneration.current) {
-        setBusy(false)
+        setLoadingDetails(false)
       }
     }
   }
 
   const collapse = (): void => {
     detailGeneration.current += 1
+    setLoadingDetails(false)
     setSelectedKey('')
     setDetails(null)
     setResult(null)
@@ -160,10 +169,11 @@ export function SkillInstallManagementDialog({
     if (!selected || !selectedInstall || !versionId) {
       return
     }
-    setBusy(true)
+    setMutating(true)
     setError(null)
     setNotice(null)
     const operationId = createBrowserUuid()
+    setInstallingSkills(selectedSkills)
     installProgress.begin(operationId)
     try {
       const version = details?.versions.find((candidate) => candidate.versionId === versionId)
@@ -200,12 +210,16 @@ export function SkillInstallManagementDialog({
               }
             : {})
         })
+        if (operation.status === 'cancelled') {
+          setBundleResult(null)
+          return
+        }
         if (operation.status !== 'ok') {
           setError(
             operation.status === 'reconnect-required'
               ? t(
                   'auto.components.skills.install.reconnectBeforeVersionChange',
-                  'Reconnect your OrcaVIP account before changing versions.'
+                  'Reconnect your Orca account before changing versions.'
                 )
               : operation.message
           )
@@ -229,12 +243,17 @@ export function SkillInstallManagementDialog({
         ...(selectedInstall.providers ? { providers: selectedInstall.providers } : {}),
         ...(discardLocal ? { conflictResolution: 'replace-and-discard-local' } : {})
       })
+      if (operation.status === 'cancelled') {
+        const { name, packageDigest } = version ?? selectedInstall
+        setResult({ operationId, name, packageDigest, status: 'cancelled', placements: [] })
+        return
+      }
       if (operation.status !== 'ok') {
         setError(
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectBeforeVersionChange',
-                'Reconnect your OrcaVIP account before changing versions.'
+                'Reconnect your Orca account before changing versions.'
               )
             : operation.message
         )
@@ -252,12 +271,12 @@ export function SkillInstallManagementDialog({
       setError(
         t(
           'auto.components.skills.install.versionVerificationFailed',
-          'OrcaVIP could not verify the requested version.'
+          'Orca could not verify the requested version.'
         )
       )
     } finally {
       installProgress.finish()
-      setBusy(false)
+      setMutating(false)
     }
   }
 
@@ -287,7 +306,7 @@ export function SkillInstallManagementDialog({
       setConfirmRemove(true)
       return
     }
-    setBusy(true)
+    setMutating(true)
     setError(null)
     setNotice(null)
     try {
@@ -323,15 +342,16 @@ export function SkillInstallManagementDialog({
     } catch (cause) {
       console.warn('[skills] managed removal failed:', cause)
       setError(
-        t('auto.components.skills.install.removeFailed', 'OrcaVIP could not safely remove this skill.')
+        t('auto.components.skills.install.removeFailed', 'Orca could not safely remove this skill.')
       )
     } finally {
-      setBusy(false)
+      setMutating(false)
     }
   }
 
   const resetSelection = (): void => {
     detailGeneration.current += 1
+    setLoadingDetails(false)
     setSelectedKey('')
     setDetails(null)
     setVersionId('')
@@ -353,15 +373,17 @@ export function SkillInstallManagementDialog({
 
   const close = (): void => {
     loadGeneration.current += 1
+    setLoadingInstalls(false)
     resetSelection()
     onOpenChange(false)
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && !busy && close()}>
+    <Dialog open={open} onOpenChange={(next) => !next && !mutating && close()}>
       <SkillInstallManagementDialogContent
         bundleResult={bundleResult}
-        busy={busy}
+        busy={mutating || loadingInstalls || loadingDetails}
+        closingDisabled={mutating}
         confirmRemove={confirmRemove}
         copy={copy}
         details={details}
@@ -369,7 +391,11 @@ export function SkillInstallManagementDialog({
         error={error}
         groups={groups}
         installs={installs}
-        installActive={Boolean(installProgress.activeOperationId)}
+        installActive={
+          Boolean(installProgress.activeOperationId) &&
+          selectedSkills.some((skill) => installingSkills.includes(skill))
+        }
+        loading={loadingInstalls}
         notice={notice}
         progressLabel={installProgress.phaseLabel}
         result={result}

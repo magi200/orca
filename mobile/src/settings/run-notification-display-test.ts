@@ -115,30 +115,34 @@ async function attemptTest(args: {
   const outdated = connected.filter(lacksPush).map(({ hostId }) => hostId)
   let unavailable: string | null = null
   let clockSkewMessage: string | null = null
+  let transportFailed = false
   for (const { client, hostId } of connected.filter((entry) => !lacksPush(entry))) {
-    const reply = await pushDeliveryTest.request(client, null, {
-      timeoutMs: 20000,
-      failWhenDisconnected: true
-    })
+    const reply = await pushDeliveryTest
+      .request(client, null, {
+        timeoutMs: 20000,
+        failWhenDisconnected: true,
+        signal: args.signal
+      })
+      .catch(() => null)
+    const code = reply?.ok === false ? reply.error?.code : undefined
+    if (reply === null || code === 'timeout' || code === 'disconnected') {
+      // This host might have sent the test already. Try the next host once.
+      transportFailed = true
+      continue
+    }
     const delivered = pushDeliveryTest.interpret(reply)
     if (!delivered.accepted) {
-      const code = reply.ok ? undefined : reply.error?.code
       if (code === 'forbidden' || code === 'method_not_found') {
         outdated.push(hostId)
         continue
       }
-      throw new Error(
-        t(
-          'settings.notificationDisplayTest.desktopUnreachable',
-          'Could not reach the desktop. Try again.'
-        )
-      )
+      throw desktopUnreachable(t)
     }
     const result = delivered.value
     if (result?.accepted) {
       const message = t(
         'settings.notificationDisplayTest.accepted',
-        'Accepted by OrcaVIP’s push service. Check for the notification.'
+        'Accepted by Orca’s push service. Check for the notification.'
       )
       return { message, outdatedHostIds: [] }
     }
@@ -168,12 +172,24 @@ async function attemptTest(args: {
           )
         : t(
             'settings.notificationDisplayTest.pushServiceFailed',
-            'Could not send through OrcaVIP’s push service. Try again.'
+            'Could not send through Orca’s push service. Try again.'
           )
     )
   }
   const reason = clockSkewMessage ?? unavailable
+  if (reason === null && transportFailed) {
+    throw desktopUnreachable(t)
+  }
   return localTest(reason ?? '', reason === null ? outdated : [], false)
+}
+
+function desktopUnreachable(t: Translate): Error {
+  return new Error(
+    t(
+      'settings.notificationDisplayTest.desktopUnreachable',
+      'Could not reach the desktop. Try again.'
+    )
+  )
 }
 
 async function phoneRefusal(
@@ -184,7 +200,7 @@ async function phoneRefusal(
   if (!(await loadPushNotificationsEnabled())) {
     return t(
       'settings.notificationDisplayTest.disabled',
-      'Notifications are turned off in OrcaVIP. Enable notifications and try again.'
+      'Notifications are turned off in Orca. Enable notifications and try again.'
     )
   }
   if (!(await getNotificationPermissionState()).granted) {
@@ -226,7 +242,7 @@ function localTestCopy(reason: string, liveFallback: boolean, t: Translate): str
     liveFallback
       ? t(
           'settings.notificationDisplayTest.liveFallbackScheduled',
-          '{{reason}} Local test scheduled. Check for the notification. Live alerts are available while OrcaVIP is running and connected.',
+          '{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Orca is running and connected.',
           { reason }
         )
       : t(
@@ -242,12 +258,12 @@ function clockSkewCopy(host: string, seconds: number, t: Translate): string {
   return seconds < 120
     ? t(
         'settings.notificationDisplayTest.hostClockSkew',
-        'The clock on {{host}} is off by {{seconds}} seconds, so OrcaVIP’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.',
         { host, seconds }
       )
     : t(
         'settings.notificationDisplayTest.hostClockSkewDuration',
-        'The clock on {{host}} is off by {{duration}}, so OrcaVIP’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.',
         { host, duration: formatMobileNativeChatDuration(seconds, t) }
       )
 }

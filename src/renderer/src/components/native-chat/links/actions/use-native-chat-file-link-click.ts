@@ -23,8 +23,8 @@ import {
   nativeChatFileOpenDeps
 } from './native-chat-link-target-actions'
 import {
+  canOpenNativeChatVideoNotes,
   nativeChatLinkRoot,
-  nativeChatVideoLinkRoute,
   openNativeChatVideoLink,
   withVideoPrimary
 } from '../../media/notes/video/native-chat-video-link'
@@ -36,7 +36,7 @@ export type NativeChatFileOpener = {
   worktreePath: string
   /** The href's absolute path in this chat's workspace, or null when it does not resolve. */
   resolvePath: (href: string) => string | null
-  /** Where an explicit open of the href goes right now: a page the OrcaVIP Browser can show, else the editor. */
+  /** Where an explicit open of the href goes right now: a page the Orca Browser can show, else the editor. */
   destinationFor: (href: string) => ExplicitFileOpenDestination
   /** Opens at exactly `destination`, ignoring link-click settings; a browser failure toasts, never the editor. */
   open: (href: string, options: { destination: ExplicitFileOpenDestination }) => void
@@ -115,7 +115,7 @@ function openNativeChatFileHref(
   })
 }
 
-/** Honor terminal link-click settings: plain-click popover, modifier opens in OrcaVIP, Shift uses the default app. */
+/** Honor terminal link-click settings: plain-click popover, modifier opens in Orca, Shift uses the default app. */
 export function useNativeChatFileLinkClick(
   context: NativeChatFileLinkContext | null,
   request?: (request: LinkActionRequest) => void,
@@ -153,18 +153,19 @@ export function useNativeChatFileLinkClick(
             terminalLinkWslDistro(undefined, context.runtimeEnvironmentId)
           )
       // A video opens where notes can be made on its frames; Shift keeps the default app.
-      const videoRoute =
-        videoPath && !event.shiftKey && !context.wslMove
-          ? nativeChatVideoLinkRoute(state, {
-              absolutePath: videoPath,
-              worktreeId: context.worktreeId,
-              runtimeEnvironmentId: context.runtimeEnvironmentId
-            })
-          : null
+      const opensInVideoNotes =
+        videoPath !== null &&
+        !event.shiftKey &&
+        !context.wslMove &&
+        canOpenNativeChatVideoNotes(state, {
+          absolutePath: videoPath,
+          worktreeId: context.worktreeId,
+          runtimeEnvironmentId: context.runtimeEnvironmentId
+        })
       const openVideo = (): boolean =>
+        opensInVideoNotes &&
         videoPath !== null &&
         openNativeChatVideoLink({
-          route: videoRoute,
           absolutePath: videoPath,
           root: chatRoot,
           anchor,
@@ -188,7 +189,11 @@ export function useNativeChatFileLinkClick(
         anchorY: keyboardAnchor?.bottom ?? event.clientY,
         restoreFocus: () =>
           (anchor.isConnected ? anchor : rootRef?.current)?.focus({ preventScroll: true }),
-        ...withVideoPrimary(nativeChatFileLinkActions(target, context), videoRoute, openVideo)
+        ...withVideoPrimary(
+          nativeChatFileLinkActions(target, context),
+          opensInVideoNotes,
+          openVideo
+        )
       })
     },
     [context, request, rootRef]

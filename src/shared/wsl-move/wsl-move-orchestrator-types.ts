@@ -13,6 +13,8 @@ export type WslMoveOrchestratorTrigger =
   | 'project-opened'
   /** The window showed such a project again without the user opening it (app start, a reload). */
   | 'project-restored'
+  /** Orca's own check of every distro, at launch or when WSL hosts are turned on. */
+  | 'launch-check'
   /** App start, for a distro whose host is already ready. */
   | 'startup'
   /** Retry or Move from the distro's status line. */
@@ -80,7 +82,7 @@ export type WslMoveOrchestratorState =
       until?: number
       /** For `declined`: which choice of the user's declined it. */
       cause?: WslMoveOrchestratorDeclineCause
-      /** Held because OrcaVIP set aside an unreadable record that may have held the user's decline. */
+      /** Held because Orca set aside an unreadable record that may have held the user's decline. */
       stateLost?: true
       /** For `path-conflict`: the path the host already lists under another project. */
       conflictPath?: string
@@ -96,7 +98,7 @@ export type WslMoveOrchestratorState =
    * The distro's name is registered under a new GUID (replaced, or restored from a backup).
    * Only the user's Move or Remove settles it; nothing is restored and nothing starts on its own.
    * Older builds' `restore-offered` is read as this. `unreachable`: the user's Move could not
-   * reach the host (the distro is stopped); OrcaVIP never starts it, so the user does. `error`: the
+   * reach the host (the distro is stopped); Orca never starts it, so the user does. `error`: the
    * running distro's host would not connect, and why.
    */
   | {
@@ -155,10 +157,15 @@ export type WslMoveOrchestratorRecord = {
    */
   retakeAutomations?: string[]
   /**
-   * What OrcaVIP's own moves (Stage 2) did while the user was away, shown until they dismiss it,
+   * What Orca's own moves (Stage 2) did while the user was away, shown until they dismiss it,
    * whatever state the distro reaches since.
    */
   notice?: WslMoveOrchestratorNotice
+  /**
+   * Moved workspaces the host doesn't show, as Git no longer lists them though their folders are
+   * there; shown until dismissed, after the user's own moves too. `more` counts past the names.
+   */
+  unlistedWorkspaces?: { names: string[]; more?: number }
   /**
    * The park the user was last told needs them, so one an older build stored is told of once on
    * load and not again after they dismiss it.
@@ -226,7 +233,7 @@ export type WslMoveNewDistroProject = {
    * its move had not finished.
    */
   folder: 'missing' | 'present'
-  /** The user removed it from OrcaVIP's lists; a later Move to host keeps that. */
+  /** The user removed it from Orca's lists; a later Move to host keeps that. */
   removed?: true
   /** The user added its folder on the host; a later Move to host keeps that. */
   added?: true
@@ -243,11 +250,11 @@ export type WslMoveOrchestratorUserAction =
   | 'move-to-new-host'
   | 'not-now'
   | 'decline'
-  /** Removes the projects a replaced distro lacked from OrcaVIP's lists. */
+  /** Removes the projects a replaced distro lacked from Orca's lists. */
   | 'remove-not-found'
   /** The renderer added these present projects' folders on the host (`projects`: kind:id keys). */
   | 'added-on-host'
-  /** The user dismissed the notice of a move OrcaVIP made on its own. */
+  /** The user dismissed the notice of a move Orca made on its own. */
   | 'notice-seen'
 
 export const WSL_MOVE_ORCHESTRATOR_STATUS_CHANNEL = 'wslMoveOrchestrator:status'

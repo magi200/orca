@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
+import { detachedDesktopSession } from '../../test-runtime/environment/detached-desktop-session.mjs'
 
 const STARTED = 'agent-started'
 
@@ -18,6 +19,7 @@ export function prepareAgentLaunchSmoke(folder, userDataDir) {
   )
   // An empty home and a plain shell keep this machine's own agents off the server's PATH.
   return {
+    ...detachedDesktopSession(process.env),
     HOME: folder,
     SHELL: '/bin/sh',
     PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`
@@ -34,7 +36,7 @@ export function verifyAgentLaunch(orcadBinPath, { folder, userDataDir, timeout }
       cwd: folder,
       encoding: 'utf8',
       timeout,
-      env: { ...process.env, ORCAVIP_USER_DATA_PATH: userDataDir }
+      env: { ...process.env, ORCA_USER_DATA_PATH: userDataDir }
     }
   )
   if (!existsSync(join(folder, STARTED))) {

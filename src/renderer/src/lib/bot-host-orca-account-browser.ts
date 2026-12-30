@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   isOrcaAccountApprovalPrompt,
@@ -18,7 +19,6 @@ const TERMINAL_WAIT_ERROR_CODES = new Set([
   'runtime_idle_stopped',
   'remote_runtime_unavailable',
   'runtime_environment_not_found',
-  'method_not_found',
   'forbidden',
   'invalid_params',
   'unauthorized'
@@ -32,7 +32,7 @@ export const MAX_SIGN_IN_FOLLOW_MS = 15 * 60_000
 
 export type OpenApprovalPageResult = { ok: true } | { ok: false; error: string | null }
 
-/** Only OrcaVIP Cloud's own page may open in this computer's default browser for a remote host. */
+/** Only Orca Cloud's own page may open in this computer's default browser for a remote host. */
 export function validateBotHostApprovalUrl(
   url: string,
   configuredSignInOrigin: string | null | undefined = useAppStore.getState().orcaProfileAuthStatus
@@ -95,7 +95,7 @@ export function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
   const host = selectExecutionHostDisplayLabel(useAppStore.getState(), hostId)
   return translate(
     'bots.host.signIn.updateFirst',
-    'Update OrcaVIP on {{host}}, then sign it in from here.',
+    'Update Orca on {{host}}, then sign it in from here.',
     { host }
   )
 }
@@ -130,7 +130,10 @@ export async function resolveWaitingSignInPrompt(
 
 /** Whether a sign-in wait failure is permanent (host stopped, disconnected, or flow gone). */
 export function isTerminalSignInWaitError(error: unknown): boolean {
-  if (error instanceof RuntimeRpcCallError && TERMINAL_WAIT_ERROR_CODES.has(error.code)) {
+  if (
+    isMethodMissing(error, HOSTS_BEFORE.v1_4_265) ||
+    (error instanceof RuntimeRpcCallError && TERMINAL_WAIT_ERROR_CODES.has(error.code))
+  ) {
     return true
   }
   const message = errorMessage(error)

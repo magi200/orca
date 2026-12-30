@@ -38,7 +38,7 @@ export function TerminalPaneResumeInChatButton({
   const updateReason = updateRequired
     ? t(
         'components.native-chat.resumeInNewChat.hostUpdateRequired',
-        'Update OrcaVIP on this host to continue in Chat UI.'
+        'Update Orca on this host to continue in Chat UI.'
       )
     : null
 

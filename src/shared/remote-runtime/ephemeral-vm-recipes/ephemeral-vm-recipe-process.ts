@@ -1,4 +1,5 @@
 import { quoteCmdDoubleQuoted, quotePosixShell } from '../../shell/launch/shell-argument-quoting'
+import { overlayEnvironmentKeepingNames } from '../../shell/launch/environment-overlay'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import { endSubprocessStdin } from '../../process-streams/subprocess-stdin-write'
@@ -37,7 +38,7 @@ export async function runRecipeCommand(args: {
   resultSchemaVersion: 1 | 2
   stdin?: string
   env?: NodeJS.ProcessEnv
-  /** When set, only these (plus a safe base set) of OrcaVIP's own variables reach the script. */
+  /** When set, only these (plus a safe base set) of Orca's own variables reach the script. */
   passEnv?: readonly string[]
   maxCaptureBytes?: number
   signal?: AbortSignal
@@ -261,8 +262,7 @@ function buildRecipeEnv(
 ): NodeJS.ProcessEnv {
   return {
     // Why: without passEnv recipes keep inheriting everything; provider CLIs and git auth rely on it.
-    ...buildRecipeInheritedEnv(process.env, passEnv),
-    ...env,
+    ...overlayEnvironmentKeepingNames(buildRecipeInheritedEnv(process.env, passEnv), env),
     ORCA_VM_MODE: mode,
     ORCA_VM_INSTANCE_ID: context.instanceId ?? '',
     ORCA_RECIPE_ID: context.recipeId,

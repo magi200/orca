@@ -4,8 +4,8 @@ import { fetchExistingBrowseListing } from './remote-file-browser-existing-path'
 const listing = { resolvedPath: '/resolved', entries: [], pathFlavor: 'posix' as const }
 
 it.each([
-  ['~/orcavip/projects', ['~/orcavip/projects', '~/orca', '~']],
-  ['~\\orcavip\\projects', ['~\\orcavip\\projects', '~\\orca', '~']],
+  ['~/orca/projects', ['~/orca/projects', '~/orca', '~']],
+  ['~\\orca\\projects', ['~\\orca\\projects', '~\\orca', '~']],
   ['D:\\work\\app', ['D:\\work\\app', 'D:\\work', 'D:\\', '/', '~']],
   ['/a/b/c/d/e', ['/a/b/c/d/e', '/a/b/c/d', '/a/b/c', '/a/b', '~']]
 ])('walks a missing %s to home in a bounded number of requests', async (dirPath, expected) => {
@@ -19,6 +19,19 @@ it.each([
   })
   expect(requested).toEqual(expected)
   expect(result).toEqual({ listing, listedPath: '~' })
+})
+
+it.each([
+  ['\\\\studio\\art\\design\\deleted', '\\\\studio\\art\\design'],
+  ['//studio/art/deleted', '//studio/art/']
+])('recovers the nearest Windows network folder for %s', async (initial, parent) => {
+  const { listedPath } = await fetchExistingBrowseListing(initial, async (path) => {
+    if (path !== parent && path !== '~') {
+      throw new Error('Cannot find path')
+    }
+    return { ...listing, pathFlavor: 'win32' }
+  })
+  expect(listedPath).toBe(parent)
 })
 
 it('reports a locked folder instead of opening its parent', async () => {

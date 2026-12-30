@@ -18,7 +18,11 @@ import {
 } from './managed-runtime-release'
 import { installFailureText, installRuntimeRelease } from './managed-runtime-release-install'
 import { reclaimRuntimeReleases } from './managed-runtime-release-reclaim'
-import { ManagedRuntimeAutoUpdater, type AutomaticRunFlags } from './managed-runtime-auto-updater'
+import {
+  ManagedRuntimeAutoUpdater,
+  type AutomaticInstall,
+  type AutomaticRunFlags
+} from './managed-runtime-auto-updater'
 
 const DEADLINE_MS = 45 * 60_000
 
@@ -30,7 +34,7 @@ export type ManagedRuntimeInstallationDeps = {
   hostHasBuild?: () => boolean
   /** Told the release launches resolve to each time this reads the disk; null when none is whole. */
   onRelease?: (folder: string | null) => void
-  /** False while OrcaVIP shouldn't keep this copy current; absent means it should. */
+  /** False while Orca shouldn't keep this copy current; absent means it should. */
   updatesEnabled?: () => boolean
   /** Reject unless no host workload uses this runtime. */
   fence: (work: () => Promise<void>) => Promise<void>
@@ -142,15 +146,15 @@ export class ManagedRuntimeInstallation {
       ...(damaged && { damaged: true }),
       canRemove: release !== null || broken.length > 0,
       source,
-      // A copy OrcaVIP isn't keeping current offers its own Update.
+      // A copy Orca isn't keeping current offers its own Update.
       ...(((this.runtime.refreshPin && this.deps.updatesEnabled?.() !== false) || pinPending) && {
         updatesAutomatically: true as const
       })
     }
   }
 
-  updateIfBehind(): Promise<void> {
-    return this.autoUpdater.updateIfBehind(() => runtimeReleaseMayBePublished(this.root))
+  updateIfBehind(onSettled?: AutomaticInstall['onSettled']): Promise<void> {
+    return this.autoUpdater.updateIfBehind(() => runtimeReleaseMayBePublished(this.root), onSettled)
   }
 
   /** Turned off mid-download: stop the automatic install before it publishes, without declining it. */
@@ -159,7 +163,7 @@ export class ManagedRuntimeInstallation {
   }
 
   /** Join installs; canceled work must finish cleanup before another begins. */
-  install(options?: { automatic: true }): ManagedRuntimeOperation {
+  install(options?: AutomaticInstall): ManagedRuntimeOperation {
     const { label } = this.runtime
     const pin = this.runtime.pin()
     // A runtime that follows its latest release looks it up when the install runs.
@@ -187,6 +191,12 @@ export class ManagedRuntimeInstallation {
     this.running = run
     this.state.set(operation)
     this.mutation = this.mutation.then(() => this.runInstall(run))
+    if (options?.onSettled) {
+      // A branch off the queue, so a throw here can't reach the next install.
+      void this.mutation
+        .then(() => options.onSettled?.(run))
+        .catch((error: unknown) => console.warn('[managed-runtime] result not reported:', error))
+    }
     return operation
   }
 

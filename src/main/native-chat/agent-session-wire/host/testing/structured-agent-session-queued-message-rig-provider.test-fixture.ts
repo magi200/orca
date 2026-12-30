@@ -314,7 +314,7 @@ export type RigSendOptions = {
   /** With internal: a host send of a person's words, as a bot room delivers one. */
   personsMessage?: true
   from?: AgentMessageSource
-  /** With internal: what OrcaVIP writes on a message it delivers, such as a connector's. */
+  /** With internal: what Orca writes on a message it delivers, such as a connector's. */
   origin?: AgentJournalMessageItem['origin']
   carried?: Readonly<Record<string, string>>
   optionsAgent?: 'claude' | 'codex'
@@ -323,11 +323,16 @@ export type RigSendOptions = {
   fence?: number
   /** Another chat on the rig's host; the rig's own otherwise. */
   sessionId?: string
+  imagePath?: string
 }
 
 export function rigMessage(text: string, options?: RigSendOptions): AgentJournalMessageItem {
+  const message = hostTestMessage(text)
   return {
-    ...hostTestMessage(text),
+    ...message,
+    ...(options?.imagePath
+      ? { blocks: [...message.blocks, { type: 'image-ref', path: options.imagePath }] }
+      : {}),
     ...(options?.from ? { from: options.from } : {}),
     ...(options?.origin ? { origin: options.origin } : {})
   }

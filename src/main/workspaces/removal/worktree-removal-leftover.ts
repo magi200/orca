@@ -82,7 +82,7 @@ export async function assertLeftoverIsRecordedCheckout(
   // A record without identity (written before it existed) cannot prove this folder is the one accepted; it stays listed.
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   const current = await readCheckoutMarkerState(record.worktreePath, options)
@@ -105,7 +105,7 @@ export async function assertCheckoutNotReplaced(
   }
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   if (current.kind !== 'file' || current.identity !== record.gitdir) {
@@ -360,10 +360,14 @@ export function worktreeRemovalOutcome(
     return { result: result ?? {}, notifyRemoved: true }
   }
   return {
-    result:
-      registration === 'unknown'
-        ? { replacementCheckoutAtPath: true, replacementCheckoutUnconfirmed: true }
-        : { replacementCheckoutAtPath: true },
+    result: {
+      replacementCheckoutAtPath: true,
+      ...(registration === 'unknown' && { replacementCheckoutUnconfirmed: true }),
+      ...(result?.branchRecovery && {
+        branchRecovery: result.branchRecovery,
+        warning: result.warning
+      })
+    },
     notifyRemoved: false
   }
 }

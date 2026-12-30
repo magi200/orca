@@ -1,5 +1,5 @@
 import { showWorktreeCreateWarningToast } from './worktree-create-warning-toast'
-import { reviewSetupTrustMismatch } from './created-worktree-setup-trust'
+import { reviewSetupTrustMismatch, warnSetupNotChecked } from './created-worktree-setup-trust'
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { repoHostId } from '../listing/worktree-host-ownership'
 import {
@@ -96,7 +96,7 @@ export function createCreateWorktree(
               : WORKTREE_OPEN_EXISTING_BRANCH_RUNTIME_CAPABILITY
         if (!(await runtimeTargetSupportsCapability(target, capability))) {
           throw new Error(
-            'Update OrcaVIP on the workspace host to reuse a branch or explicitly create a separate branch.'
+            'Update Orca on the workspace host to reuse a branch or explicitly create a separate branch.'
           )
         }
         request.branchIntent = options.branchIntent
@@ -182,6 +182,10 @@ export function createCreateWorktree(
             target,
             options?.hookTrustContext
           )
+          // After a mismatch the host did read a script, and the review above offers it.
+          if (options?.setupNotChecked && !result.setupTrustMismatch) {
+            warnSetupNotChecked(get(), repoId, creationHostId, options.setupNotChecked)
+          }
           showCreatedWorktreeBaseRefNotices(result, target, creationHostId, get)
           return { ...result, worktree: adoptedWorktree }
         } catch (error) {

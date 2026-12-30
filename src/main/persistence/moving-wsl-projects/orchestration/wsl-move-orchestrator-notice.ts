@@ -1,5 +1,5 @@
 /**
- * The notice of what OrcaVIP's own moves (Stage 2) did while the user was away: what moved, or that
+ * The notice of what Orca's own moves (Stage 2) did while the user was away: what moved, or that
  * it stopped for good and needs them. Kept on the record apart from its state, until dismissed.
  */
 import type {
@@ -9,6 +9,7 @@ import type {
   WslMoveOrchestratorTrigger,
   WslMoveOrchestratorUserAction
 } from '#shared/wsl-move/wsl-move-orchestrator-types'
+import { WSL_MOVE_NOTICE_SKIPPED_MAX } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { wslMoveVisibleNotice } from '#shared/wsl-move/wsl-move-orchestrator-notice'
 import type { WslMoveOutcome } from './wsl-move-orchestrator-outcome'
 import type { WslMoveOrchestratorPorts } from './wsl-move-orchestrator-ports'
@@ -19,7 +20,7 @@ import {
   wslMoveBackoffOverADay
 } from './wsl-move-orchestrator-failures'
 
-/** `next` with the notice OrcaVIP's own move earned; the user's own move tells them in its dialog. */
+/** `next` with the notice Orca's own move earned; the user's own move tells them in its dialog. */
 export function withWslMoveOwnMoveNotice(
   record: WslMoveOrchestratorRecord,
   next: WslMoveOrchestratorRecord,
@@ -27,7 +28,7 @@ export function withWslMoveOwnMoveNotice(
   context: { trigger: WslMoveOrchestratorTrigger }
 ): WslMoveOrchestratorRecord {
   if (context.trigger === 'user' || record.userAsked) {
-    // The user's own move got through: what OrcaVIP's own moves could not do is moot.
+    // The user's own move got through: what Orca's own moves could not do is moot.
     if (outcome.next === 'done' || outcome.next === 'waiting') {
       return withoutWslMoveNeedsAttention(next)
     }
@@ -38,7 +39,7 @@ export function withWslMoveOwnMoveNotice(
       return notice ? withWslMoveNotice(withoutWslMoveNeedsAttention(next), notice) : next
     }
     // A forever-park the user's own move reached: their dialog said why, so it is marked told,
-    // and the stored-park notice never later reads it as OrcaVIP's own.
+    // and the stored-park notice never later reads it as Orca's own.
     const { state } = next
     return state.kind === 'parked' &&
       parkedNeedsAttention(state, next.attempts < WSL_MOVE_ORCHESTRATOR_MAX_ATTEMPTS)
@@ -52,6 +53,23 @@ export function withWslMoveOwnMoveNotice(
   return !earned && outcome.next === 'idle' && outcome.settled
     ? withSkippedSeen(told, outcome)
     : told
+}
+
+/** Added to those of an earlier move the user has not dismissed. */
+export function withWslMoveUnlistedWorkspaces(
+  record: WslMoveOrchestratorRecord,
+  found: readonly string[]
+): WslMoveOrchestratorRecord {
+  const earlier = record.unlistedWorkspaces
+  const names = [...(earlier?.names ?? []), ...found]
+  const more = (earlier?.more ?? 0) + Math.max(0, names.length - WSL_MOVE_NOTICE_SKIPPED_MAX)
+  return {
+    ...record,
+    unlistedWorkspaces: {
+      names: names.slice(0, WSL_MOVE_NOTICE_SKIPPED_MAX),
+      ...(more > 0 ? { more } : {})
+    }
+  }
 }
 
 /** The left-behind notice for an idle outcome's list, or null when it listed nothing. */
@@ -143,7 +161,7 @@ export function withSkippedSeen(
 /**
  * A park no build leaves that an older build stored, or one parked before builds told of it: the
  * user hears of it once, from the first step Stage 2 runs for the distro (the caller checks the
- * policy). Only a park OrcaVIP's own attempts could have caused: attempts exhausted, or attempts spent
+ * policy). Only a park Orca's own attempts could have caused: attempts exhausted, or attempts spent
  * (the user's Retry resets them, and parks their own move reaches are marked `toldOf`). Once
  * dismissed, `toldOf` keeps it from coming back.
  */
@@ -231,6 +249,9 @@ export function trackWslMoveCommit(
 ): void {
   if (previous?.state.kind !== next.state.kind || previous.attempts !== next.attempts) {
     ports.track(trigger, next, cause)
+  } else if (cause && next.state.kind === 'parked' && previous?.appVersion !== next.appVersion) {
+    // A new build's one retry, refused again: without a row nothing says what still stops it.
+    ports.track(trigger, next, cause, { kind: 'still-parked' })
   }
   if (wslMoveBackoffOverADay(next.state)) {
     // Why cause: a dismissal also commits; the row waits for the failure that has a reason.

@@ -13,6 +13,7 @@ import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../../src/shared/mcp-serve
 import {
   botToolProblemOwnWords,
   botToolProblemText,
+  maySetUpBotTools,
   type BotToolProblem
 } from '../../../../src/shared/bot-tools'
 import { LIST_LEADING_INSET, ListRow } from '../../components/list/ListGroup'
@@ -205,7 +206,7 @@ export function MobileBotToolsPage(props: {
     const inherited = page.tools?.inherited ?? []
     const hostMcp = page.tools?.hostMcpServers
     const hostMcpWorkspaceKey = page.tools?.hostMcpWorkspaceKey ?? null
-    const showHostMcp = hostMcp !== undefined && mcpServersRelayed
+    const showHostMcp = hostMcp !== undefined && mcpServersRelayed && maySetUpBotTools(props.bot)
     return (
       <>
         <SheetHeader title={t('bots.tools.title', 'Tools')} onBack={props.onBack} />
@@ -317,7 +318,7 @@ export function ToolRow(props: {
       : problem?.kind === 'unconfirmed'
         ? t('bots.tools.unconfirmed', 'Not confirmed')
         : null
-  // OrcaVIP's own sentence gets a second line; host text and Won't start keep one.
+  // Orca's own sentence gets a second line; host text and Won't start keep one.
   const ownWords =
     keyMissingLine === null &&
     signInLine === null &&

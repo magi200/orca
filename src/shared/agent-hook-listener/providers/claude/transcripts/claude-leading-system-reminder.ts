@@ -3,7 +3,7 @@ import type { NativeChatBlock } from '../../../../native-chat/native-chat-types'
 const OPEN = '<system-reminder>'
 const CLOSE = '</system-reminder>'
 // Journal imports clip long blocks, which can cut off a reminder's closing tag.
-const CLIPPED = /\n\[OrcaVIP: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+const CLIPPED = /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 
 function withoutLeadingReminders(text: string): string {
   let rest = text.trimStart()
@@ -18,6 +18,40 @@ function withoutLeadingReminders(text: string): string {
     rest = rest.slice(end + CLOSE.length).trimStart()
   }
   return rest
+}
+
+// A spaced or inline mention of the tag can be part of the typed prompt.
+function continuesClippedReminder(next = ''): boolean {
+  const end = next.indexOf(CLOSE)
+  if (end === -1 || (end > 0 && /\s/.test(next[end - 1])) || next.slice(0, end).includes(OPEN)) {
+    return false
+  }
+  const tail = next.slice(end + CLOSE.length)
+  return !tail.trim() || /^\r?\n/.test(tail) || tail.startsWith(OPEN)
+}
+
+// An imported reminder can span blocks or lose its end to the importer's per-block size limit.
+export function claudePromptAfterReminders(parts: string[]): string {
+  let continued = false
+  for (const [index, block] of parts.entries()) {
+    let text = block
+    if (continued) {
+      const end = text.indexOf(CLOSE)
+      if (end === -1) {
+        continue
+      }
+      text = text.slice(end + CLOSE.length)
+    }
+    const rest = withoutLeadingReminders(text).trimStart()
+    continued = rest.startsWith(OPEN)
+    if (rest && !continued) {
+      return [rest, ...parts.slice(index + 1)].join('\n')
+    }
+    if (!continued && CLIPPED.test(text)) {
+      continued = continuesClippedReminder(parts[index + 1])
+    }
+  }
+  return ''
 }
 
 /** Hosts such as Claude Desktop save reminders ahead of the typed prompt; a reminder-only turn is kept whole so it still reads as noise. */

@@ -1,3 +1,4 @@
+import type { BotItemsHost } from '../bots/items/bot-items-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import {
   installLeaveLines,
@@ -63,9 +64,8 @@ export function installExternalConversations(
       })
     | null,
   runtime: ChatHostRuntime & {
-    listAutomationRuns: BotConversationActsForSources['listAutomationRuns']
-    showAutomation: BotConversationActsForSources['showAutomation']
     parts: {
+      commands: BotConversationActsForSources['parts']['commands']
       bots: {
         onConversationLinked?: () => void
         onConversationUnlinked?: (dropped: UnlinkedConversation) => void
@@ -79,7 +79,8 @@ export function installExternalConversations(
           | null
         telegramHost?: { repliesFilled(): void } | null
         larkHost?: { repliesFilled(): void; placeNames?: { resolve: LarkPlaceNameResolver } } | null
-        botItems?: { slackDrain?: { onConversationSettled(externalId?: string): void } | null }
+        chatAppHostLifecycle?: { repliesFilled(): void } | null
+        botItems?: Partial<Pick<BotItemsHost, 'eachCardDrain'>>
       }
       orchestration: Pick<
         RuntimeOrchestrationPart,
@@ -97,7 +98,7 @@ export function installExternalConversations(
   }
 ): {
   current(): ExternalConversationSeam | null
-  /** Posts the owner's OrcaVIP-typed messages to their bot chats' Slack threads; lives with the seam. */
+  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; lives with the seam. */
   slackMirror(): SlackMirror | null
   /** A bot thread in this chat is no longer new, on every client; a teammate's read leaves it (teammate-rules.ts, rule 6). */
   threadSeen(sessionId: string, reader: RpcCallerScope | undefined): void
@@ -171,7 +172,8 @@ export function installExternalConversations(
       onAgentPaneChange: (listener) => runtime.parts.agents.agentTransitions.subscribe(listener),
       onLinked: () => runtime.parts.bots.onConversationLinked?.(),
       onUnlinked: (dropped) => runtime.parts.bots.onConversationUnlinked?.(dropped),
-      onTurnEndSettled: (id) => runtime.parts.bots.botItems?.slackDrain?.onConversationSettled(id),
+      onTurnEndSettled: (id) =>
+        runtime.parts.bots.botItems?.eachCardDrain?.((drain) => drain.onConversationSettled(id)),
       chatHost: getStructuredAgentSessionHost,
       askerImages: connectorTurnImages({
         cloud: () => runtime.parts.bots.getConnectorCloud?.() ?? null
@@ -226,6 +228,7 @@ function connectorReplyOutbox(
         getConnectorCloud?: () => { repliesFilled(): void } | null
         telegramHost?: { repliesFilled(): void } | null
         larkHost?: { repliesFilled(): void; placeNames?: { resolve: LarkPlaceNameResolver } } | null
+        chatAppHostLifecycle?: { repliesFilled(): void } | null
       }
       chats: { structuredAgentSessionLaunchContinuation: { continued: Promise<unknown> } }
     }

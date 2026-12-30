@@ -13,12 +13,13 @@ async function callRuntimeEnvironmentOnce(args: {
   params: unknown
   timeoutMs?: number
   responseTimeoutMs?: number
+  chatImage?: boolean
   signal?: AbortSignal
   expectedEnvironmentPairingRevision?: number
   expectedEnvironmentRuntimeId?: string
-  /** A poll, not the user: no use of an idle WSL host, never a wake of one OrcaVIP stopped idle. */
+  /** A poll, not the user: no use of an idle WSL host, never a wake of one Orca stopped idle. */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. */
   wake?: boolean
   /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
   personAsked?: boolean
@@ -47,6 +48,7 @@ async function callRuntimeEnvironmentOnce(args: {
     params: args.params,
     timeoutMs: args.timeoutMs,
     ...(args.responseTimeoutMs !== undefined ? { responseTimeoutMs: args.responseTimeoutMs } : {}),
+    ...(args.chatImage ? { chatImage: true } : {}),
     expectedEnvironmentPairingRevision: args.expectedEnvironmentPairingRevision,
     expectedEnvironmentRuntimeId: args.expectedEnvironmentRuntimeId,
     ...(args.background ? { background: true } : {}),

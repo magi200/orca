@@ -23,6 +23,7 @@ import type {
   BridgeInitHost,
   BridgeUiLocale
 } from '../bridge/protocol/bridge-envelope'
+import type { BridgeAppFacts } from '../bridge/app-page/bridge-app-page'
 import type { BridgeInitRoute } from '../bridge/protocol/bridge-init-route'
 import type { BridgeClearableRouteParam } from '../bridge/page-lifecycle/bridge-route-update'
 import type { BridgeSafeAreaInsets } from '../bridge/page-geometry/bridge-safe-area-insets'
@@ -97,7 +98,12 @@ export type BridgeHostOptions = {
   sessionEstablished: boolean
   // Inherit the live Back claim alongside handshake state; the page is never told to re-claim after client replacement.
   sessionBack?: BridgeSessionBack
-  host: BridgeInitHost
+  /** Absent for an app page, which belongs to no computer. */
+  host?: BridgeInitHost
+  /** Bytes `post` adds to every frame, which native counts against its limit. */
+  frameOverheadBytes?: number
+  /** Makes this an app page: read at every `init`, so a change needs only `publishAppFacts`. */
+  readAppFacts?: () => BridgeAppFacts
   // Default to zero; publishSafeAreaInsets moves system-bar coverage later.
   safeAreaInsets?: BridgeSafeAreaInsets
   // Default to zero; publishKeyboardInset moves native keyboard height later.
@@ -169,6 +175,10 @@ export type BridgeHost = {
   publishStorage: () => void
   /** Re-sends `init` when the verdict opens or closes, so the page reads `connected` and the proven status. */
   publishHostStatus: () => void
+  /** Re-sends `init` so an app page reads the app's facts again. */
+  publishAppFacts: () => void
+  /** The `init` a page starting now would get on `route`, under `sessionId`; null before this page had one. */
+  initFor: (sessionId: string, route: BridgeInitRoute) => string | null
   receive: (json: string) => void
   // Hold same-screen param updates even when posting fails; repair from the next ready without delivery tracking. Different pathnames require remount; the page clears consumed params.
   publishRoute: (next: BridgeInitRoute) => void
@@ -194,7 +204,7 @@ export type BridgeHost = {
   /** Tells a page that reads it that the app is leaving the foreground, or is back from the
    *  background (it answers through onPageSwapSafe); nothing for older pages. */
   sendAppFrame: (frame: BridgeAppFrame) => void
-  /** Hands the page one "Open OrcaVIP" connector return link. False for older pages or an undeliverable view. */
+  /** Hands the page one "Open Orca" connector return link. False for older pages or an undeliverable view. */
   sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
   // Transfer the session’s Back state on client-driven host rebuild; the mounted page never reclaims it. Ending sessions simply discard it.
   readSessionBack: () => BridgeSessionBack

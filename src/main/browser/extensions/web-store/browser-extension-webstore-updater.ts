@@ -181,7 +181,7 @@ async function stageUpdate(
     sha256: update.sha256,
     size: update.size
   })
-  const staged = await stageWebStoreExtension(crx)
+  const staged = await stageWebStoreExtension(crx, 'update')
   if (compareExtensionVersions(staged.version, extension.version) <= 0) {
     await discardStagedWebStoreExtension(staged)
     return null
@@ -259,7 +259,7 @@ export async function reviewHeldBrowserExtensionUpdate(
     }
     if (!samePermissionSummary(staged.access, held.access)) {
       await discardStagedWebStoreExtension(staged)
-      throw new Error('The update changed since OrcaVIP checked it; it will be offered again')
+      throw new Error('The update changed since Orca checked it; it will be offered again')
     }
     await commitStagedWebStoreExtension(staged, null)
   })

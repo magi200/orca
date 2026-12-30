@@ -51,7 +51,7 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
   readStructuredSummary?: (sessionId: string) => AgentSessionStatusSummary | undefined
   mirroredWorktreeIdByTabId: ReadonlyMap<string, string>
   connectedPtyEvidence: ConnectedPtyEvidence
-  /** A chat's /clear root: the OrcaVIP session ID its row names. Defaults to this host's records. */
+  /** A chat's /clear root: the Orca session ID its row names. Defaults to this host's records. */
   chatOrcaSessionId?: (sessionId: string) => string
   /** Whether a live PTY's screen may still show the dialog its restored hook row waits on (#35962). */
   screenMayHoldDialog: (ptyId: string) => boolean
@@ -100,6 +100,7 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
         : undefined)
     rowSources.set(entry.paneKey, {
       paneKey: entry.paneKey,
+      status: entry,
       ptyId,
       terminalHandle,
       tabId: entry.tabId,
@@ -118,7 +119,8 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
       interrupted: false,
       ...agentVerdictFields(entry),
       stateStartedAt: entry.stateStartedAt,
-      ...(entry.state === 'done' && entry.sessionBoundary === true
+      ...(entry.state === 'done' &&
+      (entry.sessionBoundary === true || entry.attentionTurnAt !== undefined)
         ? { attentionTurnAt: agentAttentionTurnAt(entry) }
         : {}),
       ...(entry.restoredUnconfirmed === true ? { restoredUnconfirmed: true as const } : {}),

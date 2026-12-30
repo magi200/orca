@@ -145,7 +145,7 @@ export function useNativeChatComposerSubmit(args: {
   submitEmpty?: () => void
   sendPty: () => void
   sendStructured: NativeChatStructuredComposerSend
-  /** Commands OrcaVIP owns, like `/resume`; `consume` true means the draft never reaches the agent. */
+  /** Commands Orca owns, like `/resume`; `consume` true means the draft never reaches the agent. */
   orcaCommands?: Pick<NativeChatResumeCommand, 'consume' | 'matchesDraft'>
   setDraft: (value: string) => void
   setCaret: (caret: number) => void
@@ -236,7 +236,7 @@ export function useNativeChatComposerSubmit(args: {
   const setGoal = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
       const submitted = readNativeChatComposerDraft(draftScopeKey)
-      // A host goal is one line; a provider /goal is sent as a message, so its notes keep their own lines.
+      // A host goal keeps its notes inline; a provider /goal is sent as a message, so its notes keep their own lines.
       const objective = structuredAgentSessionGoalObjective(
         threadGoal || mayHoldAgentReferences(draft)
           ? serializeNativeChatAgentReferences(

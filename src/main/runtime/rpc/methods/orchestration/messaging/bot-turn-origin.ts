@@ -1,5 +1,5 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and OrcaVIP's request records by id, so a person's thread or a handed-over
+// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -12,6 +12,7 @@ import {
 import { requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
 import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
 import {
+  isCardSource,
   isSuppressedSlackAskTurn,
   verifyDirectSlackOrigin,
   type BotItemSlackOrigin
@@ -22,6 +23,7 @@ import {
   turnMessages
 } from '../../../../../bots/turns/bot-turn-messages'
 import { chatPaneKey } from '../../../../../external-conversations/external-conversation-chat'
+import { localReplyAccount } from '../../../../../external-conversations/local-connector-replies'
 import { getProfileUserDataPath } from '../../../../../orca-profiles/profile-storage-paths'
 import {
   knownHostInstallationId,
@@ -48,7 +50,7 @@ async function readNewestTurn(
     : undefined
   const reads = await (await requireStructuredHost(runtime)).journalReads(sessionId)
   const base = { latestTurns: 1, turnShape: true, anchorsOnly: true }
-  const retry = fallback === 'always' || (fallback === 'slack' && link?.source === 'slack')
+  const retry = fallback === 'always' || (fallback === 'slack' && isCardSource(link?.source))
   const { snapshot } = await reads.operationWindow({ ...base, indexedOnly: true }).catch((err) => {
     if (retry && err instanceof Error && err.name === 'JournalWindowNotIndexed') {
       return reads.operationWindow(base)
@@ -112,9 +114,12 @@ export async function readBotTurnStart(
     turn.readBack !== true &&
     (recorded !== undefined || turn.automationRun === true)
   let slackOrigin: BotItemSlackOrigin | null = null
-  if (mode && r.link?.source === 'slack') {
+  if (mode && r.link && isCardSource(r.link.source)) {
     try {
-      const accountId = runtime.parts.bots.getConnectorCloud()?.signedInAccount() ?? null
+      const accountId =
+        localReplyAccount(r.link) ??
+        runtime.parts.bots.getConnectorCloud()?.signedInAccount() ??
+        null
       const dir = accountId ? getProfileUserDataPath() : null
       const hostId = dir
         ? (knownHostInstallationId(dir) ?? (await loadOrCreateHostInstallationId(dir)))

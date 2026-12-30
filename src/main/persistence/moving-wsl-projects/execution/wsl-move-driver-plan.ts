@@ -34,7 +34,8 @@ import { pendingWslMoveDesktopRewriteStores } from '../desktop-state/wsl-move-de
 import { refuseForTextEarlierMoveWaitsFor } from './wsl-move-driver-unkept-text'
 import type { WslMoveDriverDeps, WslMoveHost, WslMoveTerminalScope } from './wsl-move-driver-ports'
 import type { WslMoveManifestExport } from '../manifest-scope/wsl-move-manifest-export'
-import { exportPlannedWslMove, refusal } from './wsl-move-driver-plan-export'
+import { refusal } from './wsl-move-driver-plan-export'
+import { exportWslMoveWithReadableHistory } from './wsl-move-driver-unreadable-history'
 import { wslMoveHostReadiness } from '../quiescence/wsl-move-preflight'
 import { resetForUnregisteredDistro } from './wsl-move-driver-unregistered-reset'
 import { settleWslMoveOwedHostAborts } from '../cutover-recovery/wsl-move-owed-host-aborts'
@@ -205,7 +206,7 @@ export async function prepareWslMove(
   if (!wslHostsAcceptNewWork()) {
     return refusal('wsl_move_unavailable')
   }
-  // Before the connect, which may install OrcaVIP's server in the distro.
+  // Before the connect, which may install Orca's server in the distro.
   const otherDistro = await refuseOtherDistro(deps, request.distro)
   if (otherDistro) {
     return otherDistro
@@ -270,7 +271,7 @@ export async function prepareWslMove(
       hostFailure: 'destination_changed'
     })
   }
-  const ready = await exportPlannedWslMove(deps, {
+  const ready = await exportWslMoveWithReadableHistory(deps, {
     plan: planned.plan,
     driveWorkspaces,
     host,

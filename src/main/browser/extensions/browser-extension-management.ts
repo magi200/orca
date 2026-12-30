@@ -11,10 +11,8 @@ import { browserSessionRegistry } from '../sessions/profiles/browser-session-reg
 import { openBrowserExtensionOptionsPage } from './tabs-and-windows/browser-extension-options-page'
 import { getBrowserExtensionInstallStore } from './installation/browser-extension-install-store'
 import { reloadBrowserExtensionWhereEnabled } from './profile-sessions/browser-extension-profile-reload'
-import {
-  readBrowserExtensionIconDataUrl,
-  readBrowserExtensionManifest
-} from './installation/browser-extension-manifest'
+import { readBrowserExtensionIconDataUrl } from './installation/browser-extension-manifest'
+import { readBrowserExtensionManifestViaWorker } from './installation/browser-extension-manifest-client'
 import {
   getBrowserExtensionSessionForProfile,
   listBrowserExtensionSessions,
@@ -155,7 +153,7 @@ async function clearBrowserExtensionDataEverywhere(extensionId: string): Promise
   )
 }
 
-/** Removes the extension from every profile (OrcaVIP installs once, enables per profile), data included. */
+/** Removes the extension from every profile (Orca installs once, enables per profile), data included. */
 export function removeBrowserExtension(extensionId: string): Promise<BrowserExtensionActionResult> {
   // Why the lock: an update committing mid-removal would reinstall the extension.
   return settle(() =>
@@ -210,7 +208,7 @@ export function reloadUnpackedBrowserExtension(
       if (installed?.source !== 'unpacked') {
         throw new Error('Only unpacked extensions can be reloaded')
       }
-      const summary = await readBrowserExtensionManifest(installed.path)
+      const summary = await readBrowserExtensionManifestViaWorker(installed.path, 'reload')
       const record: InstalledBrowserExtension = {
         ...installed,
         name: summary.name,
@@ -228,7 +226,7 @@ export function reloadUnpackedBrowserExtension(
   )
 }
 
-/** Developer "Load unpacked…": loaded from OrcaVIP's copy, enabled for the profile it was added from. */
+/** Developer "Load unpacked…": loaded from Orca's copy, enabled for the profile it was added from. */
 export function addUnpackedBrowserExtension(
   browserProfileId: string,
   directory: string
@@ -237,7 +235,7 @@ export function addUnpackedBrowserExtension(
     if (!isAbsolute(directory)) {
       throw new Error('Choose an extension folder')
     }
-    const summary = await readBrowserExtensionManifest(directory)
+    const summary = await readBrowserExtensionManifestViaWorker(directory)
     const extensionId = await browserExtensionIdForUnpackedFolder(directory)
     // Why the lock: a removal finishing mid-load would be undone by the save below.
     await withBrowserExtensionLock(extensionId, async () => {

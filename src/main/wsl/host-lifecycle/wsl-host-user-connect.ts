@@ -16,7 +16,7 @@ import {
   WslHostPairedAccountMissingError
 } from '../orcad/wsl-orcad-account-facts'
 import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import type { WslOrcadConnectIntent } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectIntent } from '../orcad/connection/wsl-orcad-connection-status'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 import { rereadWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
@@ -132,11 +132,11 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another OrcaVIP still uses it: this desktop only let go, and the same server would come back.
+  // Another Orca still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
-      `Another OrcaVIP uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
-        'running. Close OrcaVIP there, then restart it as a WSL host again.'
+      `Another Orca uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
+        'running. Close Orca there, then restart it as a WSL host again.'
     )
   }
 }

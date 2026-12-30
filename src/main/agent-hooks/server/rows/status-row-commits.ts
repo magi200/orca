@@ -12,6 +12,14 @@ import type { TerminalHandlePanes } from './terminal-handle-panes'
 
 type Row = EnrichedAgentHookEventPayload | null | undefined
 
+/** A slept agent keeps its conversation. A new session id may still be the same one, continued. */
+function endsConversation(before: EnrichedAgentHookEventPayload, after: Row): boolean {
+  if (before.agentPresence?.ended && !before.paneSleep) {
+    return false
+  }
+  return !after || (after.agentPresence?.ended === true && !after.paneSleep)
+}
+
 /** Every change of a pane's row passes here, cancellations and pane moves included, so whatever
  *  follows the rows hears of it. */
 export class StatusRowCommits {
@@ -24,7 +32,7 @@ export class StatusRowCommits {
       terminalHandles: Pick<TerminalHandlePanes, 'followRow'>
       providerSessionRows: Pick<ProviderSessionStatusRows, 'updatePane'>
       openDialogs: Pick<OpenDialogRenewals, 'followRow'>
-      subscribers: Pick<StatusSubscribers, 'rowMutations' | 'freshness'>
+      subscribers: Pick<StatusSubscribers, 'rowMutations' | 'rowEnds' | 'freshness'>
     }
   ) {}
 
@@ -47,6 +55,9 @@ export class StatusRowCommits {
         after: toMutationIdentity(after)
       })
     }
+    if (before && endsConversation(before, after)) {
+      this.followers.subscribers.rowEnds.emit(before)
+    }
     if (
       before &&
       (!after || after.agentPresence?.ended || before.payload.agentType !== after.payload.agentType)
@@ -59,7 +70,7 @@ export class StatusRowCommits {
   }
 
   /** A Codex question, or a wait over one, keeps its row identical across hooks, so their arrival renews its freshness.
-   *  OrcaVIP's own restatements, polls and replays are no evidence that the agent still runs. */
+   *  Orca's own restatements, polls and replays are no evidence that the agent still runs. */
   commitApplied(before: Row, row: EnrichedAgentHookEventPayload, fromAgentHook: boolean): void {
     if (
       this.commit(before, row) ||

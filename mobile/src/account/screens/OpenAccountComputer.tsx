@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { NavBar } from '../../components/nav-bar/NavBar'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
-import { leaveHostRoute } from '../../host-route-exit'
+import { backOrHome } from '../../host-route-exit'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useRefreshHostClient } from '../../transport/connection/host-client-hooks'
@@ -121,7 +121,7 @@ export function OpenAccountComputer({
           <NavBarButton
             icon={ChevronLeft}
             accessibilityLabel={t('common.back', 'Back')}
-            onPress={() => leaveHostRoute(router)}
+            onPress={() => backOrHome(router)}
           />
         }
       />
@@ -142,7 +142,7 @@ export function OpenAccountComputer({
           title={t('connection.connectionHealth.connectFailed', "Can't connect")}
           message={t(
             'worktree.hostWorkspaceListStates.checkHost',
-            'Check that your computer is awake and OrcaVIP is running'
+            'Check that your computer is awake and Orca is running'
           )}
           action={reconnect}
         />
@@ -152,7 +152,7 @@ export function OpenAccountComputer({
           title={t('worktree.hostWorkspaceListStates.computerOffline', 'This computer is offline')}
           message={t(
             'connection.connectionHealth.hostOfflineDetail',
-            "Check it's awake, OrcaVIP is running, and you're signed in"
+            "Check it's awake, Orca is running, and you're signed in"
           )}
           action={reconnect}
         />

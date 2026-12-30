@@ -69,6 +69,7 @@ export function claudeModelCatalogDiscovery(
 ): AgentModelCatalogDiscovery {
   const probeDeps: ClaudeModelCatalogProbeDeps = {
     ...claudeListingDeps(context),
+    ...(context.deps.claudeCliFlags ? { cliFlags: context.deps.claudeCliFlags } : {}),
     resolveLaunchArgs: () => context.deps.resolveLaunchArgs('claude')
   }
   return {
@@ -89,7 +90,7 @@ export function acpModelCatalogDiscovery(
   spec: AcpLaunchSpec,
   { deps, environment }: StructuredAgentModelCatalogContext
 ): AgentModelCatalogDiscovery {
-  // The probe lists through whichever install, OrcaVIP's or the host's, the account launches.
+  // The probe lists through whichever install, Orca's or the host's, the account launches.
   const listings = [
     spec,
     ...(spec.hostBackend ? [spec.hostBackend.spec, ...(spec.hostBackend.otherSpecs ?? [])] : [])

@@ -15,6 +15,7 @@ import {
   type ManagedRuntime,
   type ManagedRuntimePin
 } from './managed-runtime-release'
+import { installFailureKind } from './managed-runtime-release-install'
 
 const sha256 = (bytes: Buffer | string): string => createHash('sha256').update(bytes).digest('hex')
 
@@ -50,7 +51,7 @@ afterEach(async () => {
   await rm(data, { recursive: true, force: true })
 })
 
-// Recording began in an earlier boot, so no older OrcaVIP's processes remain.
+// Recording began in an earlier boot, so no older Orca's processes remain.
 async function seedRestartedBaseline() {
   await mkdir(join(data, 'agent-runtimes'), { recursive: true })
   await writeFile(
@@ -59,7 +60,7 @@ async function seedRestartedBaseline() {
   )
 }
 
-/** An OrcaVIP-published release, as an earlier build's Install left it. */
+/** An Orca-published release, as an earlier build's Install left it. */
 async function seedRelease({ pin, bytes }: { pin: ManagedRuntimePin; bytes: Buffer }) {
   const folder = join(root, pin.version)
   await mkdir(folder, { recursive: true })
@@ -129,7 +130,7 @@ async function writeRecord(fields: { attempts: number; lastAt: number }) {
   )
 }
 
-it('updates an older OrcaVIP install to the pinned release without a click', async () => {
+it('updates an older Orca install to the pinned release without a click', async () => {
   await seedRelease(OLD)
   const fetcher = serve()
   const subject = installation(fetcher)
@@ -296,6 +297,30 @@ describe('limits on automatic attempts', () => {
       vi.setSystemTime(Date.now() + 60 * 60_000)
     }
     expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('still publishes and runs the next install when the result callback throws', async () => {
+    await seedRelease(OLD)
+    const kinds: string[] = []
+    const report: Parameters<ManagedRuntimeInstallation['updateIfBehind']>[0] = (run) => {
+      kinds.push(run.committed ? 'updated' : installFailureKind(run.failure))
+      throw new Error('reporting broke')
+    }
+    // A cut-off body fails its checksum too, but only a whole archive proves a mismatch.
+    const cutOff = installation(serve(PINNED.bytes.subarray(1)))
+    await cutOff.updateIfBehind(report)
+    expect((await settled(cutOff)).operation?.phase).toBe('failed')
+    await rm(recordFile(), { force: true })
+
+    const fetcher = serve(republished())
+    const subject = installation(fetcher)
+    await subject.updateIfBehind(report)
+    expect((await settled(subject)).operation?.phase).toBe('failed')
+    await vi.waitFor(() => expect(kinds).toEqual(['download_failed', 'checksum']))
+    fetcher.mockImplementation(async () => new Response(new Uint8Array(PINNED.bytes)))
+    subject.install()
+    expect((await settled(subject)).operation?.phase).toBe('succeeded')
+    expect(kinds).toHaveLength(2)
   })
 
   it('sweeps temporaries an interrupted write left, and forgets the record on Remove', async () => {

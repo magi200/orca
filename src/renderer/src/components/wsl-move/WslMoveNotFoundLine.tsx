@@ -34,6 +34,31 @@ export function hasOpenWslMoveNewDistroProjects(
   return record?.newDistroProjects?.projects.some(isOpen) ?? false
 }
 
+const isOpenMissing = (project: WslMoveNewDistroProject): boolean =>
+  project.folder === 'missing' && !project.removed
+
+/** A user's Move that only took over the new distro's host and moved nothing. */
+export function wslMoveMovedNothing({
+  state,
+  acceptedDistro,
+  newDistroProjects
+}: WslMoveOrchestratorRecord): boolean {
+  return (
+    state.kind === 'done' &&
+    state.migrationId === acceptedDistro?.migrationId &&
+    (newDistroProjects?.projects.some(({ folder }) => folder === 'missing') ?? false)
+  )
+}
+
+/** Null once the user removed them all. */
+export function wslMoveNotFoundText(
+  t: Translate,
+  { distro, newDistroProjects }: WslMoveOrchestratorRecord
+): string | null {
+  const missing = newDistroProjects?.projects.filter(isOpenMissing) ?? []
+  return missing.length > 0 ? missingText(t, distro, missing) : null
+}
+
 function missingText(t: Translate, distro: string, projects: readonly WslMoveNewDistroProject[]) {
   const names = wslMoveProjectNames(projects)
   return projects.length === 1
@@ -125,7 +150,7 @@ export function WslMoveNotFoundLine({
   const t = useTranslate()
   const [confirming, setConfirming] = useState(false)
   const [adding, setAdding] = useState(false)
-  const missing = projects.filter((project) => project.folder === 'missing' && !project.removed)
+  const missing = projects.filter(isOpenMissing)
   const present = projects.filter((project) => project.folder === 'present' && !project.added)
   if (missing.length === 0 && present.length === 0) {
     return null
@@ -153,7 +178,7 @@ export function WslMoveNotFoundLine({
       {missing.length > 0 ? (
         <Line text={missingText(t, distro, missing)}>
           <Button type="button" size="xs" variant="outline" onClick={() => setConfirming(true)}>
-            {t('wslMove.orchestrator.removeNotFound', 'Remove from OrcaVIP')}
+            {t('wslMove.orchestrator.removeNotFound', 'Remove from Orca')}
           </Button>
         </Line>
       ) : null}
@@ -161,7 +186,7 @@ export function WslMoveNotFoundLine({
         <DialogContent className="sm:max-w-[440px]">
           <DialogHeader>
             <DialogTitle>
-              {t('wslMove.orchestrator.removeNotFoundTitle', 'Remove these projects from OrcaVIP?')}
+              {t('wslMove.orchestrator.removeNotFoundTitle', 'Remove these projects from Orca?')}
             </DialogTitle>
             <DialogDescription>
               {t(
@@ -183,7 +208,7 @@ export function WslMoveNotFoundLine({
                 void removeNotFound(distro).catch(console.error)
               }}
             >
-              {t('wslMove.orchestrator.removeNotFound', 'Remove from OrcaVIP')}
+              {t('wslMove.orchestrator.removeNotFound', 'Remove from Orca')}
             </Button>
           </DialogFooter>
         </DialogContent>

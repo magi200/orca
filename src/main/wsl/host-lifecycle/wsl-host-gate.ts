@@ -10,6 +10,7 @@ import {
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
 import type { OrcadDeploymentLink } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { RUNTIME_IDLE_STOPPED_ERROR_CODE } from '#shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import { wslHostRunRefusal, WSL_HOST_REMOVING_MESSAGE } from './wsl-host-add-admission'
 import type {
   WslHostsMovedProjects,
@@ -25,7 +26,7 @@ import {
 import type { WslBridgeStaysOnReason } from '#shared/remote-runtime/wsl-hosts/wsl-bridge-hold-reason'
 import { createListenerSet } from '#shared/collections/listener-set'
 
-export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of OrcaVIP.'
+export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of Orca.'
 
 // Fixed for the run once main reads the disk; nothing can create a host or a move while not open.
 let promoted: { hasSavedWslHost: boolean; hasWslMoveCutover: boolean } | null = null
@@ -258,11 +259,14 @@ export function assertWslHostRunAllowed(
 
 export function wslHostRuntimeCallGuard(
   message: string,
-  reason: 'parked' | 'unavailable' | 'idle'
+  reason: 'parked' | 'unavailable' | 'idle',
+  data?: { terminalsGone: boolean }
 ): Error {
-  const error = noteWslHostFailure(
-    new Error(message),
+  return noteWslHostFailure(
+    // Only this class reaches a window with its code; IPC keeps nothing but another error's message.
+    reason === 'idle'
+      ? new RemoteRuntimeClientError(RUNTIME_IDLE_STOPPED_ERROR_CODE, message, { data })
+      : new Error(message),
     reason === 'parked' ? 'distro_stopped' : 'not_connected'
   )
-  return reason === 'idle' ? Object.assign(error, { code: RUNTIME_IDLE_STOPPED_ERROR_CODE }) : error
 }

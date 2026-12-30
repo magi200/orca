@@ -37,7 +37,7 @@ export function listStoredWorkspaceSessionHostIds(): ExecutionHostId[] {
   return [...hostIds]
 }
 
-/** Every open OrcaVIP page writes the shared copy, so a reload prefers the copy this page wrote. */
+/** Every open Orca page writes the shared copy, so a reload prefers the copy this page wrote. */
 function readStoredSession(hostId?: string | null): WorkspaceSessionState {
   const key = sessionStorageKeyForHost(hostId)
   const storage = window.sessionStorage.getItem(key) ? window.sessionStorage : window.localStorage
@@ -90,6 +90,8 @@ export function createWebWorkspaceSessionApi(): Partial<PreloadApi> {
         storeWorkspaceSession({ ...getStoredWorkspaceSession(hostId), ...patch }, hostId),
       // Explicit undefined prevents the web fallback proxy from standing in for desktop-only session IPCs.
       patchEntries: undefined,
+      editBrowserHistory: undefined,
+      onBrowserHistoryEdited: undefined,
       confirmRehydration: undefined,
       releaseRehydrationBarrier: undefined,
       setPureClientFrozen: undefined,

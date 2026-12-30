@@ -16,6 +16,9 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case BOT_SLACK_SIGN_IN_OFF:
       return translate('settings.linkedAccounts.slackOff', 'Linking Slack isn’t available yet.')
+    // Slack setup's words for it are about its token.
+    case 'invalid_request':
+      return translate('bots.errors.generic', 'Something went wrong. Try again.')
     case 'expired':
       return translate(
         'bots.slack.errors.tripExpired',
@@ -24,7 +27,7 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
     case 'wrong_account':
       return translate(
         'bots.slack.errors.wrongAccount',
-        'This sign-in was started from another OrcaVIP account. Sign in with Slack again from this one.'
+        'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
       )
     default:
       return botSlackErrorMessage(code, hostName)

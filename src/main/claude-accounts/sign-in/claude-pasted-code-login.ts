@@ -1,3 +1,4 @@
+import { redactProviderTokens } from '#shared/observability/redactor'
 import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
 import type { HostAccountSignInChannel } from '#shared/agent-accounts/host-account-sign-in-types'
 import { HOST_COPY } from '#shared/host-copy/host-copy'
@@ -107,8 +108,8 @@ export async function runClaudePastedCodeLogin(
       // What Claude printed shows why no link matched; queries carry the PKCE state, so drop them.
       const printed = stripAnsiEscapeSequences(scanned).replace(/(https:\/\/[^\s?]+)\?\S*/g, '$1?…')
       console.warn(
-        '[claude-accounts] Claude sign-in ended before a link OrcaVIP recognizes:',
-        printed.slice(-600).trim()
+        '[claude-accounts] Claude sign-in ended before a link Orca recognizes:',
+        redactProviderTokens(printed).slice(-600).trim()
       )
     }
     // Translate CLI exits after code submission; retain timeout, denial, and cancellation errors.

@@ -26,7 +26,7 @@ import { fromOtherAgent, opensWithoutAsking } from './native-chat-turn-opened-wi
 import type { NativeChatQuietAnswers } from './native-chat-acting-turns'
 import type { NativeChatTurnStatus } from './native-chat-turn-status'
 
-/** A row a quiet turn still draws: OrcaVIP's cards, another agent's message and the automation run. */
+/** A row a quiet turn still draws: Orca's cards, another agent's message and the automation run. */
 function staysInQuietTurn(message: NativeChatMessage): boolean {
   return (
     (isNativeChatOrcaCard(message) && message.orcaNotice !== 'card-answer') ||
@@ -198,7 +198,7 @@ function turnHasReportBeforeMarker(
 
 /** Settled turns that ended with only the quiet marker (or, in a bot chat, ran only tools with no
  *  text or visible output) and that no person typed into. Their rows, "Worked for" bar and
- *  "Nothing to report" don't draw; what opened them (mail, an automation run) and the cards OrcaVIP
+ *  "Nothing to report" don't draw; what opened them (mail, an automation run) and the cards Orca
  *  drew during them (item changes, started workers) still do. A turn that ran a PR create command
  *  draws, as does one `keepsTurn` keeps for what else it left, such as a diff. A failed,
  *  interrupted or unconfirmed turn, and one holding someone's message (typed, steered in, or a

@@ -46,7 +46,7 @@ export type RestoreArchivedWorktreeResult = {
 
 export type ArchiveManagedWorktreeOptions = Pick<
   RemoveManagedWorktreeOptions,
-  'hostId' | 'resolvedTarget' | 'beforePtyStop'
+  'hostId' | 'resolvedTarget' | 'beforePtyStop' | 'afterPtyStop'
 >
 
 export type RestoreArchivedWorktreeOptions = { hostId?: string; setupDecision?: SetupDecision }
@@ -121,13 +121,14 @@ export class RuntimeWorkspaceArchive {
           waitForBackgroundRemoval: true,
           resolvedTarget: target,
           ...(options.hostId ? { hostId: options.hostId } : {}),
-          beforePtyStop: options.beforePtyStop
+          beforePtyStop: options.beforePtyStop,
+          afterPtyStop: options.afterPtyStop
         })
         if (removal.replacementCheckoutAtPath) {
           throw new Error(
             keptCheckoutCertainty(removal) === 'unconfirmed'
               ? "Couldn't check with Git, so archiving didn't finish."
-              : "A replacement checkout appeared at this path. OrcaVIP couldn't confirm whether the workspace was archived."
+              : "A replacement checkout appeared at this path. Orca couldn't confirm whether the workspace was archived."
           )
         }
         warning = removal.warning

@@ -5,6 +5,7 @@ import {
   type AgentStartupShell
 } from '../../../agent-launch/startup/tui-agent-startup-shell'
 import {
+  isSafeSignInWord,
   isStockSignInProgramOnly,
   renderSignInArgv,
   resolveSignInOverrideHead
@@ -146,7 +147,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://qoder.com.cn/install | bash',
     windowsInstallScript: 'https://qoder.com.cn/install.ps1'
   },
-  // An `agy` login signs in only chats on agy's own home (`system`); OrcaVIP's homes keep their own.
+  // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
   {
     agent: 'antigravity',
     loginCommand: [],
@@ -199,6 +200,39 @@ export function agentSessionSignInCommand(
     : renderSignInArgv(argv, options.shell)
 }
 
+const LEADING_ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
+
+/** Formats a custom ACP agent's configured sign-in argv for `shell`; `shell: null` is an unknown Windows shell. */
+export function customAgentSignInCommand(
+  tokens: readonly string[] | null,
+  shell: AgentStartupShell | null
+): string | null {
+  if (!tokens?.length) {
+    return null
+  }
+  const programIndex =
+    shell === 'posix' ? tokens.findIndex((token) => !LEADING_ENV_ASSIGNMENT.test(token)) : 0
+  const program = tokens[programIndex]
+  if (!program || program.startsWith('-')) {
+    return null
+  }
+  if (shell === null) {
+    return renderSignInArgv(tokens, null)
+  }
+  const quoteWord = (word: string): string =>
+    isSafeSignInWord(word, shell) ? word : quoteStartupArg(word, shell)
+  const assignments = tokens.slice(0, programIndex).map((token) => {
+    const valueStart = token.indexOf('=') + 1
+    return token.slice(0, valueStart) + quoteWord(token.slice(valueStart))
+  })
+  // Why: only the program's `~/` is this host's home; in `ssh host ~/bin/x` it is the remote one.
+  return [
+    ...assignments,
+    renderSignInArgv([program], shell, shell === 'posix' ? undefined : 'line'),
+    ...tokens.slice(programIndex + 1).map(quoteWord)
+  ].join(' ')
+}
+
 /** Human-readable command label for the sign-in hint, omitting shell-dispatch wrappers. */
 export function agentSessionSignInDisplayCommand(
   agent: string | undefined,
@@ -245,7 +279,7 @@ export function agentSessionSignInEnv(
   return entry && 'loginEnv' in entry ? { ...entry.loginEnv } : undefined
 }
 
-/** Bypass the selected-profile function and restore the config OrcaVIP replaced for this login. */
+/** Bypass the selected-profile function and restore the config Orca replaced for this login. */
 function claudeSystemSignInCommand(
   shell: AgentStartupShell,
   head: readonly string[] | null

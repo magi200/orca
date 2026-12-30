@@ -14,6 +14,7 @@ import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 import type { UseWarpThemeImportReturn } from './useWarpThemeImport'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { visibleWithOverflow } from '../../../../../../shared/list-overflow'
 
 const SKIPPED_FILES_SHOWN = 8
@@ -78,10 +79,17 @@ export function WarpThemeImportModal({
   const selectedCount = selectedThemeIds.size
   const skippedCount = preview?.skippedFiles.length ?? 0
   const skippedListed = visibleWithOverflow(preview?.skippedFiles ?? [], SKIPPED_FILES_SHOWN)
+  const guardOutsideDismiss = preventOutsideDismissWhenDirty(
+    () => preview?.found === true && selectedThemeIds.size !== themes.length
+  )
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-2xl sm:max-w-2xl">
+      <DialogContent
+        className="max-w-2xl sm:max-w-2xl"
+        onPointerDownOutside={guardOutsideDismiss}
+        onInteractOutside={guardOutsideDismiss}
+      >
         <DialogHeader>
           <DialogTitle className="text-sm">
             {mode === 'yaml'
@@ -92,11 +100,11 @@ export function WarpThemeImportModal({
             {mode === 'yaml'
               ? t(
                   'auto.components.settings.WarpThemeImportModal.yaml_description',
-                  'Import theme YAML files (Warp format) as OrcaVIP terminal themes.'
+                  'Import theme YAML files (Warp format) as Orca terminal themes.'
                 )
               : t(
                   'auto.components.settings.WarpThemeImportModal.description',
-                  'Import Warp themes as OrcaVIP terminal themes.'
+                  'Import Warp themes as Orca terminal themes.'
                 )}
           </DialogDescription>
         </DialogHeader>
@@ -237,7 +245,7 @@ export function WarpThemeImportModal({
                 <p>
                   {t(
                     'auto.components.settings.WarpThemeImportModal.builtin_themes_hint',
-                    "Warp's preloaded themes are part of the Warp app and can't be read from disk. OrcaVIP already includes most of them, like Dracula, Gruvbox, Solarized, and Tokyo Night."
+                    "Warp's preloaded themes are part of the Warp app and can't be read from disk. Orca already includes most of them, like Dracula, Gruvbox, Solarized, and Tokyo Night."
                   )}
                 </p>
               ) : null}

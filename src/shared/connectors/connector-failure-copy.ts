@@ -1,5 +1,5 @@
 // Ported word for word from orca-cloud's connector-copy.ts (failed, botPaused) for the connectors
-// OrcaVIP runs itself. They can't mention people, so the owner reads as the cloud's fallback.
+// Orca runs itself. They can't mention people, so the owner reads as the cloud's fallback.
 import type { ConnectorFailure } from './connector-failure-contract'
 
 const OWNER = 'the bot’s owner'
@@ -39,7 +39,7 @@ export function connectorFailureSentence(
   const { botName: bot } = party
   const named = failure.agentName
   const agent = named ?? 'The agent'
-  const actor = bot ?? 'OrcaVIP'
+  const actor = bot ?? 'Orca'
   switch (failure.category) {
     case 'signed_out':
       return `${actor} can’t use ${named ?? 'its agent'} until ${OWNER} signs in again.`
@@ -69,17 +69,36 @@ export function connectorFailureSentence(
         ? `${bot}’s folder is missing on ${ownersMachine}, so it can’t run.`
         : `The folder is missing on ${ownersMachine}.`
     case 'model_unavailable':
-      return `${agent} can’t use this chat’s model, so ${actor} stopped. The bot’s owner can pick another model in OrcaVIP.`
+      return `${agent} can’t use this chat’s model, so ${actor} stopped. The bot’s owner can pick another model in Orca.`
     case 'unconfirmed':
-      return `Lost track of this on ${ownersMachine}. It may still finish. Check OrcaVIP.`
+      return `Lost track of this on ${ownersMachine}. It may still finish. Check Orca.`
     case 'agent_error':
       return `${agent} ran into an error, so ${actor} stopped. Send again to retry.`
+  }
+}
+
+/** Why a message never got into its chat; null when nobody is to be told (a Stop, connectors off) or
+ *  a failed reply says it (`failure`: the chat did take the message). */
+export function connectorRefusalSentence(
+  refused: { reason: string; failure?: ConnectorFailure },
+  platform: string | undefined
+): string | null {
+  if (refused.failure) {
+    return null
+  }
+  switch (refused.reason) {
+    case 'agent_not_reachable':
+      return `Couldn’t reach the agent in Orca on ${OWNER}’s ${machineWord(platform)}.`
+    case 'disk_full':
+      return `The bot’s owner’s ${machineWord(platform)} is out of disk space.`
+    default:
+      return null
   }
 }
 
 /** A paused bot's notice: its owner is told to turn it back on, anyone else whom to ask. */
 export function botPausedSentence(botName: string, toOwner: boolean): string {
   return toOwner
-    ? `${botName} is paused. Turn it back on in OrcaVIP.`
+    ? `${botName} is paused. Turn it back on in Orca.`
     : `${botName} is paused. Ask ${OWNER} to turn it back on.`
 }

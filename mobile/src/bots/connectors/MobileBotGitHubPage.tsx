@@ -19,6 +19,7 @@ import {
   type ConnectorGitHubInstallation,
   type ConnectorGitHubState
 } from '../../../../src/shared/connector-bot-github-contract'
+import { botMemberAvatarUrl } from '../../../../src/shared/bots/avatars/bot-member-avatar-url'
 import type { BotUpdateParams } from '../../../../src/shared/rpc-contract/bots-params'
 import { ListRow } from '../../components/list/ListGroup'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
@@ -77,7 +78,7 @@ function RemoveGitHubConfirm(
         partial
           ? t(
               'bots.github.connection.removeOrgNote',
-              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The OrcaVIP app stays installed there.',
+              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.',
               { org: place }
             )
           : teammate
@@ -87,7 +88,7 @@ function RemoveGitHubConfirm(
               )
             : t(
                 'bots.github.connection.removeNote',
-                'People can no longer ask it on GitHub, and its GitHub people are cleared. The OrcaVIP app stays installed.'
+                'People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.'
               )
       }
       confirmLabel={t('bots.github.connection.removeConfirm', 'Remove')}
@@ -171,6 +172,10 @@ export function MobileBotGitHubPage(props: {
     people: installation
       ? gitHubMembersOf(bot.members, installation.installationId)
       : botMembersFrom(bot.members, 'github'),
+    owner: account && {
+      name: account.login,
+      avatarUrl: botMemberAvatarUrl({ id: account.userId, name: account.login, source: 'github' })
+    },
     requests: [],
     access: props.access,
     online: props.online,
@@ -341,7 +346,7 @@ export function MobileBotGitHubPage(props: {
             title={t('bots.github.connection.finishSetup', 'Finish setup')}
             value={
               account
-                ? t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')
+                ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
                 : t('settings.bots.githubStatus.unlinked', 'Not linked')
             }
             navigates

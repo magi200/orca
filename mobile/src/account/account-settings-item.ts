@@ -23,7 +23,7 @@ export function accountSettingsItem(
       }
     : {
         id: 'account',
-        label: t('account.signIn.title', 'Sign in to OrcaVIP'),
+        label: t('account.signIn.title', 'Sign in to Orca'),
         icon: UserRound,
         onPress: () => push('/sign-in')
       }

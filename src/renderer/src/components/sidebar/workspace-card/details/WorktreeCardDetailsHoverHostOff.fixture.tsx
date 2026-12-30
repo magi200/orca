@@ -21,7 +21,7 @@ const store: Partial<AppState> = {
       runtimeId: null,
       endpoints: [],
       preferredEndpointId: 'e',
-      orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
+      orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
     }
   ],
   wslHostStatuses: {
@@ -59,7 +59,6 @@ function HostOffHover({ linkedItems }: { linkedItems: WorkspaceAttachment[] }): 
         onManageLinks={noop}
         onOpenReviewInOrca={noop}
         hoverControl={{ ...control, hoverOpen: true }}
-        openDelay={0}
       >
         <span style={{ display: 'inline-block', width: 1, height: 1 }} />
       </WorktreeCardDetailsHover>

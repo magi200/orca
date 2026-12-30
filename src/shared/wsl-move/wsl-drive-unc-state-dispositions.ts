@@ -60,9 +60,10 @@ export const WSL_DRIVE_UNC_STATE_DISPOSITIONS = {
   featureInteractionTelemetryBuckets: 'keep',
   codexResetCreditAttemptLedger: 'keep',
   chatUiLaunchTipAudience: 'keep',
-  // A bot's home is an OrcaVIP-owned folder, never a converted project.
+  // A bot's home is an Orca-owned folder, never a converted project.
   bots: 'keep',
   botsNewerAgents: 'keep',
+  botsOverLimits: 'keep',
   botsUnreadable: 'keep',
   botOrder: 'keep',
   botShares: 'keep',

@@ -33,6 +33,8 @@ export type SessionOptionDisabledReason =
   | 'set-when-session-starts'
   | 'models-loading'
   | 'sign-in-for-models'
+  /** Already in this person's language. */
+  | { said: string }
 
 export type SessionOptionDescriptor = {
   id: string
@@ -69,6 +71,8 @@ export type SessionOptionDescriptor = {
   activeValue?: string
   /** Model-pill display only: a provider fallback runs in place of currentValue, which stays the selection. */
   fallbackModel?: string
+  /** An observed answer alongside the checked selection, never a picker value. */
+  answeringModelLabel?: string
   /** Picker-only/flip-only PTY commands need action rows rather than invented absolute control states. */
   action?: { type: 'agent-picker' | 'toggle-command' }
 }
@@ -149,7 +153,7 @@ export type NativeChatSessionOptionSettingsMutation =
     }
   | { type: 'clear-model-if-missing'; agent: AgentType; availableModelIds: readonly string[] }
 
-/** The user's own CLI on the chat's host, too old for models on OrcaVIP's list. */
+/** The user's own CLI on the chat's host, too old for models on Orca's list. */
 export type SessionOptionsCliUpdate = {
   agent: AgentCliUpdateAgent
   /** Newest first; models brought by the available update (empty when only channelLag applies). */
@@ -170,7 +174,7 @@ export type SessionOptionsSurface = {
   demandModelCatalog?: () => void
   /** Asks the host whether the chat's own agent CLI is behind; a picker showing another agent asks for that one. */
   checkCliUpdate?: () => void
-  /** Absent for OrcaVIP's own CLI copy and a Command override, and while no listed model needs an update. */
+  /** Absent for Orca's own CLI copy and a Command override, and while no listed model needs an update. */
   cliUpdate?: SessionOptionsCliUpdate
   /** Live local admission for a structured action, before consuming its composer trigger. */
   admits?: (id: string, value: SessionOptionValue) => boolean

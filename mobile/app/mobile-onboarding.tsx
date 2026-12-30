@@ -67,7 +67,12 @@ function MobileOnboardingFlow({
   )
 
   const continueToApp = useCallback(() => {
-    router.replace(hostId ? `/h/${hostId}` : '/')
+    // Home may be waiting underneath; going back to it keeps its page, where a replace would load a second one.
+    if (hostId) {
+      router.replace(`/h/${hostId}`)
+    } else {
+      router.dismissTo('/')
+    }
   }, [hostId, router])
 
   const advanceOrContinue = useCallback(() => {
@@ -156,7 +161,7 @@ function MobileOnboardingFlow({
     <SafeAreaView style={styles.container}>
       <View style={styles.brandRow}>
         <OrcaLogo size={22} />
-        <Text style={styles.brandName}>OrcaVIP</Text>
+        <Text style={styles.brandName}>Orca</Text>
         {steps.length > 1 ? (
           <View
             accessible

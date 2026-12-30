@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { onPairedServerChanged } from '@/lib/remote-pairing/paired-server-change'
 import { createListenerSet } from '../../../../shared/collections/listener-set'
 
 export type PairedMobileDevice = {
@@ -10,7 +11,7 @@ export type PairedMobileDevice = {
   usesLegacyEncryption?: boolean
   // Paired by an app from before single-use pairing codes.
   olderPairingMethod?: true
-  // Opened this computer by signing in to its OrcaVIP account, not with a code.
+  // Opened this computer by signing in to its Orca account, not with a code.
   signedIn?: true
   // Short 4x4 uppercase hex SHA-256 fingerprint of the device's Ed25519 public key.
   keyFingerprint?: string
@@ -220,3 +221,14 @@ export function usePairedMobileDevices({
     refresh
   }
 }
+
+function resetPairedMobileDevices(): void {
+  latestRequestId += 1
+  activeRequest = null
+  publish(EMPTY_SNAPSHOT)
+  if (enabledConsumerCount > 0) {
+    void refreshPairedMobileDevices({ force: true }).catch(() => {})
+  }
+}
+
+onPairedServerChanged(resetPairedMobileDevices)

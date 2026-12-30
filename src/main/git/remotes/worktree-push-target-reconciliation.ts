@@ -5,8 +5,11 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '#shared/execution-host/execution-host'
-import { WORKTREE_ID_SEPARATOR } from '#shared/terminal/pty/lifecycle/pty-session-id-format'
-import { getRepoIdFromWorktreeId, worktreeIdentityKey } from '#shared/worktree/id'
+import {
+  composeWorktreeId,
+  getRepoIdFromWorktreeId,
+  worktreeIdentityKey
+} from '#shared/worktree/id'
 import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import { parseGitRemoteFetchUrls } from '#shared/git/remotes/git-remote-url-index'
 import {
@@ -19,7 +22,7 @@ import {
   type WorktreePushTargetStore
 } from './worktree-push-target-cleanup'
 
-// OrcaVIP-shaped names only narrow candidates; provenance must independently prove ownership.
+// Orca-shaped names only narrow candidates; provenance must independently prove ownership.
 const ORCA_PR_REMOTE_NAME_PATTERN =
   /^pr-(?:head|[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)(?:-[0-9]{1,2})?$/
 
@@ -72,10 +75,7 @@ export async function reconcileOrphanedPrRemotesWithExec(
     cachedKeys ??= Promise.resolve(
       typeof liveWorktreePaths === 'function' ? liveWorktreePaths() : liveWorktreePaths
     ).then(
-      (paths) =>
-        new Set(
-          paths.map((path) => worktreeIdentityKey(`${repoId}${WORKTREE_ID_SEPARATOR}${path}`))
-        )
+      (paths) => new Set(paths.map((path) => worktreeIdentityKey(composeWorktreeId(repoId, path))))
     )
     return cachedKeys
   }
@@ -167,7 +167,7 @@ export async function reconcileOrphanedPrRemotes(
   gitOptions: { wslDistro?: string } = {},
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): Promise<void> {
-  // Without OrcaVIP-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
+  // Without Orca-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
   if (!shouldReconcileNow(repoId) || typeof store?.getAllWorktreeMeta !== 'function') {
     return
   }

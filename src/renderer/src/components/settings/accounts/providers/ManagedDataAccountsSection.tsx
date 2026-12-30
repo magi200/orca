@@ -1,3 +1,4 @@
+import { offersOpenCodeProviders } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { useEffect, useState } from 'react'
 import { Copy, RefreshCw } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '../../../ui/dropdown-menu'
@@ -107,6 +108,18 @@ export function ManagedDataAccountsSection({
         })
       )
     } catch (cause) {
+      if (provider === 'opencode' && action === 'remove') {
+        await refresh()
+        if (errorMessage(cause).includes("Another program is still using this account's files.")) {
+          setError(
+            t(
+              'accounts.managedData.removeFilesInUse',
+              "Another program is still using this account's files. Close it, then try again."
+            )
+          )
+          return
+        }
+      }
       setError(errorMessage(cause))
     } finally {
       setPending(null)
@@ -150,14 +163,14 @@ export function ManagedDataAccountsSection({
             <p>
               {t(
                 'accounts.managedData.description',
-                'Run this command on the OrcaVIP host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.'
+                'Run this command on the Orca host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.'
               )}
             </p>
             {!state && !error && (
               <p>
                 {t(
                   'accounts.managedData.upgrade',
-                  'If accounts do not appear, update or restart the OrcaVIP host.'
+                  'If accounts do not appear, update or restart the Orca host.'
                 )}
               </p>
             )}
@@ -211,7 +224,7 @@ export function ManagedDataAccountsSection({
         <p className="py-2 text-settings-detail text-muted-foreground">
           {t(
             'accounts.managedData.upgrade',
-            'If accounts do not appear, update or restart the OrcaVIP host.'
+            'If accounts do not appear, update or restart the Orca host.'
           )}
         </p>
       )}
@@ -286,9 +299,40 @@ export function ManagedDataAccountsSection({
                   </p>
                 )}
                 <p>
-                  {t(
-                    'accounts.managedData.removeDescription',
-                    'Stop agents using this profile first. Removal deletes its saved credentials and conversation data. Your system login stays unchanged.'
+                  {provider === 'opencode' ? (
+                    <>
+                      {t(
+                        'accounts.managedData.removeOpenCode',
+                        'Running OpenCode chats on this account stop. Your chats stay and continue on another login.'
+                      )}
+                      {!accounts.some(
+                        (account) =>
+                          account.id !== removeId &&
+                          account.signedOutAt === undefined &&
+                          !pausedAccounts?.isPaused(provider, account.id) &&
+                          offersOpenCodeProviders(
+                            account.integrations,
+                            removing?.integrations ?? []
+                          )
+                      ) && (
+                        <>
+                          {' '}
+                          {t(
+                            'accounts.managedData.systemHistory',
+                            "OpenCode then saves them in this computer's own history."
+                          )}
+                        </>
+                      )}{' '}
+                      {t(
+                        'accounts.managedData.removeOpenCodeTerminalHistory',
+                        'Conversations from OpenCode terminals on this account are deleted.'
+                      )}
+                    </>
+                  ) : (
+                    t(
+                      'accounts.managedData.removeDescription',
+                      'Stop agents using this profile first. Removal deletes its saved credentials and conversation data. Your system login stays unchanged.'
+                    )
                   )}
                 </p>
               </div>

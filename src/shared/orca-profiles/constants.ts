@@ -44,7 +44,7 @@ export const SCHEMA_VERSION = 1
 export function getDefaultWorkspaceDir(homeDir: string): string {
   const separator = homeDir.includes('\\') ? '\\' : '/'
   const trimmedHomeDir = homeDir.replace(/[\\/]+$/, '')
-  return [trimmedHomeDir, 'orcavip', 'workspaces'].join(separator)
+  return [trimmedHomeDir, 'orca', 'workspaces'].join(separator)
 }
 
 export function getDefaultSettings(homedir: string): GlobalSettings {
@@ -208,11 +208,6 @@ export function getDefaultUIState(): PersistedUIState {
     osc52ClipboardDefaultOnNoticePending: false,
     mobileEmulatorTabIntroDismissed: false,
     mobileEmulatorAgentSetupDismissed: false,
-    // Why: only upgraded profiles saw the old ordering, so only they get the one-time notice.
-    projectOrderManualDefaultNoticeDismissed: true,
-    // Why: only upgraded profiles saw the old default, so only they get the one-time change notice.
-    usagePercentageDisplayChangeNoticeDismissed: true,
-    statusBarCompactChangeNoticeDismissed: true,
     workspaceCleanup: { dismissals: {} },
     featureTipsSeenIds: [],
     featureInteractions: {},

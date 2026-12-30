@@ -65,7 +65,7 @@ import type {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  /** A paired desktop's claimed OrcaVIP account; ignored for any other device. */
+  /** A paired desktop's claimed Orca account; ignored for any other device. */
   declareOrcaAccount(
     account: DeclareOrcaAccountParams['account'],
     clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId']
@@ -125,10 +125,12 @@ export type RpcRequest = {
   params?: unknown
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  // Untrusted wire input; only a paired OrcaVIP's runtime pairing admits it (orchestration-peer-caller).
+  // Untrusted wire input; only a paired Orca's runtime pairing admits it (orchestration-peer-caller).
   orchestrationPeerRun?: unknown
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
+  /** Only for `memberTurnRefuses`: nothing else treats the call as that chat's. */
+  memberCheckChat?: string
   // Untrusted wire evidence; runtime-source-admission validates it.
   expectedRuntimeSource?: unknown
   // Phone-supplied runtime target; validate at its point of use.
@@ -208,7 +210,7 @@ export type RpcContext = {
   replayedMutationReceipt?: unknown
   // Compare declared Run handles against request attestation.
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
-  // Resolved once at dispatch from a session's environment or a paired OrcaVIP's pairing; it wins.
+  // Resolved once at dispatch from a session's environment or a paired Orca's pairing; it wins.
   orchestrationCaller?: OrchestrationEntryCaller
   // Only the trusted compatibility router sets this; params cannot bypass Run consumer binding.
   legacyCoordinatorRunId?: string

@@ -86,7 +86,7 @@ export class RuntimeSkillCommands
       const assertWritable = async (): Promise<void> => {
         this.assertAgentSkillSharingAllowed()
         if ((await this.activeCloudAccount()) !== account) {
-          throw new Error('The signed-in OrcaVIP account changed during the skill request.')
+          throw new Error('The signed-in Orca account changed during the skill request.')
         }
       }
       const preparations = new SkillSharePreparationService(
@@ -197,14 +197,18 @@ export class RuntimeSkillCommands
   }
   createSkillDownloadGrant(
     shareId: string,
-    options: SkillCloudOptions & { versionId?: string; installTarget?: 'local' | 'remote' }
+    options: SkillCloudOptions & {
+      versionId?: string
+      installTarget?: 'local' | 'remote'
+      signal?: AbortSignal
+    }
   ) {
     return this.requireCloud().createDownloadGrant(shareId, options)
   }
   createSkillPackageVersionDownloadGrant(
     packageId: string,
     versionId: string,
-    options: SkillCloudOptions & { installTarget?: 'local' | 'remote' }
+    options: SkillCloudOptions & { installTarget?: 'local' | 'remote'; signal?: AbortSignal }
   ) {
     return this.requireCloud().createPackageVersionDownloadGrant(packageId, versionId, options)
   }

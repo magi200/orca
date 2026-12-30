@@ -2,24 +2,26 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { isPluginSourceModulePath } from '../../../shared/plugins/frames/plugin-frame-source-modules'
+import { PLUGIN_CHAT_APPS_ENABLED } from '#shared/plugins/contributions/plugin-chat-app-contribution'
 import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { pluginAppRoot } from './plugin-test-runner'
 
 /** Plugin-relative folder `orca plugin types` owns; dev hashing and loading skip it. */
-export const PLUGIN_TYPES_DIR = '.orcavip/types'
+export const PLUGIN_TYPES_DIR = '.orca/types'
 
 /** Host, frame (`window.orca`), worker (`orca/worker`) and test kit (`orca/testing`) typings,
- *  under resources/plugins/types. */
+ *  and chat apps (`orca/chat`) while they are switched on, under resources/plugins/types. */
 const PLUGIN_SURFACE_TYPINGS = [
   { dir: 'orca-host', file: 'orca-host.d.ts' },
   { dir: 'orca-frame', file: 'orca-frame.d.ts' },
   { dir: 'orca-worker', file: 'orca-worker.d.ts' },
   { dir: 'orca-services', file: 'orca-services.d.ts' },
-  { dir: 'orca-testing', file: 'orca-testing.d.ts' }
-] as const
+  { dir: 'orca-testing', file: 'orca-testing.d.ts' },
+  ...(PLUGIN_CHAT_APPS_ENABLED ? [{ dir: 'orca-chat', file: 'orca-chat.d.ts' }] : [])
+]
 
-// Why one tsconfig the plugin extends: the typings and JSX settings then track the OrcaVIP that wrote
+// Why one tsconfig the plugin extends: the typings and JSX settings then track the Orca that wrote
 // them, and a plugin's own `include` cannot drop them (typeRoots resolve against this file).
 const TYPES_TSCONFIG = {
   compilerOptions: {
@@ -67,23 +69,29 @@ async function readOrcaPluginTypings(typingsRoot: string): Promise<string> {
   return parts.join('\n')
 }
 
-/** Every typings file `orca plugin types` writes, keyed by its `.orcavip/types` folder. */
+/** Every typings file `orca plugin types` writes, keyed by its `.orca/types` folder. */
 export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
   const typingsRoot = defaultTypingsRoot()
   const typings: Record<string, string> = { orca: await readOrcaPluginTypings(typingsRoot) }
   for (const { dir, file } of PLUGIN_SURFACE_TYPINGS) {
     typings[dir] = await readFile(join(typingsRoot, 'types', file), 'utf8')
   }
+  if (PLUGIN_CHAT_APPS_ENABLED) {
+    typings['orca-worker'] = typings['orca-worker']!.replace(
+      'export type OrcaWorkerApi = {',
+      "export type OrcaWorkerApi = import('orca/chat').ChatWorkerApi & {"
+    )
+  }
   return typings
 }
 
-/** Writes `.orcavip/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
- *  a `.gitignore` that ignores `.orcavip/`. */
+/** Writes `.orca/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
+ *  a `.gitignore` that ignores `.orca/`. */
 export async function writePluginTypeFiles(pluginDir: string): Promise<string[]> {
   const typings = await readOrcaAuthorTypings()
-  const files: Record<string, string> = { '.orcavip/.gitignore': '*\n' }
+  const files: Record<string, string> = { '.orca/.gitignore': '*\n' }
   for (const [dir, text] of Object.entries(typings)) {
-    await mkdir(join(pluginDir, '.orcavip', 'types', dir), { recursive: true })
+    await mkdir(join(pluginDir, '.orca', 'types', dir), { recursive: true })
     files[`${PLUGIN_TYPES_DIR}/${dir}/index.d.ts`] = GENERATED_NOTE + text
   }
   files[`${PLUGIN_TYPES_DIR}/tsconfig.json`] = `${JSON.stringify(TYPES_TSCONFIG, null, 2)}\n`
@@ -96,7 +104,7 @@ export async function writePluginTypeFiles(pluginDir: string): Promise<string[]>
 /** A folder gets typings on dev load when it has them, its tsconfig wants them, or it has a
  *  TS/TSX entry or a components panel. */
 export async function pluginFolderWantsTypes(pluginDir: string): Promise<boolean> {
-  if (existsSync(join(pluginDir, '.orcavip', 'types'))) {
+  if (existsSync(join(pluginDir, '.orca', 'types'))) {
     return true
   }
   const tsconfig = await readFile(join(pluginDir, 'tsconfig.json'), 'utf8').catch(() => '')

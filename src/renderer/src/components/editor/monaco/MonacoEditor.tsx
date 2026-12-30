@@ -4,6 +4,7 @@ import type { editor, IRange } from 'monaco-editor'
 import type { MarkdownDocument } from '../../../../../shared/file-listing/file-document'
 import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { useAppStore } from '@/store/index'
+import { useWorkspaceMemberReason } from '@/lib/bots/use-bot-member-limit'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '@/lib/editor/monaco/monaco-setup'
 import { monacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
@@ -118,6 +119,7 @@ export default function MonacoEditor({
   const scrollThrottleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const propsRef = useRef({ relativePath, language, onSave, onContentChange })
   const readOnlyRef = useRef(readOnly)
+  const readOnlyReason = useWorkspaceMemberReason(readOnly ? (worktreeId ?? null) : null)
   const contentSyncMode: MonacoContentSyncMode =
     readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
   const contentSyncModeRef = useRef<MonacoContentSyncMode>(contentSyncMode)
@@ -346,6 +348,7 @@ export default function MonacoEditor({
       unicodeHighlight,
       tabSize: 2,
       readOnly,
+      readOnlyMessage: readOnlyReason ? { value: readOnlyReason } : undefined,
       linkedEditing: !readOnly,
       scrollbar: autoHeight
         ? {
@@ -367,6 +370,7 @@ export default function MonacoEditor({
       unicodeHighlight,
       minimapEnabled,
       readOnly,
+      readOnlyReason,
       selectionClipboard,
       typographyOptions
     ]
@@ -395,7 +399,7 @@ export default function MonacoEditor({
         key={modelUri}
         height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
         language={language}
-        // Use defaultValue because OrcaVIP owns later content sync; controlled values would duplicate setValue.
+        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
         defaultValue={content}
         theme={monacoTheme}
         loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
@@ -403,7 +407,7 @@ export default function MonacoEditor({
         options={editorOptions}
         // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
         path={modelUri}
-        // OrcaVIP owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
         saveViewState={false}
         keepCurrentModel
       />

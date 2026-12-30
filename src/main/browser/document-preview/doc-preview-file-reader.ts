@@ -37,6 +37,7 @@ import {
 import type { RuntimeDocPreviewReadParams } from './doc-preview-runtime-read-contract'
 import { REMOTE_PREVIEW_UPDATE_REQUIRED_MESSAGE } from '../../media/remote-file-preview-reader'
 import { translateMain } from '../../i18n/main-i18n'
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 
 const DOC_PREVIEW_READ_TIMEOUT_MS = 15_000
 
@@ -46,7 +47,7 @@ const UNSERVABLE_ASSET_PREVIEW_MESSAGE = 'This workspace cannot send this file t
 const TRUNCATED_PREVIEW_MESSAGE = 'This document is too large for the server to send in full.'
 
 const RUNTIME_DOC_PREVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Secure document previews require a newer OrcaVIP on the paired machine. Update it and try again.'
+  'Secure document previews require a newer Orca on the paired machine. Update it and try again.'
 
 function isTooLargeReadError(error: unknown): boolean {
   return error instanceof Error && error.message === RUNTIME_TOO_LARGE_ERROR
@@ -154,7 +155,7 @@ async function readRuntimeDocPreviewFile(
   if (!response.ok) {
     // Old hosts lack scoped reads; report the required update instead of method_not_found.
     throw new Error(
-      response.error.code === 'method_not_found'
+      isMethodMissing(response.error, HOSTS_BEFORE.v1_4_191)
         ? RUNTIME_DOC_PREVIEW_UPDATE_REQUIRED_MESSAGE
         : response.error.message
     )

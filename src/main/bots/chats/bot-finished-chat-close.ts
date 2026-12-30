@@ -59,7 +59,7 @@ export const sideChatOwesNothingSync = (
   const db = runtime.parts.orchestration.getExistingOrchestrationDb()
   return sideChatOwesNoRunsOrAutomations(
     db,
-    runtime.listAutomations?.() ?? [],
+    runtime.parts.commands.automations.list(),
     botId,
     fromIds,
     matchIds
@@ -149,7 +149,7 @@ export function newestItemCloseAt(
   return closedAt.length === 0 ? null : Math.max(...closedAt)
 }
 
-/** Any reopen counts, also one OrcaVIP makes to deliver a prompt to a closed chat: the chat then stays
+/** Any reopen counts, also one Orca makes to deliver a prompt to a closed chat: the chat then stays
  *  until a later item closes in it. Closing its tab backgrounds a bot chat rather than closing it,
  *  so it then waits in the bot's Activity until the 7-day quiet close. */
 const reopenedSince = (record: Pick<AgentSessionRecord, 'reopenedAt'>, closedAt: number) =>

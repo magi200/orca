@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OrcaVIP daemon cold-start benchmark (Windows-focused).
+ * Orca daemon cold-start benchmark (Windows-focused).
  *
  * Reproduces the "daemon was force-killed / machine rebooted" launch path:
  * every daemon pid file (current protocol + all legacy versions) is planted
@@ -13,7 +13,7 @@
  * Usage:
  *   node tests/tools/benchmarks/daemon-coldstart-bench.mjs --label baseline
  *     [--iterations 3] [--linger-ms 15000] [--timeout-ms 240000]
- *     [--exe <path-to-packaged-OrcaVIP.exe>]
+ *     [--exe <path-to-packaged-Orca.exe>]
  *
  * Prereq (when not using --exe): `pnpm build:electron-vite` so out/ exists.
  * Results: tests/tools/benchmarks/results/daemon-coldstart-<label>-<timestamp>.json
@@ -27,6 +27,7 @@ import {
   DAEMON_PROTOCOL_SOURCE_PATH,
   parseDaemonProtocolFacts
 } from '../../../config/scripts/daemon-protocol/schema-facts/daemon-protocol-facts.mjs'
+import { detachedDesktopSession } from '../../../config/scripts/test-runtime/environment/detached-desktop-session.mjs'
 
 const scriptDir = import.meta.dirname
 const repoRoot = resolve(scriptDir, '..', '..', '..')
@@ -179,6 +180,7 @@ function runIteration({ exe, fixtureDir, timeoutMs, lingerMs }) {
     mkdirSync(isolatedHome, { recursive: true })
     const env = {
       ...process.env,
+      ...detachedDesktopSession(process.env),
       ORCA_STARTUP_DIAGNOSTICS: '1',
       ORCA_E2E_USER_DATA_DIR: fixtureDir,
       HOME: isolatedHome,

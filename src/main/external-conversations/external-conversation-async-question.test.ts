@@ -25,6 +25,7 @@ import type { ConversationEvent, ConversationSnapshot } from './external-convers
 import type { ExternalConversationHost } from './external-conversation-host'
 import type { ExternalConversationLinkStore } from './external-conversation-link-index'
 import { ExternalConversationSeam } from './external-conversation-seam'
+import { quietSeamDeps } from './external-conversation-seam-deps.test-fixture'
 import type { ConversationKey } from './external-conversation-types'
 import { deliverLocalMessage } from './local-connector-admission'
 
@@ -295,17 +296,18 @@ function createRig(options?: {
     }
   }
 
-  const seam = new ExternalConversationSeam({
-    store,
-    receipts: new DeliveryReceipts(() => db),
-    onWorkspaceRemoved: () => () => {},
-    readHookRow: (paneKey) => (paneKey === PANE_KEY ? row : null),
-    onAgentPaneChange: (listener) => {
-      paneListeners.add(listener)
-      return () => paneListeners.delete(listener)
-    },
-    promptsAudience: () => true
-  })
+  const seam = new ExternalConversationSeam(
+    quietSeamDeps({
+      store,
+      receipts: new DeliveryReceipts(() => db),
+      readHookRow: (paneKey) => (paneKey === PANE_KEY ? row : null),
+      onAgentPaneChange: (listener) => {
+        paneListeners.add(listener)
+        return () => paneListeners.delete(listener)
+      },
+      promptsAudience: () => true
+    })
+  )
 
   const events: ConversationEvent[] = []
   const cards = new ConnectorPromptCards<{ id: string }>((card) => card.id)
@@ -614,7 +616,7 @@ describe('non-blocking async question state rule', () => {
       'answered_here'
     ])
     expect(await closedAs(lark, viaLark('Blue'))).toEqual(['answered_here'])
-    // OrcaVIP couldn't read what the bundle holds.
+    // Orca couldn't read what the bundle holds.
     expect(await closedAs(lark, viaLark('Merged and Forwarded Message', 'merge_forward'))).toEqual([
       'closed'
     ])
@@ -694,7 +696,7 @@ describe('non-blocking async question state rule', () => {
     ],
     ['Skip', 'slack', (r) => r.skip('ask-1')],
     ['/clear', 'slack', (r) => r.clearChat()],
-    ['any message in OrcaVIP', 'slack', (r) => r.deliverHumanMessage('Blue')]
+    ['any message in Orca', 'slack', (r) => r.deliverHumanMessage('Blue')]
   ])('tells the cloud that %s closed the question', async (_, source, close) => {
     const conversation = { ...THREAD, source }
     const r = (active = createRig({ conversation }))

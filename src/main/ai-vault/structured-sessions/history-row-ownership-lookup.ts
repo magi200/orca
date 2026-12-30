@@ -1,3 +1,4 @@
+import { isValidCustomAcpAgentId } from '#shared/acp/custom-acp-agents'
 import type { ResumeInvocation } from './resume-invocations'
 import type { StructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
@@ -80,7 +81,7 @@ export function historyRowOwnershipLookup():
     if (matched || row.filePath) {
       return matched
     }
-    // Redacted search rows without a filePath may carry an OrcaVIP sessionId when no provider handle exists yet.
+    // Redacted search rows without a filePath may carry an Orca sessionId when no provider handle exists yet.
     const direct = store.getConversation(row.sessionId)
     return direct &&
       direct.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
@@ -158,7 +159,7 @@ function journalConversationOwnership(
   }
 }
 
-/** Whether a deleted chat held the row's conversation: OrcaVIP never lists or resumes it again. */
+/** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
 export function historyRowOfDeletedChat():
   | ((row: { agent: string; sessionId: string }) => boolean)
   | null {
@@ -185,7 +186,13 @@ for (const { definition, sessionHistory } of STRUCTURED_AGENT_RUNTIME_METADATA) 
 }
 
 export function historyRowOwners(rowAgent: string): readonly StructuredAgentId[] {
-  return HISTORY_ROW_OWNERS.get(rowAgent) ?? []
+  const builtIn = HISTORY_ROW_OWNERS.get(rowAgent)
+  if (builtIn) {
+    return builtIn
+  }
+  return structuredAgentRuntimeMetadata(rowAgent) !== null || isValidCustomAcpAgentId(rowAgent)
+    ? [rowAgent]
+    : []
 }
 /** Match path-derived ownership only within the request's local or WSL distro namespace. */
 export function ownershipMatchesResumePath(

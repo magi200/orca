@@ -1354,12 +1354,13 @@ export class CompositionHelper {
       ? this._cellColor(cell.getBgColorMode(), cell.getBgColor(), brighten) ?? color.opaque(colors.background)
       : this._cellColor(cell.getFgColorMode(), cell.getFgColor(), brighten);
     const background = this._cellBackground(cell);
-    if (background && !treatGlyphAsBackgroundColor(cell.getCode())) {
-      // The grid's minimum contrast, which it halves for dim cells.
-      const ratio = this._optionsService.rawOptions.minimumContrastRatio / (cell.isDim() ? 2 : 1);
-      fg = color.ensureContrastRatio(background, fg ?? colors.foreground, ratio) ?? fg;
-    }
-    if (cell.isDim()) {
+    const contrastColor = background && !treatGlyphAsBackgroundColor(cell.getCode())
+      ? color.ensureContrastRatio(background, fg ?? colors.foreground, this._optionsService.rawOptions.minimumContrastRatio, !!cell.isDim())
+      : undefined;
+    if (contrastColor) {
+      // Like the grid, a contrast-adjusted dim color is drawn without the dim opacity.
+      fg = contrastColor;
+    } else if (cell.isDim()) {
       fg = color.multiplyOpacity(fg ?? colors.foreground, 0.5);
     }
     if (cell.isInvisible()) {
@@ -1562,7 +1563,7 @@ export class CompositionHelper {
       this._compositionView.style.direction = 'ltr';
       this._compositionView.style.display = showsRemainder ? '' : 'flex';
       this._compositionView.style.justifyContent = showsRemainder ? '' : 'flex-end';
-      // Without a preedit the view shows another writer's text (OrcaVIP's iPad Hangul overlay), which
+      // Without a preedit the view shows another writer's text (Orca's iPad Hangul overlay), which
       // sets its own colours.
       if (this._compositionPreedit) {
         this._compositionView.style.background = this._viewBackground?.css ?? '#000';
@@ -1570,7 +1571,7 @@ export class CompositionHelper {
       }
       // Sized and placed to match the preedit, not the whole view, so the candidate window
       // anchors to the composing text rather than the end of the rendered tail. The clamp has to
-      // be applied here and not only in OrcaVIP's terminal-ime-candidate-anchor.ts, because
+      // be applied here and not only in Orca's terminal-ime-candidate-anchor.ts, because
       // CoreBrowserTerminal calls this from onRender as well as from composition events, and a
       // render can land after the last composition event that module can hear.
       this._textarea.style.left = anchorLeft + 'px';

@@ -75,7 +75,7 @@ describe('worktree branch deletion merge proof against the real Git binary', () 
     await git(['push', '-q', '-u', 'origin', 'feature'], worktreePath)
     const head = (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
 
-    // `git branch -d` would accept `@{upstream}` containment; OrcaVIP must prove merge into base first.
+    // `git branch -d` would accept `@{upstream}` containment; Orca must prove merge into base first.
     const result = await removeWorktree(repoPath, worktreePath, false)
 
     expect(result).toEqual({
@@ -162,6 +162,15 @@ describe('worktree branch deletion merge proof against the real Git binary', () 
       'Local branch "feature" is checked out in another worktree.'
     )
     expect((await git(['rev-parse', '--verify', 'refs/heads/feature'], repoPath)).trim()).toBe(head)
+  })
+
+  it('keeps a branch when Git operation reservations contain undecodable bytes', async () => {
+    const head = (await git(['rev-parse', 'HEAD'], repoPath)).trim()
+    await git(['branch', 'candidate'], repoPath)
+    await writeFile(join(repoPath, '.git', 'BISECT_START'), Buffer.from([0xff, 0x0a]))
+
+    await expect(forceDeleteLocalBranch(repoPath, 'candidate', head)).rejects.toThrow()
+    expect((await git(['rev-parse', 'refs/heads/candidate'], repoPath)).trim()).toBe(head)
   })
 
   it('refuses to force-delete a branch that moved past its preserved commit', async () => {

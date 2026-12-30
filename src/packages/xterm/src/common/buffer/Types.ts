@@ -5,7 +5,7 @@
 
 import type { IEvent } from '../Event';
 import type { ICircularList } from '../CircularList';
-import type { ICharset } from '../Types';
+import type { ICharset, IOscLinkData } from '../Types';
 import type { IDisposable } from '../Lifecycle';
 import type { UnderlineStyle } from './Constants';
 
@@ -20,6 +20,7 @@ export interface IExtendedAttrs {
   underlineColor: number;
   underlineVariantOffset: number;
   urlId: number;
+  urlData?: IOscLinkData;
   payload: Object | undefined;
   clone(): IExtendedAttrs;
   isEmpty(): boolean;
@@ -185,7 +186,7 @@ export interface IBuffer {
   getBlankLine(attr: IAttributeData, isWrapped?: boolean): IBufferLine;
   getNullCell(attr?: IAttributeData): ICellData;
   getWhitespaceCell(attr?: IAttributeData): ICellData;
-  addMarker(y: number, followReflow?: boolean): IMarker; // OrcaVIP: followReflow
+  addMarker(y: number, followReflow?: boolean): IMarker; // Orca: followReflow
   clearMarkers(y: number): void;
   clearAllMarkers(): void;
   setWrapped(row: number, value: boolean): void;

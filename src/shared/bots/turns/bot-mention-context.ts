@@ -14,7 +14,7 @@ import { toSafeDisplayLine } from '../../text/display-text-safety'
 import type { BotChatRow, BotChatUnreachable } from '../chats/bot-chat-row'
 import { isBotGroupMemberSession } from '../groups/bot-group'
 
-/** A chat pick's link scheme; an older OrcaVIP matches only `bot:`, so it never reads one as the bot alone. */
+/** A chat pick's link scheme; an older Orca matches only `bot:`, so it never reads one as the bot alone. */
 export const BOT_CHAT_MENTION_PREFIX = 'bot-chat:'
 
 // The name is escaped as markdown link text is, so no name can close the token early or carry an
@@ -66,7 +66,7 @@ export function botMentionToken(
 }
 
 /** A bot on a computer paired to the chat's host, named by that computer's installation id; an
- *  older OrcaVIP matches no `@client:` token, so it stays plain link text there. */
+ *  older Orca matches no `@client:` token, so it stays plain link text there. */
 export function botClientMentionToken(
   bot: Pick<Bot, 'id' | 'name'>,
   clientInstallationId: string
@@ -109,24 +109,37 @@ export function botMentionTokens(text: string): BotMention[] {
   return splitBotMentions(text).filter((part) => typeof part !== 'string')
 }
 
+type PositionedBotMention = BotMention & { start: number; end: number }
+
+function readBotMention(found: RegExpExecArray): PositionedBotMention | undefined {
+  const [token, escapedName, botId, client, writtenServer, chatBotId, chatId] = found
+  const name = escapedName.replace(/\\(.)/g, '$1')
+  const at = { start: found.index, end: found.index + token.length }
+  if (!botId) {
+    return { name, id: chatBotId, chatId, ...at }
+  }
+  if (client) {
+    return { name, id: botId, client, ...at }
+  }
+  if (!writtenServer) {
+    return { name, id: botId, ...at }
+  }
+  const server = decodeServer(writtenServer)
+  return server === null ? undefined : { name, id: botId, server, ...at }
+}
+
+const MENTION_AT = new RegExp(MENTION.source, 'y')
+
+/** Read just the token at the Markdown cursor, skipping escaped openers elsewhere. */
+export function botMentionAt(text: string, start: number): PositionedBotMention | undefined {
+  MENTION_AT.lastIndex = start
+  const found = MENTION_AT.exec(text)
+  return found ? readBotMention(found) : undefined
+}
+
 /** Each bot token in `text` with where it sits: `start` and `end` offsets into `text`. */
-export function botMentionsAt(text: string): (BotMention & { start: number; end: number })[] {
-  return [...text.matchAll(MENTION)].flatMap((found) => {
-    const [token, escapedName, botId, client, writtenServer, chatBotId, chatId] = found
-    const name = escapedName.replace(/\\(.)/g, '$1')
-    const at = { start: found.index, end: found.index + token.length }
-    if (!botId) {
-      return { name, id: chatBotId, chatId, ...at }
-    }
-    if (client) {
-      return { name, id: botId, client, ...at }
-    }
-    if (!writtenServer) {
-      return { name, id: botId, ...at }
-    }
-    const server = decodeServer(writtenServer)
-    return server === null ? [] : { name, id: botId, server, ...at }
-  })
+export function botMentionsAt(text: string): PositionedBotMention[] {
+  return [...text.matchAll(MENTION)].flatMap((found) => readBotMention(found) ?? [])
 }
 
 /** `text` cut at each bot token, in order: the text between, and each token's name, id and chat. */
@@ -225,7 +238,7 @@ export type BotMentionChat =
 const REFUSED: Record<BotMentionChatRefusal, string> = {
   ended: 'it was closed',
   'other-host': 'it runs on another computer',
-  unverifiable: "OrcaVIP can't confirm it can take messages",
+  unverifiable: "Orca can't confirm it can take messages",
   'not-its-chat': "it isn't one of this bot's chats",
   self: 'it is this chat'
 }
@@ -270,7 +283,7 @@ export function botMentionContext(
           : botAddressArgument(name)
     const about = purpose ? inert(purpose) : ''
     const where = server ? ` on their computer ${JSON.stringify(inert(server.name))}` : ''
-    const who = `${shown} is the user's OrcaVIP bot${where}${about ? ` (${JSON.stringify(about)})` : ''}.`
+    const who = `${shown} is the user's Orca bot${where}${about ? ` (${JSON.stringify(about)})` : ''}.`
     if (!chat) {
       return `${who} To ask it, run \`orca orchestration send ${botSendTarget(address, server)} --type question|handoff --subject … --body …\`; don't message it unless asked.`
     }

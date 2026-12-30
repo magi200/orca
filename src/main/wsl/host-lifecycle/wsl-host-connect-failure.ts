@@ -4,7 +4,7 @@ import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-un
 import {
   WslDistroNotRunningError,
   WslOrcadLaunchDeferredError
-} from '../orcad/wsl-orcad-connection-errors'
+} from '../orcad/connection/wsl-orcad-connection-errors'
 import {
   OrcadManagedIdentityError,
   OrcadManagedPairingRejectedError
@@ -64,7 +64,7 @@ function notReachableYet(distro: string, reason: string): RemoteRuntimeClientErr
   return new RemoteRuntimeClientError(
     'remote_runtime_unavailable',
     // Why this wording: subscriptions cross IPC as a message, and renderers match this phrase.
-    `Could not connect to the remote OrcaVIP runtime in ${distro} yet: ${reason}`
+    `Could not connect to the remote Orca runtime in ${distro} yet: ${reason}`
   )
 }
 

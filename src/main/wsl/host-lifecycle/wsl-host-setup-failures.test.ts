@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type * as DistroGate from '../discovery/wsl-background-distro-gate'
-import { WslOrcadConnectionManager } from '../orcad/wsl-orcad-connection'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import { WslOrcadConnectionManager } from '../orcad/connection/wsl-orcad-connection'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
 import type * as AccountMigration from './wsl-host-account-migration'
 import type * as EnvironmentStore from '#shared/remote-runtime/host-store/runtime-environment-store'
@@ -170,7 +170,7 @@ it('leaves a changed default user at app start to the paired-account try', async
   await vi.waitFor(async () => expect(await holdsUbuntu()).toBe(true))
 })
 
-it("never lets OrcaVIP's own Add start a distro that stopped after the list was read", async () => {
+it("never lets Orca's own Add start a distro that stopped after the list was read", async () => {
   const { service, connect, readOrcadPublicKey } = hostService(failed)
   await service.add({ distro: 'Ubuntu', startIfStopped: false, noBoot: true })
   expect(readOrcadPublicKey).toHaveBeenCalledWith('Ubuntu', true)

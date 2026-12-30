@@ -41,7 +41,7 @@ export async function manualUpdateResult(
   npm: NpmRunLogs
 ): Promise<AgentCliUpdateRunResult> {
   // Spinners and colours mean nothing outside a terminal; every client shows this as plain text.
-  const output = [result.stdout, result.stderr, result.stoppedBecause ?? '']
+  const output = [result.output, result.stoppedBecause ?? '']
     .map((text) => plainUpdaterOutput(text))
     .filter(Boolean)
     .join('\n')
@@ -54,7 +54,7 @@ export async function manualUpdateResult(
   if (current) {
     return { ok: true }
   }
-  // Names the copy OrcaVIP reads, so an update that landed in another install (e.g. one shadowed by an
+  // Names the copy Orca reads, so an update that landed in another install (e.g. one shadowed by an
   // earlier PATH entry) is visible in the failure view.
   const location =
     updated.realPath === updated.program

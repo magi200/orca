@@ -13,7 +13,6 @@ import { createPaneDOM } from '@/lib/pane-manager/pane-dom-creation'
 import { shouldFollowMouseFocus } from './pane-focus/focus-follows-mouse'
 import { toPublicPane } from './pane-public-view'
 import { maybeStartTerminalRenderDesyncSentinel } from '@/lib/pane-manager/render-health/terminal-render-desync-trigger'
-import { shouldUseTerminalWebgl } from './terminal-rendering/pane-webgl-renderer'
 
 // A restored terminal may become clickable before the startup import finishes.
 maybeStartTerminalRenderDesyncSentinel()
@@ -104,7 +103,6 @@ export function createManagedPaneInternal(
   )
   // A pane mounted behind a hidden surface defers WebGL, so its DOM blink stays focus-gated and needs no suspension.
   pane.webglAttachmentDeferred = host.isRenderingSuspended()
-  pane.lastFitUsedWebgl = shouldUseTerminalWebgl(pane)
   host.panes.set(id, pane)
   host.identities.register(id, leafId)
   return pane
@@ -115,7 +113,7 @@ export function publishManagedPaneCreated(
   pane: ManagedPaneInternal,
   spawnHints?: Parameters<NonNullable<PaneManagerOptions['onPaneCreated']>>[1]
 ): void {
-  // onPaneCreated binds PTY/status identity synchronously; later leaf replacement would fork ORCAVIP_PANE_KEY from layout state.
+  // onPaneCreated binds PTY/status identity synchronously; later leaf replacement would fork ORCA_PANE_KEY from layout state.
   host.identities.markPublished(pane.id)
   void host.options.onPaneCreated?.(toPublicPane(pane), spawnHints)
 }

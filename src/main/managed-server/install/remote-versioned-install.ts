@@ -26,7 +26,7 @@ import {
   type RemotePathFlavor
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshSessionLimitError } from '../../ssh/connection/ssh-session-limit-error'
-import { relayGcClaimPath } from './remote-install-gc-claim'
+import { relayGcClaimPath } from './cleanup/remote-install-gc-claim'
 
 const INSTALL_COMPLETE_NAME = '.install-complete'
 const DEFAULT_REMOTE_HOST = getRemoteHostPlatform('linux-x64')
@@ -47,15 +47,15 @@ export async function readLocalFullVersion(localDir: string): Promise<string> {
       throw error
     }
     throw new Error(
-      `OrcaVIP's local server build is missing its version marker at ${versionFile}. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server build is missing its version marker at ${versionFile}. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   })
   const v = raw.trim()
   if (!v) {
     throw new Error(
-      `OrcaVIP's local server version marker at ${versionFile} is empty. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server version marker at ${versionFile} is empty. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   }
   return v

@@ -8,6 +8,7 @@ import { nativeChatBotNoteAskedItems } from '../../../../../../src/shared/native
 import { nativeChatBotCardOf } from '../../../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { nativeChatNoticeBlock } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
+import { groupsWithBotTurn } from './mobile-bot-item-note-turns'
 
 /** `row`: the reply says all of it, so the row is gone. `items`: its questions stay, its other items go. */
 export type MobileNativeChatEffectPlace = 'row' | 'items'
@@ -28,7 +29,7 @@ const NONE: MobileNativeChatTurnEffects = {
 function effectPlace(message: NativeChatMessage): MobileNativeChatEffectPlace | null {
   const note = message.botItemNote
   if (note) {
-    if (note.by !== 'bot' || note.run) {
+    if (!groupsWithBotTurn(note)) {
       return null
     }
     const asked = new Set(nativeChatBotNoteAskedItems(note).map((item) => item.uid))
@@ -93,7 +94,7 @@ export function mobileNativeChatTurnEffects(
       after = key !== undefined && replyOf.get(key) === index ? index : null
       return
     }
-    // OrcaVIP writes some of these just after the turn ends, outside it.
+    // Orca writes some of these just after the turn ends, outside it.
     const reply = key === undefined ? after : (replyOf.get(key) ?? null)
     if (reply === null) {
       places.delete(index)

@@ -5,7 +5,10 @@ import {
 } from '../../../native-chat/agent-session-timeline/provider-timeline-rows'
 import { backgroundTaskBlocks } from '#shared/native-chat/input/task-lists/native-chat-background-task-row'
 import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
-import { ACP_WAKE_TASK_WORK } from '../../process/acp-relay-work-markers'
+import {
+  ACP_NON_STOPPABLE_SUBAGENT_WORK,
+  ACP_WAKE_TASK_WORK
+} from '../../process/acp-relay-work-markers'
 import type { AcpStructuredChild } from '../children/acp-structured-child'
 
 /** Saved rows read at once; every carried task is read, in batches of this many. */
@@ -14,7 +17,7 @@ const READ_BATCH = 16
 /**
  * Background tasks (and subagents) still running when the earlier app quit: their turns ended, so their starts
  * were acked and won't replay. Before output is let through, each is restated from its saved row,
- * and published as running (not unavailable), and a call OrcaVIP made it of reports to it again: the
+ * and published as running (not unavailable), and a call Orca made it of reports to it again: the
  * call's final update settles the task instead of replacing the closed call row. No row is written.
  */
 export async function carryKeptAcpBackgroundWork(
@@ -22,7 +25,7 @@ export async function carryKeptAcpBackgroundWork(
   agent: AgentType
 ): Promise<void> {
   const { kept } = child.connection
-  // One that ended while OrcaVIP was closed is restated too: its replayed end then settles the row.
+  // One that ended while Orca was closed is restated too: its replayed end then settles the row.
   const carried = (group: string) =>
     kept ? [...kept.openWork(group), ...kept.openWork(group, true)] : []
   const wakeTaskIds = new Set(carried(ACP_WAKE_TASK_WORK))
@@ -31,10 +34,17 @@ export async function carryKeptAcpBackgroundWork(
   const subagentIds = carried('subagent')
   if (translator && subagentIds.length > 0) {
     // The host keeps each subagent's record; this run's evidence keeps it (and the agent) live.
+    const nonStoppableIds = new Set(carried(ACP_NON_STOPPABLE_SUBAGENT_WORK))
     const join = { thread: translator.providerSessionId }
-    const working = subagentIds.map((id) => ({ id, state: 'working' as const }))
+    const working = subagentIds.map((id) => ({
+      id,
+      state: 'working' as const,
+      ...(nonStoppableIds.has(id) ? { stoppable: false as const } : {})
+    }))
     child.lane?.apply(translator.subagents.translate(working, join, Date.now()))
-    translator.children.carryRunning(kept?.openWork('subagent') ?? [])
+    translator.children.carryRunning(
+      (kept?.openWork('subagent') ?? []).filter((id) => !nonStoppableIds.has(id))
+    )
   }
   const history = child.events?.journalHistory?.()
   if (!translator || !history) {
@@ -69,7 +79,7 @@ export async function carryKeptAcpBackgroundWork(
             namespace,
             wakeTaskIds.has(block.taskId),
             resumedAt,
-            // OrcaVIP inferred these pins at turn end, so they stay out of live child work as before.
+            // Orca inferred these pins at turn end, so they stay out of live child work as before.
             wakeTaskIds.has(block.taskId) && !child.spec.dialect?.detachedCallsReportNoEnd
           )
         )) {

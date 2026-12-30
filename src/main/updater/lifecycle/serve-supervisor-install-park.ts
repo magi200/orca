@@ -179,10 +179,17 @@ export async function parkServeSupervisorsForInstall(
 /** Margin so a supervisor polling at the park deadline cannot resume while commit is written. */
 const COMMIT_DEADLINE_MARGIN_MS = 5_000
 
+export type DesktopRestartCommitMetadata = {
+  sourceVersion: string
+  targetVersion: string
+  userDataDir?: string
+}
+
 /** Right before the native install: from here supervisors wait for the bundle to change. */
 export async function commitServeSupervisorPark(
   listBlockers: () => Promise<number[]>,
-  now: () => number = Date.now
+  now: () => number = Date.now,
+  desktopRestart?: DesktopRestartCommitMetadata
 ): Promise<void> {
   if (!activePark) {
     return
@@ -191,20 +198,55 @@ export async function commitServeSupervisorPark(
   const blockers = await listBlockers().catch(() => null)
   if (blockers === null || blockers.length > 0) {
     await releaseServeSupervisorPark()
-    throw new Error('An OrcaVIP server started again before the install began.')
+    throw new Error('An Orca server started again before the install began.')
   }
-  if (now() + COMMIT_DEADLINE_MARGIN_MS >= activePark.record.parkDeadlineAt) {
+  const nowMs = now()
+  if (nowMs + COMMIT_DEADLINE_MARGIN_MS >= activePark.record.parkDeadlineAt) {
     // Expired holds may have restarted servers that block ShipIt; abort installation.
     await releaseServeSupervisorPark()
-    throw new Error('Paused OrcaVIP serve services resumed before the install began.')
+    throw new Error('Paused Orca serve services resumed before the install began.')
   }
   const record: ServeParkRecord = {
     ...activePark.record,
     phase: 'commit',
-    commitDeadlineAt: now() + SERVE_COMMIT_DEADLINE_MS
+    commitDeadlineAt: nowMs + SERVE_COMMIT_DEADLINE_MS,
+    ...(desktopRestart
+      ? {
+          committedAt: nowMs,
+          desktopRestart: true as const,
+          sourceVersion: desktopRestart.sourceVersion,
+          targetVersion: desktopRestart.targetVersion,
+          userDataDir: desktopRestart.userDataDir
+        }
+      : {})
   }
   await writeRecordDurably(activePark.dir, record)
   activePark = { ...activePark, record }
+}
+
+/** Pending durable refresh write that quit teardown must flush before exit. */
+let pendingCommitWrite: Promise<void> | null = null
+
+/** Refresh desktop restart freshness when deferred macOS staging finishes right before quit. */
+export function refreshDesktopRestartCommit(now: () => number = Date.now): Promise<void> {
+  const park = activePark
+  if (!park || park.record.phase !== 'commit' || park.record.desktopRestart !== true) {
+    return Promise.resolve()
+  }
+  const committedAt = now()
+  const record: ServeParkRecord = {
+    ...park.record,
+    committedAt
+  }
+  activePark = { ...park, record }
+  const previous = pendingCommitWrite
+  const write = (previous ?? Promise.resolve())
+    .then(() => writeRecordDurably(park.dir, record))
+    .catch(() => {
+      // Existing commit record remains on disk; never reject or wedge quit teardown.
+    })
+  pendingCommitWrite = write
+  return write
 }
 
 /** One install-on-quit commit per process; repeated will-quit passes share it. */
@@ -222,7 +264,10 @@ export function commitServeSupervisorParkOnQuit(
 
 /** Quit teardown waits on this so the process cannot exit before the record lands. */
 export function pendingServeSupervisorQuitCommit(): Promise<void> {
-  return quitCommit ?? Promise.resolve()
+  if (!quitCommit && !pendingCommitWrite) {
+    return Promise.resolve()
+  }
+  return Promise.all([quitCommit, pendingCommitWrite]).then(() => undefined)
 }
 
 async function writeQuitCommit(
@@ -259,13 +304,24 @@ async function writeQuitCommit(
 /** Any aborted install: parked supervisors resume the old bundle right away. */
 export async function releaseServeSupervisorPark(): Promise<void> {
   const park = activePark
+  const pendingWrite = pendingCommitWrite
   activePark = null
   quitCommit = null
+  pendingCommitWrite = null
   if (!park) {
     return
   }
+  await pendingWrite
+  const {
+    committedAt: _committedAt,
+    desktopRestart: _desktopRestart,
+    sourceVersion: _sourceVersion,
+    targetVersion: _targetVersion,
+    userDataDir: _userDataDir,
+    ...baseRecord
+  } = park.record
   try {
-    await writeRecordDurably(park.dir, { ...park.record, phase: 'unpark' })
+    await writeRecordDurably(park.dir, { ...baseRecord, phase: 'unpark' })
   } catch {
     // The park and commit deadlines still end the hold on their own.
   }
@@ -276,10 +332,10 @@ export function serveInstallRefusalMessage(
 ): string {
   const pids = result.pids.slice(0, 10).join(', ')
   if (result.reason === 'unresponsive') {
-    return `Background orca serve services (process IDs: ${pids}) did not pause for the update in time. OrcaVIP remains open; retry the update, or stop those services first.`
+    return `Background orca serve services (process IDs: ${pids}) did not pause for the update in time. Orca remains open; retry the update, or stop those services first.`
   }
   if (result.reason === 'busy') {
-    return 'Another OrcaVIP window is already installing this update. OrcaVIP remains open; retry in a minute.'
+    return 'Another Orca window is already installing this update. Orca remains open; retry in a minute.'
   }
-  return `Close the other OrcaVIP instances (process IDs: ${pids}) before installing this update. Background orca serve instances also need to stop. OrcaVIP remains open; retry the update after closing them.`
+  return `Close the other Orca instances (process IDs: ${pids}) before installing this update. Background orca serve instances also need to stop. Orca remains open; retry the update after closing them.`
 }

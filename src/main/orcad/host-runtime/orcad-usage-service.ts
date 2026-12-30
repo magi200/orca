@@ -9,6 +9,7 @@ import { managedOpenCodeAccountDataDirs } from '../../opencode/accounts/opencode
 import { provideHostUsageAnalytics } from '../../usage/host-usage-analytics'
 import { UsageWorktreeHistory } from '../../usage/worktree-attribution/usage-worktree-history'
 import { readUsageWorktreeCatalog } from '../../usage/worktree-attribution/usage-worktree-metadata'
+import type { UsageTelemetryHost } from '../../usage/usage-store-host'
 
 export type OrcadUsageClients = {
   claudeUsage: AutomationUsageClient
@@ -19,9 +20,10 @@ export type OrcadUsageClients = {
 export function installOrcadUsageService(
   store: Store,
   userDataPath: string,
-  registerCleanup: (cleanup: BackendServiceCleanup) => void
+  registerCleanup: (cleanup: BackendServiceCleanup) => void,
+  telemetry?: UsageTelemetryHost
 ): OrcadUsageClients {
-  // Built now so worktrees removed before the first usage read stay in the OrcaVIP scope.
+  // Built now so worktrees removed before the first usage read stay in the Orca scope.
   const worktrees = new UsageWorktreeHistory(
     store,
     join(userDataPath, 'orca-usage-worktree-history.json')
@@ -31,7 +33,7 @@ export function installOrcadUsageService(
   const start = (): Promise<ReturnType<typeof createUsageService>> => {
     if (abort.signal.aborted) {
       return Promise.reject(
-        new Error('Usage service is stopping. Try again after OrcaVIP reconnects.')
+        new Error('Usage service is stopping. Try again after Orca reconnects.')
       )
     }
     if (service) {
@@ -45,7 +47,7 @@ export function installOrcadUsageService(
         claudeProfileDirs: async () => claudeProfileTranscriptDirs(),
         openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs(),
         // Product telemetry is reported by desktops, not by the hosts they pair with.
-        telemetry: { isEnabled: async () => false, capture: async () => false }
+        telemetry: telemetry ?? { isEnabled: async () => false, capture: async () => false }
       })
     )
     service = starting

@@ -34,7 +34,7 @@ import {
 export type AcpStaleModelRecycle = {
   /** Claims the one recycle a send's message, or with `model` the chat's model, allows. */
   claim: (model?: string) => boolean
-  /** Whether OrcaVIP's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
+  /** Whether Orca's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
   freshlyListed: (model: string) => Promise<boolean>
 }
 
@@ -158,7 +158,12 @@ export async function prepareAcpMessageOptions(
           continue
         }
         await modelCommand(value)
-      } else if (write && session.options.adoptSatisfiedWrite(key, value, write)) {
+      } else if (
+        write &&
+        // A pick of the answering model must notify the chat even if no agent write is needed.
+        !(key === 'model' && session.options.answering) &&
+        session.options.adoptSatisfiedWrite(key, value, write)
+      ) {
         continue
       } else {
         await setOption(key, value).catch((error: unknown) =>
@@ -248,7 +253,7 @@ function currentVariant(session: AcpStructuredSession, selected: string | undefi
   return effort ? { base, selected, effort, current: menu.currentValue } : undefined
 }
 
-/** Only a model OrcaVIP's fresh catalog lists may be missing from this process's own list. */
+/** Only a model Orca's fresh catalog lists may be missing from this process's own list. */
 async function recyclesUnlisted(
   session: AcpStructuredSession,
   staleModel: AcpStaleModelRecycle | undefined,
@@ -342,7 +347,7 @@ function offeredEffort(
     : effort
 }
 
-/** OrcaVIP's own words name the agent and the next step; the agent's reply stays a diagnostic. */
+/** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */
 function modelCommandRefusal(
   error: AcpModelCommandRefusedError,
   value: string,

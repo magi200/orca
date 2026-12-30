@@ -8,28 +8,19 @@ const AUTOMATIC_UPDATE_TOAST_ID = 'automatic-desktop-update'
 function applyUpdaterStatus(status: UpdateStatus): void {
   const { updateStatus: previous, setUpdateStatus } = useAppStore.getState()
   setUpdateStatus(status)
-  if (status.automaticDownload && status.state === 'downloading') {
-    if (!previous.automaticDownload || previous.state !== 'downloading') {
-      toast.info(
-        translate('updates.automatic.downloading', 'Downloading OrcaVIP {{version}}…', {
-          version: status.version
-        }),
-        { id: AUTOMATIC_UPDATE_TOAST_ID }
-      )
-    }
-  } else if (status.automaticDownload && status.state === 'downloaded' && status.installing) {
+  if (status.automaticDownload && status.state === 'downloaded' && status.installing) {
     if (!previous.automaticDownload || previous.state !== 'downloaded' || !previous.installing) {
       toast.loading(
-        translate('updates.automatic.installing', 'Installing OrcaVIP {{version}}…', {
+        translate('updates.automatic.installing', 'Installing Orca {{version}}…', {
           version: status.version
         }),
         {
           id: AUTOMATIC_UPDATE_TOAST_ID,
-          description: translate('updates.automatic.restarting', 'OrcaVIP will restart automatically.')
+          description: translate('updates.automatic.restarting', 'Orca will restart automatically.')
         }
       )
     }
-  } else if (previous.automaticDownload) {
+  } else if (previous.automaticDownload && previous.state === 'downloaded' && previous.installing) {
     toast.dismiss(AUTOMATIC_UPDATE_TOAST_ID)
   }
 }

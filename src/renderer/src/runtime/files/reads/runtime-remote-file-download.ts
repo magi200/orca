@@ -32,7 +32,7 @@ function remoteFileWasReplaced(previous: RemoteFileVersion, current: RemoteFileV
 function remoteDownloadUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.remoteDownloadUpdateRequired',
-    'Remote file download requires a newer OrcaVIP server. Update the headless server and try again.'
+    'Remote file download requires a newer Orca server. Update the headless server and try again.'
   )
 }
 
@@ -208,8 +208,7 @@ function isUnsupportedRemotePreviewDownload(error: unknown): boolean {
     return false
   }
   return (
-    isMethodMissing(error, HOSTS_BEFORE.v1_4_3) ||
-    (error.code === 'runtime_error' &&
-      (error.message === 'file_too_large' || error.message === 'binary_file'))
+    error.code === 'runtime_error' &&
+    (error.message === 'file_too_large' || error.message === 'binary_file')
   )
 }

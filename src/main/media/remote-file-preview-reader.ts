@@ -6,13 +6,14 @@ import type { RuntimeFileReadChunkResult } from '#shared/file-content/runtime-fi
 import { callRuntimeEnvironment } from '../runtime/environments/requests/runtime-environment-transport-routing'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime/environments/catalog/runtime-environment-registry-root'
 import { isRecord } from '#shared/validation/record'
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 
 const STAT_TIMEOUT_MS = 15_000
 // Why: previews share a two-call lane; a stalled chunk must free it well before a download's minute.
 const READ_CHUNK_TIMEOUT_MS = 20_000
 
 export const REMOTE_PREVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Previewing this file requires a newer OrcaVIP on the paired machine. Update it and try again.'
+  'Previewing this file requires a newer Orca on the paired machine. Update it and try again.'
 
 /** The pairing that minted a grant is gone; the grant can never answer again. */
 export class RemotePreviewPairingChangedError extends Error {}
@@ -56,7 +57,7 @@ async function callRemote(
     }
     // Why: a host without these stat/readChunk methods can only be updated, never retried.
     throw new Error(
-      response.error.code === 'method_not_found'
+      isMethodMissing(response.error, HOSTS_BEFORE.v1_4_252)
         ? REMOTE_PREVIEW_UPDATE_REQUIRED_MESSAGE
         : response.error.message
     )

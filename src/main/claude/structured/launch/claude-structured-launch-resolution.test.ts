@@ -141,7 +141,7 @@ it('uses System default without creating folders for an unsaved or wrong-runtime
   const wslOnly = {
     id: 'wsl-only',
     email: 'wsl@example.com',
-    managedAuthPath: '/home/alice/.orcavip/claude-profiles/wsl-only',
+    managedAuthPath: '/home/alice/.orca/claude-profiles/wsl-only',
     managedAuthRuntime: 'wsl' as const,
     wslDistro: 'Ubuntu',
     authMethod: 'subscription-oauth' as const,

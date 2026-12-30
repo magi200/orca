@@ -22,11 +22,31 @@ it.each([
     '![a](/Users/ann/Application Support/shot (1).png)',
     '/Users/ann/Application Support/shot (1).png'
   ],
-  ['![a](C:\\Users\\Ann Lee\\.orcavip\\my shot.png)', 'C:\\Users\\Ann Lee\\.orcavip\\my shot.png'],
+  ['![a](C:\\Users\\Ann Lee\\.orca\\my shot.png)', 'C:\\Users\\Ann Lee\\.orca\\my shot.png'],
   ['[a](file:///Users/ann/My Docs/a.md)', 'file:///Users/ann/My Docs/a.md'],
   ['[a](docs/my folder/a.ts:12)', 'docs/my folder/a.ts:12']
 ])('reads the spaced file path in %s', (markdown, url) => {
   expect(destinations(markdown)).toEqual([url])
+})
+
+it('keeps the line number, title and following text separate on Windows route links', () => {
+  const markdown = String.raw`[page](C:\My Repo\app\(auth)\login\page\).tsx:12 "Login") here`
+  expect(chat.parse(markdown).children).toMatchObject([
+    {
+      children: [
+        { type: 'link', url: String.raw`C:\My Repo\app\(auth)\login\page).tsx:12`, title: 'Login' },
+        { type: 'text', value: ' here' }
+      ]
+    }
+  ])
+})
+
+it('keeps route separators distinct from escaped parentheses in filenames', () => {
+  const raw = String.raw`![a](C:\repo\(auth)/a\(1\).png) [b](C:\\app\\(auth)\\a\).png)`
+  expect(destinations(raw)).toEqual([
+    String.raw`C:\repo\(auth)/a(1).png`,
+    String.raw`C:\app\(auth)\a).png`
+  ])
 })
 
 it.each([

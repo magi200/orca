@@ -2,6 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import { normalizeNodeDistMirrorUrl } from '../../../../../../shared/node-runtime/node-dist-mirror'
 import { useSaveBeforeWindowClose } from '@/app-shell/shutdown/use-save-before-window-close'
+import { useSaveOnClose } from '@/app-shell/shutdown/use-save-on-close'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,7 +15,7 @@ type NodeDistMirrorSettingFieldProps = {
   onCommit: (value: string) => void | Promise<void>
 }
 
-/** Where OrcaVIP downloads the Node it installs on SSH and WSL servers, when nodejs.org is out of reach. */
+/** Where Orca downloads the Node it installs on SSH and WSL servers, when nodejs.org is out of reach. */
 export function NodeDistMirrorSettingField({
   value,
   onCommit
@@ -41,11 +42,9 @@ export function NodeDistMirrorSettingField({
     }
   }
 
-  useSaveBeforeWindowClose(current.text, async () => {
-    if (current.text !== source) {
-      await commit()
-    }
-  })
+  const save = current.text === source ? null : commit
+  useSaveOnClose(save)
+  useSaveBeforeWindowClose(current.text, async () => save?.())
 
   return (
     <div className="space-y-2">
@@ -82,7 +81,7 @@ export function NodeDistMirrorSettingField({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.AdvancedNetworkSettingsSection.nodeDistMirrorDescription',
-            'Optional Node mirror for SSH and WSL installs. OrcaVIP checks files against the expected release.'
+            'Optional Node mirror for SSH and WSL installs. Orca checks files against the expected release.'
           )}
         </p>
       )}

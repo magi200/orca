@@ -6,7 +6,7 @@ export function notPendingMessage(branchName: string): string {
 
 export const FOLDER_WORKSPACE_MESSAGE = 'Folder workspaces do not have local Git branches.'
 
-export const PROTECTED_BRANCH_MESSAGE = 'OrcaVIP keeps the default branch.'
+export const PROTECTED_BRANCH_MESSAGE = 'Orca keeps the default branch.'
 export const DEFAULT_BRANCH_UNVERIFIED_MESSAGE =
   'Could not verify the default branch. Review it in Git.'
 
@@ -44,6 +44,8 @@ export type PreservedBranchForceDeleteRefusalCode =
 
 export type PreservedBranchForceDeleteFailure = {
   ok: false
+  /** The host retired the cleanup target and the renderer already showed its recovery action. */
+  recoveryReported?: true
   /** Unchanged raw message (err.message or String(err)); existing readers keep working. */
   error: string
   /** Wrapper-free full text; untrusted host/Git text, display-only. */

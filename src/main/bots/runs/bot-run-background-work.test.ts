@@ -188,7 +188,7 @@ function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
       frame(bgToolUse(`a-${id}-1`, `toolu_${id}`, 'Bash', { command: id, run_in_background: true }))
       frame(taskStarted(`bash_${id}`, `toolu_${id}`, 'local_bash'))
     },
-    /** OrcaVIP restarts while the agent keeps running: only the journal survives. */
+    /** Orca restarts while the agent keeps running: only the journal survives. */
     restartOrca: async (openTaskIds: string[]) => {
       await statusFeed.drainChildWork(sessionId)
       statusFeed.forget(sessionId)
@@ -352,7 +352,7 @@ describe('automation runs with late Claude background work', () => {
     expect(await endedPromise).toMatchObject({ outcome: 'failure' })
   })
 
-  it('holds for its own command when OrcaVIP restarts before the journal has the start', async () => {
+  it('holds for its own command when Orca restarts before the journal has the start', async () => {
     const h = createRunHarness()
     await h.restartOrca(['bash_own'])
 
@@ -478,15 +478,19 @@ describe('automation runs with late Claude background work', () => {
     }
   )
 
-  it('fails when a joined follow-up fails and the next one ends without a word', async () => {
+  it.each([true, false])('keeps failure before a silent wake (joined: %s)', async (joined) => {
     vi.useFakeTimers()
     const h = createRunHarness()
     const run = watchRun(h, h.openRunPrompt())
     h.launchCommand('b')
     h.launchSubagentTurn('scan', 'Started both scans.')
     h.frame(taskNotif('tn-scan', 'agent_scan', 'toolu_scan'))
-    h.steerIntoTurn('tn-scan', 'joined-1', 'How is it going?')
-    h.frame(failedResult('r-joined'))
+    if (joined) {
+      h.steerIntoTurn('tn-scan', 'joined-1', 'How is it going?')
+    }
+    const partial = 'So far the build looks good.'
+    h.frame(assistantText('partial', partial))
+    h.frame(failedResult('r-scan'))
     h.frame({ type: 'system', subtype: 'init', uuid: 'next-cycle' })
     h.frame(taskNotif('tn-b', 'bash_b', 'toolu_b'))
     await vi.advanceTimersByTimeAsync(1_000)
@@ -495,7 +499,10 @@ describe('automation runs with late Claude background work', () => {
     h.frame(successResult('r-b'))
     h.notifyTurnEnd()
     await vi.advanceTimersByTimeAsync(1_000)
-    expect(run.ended).toMatchObject({ outcome: 'failure', message: '' })
+    const { posted, deliver } = makeDeliveryDeps()
+    const { status } = await deliver(run.ended!)
+    expect({ status, posted }).toEqual({ status: 'dispatch_failed', posted: [] })
+    expect(run.ended).toMatchObject({ outcome: 'failure', message: joined ? '' : partial })
   })
 
   // Claude's run ids turn a joined follow-up's origin into the list of turns it answered.
@@ -624,7 +631,7 @@ describe('automation runs with late Claude background work', () => {
   )
 
   it.each([{ restarted: false }, { restarted: true }, { restarted: 'during its report' }])(
-    'waits for its own work, not the work a joined message started (OrcaVIP restarted: $restarted)',
+    'waits for its own work, not the work a joined message started (Orca restarted: $restarted)',
     async ({ restarted }) => {
       vi.useFakeTimers()
       const h = createRunHarness()
@@ -662,7 +669,7 @@ describe('automation runs with late Claude background work', () => {
   )
 
   it.each([{ restarted: '' }, { restarted: 'just before' }, { restarted: 'just after' }])(
-    "does not post a report that a joined message's work joined (OrcaVIP restarted: $restarted)",
+    "does not post a report that a joined message's work joined (Orca restarted: $restarted)",
     async ({ restarted }) => {
       vi.useFakeTimers()
       const h = createRunHarness()
@@ -825,7 +832,7 @@ describe('automation runs with late Claude background work', () => {
   })
 
   it.each([{ restarted: false }, { restarted: true }])(
-    'keeps a joined turn failure at the wait cap while other work goes on (OrcaVIP restarted: $restarted)',
+    'keeps a joined turn failure at the wait cap while other work goes on (Orca restarted: $restarted)',
     async ({ restarted }) => {
       vi.useFakeTimers()
       let awake = 0

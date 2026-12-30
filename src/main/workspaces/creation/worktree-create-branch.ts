@@ -2,6 +2,7 @@ import { getStoredRepoExecutionHostId } from '../execution-host/repo-execution-h
 import type { BranchPrefixStrategy } from '#shared/ui-chrome/ui-chrome-types'
 import { isPosixAbsolutePath } from '#shared/file-access/cross-platform-path'
 import type { Repo } from '#shared/repository/repo-types'
+import type { CreateWorktreeArgs } from '#shared/worktree/create-types'
 import type { Worktree } from '#shared/worktree/types'
 import type { GitAdmissionTier } from '#shared/rpc-contract/source-control/git-admission-tier-params'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
@@ -149,7 +150,7 @@ export async function canCheckoutExistingLocalBranch(
       isPosixAbsolutePath(busy.path)
     if (isLostLinuxWorkspace) {
       throw new Error(
-        `Branch ${branchName} is reserved by a workspace at ${busy.path}, which OrcaVIP can't open from here. To continue from its latest commit, select the local branch ${branchName} and create a new branch instead of using the existing one.`
+        `Branch ${branchName} is reserved by a workspace at ${busy.path}, which Orca can't open from here. To continue from its latest commit, select the local branch ${branchName} and create a new branch instead of using the existing one.`
       )
     }
     throw new Error(
@@ -157,6 +158,17 @@ export async function canCheckoutExistingLocalBranch(
     )
   }
   return !busy
+}
+
+/** Nobody asked for a generated name's branch, so one already there is a leftover to skip. */
+export function allowsImplicitBranchReuse(
+  request: Pick<CreateWorktreeArgs, 'branchIntent' | 'branchNameOverride' | 'nameWasGenerated'>
+): boolean {
+  return (
+    request.branchIntent !== 'create-new' &&
+    request.branchIntent !== 'create-exact' &&
+    (request.nameWasGenerated !== true || Boolean(request.branchNameOverride))
+  )
 }
 
 export async function resolveCandidateBranchConflict(args: {

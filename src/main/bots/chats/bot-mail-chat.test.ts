@@ -7,7 +7,7 @@ import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestrati
 import { botHomeOfChat } from '../access/bot-conversation-acts-for'
 import { makeTestBot } from '../core/bot.test-fixture'
 
-// OrcaVIP session ids, so a /clear chain resolves to its root.
+// Orca session ids, so a /clear chain resolves to its root.
 const ALICE_SIDE = '00000000-0000-4000-8000-0000000000a1'
 const ALICE_SIDE_CLEARED = '00000000-0000-4000-8000-0000000000a2'
 const ALICE_HOME = '00000000-0000-4000-8000-0000000000b1'
@@ -42,11 +42,15 @@ const sources = {
     orchestration: {
       getOrchestrationDb: () => actsForDb,
       getExistingOrchestrationDb: () => actsForDb
+    },
+    commands: {
+      automations: {
+        listRuns: () => [],
+        show: () => {
+          throw new Error('gone')
+        }
+      }
     }
-  },
-  listAutomationRuns: () => [],
-  showAutomation: () => {
-    throw new Error('gone')
   }
 }
 

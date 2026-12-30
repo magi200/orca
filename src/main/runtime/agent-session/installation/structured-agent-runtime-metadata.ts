@@ -8,6 +8,7 @@ import {
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { applyStructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { ACP_LAUNCH_SPECS } from '../../../agent-acp/acp-launch-registry'
+import { customAcpLaunchSpecs } from '../../../acp/launch/custom-acp-launch-registry'
 import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
 import {
@@ -58,7 +59,7 @@ export type StructuredAgentRuntimeCatalogEntry =
   | { kind: 'pi' | 'muse' | 'codex' | 'claude' | 'zcode'; metadata: StructuredAgentRuntimeMetadata }
   | { kind: 'acp'; metadata: StructuredAgentRuntimeMetadata; spec: AcpLaunchSpec }
 
-// Why the host's data folder: a start runs OrcaVIP's installed release before PATH.
+// Why the host's data folder: a start runs Orca's installed release before PATH.
 function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
   const { agent, managedRuntime } = spec
   return {
@@ -69,7 +70,7 @@ function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
       return { ...(await resolveAcpLaunchCommand(spec, env, options)), env }
     },
     ...(managedRuntime ? { installable: () => managedRuntime.pin() !== null } : {}),
-    // Hosts without the user's own install can install OrcaVIP's copy.
+    // Hosts without the user's own install can install Orca's copy.
     ...(isManagedAgentCli(agent) ? { installable: () => managedAgentCli(agent).available() } : {}),
     ...(spec.hostBackend
       ? {
@@ -89,12 +90,12 @@ function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
       const options = { pathEnv, ...(homePath ? { homePath } : {}) }
       return { ...(await resolveStructuredAgentCommandAsync(agent, commandSettings, options)), env }
     },
-    // Hosts without the user's own install can install OrcaVIP's copy.
+    // Hosts without the user's own install can install Orca's copy.
     installable: () => managedAgentCli(agent).available()
   }
 }
 
-function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
+export function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
   const { minimumVersions, sharedToolProcess } = spec
   return {
     ...(spec.hostBackend?.followsSelectionBeforeFirstTurn
@@ -130,7 +131,7 @@ function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
         }
       : {}),
     // New chats and their model catalog prefer a compatible host program, which a chat's account
-    // home then pins; reads such as OrcaVIP's own sign-in keep the agent's account.
+    // home then pins; reads such as Orca's own sign-in keep the agent's account.
     resolveAccountHome: async (
       { launchEnv, purpose, permissionMode },
       { stateDirectory, hostLaunchEnvironment, hostSettings, launchArgs }
@@ -251,12 +252,32 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
 export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(({ metadata }) => metadata)
 
+const customMetadataCache = new WeakMap<AcpLaunchSpec, StructuredAgentRuntimeMetadata>()
+
+function cachedCustomAcpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
+  let metadata = customMetadataCache.get(spec)
+  if (!metadata) {
+    metadata = acpMetadata(spec)
+    customMetadataCache.set(spec, metadata)
+  }
+  return metadata
+}
+
+/** Built-in structured agents followed by currently configured custom ACP agents. */
+export function structuredAgentRuntimeMetadataList(): readonly StructuredAgentRuntimeMetadata[] {
+  const custom = customAcpLaunchSpecs()
+  return custom.length === 0
+    ? STRUCTURED_AGENT_RUNTIME_METADATA
+    : [...STRUCTURED_AGENT_RUNTIME_METADATA, ...custom.map(cachedCustomAcpMetadata)]
+}
+
 /** The metadata of `agent`, without constructing its adapter or installing the host. */
 export function structuredAgentRuntimeMetadata(
   agent: string
 ): StructuredAgentRuntimeMetadata | null {
   return (
-    STRUCTURED_AGENT_RUNTIME_METADATA.find(({ definition }) => definition.agent === agent) ?? null
+    structuredAgentRuntimeMetadataList().find(({ definition }) => definition.agent === agent) ??
+    null
   )
 }
 

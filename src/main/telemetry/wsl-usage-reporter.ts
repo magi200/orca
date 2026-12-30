@@ -28,7 +28,10 @@ import { currentWslMoveOrchestrator } from '../ipc/wsl/wsl-move-orchestrator-sta
 import { isTelemetryEnabled, track } from './client'
 import { wslMoveAutoMoveState } from './wsl-move-auto-move-state'
 import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
-import { wslBridgeHoldReasons } from '../wsl/host-lifecycle/wsl-host-setup-failures'
+import {
+  wslBridgeHoldDetails,
+  wslBridgeHoldReasons
+} from '../wsl/host-lifecycle/wsl-host-setup-failures'
 import {
   wslBridgeOfflineState,
   wslBridgeStaysOnReason
@@ -118,7 +121,7 @@ async function readWslHostDistros(userDataPath: string): Promise<Map<string, str
 
 /**
  * Reuse a confirmed running list; otherwise one shared probe, and none when no user distro exists
- * or no OrcaVIP project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
+ * or no Orca project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
  */
 export async function listRunningDistrosForSnapshot(
   registrations: readonly { distro: string }[] | null,
@@ -189,6 +192,7 @@ export async function gatherWslUsageSnapshotInput(
     bridgeOfflineState: wslBridgeOfflineState(),
     bridgeStaysOnReason: wslBridgeStaysOnReason(),
     bridgeHoldReasons: await wslBridgeHoldReasons(),
+    bridgeHoldDetails: await wslBridgeHoldDetails(),
     ghFromDefaultDistro: await wasDefaultWslCliUsedLately('gh'),
     glabFromDefaultDistro: await wasDefaultWslCliUsedLately('glab'),
     floatingFolderInDistro: isFloatingFolderInDistro(store),
@@ -271,13 +275,22 @@ export class WslUsageReporter {
       if (elapsed >= 0 && elapsed < WSL_USAGE_SNAPSHOT_INTERVAL_MS) {
         return false
       }
+      if (this.deps.telemetryEnabled?.() === false) {
+        return false
+      }
       // Stamp attempts before gathering so failed/dropped sends do not repeat the cost hourly.
       this.lastSentAt = now
       await writeFile(this.stampFile, JSON.stringify({ lastSentAt: now })).catch(() => {})
+      if (this.deps.telemetryEnabled?.() === false) {
+        return false
+      }
       const input = await (
         this.deps.gather ?? (() => gatherWslUsageSnapshotInput(this.store, this.userDataPath))
       )()
-      return track('wsl_usage_snapshot', buildWslUsageSnapshot(input))
+      return (
+        this.deps.telemetryEnabled?.() !== false &&
+        track('wsl_usage_snapshot', buildWslUsageSnapshot(input))
+      )
     } catch (error) {
       console.warn('[telemetry] wsl usage snapshot failed:', error)
       return false

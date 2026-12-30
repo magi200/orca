@@ -1,4 +1,4 @@
-// What a workspace teammate (a share caller whose OrcaVIP works in the agent's workspaces) is listed: the
+// What a workspace teammate (a share caller whose Orca works in the agent's workspaces) is listed: the
 // one place that scopes every list and stream to `agentWorkspaceSet`, the agent's home and its workers'
 // worktrees. It narrows what the host lists, never what it lets them do there; the owner gets null.
 import {
@@ -17,13 +17,15 @@ import {
 // `getWorktreePs`'s own default page.
 const DEFAULT_PS_LIMIT = 200
 
-/** A chats-only teammate's file reads stay in the agent's home folder; the workspace tier reads every
- *  workspace as the owner does, so it is never held to that folder. */
+/** A chats-only teammate's and a team Member's file reads stay in the agent's home folder; the rest of
+ *  the workspace tier reads every workspace as the owner does, so it is never held to that folder. */
 export function folderConfinedTeammateOf(
   context: Pick<RpcContext, 'callerScope'>
 ): BotShareCallerScope | null {
   const scope = context.callerScope
-  return scope?.kind === 'bot-share' && scope.workspaceTier !== true ? scope : null
+  return scope?.kind === 'bot-share' && (scope.member || scope.workspaceTier !== true)
+    ? scope
+    : null
 }
 
 /** One request's lists, each kept to the agent's workspaces; null for anyone but a workspace teammate. */

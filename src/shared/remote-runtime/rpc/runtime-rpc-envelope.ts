@@ -89,10 +89,12 @@ export type RuntimeOrchestrationEnvelope = {
   orchestrationCapability?: string
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  /** A paired OrcaVIP acting as the coordinator of one of its Runs on this server. */
+  /** A paired Orca acting as the coordinator of one of its Runs on this server. */
   orchestrationPeerRun?: RemoteOwnedPeerRun
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
+  /** The chat a command a team Member may not run came from, on this host; read for that alone. */
+  memberCheckChat?: string
   /** A paired machine's own host this call is relayed to (runtime.client-relay.v1); absent runs it there. */
   executionHost?: `runtime:${string}`
   /** Nobody asked for it (a probe): the host relayed to neither wakes for it nor counts it as use. */

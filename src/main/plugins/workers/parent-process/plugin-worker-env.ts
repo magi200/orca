@@ -1,4 +1,5 @@
-import type { ChildProcess, ForkOptions, Serializable, SpawnOptions } from 'node:child_process'
+import type { ChildProcess, Serializable, SpawnOptions } from 'node:child_process'
+import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
 import {
   decodeStructuredValue,
   encodeStructuredValue
@@ -34,21 +35,22 @@ import {
   PLUGIN_WORKER_PARENT_WATCHDOG_FD
 } from '../child-runtime/plugin-worker-parent-watchdog'
 
-export const pluginWorkerStdio = ['ignore', 'pipe', 'pipe', 'ipc'] satisfies SpawnOptions['stdio']
+const pluginWorkerStdio = ['ignore', 'pipe', 'pipe', 'ipc'] satisfies SpawnOptions['stdio']
 
-export function pluginWorkerForkOptions(
+export function pluginWorkerLaunchOptions(
   env: NodeJS.ProcessEnv,
-  electron = process.versions.electron !== undefined
-): ForkOptions {
-  if (process.platform !== 'win32' || !electron) {
+  electronFork = process.versions.electron !== undefined,
+  backend = process.type !== 'browser' && isDesktopCoreOwnerBackend()
+): Pick<SpawnOptions, 'env' | 'stdio' | 'detached'> {
+  const windows = process.platform === 'win32'
+  // Electron workers can leave libuv's job without detaching a hidden Windows console.
+  if (windows ? !electronFork : !backend) {
     return { env, stdio: pluginWorkerStdio }
   }
-  // Electron workers can leave libuv's job without detaching a hidden Windows console.
-  // Overlapped gives the watchdog an async pipe handle so normal worker exit does not cancel a blocking read.
   return {
-    detached: true,
-    stdio: [...pluginWorkerStdio, 'overlapped'],
-    env: { ...env, [PLUGIN_WORKER_PARENT_WATCHDOG_ENV]: '1' }
+    detached: windows,
+    stdio: [...pluginWorkerStdio, windows ? 'overlapped' : 'pipe'],
+    env: { ...env, [PLUGIN_WORKER_PARENT_WATCHDOG_ENV]: backend ? 'backend' : '1' }
   }
 }
 
@@ -95,8 +97,8 @@ const WORKER_ENV_ALLOWLIST = [
   'LOCALAPPDATA',
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
-  // The profile OrcaVIP runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'ORCAVIP_USER_DATA_PATH',
+  // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
+  'ORCA_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -107,7 +109,7 @@ const WORKER_ENV_ALLOWLIST = [
   'GIT_SSL_CAPATH',
   'CURL_CA_BUNDLE',
   'REQUESTS_CA_BUNDLE',
-  // The proxy OrcaVIP was started with.
+  // The proxy Orca was started with.
   ...PROXY_ENVIRONMENT_KEYS,
   'NODE_USE_ENV_PROXY'
 ] as const
@@ -170,7 +172,7 @@ export function buildPluginWorkerEnv(
   }
   bypassProxyForLoopback(env, platform)
   if (userDataPath) {
-    env.ORCAVIP_USER_DATA_PATH = userDataPath
+    env.ORCA_USER_DATA_PATH = userDataPath
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -182,7 +184,7 @@ export function buildPluginWorkerEnv(
   return env
 }
 
-/** The environment a worker starts with, naming the profile this OrcaVIP runs from. */
+/** The environment a worker starts with, naming the profile this Orca runs from. */
 export function pluginWorkerEnv(): Record<string, string> {
   if (!hasAppEnvironment()) {
     return buildPluginWorkerEnv()

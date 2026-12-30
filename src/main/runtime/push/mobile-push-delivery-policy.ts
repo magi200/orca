@@ -6,7 +6,7 @@ import {
   phoneAlertPane,
   reservePhoneAlertCooldown
 } from '#shared/notifications/notification-burst-cooldown'
-import type { MobileNotificationEvent } from './notifications/runtime-mobile-notification-controller'
+import type { MobileNotificationEvent } from '#shared/notifications/mobile-notification-events'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 import { NOTIFICATION_PUSH_COVERAGE_MAX_ID_CHARS } from '../../../shared/rpc-contract/notifications/notifications-params'
 import type { PushSendNotification } from './push-gateway-client'
@@ -138,10 +138,10 @@ function redactedMobilePushBody(
 ): string {
   if (content.source === 'agent-task-complete') {
     return content.agentState === 'needs-input'
-      ? 'An agent needs your attention. Open OrcaVIP to view.'
-      : 'An agent finished. Open OrcaVIP to view.'
+      ? 'An agent needs your attention. Open Orca to view.'
+      : 'An agent finished. Open Orca to view.'
   }
-  return 'New notification. Open OrcaVIP to view.'
+  return 'New notification. Open Orca to view.'
 }
 
 /** Shapes the outbound push payload according to the host's privacy mode (redacted omits paths/output). */
@@ -164,7 +164,7 @@ export function buildMobilePushNotificationPayload(
       ...(event.notificationId
         ? { notificationId: redactedMobilePushNotificationId(event.notificationId) }
         : {}),
-      title: 'OrcaVIP',
+      title: 'Orca',
       body: redactedMobilePushBody(content)
     }
   }

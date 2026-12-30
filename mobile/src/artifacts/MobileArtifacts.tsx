@@ -1,6 +1,7 @@
 import { PanelsTopLeft, Files, FileText, RefreshCw, SearchX, X } from 'lucide-react-native'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { SectionList, Keyboard, Modal, StyleSheet, View } from 'react-native'
+import { RefreshControl } from '../components/list/RefreshControl'
 import { MobileSearchField } from '../components/controls/MobileSearchField'
 import { MobileStateView } from '../components/feedback/MobileStateView'
 import {
@@ -26,7 +27,7 @@ import { useReduceMotion } from '../platform/accessibility/use-reduced-motion'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { radii, spacing } from '../theme/mobile-theme'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
-import type { MobileArtifact } from './artifact-list'
+import { foldArtifactSearchText, type MobileArtifact } from './artifact-list'
 import { ArtifactAvailabilityError, useArtifactLibrary } from './use-artifact-library'
 import type { ArtifactOffer } from './use-artifact-hosts'
 import { ArtifactViewer } from './ArtifactViewer'
@@ -150,7 +151,7 @@ function ArtifactLibrary({
   const { today, weekStart } = artifactDayBoundaries(now)
   const groups = useMemo(() => {
     if (needle) {
-      const composed = toComposedSearchQuery(needle)
+      const composed = toComposedSearchQuery(foldArtifactSearchText(needle))
       const matches = items.filter((item) => includesComposedSearchText(item.searchText, composed))
       return matches.length
         ? [{ key: 'results', title: t('artifacts.results', 'Search results'), data: matches }]
@@ -224,7 +225,7 @@ function ArtifactLibrary({
                 : unavailable === 'unconfigured'
                   ? t('artifacts.unconfigured', 'Artifacts aren’t configured on this computer.')
                   : unavailable === 'reconnect-required'
-                    ? t('artifacts.signInHint', 'Sign in to OrcaVIP on {{host}}, then try again.', {
+                    ? t('artifacts.signInHint', 'Sign in to Orca on {{host}}, then try again.', {
                         host: host.name
                       })
                     : undefined
@@ -249,8 +250,7 @@ function ArtifactLibrary({
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          onRefresh={refresh}
-          refreshing={query.isRefetching}
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} />}
           ListEmptyComponent={
             needle ? (
               <MobileStateView
@@ -267,7 +267,7 @@ function ArtifactLibrary({
                 title={t('artifacts.empty', 'No artifacts yet')}
                 message={t(
                   'artifacts.emptyHint',
-                  'HTML and Markdown files you publish from OrcaVIP will appear here.'
+                  'HTML and Markdown files you publish from Orca will appear here.'
                 )}
               />
             )

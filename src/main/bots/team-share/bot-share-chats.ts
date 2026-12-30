@@ -74,6 +74,26 @@ export function actingTeammateOf(
   return actingShareScopeOf(context.callerScope)
 }
 
+/** For a connector saved at the end of a long wait: its teammate may have lost the right meanwhile. */
+export function requireStillFullAccess(context: Pick<RpcContext, 'callerScope' | 'runtime'>): void {
+  const teammate = actingTeammateOf(context)
+  if (teammate && context.runtime.parts.bots.records.shareRoles.accessOf(teammate) !== 'full') {
+    throw new Error('denied')
+  }
+}
+
+/** `end` stops a sign-in this call started, once the teammate who called may no longer change the
+ *  agent; nothing for the owner's own. */
+export function endSignInWithAccess(
+  context: Pick<RpcContext, 'callerScope' | 'runtime'>,
+  end: () => unknown
+): void {
+  const teammate = actingTeammateOf(context)
+  if (teammate) {
+    context.runtime.parts.bots.records.shareRoles.endWithAccess(teammate, end)
+  }
+}
+
 /** Whom a teammate's new chat acts for: them, as their share row names them now, never the owner. */
 export function botShareAsker(
   bot: Pick<Bot, 'shares'>,
@@ -163,7 +183,7 @@ export function chatAuthorOf(scope: RpcCallerScope | undefined): ChatAuthor | un
 
 /** A worker chat's stamp, written as it is created (`stampHomeChatActsFor`), from its Run's starter
  *  (`starter_person`), never its tab: outside a Home a teammate's worker takes the host's one list
- *  and is still theirs. A starter OrcaVIP cannot name records nothing, so it never reads as the owner. */
+ *  and is still theirs. A starter Orca cannot name records nothing, so it never reads as the owner. */
 export function stampWorkerChatActsFor(
   runtime: {
     parts: {
@@ -196,7 +216,7 @@ export function stampWorkerChatActsFor(
   }
 }
 
-/** By chat id (its /clear root): the teammate's own when OrcaVIP's record says it acts for them alone.
+/** By chat id (its /clear root): the teammate's own when Orca's record says it acts for them alone.
  *  Whose, not access: it lists their own chats first, never hides another's. */
 export function botShareChatIsTheirs(
   sources: BotConversationActsForSources,
@@ -217,7 +237,7 @@ export function botShareReachesSession(
 }
 
 /** Whose empty chat New chat may open again: one that acts for its opener alone, since reopening
- *  it keeps acting for whom it was made. For the owner (and a view of his list), his own or one OrcaVIP
+ *  it keeps acting for whom it was made. For the owner (and a view of his list), his own or one Orca
  *  never recorded (chats from before records were kept); for a teammate, theirs alone. Never one
  *  started in someone else's list. */
 export function emptyChatReusableBy(

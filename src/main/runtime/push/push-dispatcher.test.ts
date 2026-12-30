@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotificationPushCoverageParams } from '#shared/rpc-contract/notifications/notifications-params'
 import type { MobilePushDeliveryMode } from './mobile-push-delivery-policy'
 import { PushDispatcher } from './push-dispatcher'
+import type { ExecutionHostPushCoverage, MirrorCoverage } from './push-burst-slots'
 import type { PushGatewayClient, PushSendNotification } from './push-gateway-client'
 
 describe('PushDispatcher', () => {
@@ -14,7 +15,7 @@ describe('PushDispatcher', () => {
     vi.useRealTimers()
   })
 
-  function start(deliveryMode: MobilePushDeliveryMode) {
+  function start(deliveryMode: MobilePushDeliveryMode, coverage?: ExecutionHostPushCoverage) {
     const sent: PushSendNotification[] = []
     const client: Pick<PushGatewayClient, 'send'> = {
       send: async ({ registrationIds, notification }) => {
@@ -39,7 +40,8 @@ describe('PushDispatcher', () => {
     const dispatcher = new PushDispatcher({
       client,
       registry: { listDevices: () => devices, setPushRegistration: () => true },
-      deliveryMode
+      deliveryMode,
+      coverage
     })
     dispatcher.start()
     return { dispatcher, sent }
@@ -72,6 +74,49 @@ describe('PushDispatcher', () => {
     })
   })
 
+  it('does not send a dismissed mirrored alert after coverage resolves', async () => {
+    let resolveCoverage: (covered: MirrorCoverage) => void = () => {}
+    const pending = new Promise<MirrorCoverage>((resolve) => {
+      resolveCoverage = resolve
+    })
+    const { dispatcher, sent } = start('full', { ask: () => pending })
+    const alert = {
+      type: 'notification',
+      source: 'agent-task-complete',
+      title: 'repo',
+      body: 'done',
+      worktreeId: 'repo',
+      paneKey: 'pane-1',
+      executionHost: 'runtime:env-1',
+      notificationId: 'agent:repo:pane-1:1000',
+      notificationEpoch: 'epoch-1',
+      agentState: 'done',
+      emittedAt: NOW,
+      desktopAway: true
+    } as const
+
+    dispatcher.enqueue({ ...alert, notificationSeq: 1 })
+    dispatcher.enqueue({ ...alert, notificationSeq: 3 })
+    dispatcher.enqueue({
+      type: 'dismiss',
+      notificationId: alert.notificationId,
+      notificationEpoch: 'epoch-1',
+      notificationSeq: 4,
+      dismissedDelivery: {
+        notificationId: alert.notificationId,
+        notificationEpoch: 'epoch-1',
+        notificationSeq: 1
+      }
+    })
+    resolveCoverage({ digests: new Set(), receipts: new Map() })
+    await new Promise(setImmediate)
+
+    expect(sent.map((n) => [n.kind ?? 'alert', n.notificationSeq])).toEqual([
+      ['dismiss', 1],
+      ['alert', 3]
+    ])
+  })
+
   it.each([
     ['redacted', 'agent:repo-1%3A%3A%2FUsers%2Falice%2Fsecret-repo:pane-1:1767225600000'],
     ['full', 'agent-attention:local%00%00new:retry:question:q1'],
@@ -99,8 +144,8 @@ describe('PushDispatcher', () => {
     }
     expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({
-      title: 'OrcaVIP',
-      body: 'An agent finished. Open OrcaVIP to view.'
+      title: 'Orca',
+      body: 'An agent finished. Open Orca to view.'
     })
     expect(sent[0]).not.toHaveProperty('worktreeId')
     expect(sent[0]).not.toHaveProperty('paneKey')

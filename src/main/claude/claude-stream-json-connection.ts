@@ -32,7 +32,7 @@ import { isRecord } from '#shared/validation/record'
 export const CLAUDE_READER_DRAIN_AFTER_EXIT_MS = 2_000
 
 export type ClaudeStreamJsonLaunch = {
-  /** OrcaVIP's resolved user CLI; the SDK falls back to a bundled binary that is not installed. */
+  /** Orca's resolved user CLI; the SDK falls back to a bundled binary that is not installed. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   options: ClaudeStructuredSdkOptions
@@ -44,6 +44,7 @@ export type ClaudeStreamJsonLaunch = {
   beforeSpawn?: (cwd: string, env: Record<string, string>) => Promise<void>
   /** The chat whose agent runs under the terminal daemon where it can, so it outlives a restart. */
   relayChatKey?: string
+  directChat?: true
 }
 
 export type ClaudeStreamJsonConnectionHandlers = {
@@ -271,7 +272,14 @@ export async function openClaudeStreamJsonConnection(
     closePromise ??= (async () => {
       closing = true
       resumeReading()
-      const refresh = child.waitForClaudeRefresh?.()
+      const refresh = child.waitForClaudeRefresh?.(
+        launch.directChat || launch.relayChatKey
+          ? () => {
+              void session.interrupt().catch(() => {})
+            }
+          : undefined,
+        'direct'
+      )
       if (refresh) {
         await refresh
       }

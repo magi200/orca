@@ -14,6 +14,7 @@ export {
   withTiming
 } from 'react-native-reanimated/lib/module/animation/index'
 export { ReduceMotion } from 'react-native-reanimated/lib/module/commonTypes'
+export { FadeIn } from 'react-native-reanimated/lib/module/layoutReanimation/defaultAnimations/Fade'
 export { cubicBezier } from 'react-native-reanimated/lib/module/css/easing/index'
 export { NativeEventsManager } from 'react-native-reanimated/lib/module/createAnimatedComponent/index'
 export { Easing } from 'react-native-reanimated/lib/module/Easing'
@@ -31,7 +32,6 @@ export {
 export { interpolateColor } from 'react-native-reanimated/lib/module/interpolateColor'
 export { interpolate } from 'react-native-reanimated/lib/module/interpolation'
 export { isSharedValue } from 'react-native-reanimated/lib/module/isSharedValue'
-export { FadeIn } from 'react-native-reanimated/lib/module/layoutReanimation/defaultAnimations/Fade'
 export {
   measure,
   scrollTo,

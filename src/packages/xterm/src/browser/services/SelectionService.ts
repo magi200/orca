@@ -139,7 +139,7 @@ export class SelectionService extends Disposable implements ISelectionService {
     this._mouseMoveListener = event => this._handleMouseMove(event as MouseEvent);
     this._mouseUpListener = event => this._handleMouseUp(event as MouseEvent);
     this._coreService.onUserInput(isMouseReport => {
-      // OrcaVIP: mouse reports keep a selection the user made, but not a word picked by right-click.
+      // Orca: mouse reports keep a selection the user made, but not a word picked by right-click.
       if (this.hasSelection && (!isMouseReport || this._model.isRightClickWord)) {
         this.clearSelection();
       }
@@ -180,8 +180,11 @@ export class SelectionService extends Disposable implements ISelectionService {
    * are enabled.
    */
   public disable(): void {
-    this.clearSelection();
-    this._enabled = false;
+    // Orca: a TUI can reassert mouse tracking during a modifier drag or before the user copies it.
+    if (this._enabled) {
+      this.clearSelection();
+      this._enabled = false;
+    }
   }
 
   /**
@@ -216,7 +219,7 @@ export class SelectionService extends Disposable implements ISelectionService {
       return '';
     }
 
-    // OrcaVIP: image cells copy as spaces, not as their coordinate characters.
+    // Orca: image cells copy as spaces, not as their coordinate characters.
     const buffer = withKittyCellsAsSpaces(this._bufferService.buffer);
     const result: string[] = [];
 

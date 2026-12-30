@@ -4,6 +4,7 @@ import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-r
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/store/workspaces/floating/floating-workspace-open-intent'
+import { isModalShownAboveDefaultLayer } from '@/lib/overlay-interaction/visible-overlay'
 import { isFloatingWorkspacePanelFocused } from '@/store/workspaces/floating/floating-workspace-terminal-actions'
 import { subscribeToUnpairedDeviceAuthNotification } from '@/components/mobile/pairing/unpaired-device-auth-notification'
 import { subscribeToDesktopPairingNotifications } from '@/components/mobile/pairing/desktop-pairing-notification-subscription'
@@ -52,6 +53,9 @@ export function toggleWorktreePaletteFromShortcut(options?: { openOnly?: boolean
     if (!options?.openOnly) {
       store.closeModal()
     }
+    return
+  }
+  if (isModalShownAboveDefaultLayer()) {
     return
   }
   store.openModal('worktree-palette', {
@@ -109,6 +113,9 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
 
   unsubs.push(
     window.api.ui.onOpenSetupGuide?.(() => {
+      if (isModalShownAboveDefaultLayer()) {
+        return
+      }
       useAppStore.getState().openModal('setup-guide', { telemetrySource: 'help_menu' })
     }) ?? (() => {})
   )
@@ -125,7 +132,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
           id: 'unpaired-device-auth-failure',
           description: translate(
             'auto.hooks.useIpcEvents.11992d0337',
-            'If this was your phone or another OrcaVIP client, re-pair it from Settings → Mobile.'
+            'If this was your phone or another Orca client, re-pair it from Settings → Mobile.'
           ),
           // Why: main emits this recovery path once per session, so it must remain visible until acted on or dismissed.
           duration: Infinity,
@@ -162,6 +169,9 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
 
   unsubs.push(
     window.api.ui.onOpenFeatureTour(() => {
+      if (isModalShownAboveDefaultLayer()) {
+        return
+      }
       useAppStore.getState().openModal('feature-wall', { source: 'help_menu' })
     })
   )

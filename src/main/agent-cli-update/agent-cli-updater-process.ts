@@ -1,6 +1,7 @@
 // Runs an agent CLI's own updater, stopping one that can never finish without cutting off one that is slow.
 
 import { runProcess, spawnProcess } from '@orca/process-host'
+import { createUpdaterLineOrder } from './agent-cli-updater-line-order'
 
 // Going quiet is how a download looks, so only this limit stops an updater; it leaves a slow link room.
 const UPDATER_MAX_MS = 30 * 60_000
@@ -13,7 +14,9 @@ const UNANSWERABLE_PROMPT = /Install anyways\?/
 const PROMPT_CARRY_CHARS = 32
 
 export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
-  /** Why OrcaVIP stopped it, in the words the failure dialog shows; null when it ended on its own. */
+  /** The kept stdout and stderr lines in the order they arrived. */
+  output: string
+  /** Why Orca stopped it, in the words the failure dialog shows; null when it ended on its own. */
   stoppedBecause: string | null
 }
 
@@ -33,14 +36,16 @@ export async function runAgentCliUpdater(spec: {
     stoppedBecause ??= reason
     stop.abort()
   }
-  const stopAtPrompt = (): ((chunk: Buffer | string) => void) => {
+  const lineOrder = createUpdaterLineOrder(OUTPUT_BYTES)
+  const watchOutput = (stream: 'stdout' | 'stderr'): ((chunk: Buffer | string) => void) => {
     let tail = ''
     return (chunk) => {
+      lineOrder.note(stream, chunk)
       const text = tail + chunk.toString()
       tail = text.slice(-PROMPT_CARRY_CHARS)
       if (UNANSWERABLE_PROMPT.test(text)) {
         stopFor(
-          "Stopped because the updater asked a question OrcaVIP can't answer. Update it the way you installed it, or run the command in a terminal."
+          "Stopped because the updater asked a question Orca can't answer. Update it the way you installed it, or run the command in a terminal."
         )
       }
     }
@@ -63,8 +68,8 @@ export async function runAgentCliUpdater(spec: {
           if (child.pid !== undefined && child.pid > 0) {
             onStart()
           }
-          child.stdout?.on('data', stopAtPrompt())
-          child.stderr?.on('data', stopAtPrompt())
+          child.stdout?.on('data', watchOutput('stdout'))
+          child.stderr?.on('data', watchOutput('stderr'))
           child.once('exit', () => {
             afterExit = setTimeout(
               () => stopFor('The updater exited but left a process holding its output.'),
@@ -78,6 +83,7 @@ export async function runAgentCliUpdater(spec: {
     )
     return {
       ...result,
+      output: lineOrder.merge(result.stdout, result.stderr),
       stoppedBecause: result.timedOut
         ? `Stopped after ${UPDATER_MAX_MS / 60_000} minutes without finishing.`
         : stoppedBecause

@@ -18,7 +18,7 @@ const IN_FLIGHT = new Set<WslMoveOrchestratorState['kind']>([
 /**
  * Any end or choice settles the ask (a later move is the orchestrator's own) and the re-take's
  * wait: its automations are no longer held for a move that is not on the way. A park the ask
- * reached stays the user's: marked told, no later step tells of it as OrcaVIP's own.
+ * reached stays the user's: marked told, no later step tells of it as Orca's own.
  */
 export function withUserAskSettled(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRecord {
   if (isWslMoveInFlight(record)) {
@@ -61,6 +61,7 @@ export function sameWslMoveOrchestratorRecord(
     JSON.stringify(a.newDistroProjects) === JSON.stringify(b.newDistroProjects) &&
     JSON.stringify(a.retakeAutomations) === JSON.stringify(b.retakeAutomations) &&
     JSON.stringify(a.notice) === JSON.stringify(b.notice) &&
+    JSON.stringify(a.unlistedWorkspaces) === JSON.stringify(b.unlistedWorkspaces) &&
     a.toldOf === b.toldOf &&
     JSON.stringify(a.toldSkipped) === JSON.stringify(b.toldSkipped) &&
     // A Retry that only clears the answer is a change: the answer gates automatic moves.
@@ -84,6 +85,7 @@ export function wslMoveStepRecordChanged(
   const {
     newDistroProjects: _current,
     notice: _currentNotice,
+    unlistedWorkspaces: _currentUnlisted,
     toldOf: _currentTold,
     toldSkipped: _currentSkipped,
     ...stepCurrent
@@ -91,6 +93,7 @@ export function wslMoveStepRecordChanged(
   const {
     newDistroProjects: _seen,
     notice: _seenNotice,
+    unlistedWorkspaces: _seenUnlisted,
     toldOf: _seenTold,
     toldSkipped: _seenSkipped,
     ...stepSeen

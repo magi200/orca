@@ -1,6 +1,6 @@
 // A Linear or GitHub connect run on this host for whichever client asks: the client opens the page
 // (for a server, in that server's own browser session, whose loopback is the server's), and the host
-// waits for the return and redeems it as its own OrcaVIP account.
+// waits for the return and redeems it as its own Orca account.
 import { randomUUID } from 'node:crypto'
 import { BOT_SLACK_DESKTOP_ERRORS, type BotSlackResult } from '#shared/connector-bot-slack-contract'
 import type { ConnectorConnectSource } from '#shared/connectors/connector-cloud-contract'
@@ -93,6 +93,10 @@ export async function startConnectorTrip(
   trips.delete(tripId)
   return first.result.ok ? { ok: false, error: BOT_SLACK_DESKTOP_ERRORS.failed } : first.result
 }
+
+/** Whether no newer trip of its source took its place. */
+export const isNewestConnectorTrip = (source: ConnectorConnectSource, tripId: string): boolean =>
+  trips.get(tripId)?.source === source
 
 /** Waits a slice for the trip to end; a replaced or unknown one, or somebody else's, has expired. */
 export async function waitConnectorTrip(

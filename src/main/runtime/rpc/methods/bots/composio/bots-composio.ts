@@ -1,6 +1,6 @@
 import { botShareScopedView } from '../../../../../bots/team-share/bot-share-scoped-view'
-// `bots.composio.*`: a bot's Composio apps. OrcaVIP reads the app list and the bot's sign-ins with the
-// owner's key on the bot's host; the key itself is set only from a person's OrcaVIP (the owner's or a
+// `bots.composio.*`: a bot's Composio apps. Orca reads the app list and the bot's sign-ins with the
+// owner's key on the bot's host; the key itself is set only from a person's Orca (the owner's or a
 // teammate's on a shared bot), never by a bot.
 import { randomUUID } from 'node:crypto'
 import { composioSetupCardBody } from '../../../../../../shared/composio/composio-setup-card'
@@ -43,8 +43,11 @@ import {
   sharedByBot,
   type RpcContext
 } from '../../../core'
+import { botById } from '../access/caller-bot'
 import { ownerOnly } from '../access/caller-gates'
 import { botToolsHome } from '../tools/bots-tools'
+import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
+import { endSignInWithAccess } from '../../../../../bots/team-share/bot-share-chats'
 
 const instances = new WeakMap<
   OrcaRuntimeService,
@@ -57,7 +60,7 @@ export function instanceOf(runtime: OrcaRuntimeService) {
   if (!instance) {
     const bots: ComposioBots = new ComposioBots({
       keys: { read: readComposioKey, save: saveComposioKey, clear: clearComposioKey },
-      cliOf: async (botId) => botToolsHome(runtime, botOf(runtime, botId)),
+      cliOf: async (botId) => botToolsHome(runtime, botById({ runtime }, botId)),
       botIds: () => runtime.parts.bots.records.list().map((bot) => bot.id),
       botExists: (botId) => runtime.parts.bots.records.list().some((bot) => bot.id === botId),
       nameOf: (botId) =>
@@ -74,7 +77,7 @@ export function instanceOf(runtime: OrcaRuntimeService) {
       }
     })
     const setup = new ComposioSetup(bots, {
-      botName: (botId) => botOf(runtime, botId).name,
+      botName: (botId) => botById({ runtime }, botId).name,
       ...composioSetupChatDeps(runtime),
       write: (sessionId, item) =>
         typeof item === 'string'
@@ -94,10 +97,10 @@ export function instanceOf(runtime: OrcaRuntimeService) {
           secret
         })
       },
-      createIngress: (botId) => createComposioIngress(runtime, botOf(runtime, botId)),
+      createIngress: (botId) => createComposioIngress(runtime, botById({ runtime }, botId)),
       automations: () => webhooksOf(runtime).automations(),
       deleteAutomation: async (id) => {
-        await runtime.deleteAutomation(id)
+        await runtime.parts.commands.automations.delete(id)
       }
     })
     instance = { bots, setup, events }
@@ -113,18 +116,10 @@ export function composioBotsOf(runtime: OrcaRuntimeService): ComposioBots {
   return instanceOf(runtime).bots
 }
 
-function botOf(runtime: OrcaRuntimeService, botId: string) {
-  const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
-  if (!bot) {
-    throw new InvalidArgumentError('bot_not_found')
-  }
-  return bot
-}
-
 export function composio(context: RpcContext, botId?: string): ComposioBots {
   context.runtime.parts.bots.records.assertEnabled()
   if (botId) {
-    botOf(context.runtime, botId)
+    botById(context, botId)
   }
   return composioBotsOf(context.runtime)
 }
@@ -146,14 +141,14 @@ export function setupBot(
   if (!params.botId) {
     throw new InvalidArgumentError("Run this from a bot's chat, or name the bot.")
   }
-  return botOf(runtime, params.botId)
+  return botById({ runtime }, params.botId)
 }
 
 export const BOT_COMPOSIO_METHODS = [
   defineMethod({
     name: 'bots.composio.status',
     ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: ComposioBot,
     handler: async ({ botId }, context) => {
       const status = await composio(context, botId).status(botId)
@@ -167,7 +162,7 @@ export const BOT_COMPOSIO_METHODS = [
     params: ComposioSetKey,
     handler: async ({ key, botId, app }, context) => {
       // The key goes from the owner's dialog to this host; a bot never handles it.
-      ownerOnly(context, 'Your owner adds the Composio key in OrcaVIP.')
+      ownerOnly(context, 'Your owner adds the Composio key in Orca.')
       const bots = composio(context, botId)
       const home = botId ? await composioPresserHome(context, botId) : null
       // In the events lane, so no events setup or upkeep is part way through on the old key.
@@ -194,7 +189,7 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: 'accountWide' },
     params: ComposioRemoveKey,
     handler: async (params, context) => {
-      ownerOnly(context, 'Your owner removes the Composio key in OrcaVIP.')
+      ownerOnly(context, 'Your owner removes the Composio key in Orca.')
       const bots = composio(context)
       const { events } = instanceOf(context.runtime)
       await events.exclusive(async () => {
@@ -235,7 +230,7 @@ export const BOT_COMPOSIO_METHODS = [
   defineMethod({
     name: 'bots.composio.connections',
     ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: ComposioBot,
     handler: async ({ botId }, context) => {
       const connections = await composio(context, botId).connections(botId)
@@ -254,7 +249,9 @@ export const BOT_COMPOSIO_METHODS = [
       if (card) {
         instanceOf(context.runtime).setup.in(by).forgetCard(botId, app)
       }
-      return bots.connect(botId, app, by, card)
+      const connect = await bots.connect(botId, app, by, card)
+      endSignInWithAccess(context, () => bots.cancelConnect(botId, app, by))
+      return connect
     }
   }),
   defineMethod({
@@ -303,7 +300,7 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioStartSetup,
     handler: async ({ botId, from, app }, context) => {
-      ownerOnly(context, 'Your owner starts Composio setup from OrcaVIP.')
+      ownerOnly(context, 'Your owner starts Composio setup from Orca.')
       composio(context, botId)
       await startComposioSetupHome(context, botId)
       await instanceOf(context.runtime).setup.start(botId, from, app)
@@ -332,7 +329,7 @@ export const BOT_COMPOSIO_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioKeyDeclined,
     handler: async ({ botId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       await instanceOf(context.runtime).setup.in(home).keyDeclined(botId)

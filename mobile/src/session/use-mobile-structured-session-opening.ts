@@ -44,7 +44,7 @@ export function useMobileStructuredSessionOpening(
 ) {
   const executionHost = useWorkspaceExecutionHost()
   const router = useWorkspaceRouteHandoff()
-  // A chat only a newer OrcaVIP on this computer reopens says so as the shared update line.
+  // A chat only a newer Orca on this computer reopens says so as the shared update line.
   const hostUpdate = useHostUpdateToast()
   const { hostId, worktreeId } = scope.route
   const { client, connState } = scope.connection
@@ -161,7 +161,7 @@ export function useMobileStructuredSessionOpening(
         // The workspace router adds this route's server, so the room opens on the same computer.
         router.push(botGroupRouteHref(hostId, result.groupId, undefined, result.threadId))
       } else if (result.kind === 'failed' && result.failure.reason === 'workspace-missing') {
-        router.replace(hostRouteWithNotice(hostId, 'worktree-missing'))
+        router.dismissTo(hostRouteWithNotice(hostId, 'worktree-missing'))
       } else if (result.kind === 'failed') {
         showToast(
           {

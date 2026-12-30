@@ -4,6 +4,7 @@ import type { AgentSessionCapabilities } from '../../../../shared/agent-session/
 import type { AgentSessionStoredAgent } from '../../../../shared/agent-session/lifecycle/records/agent-session-stored-agent'
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 
 export type StructuredAgentListedSelection = (
   saved: Readonly<Record<string, string>>,
@@ -22,14 +23,24 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
   capabilities: AgentSessionCapabilities
   /** Starts queue-only until the running agent confirms mid-turn steering support. */
   liveSteering?: true
+  /** Display name for custom/dynamic agents not in the built-in catalog. */
+  displayName?: string
+  /** Optional HTTPS URL or compact SVG data URL advertised for dynamic/custom agents. */
+  iconUrl?: string
+  /** True when `iconUrl` is a monochrome mark that should invert in dark mode. */
+  iconMonochrome?: true
+  /** Permission modes offered by dynamic/custom agents. */
+  permissionModes?: readonly AgentChatPermissionMode[]
+  /** True for user- or plugin-defined custom ACP connectors. */
+  custom?: true
   /** Every start gives the agent its session's current standing instructions, a reopened
    *  conversation included; otherwise a reopened one keeps those it began with. */
   instructionsEachStart: boolean
-  /** Whether the agent starts its own turn on background exit: `guaranteed` skips OrcaVIP wakes;
-   *  `fallback` lets the agent wake itself first and wakes via OrcaVIP only if no turn starts;
+  /** Whether the agent starts its own turn on background exit: `guaranteed` skips Orca wakes;
+   *  `fallback` lets the agent wake itself first and wakes via Orca only if no turn starts;
    *  `none` never starts one by default. Absent means unproven. */
   wakesOnBackgroundExit?: 'guaranteed' | 'fallback' | 'none'
-  /** Absent means OrcaVIP never supplies this agent’s managed runtime. */
+  /** Absent means Orca never supplies this agent’s managed runtime. */
   managedRuntime?: () => boolean
   /** Whether a chat pinned to `home` runs a program the host has rather than the managed runtime. */
   runsHostProgram?: (home: AgentSessionAccountHome) => boolean

@@ -32,6 +32,7 @@ import { createBotTurnContext } from '../turns/bot-turn-context'
 import type { TurnEndedVerdict } from '../../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import type { BotChatJournal } from '../turns/bot-turn-rows'
 import { createBotOwnSkillsTurnSync } from '../skills/bot-own-skills-turn-sync'
+import type { BotWriterLines } from '../turns/bot-writer-line'
 import type { BotTurnNotes } from '../turns/bot-turn-notes'
 import { botFirstRun } from '../turns/bot-first-run'
 import { botOwnSkillFolders } from '../skills/bot-own-skills'
@@ -95,17 +96,18 @@ export function botStructuredSessionWiring(
     recentChats?: BotTurnNotes['recentChats']
     /** The every-fifth-turn note on questions an owner chat left unanswered; null on other turns. */
     unansweredQuestionNote?: BotTurnNoteRead
+    writerLines?: BotWriterLines
     /** A bot's chats on this host, each with whether it takes mail, as `sessionId` asks. */
     botChats?: (bot: Bot, sessionId: string) => Promise<readonly BotChatRow[]>
     /** The bots on these paired servers as last read, without waiting on the network. */
     pairedBotRosters?: (servers: ReadonlySet<string>) => Promise<readonly KnownPairedBotRoster[]>
     /** A paired computer's name while it is connected; null otherwise. */
     clientName?: (installationId: string) => string | null
-    /** Moves saved values an older OrcaVIP left behind out of reach; a launch waits for it. */
+    /** Moves saved values an older Orca left behind out of reach; a launch waits for it. */
     scrubToolSecrets?: (bot: Bot, agent?: BotAgent) => Promise<void>
     /** Connected iMessage bot id on this host, if paired. */
     imessageBotId?: () => string | null
-    /** Whether OrcaVIP Cloud lists Teams for this host's account. */
+    /** Whether Orca Cloud lists Teams for this host's account. */
     cloudHasTeams?: () => boolean
     /** The orchestration database, once one exists: it names the workers started in a bot's home. */
     orchestrationDb?: () => SessionPartyReader | null
@@ -261,6 +263,7 @@ export function botStructuredSessionWiring(
   const sessionInstructions = createBotSessionInstructionsResolver(turnContext, deps)
   return {
     resolveSessionInstructions: (record, ...launch) => {
+      deps.writerLines?.forget(record.sessionId)
       const bot = ownSkills.noteSession(record)
       return sessionInstructions(bot ? withChoices(bot) : null, record, ...launch)
     },
@@ -361,6 +364,15 @@ export function botStructuredSessionWiring(
           turnContext.launchUpdate?.(sessionId, ...turn) ?? Promise.resolve(null)
         ),
       mentions,
+      writerLine: deps.writerLines?.line,
+      compacted: (sessionId, held) => {
+        deps.writerLines?.forget(sessionId)
+        turnContext.compacted?.(sessionId, held)
+      },
+      unrun: (sessionId, id) => {
+        deps.writerLines?.forget(sessionId)
+        return turnContext.unrun?.(sessionId, id)
+      },
       handedOver: (sessionId, message) => {
         deps.work.handedOver(sessionId, message)
         turnContext.handedOver?.(sessionId, message)

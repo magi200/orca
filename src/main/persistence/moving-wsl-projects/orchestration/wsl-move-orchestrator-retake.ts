@@ -55,7 +55,7 @@ export function withWslMoveUserAskDropped(
   return withWslMoveOrchestratorState(dropped, state, now, answer ? { answer } : {})
 }
 
-/** A wait only OrcaVIP's own moves would end, dropped while they are off: the prompt asks instead. */
+/** A wait only Orca's own moves would end, dropped while they are off: the prompt asks instead. */
 export function withWslMoveOwnWaitDropped(
   ports: Pick<WslMoveOrchestratorPorts, 'autoMovesBridgeProjects' | 'unsettledMove' | 'now'>,
   record: WslMoveOrchestratorRecord
@@ -84,7 +84,8 @@ export function droppedWslMoveRetakeAutomations(
 
 /**
  * A step's record with the user's Remove and Add on host marks it read before them kept, and a
- * notice the user dismissed since the step read `seen` left dismissed.
+ * notice the user dismissed since the step read `seen` left dismissed. No step writes the unlisted
+ * workspaces, so the stored ones stay.
  */
 export function withWslMoveUserListEdits(
   current: WslMoveOrchestratorRecord | undefined,
@@ -96,7 +97,9 @@ export function withWslMoveUserListEdits(
     current !== undefined &&
     !current.notice &&
     JSON.stringify(seen?.notice) === JSON.stringify(next.notice)
-  const kept = dismissed ? withoutNotice(next) : next
+  const { unlistedWorkspaces: _older, ...own } = dismissed ? withoutNotice(next) : next
+  const unlisted = (current ?? next).unlistedWorkspaces
+  const kept = { ...own, ...(unlisted ? { unlistedWorkspaces: unlisted } : {}) }
   if (!current?.newDistroProjects) {
     return kept
   }
@@ -109,7 +112,7 @@ function withoutNotice(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRe
   return rest
 }
 
-/** A pending notice of OrcaVIP's own move is shown once its journal shows the move committed. */
+/** A pending notice of Orca's own move is shown once its journal shows the move committed. */
 export function withWslMoveAutoMoveNoticeConfirmed(
   record: WslMoveOrchestratorRecord,
   finishedMigrationId: string | undefined

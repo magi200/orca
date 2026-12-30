@@ -12,7 +12,7 @@ import type { AgentSessionCapabilities } from '../../capabilities/agent-session-
 
 export type AgentSessionAcceptedInputSources = Partial<
   Record<
-    'model' | 'effort' | 'fastMode' | 'serviceTier' | 'interactionMode',
+    'model' | 'effort' | 'ultracode' | 'fastMode' | 'serviceTier' | 'interactionMode',
     'saved' | 'seeded' | 'policy'
   >
 >
@@ -64,9 +64,13 @@ export type AgentSessionOptionsResult = {
     reportedModel?: string
     /** The current child runs this provider fallback in place of `model`; display only, never sent. */
     fallbackModel?: string
+    /** A model observed alongside the selection. Older clients treat fallbackModel as a picker value. */
+    answeringModel?: string
     effort?: string
     /** Child-scoped actual for display only; effort remains accepted raw input. */
     reportedEffort?: string
+    /** Claude's Ultracode, beside the level; a legacy `ultracode` effort means Extra high with it on. */
+    ultracode?: boolean
     /** Canonical preference for the next turn. Explicit false is meaningful. */
     fastMode?: boolean
     /** Next-turn service tier id where the model lists `serviceTiers`; `default` is standard. */
@@ -75,7 +79,7 @@ export type AgentSessionOptionsResult = {
     interactionMode?: 'default' | 'plan'
     /** The permission mode a start runs now; absent from a host or agent with no picker. */
     permissionMode?: string
-    /** Current startup report or accepted fresh-turn policy: null means reported but not a named OrcaVIP mode. */
+    /** Current startup report or accepted fresh-turn policy: null means reported but not a named Orca mode. */
     reportedPermissionMode?: string | null
     /** Provider-reported effective routing, distinct from the next-turn preference. */
     fastModeState?: AgentSessionFastModeState

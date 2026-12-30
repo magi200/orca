@@ -144,7 +144,7 @@ export function MobileStateButton({
   )
 }
 
-function MobileStateDetails({ details }: { details: string }) {
+export function MobileStateDetails({ details }: { details: string }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const [open, setOpen] = useState(false)
@@ -227,7 +227,7 @@ export function MobileOfflineState({
           : t('common.offline.waiting', 'Waiting for host')
       }
       message={
-        message ?? t('common.offline.message', 'Check that the host is awake and OrcaVIP is running.')
+        message ?? t('common.offline.message', 'Check that the host is awake and Orca is running.')
       }
       action={
         onReconnect

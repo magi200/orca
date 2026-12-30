@@ -1,7 +1,7 @@
 // Full offline fake-server E2E suite for the Telegram connector (zero real Telegram calls).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as z from 'zod'
 import { BotSchema, type Bot } from '../../shared/bot-types'
@@ -384,7 +384,7 @@ describe('Telegram connector offline E2E', () => {
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
       description: 'Ask Maya’s Scout.',
-      short_description: 'An OrcaVIP bot'
+      short_description: 'An Orca bot'
     })
 
     // The same Telegram bot again: its owner may have cleared the text on purpose.
@@ -402,7 +402,7 @@ describe('Telegram connector offline E2E', () => {
     await pair({ short_description: 'Maya’s helper' })
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
-      description: 'An OrcaVIP bot. It works on its owner’s computer and answers here.',
+      description: 'An Orca bot. It works on its owner’s computer and answers here.',
       short_description: 'Maya’s helper'
     })
   })
@@ -606,6 +606,47 @@ describe('Telegram connector offline E2E', () => {
       ['deleteMessage', undefined, undefined],
       ['sendMessage', 'The build is green.', undefined]
     ])
+  })
+
+  it('lets a group ask under its new id, and only while its entry and its move are known', async () => {
+    const at = { source: 'telegram', kind: 'group', workspaceId: '800101' } as const
+    const grant = { id: '-4100', name: 'Launch', ...at }
+    const scout = (bots[0] = makeBot('bot-scout', 'Scout', [grant]))
+    await attachScoutAndPip()
+    const cred = host.getCredential('800101')!
+    let id = 900
+    const say = (chatId: number, more: object = {}, { router } = host) => {
+      id += 1
+      const chat = { id: chatId, type: 'supergroup' as const, title: 'Launch' }
+      const from = { id: 6001, is_bot: false, first_name: 'Daniel' }
+      const asks = {
+        text: '@scout_a8f29c10fe_bot?',
+        entities: [{ type: 'mention', offset: 0, length: 21 }]
+      }
+      const message = { message_id: id, date: FIXED_NOW_SEC, chat, from, ...asks, ...more }
+      return router.routeUpdate(cred, { update_id: id, message })
+    }
+    await say(-2, { migrate_from_chat_id: -4100 })
+    await say(-3, { migrate_from_chat_id: -2 })
+    // Told again too late: it must not go back.
+    await say(-2, { migrate_from_chat_id: -4100 })
+    expect(await say(-3)).toMatchObject({ kind: 'message', role: 'member' })
+    expect(await say(-4)).toMatchObject({ kind: 'notice' })
+    expect(scout.members).toEqual([grant])
+
+    await host.stateStore.flush()
+    const restart = async (path: string) => {
+      const stateStore = new TelegramStateStore(resolve(dir, path))
+      await stateStore.load()
+      const deps = { userDataPath: dir, getBots: () => bots, seam: () => null, host: () => ({}) }
+      return new TelegramHostService({ ...deps, stateStore, now: () => FIXED_NOW_MS })
+    }
+    const restarted = await restart(host.stateStore.path)
+    expect(await say(-3, {}, restarted)).toMatchObject({ kind: 'message' })
+    expect(await say(-3, {}, await restart('lost.json'))).toMatchObject({ kind: 'notice' })
+    // The owner takes it off the list, where it has its first id.
+    scout.members = scout.members.filter((member) => member.id !== grant.id)
+    expect(await say(-3, {}, restarted)).toMatchObject({ kind: 'notice' })
   })
 
   describe('Reconnect', () => {

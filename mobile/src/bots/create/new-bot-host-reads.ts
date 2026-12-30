@@ -1,4 +1,4 @@
-// What New bot asks the chosen computer: its agent choices, and its OrcaVIP account.
+// What New bot asks the chosen computer: its agent choices, and its Orca account.
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
@@ -47,12 +47,16 @@ const botAgentChoicesRead = bindDeferredRpcOperation(
           if (!agents) {
             return { agents: [...BOT_AGENTS], failed: true, ...newChat }
           }
-          // A newer host's agent this build can't name or draw is left out.
-          const known = BOT_AGENTS.filter((agent) => agents.includes(agent))
+          const knownBuiltIn: BotAgent[] = BOT_AGENTS.filter((agent) => agents.includes(agent))
+          const customAgents = agents.filter(
+            (agent): agent is BotAgent => !knownBuiltIn.includes(agent) && isBotAgent(agent)
+          )
+          const known = [...knownBuiltIn, ...customAgents]
           // An older host sends no default: pick as the host's New bot does, not by display order.
           const picked =
             known.find((agent) => agent === defaultAgent) ??
-            BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent))
+            BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent)) ??
+            known[0]
           return {
             agents: known,
             defaultAgent: picked,
@@ -157,7 +161,7 @@ const orcaAccountStatusRead = bindDeferredRpcOperation(
   })
 )
 
-/** The host's OrcaVIP sign-in, as its status says it; null when it can't say (an older host, a failed read). */
+/** The host's Orca sign-in, as its status says it; null when it can't say (an older host, a failed read). */
 export async function readOrcaAccount(
   client: RpcClient
 ): Promise<{ state: string; email?: string } | null> {

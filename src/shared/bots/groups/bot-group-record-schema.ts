@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { BOT_AGENTS, BotNameSchema } from '../../bot-types'
+import { BotAgentSchema, BotNameSchema } from '../../bot-types'
 import { BotAvatarColorSchema } from '../avatars/bot-avatar-color'
 import { BotStoredOutfitSchema } from '../avatars/bot-avatar-outfit'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -50,7 +50,7 @@ export const BotGroupRemoteMemberSchema = lazyZodSchema(() =>
     avatar: z.string().nullable(),
     avatarColor: BotAvatarColorSchema.nullable().optional().catch(undefined),
     avatarOutfit: BotStoredOutfitSchema.nullable().optional().catch(undefined),
-    agent: z.enum(BOT_AGENTS)
+    agent: BotAgentSchema
   })
 )
 
@@ -111,7 +111,7 @@ export const BotGroupSchema = lazyZodSchema(() =>
     name: BotNameSchema,
     hostId: z.literal('local'),
     revision: z.number().int().positive(),
-    /** Its hidden home, `~/.orcavip/bots/<folder>`, which holds the room tab as a bot's home holds its chat. */
+    /** Its hidden home, `~/.orca/bots/<folder>`, which holds the room tab as a bot's home holds its chat. */
     folder: z.string().min(1),
     folderWorkspaceId: z.string().min(1),
     createdAt: z.number(),

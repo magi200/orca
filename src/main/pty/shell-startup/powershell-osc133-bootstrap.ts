@@ -4,7 +4,7 @@ import { getPowerShellAgentWrappers } from '../../../shared/shell/launch/agents/
 
 // Inline scripts work under Restricted/AllSigned policies that block dot-sourced files.
 // EncodedCommand preserves quoting for appended cwd/startup commands; AMSI and script logging still decode it.
-const POWERSHELL_OSC133_BOOTSTRAP = `# OrcaVIP OSC 133 shell integration for PowerShell.
+const POWERSHELL_OSC133_BOOTSTRAP = `# Orca OSC 133 shell integration for PowerShell.
 # Profiles have already loaded normally by the time -EncodedCommand runs.
 # Restore managed ownership before the shell-integration compatibility guard.
 if ($env:ORCA_OPENCODE_CONFIG_DIR) { $env:OPENCODE_CONFIG_DIR = $env:ORCA_OPENCODE_CONFIG_DIR }
@@ -42,6 +42,9 @@ ${getPowerShellAgentWrappers()}
         # Capture FIRST; any other expression can clobber PowerShell's success bit.
         $__oe = [int](!$global:?)
         Set-StrictMode -Off
+        # Windows wrappers end in a successful assignment even when the agent crashed.
+        $__od = if ($Global:__ox -and $env:OS -eq 'Windows_NT') { $__ox } else { $__oe }
+        $Global:__ox = 0
         $__oo = $Global:__OrcaOsc133State
         $__or = ""
 
@@ -59,7 +62,7 @@ ${getPowerShellAgentWrappers()}
         # Emit D from prompt, not readline state. Some profile setups bypass
         # PSConsoleHostReadLine; the consumer only needs completion.
         if ($__oo.HasSeenPrompt) {
-            $__or += "$($__oo.Esc)]133;D;$__oe$($__oo.Bel)"
+            $__or += "$($__oo.Esc)]133;D;$__od$($__oo.Bel)"
         }
         $__oo.HasSeenPrompt = $true
 
@@ -101,6 +104,7 @@ const POWERSHELL_OSC133_BOOTSTRAP_PAYLOAD = POWERSHELL_OSC133_BOOTSTRAP.replace(
   ''
 )
   .replace(/^[ \t]+/gm, '')
+  .replace(/^(\$[\w:]+) = /gm, '$1=')
   .replace(/(?<=\{)\n|\n(?=\})/g, '')
 
 export function getPowerShellOsc133Bootstrap(): string {

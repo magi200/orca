@@ -49,7 +49,7 @@ export function createSetupAgentSequenceNonce(): string {
 export function createSequencedSetupAgentCommands(args: {
   runnerScriptPath: string
   startupCommand: string
-  /** Set when OrcaVIP built `startupCommand` to launch this agent. */
+  /** Set when Orca built `startupCommand` to launch this agent. */
   launchAgent?: TuiAgent
   platform: SetupRunnerCommandPlatform
   shell?: SetupRunnerShell
@@ -168,7 +168,7 @@ function buildPosixStartupScript(
     `if [ "$seen" = ${nonceValue} ]; then`,
     `rm -f ${marker} ${tmp} 2>/dev/null;`,
     // Announce success so “Waiting for setup...” does not linger. Install launch functions only after setup
-    // may have supplied codex; a fresh bash does not read OrcaVIP’s wrapper.
+    // may have supplied codex; a fresh bash does not read Orca’s wrapper.
     `if [ "$status" = "0" ]; then echo ${quotePosixShellUnlessPlainNoAt(SETUP_COMPLETE_MESSAGE)} >&2;\n${getPosixCodexShellLaunchPreflight() + getPosixClaudeShellFunction()}if [ -n "\${${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}:-}" ]; then eval "\$${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}"; exit "$?"; else ${startupSuccessCommand}; fi; fi;`,
     `echo "${SETUP_FAILED_MESSAGE_PREFIX}\${status:-1}); skipping agent startup. See the Setup terminal for details." >&2;`,
     'exit "${status:-1}";',
@@ -199,33 +199,35 @@ function hasLeadingPosixEnvAssignment(command: string): boolean {
   return /^[A-Za-z_][A-Za-z0-9_]*=/.test(command.trimStart())
 }
 
-function hasUnquotedPosixCommandSeparator(command: string): boolean {
+const hasUnquotedPosixCommandSeparator = (command: string): boolean =>
+  posixCommandSteps(command).length > 1
+
+/** What a shell runs one after the other, side by side or in a pipe: `a; b && c` is three steps. */
+export function posixCommandSteps(command: string): string[] {
+  const steps: string[] = []
   let quote: "'" | '"' | null = null
-  let escaped = false
-  for (const char of command) {
-    if (escaped) {
-      escaped = false
+  let isAnsi = false
+  let step = ''
+  for (let index = 0; index < command.length; index += 1) {
+    const char = command[index]
+    if (char === '\\' && (quote !== "'" || isAnsi)) {
+      step += command.slice(index, index + 2)
+      index += 1
       continue
     }
-    if (char === '\\') {
-      escaped = true
+    if (quote ? char === quote : char === "'" || char === '"') {
+      quote = quote ? null : char === "'" ? "'" : '"'
+      // In $'it\'s' a backslash escapes, unlike in other single quotes.
+      isAnsi = quote === "'" && command[index - 1] === '$'
+    } else if (!quote && /[;&|\n\r]/.test(char)) {
+      steps.push(step)
+      step = ''
       continue
     }
-    if (quote) {
-      if (char === quote) {
-        quote = null
-      }
-      continue
-    }
-    if (char === "'" || char === '"') {
-      quote = char
-      continue
-    }
-    if (char === ';' || char === '&' || char === '|' || char === '\n' || char === '\r') {
-      return true
-    }
+    step += char
   }
-  return false
+  steps.push(step)
+  return steps
 }
 
 function buildWindowsSetupCommand(
@@ -277,7 +279,7 @@ function buildWindowsStartupCommand(
     // to a reporting catch; never rethrow and abort startup over a broken security module.
     "$orcaProgress = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'",
     'try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } ' +
-      'catch { [Console]::Error.WriteLine("OrcaVIP: could not relax the execution policy for this " + ' +
+      'catch { [Console]::Error.WriteLine("Orca: could not relax the execution policy for this " + ' +
       '"session (" + $_.FullyQualifiedErrorId + "). A startup command that runs a .ps1 " + ' +
       '"may be blocked.") }',
     '$ProgressPreference = $orcaProgress',

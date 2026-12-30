@@ -7,6 +7,7 @@ import {
 } from '../external-conversations/external-conversation-link-writes'
 import type { ExternalConversationLinkStore } from '../external-conversations/external-conversation-links'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
+import type { LocalGroupChatSource } from '#shared/connectors/external-conversation-link'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { profileStateWriterFailureOutcome } from '../persistence/profile-state/writer/profile-state-writer-errors'
 
@@ -52,7 +53,7 @@ export function reserveThreadMuteSave(key: ConversationKey): () => void {
 }
 
 /** The mute's write: settles once on disk, and rejects with the previous value kept when not.
- *  `leaveLine`: a leave's turn, whose confirmation OrcaVIP then owes; an unmute drops any owed. */
+ *  `leaveLine`: a leave's turn, whose confirmation Orca then owes; an unmute drops any owed. */
 export function threadMuteSaves(
   store: MuteSaveStore
 ): (key: ConversationKey, muted: boolean, leaveLine?: number) => Promise<void> {
@@ -99,7 +100,7 @@ export function threadMuteSaves(
 }
 
 /** Link-backed mute reader and unmute writer for a local connector source. */
-export function localLinkThreadMute(store: MuteSaveStore, source: 'telegram' | 'lark') {
+export function localLinkThreadMute(store: MuteSaveStore, source: LocalGroupChatSource) {
   const save = threadMuteSaves(store)
   return {
     isMuted: (externalId: string) => {

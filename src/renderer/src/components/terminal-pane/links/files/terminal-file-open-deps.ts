@@ -34,6 +34,8 @@ export type TerminalFileOpenDeps = {
   downloadOnly?: boolean
   /** Where a local HTML file opens, chosen from its popover; otherwise link routing decides. */
   browserDestination?: HttpLinkDestination
+  /** A local HTML link's #fragment belongs to the browser URL, never the filesystem path. */
+  htmlHash?: string
   /** The paired-server terminal that printed the link; lets its host grant a file outside workspaces. */
   terminalHandle?: string | null
   /** Original relative link text so paired servers resolve against live terminal cwd first. */
@@ -71,7 +73,7 @@ type OwnerWindowFileOpen = {
   destination?: ExplicitFileOpenDestination
 }
 
-/** Hands an OrcaVIP-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
+/** Hands an Orca-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
 export function routeFileOpenToOwnerWindow(
   deps: TerminalFileOpenDeps,
   open: Omit<OwnerWindowFileOpen, 'destination'> & {

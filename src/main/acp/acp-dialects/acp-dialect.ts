@@ -43,6 +43,11 @@ import type {
   ToolCallUpdate
 } from '../generated/acp-protocol.generated'
 import type { AgentSessionCompactionTokens } from '../../../shared/agent-session/conversation-context/agent-session-compaction'
+import {
+  genericAcpSubagentNotification,
+  genericToolSubagents,
+  ORCA_CHILD_SESSION_CAPABILITY
+} from './generic-subagents'
 
 export const pendingAcpResolution = {
   state: 'pending',
@@ -126,6 +131,8 @@ export type AcpSubagentUpdate = {
   restart?: true
   /** The subagent that spawned this one; absent for the main agent's. */
   ownerId?: string
+  /** Tool-call subagents cannot be stopped via child-session close. */
+  stoppable?: false
 }
 
 /** A subagent's own report, relayed on its root session; it never opens or ends the root's turns. */
@@ -210,7 +217,7 @@ export type AcpTurnEnding = {
   /** Exact 403 PERMISSION_DENIED on aiplatform.endpoints.predict, marked before frame truncation. */
   predictionPermissionDenied?: true
   hookBlock?: AcpHookBlock
-  /** OrcaVIP asked the agent to stop this prompt, whatever reason it then gave, and why. */
+  /** Orca asked the agent to stop this prompt, whatever reason it then gave, and why. */
   cancel?: AcpPromptCancel
   /** The concurrent steer opening synchronously after this turn yields, keeping live tasks in the dock. */
   nextTurn?: string
@@ -221,7 +228,7 @@ type AcpReportedFailure = Omit<
   'at' | 'durationMs' | 'modelNotSelected' | 'hookBlock' | 'cancel' | 'nextTurn'
 >
 
-/** Why OrcaVIP cancelled a prompt: a Stop, to take a newer message, or a session close. */
+/** Why Orca cancelled a prompt: a Stop, to take a newer message, or a session close. */
 export type AcpPromptCancel = 'stop' | 'steer' | 'close'
 
 /** Undefined means a normally ended /compact succeeded. */
@@ -255,7 +262,7 @@ export type AcpDialect = AcpDialectBase & {
   emptyModelListMessage?: string
   /** Model listing switches models to learn each one's effort menu: every model, or only demanded ones. */
   probesModelEfforts?: 'eager' | 'on-demand'
-  /** Reversible mapping between DSH-like empty wire effort values and OrcaVIP's nonempty option ids. */
+  /** Reversible mapping between DSH-like empty wire effort values and Orca's nonempty option ids. */
   wireEffortValue?: { toOrca(value: string): string; toWire(value: string): string }
   subagentStop?: {
     /** Probe without a target to establish support without cancelling a child. */
@@ -298,7 +305,7 @@ export type AcpDialect = AcpDialectBase & {
   canOutliveFailedTurn?: (call: { name: string }) => boolean
   /** False for calls that cannot detach: one left open at a normal turn end gets no task. */
   canOutliveTurn?: (call: { name: string }) => boolean
-  /** Resumes with its own explicit turn on background exit (guarded by OrcaVIP's fallback wake). */
+  /** Resumes with its own explicit turn on background exit (guarded by Orca's fallback wake). */
   wakesOnBackgroundExit?: true
   /** Older releases than `version` run, but the chat warns with `notice`. */
   outdatedBelow?: { version: string; notice: AgentSessionHostStatusPresentation }
@@ -317,7 +324,11 @@ export type AcpDialect = AcpDialectBase & {
   /** A completed receipt that still runs in the background: its background id (and optional pid), or false. */
   toolReceiptRunning?(update: ToolCallUpdate): { taskId: string; pid?: number } | false
   agentTaskKill?: AcpAgentTaskKill
-  toolSubagents?(update: ToolCallUpdate, tool: AgentJournalToolCallItem): AcpSubagentUpdate[]
+  toolSubagents?(
+    update: ToolCallUpdate,
+    tool: AgentJournalToolCallItem,
+    context?: { pending?: boolean; rememberedSubagentId?: string }
+  ): AcpSubagentUpdate[]
   /** Background work whose completion may go unreported after a turn ends (gates idle stop only). */
   toolIdleWork?(
     update: ToolCallUpdate,
@@ -422,7 +433,7 @@ export type AcpDialect = AcpDialectBase & {
   compactCommandIsOptional?: true
   /** The agent's own command for /compact. */
   compactCommand?: string
-  /** OrcaVIP's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
+  /** Orca's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
   chatModelIds?: ReadonlyMap<string, string>
   /** The CLI's `model#variant` is `model/variant` on the chat server's model option. */
   chatModelSplitsVariant?: true
@@ -436,10 +447,10 @@ export type AcpDialect = AcpDialectBase & {
   chatEffortIds?: ReadonlyMap<string, string>
   /** The agent reads a mentioned file only from a resource link, not from `@path` text. */
   linksFileMentions?: true
-  /** The agent runs slash commands named mid-prompt; this escapes them in context OrcaVIP prepends to
+  /** The agent runs slash commands named mid-prompt; this escapes them in context Orca prepends to
    *  a message or quotes in it (not the person's own words) and in the whole naming turn. */
   escapeContextCommands?(text: string): string
-  /** The agent joins a prompt's text blocks with nothing between them, so OrcaVIP ends each one that
+  /** The agent joins a prompt's text blocks with nothing between them, so Orca ends each one that
    *  another follows with a break. */
   gluesTextBlocks?: true
   /** The agent advertises image prompts but drops image blocks, so images go as file references. */
@@ -455,11 +466,11 @@ export type AcpDialect = AcpDialectBase & {
   builtinCommands?(
     initialized: InitializeResponse
   ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
-  /** This agent's fast parameter, mapped to OrcaVIP's fast mode toggle. */
+  /** This agent's fast parameter, mapped to Orca's fast mode toggle. */
   fastConfigId?: string
   /** This agent's on/off thinking parameter, written only for a CLI model id that names it. */
   thinkingConfigId?: string
-  /** This agent's mode values, mapped to OrcaVIP's Build/Plan interaction mode. */
+  /** This agent's mode values, mapped to Orca's Build/Plan interaction mode. */
   interactionModes?: Readonly<Record<AgentSessionInteractionMode, string> & { useSetMode?: true }>
   /** Translate ACP `plan`, `plan_update` and `plan_removed` into structured task lists. */
   structuredPlanTasks?: true
@@ -467,4 +478,14 @@ export type AcpDialect = AcpDialectBase & {
 
 export type AcpChildStops = { subagents: boolean; backgroundTasks: boolean }
 
-export const GENERIC_ACP_DIALECT: AcpDialect = {}
+export const GENERIC_ACP_DIALECT: AcpDialect = {
+  clientCapabilities: {
+    elicitation: { form: {} },
+    _meta: { [ORCA_CHILD_SESSION_CAPABILITY]: true }
+  },
+  childSessionStop: {
+    supported: (initialized) => initialized.agentCapabilities?.sessionCapabilities?.close != null
+  },
+  notification: (method, params) => genericAcpSubagentNotification(method, params),
+  toolSubagents: genericToolSubagents
+}

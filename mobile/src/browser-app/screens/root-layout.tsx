@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -20,8 +22,9 @@ import {
 } from '../../mobile-web-shell/browser-shell/browser-shell-geometry'
 import { LaunchPlaceRestore } from '../../navigation/restore/LaunchPlaceRestore'
 import { LAUNCH_PLACE_KEY, launchPlaceReady } from '../../navigation/restore/launch-place-session'
+import { useSentWorkspaces } from '../../new-workspace/sent/sent-workspaces'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { PageClientCtx } from '../../transport/connection/client-context.web'
+import { PageClientContext } from '../../transport/connection/page-client-context.web'
 import { publishAppNavigator, useAppNavigator } from '../app-navigation'
 import { publishToPages } from '../computer-pages'
 import { openHomePage } from '../home-page'
@@ -43,19 +46,33 @@ const kindOf = (route: { name: string }): ScreenKind => KINDS[route.name] ?? 'pu
 
 const storedLaunchPlace = Promise.resolve(browserStorage.read(LAUNCH_PLACE_KEY))
 
+const SentWorkspaceVisit = lazy(async () => ({
+  default: (await import('../../new-workspace/sent/SentWorkspaceVisit')).SentWorkspaceVisit
+}))
+
+function WorkspaceNotices() {
+  const sent = useSentWorkspaces()
+  return sent.length > 0 ? (
+    <Suspense fallback={null}>
+      <SentWorkspaceVisit />
+    </Suspense>
+  ) : null
+}
+
 export default function BrowserRootLayout() {
   const [home] = useState(openHomePage)
   useFollowDeviceUiLocale()
   return (
     <RpcClientProvider>
       <OrcaQueryProvider>
-        <PageClientCtx.Provider value={home.client}>
+        <PageClientContext.Provider value={home.client}>
           <BrowserSafeArea>
             <SideRailProvider>
               <SideSafeArea>
                 <Navigator>
                   <ScreenStack depth={1} animated kindOf={kindOf} />
                 </Navigator>
+                <WorkspaceNotices />
                 <NewBuildNotice />
               </SideSafeArea>
             </SideRailProvider>
@@ -64,7 +81,7 @@ export default function BrowserRootLayout() {
           <SessionKeeper />
           <ComputerUpdateKeeper />
           <LaunchScreen />
-        </PageClientCtx.Provider>
+        </PageClientContext.Provider>
       </OrcaQueryProvider>
     </RpcClientProvider>
   )

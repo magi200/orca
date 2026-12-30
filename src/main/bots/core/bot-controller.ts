@@ -3,6 +3,7 @@ import { withBotSharesEmailed } from '#shared/bots/sharing/bot-team-shares'
 import { botWorkChoices, type BotWorkChoices } from '#shared/bots/settings/bot-work-choices'
 import { notifyLocalBotOwnershipGone } from '../../persistence/window-ownership-item-gone'
 import { BotShareNameChanges } from '../sharing/bot-share-name-changes'
+import { BotShareRoles } from '../team-share/bot-share-roles'
 import {
   type BotAllocationCheckpoint,
   type BotEdit,
@@ -73,13 +74,17 @@ export type BotControllerDependencies = {
   deleteBotAutomations: (botId: string) => Promise<void>
   /** Saved on another agent: its automations that follow it record that agent. */
   botAgentChanged?: (bot: Bot) => void
+  /** Writes down that its chat app logins go; while the bot is being deleted, no new one is let in. */
+  forgetLogins?: (botId: string) => Promise<void>
   /** Takes the bot out of every group room, as removing it from each would. */
   leaveBotGroups?: (botId: string) => Promise<void>
   botsRoot: () => string
   /** App-owned folder for the bots' drawn Slack icons, outside their homes. */
   slackIconsRoot: () => string
+  /** Where shares come from and their roles (bot-share-roles.ts). */
+  shareRolesFile: () => string
   filesystem: BotHomeFilesystem
-  /** The OrcaVIP account signed in now, recorded on the links a bot gets. */
+  /** The Orca account signed in now, recorded on the links a bot gets. */
   accountUserId?: () => string | null
   /** Drops what this host keeps for a bot outside its record (its Look around), once it is deleted;
    *  the delete answers after it, so teammates' devices are ended by then. */
@@ -92,16 +97,23 @@ export class BotController {
   private sharesWrite: Promise<void> | null = null
   private readonly avatarUploads: BotAvatarUploadGate<BotStore>
 
-  /** Each bot's MEMORY.md as OrcaVIP last recorded it: turn ends restore against it, Forget edits it. */
+  /** Each bot's MEMORY.md as Orca last recorded it: turn ends restore against it, Forget edits it. */
   readonly memory: BotMemoryRecord
-  /** The drawn Slack icons of colored or dressed mascots, kept in OrcaVIP's app data. */
+  /** The drawn Slack icons of colored or dressed mascots, kept in Orca's app data. */
   readonly slackIcons: BotSlackIcons
 
   /** Fires when a teammate Home's title changes (bot-share-name-changes.ts). */
   readonly shareNames = new BotShareNameChanges()
+  /** What each person a bot is shared with may do with it. */
+  readonly shareRoles: BotShareRoles
 
   constructor(private readonly deps: BotControllerDependencies) {
     this.memory = hostBotMemoryRecord(deps.filesystem)
+    this.shareRoles = new BotShareRoles({
+      file: deps.shareRolesFile,
+      bots: () => this.list(),
+      changed: () => deps.notifyBotsWritten(false)
+    })
     this.slackIcons = botSlackIconsOf(this, deps, (work) => this.serialize(work))
     this.avatarUploads = new BotAvatarUploadGate(
       {
@@ -393,6 +405,8 @@ export class BotController {
       if (deleteFolder) {
         await assertBotOwnsHome(this.deps.filesystem, folderPath, botId)
       }
+      // After the checks that refuse a delete; a failure leaves the bot, and its logins, to retry.
+      await this.deps.forgetLogins?.(botId)
       // First, so none starts a run in a workspace being torn down; a failure leaves the bot to retry.
       await this.deps.deleteBotAutomations(botId)
       // Before its workspace goes, so its group turns freeze and a room it anchored moves.
@@ -414,6 +428,9 @@ export class BotController {
       this.avatarUploads.forget(bot.id)
       await persistBotStore(store)
       notifyLocalBotOwnershipGone(bot.folderWorkspaceId)
+      await this.shareRoles
+        .saveTeams(new Map([[bot.id, null]]))
+        .catch((error: unknown) => console.warn('[bots] a deleted bot’s team stayed', error))
       await this.deps.forgetBot?.(bot.id)
       this.deps.notifyBotsWritten(true)
       return { deleted: true }

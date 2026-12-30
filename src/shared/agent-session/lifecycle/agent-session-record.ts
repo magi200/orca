@@ -49,6 +49,7 @@ import {
   isAgentSessionOptions,
   type AgentSessionProviderSwitchFields
 } from './provider-switch/agent-session-provider-switch'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import { isRecord } from '../../validation/record'
 import { isNonNegativeSafeInteger } from '../../validation/non-negative-safe-integer'
 export { isAgentSessionOptions }
@@ -67,9 +68,6 @@ export type AgentSessionExecutionLocation = {
   workspaceKind: AgentSessionWorkspaceKind
 }
 
-/** Provider launch environment captured by the host when the session is created. */
-export type AgentSessionLaunchEnv = Record<string, string>
-
 /** Provider CLI arguments captured by the host when the session is created. */
 export type AgentSessionLaunchArgs = string[]
 
@@ -86,7 +84,7 @@ export type AgentSessionProcessIdentity = {
   pid: number
   processStartTimeMs: number | null
   spawnToken: string
-  /** The OrcaVIP runtime that started this process and holds its transport, stamped when the owner is
+  /** The Orca runtime that started this process and holds its transport, stamped when the owner is
    *  recorded; absent on owners older builds recorded. */
   runtime?: string
 }
@@ -146,7 +144,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   launchDirectory?: string
   /** Provider options the user chose, replayed whenever a new owner starts the session. */
   options?: Record<string, string>
-  /** The permission mode the user chose; OrcaVIP's, so a provider's options answer never replaces it. */
+  /** The permission mode the user chose; Orca's, so a provider's options answer never replaces it. */
   permissionMode?: string
   usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
   /** The newest async question row the person skipped; it and every earlier question stop
@@ -154,11 +152,11 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   asyncQuestionsSkippedThrough?: string
   rewind?: AgentSessionRewindRecord
   conversationCommand?: AgentSessionConversationCommandRecord
-  /** The conversation's one name: OrcaVIP's automatic name or the user's rename. Session History,
+  /** The conversation's one name: Orca's automatic name or the user's rename. Session History,
    *  tabs, sidebars and phones all read this field. */
   conversationName?: string
-  /** `'user'` once the user renamed the conversation; absent means OrcaVIP named it. Automatic naming
-   *  never replaces a user's name, and a window's pre-upgrade tab rename only fills a name OrcaVIP
+  /** `'user'` once the user renamed the conversation; absent means Orca named it. Automatic naming
+   *  never replaces a user's name, and a window's pre-upgrade tab rename only fills a name Orca
    *  chose. */
   conversationNameSource?: 'user'
   /** Last title reported for the active provider session so restarts ignore unchanged snapshots. */
@@ -172,6 +170,13 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   lastTurn?: AgentSessionLastTurn
   launchArgs?: AgentSessionLaunchArgs
   /** The chat this one was forked from; the marker after its inherited history derives from it. */
+  /** The chat on another computer this one continues; rows up to `through` came along. */
+  movedFrom?: {
+    installationId: string
+    sessionId: string
+    label: string
+    through?: AgentJournalCursor
+  }
   forkedFrom?: AgentSessionForkedFrom
   /** Key of the host-owned instructions this provider context was confirmed to hold; absent: unknown. */
   instructionsKey?: string
@@ -188,8 +193,6 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
 const MAX_ID_LENGTH = 512
 /** A death evidence's `detail` past this fails a load, so whoever writes one cuts it here. */
 export const MAX_AGENT_SESSION_DEATH_DETAIL_CHARS = MAX_ID_LENGTH
-const MAX_LAUNCH_ENV_ENTRIES = 256
-const MAX_LAUNCH_ENV_VALUE_LENGTH = 65_536
 export { isAgentSessionId }
 
 const isBoundedString = (value: unknown, max: number): value is string =>
@@ -246,22 +249,6 @@ export function isAgentSessionProcessIdentity(
   )
 }
 
-export function isAgentSessionLaunchEnv(value: unknown): value is AgentSessionLaunchEnv {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false
-  }
-  const entries = Object.entries(value)
-  return (
-    entries.length <= MAX_LAUNCH_ENV_ENTRIES &&
-    entries.every(
-      ([key, entry]) =>
-        isBoundedString(key, MAX_ID_LENGTH) &&
-        typeof entry === 'string' &&
-        entry.length <= MAX_LAUNCH_ENV_VALUE_LENGTH
-    )
-  )
-}
-
 function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeathEvidence {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -313,6 +300,19 @@ function isPersistedAgentSessionObservationLease(
 }
 
 /** Stored identity is independent of registrations; availability is checked only at start. */
+function isMovedFrom(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isAgentSessionId(value.sessionId) &&
+    isBoundedString(value.installationId, MAX_ID_LENGTH) &&
+    isBoundedString(value.label, MAX_ID_LENGTH) &&
+    (value.through === undefined ||
+      (isRecord(value.through) &&
+        isBoundedString(value.through.epoch, MAX_ID_LENGTH) &&
+        isNonNegativeSafeInteger(value.through.sequence)))
+  )
+}
+
 export function isPersistedAgentSessionObservationRecord(
   value: unknown
 ): value is PersistedAgentSessionObservationRecord {
@@ -338,6 +338,7 @@ export function isPersistedAgentSessionObservationRecord(
       isAgentSessionProviderContextBoundary(record.providerContextBoundary)) &&
     (record.conversationCommand === undefined ||
       isAgentSessionConversationCommandRecord(record.conversationCommand)) &&
+    (record.movedFrom === undefined || isMovedFrom(record.movedFrom)) &&
     hasValidOptionalConversationNamingFields(record) &&
     (record.launchArgs === undefined || isAgentSessionLaunchArgs(record.launchArgs)) &&
     hasValidOptionalProviderSwitchFields(record) &&

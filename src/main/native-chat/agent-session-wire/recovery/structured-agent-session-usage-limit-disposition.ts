@@ -8,6 +8,7 @@ import {
   switchFreeIdentity,
   USAGE_LIMIT_CONTINUE_CHAIN_LIMIT
 } from './structured-agent-session-usage-limit-chain'
+import { effectiveCutCooldownResetAt } from '#shared/agent-accounts/account-cooldown-codec'
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
 import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
 import type { UsageLimitColdCuts } from './structured-agent-session-usage-limit-cold-cuts'
@@ -67,6 +68,20 @@ export function isUsageLimitCutStillBlocked(
   return hold.unknownReset || hold.resetsAt > now
 }
 
+/** False once reset, for one model's limit and for an unnamed one: subagents may be working. */
+export function wholeAccountStillSpent(cut: HostUsageLimitCut & SwitchReset, now: number): boolean {
+  const spent = cut.blockers?.filter(
+    (b) => b.provider === 'codex' || b.scope === '5h' || b.scope === '7d'
+  )
+  if (!spent?.length && cut.window !== 'session' && cut.window !== 'weekly') {
+    return false
+  }
+  // A switch's time only stands in for a reset the limit never named.
+  const resetsAt = cut.resetFromSwitch ? undefined : cut.resetsAt
+  const limit = { resetsAt, turnEndedAt: cut.turnEndedAt ?? now }
+  return effectiveCutCooldownResetAt(limit, now, spent) > now
+}
+
 export function usageLimitAsleep(
   auto: UsageLimitContinueDeps['host']['usageLimitAutoContinue'],
   record: ReturnType<UsageLimitContinueDeps['host']['store']['getRecord']>
@@ -99,7 +114,7 @@ export function waitingForManualContinue(
   )
 }
 
-/** Everything but a reset to wait for: OrcaVIP would continue this cut once it has one. */
+/** Everything but a reset to wait for: Orca would continue this cut once it has one. */
 export function usageLimitCutContinuable(
   host: Pick<
     UsageLimitContinueDeps['host'],

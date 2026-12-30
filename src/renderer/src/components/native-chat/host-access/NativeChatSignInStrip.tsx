@@ -1,3 +1,4 @@
+import { Collapse } from '@/components/ui/collapse'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -75,7 +76,7 @@ function failedLine(view: AntigravityChatSignInView, t: Translate): string {
 }
 
 /** The install strip's sibling once agy is installed. One main control per state: Sign in with
- *  Google (what else OrcaVIP found waits in its menu), or, while this client signs in, the box for
+ *  Google (what else Orca found waits in its menu), or, while this client signs in, the box for
  *  the code Google shows. A refused code returns here with its reason, ready to sign in again. */
 export function NativeChatSignInStrip(props: {
   state: NativeChatSignInStripState
@@ -135,9 +136,10 @@ export function NativeChatSignInStrip(props: {
     >
       <NativeChatInstallTile agent={agent} failed={false} large={false} />
       <div className="min-w-0 flex-1">
-        {signIn.ownFlow ? (
+        <Collapse open={signIn.ownFlow}>
           <AntigravityChatSignInFlowPanel signIn={signIn} title={title} />
-        ) : (
+        </Collapse>
+        <Collapse open={!signIn.ownFlow}>
           <div className="flex min-h-9 items-center gap-3">
             <div className="min-w-0 flex-1">
               {title}
@@ -154,7 +156,7 @@ export function NativeChatSignInStrip(props: {
               />
             )}
           </div>
-        )}
+        </Collapse>
       </div>
     </div>
   )

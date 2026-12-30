@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultVoiceSettings } from '#shared/orca-profiles/constants'
+import { useAppStore } from '@/store'
+import { setUpDictation } from '../settings/voice/first-run-setup'
 import {
   ORCHESTRATION_ENABLED_STORAGE_KEY,
   ORCHESTRATION_SETUP_DISMISSED_STORAGE_KEY,
@@ -186,16 +188,14 @@ export default function FeatureTipsModal(): JSX.Element | null {
         break
       }
       case 'enable-voice': {
-        const voice = settings?.voice ?? getDefaultVoiceSettings()
-        void updateSettings({
-          voice: {
-            ...voice,
-            enabled: true
-          }
-        })
         closeModal()
-        openSettingsTarget({ pane: 'voice', repoId: null })
-        openSettingsPage()
+        const readVoice = () => useAppStore.getState().settings?.voice ?? getDefaultVoiceSettings()
+        await setUpDictation({
+          readVoice,
+          readUiLanguage: () => useAppStore.getState().settings?.uiLanguage,
+          updateVoiceSettings: (patch) => updateSettings({ voice: { ...readVoice(), ...patch } }),
+          refreshModelStates: appStoreActions.refreshModelStates
+        })
         break
       }
       case 'enable-session-search': {
@@ -248,7 +248,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
           toast.warning(
             t(
               'auto.components.feature.tips.FeatureTipsModal.1da82af45b',
-              'OrcaVIP CLI needs attention'
+              'Orca CLI needs attention'
             ),
             {
               description:
@@ -267,7 +267,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
               ? error.message
               : t(
                   'auto.components.feature.tips.FeatureTipsModal.cliInstallFailed',
-                  'Failed to install OrcaVIP CLI.'
+                  'Failed to install Orca CLI.'
                 )
           if (
             import.meta.env.DEV &&

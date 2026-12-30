@@ -54,15 +54,15 @@ export type WorkerShowResult = {
   /** The follow-up this worker's terminal went to. */
   handedOnTo?: string | null
   observation?: { agentWait?: { source: string; reason?: string } | null; reason?: string }
-  /** Present only for a worker a paired server runs; without `asOf` that server answered, not this OrcaVIP's record. */
+  /** Present only for a worker a paired server runs; without `asOf` that server answered, not this Orca's record. */
   server?: Omit<RemoteWorkerServer, 'asOf'> & { asOf?: string; reachable?: boolean }
   lastReport?: string | null
   autoReleaseAt?: string | null
-  /** The paired OrcaVIP whose Run here coordinates this worker. */
+  /** The paired Orca whose Run here coordinates this worker. */
   coordinatedFrom?: string | null
 }
 
-/** A worker a paired server runs, as this OrcaVIP names that server and last heard from it. */
+/** A worker a paired server runs, as this Orca names that server and last heard from it. */
 export type RemoteWorkerServer = { name: string; asOf: string; repaired?: true }
 
 export type WorkerListResult = {
@@ -77,7 +77,7 @@ export type WorkerListResult = {
     coordinatedFrom?: string | null
     resource?: { worktreeId?: string | null; autoReleaseAt?: string | null } | null
     projection?: WorkerProjection
-    /** Only on a worker a paired server runs, listed from this OrcaVIP's record of it. */
+    /** Only on a worker a paired server runs, listed from this Orca's record of it. */
     server?: RemoteWorkerServer
   }[]
   counts: Record<string, number>

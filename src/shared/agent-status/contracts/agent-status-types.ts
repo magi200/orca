@@ -89,6 +89,8 @@ export type AgentStatusEntry = {
   structuredHostOwned?: true
   /** State entry time stays fixed while tool/prompt pings advance updatedAt. */
   stateStartedAt: number
+  /** See AgentStatusPayload. */
+  attentionTurnAt?: number
   /** `updatedAt` of the write that switched into `state`; see AgentStateHistoryEntry.observedAt. */
   stateObservedAt?: number
   /** Host-stamped lead turn opening; older hosts/writers without turn clocks fall back to stateStartedAt. */
@@ -149,7 +151,7 @@ export type AgentStatusEntry = {
   /** Retain the last completed non-boundary output across working: batched done→working publication may already clear lastAssistantMessage. */
   lastCompletedAssistantMessage?: string
   /** True when this `done` was reached via interrupt, not normal completion
-   *  (agent-reported or OrcaVIP's guarded fallback). Undefined otherwise. */
+   *  (agent-reported or Orca's guarded fallback). Undefined otherwise. */
   interrupted?: boolean
   /** True when this `done` is a session boundary, not a completed turn. See AgentStatusPayload. */
   sessionBoundary?: boolean
@@ -169,9 +171,9 @@ export type AgentStatusEntry = {
    *  these instead of `subagents`. Absent from older hosts. */
   children?: AgentChildWorkView[]
   /** Provider-owned conversation/session id captured from hook payloads.
-   *  Used only for exact CLI resume; OrcaVIP terminal ids are not agent-session ids. */
+   *  Used only for exact CLI resume; Orca terminal ids are not agent-session ids. */
   providerSession?: AgentProviderSessionMetadata
-  /** The execution host's OrcaVIP id for this terminal agent's conversation; null while that host
+  /** The execution host's Orca id for this terminal agent's conversation; null while that host
    *  has not named it yet; absent from older hosts. */
   orcaSessionId?: string | null
   /** The launch owner's last word: its admitted launch runs (true) or none (false); absent from older hosts. */
@@ -222,6 +224,9 @@ export type AgentStatusPayload = {
    *  `stateStartedAt` stays pinned for that whole working run, so this is the per-turn identity.
    *  Present on the gated `working` row and that turn's later all-clear `done`. Event-only — not stored on AgentStatusEntry. */
   turnCompletedAt?: number
+  /** On a `done` where only a bot's quiet turns followed the shown reply: that reply's turn end, which unread is
+   *  judged by through `agentAttentionTurnAt`. Absent otherwise, and from older hosts. */
+  attentionTurnAt?: number
   /** Live in-process children of the reporting session. See AgentStatusEntry. */
   subagents?: AgentSubagentSnapshot[]
   /** While the lead's turn is over and only its background shells keep the row `working`: what they run. */
@@ -267,6 +272,7 @@ export function pickParsedAgentStatusPayload(
     ...(row.sessionBoundary !== undefined ? { sessionBoundary: row.sessionBoundary } : {}),
     ...(row.hasEarlierTurns ? { hasEarlierTurns: row.hasEarlierTurns } : {}),
     ...(row.turnCompletedAt !== undefined ? { turnCompletedAt: row.turnCompletedAt } : {}),
+    ...(row.attentionTurnAt !== undefined ? { attentionTurnAt: row.attentionTurnAt } : {}),
     ...(row.subagents !== undefined ? { subagents: row.subagents } : {}),
     ...(row.backgroundCommands !== undefined ? { backgroundCommands: row.backgroundCommands } : {}),
     ...(row.mainAgent !== undefined ? { mainAgent: row.mainAgent } : {}),
@@ -409,6 +415,12 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
       ? { hasEarlierTurns: true as const }
       : {}),
     turnCompletedAt: normalizeTurnCompletedAtField(obj.turnCompletedAt, state),
+    ...(state === 'done' &&
+    typeof obj.attentionTurnAt === 'number' &&
+    Number.isFinite(obj.attentionTurnAt) &&
+    obj.attentionTurnAt > 0
+      ? { attentionTurnAt: obj.attentionTurnAt }
+      : {}),
     subagents: normalizeAgentSubagentsField(obj.subagents),
     backgroundCommands: normalizeBackgroundCommandsField(obj.backgroundCommands, state),
     mainAgent: normalizeMainAgentStatusField(obj.mainAgent),

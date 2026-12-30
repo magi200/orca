@@ -12,8 +12,7 @@ export class UnreadableAgentBrowserReply extends BrowserError {
   }
 }
 
-// agent-browser reads global options anywhere in argv and has no "--", so argv cannot carry
-// user values. `batch` parses commands from stdin without that scan.
+// Only some commands accept "--". Batch parses user values from stdin without scanning for global options.
 export const AGENT_BROWSER_BATCH_ARGS = ['batch', '--json'] as const
 
 export function agentBrowserBatchInput(...commands: readonly (readonly string[])[]): string {
@@ -33,7 +32,7 @@ export type OnBrowserLaunch = (relaunched: boolean, step?: number) => void
 
 type AgentBrowserBatchEntry = { result?: unknown }
 
-/** Parses --json output; OrcaVIP's own one-command batch reply becomes the single-command envelope. */
+/** Parses --json output; Orca's own one-command batch reply becomes the single-command envelope. */
 export function parseAgentBrowserJsonOutput(
   stdout: string,
   { cliArgv = false, onFreshLaunch }: AgentBrowserRunOptions = {},

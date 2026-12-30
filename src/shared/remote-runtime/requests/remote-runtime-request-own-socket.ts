@@ -60,7 +60,8 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
   prepareGuard?: RuntimeRequestGuard,
   /** Replaces timeoutMs once the host authenticates, so only a reachable host gets a long reply wait. */
   responseTimeoutMs?: number,
-  onResponseDeadline?: (deadlineMs: number) => void
+  onResponseDeadline?: (deadlineMs: number) => void,
+  onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<TResult>> {
   throwIfSignalAborted(signal)
   if (!isSafeTimerDelayMs(timeoutMs) || !isSafeTimerDelayMs(responseTimeoutMs ?? timeoutMs)) {
@@ -122,7 +123,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
       function onTimeout(): void {
         failUnanswered(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime to respond.'
+          'Timed out waiting for the remote Orca runtime to respond.'
         )
       }
 
@@ -206,7 +207,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               if (request === null) {
                 throw new RemoteRuntimeClientError(
                   'remote_runtime_unavailable',
-                  'Remote OrcaVIP runtime request was released before it could be sent.',
+                  'Remote Orca runtime request was released before it could be sent.',
                   { pairingStage: router.pairingStage, data: { requestSent: false } }
                 )
               }
@@ -214,6 +215,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               requestSelection?.onDispatch?.()
               requestSent = true
               ws?.send(frame)
+              onDispatched?.()
             }
           })
         } catch (error) {
@@ -286,7 +288,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
 
       function onOpen(): void {
         stopLiveness = startRemoteRuntimeRequestSocketLiveness(ws!, network, () =>
-          failUnavailable('Remote OrcaVIP runtime stopped responding; the connection was reset.')
+          failUnavailable('Remote Orca runtime stopped responding; the connection was reset.')
         )
         ws?.send(handshake.helloText())
       }

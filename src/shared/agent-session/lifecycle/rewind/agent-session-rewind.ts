@@ -20,7 +20,13 @@ import type { AgentSessionRewindReason } from './agent-session-rewind-reasons'
 
 export type AgentSessionRewindSupport =
   /** `portable`: the chat continues in a fresh agent session, so any of its own messages is a target. */
-  { supported: true; portable?: true } | { supported: false; reason: AgentSessionRewindReason }
+  (
+    | { supported: true; portable?: true }
+    | { supported: false; reason: AgentSessionRewindReason }
+  ) & {
+    /** Rows up to this sequence came along from another computer, so none is a target. */
+    inheritedThrough?: number
+  }
 export type AgentSessionRewindCheckpointUnavailableReason =
   | 'no-checkpoint'
   | 'non-git'
@@ -129,7 +135,7 @@ export const portableRewindContextId = (operationId: string) => REWIND_CONTEXT +
 export const portableRewindOfContext = (contextId: string | undefined) =>
   contextId?.startsWith(REWIND_CONTEXT) ? contextId.slice(REWIND_CONTEXT.length) : undefined
 
-// Accepted messages keep OrcaVIP's key until a rewind rebuilds the epoch with provider keys.
+// Accepted messages keep Orca's key until a rewind rebuilds the epoch with provider keys.
 export function savedRewindKeys(submissions: readonly AgentJournalSubmission[]) {
   const providerKeys = new Map<string, string>()
   const omitted = new Set<string>()
@@ -161,7 +167,7 @@ export function isAgentSessionRewindTarget(
   item: Pick<AgentJournalRenderItem, 'itemId' | 'body' | 'turnScope'>,
   turnOpener: (turnItemId: string) => string | undefined
 ): boolean {
-  // An automation's run was OrcaVIP's send, not the person's turn to take back; refused for every client.
+  // An automation's run was Orca's send, not the person's turn to take back; refused for every client.
   if (
     item.body.kind !== 'message' ||
     item.body.role !== 'user' ||

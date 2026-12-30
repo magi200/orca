@@ -8,7 +8,7 @@ function desktopOnlyExtensionsResult(): { ok: false; error: string } {
     ok: false,
     error: translate(
       'settings.browser.extensions.desktopOnly',
-      'Browser extensions run only in the OrcaVIP desktop app.'
+      'Browser extensions run only in the Orca desktop app.'
     )
   }
 }
@@ -160,6 +160,7 @@ export function createBrowserApi(): NonNullable<Partial<PreloadApi>['browser']> 
               )
             }
       ),
+    sessionImportSources: undefined,
     sessionImportDataFromBrowser: () =>
       Promise.resolve({
         ok: false as const,

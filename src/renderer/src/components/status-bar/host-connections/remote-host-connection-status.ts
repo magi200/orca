@@ -34,8 +34,6 @@ export type RuntimeHostBlockedCopy = {
   label: string
   summary: string
   explanation: string
-  /** Untranslated protocol detail, shown in the diagnostics box. */
-  detail?: string
 }
 
 /** `repair`: a new access link re-pairs; `open-settings`: the server must be forgotten there first. */
@@ -55,9 +53,10 @@ export function runtimeHostBlockedRecovery(
 
 export function runtimeHostBlockedCopy(
   reason: RuntimeHostBlockedReason,
-  compatibility?: RuntimeCompatVerdict,
-  repairRoute: RuntimePairingRepairRoute = 'access-link',
-  t: Translate = translate
+  compatibility: RuntimeCompatVerdict | undefined,
+  repairRoute: RuntimePairingRepairRoute,
+  t: Translate,
+  host: string
 ): RuntimeHostBlockedCopy {
   if (reason === 'access-revoked') {
     return {
@@ -66,7 +65,7 @@ export function runtimeHostBlockedCopy(
         'auto.components.status.bar.RuntimeHostStatusRow.access_revoked_summary',
         'This server revoked access for this computer'
       ),
-      // Why: OrcaVIP pairs a managed server over SSH by itself; it reaches here only when that failed.
+      // Why: Orca pairs a managed server over SSH by itself; it reaches here only when that failed.
       explanation:
         repairRoute === 'access-link'
           ? t(
@@ -76,7 +75,7 @@ export function runtimeHostBlockedCopy(
           : repairRoute === 'ssh'
             ? t(
                 'auto.components.status.bar.RuntimeHostStatusRow.managed_access_revoked_explanation',
-                "OrcaVIP couldn't pair with it again over SSH. Connect to try again."
+                "Orca couldn't pair with it again over SSH. Connect to try again."
               )
             : t(
                 'auto.components.status.bar.RuntimeHostStatusRow.connect_access_revoked_explanation',
@@ -92,12 +91,12 @@ export function runtimeHostBlockedCopy(
       ),
       summary: t(
         'auto.components.status.bar.RuntimeHostStatusRow.server_replaced_summary',
-        'This host now runs a different OrcaVIP server than the one this computer paired with'
+        'This host now runs a different Orca server than the one this computer paired with'
       ),
       // Why: SSH access alone can't re-pin another server key, so reconnecting can't fix this.
       explanation: t(
         'auto.components.status.bar.RuntimeHostStatusRow.server_replaced_explanation',
-        'OrcaVIP connects to the host as a different SSH user, or its server was reinstalled. In Settings › Remote OrcaVIP Servers, open the ⋯ menu on this server and choose Forget…, then connect the SSH host to pair with its current server.'
+        'Orca connects to the host as a different SSH user, or its server was reinstalled. In Settings › Remote Orca Servers, open the ⋯ menu on this server and choose Forget…, then connect the SSH host to pair with its current server.'
       )
     }
   }
@@ -105,15 +104,15 @@ export function runtimeHostBlockedCopy(
     label: t('auto.components.status.bar.RuntimeHostStatusRow.update_required', 'Update required'),
     summary: t(
       'auto.components.status.bar.RuntimeHostStatusRow.update_required_summary',
-      'OrcaVIP versions are not compatible'
+      'Orca versions are not compatible'
     ),
-    explanation: t(
-      'auto.components.status.bar.RuntimeHostStatusRow.update_required_explanation',
-      'Update OrcaVIP on this computer or on the server, then connect again.'
-    ),
-    ...(compatibility?.kind === 'blocked'
-      ? { detail: describeRuntimeCompatBlock(compatibility, t) }
-      : {})
+    explanation:
+      compatibility?.kind === 'blocked'
+        ? describeRuntimeCompatBlock(compatibility, t, host)
+        : t(
+            'auto.components.status.bar.RuntimeHostStatusRow.update_required_explanation',
+            'Update Orca on this computer or on the server, then connect again.'
+          )
   }
 }
 

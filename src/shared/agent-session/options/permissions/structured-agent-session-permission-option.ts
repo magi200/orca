@@ -2,7 +2,7 @@
 import { allowedAgentPermission } from '../../../agent-launch/permissions/agent-full-access-policy'
 import type { AgentChatPermissionMode } from '../../../agent-launch/permissions/agent-chat-permission-mode'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../agent-launch/permissions/agent-chat-permission-mode-option-id'
-import { agentChatPermissionModes } from '../../../agent-launch/permissions/agent-chat-permission-support'
+import { structuredAgentPermissionModes } from '../../../agent-launch/permissions/agent-chat-permission-support'
 import { agentPermissionSettingsSourceName } from '../../../agent-launch/permissions/agent-permission-settings-source'
 import type { StructuredAgentSessionOptionRecord } from '../reconciliation/structured-agent-session-option-state'
 import type { SessionOptionDescriptor } from '../../../native-chat/input/native-chat-session-options'
@@ -65,12 +65,13 @@ export function agentChatPermissionModeCopy(
 export function structuredAgentSessionPermissionDescriptor(state: {
   record: StructuredAgentSessionOptionRecord
   permissionMode: string | null
+  permissionModes?: readonly AgentChatPermissionMode[] | null
   permissionOwnSupported?: boolean | null
   launchPermissionMode?: string
   runningPermissionMode?: string
   reportedPermissionMode?: string | null
 }): SessionOptionDescriptor | null {
-  const support = agentChatPermissionModes(state.record.agent)
+  const support = structuredAgentPermissionModes(state.record.agent, state.permissionModes)
   const saved = state.permissionMode
   // A chat saved in Full access runs and shows as Ask while the team blocks it.
   const permissionMode = saved === 'full-access' ? allowedAgentPermission(saved) : saved
@@ -80,7 +81,7 @@ export function structuredAgentSessionPermissionDescriptor(state: {
   }
   const current = permissionMode ?? undefined
   // Own delegates to the agent, so show the mode it reports running in; the saved choice stays Own.
-  // null reads as no report: it can't tell a policy OrcaVIP has no name for from no mode at all.
+  // null reads as no report: it can't tell a policy Orca has no name for from no mode at all.
   const reportedValue = own ? (state.reportedPermissionMode ?? undefined) : undefined
   const shown = reportedValue ?? current
   const known = support.modes.find((mode) => mode === shown)
@@ -139,7 +140,7 @@ export function legacyHostPermissionDescriptor(): SessionOptionDescriptor {
           value: LEGACY_HOST_PERMISSION_VALUE,
           label: "Host's Agent Permissions",
           description:
-            "This host runs an older OrcaVIP that applies its Agent Permissions to every chat and can't ask per chat. Update OrcaVIP on the host to choose a mode here."
+            "This host runs an older Orca that applies its Agent Permissions to every chat and can't ask per chat. Update Orca on the host to choose a mode here."
         }
       ]
     },

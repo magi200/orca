@@ -139,7 +139,7 @@ export function AntigravityAccountsSection({
     onStart: () => setActionError(null)
   })
   const directory = useContext(ProviderDirectory)
-  // A pick moves new chats between agy's own home and OrcaVIP's, which the description follows.
+  // A pick moves new chats between agy's own home and Orca's, which the description follows.
   const reread = () => run('List', undefined, true)
   const chatAuth = useAntigravityChatAuth(owner, chatsHere, () => void reread())
   const signInControls = chatsHere && agyInstalled === true ? signIn : undefined
@@ -152,8 +152,8 @@ export function AntigravityAccountsSection({
     }
   }, [])
 
-  const handleRename = (account: AntigravityAccountSummary, displayName: string): void => {
-    void runAntigravityAccountRename({
+  const handleRename = (account: AntigravityAccountSummary, displayName: string): Promise<void> =>
+    runAntigravityAccountRename({
       owner,
       target,
       hostLabel: renameHostLabel,
@@ -162,7 +162,6 @@ export function AntigravityAccountsSection({
       mounted,
       setRenamingAccountIds
     })
-  }
 
   /** `keepShown`: a background re-read, which leaves an error on screen. */
   async function perform(
@@ -380,7 +379,7 @@ export function AntigravityAccountsSection({
           start: setRenameTarget,
           save: (account, displayName) => {
             setRenameTarget((current) => (current?.id === account.id ? null : current))
-            handleRename(account, displayName)
+            return handleRename(account, displayName)
           },
           cancel: (account) =>
             setRenameTarget((current) => (current?.id === account.id ? null : current))

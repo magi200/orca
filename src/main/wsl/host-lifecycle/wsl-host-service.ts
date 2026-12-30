@@ -25,7 +25,7 @@ import {
   toWslHostStatus
 } from './wsl-host-connection-record'
 import { sameWslDistro, wslHostRunRefusal } from './wsl-host-add-admission'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import { WslHostAdds } from './wsl-host-adds'
 import type { WslHostAddRequest } from './wsl-host-registration'
 import { connectWslHostForUser, mayRunAsPairedWslAccount } from './wsl-host-user-connect'
@@ -40,7 +40,7 @@ import {
   noteWslHostSetUp,
   noteWslHostSetupError
 } from './wsl-host-setup-failures'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectionStatus } from '../orcad/connection/wsl-orcad-connection-status'
 
 export class WslHostService {
   private connector: WslHostConnector | null = null
@@ -268,7 +268,7 @@ export class WslHostService {
     }
     this.parked.delete(record.environmentId)
     // The focused workspace's work is visible even before the window re-reports it.
-    // Switching to it wakes a host OrcaVIP stopped idle (#46567); a workspace OrcaVIP opened itself never does.
+    // Switching to it wakes a host Orca stopped idle (#46567); a workspace Orca opened itself never does.
     // Refused (stopped, settling, unconfirmed): the published status tells the panes.
     this.ensureForRuntimeCall(record.environmentId, () => true, !automatic).catch(() => {})
   }

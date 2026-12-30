@@ -4,17 +4,26 @@ import type { ControlValue } from './testing-value-controls'
 const isUnder = (element: TestElement, parent: TestElement): boolean =>
   element.path.startsWith(`${parent.path}/`)
 
-/** The Tab elements directly inside `tabs`. */
-export function tabsOf(tabs: TestElement, elements: readonly TestElement[]): TestElement[] {
+/** The `type` elements directly inside `parent`. */
+export function directChildrenOf(
+  parent: TestElement,
+  elements: readonly TestElement[],
+  type: string
+): TestElement[] {
   return elements.filter(
     (element) =>
-      element.type === 'Tab' &&
-      isUnder(element, tabs) &&
-      !element.path.slice(tabs.path.length + 1).includes('/')
+      element.type === type &&
+      isUnder(element, parent) &&
+      !element.path.slice(parent.path.length + 1).includes('/')
   )
 }
 
-/** The tab OrcaVIP shows: the value when one of the tabs has it, else the first enabled tab. */
+/** The Tab elements directly inside `tabs`. */
+export function tabsOf(tabs: TestElement, elements: readonly TestElement[]): TestElement[] {
+  return directChildrenOf(tabs, elements, 'Tab')
+}
+
+/** The tab Orca shows: the value when one of the tabs has it, else the first enabled tab. */
 export function activeTab(
   tabs: TestElement,
   elements: readonly TestElement[],
@@ -24,7 +33,7 @@ export function activeTab(
   return items.find((tab) => tab.props.value === value) ?? items.find((tab) => !tab.disabled)
 }
 
-/** What OrcaVIP draws: no content of unselected tabs or closed Collapsibles. */
+/** What Orca draws: no content of unselected tabs or closed Collapsibles. */
 export function visibleElements(
   elements: readonly TestElement[],
   valueOf: (element: TestElement) => ControlValue

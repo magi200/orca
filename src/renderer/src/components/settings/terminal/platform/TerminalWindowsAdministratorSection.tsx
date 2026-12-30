@@ -12,6 +12,7 @@ import {
 } from '../../../ui/dialog'
 import { DialogCancel, DialogError } from '../../../ui/dialog-parts'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
+import { ThisComputerScopeLabel } from '../../host-scope/setting-scope-label'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { getTerminalWindowsAdministratorSearchEntry } from './terminal-windows-search'
 import { MANAGE_SESSIONS_SECTION_ID } from '../session-management/open-terminal-manage-sessions'
@@ -113,9 +114,10 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
               </Badge>
             </span>
           }
+          labelAccessory={<ThisComputerScopeLabel />}
           description={t(
             'settings.terminal.windows.administratorScope',
-            'Permissions for the OrcaVIP app. Existing terminals may differ.'
+            'Permissions for the Orca app. Existing terminals may differ.'
           )}
           control={
             <DialogTrigger asChild>
@@ -135,7 +137,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
               {showConfirmation
                 ? t(
                     'settings.terminal.windows.confirmOrcaAdministratorRestart',
-                    'Restart OrcaVIP as administrator?'
+                    'Restart Orca as administrator?'
                   )
                 : helpLabel}
             </DialogTitle>
@@ -157,18 +159,18 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
                 <li>
                   {t(
                     'settings.terminal.windows.closeLocalSessions',
-                    'Save your work, close all local terminal sessions, then exit OrcaVIP.'
+                    'Save your work, close all local terminal sessions, then exit Orca.'
                   )}
                 </li>
                 <li>
                   {administrator
                     ? t(
                         'settings.terminal.windows.launchStandard',
-                        'Open OrcaVIP normally from the Windows Start menu.'
+                        'Open Orca normally from the Windows Start menu.'
                       )
                     : t(
                         'settings.terminal.windows.launchAdministrator',
-                        'In the Windows Start menu, right-click OrcaVIP and choose Run as administrator. Approve the Windows prompt using your usual account.'
+                        'In the Windows Start menu, right-click Orca and choose Run as administrator. Approve the Windows prompt using your usual account.'
                       )}
                 </li>
               </ol>
@@ -182,7 +184,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
           )}
           {restartError ? (
             <DialogError onRetry={() => void restartAsAdministrator()}>
-              {t('settings.terminal.windows.orcaCouldNotRestart', 'OrcaVIP couldn’t restart.')}
+              {t('settings.terminal.windows.orcaCouldNotRestart', 'Orca couldn’t restart.')}
             </DialogError>
           ) : null}
           <DialogFooter

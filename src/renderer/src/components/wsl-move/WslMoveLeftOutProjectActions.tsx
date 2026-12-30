@@ -5,7 +5,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { useRemovalLostTextLines } from '@/components/sidebar/workspace-actions/deletion/use-removal-lost-texts'
-import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/worktree-purge-target'
+import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/purge/worktree-purge-target'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   wslMoveAddOnHostConfirm,
@@ -106,7 +106,7 @@ export function WslMoveLeftOutProjectActions({
               <p className="text-foreground">
                 {t(
                   'wslMove.leftOut.removeFolderConfirm',
-                  'This only removes {{name}} from OrcaVIP on this computer. Its files stay where they are, and its group’s Archive script doesn’t run.',
+                  'This only removes {{name}} from Orca on this computer. Its files stay where they are, and its group’s Archive script doesn’t run.',
                   { name }
                 )}
               </p>

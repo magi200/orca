@@ -10,10 +10,10 @@ import {
   publishBrowserPageSiteDisplay
 } from '../host-guest/viewport/browser-page-zoom'
 import { useBrowserPageZoomFeedback } from '../host-guest/viewport/use-browser-page-zoom-feedback'
-import type { RemoteBrowserStreamLifecycle } from './remote-browser-stream-lifecycle'
+import type { RemoteBrowserStreamLifecycle } from './stream/remote-browser-stream-lifecycle'
 import type { BrowserPageSiteDisplaySource } from '../assemble-chrome/toolbar/browser-page-site-display-source'
 import { useRemoteBrowserPageSiteDisplaySource } from './use-remote-browser-page-site-display'
-import type { RemoteBrowserOperationToken } from './remote-browser-stream-tokens'
+import type { RemoteBrowserOperationToken } from './stream/remote-browser-stream-tokens'
 import type {
   RemoteBrowserPaneNotice,
   RemoteBrowserRuntimeTarget
@@ -57,7 +57,7 @@ export function useRemoteBrowserPageZoom({
   isCurrentRemoteOperationToken: (token: RemoteBrowserOperationToken) => boolean
   setPaneNotice: (notice: RemoteBrowserPaneNotice | null) => void
 }): {
-  /** Null on hosts without browser.zoom, whose panes keep scrolling and OrcaVIP's own zoom. */
+  /** Null on hosts without browser.zoom, whose panes keep scrolling and Orca's own zoom. */
   requestZoom: ((direction: BrowserPageZoomDirection, gesture?: 'key' | 'wheel') => void) | null
   feedbackBadgeRef: RefObject<BrowserPageFeedbackBadgeHandle | null>
   /** The ⋯ menu's Zoom and Appearance and the address field's zoom chip; null on hosts that can't report them. */
@@ -136,7 +136,7 @@ export function useRemoteBrowserPageZoom({
     if (!supported) {
       return
     }
-    // Zoom chords reach OrcaVIP's window, which routes them to the page whose pane holds focus.
+    // Zoom chords reach Orca's window, which routes them to the page whose pane holds focus.
     return addBrowserPageZoomEventListener((command) => {
       if (command.browserPageId === browserPageId) {
         requestZoom(command.direction)

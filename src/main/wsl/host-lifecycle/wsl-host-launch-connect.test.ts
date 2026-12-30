@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnectionStatus } from '../orcad/connection/wsl-orcad-connection-status'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { connectWslHostsAtLaunch, type WslHostLaunchPort } from './wsl-host-launch-connect'
@@ -152,7 +152,7 @@ describe('connecting WSL hosts at launch', () => {
     const edge = h.deferred.get(KEY)
     h.setState(ID, 'ready')
     expect(h.cancelled).toEqual([KEY])
-    // Later OrcaVIP stops it idle while the distro stays up; a stray edge still must not dial it.
+    // Later Orca stops it idle while the distro stays up; a stray edge still must not dial it.
     noteWslHostIdleStop(ID)
     h.setState(ID, 'idle')
     await edge?.()
@@ -211,7 +211,7 @@ describe('connecting WSL hosts at launch', () => {
     vi.useRealTimers()
   })
 
-  it('never re-dials a host OrcaVIP stopped idle while its distro stays up', async () => {
+  it('never re-dials a host Orca stopped idle while its distro stays up', async () => {
     const id = 'wsl:idle'
     noteWslHostIdleStop(id)
     const h = harness([record({ environmentId: id })], RUNNING)

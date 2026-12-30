@@ -8,9 +8,9 @@ import {
   WslDistroStoppedInSetUpError,
   WslDistroUnverifiableConnectError,
   WslOrcadLaunchDeferredError
-} from '../orcad/wsl-orcad-connection-errors'
+} from '../orcad/connection/wsl-orcad-connection-errors'
 import { noteWslHostSetupError } from './wsl-host-setup-failures'
-import type { WslOrcadConnectIntent } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectIntent } from '../orcad/connection/wsl-orcad-connection-status'
 import {
   offersSetAsideLeftovers,
   WslSetAsideRefusedError
@@ -26,7 +26,7 @@ import { nodeDownloadBlockedMirror } from '../../managed-server/install/node-dow
 import { sshFailureChain } from '../../managed-server/install/orcad-remote-context'
 import { RemoteInstallOutOfSpaceError } from '../../managed-server/install/remote-install-out-of-space'
 import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/orcad-remote-node-runtime-report'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 
 type WslHostAddRefusal = Extract<WslHostAddResult, { ok: false }>
 const NODE_DOWNLOAD_REFUSAL = {
@@ -140,7 +140,7 @@ export async function connectForWslHostAdd(
   return { connection }
 }
 
-/** A distro OrcaVIP can't run in reads apart from a connect that may work on retry. */
+/** A distro Orca can't run in reads apart from a connect that may work on retry. */
 function connectFailureKind(error: unknown): WslHostAddRefusal['kind'] {
   return error instanceof OrcadHostUnsupportedError ||
     error instanceof RemoteNodeRuntimeSelfTestError

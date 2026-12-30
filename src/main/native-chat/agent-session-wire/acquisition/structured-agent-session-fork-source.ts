@@ -155,7 +155,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
       )
     let selected = boundary(capability)
     const inherited = isInheritedAgentSessionItem(snapshot.items, anchor, input.throughItemId)
-    // OrcaVIP copies a reply the agent's own copy cannot reach (an inherited one goes to the original
+    // Orca copies a reply the agent's own copy cannot reach (an inherited one goes to the original
     // unless this chat has no conversation yet) or past its available tip.
     if (
       (capability === 'checkpoint' &&
@@ -223,7 +223,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
       selected.latest &&
       !selected.checkpoint.settled
     ) {
-      const launchEnv = { ...process.env, ...(await host.deps.resolveLaunchEnv?.(input.agent)) }
+      const launchEnv = (await host.deps.resolveLaunchEnv?.(input.agent)) ?? process.env
       selected.checkpoint.settled = await importedAgentSessionForkTipSettled({
         record,
         providerSessionId,

@@ -4,6 +4,7 @@ import {
   botLarkApps,
   botLarkServiceName,
   botMembersFrom,
+  botPluginAccounts,
   botTelegramBots,
   botTelegramHandle,
   discordMembersOf,
@@ -23,6 +24,7 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
   discordPeopleRead,
   larkPeopleRead,
+  pluginPeopleRead,
   telegramPeopleRead
 } from './bot-connector-people-operations'
 import { HOST_OFFLINE, slackCall } from './bot-slack-operations'
@@ -36,7 +38,7 @@ export function searchError(code: string, service: string, hostName: string, t: 
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to OrcaVIP Cloud to connect {{service}}.',
+        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
         { host: hostName, service }
       )
     case 'rate_limited':
@@ -75,7 +77,7 @@ export function chatAppConnectors({
   hostName: string
   t: Translate
   titled: (service: string, place: string | null) => string
-}): Record<'discord' | 'telegram' | 'lark', WhoCanAskConnector[]> {
+}): Record<'discord' | 'telegram' | 'lark' | 'plugin', WhoCanAskConnector[]> {
   const find = (search: (client: RpcClient, query: string) => ReturnType<typeof found>) => ({
     search: client && canFind ? (query: string) => search(client, query) : null,
     ...(canFind ? {} : { needsUpdate: true as const }),
@@ -210,6 +212,53 @@ export function chatAppConnectors({
         }),
         emptyHint: empty(hint),
         ownerIds: ownerOpenId ? [ownerOpenId] : []
+      }
+    }),
+    plugin: botPluginAccounts(bot).map((account): WhoCanAskConnector => {
+      const { id, appName } = account
+      const notYet = t(
+        'bots.pluginChat.whoCanAsk.notYet',
+        'People can be added here once they have written to {{name}} in {{app}}.',
+        { name: account.name ?? name, app: appName }
+      )
+      return {
+        key: `plugin:${id}`,
+        kind: 'plugin',
+        service: appName,
+        title: titled(appName, account.name ?? null),
+        workspace: account.name ?? null,
+        listed: botMembersFrom(bot.members, 'plugin').filter((member) => member.workspaceId === id),
+        stamp: { source: 'plugin', workspaceId: id },
+        ...find((host, query) =>
+          found(
+            slackCall(
+              () =>
+                pluginPeopleRead.request(hostReadClient(host), {
+                  botId: bot.id,
+                  accountId: id,
+                  query
+                }),
+              pluginPeopleRead.interpret
+            ),
+            telegramPeopleFound
+          )
+        ),
+        errorMessage: (code) => searchError(code, appName, hostName, t),
+        searchPlaceholder: t('bots.whoCanAsk.searchIn', 'Search people in {{workspace}}', {
+          workspace: appName
+        }),
+        peopleHeading: t('bots.whoCanAsk.peopleIn', 'People in {{workspace}}', {
+          workspace: appName
+        }),
+        noMatch: (query) => ({
+          title: t('bots.whoCanAsk.noOneNamed', 'No one named “{{query}}” in {{workspace}}', {
+            query,
+            workspace: appName
+          }),
+          detail: notYet
+        }),
+        emptyHint: empty(notYet),
+        ownerIds: account.owner ? [account.owner.id] : []
       }
     })
   }

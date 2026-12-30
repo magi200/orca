@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import type { BrowserHistoryEntry } from '#shared/browser/workspaces/browser-workspace-types'
 import { readForeignBrowserHistory } from '../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
+import type { InstalledHistoryRead } from '../../foreign-sqlite-readers/browser-history-source'
 import type { BrowserHistorySqliteFormat } from '../../foreign-sqlite-readers/browser-history-result'
 import {
   CHROMIUM_BROWSERS,
@@ -34,7 +35,8 @@ async function resolveHistorySource(
 }
 
 export async function readBrowserHistory(
-  browser: DetectedBrowser
+  browser: DetectedBrowser,
+  installed: InstalledHistoryRead
 ): Promise<BrowserHistoryReadResult> {
   const source = await resolveHistorySource(browser)
   if (!source) {
@@ -47,7 +49,7 @@ export async function readBrowserHistory(
       )
     }
   }
-  const result = await readForeignBrowserHistory(source.dbPath, source.format)
+  const result = await readForeignBrowserHistory(source.dbPath, source.format, undefined, installed)
   switch (result.status) {
     case 'ok':
       return { ok: true, entries: result.entries, skippedCount: result.skippedCount }
@@ -74,7 +76,7 @@ export async function readBrowserHistory(
         ok: false,
         error: translateMain(
           'browser.import.historyPermissionDenied',
-          'macOS denied access to {{browser}} history. Grant Full Disk Access to OrcaVIP in System Settings.',
+          'macOS denied access to {{browser}} history. Grant Full Disk Access to Orca in System Settings.',
           { browser: browser.label }
         )
       }

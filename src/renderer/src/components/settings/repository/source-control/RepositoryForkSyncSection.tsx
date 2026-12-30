@@ -1,11 +1,8 @@
 import { useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-import type {
-  ForkSyncMode,
-  GitForkSyncResult
-} from '../../../../../../shared/git/remotes/git-fork-sync'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { GitForkSyncResult } from '../../../../../../shared/git/remotes/git-fork-sync'
+import type { ForkSyncMode, Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoMainWorktreeId } from '../../../../../../shared/worktree/id'
 import { Button } from '../../../ui/button'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -96,7 +93,7 @@ function formatForkSyncResult(result: GitForkSyncResult): { title: string; descr
       blockedDescription ??
       translate(
         'auto.components.settings.RepositoryForkSyncSection.blockedFallback',
-        'OrcaVIP could not fast-forward this fork safely.'
+        'Orca could not fast-forward this fork safely.'
       )
   }
 }

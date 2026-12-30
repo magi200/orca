@@ -21,7 +21,7 @@ it('refuses pairing administration through a saved environment before opening a 
   })
   const priorExitCode = process.exitCode
   const output = vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', profile)
+  vi.stubEnv('ORCA_USER_DATA_PATH', profile)
   vi.stubEnv('ORCA_PAIRING_CODE', '')
   vi.stubEnv('ORCA_ENVIRONMENT', '')
   vi.stubEnv('ORCA_SESSION_TOOL_TOKEN', undefined)
@@ -45,7 +45,7 @@ it('refuses pairing administration through a saved environment before opening a 
       })
     })
 
-    for (const command of [['devices'], ['revoke', 'test-device-id']]) {
+    for (const command of [[], ['devices'], ['revoke', 'test-device-id']]) {
       await main(['pair', ...command, '--environment', 'paired-server', '--json'])
       expect(process.exitCode).toBe(1)
       expect(JSON.parse(output.mock.lastCall![0])).toMatchObject({

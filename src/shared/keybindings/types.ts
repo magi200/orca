@@ -151,7 +151,7 @@ export type KeybindingFileDiagnostic = {
   /** Semantic id of `message`; renderers translate by it and fall back to `message`. */
   code?: string
   params?: Record<string, string | number>
-  /** Code of params.reason when that reason is an OrcaVIP sentence, not verbatim text. */
+  /** Code of params.reason when that reason is an Orca sentence, not verbatim text. */
   reasonCode?: string
   /** Actions named by a conflict diagnostic, so renderers can show localized titles. */
   actionIds?: string[]
@@ -251,4 +251,6 @@ export type FindKeybindingConflictOptions = {
   relevantActionIds?: Iterable<KeybindingActionId>
   /** Include native interception for Settings writes, diagnostics and inherited defaults; saved overrides use scope-only checks. */
   includeMainProcessInterception?: boolean
+  /** Settings and save checks only; the inherited-defaults resolver must not drop tab chords for it. */
+  includeWorkspaceCapture?: boolean
 }

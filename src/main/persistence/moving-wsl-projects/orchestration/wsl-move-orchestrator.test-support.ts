@@ -60,12 +60,13 @@ export function fakePorts(overrides: Partial<WslMoveOrchestratorPorts> = {}): Fa
     autoMovesBridgeProjects: () => true,
     prepareHost: vi.fn(async () => 'ready' as const),
     isHostReady: vi.fn(() => true),
-    // OrcaVIP's own moves wait for the user to step away; these tests take them as away.
+    // Orca's own moves wait for the user to step away; these tests take them as away.
     presence: vi.fn(() => 'away' as const),
     hostRemovalPending: vi.fn(() => false),
     hasHost: vi.fn(() => true),
     mayHaveWork: vi.fn(async () => true),
     isDistroInUse: vi.fn(() => true),
+    hasUnmovedProject: vi.fn(() => true),
     preview: vi.fn(async (distro: string) => ready(distro)),
     start: vi.fn(
       async (

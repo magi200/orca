@@ -82,7 +82,7 @@ export function NativeChatAntigravityOtherWaysMenu({
   )
 }
 
-/** Sign in with Google, the one main action; what OrcaVIP found and Settings wait in its menu. */
+/** Sign in with Google, the one main action; what Orca found and Settings wait in its menu. */
 export function NativeChatAntigravitySignInButton({
   auth,
   alternatives,

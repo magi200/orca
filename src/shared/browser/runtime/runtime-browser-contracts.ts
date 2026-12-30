@@ -52,7 +52,7 @@ type BrowserSnapshotDelta =
       treeChange?: { startLine: number; deleteCount: number; lines: string[] }
     }
 
-/** A passkey (WebAuthn) request the page is waiting on; OrcaVIP's browser has no UI to complete it. */
+/** A passkey (WebAuthn) request the page is waiting on; Orca's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
 export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
@@ -96,7 +96,7 @@ export type BrowserActionEffects = {
   consoleErrors?: string[]
   /** Still pending when the page settled. */
   passkeyRequest?: BrowserPasskeyRequest
-  /** The page asked for the system print dialog, which OrcaVIP refused so it would not take the user's screen. */
+  /** The page asked for the system print dialog, which Orca refused so it would not take the user's screen. */
   blockedPrint?: { origin: string }
   /** Snapshot lines changed since the last reading; `full` is the whole new tree. Absent when unread. */
   page?: 'unchanged' | { lines: string[]; removedLines: number; full: boolean; truncated: boolean }
@@ -110,7 +110,8 @@ export type BrowserFillResult = { filled: string }
 export type BrowserTypeResult = { typed: boolean }
 export type BrowserSelectResult = { selected: string }
 export type BrowserScrollResult = { scrolled: 'up' | 'down' }
-export type BrowserBackResult = { url: string; title: string }
+/** `moved` is false when history had no page in that direction; older hosts never send it. */
+export type BrowserBackResult = { url: string; title: string; moved?: boolean }
 export type BrowserReloadResult = { url: string; title: string }
 export type BrowserStopResult = { url: string; title: string }
 export type BrowserFindInPageResult = { activeMatchOrdinal: number; matches: number }

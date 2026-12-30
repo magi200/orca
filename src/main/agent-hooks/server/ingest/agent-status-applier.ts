@@ -42,13 +42,14 @@ import { keepCancelledTurn } from '../turns/cancelled-turn'
 import type { ClaudeHelperKills } from '../turns/claude-helper-kills'
 import type { InterruptInference } from '../turns/interrupt-inference'
 import type { PendingHookReads } from '../turns/pending-hook-reads'
+import { keepCodexLaunchPath } from './codex-launch-path'
 import { isForeignTurnHook } from './foreign-turn-hook'
 import { type IncomingAgentHookEvent, withoutIngestOnlyFields } from './incoming-hook-event'
 import type { StatusApplication } from './status-application'
 
 type Row = EnrichedAgentHookEventPayload
 
-/** OrcaVIP's own word on a row, not its agent's. */
+/** Orca's own word on a row, not its agent's. */
 type Restatement = {
   /** A person answered the Claude permission dialog the hold would otherwise keep. */
   settlesClaudePermission: boolean
@@ -111,7 +112,7 @@ export class AgentStatusApplier {
     return dialog
   }
 
-  /** OrcaVIP's own restatement of a row (an inferred settle, a timer or poll republish) carries the
+  /** Orca's own restatement of a row (an inferred settle, a timer or poll republish) carries the
    *  row's evidence; only the agent's own events may name or replace the pane's owner. */
   restate(incoming: AgentHookEventPayload, settlesClaudePermission = false): Row | undefined {
     if (
@@ -154,8 +155,13 @@ export class AgentStatusApplier {
     if (!transitioned) {
       return undefined
     }
-    const { authorityRestartId, codexRosterAuthority, liftRestartTokenFence, payload } =
-      withoutIngestOnlyFields({ ...rootContext.event, ...transitioned })
+    const {
+      authorityRestartId,
+      codexRosterAuthority,
+      liftRestartTokenFence,
+      payload: reported
+    } = withoutIngestOnlyFields({ ...rootContext.event, ...transitioned })
+    const payload = origin === 'hook' ? keepCodexLaunchPath(recordedRow, reported) : reported
     if (!this.parts.rows.canWrite(payload)) {
       return undefined
     }

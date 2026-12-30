@@ -21,6 +21,7 @@ import {
 import { DialogCancel } from '@/components/ui/dialog-parts'
 import { Input } from '@/components/ui/input'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -204,7 +205,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           setSubmitting(false)
           onClose()
         }
-        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your OrcaVIP account'), {
+        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Orca account'), {
           description: signOutOutcomeText(signOutResult?.auth, result.userId, t)
         })
         return
@@ -262,16 +263,24 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
   const isTeamBlocked = phase.kind === 'blocked' && phase.preview.teams.length > 0
   const isCatchAllBlocked = phase.kind === 'blocked' && phase.preview.teams.length === 0
   const statusAnnouncement = previewAnnouncementText(phase, t)
+  const guardOutsideDismiss = preventOutsideDismissWhenDirty(() => typedEmail !== '')
 
   return (
     <Dialog open onOpenChange={(nextOpen) => (!nextOpen ? requestClose() : undefined)}>
-      <DialogContent size="form" surface="security" scrollable busy={submitting}>
+      <DialogContent
+        size="form"
+        surface="security"
+        scrollable
+        busy={submitting}
+        onPointerDownOutside={guardOutsideDismiss}
+        onInteractOutside={guardOutsideDismiss}
+      >
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {statusAnnouncement}
         </div>
         <DialogHeader>
           <DialogTitle>
-            {t('settings.deleteAccount.dialogTitle', 'Delete your OrcaVIP account?')}
+            {t('settings.deleteAccount.dialogTitle', 'Delete your Orca account?')}
           </DialogTitle>
           <DialogDescription>
             {isTeamBlocked ? (
@@ -288,14 +297,14 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
               <Trans
                 i18n={i18n}
                 i18nKey="settings.deleteAccount.dialogDescription"
-                defaults="This permanently deletes your OrcaVIP account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
+                defaults="This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
                 values={{ email: displayEmail }}
                 components={{ email: <span className="font-medium text-foreground" /> }}
               />
             ) : (
               t(
                 'settings.deleteAccount.dialogDescriptionNoEmail',
-                'This permanently deletes your OrcaVIP account and its cloud data. You can’t undo it.'
+                'This permanently deletes your Orca account and its cloud data. You can’t undo it.'
               )
             )}
           </DialogDescription>

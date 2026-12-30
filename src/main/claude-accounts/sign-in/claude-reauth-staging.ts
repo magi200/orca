@@ -12,7 +12,7 @@ import { updateClaudeGlobalConfig } from '../../claude/configuration/claude-fold
 import { runWslClaudeStagingScript } from '../profiles/wsl/claude-profile-wsl-router'
 import type { ClaudeAccountFolder } from '../runtime-auth-service'
 import type { ClaudeAccountSelectionTarget } from '../selection/runtime-selection'
-import { deleteClaudeKeychainCredentials } from '../runtime-auth/keychain'
+import { deleteClaudeKeychainCredentials } from '../runtime-auth/keychain-mutations'
 import { claudeStateFileAsync, invalidateClaudeFolderLoginCache } from './claude-account-folder'
 import {
   transferStagedClaudeCredentials,
@@ -152,7 +152,7 @@ export async function commitClaudeReauthStagingFolder(
     !stagingState.value ||
     !isPlainRecord(stagingState.value.oauthAccount)
   ) {
-    throw new Error('Claude login completed, but OrcaVIP could not read the new account state.')
+    throw new Error('Claude login completed, but Orca could not read the new account state.')
   }
   const nextOAuth = stagingState.value.oauthAccount
   const realStateFile = await claudeStateFileAsync(realFolder.readPath)

@@ -67,7 +67,7 @@ function fileFailure(err: unknown): TelegramFileFailure {
   if (!(err instanceof TelegramApiError)) {
     return { failed }
   }
-  // A limit OrcaVIP itself applied carries no code, so a code marks Telegram's own answer.
+  // A limit Orca itself applied carries no code, so a code marks Telegram's own answer.
   const code = err.errorCode === undefined ? '' : `${err.errorCode} `
   return { failed, failedDetail: `${code}${err.description}` }
 }
@@ -118,9 +118,12 @@ export async function sendTelegramFiles(
           replyToMessageId = undefined
           return post(chatId, await openFile(file.path, mime))
         })
-        await deps.stateStore
-          .addMessageToThread(target.telegramBotId, externalId, msg.message_id)
-          .catch(() => undefined)
+        // As with answers: the new chat numbers its messages itself.
+        if (chatId === target.chatId) {
+          await deps.stateStore
+            .addMessageToThread(target.telegramBotId, externalId, msg.message_id)
+            .catch(() => undefined)
+        }
         return null
       } catch (err: unknown) {
         return fileFailure(err)

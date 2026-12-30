@@ -102,6 +102,8 @@ export type UsageRateLimitMetadata = {
   refreshNeedsGhSetup?: boolean
   credentialSource?: string
   authProvenance?: string
+  /** Grok: the login behind a reading or an expired sign-in, only compared and never shown. Older hosts omit it. */
+  loginIdentity?: string
   lastSuccessfulSource?: UsageRateLimitSource
   /** Unix ms timestamp before which usage refetches should not be attempted (from HTTP Retry-After). */
   retryAtMs?: number
@@ -121,6 +123,8 @@ export type UsageRateLimitMetadata = {
   unsupportedUsage?: boolean
   /** When this login was last seen signed out, kept through later non-sign-in failures; not shown. */
   signedOutAt?: number
+  /** Claude: when the plan was refused, on a reading that only repeats that answer; not shown. */
+  planRefusedAt?: number
   /** Claude/Codex/Muse: this login bills an API key or custom endpoint, so it has no plan windows. */
   apiKeyBilling?: true
   /** Antigravity: chats on this host sign in with this, so they bill Google Cloud per use; the
@@ -223,7 +227,7 @@ export type AntigravityAccountUsage = {
   /** The name the user gave this account; the email stays its sign-in identity. */
   displayName?: string
   active: boolean
-  /** True when OrcaVIP selected this account for launches (even if a running agy temporarily wrote another login). */
+  /** True when Orca selected this account for launches (even if a running agy temporarily wrote another login). */
   selected?: boolean
   rateLimits: ProviderRateLimits | null
 }
@@ -338,7 +342,7 @@ export type AttributedProviderUsage = {
 /** The `login` of each reading the caller keeps while automatic usage is off; null when unknown. */
 export type HeldTargetUsageLogins = Partial<Record<RuntimeTargetUsageProvider, string | null>>
 
-/** Providers with no OrcaVIP-selected account, so a target's reading is always its System default. */
+/** Providers with no Orca-selected account, so a target's reading is always its System default. */
 export type SystemDefaultUsageProvider = 'copilot' | 'grok'
 
 /** Providers a runtime-target read covers. */

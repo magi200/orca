@@ -69,6 +69,18 @@ export function sendFailureCopy(t: Translate) {
         AGENT_SESSION_FAILURE_COPY.providerSafetyStopped,
         values
       ),
+    providerSafetyStoppedInChat: (values) =>
+      t(
+        'session.failure.providerSafetyStoppedInChat',
+        AGENT_SESSION_FAILURE_COPY.providerSafetyStoppedInChat,
+        values
+      ),
+    providerSafetyStoppedInGroup: (values) =>
+      t(
+        'session.failure.providerSafetyStoppedInGroup',
+        AGENT_SESSION_FAILURE_COPY.providerSafetyStoppedInGroup,
+        values
+      ),
     permissionCheckUnavailable: (values) =>
       t(
         'session.failure.permissionCheckUnavailable',
@@ -186,7 +198,7 @@ export function sendFailureCopy(t: Translate) {
     writeFailed: (values) =>
       t(
         'session.failure.writeFailed',
-        "OrcaVIP couldn't hand this message to the agent, so it was not sent.",
+        "Orca couldn't hand this message to the agent, so it was not sent.",
         values
       ),
     cancelled: (values) =>
@@ -198,7 +210,7 @@ export function sendFailureCopy(t: Translate) {
     chatClosed: (values) =>
       t('session.failure.chatClosed', 'The chat closed before this message was sent.', values),
     hostRestarted: (values) =>
-      t('session.failure.hostRestarted', 'OrcaVIP restarted before this message was sent.', values),
+      t('session.failure.hostRestarted', 'The app restarted before this message was sent.', values),
     notDelivered: (values) =>
       t('session.failure.notDelivered', 'This message was not delivered.', values),
     notDeliveredSendAgain: (values) =>

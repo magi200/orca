@@ -27,6 +27,8 @@ import { buildLaunchProxyEnv } from '../../../shared/network/network-proxy'
 import { isTuiAgentEnabled } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { PtyHookSelection } from '../../agent-hooks/installation/agent-hook-host-settings'
 import type { BuildPtyHostEnvOptions } from './types'
+import { toWindowsWslUncPath } from '#shared/file-access/wsl-paths'
+import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { stripInheritedOrcaCodexHomeOverride } from './codex-home'
 import {
   clearPiAgentShadowEnv,
@@ -42,6 +44,7 @@ import { CLAUDE_HOOK_PLUGIN_DIR_ENV } from '../../../shared/agent-hook-listener/
 import { applyManagedDataAccountEnvironment } from '../../managed-data-accounts/launch-environment'
 import { applyOpenCodeStatusPluginEnv, captureOpenCodeSourceConfig } from './opencode-config'
 import { applyRemoteViewerClipboardEnv } from './remote-viewer-clipboard-env'
+import { applyCustomCliHookPresetEnv } from './custom-cli-hook-env'
 
 function ensureMuseManagedHooksForPty(
   museConfigHome: string | undefined,
@@ -166,7 +169,7 @@ export function buildPtyHostEnv(
       wslHookRelay.ensureForDistro(distro, opts.selectedCodexHomePath, wslLaunchKind)
       const guestEndpoint = wslHookRelay.getGuestEndpointFilePath(distro)
       if (guestEndpoint) {
-        baseEnv.ORCAVIP_AGENT_HOOK_ENDPOINT = guestEndpoint
+        baseEnv.ORCA_AGENT_HOOK_ENDPOINT = guestEndpoint
       }
       const guestOptions = { ...opts, ...opts.wslClaudePreparation }
       claude.applyWslClaudeAgentViewEnv(baseEnv, guestOptions, wslHookRelay, distro)
@@ -187,7 +190,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Preserve the user's Pi config/session root; install only OrcaVIP-owned extension files.
+  // Preserve the user's Pi config/session root; install only Orca-owned extension files.
   const locate = (agent: 'pi' | 'omp') => opts.awaitingHookDecision && !allowLocalHook?.(agent)
   if (opts.agentStatusHooksEnabled || opts.awaitingHookDecision) {
     clearPiAgentShadowEnv(baseEnv, 'pi')
@@ -242,6 +245,8 @@ export function buildPtyHostEnv(
       Object.assign(baseEnv, primeEnv)
       exposePiManagedExtensionEnv(baseEnv, 'prime-agent', primeEnv)
     }
+
+    applyCustomCliHookPresetEnv(id, baseEnv, opts, preexistingPiAgentDir)
   } else {
     for (const name of ['PI', 'OMP']) {
       restoreOrStripOverlayEnv(baseEnv, {
@@ -279,9 +284,18 @@ export function buildPtyHostEnv(
     delete baseEnv.ORCA_CODEX_HOME
     delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   } else if (opts.selectedCodexHomePath) {
-    baseEnv.CODEX_HOME = opts.selectedCodexHomePath
+    let launchHome = opts.selectedCodexHomePath
+    const distro = opts.wslDistro
+    if (opts.isWsl && distro) {
+      // Older daemons require the exact launch spelling before forwarding the guest home.
+      const home = parseWslPath(launchHome)
+      if (home && home.distro !== distro && home.distro.toLowerCase() === distro.toLowerCase()) {
+        launchHome = toWindowsWslUncPath(home.linuxPath, distro)
+      }
+    }
+    baseEnv.CODEX_HOME = launchHome
     // Startup files may re-export CODEX_HOME; wrappers restore this pane's selected runtime home.
-    baseEnv.ORCA_CODEX_HOME = opts.selectedCodexHomePath
+    baseEnv.ORCA_CODEX_HOME = launchHome
     const preflightCommand = resolveCodexShellLaunchPreflightCommand({
       hooksEnabled:
         opts.agentStatusHooksEnabled &&
@@ -314,7 +328,7 @@ export function buildPtyHostEnv(
   // WSL wrapper state and development CLI routing require the owning instance's userData root.
   if (opts.isWsl) {
     wslInteropHealthMonitor.noteActivity(opts.wslDistro ?? null)
-    baseEnv.ORCAVIP_USER_DATA_PATH = opts.userDataPath
+    baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
     // Advertise the managed WSL CLI name for agent guidance.
     baseEnv.ORCA_CLI_COMMAND = getWslCliCommandName(opts.isPackaged)
     const managedCliDir = getManagedWslCliDir(opts)
@@ -323,7 +337,7 @@ export function buildPtyHostEnv(
     }
   } else {
     if (!opts.isPackaged) {
-      baseEnv.ORCAVIP_USER_DATA_PATH ??= opts.userDataPath
+      baseEnv.ORCA_USER_DATA_PATH ??= opts.userDataPath
     }
     delete baseEnv.ORCA_CLI_COMMAND
   }

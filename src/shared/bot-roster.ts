@@ -9,6 +9,7 @@ import {
   botLinearWorkspaces,
   botSlackApps,
   botTeamsCompanies,
+  botPluginAccounts,
   botTelegramBots,
   botTelegramHandle,
   type Bot,
@@ -102,7 +103,7 @@ export function pairedBotAddressArgument(bot: { id: string; name: string }): str
   return safeName ? botAddressArgument(bot.name) : `${BOT_ADDRESS_PREFIX}${bot.id}`
 }
 
-/** What a bot is for, from SOUL.md: its first paragraph, cut at a word near the cap. */
+/** What a bot is for, from SOUL.md: its description, cut at a word near the cap. */
 export function soulSpecialty(soul: string | null): string | null {
   const description = soul ? soulDescription(soul) : null
   // Whole characters, so a cut never splits one.
@@ -132,6 +133,7 @@ export function botRosterFields(
     | 'teamsCompanies'
     | 'telegramBots'
     | 'larkApps'
+    | 'pluginAccounts'
   >
 ): Omit<BotRosterEntry, 'specialty'> {
   return {
@@ -143,7 +145,7 @@ export function botRosterFields(
   }
 }
 
-/** Where a bot's connectors are linked, by the names OrcaVIP keeps for them. */
+/** Where a bot's connectors are linked, by the names Orca keeps for them. */
 export function botLinkedPlaces(
   bot: Pick<
     Bot,
@@ -156,6 +158,7 @@ export function botLinkedPlaces(
     | 'teamsCompanies'
     | 'telegramBots'
     | 'larkApps'
+    | 'pluginAccounts'
   >
 ): string[] {
   return [
@@ -169,7 +172,8 @@ export function botLinkedPlaces(
     ...botTelegramBots(bot).map((tg) => `Telegram ${botTelegramHandle(tg)}`),
     ...botLarkApps(bot).map(
       (app) => `${botLarkServiceName(app)} ${app.tenantName || app.botName || app.appId}`
-    )
+    ),
+    ...botPluginAccounts(bot).map(({ appName, name }) => (name ? `${appName} ${name}` : appName))
   ]
 }
 
@@ -232,8 +236,8 @@ export const botRosterCommands = ({ questions }: Pick<BotWorkChoiceTexts, 'quest
     'A bot on another computer: put its `--on <server>` before `--to`, as its "On:" line shows.'
   ].join('\n')
 
-/** A computer paired to this OrcaVIP and connected now, as a server's `bot list` names it: what
- *  `--on-client` takes (its installation id), and its bots its owner always lets this OrcaVIP's agents
+/** A computer paired to this Orca and connected now, as a server's `bot list` names it: what
+ *  `--on-client` takes (its installation id), and its bots its owner always lets this Orca's agents
  *  ask; `moreBots` when it allows more than it named. Its other bots stay private to it. */
 export type BotRosterClient = {
   name: string
@@ -243,7 +247,7 @@ export type BotRosterClient = {
 }
 
 /** A connected paired computer's lines in a server's `bot list`: how to ask the bots it lets this
- *  OrcaVIP ask, and how its owner makes another one askable. Its name and its bots' names are its own
+ *  Orca ask, and how its owner makes another one askable. Its name and its bots' names are its own
  *  words, quoted as data. */
 export function formatPairedClient(client: BotRosterClient): string {
   const on = `--on-client ${quotePosixShellUnlessPlainNoAt(client.onClient)}`

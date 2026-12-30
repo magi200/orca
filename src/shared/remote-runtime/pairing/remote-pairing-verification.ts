@@ -1,8 +1,4 @@
-import { evaluateRuntimeCompat } from '../protocol/protocol-compat'
-import {
-  MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-  RUNTIME_PROTOCOL_VERSION
-} from '../protocol/protocol-version'
+import { evaluateRuntimeStatusCompat } from '../protocol/protocol-compat'
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
 
@@ -77,7 +73,7 @@ export function verifyRemotePairingRuntimeStatus(
     return {
       ok: false,
       kind: 'access-link-invalid',
-      message: 'This link grants mobile-only access. Generate a link for another OrcaVIP client.'
+      message: 'This link grants mobile-only access. Generate a link for another Orca client.'
     }
   }
   const versionFields = [
@@ -97,21 +93,16 @@ export function verifyRemotePairingRuntimeStatus(
       message: 'The remote host returned an invalid protocol version.'
     }
   }
-  const compatibility = evaluateRuntimeCompat({
-    clientProtocolVersion: RUNTIME_PROTOCOL_VERSION,
-    minCompatibleServerProtocolVersion: MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-    serverProtocolVersion: status.runtimeProtocolVersion ?? status.protocolVersion,
-    serverMinCompatibleClientProtocolVersion:
-      status.minCompatibleRuntimeClientVersion ?? status.minCompatibleMobileVersion
-  })
+  const compatibility = evaluateRuntimeStatusCompat(status)
   if (compatibility.kind === 'blocked') {
     return {
       ok: false,
       kind: 'protocol-incompatible',
+      errorCode: compatibility.reason,
       message:
         compatibility.reason === 'client-too-old'
-          ? 'Update this OrcaVIP client before adding the remote host.'
-          : 'Update OrcaVIP on the remote host before adding it.'
+          ? 'Update this Orca client before adding the remote host.'
+          : 'Update Orca on the remote host before adding it.'
     }
   }
   if (!hasValidRuntimeStatus(status)) {

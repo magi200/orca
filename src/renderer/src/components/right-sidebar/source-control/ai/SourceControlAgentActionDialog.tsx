@@ -20,6 +20,7 @@ import type { SourceControlAiWriteTarget } from '../../../../../../shared/source
 import { SourceControlAgentActionDialogForm } from './SourceControlAgentActionDialogForm'
 import { useSourceControlAgentActionDialog } from './useSourceControlAgentActionDialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 
 export type SourceControlAgentActionDialogProps = {
   open: boolean
@@ -41,7 +42,7 @@ export type SourceControlAgentActionDialogProps = {
   promptDelivery?: 'auto-submit' | 'draft' | 'submit-after-ready'
   launchPlatform?: NodeJS.Platform
   launchSource: LaunchSource
-  /** Set only for paused-operation recovery, which must not start over OrcaVIP's own running Git work. */
+  /** Set only for paused-operation recovery, which must not start over Orca's own running Git work. */
   recoveryContext?: RuntimeGitContext | null
   savedAgentId?: TuiAgent | null
   onSaveAgentDefault?: (
@@ -85,6 +86,7 @@ function SourceControlAgentActionEditor(
   } = props
   const {
     handleOpenChange,
+    hasUnsavedDraft,
     agentScopeNote,
     agentOptions,
     selectedAgent,
@@ -118,6 +120,7 @@ function SourceControlAgentActionEditor(
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="flex max-h-[min(82vh,42rem)] min-w-0 flex-col overflow-hidden sm:max-w-2xl"
+        onInteractOutside={preventOutsideDismissWhenDirty(() => hasUnsavedDraft)}
         onOpenAutoFocus={() => {
           // No DialogTrigger, so Radix would return focus nowhere.
           openerRef.current = currentFocusTarget()

@@ -1,5 +1,5 @@
 /**
- * A runtime pane whose terminal still runs inside an older OrcaVIP's relay: it reattaches through
+ * A runtime pane whose terminal still runs inside an older Orca's relay: it reattaches through
  * main's legacy relay bridge, and hands every other connect to the managed server's transport.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15, with src/main/ssh/legacy-relay/.
  *
@@ -236,7 +236,8 @@ export function createLegacyRelayBridgeTransport(ptyId: string, inner: PtyTransp
     ownsRecovery: () => (bridged() ? false : (inner.ownsRecovery?.() ?? false)),
     retryRecovery: (askedByUser) =>
       bridged() ? false : (inner.retryRecovery?.(askedByUser) ?? false),
-    reopenAfterHostReturned: () => !bridged() && (inner.reopenAfterHostReturned?.() ?? false),
+    reopenAfterHostReturned: (refusal) =>
+      !bridged() && (inner.reopenAfterHostReturned?.(refusal) ?? false),
     setOutputPaused: (paused, replayNeeded) => {
       if (!bridged()) {
         return inner.setOutputPaused?.(paused) ?? false
@@ -330,6 +331,6 @@ export function createLegacyRelayBridgeTransport(ptyId: string, inner: PtyTransp
       return inner.destroy?.(options)
     },
     abandonPreconnectInput: () => inner.abandonPreconnectInput?.(),
-    notifyErrorSurfaceDismissed: () => inner.notifyErrorSurfaceDismissed?.()
+    notifyErrorSurfaceDismissed: (message) => inner.notifyErrorSurfaceDismissed?.(message)
   }
 }

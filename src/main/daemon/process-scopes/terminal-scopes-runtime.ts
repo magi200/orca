@@ -9,6 +9,7 @@ import {
 } from './app-provider-owner-scope'
 import {
   ensureBoundTerminalSliceAsync,
+  OOM_CONTINUE_PROPERTY,
   resolveTerminalScopes,
   sanitizeTerminalScopeId,
   terminalSliceName,
@@ -126,7 +127,7 @@ export async function setTerminalScopeHost(
   })
 }
 
-/** Match OrcaVIP’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
+/** Match Orca’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
 export function isTerminalScopeWrapper(processName: string): boolean {
   return (
     active !== null &&
@@ -251,10 +252,11 @@ export function wrapPtySpawnInTerminalScope(
 }
 
 /**
- * Moves a native provider owner (and its agent) out of the OrcaVIP app's or daemon's cgroup on Linux,
- * so a heavy agent cannot starve OrcaVIP. The daemon reuses its terminal slice (its relayed agents end
+ * Moves a native provider owner (and its agent) out of the Orca app's or daemon's cgroup on Linux,
+ * so a heavy agent cannot starve Orca. The daemon reuses its terminal slice (its relayed agents end
  * with it anyway); the app uses an unbound slice, only once the daemon's terminal slice proves this
- * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied.
+ * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied; an accepted
+ * OOMPolicy is, so one OOM-killed tool does not stop its agent.
  */
 export function wrapProviderOwnerInTerminalScope(
   file: string,
@@ -270,7 +272,8 @@ export function wrapProviderOwnerInTerminalScope(
       : active
         ? {
             ...active.scopes,
-            managerRuntimeDir: active.scopes.managerEnv.XDG_RUNTIME_DIR ?? null
+            managerRuntimeDir: active.scopes.managerEnv.XDG_RUNTIME_DIR ?? null,
+            oomContinue: active.scopes.properties.includes(OOM_CONTINUE_PROPERTY)
           }
         : getCachedAppProviderOwnerScope()
   if (!scopes) {
@@ -291,7 +294,10 @@ export function wrapProviderOwnerInTerminalScope(
   scopeCounter += 1
   return launchInTerminalSlice(
     scopes,
-    [`--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
+    [
+      `--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`,
+      ...(scopes.oomContinue ? [`--property=${OOM_CONTINUE_PROPERTY}`] : [])
+    ],
     file,
     args,
     env

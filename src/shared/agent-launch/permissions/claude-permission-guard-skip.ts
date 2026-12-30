@@ -19,7 +19,7 @@ export function skipsClaudePermissionGuard(
   )
 }
 
-/** Whether OrcaVIP's own launch settings turn the variable on for any Claude agent. */
+/** Whether Orca's own launch settings turn the variable on for any Claude agent. */
 export function claudeLaunchSettingsSkipPermissionGuard(
   settings: AgentLaunchProfileSettings | null | undefined,
   platform: NodeJS.Platform | undefined = agentPermissionHostPlatform()

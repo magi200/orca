@@ -1,3 +1,5 @@
+import { composeWorktreeId } from '#shared/worktree/id'
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { platform } from 'node:process'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
@@ -29,7 +31,6 @@ import {
   throwIfWorkspaceSpaceScanAborted,
   type AsyncLimiter
 } from './workspace-space-scan-control'
-import { composeWorktreeId } from '#shared/worktree/id'
 import { settleOwnCheckouts } from '../ownership/settle-own-checkouts'
 import { createUnavailableWorkspaceSpaceRow } from './workspace-space-worktree-row'
 import { scanLocalWorkspaceSpaceWorktreeViaWorker } from './workspace-space-scan-worker-client'
@@ -144,7 +145,7 @@ function mergeForSpaceScan(
   gitWorktree: GitWorktreeInfo,
   store: RuntimeStore
 ): Worktree {
-  const worktreeId = `${repo.id}::${gitWorktree.path}`
+  const worktreeId = composeWorktreeId(repo.id, gitWorktree.path)
   const executionHostId = getRepoExecutionHostId(repo)
   const repoOwnerCount = store.getRepos().filter((candidate) => candidate.id === repo.id).length
   const metaById = store.getAllWorktreeMeta()
@@ -226,7 +227,8 @@ export async function scanWorkspaceSpaceRepo(args: {
           )
         : await limiters.localWorktree(async () => {
             // A host paused mid-scan refuses every remaining worktree; don't `du` each one first.
-            const paused = heavyWorkersPauseMessage()
+            const state = heavyWorkersPauseMessage()
+            const paused = state instanceof Promise ? await state : state
             if (paused) {
               return createUnavailableWorkspaceSpaceRow(repo, worktree, scannedAt, 'error', paused)
             }
@@ -258,6 +260,11 @@ export async function scanWorkspaceSpaceRepo(args: {
               )
             }
           })
+    // Apply ownership before totals, keeping removal policy out of the filesystem worker.
+    if (row.canDelete && !maySuggestRemoval(worktree)) {
+      row.canDelete = false
+      row.reclaimableBytes = 0
+    }
     reportProgress(
       progress,
       {

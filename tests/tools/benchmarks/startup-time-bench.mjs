@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OrcaVIP startup-time benchmark.
+ * Orca startup-time benchmark.
  *
  * Launches the built app (out/) against a synthetic userData fixture that
  * mimics a long-lived real profile (tens of thousands of Chromium cache
@@ -15,7 +15,7 @@
  *     [--ssh-unreachable-targets 1]
  *     [--github-repos 3] [--gh-hang-ms 30000]
  *     [--wait-for-event renderer-startup-hydration-done]
- *     [--exe <path-to-packaged-OrcaVIP>] [--timeout-ms 240000]
+ *     [--exe <path-to-packaged-Orca>] [--timeout-ms 240000]
  *
  * Issue #7225 freeze reproduction: `--github-repos N` seeds N git repos with
  * GitHub remotes and no configured username, so repo hydration reaches the
@@ -33,6 +33,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import { delimiter, join, resolve } from 'node:path'
 import { writePersistedStateFixture } from './startup-bench-state-fixture.mjs'
+import { detachedDesktopSession } from '../../../config/scripts/test-runtime/environment/detached-desktop-session.mjs'
 
 const scriptDir = import.meta.dirname
 const repoRoot = resolve(scriptDir, '..', '..', '..')
@@ -105,7 +106,7 @@ function parseArgs(argv) {
   return args
 }
 
-// Seed tiny Chromium/OrcaVIP cache files; count/tree shape drives icacls walk cost, contents do not.
+// Seed tiny Chromium/Orca cache files; count/tree shape drives icacls walk cost, contents do not.
 function ensureFixture(fixtureDir, options) {
   const { fileCount, stateProfile, sessionTabs, githubRepos, sshUnreachableTargets } = options
   const manifestPath = join(fixtureDir, 'bench-fixture-manifest.json')
@@ -198,6 +199,7 @@ function buildLaunchEnvironment({ fixtureDir, githubRepos, ghShimDir }) {
   mkdirSync(isolatedHome, { recursive: true })
   const env = {
     ...process.env,
+    ...detachedDesktopSession(process.env),
     ORCA_STARTUP_DIAGNOSTICS: '1',
     ORCA_E2E_USER_DATA_DIR: fixtureDir,
     HOME: isolatedHome,

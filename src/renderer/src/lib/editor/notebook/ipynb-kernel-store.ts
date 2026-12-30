@@ -11,7 +11,7 @@ export type QueuedCell = { key: string; code: string }
 
 /** A cell's latest run. Outputs live here until the open notebook writes them into its document. */
 export type CellRun = LiveOutputs & {
-  /** Unset for OrcaVIP's own notices, which execute nothing. */
+  /** Unset for Orca's own notices, which execute nothing. */
   code?: string
   executionCount: number | null
   startedAt: number
@@ -82,10 +82,22 @@ function loadEnvironments(): Record<string, PythonEnvironment> {
 }
 
 export const store = createStore<{
-  /** The interpreter chosen per notebook, remembered in OrcaVIP rather than in the .ipynb. */
+  /** The interpreter chosen per notebook, remembered in Orca rather than in the .ipynb. */
   environments: Record<string, PythonEnvironment>
   sessions: Record<string, NotebookKernelSession & { binding: NotebookBinding }>
 }>(() => ({ environments: loadEnvironments(), sessions: {} }))
+
+// Another window saved a choice: read it, or this window's next save would drop it.
+window.addEventListener('storage', ({ key }) => {
+  if (key === ENVIRONMENTS_STORAGE_KEY) {
+    // A live kernel, or one waiting on ipykernel setup, still uses the Python chosen here.
+    const inUse = Object.entries(store.getState().environments).filter(([filePath]) => {
+      const { status, setup } = getSession(filePath)
+      return status !== 'off' || setup
+    })
+    store.setState({ environments: { ...loadEnvironments(), ...Object.fromEntries(inUse) } })
+  }
+})
 
 /** Every session's binding by kernel, so a kernel frame finds its notebook without a scan. */
 const bindingsByKernel = new Map<string, NotebookBinding>()

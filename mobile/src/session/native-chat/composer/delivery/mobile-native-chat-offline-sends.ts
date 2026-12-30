@@ -8,7 +8,8 @@ import { saveMobileNativeChatDraft } from '../drafts/mobile-native-chat-draft-pe
 import {
   restoredFiles,
   restoredImages,
-  savedMobileNativeChatFiles
+  savedMobileNativeChatFiles,
+  shouldRestoreMobileNativeChatSendToOfflineQueue
 } from './mobile-native-chat-in-flight-sends'
 import type {
   MobileNativeChatInFlightSend,
@@ -29,7 +30,7 @@ export type MobileNativeChatOfflineSend = {
   readonly skills: readonly AgentJournalSkillRef[]
   readonly skillOrigin: string | null
   readonly targetSelection?: StructuredAgentSessionTargetSelection
-  /** Set once it may only go on a tap: its send didn't go through, OrcaVIP closed before it went, or an edit was left empty. */
+  /** Set once it may only go on a tap: its send didn't go through, Orca closed before it went, or an edit was left empty. */
   readonly paused?: 'failed' | 'closed' | 'edit'
   /** On its way: it keeps its place until the send settles, but takes no new action. */
   readonly sending?: true
@@ -107,18 +108,15 @@ export function returnMobileNativeChatOfflineSend(
 export function returnMobileNativeChatInFlightToOfflineQueue(
   scope: string,
   active: boolean,
-  {
-    id,
-    text,
-    skills,
-    images,
-    files,
-    targetSelection,
-    alternate,
-    goal
-  }: MobileNativeChatInFlightSend
+  send: MobileNativeChatInFlightSend
 ): boolean {
-  if (!targetSelection && !alternate && !goal) {
+  const { id, text, skills, images, files, targetSelection, alternate, goal } = send
+  if (active && readMobileNativeChatOfflineSends(scope).some((send) => send.id === id)) {
+    // A remount can reclaim the saved send while its original queue row is still in memory.
+    settleMobileNativeChatOfflineSend(scope, id, false)
+    return true
+  }
+  if (!shouldRestoreMobileNativeChatSendToOfflineQueue(send)) {
     return false
   }
   if (active) {
@@ -257,7 +255,7 @@ export function settleMobileNativeChatOfflineSend(scope: string, id: string, sen
   })
 }
 
-/** Messages saved before OrcaVIP closed come back paused: nothing goes out later without a tap. */
+/** Messages saved before Orca closed come back paused: nothing goes out later without a tap. */
 export function restoreMobileNativeChatOfflineSends(
   scope: string,
   saved: readonly MobileNativeChatSavedQueuedSend[]

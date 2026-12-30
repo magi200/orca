@@ -12,8 +12,13 @@ import type {
 } from './wsl-move-cutover'
 import type { WslMappedDrive } from './wsl-mapped-drive-paths'
 import type { WslMoveOutsideFolders } from './wsl-move-repo-folders'
+import type { WslMoveExportReason } from './wsl-move-export-reason'
 import type { WslMoveOtherDaemon } from './wsl-move-other-daemon'
 import type { WslMoveMissingWorkspaceReason, WslMovePauseReason } from './wsl-move-pause-reason'
+import type {
+  WslMovePathConflictWith,
+  WslMoveUnverifiableReason
+} from './wsl-move-unverifiable-reason'
 
 /** Which projects of a distro to move; omitted ids mean every project in the distro. */
 export type WslMoveRequest = {
@@ -44,7 +49,7 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
-/** Stands in for the chats when OrcaVIP could not read any of them, so it names none to open. */
+/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
 export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
 
 export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
@@ -54,8 +59,12 @@ export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
-  /** Set when the ids are native chats. A field, not a kind: an older OrcaVIP reads the saved list. */
+  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
   chats?: WslMoveBlockingChat[]
+  /** The `ids` of `agent-working` whose agent waits for the user; the rest work. */
+  waitingIds?: string[]
+  /** Why `ids` of `unverifiable` couldn't be checked, or what `process-running` ones run if known. */
+  causes?: Record<string, WslMoveUnverifiableReason>
 }
 
 export type WslMoveRefusalCode =
@@ -71,12 +80,12 @@ export type WslMoveRefusalCode =
   | 'wsl_move_nothing_new'
   /** Another distro now has the name: only the user's Move to host goes on there. */
   | 'wsl_move_distro_replaced'
-  /** OrcaVIP could not read whether it is still the same distro. */
+  /** Orca could not read whether it is still the same distro. */
   | 'wsl_move_distro_unverified'
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'
   /**
-   * The host's server cannot take this move: it runs an older OrcaVIP and must update first, or
+   * The host's server cannot take this move: it runs an older Orca and must update first, or
    * (a `detail`) it runs this version but something other than the WSL host may have started it.
    */
   | 'wsl_move_host_update_required'
@@ -111,6 +120,7 @@ export type WslMovePreview =
       refused: WslMoveRefusedProject[]
       /** Empty when the move can start now. */
       blockers: WslMoveBlocker[]
+      usableUntilRestart?: true
       /** Set when the host's browser would start signed out; listed, never a blocker. */
       browserLoginsNotCarried?: WslMoveBrowserCookieFreshPartitionReason
       /** A phone reaches this computer through another one, which won't show it the host. */
@@ -122,17 +132,47 @@ export type WslMovePreview =
     }
   | WslMoveRefusal
 
+/** What fills most of a manifest; telemetry sends these as they are. */
+export const WSL_MOVE_MANIFEST_PART_VALUES = [
+  'run_history',
+  'workspace_details',
+  'tabs',
+  'other'
+] as const
+export type WslMoveManifestPart = (typeof WSL_MOVE_MANIFEST_PART_VALUES)[number]
+/** `projects` absent: the automation run history alone is too large. */
+export type WslMoveTooLargeSize = { bytes: number; limitBytes: number; projects?: number }
+
+/** What changed while the projects were paused; telemetry sends these as they are. */
+export const WSL_MOVE_CHANGED_PART_VALUES = [
+  'automations',
+  'tabs',
+  'workspace_details',
+  'sidebar',
+  'other'
+] as const
+export type WslMoveChangedPart = (typeof WSL_MOVE_CHANGED_PART_VALUES)[number]
+
 export type WslMoveScopeCounts = { workspaces: number; terminals: number; chats: number }
 
 export type WslMoveRefusal = {
   outcome: 'refused'
   code: WslMoveRefusalCode
-  /** User-facing, for `wsl_move_manifest_too_large` and `connect_failed`. */
+  /** User-facing, for `connect_failed`. */
   message?: string
   blockers?: WslMoveBlocker[]
+  /** With `blockers`: they brought offline projects back for this run, as Orca won't try the move itself. */
+  usableUntilRestart?: true
+  /** With `wsl_move_manifest_too_large`; telemetry sends only this. */
+  largestPart?: WslMoveManifestPart
+  tooLarge?: WslMoveTooLargeSize
+  /** With `wsl_move_scope_changed` after the pause, for telemetry. */
+  changedPart?: WslMoveChangedPart
   /** User-facing, for `wsl_move_export_incomplete`, and the workspaces `wsl_move_pause_failed` left awake. */
   reasons?: string[]
   detail?: string
+  /** With `wsl_move_export_incomplete`, for telemetry: `reasons` name tabs and paths. */
+  exportReason?: WslMoveExportReason
   /**
    * With `wsl_move_export_incomplete`: the caught failure's code, or the code-shaped word its text
    * starts with. Telemetry sends only the fixed reason it maps to.
@@ -170,7 +210,7 @@ export type WslMoveResult =
        */
       reloadRequired: true
       /**
-       * Automations the host has not turned back on yet; OrcaVIP retries until it confirms. The
+       * Automations the host has not turned back on yet; Orca retries until it confirms. The
        * dialog must say they are off on the host for now, never hide it.
        */
       automationsPending?: string[]
@@ -213,6 +253,8 @@ export type WslMoveRefusedProject = {
   outsideFolders?: WslMoveOutsideFolders
   /** Its folder as the host names it, set where the host can hold a project of its own there. */
   hostPath?: string
+  /** With `host-path-conflict`, for telemetry. */
+  conflictWith?: WslMovePathConflictWith
   /** With `outside-workspace-tabs`: the workspace folders whose tabs keep it here. */
   outsideWorkspaces?: string[]
 }
@@ -244,7 +286,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: OrcaVIP's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 
@@ -274,6 +316,9 @@ export const WSL_MOVE_HOST_DISTRO_ID_UNPROVEN_DETAIL = 'host-distro-id-unproven'
  * restart: why it lacks the capability is unproven, and updating cannot help.
  */
 export const WSL_MOVE_HOST_LAUNCH_UNPROVEN_DETAIL = 'host-launch-unproven'
+
+/** `wsl_move_pause_failed`'s `detail` for a terminal that started after the pause was proven. */
+export const WSL_MOVE_TERMINALS_STARTED_DETAIL = 'terminals-started-after-pause'
 
 /** `wsl_move_pause_failed`'s `detail` for a run that threw after its pause: nothing proves it undone. */
 export const WSL_MOVE_THREW_AFTER_PAUSE = 'threw-after-pause'

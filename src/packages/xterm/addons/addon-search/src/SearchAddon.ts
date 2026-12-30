@@ -79,7 +79,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
         if (!term || !searchOptions?.decorations) {
           return;
         }
-        // OrcaVIP: output must not replace a selection the user made or cleared since the last find.
+        // Orca: output must not replace a selection the user made or cleared since the last find.
         if (this._selectionChangedByUser || this._selectionShape() !== this._selectionAfterFind) {
           this._refreshHighlights(term, searchOptions);
           return;
@@ -165,13 +165,16 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
     this.clearDecorations(true);
 
     const results: ISearchResult[] = [];
+    // Orca: remember that the limit cut the search short, so the count reads as a lower bound.
+    let hasMoreResults = false;
     let prevResult: ISearchResult | undefined = undefined;
-    // OrcaVIP: reuse a wrapped line across its hits, only for this pass.
+    // Orca: reuse a wrapped line across its hits, only for this pass.
     const pass = { rewindFrom: 0, rewindTo: 0, text: '' };
     let result = this._engine.find(term, 0, 0, searchOptions, pass);
 
     while (result && (prevResult?.row !== result.row || prevResult?.col !== result.col)) {
       if (results.length >= this._highlightLimit) {
+        hasMoreResults = true;
         break;
       }
       prevResult = result;
@@ -186,7 +189,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
       result = this._engine.find(term, nextRow, nextCol, searchOptions, pass);
     }
 
-    this._resultTracker.updateResults(results, this._highlightLimit);
+    this._resultTracker.updateResults(results, this._highlightLimit, hasMoreResults);
     if (searchOptions.decorations) {
       this._decorationManager.createHighlightDecorations(results, searchOptions.decorations);
     }

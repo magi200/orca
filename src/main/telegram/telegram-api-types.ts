@@ -85,7 +85,7 @@ export type TelegramMessage = {
   entities?: TelegramMessageEntity[]
   caption_entities?: TelegramMessageEntity[]
   media_group_id?: string
-  /** Set by OrcaVIP, not Telegram: every item of a folded album, this one included. */
+  /** Set by Orca, not Telegram: every item of a folded album, this one included. */
   album?: TelegramMessage[]
   photo?: TelegramPhotoSize[]
   document?: TelegramDocument
@@ -222,5 +222,10 @@ export class TelegramApiError extends Error {
     this.migrateToChatId = params.migrateToChatId
     this.retryable = params.retryable ?? false
     this.kind = params.kind ?? classifyTelegramApiError(params.httpStatus, params.errorCode, safe)
+  }
+
+  /** Sending it again won't help. */
+  get lasting(): boolean {
+    return [400, 401, 403, 404].includes(this.httpStatus)
   }
 }

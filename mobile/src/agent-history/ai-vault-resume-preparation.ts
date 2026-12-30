@@ -5,8 +5,7 @@ import {
 import {
   aiVaultSessionAfterResumePreparation,
   aiVaultSessionNeedsResumePreparation,
-  aiVaultTerminalResumeRequest,
-  isAiVaultPrepareSessionResumeUnavailableError
+  aiVaultTerminalResumeRequest
 } from '../../../src/shared/ai-vault/resume/ai-vault-resume-preparation'
 import { aiVaultResumePreparationRun } from './mobile-ai-vault-resume-operations'
 import type { UnvalidatedRpcRequestPort } from '../transport/rpc/unvalidated-rpc-request-port'
@@ -33,10 +32,6 @@ export async function prepareMobileAiVaultSessionResume(
     { timeoutMs: RESUME_RPC_TIMEOUT_MS }
   )
   if (!response.ok) {
-    if (isAiVaultPrepareSessionResumeUnavailableError(response.error)) {
-      // Why: older hosts cannot prepare, but their shared home still supports the legacy resume path.
-      return session
-    }
     throw new Error(
       response.error?.message ||
         translate(
@@ -75,13 +70,13 @@ export function aiVaultResumeRefusalText(
     case 'agent_session_ownership_unknown':
       return translate(
         'session.aiVaultResumePreparation.ownershipUnknown',
-        'OrcaVIP could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.',
+        'Orca could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.',
         options
       )
     case 'execution_owner_reconciling':
       return translate(
         'session.aiVaultResumePreparation.preparationRefused',
-        'OrcaVIP could not prepare this {{agent}} conversation. Start a new chat to continue.',
+        'Orca could not prepare this {{agent}} conversation. Start a new chat to continue.',
         options
       )
     default:

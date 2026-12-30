@@ -17,6 +17,7 @@ import { readMeta } from '../database/journal-legacy-reconcile-marks'
 import { readAutomationQueueCards, readMessageChats } from './journal-message-chats'
 import { readDeletedChats } from '../maintenance/journal-deleted-chats'
 import {
+  hasJournalConnectorDelivery,
   hasUnsentJournalConnectorReply,
   readJournalConnectorReplies,
   readOwedJournalConnectorReplies
@@ -128,6 +129,11 @@ function read(
             : undefined
         )
       }
+    case 'connector-delivery-taken':
+      return {
+        kind: 'connector-delivery-taken',
+        taken: hasJournalConnectorDelivery(db, operation.delivery)
+      }
     case 'connector-replies-owed':
       return {
         kind: 'connector-replies',
@@ -146,7 +152,7 @@ function read(
         compares: pendingJournalLegacyCompares(db, operation.after)
       }
     case 'legacy-absorbed':
-      // The original as the last complete older-OrcaVIP reconcile absorbed it.
+      // The original as the last complete older-Orca reconcile absorbed it.
       return {
         kind: 'legacy-absorbed',
         receipt: readMeta(db, JOURNAL_LEGACY_SOURCE_RECEIPT) ?? null,
@@ -279,7 +285,7 @@ function readJournalDomainChatBytes(
 
 /**
  * Whether a cleanup may delete the chat now: its rows are in this store (`copied`), it never had
- * any (`absent`), or an older OrcaVIP's copy of it is still being converted (`pending`).
+ * any (`absent`), or an older Orca's copy of it is still being converted (`pending`).
  */
 function readJournalChatCopyState(
   db: Database.Database,

@@ -37,7 +37,8 @@ import { detectRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platf
 import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
 import {
   clearSshHostPlatformWindowsShellEvidence,
-  rememberSshHostPlatform
+  rememberSshHostPlatform,
+  sshHostPlatformProbeTicket
 } from '../../ssh/remote-host/ssh-host-platform-memo'
 
 const earlyHosts = new WeakMap<object, RemoteHostPlatform>()
@@ -91,6 +92,7 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
     ) => Promise<OrcadActivationRecord>
   } = {}
 ): Promise<OrcadRemoteContext<Target>> {
+  const platformTicket = sshHostPlatformProbeTicket(target.id)
   if (!detectedHost && !isWslOrcadHostTarget(target)) {
     clearSshHostPlatformWindowsShellEvidence(target.id)
   }
@@ -98,8 +100,8 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
   if (!host) {
     throw new OrcadHostUnsupportedError(
       isWslOrcadHostTarget(target)
-        ? 'OrcaVIP’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
-        : 'OrcaVIP’s server doesn’t support this SSH host’s platform.'
+        ? 'Orca’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
+        : 'Orca’s server doesn’t support this SSH host’s platform.'
     )
   }
   const tagFailure = (error: unknown): never => {
@@ -134,7 +136,7 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
         })
   }).catch(tagFailure)
   if (!isWslOrcadHostTarget(target)) {
-    rememberSshHostPlatform(target.id, host, serverTarget)
+    rememberSshHostPlatform(target.id, host, serverTarget, platformTicket)
   }
   if (isWindowsRemoteHost(host)) {
     // Prepare pinned Node before even reading activation state on Windows.
@@ -180,7 +182,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const probe = parseOrcadMachineHomeProbe(
@@ -214,7 +216,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const orcadHome = orcadMachineHomeDir(host, loginHome, decision.machineKey)

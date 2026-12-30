@@ -62,7 +62,7 @@ async function commitActionDiffRefs(
 
 const NO_COMMIT_CREATED = 'Git did not create a commit. Check the checkout and try again.'
 
-// git commit's status trailer for an empty commit; OrcaVIP pins Git output to English.
+// git commit's status trailer for an empty commit; Orca pins Git output to English.
 const NOTHING_TO_COMMIT = /^(?:nothing (?:added )?to commit|no changes added to commit)\b/m
 
 // `git ls-files -u` records contain `<mode> <oid> <stage>\t`; unanchored matching ignores WSL login-shell noise even without a trailing newline.
@@ -253,7 +253,7 @@ export async function applyCommit(
         stderr
       )
         ? 'Commit or stash your changes, then try again.'
-        : NO_COMMIT_CREATED
+        : (gitFailureLine(stderr) ?? NO_COMMIT_CREATED)
     }
   })
 }

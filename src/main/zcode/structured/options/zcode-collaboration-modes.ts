@@ -7,7 +7,7 @@ import {
 } from '../../app-server/zcode-json-record'
 
 // ZCode native modes: build (ask), edit (accept-edits), yolo (full-access), plan (interactionMode).
-// ZCode reserves "auto" and denies every tool call under it (`mode.auto.unimplemented`), so OrcaVIP
+// ZCode reserves "auto" and denies every tool call under it (`mode.auto.unimplemented`), so Orca
 // never writes "auto" and always maps an incoming "auto" to ask/build.
 const PERMISSION_BY_ZCODE_MODE: Record<string, string> = {
   build: 'ask',

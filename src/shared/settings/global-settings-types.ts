@@ -103,8 +103,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalFontWeight: number
   /** One-shot Windows move from the old 500 default to Regular; pending until its notice is closed. */
   terminalFontWeightWindowsRegular?: 'notice-pending' | 'done'
-  /** One-time notice for profiles that had the retired Terminal attention experiment on; pending until shown. */
-  terminalAttentionDeprecationNotice?: 'notice-pending' | 'done'
   terminalFontWeightBold: number
   terminalLineHeight: number
   terminalScrollSensitivity: number
@@ -128,7 +126,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalCustomThemes?: TerminalCustomTheme[]
   terminalUseSeparateLightTheme: boolean
   terminalThemeLight: string
-  /** Mirror the terminal palette into Claude Code's theme; off restores the theme OrcaVIP replaced. */
+  /** Mirror the terminal palette into Claude Code's theme; off restores the theme Orca replaced. */
   claudeCodeThemeSync: boolean
   /** `pending` until the offer toast shows at the next Claude launch, then `settled`. */
   claudeCodeThemeSyncOffer?: 'pending' | 'settled'
@@ -191,7 +189,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   httpProxyUrl?: string
   /** Optional semicolon/comma/newline-separated bypass rules for httpProxyUrl. */
   httpProxyBypassRules?: string
-  /** Optional mirror of nodejs.org/dist for the Node runtime OrcaVIP installs on SSH and WSL servers. */
+  /** Optional mirror of nodejs.org/dist for the Node runtime Orca installs on SSH and WSL servers. */
   nodeDistMirrorUrl?: string
   /** Why: corporate TLS-intercepting proxies can break HTTP/2 downloads; opt-in Chromium process-wide HTTP/1.1 switch. */
   electronHttp1CompatibilityMode?: boolean
@@ -241,7 +239,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   sourceControlGroupOrder: SourceControlGroupOrder
   /** Compare base defaults to the branch upstream instead of the repo default; affects only the compare/diff view, not the PR/rebase target. Per-user. */
   sourceControlCompareAgainstUpstream: boolean
-  /** Whether to show the OrcaVIP app name in the titlebar. */
+  /** Whether to show the Orca app name in the titlebar. */
   showTitlebarAppName: boolean
   /** Hides the Tasks sidebar button (also removes it from keyboard navigation). */
   showTasksButton: boolean
@@ -262,7 +260,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   showArtifactsButton?: boolean
   /** Controls the shortcut when the Skills page is available. */
   showSkillsButton?: boolean
-  /** Only toggles the sidebar shortcut; OrcaVIP Mobile stays reachable from Settings. */
+  /** Only toggles the sidebar shortcut; Orca Mobile stays reachable from Settings. */
   showMobileButton?: boolean
   /** Pinned workspaces show in one sidebar location by default; opt in to also show them in their natural groups. */
   showPinnedWorktreesInGroups?: boolean
@@ -272,7 +270,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   floatingTerminalEnabled: boolean
   /** Main-side new-page kill switch for paired Electron client-hosted browser placement. */
   browserClientHostedRemoteEnabled?: boolean
-  /** No longer read: OrcaVIP's Antigravity ACP server is retired. Kept so older clients' updates of
+  /** No longer read: Orca's Antigravity ACP server is retired. Kept so older clients' updates of
    *  this host-owned key are still accepted. */
   antigravityServerAutoUpdateEnabled?: boolean
   /** No longer read: Google-account chats always use agy's own login. Kept so older clients'
@@ -311,7 +309,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   promptCacheTimerEnabled: boolean
   /** Prompt-cache TTL (ms); only 300000 (5 min standard) or 3600000 (1 hr, extended-TTL plans). */
   promptCacheTtlMs: number
-  /** Why: durable main-owned pref so OrcaVIP can prepare shared ~/.codex before the renderer hydrates. */
+  /** Why: durable main-owned pref so Orca can prepare shared ~/.codex before the renderer hydrates. */
   codexManagedAccounts: CodexManagedAccount[]
   activeCodexManagedAccountId: string | null
   activeCodexManagedAccountIdsByRuntime?: CodexManagedAccountRuntimeSelection
@@ -381,11 +379,11 @@ export type GlobalSettings = GlobalSettingsBase & {
   claudeOAuthUsageEnabled: boolean
   /** Per-agent CLI command overrides. A missing key means use the catalog default binary name. */
   agentCmdOverrides: Partial<Record<TuiAgent, string>>
-  /** Off keeps each Codex home's history to itself: OrcaVIP links no sessions between accounts or
+  /** Off keeps each Codex home's history to itself: Orca links no sessions between accounts or
    *  into ~/.codex, and removes nothing already linked (#24511). Absent means on (#10770). */
   codexShareHistoryAcrossAccounts?: boolean
   /** Custom CODEX_HOME for Codex session-history discovery (defaults to ~/.codex).
-   *  History-only: does not change which account/config/hooks OrcaVIP uses. */
+   *  History-only: does not change which account/config/hooks Orca uses. */
   codexSessionSourceHome?: {
     /** Absolute host path; empty/undefined falls back to ~/.codex. */
     host?: string
@@ -445,30 +443,22 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** Legacy persisted key from before the sidekick -> pet rename; read only during migration, new writes use experimentalPet. */
   experimentalSidekick?: boolean
   threadRowDisplay?: Partial<ThreadRowDisplay>
-  /** Experimental: left-sidebar Agents view — threaded feed of agent completions, blocking/unread state, worktree creation. */
-  experimentalActivity: boolean
   /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
   experimentalAgentDashboardPopout?: boolean
   /** Set the first time the Agent Dashboard is enabled, so its opt-in row stays findable after it is turned off. */
   experimentalAgentDashboardEverEnabled?: boolean
   /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
   experimentalOrchestrationPanel?: boolean
-  /** Experimental: icon-only app rail left of the workspace list for switching between OrcaVIP destinations; on for new profiles, off for profiles saved before this default. */
+  /** Experimental: icon-only app rail left of the workspace list for switching between Orca destinations; on for new profiles, off for profiles saved before this default. */
   experimentalAppRail?: boolean
   /** App rail slides off-screen and peeks back on left-edge hover or keyboard focus, like the macOS Dock's auto-hide. */
   appRailAutoHide?: boolean
   /** Experimental: Activity Center inbox on the app rail for agents and bots needing attention; requires experimentalAppRail. */
   experimentalActivityCenter?: boolean
-  /** Set after the one-time legacy Agents tab introduction has been acknowledged. */
-  agentsSidebarIntroShown?: boolean
-  /** True when the profile previously opted into the legacy Agents view. */
-  agentsSidebarMigratedFromExperimental?: boolean
   /** How the Agent Dashboard opens: an in-window companion board or a separate pop-out window. Defaults to in-window. */
   experimentalAgentDashboardMode?: AgentDashboardMode
   /** Includes stale quiet agents as a fourth Agent Dashboard column. */
   experimentalAgentDashboardShowIdle?: boolean
-  /** One-shot migration guard for defaulting the Agents view off; later explicit opt-ins persist normally. */
-  experimentalActivityDefaultedOffForAllUsers?: boolean
   /** Experimental: automatically sleep completed, resumable background agent terminals. */
   experimentalAgentHibernation?: boolean
   /** Milliseconds a completed agent must stay idle before hibernation can be considered. */
@@ -479,7 +469,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   experimentalPluginIsolatedFrames?: boolean
   /** Experimental: per-workspace on-demand environment recipes and setup surface. */
   experimentalEphemeralVms?: boolean
-  /** Windows: add WSL distros as hosts, each running its own OrcaVIP server. On by default; see wsl-hosts-setting.ts. */
+  /** Windows: add WSL distros as hosts, each running its own Orca server. On by default; see wsl-hosts-setting.ts. */
   experimentalWslHosts?: boolean
   /** One-shot guard: the pre-rollout false default flips on once; later explicit false sticks. */
   experimentalWslHostsDefaultedOn?: boolean

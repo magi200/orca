@@ -11,23 +11,17 @@ import {
   addProjectViewFills
 } from '../../project-admission/AddProjectView'
 import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options'
+import type { ProjectRowOwner } from './project-row-sheet-model'
 import type { MobileTasksAddProject } from './use-mobile-tasks-add-project'
 
-// "Repository not in OrcaVIP" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
+// "Repository not in Orca" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
 export function renderMobileTasksProjectMissingRepoDrawer(
   model: ConnectionPresentationModel,
+  projectRow: Pick<ProjectRowOwner, 'projectRepoNotInOrca' | 'setProjectRepoNotInOrca'>,
   addProject: MobileTasksAddProject
 ) {
-  const {
-    colors,
-    styles,
-    t,
-    copiedLinkKey,
-    copyTextToClipboard,
-    projectRepoNotInOrca,
-    setProjectRepoNotInOrca,
-    taskUiReady
-  } = model
+  const { colors, styles, t, copiedLinkKey, copyTextToClipboard, taskUiReady } = model
+  const { projectRepoNotInOrca, setProjectRepoNotInOrca } = projectRow
   // Only an item whose repository is known can be cloned or matched to a folder; older hosts can't add one.
   const addHere = projectRepoNotInOrca?.row ? addProject.hostLabel : null
   const adding = addProject.flow.page !== null
@@ -56,7 +50,7 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           {addHere ? (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in OrcaVIP')}
+                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Orca')}
                 subtitle={`${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`}
               />
               <ListGroup separatorInset={LIST_LEADING_INSET}>
@@ -80,12 +74,12 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           ) : (
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
-                {t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in OrcaVIP')}
+                {t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Orca')}
               </Text>
               <Text style={styles.sheetSubtitle}>
                 {t(
                   'tasks.projectDetailDrawer.addRepositoryFromDesktop',
-                  '{{repository}} is not added to OrcaVIP. Add this repository from the desktop app, then refresh mobile Tasks.',
+                  '{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.',
                   { repository: `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}` }
                 )}
               </Text>

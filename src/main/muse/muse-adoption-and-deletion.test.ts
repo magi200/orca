@@ -13,6 +13,7 @@ import {
   type AppEnvironment
 } from '#shared/app-lifecycle/app-environment'
 import { managedDataAccountResumeEnv } from '#shared/agent-launch/environment/managed-data-account-resume'
+import { isAgentSessionProviderHandleLink } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { deleteAiVaultSessionFile } from '../ai-vault/deletion/session-delete'
 import { validateAiVaultSessionDeleteTarget } from '../ai-vault/deletion/session-delete-target'
@@ -289,6 +290,28 @@ describe('Muse AI Vault adoption, deletion, and handle replacement', () => {
     ).toThrow(/different session id/i)
   })
 
+  it.each([
+    ['', undefined],
+    ['x'.repeat(4097), undefined],
+    ['cur-1', 'cur-1']
+  ])('records a valid handle whatever view cursor Muse starts with', (viewCursor, resumeCursor) => {
+    const { link } = buildMuseSessionOpenResult({
+      sessionId: SESSION_ID,
+      viewCursor,
+      newConversation: true,
+      previous: null,
+      resumeSessionId: null,
+      fence: 1,
+      model: undefined,
+      effort: undefined,
+      catalog: null,
+      linkId: 'link-1',
+      transport: 'muse-msp'
+    })
+    expect(isAgentSessionProviderHandleLink(link)).toBe(true)
+    expect(link.handle.resumeCursor).toBe(resumeCursor)
+  })
+
   it('captures Muse auth.json, isolates XDG config/data without leaking META_API_KEY, and pins resume/deletion roots', async () => {
     const accountsRoot = join(root, 'managed-data-accounts')
     const stagedData = join(root, 'staged', 'data')
@@ -442,7 +465,7 @@ describe('Muse managed accounts: hooks, broken profiles, and usage switch', () =
       expect(existsSync(profileSettingsPath)).toBe(true)
       const installedSettings = JSON.parse(await readFile(profileSettingsPath, 'utf8'))
       expect(installedSettings.managed_hooks_path).toBe(getMuseManagedHooksPath())
-      expect(installedSettings.managed_hooks_env_vars).toContain('ORCAVIP_PANE_KEY')
+      expect(installedSettings.managed_hooks_env_vars).toContain('ORCA_PANE_KEY')
 
       // Even if the default settings.json is malformed, remove() still cleans up managed profiles.
       const defaultSettingsPath = getMuseConfigPath()

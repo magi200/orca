@@ -20,6 +20,7 @@ import type {
 } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentContextUsage } from '../../../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
 import type { NativeChatComposerErrorDetail } from '../controls/native-chat-composer-error-detail'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { NativeChatSideChat } from '../../messages/actions/use-native-chat-side-chat'
 
 export type NativeChatStructuredComposerTransport = {
@@ -72,15 +73,18 @@ export type NativeChatStructuredComposerTransport = {
   /** Presentation owner of a staged composer; its transport and attachments remain local. */
   pendingCreationId?: string
   worktreeId?: string
+  /** Launch host and repo used for skill discovery before a worktree exists. */
+  skillHostId?: ExecutionHostId
+  skillRepoId?: string
   /** Present only where the host can set this session's goal. */
   threadGoal?: {
     setObjective: (objective: string) => Promise<AgentSessionThreadGoalOutcome>
   }
-  /** `/btw`; absent where OrcaVIP can't fork this chat, so the command stays the agent's. */
+  /** `/btw`; absent where Orca can't fork this chat, so the command stays the agent's. */
   sideChat?: NativeChatSideChat
   /** Present only where the host can read this chat's Codex account usage. */
   accountUsage?: { open: () => void }
-  /** Present only where the host manages this agent's MCP servers; `/mcp` opens OrcaVIP's MCP tray. */
+  /** Present only where the host manages this agent's MCP servers; `/mcp` opens Orca's MCP tray. */
   mcpPanel?: NativeChatMcpTrayState & { agent: string; agentLabel: string }
   /** Present only where this chat can fork; `run` answers with a notice when it didn't fork. */
   fork?: { run: () => string | null }

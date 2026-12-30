@@ -7,7 +7,7 @@ import {
 } from '../ownership/floating-drag-row-window'
 import { isRendererDocumentNavigation } from './renderer-document-navigation'
 
-// Allow only OrcaVIP's plain support address (no query string, headers, or other recipients).
+// Allow only Orca's plain support address (no query string, headers, or other recipients).
 const ALLOWED_PRIVILEGED_MAILTO_URLS = new Set(['mailto:help@stably.ai'])
 
 export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
@@ -18,7 +18,7 @@ export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
   return normalizeExternalBrowserUrl(rawUrl)
 }
 
-/** Keep remote documents from inheriting an OrcaVIP window's privileged preload. */
+/** Keep remote documents from inheriting an Orca window's privileged preload. */
 export function installPrivilegedWindowNavigationPolicy(contents: WebContents): void {
   contents.setWindowOpenHandler((details) => {
     const floatingRow = floatingDragRowOpenResponse(contents, details)

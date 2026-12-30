@@ -75,7 +75,7 @@ function rows(
             editingId: null,
             pendingIds: new Set(),
             start: () => {},
-            save: () => {},
+            save: async () => {},
             cancel: () => {}
           }}
           {...(options.signIn ? { signIn: options.signIn } : {})}
@@ -95,7 +95,7 @@ export const keychainDidNotAnswer = defineFixture({
   render: () => rows(null, { error: "The keychain didn't answer. Unlock it and try again." })
 })
 
-// A WSL distro, where OrcaVIP can't run agy's sign-in.
+// A WSL distro, where Orca can't run agy's sign-in.
 export const notSignedInTerminal = defineFixture({
   width,
   render: () =>
@@ -271,7 +271,7 @@ export const keychainDenied = defineFixture({
   render: () =>
     rows(unread, {
       error:
-        "OrcaVIP was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
+        "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
     })
 })
 
@@ -342,6 +342,21 @@ export const saveFailedOnCurrentLogin = defineFixture({
         signIn: signInControls(),
         error: 'Could not reach Google to identify the Antigravity account; nothing was saved.'
       }
+    )
+})
+
+export const adcRefreshFailed = defineFixture({
+  width,
+  render: () =>
+    rows(
+      {
+        accounts: [],
+        activeAccountId: null,
+        selectedAccountId: null,
+        agyAdcAuth: true,
+        currentAccount: null
+      },
+      { error: 'Antigravity accounts could not be loaded.', signIn: signInControls() }
     )
 })
 

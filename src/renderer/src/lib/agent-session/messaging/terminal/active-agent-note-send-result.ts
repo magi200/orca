@@ -1,5 +1,5 @@
-import { agentSessionWriteNoticeEnglish } from '../../../../../../shared/agent-session/failures/agent-session-refusal-notice'
 import { translate } from '@/i18n/i18n'
+import { agentSessionWriteNoticeText } from '@/lib/agent-session/failure-text/agent-session-write-notice-text'
 
 export type ActiveAgentNotesSendStatus =
   | 'sent'
@@ -55,7 +55,7 @@ export function activeAgentNotesSendFailureMessage(
   status: ActiveAgentNotesSendStatus,
   options: {
     explicitTarget?: boolean
-    code?: ActiveAgentNotesSendFailureCode
+    code?: string
     /** What was being delivered; Add to chat reuses this wording for a selection. */
     subject?: 'notes' | 'selection'
   } = {}
@@ -107,7 +107,7 @@ export function activeAgentNotesSendFailureMessage(
     case 'host-update-required':
       message = translate(
         'components.agentNotes.hostUpdateRequired',
-        "Update OrcaVIP on the {{target}} agent's host to send it notes.",
+        "Update Orca on the {{target}} agent's host to send it notes.",
         { target }
       )
       break
@@ -143,15 +143,15 @@ export function activeAgentNotesSendFailureMessage(
       message = options.explicitTarget
         ? translate(
             'components.agentNotes.selectedSubmitFailed',
-            'The notes may already be pasted in the selected terminal, but OrcaVIP could not submit them.'
+            'The notes may already be pasted in the selected terminal, but Orca could not submit them.'
           )
         : translate(
             'components.agentNotes.activeSubmitFailed',
-            'The notes may already be pasted in the active terminal, but OrcaVIP could not submit them.'
+            'The notes may already be pasted in the active terminal, but Orca could not submit them.'
           )
       break
     case 'unconfirmed':
-      message = agentSessionWriteNoticeEnglish(['sendOutcomeLost'])
+      message = agentSessionWriteNoticeText(['sendOutcomeLost'])
       break
     case 'sent':
       message = ''

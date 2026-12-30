@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import {
   cpSync,
   lstatSync,
@@ -8,12 +9,13 @@ import {
   realpathSync,
   renameSync,
   rmdirSync,
-  rmSync,
   symlinkSync,
   unlinkSync
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { renameFileWithWindowsRetry } from '#shared/file-write/windows-retry-file-operations'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { removeTreeKeepingLinkTargetsSync } from '#shared/file-write/windows-transient-lock-removal'
 import {
   clearCopiedResourceMarker,
   isSameCopySource,
@@ -67,7 +69,7 @@ export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string
   syncSystemCodexRulesIntoManagedHome(systemHomePath, targetHome)
 }
 
-/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from an OrcaVIP home. */
+/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from an Orca home. */
 function resolveGlobalInstructionsHome(systemHomePath: string): string | null {
   const userHome = getUserCodexHomeOverride()
   if (!userHome) {
@@ -211,6 +213,11 @@ function linkSystemCodexResource(
       )
       return
     } catch (error) {
+      const exists = error instanceof Error && 'code' in error && error.code === 'EEXIST'
+      if (exists && entryName !== CODEX_GLOBAL_INSTRUCTIONS_ENTRY) {
+        // Another launch is setting this folder up; clearing it could reach the one it is linking to.
+        return
+      }
       symlinkError = error
     }
   }
@@ -224,7 +231,7 @@ function linkSystemCodexResource(
   )
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before OrcaVIP links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {
@@ -247,7 +254,7 @@ function copySystemCodexResourceAsOwnedFallback(
   // The fixed name lets the next copy clear what a crash left.
   const copyPath = isInstructions ? `${targetPath}.orca-copy.tmp` : targetPath
   try {
-    rmSync(copyPath, { recursive: true, force: true })
+    removeUnderOwnName(copyPath)
     cpSync(sourcePath, copyPath, {
       recursive: true,
       force: false,
@@ -263,7 +270,7 @@ function copySystemCodexResourceAsOwnedFallback(
   } catch (copyError) {
     // Roll back unmarked copies; later sync cannot safely refresh or remove them.
     try {
-      rmSync(copyPath, { recursive: true, force: true })
+      removeUnderOwnName(copyPath)
     } catch (cleanupError) {
       console.warn(
         '[codex-home] Failed to remove incomplete resource copy:',
@@ -277,6 +284,23 @@ function copySystemCodexResourceAsOwnedFallback(
       symlinkError ?? copyError
     )
   }
+}
+
+/**
+ * Renames before deleting: another launch may put a link to the user's folder at `path` meanwhile. That
+ * folder holds the same names, so a delete still working at `path` would remove them there.
+ */
+function removeUnderOwnName(path: string): void {
+  const ownPath = `${path}.orca-discarded-${randomUUID()}`
+  try {
+    renameFileWithWindowsRetry(path, ownPath)
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return
+    }
+    throw error
+  }
+  removeTreeKeepingLinkTargetsSync(ownPath)
 }
 
 /** Returns false when the copy stays: it matches `replacementPath` or cannot be read. */
@@ -305,7 +329,7 @@ function discardResourceCopy(
       return true
     }
   }
-  rmSync(targetPath, { recursive: true, force: true })
+  removeUnderOwnName(targetPath)
   return true
 }
 

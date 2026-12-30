@@ -39,6 +39,7 @@ import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned
 import { serverSupports } from './remote-owned-capabilities'
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import { resendLostStart } from './resend-lost-start'
+import { trackRemoteStartSend } from './remote-starts-being-sent'
 import { resolveRemoteOwnedWorktreeLinkage } from '../cross-machine-child-parent'
 import { remoteForwardKey } from './remote-forward-caller'
 import { resolveDispatchCreator } from '../../../rpc/methods/orchestration/runs/dispatch-creator'
@@ -82,7 +83,7 @@ export async function forwardedChatLineage(
     : {}
 }
 
-/** The caller's options a server's start takes; this OrcaVIP's own fields, and a lineage claim the
+/** The caller's options a server's start takes; this Orca's own fields, and a lineage claim the
  *  caller made itself, stay here. */
 export function serverStartOptions(params: WorkerStartInput) {
   const {
@@ -198,6 +199,8 @@ export async function startRemoteOwnedWorker(
   }
   let retryWarning = launch.warning
   let receipt: unknown
+  // Nothing awaits between the reservation and here, nor between the answer and its record below.
+  const sendEnded = trackRemoteStartSend(db, forward.key)
   try {
     const called = await callRemoteStartWithRetryLaunchFallback({
       inherited: params.inheritedLaunchPreferences,
@@ -232,6 +235,8 @@ export async function startRemoteOwnedWorker(
       inServerTerms(error, { server: server.name, forward, neverSent }),
       server.name
     )
+  } finally {
+    sendEnded()
   }
   const started = StartedOnServer.safeParse(receipt)
   if (started.success) {
@@ -252,7 +257,7 @@ export async function startRemoteOwnedWorker(
       // A reset already removed the reservation; a re-made pairing keeps it, so a later start of the Task there is refused here.
       throw new OrchestrationError(
         'run_not_found',
-        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this OrcaVIP records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
+        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this Orca records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
         { server: server.name }
       )
     }
@@ -273,7 +278,7 @@ export async function startRemoteOwnedWorker(
     answer && typeof answer === 'object'
       ? {
           ...answer,
-          // This OrcaVIP's Run and Task; the server's own Run for them is named apart.
+          // This Orca's Run and Task; the server's own Run for them is named apart.
           taskId,
           runId: run.id,
           runCreated: bindRun().created,

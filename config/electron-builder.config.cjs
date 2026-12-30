@@ -77,6 +77,7 @@ const {
   assertMobileWebBundleBuilt
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs')
 const {
+  UNRELEASED_TYPINGS,
   verifyPackagedPluginResources,
   verifyPackagedPluginTypings
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs')
@@ -197,7 +198,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'io.github.magi200.orcavip'
+const appId = 'com.stablyai.orca'
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
   from: 'resources/skills',
@@ -228,7 +229,7 @@ const bundledPluginResources = {
 const pluginAuthorTypingsResources = {
   from: 'resources/plugins',
   to: 'plugins',
-  filter: ['declarative/*.d.ts', 'types/*.d.ts']
+  filter: ['declarative/*.d.ts', 'types/*.d.ts', `!types/${UNRELEASED_TYPINGS}*`]
 }
 // Packaged main/CLI/SSH/speech paths lack pnpm links; copy runtime closure so bare requires cannot fall through to checkout dependencies.
 // Ship the vendored 166KB emoji dataset used by worktree naming at the same runtime require path.
@@ -278,7 +279,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside OrcaVIP's headless-host dependencies.
+// Electron's loader requirements alongside Orca's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -325,29 +326,29 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to automate local apps when you request it.',
+    'Orca allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSCalendarsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your calendars when you request it.',
+    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
   NSCalendarsFullAccessUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your calendars when you request it.',
+    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
   NSCameraUsageDescription: "Application requests access to the device's camera.",
   NSContactsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your contacts when you request it.',
+    'Orca allows terminal-launched developer tools to access your contacts when you request it.',
   NSLocationUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access location when you request it.',
+    'Orca allows terminal-launched developer tools to access location when you request it.',
   NSLocalNetworkUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+    'Orca allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
   NSMicrophoneUsageDescription: "Application requests access to the device's microphone.",
   NSRemindersUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your reminders when you request it.',
+    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
   NSRemindersFullAccessUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your reminders when you request it.',
+    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
   NSAudioCaptureUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to capture desktop audio when you request it.',
+    'Orca allows terminal-launched developer tools to capture desktop audio when you request it.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
@@ -357,12 +358,12 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'OrcaVIP',
-  protocols: [{ name: 'OrcaVIP', schemes: ['orcavip'] }],
+  productName: 'Orca',
+  protocols: [{ name: 'Orca', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from OrcaVIP.exe
-  // so OrcaVIP.exe stays byte-identical across patch releases and hits the signed PE cache.
+  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
+  // so Orca.exe stays byte-identical across patch releases and hits the signed PE cache.
   // Re-enable once Windows signing moves to Azure Artifact Signing.
   // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
   ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
@@ -435,6 +436,7 @@ module.exports = {
     '!resources/native-chat-visuals/**',
     // extraResources already ships plugin bytes; exclude source duplicates.
     '!resources/plugins/launch/**',
+    '!resources/plugins/types/**',
     // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
     '!node_modules{,/**/*}',
     // CLI shim belongs beside resources/bin/orca.exe; unpacking source creates a second .cmd without its executable (#7351).
@@ -955,7 +957,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'OrcaVIP',
+    executableName: 'Orca',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -982,7 +984,7 @@ module.exports = {
         to: 'bin/orca-administrator-restart.exe'
       },
       // Why resources/bin: SignPath signs every unsigned PE under win-unpacked, and the hook
-      // installer copies this signed file into ~/.orcavip/agent-hooks (#20913).
+      // installer copies this signed file into ~/.orca/agent-hooks (#20913).
       {
         from: 'native/windows-agent-hook/.build/orca-agent-hook.exe',
         to: 'bin/orca-agent-hook.exe'
@@ -1128,15 +1130,15 @@ module.exports = {
     background: 'resources/build/dmg-background.png',
     iconSize: 96,
     contents: [
-      { x: 132, y: 133 },
-      { x: 388, y: 133, type: 'link', path: '/Applications' }
+      { x: 144, y: 149 },
+      { x: 456, y: 149, type: 'link', path: '/Applications' }
     ]
   },
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
-    // makes OrcaVIP the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
+    // makes Orca the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
     // The orca:// scheme still registers via `protocols`.
-    // Avoid GNOME OrcaVIP’s orca package and /usr/bin/orca names.
+    // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
     executableName: 'orca-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).
     syncDesktopName: true,
@@ -1144,7 +1146,7 @@ module.exports = {
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss OrcaVIP,
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Orca,
         // and the bare name collides with the GNOME screen reader.
         GenericName: 'IDE',
         Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'
@@ -1179,6 +1181,11 @@ module.exports = {
       {
         from: 'native/linux-launcher-badge/launcher-badge.py',
         to: 'linux-launcher-badge/launcher-badge.py'
+      },
+      {
+        from: 'resources/linux/packaging',
+        to: 'linux/packaging',
+        filter: ['orca-archive-keyring.asc', 'orca-archive-keyring.gpg']
       }
     ],
     // Keep local artifacts aligned with the release pipeline.
@@ -1192,6 +1199,8 @@ module.exports = {
   deb: {
     packageName: 'orca-ide',
     artifactName: 'orca-ide_${version}_${arch}.${ext}',
+    // Pin xz so packages built on newer Ubuntu hosts stay compatible with Debian 12 dpkg.
+    compression: 'xz',
     // Headless Chromium still needs display service; orca serve starts packaged Xvfb when available (ensure-virtual-display.ts).
     depends: [
       ...debElectronRuntimeDependencies,
@@ -1212,6 +1221,7 @@ module.exports = {
   rpm: {
     packageName: 'orca-ide',
     artifactName: 'orca-ide-${version}.${arch}.${ext}',
+    compression: 'xz',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [

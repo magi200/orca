@@ -137,7 +137,7 @@ export function askedBy(userId: string, name: string, role: 'owner' | 'member' =
 }
 
 export function caller(sessionId: string): OrchestrationSessionCaller {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixed UUID test ids are OrcaVIP session ids.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixed UUID test ids are Orca session ids.
   const id = sessionId as OrchestrationSessionCaller['sessionId']
   return {
     address: `orca_session_id:${sessionId}`,
@@ -164,7 +164,7 @@ export function setupBotMail(h: ReturnType<typeof createOrchestrationRpcHarness>
   vi.spyOn(runtime.parts.bots.records, 'list').mockImplementation(() => bots)
   vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
   vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-  vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
+  vi.spyOn(runtime.parts.commands.automations, 'listRuns').mockReturnValue([])
   const seam = {
     replyTarget: () => ({
       key: { source: 'slack', externalId: 'T1:C1:1712.1:UBOT' },

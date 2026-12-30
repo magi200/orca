@@ -56,6 +56,7 @@ import { appendOrcaChatCard } from '../../../../orca-chat-card'
 import { defineMethod, sharedByBot, InvalidArgumentError } from '../../../core'
 import { notifyAfterToolWrite, refuseFromLook, targetBot } from './tools-target'
 import { problemsClient } from '../../problems-client'
+import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
 
 const botToolSignInFolder = (botId: string): string =>
   join(getProfileUserDataPath(), 'bot-tool-sign-in', botId)
@@ -113,7 +114,7 @@ export async function toolsHomeFor(
 const scrubs = new WeakMap<OrcaRuntimeService, ClaudeMirrorScrubs>()
 
 /**
- * Moves saved values an older OrcaVIP left in the bot's tools file, and in the Claude config of the
+ * Moves saved values an older Orca left in the bot's tools file, and in the Claude config of the
  * account its CLI runs on now, to the credential store; throws when that can't be done.
  */
 export async function scrubBotToolSecrets(rt: OrcaRuntimeService, bot: Bot, agent = bot.agent) {
@@ -154,7 +155,7 @@ export const BOT_TOOLS_METHODS = [
   defineMethod({
     name: 'bots.tools.list',
     ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotToolsList,
     handler: async (params, context) => {
       const bot = targetBot(params, context)
@@ -171,7 +172,7 @@ export const BOT_TOOLS_METHODS = [
   defineMethod({
     name: 'bots.tools.problems',
     ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotToolProblems,
     handler: async (params, context) => {
       const bot = targetBot(params, context)
@@ -194,7 +195,7 @@ export const BOT_TOOLS_METHODS = [
   defineMethod({
     name: 'bots.tools.cancelProblems',
     ...sharedByBot('workspace'),
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: BotToolsList,
     handler: (params, context) => {
       // Only this caller lets go of the bot's checks; another caller's keeps running.

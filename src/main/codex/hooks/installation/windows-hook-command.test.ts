@@ -57,7 +57,7 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
       }
       writeFileSync(
         endpointPath,
-        `@echo off\r\nset ORCAVIP_AGENT_HOOK_PORT=${address.port}\r\nset ORCAVIP_AGENT_HOOK_TOKEN=unicode-test-token\r\n`
+        `@echo off\r\nset ORCA_AGENT_HOOK_PORT=${address.port}\r\nset ORCA_AGENT_HOOK_TOKEN=unicode-test-token\r\n`
       )
       const env = {
         ...Object.fromEntries(
@@ -66,11 +66,11 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
           )
         ),
         ORCA_BACKGROUND_LAUNCH: '1',
-        ORCAVIP_AGENT_HOOK_PORT: '1',
-        ORCAVIP_AGENT_HOOK_TOKEN: 'stale-token',
-        ORCAVIP_AGENT_HOOK_ENDPOINT: endpointPath,
+        ORCA_AGENT_HOOK_PORT: '1',
+        ORCA_AGENT_HOOK_TOKEN: 'stale-token',
+        ORCA_AGENT_HOOK_ENDPOINT: endpointPath,
         ORCA_HOOK_TEST_PATH: 'another-directory',
-        ORCAVIP_PANE_KEY: 'unicode-tab:unicode-leaf',
+        ORCA_PANE_KEY: 'unicode-tab:unicode-leaf',
         ORCA_WORKTREE_ID: 'C:\\folder workspace\\测试 & repo'
       }
       const payloads = CODEX_EVENTS.map((hook_event_name) =>
@@ -103,7 +103,7 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
         expect(tokens).toEqual(CODEX_EVENTS.map(() => 'unicode-test-token'))
         expect(posts.map((post) => post.get('payload')).sort()).toEqual([...payloads].sort())
         for (const post of posts) {
-          expect(post.get('paneKey')).toBe(env.ORCAVIP_PANE_KEY)
+          expect(post.get('paneKey')).toBe(env.ORCA_PANE_KEY)
           expect(post.get('worktreeId')).toBe(env.ORCA_WORKTREE_ID)
         }
         await new Promise<void>((resolve) => server.close(() => resolve()))
@@ -152,9 +152,9 @@ it("reports a pane's own Codex but not one started by its shell command", async 
       env: {
         ...(windows ? { SystemRoot: systemRoot } : { PATH: '/usr/bin:/bin' }),
         ORCA_TEST_HOOK: script,
-        ORCAVIP_AGENT_HOOK_PORT: String(address.port),
-        ORCAVIP_AGENT_HOOK_TOKEN: 'fixture-token',
-        ORCAVIP_PANE_KEY: 'fixture-pane',
+        ORCA_AGENT_HOOK_PORT: String(address.port),
+        ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
+        ORCA_PANE_KEY: 'fixture-pane',
         ...env
       },
       input: '{"session_id":"any"}',

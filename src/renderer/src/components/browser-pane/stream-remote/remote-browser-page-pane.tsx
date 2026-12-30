@@ -14,7 +14,7 @@ import { useBrowserPageChromeFocus } from '../assemble-chrome/focus/use-browser-
 import { useBrowserAddressBarEditSession } from '../assemble-chrome/address-bar/use-browser-address-bar-edit-session'
 import { useElementGuestFocus } from '../assemble-chrome/focus/browser-page-guest-focus'
 import { consumeBrowserPageDeferredNavigation } from '@/lib/browser/navigation/browser-page-deferred-navigation'
-import { isRemoteBrowserStreamBusy } from './remote-browser-stream-status'
+import { isRemoteBrowserStreamBusy } from './stream/remote-browser-stream-status'
 import type {
   BrowserChromeShortcutScope,
   BrowserPageUrlSetter,
@@ -316,7 +316,7 @@ export function RemoteBrowserPagePane({
     <div
       data-testid="remote-browser-pane"
       data-browser-annotate-page={browserTab.id}
-      // Zoom chords follow this attribute to the page; hosts without browser.zoom keep OrcaVIP's zoom.
+      // Zoom chords follow this attribute to the page; hosts without browser.zoom keep Orca's zoom.
       data-browser-page-pane-id={zoom.requestZoom ? browserTab.id : undefined}
       className="relative isolate flex h-full min-h-0 flex-1 flex-col bg-background"
     >

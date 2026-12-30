@@ -10,7 +10,7 @@ export const getArtifactsSettingsSearchEntries = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.artifacts.allowPublishingSearchDescription',
-      'Allow OrcaVIP to publish HTML and Markdown files as public links.'
+      'Allow Orca to publish HTML and Markdown files as public links.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.artifacts.keywordArtifacts', 'artifacts'],

@@ -24,8 +24,8 @@ import { migrateProfileStateToSqlite } from '../startup/profile-state-migration'
 import { ensureProfileStateAuthorityMarker } from '../database/profile-state-authority-marker'
 import {
   isTelemetryOnlyProfile,
-  NEW_OFFLINE_PROFILE_NOTICES,
   NEW_PROFILE_COHORT_SEEDS,
+  NEW_PROFILE_UI_SEEDS,
   newOfflineProfileSeededState,
   ONE_SHOT_MIGRATION_MARKERS,
   seedTelemetryOnlyProfileJson,
@@ -195,11 +195,11 @@ export function updateAgentHookSettingsInProfileState(
             revision === 0
               ? {
                   ...defaults.ui,
-                  ...NEW_OFFLINE_PROFILE_NOTICES,
+                  ...NEW_PROFILE_UI_SEEDS,
                   groupBy: defaults.ui.groupBy,
                   ...ONE_SHOT_MIGRATION_MARKERS.ui
                 }
-              : NEW_OFFLINE_PROFILE_NOTICES
+              : NEW_PROFILE_UI_SEEDS
           )
         },
         {
@@ -221,7 +221,7 @@ export function updateAgentHookSettingsInProfileState(
 export function assertOfflineProfileStateMutationRuntime(): void {
   if (!isProfileStateSqliteAvailable()) {
     throw new Error(
-      'Changing agent hooks offline requires the bundled OrcaVIP CLI. Run that launcher, or start OrcaVIP and retry this command.'
+      'Changing agent hooks offline requires the bundled Orca CLI. Run that launcher, or start Orca and retry this command.'
     )
   }
 }

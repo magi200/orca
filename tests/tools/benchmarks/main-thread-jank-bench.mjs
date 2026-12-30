@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OrcaVIP main-thread jank / subprocess-churn benchmark (issue #7576).
+ * Orca main-thread jank / subprocess-churn benchmark (issue #7576).
  *
  * Reproduces the reporter's setup: a running app with an active git worktree
  * and the Source Control sidebar open, measured at steady state. The app is
@@ -18,7 +18,7 @@
  * Usage:
  *   node tests/tools/benchmarks/main-thread-jank-bench.mjs --label baseline
  *     [--duration-s 120] [--warmup-s 20] [--fixture-dir <path>]
- *     [--exe <path-to-packaged-OrcaVIP>] [--headless] [--no-log-stream]
+ *     [--exe <path-to-packaged-Orca>] [--headless] [--no-log-stream]
  *
  * The window must stay VISIBLE during the run: git-status polling is gated on
  * document visibility, so a hidden/minimized window measures nothing.
@@ -31,6 +31,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
+import { detachedDesktopSession } from '../../../config/scripts/test-runtime/environment/detached-desktop-session.mjs'
 
 const scriptDir = import.meta.dirname
 const repoRoot = resolve(scriptDir, '..', '..', '..')
@@ -82,7 +83,7 @@ function parseArgs(argv) {
  * churn-producing configuration: one git repo as the active worktree with the
  * Source Control sidebar open (engages the 3s interactive git-status poll).
  * The branch is pushed to a local `origin` but has NO configured upstream —
- * the shape OrcaVIP worktrees commonly have, which forces the effective-upstream
+ * the shape Orca worktrees commonly have, which forces the effective-upstream
  * probe (the most spawn-heavy status path) on every poll tick.
  */
 function ensureFixture(fixtureDir) {
@@ -285,6 +286,7 @@ async function main() {
   mkdirSync(isolatedHome, { recursive: true })
   const env = {
     ...process.env,
+    ...detachedDesktopSession(process.env),
     ORCA_STARTUP_DIAGNOSTICS: '1',
     ORCA_MAIN_THREAD_DIAGNOSTICS: '1',
     ORCA_E2E_USER_DATA_DIR: fixtureDir,

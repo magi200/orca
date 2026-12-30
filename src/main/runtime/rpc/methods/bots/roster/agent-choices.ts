@@ -1,6 +1,6 @@
 // `bots.agentChoices`: the agents this host's New bot offers and the one it picks first, and those its
 // + menu offers for a new chat, for a client that can't read this host's agent menu itself (a phone, a
-// teammate's OrcaVIP). Same rows, filters and pick as the desktop's, from this host's own facts.
+// teammate's Orca). Same rows, filters and pick as the desktop's, from this host's own facts.
 import type { AgentSessionAgentAvailability } from '#shared/agent-session/agent-discovery/agent-session-agent-availability'
 import {
   buildNewTabAgentMenuRows,
@@ -31,6 +31,7 @@ import { structuredAgentChatPrograms } from '../../../../agent-session/launch/st
 import { defineMethod } from '../../../core'
 import { hostDetectionOptions } from '../../preflight/preflight'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { MEMBER_FILTERED } from '../../../callers/rpc-method-callers'
 
 // The first health snapshot probes every agent; past this the answer goes out without it.
 const AVAILABILITY_WAIT_MS = 10_000
@@ -119,10 +120,15 @@ export async function hostBotAgentChoices(
       )
     ])
   ].filter(isTuiAgent)
+  const customChatAgents = (settings.customAcpAgents ?? []).map((entry) => ({
+    agent: entry.id,
+    displayName: entry.name
+  }))
   const rows = buildNewTabAgentMenuRows({
     settings,
     detectedOnHost: detectedIds,
     chatAgents,
+    customChatAgents,
     hostChatAnswer,
     chatProgram: (agent) => {
       const now = programsNow?.get(agent) ?? 'unknown'
@@ -159,7 +165,7 @@ export const BOT_AGENT_CHOICES_METHOD = defineMethod({
   name: 'bots.agentChoices',
   permission: 'workspace',
   share: SHARE_SCOPED,
-  callers: { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+  callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
   params: BotAgentChoices,
   handler: async ({ proposedName }, context) => {
     const share = botShareScopedView(context)?.['bots.agentChoices']

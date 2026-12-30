@@ -53,7 +53,7 @@ type PairedServer = {
   /** Imports the server's queue in order, as the relay does, stopping before the first item
    *  `holdBack` names, as a page that ends there would. */
   deliver: (conversationId: string, holdBack?: (item: QueuedState) => boolean) => void
-  /** Runs once the server has answered the next start, before that answer reaches this OrcaVIP. */
+  /** Runs once the server has answered the next start, before that answer reaches this Orca. */
   beforeAnswer: (hook: (conversationId: string) => void) => void
   /** Answers the next start with this instead of starting anything on the server. */
   forgeNextAnswer: (answer: (sent: { adoptTaskId: string }) => unknown) => void
@@ -430,5 +430,62 @@ it('says no worker started only while no send of that start may have reached the
       expect(maybeSent).toMatchObject({ ok: false, error: { message: 'Could not connect.' } })
       expect(maybeSent).not.toHaveProperty('error.data.startSent')
     }
+  })
+})
+
+it('frees a Task for a retry when its abandon proves the worker failed, and still takes a result that comes home later', async () => {
+  await withPairedServer(async (paired) => {
+    const { home, server } = paired
+    const live = await paired.startOnServer({ spec: 'runs there', agent: 'codex' }, 'req_live')
+    if (!isStartReceipt(live) || !('taskId' in live) || typeof live.taskId !== 'string') {
+      throw new Error('expected a start receipt from the server')
+    }
+    const { taskId, dispatchId } = live
+    const conversationId = getRemoteDispatch(home.db, dispatchId)!.conversation_id
+    paired.deliver(conversationId)
+    const dispatcher = new RpcDispatcher({ runtime: home.runtime, methods: ORCHESTRATION_METHODS })
+    const abandon = async (dispatch: string, state: string) => {
+      paired.forgeNextAnswer(() => ({ dispatchId: dispatch, state, alreadySettled: true }))
+      const answer = await dispatcher.dispatch({
+        id: 'abandon',
+        authToken: 'fixture',
+        method: 'orchestration.workerAbandon',
+        params: { dispatch },
+        orchestrationRequestId: `req_abandon_${dispatch}_${state}`,
+        orchestrationContractVersion: ORCHESTRATION_CONTRACT_VERSION
+      })
+      expect(answer).toMatchObject({ ok: true, result: { state } })
+    }
+
+    await abandon(dispatchId, 'succeeded')
+    expect(home.db.tasks.getTask(taskId)?.status).toBe('dispatched')
+
+    // The worker ends there, but its queue item has not come home.
+    server.db.workerStops.beginWorkerStop(dispatchId, 'epoch')
+    server.db.workerStops.settleWorkerStop(dispatchId)
+    await abandon(dispatchId, 'failed')
+    expect(home.db.tasks.getTask(taskId)?.status).toBe('blocked')
+
+    const retried = await paired.startOnServer({ task: taskId, retryOf: dispatchId }, 'req_retry')
+    expect(retried).toMatchObject({ state: 'ready', taskId })
+    if (!isStartReceipt(retried)) {
+      throw new Error('expected a start receipt from the server')
+    }
+    paired.deliver(conversationId)
+    expect(home.db.tasks.getTask(taskId)?.status).toBe('dispatched')
+
+    server.db.workerReports.settleWorkerReport({
+      taskId: server.db.dispatches.getDispatchContextById(retried.dispatchId)!.task_id,
+      dispatchId: retried.dispatchId,
+      outcome: 'failed',
+      result: 'missing credentials'
+    })
+    await abandon(retried.dispatchId, 'failed')
+    expect(home.db.tasks.getTask(taskId)?.status).toBe('blocked')
+    paired.deliver(conversationId)
+    expect(home.db.tasks.getTask(taskId)).toMatchObject({
+      status: 'failed',
+      result: 'missing credentials'
+    })
   })
 })

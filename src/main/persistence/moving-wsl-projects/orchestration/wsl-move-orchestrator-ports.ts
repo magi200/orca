@@ -34,13 +34,15 @@ export type WslMoveHostReadiness =
   | 'ready'
   | 'not-running'
   | 'unverifiable'
-  // Left alone (removed, declined, kept disconnected): nothing went wrong.
+  // Left alone (removed, declined): nothing went wrong.
   | 'failed'
+  // Left alone, as the user disconnected it or turned Connect on launch off.
+  | 'kept-disconnected'
   // `setupError`: adding or connecting it was tried and may work later; the error's own text.
   | { failed: WslHostFailureReason; setupError?: string }
 
 /**
- * `away`: OrcaVIP's own move may start. Otherwise why not: recent input with the window shown,
+ * `away`: Orca's own move may start. Otherwise why not: recent input with the window shown,
  * an idle time the OS couldn't give, the computer just woke (its idle time can't be trusted), or a
  * phone connected through another computer would lose the project (or the phones can't be read).
  */
@@ -58,8 +60,11 @@ export type WslMoveOrchestratorEvent =
   | { kind: 'notice-shown' }
   | { kind: 'notice-seen' }
   | { kind: 'host-unverified' }
+  | { kind: 'distro-stopped' }
+  | { kind: 'host-kept-disconnected' }
   | { kind: 'host-failed'; reason: WslHostFailureReason }
   | { kind: 'backoff-over-a-day' }
+  | { kind: 'still-parked' }
 
 /** A move's result, and whether it paused the user's terminals (only that spends an attempt). */
 export type WslMoveStartResult = WslMoveResult & { paused?: true }
@@ -82,7 +87,7 @@ export type WslMoveOrchestratorPorts = {
    * connects or adds its host then, and never boots it. A failed running-distro read is
    * `unverifiable`, never `not-running`: losing contact is no evidence either way.
    * `nobodyActed`: a host set not to connect at launch is left alone too. False only when the user
-   * opens a project while their own move waits; for OrcaVIP's own, that asks for no move.
+   * opens a project while their own move waits; for Orca's own, that asks for no move.
    * `connectOnly` (settling an earlier move): a distro without a host gets none and, when nobody
    * acted, a host stopped idle or waiting for an update is left alone as well.
    */
@@ -101,12 +106,14 @@ export type WslMoveOrchestratorPorts = {
    * never contacts the distro. True when they can't say.
    */
   mayHaveWork: (distro: string) => Promise<boolean>
+  /** Whether a project here is known to be the distro's and unmoved; false when unsure. */
+  hasUnmovedProject: (distro: string) => boolean
   /** Whether the distro still has a WSL host record; never connects. */
   hasHost: (distro: string) => boolean | Promise<boolean>
   /** Whether the distro's host connection is ready now; never connects. Gates timer steps. */
   isHostReady: (distro: string) => boolean
   /**
-   * Whether the user is away (idle a while, or the window hidden): OrcaVIP's own move sleeps their
+   * Whether the user is away (idle a while, or the window hidden): Orca's own move sleeps their
    * terminals, so it starts only then, and not while it would take projects from a relayed phone.
    * Cheap, no subprocess: it is asked on every automatic step.
    */
@@ -122,7 +129,7 @@ export type WslMoveOrchestratorPorts = {
   ) => Promise<WslMovePreview>
   /**
    * Runs the move. `stillWanted` turns false once the user released or snoozed the distro, or for
-   * OrcaVIP's own move once Stage 2 is switched off; the port checks it after its own waits (the
+   * Orca's own move once Stage 2 is switched off; the port checks it after its own waits (the
    * window's panes) and refuses rather than start.
    */
   start: (

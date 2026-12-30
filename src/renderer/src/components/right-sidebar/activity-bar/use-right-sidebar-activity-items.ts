@@ -25,7 +25,7 @@ import {
   usePluginPanelsStore,
   type PluginPanelsFetchStatus
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
-import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   selectRightSidebarOwnerWorktreeId,
   selectPendingCreationShown
@@ -87,10 +87,10 @@ export function useRightSidebarActivityItems({
 }): RightSidebarActivityItems {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
-  const explorerShortcut = useShortcutLabel('sidebar.explorer.toggle')
-  const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
-  const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
-  const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
+  const explorerShortcut = useOptionalShortcutLabel('sidebar.explorer.toggle') ?? ''
+  const sourceControlShortcut = useOptionalShortcutLabel('sidebar.sourceControl.toggle') ?? ''
+  const checksShortcut = useOptionalShortcutLabel('sidebar.checks.toggle') ?? ''
+  const portsShortcut = useOptionalShortcutLabel('sidebar.ports.toggle') ?? ''
   const creatingWorktree = useAppStore(selectPendingCreationShown)
   const activeWorktreeId = useAppStore((s) =>
     rightSidebarOpen ? selectRightSidebarOwnerWorktreeId(s) : null
@@ -113,7 +113,7 @@ export function useRightSidebarActivityItems({
   const group = useBotGroupForWorkspace(isFolderWorkspace ? physicalActiveWorktreeId : null)
   const isGroupHome = group !== null
   const groupMembers = useBotGroupMembers(group)
-  // A bot's first tab is Home: its badge counts OrcaVIP's asks and items in Needs you. A group's counts
+  // A bot's first tab is Home: its badge counts Orca's asks and items in Needs you. A group's counts
   // its members' as their own tabs do, even while a plugin replaces Home.
   const groupNeedsYou = usePublishedBotsNeedsYou(groupMembers)
   const needsYou = isGroupHome ? groupNeedsYou : botBadges.needsYou

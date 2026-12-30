@@ -7,7 +7,7 @@ import {
   giveMacExecutableUniqueUuid
 } from '../desktop-distribution/macos/macos-executable-uuid.cjs'
 
-const APP_ID = 'io.github.magi200.orcavip'
+const APP_ID = 'com.stablyai.orca'
 const APP_NAME = 'Orca'
 
 /** Bun ties compiled bytecode to its own LC_UUID, so the compiler must already carry Orca's (#21988). */
@@ -26,9 +26,9 @@ function stageMacBunCompiler(bunExecutable, directory, cwd) {
   return compiler
 }
 
-export function compileWithBun(bunExecutable, args, cwd) {
+export function compileWithBun(bunExecutable, args, cwd, options = {}) {
   const compile = (compiler) =>
-    spawnSync(compiler, args, { cwd, stdio: 'inherit', timeout: 300_000 })
+    spawnSync(compiler, args, { cwd, stdio: 'inherit', timeout: 300_000, ...options })
   if (process.platform !== 'darwin') {
     return compile(bunExecutable)
   }

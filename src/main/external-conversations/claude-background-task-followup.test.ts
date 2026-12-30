@@ -18,6 +18,7 @@ import type { ConversationEvent } from './external-conversation-events'
 import type { ExternalConversationHost } from './external-conversation-host'
 import type { ExternalConversationLinkStore } from './external-conversation-links'
 import { ExternalConversationSeam } from './external-conversation-seam'
+import { quietSeamDeps } from './external-conversation-seam-deps.test-fixture'
 import {
   CLAUDE_SESSION,
   FOLDER_ID,
@@ -136,18 +137,19 @@ async function createRealHarness(options?: { botKind?: 'bot' | 'bot-chat' }) {
         journalSnapshot: () => snapshot
       }
     })
-    seam = new ExternalConversationSeam({
-      store,
-      receipts: new DeliveryReceipts(() => journalDb.orchDb),
-      onWorkspaceRemoved: () => () => {},
-      readHookRow: (key) => (key === paneKey ? currentRow : null),
-      onAgentPaneChange: (listener) => {
-        paneListeners.add(listener)
-        return () => paneListeners.delete(listener)
-      },
-      actsForOf: () => 'owner',
-      promptsAudience: () => true
-    })
+    seam = new ExternalConversationSeam(
+      quietSeamDeps({
+        store,
+        receipts: new DeliveryReceipts(() => journalDb.orchDb),
+        readHookRow: (key) => (key === paneKey ? currentRow : null),
+        onAgentPaneChange: (listener) => {
+          paneListeners.add(listener)
+          return () => paneListeners.delete(listener)
+        },
+        actsForOf: () => 'owner',
+        promptsAudience: () => true
+      })
+    )
     release = seam.watch(host, (event) => {
       if (event.kind !== 'snapshot') {
         events.push(event)
@@ -426,7 +428,7 @@ describe('Claude background task follow-up routing (shared provenance + Slack)',
     expect(h.postedReplies()).toEqual([])
   })
 
-  it('7. Home (bot-chat) even with persistedAdopted and OrcaVIP-started turns in a Slack chat never post', async () => {
+  it('7. Home (bot-chat) even with persistedAdopted and Orca-started turns in a Slack chat never post', async () => {
     const home = await createRealHarness({ botKind: 'bot-chat' })
     await home.startBg('home')
     home.setLink({ adoptedTurn: { itemId: 'other-prompt-turn', at: NOW + 1_000 } })
@@ -434,7 +436,7 @@ describe('Claude background task follow-up routing (shared provenance + Slack)',
     expect(home.postedReplies()).toEqual([])
 
     const slack = await createRealHarness({ botKind: 'bot' })
-    await slack.startBg('local', { body: localOpenerBody('Local OrcaVIP background task') })
+    await slack.startBg('local', { body: localOpenerBody('Local Orca background task') })
     await slack.wake('wake-local-2', 'bg_local', 'toolu_local', 'Private local result.')
     expect(slack.postedReplies()).toEqual([])
   })

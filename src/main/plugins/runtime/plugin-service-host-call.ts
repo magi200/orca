@@ -24,6 +24,7 @@ import type {
   PluginSurface
 } from '../../../shared/plugins/frames/plugin-protocol'
 import { getPluginHostRendererActions } from '../view/plugin-host-renderer-actions'
+import { getPluginWslHosts } from '../workers/host-api/plugin-wsl-hosts'
 import type { PluginServiceOptions } from '../plugin-service-options'
 
 type PluginHostCallRuntime = {
@@ -114,7 +115,7 @@ export function resolvePluginServiceHostCallPolicy(input: {
   pluginsDataDir: string
   desktop: PluginDesktopFrameServices | null | undefined
   panels: PluginPanelBridgeServices | null
-  /** The service's desktop sinks; each is absent where this OrcaVIP has none. */
+  /** The service's desktop sinks; each is absent where this Orca has none. */
   sinks: Pick<PluginServiceOptions, 'statusBar' | 'appearance' | 'editorTypography'>
   audit: PluginAuditLog
   log?: (pluginKey: string) => (line: string) => void
@@ -131,6 +132,7 @@ export function resolvePluginServiceHostCallPolicy(input: {
             desktop: input.desktop,
             panels: input.panels,
             renderer: getPluginHostRendererActions(),
+            wslHosts: getPluginWslHosts(),
             declaredSettings: plugin?.manifest.contributes.settings,
             statusBar: input.sinks.statusBar,
             appearance: input.sinks.appearance,

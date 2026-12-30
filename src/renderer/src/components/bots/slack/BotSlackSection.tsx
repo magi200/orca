@@ -1,5 +1,5 @@
 // One installed Slack workspace's body, the same in the connector panel and the after-install dialog:
-// how to ask, Who can ask, and who messages typed in OrcaVIP show as.
+// how to ask, Who can ask, and who messages typed in Orca show as.
 import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -9,6 +9,7 @@ import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
 import { useBotConnectorPaged } from '@/lib/bots/settings/bot-connector-page'
 import { BotConnectorSection } from '../connectors/bot-connector-people'
 import { BotSlackPostAs } from './BotSlackPostAs'
+import { SlackOwnerRow } from './SlackOwnerRow'
 import { useSlackWhoCanAsk } from './use-slack-who-can-ask'
 
 export function BotSlackSection({
@@ -41,7 +42,11 @@ export function BotSlackSection({
           />
         </p>
       </BotConnectorSection>
-      <BotWhoCanAskInsetList bot={bot} service={people} />
+      <BotWhoCanAskInsetList
+        bot={bot}
+        service={people}
+        ownerRow={slack.needsOwner ? <SlackOwnerRow bot={bot} slack={slack} /> : undefined}
+      />
       <BotConnectorSection>
         <BotSlackPostAs
           bot={bot}

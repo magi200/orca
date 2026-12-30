@@ -35,7 +35,17 @@ import {
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** `send --on <server>`: this OrcaVIP carries the mail and keeps the conversation the replies come back on. */
+function appliedNothing(error: unknown): boolean {
+  const data = error instanceof OrchestrationError ? error.data : null
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'effectsApplied' in data &&
+    data.effectsApplied === false
+  )
+}
+
+/** `send --on <server>`: this Orca carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
   runtime: OrcaRuntimeService
@@ -65,7 +75,7 @@ export async function sendPeerMail(args: {
   if (params.payload !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this OrcaVIP only. Nothing was sent.',
+      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -74,10 +84,15 @@ export async function sendPeerMail(args: {
   const toBot =
     parseBotAddress(to) !== null || params.chat !== undefined || params.item !== undefined
   const server = await requirePeerMailServer(runtime, params.on, toBot, type)
-  const askers = await peerMailSendingAskers(runtime, args.orchestrationCaller, caller, {
-    ...params,
-    to
-  })
+  const { sendingFor, recordAsk } = await peerMailSendingAskers(
+    runtime,
+    args.orchestrationCaller,
+    caller,
+    {
+      ...params,
+      to
+    }
+  )
   const conversation = runtime.parts.orchestration
     .getOrchestrationDb()
     .peerMail.openHomePeerMailConversation({
@@ -87,7 +102,7 @@ export async function sendPeerMail(args: {
       localPaneKey: caller.paneKey
     })
   const id = peerMailMessageId(args.orchestrationMutation)
-  // An OrcaVIP from before files keeps the words and drops the files, so they go only where they're taken.
+  // An Orca from before files keeps the words and drops the files, so they go only where they're taken.
   const files = server.takesFiles ? params.files : undefined
   const attachments = await uploadPeerMailFiles(runtime, server, { ...params, files })
   const warnings: SendRecipientWarning[] =
@@ -96,13 +111,14 @@ export async function sendPeerMail(args: {
           {
             code: 'files_not_sent',
             recipient: to,
-            message: `${server.name}'s OrcaVIP needs an update to receive files, so the message went without them.`
+            message: `${server.name}'s Orca needs an update to receive files, so the message went without them.`
           }
         ]
       : []
   const db = runtime.parts.orchestration.getOrchestrationDb()
   const bindGroupMail = await groupMailBinding
   bindGroupMail(id)
+  const forgetAsk = recordAsk(id, type, conversation.conversation_id)
   if (type === 'question') {
     // Kept until its answer or notice comes back, so an unpair can tell the asker none will;
     // recorded first, so an answer pulled before delivery returns still settles it.
@@ -129,12 +145,16 @@ export async function sendPeerMail(args: {
       item: params.item,
       attachments,
       sender: peerMailSender(runtime, caller.address),
-      ...(askers ? { askers } : {})
+      ...sendingFor
     })
     warnings.push(...held)
   } catch (error) {
     if (type === 'question') {
       forgetPeerQuestionOut(db, id)
+    }
+    // A send that may have arrived keeps its record: its answer can still come.
+    if (appliedNothing(error)) {
+      forgetAsk()
     }
     throw error
   }

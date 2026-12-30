@@ -35,7 +35,7 @@ import {
 } from './keybinding-file-parser'
 
 export function getUserKeybindingsPath(homePath: string): string {
-  return join(homePath, '.orcavip', 'keybindings.json')
+  return join(homePath, '.orca', 'keybindings.json')
 }
 
 export type KeybindingReadOptions = {
@@ -263,7 +263,7 @@ export function writeKeybindingOverride(
   const blockingConflict = findKeybindingConflicts(
     keybindingPlatform,
     resolveKeybindingOverrides(platform, candidateOverrides, defaultOverrides, ignoredActionIds),
-    { includeMainProcessInterception: true, ignoredActionIds }
+    { includeMainProcessInterception: true, includeWorkspaceCapture: true, ignoredActionIds }
   ).find((conflict) =>
     keybindingConflictBlocksSave(
       conflict,

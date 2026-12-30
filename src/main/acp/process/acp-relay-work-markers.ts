@@ -39,7 +39,7 @@ const acpEnvGrantRelayAgent = (agent: string): string => `acp-env-grant:${agent}
 /** Each ACP agent this build relays reattaches; called as its adapter is registered. */
 export function registerAcpRelayAgent(spec: AcpLaunchSpec): void {
   if (acpSpecRelays(spec)) {
-    // An agent that ended while OrcaVIP was closed opens once, to show its unread output; its chats
+    // An agent that ended while Orca was closed opens once, to show its unread output; its chats
     // may be kept, so an open never settles their run as gone before the reattach.
     const options = { opensEnded: true, provider: spec.agent }
     registerReattachableProviderRelayAgent(acpRelayAgent(spec.agent), options)
@@ -111,7 +111,7 @@ const GROK_MARKERS: ProviderRelayWorkMarker[] = [
 ]
 
 /**
- * A call OrcaVIP turned into a background task at its turn's end (Qwen Code, CodeBuddy) ends with the
+ * A call Orca turned into a background task at its turn's end (Qwen Code, CodeBuddy) ends with the
  * call's own final update. Droid closes a backgrounded subagent's call while the subagent still
  * runs, so subagents never end this way: such an agent is kept rather than stopped early.
  */
@@ -185,15 +185,22 @@ export function acpRelayWorkMarkers(agent: string, envGrant = false): ProviderRe
 /** Work only the agent knows of; nothing ends it, so its agent is never idle-stopped while kept. */
 export const ACP_UNKNOWN_WORK = 'unknown'
 
+/** Open tool-call subagents retained across detach so reattach keeps them non-stoppable. */
+export const ACP_NON_STOPPABLE_SUBAGENT_WORK = 'subagent-tool'
+
 /** The background tasks and subagents a chat holds open at detach, keyed as the markers key them. */
 export function acpRelayOpenWork(open: {
   tasks: readonly string[]
   wakeTasks?: readonly string[]
   subagents: readonly string[]
+  nonStoppableSubagents?: readonly string[]
 }): Record<string, string[][]> {
   return {
     task: open.tasks.map((id) => [id]),
     ...(open.wakeTasks?.length ? { [ACP_WAKE_TASK_WORK]: open.wakeTasks.map((id) => [id]) } : {}),
-    subagent: open.subagents.map((id) => [id])
+    subagent: open.subagents.map((id) => [id]),
+    ...(open.nonStoppableSubagents?.length
+      ? { [ACP_NON_STOPPABLE_SUBAGENT_WORK]: open.nonStoppableSubagents.map((id) => [id]) }
+      : {})
   }
 }

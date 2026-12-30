@@ -27,6 +27,7 @@ import {
   withWslMoveNotice,
   wslMoveNeedsAttention
 } from './wsl-move-orchestrator-notice'
+import { wslMoveOnlyChanged } from './wsl-move-orchestrator-failures'
 import {
   wslMoveOrchestratorAnsweredState,
   wslMoveOrchestratorAnswerOf
@@ -153,7 +154,7 @@ export function applyWslMoveMenuMove(
   if (result === 'distro-replaced') {
     return replaced(applyWslMoveMenuMove(moved, now), now)
   }
-  // The user moved the distro's projects themselves: what OrcaVIP's own moves could not do is moot.
+  // The user moved the distro's projects themselves: what Orca's own moves could not do is moot.
   const record = withoutWslMoveNeedsAttention(moved)
   const { state } = record
   const choice =
@@ -190,8 +191,8 @@ export function applyWslMoveUserAction(
   }
   // Only the notice: it outlives every state, a move under way included.
   if (action === 'notice-seen') {
-    const { notice: _seen, ...seen } = record
-    return record.notice ? { ...seen, updatedAt: now } : record
+    const { notice: _seen, unlistedWorkspaces: _named, ...seen } = record
+    return record.notice || record.unlistedWorkspaces ? { ...seen, updatedAt: now } : record
   }
   if (record.state.kind === 'moving') {
     return record
@@ -240,7 +241,7 @@ export function applyWslMoveReleasedByUser(
     : keepingAnswer(record, state, now)
 }
 
-/** A user's decline or Not now is never pruned; a `stateLost` hold is OrcaVIP's guess, not theirs. */
+/** A user's decline or Not now is never pruned; a `stateLost` hold is Orca's guess, not theirs. */
 export function recordsUserChoice(record: WslMoveOrchestratorRecord): boolean {
   const { state } = record
   if (state.kind === 'parked' && state.stateLost === true) {
@@ -297,7 +298,12 @@ function withOlderBackoffExhausted(
   record: WslMoveOrchestratorRecord,
   now: number
 ): WslMoveOrchestratorRecord {
-  if (record.state.kind !== 'backoff' || record.attempts < WSL_MOVE_ORCHESTRATOR_MAX_ATTEMPTS) {
+  const { state } = record
+  if (state.kind !== 'backoff' || record.attempts < WSL_MOVE_ORCHESTRATOR_MAX_ATTEMPTS) {
+    return record
+  }
+  // Tried once a day. A daily try that paused nothing has its own count.
+  if (wslMoveOnlyChanged(state) || (state.retries ?? state.waits) !== undefined) {
     return record
   }
   const parked = withWslMoveOrchestratorState(

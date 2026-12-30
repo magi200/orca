@@ -42,6 +42,11 @@ function automationRerunSource(
   if (!isFinalAutomationRunStatus(source.status)) {
     throw new Error('That run has not finished yet.')
   }
+  if (source.errorCode === 'mailSenderNotConfirmed') {
+    throw new Error(
+      'That run was skipped because its sender was not confirmed. Read the mail instead.'
+    )
+  }
   return source
 }
 
@@ -61,6 +66,6 @@ export function withAutomationRerunContext(
   return [
     text,
     '',
-    `[OrcaVIP: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
+    `[Orca: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
   ].join('\n')
 }

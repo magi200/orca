@@ -150,7 +150,7 @@ function spawnLocalPrecheck(
   env?: Readonly<Record<string, string>>,
   signal?: AbortSignal
 ): Promise<AutomationPrecheckResult> {
-  const shutdownError = 'OrcaVIP is shutting down.'
+  const shutdownError = 'Orca is shutting down.'
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     return Promise.resolve(failedPrecheckResult(precheck, startedAt, shutdownError))
   }
@@ -338,7 +338,8 @@ async function runSshPrecheck(
   }
   try {
     // Why: `cd && cmd` would still run `||`, `;` and later lines in $HOME when cd fails.
-    const remoteCommand = `cd ${quotePosixShell(target.cwd)} || exit\n${precheck.command}`
+    // Why: a short ssh2 exec gets no EOF on stdin, so readers like `cat` would hang until the timeout.
+    const remoteCommand = `cd ${quotePosixShell(target.cwd)} || exit\nexec </dev/null\n${precheck.command}`
     const channel = await connection.execWithClosedStdin(remoteCommand, { signal })
     return await runSshChannelPrecheck({ precheck, channel, startedAt, signal })
   } catch (error) {
@@ -359,7 +360,7 @@ export async function runAutomationPrecheck(args: {
   const result = await runLocalPrecheck(args.precheck, args.target, args.env, args.signal)
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     // Leave the interrupted run for restart recovery instead of recording a precheck skip.
-    throw new AutomationDispatchCancelledError('OrcaVIP stopped before this automation could launch.')
+    throw new AutomationDispatchCancelledError('Orca stopped before this automation could launch.')
   }
   return result
 }

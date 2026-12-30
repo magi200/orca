@@ -17,9 +17,10 @@ import {
   refuseOrcaFileCollisions
 } from './browser-extension-load-directory'
 import {
-  readBrowserExtensionManifest,
+  summarizeBrowserExtensionManifest,
   type BrowserExtensionManifestSummary
 } from './browser-extension-manifest'
+import { readBrowserExtensionManifestViaWorker } from './browser-extension-manifest-client'
 import { summarizeManifestPermissions } from '../permissions/browser-extension-permission-summary'
 import type { BrowserExtensionAccessLists as BrowserExtensionPermissionSummary } from '#shared/browser/extensions/browser-extension-permission-warnings'
 import {
@@ -73,7 +74,10 @@ function parseManifest(data: Uint8Array): Record<string, unknown> {
 }
 
 /** Unpacks a verified CRX into a staging folder and reads what the prompt needs. */
-export async function stageWebStoreExtension(crx: VerifiedCrx): Promise<StagedWebStoreExtension> {
+export async function stageWebStoreExtension(
+  crx: VerifiedCrx,
+  source: 'webstore' | 'update' = 'webstore'
+): Promise<StagedWebStoreExtension> {
   const entries = await readBrowserExtensionArchive(crx.archive)
   const manifestEntry = entries.find((entry) => entry.path === 'manifest.json')
   if (!manifestEntry) {
@@ -92,17 +96,20 @@ export async function stageWebStoreExtension(crx: VerifiedCrx): Promise<StagedWe
       entries.filter((entry) => entry !== manifestEntry),
       directory
     )
-    // Why here: once OrcaVIP's own files are written, a package file at their paths can't be told apart.
+    // Why here: once Orca's own files are written, a package file at their paths can't be told apart.
     await refuseOrcaFileCollisions(directory, manifest)
     const manifestText = JSON.stringify(manifest, null, 2)
     await writeFile(join(directory, 'manifest.json'), manifestText)
-    // Why written here: the manifest OrcaVIP later loads is always the one this prompt shows.
+    // Why written here: the manifest Orca later loads is always the one this prompt shows.
     await writeFile(join(directory, BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE), manifestText)
     return {
       extensionId: crx.extensionId,
       version: String(manifest.version),
       directory,
-      summary: await readBrowserExtensionManifest(directory),
+      // The verified manifest remains authoritative if the optional metadata worker can't read its staged copy.
+      summary: await readBrowserExtensionManifestViaWorker(directory, source).catch(() =>
+        summarizeBrowserExtensionManifest(manifest)
+      ),
       access: summarizeManifestPermissions(manifest)
     }
   } catch (error) {

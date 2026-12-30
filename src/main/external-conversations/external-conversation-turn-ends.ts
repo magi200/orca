@@ -1,7 +1,7 @@
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
-// went and never what it said; an OrcaVIP-typed turn of a chat posting to Slack posts its reply too.
-import type { NativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
+// went and never what it said; an Orca-typed turn of a chat posting to Slack posts its reply too.
+import type { BotAgent } from '#shared/bot-types'
 import type { ChatNews } from './external-conversation-chat'
 import type { ConversationEvent } from './external-conversation-events'
 import { connectorFailure } from './external-conversation-failure'
@@ -24,7 +24,7 @@ export type { SlackMirrorTurn } from './slack-mirror'
 export type ChatTurnEnd = {
   ended: Omit<Extract<ConversationEvent, { kind: 'turn-ended' }>, 'origin'>
   news: Extract<ChatNews, { kind: 'turn-ended' }>
-  agent: NativeChatAgent
+  agent: BotAgent
   emit: (event: ConversationEvent) => void
   /** Whom the turn acts for, once its journal is read. */
   turnFor: (turn: EndedChatTurn) => Pick<ChatTurnEnd['ended'], 'turnFor'>
@@ -344,8 +344,8 @@ export function retryAskerOf(
   ) {
     return {}
   }
-  // OrcaVIP's own ask, like its continuations: no person's name on it, so the chat never shows it as
-  // theirs, and it acts for someone OrcaVIP can't name, never the owner.
+  // Orca's own ask, like its continuations: no person's name on it, so the chat never shows it as
+  // theirs, and it acts for someone Orca can't name, never the owner.
   const { connectorConversation } = opener
   return {
     askedBy: { origin: 'connector', ...(connectorConversation ? { connectorConversation } : {}) }

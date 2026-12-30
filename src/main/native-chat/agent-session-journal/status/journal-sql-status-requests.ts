@@ -34,7 +34,7 @@ import {
   type JournalStatusItem,
   type JournalStatusPosition
 } from './journal-status-items'
-import { resolveQuietSqlAssistant } from './journal-sql-quiet-answer'
+import { resolveQuietSqlAssistant, type JournalQuietFallback } from './journal-sql-quiet-answer'
 
 export type JournalRequestStatus = {
   hasRequest: boolean
@@ -47,8 +47,9 @@ export type JournalRequestStatus = {
   withoutAssistantMessage?: true
   /** The row behind `lastAssistantMessage`; absent while the newest answer is a quiet marker. */
   lastAssistantItemId?: string
-  /** A bot's session: who sent its newest request, skipping OrcaVIP's own messages. */
+  /** A bot's session: who sent its newest request, skipping Orca's own messages. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
+  quietFallback?: JournalQuietFallback
 }
 
 type Candidate = JournalStatusItem | Pick<JournalStatusItem, 'position'>
@@ -266,6 +267,7 @@ export function readJournalSqlRequestStatus(
     latestRequest,
     ...(lastAssistantMessage ? { lastAssistantMessage } : {}),
     ...(resolved.quietAnswer ? { quietAnswer: true as const } : {}),
+    ...(resolved.quietFallback ? { quietFallback: resolved.quietFallback } : {}),
     ...(withoutAssistantMessage ? { withoutAssistantMessage: true as const } : {}),
     ...(assistantRow && !resolved.quietAnswer
       ? { lastAssistantItemId: assistantRow.item.itemId }

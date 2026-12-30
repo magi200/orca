@@ -268,7 +268,7 @@ describe('a chat whose saved conversation could not be restored', () => {
 it('preserves the saved turn and unknown JSON through a record transition', () => {
   const stored = {
     ...encodeAgentSessionRecord(agentSessionRecordFixture()),
-    lastTurn: { state: 'settled', outcome: 'success', at: 10 },
+    lastTurn: { state: 'settled', outcome: 'success', at: 10, attentionTurnAt: 5 },
     laterField: 'keep'
   }
   const record = decodePersistedAgentSessionRecord(stored).record
@@ -324,7 +324,7 @@ it('stores a delivered kill in the form older builds read and reads only that ex
 it('round-trips optional evictedIdle death evidence and reads older evidence without it', () => {
   const base = {
     kind: 'exit-observed' as const,
-    detail: 'closed by OrcaVIP',
+    detail: 'closed by Orca',
     observedAt: 40,
     ownerFence: 2
   }

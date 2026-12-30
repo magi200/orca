@@ -1,14 +1,10 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
-  evaluateRuntimeCompat,
+  evaluateRuntimeStatusCompat,
   type RuntimeCompatVerdict
 } from '../../../../../../shared/remote-runtime/protocol/protocol-compat'
 import { describeRuntimeCompatBlock } from '@/runtime/hosts/display/runtime-host-copy'
-import {
-  MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-  RUNTIME_PROTOCOL_VERSION
-} from '../../../../../../shared/remote-runtime/protocol/protocol-version'
 import {
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
   WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY
@@ -34,18 +30,13 @@ function isTransportConnected(details: RuntimeHostDetails): boolean {
 }
 
 export function evaluateHostDetails(status: RuntimeStatus): RuntimeCompatVerdict {
-  return evaluateRuntimeCompat({
-    clientProtocolVersion: RUNTIME_PROTOCOL_VERSION,
-    minCompatibleServerProtocolVersion: MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-    serverProtocolVersion: status.runtimeProtocolVersion ?? status.protocolVersion,
-    serverMinCompatibleClientProtocolVersion:
-      status.minCompatibleRuntimeClientVersion ?? status.minCompatibleMobileVersion
-  })
+  return evaluateRuntimeStatusCompat(status)
 }
 
 export function getHostDetailsDescription(
   details: RuntimeHostDetails | undefined,
-  t: Translate = translate
+  t: Translate,
+  host: string
 ): string | null {
   if (!details || details.status === 'loading') {
     return null
@@ -54,12 +45,12 @@ export function getHostDetailsDescription(
     return details.error
   }
   if (details.compatibility?.kind === 'blocked') {
-    return describeRuntimeCompatBlock(details.compatibility, t)
+    return describeRuntimeCompatBlock(details.compatibility, t, host)
   }
   if (details.runtimeStatus === null && details.compatibility === null) {
     const unavailableDescription = t(
       'auto.components.settings.RuntimeEnvironmentsPane.serverRuntimeUnavailableDescription',
-      'SSH transport is connected, but the OrcaVIP runtime did not answer. The host may still be running.'
+      'SSH transport is connected, but the Orca runtime did not answer. The host may still be running.'
     )
     return details.error ? `${unavailableDescription} ${details.error}` : unavailableDescription
   }
@@ -180,7 +171,7 @@ export function getRuntimeServerConnectionLabel(
     case 'runtime-unavailable':
       return t(
         'auto.components.settings.RuntimeEnvironmentsPane.serverRuntimeUnavailable',
-        'OrcaVIP unavailable'
+        'Orca unavailable'
       )
     case 'workspace-window-closed':
       return t(

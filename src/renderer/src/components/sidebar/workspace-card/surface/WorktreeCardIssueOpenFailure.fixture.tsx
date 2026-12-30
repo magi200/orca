@@ -26,7 +26,7 @@ async function waitFor<T>(read: () => T | null, label: string): Promise<T> {
   }
 }
 
-/** The card's issue menu > Open in OrcaVIP browser fails; the toast names why, never the link. */
+/** The card's issue menu > Open in Orca browser fails; the toast names why, never the link. */
 export const openInOrcaBrowserRefused = defineFixture({
   width: 400,
   setup: () =>
@@ -35,7 +35,15 @@ export const openInOrcaBrowserRefused = defineFixture({
       worktreesByRepo: { [FIXTURE_REPO.id]: [workspace] },
       worktreeCardProperties: ['status', 'branch', 'issue'],
       issueCache: {
-        [issueCacheKey(FIXTURE_REPO.path, FIXTURE_REPO.id, 7, state.settings, null, null, true)]: {
+        [issueCacheKey({
+          repoPath: FIXTURE_REPO.path,
+          repoId: FIXTURE_REPO.id,
+          issueNumber: 7,
+          settings: state.settings,
+          connectionId: null,
+          executionHostId: null,
+          hasRepoOwner: true
+        })]: {
           data: { number: 7, title: 'Login flow loops', state: 'open', url: ISSUE_URL, labels: [] },
           fetchedAt: Date.now()
         }
@@ -91,9 +99,9 @@ export const openInOrcaBrowserRefused = defineFixture({
     const item = await waitFor(
       () =>
         [...doc.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((entry) =>
-          entry.textContent?.includes('Open in OrcaVIP browser')
+          entry.textContent?.includes('Open in Orca browser')
         ) ?? null,
-      'Open in OrcaVIP browser'
+      'Open in Orca browser'
     )
     item.click()
     const toast = await waitFor(

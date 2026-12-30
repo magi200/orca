@@ -1,5 +1,5 @@
 // A bot's Slack app, the account's Slack config grants and its Linear and GitHub links, as the
-// signed-in account sees them in OrcaVIP Cloud.
+// signed-in account sees them in Orca Cloud.
 import { z } from 'zod'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -45,6 +45,7 @@ import {
   ConnectorConnectStartRequestSchema,
   ConnectorConnectStartSchema
 } from '../../../cloud/packages/connector-contract/src/connect-messages'
+import type { SlackPerson } from '#shared/rpc-contract/bots-connector-setup-params'
 import { botsCloudAnswer as answer, offAnswer } from './bots-cloud-answer'
 import { connectorLinksClient } from './connector-links-cloud-client'
 import type { ConnectorCallOptions } from './connector-transport'
@@ -114,7 +115,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           { method: 'DELETE' }
         )
       ),
-    /** Creates or resumes the bot's app; the link installs it. `orca`: OrcaVIP may add it instead. */
+    /** Creates or resumes the bot's app; the link installs it. `orca`: Orca may add it instead. */
     setUpSlackApp: async (
       botId: string,
       teamId: string,
@@ -141,7 +142,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
               { timeoutMs: APP_SETUP_TIMEOUT_MS }
             )
       ),
-    /** A one-time code another signed-in OrcaVIP account redeems to create this bot's app with its own grant. */
+    /** A one-time code another signed-in Orca account redeems to create this bot's app with its own grant. */
     handOffSlackApp: async (botId: string, teamId: string) =>
       answer(
         await cloud.call(
@@ -230,17 +231,21 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
       options: ConnectStartOptions & {
         loginKey?: string
         addAccess?: { workspace?: string }
+        slackPerson?: SlackPerson
       }
     ) =>
       sourceAnswer(source)(
         await cloud.call(
           `${CONNECTOR_PATHS[source]}/connect`,
           // The contract's own check: a loopback whole or not at all, switchAccount only when set.
-          ConnectorConnectStartRequestSchema.parse({
-            ...connectStartFields(options),
-            ...(options.loginKey ? { loginKey: options.loginKey } : {}),
-            ...(options.addAccess ? { addAccess: options.addAccess } : {})
-          }),
+          {
+            ...ConnectorConnectStartRequestSchema.parse({
+              ...connectStartFields(options),
+              ...(options.loginKey ? { loginKey: options.loginKey } : {}),
+              ...(options.addAccess ? { addAccess: options.addAccess } : {})
+            }),
+            ...options.slackPerson
+          },
           ConnectorConnectStartSchema
         )
       ),

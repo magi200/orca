@@ -24,7 +24,7 @@ import {
   cleanupEphemeralVmRuntimesForDeleted,
   type PairedWorkspaceVmCleanup
 } from '@/runtime/ephemeral-vm/ephemeral-vm-runtime-cleanup'
-import { purgeOrphanedRuntimeSshProjects } from './orphaned-runtime-ssh-project-purge'
+import { purgeOrphanedRuntimeSshProjects } from './purge/orphaned-runtime-ssh-project-purge'
 import { completePreservedBranchCleanup } from './complete-preserved-branch-cleanup'
 import {
   forgetPreservedBranchCleanup,
@@ -53,12 +53,12 @@ export function pairedServerUpdateRequiredForHostCollisionError(serverName?: str
     trimmedName
       ? translate(
           'auto.store.slices.workspace.cleanup.hostCollisionUpdateNamedServer',
-          'This workspace exists on multiple hosts at the same path. Update OrcaVIP on {{server}} to remove it safely.',
+          'This workspace exists on multiple hosts at the same path. Update Orca on {{server}} to remove it safely.',
           { server: trimmedName }
         )
       : translate(
           'auto.store.slices.workspace.cleanup.hostCollisionUpdateServer',
-          'This workspace exists on multiple hosts at the same path. Update OrcaVIP on the paired server to remove it safely.'
+          'This workspace exists on multiple hosts at the same path. Update Orca on the paired server to remove it safely.'
         )
   )
 }
@@ -251,7 +251,7 @@ export async function completeRemovalBranch(args: {
     runtimeEnvironmentId: cleanup.runtimeEnvironmentId,
     confirmation: cleanup
   }
-  const autoDeletedBranch = await completePreservedBranchCleanup({
+  const cleanupSettled = await completePreservedBranchCleanup({
     get,
     worktreeId,
     removalResult: { ...args.removalResult, preservedBranch },
@@ -260,7 +260,7 @@ export async function completeRemovalBranch(args: {
     suppressToast: args.suppressPreservedBranchToast,
     canDelete: args.canDelete
   })
-  if (autoDeletedBranch) {
+  if (cleanupSettled) {
     return undefined
   }
   if (!preservedBranch.head || !args.canDelete()) {

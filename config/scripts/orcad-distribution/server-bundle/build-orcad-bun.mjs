@@ -178,6 +178,8 @@ const baseBunArgs = [
   `__ORCA_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
   `__ORCA_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  '--define',
+  '__ORCA_ORCAD_STANDALONE__=true',
   // Bun aliases import.meta.env to process.env, so an undefined MODE would follow the host's environment.
   ...Object.entries(ORCAD_PRODUCTION_DEFINES).flatMap(([name, value]) => [
     '--define',
@@ -532,7 +534,7 @@ if (shouldSmoke) {
     await new Promise((resolveSmoke, rejectSmoke) => {
       const child = spawn(orcadBinPath, ['--port', '0', '--json', '--no-pairing'], {
         cwd: isolatedCwd,
-        env: { ...process.env, ...agentLaunchEnv, ORCAVIP_USER_DATA: userDataDir },
+        env: { ...process.env, ...agentLaunchEnv, ORCA_USER_DATA: userDataDir },
         stdio: ['ignore', 'pipe', 'pipe']
       })
       let stdout = ''

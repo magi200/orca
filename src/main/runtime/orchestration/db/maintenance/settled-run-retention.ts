@@ -76,7 +76,7 @@ export const RETIRED_RUN_SHELL_SQL = `
       -- A new task moves the worker to another Dispatch; its question stays with the old one.
       OR res.id = ${formerlyOwnedResourceIdSql('q.dispatch_id')}
     WHERE q.status = 'pending'
-      -- OrcaVIP never releases a chat it did not create, so age ends that hold.
+      -- Orca never releases a chat it did not create, so age ends that hold.
       AND (${UNRELEASED_WORKER_SQL} OR (res.ownership_state = 'external'
         AND julianday(q.created_at) > julianday('now', '${BOT_REQUEST_RETENTION_AGE}')))
       AND r.id = (SELECT m.run_id FROM messages m WHERE m.id = q.message_id))
@@ -156,6 +156,7 @@ const EXPIRED_ROW_SWEEP_SQL = [
     128
   ),
   // Only prune dropped bot_requests (> 30d); answered/posted/unanswered rows stay so reopened chats keep their cards.
+  // One sent to a paired computer has no card, so it goes whatever became of it.
   sweep(
     'bot_requests',
     `${expired('bot_requests.created_at')}
@@ -166,11 +167,11 @@ const EXPIRED_ROW_SWEEP_SQL = [
        SELECT 1 FROM open_bot_requests obr WHERE obr.message_id = bot_requests.message_id)
      AND NOT EXISTS (
        SELECT 1 FROM messages m WHERE m.id = bot_requests.message_id AND m.read = 0)
-     AND EXISTS (
+     AND (json_extract(bot_requests.record, '$.peerConversation') IS NOT NULL OR EXISTS (
        SELECT 1 FROM bot_request_outcomes o
        WHERE o.message_id = bot_requests.message_id
          AND o.outcome = 'dropped'
-         AND ${expired('o.recorded_at')})`,
+         AND ${expired('o.recorded_at')}))`,
     64,
     BOT_REQUEST_RETENTION_AGE
   ),

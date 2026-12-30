@@ -34,6 +34,7 @@ import {
 import { RuntimeSshAccessControl } from '../ssh-access/RuntimeSshAccessControl'
 import { RuntimeSshAccessDialog } from '../ssh-access/runtime-ssh-access-dialog'
 import {
+  getManagedServerStatusProblem,
   getManagedServerSummary,
   ManagedServerConfirmations,
   ManagedServerDetailLines,
@@ -83,7 +84,7 @@ type RuntimeServerRowProps = {
   onChanged?: () => void
   /** Re-reads SSH hosts; the route dialog lists them. */
   onRefreshSshTargets?: () => void
-  /** Re-probes every server; offered when the host answered but OrcaVIP didn't. */
+  /** Re-probes every server; offered when the host answered but Orca didn't. */
   onRecheck?: () => void
   rechecking?: boolean
 }
@@ -182,7 +183,7 @@ export function RuntimeServerRow({
       environment,
       row,
       remoteUpdate,
-      managedStatusError: managed?.statusError ?? null,
+      managedStatusError: managed ? getManagedServerStatusProblem(managed) : null,
       managedSummary: managed ? getManagedServerSummary(managed, t) : null,
       managedUpdateAvailable: Boolean(managed?.status?.availableUpdate),
       address,
@@ -343,7 +344,7 @@ export function RuntimeServerRow({
             showConnect={
               !row.isReachable && canConnect && primary !== 'connect' && primary !== 'retry'
             }
-            showDisconnect={row.isReachable || connecting}
+            showDisconnect={row.canDisconnect || connecting}
             showMakeDefault={Boolean(onMakeDefault) && !isActive}
             showMakeLocalDefault={Boolean(onMakeLocalDefault) && isActive}
             sshAccessLinked={showSshAccess ? Boolean(sshAccess) : null}

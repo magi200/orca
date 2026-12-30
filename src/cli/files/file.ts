@@ -135,8 +135,8 @@ function requireOpened(result: RuntimeFileOpenResult, target: string): void {
   if (!result.opened) {
     throw new RuntimeClientError(
       'file_not_opened',
-      `Did not open ${target}: the OrcaVIP app declined this ${result.kind} file.`,
-      { nextSteps: ['Update the OrcaVIP app, which opens every file type the File Explorer does.'] }
+      `Did not open ${target}: the Orca app declined this ${result.kind} file.`,
+      { nextSteps: ['Update the Orca app, which opens every file type the File Explorer does.'] }
     )
   }
 }
@@ -184,7 +184,10 @@ export const FILE_HANDLERS: Record<string, CommandHandler> = {
   'file open-changed': async (ctx) => {
     const mode = getOpenChangedMode(ctx.flags)
     const selector = await getFileWorktreeSelector(ctx)
-    const { worktree, status } = await readFileChanges(ctx.client, selector)
+    const { worktree, status, readError } = await readFileChanges(ctx.client, selector)
+    if (readError) {
+      throw new RuntimeClientError('runtime_error', readError)
+    }
     const opened: FileOpenRecord[] = []
     const skipped: FileOpenRecord[] = []
     const openedEditPaths = new Set<string>()

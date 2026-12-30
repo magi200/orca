@@ -1,5 +1,5 @@
-// Whether a computer's OrcaVIP account has Microsoft Teams, asked once for all of its bots, and then each
-// bot's companies as OrcaVIP Cloud reports them. `off`: it doesn't, so no surface asks more or offers it.
+// Whether a computer's Orca account has Microsoft Teams, asked once for all of its bots, and then each
+// bot's companies as Orca Cloud reports them. `off`: it doesn't, so no surface asks more or offers it.
 import { useEffect, useSyncExternalStore } from 'react'
 import {
   BOT_TEAMS_OFF,
@@ -13,6 +13,7 @@ import {
 } from '#shared/execution-host/execution-host'
 import { isSharedBotHost } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { botTeamsCalls } from './bot-connector-host-calls'
+import { botsExpect, subscribeToBotChanges } from './bot-catalog-snapshot'
 import type { BotRef } from './bot-hosts'
 import { createConnectorHostState } from './connector-host-state'
 import { hostConnectorAccount } from './signed-in-orca-account'
@@ -33,7 +34,7 @@ export type TeamsOffer =
 
 const LOADING: BotTeamsView = { status: 'loading' }
 const OFF: BotTeamsView = { status: 'off' }
-// Making the app takes OrcaVIP minutes at most; an admin may answer hours later.
+// Making the app takes Orca minutes at most; an admin may answer hours later.
 const MAKING_MS = 10 * 60_000
 const WAIT_MS = 24 * 60 * 60_000
 const MISSED_LOOKS = 10
@@ -156,6 +157,9 @@ function createTeamsState(bot: BotRef): TeamsState {
   const state: TeamsState = createConnectorHostState<BotTeamsView>({
     loading: LOADING,
     connector: 'teams',
+    // Deleted from its own settings, it is still shown when the list changes. Not at once: React may take
+    // the same state up again right away.
+    onUnused: () => queueMicrotask(dropDeletedBots),
     ask: async (hostId) => {
       const last = state.read(hostId)
       const next = await askTeams(bot)
@@ -194,12 +198,28 @@ function createTeamsState(bot: BotRef): TeamsState {
 }
 
 const states = new Map<ExecutionHostId, Map<string, TeamsState>>()
+let droppingDeleted = false
+
+/** Once a computer no longer lists a bot, nothing is kept of it. */
+function dropDeletedBots(): void {
+  for (const [hostId, onHost] of states) {
+    for (const [id, state] of onHost) {
+      if (!botsExpect(hostId, (bot) => bot.id === id) && state.release()) {
+        onHost.delete(id)
+      }
+    }
+  }
+}
 
 function stateOf(bot: BotRef): TeamsState {
   let onHost = states.get(bot.hostId)
   if (!onHost) {
     onHost = new Map()
     states.set(bot.hostId, onHost)
+  }
+  if (!droppingDeleted) {
+    droppingDeleted = true
+    subscribeToBotChanges(dropDeletedBots)
   }
   let state = onHost.get(bot.id)
   if (!state) {

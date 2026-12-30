@@ -6,7 +6,7 @@ export const BROWSER_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, str
     domain: '--domain <site>        Site domain to import cookies for; repeat for up to 10 sites'
   },
   'browser cookie refresh': {
-    'include-changed': '--include-changed      Also refresh sites whose cookies changed in OrcaVIP'
+    'include-changed': '--include-changed      Also refresh sites whose cookies changed in Orca'
   },
   'browser snapshot': {
     interactive:
@@ -60,5 +60,16 @@ export const BROWSER_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, str
     x: '--x <n>                Optional viewport CSS pixel x coordinate (requires --y)',
     y: '--y <n>                Optional viewport CSS pixel y coordinate (requires --x)',
     button: '--button <btn>         Mouse button: left (default), right, middle, back, or forward'
+  },
+  'browser tab switch': {
+    focus:
+      '--focus                Show the switched browser tab in its worktree without switching worktrees'
+  },
+  'browser tab create': {
+    focus:
+      '--focus                Show the new browser tab in its worktree without switching worktrees'
+  },
+  'browser tab close': {
+    index: '--index <n>            Tab index to close'
   }
 }

@@ -81,7 +81,9 @@ export type GitLabDiscussionResolveResult = { ok: true } | { ok: false; error: s
 /** `autoMerge`: GitLab will merge once the pipeline passes; the merge request is still open. */
 export type GitLabMergeMRResult = { ok: true; autoMerge?: true } | { ok: false; error: string }
 
-export type GitLabJobTraceResult = { ok: true; trace: string } | { ok: false; error: string }
+export type GitLabJobTraceResult =
+  | { ok: true; trace: string; traceHeadCode?: string }
+  | { ok: false; error: string }
 
 export type GitLabRetryJobResult =
   | { ok: true; job?: GitLabPipelineJob }
@@ -214,7 +216,7 @@ export type GitLabProjectSettings = {
   recent: { host: string; path: string; lastOpenedAt: string }[]
 }
 
-// Why: only the four Todo target types OrcaVIP renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
+// Why: only the four Todo target types Orca renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
 export type GitLabTodoTargetType = 'MergeRequest' | 'Issue' | 'Commit' | 'Note'
 
 export type GitLabTodo = {
@@ -252,7 +254,7 @@ export type GitLabPipelineJob = {
   webUrl: string
   /** Duration in seconds. null when the job hasn't finished. */
   duration: number | null
-  /** Provider ISO times; absent from older OrcaVIP servers and from jobs that haven't started. */
+  /** Provider ISO times; absent from older Orca servers and from jobs that haven't started. */
   startedAt?: string
   finishedAt?: string
 }
@@ -264,7 +266,7 @@ export type GitLabPipeline = {
   /** Pipeline-level verdict, settled by the MR status rule from the same reply. */
   checkStatus?: CheckStatus
   webUrl?: string | null
-  /** Commit and ref the pipeline ran on; absent from older OrcaVIP servers. */
+  /** Commit and ref the pipeline ran on; absent from older Orca servers. */
   sha?: string
   ref?: string
   startedAt?: string
@@ -273,7 +275,7 @@ export type GitLabPipeline = {
 
 // Flatten discussions into the work-item details comment list.
 export type GitLabWorkItemDetails = {
-  /** repoId is stamped by the renderer's caller — the main process doesn't know OrcaVIP's Repo.id. */
+  /** repoId is stamped by the renderer's caller — the main process doesn't know Orca's Repo.id. */
   item: Omit<GitLabWorkItem, 'repoId'>
   body: string
   comments: MRComment[]
@@ -307,10 +309,19 @@ export type GitLabIssueUpdate = {
 export type GitLabMRUpdate = {
   title?: string
   body?: string
+  /** The text the body edit started from, so what others wrote since is kept; older hosts drop it. */
+  baseBody?: string
+  /** Earlier saves of this edit that failed, though GitLab may hold one of them. */
+  unconfirmedBodies?: string[]
   addLabels?: string[]
   removeLabels?: string[]
   readyForReview?: true
 }
+
+export type GitLabMRUpdateResult =
+  | { ok: true }
+  /** `bodyNotSent`: GitLab cannot hold this body, so a retry need not allow for it; older hosts omit it. */
+  | { ok: false; error: string; bodyNotSent?: true }
 
 // Why: GitLab-native MR list filter replacing GitHub's search-DSL; 'all' maps to no state filter.
 export type MRListState = 'opened' | 'merged' | 'closed' | 'all'

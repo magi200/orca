@@ -103,6 +103,8 @@ export type WorkspaceCleanupCandidate = {
   reasons: WorkspaceCleanupReason[]
   blockers: WorkspaceCleanupBlocker[]
   lastActivityAt: number
+  /** `lastActivityAt` may be too old: the checkout's files could not be read. Absent from older hosts. */
+  activityUnreadable?: boolean
   createdAt?: number
   localContext: {
     terminalTabCount: number
@@ -241,6 +243,13 @@ export function needsWorkspaceCleanupRemovalApproval(
   )
 }
 
+/** When the workspace was last used, or 0 when nobody can say. */
+export function getKnownWorkspaceCleanupActivityAt(
+  candidate: Pick<WorkspaceCleanupCandidate, 'lastActivityAt' | 'activityUnreadable'>
+): number {
+  return candidate.activityUnreadable ? 0 : candidate.lastActivityAt
+}
+
 export function createWorkspaceCleanupFingerprint(args: {
   branch: string
   head: string
@@ -324,7 +333,7 @@ export function getWorkspaceCleanupAutomationRunReasons(
     : []
 }
 
-/** Newest activity stamp OrcaVIP itself persisted; 0 when it never observed the workspace. */
+/** Newest activity stamp Orca itself persisted; 0 when it never observed the workspace. */
 export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   createdAt?: number
   lastActivityAt: number

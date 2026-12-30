@@ -129,7 +129,8 @@ export function sendRemoteRuntimeSharedControlRequest<TResult>(
   prepareRequest?: RuntimeRequestPreparation,
   prepareGuard?: RuntimeRequestGuard,
   responseTimeoutMs?: number,
-  idlePassive?: boolean
+  idlePassive?: boolean,
+  onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<TResult>> {
   const connection = getSharedControlConnection(environmentId, pairedConnection)
   const observeStatus = method === 'status.get' && envelope?.executionHost === undefined
@@ -141,7 +142,8 @@ export function sendRemoteRuntimeSharedControlRequest<TResult>(
     prepareRequest,
     prepareGuard,
     responseTimeoutMs,
-    idlePassive
+    idlePassive,
+    onDispatched
   })
   return observeStatus
     ? observeSharedControlStatusResponse(connection, () => statusSocket, pending)
@@ -294,7 +296,7 @@ function getSharedControlConnection(
           connection.reconnect.endWait()
         ),
         // Every ready socket, including after a reconnect, re-declares this installation, and
-        // the OrcaVIP account it is signed in to.
+        // the Orca account it is signed in to.
         onReady: async () => {
           const request = (method: string, params: unknown, timeoutMs: number) =>
             connection.request(method, params, timeoutMs)

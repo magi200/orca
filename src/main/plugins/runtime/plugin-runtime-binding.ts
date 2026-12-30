@@ -120,7 +120,7 @@ export function pluginAgentStatuses(hookServer: {
     })
 }
 
-/** Binds the plugin host to main's runtime: its delegate, and the hooks OrcaVIP's own code runs. */
+/** Binds the plugin host to main's runtime: its delegate, and the hooks Orca's own code runs. */
 export function bindPluginRuntime(
   service: PluginService,
   runtime: OrcaRuntimeService,
@@ -143,7 +143,10 @@ export function bindPluginRuntime(
   installPluginHookRunner(service, runtime.parts.records)
   const stopOpenedTerminalPruning = installPluginOpenedTerminalPruning(service)
   registerCleanup?.(stopOpenedTerminalPruning)
-  const stopAutomationOwnershipEnd = installPluginAutomationOwnershipEnd(service, runtime)
+  const stopAutomationOwnershipEnd = installPluginAutomationOwnershipEnd(
+    service,
+    runtime.parts.commands.automations
+  )
   registerCleanup?.(stopAutomationOwnershipEnd)
   const stopMcpServerSync = installPluginMcpServerSync(service, () => {
     runtime.parts.events.notifyMcpServersChanged()

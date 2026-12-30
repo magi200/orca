@@ -1,4 +1,4 @@
-// Which side began a linked chat's latest turn: its conversation, or someone in OrcaVIP.
+// Which side began a linked chat's latest turn: its conversation, or someone in Orca.
 import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
   ExternalConversationLink,
@@ -15,8 +15,8 @@ import type { ConversationKey } from './external-conversation-types'
 
 type LastTurnDeps = {
   store: ExternalConversationLinkStore
-  onLinked?: () => void
-  chatHost?: () => ConversationChat | null
+  onLinked: () => void
+  chatHost: () => ConversationChat | null
 }
 
 /** The row names the thread only when the thread began the latest turn, as Slack hears it. */
@@ -27,13 +27,13 @@ export function recordLastTurn(
   workspace: AgentPaneWorkspace
 ): void {
   if (writeLinkFact(deps.store, key, { lastTurn }, workspace)) {
-    deps.onLinked?.()
+    deps.onLinked()
   }
 }
 
 /**
  * A message a chat took, as its host admitted it: the turn it opens is its conversation's when the
- * message is a delivery or mail finishing its ask, else OrcaVIP's (typed, other mail, an automation). One
+ * message is a delivery or mail finishing its ask, else Orca's (typed, other mail, an automation). One
  * joining a running turn only ever makes it the conversation's. Recovery sends are not triggers.
  * Returns whether this session is linked.
  */
@@ -72,7 +72,7 @@ function syncAdmittedBotSwitch(
   if (body.origin !== 'connector' || link.bot?.kind !== 'bot' || !pending) {
     return
   }
-  const chat = deps.chatHost?.()
+  const chat = deps.chatHost()
   const record = chat?.deps.store.getRecord?.(sessionId)
   const fence = record?.providerSwitchedAtFence
   if (
@@ -106,7 +106,7 @@ function syncAdmittedBotSwitch(
           workspace
         )
       ) {
-        deps.onLinked?.()
+        deps.onLinked()
       }
     })
     .catch(() => undefined)

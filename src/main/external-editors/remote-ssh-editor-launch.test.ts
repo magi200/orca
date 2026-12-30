@@ -20,7 +20,7 @@ const MANUAL: SshTarget = {
 const DEV_BOX = 'Host dev-box\n  HostName 192.0.2.10\n  Port 2222\n'
 const REFUSED = { ok: false, reason: 'ssh-alias-required', host: '192.0.2.10', port: 2222 }
 
-it('adds a slash only to dotted SSH folders in VS Code and Cursor', async () => {
+it('tells VS Code and Cursor whether an SSH path is a file or a folder', async () => {
   const target: SshTarget = { ...MANUAL, source: 'ssh-config' }
   const args = async (command: string, path: string, targetIsDirectory?: boolean) => {
     const result = await resolveRemoteSshEditorLaunchSpec(command, path, target, {
@@ -53,6 +53,20 @@ it('adds a slash only to dotted SSH folders in VS Code and Cursor', async () => 
   expect(await args('/opt/editor/bin/zed', '/home/me/next.js', true)).toEqual([
     'ssh://dev-box/home/me/next.js'
   ])
+  expect(await args(CODE, '/home/me/Makefile')).toEqual([...remote, '/home/me/Makefile'])
+  expect(await args(cursor, '/home/me/Makefile', false)).toEqual([
+    '--new-window',
+    ...remote,
+    '--goto',
+    '/home/me/Makefile'
+  ])
+  for (const file of ['/home/me/Makefile', 'C:\\repo\\Makefile', 'C:/repo/Makefile']) {
+    expect(await args(CODE, file, false)).toEqual([...remote, '--goto', file])
+  }
+  // --goto would read the suffix as a line number.
+  for (const file of ['/home/me/notes:1', 'C:\\repo\\notes:1']) {
+    expect(await args(CODE, file, false)).toEqual([...remote, file])
+  }
 })
 
 it('lets Zed inherit the configured SSH port unless the manual port is explicit', () => {
@@ -65,7 +79,7 @@ it('lets Zed inherit the configured SSH port unless the manual port is explicit'
     ok: true,
     url: 'ssh://alice@192.0.2.10:22/srv/app'
   })
-  // OrcaVIP looks up the alias's port, Zed the address's.
+  // Orca looks up the alias's port, Zed the address's.
   expect(resolveZedSshUrl({ ...target, configHost: 'dev-box' }, '/srv/app')).toEqual({
     ok: true,
     url: 'ssh://alice@192.0.2.10:22/srv/app'
@@ -118,7 +132,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(
       await open(`${DEV_BOX}  User alice\n  ProxyCommand ${proxyCommand}\n`, { proxyCommand })
     ).toEqual(OPENED)
-    // The key OrcaVIP offers may differ; only the route decides.
+    // The key Orca offers may differ; only the route decides.
     expect(
       await open(`${DEV_BOX}  User alice\n  IdentityFile /keys/a\n  IdentitiesOnly yes\n`, {
         identityFile: '/keys/b',
@@ -143,13 +157,13 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
       REFUSED
     )
     expect(await open(`${DEV_BOX}  User alice\n`, { jumpHost: 'hop' })).toEqual(REFUSED)
-    // OrcaVIP's ssh2 connection runs these differently from the editor's OpenSSH.
+    // Orca's ssh2 connection runs these differently from the editor's OpenSSH.
     for (const proxyCommand of ['relay %n', 'relay 100%%', 'relay "to %h"', 'relay $NET%h']) {
       expect(
         await open(`${DEV_BOX}  User alice\n  ProxyCommand ${proxyCommand}\n`, { proxyCommand })
       ).toEqual(REFUSED)
     }
-    // OpenSSH's shell expands the `*`, OrcaVIP's ssh2 connection does not; some ssh builds reject a backslash here.
+    // OpenSSH's shell expands the `*`, Orca's ssh2 connection does not; some ssh builds reject a backslash here.
     const username = 'svc*'
     const shellUser = `${DEV_BOX}  User ${username}\n`
     expect(
@@ -187,7 +201,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(await open(`${DEV_BOX}  User alice\n`, unedited)).toEqual(OPENED)
     expect(await open(proxied, unedited)).toEqual(OPENED)
     expect(await open(proxied, { ...unedited, jumpHost: 'hop' })).toEqual(OPENED)
-    // Behind a proxy OrcaVIP dials the Host itself, so its new HostName wins over the saved address.
+    // Behind a proxy Orca dials the Host itself, so its new HostName wins over the saved address.
     const moved = 'Host dev-box\n  HostName 192.0.2.11\n  User alice\nHost *\n  ProxyJump hop\n'
     expect(await open(moved, unedited)).toEqual(OPENED)
     expect(await open(moved, { ...unedited, hostPinned: true })).toEqual(address)
@@ -201,7 +215,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(await open(oldKey, { ...unedited, identityFile: '/keys/new' })).toEqual(address)
   })
 
-  it('refuses when OrcaVIP uses an ssh override the editor does not', async () => {
+  it('refuses when Orca uses an ssh override the editor does not', async () => {
     vi.stubEnv('ORCA_SYSTEM_SSH_PATH', join(home, 'ssh'))
     expect(await open(`${DEV_BOX}  User alice\n`)).toEqual(REFUSED)
   })

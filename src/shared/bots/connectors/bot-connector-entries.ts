@@ -8,6 +8,7 @@ import {
   botLarkApps,
   botLarkServiceName,
   botLinearWorkspaces,
+  botPluginAccounts,
   botTeamsCompanies,
   botTelegramBots,
   botTelegramHandle,
@@ -15,6 +16,7 @@ import {
   type BotDiscordServer,
   type BotLarkApp,
   type BotLinear,
+  type BotPluginAccount,
   type BotTeamsLink,
   type BotTelegramLink
 } from '../../bot-types'
@@ -26,6 +28,7 @@ import { BOT_MCP_APPS, type BotMcpApp } from './bot-mcp-apps'
 import { botToolSubtitle, botToolTitle, isBotUrlTool } from '../tools/bot-tool-labels'
 import {
   botConnectorTitles,
+  teamsTitleParts,
   type BotConnectorTitle,
   type BotConnectorTitleParts
 } from './bot-connector-titles'
@@ -65,6 +68,7 @@ type UntitledEntry<Connection, Tool extends AppTool> = { key: string; needsOwner
   | { kind: 'imessage'; imessage: IMessageCard }
   | { kind: 'telegram'; telegram: BotTelegramLink }
   | { kind: 'lark'; lark: BotLarkApp }
+  | { kind: 'plugin'; account: BotPluginAccount }
   | {
       kind: 'github'
       /** None: GitHub as a whole, until it is linked and installed. */ installation?: ConnectorGitHubInstallation
@@ -99,7 +103,7 @@ export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends Ap
   /** iMessage's card when it answers for this bot; the bot's own record doesn't say. */
   imessage?: IMessageCard | null
   github: {
-    /** The orgs OrcaVIP is installed in where the host is linked; none until read. */
+    /** The orgs Orca is installed in where the host is linked; none until read. */
     installations: readonly ConnectorGitHubInstallation[]
     /** GitHub as a whole needs the owner (shown while no org is). */ needsOwner: boolean
   }
@@ -131,6 +135,7 @@ type ConnectorBot = Pick<
   | 'teamsCompanies'
   | 'telegramBots'
   | 'larkApps'
+  | 'pluginAccounts'
   | 'members'
   | 'github'
   | 'google'
@@ -146,7 +151,7 @@ export function botToolAppEntryKey(name: string): string {
   return `app:${name}`
 }
 
-/** Saved values go through OrcaVIP's relay, so neither OrcaVIP nor its agent's CLI signs in. */
+/** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
 export function botToolAppSignsIn({
   tool,
   app
@@ -232,7 +237,8 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
       { service: 'Discord', place: server.guildName }
     )
   }
-  for (const company of botTeamsCompanies(bot)) {
+  const companies = botTeamsCompanies(bot)
+  for (const company of companies) {
     add(
       {
         kind: 'teams',
@@ -240,7 +246,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         teams: company,
         needsOwner: facts.teamsNeedsOwner?.(company) ?? false
       },
-      { service: 'Microsoft Teams', place: company.domain ?? null, hints: [company.companyId] }
+      teamsTitleParts(company, companies)
     )
   }
   for (const tg of botTelegramBots(bot)) {
@@ -267,6 +273,12 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         place: app.tenantName ?? null,
         hints: [app.botName, app.appId]
       }
+    )
+  }
+  for (const account of botPluginAccounts(bot)) {
+    add(
+      { kind: 'plugin', key: `plugin:${account.id}`, account, needsOwner: false },
+      { service: account.appName, place: account.name ?? null, hints: [account.pluginKey] }
     )
   }
   if (bot.github) {

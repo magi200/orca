@@ -56,7 +56,7 @@ async function getEnforceableExpectUrl(
   if (!capabilities?.includes(requiredCapability)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP runtime cannot check --expect-url yet. Update OrcaVIP on it or drop the flag.'
+      'This Orca runtime cannot check --expect-url yet. Update Orca on it or drop the flag.'
     )
   }
   return expectUrl
@@ -66,9 +66,10 @@ async function getEnforceableExpectUrl(
 export async function getScopedBrowserWorktreeSelector(
   flags: Map<string, string | boolean>,
   cwd: string,
-  client: RuntimeClient
+  client: RuntimeClient,
+  options?: Parameters<typeof getBrowserWorktreeSelector>[3] & { withoutPage?: boolean }
 ): Promise<string | undefined> {
-  const worktree = await getBrowserWorktreeSelector(flags, cwd, client)
+  const worktree = await getBrowserWorktreeSelector(flags, cwd, client, options)
   if (worktree !== undefined) {
     return worktree
   }
@@ -92,6 +93,17 @@ export async function getScopedBrowserWorktreeSelector(
     const remote = environment
       ? ` --environment ${quoteCliCommandArgument(environment)}`
       : ' --pairing-code <the same code>'
+    if (options?.withoutPage) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'On a remote server this command needs a server-side --worktree <selector> (not `all`); without one it would act on the workspace the user is looking at. Nothing was sent.',
+        {
+          nextSteps: [
+            `Find the workspace with \`orca worktree ps${remote}\` and pass its --worktree selector.`
+          ]
+        }
+      )
+    }
     throw new RuntimeClientError(
       'invalid_argument',
       'Remote browser commands need --page <browserPageId> or a server-side --worktree <selector> (not `all`); without one they would act on the tab the user is looking at. Nothing was sent.',

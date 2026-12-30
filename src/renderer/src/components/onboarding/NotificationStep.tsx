@@ -86,7 +86,7 @@ export function NotificationStep({
       force: true,
       volume: getCustomSoundVolume()
     })
-    if (!result.played && mountedRef.current) {
+    if (!result.played && result.reason !== 'deduped' && mountedRef.current) {
       toast.error(
         t(
           'auto.components.onboarding.NotificationStep.b6a994e36e',
@@ -180,7 +180,7 @@ export function NotificationStep({
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             {t(
               'auto.components.onboarding.NotificationStep.0fe570690c',
-              'Pick the alert OrcaVIP plays after a desktop notification is delivered.'
+              'Pick the alert Orca plays after a desktop notification is delivered.'
             )}
           </p>
         </div>

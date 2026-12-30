@@ -186,7 +186,7 @@ function rejectedSubmissionsByItem(
 }
 
 /** Recovery dates its own settle; older provider ends without clocks use their turn publication. */
-function turnEndedAt(
+export function turnEndedAt(
   item: AgentJournalRenderItem,
   turn: AgentJournalTurnLifecycle
 ): number | undefined {
@@ -206,7 +206,7 @@ export function latestStructuredAgentSessionPrompt(
   if (!item || body?.kind !== 'message') {
     return ''
   }
-  // OrcaVIP's kickoff to a new bot is not the owner's words; a hand-over's goal is.
+  // Orca's kickoff to a new bot is not the owner's words; a hand-over's goal is.
   if (body.origin === 'bot-created') {
     return BOT_CREATED_STATUS_LABEL
   }

@@ -25,10 +25,10 @@ import { fadeInSpan } from './mobile-markdown-fade-in'
 
 export type MarkdownInlineContext = {
   // File targets call this when viewer exists; omit to keep paths plain.
-  onOpenFile?: (pathText: string) => void
+  onOpenFile?: (pathText: string, anchor?: string) => void
   // `item:<n>` links call this in a bot's chat; omit to keep them words.
   onOpenItem?: (number: number) => void
-  // OrcaVIP's own link to the chat's bot's settings calls this; omit to keep it words.
+  // Orca's own link to the chat's bot's settings calls this; omit to keep it words.
   onOpenBotSettings?: (topic: BotWorkTopic) => void
   // Web links other than mail go here; the screen decides where they open.
   onOpenLink: (url: string) => void
@@ -63,7 +63,7 @@ export function openMarkdownHref(
     return
   }
   if (route.kind === 'web') {
-    // Mail links skip the screen's choices: the OrcaVIP browser can't open them.
+    // Mail links skip the screen's choices: the Orca browser can't open them.
     if (/^mailto:/i.test(route.url)) {
       // Use link-opening seam: RN Linking inside shell page resolves without opening anything.
       openExternalLink(route.url)
@@ -73,7 +73,11 @@ export function openMarkdownHref(
     return
   }
   if (route.kind === 'file' && ctx.onOpenFile) {
-    ctx.onOpenFile(route.pathText)
+    if (route.anchor) {
+      ctx.onOpenFile(route.pathText, route.anchor)
+    } else {
+      ctx.onOpenFile(route.pathText)
+    }
   }
   if (route.kind === 'item') {
     ctx.onOpenItem?.(route.number)
@@ -182,7 +186,7 @@ function renderLink(
   ctx: MarkdownInlineContext,
   outer: SpanStyle
 ): ReactNode {
-  // A link that is a path to a file, as OrcaVIP links one in the text, reads as the path it is.
+  // A link that is a path to a file, as Orca links one in the text, reads as the path it is.
   const path = routeMarkdownHref(url).kind === 'file' && isFilePathCodeSpan(label)
   return (
     <MarkdownText

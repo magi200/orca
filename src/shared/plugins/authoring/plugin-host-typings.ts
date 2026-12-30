@@ -62,7 +62,10 @@ export function renderPluginHostMethodMembers(
       const addedParams = Object.entries(spec.paramsSince ?? {})
         .map(([param, minor]) => `; \`${param}\` since ${version(minor)}`)
         .join('')
-      const since = `Since host API ${version(spec.since)}${frames}${addedParams}.`
+      const extended = Object.entries(spec.extendedSince ?? {})
+        .map(([field, minor]) => `; \`${field}\` extended in ${version(minor)}`)
+        .join('')
+      const since = `Since host API ${version(spec.since)}${frames}${addedParams}${extended}.`
       const deprecated =
         spec.deprecatedSince === undefined
           ? ''
@@ -123,7 +126,7 @@ declare module 'orca/host' {
   } from 'orca'
   export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
   export type Disposable = { dispose(): void }
-  /** \`orca.api\`: check \`minor\` (or \`host.has\`) before calling a method newer than your oldest OrcaVIP. */
+  /** \`orca.api\`: check \`minor\` (or \`host.has\`) before calling a method newer than your oldest Orca. */
   export type HostApiVersion = { readonly major: number; readonly minor: number }
   /** Open set: treat a code you do not know as \`action_failed\`. */
   export type HostErrorCode = ${union(PLUGIN_ERROR_CODES)}
@@ -151,7 +154,7 @@ ${renderPluginHostMethodMembers('    ')}  }
   export type HostApi<S extends HostSurface> = {
     /** Rejects with a {@link HostCallError}. */
     call<M extends HostMethodFor<S>>(method: M, ...args: HostCallArgs<M>): Promise<HostResult<M>>
-    /** Synchronous: whether this OrcaVIP offers \`method\` on this surface. */
+    /** Synchronous: whether this Orca offers \`method\` on this surface. */
     has(method: string): boolean
   }
 

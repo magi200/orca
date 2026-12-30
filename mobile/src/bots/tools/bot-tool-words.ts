@@ -6,7 +6,7 @@ import { botToolTitle } from '../../../../src/shared/bots/tools/bot-tool-labels'
 import type { BotToolSignInFace } from '../../../../src/shared/bots/tools/bot-tool-sign-in-face'
 import type { Translate } from '../../i18n/mobile-i18n'
 
-export type ToolsBot = { id: string; name: string; agent: AgentType }
+export type ToolsBot = { id: string; name: string; agent: AgentType; shareViewer?: object }
 
 /** The tool's name as Add to <bot> lists it, else from its name on the bot. */
 export const botToolAppName = (name: string): string =>
@@ -29,7 +29,7 @@ export function botToolSignInLine(
     case 'finishing':
       return t('bots.tools.face.finishing', 'Finishing sign-in…')
     case 'update-needed':
-      return t('bots.tools.face.updateHost', 'Update OrcaVIP on {{host}}', { host: hostName })
+      return t('bots.tools.face.updateHost', 'Update Orca on {{host}}', { host: hostName })
     case 'unreachable':
       return t('bots.tools.face.cantReach', 'Can’t reach')
     case 'unsupported':

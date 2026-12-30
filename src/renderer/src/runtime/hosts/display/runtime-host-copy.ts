@@ -48,7 +48,8 @@ export function getExecutionHostHealthLabel(
 
 export function describeRuntimeCompatBlock(
   verdict: RuntimeCompatVerdict,
-  t: Translate = translate
+  t: Translate,
+  host: string
 ): string {
   if (verdict.kind === 'ok') {
     return t('runtime.compat.compatible', 'Runtime client and server are compatible.')
@@ -56,19 +57,20 @@ export function describeRuntimeCompatBlock(
   if (verdict.reason === 'client-too-old') {
     return t(
       'runtime.compat.clientTooOld',
-      'This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
+      'This Orca client is too old for the selected server. Update Orca on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
       {
         clientProtocol: verdict.clientProtocolVersion,
         requiredProtocol: verdict.requiredClientProtocolVersion
       }
     )
   }
+  return describeServerTooOld(host, t)
+}
+
+export function describeServerTooOld(host: string, t: Translate = translate): string {
   return t(
     'runtime.compat.serverTooOld',
-    'The selected OrcaVIP server is too old for this client. Update OrcaVIP on the server. Server protocol {{serverProtocol}}, client requires server protocol {{requiredProtocol}}.',
-    {
-      serverProtocol: verdict.serverProtocolVersion,
-      requiredProtocol: verdict.requiredServerProtocolVersion
-    }
+    'This app needs a newer Orca on {{host}}. On that computer, open orca.dev/download and install Orca over the old version. Until then, anything running there keeps running.',
+    { host }
   )
 }

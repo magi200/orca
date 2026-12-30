@@ -25,6 +25,20 @@ export const ORCAD_WORKTREE_COW_CLONE_SLOT_FILE = 'worktree-cow-clone/orca-workt
 export const orcadTargetShipsWorktreeCowClone = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
 
+/** native/process-query-macos: without it a Mac server falls back to rationed ps reads, and chat starts can fail. */
+export const ORCAD_PROCESS_QUERY_FILENAME = 'bin/orca-process-query'
+/** Read before each start of the helper, so altered bytes never run. */
+export const ORCAD_PROCESS_QUERY_SHA256_FILENAME = `${ORCAD_PROCESS_QUERY_FILENAME}.sha256`
+export const ORCAD_PROCESS_QUERY_SLOT_FILE = 'process-query/orca-process-query'
+export const orcadTargetShipsProcessQuery = (target: string): boolean =>
+  target.startsWith('darwin-')
+
+/** The version hash covers the process reader by its checksum file: a lost or altered one must not stop the server. */
+export const orcadIdentityFilenames = (filenames: readonly string[]): string[] =>
+  filenames.includes(ORCAD_PROCESS_QUERY_SHA256_FILENAME)
+    ? filenames.filter((filename) => filename !== ORCAD_PROCESS_QUERY_FILENAME)
+    : [...filenames]
+
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export const isOrcadExecutableArtifact = (filename: string): boolean =>
   /(?:^|\/)(?:orcad|rg|spawn-helper|orca-provider-exec|orca-process-query|journal-file-lock|orca-terminal-host|orca-sidecar|orca-worktree-cow-clone)$/.test(
@@ -43,7 +57,7 @@ export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'
 /** The pinned Node executableSha256 enters the version hash here. Never ship .build-target in Node slots:
  * Bun-era selectors exit 78 without bun-runtime. */
 export const ORCAD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
-/** Beside the slot dirs and shared across OrcaVIP versions: `runtimes/node-<sha256>/bin/node`. */
+/** Beside the slot dirs and shared across Orca versions: `runtimes/node-<sha256>/bin/node`. */
 export const ORCAD_RUNTIMES_DIRNAME = 'runtimes'
 export const ORCAD_NODE_RUNTIME_DIR_PREFIX = 'node-'
 export const ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
@@ -372,7 +386,10 @@ export function orcadArtifactFilenames(
     : [
         ORCAD_PROVIDER_EXEC_FILENAME,
         ...(orcadTargetShipsTerminalHost(target) ? [ORCAD_TERMINAL_HOST_FILENAME] : []),
-        ...(orcadTargetShipsWorktreeCowClone(target) ? [ORCAD_WORKTREE_COW_CLONE_FILENAME] : [])
+        ...(orcadTargetShipsWorktreeCowClone(target) ? [ORCAD_WORKTREE_COW_CLONE_FILENAME] : []),
+        ...(orcadTargetShipsProcessQuery(target)
+          ? [ORCAD_PROCESS_QUERY_FILENAME, ORCAD_PROCESS_QUERY_SHA256_FILENAME]
+          : [])
       ]
   return [
     ...ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),

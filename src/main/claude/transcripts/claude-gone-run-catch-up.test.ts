@@ -23,7 +23,7 @@ import { catchUpClaudeGoneRun } from './claude-gone-run-catch-up'
 import type { StructuredAgentRegistration } from '../../native-chat/agent-session-wire/providers/structured-agent-registry'
 
 vi.mock('node:fs/promises', { spy: true })
-// A Claude run kept by the terminal host while OrcaVIP was closed, then ended before OrcaVIP came back.
+// A Claude run kept by the terminal host while Orca was closed, then ended before Orca came back.
 // Its transcript decides the turn: finished there, it is not cut, offered or resumed.
 
 const PROVIDER = '7c0d3c55-1a2b-4c3d-8e9f-0a1b2c3d4e5f'
@@ -132,7 +132,7 @@ async function relaunchAfter(
   const journalDatabase = await openTestAgentSessionDatabase(join(root, 'state'))
   const { logger, entries } = recordingStructuredAgentSessionLogger()
 
-  // The live run, as OrcaVIP saved it before quitting.
+  // The live run, as Orca saved it before quitting.
   const live = (
     await openStructuredAgentSessionConversationJournal({ journalDatabase, logger }, view, {
       acquisition: true
@@ -230,7 +230,7 @@ async function relaunchAfter(
   }
 }
 
-it('a turn Claude finished in its transcript after OrcaVIP quit settles as finished, not cut', async () => {
+it('a turn Claude finished in its transcript after Orca quit settles as finished, not cut', async () => {
   const relaunched = await relaunchAfter([
     ...before,
     asked,
@@ -246,6 +246,22 @@ it('a turn Claude finished in its transcript after OrcaVIP quit settles as finis
   // The rest of the reply lands once, after the part saved live.
   expect(relaunched.replies.filter((text) => text.includes('600'))).toHaveLength(1)
   expect(relaunched.replies.filter((text) => text.startsWith('1\n'))).toHaveLength(1)
+})
+
+it('keeps a finished reply on its running turn across Claude’s saved image paths', async () => {
+  const relaunched = await relaunchAfter(
+    [
+      ...before,
+      asked,
+      { ...prompt('image', 'u1', 4, '[Image: source: /chart.png]'), isMeta: true },
+      reply('a1', 'image', 5, 'Done', 'end_turn')
+    ],
+    { savePartialReply: false }
+  )
+  expect(relaunched.replies).toEqual(['Done'])
+  expect(relaunched.state).toBe('completed')
+  expect(relaunched.turns).toHaveLength(1)
+  expect(relaunched.stopRows).toEqual([])
 })
 
 it('a turn Claude died in mid-reply still imports what it wrote and is cut and offered', async () => {
@@ -289,7 +305,7 @@ it('admits no terminal append when retirement races the exact turn read', async 
 })
 
 it('an external follow-up prompt that finishes does not complete an earlier interrupted user turn', async () => {
-  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside OrcaVIP')
+  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Orca')
   const followUpReply = reply('a2', 'u2', 6, 'Follow-up answer', 'end_turn')
   const relaunched = await relaunchAfter([
     ...before,

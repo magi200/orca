@@ -1,5 +1,8 @@
 // A linked chat's pending approval or question as the connector shows it, and an answer pressed there.
-import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
+import {
+  isLocalGroupChatSource,
+  type ExternalConversationLink
+} from '#shared/connectors/external-conversation-link'
 import type { PendingPrompt } from '../../shared/agent-status/contracts/agent-pending-prompt'
 import type {
   AgentJournalQuestion,
@@ -46,7 +49,7 @@ function pendingItem(
   return chat?.publishedWork(link.sessionId)?.actionablePrompts[0] ?? null
 }
 
-/** One question picked from its options, as buttons can ask it; free text and multi-select stay in OrcaVIP. */
+/** One question picked from its options, as buttons can ask it; free text and multi-select stay in Orca. */
 function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
@@ -59,8 +62,7 @@ function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | nu
 }
 
 // Their typed answers are read on this host; other apps' in the cloud.
-const typesHere = ({ source }: ExternalConversationLink): boolean =>
-  source === 'telegram' || source === 'lark'
+const typesHere = ({ source }: ExternalConversationLink): boolean => isLocalGroupChatSource(source)
 
 /** One question answered with typed words, exactly as typed: "1, 3" is the agent's to understand. */
 function replyQuestion(
@@ -100,13 +102,13 @@ function questionText(item: AgentJournalRenderItem, numbered: boolean): string {
   )
 }
 
-// OrcaVIP words these agents' approval options itself; any other agent words its own, even as "Allow".
+// Orca words these agents' approval options itself; any other agent words its own, even as "Allow".
 const ORCA_WORDED_AGENTS = new Set(['claude', 'codex', 'pi'])
 
 // Options travel by position: a journal option id can be longer than the wire's ids allow.
 const optionWireId = (index: number): string => String(index + 1)
 
-/** Approvals and one-pick questions are answerable here; anything else only OrcaVIP's chat view can answer. */
+/** Approvals and one-pick questions are answerable here; anything else only Orca's chat view can answer. */
 export function pendingChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink
@@ -175,7 +177,7 @@ export function pendingChatPrompt(
   }
 }
 
-/** The host fields of an answer, as a click in OrcaVIP would send them; null when not offered. */
+/** The host fields of an answer, as a click in Orca would send them; null when not offered. */
 function answerFields(
   item: AgentJournalRenderItem,
   link: ExternalConversationLink,

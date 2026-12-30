@@ -1,5 +1,9 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
-import { describeOrcadLaunchCheck, OrcadLaunchBlockedError } from './orcad-launch-blocked'
+import {
+  describeOrcadLaunchCheck,
+  leftoverFilesAdvice,
+  OrcadLaunchBlockedError
+} from './orcad-launch-blocked'
 import { orcadRemoteBaseDir } from '../install/orcad-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { OrcadDeployOptions, OrcadDeployResult } from '../install/orcad-remote-deploy'
@@ -217,7 +221,7 @@ export async function activateInstalledOrcad(
         notActivated(
           'orcad_update_terminal_census_unavailable',
           'The terminal count went stale before the current server could be stopped, so nothing ' +
-            'was stopped. OrcaVIP will try the update again.'
+            'was stopped. Orca will try the update again.'
         ),
       stop: (stillFenced) => {
         beginMutating()
@@ -241,7 +245,7 @@ export async function activateInstalledOrcad(
     if (fenced.stopped) {
       return notActivated(
         'orcad_outgoing_stop_incomplete',
-        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. OrcaVIP ` +
+        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. Orca ` +
           'requires matching runtime readiness before signaling an incumbent and confirmed exit ' +
           'before snapshotting.'
       )
@@ -261,7 +265,7 @@ export async function activateInstalledOrcad(
       : ''
     throw new Error(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
-        `${reason ? `: ${reason}` : ''}. OrcaVIP's persisted state carries no schema version, so ` +
+        `${reason ? `: ${reason}` : ''}. Orca's persisted state carries no schema version, so ` +
         'without a snapshot a rollback has no way back. Refusing to activate. Fix what stops ' +
         `the copy (often a full disk or quota on ${orcadRemoteBaseDir(options.host, options.remoteHome)}), ` +
         `then reconnect.${restarted}`
@@ -290,6 +294,11 @@ export async function activateInstalledOrcad(
               ? `The candidate did not start because ${describeOrcadLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
               : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
+    // Last on its line: it ends with a command to copy.
+    const cleanUp =
+      launchError instanceof OrcadLaunchBlockedError && !incumbent && !launchError.retry
+        ? leftoverFilesAdvice(launchError.reason, launchError, options.host.os)
+        : ''
     let incumbentServing = false
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: orcadSlotDir(options, transaction.candidateVersion),
@@ -306,7 +315,7 @@ export async function activateInstalledOrcad(
     })
     const located =
       `${reason} Candidate stderr is at ` +
-      `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
+      `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}${cleanUp}`
     const explained = await withOrcadLogTail(options, remoteDir, located)
     if (
       incumbentServing &&

@@ -6,6 +6,8 @@ import { setWslHostConnectOnLaunch } from '#shared/remote-runtime/host-store/run
 import { readWslHostRecordsQuietly } from '../../wsl/host-lifecycle/wsl-host-connection-record'
 import type { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
 import { readFakeWslHostsConfig } from '../../wsl/host-lifecycle/wsl-host-e2e-fake-connector'
+import { mainWindowWebContents } from '../../window/app-window-registry'
+import { checkEveryWslMoveDistro } from './wsl-move-orchestrator-start'
 import { pruneUnwantedReasks } from '../preflight/wsl-renderer-reask-deferrals'
 import {
   createWslFocusRecheck,
@@ -64,15 +66,18 @@ export function startWslHostServiceThenLaunchConnect(
   if (import.meta.env.MODE === 'e2e' && readFakeWslHostsConfig()) {
     return
   }
-  // A distro started from a Windows shell tells OrcaVIP nothing; returning to OrcaVIP re-reads it.
+  // A distro started from a Windows shell tells Orca nothing; returning to Orca re-reads it.
   app.on('browser-window-focus', () => void focusRecheck().catch(() => {}))
   void started
     .catch(() => {})
     .then(() =>
       runAfterFirstAppWindowPaint(() => {
-        void service.connectRunningHostsAtLaunch().catch((error: unknown) => {
-          console.warn('[wsl-hosts] Could not connect WSL hosts at launch:', error)
-        })
+        void service
+          .connectRunningHostsAtLaunch()
+          .catch((error: unknown) => {
+            console.warn('[wsl-hosts] Could not connect WSL hosts at launch:', error)
+          })
+          .finally(() => mainWindowWebContents() && checkEveryWslMoveDistro())
       }, LAUNCH_CONNECT_FALLBACK_MS)
     )
 }

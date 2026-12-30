@@ -27,6 +27,7 @@ import { assertWorkerStartTaskSpecWithinPromptBudget } from './start/admission/w
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as SESSION_CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
+import { startedWorkIsFor } from '../../../../../bots/turns/bot-read-for'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots/items/worker-origin'
 import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
@@ -86,6 +87,12 @@ export async function startWorker(
     startParams.on || startParams.terminal
       ? undefined
       : snapshotCoordinatorChatPermission(orchestrationCaller)
+  // Waiting mail goes on with the worker for whom it worked, not for whom the coordinator's chat is now.
+  const startedFor = startFollowUp?.takesMailOf
+    ? runtime.parts.orchestration
+        .getOrchestrationDb()
+        .dispatchBriefs.workersActedFor(startFollowUp.takesMailOf, startFollowUp.of)
+    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId)
   const checked =
     startParams.origin !== undefined
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
@@ -124,6 +131,7 @@ export async function startWorker(
       orchestrationMutation,
       callerSession: orchestrationCaller,
       callerScope: ctx.callerScope,
+      startedFor,
       handoffMessageId
     })
     await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
@@ -142,6 +150,7 @@ export async function startWorker(
     coordinator,
     callerSession: orchestrationCaller,
     callerScope: ctx.callerScope,
+    startedFor,
     existingTask,
     orchestrationMutation,
     mode,
@@ -179,17 +188,17 @@ export async function prepareWorkerStart(
     )
   }
   if (params.on && params.terminal?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    // Refused here, before any remote call: an OrcaVIP session ID names a chat only on its own host.
+    // Refused here, before any remote call: an Orca session ID names a chat only on its own host.
     throw new OrchestrationError(
       SESSION_CODES.hostBoundary,
-      `${params.terminal} names a chat by its OrcaVIP session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
+      `${params.terminal} names a chat by its Orca session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
       { effectsApplied: false }
     )
   }
   if (params.adoptTaskId !== undefined && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run names its Task IDs. No effects were applied.',
+      'Only the paired Orca coordinating a Run names its Task IDs. No effects were applied.',
       { effectsApplied: false }
     )
   }
@@ -200,18 +209,18 @@ export async function prepareWorkerStart(
   ) {
     throw new OrchestrationError(
       'invalid_argument',
-      "Only the paired OrcaVIP coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
+      "Only the paired Orca coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
       { effectsApplied: false }
     )
   }
   if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
+      'Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
       { effectsApplied: false }
     )
   }
-  // A paired OrcaVIP's new-child nests under its own workspace, named by the parent it sends.
+  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
   // A retry without --worktree may inherit the retried Dispatch's workspace below.
   if (params.worktree !== undefined || !params.retryOf) {
     assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)

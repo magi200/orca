@@ -1,7 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostPlatformFact } from '../../../../runtime/hosts/platform/execution-host-platform-fact'
 
 type Recovery = Extract<ExecutionHostPlatformFact, { kind: 'withheld' }>['recovery']
@@ -21,19 +20,19 @@ export function agentLaunchRecoveryMessage(recovery: Recovery): string {
     case 'reconnectServer':
       return translate(
         'agentLaunch.reconnectServer',
-        'Reconnect to this workspace’s OrcaVIP server, then try again.'
+        'Reconnect to this workspace’s Orca server, then try again.'
       )
     case 'updateServer':
       return translate(
         'agentLaunch.updateServer',
-        'Update OrcaVIP on this workspace’s server, then try again.'
+        'Update Orca on this workspace’s server, then try again.'
       )
     case 'wakeHost':
       return translate('agentLaunch.wakeHost', 'Wake this WSL host, then try again.')
     case 'refreshProjects':
       return translate(
         'auto.store.slices.workspace.cleanup.hostUnresolved',
-        'OrcaVIP cannot tell which host owns this workspace. Refresh projects and review it again.'
+        'Orca cannot tell which host owns this workspace. Refresh projects and review it again.'
       )
   }
 }
@@ -53,7 +52,7 @@ export function agentLaunchCheckSettingsMessage(): string {
 }
 
 export function notifyAgentLaunchFailure(
-  agent: TuiAgent,
+  agent: string,
   description?: string,
   action?: { label: string; onClick: () => void }
 ): void {

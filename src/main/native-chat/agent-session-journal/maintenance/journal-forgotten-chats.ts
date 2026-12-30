@@ -5,6 +5,7 @@ import type Database from '../../../sqlite/sync-database'
 // Written with the record's deletion, so a crash before every page ran still finishes the rows.
 // The chat's `journal.legacy-revision:` key stays, so the older journal never brings it back.
 const FORGOTTEN_CHAT_KEY = 'journal.forgotten-chat:'
+export const forgottenJournalChatKey = (sessionId: string) => `${FORGOTTEN_CHAT_KEY}${sessionId}`
 const FORGOTTEN_CHAT_END = `${FORGOTTEN_CHAT_KEY.slice(0, -1)};`
 
 /**
@@ -70,7 +71,7 @@ export function discardForgottenJournalChatPage(
   if (!db.prepare('SELECT 1 FROM agent_session_store_meta WHERE key=?').get(key)) {
     return { kind: 'chat-discard', more: false }
   }
-  // A record under this id again (an older OrcaVIP's copy came back) owns these rows.
+  // A record under this id again (an older Orca's copy came back) owns these rows.
   if (db.prepare('SELECT 1 FROM agent_session_records WHERE session_id=?').get(sessionId)) {
     db.prepare('DELETE FROM agent_session_store_meta WHERE key=?').run(key)
     return { kind: 'chat-discard', more: false }

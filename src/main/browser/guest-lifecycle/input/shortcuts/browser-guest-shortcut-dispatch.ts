@@ -1,7 +1,6 @@
-import {
-  resolveWindowShortcutAction,
-  type WindowShortcutAction,
-  type WindowShortcutInput
+import type {
+  WindowShortcutAction,
+  WindowShortcutInput
 } from '../../../../../shared/keybindings/window-shortcut-policy'
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import { hasModifier } from '../../../../../shared/keybindings/parser'
@@ -37,14 +36,11 @@ export type GuestShortcutForwardContext = {
   isLocalRenderer?: (renderer: Electron.WebContents) => boolean
   shouldForwardDictationShortcut?: ShouldForwardDictationShortcut
   isMobileEmulatorEnabled?: IsMobileEmulatorEnabled
-  getKeybindings?: () => KeybindingOverrides | undefined
-  /** Read per key; absent = the floating chords stay with the page. */
-  getFloatingWorkspaceShortcutsActive?: () => boolean
   resolveWorktreeId?: (browserTabId: string) => string | null
   resolveWorkspaceId?: (browserTabId: string) => string | null
   forwardBrowserPageZoom: (event: Electron.Event, direction: BrowserPageZoomDirection) => void
   /** False for plugin frames: no address bar, history, find or page zoom, so zoom and the
-   *  right sidebar chord go to OrcaVIP, and Close closes the active tab rather than a browser source. */
+   *  right sidebar chord go to Orca, and Close closes the active tab rather than a browser source. */
   browserPage?: boolean
   /** True for non-browser-page guests that still zoom themselves (e.g., workspace-doc previews). */
   ownsPageZoom?: boolean
@@ -60,9 +56,9 @@ type GuestKeyPress = {
   pageChord: () => BrowserPageChord | null
 }
 
-/** OrcaVIP actions that only tell the renderer to act. */
+/** Orca actions that only tell the renderer to act. */
 const ACTION_CHANNELS: Partial<Record<WindowShortcutAction['type'], string>> = {
-  // Why: OrcaVIP takes Mod+B over page shortcuts, as it does in terminals and editors.
+  // Why: Orca takes Mod+B over page shortcuts, as it does in terminals and editors.
   toggleLeftSidebar: 'ui:toggleLeftSidebar',
   toggleRightSidebar: 'ui:toggleRightSidebar',
   toggleWorktreePalette: 'ui:toggleWorktreePalette',
@@ -195,15 +191,13 @@ export function forwardGuestShortcutInput(
   ctx: GuestShortcutForwardContext,
   event: Electron.Event,
   input: GuestShortcutInput,
-  action = resolveWindowShortcutAction(input, process.platform, ctx.getKeybindings?.(), {
-    floatingWorkspaceShortcutsActive: ctx.getFloatingWorkspaceShortcutsActive?.() === true
-  })
+  action: WindowShortcutAction | null,
+  keybindings: KeybindingOverrides | undefined
 ): boolean {
   const { browserTabId, resolveRenderer } = ctx
   const page = ctx.browserPage !== false
-  const keybindings = ctx.getKeybindings?.()
   const workspaceId = () => ctx.resolveWorkspaceId?.(browserTabId) || undefined
-  // Why lazy: held keys with no OrcaVIP action never pay for the page-chord match.
+  // Why lazy: held keys with no Orca action never pay for the page-chord match.
   let matchedChord: BrowserPageChord | null | undefined
   const pageChord = () => {
     if (matchedChord === undefined) {
@@ -224,7 +218,7 @@ export function forwardGuestShortcutInput(
   const replaysSidebar = replaysRightSidebar(press)
   const dictates = forwardsDictation(press)
   const opensPlugins = opensPluginsView(press)
-  // Why: replay into the renderer's own shortcut owners so a page answers these chords exactly as the rest of OrcaVIP does.
+  // Why: replay into the renderer's own shortcut owners so a page answers these chords exactly as the rest of Orca does.
   const replaysInRenderer = () =>
     replaysSidebar ||
     opensPlugins ||
@@ -239,7 +233,7 @@ export function forwardGuestShortcutInput(
     ) ||
     matchesGuestReboundWorktreeChord(input, process.platform, keybindings)
 
-  // Why: a key OrcaVIP takes from the page as its own action runs a plugin bound to it instead, as in OrcaVIP's own UI.
+  // Why: a key Orca takes from the page as its own action runs a plugin bound to it instead, as in Orca's own UI.
   if (
     action !== null &&
     !pageKeepsAction(press, action, dictates) &&
@@ -258,14 +252,14 @@ export function forwardGuestShortcutInput(
   }
   if (action?.type === 'zoom') {
     if (!page && !ctx.ownsPageZoom) {
-      // Why: a plugin frame has no page zoom; OrcaVIP zooms what it would with focus outside a pane.
+      // Why: a plugin frame has no page zoom; Orca zooms what it would with focus outside a pane.
       return claimAndSend('terminal:zoom', action.direction)
     }
     ctx.forwardBrowserPageZoom(event, action.direction)
     return true
   }
   if (input.isAutoRepeat) {
-    // Why: OrcaVIP claims a held chord on every repeat but acts once, so repeats never reach the page.
+    // Why: Orca claims a held chord on every repeat but acts once, so repeats never reach the page.
     const claimsRepeat =
       dictates ||
       action?.type === 'toggleLeftSidebar' ||

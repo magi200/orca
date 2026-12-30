@@ -20,7 +20,7 @@ const COMMAND_GROUP_FLAG_HELP: readonly { group: string; flags: Record<string, s
   {
     group: 'orchestration',
     flags: {
-      full: '--full                 Print the full record OrcaVIP returned instead of the concise view',
+      full: '--full                 Print the full record Orca returned instead of the concise view',
       from: '--from <handle>        Caller handle (optional; defaults to the current chat session or ORCA_TERMINAL_HANDLE)'
     }
   },
@@ -28,7 +28,7 @@ const COMMAND_GROUP_FLAG_HELP: readonly { group: string; flags: Record<string, s
     group: 'account',
     flags: {
       agent:
-        '--agent <id>           Account provider: claude, codex, opencode, devin, or antigravity'
+        '--agent <id>           Account provider: claude, codex, opencode, devin, muse, or antigravity'
     }
   }
 ]

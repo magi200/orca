@@ -35,7 +35,7 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.privacy.search.b707cc3981',
-      'Help improve OrcaVIP by sending anonymous feature-usage events.'
+      'Help improve Orca by sending anonymous feature-usage events.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.privacy.search.77d3180def', 'telemetry'],
@@ -55,7 +55,11 @@ export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
     ),
     keywords: searchKeywords([
       ['auto.components.settings.privacy.search.c0494ff48a', 'diagnostics'],
-      ['auto.components.settings.privacy.search.1686c07fee', 'support']
+      ['auto.components.settings.privacy.search.1686c07fee', 'support'],
+      [
+        'auto.components.settings.PrivacyDiagnosticsSection.af2fc82cde',
+        'Send app diagnostics to support'
+      ]
     ])
   },
   {

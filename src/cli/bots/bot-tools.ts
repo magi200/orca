@@ -13,6 +13,7 @@ import {
 import type { HostAccountSignInPhase } from '../../shared/agent-accounts/host-account-sign-in-types'
 import { errorMessage } from '../../shared/errors/error-message'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import {
   getPresentNonBlankStringFlag,
   getPresentStringFlag,
@@ -70,7 +71,7 @@ export function formatBotTools(
     const problem = problems[tool.name]
     return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem)})` : ''}`
   })
-  // Show the inherited line whenever OrcaVIP reads it.
+  // Show the inherited line whenever Orca reads it.
   const showInherited = tools.inherited.length > 0 || INHERITED_CONFIG_AGENTS.has(tools.agent)
   return [
     ...(own.length > 0 ? own : ['No tools of its own yet.']),
@@ -154,7 +155,7 @@ function relayPastedAddresses(
 }
 
 /**
- * Signs a paired server's bot in to an app OrcaVIP signs in to: the server runs it, this terminal shows
+ * Signs a paired server's bot in to an app Orca signs in to: the server runs it, this terminal shows
  * the page, and the address the browser lands on is pasted back here.
  */
 export async function runRemoteBotToolSignIn(
@@ -169,7 +170,7 @@ export async function runRemoteBotToolSignIn(
   await assertHostCapability(
     ctx,
     BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
-    `Update OrcaVIP on ${host} to sign in to apps.`
+    `Update Orca on ${host} to sign in to apps.`
   )
   const started = await ctx.client.call('bots.tools.signIn.start', {
     ...target,
@@ -212,7 +213,7 @@ export async function runRemoteBotToolSignIn(
   printResult({ ...started, result: { signedIn: name } }, ctx.json, () => `Signed in to ${name}.`)
 }
 
-/** Whether OrcaVIP signs the bot in to the tool itself, as the host lists it. */
+/** Whether Orca signs the bot in to the tool itself, as the host lists it. */
 async function signsInItself(
   ctx: HandlerContext,
   target: { botId?: string },
@@ -220,6 +221,18 @@ async function signsInItself(
 ): Promise<boolean> {
   const { result } = await callBots(ctx.client, 'bots.tools.list', target)
   return 'own' in result && result.own.some((tool) => tool.name === name && tool.signIn)
+}
+
+/** Names the same bot and server again, so the printed command works from any shell. */
+function connectCommand(flags: HandlerContext['flags'], name: string): string {
+  const bot = getPresentStringFlag(flags, 'bot')
+  return [
+    `${resolveInvokedCliCommand()} bot tools connect ${quoteCliCommandArgument(name)}`,
+    followUpServerFlag(flags),
+    bot && `--bot ${quoteCliCommandArgument(bot)}`
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
@@ -242,7 +255,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, json, ({ tool }) =>
       tool.remote
-        ? `Added ${tool.name}. If it needs a sign-in: \`orca bot tools connect ${tool.name}\`.`
+        ? `Added ${tool.name}. If it needs a sign-in: \`${connectCommand(flags, tool.name)}\`.`
         : `Added ${tool.name}.`
     )
   },
@@ -275,17 +288,9 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
       const bot = await target({ flags, client })
       if (await signsInItself(ctx, bot, name)) {
         if (finish) {
-          const selector = getPresentStringFlag(flags, 'bot')
-          const again = [
-            `orca bot tools connect ${quoteCliCommandArgument(name)}`,
-            followUpServerFlag(flags),
-            selector && `--bot ${quoteCliCommandArgument(selector)}`
-          ]
-            .filter(Boolean)
-            .join(' ')
           throw new RuntimeClientError(
             'invalid_argument',
-            `Run \`${again}\` and paste the address when it asks.`
+            `Run \`${connectCommand(flags, name)}\` and paste the address when it asks.`
           )
         }
         await runRemoteBotToolSignIn(ctx, bot, name)
@@ -307,7 +312,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, json, ({ authorizationUrl }: ConnectOutput) =>
       authorizationUrl
-        ? `Ask your owner to open this page and sign in to ${name}:\n${authorizationUrl}\nIf their browser then shows a page that can't load, finish with \`orca bot tools connect ${name} --finish <that address>\`.`
+        ? `Ask your owner to open this page and sign in to ${name}:\n${authorizationUrl}\nIf their browser then shows a page that can't load, finish with \`${connectCommand(flags, name)} --finish <that address>\`.`
         : `The sign-in page for ${name} opened in the browser.`
     )
   }

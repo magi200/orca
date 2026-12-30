@@ -8,7 +8,7 @@ import {
 } from '../../../agent-hook-listener/providers/claude/claude-hook-plugin'
 
 /**
- * Re-read account selection on every launch in OrcaVIP-routed panes with a real claude binary.
+ * Re-read account selection on every launch in Orca-routed panes with a real claude binary.
  * Missing/empty pointer restores the user's config; another pane override wins.
  * Create account homes without a login silently and unset CLAUDE_CODE_OAUTH_TOKEN on managed
  * profiles (via `env -u`, which clears readonly exports too) while preserving non-OAuth Anthropic
@@ -16,11 +16,11 @@ import {
  *
  * Shell invariants kept out of the emitted script to preserve worker bundle budget:
  * - `typeset -f`: a user's own claude function wins; `command -v` prints bare names (`-x` checks cwd).
- * - Hook plugin: only attach when the config folder (by default `.claude` in the home Claude reads) has no OrcaVIP hooks yet; Windows paths split on `;`.
+ * - Hook plugin: only attach when the config folder (by default `.claude` in the home Claude reads) has no Orca hooks yet; Windows paths split on `;`.
  * - WSL pointers start with `~/`, resolved against guest `$HOME`.
  * - `exec` + `unset -f`: keeps Claude leading the foreground group in bash (where `exec` only runs external binaries, not `command`) and avoids zsh function recursion or hijacking (`claude` or a user `env` such as grc).
  * - MSYS/Cygwin: exec Claude directly since exec of MSYS `env` orphans it from the pane tree; `command` (zsh: `posix_builtins`) turns a readonly error into the `env` fallback.
- * - `mkdir -p -m 700`: matches OrcaVIP's private credentials folder mode.
+ * - `mkdir -p -m 700`: matches Orca's private credentials folder mode.
  */
 export function getPosixClaudeShellFunction(): string {
   return `__orca_claude_binary="$(unalias claude 2>/dev/null || :; command -v claude 2>/dev/null || :)"
@@ -144,7 +144,7 @@ set -e __orca_claude_type
 
 /**
  * PowerShell wrapper: normalizes Windows path separators when comparing user config dir,
- * preserves pane-local overrides, attaches OrcaVIP's hook plugin when absent, and restores env via
+ * preserves pane-local overrides, attaches Orca's hook plugin when absent, and restores env via
  * `Remove-Item` (on .NET 9+, setting `$null` writes `""` instead of deleting the env var).
  * Skips npm's `claude.ps1` (blocked by Restricted/AllSigned execution policy) and `claude.cmd`
  * on multi-line prompts (which cmd.exe cuts at the first newline) for the target they wrap.
@@ -175,7 +175,7 @@ function Global:claude {
             if ($env:CLAUDE_CONFIG_DIR -and $u) { $env:CLAUDE_CONFIG_DIR = $u }
             else { Remove-Item Env:CLAUDE_CONFIG_DIR -ea 0 }
         } elseif (![IO.Path]::IsPathRooted($ac)) {
-            $global:LASTEXITCODE = 1
+            $global:__ox = $global:LASTEXITCODE = 1
             return
         } else {
             if (![IO.Directory]::Exists($ac)) { $null = New-Item -ItemType Directory -Path $ac -Force -ea 0 }
@@ -192,7 +192,7 @@ function Global:claude {
             !(Select-String -Quiet '${CLAUDE_MANAGED_HOOK_COMMAND_PATTERN}' -LiteralPath "$cf/settings.json" -ea 0)) {
             $env:CLAUDE_CODE_PLUGIN_DIRS = ($ps + $pl) -join $sp
         }
-        $e = (Get-Command claude -CommandType Application,ExternalScript -ea Stop | Select-Object -First 1).Source
+        $e = (Get-Command claude -Type Application,ExternalScript -ea Stop | Select-Object -First 1).Source
         $f = @()
         $p1 = $e -like '*.ps1'
         if ($p1 -or ($e -match '\\.(bat|cmd)$' -and $args -match '[\\r\\n]')) {
@@ -208,9 +208,10 @@ function Global:claude {
             }
         }
         $v = @(__OrcaEscapeNativeArgs $e $args)
+        $global:LASTEXITCODE = 1
         if ($MyInvocation.ExpectingInput) { $input | & $e @f @v } else { & $e @f @v }
-        $global:LASTEXITCODE = $LASTEXITCODE
-    } catch { $global:LASTEXITCODE = 1; Write-Error $_ -ea Continue }
+        $global:__ox = $global:LASTEXITCODE = $LASTEXITCODE
+    } catch { $global:__ox = $global:LASTEXITCODE = 1; Write-Error $_ -ea Continue }
     finally {
         foreach ($n in $ns) {
             if ($null -eq $sv[$n]) { Remove-Item -LiteralPath "Env:$n" -ea 0 }

@@ -28,8 +28,6 @@ import { callRuntimeEnvelope, callRuntimeResult } from '../../runtime/client/web
 
 export const CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS = 512 * 1024
 
-export const CLIPBOARD_IMAGE_SINGLE_FRAME_FALLBACK_BASE64_CHARS = 256 * 1024
-
 export const CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS = 30_000
 
 export function assertClipboardImageBlobWithinLimit(blob: Blob): void {
@@ -126,11 +124,16 @@ export async function writeWebClipboardText(text: string): Promise<void> {
 
 // Matches the desktop's secret clear (clipboard-secret-clear.ts).
 const SECRET_CLIPBOARD_CLEAR_MS = 60_000
+let secretClipboardClearTimer: ReturnType<typeof setTimeout> | undefined
+let secretClipboardGeneration = 0
 
 /** A secret copy: cleared after a minute only if the browser still lets this page read it, so never promised. */
 export async function writeWebSecretClipboardText(text: string): Promise<{ clearsLater: false }> {
   await writeWebClipboardText(text)
-  setTimeout(() => {
+  clearTimeout(secretClipboardClearTimer)
+  const generation = ++secretClipboardGeneration
+  secretClipboardClearTimer = setTimeout(() => {
+    secretClipboardClearTimer = undefined
     const clipboard = navigator.clipboard
     // Some contexts can write but not read; then nothing can be compared, so nothing is cleared.
     if (typeof clipboard?.readText !== 'function' || typeof clipboard.writeText !== 'function') {
@@ -138,7 +141,11 @@ export async function writeWebSecretClipboardText(text: string): Promise<{ clear
     }
     Promise.resolve()
       .then(() => clipboard.readText())
-      .then((current) => (current === text ? clipboard.writeText('') : undefined))
+      .then((current) =>
+        current === text && generation === secretClipboardGeneration
+          ? clipboard.writeText('')
+          : undefined
+      )
       .catch(() => {})
   }, SECRET_CLIPBOARD_CLEAR_MS)
   return { clearsLater: false }
@@ -184,16 +191,6 @@ export async function saveClipboardImageAsTempFileInRuntime(
     CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS
   )
   if (!startResponse.ok) {
-    if (
-      startResponse.error.code === 'method_not_found' &&
-      contentBase64.length <= CLIPBOARD_IMAGE_SINGLE_FRAME_FALLBACK_BASE64_CHARS
-    ) {
-      return callRuntimeResult(
-        'clipboard.saveImageAsTempFile',
-        { contentBase64, connectionId },
-        CLIPBOARD_IMAGE_SAVE_TIMEOUT_MS
-      )
-    }
     throw new Error(startResponse.error.message)
   }
 
@@ -249,7 +246,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   forStructuredChat?: boolean
   eventImage?: Blob
   png?: Uint8Array
-  /** The name `png` (an image OrcaVIP drew) is saved under, as on desktop. */
+  /** The name `png` (an image Orca drew) is saved under, as on desktop. */
   fileName?: string
 }) {
   if (!requireActiveEnvironmentOrNull()) {
@@ -258,7 +255,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   // A drawn notes image passes the same whole-PNG, size and decoded-rows check as on desktop before
   // it is sent.
   if (args?.png && !(await generatedNoteImageRowsDecode(args.png))) {
-    throw new Error('Notes image is not a PNG OrcaVIP can save.')
+    throw new Error('Notes image is not a PNG Orca can save.')
   }
   const rawPngBlob = args?.png
     ? new Blob([new Uint8Array(args.png)], { type: 'image/png' })
@@ -266,7 +263,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   if (!rawPngBlob) {
     return null
   }
-  // Only an image OrcaVIP drew keeps a name; a clipboard picture is named like any paste.
+  // Only an image Orca drew keeps a name; a clipboard picture is named like any paste.
   const named =
     args?.png && args.fileName && /\.png$/i.test(args.fileName) ? args.fileName : undefined
   const pngBlob =

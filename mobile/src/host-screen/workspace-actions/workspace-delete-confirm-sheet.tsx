@@ -1,13 +1,16 @@
 import { Pressable, Text, View } from 'react-native'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
-import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
 import { getOfficialOrcaName } from '../../../../src/shared/orca-profiles/official-orca'
 import { maySuggestRemoval } from '../../../../src/shared/worktree/visibility/own-creation-record'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { hostScreenStylesSheet } from '../host-screen-styles'
-import { useWorkspaceDeleteLoss, type WorkspaceDeleteLoss } from './workspace-delete-loss'
+import {
+  isFolderWorkspaceRemoval,
+  useWorkspaceDeleteLoss,
+  type WorkspaceDeleteLoss
+} from './workspace-delete-loss'
 import { useThemedStyles } from '../../theme/themed-styles'
 import { shortBranchName } from '../../worktree/row-presentation/worktree-display-name'
 
@@ -68,7 +71,7 @@ function lossDetail(loss: WorkspaceDeleteLoss, t: Translate): string | null {
     : names
 }
 
-/** The delete confirm: a folder row only leaves OrcaVIP; a worktree first says what it loses, as desktop does. */
+/** The delete confirm: a folder row only leaves Orca; a worktree first says what it loses, as desktop does. */
 export function WorkspaceDeleteConfirmSheet(props: {
   row: Worktree
   hostId: string
@@ -83,7 +86,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
   const t = useMobileTranslation()
   const loss = useWorkspaceDeleteLoss(props)
   const name = row.displayName || row.repo
-  const isFolder = folderIdOfSelector(row.worktreeId) !== undefined
+  const isFolder = isFolderWorkspaceRemoval(row)
   const line = lossLine(loss, t)
   const detail = lossDetail(loss, t)
   return (
@@ -98,7 +101,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
           {isFolder
             ? t(
                 'hostScreen.deleteConfirm.removeFolderMessage',
-                'Remove "{{name}}" from OrcaVIP? The folder on disk is kept.',
+                'Remove "{{name}}" from Orca? The folder on disk is kept.',
                 { name }
               )
             : t(
@@ -115,7 +118,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
           <Text style={[styles.confirmMessage, styles.confirmLoss]}>
             {t(
               'hostScreen.deleteConfirm.otherApp',
-              'OrcaVIP did not make this workspace. {{official}} may still be using it.',
+              'Orca did not make this workspace. {{official}} may still be using it.',
               { official: getOfficialOrcaName() }
             )}
           </Text>
@@ -125,12 +128,12 @@ export function WorkspaceDeleteConfirmSheet(props: {
             {row.recipeEnvironment.destroys === false
               ? t(
                   'hostScreen.hostScreenOverlays.deleteKeepsEnvironment',
-                  'The environment "{{environment}}" that OrcaVIP created for it keeps running: its recipe has no destroy step.',
+                  'The environment "{{environment}}" that Orca created for it keeps running: its recipe has no destroy step.',
                   { environment: row.recipeEnvironment.name }
                 )
               : t(
                   'hostScreen.hostScreenOverlays.deleteDestroysEnvironment',
-                  'This also destroys the environment "{{environment}}" that OrcaVIP created for it, with any uncommitted work and running terminals on it.',
+                  'This also destroys the environment "{{environment}}" that Orca created for it, with any uncommitted work and running terminals on it.',
                   { environment: row.recipeEnvironment.name }
                 )}
           </Text>

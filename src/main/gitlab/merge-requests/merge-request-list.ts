@@ -30,7 +30,7 @@ const INVOLVEMENT_PARAM: Record<GitLabMRInvolvement, string> = {
 }
 
 const SIGN_IN_REQUIRED_MESSAGE =
-  "GitLab isn't signed in here, so OrcaVIP can't filter merge requests by you. Run glab auth login in this environment, then refresh."
+  "GitLab isn't signed in here, so Orca can't filter merge requests by you. Run glab auth login in this environment, then refresh."
 
 class GitLabSignInRequiredError extends Error {}
 
@@ -60,7 +60,6 @@ export async function listMergeRequests(
   { involvement }: { involvement?: GitLabMRInvolvement } = {}
 ): Promise<ListMergeRequestsResult> {
   const stateParam = state === 'all' ? '' : `&state=${state}`
-  const listQuery = `page=${page}&per_page=${perPage}&order_by=updated_at&sort=desc&with_merge_status_recheck=false${stateParam}${gitLabSearchParam(query, '!')}`
   const knownHosts = await getGlabKnownHosts(connectionId, localGitOptions)
   // Resolve the same preference-selected project as issue listings.
   const { source: projectRef } = await resolveIssueSource(
@@ -70,6 +69,7 @@ export async function listMergeRequests(
     connectionId,
     localGitOptions
   )
+  const listQuery = `page=${page}&per_page=${perPage}&order_by=updated_at&sort=desc&with_merge_status_recheck=false${stateParam}${gitLabSearchParam(query, '!', projectRef)}`
   if (!projectRef) {
     if (await isTaskRepositoryIneligible(repoPath, 'gitlab', connectionId, localGitOptions)) {
       return { items: [], page, perPage, totalCount: 0, totalPages: 0 }
@@ -85,7 +85,7 @@ export async function listMergeRequests(
         error: {
           type: 'unknown',
           message:
-            "OrcaVIP couldn't identify this repository's GitLab project, so it can't filter its merge requests by you."
+            "Orca couldn't identify this repository's GitLab project, so it can't filter its merge requests by you."
         }
       }
     }

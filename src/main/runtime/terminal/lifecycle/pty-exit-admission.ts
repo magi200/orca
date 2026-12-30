@@ -34,9 +34,11 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   pty: RuntimePtyWorktreeRecord | undefined
   /** The process as main last recorded it, or as the spawn still being registered names it. */
   candidateIncarnationId: PtyIncarnationId | null | undefined
+  /** As the host reported it; absent from hosts that give none. */
+  reportedCause: TerminalExitCause | undefined
   /** What the host saw. */
   observedCause: TerminalExitCause
-  /** What the exit means: a stop OrcaVIP was asked for is a close, whatever the process returned. */
+  /** What the exit means: a stop Orca was asked for is a close, whatever the process returned. */
   cause: TerminalExitCause
   stopRequested: boolean
   processDeathCertified: boolean
@@ -49,7 +51,7 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   closedPane: ClosedPaneOfExit | null
 }
 
-/** An exit matched with the stops OrcaVIP itself made. */
+/** An exit matched with the stops Orca itself made. */
 export type ClaimedPtyExit = PtyExit & {
   endedIncarnationId: string | null | undefined
   intentionalStops: readonly TerminalIntentionalStopKind[]
@@ -102,6 +104,7 @@ export function admitPtyExit(
     ...report,
     pty,
     candidateIncarnationId,
+    reportedCause: report.cause,
     observedCause,
     cause,
     stopRequested,

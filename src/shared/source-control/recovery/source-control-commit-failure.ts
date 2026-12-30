@@ -19,7 +19,7 @@ const COMMIT_FAILURE_PROMPT_OUTPUT_LIMIT = 12_000
 const COMMIT_FAILURE_REPLY_INSTRUCTION =
   'Reply with the root cause, files changed, validation run, final git status, and anything left for the user.'
 
-// Why: bash prints the setlocale line on hosts without the en_US.UTF-8 locale OrcaVIP pins for Git.
+// Why: bash prints the setlocale line on hosts without the en_US.UTF-8 locale Orca pins for Git.
 const LOW_SIGNAL_LINE_PATTERN =
   /^(?:npm\s+(?:warn|warning)\b.*(?:env|config)|npm\s+notice\b|husky\s+-\s+deprecated\b|hint:|\S+: warning: setlocale:)/i
 const HOOK_PATTERN = /\b(?:pre-commit|precommit|husky|lint-staged)\b/i
@@ -59,6 +59,13 @@ function findNamedFailure(lines: string[]): string | null {
   return huskyFailure?.includes('commit-msg ') ? huskyFailure : null
 }
 
+function findSigningFailure(lines: string[]): string | undefined {
+  return (
+    lines.findLast((line) => line.startsWith('gpg: signing failed:')) ??
+    lines.findLast((line) => line.startsWith('fatal: cannot exec '))
+  )
+}
+
 export function summarizeCommitFailure(raw: string): string {
   const lines = getMeaningfulLines(raw)
 
@@ -69,11 +76,12 @@ export function summarizeCommitFailure(raw: string): string {
   const lastLines = getMeaningfulLines(raw.slice(-COMMIT_FAILURE_SUMMARY_SCAN_CODE_UNITS))
   if (lastLines.at(-1) === WRITE_COMMIT_FAILURE_LINE) {
     // The last run of errors is Git's; a hook that passed can print earlier ones.
-    return (
+    const gitError =
       lastLines.findLast(
         (line, index) => line.startsWith('error:') && !lastLines[index - 1]?.startsWith('error:')
       ) ?? WRITE_COMMIT_FAILURE_LINE
-    )
+    // A line ending in ":" only announces the signing program's output.
+    return gitError.endsWith(':') ? (findSigningFailure(lastLines) ?? gitError) : gitError
   }
 
   // Why: a failed linter stops the hook, so its verdict is near the end of the output.

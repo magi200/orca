@@ -49,7 +49,7 @@ export type OpenFileOptions = {
   recordReplacedPreview?: boolean
   suppressActiveRuntimeFallback?: boolean
   forceContentReload?: boolean
-  /** OrcaVIP just created this file, so text kept from an earlier file at its path is not its own. */
+  /** Orca just created this file, so text kept from an earlier file at its path is not its own. */
   newlyCreated?: boolean
   focusEditor?: boolean
   reopenId?: string
@@ -155,6 +155,7 @@ export type EditorFilesSlice = {
       placementWorkspaceId?: string
       /** A link's captured intent: placed beside its source like an editor link open; refused opens nothing. */
       linkIntent?: EditorOpenLinkIntent | null
+      focusEditor?: boolean
     }
   ) => boolean
   makePreviewFilePermanent: (fileId: string, tabId?: string) => void

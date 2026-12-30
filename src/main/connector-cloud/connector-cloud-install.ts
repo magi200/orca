@@ -56,7 +56,7 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its OrcaVIP account and install id, never another computer's. */
+  /** This host's own data folder: its Orca account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -70,7 +70,7 @@ export type ConnectorCloudHost = {
   onHelloAnswered?: () => void
 }
 
-/** The connector acts as this host's own signed-in OrcaVIP account; null without OrcaVIP Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -100,7 +100,8 @@ export function createConnectorCloud({
   const migratePlaces = botPlaceMigrationOnHello(
     {
       list: () => store.listAutomations(),
-      update: (id, patch, unchangedSince) => runtime.updateAutomation(id, patch, { unchangedSince })
+      update: (id, patch, unchangedSince) =>
+        runtime.parts.commands.automations.update(id, patch, { unchangedSince })
     },
     () => runtime.parts.bots.getConnectorCloud()?.refResolver() ?? null
   )
@@ -138,7 +139,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when OrcaVIP last quit go out when due.
+  // Batches held when Orca last quit go out when due.
   prWaker.resume()
   if (store.getBots().length > 0) {
     setImmediate(() => {
@@ -169,7 +170,7 @@ export function createConnectorCloud({
         )
     }
   }
-  const slackDrain = installRuntimeBotItemSlackDrain(runtime, store)
+  const slackDrain = installRuntimeBotItemSlackDrain(runtime)
   return new ConnectorCloud({
     userDataPath,
     origin: resolveConnectorOrigin(process.env, environment.isPackaged()),
@@ -217,7 +218,7 @@ export function createConnectorCloud({
             automations: store.listAutomations(),
             bots: store.getBots(),
             webhook: (call, event) => webhooks.receive(call, event),
-            run: (id, event) => runtime.runAutomationForEvent(id, event)
+            run: (id, event) => runtime.parts.commands.automations.runForEvent(id, event)
           },
           delivery
         ),
@@ -225,7 +226,8 @@ export function createConnectorCloud({
         turnAutomations(store.listAutomations(), store.getBots(), entries, {
           takes: (id, event) =>
             takingAutomation(store, id, event) !== null && !eventRun(store, id, event),
-          run: (id, event, inTurn) => runtime.runAutomationForEvent(id, event, inTurn)
+          run: (id, event, inTurn) =>
+            runtime.parts.commands.automations.runForEvent(id, event, inTurn)
         }),
       // Connectors off: no seam, so no bot thread to mute.
       threadMute: (delivery, record, carriedBefore) =>
@@ -273,7 +275,6 @@ export function createConnectorCloud({
       },
       itemAnswer: (delivery) =>
         handleBotItemAnswerDelivery(runtimeBotItemAnswerDeps(runtime), delivery),
-      itemAskCardsEnabled: () => store.getSettings().experimentalSlackQuestionCards === true,
       helloAnswered: (answer, webhookEndsTo) => {
         webhooks.helloAnswered(answer, webhookEndsTo)
         migratePlaces()

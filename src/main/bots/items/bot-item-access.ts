@@ -1,5 +1,5 @@
 // Whose items a caller sees by default: the one place that decides it. Each item acts for the owner
-// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by OrcaVIP
+// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by Orca
 // account. The owner, on his own devices and in his own chats, sees everyone's; a chat for teammates
 // sees the items acting for someone in it; any other chat the owner's. It only picks the default
 // view: teammates are trusted, so any caller still reads and changes any item it names, and lists
@@ -7,7 +7,7 @@
 import { isOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { canonicalOrcaSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
-import type { BotRequestAsker } from '../../../shared/bots/access/bot-acts-for'
+import { stampedActsFor } from '../access/bot-stamped-askers'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
@@ -31,7 +31,7 @@ export function botItemPeopleOfAudience(audience: BotTurnAudience): readonly str
   return audience.kind === 'teammates' ? audience.people.map((person) => person.accountId) : null
 }
 
-/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one OrcaVIP never recorded, reaches the owner's). */
+/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one Orca never recorded, reaches the owner's). */
 export function botItemAccessOfAudience(audience: BotTurnAudience): BotItemAccess {
   return audience.kind === 'owner'
     ? BOT_ITEMS_EVERYONE
@@ -102,17 +102,6 @@ export function botItemAccessOfCaller(
     return BOT_ITEMS_EVERYONE
   }
   return botItemAccessOfAudience(botTurnAudienceOf(stampedActsFor(dispatch.acts_for)))
-}
-
-function stampedActsFor(stamp: string): BotRequestAsker[] {
-  try {
-    const parsed: unknown = JSON.parse(stamp)
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the Dispatch insert writes it, copied from an acts-for record
-    return Array.isArray(parsed) ? (parsed as BotRequestAsker[]) : [{ kind: 'unknown' }]
-  } catch {
-    // An unreadable stamp names no one, which reaches only the owner's own items.
-    return [{ kind: 'unknown' }]
-  }
 }
 
 /** The list query's part for `access`: its people's items by default, or everyone's when asked. */

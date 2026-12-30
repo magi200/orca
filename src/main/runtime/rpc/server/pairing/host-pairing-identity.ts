@@ -16,6 +16,7 @@ import {
   type PairingIdentityInitialization,
   type PairingOfferUnavailable
 } from '../runtime-rpc-pairing-types'
+import { setThisComputerKey } from '../../../../phone-account-access/this-computer-key'
 import { BotShareDeviceStore } from './bot-share-device-store'
 import { isPairedRemoteClientDevice } from './device-entry'
 import { DeviceRegistry } from './device-registry'
@@ -94,6 +95,7 @@ export class HostPairingIdentity {
     this.registry = identity.ok ? identity.deviceRegistry : null
     this.shareDevices = identity.ok ? identity.botShareDevices : null
     this.keypair = identity.ok ? identity.e2eeKeypair : null
+    setThisComputerKey(this.publicKeyB64)
     this.failure = identity.ok ? null : identity.failure
     this.registry?.setOnPairedDevicesChanged((change) => {
       if (!change.labelOnly) {
@@ -160,13 +162,13 @@ export class HostPairingIdentity {
 function logHostIdentityOutcome(outcome: HostIdentityOutcome): void {
   if (outcome.kind === 'kept') {
     console.error(
-      '[runtime] Could not apply ORCA_INSTANCE_ID; serving the existing pairing identity unchanged. OrcaVIP retries on the next start.',
+      '[runtime] Could not apply ORCA_INSTANCE_ID; serving the existing pairing identity unchanged. Orca retries on the next start.',
       outcome.error
     )
   } else if (outcome.kind === 'rotated' && outcome.reason === 'instance_changed') {
     // Loud on purpose: a value that changes on every start would un-pair clients each time.
     console.error(
-      '[runtime] ORCA_INSTANCE_ID differs from the value recorded with this pairing identity, so OrcaVIP created a new identity and removed all paired devices. Clients must pair with this host again. If this host was not copied, set ORCA_INSTANCE_ID to a value that stays the same across restarts.'
+      '[runtime] ORCA_INSTANCE_ID differs from the value recorded with this pairing identity, so Orca created a new identity and removed all paired devices. Clients must pair with this host again. If this host was not copied, set ORCA_INSTANCE_ID to a value that stays the same across restarts.'
     )
   } else if (outcome.kind === 'rotated') {
     console.error(

@@ -155,7 +155,7 @@ function directUploadAttach<ExtraVerb extends string>(
     if (!staged.result.upload) {
       throw new RuntimeClientError(
         'cloud_lacks_direct_files',
-        "OrcaVIP Cloud didn't say where to send the file; nothing was posted. Update OrcaVIP and try again."
+        "Orca Cloud didn't say where to send the file; nothing was posted. Update Orca and try again."
       )
     }
     await uploadFile(staged.result.upload.url, file)
@@ -235,13 +235,13 @@ export function createChatAppHandlers<ExtraVerb extends string = never>(
       if (args.download && isLocal && client.isRemote) {
         throw new RuntimeClientError(
           'invalid_environment',
-          `Downloading ${CHAT_APPS[reg.source].label} files only works on the machine running the OrcaVIP host.`
+          `Downloading ${CHAT_APPS[reg.source].label} files only works on the machine running the Orca host.`
         )
       }
       const oldAppDownloadError = () =>
         new RuntimeClientError(
           'incompatible_runtime',
-          `The running OrcaVIP app is too old for \`orca ${reg.command} read --download\`; update OrcaVIP and try again.`
+          `The running Orca app is too old for \`orca ${reg.command} read --download\`; update Orca and try again.`
         )
       const answer = await callChatAct(
         client,
@@ -282,7 +282,7 @@ export function createChatAppHandlers<ExtraVerb extends string = never>(
           ? oldAppDownloadError()
           : new RuntimeClientError(
               'cloud_lacks_direct_files',
-              "OrcaVIP Cloud didn't send the file; nothing was saved."
+              "Orca Cloud didn't send the file; nothing was saved."
             )
       }
       const shown = result.matches

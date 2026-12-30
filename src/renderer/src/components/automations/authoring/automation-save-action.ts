@@ -5,6 +5,7 @@ import {
   automationLaunchWorkspace
 } from './automation-launch-surface'
 import { toast } from 'sonner'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { isValidAutomationSchedule } from '../../../../../shared/automations/scheduling/automation-schedule-parsing'
 import { translate } from '@/i18n/i18n'
@@ -20,7 +21,7 @@ import { botTargetError, showAutomationValidationError } from './automation-vali
 import { saveBotAutomation } from './automation-bot-save'
 import type { AutomationSaveContext } from './automation-save-context'
 
-/** Validates editor input then runs the OrcaVIP save transaction. */
+/** Validates editor input then runs the Orca save transaction. */
 export function createAutomationSaveAction(context: AutomationSaveContext) {
   return async function saveAutomation(now = Date.now()): Promise<void> {
     const { store, local, destinationForm, destination } = context
@@ -114,7 +115,7 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
     }
     if (
       editingAutomationId === null &&
-      !isTuiAgentEnabled(draft.agentId, settings?.disabledTuiAgents)
+      (!isTuiAgent(draft.agentId) || !isTuiAgentEnabled(draft.agentId, settings?.disabledTuiAgents))
     ) {
       showAutomationValidationError(
         local,

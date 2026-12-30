@@ -6,7 +6,7 @@ import {
 
 export class OrcaCloudSessionStorageRefusedError extends Error {
   constructor(reason: string) {
-    super(`OrcaVIP can't save your sign-in on this host: ${reason}`)
+    super(`Orca can't save your sign-in on this host: ${reason}`)
     this.name = 'OrcaCloudSessionStorageRefusedError'
   }
 }
@@ -22,7 +22,10 @@ export function sealedStorageRefusal(
   if (sealing?.kind === 'none') {
     return sealing.reason
   }
-  return !secrets.isEncryptionAvailable() || !sealing ? 'this host cannot seal credentials.' : null
+  return !secrets.isEncryptionAvailable(secrets.encryptStringAsync ? 'electron-sync' : undefined) ||
+    !sealing
+    ? 'this host cannot seal credentials.'
+    : null
 }
 
 function currentSecretStore(): SecretStore | null {

@@ -1,4 +1,4 @@
-import { broadcastToAllWindows, hasShownVisibleWindow } from '../../host/full-window-broadcast-port'
+import { hasShownVisibleWindow } from '../../host/full-window-broadcast-port'
 import {
   deferUntilWslDistroRunning,
   readConfirmedRunningWslDistros
@@ -7,15 +7,15 @@ import {
   armWslDeferredRunningRecheck,
   forgetWslDeferredRecheckDistro
 } from '../../wsl/discovery/wsl-deferred-running-recheck'
+import { broadcastWslDistroRunning } from '../../wsl/discovery/wsl-distro-running-broadcast'
 import { isWslDistroKnownUnregistered } from '../../wsl/discovery/wsl-distro-registration-check'
 
-export const PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL = 'preflight:wslDistroRunning'
 /** Prefix of every deferral that tells renderers a distro runs, so they re-ask what it refused. */
 export const RENDERER_REASK_DEFERRAL_PREFIX = 'renderer-reask:'
 /**
  * After this long the poll stops serving a re-ask. A repeat refusal from the same distro and
  * reader is a no-op and does not revive it; the wait still drains on any list that sees the distro
- * run: window focus (at most once a minute), another OrcaVIP read, or the user's Retry.
+ * run: window focus (at most once a minute), another Orca read, or the user's Retry.
  */
 export const RENDERER_REASK_POLL_LIFETIME_MS = 30 * 60_000
 
@@ -32,19 +32,6 @@ type RendererReask = {
 
 // Keyed by distro and the deferral key, the same identity the gate keeps one task under.
 const reasks = new Map<string, RendererReask>()
-const pendingBroadcasts = new Set<string>()
-
-function broadcastWslDistroRunning(distro: string): void {
-  // Several re-asks for one distro drain together: one signal makes every renderer re-read once.
-  if (pendingBroadcasts.has(distro)) {
-    return
-  }
-  pendingBroadcasts.add(distro)
-  queueMicrotask(() => {
-    pendingBroadcasts.delete(distro)
-    broadcastToAllWindows(PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, distro)
-  })
-}
 
 function drop(id: string): void {
   reasks.get(id)?.cancel()
@@ -122,7 +109,7 @@ export function broadcastWhenWslDistroRunning(
     broadcastWslDistroRunning(distro)
   })
   reasks.set(id, { distro, registeredAt: Date.now(), cancel, inUse: options.inUse })
-  // A distro started outside OrcaVIP is seen by no OrcaVIP probe; look again while renderers wait.
+  // A distro started outside Orca is seen by no Orca probe; look again while renderers wait.
   armWslDeferredRunningRecheck(rendererReaskRecheck, distro)
 }
 

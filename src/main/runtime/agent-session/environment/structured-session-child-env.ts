@@ -1,6 +1,6 @@
-/** Name children by stable OrcaVIP session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
+/** Name children by stable Orca session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
  * Pin the CLI by absolute launcher and user-data path because login shells can reorder PATH; older CLIs refuse the structured marker.
- * Reuse the PTY CLI-path rule: Linux installs as orca-ide to avoid GNOME OrcaVIP (#7904). Never fall back to bare or inherited launchers.
+ * Reuse the PTY CLI-path rule: Linux installs as orca-ide to avoid GNOME Orca (#7904). Never fall back to bare or inherited launchers.
  * Empty remote selectors to mask the parent env; explicit flags still work, and login profiles can re-export selectors.
  * Omit pane identity: hooks and mobile status assume a live PTY leaf. Resolve worker identity at every spawn, including recovery and clear. */
 
@@ -21,6 +21,8 @@ import { ORCA_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/env
 import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
+import { inheritsAgyDefault } from '../../../antigravity/credentials/native-credential-slot'
+import { envValue } from '../../../antigravity/chat/antigravity-chat-credential'
 import { isValidEnvironmentVariableName } from '../../../../shared/shell/launch/environment-overlay'
 import { withSelectedCodexHomeForOtherAgent } from './structured-chat-codex-home-env'
 import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
@@ -34,7 +36,7 @@ import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/t
 
 /** Remove inherited pane identity so hooks and the CLI cannot attribute the chat to the host's launching pane; the seal keeps a worker's own handle. */
 export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_WORKSPACE_ID',
@@ -119,7 +121,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   const app = getAppEnvironment()
   const userDataPath = app.getPath('userData')
   const isPackaged = app.isPackaged()
-  const set: Record<string, string> = { ORCAVIP_USER_DATA_PATH: userDataPath }
+  const set: Record<string, string> = { ORCA_USER_DATA_PATH: userDataPath }
   for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
     set[key] = ''
   }
@@ -141,7 +143,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
 }
 
 /** A sealed child's environment without its caller identity; the structured marker stays, so
- *  OrcaVIP's CLI refuses to guess a caller rather than name another chat. */
+ *  Orca's CLI refuses to guess a caller rather than name another chat. */
 export function withoutCallerIdentity(
   env: Readonly<Record<string, string>>,
   envToDelete: readonly string[]
@@ -182,13 +184,22 @@ export function mergeSessionEnvironment(
   sessionEnv: Readonly<Record<string, string>> | null,
   agentEnv: Record<string, string>,
   inheritedEnvToDelete: readonly string[],
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = process.platform,
+  explicitLaunchEnv: Readonly<Record<string, string>> = {}
 ): { env: Record<string, string>; inheritedEnvToDelete: readonly string[] } {
   if (!sessionEnv || Object.keys(sessionEnv).length === 0) {
     return { env: agentEnv, inheritedEnvToDelete }
   }
   const caseInsensitive = platform === 'win32'
   const normalize = (key: string): string => (caseInsensitive ? key.toUpperCase() : key)
+  if (
+    inheritsAgyDefault(agentEnv) &&
+    envValue(sessionEnv, 'AGY_UNIFIED_LOGIN', platform) &&
+    envValue(explicitLaunchEnv, 'AGY_UNIFIED_LOGIN', platform) === undefined
+  ) {
+    agentEnv = { ...agentEnv }
+    delete agentEnv.AGY_UNIFIED_LOGIN
+  }
   const shadowed = new Set(Object.keys(agentEnv).map(normalize))
   const blocked = new Set(inheritedEnvToDelete.map(normalize))
   const filtered: Record<string, string> = {}
@@ -227,7 +238,8 @@ export async function sealStructuredLaunchChildAsync(input: {
   logger?: Pick<StructuredAgentSessionLogger, 'warn'>
 }): Promise<SealedStructuredSessionChild> {
   // Enforce scrubbed keys and Windows case precedence when project env merges after part().
-  const merged = mergeSessionEnvironment(input.sessionEnv, input.env, input.inheritedEnvToDelete)
+  const { sessionEnv, env, inheritedEnvToDelete: deleted, explicitLaunchEnv: explicit } = input
+  const merged = mergeSessionEnvironment(sessionEnv, env, deleted, process.platform, explicit)
   const withCodexHome = await withSelectedCodexHomeForOtherAgent({
     agent: input.agent,
     env: merged.env,

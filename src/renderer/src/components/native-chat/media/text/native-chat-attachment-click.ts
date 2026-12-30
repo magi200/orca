@@ -61,7 +61,7 @@ export function handleChatAttachmentClick(
     openPreview?.()
     return
   }
-  // Files outside the attachment store keep their explicit opener (direct OrcaVIP browser / editor).
+  // Files outside the attachment store keep their explicit opener (direct Orca browser / editor).
   if (openFile) {
     openFile()
     return

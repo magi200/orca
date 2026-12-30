@@ -104,7 +104,7 @@ function demandBotSubsystems(): void {
   })
 }
 
-/** An OrcaVIP sign-in brings the connector its conversations. */
+/** An Orca sign-in brings the connector its conversations. */
 export function demandBotSubsystemsIfSignedIn(): void {
   if (!loadedBotSubsystems() && signedInToOrcaCloud()) {
     demandBotSubsystems()
@@ -141,7 +141,7 @@ export function desktopAutomationService(
     return loaded.createRuntimeAutomationService(options)
   }
   const deferred = new DeferredAutomationService()
-  runtime.deferAutomationService(deferred)
+  runtime.parts.commands.automations.deferService(deferred)
   whenBotSubsystemsLoaded(({ createRuntimeAutomationService }) => {
     if (!deferred.isStopped) {
       deferred.attach(createRuntimeAutomationService(options))

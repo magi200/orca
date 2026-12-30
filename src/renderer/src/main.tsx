@@ -40,7 +40,8 @@ const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
 installRendererCrashDiagnostics()
-installFocusedHostGestureWake()
+const disposeFocusedHostGestureWake = installFocusedHostGestureWake()
+import.meta.hot?.dispose(disposeFocusedHostGestureWake)
 const disposeRelayedWslHostStatuses = installRelayedWslHostStatuses()
 import.meta.hot?.dispose(disposeRelayedWslHostStatuses)
 installAppKeyboardRouter()
@@ -87,10 +88,10 @@ function RendererRoot(): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="app.root"
       surface="app-root"
-      title={t('app.recoverableError.rootTitle', 'OrcaVIP hit a renderer error.')}
+      title={t('app.recoverableError.rootTitle', 'Orca hit a renderer error.')}
       description={t(
         'app.recoverableError.rootDescription',
-        'The app shell could not finish rendering. Retry to remount it, or relaunch OrcaVIP if the error persists.'
+        'The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists.'
       )}
     >
       <App />

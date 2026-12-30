@@ -5,7 +5,8 @@ import { basename, relative, sep } from 'node:path'
 import {
   hasAutomationSchedule,
   isConnectorTrigger,
-  isLocalChatTrigger
+  isLocalChatTrigger,
+  type LocalChatEventSource
 } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -61,10 +62,10 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orcavip/bot-tools.json`, as the tools file module names it. */
+/** `.orca/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
-const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; OrcaVIP shares only the bot's own files."
+const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; Orca shares only the bot's own files."
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -100,6 +101,12 @@ function readTools(
   })
 }
 
+// A copy's reader knows no Teams rules yet, nor this computer's own chat apps.
+const isLeftOutOfCopies = <Rule extends { source: string }>(
+  rule: Rule
+): rule is Extract<Rule, { source: LocalChatEventSource | 'teams' }> =>
+  isLocalChatTrigger(rule) || rule.source === 'teams'
+
 function readAutomations(
   bot: Bot,
   automations: readonly Automation[],
@@ -126,11 +133,11 @@ function readAutomations(
       })
     }
     const on = automation.on ?? []
-    if (on.length > 0 && on.every(isLocalChatTrigger)) {
+    if (on.length > 0 && on.every(isLeftOutOfCopies)) {
       leftOut.push({ kind: 'automation', name: automation.name, why: 'event' })
     }
     for (const trigger of on) {
-      if (isLocalChatTrigger(trigger)) {
+      if (isLeftOutOfCopies(trigger)) {
         continue
       }
       if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {
@@ -196,7 +203,7 @@ async function readMemory(
     .sort((left, right) => left.topic.localeCompare(right.topic, 'en-US'))
 }
 
-/** The bot's tools file, read only when neither it nor `.orcavip` is a link. */
+/** The bot's tools file, read only when neither it nor `.orca` is a link. */
 async function readOwnToolServers(
   home: Home,
   leftOut: BotShareable['leftOut']

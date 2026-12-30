@@ -1,4 +1,4 @@
-// A signed-in computer and OrcaVIP Cloud, through the real connector link, pairing code maker and device
+// A signed-in computer and Orca Cloud, through the real connector link, pairing code maker and device
 // list; the cloud is a fake that holds this computer to the contract's own schemas.
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -20,7 +20,7 @@ import { setSecretStore } from '#shared/secure-storage/secret-store'
 import { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import { FakeConnectorCloud } from '../connector-cloud/fake-connector-cloud.test-fixture'
 import { fakeMachine, fakeSeam } from '../connector-cloud/fake-connector-seam.test-fixture'
-import { FakeWakeSockets } from '../connector-cloud/fake-wake-socket.test-fixture'
+import { FakeWakeSockets } from '../connector-cloud/polling/fake-wake-socket.test-fixture'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -70,6 +70,7 @@ let wake: FakeWakeSockets
 let connectorCloud: FakeConnectorCloud
 let account: string | null
 let onMint: () => void
+let tellKey = async (): Promise<void> => {}
 let freshWakeToken: () => Promise<{ token: string; expiresAt: number }>
 let cloud: {
   online: boolean
@@ -193,6 +194,7 @@ function build(kind: 'desktop' | 'serve' = 'desktop'): PhoneAccountAccess {
       publicKey: server.getE2EEPublicKey() ?? ''
     }),
     onComputerReady: () => () => {},
+    keyTold: () => tellKey(),
     passes,
     teammates: new TeammatePhones({
       passes,
@@ -218,6 +220,7 @@ beforeEach(async () => {
   })
   await server.start()
   onMint = () => {}
+  tellKey = async () => {}
   server.setMobileRelayPairingProvider({
     createPairingRelay: async (relayDeviceId) => {
       onMint()
@@ -318,7 +321,7 @@ afterEach(async () => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('when a computer calls OrcaVIP Cloud', () => {
+describe('when a computer calls Orca Cloud', () => {
   it('makes no request signed out, switched off or on a server, and stops at once when turned off', async () => {
     access.start()
     await settle(2 * HOUR_MS)
@@ -356,6 +359,15 @@ describe('when a computer calls OrcaVIP Cloud', () => {
     signIn()
     await settle()
     expect(cloud.requests).toHaveLength(before + 1)
+  })
+
+  it('never registers the key from before a pairing reset', async () => {
+    const newKey = b64(new Uint8Array(32).fill(7))
+    tellKey = async () => void vi.spyOn(server, 'getE2EEPublicKey').mockReturnValue(newKey)
+    signIn()
+    access.start()
+    await settle(1000)
+    expect(cloud.registered).toMatchObject([{ publicKey: newKey }])
   })
 })
 
@@ -493,14 +505,14 @@ describe('a phone that asks to open this computer', () => {
     ['another account’s', () => pass({ sub: 'bob' }), 'not_this_account']
   ])('is refused, with no code made, when its pass is %s', async (_name, made, reason) => {
     await start()
-    // Whatever OrcaVIP Cloud says of it.
+    // Whatever Orca Cloud says of it.
     cloud.asks = [ask({ phonePass: made() })]
     await wakeUp()
     expect(cloud.answers).toEqual([{ id: 'open-1', answer: { v: 1, state: 'refused', reason } }])
     expect(rows()).toEqual([])
   })
 
-  it('is the phone its pass names, whatever OrcaVIP Cloud claims, and no other can read its code', async () => {
+  it('is the phone its pass names, whatever Orca Cloud claims, and no other can read its code', async () => {
     await start()
     cloud.removed = ['rtf_lost']
     cloud.asks = [ask({ accountId: 'bob', sessionId: 'rtf_lost', sealKey: b64(thief.publicKey) })]

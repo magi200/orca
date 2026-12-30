@@ -12,10 +12,10 @@ import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-
 import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import {
   WSL_MOVE_UNREAD_CHATS_ID,
-  type WslMoveBlocker,
   type WslMoveBlockingChat
 } from '../../../../shared/wsl-move/wsl-move-driver-types'
 import { wslMoveBlockerHint, wslMoveBlockerTitle } from './wsl-move-blocker-copy'
+import { wslMoveBlockingPane } from './wsl-move-blocking-pane'
 import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import {
   wslMoveOrchestratorLine,
@@ -28,14 +28,7 @@ import {
   wslMoveOrchestratorRecordFor
 } from './wsl-move-orchestrator-status'
 
-/** Blockers that name terminal panes, which the user can go to and stop. */
-const PANE_BLOCKERS = new Set<WslMoveBlocker['kind']>([
-  'agent-working',
-  'process-running',
-  'agent-not-resumable'
-])
-
-/** Opens the busy terminal so the user can stop it there; OrcaVIP never ends it for them. */
+/** Opens the busy terminal so the user can stop it there; Orca never ends it for them. */
 export function showBlockingTerminal(paneKey: string): void {
   const pane = parsePaneKey(paneKey)
   const { tabsByWorktree } = useAppStore.getState()
@@ -70,7 +63,7 @@ export function showBlockingChat({ sessionId, workspaceId }: WslMoveBlockingChat
     void toast(
       translate(
         'wslMove.orchestrator.chatNotOpened',
-        'OrcaVIP could not open that chat. Check again to refresh.'
+        'Orca could not open that chat. Check again to refresh.'
       )
     )
   void openExistingStructuredSession(
@@ -140,8 +133,7 @@ export function WslMoveOrchestratorStatusLine({
   }
   const blockers =
     line.kind === 'deferred' && record.state.kind === 'deferred' ? record.state.blockers : []
-  const paneKey = blockers.find((blocker) => !blocker.chats && PANE_BLOCKERS.has(blocker.kind))
-    ?.ids[0]
+  const paneKey = blockers.flatMap((blocker) => wslMoveBlockingPane(blocker) ?? [])[0]
   const chat = blockers
     .flatMap((blocker) => blocker.chats ?? [])
     .find(({ sessionId }) => sessionId !== WSL_MOVE_UNREAD_CHATS_ID)

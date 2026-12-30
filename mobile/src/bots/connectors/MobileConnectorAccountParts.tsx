@@ -33,6 +33,8 @@ export function useConnectorPeople(props: {
   bot: PhoneBot
   accessBot: Parameters<typeof MobileBotAccessDecisionContent>[0]['bot']
   people: readonly BotMember[]
+  /** The owner's own account there, where the connector knows it. */
+  owner?: Parameters<typeof MobileWhoCanAskOwnerRow>[0]['account']
   requests: readonly ConnectorAccessRequest[]
   access: BotAccessRequests | null
   online: boolean
@@ -96,7 +98,7 @@ export function useConnectorPeople(props: {
         title={t('bots.settings.whoCanAskName', 'Who can ask {{name}}', { name: bot.name })}
         separatorInset={WHO_FACE_INSET}
       >
-        <MobileWhoCanAskOwnerRow bot={bot} />
+        <MobileWhoCanAskOwnerRow bot={bot} account={props.owner} />
         {props.people.map((member) => (
           <MobileWhoCanAskPersonRow
             key={`${member.id}:${member.workspaceId ?? ''}`}
@@ -151,7 +153,7 @@ export function useFollowHost(on: boolean, refresh: () => Promise<void>): void {
   }, [on, refresh])
 }
 
-/** Linear's or GitHub's sign-in, open in OrcaVIP's browser on the host: the phone waits until it ends. */
+/** Linear's or GitHub's sign-in, open in Orca's browser on the host: the phone waits until it ends. */
 export function ConnectorHandoff(props: {
   hostName: string
   /** What to do there, e.g. pick the workspace and choose Authorize. */

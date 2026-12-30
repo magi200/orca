@@ -14,7 +14,6 @@ import { slackTeamState } from '@/lib/bot-slack-state'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import { connectorBrowserChoices } from '@/lib/connector-page-browser-policy'
 import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
-import { BotSlackPostAs } from './BotSlackPostAs'
 import { SlackTryItPreview } from './SlackTryItPreview'
 import {
   ConnectorSetupHeader,
@@ -22,6 +21,8 @@ import {
   connectorSetupFor
 } from '../connectors/connector-connect-parts'
 import { SlackOpenAppButton } from './SlackOpenAppButton'
+import { BotSlackPostAs } from './BotSlackPostAs'
+import { SlackOwnerRow } from './SlackOwnerRow'
 import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { SlackTeamName } from './SlackWorkspacesSettings'
 import { BotHostSignInButton } from '../hosts/BotHostSignInButton'
@@ -121,7 +122,7 @@ function BotSlackSetupFlow({
   const offer = useSlackHandOffOffer(bot, step)
   const outage = useResumeWhenHostReturns(step, useBotHostOutage(bot.hostId), retry)
   const problem = slackSetupProblem(step, outage)
-  // Back from Slack's page in OrcaVIP's browser once the install ends, or needs the owner. Stepping aside
+  // Back from Slack's page in Orca's browser once the install ends, or needs the owner. Stepping aside
   // mounts this flow anew, which checks again before it waits again: that is not an end.
   const settled =
     step.kind === 'installed' ||
@@ -360,7 +361,17 @@ function BotSlackSetupFlow({
               }
             />
             {installedState?.state === 'installed' ? (
-              <BotSlackPostAs bot={bot} slack={installedState} setupState={step.setupState} />
+              <div className="divide-y divide-border rounded-lg border border-border bg-background empty:hidden">
+                {installedState.needsOwner ? (
+                  <SlackOwnerRow bot={bot} slack={installedState} onLink={onClose} />
+                ) : null}
+                <BotSlackPostAs
+                  bot={bot}
+                  slack={installedState}
+                  setupState={step.setupState}
+                  className="p-3"
+                />
+              </div>
             ) : null}
             <DialogFooter>
               <SlackOpenAppButton bot={bot} slack={installedState} />

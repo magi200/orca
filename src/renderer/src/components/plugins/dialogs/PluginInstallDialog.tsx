@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import type { PluginHostInstallSource } from '../../../../../preload/api/plugins/plugin-host-api'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { Button } from '../../ui/button'
 import {
   Dialog,
@@ -140,7 +141,14 @@ export function PluginInstallDialog({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => (nextOpen ? onOpenChange(true) : dismiss())}>
-      <DialogContent surface="security" scrollable className="sm:max-w-xl">
+      <DialogContent
+        surface="security"
+        scrollable
+        className="sm:max-w-xl"
+        onInteractOutside={preventOutsideDismissWhenDirty(
+          () => localPath.trim() !== '' || gitUrl.trim() !== ''
+        )}
+      >
         <DialogHeader>
           <DialogTitle>
             {t('auto.components.settings.PluginInstallDialog.title', 'Install plugin')}
@@ -235,7 +243,7 @@ export function PluginInstallDialog({
                 <p className="text-xs leading-5 text-muted-foreground">
                   {t(
                     'auto.components.settings.PluginInstallDialog.gitHelp',
-                    'Paste a repository, release, or tag link. Without #tag or #commit, OrcaVIP uses the latest version tag.'
+                    'Paste a repository, release, or tag link. Without #tag or #commit, Orca uses the latest version tag.'
                   )}
                 </p>
               )}

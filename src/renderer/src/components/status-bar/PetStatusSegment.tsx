@@ -61,7 +61,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
   const handleImport = async (): Promise<void> => {
     console.log('[pet-overlay] upload: click')
     if (!window.api?.pet?.import) {
-      console.warn('[pet-overlay] upload: window.api.pet.import missing — restart OrcaVIP')
+      console.warn('[pet-overlay] upload: window.api.pet.import missing — restart Orca')
       toast.error(
         t(
           'auto.components.status.bar.PetStatusSegment.e6234bcc17',
@@ -170,7 +170,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
           >
             {t(
               'auto.components.status.bar.PetStatusSegment.showOutsideWindow',
-              'Show outside OrcaVIP window'
+              'Show outside Orca window'
             )}
             {canShowOutside === false ? (
               <span className="ml-auto pl-4 text-xs text-muted-foreground">

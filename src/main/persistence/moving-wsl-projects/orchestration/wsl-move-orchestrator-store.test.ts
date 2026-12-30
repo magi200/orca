@@ -44,7 +44,7 @@ describe('WSL move orchestrator sidecar', () => {
       load: store.load,
       save: store.save,
       listKnownDistros: async () => installed,
-      // A runtime's own distro holds no OrcaVIP projects; one distro already finished its move.
+      // A runtime's own distro holds no Orca projects; one distro already finished its move.
       isDistroInUse: vi.fn((distro: string) => distro !== 'runtime-distro'),
       finishedMove: (distro) => (distro === 'Ubuntu-Moved' ? { migrationId: 'm0' } : null)
     })
@@ -159,6 +159,26 @@ describe('WSL move orchestrator sidecar', () => {
     expect(start().list()[0]?.state).toMatchObject({
       kind: 'backoff',
       detail: 'unsaved-text-not-kept'
+    })
+  })
+
+  it.each([
+    ['of an older build, without reasons', undefined, undefined],
+    ['with its reasons', { p: 'no_shell' }, { p: 'no_shell' }],
+    ["with a newer build's reason", { p: 'no_shell', q: 'from_a_newer_build' }, { p: 'no_shell' }]
+  ])('keeps a waiting move %s', (_name, causes, read) => {
+    const blocker = { kind: 'unverifiable', ids: ['p'], actions: ['wait', 'skip-project'] }
+    const record = {
+      ...declined('Ubuntu'),
+      state: { kind: 'deferred', blockers: [{ ...blocker, causes }], rechecks: 1 }
+    }
+    const key = wslMoveJournalKey('Ubuntu')
+    writeFileSync(path, JSON.stringify({ version: 1, distros: { [key]: record } }))
+    const loaded = createWslMoveOrchestratorStore(userDataPath).load()
+    expect(loaded.kind === 'readable' && loaded.records.get(key)?.state).toEqual({
+      kind: 'deferred',
+      blockers: [{ ...blocker, causes: read }],
+      rechecks: 1
     })
   })
 

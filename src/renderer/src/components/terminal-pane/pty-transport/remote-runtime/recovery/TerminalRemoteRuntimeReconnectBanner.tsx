@@ -2,6 +2,10 @@ import { useLayoutEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useCalmStatusReveal } from '@/runtime/hosts/connections/use-calm-status-reveal'
+import { describeServerTooOld } from '@/runtime/hosts/display/runtime-host-copy'
+import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { isRuntimeServerTooOld } from '#shared/execution-host/runtime-execution-host-health'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
 import type { VisiblePtyRecoveryState } from './terminal-remote-runtime-recovery-ui-state'
 import type { WslHostUnavailableReason } from '../../../../../runtime/hosts/wsl/wsl-host-availability'
 import { WslHostUnavailableBanner } from '../../recovery/wsl/WslHostUnavailableBanner'
@@ -60,11 +64,11 @@ export function TerminalRemoteRuntimeReconnectBanner({
         data={{ 'data-terminal-remote-runtime-reconnect-banner': 'server-replaced' }}
         title={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedTitle',
-          'This host runs a different OrcaVIP server'
+          'This host runs a different Orca server'
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedBody',
-          'OrcaVIP connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
+          'Orca connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
         )}
         action={{
           label: t(
@@ -87,7 +91,7 @@ export function TerminalRemoteRuntimeReconnectBanner({
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.pairingRefusedBody',
-          "OrcaVIP couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
+          "Orca couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
         )}
         action={reconnectAction(onReconnect, t)}
       />
@@ -191,6 +195,11 @@ export function CalmRemoteRuntimeReconnectBanner({
   }
   // Why the pane's own start: a pane still down when the server notice ends speaks at once.
   const reveal = useCalmStatusReveal(active && !heldByServer, needsAction, recoveringSince)
+  const serverTooOld = useRuntimeHostStatusSelector(environmentId, answersAsTooOld)
+  // Why without a recovery too: a pane the old server answered shows none, yet can't work.
+  if (serverTooOld && !heldByServer) {
+    return <ServerTooOldCard environmentId={environmentId} />
+  }
   const shown = recovery ?? lastRecovery
   // Why a resolved action card goes at once: its copy would describe a state that no longer holds.
   if (heldByServer || !reveal.visible || !shown || (!active && lastNeededAction)) {
@@ -218,6 +227,25 @@ function VisibleRecoveryBanner({
       {...props}
       serverName={serverName}
       tailscaleHost={tailscaleHost}
+    />
+  )
+}
+
+// Why only a current answer: an unreachable server may have been updated, and a recovery card can offer Reconnect.
+const answersAsTooOld = (entry: RuntimeEnvironmentStatus | undefined): boolean =>
+  isRuntimeServerTooOld(entry) && (entry?.snapshot?.verification ?? 'verified') === 'verified'
+
+function ServerTooOldCard({ environmentId }: { environmentId: string | null }): React.JSX.Element {
+  const t = useTranslate()
+  const { serverName } = useRecoveryServerDetails(environmentId)
+  return (
+    <RemoteRuntimeRecoveryCard
+      icon="stopped"
+      data={{ 'data-terminal-remote-runtime-reconnect-banner': 'server-too-old' }}
+      title={t('resourceManager.serverNeedsUpdateTitle', '{{host}} needs an update', {
+        host: serverName
+      })}
+      body={describeServerTooOld(serverName, t)}
     />
   )
 }

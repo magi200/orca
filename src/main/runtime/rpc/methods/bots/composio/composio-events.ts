@@ -11,12 +11,13 @@ import { composioUserOfBot } from '../../../../../../shared/composio/composio-ap
 import { automationWebhookTrigger } from '../../../../../../shared/automation-event-triggers'
 import type { Automation } from '../../../../../../shared/automations/automation-definition'
 import type { WebhookWhere } from '../../../../../../shared/connector-webhook-contract'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { RuntimeCommandsPart } from '../../../../construction/runtime-commands-part'
 import { defineMethod, InvalidArgumentError } from '../../../core'
 import { composio, instanceOf, setupBot } from './bots-composio'
 import { webhooksOf } from './composio-ingress'
 import { composioPresserHome, startComposioSetupHome } from '../chats/setup-home'
 import { ownerOnly } from '../access/caller-gates'
+import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
 
 // Every bot's events in one Composio project reach the same address; this keeps this bot's own.
 const USER_PATH = 'body.metadata.user_id'
@@ -57,7 +58,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     name: 'bots.composio.eventsStatus',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: ComposioEventsStatus,
     handler: ({ botId, hookId, trigger }, context) => {
       composio(context, botId)
@@ -71,7 +72,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsSetUp,
     handler: async ({ botId, hookId, trigger, config, replace, byHand }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { bots, events, setup } = instanceOf(context.runtime)
@@ -97,7 +98,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsByHand,
     handler: async ({ botId, hookId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { events, setup } = instanceOf(context.runtime)
@@ -110,12 +111,12 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
 ]
 
 /**
- * OrcaVIP's own filter on the hook: only the bot's Composio user's events start it, whatever the
+ * Orca's own filter on the hook: only the bot's Composio user's events start it, whatever the
  * bot's --on said, since every bot's events in the project reach one address. The clause added,
  * or undefined when it was there.
  */
 export async function keepToBotsOwnEvents(
-  runtime: OrcaRuntimeService,
+  runtime: { parts: { commands: Pick<RuntimeCommandsPart, 'automations'> } },
   automation: Automation,
   botId: string
 ): Promise<string | undefined> {
@@ -125,7 +126,7 @@ export async function keepToBotsOwnEvents(
     return undefined
   }
   const clause: WebhookWhere = { path: USER_PATH, op: '=', values: [user] }
-  await runtime.updateAutomation(automation.id, {
+  await runtime.parts.commands.automations.update(automation.id, {
     on: (automation.on ?? []).map((trigger) =>
       trigger === rule ? { ...rule, where: [...(rule.where ?? []), clause] } : trigger
     )

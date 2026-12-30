@@ -1,10 +1,10 @@
-// Where a bot's new memories came from, as OrcaVIP saw it: the messages that started its turns, never
+// Where a bot's new memories came from, as Orca saw it: the messages that started its turns, never
 // the bot's say-so. A label is what MEMORY.md and Settings show after "from"; null is the owner.
 import type { AgentJournalCursor } from '../../agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalItemBody } from '../../agent-session/journal/agent-session-journal-types'
 import { isOwnerSourcedBotItemMail } from '../items/bot-item-owner'
 import type { ConnectorMessageAsker } from '../../connector-message-asker'
-import { CONNECTOR_SOURCE_NAMES } from '../../connectors/external-conversation-link'
+import { connectorSourceName } from '../../connectors/external-conversation-link'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /** After a sequence, or after a saved position while the chat is still in its epoch. */
@@ -23,7 +23,7 @@ export type BotMemorySources = {
   urls: string[]
 }
 
-/** One line, nothing that reads as OrcaVIP's own marks. */
+/** One line, nothing that reads as Orca's own marks. */
 export function cleanBotMemoryLabel(text: string): string {
   return sliceAtCodeUnitLimit(text.replace(SEPARATORS, ' ').trim(), MAX_LABEL_LENGTH)
 }
@@ -57,7 +57,7 @@ function shown(raw: string): string {
 const shownUrl = (url: string): string => url.slice(0, MAX_URL_LENGTH + 1)
 
 function askerSource(asker: ConnectorMessageAsker): OutsideSource {
-  const app = CONNECTOR_SOURCE_NAMES[asker.source]
+  const app = connectorSourceName(asker)
   // A Slack channel id reads as noise; the link names the place.
   const place = asker.source === 'slack' ? app : `${app} ${asker.place.id}`
   return { place, person: asker.name ?? asker.userId, ...(asker.url ? { url: asker.url } : {}) }

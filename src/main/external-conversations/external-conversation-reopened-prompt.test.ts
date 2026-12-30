@@ -21,6 +21,7 @@ import type { ExternalConversationHost } from './external-conversation-host'
 import type { ExternalConversationLinkStore } from './external-conversation-link-index'
 import type { EndedTurnReplies } from './external-conversation-reply-fill'
 import { ExternalConversationSeam } from './external-conversation-seam'
+import { quietSeamDeps } from './external-conversation-seam-deps.test-fixture'
 import { asLocalBridge } from './external-conversation-watch-audiences'
 
 const SESSION_ID = 'reopened-chat-1'
@@ -186,7 +187,7 @@ async function journalWithOpenApproval(
   return { journal, promptId: asked?.itemId ?? '', askNow, answerInOrca, endTurn, compact }
 }
 
-/** A chat whose agent asked, then OrcaVIP restarted: it is opened first, its kept agent comes back after. */
+/** A chat whose agent asked, then Orca restarted: it is opened first, its kept agent comes back after. */
 async function reopenedChat({
   conversation = THREAD,
   bot = { kind: 'bot', botId: 'bot-1' },
@@ -278,24 +279,25 @@ async function reopenedChat({
   >()
   let row: AgentStatusIpcPayload | null = null
   const filled: EndedTurnReplies[] = []
-  const conversations = (seam = new ExternalConversationSeam({
-    store,
-    receipts: new DeliveryReceipts(() => orchestration),
-    onWorkspaceRemoved: () => () => {},
-    readHookRow: () => row,
-    onAgentPaneChange: (listener) => {
-      paneListeners.add(listener)
-      return () => paneListeners.delete(listener)
-    },
-    promptsAudience: () => true,
-    replyFill: () =>
-      outbox
-        ? async (turn) => {
-            filled.push(turn)
-            return { covered: new Set([conversation.externalId]), paused: false }
-          }
-        : null
-  }))
+  const conversations = (seam = new ExternalConversationSeam(
+    quietSeamDeps({
+      store,
+      receipts: new DeliveryReceipts(() => orchestration),
+      readHookRow: () => row,
+      onAgentPaneChange: (listener) => {
+        paneListeners.add(listener)
+        return () => paneListeners.delete(listener)
+      },
+      promptsAudience: () => true,
+      replyFill: () =>
+        outbox
+          ? async (turn) => {
+              filled.push(turn)
+              return { covered: new Set([conversation.externalId]), paused: false }
+            }
+          : null
+    })
+  ))
   const sent: ConversationEvent[] = []
   const releases: (() => void)[] = []
   const connect = (localBridge = false, account?: string) => {
@@ -311,14 +313,14 @@ async function reopenedChat({
         } else if (event.kind === 'prompt') {
           told.push(`prompt ${event.answered ? 'answered' : event.prompt.kind}`)
         } else {
-          told.push('adopted' in event && event.adopted ? `${event.kind} in OrcaVIP` : event.kind)
+          told.push('adopted' in event && event.adopted ? `${event.kind} in Orca` : event.kind)
         }
       }
     )
     releases.push(release)
     return told
   }
-  /** The attention news every prompt-aware reader in OrcaVIP hears: its notifications. */
+  /** The attention news every prompt-aware reader in Orca hears: its notifications. */
   const notified: string[] = []
   delivery.subscribeTurnCompletions({
     id: 'notifications',
@@ -433,7 +435,7 @@ it("sends the answer of a chat's own request to it after a restart, with its wor
   vi.useRealTimers()
   await vi.waitFor(() => expect(told.some((event) => event.startsWith('turn-ended'))).toBe(true))
   expect(chat.filled).toMatchObject([{ stamps: [{ deliveryId: 'delivery-1' }], prose: ANSWER }])
-  expect(told.filter((event) => event.endsWith('in OrcaVIP'))).toEqual([])
+  expect(told.filter((event) => event.endsWith('in Orca'))).toEqual([])
 })
 
 const ENDED = {

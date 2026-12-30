@@ -6,7 +6,9 @@ import { recordNotificationDeliveryOutcome } from './notification-permission-pro
 import { openNotificationSystemSettings } from './notification-system-settings-link'
 
 /** macOS prompts for notification permission only after a delivery attempt. */
-export function triggerStartupNotificationRegistration(store: Store): void {
+export function triggerStartupNotificationRegistration(
+  store: Pick<Store, 'getUI' | 'updateUI'>
+): void {
   if (process.platform !== 'darwin' || !Notification.isSupported()) {
     return
   }
@@ -18,10 +20,10 @@ export function triggerStartupNotificationRegistration(store: Store): void {
   store.updateUI({ notificationPermissionRequested: true })
 
   const notification = new Notification({
-    title: translateMain('notifications.startupRegistration.title', 'OrcaVIP is ready to notify you'),
+    title: translateMain('notifications.startupRegistration.title', 'Orca is ready to notify you'),
     body: translateMain(
       'notifications.startupRegistration.body',
-      'Allow notifications so OrcaVIP can alert you when agents finish or terminals need attention.'
+      'Allow notifications so Orca can alert you when agents finish or terminals need attention.'
     )
   })
 

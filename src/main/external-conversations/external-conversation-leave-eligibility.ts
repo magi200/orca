@@ -1,4 +1,4 @@
-// Who may make a bot leave a thread, as OrcaVIP marks each delivery: a person who can ask the
+// Who may make a bot leave a thread, as Orca marks each delivery: a person who can ask the
 // bot, writing in that very thread.
 import { DISCORD_WORKSPACE } from '../../shared/connector-bot-discord-contract'
 import {
@@ -11,6 +11,11 @@ import {
   parseLarkConversationExternalId,
   parseLarkOwnerOpenIdContainer
 } from '../lark/lark-message-text'
+import {
+  isLocalGroupChatSource,
+  type LocalGroupChatSource
+} from '#shared/connectors/external-conversation-link'
+import { isPluginGroupConversation } from '#shared/connectors/plugin-chat-accounts'
 import type { LarkStateStore } from '../lark/lark-state-store'
 import {
   isPrivateTelegramChatId,
@@ -60,10 +65,20 @@ export function isKnownLarkGroupThread(
 }
 
 /** True for a Telegram group forum topic or reply chain (never a DM or private topic). */
-export function isTelegramGroupThread({ source, externalId }: ThreadKey): boolean {
+function isTelegramGroupThread({ source, externalId }: ThreadKey): boolean {
   const t = source === 'telegram' ? parseTelegramConversationExternalId(externalId) : null
   return Boolean(t && t.kind !== 'dm' && !isPrivateTelegramChatId(t.chatId))
 }
+
+/** Whether a chat app of this computer says a thread is a group's: only that one can be left. */
+const LOCAL_GROUP_THREADS: Record<LocalGroupChatSource, (key: ThreadKey) => boolean> = {
+  lark: isLarkGroupThread,
+  telegram: isTelegramGroupThread,
+  plugin: ({ externalId }) => isPluginGroupConversation(externalId)
+}
+
+export const isLocalGroupThread = (key: ThreadKey): boolean =>
+  isLocalGroupChatSource(key.source) && LOCAL_GROUP_THREADS[key.source](key)
 
 const CHANNEL_KINDS: ReadonlySet<string> = new Set(['channel', 'public_channel', 'private_channel'])
 
@@ -75,7 +90,7 @@ export const isTeamsChannelPlace = (place: { kind: string } | undefined): boolea
 type Asker = Parameters<typeof askedInThread>[0]
 
 /** Whether a person who can ask the bot wrote it, in the thread `conversation` names:
- *  never another app, nor an OrcaVIP bot writing for someone, nor a DM. */
+ *  never another app, nor an Orca bot writing for someone, nor a DM. */
 export function askedInThread(
   asker: {
     role: string
@@ -101,21 +116,17 @@ export function askedInThread(
       (asker.place.id === discord.threadId || asker.place.id === discord.containerId)
     )
   }
-  if (conversation.source === 'lark') {
-    return isLarkGroupThread(conversation) && asker.place?.kind === 'channel'
-  }
   if (conversation.source === 'teams') {
     return isTeamsChannelPlace(asker.place)
   }
   return (
-    conversation.source === 'telegram' &&
-    isTelegramGroupThread(conversation) &&
-    asker.place?.kind === 'group_message'
+    isLocalGroupThread(conversation) &&
+    asker.place?.kind === (conversation.source === 'lark' ? 'channel' : 'group_message')
   )
 }
 
 /** A delivery's mark that its turn may leave the bot's thread: only when a person who can ask
- *  the bot there wrote every message of its batch, as OrcaVIP found when it delivered it. */
+ *  the bot there wrote every message of its batch, as Orca found when it delivered it. */
 export function leaveEligibleBatch(
   link: LeaveThreadConversation & { bot?: unknown },
   head: Asker | undefined,

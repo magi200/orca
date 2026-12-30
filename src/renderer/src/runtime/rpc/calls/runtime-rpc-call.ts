@@ -41,6 +41,8 @@ export type RuntimeRpcCallOptions = {
   timeoutMs?: number
   /** Reply budget once the host is reachable; timeoutMs still bounds compatibility and connect. */
   responseTimeoutMs?: number
+  /** A chat picture: it waits in places of its own, never ahead of a file or a download. */
+  chatImage?: boolean
   suppressFeatureInteraction?: boolean
   reuseRecentCompatibilityFailure?: boolean
   skipCompatibilityCheck?: boolean
@@ -55,7 +57,7 @@ export type RuntimeRpcCallOptions = {
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
   /** A poll or refresh the user didn't ask for: no use of an idle WSL host (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. Defaults to a recent gesture. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. Defaults to a recent gesture. */
   wake?: boolean
   /** Lets it reconnect a host whose server is down. Defaults to an explicit `wake: true`, never to
    *  the gesture; false for a follow-up a timer sends. */
@@ -63,6 +65,8 @@ export type RuntimeRpcCallOptions = {
   /** A paired host keeps this orchestration write's receipt under this key, as local IPC does.
    *  Not with `signal`: an abortable call carries none. */
   orchestrationRequestId?: string
+  /** Told which run of the host sent the successful reply. */
+  answeredBy?: (runtimeId: string) => void
 }
 
 export async function callRuntimeRpc<Method extends TypedReplyMethod>(
@@ -82,7 +86,9 @@ export async function callRuntimeRpc<TResult>(
   params?: unknown,
   options: RuntimeRpcCallOptions = {}
 ): Promise<TResult> {
-  return (await callRuntimeRpcResponse<TResult>(target, method, params, options)).result
+  const response = await callRuntimeRpcResponse<TResult>(target, method, params, options)
+  options.answeredBy?.(response._meta.runtimeId)
+  return response.result
 }
 
 export async function callRuntimeRpcResponse<Method extends TypedReplyMethod>(
@@ -235,6 +241,7 @@ async function callRuntimeRpcResponseOnce<TResult>(
           params: nextParams,
           timeoutMs: options.timeoutMs,
           ...(responseTimeoutMs !== undefined ? { responseTimeoutMs } : {}),
+          ...(options.chatImage ? { chatImage: true } : {}),
           signal: options.signal,
           expectedEnvironmentPairingRevision,
           expectedEnvironmentRuntimeId:

@@ -1,4 +1,5 @@
 import { session, webContents } from 'electron'
+import { browserCallLifetime } from '../../../runtime/rpc/callers/active-call'
 import {
   isBrowserCookieImportPromptDecision,
   type BrowserCookieImportPromptAction
@@ -17,7 +18,7 @@ export * from './browser-cookie-agent-approval-store'
 
 const MAX_PROMPT_LISTED_SITES = 10
 const NEED_PAGE_ERROR =
-  'Open a browser page in OrcaVIP so the person can approve this sign-in request (pass --page <id>).'
+  'Open a browser page in Orca so the person can approve this sign-in request (pass --page <id>).'
 
 function resolvePromptRequester(
   browserPageId: string | undefined,
@@ -62,6 +63,8 @@ export function requestAgentCookieApproval(req: {
   sourceLabel: string
 }): Promise<AgentCookieApprovalResult> {
   const { action, partition, profileId, browserPageId, sites, sourceKey, sourceLabel } = req
+  const lifetime = browserCallLifetime()
+  lifetime?.throwIfAborted()
   const generation = agentCookieApprovalGeneration(partition)
   const resolvedExplicit = browserPageId ? resolvePromptRequester(browserPageId, partition) : null
   if (resolvedExplicit && 'error' in resolvedExplicit) {
@@ -79,6 +82,7 @@ export function requestAgentCookieApproval(req: {
   return new Promise((resolve) => {
     const opening = openBrowserPagePrompt({
       kind: 'cookie-import',
+      signal: lifetime,
       requester: resolved.requester,
       target: browserManager.resolvePagePromptTarget(resolved.requester),
       details: () => ({
@@ -90,7 +94,11 @@ export function requestAgentCookieApproval(req: {
       coalesceKey: `cookie-import:${action}:${partition}:${profileId}:${sourceKey}:${unapproved.join(',')}`,
       parseAnswer: (v) => (isBrowserCookieImportPromptDecision(v) ? v : undefined),
       settle: (decision) => {
-        if (decision === 'allow' && agentCookieApprovalGeneration(partition) === generation) {
+        if (
+          !lifetime?.aborted &&
+          decision === 'allow' &&
+          agentCookieApprovalGeneration(partition) === generation
+        ) {
           approveAgentCookieSites(partition, profileId, sourceKey, unapproved)
           resolve({ approved: true })
         } else {

@@ -228,7 +228,7 @@ export const PLUGIN_METHODS = [
       await service.whenReady()
       const openFrameDevTools = getPluginServiceWritesForRpc()?.openFrameDevTools
       if (!openFrameDevTools) {
-        throw new Error('Plugin frame DevTools are only available in the OrcaVIP desktop app')
+        throw new Error('Plugin frame DevTools are only available in the Orca desktop app')
       }
       return { pluginKey: params.pluginKey, opened: await openFrameDevTools(params.pluginKey) }
     }
@@ -260,8 +260,7 @@ export const PLUGIN_METHODS = [
       if (!plugin.manifest.main) {
         throw new Error(`plugin ${params.pluginKey} has no worker to restart`)
       }
-      // Why stop only: workers start on their next command or event, so that run loads fresh code.
-      await service.deactivatePlugin(params.pluginKey)
+      await service.restartPlugin(params.pluginKey)
       return { pluginKey: params.pluginKey, plugin: await listEntryForRpc(params.pluginKey) }
     }
   }),

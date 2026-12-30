@@ -21,7 +21,6 @@ import {
   larkAppSettingsUrl,
   larkDeveloperConsoleUrl,
   larkManualPermissionsJson,
-  larkRegionSupportsQr,
   type LarkSetupStep
 } from './lark-setup-step'
 
@@ -32,6 +31,7 @@ export function LarkManualStep(
     onPickRegion: (region: LarkRegion) => void
     onConnect: (appId: string, appSecret: string) => void
     onClearError: () => void
+    canScan: boolean
     onUseQr: () => void
   }
 ): React.JSX.Element {
@@ -170,12 +170,12 @@ export function LarkManualStep(
         {isUpdate
           ? t(
               'bots.lark.manual.updateStorageNote',
-              'Stored on {{host}}. Never sent to OrcaVIP Cloud.',
+              'Stored on {{host}}. Never sent to Orca Cloud.',
               { host: p.hostLabel }
             )
           : t(
               'bots.lark.manual.storageNote',
-              'Stored on {{host}}. Never sent to OrcaVIP Cloud. After connecting, OrcaVIP shows the remaining console steps.',
+              'Stored on {{host}}. Never sent to Orca Cloud. After connecting, Orca shows the remaining console steps.',
               { host: p.hostLabel }
             )}
       </p>
@@ -196,7 +196,7 @@ export function LarkManualStep(
             disabled={p.busy}
             onClick={p.onUseQr}
           >
-            {larkRegionSupportsQr(p.step.region)
+            {p.canScan
               ? t('bots.lark.setup.useQrInstead', 'Use QR code instead')
               : t('bots.lark.manual.back', 'Back')}
           </Button>

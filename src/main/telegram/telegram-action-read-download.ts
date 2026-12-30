@@ -8,7 +8,7 @@ import { classifyDownloadedAttachment } from '../external-conversations/connecto
 import { quotedAuthorAccess } from '../local-connectors/sender-role'
 import { abortedLocalAction, type LocalActionContext } from '../local-connectors/chat-actions'
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { parseTelegramRef, type TelegramActionHost } from './telegram-action-refs'
+import { readTelegramRef, type TelegramActionHost } from './telegram-action-refs'
 import { TELEGRAM_MAX_INBOUND_FILE_BYTES } from './telegram-bot-api'
 import { downloadTelegramFile, mapTelegramDownloadError } from './telegram-media'
 
@@ -18,7 +18,7 @@ const refuse = (refusal: string, message: string): ConnectorActionResponse => ({
   message
 })
 const GONE =
-  'That Telegram file is no longer in memory (OrcaVIP restarted or newer messages pushed it out). Ask the sender to send it again.'
+  'That Telegram file is no longer in memory (Orca restarted or newer messages pushed it out). Ask the sender to send it again.'
 const TOO_LARGE = 'That Telegram file is over the 20 MB download limit.'
 
 export async function handleTelegramRead(
@@ -36,7 +36,10 @@ export async function handleTelegramRead(
       'Telegram has no chat history. Pass `--download <file id>` with a message ref from earlier context.'
     )
   }
-  const dest = rawRef ? parseTelegramRef(rawRef) : null
+  const dest = rawRef ? readTelegramRef(host, rawRef) : null
+  if (dest?.kind === 'left') {
+    return refuse('not_found', GONE)
+  }
   if (!dest || dest.kind !== 'message') {
     return refuse('invalid_args', 'Pass a Telegram message ref from earlier context to --download.')
   }
@@ -56,7 +59,7 @@ export async function handleTelegramRead(
     return refuse('not_found', GONE)
   }
   const { noAccess } = quotedAuthorAccess(
-    context.bot,
+    host.stateStore.withGroupsNow(context.bot),
     'telegram',
     botId,
     cred.ownerUserId,
@@ -79,7 +82,7 @@ export async function handleTelegramRead(
   }
   const store = getAgentSessionAttachmentStore()
   if (!store) {
-    return refuse('unavailable', "OrcaVIP's attachment store isn't ready; couldn't save that file.")
+    return refuse('unavailable', "Orca's attachment store isn't ready; couldn't save that file.")
   }
   let bytes: Buffer
   try {

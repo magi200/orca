@@ -15,12 +15,13 @@ import {
   type AutomationTriggeredBy,
   type BotRequestAsker
 } from '../../../shared/bots/access/bot-acts-for'
-import { personSendsOf } from '../turns/bot-typed-in-orca'
+import { isOrcasContinue } from '../turns/bot-orcas-continue'
+import { isOrcasOwnMessage, personSendsOf } from '../turns/bot-typed-in-orca'
 import type { Bot } from '../../../shared/bot-types'
 import { isRootTurnRecord, isRootUserMessage, turnMessages } from '../turns/bot-turn-messages'
-import { readTurnWindow } from '../turns/bot-turn-window'
+import { readTurnWindow, reportIsFor } from '../turns/bot-turn-window'
 
-/** The conversation a request came in, as OrcaVIP Cloud names it. */
+/** The conversation a request came in, as Orca Cloud names it. */
 export type BotRequestConversation = {
   source: ConnectorSource
   externalId: string
@@ -47,9 +48,19 @@ export type BotActingTurn = {
   /** The turn record that was newest when this was read: the turn running a send, never a later one. */
   turnItemId?: string
   askers: BotRequestAsker[]
-  /** Who asked this turn: its stamped people, or the owner for a message typed in OrcaVIP. Labels and
+  /** Who asked this turn: its stamped people, or the owner for a message typed in Orca. Labels and
    *  answer routes read this; every check reads askers. */
   askedBy: BotRequestAsker[]
+  /** Whom the turn is for (`whomTurnIsFor`): the person who opened it, or everyone its opening
+   *  request or message acts for and its chat's people; whoever joins later changes nothing. `notOwner`: one of them is
+   *  not the owner, though Orca can't name them. */
+  isFor?: { people: readonly BotRequestAsker[]; notOwner?: true }
+  /** The turn Orca's continue goes on with after a restart or a usage limit: this one is for the same.
+   *  Its `readBack`: a worker's report woke the chat in between. */
+  goesOn?: BotActingTurn
+  /** Who asked the messages this turn's carried in, beside `askedBy`; for a turn Orca's own continue
+   *  opened, whoever wrote in the one it goes on with too. */
+  carried?: BotRequestAsker[]
   /** The text of the person's message, for the record. */
   request: string | null
   /** A bot request the turn was woken by: a request it sends continues that request's chain. */
@@ -61,9 +72,9 @@ export type BotActingTurn = {
   /** The owner typed every message this turn took at the host's own window: it acts for the owner,
    *  whomever its conversation acts for. */
   typedByOwner?: true
-  /** People typed every message this turn took, in OrcaVIP, as only a person's request needs. */
+  /** People typed every message this turn took, in Orca, as only a person's request needs. */
   typedByPerson?: true
-  /** A paired device OrcaVIP can't place as the owner typed a message this turn took: it never acts
+  /** A paired device Orca can't place as the owner typed a message this turn took: it never acts
    *  for the owner, though its conversation does (Home Chat, a chat the owner started). */
   typedByAnother?: true
   /** One of those devices is no teammate's the agent is shared with either, so its typist is in no list. */
@@ -74,6 +85,9 @@ export type BotActingTurn = {
   automationRun?: true
   /** Its newest turn only a worker's report opened, so this is the earlier turn it read back to. */
   readBack?: true
+  /** Whom the work whose mail opened the newest turn is for, by Orca's record of each: a task handed to
+   *  this chat, or its workers' reports. */
+  reportFor?: BotRequestAsker[]
   /** Who did the event behind the automation prompt that opened the turn, for the record only. */
   triggeredBy?: AutomationTriggeredBy
   /** The event this turn acts on, as the host recorded it: its automation prompt's, or the one the
@@ -85,11 +99,15 @@ export type BotActingTurn = {
 }
 
 export type BotActingTurnLookups = {
-  /** The bot requests a mail stands for, by OrcaVIP's records (`requestIdsOfMail`); none for other mail. */
+  /** The bot requests a mail stands for, by Orca's records (`requestIdsOfMail`); none for other mail. */
   requestIdsOf: (messageId: string) => readonly string[]
-  /** Whom an admitted bot request acts for, from OrcaVIP's record of it; null when unreadable. */
+  /** Whom an admitted bot request acts for, from Orca's record of it; null when unreadable. */
   botRequestActsFor: (messageId: string) => BotRequestActsFor | null
-  /** Whom the conversation acts for, as OrcaVIP recorded it when the conversation started. */
+  /** Whom a Dispatch handed to this chat is for; null when its record can't say. */
+  taskIsFor?: (dispatchId: string) => BotRequestAsker[] | null
+  /** Whom the worker that sent a mail was started for; null for anyone else's mail. */
+  workerMailIsFor?: (messageId: string) => BotRequestAsker[] | null
+  /** Whom the conversation acts for, as Orca recorded it when the conversation started. */
   conversationActsFor: readonly BotRequestAsker[]
   /** The thread, issue or pull request an automation run's event happened on: the run the prompt
    *  records, when it records one. */
@@ -100,13 +118,17 @@ export type BotActingTurnLookups = {
   personName?: (accountId: string) => string | null
   /** The shared agent whose chat this is, for who typed a message (`botMessageTypist`). */
   bot?: Pick<Bot, 'shares'> | null
+  /** The agent has a team, so a turn Orca continued reads whom it goes on for. */
+  onTeam?: boolean
 }
 
-/** The people OrcaVIP recorded on a bot request: whom the chain acts for, who asked at its start, and
+/** The people Orca recorded on a bot request: whom the chain acts for, who asked at its start, and
  *  the event that started the chain when one did. */
 export type BotRequestActsFor = {
   askers: BotRequestAsker[]
   askedBy?: BotRequestAsker[]
+  /** Whom the sending turn is for (`peopleTurnIsFor`); absent on requests from before it. */
+  isFor?: BotRequestAsker[]
   origin?: AutomationTriggeredBy
   /** A handoff's place only. */
   originPlace?: BotWakingPlace
@@ -162,18 +184,57 @@ export function readBotActingTurnWithin(
   // One index of the read's sends, built only when a message needs it.
   const sends = personSendsOf(submissions)
   // A turn only worker mail woke reads an older turn's askers, never its place: its work is no thread's.
+  let newest: BotActingTurn | undefined
+  let continues = true
+  let reported = false
+  let reportFor: Pick<BotActingTurn, 'reportFor'> | undefined
   for (const [index, window] of turnWindows(items, submissions, newestTurns).entries()) {
     const turn = readTurnWindow(window, index, lookups, sends)
-    if (turn) {
-      return turn
+    if (!turn) {
+      reported ||= !newest || window.length > 0
+      if (window.length > 0) {
+        reportFor ??= reportIsFor(window, lookups)
+      }
+      continue
+    }
+    const { readBack: _older, ...before } = turn
+    newest = newest
+      ? {
+          ...newest,
+          ...(continues
+            ? {
+                goesOn: {
+                  ...before,
+                  ...(reported ? { readBack: true as const } : {}),
+                  ...reportFor
+                }
+              }
+            : {}),
+          ...(lookups.onTeam
+            ? { carried: [...(newest.carried ?? []), ...turn.askedBy, ...(turn.carried ?? [])] }
+            : {}),
+          ...(lookups.onTeam && turn.typedByUnnamed ? { typedByUnnamed: true as const } : {})
+        }
+      : { ...turn, ...reportFor }
+    const [opening] = window
+    continues &&= opening !== undefined && isOrcasContinue(opening, sends)
+    if (!continues && !(lookups.onTeam && opening && isOrcasOwnMessage(opening.body))) {
+      return newest
     }
   }
   if (newestTurns !== null) {
     return null
   }
+  if (newest) {
+    // Only Orca's own continues followed the mail, as after /clear.
+    return continues && reportFor?.reportFor
+      ? { ...newest, goesOn: undefined, ...reportFor }
+      : newest
+  }
   // No message has opened a turn: the turn acts for the conversation.
   return {
     rootItemId: null,
+    ...reportFor,
     askers: distinctAskers(lookups.conversationActsFor),
     askedBy: distinctAskers(lookups.conversationActsFor),
     request: null,
@@ -184,10 +245,18 @@ export function readBotActingTurnWithin(
 }
 
 /** Whether the turn acts for the owner: the owner typed it at the host's window, or everyone it acts
- *  for is the owner and no paired device OrcaVIP can't place as the owner typed in it. Every Slack
+ *  for is the owner and no paired device Orca can't place as the owner typed in it. Every Slack
  *  action's turnFor and the "asked by" line on owner writes read this. */
 export function turnActsForOwner(
-  turn: Pick<BotActingTurn, 'askers' | 'typedByOwner' | 'typedByAnother'>
+  turn: Pick<BotActingTurn, 'askers' | 'typedByOwner' | 'typedByAnother' | 'goesOn' | 'reportFor'>
 ): boolean {
-  return turn.typedByAnother !== true && (turn.typedByOwner === true || actsForOwner(turn.askers))
+  const { reportFor } = turn.goesOn ?? turn
+  if (reportFor) {
+    return actsForOwner(reportFor)
+  }
+  return (
+    turn.typedByAnother !== true &&
+    (turn.typedByOwner === true || actsForOwner(turn.askers)) &&
+    (!turn.goesOn || turnActsForOwner(turn.goesOn))
+  )
 }

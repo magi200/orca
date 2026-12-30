@@ -120,7 +120,7 @@ export function seedProvider(provider: 'claude' | 'codex') {
                 '\\\\wsl$\\Ubuntu\\home\\u\\.local\\share\\orca\\claude-profiles\\wsl-1\\home',
               managedAuthRuntime: 'wsl',
               wslDistro: 'Ubuntu',
-              wslLinuxAuthPath: '/home/u/.local/share/orcavip/claude-profiles/wsl-1/home'
+              wslLinuxAuthPath: '/home/u/.local/share/orca/claude-profiles/wsl-1/home'
             })
           ]
         }

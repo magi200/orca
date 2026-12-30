@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { AiVaultChatForkSourceSchema } from '../../../../../../shared/ai-vault/contracts/ai-vault-chat-fork-contract'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 
@@ -56,7 +57,7 @@ export async function prepareAiVaultSessionForCopy(
   const result = await withTimeout(
     window.api.aiVault
       .prepareSessionResume({
-        agent: session.agent,
+        agent: 'opencode2',
         filePath: session.filePath,
         executionHostId: session.executionHostId,
         hostPairingRevision: session.hostPairingRevision,
@@ -112,8 +113,7 @@ function isMissingPairedResumePreparation(error: unknown): boolean {
   return (
     (desktopPrepareError &&
       readIpcErrorMessage(error) === 'aiVault.prepareSessionResume: method_not_found') ||
-    ('code' in error &&
-      error.code === 'method_not_found' &&
+    (isMethodMissing(error, HOSTS_BEFORE.v1_4_149) &&
       error.message === 'Unknown method: aiVault.prepareSessionResume')
   )
 }
@@ -177,7 +177,7 @@ export async function prepareAiVaultSessionForFork(
 export function aiVaultCliForkHostTooOldMessage(): string {
   return translate(
     'auto.components.right.sidebar.AiVaultPanel.resumeInNewCliHostTooOld',
-    'Update OrcaVIP on the host that runs this chat to resume it in a new CLI.'
+    'Update Orca on the host that runs this chat to resume it in a new CLI.'
   )
 }
 

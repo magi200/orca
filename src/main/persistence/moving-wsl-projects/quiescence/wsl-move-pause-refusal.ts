@@ -7,7 +7,7 @@ import type { WslMoveQuiesceResult } from './wsl-move-quiesce'
 export function wslMovePauseFailedReasons(failedWorktreeIds: readonly string[]): string[] {
   return failedWorktreeIds.map(
     (worktreeId) =>
-      `OrcaVIP could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
+      `Orca could not pause ${splitWorktreeId(worktreeId)?.worktreePath ?? worktreeId}.`
   )
 }
 
@@ -29,6 +29,8 @@ function quiescePauseReason(
   quiesced: Extract<WslMoveQuiesceResult, { outcome: 'refused' }>
 ): WslMovePauseReason {
   switch (quiesced.reason) {
+    case 'terminals-changed':
+      return 'terminals_changed'
     case 'terminals-live':
       return 'terminals_live'
     case 'exit-unverifiable':

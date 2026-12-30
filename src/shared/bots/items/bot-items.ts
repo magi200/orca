@@ -1,6 +1,5 @@
 // Bot items: what a bot is doing for its owner and what it needs from them. One list per host; each
 // item belongs to one bot and one of its chats. The host's store is the truth; this is the wire shape.
-import type { BotItemCommentMail } from './bot-item-comment-wait'
 import type { AutomationLabelTrigger } from '../../automations/automation-wait-label'
 import type { BotItemDescriptionFields } from './bot-item-description-snippet'
 import type { BotItemQuestion } from './bot-item-question-view'
@@ -33,7 +32,7 @@ export const isOpenBotItemStatus = (status: BotItemStatus): boolean =>
   BOT_ITEM_OPEN_STATUSES.includes(status)
 
 /** Refused writes, by code: an item that isn't there, a closed item's fields, a field write from a bot
- *  that doesn't own it, a file a newer OrcaVIP changed, and a snooze from a view the bot has since changed. */
+ *  that doesn't own it, a file a newer Orca changed, and a snooze from a view the bot has since changed. */
 export const BOT_ITEM_ERROR_CODES = [
   'not_found',
   'item_closed',
@@ -71,6 +70,8 @@ export const BOT_ITEM_LIMITS = {
   wait: 200,
   /** A sanity bound, not a budget: a busy item gathers hundreds of workers. */
   links: 1_000,
+  /** A group's rooms and threads hold one session per member, and keep each one a member left. */
+  listChatsMax: 5_000,
   listPage: 50,
   /** Also the most items one list read names by uid. */
   listPageMax: 100,
@@ -281,6 +282,14 @@ export type BotItemEvent = {
   actor: BotItemActor
   data: Record<string, unknown>
   at: number
+}
+
+/** The owner's newest comment as its chat has it: `sessionId`, the chat it was mailed to; `read` once the
+ *  agent took it in. Which reply has it, the chat's status says. */
+export type BotItemCommentMail = {
+  eventId: string
+  sessionId: string
+  read?: true
 }
 
 export type BotItem = BotItemDescriptionFields & {

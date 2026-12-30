@@ -153,7 +153,7 @@ async function publishTerminalPlugins(
   }
   hooks.waitingPlugins.set(id, files)
   if (files.probing) {
-    // OMP already has an OrcaVIP-owned fallback independent of PATH.
+    // OMP already has an Orca-owned fallback independent of PATH.
     void catchUpPlugins({ omp: files.omp }, getSettings).catch(() => {})
     const found = await files.probing
     if (hooks.waitingPlugins.get(id) !== files) {
@@ -282,21 +282,33 @@ export async function afterAgentHookDecision(
   }
 }
 
+export function syncHookServerSettingsOnChange(
+  server: AgentHookServer,
+  updates: Partial<GlobalSettings>,
+  settings: GlobalSettings
+): void {
+  if (
+    'agentHookAdmission' in updates ||
+    'agentStatusHooksEnabled' in updates ||
+    ('disabledTuiAgents' in updates && localHookAdmission(settings))
+  ) {
+    applyHookSettings(server, settings)
+  }
+}
+
 export function updateHookTransport(
   server: AgentHookServer,
   relay: Pick<typeof LazyWslHookRelay, 'resumeLoadedWslHookRelays' | 'disposeLoadedWslHookRelays'>,
   updates: Partial<GlobalSettings>,
   settings: GlobalSettings
 ): void {
+  syncHookServerSettingsOnChange(server, updates, settings)
   if ('agentHookAdmission' in updates || 'agentStatusHooksEnabled' in updates) {
-    applyHookSettings(server, settings)
     if (isAgentStatusHooksEnabled(agentHookHostSettings(settings, true))) {
       relay.resumeLoadedWslHookRelays()
     } else {
       relay.disposeLoadedWslHookRelays({ permanent: false })
     }
-  } else if ('disabledTuiAgents' in updates && localHookAdmission(settings)) {
-    applyHookSettings(server, settings)
   }
 }
 

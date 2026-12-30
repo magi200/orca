@@ -1,4 +1,5 @@
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
+import { MEMBER_OWN } from '../../../callers/rpc-method-callers'
 import {
   PeerMailRelayPayload,
   PeerMailReturnParams
@@ -11,14 +12,14 @@ import { storePeerReply } from '../../../../orchestration/federation/peer-mail/p
 import { workspaceTeammateOf } from '../../../../../bots/team-share/agent-workspace-tracker'
 import { requireRuntimePairing } from './peer-mail-methods'
 
-/** A paired computer hands back the replies and notices its agents owe asks from this OrcaVIP's agents,
+/** A paired computer hands back the replies and notices its agents owe asks from this Orca's agents,
  *  in the pull's item shape; it acknowledges on its side exactly what this answers as taken. */
 export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
   name: 'orchestration.peerMailReturn',
   access: { kind: 'localOnly', targets: {} },
   permission: 'workspace',
   share: 'not-shared',
-  callers: { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
+  callers: { phone: 'refused', teammate: MEMBER_OWN },
   params: PeerMailReturnParams,
   handler: (params, ctx) => {
     const peerFingerprint = requireRuntimePairing(ctx)
@@ -29,7 +30,7 @@ export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
     let returned = false
     for (const item of params.items) {
       const conversation = db.peerMail.getPeerMailConversation(item.conversationId)
-      // Only this OrcaVIP's conversation with that computer, under the pairing it calls with now.
+      // Only this Orca's conversation with that computer, under the pairing it calls with now.
       if (
         conversation?.role !== 'home' ||
         !isClientEnvironment(conversation.environment_id) ||

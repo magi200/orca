@@ -1,4 +1,4 @@
-/** Where a WSL connect differs once its distro may run OrcaVIP's server on Bun; the choice itself is SSH's. */
+/** Where a WSL connect differs once its distro may run Orca's server on Bun; the choice itself is SSH's. */
 import type { OrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record'
 import { readOrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record-store'
 import type { OrcadSlotOptions } from '../../managed-server/activation/orcad-recovery-slot'
@@ -13,7 +13,7 @@ import {
   installedFormOfOrcad
 } from '../../managed-server/lifecycle/orcad-bun-deploy'
 import { orcadForConnect } from '../../managed-server/lifecycle/orcad-bun-offer'
-import { noteLeavesBun } from '../../managed-server/lifecycle/orcad-managed-auto-update'
+import { noteLeavesBun } from '../../managed-server/lifecycle/updates/orcad-managed-auto-update'
 import { getManagedOrcadCrashLoopBrake } from '../../managed-server/lifecycle/orcad-managed-crash-loop'
 import { leaveSilentBunServer } from '../../managed-server/lifecycle/orcad-managed-serving'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
@@ -24,7 +24,7 @@ export type WslOrcadRuntimeChoice = {
   bundled: string
   /** What this connect should leave running. */
   version: string
-  /** Same OrcaVIP version on the other runtime: its terminals carry over, so they are no reason to wait. */
+  /** Same Orca version on the other runtime: its terminals carry over, so they are no reason to wait. */
   switchesRuntime: boolean
   leavesBun?: string
 }
@@ -80,7 +80,7 @@ export async function deployWslOrcadRuntime(
     admitRecord: (record: OrcadActivationRecord, candidate: string): string | null =>
       record.active === bundled
         ? (input.admitRecord?.(record, candidate) ?? null)
-        : 'This host’s server changed while OrcaVIP was connecting.'
+        : 'This host’s server changed while Orca was connecting.'
   }
   try {
     const { result } = await deployOrcadForHost({

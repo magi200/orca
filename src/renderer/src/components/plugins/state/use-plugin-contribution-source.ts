@@ -19,7 +19,7 @@ import {
 } from '../presentation/plugin-contributions'
 import { statusBarItemTitles } from '../presentation/plugin-contribution-row-labels'
 
-/** What an installed plugin adds right now, from OrcaVIP's live registrations; empty for others. */
+/** What an installed plugin adds right now, from Orca's live registrations; empty for others. */
 function useInstalledPluginContributionSource(
   plugin: PluginHostListEntry | null
 ): PluginContributionSource {
@@ -53,7 +53,8 @@ function useInstalledPluginContributionSource(
       vmRecipes: plugin.vmRecipes?.map((recipe) => recipe.name) ?? [],
       newFiles: plugin.newFiles ?? [],
       statusBarItems: statusBarItemTitles(plugin.statusBarItems),
-      mcpServers: plugin.mcpServers ?? []
+      mcpServers: plugin.mcpServers ?? [],
+      chatApps: plugin.chatApps?.map((chatApp) => chatApp.name) ?? []
     }
   }, [plugin, appThemes, terminalThemes, iconThemes, syntaxes, languagePacks, failures])
 }

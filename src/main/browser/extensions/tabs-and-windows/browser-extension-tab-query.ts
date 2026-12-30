@@ -1,7 +1,7 @@
 /// <reference types="chrome" />
 import { matchesChromiumPattern } from '../chromium-match-pattern'
 
-/** Query keys OrcaVIP answers; the preload strips them before Electron's native query runs. */
+/** Query keys Orca answers; the preload strips them before Electron's native query runs. */
 export type OrcaTabQuery = {
   url?: string | string[]
   title?: string
@@ -188,7 +188,7 @@ function compileTabQueryUrlPattern(pattern: string): TabUrlMatcher | null {
   if (rest === '' || isStandard !== (separator === '://')) {
     return null
   }
-  // OrcaVIP loads all extensions with allowFileAccess: false, so file:// URLs never match.
+  // Orca loads all extensions with allowFileAccess: false, so file:// URLs never match.
   if (scheme === 'file') {
     return () => false
   }
@@ -256,7 +256,7 @@ function windowMatches(
   return flag === undefined || (wanted !== null && windowId === wanted) === flag
 }
 
-/** chrome.tabs.query semantics for the fields OrcaVIP owns (url/title, window, activation, status). */
+/** chrome.tabs.query semantics for the fields Orca owns (url/title, window, activation, status). */
 export function matchesOrcaTabQuery(
   tab: chrome.tabs.Tab,
   query: OrcaTabQuery,
@@ -295,7 +295,7 @@ export function matchesOrcaTabQuery(
   if (query.discarded !== undefined && tab.discarded !== query.discarded) {
     return false
   }
-  // OrcaVIP has no pinned, frozen or grouped tabs.
+  // Orca has no pinned, frozen or grouped tabs.
   if (query.pinned === true || query.frozen === true) {
     return false
   }

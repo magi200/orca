@@ -1,8 +1,9 @@
 import type { CliInstallStatus } from '#shared/cli/cli-install-types'
 import { getBridgePathFromCommandPath, getPosixDirname } from './wsl-cli-scripts'
 import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
+import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
 
-const WSL_COMMAND_NAME = 'orcavip'
+const WSL_COMMAND_NAME = 'orca-ide'
 
 export type WslCliRunOptions = {
   /** Only the `$PATH` check needs it; everything else reads $HOME or absolute paths. */
@@ -120,7 +121,7 @@ export function unsupportedWslCliStatus(
   }
 }
 
-/** The distro was deleted (`wsl --unregister`), so nothing of OrcaVIP's is left in it. */
+/** The distro was deleted (`wsl --unregister`), so nothing of Orca's is left in it. */
 export function deletedDistroWslCliStatus(distro: string): CliInstallStatus {
   return {
     platform: 'linux',
@@ -159,11 +160,18 @@ export function notRunningWslCliStatus(
   )
 }
 
+function buildWslInteropCheckCommand(powerShellPath: string): string {
+  const quotedPowerShellPath = quotePosixShellDoubleQuotedApostrophe(powerShellPath)
+  // Resolve via wslpath so custom [automount] roots and non-C: Windows installs work without appendWindowsPath.
+  return `command -v wslpath >/dev/null 2>&1 && { command -v powershell.exe >/dev/null 2>&1 || { orca_ps=$(wslpath -u ${quotedPowerShellPath} 2>/dev/null) && [ -n "$orca_ps" ] && [ -f "$orca_ps" ] && [ -x "$orca_ps" ]; }; } && printf yes || printf no`
+}
+
 export async function resolveReadyWslCliState(args: {
   platform: NodeJS.Platform
   distro: string | null
   getHostStatus: () => Promise<CliInstallStatus>
   run: WslCliRun
+  powerShellPath?: string
 }): Promise<{ status: CliInstallStatus } | ReadyWslCliState> {
   if (args.platform !== 'win32') {
     return {
@@ -184,7 +192,7 @@ export async function resolveReadyWslCliState(args: {
     return {
       status: unsupportedWslCliStatus(
         hostStatus.unsupportedReason ?? 'launcher_missing',
-        hostStatus.detail ?? 'The Windows OrcaVIP CLI launcher is missing.'
+        hostStatus.detail ?? 'The Windows Orca CLI launcher is missing.'
       )
     }
   }
@@ -204,8 +212,8 @@ export async function resolveReadyWslCliState(args: {
     (
       await args.run(
         args.distro,
-        '{ command -v powershell.exe >/dev/null 2>&1 || [ -x /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe ]; } && command -v wslpath >/dev/null 2>&1 && printf yes || printf no',
-        // WSL's default PATH and absolute PowerShell fallback suffice for interop detection.
+        buildWslInteropCheckCommand(args.powerShellPath ?? windowsPowerShellPath()),
+        // WSL's default PATH and wslpath-resolved Windows PowerShell suffice for interop detection.
         { loginPath: 'none' }
       )
     ).trim() === 'yes'
@@ -213,7 +221,7 @@ export async function resolveReadyWslCliState(args: {
     return {
       status: unsupportedWslCliStatus(
         'launcher_missing',
-        'WSL Windows interop is unavailable; OrcaVIP cannot launch the Windows CLI from WSL.'
+        'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.'
       )
     }
   }

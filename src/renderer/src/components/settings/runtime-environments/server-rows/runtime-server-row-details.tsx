@@ -54,10 +54,11 @@ export function RuntimeServerRowDetails({
   const runtimeStatus = details?.runtimeStatus ?? null
   const hostModelSummary = getHostModelCapabilitySummary(runtimeStatus, t)
   const updateError = remoteUpdate?.phase === 'failed' ? remoteUpdate.error : null
-  const rawError = [problem, updateError].filter(Boolean).join('\n')
+  const blocked = details?.compatibility?.kind === 'blocked'
+  const rawError = [blocked ? null : problem, updateError].filter(Boolean).join('\n')
   const kind = unreachable ? endpointKind(endpoint) : null
   const lead = unreachable
-    ? t('auto.components.settings.serverList.unreachableLead', 'OrcaVIP couldn’t reach this server.')
+    ? t('auto.components.settings.serverList.unreachableLead', 'Orca couldn’t reach this server.')
     : updateError
       ? t('auto.components.settings.serverList.updateFailedLead', 'The last update didn’t finish.')
       : null
@@ -69,7 +70,7 @@ export function RuntimeServerRowDetails({
           {joinSentences([
             t(
               'auto.components.settings.serverList.unreachableHint',
-              'Check that OrcaVIP is running on the server and that this computer can reach its address.'
+              'Check that Orca is running on the server and that this computer can reach its address.'
             ),
             kind === 'tailscale'
               ? t(
@@ -90,8 +91,8 @@ export function RuntimeServerRowDetails({
           ])}
         </p>
       ) : null}
-      {help ? <p className="text-muted-foreground">{help}</p> : null}
-      {remoteUpdate?.phase === 'manual' ? (
+      {blocked || help ? <p className="text-muted-foreground">{blocked ? problem : help}</p> : null}
+      {remoteUpdate?.phase === 'manual' && !blocked ? (
         <p className="text-muted-foreground">{getRemoteServerManualUpdateHelp(remoteUpdate, t)}</p>
       ) : null}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-muted-foreground">

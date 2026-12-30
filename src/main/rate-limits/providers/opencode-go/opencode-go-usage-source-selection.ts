@@ -16,7 +16,7 @@ import {
 import { fetchOpenCodeGoRateLimits, normalizeCookieInput } from './opencode-go-usage-fetcher'
 
 export type OpenCodeGoUsageSourceInput = {
-  /** Explicit OrcaVIP override; the highest-precedence key tier. */
+  /** Explicit Orca override; the highest-precedence key tier. */
   settingsApiKey?: string
   environment?: NodeJS.ProcessEnv
   backend?: OpenCodeCredentialBackend

@@ -63,7 +63,7 @@ type NewBotSheetProps = {
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose OrcaVIP account a server's is compared with. */
+  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
   pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
@@ -103,7 +103,7 @@ function NewBotForm(props: NewBotSheetProps) {
   )
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The computer refused a longer purpose because its OrcaVIP is older: the update notice, not an error.
+  // The computer refused a longer purpose because its Orca is older: the update notice, not an error.
   const [purposeRefusedBy, setPurposeRefusedBy] = useState<string | null>(null)
   // Keep the draft intact while trying a template. An offer or handover stays pinned.
   const [choice, setChoice] = useState<{ proposal: BotProposal; avatar: string } | null>(null)
@@ -142,7 +142,7 @@ function NewBotForm(props: NewBotSheetProps) {
   )
   // Runs on shows when there is another computer to pick, and, locked, for a seed's pinned one.
   const choosesComputer = props.computers.length > 1 || seed !== undefined || !listed
-  const locked = seed !== undefined || Boolean(proposal?.worktrees?.length)
+  const locked = seed !== undefined
   const canSwitch =
     !locked &&
     props.computers.some((entry) => entry.id !== computerId && entry.refusal === undefined)
@@ -349,7 +349,7 @@ function NewBotForm(props: NewBotSheetProps) {
       ) : null}
       <BottomDrawer
         visible={props.visible && !importing && !receiving && picking === null}
-        dismissible={!creating}
+        dismissible={!creating && !typedName?.trim() && !purpose.trim()}
         onClose={props.onClose}
         onAfterClose={props.onAfterClose}
       >

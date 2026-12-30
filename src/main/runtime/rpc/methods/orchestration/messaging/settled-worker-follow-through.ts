@@ -95,12 +95,12 @@ async function continueUnreadMail(
         runtime,
         db,
         dispatchId,
-        'OrcaVIP restarted while its follow-up was starting'
+        'Orca restarted while its follow-up was starting'
       )
       return
     }
     // Interrupted before it placed an agent, so nothing runs and the start can be retried.
-    const reason = 'OrcaVIP restarted before this follow-up started.'
+    const reason = 'Orca restarted before this follow-up started.'
     db.workerDispatches.failWorkerStart(dispatchId, worker.stage, reason)
   }
   if (custodyOf(db, dispatchId) === 'reported' && !hasNewUnreadFollowUpMail(db, dispatchId)) {
@@ -142,10 +142,19 @@ async function continueUnreadMail(
     } else {
       outcome = plan
     }
+    if (outcome?.kind === 'steer') {
+      // As one started for this mail would, the one that takes it goes on for whom its worker worked.
+      const people = db.dispatchBriefs.workersActedFor(dispatchId)
+      db.dispatchBriefs.joinDispatchActsFor(outcome.dispatchId, people, true)
+    }
   } catch (error) {
+    const claimed = plan?.kind === 'start' ? getFollowUpDispatch(db, plan.latest.id) : undefined
+    if (!claimed && unreadFollowUpMail(db, dispatchId).length === 0) {
+      // The worker read it meanwhile, as with `ask --resume`; the next pass clears the mark.
+      return
+    }
     // The mail stays unread and marked, so the next start, report replay or send retries it.
     noticeUnreadMailNotContinued(runtime, db, dispatchId, errorMessage(error))
-    const claimed = plan?.kind === 'start' ? getFollowUpDispatch(db, plan.latest.id) : undefined
     if (claimed) {
       markUnreadFollowUpMail(db, claimed.id)
     }
@@ -154,6 +163,11 @@ async function continueUnreadMail(
   const startedId = outcome?.kind === 'started' ? outcome.receipt.dispatchId : undefined
   const followUpId = outcome?.kind === 'steer' ? outcome.dispatchId : startedId
   if (typeof followUpId !== 'string') {
+    const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+    if (dispatch && !plan && !['pending', 'dispatched'].includes(dispatch.status)) {
+      const reason = 'Orca did not start it, so message its chat or terminal directly'
+      noticeUnreadMailNotContinued(runtime, db, dispatchId, reason)
+    }
     return
   }
   if (outcome?.kind === 'started' && custodyOf(db, followUpId) === 'failed') {
@@ -272,7 +286,7 @@ function noticeUnreadMailNotContinued(
       mailbox: () => dispatchReportMailbox(db, dispatch),
       describe: (task) => ({
         subject: 'Mail did not reach the finished worker',
-        body: `OrcaVIP could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
+        body: `Orca could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
       }),
       payload: { dispatchId, reason }
     },

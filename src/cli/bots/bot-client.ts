@@ -27,7 +27,7 @@ export function callBots<Method extends BotMethod>(
     : client.call<RpcResultByMethod[Method]>(method, params)
 }
 
-/** The bot, with what its host's OrcaVIP Cloud takes. */
+/** The bot, with what its host's Orca Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -37,11 +37,12 @@ export type HostBot = Bot &
     | 'githubEvents2'
     | 'githubWorkflows'
     | 'githubCiFinished'
+    | 'teamsEvents'
   > & {
     threadReplies: boolean | undefined
   }
 
-/** The bot named by id or name (any case), with what its host's OrcaVIP Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
@@ -61,6 +62,7 @@ export async function findBot(
     githubEvents2: result.githubEvents2 === true,
     githubWorkflows: result.githubWorkflows === true,
     githubCiFinished: result.githubCiFinished === true,
+    teamsEvents: result.teamsEvents === true,
     cloudSignedOut: orcaCloudNeedsSignIn(result.connectorStatus),
     ...(result.signInServer !== undefined ? { signInServer: result.signInServer } : {})
   }

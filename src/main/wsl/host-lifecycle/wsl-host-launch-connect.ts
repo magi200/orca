@@ -10,21 +10,24 @@ import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/
 import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnectionStatus } from '../orcad/connection/wsl-orcad-connection-status'
 import { readConfirmedRunningWslDistros } from '../discovery/wsl-background-distro-gate'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { launchDeferrals, type LaunchDeferral } from './wsl-host-launch-retry'
 import { sameWslDistro } from './wsl-host-add-admission'
 import { isWslHostIdleStopped } from './wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../orcad/connection/wsl-orcad-connection-types'
 import {
   orcadLaunchBlockClearsItself,
   orcadLaunchBlockedCause
 } from '../../managed-server/activation/orcad-launch-blocked'
-import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/orcad-managed-auto-update'
-import { isNoBootRefusal, WslOrcadNotInstalledError } from '../orcad/wsl-orcad-connection-errors'
-import { isFinalWslOrcadFailure } from '../orcad/wsl-orcad-liveness-recovery'
+import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/updates/orcad-managed-auto-update'
+import {
+  isNoBootRefusal,
+  WslOrcadNotInstalledError
+} from '../orcad/connection/wsl-orcad-connection-errors'
+import { isFinalWslOrcadFailure } from '../orcad/liveness/wsl-orcad-liveness-recovery'
 
 export type WslHostLaunchPort = {
   deps: WslHostServiceDependencies
@@ -63,7 +66,7 @@ const RESTING_STATES = new Set<WslHostStatus['state']>(['distro-stopped', 'idle'
 // One launch per service: a second call (a re-registered window) attempts nothing.
 const launched = new WeakSet<WslHostConnector>()
 
-/** The user, or OrcaVIP until the user acts, left this host off: no connect nobody asked for. */
+/** The user, or Orca until the user acts, left this host off: no connect nobody asked for. */
 export function wslHostLeftOff(
   record: WslHostDeploymentRecord,
   status: WslHostStatus | undefined,
@@ -73,7 +76,7 @@ export function wslHostLeftOff(
   if (record.connectOnLaunch === false) {
     return 'opted-out'
   }
-  // OrcaVIP stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
+  // Orca stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
   // a host held after one is never re-dialed from here.
   if (isWslHostIdleStopped(record.environmentId)) {
     return 'idle-stopped'
@@ -95,7 +98,7 @@ export function wslHostLaunchSkip(
   /** The launch's own connect failed, so a Failed status is its own. */
   retry = false
 ): WslHostLaunchSkip | null {
-  // Turned off in Settings → Remote OrcaVIP servers: the row disables Connect, so launch connects nothing.
+  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }

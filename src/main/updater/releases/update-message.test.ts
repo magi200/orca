@@ -90,7 +90,7 @@ it('keeps incomplete releases retryable without hiding a usable intermediate upd
   const next = 'v1.4.326+vip.2'
   const normal = 'v1.4.327'
   const previous = Date.now() - 5000
-  let saved = previous
+  let saved: number | null = previous
   const updater = new UpdaterSetup()
   const check = async (tags: string[], missing = '') => {
     feed.tags = tags

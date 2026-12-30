@@ -34,6 +34,7 @@ import {
 import { callRuntimeRpc, callRuntimeRpcResponse } from '../../rpc/calls/runtime-rpc-call'
 import { renameUnsupportedOnOldHost } from '../observations/runtime-provider-accounts-client'
 import {
+  dropUnattributedWslUsage,
   invalidateWslAntigravityOwnerUsage,
   updateWslAntigravityAccountDisplayName
 } from '../observations/wsl-antigravity-owner-usage-store'
@@ -61,7 +62,7 @@ export async function callAntigravityAccounts(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
     )
   }
   const sendUsageMenu =
@@ -85,12 +86,13 @@ export async function callAntigravityAccounts(
     // Every action but List may wait on the keychain dialog that reading agy's login can raise.
     { timeoutMs: action === 'List' ? listTimeoutMs : ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS }
   )
-  if (
-    owner.kind === 'local' &&
-    target.runtime === 'wsl' &&
-    (action === 'Select' || action === 'AddCurrent' || action === 'Remove')
-  ) {
-    invalidateWslAntigravityOwnerUsage(target.wslDistro ?? result.resolvedWslDistro ?? null)
+  if (owner.kind === 'local' && target.runtime === 'wsl') {
+    const distro = target.wslDistro ?? result.resolvedWslDistro ?? null
+    if (action === 'List' && result.accounts.length && distro) {
+      dropUnattributedWslUsage(distro)
+    } else if (action === 'Select' || action === 'AddCurrent' || action === 'Remove') {
+      invalidateWslAntigravityOwnerUsage(distro)
+    }
   }
   return result
 }
@@ -138,7 +140,7 @@ export function reorderAntigravityAccounts(
           owner.kind === 'environment' &&
           !status?.capabilities?.includes(ANTIGRAVITY_ACCOUNT_ORDER_RUNTIME_CAPABILITY)
         ) {
-          throw new Error('Update OrcaVIP on this host to reorder its saved Antigravity accounts.')
+          throw new Error('Update Orca on this host to reorder its saved Antigravity accounts.')
         }
         return { target, accountIds }
       }
@@ -158,7 +160,7 @@ export async function selectAntigravityAccount(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
     )
   }
   const terminals =
@@ -196,7 +198,7 @@ async function assertChatSignInHost(owner: RuntimeClientTarget): Promise<void> {
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_SIGN_IN_RUNTIME_CAPABILITY,
-      'This execution host does not support Antigravity chat sign-in yet. Update OrcaVIP on that host.'
+      'This execution host does not support Antigravity chat sign-in yet. Update Orca on that host.'
     )
   }
 }
@@ -266,7 +268,7 @@ export async function callAntigravityChatAuthConfig(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_AUTH_CONFIG_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to configure Gemini Enterprise for Antigravity chats.'
+      'Update Orca on this host to configure Gemini Enterprise for Antigravity chats.'
     )
   }
   return callRuntimeRpc<
@@ -288,7 +290,7 @@ export async function callAntigravityChatApiKey(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to sign Antigravity chats in with a Gemini API key.'
+      'Update Orca on this host to sign Antigravity chats in with a Gemini API key.'
     )
   }
   return action.kind === 'save'

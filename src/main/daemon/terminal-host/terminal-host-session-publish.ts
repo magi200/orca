@@ -1,3 +1,4 @@
+import { recordOpenCodeTerminalProfile } from '../../pty/opencode-terminal-profile'
 import { terminalStartError } from '../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { SubprocessHandle } from '../sessions/session-subprocess-handle'
@@ -164,7 +165,8 @@ export async function spawnAndPublishSession(
     session.dispose()
     throw error
   }
-  recordSessionSpawnPaneKey(session, opts.env?.ORCAVIP_PANE_KEY)
+  recordOpenCodeTerminalProfile(session, opts.env)
+  recordSessionSpawnPaneKey(session, opts.env?.ORCA_PANE_KEY)
 
   try {
     trackSessionInput(session, subprocess, deps.reportReadinessEvent)
@@ -230,7 +232,7 @@ export async function spawnAndPublishSession(
         // Diagnostics must never turn a live PTY into a failed create.
       }
     }
-    // Why: only OrcaVIP-wrapped shells advertise the paste-safe startup barrier.
+    // Why: only Orca-wrapped shells advertise the paste-safe startup barrier.
     session.writeStartupCommand(
       buildStartupCommandSubmission(staging.current.command, {
         bracketedPasteSafe

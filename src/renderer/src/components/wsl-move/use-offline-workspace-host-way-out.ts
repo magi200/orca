@@ -17,7 +17,7 @@ import { useWslBridgeOfflineStep } from './use-wsl-bridge-offline-step'
 type HostWayOut = {
   wayOutHint: string | null
   wayOutActions: WslBridgeOfflineAction[]
-  /** How it opens from Windows again; null once only the restart is left. */
+  /** How it opens from Windows again; null once only the restart is left, or the distro is gone. */
   wayBack: string | null
 }
 
@@ -45,11 +45,15 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceRestart',
-        'WSL hosts are off. Restart OrcaVIP to open this workspace from Windows again. Your files stay where they are.'
+        'WSL hosts are off. Restart Orca to open this workspace from Windows again. Your files stay where they are.'
       ),
       wayOutActions: stepActions,
       wayBack: null
     }
+  }
+  // The strip's own line says it; no host setting brings the distro back.
+  if (step === 'notInstalled') {
+    return { wayOutHint: null, wayOutActions: stepActions, wayBack: null }
   }
   // No host can run here; the Add dialog would try this computer instead.
   if (serverFilesMissing) {
@@ -63,7 +67,7 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceWsl1',
-        '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, and you can add this folder on its host. Its tabs and chats stay with this entry.',
+        '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, and you can add this folder on its host. Its tabs and chats stay with this entry.',
         { distro, command: wslSetVersion2Command(distro) }
       ),
       wayOutActions: stepActions,
@@ -75,7 +79,7 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceFinishRemoval',
-        'OrcaVIP couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, and you can add this folder on it. Its tabs and chats stay with this entry.',
+        'Orca couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, and you can add this folder on it. Its tabs and chats stay with this entry.',
         { distro }
       ),
       wayOutActions: [openSettings],

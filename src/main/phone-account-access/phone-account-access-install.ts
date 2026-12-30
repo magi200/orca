@@ -11,6 +11,7 @@ import { SignedInPhones } from './signed-in-phones'
 import { PhoneAccountAccess } from './phone-account-access'
 import { PhonePassVerifier } from './phone-pass-verifier'
 import { TeammatePhones } from './teammate-phones'
+import { tellComputerKey } from './this-computer-key'
 
 const SIGN_OUT_TIMEOUT_MS = 5_000
 
@@ -51,7 +52,7 @@ export async function signOutPhone(
   return result.ok || (result.status === 404 && result.error === 'session_not_found')
 }
 
-/** This host's access for phones signed in to its account; null without OrcaVIP Cloud. */
+/** This host's access for phones signed in to its account; null without Orca Cloud. */
 export function createPhoneAccountAccess(
   runtime: OrcaRuntimeService,
   kind: ConnectorRuntimeKind,
@@ -78,6 +79,7 @@ export function createPhoneAccountAccess(
       return publicKey && name ? { name, platform: process.platform, publicKey } : null
     },
     onComputerReady: (listener) => runtime.parts.bots.onBotShareHostKeyReady(listener),
+    keyTold: () => tellComputerKey(runtime.parts.bots.botCloudAuth),
     passes,
     teammates: new TeammatePhones({
       passes,

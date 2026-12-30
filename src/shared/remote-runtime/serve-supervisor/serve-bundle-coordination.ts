@@ -4,7 +4,7 @@ import { dirname, join, win32 } from 'node:path'
 import { isPositiveSafeInteger } from '../../validation/positive-safe-integer'
 
 /** launchd label prefix `orca serve service install` writes; only those supervisors register. */
-export const SERVE_LAUNCHD_LABEL_PREFIX = 'io.github.magi200.orcavip.serve'
+export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.orca.serve'
 export const SERVE_COORDINATION_PROTOCOL = 1
 /** orcad restarts its own browser helper; under the serve prefix so older installers park it too. */
 export const ORCAD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.orcad-browser`
@@ -32,11 +32,18 @@ export type ServeParkRecord = {
   installerPid: number
   phase: 'park' | 'commit' | 'unpark'
   createdAt: number
+  committedAt?: number
   parkDeadlineAt: number
   commitDeadlineAt: number | null
   /** Info.plist identity when the park began: a change proves the install happened. */
   bundleBefore: string
   supervisorPids: number[]
+  /** Present only on packaged macOS interactive update restarts, never on install-on-quit. */
+  desktopRestart?: true
+  sourceVersion?: string
+  targetVersion?: string
+  /** Explicit --user-data-dir of the restarting app; the macOS installer reopens without arguments. */
+  userDataDir?: string
 }
 
 /** The .app bundle an executable runs from (Contents/MacOS/<name>); only these take part in install parks. */
@@ -47,7 +54,7 @@ export function macAppBundleOf(executable: string): string | null {
 
 /** Electron's default macOS userData base, shared by every profile of one user. */
 export function macCoordinationRoot(homeDir: string): string {
-  return join(homeDir, 'Library', 'Application Support', 'orcavip')
+  return join(homeDir, 'Library', 'Application Support', 'orca')
 }
 
 export function bundleCoordinationDir(realBundlePath: string, macUserDataRoot: string): string {
@@ -96,10 +103,47 @@ export function parseServeSupervisorRegistration(
   }
 }
 
+function finiteNumberProperty(value: object, key: string): number | undefined {
+  const candidate: unknown = Reflect.get(value, key)
+  return typeof candidate === 'number' && Number.isFinite(candidate) ? candidate : undefined
+}
+
+function nonEmptyStringProperty(value: object, key: string): string | undefined {
+  const candidate: unknown = Reflect.get(value, key)
+  return typeof candidate === 'string' && candidate.trim().length > 0 ? candidate : undefined
+}
+
+function parseDesktopRestartMetadata(
+  value: object
+): Pick<
+  ServeParkRecord,
+  'committedAt' | 'desktopRestart' | 'sourceVersion' | 'targetVersion' | 'userDataDir'
+> {
+  const committedAt = finiteNumberProperty(value, 'committedAt')
+  const desktopRestart =
+    'desktopRestart' in value && value.desktopRestart === true ? true : undefined
+  const sourceVersion = nonEmptyStringProperty(value, 'sourceVersion')
+  const targetVersion = nonEmptyStringProperty(value, 'targetVersion')
+  const userDataDir = nonEmptyStringProperty(value, 'userDataDir')
+  return {
+    ...(committedAt !== undefined ? { committedAt } : {}),
+    ...(desktopRestart ? { desktopRestart } : {}),
+    ...(sourceVersion !== undefined ? { sourceVersion } : {}),
+    ...(targetVersion !== undefined ? { targetVersion } : {}),
+    ...(userDataDir !== undefined ? { userDataDir } : {})
+  }
+}
+
 export function parseServeParkRecord(value: unknown): ServeParkRecord | null {
   if (typeof value !== 'object' || value === null) {
     return null
   }
+  const createdAt = finiteNumberProperty(value, 'createdAt')
+  const parkDeadlineAt = finiteNumberProperty(value, 'parkDeadlineAt')
+  const commitDeadlineAt =
+    'commitDeadlineAt' in value && value.commitDeadlineAt === null
+      ? null
+      : finiteNumberProperty(value, 'commitDeadlineAt')
   if (
     !('schemaVersion' in value) ||
     value.schemaVersion !== 1 ||
@@ -110,12 +154,9 @@ export function parseServeParkRecord(value: unknown): ServeParkRecord | null {
     !isPositiveSafeInteger(value.installerPid) ||
     !('phase' in value) ||
     (value.phase !== 'park' && value.phase !== 'commit' && value.phase !== 'unpark') ||
-    !('createdAt' in value) ||
-    typeof value.createdAt !== 'number' ||
-    !('parkDeadlineAt' in value) ||
-    typeof value.parkDeadlineAt !== 'number' ||
-    !('commitDeadlineAt' in value) ||
-    (value.commitDeadlineAt !== null && typeof value.commitDeadlineAt !== 'number') ||
+    createdAt === undefined ||
+    parkDeadlineAt === undefined ||
+    commitDeadlineAt === undefined ||
     !('bundleBefore' in value) ||
     typeof value.bundleBefore !== 'string' ||
     !('supervisorPids' in value) ||
@@ -128,11 +169,12 @@ export function parseServeParkRecord(value: unknown): ServeParkRecord | null {
     attemptId: value.attemptId,
     installerPid: value.installerPid,
     phase: value.phase,
-    createdAt: value.createdAt,
-    parkDeadlineAt: value.parkDeadlineAt,
-    commitDeadlineAt: value.commitDeadlineAt,
+    createdAt,
+    parkDeadlineAt,
+    commitDeadlineAt,
     bundleBefore: value.bundleBefore,
-    supervisorPids: value.supervisorPids.filter(isPositiveSafeInteger)
+    supervisorPids: value.supervisorPids.filter(isPositiveSafeInteger),
+    ...parseDesktopRestartMetadata(value)
   }
 }
 
@@ -182,7 +224,7 @@ export function formatBundleIdentity(stat: { size: number; mtimeMs: number } | n
   return stat ? `${stat.size}:${Math.trunc(stat.mtimeMs)}` : 'missing'
 }
 
-/** Match NSIS's current-user `$LOCALAPPDATA\OrcaVIP\install.lock` (config/nsis/orca-process-check.nsh). */
+/** Match NSIS's current-user `$LOCALAPPDATA\Orca\install.lock` (config/nsis/orca-process-check.nsh). */
 export function windowsLocalAppDataRoot(
   homeDir: string,
   env: NodeJS.ProcessEnv = process.env
@@ -192,7 +234,7 @@ export function windowsLocalAppDataRoot(
 }
 
 export function windowsInstallLockPath(localAppDataRoot: string): string {
-  return join(localAppDataRoot, 'OrcaVIP', 'install.lock')
+  return join(localAppDataRoot, 'Orca', 'install.lock')
 }
 
 /** Pure ASCII PID written by NSIS; reject empty or malformed contents so stale bytes never hold. */

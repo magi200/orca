@@ -1,3 +1,8 @@
+import { defaultAgyUnifiedLogin } from '../../antigravity/credentials/native-credential-slot'
+import { assemblePtySpawnLaunchOptions } from '../../ipc/pty/spawn/spawn-options-assembly'
+import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import { composeWorktreeId } from '#shared/worktree/id'
 import { waitingPlugins } from '../../agent-hooks/installation/managed-agent-hook-status-report'
 import { installManagedAgentHooks } from '../../agent-hooks/installation/managed-agent-hook-controls'
 import { reconcileStartupManagedAgentHooks } from '../../agent-hooks/installation/managed-agent-hook-startup'
@@ -128,6 +133,72 @@ describe('local plugin selection', () => {
     )
   }
 
+  async function terminal(
+    isWsl: boolean,
+    project: Record<string, string>,
+    pane: Record<string, string> = {}
+  ) {
+    const repo = { id: 'api', displayName: 'API', path: tempHome, badgeColor: '', addedAt: 1 }
+    const { projects, setups } = projectHostSetupProjectionFromRepos([repo])
+    const store = partialRuntimeStore({
+      getRepo: () => repo,
+      getRepos: () => [repo],
+      getProjects: () => projects.map((p) => ({ ...p, config: { envVars: project } })),
+      getProjectHostSetups: () => [...setups]
+    })
+    const { spawnOptions } = await assemblePtySpawnLaunchOptions({
+      args: { cols: 80, rows: 24, worktreeId: composeWorktreeId(repo.id, repo.path) },
+      env: launch(waitingSettings(), { isWsl }, pane),
+      envToDelete: [],
+      launchCommand: undefined,
+      cwd: tempHome,
+      isDaemonHostSpawn: true,
+      preAdoptedStablePane: false,
+      isNewSession: true,
+      codexRuntime: isWsl ? 'wsl' : 'host',
+      expectedWslDistro: null,
+      requestedAgentTeamsPath: undefined,
+      selectedCodexHomePath: null,
+      shellOverride: undefined,
+      paneKey: null,
+      sessionId: undefined,
+      spawnIntent: undefined,
+      store,
+      claudeAuth: null
+    })
+    return spawnOptions.env
+  }
+
+  it.each([
+    ['1', '0'],
+    ['0', '1']
+  ])('lets a terminal project override host login %s with %s', async (host, project) => {
+    vi.stubEnv('AGY_UNIFIED_LOGIN', host)
+    vi.stubEnv('ORCA_AGY_LOGIN_DEFAULT', undefined)
+    const pane = await terminal(false, { AGY_UNIFIED_LOGIN: project })
+    expect(pane?.AGY_UNIFIED_LOGIN).toBe(project)
+  })
+
+  it('lets the project choose the terminal login when Orca supplied the host default', async () => {
+    vi.stubEnv('AGY_UNIFIED_LOGIN', undefined)
+    vi.stubEnv('ORCA_AGY_LOGIN_DEFAULT', undefined)
+    defaultAgyUnifiedLogin(process.env)
+    const project = { AGY_UNIFIED_LOGIN: '0' }
+    expect((await terminal(false, project))?.AGY_UNIFIED_LOGIN).toBe('0')
+    expect((await terminal(false, {}))?.AGY_UNIFIED_LOGIN).toBe('1')
+    expect((await terminal(false, project, { AGY_UNIFIED_LOGIN: '1' }))?.AGY_UNIFIED_LOGIN).toBe(
+      '1'
+    )
+  })
+
+  it('leaves a Windows login explicitly forwarded to WSL intact', async () => {
+    vi.stubEnv('AGY_UNIFIED_LOGIN', '0')
+    vi.stubEnv('WSLENV', 'AGY_UNIFIED_LOGIN/u')
+    const pane = await terminal(true, {})
+    expect(pane?.AGY_UNIFIED_LOGIN).toBeUndefined()
+    expect({ ...process.env, ...pane }.AGY_UNIFIED_LOGIN).toBe('0')
+  })
+
   const pluginAgents = ['opencode', 'opencode2', 'pi', 'omp'] as const
   function waitingSettings(): GlobalSettings {
     return {
@@ -144,17 +215,17 @@ describe('local plugin selection', () => {
     join(dir, 'plugins', `orca-${agent}-status.js`)
 
   it('installs only selected status files in explicit and bare shells, retaining fresh OMP config', () => {
-    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orcavip-agent-status.ts'))
+    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orca-agent-status.ts'))
     for (const dir of [piDir, ompDir, primeDir]) {
       mkdirSync(dir)
     }
     const bare = launch(selected('pi'), { agentsOnPath: new Set(['pi', 'omp']) })
     expect([status(piDir), status(ompDir)]).toEqual([true, false])
-    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orcavip-agent-status.ts'))
+    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orca-agent-status.ts'))
     const omp = launch(selected('pi'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orcavip-prefill.ts'))).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orcavip-titlebar-spinner.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orca-prefill.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orca-titlebar-spinner.ts'))).toBe(false)
     assertInsideRoot(omp.ORCA_OMP_FRESH_CONFIG)
     launch(selected('omp'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(true)
@@ -209,7 +280,7 @@ describe('local plugin selection', () => {
       const seed = (file: string, marker: string) =>
         writeFixture(file, old ? `// older ${marker}` : 'mine')
       const files = [piDir, ompDir].map((dir) =>
-        seed(join(dir, 'extensions', 'orcavip-agent-status.ts'), '@orcavip-managed-pi-extension')
+        seed(join(dir, 'extensions', 'orca-agent-status.ts'), '@orca-managed-pi-extension')
       )
       const source = join(root, 'source')
       mkdirSync(source)
@@ -225,9 +296,9 @@ describe('local plugin selection', () => {
           'waiting'
         ).OPENCODE_CONFIG_DIR
         for (const dir of [config, assertInsideRoot(copy)]) {
-          files.push(seed(plugin(dir, agent), 'ORCAVIP_AGENT_HOOK_PORT'))
+          files.push(seed(plugin(dir, agent), 'ORCA_AGENT_HOOK_PORT'))
           files.push(
-            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCAVIP_AGENT_HOOK_PORT')
+            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCA_AGENT_HOOK_PORT')
           )
         }
       }

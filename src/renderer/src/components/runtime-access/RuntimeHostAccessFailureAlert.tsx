@@ -4,6 +4,7 @@ import type {
 } from '../../../../shared/remote-runtime/pairing/remote-pairing-verification'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { describeServerTooOld } from '@/runtime/hosts/display/runtime-host-copy'
 import { translateRemotePairingFailureDescription } from '@/lib/remote-pairing/remote-pairing-copy'
 import { remoteServerPairingFailureMessage } from '@/lib/remote-pairing/remote-server-pairing-error-copy'
 
@@ -14,7 +15,7 @@ function failureTitle(kind: RemotePairingFailureKind, t: Translate = translate):
     case 'host-identity-mismatch':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.identityMismatch',
-        'The reached OrcaVIP host does not match this access link'
+        'The reached Orca host does not match this access link'
       )
     case 'access-link-invalid':
       return t(
@@ -24,7 +25,7 @@ function failureTitle(kind: RemotePairingFailureKind, t: Translate = translate):
     case 'protocol-incompatible':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.incompatible',
-        'OrcaVIP versions are not compatible'
+        'Orca versions are not compatible'
       )
     case 'connection-interrupted':
       return t(
@@ -66,7 +67,9 @@ export function RuntimeHostAccessFailureAlert({
       <p className="text-xs text-muted-foreground">
         {failure.kind === 'environment-save-failed'
           ? remoteServerPairingFailureMessage(failure)
-          : translateRemotePairingFailureDescription(failure.kind, endpoint, t)}
+          : failure.errorCode === 'server-too-old' && endpoint
+            ? describeServerTooOld(endpoint, t)
+            : translateRemotePairingFailureDescription(failure.kind, endpoint, t)}
       </p>
     </div>
   )

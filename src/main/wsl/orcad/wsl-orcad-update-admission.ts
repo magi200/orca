@@ -10,20 +10,20 @@ import type { ServeReadiness } from '../../server/serve-readiness'
 import type { OrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record'
 import { readOrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record-store'
 import { readOrcadActivationTransaction } from '../../managed-server/activation/orcad-activation-transaction-store'
-import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/orcad-managed-auto-update'
+import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/updates/orcad-managed-auto-update'
 import {
   managedOrcadUpdateForce,
   orcadUpdateSkipRefusal,
   planOrcadUpdateForIntent,
   type ManagedOrcadAutoUpdatePlan,
   type OrcadUpdateIntent
-} from '../../managed-server/lifecycle/orcad-managed-update-decision'
+} from '../../managed-server/lifecycle/updates/orcad-managed-update-decision'
 import {
   orcadUpdateFailureThisLaunch,
   recordOrcadUpdateFailedThisLaunch,
   type OrcadUpdateFailure,
   type OrcadUpdateFailureHost
-} from '../../managed-server/lifecycle/orcad-managed-update-failure-memory'
+} from '../../managed-server/lifecycle/updates/orcad-managed-update-failure-memory'
 import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/orcad-installed-activation'
 import {
   orcadSlotDir,
@@ -197,7 +197,7 @@ export function wslOrcadDeferralFailure(deployed: {
     : { code: deployed.code, reason: deployed.reason }
 }
 
-/** A policy refusal over a host a newer OrcaVIP runs gets its own code: an Update cannot pass it. */
+/** A policy refusal over a host a newer Orca runs gets its own code: an Update cannot pass it. */
 export async function wslOrcadDeferralCode(
   slot: OrcadSlotOptions,
   deployed: { code: string; fullVersion: string },
@@ -226,7 +226,7 @@ export async function readRestoredWslOrcadRecord(
 }
 
 /**
- * Passing live terminals stays an Update (its admission keeps refusing a newer OrcaVIP's host) and
+ * Passing live terminals stays an Update (its admission keeps refusing a newer Orca's host) and
  * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
  * Force defers that back to the confirm.
  */

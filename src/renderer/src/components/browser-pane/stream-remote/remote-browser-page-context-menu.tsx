@@ -7,9 +7,9 @@ import {
   BrowserPageContextMenuItems,
   type BrowserPageContextMenuActions
 } from '../assemble-chrome/context-menu/browser-page-context-menu-items'
-import { isRemoteBrowserPageMissingError } from './remote-browser-stream-errors'
-import type { RemoteBrowserStreamLifecycle } from './remote-browser-stream-lifecycle'
-import type { RemoteBrowserOperationToken } from './remote-browser-stream-tokens'
+import { isRemoteBrowserPageMissingError } from './stream/remote-browser-stream-errors'
+import type { RemoteBrowserStreamLifecycle } from './stream/remote-browser-stream-lifecycle'
+import type { RemoteBrowserOperationToken } from './stream/remote-browser-stream-tokens'
 import type { RemoteBrowserHostContextMenus } from './remote-browser-host-context-menus'
 import { openRemoteBrowserLinkInNewTab } from './remote-browser-page-open-link-tab'
 import {
@@ -45,7 +45,7 @@ export function useRemoteBrowserPageContextMenu({
   setPaneNotice
 }: {
   busy: boolean
-  /** The forwarded right press is the page tool's; OrcaVIP's menu would cover what it picks. */
+  /** The forwarded right press is the page tool's; Orca's menu would cover what it picks. */
   pagePointerOwned: boolean
   hostContextMenus: RemoteBrowserHostContextMenus
   browserTabUrl: string

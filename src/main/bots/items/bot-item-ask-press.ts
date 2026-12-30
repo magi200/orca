@@ -17,7 +17,6 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { BotItemError } from './bot-item-error'
 import * as fmt from './bot-item-answer-format'
 import {
-  botItemQuestionOriginEnabled,
   isBotItemAskChoicePostId,
   parseBotItemAskChoice,
   slackActionRef,
@@ -48,7 +47,7 @@ export type BotItemAskPressInput = {
 
 export type BotItemAskPressDeps = Pick<
   originRt.BotItemOriginRuntimeDeps,
-  'enabled' | 'linkOfChat' | 'act' | 'reply' | 'cloudFeatures' | 'signedOut' | 'runningTurn' | 'now'
+  'linkOfChat' | 'act' | 'reply' | 'cloudFeatures' | 'signedOut' | 'runningTurn' | 'now'
 > & {
   viewRows: BotItemsRemote['viewRows']
   itemSlackOrigin: BotItemsRemote['itemSlackOrigin']
@@ -71,7 +70,7 @@ export function botItemAskStalePostId(deliveryId: string): string {
 }
 
 export function botItemAskStaleText(): string {
-  return "This question already moved on; that choice wasn't recorded. Check the item in OrcaVIP."
+  return "This question already moved on; that choice wasn't recorded. Check the item in Orca."
 }
 
 /** Resolves an authorized presser (bot owner, usable account share, or Slack Who can ask member) to
@@ -124,14 +123,14 @@ export function resolveBotItemAskPressActor(
 async function postStaleNotice(
   deps: Pick<
     BotItemAskPressDeps,
-    'enabled' | 'act' | 'reply' | 'cloudFeatures' | 'signedOut' | 'runningTurn' | 'now'
+    'act' | 'reply' | 'cloudFeatures' | 'signedOut' | 'runningTurn' | 'now'
   >,
   botId: string,
   link: BotItemAskPressInput['link'],
   place: SlackChannelThreadPlace,
   deliveryId: string
 ): Promise<void> {
-  if (!botItemQuestionOriginEnabled(deps) || deps.signedOut()) {
+  if (deps.signedOut()) {
     return
   }
   const postId = botItemAskStalePostId(deliveryId)

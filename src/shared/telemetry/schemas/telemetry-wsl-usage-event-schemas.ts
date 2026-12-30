@@ -4,6 +4,10 @@ import {
   WSL_BRIDGE_STAYS_ON_REASON_VALUES
 } from '#shared/remote-runtime/wsl-hosts/wsl-bridge-hold-reason'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import {
+  wslMovePathConflictWithSchema,
+  wslMoveUnverifiableReasonsSchema
+} from './telemetry-wsl-move-event-schemas'
 
 // Counts only ever leave as these buckets, so a payload can't single out an install by an exact tally.
 export const WSL_USAGE_COUNT_BUCKETS = ['0', '1', '2-5', '6-20', '21+'] as const
@@ -82,6 +86,9 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
         .min(1)
         .max(WSL_BRIDGE_HOLD_REASON_VALUES.length)
         .optional(),
+      /** The same two as in `wsl_move`, for `blocked_unverifiable` and `left_host_path_conflict`. */
+      wsl_bridge_hold_unverifiable_reasons: wslMoveUnverifiableReasonsSchema.optional(),
+      wsl_bridge_hold_path_conflict_with: wslMovePathConflictWithSchema.optional(),
       /**
        * Whether `orca serve` ever ran on this profile, from builds that mark it. That server hosts no
        * WSL distro and sends no event, so one whose app is never opened is missing here.
@@ -118,7 +125,7 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
        */
       bridge_projects_windows_drive: countBucketSchema.optional(),
       bridge_projects_distro_worktrees: countBucketSchema.optional(),
-      /** As the unknown drives, for a letter that had no drive when OrcaVIP last looked. */
+      /** As the unknown drives, for a letter that had no drive when Orca last looked. */
       bridge_projects_missing_drive: countBucketSchema.optional(),
       bridge_projects_wsl1: countBucketSchema.optional(),
       bridge_projects_wsl2: countBucketSchema.optional(),
@@ -182,9 +189,9 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
       codex_auth_drain_failed: countBucketSchema.optional(),
       /**
        * Installed user distros not proven free of a retired Codex sign-in, over all launches. Proven:
-       * OrcaVIP looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
+       * Orca looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
        * failed look and a later find all count here. Omitted while the registry is unreadable.
-       * `_left`: of those, where OrcaVIP looked and a sign-in, an unfinished drain or a Codex terminal
+       * `_left`: of those, where Orca looked and a sign-in, an unfinished drain or a Codex terminal
        * on the retired home was there. Omitted also while the saved looks are unreadable.
        */
       codex_auth_drain_unproven: countBucketSchema.optional(),

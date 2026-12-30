@@ -6,7 +6,11 @@ import type { ClaudeHostRunningSessionsMove } from '../../../../shared/agent-acc
 import type { AgentHeldForUnsentTextEvent } from '../../../../shared/agent-accounts/usage-limited-switch'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { useAppStore } from '@/store/index'
-import { getNotificationWorkspaceLabels } from '@/attention/notification-workspace-labels'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  getNotificationWorkspaceLabels,
+  workspaceNameOnHost
+} from '@/attention/notification-workspace-labels'
 import type { AccountSwitchCopy } from './account-switch-copy'
 
 /** Asks the server to restart the sessions it left running under Ask; resolves with what it did. */
@@ -105,7 +109,7 @@ export function announceAccountRestart(
   account: string,
   others: number,
   review?: () => void,
-  /** Of `count`, those starting a new conversation because OrcaVIP doesn't know theirs. */
+  /** Of `count`, those starting a new conversation because Orca doesn't know theirs. */
   fresh = 0,
   switchNote?: string
 ): void {
@@ -144,7 +148,7 @@ function reviewAction(review: () => void) {
   }
 }
 
-/** Why a toast: nothing else moved, so no dialog lists the sessions OrcaVIP couldn't restart. */
+/** Why a toast: nothing else moved, so no dialog lists the sessions Orca couldn't restart. */
 export function warnStrandedAccountSessions(
   copy: AccountSwitchCopy,
   count: number,
@@ -254,22 +258,34 @@ export function announceHeldAccountSessions(args: {
   })
 }
 
-/** An agent stayed on its account because a restart could discard the text in its prompt. */
-export function announceAgentHeldForUnsentText({
-  agent,
-  worktreeId
-}: AgentHeldForUnsentTextEvent): void {
-  const workspace = getNotificationWorkspaceLabels(useAppStore.getState(), worktreeId).worktreeLabel
+export type PairedHostNotice = { hostId: ExecutionHostId; noticeId: string }
+
+/** An agent stayed on its account because a restart could discard the text in its prompt.
+ *  `from`: the paired host that said so; without it, this window's own terminal. */
+export function announceAgentHeldForUnsentText(
+  { agent, worktreeId }: AgentHeldForUnsentTextEvent,
+  from?: PairedHostNotice
+): void {
+  const state = useAppStore.getState()
+  const workspace = from
+    ? workspaceNameOnHost(state, worktreeId, from.hostId)
+    : getNotificationWorkspaceLabels(state, worktreeId).worktreeLabel
   toast.warning(
     translate('accounts.heldForUnsentText.title', "{{agent}} wasn't moved to the new account", {
       agent: tuiAgentDisplayName(agent) ?? agent
     }),
     {
-      description: translate(
-        'accounts.heldForUnsentText.description',
-        'Its prompt in {{workspace}} may have unsent text.',
-        { workspace }
-      )
+      id: from?.noticeId,
+      description: workspace
+        ? translate(
+            'accounts.heldForUnsentText.description',
+            'Its prompt in {{workspace}} may have unsent text.',
+            { workspace }
+          )
+        : translate(
+            'accounts.heldForUnsentText.descriptionUnnamed',
+            'Its prompt may have unsent text.'
+          )
     }
   )
 }

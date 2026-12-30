@@ -1,5 +1,5 @@
 // Gmail and Calendar automation rules: matched on the host that holds the Google sign-in, so they
-// are never sent to OrcaVIP Cloud and an older cloud never sees them.
+// are never sent to Orca Cloud and an older cloud never sees them.
 
 export const GOOGLE_EVENT_SOURCES = ['gmail', 'calendar'] as const
 export type GoogleEventSource = (typeof GOOGLE_EVENT_SOURCES)[number]
@@ -18,7 +18,7 @@ export type AutomationGoogleTrigger =
       source: 'gmail'
       event: 'new_email'
       account?: string
-      /** Sender addresses or domains; matches only mail whose domain check (DMARC) passed. */
+      /** Sender addresses or domains; matches only mail whose sender's domain Gmail confirmed. */
       from?: string[]
       /** Addresses the mail went to (To or Cc). */
       to?: string[]

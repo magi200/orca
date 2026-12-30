@@ -7,6 +7,7 @@ import { projectAgentLaunchProfile } from './agent-launch-profile'
 import type { AgentLaunchChoices, AgentChoicePatch } from './agent-launch-choices'
 import { agentEnvironmentMutationUpdates, choiceUpdate } from './agent-launch-environment-updates'
 import type { GlobalSettings } from '../../settings/global-settings-types'
+import { normalizeCustomCliAgents, type CustomCliAgentConfig } from '../custom-cli-agents'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { buildDefaultAgentSettingsUpdate } from './default-agent-settings'
 import {
@@ -55,6 +56,7 @@ export type AgentLaunchSettingsSource = Partial<
     | 'agentPermissionOverrides'
     | 'nativeChatPermissionMode'
     | 'terminalWindowsShell'
+    | 'customCliAgents'
   >
 >
 
@@ -62,6 +64,7 @@ export type AgentLaunchSettings = {
   defaultTuiAgent: GlobalSettings['defaultTuiAgent']
   newWorkspaceSetupOnly?: boolean
   disabledTuiAgents: TuiAgent[]
+  customCliAgents?: CustomCliAgentConfig[]
   agentCmdOverrides: NonNullable<GlobalSettings['agentCmdOverrides']>
   agentDefaultArgs: NonNullable<GlobalSettings['agentDefaultArgs']>
   environmentNames: Partial<Record<TuiAgent, string[]>>
@@ -69,7 +72,7 @@ export type AgentLaunchSettings = {
   autoPermissionMode?: true
   /** With Auto on: the combined mode of agents Auto doesn't cover. Absent from older hosts. */
   nonAutoPermissionMode?: 'manual' | 'yolo' | 'mixed'
-  /** Stored permission and user Arguments exclude OrcaVIP flags; agentDefaultArgs retains them for older clients. Absent on hosts storing permissions as text. */
+  /** Stored permission and user Arguments exclude Orca flags; agentDefaultArgs retains them for older clients. Absent on hosts storing permissions as text. */
   agentChoices?: { defaults: AgentLaunchChoices; userArgs: Partial<Record<TuiAgent, string>> }
   agentPermission?: {
     default: AgentPermissionChoice
@@ -102,7 +105,7 @@ export type AgentLaunchSettingsMutation =
   | { type: 'command'; agent: TuiAgent; value: string }
   /** The whole terminal text, flag included, as older clients see it. */
   | { type: 'arguments'; agent: TuiAgent; value: string }
-  /** Only the user's own text; a permission flag OrcaVIP recognizes in it becomes the choice. */
+  /** Only the user's own text; a permission flag Orca recognizes in it becomes the choice. */
   | { type: 'user-arguments'; agent: TuiAgent; value: string }
   | { type: 'launch-choices'; agent: TuiAgent; patch?: AgentChoicePatch; userArgs?: string }
   | { type: 'environment-set'; agent: TuiAgent; name: string; value: string }
@@ -127,6 +130,9 @@ export function projectAgentLaunchSettings(
     defaultTuiAgent: settings.defaultTuiAgent ?? null,
     newWorkspaceSetupOnly: false,
     disabledTuiAgents: normalizeDisabledTuiAgents(settings.disabledTuiAgents),
+    ...(settings.customCliAgents && settings.customCliAgents.length > 0
+      ? { customCliAgents: normalizeCustomCliAgents(settings.customCliAgents) }
+      : {}),
     agentCmdOverrides: { ...settings.agentCmdOverrides },
     agentDefaultArgs: normalizeTuiAgentArgsRecord(composed.agentDefaultArgs),
     environmentNames: Object.fromEntries(

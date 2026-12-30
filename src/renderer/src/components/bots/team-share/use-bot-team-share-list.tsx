@@ -1,6 +1,6 @@
 // The one owner of an agent's people list, for the Share dialog and Settings › Sharing alike: picks
 // wait as chips until Share adds them through its host, which emails each invite as its signed-in
-// account (the owner row); removes and re-sends too. Only OrcaVIP people: Slack and GitHub people are
+// account (the owner row); removes and re-sends too. Only Orca people: Slack and GitHub people are
 // each connector's Who can ask. Every share asks Give access first, here, whoever draws the list.
 import { useRef, useState } from 'react'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
@@ -47,7 +47,7 @@ export type BotTeamShareList = {
   /** Asks in the app's confirm unless skipped, then removes. */
   onRemove: (person: TeamSharePerson) => void
   removal: TeammateAccessRemoval
-  onResend: (person: Extract<TeamSharePerson, { kind: 'invite' }>) => void
+  onResend: (person: TeamSharePerson) => void
   /** A declined person, asked again under a new share id. */
   onShareAgain: (person: Extract<TeamSharePerson, { kind: 'account' }>) => Promise<boolean>
   /** Someone besides the owner has access or an invite. */
@@ -175,7 +175,7 @@ export function useBotTeamShareList(
     },
     removal,
     onResend: (person) =>
-      void resendBotTeamShare(bot, person.key)
+      void resendBotTeamShare(bot, person.key, true)
         .then(({ emailed }) => {
           if (!emailed) {
             toast.message(t('bots.teamShare.emailNotSent', 'Email not sent'))
@@ -184,6 +184,6 @@ export function useBotTeamShareList(
         .catch(failed),
     // A declined person is asked again under a new share id: a new grant once they accept.
     onShareAgain: (person) =>
-      grant([teamSharePersonName(person)], () => resendBotTeamShare(bot, person.key))
+      grant([teamSharePersonName(person)], () => resendBotTeamShare(bot, person.key, false))
   }
 }

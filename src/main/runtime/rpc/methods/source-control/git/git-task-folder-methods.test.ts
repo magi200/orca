@@ -15,7 +15,7 @@ async function initGitRepo(dir: string): Promise<void> {
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], {
     cwd: dir
   })
-  await execFileAsync('git', ['config', 'user.name', 'OrcaVIP Test'], {
+  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], {
     cwd: dir
   })
   await fs.writeFile(path.join(dir, 'a.txt'), 'initial\n', 'utf8')
@@ -63,6 +63,7 @@ describe('Task Folder Source Control RPCs', () => {
       getRepos: () => [],
       getProjects: () => [],
       getProjectGroups: () => [],
+      getFolderWorkspaces: () => [],
       getSettings: () => ({ workspaceDir: '' }),
       getAllWorktreeMeta: () => ({ 'folder::task': meta }),
       getWorktreeMetaForHost: (id: string, host: string) =>
@@ -100,5 +101,42 @@ describe('Task Folder Source Control RPCs', () => {
     await expect(
       callMethod('git.taskFolderStatus', { worktree: 'id:folder::task' }, runtime)
     ).rejects.toThrow('not available for this workspace host')
+  })
+
+  it('reports a member as deleted only when no work of it can be left anywhere', async () => {
+    const { runtime, memberPath, meta } = await setup('local')
+    const root = meta.taskFolderRoot
+    const sources = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-sources-'))
+    tempDirs.push(sources)
+    await fs.mkdir(path.join(sources, 'kept'))
+    await fs.mkdir(path.join(root, 'checkout-kept'))
+    const member = (memberId: string, sourcePath: string, checkoutPath?: string) => ({
+      memberId,
+      repoId: memberId,
+      displayName: memberId,
+      kind: 'git' as const,
+      sourcePath,
+      checkoutPath: checkoutPath ?? path.join(root, memberId),
+      relativePath: memberId
+    })
+    meta.taskFolderMembers.push(
+      member('gone', path.join(sources, 'gone')),
+      member('source-kept', path.join(sources, 'kept')),
+      member('source-unmounted', path.join(sources, 'drive', 'repo')),
+      member('checkout-kept', path.join(sources, 'gone')),
+      member('checkout-elsewhere', path.join(sources, 'gone'), path.join(sources, 'elsewhere')),
+      // The workspace's own repository, whose id prefixes `folder::task`.
+      member('folder', path.join(sources, 'gone'))
+    )
+
+    await expect(
+      callMethod('git.taskFolderStatus', { worktree: 'id:folder::task' }, runtime)
+    ).resolves.toMatchObject({
+      deletedMemberIds: ['gone'],
+      repositories: [
+        { memberId: 'api', rootPath: memberPath, changes: [{ path: 'new.txt' }] },
+        { memberId: 'checkout-kept', error: expect.any(String) }
+      ]
+    })
   })
 })

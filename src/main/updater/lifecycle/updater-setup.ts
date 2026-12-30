@@ -84,12 +84,14 @@ export class UpdaterSetup {
     if (!settings.areBackgroundChecksEnabled()) {
       schedule.clear()
       results.cancelBackgroundCheck()
+      downloads.revealSuppressedOffer()
       return
     }
     if (this.isInitialized) {
       monitors.arm()
     }
     if (!settings.isAutomaticDownloadAndInstallEnabled()) {
+      downloads.revealSuppressedOffer()
       return
     }
     if (status.current.state === 'downloaded' && !status.current.installing) {
@@ -115,7 +117,7 @@ export class UpdaterSetup {
   }
 
   applyTeamPolicyBeforeQuit(): void {
-    this.updater.quitTimeInstall.applyTeamPolicy()
+    this.updater.quitTimeInstall.prepareForQuit()
   }
 
   recordInstallOnQuit(): Promise<void> {
@@ -231,7 +233,7 @@ export class UpdaterSetup {
 
     const autoUpdater = feed.autoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after OrcaVIP publishes the offer and finishes release checks.
+    // Start automatic downloads after Orca publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (feed.source === 'release') {
       autoUpdater.allowDowngrade = false

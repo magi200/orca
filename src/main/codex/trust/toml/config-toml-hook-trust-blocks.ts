@@ -73,7 +73,7 @@ export function findAllHookTrustBlocks(content: string): (HookTrustBlockRange & 
       }
     }
     if (current) {
-      // Comments after an approval belong to the user, not to the approval OrcaVIP rewrites.
+      // Comments after an approval belong to the user, not to the approval Orca rewrites.
       if (isTomlContentLine(scanState, line)) {
         trailingComment = null
       } else if (line.trim() !== '') {

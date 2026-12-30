@@ -5,17 +5,18 @@ import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/
 import { ORCAD_MIGRATION_CATALOG_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 
 /** Missing capability/method is definite refusal; other failures require catalog re-read because a lost reply may hide staged state. */
 export const ORCAD_MIGRATION_DESTINATION_UNSUPPORTED = 'orcad_migration_destination_unsupported'
 
 /** Refuse older destinations that would silently strip extra agent arguments. */
 export const ORCAD_MIGRATION_DESTINATION_EXTRA_AGENT_ARGS_UNSUPPORTED =
-  'orcad_migration_destination_extra_agent_args_unsupported:Update OrcaVIP on this host to use extra arguments.'
+  'orcad_migration_destination_extra_agent_args_unsupported:Update Orca on this host to use extra arguments.'
 
 /** Unsupported source kinds are refused before any staging request. */
 export const ORCAD_MIGRATION_DESTINATION_SOURCE_KIND_UNSUPPORTED =
-  'orcad_migration_destination_source_kind_unsupported:Update OrcaVIP on this host to move this project to it.'
+  'orcad_migration_destination_source_kind_unsupported:Update Orca on this host to move this project to it.'
 
 export type CatalogRequestOptions = {
   signal?: AbortSignal
@@ -73,7 +74,7 @@ export async function sendSupportedMigrationRequest(
     undefined,
     undefined
   )
-  if (!response.ok && response.error.code === 'method_not_found') {
+  if (!response.ok && isMethodMissing(response.error, HOSTS_BEFORE.v1_4_231)) {
     throw new Error(ORCAD_MIGRATION_DESTINATION_UNSUPPORTED)
   }
   if (

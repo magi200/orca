@@ -1,4 +1,4 @@
-// `orca drive read`: any Drive file as text where OrcaVIP can make it (Docs as Markdown, Sheets tab by
+// `orca drive read`: any Drive file as text where Orca can make it (Docs as Markdown, Sheets tab by
 // tab, Slides as text, PDFs read off the main thread), paged, or the file itself to save.
 import type { DriveDownload, DriveReadView } from '../../shared/google/google-files-types'
 import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'
@@ -22,8 +22,8 @@ import {
   summarize
 } from './google-drive-files'
 import { cachedFileText } from './google-drive-text-cache'
-import { pdfTextViaWorker } from './google-pdf-text-client'
-import { readAllTabs } from './google-sheets'
+import { pdfTextViaWorker } from './pdf/google-pdf-text-client'
+import { readAllTabs } from './sheets/google-sheets'
 
 // Google's own cap on an export; read here, only the text's pages go back.
 const DRIVE_READ_MAX_BYTES = 10 * 1024 * 1024
@@ -101,7 +101,7 @@ async function fileText(
     const { data } = await bytes(mediaUrl(file.id))
     const pdf = await pdfTextViaWorker(new Uint8Array(data)).catch(() => {
       throw new GoogleToolError(
-        "OrcaVIP couldn't read text from this PDF. Save it with --download instead."
+        "Orca couldn't read text from this PDF. Save it with --download instead."
       )
     })
     return { text: pdf.text, source: `PDF text, ${pdf.pages} page${pdf.pages === 1 ? '' : 's'}` }
@@ -113,7 +113,7 @@ async function fileText(
   throw new GoogleToolError(
     file.mimeType === FOLDER_TYPE
       ? 'That is a folder. `orca drive list <folder>` shows what is in it.'
-      : `OrcaVIP can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
+      : `Orca can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
   )
 }
 

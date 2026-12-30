@@ -10,8 +10,11 @@ function taskCommentDraftKey(hostId: string, id: string): string {
 }
 
 /** The open item's comment box, kept per item. */
-export function useTaskCommentDraft(hostId: string, item: ActionableTaskItem | null) {
-  return useDurableDraftField(item && taskCommentDraftKey(hostId, taskItemIdentity(item)), 'text')
+export function useTaskCommentDraft(hostId: string | undefined, item: ActionableTaskItem | null) {
+  return useDurableDraftField(
+    hostId && item ? taskCommentDraftKey(hostId, taskItemIdentity(item)) : null,
+    'text'
+  )
 }
 
 const projectCommentKey = (hostId: string, row: GitHubProjectRow) =>
@@ -36,18 +39,4 @@ export function useTaskCreateDraft(hostId: string, open: boolean) {
   const [createTitle, setCreateTitle] = useDurableDraftField(key, 'title')
   const [createBody, setCreateBody] = useDurableDraftField(key, 'body')
   return { createTitle, setCreateTitle, createBody, setCreateBody }
-}
-
-/** Deletes a keyed draft only if it still holds the trimmed text that was sent. */
-export function deleteDraftIfUnchanged(
-  current: Record<string, string>,
-  key: string,
-  sentTrimmedBody: string
-): Record<string, string> {
-  if ((current[key] ?? '').trim() !== sentTrimmedBody) {
-    return current
-  }
-  const next = { ...current }
-  delete next[key]
-  return next
 }

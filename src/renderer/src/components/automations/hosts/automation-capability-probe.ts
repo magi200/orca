@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type {
   AutomationCreateInput,
   AutomationUpdateInput
@@ -13,7 +14,6 @@ import {
 } from '../../../../../shared/automations/automation-runtime-capabilities'
 import { getRuntimeEnvironmentStatus } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { RuntimeCapability } from '../../../../../shared/remote-runtime/protocol/protocol-version'
 import {
   EXTRA_AGENT_ARGS_HOST_UPDATE_REQUIRED,
@@ -36,7 +36,7 @@ export class AutomationHostScopeUnsupportedError extends Error {
 
 /** An older host has no `automation.rerun`: ask for the update instead of showing its raw code. */
 export function rethrowRerunError(error: unknown): never {
-  throw hasRuntimeRpcErrorCode(error, 'method_not_found')
+  throw isMethodMissing(error, HOSTS_BEFORE.v1_4_323)
     ? new AutomationHostScopeUnsupportedError(AUTOMATION_RERUN_UPDATE_REQUIRED_MESSAGE)
     : error
 }
@@ -153,7 +153,7 @@ export async function assertAutomationCreateIdempotencySupported(
     AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY,
     translate(
       'auto.components.automations.capabilityProbe.createIdempotencyUpdateRequired',
-      'Moving automations to this host requires a newer OrcaVIP server. Update the HUB and try again.'
+      'Moving automations to this host requires a newer Orca server. Update the HUB and try again.'
     )
   )
 }
@@ -217,7 +217,7 @@ export async function prepareAutomationLaunchSetup<
   if (modern) {
     if (!status.capabilities?.includes(AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY)) {
       throw new AutomationHostScopeUnsupportedError(
-        'Update OrcaVIP on the destination host to keep these agent launch settings, or choose another agent.'
+        'Update Orca on the destination host to keep these agent launch settings, or choose another agent.'
       )
     }
     return input
@@ -227,7 +227,7 @@ export async function prepareAutomationLaunchSetup<
   }
   if (launchSetupPatch.surface === 'chat') {
     throw new AutomationHostScopeUnsupportedError(
-      'Update OrcaVIP on this host to run automations in Chat.'
+      'Update Orca on this host to run automations in Chat.'
     )
   }
   const extraAgentArgs =

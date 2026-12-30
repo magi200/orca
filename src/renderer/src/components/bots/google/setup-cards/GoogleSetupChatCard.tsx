@@ -37,7 +37,7 @@ export function GoogleSetupChatCard({
       </p>
     )
   }
-  // Ordered by the copy number OrcaVIP wrote, so scrolling older history in never moves the buttons.
+  // Ordered by the copy number Orca wrote, so scrolling older history in never moves the buttons.
   const newest = isNewestGoogleSetupCard(run, card)
   if (!newest && (card.card === 'account' || card.card === 'services')) {
     return <p className="text-sm text-chat-foreground-faint">{fallback}</p>

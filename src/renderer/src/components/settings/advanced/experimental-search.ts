@@ -122,7 +122,7 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ),
         description: translate(
           'settings.experimental.macTerminalHostIdentity.description',
-          'Stops terminals on this Mac from losing your local network after an OrcaVIP update or crash.'
+          'Stops terminals on this Mac from losing your local network after an Orca update or crash.'
         ),
         keywords: searchKeywords([
           ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
@@ -132,24 +132,6 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
           ['settings.experimental.macTerminalHostIdentity.kw.terminal', 'terminal']
         ])
       },
-      slackQuestionCards: {
-        title: translate(
-          'settings.experimental.slackQuestionCards.title',
-          'Slack question cards for Bots'
-        ),
-        description: translate(
-          'settings.experimental.slackQuestionCards.description',
-          'Bots ask in Slack with a card when an item needs your answer.'
-        ),
-        keywords: searchKeywords([
-          ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
-          ['settings.experimental.slackQuestionCards.kw.slack', 'slack'],
-          ['settings.experimental.slackQuestionCards.kw.question', 'question'],
-          ['settings.experimental.slackQuestionCards.kw.cards', 'cards'],
-          ['settings.experimental.slackQuestionCards.kw.bots', 'bots'],
-          ['settings.experimental.slackQuestionCards.kw.items', 'items']
-        ])
-      },
       shallowCloneRepack: {
         title: translate(
           'settings.experimental.shallowCloneRepack.title',
@@ -157,7 +139,7 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ),
         description: translate(
           'settings.experimental.shallowCloneRepack.description',
-          'Combine Git’s pack files when a clone with partial history collects too many, so Git stays fast. OrcaVIP already does this for full clones. Needs Git 2.56 or later.'
+          'Combine Git’s pack files when a clone with partial history collects too many, so Git stays fast. Orca already does this for full clones. Needs Git 2.56 or later.'
         ),
         keywords: searchKeywords([
           ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],

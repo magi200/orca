@@ -10,8 +10,8 @@ export const WINDOWS_ANTIGRAVITY_JSON_POST_SCRIPT = String.raw`
 const http = require('node:http');
 const { StringDecoder } = require('node:string_decoder');
 const env = process.env;
-const port = Number(env.ORCAVIP_AGENT_HOOK_PORT);
-if (!Number.isInteger(port) || port < 1 || port > 65535 || !env.ORCAVIP_AGENT_HOOK_TOKEN || !env.ORCAVIP_PANE_KEY) process.exit(0);
+const port = Number(env.ORCA_AGENT_HOOK_PORT);
+if (!Number.isInteger(port) || port < 1 || port > 65535 || !env.ORCA_AGENT_HOOK_TOKEN || !env.ORCA_PANE_KEY) process.exit(0);
 const decoder = new StringDecoder('utf8');
 let payload = '';
 let finished = false;
@@ -34,9 +34,9 @@ function finish() {
   payload += decoder.end();
   const form = new URLSearchParams();
   for (const [name, variable] of [
-    ['paneKey', 'ORCAVIP_PANE_KEY'], ['tabId', 'ORCA_TAB_ID'],
+    ['paneKey', 'ORCA_PANE_KEY'], ['tabId', 'ORCA_TAB_ID'],
     ['launchToken', 'ORCA_AGENT_LAUNCH_TOKEN'], ['worktreeId', 'ORCA_WORKTREE_ID'],
-    ['env', 'ORCAVIP_AGENT_HOOK_ENV'], ['version', 'ORCAVIP_AGENT_HOOK_VERSION'],
+    ['env', 'ORCA_AGENT_HOOK_ENV'], ['version', 'ORCA_AGENT_HOOK_VERSION'],
     ['hook_event_name', 'ORCA_ANTIGRAVITY_EVENT']
   ]) form.set(name, env[variable] || '');
   form.set('payload', payload.trim() ? payload : '{}');
@@ -49,7 +49,7 @@ function finish() {
     request = http.request({ hostname: '127.0.0.1', port, path: '/hook/antigravity', method: 'POST', headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       'Content-Length': Buffer.byteLength(body),
-      'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+      'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
     } }, response => { response.resume(); response.on('end', () => { clearTimeout(postTimer); exit(); }); });
     request.on('error', () => { clearTimeout(postTimer); exit(); });
     request.end(body);

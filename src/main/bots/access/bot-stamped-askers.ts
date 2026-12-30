@@ -53,7 +53,7 @@ export function carriedAskersOf(
 
 /** Whom a connector conversation's new chat acts for, from the delivery that opens it, as its first
  *  message will say (`firstMessageActsFor`): the cloud's asker; a memory source's turn, the owner;
- *  else someone OrcaVIP can't name. */
+ *  else someone Orca can't name. */
 export function connectorOpenerActsFor(opener: ConversationOpener): BotRequestAsker[] {
   const { key, asker, memorySource } = opener
   const stored = asker ? storedConnectorAsker(key.source, asker) : undefined
@@ -62,4 +62,16 @@ export function connectorOpenerActsFor(opener: ConversationOpener): BotRequestAs
     : memorySource
       ? [...OWNER_ACTS_FOR]
       : [{ kind: 'unknown' }]
+}
+
+/** Whom a Dispatch's stamp (`acts_for`) names. */
+export function stampedActsFor(stamp: string): BotRequestAsker[] {
+  try {
+    const parsed: unknown = JSON.parse(stamp)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the Dispatch insert writes it, copied from an acts-for record
+    return Array.isArray(parsed) ? (parsed as BotRequestAsker[]) : [{ kind: 'unknown' }]
+  } catch {
+    // An unreadable stamp names no one, which reaches only the owner's own items.
+    return [{ kind: 'unknown' }]
+  }
 }

@@ -1,14 +1,12 @@
-// A new bot's first screen, read from its Home Chat: OrcaVIP's kickoff turn until the bot speaks, and why
+// A new bot's first screen, read from its Home Chat: Orca's kickoff turn until the bot speaks, and why
 // that turn failed. The desktop and the phone draw it from the same transcript.
 import type { NativeChatMessage } from '../../native-chat/native-chat-types'
 import type { AgentSessionLatestTurn } from '../../agent-session/agent-session-wire'
 import type { AgentJournalSubmission } from '../../agent-session/journal/agent-session-journal-types'
 import { nativeChatBotCardsOf } from '../../native-chat/bot-cards/native-chat-bot-card-kind'
+import { agentSessionFailureDetails } from '../../agent-session/failures/agent-session-start-problem-words'
 import type { BotSetupRefusal } from './bot-setup-steps'
-import {
-  agentSessionFailureDetailText,
-  readAgentSessionFailureFact
-} from '../../agent-session/failures/agent-session-failure'
+import { readAgentSessionFailureFact } from '../../agent-session/failures/agent-session-failure'
 import type { AgentSessionAccountKind } from '../../agent-session/failures/agent-session-availability'
 import { isUnansweredStructuredAgentSessionDispatch } from '../../agent-session/requests/structured-agent-session-unanswered-dispatch'
 
@@ -44,7 +42,7 @@ function firstScreenFactsOf(message: NativeChatMessage): { spoke: boolean; impor
   return facts
 }
 
-/** OrcaVIP's kickoff turn until the bot speaks, or the owner writes; null for any other chat. */
+/** Orca's kickoff turn until the bot speaks, or the owner writes; null for any other chat. */
 export function nativeChatFirstScreen(
   messages: readonly NativeChatMessage[],
   turnEnded: boolean,
@@ -82,7 +80,7 @@ export function nativeChatKickoffRefusal(session: KickoffSession): BotSetupRefus
     return null
   }
   const fact = readAgentSessionFailureFact(latest.rejection)
-  const providerDetail = agentSessionFailureDetailText(fact)
+  const providerDetail = agentSessionFailureDetails(fact)
   return {
     reason: latest.reason ?? '',
     ...(providerDetail ? { providerDetail } : {}),
@@ -113,7 +111,7 @@ export function nativeChatFirstScreenSignIn(
 
 /** Ended once the host has a turn record that no longer runs, refused the kickoff before any turn
  *  opened (its agent failed to start), or no longer owes it because its agent ended before taking it
- *  (it exited, or OrcaVIP restarted); before that the kickoff is still starting. */
+ *  (it exited, or Orca restarted); before that the kickoff is still starting. */
 export function nativeChatKickoffEnded(session: KickoffSession): boolean {
   if (session.isWorking) {
     return false

@@ -5,6 +5,7 @@ import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { assertRuntimeCompatible } from '../connection/remote-runtime-compat-gate'
 import { RuntimeClientError } from '../connection/types'
 
 // `environment add` works offline; a short probe keeps an unreachable host from stalling it.
@@ -13,14 +14,14 @@ const STATUS_PROBE_TIMEOUT_MS = 5_000
 function pairingCodeRefused(): RuntimeClientError {
   return new RuntimeClientError(
     'unauthorized',
-    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote OrcaVIP Servers in OrcaVIP) and run `orca environment add` again.'
+    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote Orca Servers in Orca) and run `orca environment add` again.'
   )
 }
 
 function mobileOnlyLink(): RuntimeClientError {
   return new RuntimeClientError(
     'invalid_argument',
-    'This link grants mobile-only access. Generate a link for another OrcaVIP client.'
+    'This link grants mobile-only access. Generate a link for another Orca client.'
   )
 }
 
@@ -80,6 +81,7 @@ export async function probeCliPairingCode(
   if (typeof status.result.runtimeId !== 'string' || status.result.runtimeId.length === 0) {
     return null
   }
+  assertRuntimeCompatible(status.result, 'the server')
   return {
     offer,
     capabilities: status.result.capabilities,

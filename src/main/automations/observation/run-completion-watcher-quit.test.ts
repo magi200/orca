@@ -42,16 +42,17 @@ function freshHistory(): RunHistory {
   return { run: dispatchedRun(), results: [] }
 }
 
-/** One OrcaVIP process: its window graph, its view of the agent's status, and the run history it writes. */
+/** One Orca process: its window graph, its view of the agent's status, and the run history it writes. */
 function startOrca(history: RunHistory) {
   let graphAvailable = true
   let quitting = false
+  const resume = Promise.withResolvers<void>()
   const pendingWaits: ((error: Error) => void)[] = []
   const rows: AgentTurnStatusRow[] = []
   let idle = false
   const host: AutomationRunTerminalHost = {
     parts: {
-      records: { getTerminalHandleForPaneKey: () => 'term-1' },
+      records: { getTerminalHandleForPaneKey: () => (graphAvailable ? 'term-1' : null) },
       window: { canOpenRunTerminals: () => graphAvailable },
       queries: {
         readTerminal: async () => ({ tail: idle ? ['DONE', '$ '] : ['working'] })
@@ -79,11 +80,12 @@ function startOrca(history: RunHistory) {
       subscribeStatusChanges: () => () => {},
       agentCommandsForRun: () => ['claude']
     }),
-    readRun: () => history.run,
+    getRunsSnapshot: () => [history.run],
     markDispatchResult: async (result) => {
       history.results.push(result)
       history.run = { ...history.run, status: result.status }
     },
+    pendingQuitResume: () => (quitting ? resume.promise : undefined),
     isHostQuitting: () => quitting
   })
   return {
@@ -91,6 +93,10 @@ function startOrca(history: RunHistory) {
     /** The native updater starts closing windows; preparing an install alone does not count. */
     startNativeUpdateInstall: () => {
       quitting = true
+    },
+    cancelQuit: () => {
+      quitting = false
+      resume.resolve()
     },
     /** Electron closes the window graph, then drains microtasks before will-quit runs. */
     closeWindow: async () => {
@@ -111,7 +117,7 @@ function startOrca(history: RunHistory) {
 
 const settle = () => vi.runAllTimersAsync()
 
-describe('AutomationRunCompletionWatcher across an OrcaVIP quit', () => {
+describe('AutomationRunCompletionWatcher across an Orca quit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -136,5 +142,21 @@ describe('AutomationRunCompletionWatcher across an OrcaVIP quit', () => {
     second.watcher.reconcileRetainedRuns([history.run])
     await settle()
     expect(history.results.map((result) => result.status)).toEqual(['completed'])
+  })
+
+  it('records a lost terminal when quit is cancelled after the wait rejected', async () => {
+    const history = freshHistory()
+    const orca = startOrca(history)
+    orca.watcher.watch(history.run)
+    await settle()
+    orca.startNativeUpdateInstall()
+    await orca.closeWindow()
+    await settle()
+    expect(history.run.status).toBe('dispatched')
+
+    orca.cancelQuit()
+    await settle()
+    expect(history.run.status).toBe('dispatch_failed')
+    orca.watcher.dispose()
   })
 })

@@ -124,6 +124,7 @@ export function resolveSourceControlPrimaryActionDecision(
 
   if (!upstreamStatus.hasUpstream) {
     const unpublishedAction = resolveUnpublishedSourceControlPrimaryAction({
+      hasCommits: inputs.hasCommits,
       hasCurrentBranch,
       isPRStateLoading,
       prState
@@ -142,7 +143,7 @@ export function resolveSourceControlPrimaryActionDecision(
     return unpublishedAction
   }
 
-  // After an OrcaVIP rebase the remote holds old copies; Sync or Pull would merge them back.
+  // After an Orca rebase the remote holds old copies; Sync or Pull would merge them back.
   const pullSuppressed = inputs.suppressPullAfterRebase === true
   if (upstreamStatus.ahead > 0 && upstreamStatus.behind > 0) {
     if (shouldForcePushWithLeaseForUpstream(upstreamStatus)) {
@@ -156,7 +157,7 @@ export function resolveSourceControlPrimaryActionDecision(
         requiresForceWithLease: true
       }
     }
-    // Sync stops on whitespace twins: Pull merges both; Force Push only after OrcaVIP's own rebase.
+    // Sync stops on whitespace twins: Pull merges both; Force Push only after Orca's own rebase.
     if (inputs.divergedTwinsNextStep === 'force_push') {
       return {
         kind: 'push',

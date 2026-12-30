@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { Plug } from 'lucide-react'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { Badge } from '@/components/ui/badge'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,17 +26,18 @@ export const CONNECTOR_SOURCE_ICONS: Record<
   teams: TeamsIcon,
   telegram: TelegramIcon,
   lark: LarkIcon,
-  imessage: IMessageIcon
+  imessage: IMessageIcon,
+  plugin: Plug
 }
 
-/** "Sam Lee · Slack" over a message OrcaVIP delivered from a connector; opens where it was written. */
+/** "Sam Lee · Slack" over a message Orca delivered from a connector; opens where it was written. */
 export function NativeChatConnectorAskerTag({
   asker,
   postedFrom,
   nameless = false
 }: {
   asker: ConnectorMessageAsker
-  /** Typed in OrcaVIP and posted to this place ("#eng thread"), which the tooltip says. */
+  /** Typed in Orca and posted to this place ("#eng thread"), which the tooltip says. */
   postedFrom?: string
   /** Only the place: a sender tag beside it already names who typed it. */
   nameless?: boolean
@@ -44,7 +46,7 @@ export function NativeChatConnectorAskerTag({
   const view = connectorAskerTagView(asker, t)
   const { own, name, place, open } = view
   const label = postedFrom
-    ? t('components.native-chat.slackMirror.postedFrom', 'Posted to {{place}} from OrcaVIP', {
+    ? t('components.native-chat.slackMirror.postedFrom', 'Posted to {{place}} from Orca', {
         place: postedFrom
       })
     : view.label

@@ -45,8 +45,8 @@ function makeEligibilityInput(
 function makeUpdateInfo(version: string): UpdateInfo {
   return {
     version,
-    files: [{ url: `OrcaVIP-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
-    path: `OrcaVIP-${version}-x64.exe`,
+    files: [{ url: `Orca-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
+    path: `Orca-${version}-x64.exe`,
     sha512: 'abc',
     releaseDate: '2026-12-12T00:00:00.000Z'
   }

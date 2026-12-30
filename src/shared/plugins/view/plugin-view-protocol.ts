@@ -22,7 +22,7 @@ export type PluginOpenHttpLinkRequest = { url: string; click: PluginLinkClick }
 
 export type PluginViewColorScheme = 'light' | 'dark'
 
-/** OrcaVIP's chrome a plugin draws into: the status bar, or the whole window. */
+/** Orca's chrome a plugin draws into: the status bar, or the whole window. */
 export type PluginChromeRegion = 'status-bar' | 'window'
 
 export type PluginViewCapture = {
@@ -30,7 +30,7 @@ export type PluginViewCapture = {
   guestRevision: string | null
   /** Panel width in CSS pixels for this capture only. */
   width?: number
-  /** Paint OrcaVIP in this mode for this capture only; the setting is not changed. */
+  /** Paint Orca in this mode for this capture only; the setting is not changed. */
   colorScheme?: PluginViewColorScheme
   /** Capture only if the panel is already the open right-sidebar tab; never open or switch. */
   ifShown?: boolean
@@ -56,6 +56,9 @@ export type PluginViewEditorCapture = {
   timeoutMs: number
 }
 
+/** A WSL host of this computer, as main knows it: an idle-stopped one is not running. */
+export type PluginViewWslHost = { environmentId: string; running: boolean }
+
 export type PluginViewRequestBody =
   | { kind: 'open-panel'; pluginKey: string; panelId: string; capture?: PluginViewCapture }
   | {
@@ -71,7 +74,7 @@ export type PluginViewRequestBody =
     }
   /** `shot --scenario`: draws a validated tree in a detached preview; no plugin panel or guest. */
   | { kind: 'replay-panel'; replay: PluginViewReplay }
-  /** `shot --status-bar` / `--window`: measures that part of OrcaVIP's own chrome for a capture. */
+  /** `shot --status-bar` / `--window`: measures that part of Orca's own chrome for a capture. */
   | {
       kind: 'capture-chrome'
       region: PluginChromeRegion
@@ -81,11 +84,26 @@ export type PluginViewRequestBody =
   /** Puts back the width and theme a capture changed, and undoes editor capture `captureId`. */
   | { kind: 'end-capture'; captureId?: string }
   /** A plugin worker's `editor.open`: a workspace file, by path inside the workspace. */
-  | { kind: 'open-file'; worktreeId: string; relativePath: string }
+  | {
+      kind: 'open-file'
+      worktreeId: string
+      relativePath: string
+      wslHosts: readonly PluginViewWslHost[] | null
+    }
   /** A plugin worker's `commands.run`: always the built-in action, never a plugin's override. */
   | { kind: 'run-action'; action: PluginCommandAliasActionId }
   /** A plugin worker's `workspace.open` of a folder workspace, which the runtime cannot activate. */
-  | { kind: 'open-folder-workspace'; folderWorkspaceId: string }
+  | {
+      kind: 'open-folder-workspace'
+      folderWorkspaceId: string
+      wslHosts: readonly PluginViewWslHost[] | null
+    }
+  /** A plugin worker's `workspace.open` of a WSL host's workspace, by its `workspace.list` id. */
+  | {
+      kind: 'open-wsl-host-workspace'
+      workspaceId: string
+      wslHosts: readonly PluginViewWslHost[] | null
+    }
 
 export type PluginViewReplay = {
   tree: PluginDeclarativeNode | null

@@ -14,6 +14,7 @@ import {
   FilePlus,
   Highlighter,
   Languages,
+  MessageSquare,
   Palette,
   PanelBottom,
   PanelRight,
@@ -105,6 +106,7 @@ const CONTRIBUTION_ICON: Record<PluginContributionKind, React.ReactNode> = {
   customEditors: <PenTool />,
   vmRecipes: <Server />,
   mcpServers: <Plug />,
+  chatApps: <MessageSquare />,
   newFiles: <FilePlus />,
   statusBarItems: <PanelBottom />
 }
@@ -210,7 +212,7 @@ function contributionRowId(row: PluginContribution): string {
 }
 
 /**
- * The "try it" control for a row, only while the plugin is on and OrcaVIP's live registration
+ * The "try it" control for a row, only while the plugin is on and Orca's live registration
  * (not the manifest) backs it, so the control never promises something that isn't there.
  */
 function useContributionRowActions(
@@ -275,6 +277,7 @@ function useContributionRowActions(
       case 'customEditors':
       case 'vmRecipes':
       case 'mcpServers':
+      case 'chatApps':
       case 'statusBarItems':
         // Themes have "Use now" above; fonts are picked in Settings; the rest has nothing to try here.
         return null
@@ -283,7 +286,7 @@ function useContributionRowActions(
 }
 
 /**
- * Each named thing the plugin adds. An installed plugin reads OrcaVIP's live registrations, or its
+ * Each named thing the plugin adds. An installed plugin reads Orca's live registrations, or its
  * manifest while it's off or under review; a catalog plugin reads its fetched manifest. Catalog
  * types fill in whatever neither names (a manifest that couldn't be read).
  */
@@ -360,7 +363,7 @@ export function PluginAddsSection({
   }
   return (
     <DetailSection
-      title={t('auto.components.settings.PluginDetailSections.adds', 'Adds to OrcaVIP')}
+      title={t('auto.components.settings.PluginDetailSections.adds', 'Adds to Orca')}
       count={String(total)}
     >
       {rows.map((row) => (

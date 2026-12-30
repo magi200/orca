@@ -59,7 +59,7 @@ afterEach(async () => {
 })
 
 describe('PluginSecretsStore', () => {
-  it('leaves a vault written by a newer OrcaVIP in place', async () => {
+  it('leaves a vault written by a newer Orca in place', async () => {
     const root = await tempRoot()
     const vaultDir = join(root, 'acme.demo')
     const vaultPath = join(vaultDir, 'secrets.json.enc')
@@ -122,6 +122,7 @@ describe('PluginKvStore', () => {
       error: 'storage file exists but could not be read; refusing to overwrite it'
     })
     store.delete('token')
+    expect(() => store.deleteWithPrefix('token')).toThrow('could not be read')
     expect((await readFile(storePath)).equals(original)).toBe(true)
   })
 })

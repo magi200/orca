@@ -1,7 +1,7 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { BrowserCookieSourceSitesResult } from '../../../../../shared/browser/cookies/browser-cookie-source-sites'
 
 /**
@@ -33,10 +33,10 @@ export async function listBrowserCookieImportSourceSites(args: {
   } catch (error) {
     return {
       ok: false,
-      reason: hasRuntimeRpcErrorCode(error, 'method_not_found')
+      reason: isMethodMissing(error, HOSTS_BEFORE.v1_4_307)
         ? translate(
             'browser.cookieImport.errors.serverCantImportSites',
-            'Update OrcaVIP on this server to import chosen sites.'
+            'Update Orca on this server to import chosen sites.'
           )
         : (readIpcErrorDetail(error) ?? String(error))
     }

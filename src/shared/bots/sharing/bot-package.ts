@@ -9,7 +9,7 @@ import { BOT_MASCOT_IDS, BOT_AVATAR_FILE, mascotAvatar } from '../../bot-avatar'
 import { BotAvatarColorSchema } from '../avatars/bot-avatar-color'
 import { BotStoredOutfitSchema } from '../avatars/bot-avatar-outfit'
 import { BOT_TOOL_HEADER_NAME_PATTERN, BOT_TOOL_NAME_PATTERN, BotToolUrl } from '../../bot-tools'
-import { BOT_AGENTS, BotNameSchema, type BotAgent } from '../../bot-types'
+import { BotAgentSchema, BotNameSchema, type BotAgent } from '../../bot-types'
 import { validateSkillPackageName } from '../../skills/packages/skill-package-manifest'
 import type { BotTextFlagKind } from './bot-text-scan'
 
@@ -80,7 +80,7 @@ export const BotPackageV1Schema = lazyZodSchema(() =>
       .optional(),
     purpose: z.string().max(BOT_PACKAGE_PURPOSE_MAX),
     /** The sharer's agent; the recipient picks their own. */
-    agentHint: z.enum(BOT_AGENTS),
+    agentHint: BotAgentSchema,
     skills: z.array(z.object({ name: PartName })).max(BOT_PACKAGE_SKILLS_MAX),
     tools: z
       .array(
@@ -209,7 +209,7 @@ export function botPackageResults(
   return 'channel' in resultsTo ? 'slack-channel' : 'linear-issue'
 }
 
-/** A bot's own skills, in its home, for every agent: OrcaVIP links each into the agents' skills folders. */
+/** A bot's own skills, in its home, for every agent: Orca links each into the agents' skills folders. */
 export const BOT_OWN_SKILLS_FOLDER = 'skills'
 
 /** Where each agent loads skills from in a bot's home: Claude, then the folder every other agent reads. */

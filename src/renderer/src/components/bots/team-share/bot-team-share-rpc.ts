@@ -37,10 +37,11 @@ export function removeBotTeamShare(bot: BotRef, shareId: string): Promise<{ bot:
   return changeShares(bot, 'bots.teamShares.remove', { botId: bot.id, shareId })
 }
 
-/** emailed: false while the email still waits (its hourly limit, or an OrcaVIP Cloud without invites). */
+/** emailed: false while the email still waits (its hourly limit, or an Orca Cloud without invites). */
 export function resendBotTeamShare(
   bot: BotRef,
-  shareId: string
+  shareId: string,
+  emailOnly: boolean
 ): Promise<{ bot: Bot; emailed: boolean }> {
-  return changeShares(bot, 'bots.teamShares.resend', { botId: bot.id, shareId })
+  return changeShares(bot, 'bots.teamShares.resend', { botId: bot.id, shareId, emailOnly })
 }

@@ -3,6 +3,7 @@ import type {
   AutomationRunWebhookCall
 } from '../../shared/automation-event-triggers'
 import { MAX_AUTOMATION_EVENT_TEXT_LENGTH } from '../../shared/automation-event-triggers'
+import { TEAMS_ID } from '#shared/connector-bot-teams-contract'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import { botMembersFrom, type BotMember } from '../../shared/bot-types'
@@ -13,12 +14,13 @@ export const AUTOMATION_EVENT_SOURCE_NAMES: Record<AutomationRunEvent['source'],
   linear: 'Linear',
   lark: 'Feishu / Lark',
   telegram: 'Telegram',
+  teams: 'Microsoft Teams',
   webhook: 'Webhook',
   gmail: 'Gmail',
   calendar: 'Google Calendar'
 }
 
-/** The Google account and OrcaVIP's ref for the mail or event, so the run reads it as the owner. */
+/** The Google account and Orca's ref for the mail or event, so the run reads it as the owner. */
 function googleLines(event: AutomationRunEvent): string[] {
   const google = event.google
   if (!google) {
@@ -40,7 +42,7 @@ function googleLines(event: AutomationRunEvent): string[] {
   ]
 }
 
-// OrcaVIP's own facts about a webhook call; the call's body is quoted, never here.
+// Orca's own facts about a webhook call; the call's body is quoted, never here.
 function webhookLines(call: AutomationRunWebhookCall): string[] {
   return [
     ...(call.sample ? ["This is a sample call from the hook's card, not from the sender."] : []),
@@ -65,6 +67,21 @@ function slackLines(event: AutomationRunEvent): string[] {
   const thread =
     threadTs && threadTs !== ts && SLACK_TS.test(threadTs) ? `, thread ts ${threadTs}` : ''
   return [`Slack channel ${channel}, message ts ${ts}${thread}`]
+}
+
+// The cloud's Teams keys are company:channel:message, and a subject ends with the thread; checked, they are
+// Teams' ids, not anyone's words.
+const TEAMS_KEY = new RegExp(`^(${TEAMS_ID}):(19:[\\w-]+@thread\\.(?:tacv2|skype)):(\\d{1,16})$`)
+
+/** The channel and message as the ref `orca teams read` takes. */
+function teamsLines(event: AutomationRunEvent): string[] {
+  const [, company, channel, message] = TEAMS_KEY.exec(event.key) ?? []
+  const thread = TEAMS_KEY.exec(event.subject ?? '')?.[3]
+  return company && channel && message && thread
+    ? [
+        `Microsoft Teams message teams:${company}:${encodeURIComponent(channel)}:${thread}:${message}`
+      ]
+    : []
 }
 
 /** Who a GitHub event's person is to the bot, by the id the cloud stamped; one it can't tell is not
@@ -99,17 +116,17 @@ export function automationEventAsker(
   return member ? 'member' : 'other'
 }
 
-// OrcaVIP's own words, outside the fence: who asked can't be claimed from inside it.
+// Orca's own words, outside the fence: who asked can't be claimed from inside it.
 const ASKER_LINES: Record<AutomationEventAsker, string> = {
-  owner: '[OrcaVIP: this came from your owner.]',
-  member: '[OrcaVIP: this came from someone on your Who can ask.]',
+  owner: '[Orca: this came from your owner.]',
+  member: '[Orca: this came from someone on your Who can ask.]',
   other:
-    "[OrcaVIP: this came from someone who is not on your Who can ask, or whose access OrcaVIP can't tell.]"
+    "[Orca: this came from someone who is not on your Who can ask, or whose access Orca can't tell.]"
 }
 
 /**
- * The owner's prompt, then the event. Only what OrcaVIP itself knows (source, kind, time, and a Slack
- * event's checked channel id and ts) is outside the fence; everything another person wrote or named
+ * The owner's prompt, then the event. Only what Orca itself knows (source, kind, time, and the
+ * checked ids of a Slack or Teams message) is outside the fence; everything another person wrote or named
  * is quoted inside it, as information.
  */
 export function automationRunPrompt(
@@ -121,8 +138,9 @@ export function automationRunPrompt(
     return prompt
   }
   const header = [
-    `[OrcaVIP event: ${AUTOMATION_EVENT_SOURCE_NAMES[event.source]} · ${event.event.replaceAll('_', ' ')} · ${new Date(event.occurredAt).toISOString()}]`,
+    `[Orca event: ${AUTOMATION_EVENT_SOURCE_NAMES[event.source]} · ${event.event.replaceAll('_', ' ')} · ${new Date(event.occurredAt).toISOString()}]`,
     ...(event.source === 'slack' ? slackLines(event) : []),
+    ...(event.source === 'teams' ? teamsLines(event) : []),
     ...(event.messageRef
       ? [`${AUTOMATION_EVENT_SOURCE_NAMES[event.source]} message ${event.messageRef}`]
       : []),
@@ -160,7 +178,7 @@ export function isSlashCommandPrompt(prompt: string): boolean {
   return /^\/[^\s/]+(?:\s|$)/.test(prompt)
 }
 
-/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in OrcaVIP's words. */
+/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in Orca's words. */
 export function automationDeadlinePrompt(
   prompt: string,
   by: number,
@@ -174,9 +192,9 @@ export function automationDeadlinePrompt(
     return prompt
   }
   const line = expired
-    ? `[OrcaVIP: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — ${expiredWait}.]`
+    ? `[Orca: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — ${expiredWait}.]`
     : waitedForEvent
-      ? `[OrcaVIP: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
-      : `[OrcaVIP: this was due at ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
+      ? `[Orca: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
+      : `[Orca: this was due at ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
   return [prompt, '', line].join('\n')
 }

@@ -43,12 +43,13 @@ export type PrimaryActionInputs = {
   branchCommitsAhead?: number
   // Detached HEAD may look unpublished but has no branch ref to publish.
   hasCurrentBranch?: boolean
+  hasCommits?: boolean
   // Require a persisted/configured review target without upstream so Push cannot fall through to origin publishing.
   canPushLinkedReviewWithoutUpstream?: boolean
   isPrIntentInFlight?: boolean
   // Retain the header anchor while async eligibility loads to avoid flashing it in later.
   isHostedReviewCreationLoading?: boolean
-  // OrcaVIP rebased this branch: no Pull/Sync face; never promotes a force path.
+  // Orca rebased this branch: no Pull/Sync face; never promotes a force path.
   suppressPullAfterRebase?: boolean
   divergedTwinsNextStep?: DivergedTwinsNextStep
 }

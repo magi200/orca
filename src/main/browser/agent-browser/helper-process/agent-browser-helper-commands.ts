@@ -197,7 +197,7 @@ export class AgentBrowserHelperCommands {
       })
       return new BrowserError(
         'browser_error',
-        `The agent-browser helper was refused by OrcaVIP's browser proxy (${message}). The helper session was reset; retry the command.`
+        `The agent-browser helper was refused by Orca's browser proxy (${message}). The helper session was reset; retry the command.`
       )
     }
     return new BrowserError(fallbackCode, message)
@@ -223,11 +223,12 @@ export class AgentBrowserHelperCommands {
         stdinText: agentBrowserBatchInput(commandArgs)
       })
     }
+    // Keep --json before -- and next to a known flag, never a caller's operand.
+    args.unshift('--json')
     // Spreading large passthrough argv can exceed V8's argument limit.
     for (const commandArg of commandArgs) {
       args.push(commandArg)
     }
-    args.push('--json')
     return this.host.helperProcess.run(sessionName, args, execOptions)
   }
 

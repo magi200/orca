@@ -148,12 +148,13 @@ async function setup() {
   const forwarded: { inc: string | null; ch: string }[] = []
   const forwarder = createBackendCoreIpcForwarder(
     {
+      readRuntimeControl: (method, params, signal) => backend.mainRpc.call(method, params, signal),
       callRuntimeControl: (method, params, signal) => {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Forwarder passes `{ channel }` to callRuntimeControl.
         forwarded.push({ inc, ch: (params as { channel?: string }).channel ?? '' })
         return inc
           ? backend.mainRpc.call(method, params, signal)
-          : Promise.reject(new Error('OrcaVIP backend disconnected. Try again after it reconnects.'))
+          : Promise.reject(new Error('Orca backend disconnected. Try again after it reconnects.'))
       }
     },
     { trackSender: s.noop, getBackendIncarnation: () => inc }

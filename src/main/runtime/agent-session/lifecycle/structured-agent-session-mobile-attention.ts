@@ -38,7 +38,7 @@ import {
   buildNotificationOptions,
   notificationNeedsSlackReplyCheck
 } from '../../../notifications/notification-options'
-import type { MobileNotificationDispatchEvent } from '../../push/notifications/runtime-mobile-notification-controller'
+import type { MobileNotificationDispatchEvent } from '#shared/notifications/mobile-notification-events'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import type { Bot } from '../../../../shared/bot-types'
@@ -284,7 +284,7 @@ export function createStructuredAttentionMobileDelivery(
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'OrcaVIP', body: 'An agent needs your attention. Open OrcaVIP to view.' }
+        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }
