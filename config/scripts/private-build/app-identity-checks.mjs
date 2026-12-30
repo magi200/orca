@@ -46,3 +46,38 @@ export function officialFolderLine(file, text) {
   const index = findOfficialFolder(rest)
   return index === -1 ? null : rest.slice(0, index).split('\n').length
 }
+
+/** Finds a file by the end of its path. Upstream sorts files into other folders often, so one that kept
+ *  only its name still counts, as long as no other file has that name. */
+export function locateFile(tracked, file) {
+  const ending = tracked.filter((name) => name === file || name.endsWith(`/${file}`))
+  if (ending.length === 1) {
+    return { path: ending[0] }
+  }
+  if (ending.length > 1) {
+    return {
+      problem: `${ending.length} files end in ${file}: ${ending.join(', ')}; add a folder to its name in app-identity-rules.mjs`
+    }
+  }
+  const name = file.slice(file.lastIndexOf('/') + 1)
+  const named = tracked.filter((path) => path === name || path.endsWith(`/${name}`))
+  if (named.length === 1) {
+    return { path: named[0], moved: true }
+  }
+  return {
+    problem: named.length
+      ? `${file} is gone, and ${named.length} other files are called ${name}: ${named.join(', ')}`
+      : `${file} is gone, and no other file is called ${name}`
+  }
+}
+
+/** Replaces one place, or says that the file no longer holds what the rule expects. */
+export function editText(text, { file, find, to, count }) {
+  const parts = text.split(find)
+  return parts.length - 1 === count
+    ? { text: parts.join(to) }
+    : {
+        text,
+        problem: `${file}: found ${parts.length - 1} of ${count}: ${find.split('\n')[0]}`
+      }
+}
