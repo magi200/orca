@@ -23,7 +23,7 @@ import type { AvailableUpdate } from './available-update'
 import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
-import type { UpdaterSettings } from './updater-settings'
+import { automaticInstallEnabled, type UpdaterSettings } from './updater-settings'
 import { AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
 
 /** Offers a found update, downloads it, and passes a finished download on to be installed. */
@@ -116,18 +116,20 @@ export class UpdateDownloads {
       return
     }
     clearTimeout(this.quietTimer)
-    if (!settings.isAutomaticDownloadAndInstallEnabled()) {
+
+    if (automaticInstallEnabled(settings) === false) {
       status.send(download, { force: true })
       return
     }
     status.send({ ...download, automaticInstallHeld: true }, { force: true })
     const retry = () => {
       const current = status.current
+      const automatic = automaticInstallEnabled(settings)
       if (
         current.state !== 'downloaded' ||
         current.version !== download.version ||
         !available.isAutomaticDownload(current.version) ||
-        !settings.isAutomaticDownloadAndInstallEnabled()
+        automatic === false
       ) {
         return
       }
@@ -135,6 +137,7 @@ export class UpdateDownloads {
       this.quietTimer = setTimeout(retry, 60_000)
       this.quietTimer.unref()
       if (
+        automatic === true &&
         !handoff.isAdmitted &&
         !current.installing &&
         !shouldWaitForQuiet(hasAutomaticInstallBlockingWork)
