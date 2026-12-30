@@ -55,13 +55,13 @@ export function offlineGitEnv(
 
 /** Checkpoint commits carry an explicit identity; the value must win over a same-valued host env. */
 export const CHECKPOINT_IDENTITY_GIT_ENV = {
-  GIT_AUTHOR_NAME: 'Orca',
+  GIT_AUTHOR_NAME: 'OrcaVIP',
   GIT_AUTHOR_EMAIL: 'checkpoints@orca.local',
-  GIT_COMMITTER_NAME: 'Orca',
+  GIT_COMMITTER_NAME: 'OrcaVIP',
   GIT_COMMITTER_EMAIL: 'checkpoints@orca.local'
 }
 
-/** An inherited pathspec mode would reinterpret every pathspec Orca writes; GIT_LITERAL_PATHSPECS=1 makes `:(literal)` match nothing. */
+/** An inherited pathspec mode would reinterpret every pathspec OrcaVIP writes; GIT_LITERAL_PATHSPECS=1 makes `:(literal)` match nothing. */
 export const PATHSPEC_MODE_RESET_GIT_ENV = {
   GIT_LITERAL_PATHSPECS: '0',
   GIT_GLOB_PATHSPECS: '0',

@@ -147,11 +147,11 @@ it('uploads an OS drop into the selected host copy of a folder workspace', async
     activeWorkspaceExecutionHostId: 'runtime:other'
   })
   uploadToHost.mockResolvedValue({
-    results: [{ status: 'imported', kind: 'file', destPath: '/srv/second/.orca/drops/shot.png' }]
+    results: [{ status: 'imported', kind: 'file', destPath: '/srv/second/.orcavip/drops/shot.png' }]
   })
 
   await captureEditorFileDropOpen({ worktreeId: 'folder:fw' })([ON_WINDOWS])
 
-  expect(uploadToHost.mock.calls[0]?.[2]).toBe('/srv/second/.orca/drops')
-  expect(opened()).toEqual(['/srv/second/.orca/drops/shot.png'])
+  expect(uploadToHost.mock.calls[0]?.[2]).toBe('/srv/second/.orcavip/drops')
+  expect(opened()).toEqual(['/srv/second/.orcavip/drops/shot.png'])
 })

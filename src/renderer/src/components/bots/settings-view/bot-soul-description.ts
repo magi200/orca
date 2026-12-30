@@ -62,7 +62,7 @@ function newestTicket(): {
 }
 
 /** The bot's description: the first paragraph of its SOUL.md, read on its host. It follows every
- *  save made here (Settings' Soul field or SOUL.md's editor tab), reads again when Orca regains
+ *  save made here (Settings' Soul field or SOUL.md's editor tab), reads again when OrcaVIP regains
  *  focus (the bot or another app may have changed it), and when the host comes back. While
  *  `skipHostReads` is set, it keeps the last text without reading. */
 export function useBotSoulDescription(

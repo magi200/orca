@@ -35,7 +35,7 @@ let accountHome: string
 beforeEach(() => {
   rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-linked-codex-hooks-')))
   homedirMock.mockReturnValue(join(rootDir, 'home'))
-  vi.stubEnv('ORCA_USER_DATA_PATH', join(rootDir, 'user-data'))
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(rootDir, 'user-data'))
   accountHome = join(rootDir, 'account')
   userHooksPath = join(rootDir, 'home', '.codex', 'hooks.json')
   mkdirSync(join(rootDir, 'home', '.codex'), { recursive: true })

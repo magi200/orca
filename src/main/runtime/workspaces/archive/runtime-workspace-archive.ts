@@ -127,7 +127,7 @@ export class RuntimeWorkspaceArchive {
           throw new Error(
             keptCheckoutCertainty(removal) === 'unconfirmed'
               ? "Couldn't check with Git, so archiving didn't finish."
-              : "A replacement checkout appeared at this path. Orca couldn't confirm whether the workspace was archived."
+              : "A replacement checkout appeared at this path. OrcaVIP couldn't confirm whether the workspace was archived."
           )
         }
         warning = removal.warning

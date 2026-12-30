@@ -15,9 +15,9 @@ import { wslBridgeOfflineProjectRepoIds } from '../wsl-move/wsl-bridge-offline'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /**
- * A project Orca opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
- * there is ~300x slower than Git for Windows, so Orca offers to reopen it at its drive path, with
- * terminals and agents still in the distro. Converting restarts Orca.
+ * A project OrcaVIP opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
+ * there is ~300x slower than Git for Windows, so OrcaVIP offers to reopen it at its drive path, with
+ * terminals and agents still in the distro. Converting restarts OrcaVIP.
  */
 export function WslDriveUncConversionRow({
   repo
@@ -57,7 +57,7 @@ export function WslDriveUncConversionRow({
         alignTop
         description={t(
           'wslDriveUnc.description',
-          'Orca opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.',
+          'OrcaVIP opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.',
           { drivePath, distro }
         )}
         control={
@@ -93,12 +93,12 @@ export function WslDriveUncConversionRow({
             {linkedWorktrees
               ? t(
                   'wslDriveUnc.reviewWorktreeLinks',
-                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
+                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
                   { drivePath }
                 )
               : t(
                   'wslDriveUnc.review',
-                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
+                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
                   { drivePath }
                 )}
           </p>

@@ -12,7 +12,7 @@ describe('parseResumeInvocations at the `--` terminator', () => {
     ['claude', '--continue'],
     ['grok', '-c'],
     ['devin', '--resume']
-  ] as const)('reads an Orca-launched %s prompt %s as the prompt', (agent, prompt) => {
+  ] as const)('reads an OrcaVIP-launched %s prompt %s as the prompt', (agent, prompt) => {
     for (const shell of ['posix', 'powershell', 'cmd'] as const) {
       const plan = buildAgentStartupPlan({
         agent,
@@ -179,7 +179,7 @@ describe('parseResumeInvocations through shell grouping, negation, and sudo flag
   })
 })
 
-describe('parseResumeInvocations for an Orca-launched Muse resume', () => {
+describe('parseResumeInvocations for an OrcaVIP-launched Muse resume', () => {
   it.each([null, '--yolo'])('finds the session behind launch flags (%s)', (agentArgs) => {
     const id = '019a1b2c-1111-7222-8333-444455556666'
     for (const platform of ['linux', 'win32'] as const) {

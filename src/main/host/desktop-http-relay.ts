@@ -81,7 +81,7 @@ async function waitForSavedProxyAppliedForRun(signal: AbortSignal): Promise<void
       return
     }
     if (wasRetry || didWaitOnRetry || !savedProxySettingsForRun) {
-      throw new Error('Orca could not apply the saved network proxy.')
+      throw new Error('OrcaVIP could not apply the saved network proxy.')
     }
     // One shared retry per failed apply so transient proxy errors recover without a backend restart.
     didWaitOnRetry = true
@@ -125,7 +125,7 @@ export async function relayDesktopHttpFetch(
     void applySavedProxySettings(savedProxySettingsForRun)
   }
   if (!(await savedProxyApplied)) {
-    throw new Error('Orca could not apply the saved network proxy. Try again after it reconnects.')
+    throw new Error('OrcaVIP could not apply the saved network proxy. Try again after it reconnects.')
   }
   const httpClient = getMainHttpClient()
   const proxySession = httpClient.proxySession()

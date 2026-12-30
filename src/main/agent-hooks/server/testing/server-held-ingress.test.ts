@@ -26,7 +26,7 @@ describe('a hook server started with its ingress held', () => {
   })
 
   it('leaves hooks queued while no server ran unread until it is opened', async () => {
-    const spool = join(root, 'orca', 'agent-hooks', 'spool')
+    const spool = join(root, 'orca', 'orcavip-hooks', 'spool')
     mkdirSync(spool, { recursive: true })
     const queued = join(spool, 'pane-queued.jsonl')
     // ast-grep-ignore: test-no-wall-clock -- the spool drops records older than a week by the real clock
@@ -69,7 +69,7 @@ describe('a hook server started with its ingress held', () => {
     expect((await postHookEvent(server, WORKING)).status).toBe(204)
     server.stop()
 
-    const spool = join(userDataPath, 'agent-hooks', 'spool')
+    const spool = join(userDataPath, 'orcavip-hooks', 'spool')
     mkdirSync(spool, { recursive: true })
     const tool = buildBody({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {} })
     // ast-grep-ignore: test-no-wall-clock -- the spool drops records older than a week by the real clock

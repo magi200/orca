@@ -16,7 +16,7 @@ type RuntimeEnvironmentSource = Pick<
   'id' | 'source' | 'orcadDeployment'
 >
 
-/** Per-workspace runtimes: runtime-owned SSH targets, and a recipe VM's Orca server, paired or deployed over its SSH target. */
+/** Per-workspace runtimes: runtime-owned SSH targets, and a recipe VM's OrcaVIP server, paired or deployed over its SSH target. */
 function isPerWorkspaceRuntimeRepo(
   repo: Repo,
   runtimeEnvironments: readonly RuntimeEnvironmentSource[]

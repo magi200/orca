@@ -145,7 +145,7 @@ describe('Store', () => {
   }
 
   it.each(['claude', 'codex'] as const)(
-    'saves the %s removal before returning even if Orca stops immediately',
+    'saves the %s removal before returning even if OrcaVIP stops immediately',
     async (provider) => {
       const { selection, login, store } = await savedAccount(provider)
       const announced = {}
@@ -194,7 +194,7 @@ describe('Store', () => {
     expect(readPersistedState().settings.activeCodexManagedAccountIdsByRuntime?.host).toBeNull()
   })
 
-  it('keeps Orca cleanup off after a failed opt-in, another save and a restart', async () => {
+  it('keeps OrcaVIP cleanup off after a failed opt-in, another save and a restart', async () => {
     writeDataFile({
       settings: {
         deleteOrcaChatsWithWorkspace: false,

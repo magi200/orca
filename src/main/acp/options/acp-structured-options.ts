@@ -45,9 +45,9 @@ export class AcpStructuredOptions {
   // A control without refreshed options leaves the prior current values unproven.
   private readonly unobservedCurrent = new Set<string>()
   writeRevision = 0
-  /** Orca's own writes in flight; config changes outside them are the agent's own. */
+  /** OrcaVIP's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
-  /** While Orca's hidden model command runs, its reply belongs to it, never to the chat. */
+  /** While OrcaVIP's hidden model command runs, its reply belongs to it, never to the chat. */
   commandReply: string | null = null
   // The model and effort a selector resolved to when the agent echoed only the concrete values.
   private selectorProof: Readonly<Record<string, string | undefined>> | null = null

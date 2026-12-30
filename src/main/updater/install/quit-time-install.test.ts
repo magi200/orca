@@ -16,7 +16,7 @@ vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => l 
 import { createUpdaterCollaborators } from '../updater-collaborators'
 import { setUpdaterOutcomeSink } from '../lifecycle/updater-state'
 import { isWindowsProtectedInstallDirectory as isProt, QuitTimeInstall } from './quit-time-install'
-const [PF, P64, O] = ['C:\\Program Files', 'D:\\Program Files64', '\\Orca\\Orca.exe']
+const [PF, P64, O] = ['C:\\Program Files', 'D:\\Program Files64', '\\OrcaVIP\\OrcaVIP.exe']
 const ENV = { ProgramFiles: PF, 'ProgramFiles(x86)': `${PF} (x86)`, ProgramW6432: P64 }
 const Q = { stage: 'install', trigger: 'quit' }
 const out = (result: string, reason: string) => ({ ...Q, result, reason })
@@ -44,7 +44,7 @@ async function runQuit(execPath: string, init: boolean) {
   return [q.isSupported, q.isInstallDirWritable, afterOffer, l.autoInstallOnAppQuit]
 }
 it('QuitTimeInstall gates Program Files synchronously and hands off LocalAppData', async () => {
-  for (const p of [`${PF}${O}`, 'c:/program files (x86)/Orca/Orca.exe', `${P64}${O}`]) {
+  for (const p of [`${PF}${O}`, 'c:/program files (x86)/OrcaVIP/OrcaVIP.exe', `${P64}${O}`]) {
     expect(await runQuit(p, true)).toEqual([true, false, false, false])
   }
   const def = out('deferred', 'install_dir_unwritable')
