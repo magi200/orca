@@ -30,7 +30,7 @@ import {
   throwIfWorkspaceSpaceScanAborted,
   type AsyncLimiter
 } from './workspace-space-scan-control'
-import { composeWorktreeId } from '../../../shared/worktree/id'
+import { composeWorktreeId } from '#shared/worktree/id'
 import { settleOwnCheckouts } from '../ownership/settle-own-checkouts'
 import { createUnavailableWorkspaceSpaceRow } from './workspace-space-worktree-row'
 import { scanLocalWorkspaceSpaceWorktreeViaWorker } from './workspace-space-scan-worker-client'

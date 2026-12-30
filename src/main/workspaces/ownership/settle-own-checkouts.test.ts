@@ -11,9 +11,9 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import { hasOwnCreationRecord } from '../../../shared/worktree/visibility/own-creation-record'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import { hasOwnCreationRecord } from '#shared/worktree/visibility/own-creation-record'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import type { WorktreeRemovalRecord } from '../removal/worktree-removal-records'
 import { failedWorktreeRemovals } from '../removal/worktree-removal-table'
@@ -24,7 +24,7 @@ import {
 } from './settle-own-checkouts'
 
 const separate = vi.hoisted(() => ({ value: true }))
-vi.mock('../../../shared/orca-profiles/official-orca', async (original) => ({
+vi.mock('#shared/orca-profiles/official-orca', async (original) => ({
   ...(await original<object>()),
   isSeparateFromOfficialOrca: () => separate.value
 }))
