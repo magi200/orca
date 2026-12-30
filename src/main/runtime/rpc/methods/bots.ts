@@ -60,7 +60,7 @@ import {
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { MEMBER_FILTERED, MEMBER_SCOPED } from '../callers/rpc-method-callers'
 
-/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from OrcaVIP, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.parts.bots.records.assertEnabled()
@@ -134,7 +134,7 @@ export const BOT_METHODS = [
         )
       }
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this OrcaVIP's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const id = paired ? clientAskCallerBotId(runtime, sid ?? params.callerTerminalHandle) : null
       const clients = paired ? connectedClientRosters(runtime, id) : []
@@ -252,7 +252,7 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotDelete,
     handler: (params, context) => {
-      ownerOnly(context, 'Only your owner deletes a bot, in Orca.')
+      ownerOnly(context, 'Only your owner deletes a bot, in OrcaVIP.')
       return deleteBotHandler(params, context.runtime)
     }
   }),

@@ -101,7 +101,7 @@ describe('worktree create CLI timeout budget and idempotent retry', () => {
         dropFirstReply = false
         throw new RuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the Orca runtime to respond.'
+          'Timed out waiting for the OrcaVIP runtime to respond.'
         )
       }
       const result = await serverPromise

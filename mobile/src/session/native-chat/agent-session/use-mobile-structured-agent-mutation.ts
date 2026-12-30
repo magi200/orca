@@ -43,7 +43,7 @@ export function useMobileStructuredAgentMutate(args: {
   agentName?: string
 }): MobileStructuredAgentMutate {
   const { agentName, client, enabled, onSendError, sessionId, stateRef } = args
-  // A refusal only a newer Orca fixes names the chat's computer.
+  // A refusal only a newer OrcaVIP fixes names the chat's computer.
   const hostUpdate = useHostUpdateToast().message
   return useCallback(
     async <Method extends StructuredAgentSessionWriteMethod>(
@@ -159,7 +159,7 @@ export function useMobileQueuedBatch(
         onSendError(
           t(
             'session.writeNotice.outcomeUnknown',
-            "Orca couldn't confirm what happened. Check the chat."
+            "OrcaVIP couldn't confirm what happened. Check the chat."
           )
         )
       }

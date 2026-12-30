@@ -83,7 +83,7 @@ let selected: string
 let distros = 0
 let service: ClaudeRuntimeAuthService
 
-const profilesDir = () => join(wsl.home, '.local/share/orca/claude-profiles')
+const profilesDir = () => join(wsl.home, '.local/share/orcavip/claude-profiles')
 const pointer = () => {
   const file = join(profilesDir(), 'selected-wsl-made-up-data')
   return existsSync(file) ? readFileSync(file, 'utf8') : null
@@ -103,7 +103,7 @@ const startService = () =>
       activeClaudeManagedAccountIdsByRuntime: { host: null, wsl: { [wsl.distro]: selected } }
     })
   })
-/** As Orca notes it, before any list names the distro that the terminal is starting. */
+/** As OrcaVIP notes it, before any list names the distro that the terminal is starting. */
 const openTerminal = (spawnStartedAt = performance.now()) =>
   noteLocalWslTerminalSpawn({
     ptyId: 'made-up-pty',
@@ -263,9 +263,9 @@ describe.skipIf(platform === 'win32')('a Claude account selected for a WSL distr
   it.each([
     ['is stopped', []],
     ['can not be listed', null]
-  ])('outlives an Orca restart while the distro %s', async (_, list) => {
+  ])('outlives an OrcaVIP restart while the distro %s', async (_, list) => {
     wsl.run.mockClear()
-    // Saved, then Orca quit: its waiting write is gone.
+    // Saved, then OrcaVIP quit: its waiting write is gone.
     selected = 'b'
     wsl.running = list
     await startService().publishAll()

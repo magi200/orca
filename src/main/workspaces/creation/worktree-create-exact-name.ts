@@ -21,7 +21,7 @@ export function exactNameBranchConflict(
 ): 'local' | 'remote' | null {
   if (kind === 'unknown') {
     throw new WorktreeCreateExactNameTakenError(
-      `Orca couldn't confirm branch "${branchName}" is free. Nothing was created.`
+      `OrcaVIP couldn't confirm branch "${branchName}" is free. Nothing was created.`
     )
   }
   return kind
@@ -59,7 +59,7 @@ export async function exactNameLateCollision(
     return error
   }
   return new WorktreeCreateExactNameTakenError(
-    `Branch "${args.branchName}" appeared before Orca could create it. Nothing was created.`
+    `Branch "${args.branchName}" appeared before OrcaVIP could create it. Nothing was created.`
   )
 }
 

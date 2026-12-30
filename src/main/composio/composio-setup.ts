@@ -1,5 +1,5 @@
 // Composio setup in a bot's chat. The owner starts it from Add connector; the bot explains and asks
-// Orca for the card it needs; the owner's clicks reach the bot as hidden card answers, never bubbles.
+// OrcaVIP for the card it needs; the owner's clicks reach the bot as hidden card answers, never bubbles.
 import type { BotHomeOf } from '#shared/bots/chats/bot-home-of'
 import {
   composioUserOfBot,
@@ -28,7 +28,7 @@ export type ComposioSetupChat = {
   chatOf: (botId: string) => string | undefined
   /** The two above for one person's Home. */
   in: (home: BotHomeOf) => Pick<ComposioSetupChat, 'tellBot' | 'chatOf'>
-  /** An Orca status line, or a setup card, in a chat. */
+  /** An OrcaVIP status line, or a setup card, in a chat. */
   write: (sessionId: string | undefined, item: ComposioSetupCardRef | string) => void
 }
 
@@ -177,7 +177,7 @@ export class ComposioSetup {
       botId,
       composioSetupAnswerLine(
         'key',
-        `added; Orca shows the ${next.card?.card ?? 'connect'} ${app.slug} card. ${next.message}`
+        `added; OrcaVIP shows the ${next.card?.card ?? 'connect'} ${app.slug} card. ${next.message}`
       )
     )
   }
@@ -214,7 +214,7 @@ export class ComposioSetup {
               ? `${slug} still connected; the new sign-in didn't finish, so nothing changed`
               : kept === null
                 ? `${slug} not connected; the sign-in didn't finish`
-                : `${slug} sign-in didn't finish; Orca couldn't check whether an earlier one still works`
+                : `${slug} sign-in didn't finish; OrcaVIP couldn't check whether an earlier one still works`
           )
         )
       }
@@ -236,11 +236,11 @@ export class ComposioSetup {
     botId: string,
     hookId: string,
     trigger: SetupTrigger,
-    /** The where= Orca just added to the hook's automation, so it takes only this bot's events. */
+    /** The where= OrcaVIP just added to the hook's automation, so it takes only this bot's events. */
     addedFilter?: string
   ): { message: string } {
     const added = addedFilter
-      ? ` Orca added ${addedFilter} to the automation's filter, so it takes only your events, not your owner's other bots'.`
+      ? ` OrcaVIP added ${addedFilter} to the automation's filter, so it takes only your events, not your owner's other bots'.`
       : ''
     const shown = this.writeCard(this.chat.chatOf(botId), {
       botId,

@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
-// The host runs the trip as its own Orca account; this window opens its page in this computer's
-// regular browser (returning via an `orca://` deep link) or in the server's own Orca browser tab.
+// The host runs the trip as its own OrcaVIP account; this window opens its page in this computer's
+// regular browser (returning via an `orca://` deep link) or in the server's own OrcaVIP browser tab.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,
@@ -92,7 +92,7 @@ type StartConnectOptions = {
   destination?: ConnectorBrowser
   /** The surface starting it, which alone carries on once it links (see useResumeAfterConnect). */
   owner?: string
-  /** Where the page opened, e.g. so a dialog in front of Orca's browser can step aside. */
+  /** Where the page opened, e.g. so a dialog in front of OrcaVIP's browser can step aside. */
   onOpened?: (destination: HttpLinkDestination) => void
   /** GitHub: the trip adds access, for `workspace` if named (see ConnectorConnectStartRequest). */
   addAccess?: { workspace?: string }
@@ -290,7 +290,7 @@ async function startTrip(
     await settle(hostId, source, request, { ok: true, value: result.value })
     return
   }
-  // No loopback on the host: the trip ends at the client loopback or "Open Orca", or expires.
+  // No loopback on the host: the trip ends at the client loopback or "Open OrcaVIP", or expires.
   setTimeout(
     () => {
       forgetPairedConnectorReturn(source, pairedReturn)
@@ -329,7 +329,7 @@ export async function connectAnotherAccount(
   await startConnectorConnect(hostId, source, { ...options, switchAccount: true })
 }
 
-/** The "Open Orca" fallback's result, redeemed at once on the host whose trip it ended. */
+/** The "Open OrcaVIP" fallback's result, redeemed at once on the host whose trip it ended. */
 export async function redeemConnectorLink(
   source: ConnectorConnectSource,
   result: string,
@@ -378,7 +378,7 @@ export async function redeemConnectorLink(
 const TEAMS_SETUP_REFUSALS: ReadonlySet<string> = new Set(['not_the_maker', 'not_a_member'])
 
 /**
- * Teams' "Open Orca". One that ends no sign-in begun here is ignored and changes nothing: it may be
+ * Teams' "Open OrcaVIP". One that ends no sign-in begun here is ignored and changes nothing: it may be
  * somebody else's. Null then.
  */
 export async function redeemTeamsLink(

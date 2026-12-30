@@ -31,7 +31,7 @@ export type HostKeyDecisionInput = {
   policy: HostKeyPolicy
   /** Suppressed site config may hide strict policy: refuse new durable-host trust while retaining already-known matches. */
   siteConfigSuppressed: boolean
-  /** An unreadable known_hosts or Orca store may hide a mismatch. Follow ssh by connecting, but never persist trust from incomplete evidence. */
+  /** An unreadable known_hosts or OrcaVIP store may hide a mismatch. Follow ssh by connecting, but never persist trust from incomplete evidence. */
   knownHostsUnreadable: boolean
   displayHost: string
   port: number
@@ -116,7 +116,7 @@ export function decideHostKey(input: HostKeyDecisionInput): HostKeyDecision {
       )
     }
   }
-  // Accept known_hosts after legitimate rotation even if Orca trust is stale; it is the authority OpenSSH obeys.
+  // Accept known_hosts after legitimate rotation even if OrcaVIP trust is stale; it is the authority OpenSSH obeys.
   if (knownHostsOutcome === 'match') {
     return { action: 'accept', outcome: 'match' }
   }

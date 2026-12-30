@@ -149,7 +149,7 @@ export class BackendDocumentPortBroker {
     })
     if (!this.deps.isDesiredRunning()) {
       document.retire()
-      throw new Error('Orca is shutting down.')
+      throw new Error('OrcaVIP is shutting down.')
     }
     const { ready, child } = this.deps.acquireReady(admitted.purpose)
     if (!ready) {
@@ -169,7 +169,7 @@ export class BackendDocumentPortBroker {
       if (this.documents.get(sender.id) === document && !document.isCurrent()) {
         document.retire()
       }
-      throw new Error('The document was replaced before Orca connected.')
+      throw new Error('The document was replaced before OrcaVIP connected.')
     }
     this.deliverPort(child, document, incarnation)
     return document.token

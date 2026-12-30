@@ -7,8 +7,8 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 /**
- * A chat's Orca session ID: its `/clear` root's, which the host derives from the session records.
- * Null for an id that is not an Orca session id.
+ * A chat's OrcaVIP session ID: its `/clear` root's, which the host derives from the session records.
+ * Null for an id that is not an OrcaVIP session id.
  */
 export async function resolveStructuredSessionOrcaSessionId(
   target: RuntimeClientTarget,

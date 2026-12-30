@@ -26,7 +26,8 @@ export type DeepLink =
   | { kind: 'access-request'; link: BotAccessRequestDeepLink }
   | { kind: 'teams-its-me'; link: TeamsItsMeDeepLink }
 
-function deepLinkOf(value: string): DeepLink | null {
+function deepLinkOf(raw: string): DeepLink | null {
+  const value = raw.replace(/^orcavip:/i, 'orca:')
   const accessRequest = parseBotAccessRequestDeepLink(value)
   if (accessRequest) {
     return { kind: 'access-request', link: accessRequest }

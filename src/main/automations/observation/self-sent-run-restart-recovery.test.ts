@@ -18,7 +18,7 @@ import { earlierRunWaitsInChat } from '../dispatch/earlier-run-waits'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { selfSentRunReceipt, sendRunPromptKeptAtRestart } from './self-sent-run-restart-recovery'
 
-// Orca quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
+// OrcaVIP quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
 // its chat by the prompt's id and sends the kept prompt exactly once, however often recovery runs.
 let rig: QueuedMessageTestRig | null = null
 const live = new AbortController().signal
@@ -68,7 +68,7 @@ async function sendRunPrompt(chat: QueuedMessageTestRig): Promise<void> {
   expect(sent).toMatchObject({ ok: true })
 }
 
-/** Orca quit while the run's prompt waited for its agent to start. */
+/** OrcaVIP quit while the run's prompt waited for its agent to start. */
 async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
   const chat = await createQueuedMessageTestRig({
     starting: true,
@@ -122,7 +122,7 @@ it('sends a run prompt kept at restart once, straight from a cold start', async 
   })
 })
 
-/** Restarts again, as Orca does after the person acted on the kept prompt. */
+/** Restarts again, as OrcaVIP does after the person acted on the kept prompt. */
 async function restartAgain(chat: QueuedMessageTestRig): Promise<void> {
   await chat.crashRestartHostFromDisk()
   setStructuredAgentSessionHost(chat.host)

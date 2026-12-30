@@ -30,7 +30,7 @@ export type GmailMessageView = {
   ref: string
   /** Null when Gmail's checks did not confirm the sender; absent on your own mail and from an older host. */
   senderCheck?: GmailSenderCheck | null
-  /** Not sent yet. `draftRef` is what draft and send take; missing when Orca couldn't find it. */
+  /** Not sent yet. `draftRef` is what draft and send take; missing when OrcaVIP couldn't find it. */
   draft?: boolean
   draftRef?: string
   draftInTrash?: boolean

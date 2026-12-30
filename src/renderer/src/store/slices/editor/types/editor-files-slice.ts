@@ -49,7 +49,7 @@ export type OpenFileOptions = {
   recordReplacedPreview?: boolean
   suppressActiveRuntimeFallback?: boolean
   forceContentReload?: boolean
-  /** Orca just created this file, so text kept from an earlier file at its path is not its own. */
+  /** OrcaVIP just created this file, so text kept from an earlier file at its path is not its own. */
   newlyCreated?: boolean
   focusEditor?: boolean
   reopenId?: string

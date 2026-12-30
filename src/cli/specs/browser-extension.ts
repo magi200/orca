@@ -8,7 +8,7 @@ export const BROWSER_EXTENSION_SPECS: readonly CommandSpec[] = [
     summary: 'List installed browser extensions and their enabled state',
     usage: 'orca browser extension list [--profile <id>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'profile'],
-    notes: ['Desktop only. Defaults to the default browser profile on this Orca host.']
+    notes: ['Desktop only. Defaults to the default browser profile on this OrcaVIP host.']
   },
   {
     path: ['browser', 'extension', 'reload'],

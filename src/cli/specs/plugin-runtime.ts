@@ -4,13 +4,13 @@ import { EXIT_CODES_NOTE } from './plugin'
 import { PLUGIN_DEV_HOOK_COMMAND_SPEC, PLUGIN_DEV_REQUEST_COMMAND_SPEC } from './plugin-dev-request'
 
 const APPROVE_NOTE =
-  'Content-only plugins (themes, icons, syntaxes, translations) need no approval. Anything that runs code or acts in Orca fails with approval_required, which lists exactly what it would be granted, why, and the command to re-run with --approve <fingerprint>. The fingerprint is bound to that plugin, version, files and access; anything different needs a new one.'
+  'Content-only plugins (themes, icons, syntaxes, translations) need no approval. Anything that runs code or acts in OrcaVIP fails with approval_required, which lists exactly what it would be granted, why, and the command to re-run with --approve <fingerprint>. The fingerprint is bound to that plugin, version, files and access; anything different needs a new one.'
 
 export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'list'],
-    summary: 'List plugins on the Orca host with their status and access level',
-    rootHelp: { section: 'Plugins', summary: 'List plugins on the Orca host' },
+    summary: 'List plugins on the OrcaVIP host with their status and access level',
+    rootHelp: { section: 'Plugins', summary: 'List plugins on the OrcaVIP host' },
     usage: 'orca plugin list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -56,7 +56,7 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['plugin', 'system', 'on'],
-    summary: 'Turn plugins on for the Orca host',
+    summary: 'Turn plugins on for the OrcaVIP host',
     usage: 'orca plugin system on [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -67,7 +67,7 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['plugin', 'system', 'off'],
-    summary: 'Turn plugins off for the Orca host',
+    summary: 'Turn plugins off for the OrcaVIP host',
     usage: 'orca plugin system off [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -103,38 +103,38 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'dir', 'approve', 'check', 'shot', 'shot-panel'],
     positionalArgs: ['dir'],
     notes: [
-      'The inner loop: loads the folder like `orca plugin dev load` (refreshing its .orca/types), then prints each log line its panels, editors and worker write, every reload a save causes, and status changes such as errored or invalid with the error.',
+      'The inner loop: loads the folder like `orca plugin dev load` (refreshing its .orcavip/types), then prints each log line its panels, editors and worker write, every reload a save causes, and status changes such as errored or invalid with the error.',
       'A first load that needs approval, run in a terminal without --json, shows the grants and asks `Approve and load? [y/N]`; yes loads it with that fingerprint and keeps watching. Anything else, --json or no terminal (agents, pipes) fails like `orca plugin dev load` (exit 3, with the re-run command).',
       'When an edit asks for new access it prints the `orca plugin dev reload <dir> --approve <fingerprint>` command to run from another shell; this one keeps watching.',
-      'Ctrl-C unloads the folder (unless it was loaded before this command) and exits 0; a second Ctrl-C exits at once. If the connection to Orca drops it says so and exits 1.',
-      "--check runs `orca plugin check` after the load and after each reload and prints the result inline (one `check` event with --json; it fails while Orca does not run the plugin, such as pending approval, even if the panels render). Like `orca plugin check` it runs the plugin's code on this machine, unsandboxed, so use it on code you trust; it needs a local folder.",
-      '--shot <out-dir> opens one panel in the right sidebar once (the first, or --shot-panel <id>; an unknown id fails at start), then after the load and each reload that leaves the plugin running saves a PNG of it, like `orca plugin shot`, to <out-dir>/<plugin-key>-<panel>.png (overwritten; a `shot` event). It never switches the sidebar again: while you show another tab or close the sidebar it skips, with one `shot_skipped` event per time away, and resumes when the panel is back. With --check, the check runs first. Needs the Orca desktop app.',
+      'Ctrl-C unloads the folder (unless it was loaded before this command) and exits 0; a second Ctrl-C exits at once. If the connection to OrcaVIP drops it says so and exits 1.',
+      "--check runs `orca plugin check` after the load and after each reload and prints the result inline (one `check` event with --json; it fails while OrcaVIP does not run the plugin, such as pending approval, even if the panels render). Like `orca plugin check` it runs the plugin's code on this machine, unsandboxed, so use it on code you trust; it needs a local folder.",
+      '--shot <out-dir> opens one panel in the right sidebar once (the first, or --shot-panel <id>; an unknown id fails at start), then after the load and each reload that leaves the plugin running saves a PNG of it, like `orca plugin shot`, to <out-dir>/<plugin-key>-<panel>.png (overwritten; a `shot` event). It never switches the sidebar again: while you show another tab or close the sidebar it skips, with one `shot_skipped` event per time away, and resumes when the panel is back. With --check, the check runs first. Needs the OrcaVIP desktop app.',
       '--json prints one JSON object per line: `loaded`, `log`, `reloaded`, `status`, `approval`, `check`, `shot`, `shot_skipped`, `warning`, `disconnected`, `unloaded` (field `type`). A failed first load prints the usual error envelope instead, on one line.',
       APPROVE_NOTE,
-      'With --environment the folder is a path on that Orca server; pass it absolute.',
+      'With --environment the folder is a path on that OrcaVIP server; pass it absolute.',
       EXIT_CODES_NOTE
     ],
     examples: [
       'orca plugin dev watch .',
       'orca plugin dev watch ./todo-panel --check',
-      'orca plugin dev watch ./todo-panel --check --shot ./.orca/shots',
+      'orca plugin dev watch ./todo-panel --check --shot ./.orcavip/shots',
       'orca plugin dev watch ./notes-editor --json'
     ]
   },
   {
     path: ['plugin', 'dev', 'load'],
-    summary: 'Load a plugin folder into Orca as a development plugin',
+    summary: 'Load a plugin folder into OrcaVIP as a development plugin',
     rootHelp: { section: 'Plugins', order: 3, summary: 'Load a plugin folder for development' },
     usage: 'orca plugin dev load <dir> [--approve <fingerprint>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'dir', 'approve'],
     positionalArgs: ['dir'],
     notes: [
-      'Adds the folder to Settings → Plugins → Development folders on the Orca host; it overrides an installed plugin with the same key.',
-      'Orca reloads the plugin when its files change. For an approved panel, editor or worker, later code edits run without asking again; new access does not.',
-      '.ts, .tsx, .mts and .jsx files load without a build step. When the folder uses them (or components panels) and is on this machine, this also refreshes its .orca/types typings, like `orca plugin types`.',
+      'Adds the folder to Settings → Plugins → Development folders on the OrcaVIP host; it overrides an installed plugin with the same key.',
+      'OrcaVIP reloads the plugin when its files change. For an approved panel, editor or worker, later code edits run without asking again; new access does not.',
+      '.ts, .tsx, .mts and .jsx files load without a build step. When the folder uses them (or components panels) and is on this machine, this also refreshes its .orcavip/types typings, like `orca plugin types`.',
       APPROVE_NOTE,
       'Without approval the folder stays loaded but nothing in it runs.',
-      'With --environment the folder is a path on that Orca server; pass it absolute.',
+      'With --environment the folder is a path on that OrcaVIP server; pass it absolute.',
       EXIT_CODES_NOTE
     ],
     examples: ['orca plugin dev load ./dusk-theme', 'orca plugin dev load ./notes-editor --json']
@@ -147,7 +147,7 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'dir', 'approve'],
     positionalArgs: ['dir'],
     notes: [
-      'Orca already reloads on file changes; use this when a change was missed (network or WSL folders) or after changing commands or shortcuts, which need a new approval.',
+      'OrcaVIP already reloads on file changes; use this when a change was missed (network or WSL folders) or after changing commands or shortcuts, which need a new approval.',
       EXIT_CODES_NOTE
     ],
     examples: ['orca plugin dev reload', 'orca plugin dev reload ./notes-editor --json']
@@ -191,7 +191,7 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
   PLUGIN_DEV_REQUEST_COMMAND_SPEC,
   {
     path: ['plugin', 'dev', 'unload'],
-    summary: 'Remove a development folder from Orca',
+    summary: 'Remove a development folder from OrcaVIP',
     rootHelp: { section: 'Plugins', order: 3, summary: 'Remove a development folder' },
     usage: 'orca plugin dev unload <dir|plugin-key> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'target'],

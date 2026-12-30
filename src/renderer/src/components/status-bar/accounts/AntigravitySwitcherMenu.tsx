@@ -85,7 +85,7 @@ function resolveAntigravityTarget(
   return { runtime: 'host' }
 }
 
-/** What saved-account rows say when agy's live login drifted from Orca's selection. */
+/** What saved-account rows say when agy's live login drifted from OrcaVIP's selection. */
 function antigravityDriftNotes(state: AntigravityAccountState | null): {
   launchesUse: string | null
   changed: boolean

@@ -79,7 +79,7 @@ export const terminalCloseHandler: CommandHandler = async ({ flags, client, cwd,
       if (isMethodMissing(error, HOSTS_BEFORE.v1_4_197)) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Orca host does not support closing every terminal in a workspace yet. Update Orca on the host and try again.'
+          'This OrcaVIP host does not support closing every terminal in a workspace yet. Update OrcaVIP on the host and try again.'
         )
       }
       throw error

@@ -135,7 +135,7 @@ class OrcaMobileWebShellModule : Module() {
       MobileWebShellLaunchPage.remember(context, note)
     }
 
-    // Takes a FileProvider content:// URI; the grant lets the chosen viewer read Orca's cache file.
+    // Takes a FileProvider content:// URI; the grant lets the chosen viewer read OrcaVIP's cache file.
     AsyncFunction("presentPdf") { uri: String ->
       presentInViewer(
         uri = uri,

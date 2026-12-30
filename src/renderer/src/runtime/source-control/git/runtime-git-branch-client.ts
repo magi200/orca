@@ -31,7 +31,7 @@ export async function switchRuntimeGitBranch(
       throw new Error(
         translate(
           'sourceControl.branchPicker.updateHost',
-          'Update Orca on {{host}} to switch branches from here.',
+          'Update OrcaVIP on {{host}} to switch branches from here.',
           { host: hostLabel }
         )
       )

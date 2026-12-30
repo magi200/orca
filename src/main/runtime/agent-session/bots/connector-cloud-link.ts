@@ -5,7 +5,7 @@ import { CONNECTOR_CLOUD_TEAMS_TRIGGERS_FEATURE } from '#shared/connector-cloud-
 import type { ConnectorCloudFeature } from '#shared/connectors/connector-cloud-contract'
 import type { RuntimeCommands } from '../../construction/runtime-commands-contract'
 
-/** This host's link to the Orca Cloud connector, which automations ask what they may use. */
+/** This host's link to the OrcaVIP Cloud connector, which automations ask what they may use. */
 export class ConnectorCloudLink {
   private cloud: ConnectorCloud | null = null
 
