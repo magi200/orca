@@ -76,7 +76,7 @@ export default function WslMoveKeptEdits(): React.JSX.Element | null {
     toast.error(
       t(
         'wslMove.keptEdits.answerNotSaved',
-        "OrcaVIP couldn't save your choice, so this notice stays. Try again."
+        "Orca couldn't save your choice, so this notice stays. Try again."
       )
     )
   }
@@ -94,11 +94,11 @@ export default function WslMoveKeptEdits(): React.JSX.Element | null {
           toast.info(
             t(
               'wslMove.keptEdits.handedOver',
-              '{{count}} edits are now in their own workspace on the WSL host. If you don’t see them there, restart OrcaVIP.',
+              '{{count}} edits are now in their own workspace on the WSL host. If you don’t see them there, restart Orca.',
               {
                 count: handedOver,
                 defaultValue_one:
-                  '{{count}} edit is now in its own workspace on the WSL host. If you don’t see it there, restart OrcaVIP.'
+                  '{{count}} edit is now in its own workspace on the WSL host. If you don’t see it there, restart Orca.'
               }
             )
           )

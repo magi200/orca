@@ -92,7 +92,7 @@ export type OrchestrationCliTarget = {
 }
 
 /** How `agent` should run the CLI. Codex runs each command in a login shell, whose profile can drop
- *  OrcaVIP's folder from PATH or put another `orca` first, so it gets the path. */
+ *  Orca's folder from PATH or put another `orca` first, so it gets the path. */
 export function agentOrcaCli({
   cliCommand,
   cliPath,

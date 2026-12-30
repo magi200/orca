@@ -47,7 +47,7 @@ export function isWindowsProtectedInstallDirectory(
   return dirs.some((dir) => roots.some((root) => dir === root || dir.startsWith(`${root}\\`)))
 }
 
-/** Whether a download installs when OrcaVIP quits normally, or waits for a restart someone asked for. */
+/** Whether a download installs when Orca quits normally, or waits for a restart someone asked for. */
 export class QuitTimeInstall {
   private supported = false
   private installDirWritable: boolean
@@ -120,7 +120,7 @@ export class QuitTimeInstall {
 
   acceptsDownload(version: string, obsolete: boolean): boolean {
     const { feed, teamRules } = this.updater
-    // electron-updater installs its last finished download on quit, even one OrcaVIP turns down here.
+    // electron-updater installs its last finished download on quit, even one Orca turns down here.
     this.hasFinishedDownload = true
     // MacUpdater reads this flag after it emits update-downloaded, before handing the ZIP to Squirrel.
     if (feed.loadedUpdater && teamRules.defersMacStaging()) {
@@ -149,7 +149,7 @@ export class QuitTimeInstall {
     }
   }
 
-  /** Tells `orca open` not to start OrcaVIP again under the installer that runs once this process exits. */
+  /** Tells `orca open` not to start Orca again under the installer that runs once this process exits. */
   async recordInstallOnQuit(): Promise<void> {
     if (this.supported && this.hasFinishedDownload && !this.installDirWritable) {
       recordUpdaterOutcome({

@@ -74,7 +74,7 @@ function createFixture(bundleName = 'Orca.app'): Fixture {
   const bundlePath = join(root, bundleName)
   const macOsDir = join(bundlePath, 'Contents', 'MacOS')
   const resourcesPath = join(bundlePath, 'Contents', 'Resources')
-  const execPath = join(macOsDir, 'OrcaVIP')
+  const execPath = join(macOsDir, 'Orca')
   mkdirSync(macOsDir, { recursive: true })
   mkdirSync(resourcesPath, { recursive: true })
   writeFileSync(execPath, '')
@@ -87,7 +87,7 @@ function createFixture(bundleName = 'Orca.app'): Fixture {
     homeDir,
     'Library',
     'Caches',
-    'io.github.magi200.orcavip.ShipIt',
+    'com.stablyai.orca.ShipIt',
     'ShipItState.plist'
   )
   const baseNow = 1_700_000_000_000
@@ -118,7 +118,7 @@ function createFixture(bundleName = 'Orca.app'): Fixture {
   }
 
   const writeShipIt = (payload: Record<string, unknown> | string): void => {
-    mkdirSync(join(homeDir, 'Library', 'Caches', 'io.github.magi200.orcavip.ShipIt'), { recursive: true })
+    mkdirSync(join(homeDir, 'Library', 'Caches', 'com.stablyai.orca.ShipIt'), { recursive: true })
     writeFileSync(shipItPath, typeof payload === 'string' ? payload : JSON.stringify(payload))
   }
 
@@ -310,9 +310,9 @@ describe('decideMacUpdateReopenGuard', () => {
   it.skipIf(process.platform === 'win32')(
     'matches symlinked and percent-encoded targetBundleURL paths',
     () => {
-      const spaced = createFixture('OrcaVIP Beta.app')
+      const spaced = createFixture('Orca Beta.app')
       try {
-        const linkPath = join(spaced.root, 'OrcaVIP Link.app')
+        const linkPath = join(spaced.root, 'Orca Link.app')
         symlinkSync(spaced.bundlePath, linkPath)
         spaced.writeShipIt({
           targetBundleURL: `${pathToFileURL(linkPath).href}/`,

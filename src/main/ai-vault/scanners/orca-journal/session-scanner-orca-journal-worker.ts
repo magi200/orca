@@ -48,17 +48,17 @@ export class OrcaJournalSqliteWorkerClient {
       idleTeardownMs: options.idleTeardownMs ?? IDLE_TEARDOWN_MS,
       queueCap: {
         maxQueuedCalls: 64,
-        describeFull: () => 'OrcaVIP journal SQLite reader queue is full.'
+        describeFull: () => 'Orca journal SQLite reader queue is full.'
       },
       maxConsecutiveDeaths: MAX_CONSECUTIVE_DEATHS,
       createUnavailableError: (message) => new OrcaJournalWorkerUnavailableError(message),
-      describeTimeout: (ms) => `OrcaVIP journal SQLite worker timed out after ${ms}ms`,
-      describeExit: (code) => `OrcaVIP journal SQLite worker exited with code ${code}`,
+      describeTimeout: (ms) => `Orca journal SQLite worker timed out after ${ms}ms`,
+      describeExit: (code) => `Orca journal SQLite worker exited with code ${code}`,
       describeCrashLoop: (lastError) =>
-        `OrcaVIP journal SQLite worker crashed repeatedly; skipping remaining sessions (${lastError})`,
+        `Orca journal SQLite worker crashed repeatedly; skipping remaining sessions (${lastError})`,
       onUnavailable: (err) =>
         log(
-          `OrcaVIP journal SQLite worker unavailable; skipping journal history. ${errorMessage(err)}`
+          `Orca journal SQLite worker unavailable; skipping journal history. ${errorMessage(err)}`
         )
     })
   }
@@ -87,7 +87,7 @@ export class OrcaJournalSqliteWorkerClient {
         args.signal
       )
       if (response.kind !== 'orcaJournalDiscover') {
-        throw new Error('Unexpected OrcaVIP journal discover response.')
+        throw new Error('Unexpected Orca journal discover response.')
       }
       args.issues.push(...response.value.issues)
       return response.value.rows
@@ -135,7 +135,7 @@ export class OrcaJournalSqliteWorkerClient {
       args.signal
     )
     if (response.kind !== 'orcaJournalParse') {
-      throw new Error('Unexpected OrcaVIP journal parse response.')
+      throw new Error('Unexpected Orca journal parse response.')
     }
     return response.value
   }
@@ -168,7 +168,7 @@ export class OrcaJournalSqliteWorkerClient {
       args.signal
     )
     if (response.kind !== 'orcaJournalCapture') {
-      throw new Error('Unexpected OrcaVIP journal capture response.')
+      throw new Error('Unexpected Orca journal capture response.')
     }
     return parseOrcaJournalCaptureValue(response.value)
   }
@@ -181,7 +181,7 @@ export class OrcaJournalSqliteWorkerClient {
       signal
     )
     if (response.kind !== 'orcaJournalHoldsChats') {
-      throw new Error('Unexpected OrcaVIP journal chats response.')
+      throw new Error('Unexpected Orca journal chats response.')
     }
     return response.value
   }
@@ -239,7 +239,7 @@ export function getOrcaJournalSqliteClient(): Promise<OrcaJournalSqliteWorkerCli
       ...(workerPath ? {} : { log: reportMissingBundleOnce }),
       workerFactory: () => {
         if (!workerPath) {
-          throw new Error(`OrcaVIP journal SQLite worker entry not found under ${__dirname}`)
+          throw new Error(`Orca journal SQLite worker entry not found under ${__dirname}`)
         }
         return spawnWorkerThread(workerPath, { name: 'orca-foreign-sqlite-reader' })
       }

@@ -391,7 +391,7 @@ describe('BackendSupervisor runtime role state machine', () => {
     await stopSupervisorWithFakeTimers(supervisor)
     expect(state.children).toHaveLength(10)
     await expect(supervisor.callControl('claudeUsage:getSummary', {})).rejects.toThrow(
-      'OrcaVIP is shutting down.'
+      'Orca is shutting down.'
     )
   })
 

@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('electron', () => ({
-  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\OrcaVIP', on: vi.fn(), off: vi.fn() },
+  app: { getPath: () => 'C:\\Users\\me\\AppData\\Roaming\\Orca', on: vi.fn(), off: vi.fn() },
   BrowserWindow: { fromWebContents: () => null, getAllWindows: () => [] },
   clipboard: {},
   dialog: {

@@ -14,7 +14,7 @@ export async function askAdministratorForUpdate(
   administrator = await ask()
 }
 
-/** The installer reopens OrcaVIP without administrator rights, which this app's terminal service refuses. */
+/** The installer reopens Orca without administrator rights, which this app's terminal service refuses. */
 export function keepAdministratorAcrossUpdate(updater: object): void {
   // NsisUpdater has no option for extra installer arguments.
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only called on Windows, where the updater is an NsisUpdater.

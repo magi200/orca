@@ -1,4 +1,4 @@
-// Whom a request a bot's turn sends acts for, and who asked a turn a bot request opened, as OrcaVIP
+// Whom a request a bot's turn sends acts for, and who asked a turn a bot request opened, as Orca
 // records them on the request for the bot it asks.
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -14,7 +14,7 @@ import {
   type PersonSends
 } from '../turns/bot-typed-in-orca'
 
-/** The turn's askers, and someone OrcaVIP can't name when a paired device it can't place as the owner or
+/** The turn's askers, and someone Orca can't name when a paired device it can't place as the owner or
  *  a teammate typed in the turn, so the receiving bot never reads the request as the owner's. */
 export function requestAskersOf(
   turn: Pick<BotActingTurn, 'askers' | 'typedByUnnamed' | 'goesOn' | 'reportFor'>
@@ -28,7 +28,7 @@ export function requestAskersOf(
   return turn.typedByUnnamed === true ? distinctAskers([...askers, { kind: 'unknown' }]) : askers
 }
 
-/** Who asked a request the turn sends: the turn OrcaVIP's continue goes on with, when it does. */
+/** Who asked a request the turn sends: the turn Orca's continue goes on with, when it does. */
 export const requestAskedBy = (
   turn: Pick<BotActingTurn, 'askedBy' | 'goesOn' | 'reportFor'>
 ): BotRequestAsker[] => {
@@ -36,7 +36,7 @@ export const requestAskedBy = (
   return reportFor ?? askedBy
 }
 
-/** Whom a turn the owner typed acts for: its conversation's people, less a stale someone OrcaVIP couldn't
+/** Whom a turn the owner typed acts for: its conversation's people, less a stale someone Orca couldn't
  *  name. Beside anyone else that one stays, or the request would read as a teammate's alone. */
 export function ownerTypedActsFor(
   conversation: readonly BotRequestAsker[]
@@ -72,15 +72,15 @@ export function withCarriedAskers<T extends Pick<BotActingTurn, 'askers' | 'aske
       }
 }
 
-/** Who asked a turn bot requests opened (`records`, as OrcaVIP keeps them): who each request records,
- *  the owner when they typed in the turn themselves, and someone OrcaVIP can't name for a paired
+/** Who asked a turn bot requests opened (`records`, as Orca keeps them): who each request records,
+ *  the owner when they typed in the turn themselves, and someone Orca can't name for a paired
  *  device it can't place as the owner. A status asks for no work, so beside anyone who typed in the
  *  turn it asked for none of it; alone, it is still who asked. */
 export function requestTurnAskedBy(
   records: readonly (BotRequestActsFor | null)[],
   window: readonly AgentJournalRenderItem[],
   sends: PersonSends,
-  /** A paired device OrcaVIP can't place as the owner typed in the turn, as the turn's read found. */
+  /** A paired device Orca can't place as the owner typed in the turn, as the turn's read found. */
   typedByAnother: boolean
 ): BotRequestAsker[] {
   // A device's message is never the owner's: with one in the turn, its stamp is read before any

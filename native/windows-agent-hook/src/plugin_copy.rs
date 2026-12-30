@@ -1,4 +1,4 @@
-//! Lets the hook copy that OrcaVIP's Claude plugin runs leave an event to the copy in settings.json.
+//! Lets the hook copy that Orca's Claude plugin runs leave an event to the copy in settings.json.
 //! Same rule as src/main/claude/hooks/claude-hook-plugin-guard.ts.
 
 use std::path::{Path, PathBuf};
@@ -26,13 +26,13 @@ pub fn stands_down(
 /// src/shared/agent-hook-listener/providers/claude/claude-hook-plugin.ts, without a regex crate.
 fn has_orca_hook(settings: &str) -> bool {
     settings.contains("orca-agent-hook.exe")
-        || settings.match_indices(".orcavip").any(|(at, folder)| {
-            after_separator(&settings[at + folder.len()..], "orcavip-hooks")
+        || settings.match_indices(".orca").any(|(at, folder)| {
+            after_separator(&settings[at + folder.len()..], "agent-hooks")
                 .and_then(|rest| after_separator(rest, "claude-hook."))
                 .is_some()
         })
         || settings.match_indices(ENCODED_HOOK).any(|(at, _)| {
-            // `${SYSTEMROOT-}/System32` is a branch of OrcaVIP's statusLine, not a hook.
+            // `${SYSTEMROOT-}/System32` is a branch of Orca's statusLine, not a hook.
             settings[..at]
                 .rsplit('}')
                 .next()
@@ -58,7 +58,7 @@ mod tests {
     fn plugin_copy(name: &str) -> String {
         match name {
             "CLAUDE_PLUGIN_ROOT" => {
-                r"C:\Users\u\AppData\Roaming\orcavip\claude-hook-plugin\orca-status-hooks"
+                r"C:\Users\u\AppData\Roaming\orca\claude-hook-plugin\orca-status-hooks"
             }
             "USERPROFILE" => "home",
             _ => "",
@@ -72,9 +72,9 @@ mod tests {
             r#""command": "C:/Windows/System32/x/powershell.exe -NoProfile {ENCODED_HOOK}AA""#
         );
         for settings in [
-            r#"{"command": "C:\\Users\\u\\.orcavip\\orcavip-hooks\\orca-agent-hook.exe"}"#,
-            r#"{"command": "C:/Users/u/.orcavip/orcavip-hooks/claude-hook.cmd"}"#,
-            r#"{"command": "C:\\Users\\u\\.orcavip\\orcavip-hooks\\claude-hook.cmd"}"#,
+            r#"{"command": "C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe"}"#,
+            r#"{"command": "C:/Users/u/.orca/agent-hooks/claude-hook.cmd"}"#,
+            r#"{"command": "C:\\Users\\u\\.orca\\agent-hooks\\claude-hook.cmd"}"#,
             encoded.as_str(),
         ] {
             assert!(stands_down(plugin_copy, |_| settings.into()), "{settings}");
@@ -85,7 +85,7 @@ mod tests {
         for settings in [
             "",
             "{}",
-            r#"{"statusLine": {"command": "C:\\Users\\u\\.orcavip\\orcavip-hooks\\claude-statusline.cmd"}}"#,
+            r#"{"statusLine": {"command": "C:\\Users\\u\\.orca\\agent-hooks\\claude-statusline.cmd"}}"#,
             r#"{"command": "C:\\tools\\claude-hook.cmd"}"#,
             status_line.as_str(),
         ] {

@@ -1,6 +1,6 @@
 let announce = (): void => {}
 
-/** OrcaVIP freed history outside a workspace cleanup run, whose own notice covers what it deletes. */
+/** Orca freed history outside a workspace cleanup run, whose own notice covers what it deletes. */
 export function notifyCodexHistorySizeChanged(): void {
   try {
     announce()

@@ -37,16 +37,16 @@ import {
 const MAX_WAITING_MESSAGES = 10_000
 const MAX_WAITING_CHARACTERS = 32 * 1024 * 1024
 
-/** What OrcaVIP does with what a connection reports. */
+/** What Orca does with what a connection reports. */
 export type PluginChatListener = {
   /** In order for each chat. Resolves once the message is decided on and, if needed, saved. */
   received(message: ChatIncoming): Promise<void>
-  /** OrcaVIP could not read a message, so it is lost. The connection stays: closing it would only bring
+  /** Orca could not read a message, so it is lost. The connection stays: closing it would only bring
    *  the same message back. */
   refused(refusal: ChatRefusal): void
   /** At once, also while still connecting. */
   status(report: ChatStatus): void
-  /** Only after `connect`: OrcaVIP takes nothing more from this connection. It still has to be
+  /** Only after `connect`: Orca takes nothing more from this connection. It still has to be
    *  closed. */
   ended(reason: string): void
 }
@@ -91,7 +91,7 @@ type Live = {
   gone: AbortController
 }
 
-/** OrcaVIP's half of `orca.chat` for one worker process. */
+/** Orca's half of `orca.chat` for one worker process. */
 export function createPluginWorkerChatConnections(
   channel: PluginWorkerRequestChannel,
   /** `gone` settles once the process has ended. The supervisor starts a killed one again. */
@@ -198,7 +198,7 @@ export function createPluginWorkerChatConnections(
     }
   }
 
-  /** Reads one call of the plugin, or says in its log why OrcaVIP did not take it. */
+  /** Reads one call of the plugin, or says in its log why Orca did not take it. */
   function read<T extends { connection: string }>(
     method: string,
     schema: z.ZodType<T>,

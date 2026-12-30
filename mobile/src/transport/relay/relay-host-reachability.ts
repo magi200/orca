@@ -5,7 +5,7 @@ import { MOBILE_RELAY_CLOSE_CODE } from '../../../../src/shared/remote-runtime/r
 // Unknown failures remain connecting; only named relay evidence establishes a desktop verdict.
 export type RelayHostReachability =
   | 'connecting'
-  | 'signed-out' // the cell named the desktop's own OrcaVIP Cloud sign-out as the reason
+  | 'signed-out' // the cell named the desktop's own Orca Cloud sign-out as the reason
   | 'host-offline' // 4404: the cell answered, the desktop is not attached to it
   | 'host-unresponsive' // 4404 attach-timeout: the desktop is attached, but its data link never opened
   | 'credential-refused' // relay-hello 4401 / director 401: this device's relay credential was refused

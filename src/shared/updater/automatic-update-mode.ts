@@ -15,11 +15,11 @@ export function nextAutoUpdateCheckDelayMs(
 }
 
 export type UpdateGlobalSettings = {
-  /** Days a release must be public before OrcaVIP offers it; absent/0 offers releases immediately. */
+  /** Days a release must be public before Orca offers it; absent/0 offers releases immediately. */
   updateDelayDays?: number
   automaticUpdateMode?: AutomaticUpdateMode
   automaticUpdates?: boolean
-  /** Whether OrcaVIP checks for updates to installed agent CLIs; absent/true enables checks. */
+  /** Whether Orca checks for updates to installed agent CLIs; absent/true enables checks. */
   checkAgentCliUpdates?: boolean
   agentCliUpdateMode?: AgentCliUpdateMode
   agentCliAutoUpdatePromptSeen?: boolean
@@ -27,7 +27,7 @@ export type UpdateGlobalSettings = {
   agentCliAutoUpdateDefault?: AgentCliAutoUpdateDefault
 }
 
-/** For installed agent CLIs; OrcaVIP's own updates use `AutomaticUpdateMode`. */
+/** For installed agent CLIs; Orca's own updates use `AutomaticUpdateMode`. */
 export type AgentCliUpdateMode = 'off' | 'remind' | 'auto'
 
 /** 'on' once an unset mode means auto-update; until then, when a new user's quiet first day ends. */

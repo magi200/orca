@@ -152,7 +152,7 @@ export function launcherBoxState(args: LauncherBoxArgs): {
         setError(
           t(
             'newWorkspace.launcher.promptNeedsUpdate',
-            'Update OrcaVIP on that computer to send a task at launch.'
+            'Update Orca on that computer to send a task at launch.'
           )
         )
         return

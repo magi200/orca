@@ -110,7 +110,7 @@ export function launchDataHome(
 }
 
 /** A chat on a saved profile opened signed in, or failed because it is signed out: the profile is
- *  marked signed out until it signs in again. Only a failure OrcaVIP saw marks it. */
+ *  marked signed out until it signs in again. Only a failure Orca saw marks it. */
 export function noteProfileSignIn(
   agent: string,
   env: Readonly<Record<string, string>> | undefined,
@@ -139,6 +139,6 @@ export function noteProfileSignIn(
       .then(() => (signedIn ? undefined : signInListener?.(provider, id, false)))
       .catch(() => {})
   } catch {
-    // A launch OrcaVIP can't place on a saved profile marks nothing.
+    // A launch Orca can't place on a saved profile marks nothing.
   }
 }

@@ -44,7 +44,7 @@ type OrchestrationDisplay = {
   restoredParentPaneKey?: string
 }
 
-/** A terminal agent by its handle; a chat by its OrcaVIP session address. */
+/** A terminal agent by its handle; a chat by its Orca session address. */
 function agentAddress(source: RuntimeWorktreeAgentSource): string | undefined {
   if (source.terminalHandle) {
     return source.terminalHandle

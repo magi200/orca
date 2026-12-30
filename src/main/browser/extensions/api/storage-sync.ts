@@ -17,7 +17,7 @@ import {
 } from '../profile-storage/browser-extension-profile-document-store'
 
 /**
- * Electron disables chrome.storage.sync ("not available in this instance of Chrome"), so OrcaVIP
+ * Electron disables chrome.storage.sync ("not available in this instance of Chrome"), so Orca
  * backs it here, on this machine, as Chrome does for a user who is not signed in. Main is the only
  * writer, so every change carries exact old values. A write returns its changes to the caller,
  * which fires its own listeners (a starting worker's write can reach main before its listen

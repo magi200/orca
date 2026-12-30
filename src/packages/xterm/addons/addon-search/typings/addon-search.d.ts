@@ -89,7 +89,7 @@ declare module '@xterm/addon-search' {
      */
     resultCount: number;
 
-    // OrcaVIP: set when the highlight limit left matches out of resultCount.
+    // Orca: set when the highlight limit left matches out of resultCount.
     hasMoreResults?: boolean;
   }
 

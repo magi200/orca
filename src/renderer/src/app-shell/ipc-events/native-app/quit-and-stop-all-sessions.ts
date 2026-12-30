@@ -12,7 +12,7 @@ import { showStopAllFailure } from './stop-all-sessions-failure-toast'
 let stopAllInFlight = false
 
 // Why stricter than a Settings warning: quitting past any of these would leave a tab or session
-// that comes back, or keeps running, after OrcaVIP exits.
+// that comes back, or keeps running, after Orca exits.
 function stoppedEverySession(summary: KillAllTerminalSurfacesSummary): boolean {
   return (
     summary.daemon.status === 'fulfilled' &&

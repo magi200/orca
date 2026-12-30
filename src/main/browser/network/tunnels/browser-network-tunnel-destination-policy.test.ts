@@ -47,8 +47,8 @@ describe('browser tunnel destination policy', () => {
     expect(browserTunnelTargetBlockReason(host, port)).toBe('link_local')
   })
 
-  it("blocks only the host's own reserved OrcaVIP listener ports, and only while reserved", () => {
-    const release = reserveBrowserTunnelOrcaListenerPort(6868)
+  it("blocks only the host's own reserved Orca listener ports, and only while reserved", () => {
+    const release = reserveBrowserTunnelOrcaListenerPort(6768)
     cleanups.push(release)
 
     for (const host of [
@@ -65,13 +65,13 @@ describe('browser tunnel destination policy', () => {
       '[::1]',
       '[::ffff:127.0.0.1]'
     ]) {
-      expect(browserTunnelTargetBlockReason(host, 6868)).toBe('orca_listener')
+      expect(browserTunnelTargetBlockReason(host, 6768)).toBe('orca_listener')
     }
     expect(browserTunnelTargetBlockReason('127.0.0.1', 6769)).toBeNull()
-    expect(browserTunnelTargetBlockReason('203.0.113.9', 6868)).toBeNull()
+    expect(browserTunnelTargetBlockReason('203.0.113.9', 6768)).toBeNull()
 
     release()
-    expect(browserTunnelTargetBlockReason('127.0.0.1', 6868)).toBeNull()
+    expect(browserTunnelTargetBlockReason('127.0.0.1', 6768)).toBeNull()
   })
 
   it('drops blocked DNS answers so a rebinding name cannot reach metadata', async () => {
@@ -106,9 +106,9 @@ describe('browser tunnel destination policy', () => {
 })
 
 describe('remote (SSH/WSL) browser tunnel routes', () => {
-  it("refuse the remote machine's metadata but keep its loopback and OrcaVIP-port-numbered servers", () => {
+  it("refuse the remote machine's metadata but keep its loopback and Orca-port-numbered servers", () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    cleanups.push(reserveBrowserTunnelOrcaListenerPort(6868))
+    cleanups.push(reserveBrowserTunnelOrcaListenerPort(6768))
     const dialed: string[] = []
     const connect = guardRemoteBrowserNetworkConnect((target) => {
       dialed.push(`${target.host}:${target.port}`)
@@ -131,8 +131,8 @@ describe('remote (SSH/WSL) browser tunnel routes', () => {
       expect(() => connect({ host, port: 80 })).toThrow(BrowserTunnelDestinationBlockedError)
     }
     connect({ host: '2130706433', port: 3000 })
-    connect({ host: '127.0.0.1', port: 6868 })
+    connect({ host: '127.0.0.1', port: 6768 })
     connect({ host: 'localhost', port: 3000 })
-    expect(dialed).toEqual(['2130706433:3000', '127.0.0.1:6868', 'localhost:3000'])
+    expect(dialed).toEqual(['2130706433:3000', '127.0.0.1:6768', 'localhost:3000'])
   })
 })

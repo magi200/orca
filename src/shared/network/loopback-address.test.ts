@@ -35,9 +35,9 @@ describe('loopback addresses', () => {
 
   it('reads the host of a WebSocket endpoint, including URL-serialized mapped IPv6', () => {
     expect(isLoopbackEndpoint('ws://127.0.0.1:6800')).toBe(true)
-    expect(isLoopbackEndpoint('ws://[::ffff:127.0.0.1]:6868')).toBe(true)
-    expect(isLoopbackEndpoint('ws://[::1]:6868')).toBe(true)
-    expect(isLoopbackEndpoint('ws://192.168.1.5:6868')).toBe(false)
+    expect(isLoopbackEndpoint('ws://[::ffff:127.0.0.1]:6768')).toBe(true)
+    expect(isLoopbackEndpoint('ws://[::1]:6768')).toBe(true)
+    expect(isLoopbackEndpoint('ws://192.168.1.5:6768')).toBe(false)
     expect(isLoopbackEndpoint('not a url')).toBe(false)
   })
 

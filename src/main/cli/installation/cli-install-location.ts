@@ -6,7 +6,7 @@ import {
   uniquePathEntries
 } from '../command-paths/cli-install-path-format'
 import {
-  getRegisteredLauncherPath,
+  getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { isSameDirectoryEntry } from './cli-command-filesystem-transaction'
@@ -85,7 +85,7 @@ export class CliInstallLocation {
       if (!(await isExecutableFile(commandPath))) {
         continue
       }
-      // OrcaVIP terminals put the launcher's own dir first on PATH.
+      // Orca terminals put the launcher's own dir first on PATH.
       if (await isSameDirectoryEntry(commandPath, launcherPath)) {
         continue
       }
@@ -96,7 +96,7 @@ export class CliInstallLocation {
           // Installing in the empty default slot can shadow this command without replacing it.
           continue
         }
-        // Match shell PATH precedence, including conflicts that shadow OrcaVIP.
+        // Match shell PATH precedence, including conflicts that shadow Orca.
         return commandPath
       }
     }
@@ -128,7 +128,7 @@ export class CliInstallLocation {
         return join(
           this.environment.localAppDataPath,
           'Programs',
-          'OrcaVIP Dev',
+          'Orca Dev',
           'bin',
           `${DEV_COMMAND_NAME}.cmd`
         )
@@ -146,7 +146,7 @@ export class CliInstallLocation {
 
     if (this.environment.platform === 'win32') {
       // Why: NSIS /D installs can live outside LOCALAPPDATA, so use the packaged resources dir as authoritative.
-      return getRegisteredLauncherPath(this.environment.platform, this.environment.resourcesPath)
+      return getBundledLauncherPath(this.environment.platform, this.environment.resourcesPath)
     }
 
     return null

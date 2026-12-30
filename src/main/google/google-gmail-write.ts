@@ -116,7 +116,7 @@ export async function saveGmailDraft(
   const bytes = attachments.reduce((sum, file) => sum + file.data.length, 0)
   if (bytes > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `Attachments come to ${formatMegabytes(bytes)}; a draft from OrcaVIP takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
+      `Attachments come to ${formatMegabytes(bytes)}; a draft from Orca takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
     )
   }
   const mime = { ...composed.mime, attachments }
@@ -267,7 +267,7 @@ export async function modifyGmail(
   }
   if (names.some((name) => ['trash', 'spam'].includes(labelKey(name)))) {
     throw new GoogleToolError(
-      "OrcaVIP doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
+      "Orca doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
     )
   }
   const adding = new Set(args.add.map(labelKey))

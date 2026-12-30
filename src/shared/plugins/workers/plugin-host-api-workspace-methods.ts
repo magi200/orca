@@ -6,7 +6,7 @@ import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
 /**
- * OrcaVIP state and actions a full-access worker cannot reach from Node: its workspaces, terminals
+ * Orca state and actions a full-access worker cannot reach from Node: its workspaces, terminals
  * and agents. Each runs the runtime method the `orca` CLI runs, on the host that owns the
  * workspace (local, WSL or SSH), so a mod acts exactly as `orca terminal create` would.
  */
@@ -92,7 +92,7 @@ const workspaceListResult = lazyZodSchema(() =>
            *  which never carry a `status`. Only `workspace.open` and `editor.open` take their id.
            *  Workspaces on other paired computers are not listed. */
           hostId: pluginHostIdSchema,
-          /** Present only with `includeStatus`, for workspaces OrcaVIP has a status for. */
+          /** Present only with `includeStatus`, for workspaces Orca has a status for. */
           status: workspaceStatus.optional()
         })
       )
@@ -100,7 +100,7 @@ const workspaceListResult = lazyZodSchema(() =>
     /** More workspaces exist than the list holds, or some were left out for an over-long id or
      *  path. */
     truncated: z.boolean(),
-    /** With `includeStatus`: OrcaVIP's status listing stopped short, so some rows lack a status they
+    /** With `includeStatus`: Orca's status listing stopped short, so some rows lack a status they
      *  may have. Absent without `includeStatus` and before host API 1.7. */
     statusTruncated: z.boolean().optional(),
     /** This computer's WSL hosts whose workspaces are missing: `offline` when the host is not
@@ -133,7 +133,7 @@ const projectListResult = lazyZodSchema(() =>
           hostId: pluginHostIdSchema,
           /** The path on the host that owns it, which may be WSL or an SSH machine. */
           path: z.string().max(ID_MAX),
-          /** Hidden from OrcaVIP's sidebar on this host (`project.setHidden`); its workspaces still
+          /** Hidden from Orca's sidebar on this host (`project.setHidden`); its workspaces still
            *  run. Absent before host API 1.9. */
           hidden: z.boolean().optional()
         })
@@ -179,7 +179,7 @@ const isHiddenOrControl = (char: string): boolean => {
 export function isPluginPlainLine(text: string): boolean {
   return ![...text].some(isHiddenOrControl)
 }
-/** A name OrcaVIP shows as a label: it could otherwise read as another item's name. */
+/** A name Orca shows as a label: it could otherwise read as another item's name. */
 export const pluginLabelNameSchema = lazyZodSchema(() =>
   z
     .string()
@@ -222,7 +222,7 @@ const terminalReadResult = lazyZodSchema(() =>
   })
 )
 
-/** An agent OrcaVIP knows: `claude`, `codex`, `antigravity`, ... */
+/** An agent Orca knows: `claude`, `codex`, `antigravity`, ... */
 export const pluginAgentSchema = lazyZodSchema(() =>
   z.string().min(1).max(64).refine(isTuiAgent, 'unknown agent')
 )
@@ -300,7 +300,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'workspace.open': spec({
     summary:
-      'Shows a workspace in OrcaVIP, as clicking it in the sidebar does; a folder workspace, or (host API 1.11) one on a WSL host, needs the desktop app. One on a WSL host opens only while that host is running. An id that workspaces on two hosts share (a `folder:` id names no host) is refused.',
+      'Shows a workspace in Orca, as clicking it in the sidebar does; a folder workspace, or (host API 1.11) one on a WSL host, needs the desktop app. One on a WSL host opens only while that host is running. An id that workspaces on two hosts share (a `folder:` id names no host) is refused.',
     since: 3,
     extendedSince: { workspaceId: 11 },
     scope: 'any-workspace',
@@ -312,7 +312,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'workspace.rename': spec({
     summary:
-      "Renames a workspace in OrcaVIP's sidebar, as renaming it by hand does; the name stays until it is renamed again.",
+      "Renames a workspace in Orca's sidebar, as renaming it by hand does; the name stays until it is renamed again.",
     since: 5,
     scope: 'any-workspace',
     capability: 'workspace:write',
@@ -354,7 +354,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'editor.open': spec({
     summary:
-      "Opens a file of a workspace in an editor tab of OrcaVIP's window; desktop app only. `workspace.open` shows the workspace. A file on a WSL host opens only while that host is running.",
+      "Opens a file of a workspace in an editor tab of Orca's window; desktop app only. `workspace.open` shows the workspace. A file on a WSL host opens only while that host is running.",
     since: 3,
     scope: 'any-workspace',
     capability: 'workspace:write',
@@ -365,7 +365,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'commands.run': spec({
     summary:
-      "Runs one of OrcaVIP's built-in actions in its window, never a plugin's replacement of it; desktop app only.",
+      "Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only.",
     since: 3,
     scope: 'desktop',
     capability: 'workspace:write',

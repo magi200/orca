@@ -112,8 +112,8 @@ describe('/hook-late', () => {
       reports.push(report)
     })
     const env = server.buildPtyEnv()
-    const postLate = (body: string, token = env.ORCAVIP_AGENT_HOOK_TOKEN) =>
-      fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook-late`, {
+    const postLate = (body: string, token = env.ORCA_AGENT_HOOK_TOKEN) =>
+      fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook-late`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -138,12 +138,12 @@ describe('/hook-late', () => {
     server.setStatusHooksEnabled(true, (agent) => agent === 'codex' || agent === 'openclaude')
     const env = server.buildPtyEnv()
     const postLate = (body: string) =>
-      fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook-late`, {
+      fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook-late`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body
       })
@@ -267,12 +267,12 @@ describe('/hook/custom multi-step transitions', () => {
   it('tracks multi-step /hook/custom/status transitions and preserves prompt across plain working updates', async () => {
     const env = server.buildPtyEnv()
     const postStatus = (body: Record<string, unknown>) =>
-      fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook/custom/status/loop-cli`, {
+      fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/custom/status/loop-cli`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body: JSON.stringify({ env: 'production', paneKey: PANE, tabId: 'tab-1', ...body })
       })
