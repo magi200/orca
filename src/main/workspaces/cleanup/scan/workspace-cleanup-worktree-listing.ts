@@ -1,3 +1,4 @@
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import {
   listWorktreeGraph,
   listWorktreesStrict
@@ -284,10 +285,14 @@ export async function discoverWorkspaceCleanupRepo(
             (isWorktreeMetaOwnedByRepo(repo, meta, repoOwnerCount) ? meta : undefined)
           return mergeWorktree(repo.id, wt, owned, repo.displayName)
         })
+  // The main checkout stays listed as one that cannot be removed.
+  const suggestible = mergedWorktrees.filter(
+    (wt) => repoIsFolder || wt.isMainWorktree || maySuggestRemoval(wt)
+  )
   const candidateWorktrees = targetWorktreeIds
-    ? mergedWorktrees.filter((wt) => targetWorktreeIds.has(wt.id))
+    ? suggestible.filter((wt) => targetWorktreeIds.has(wt.id))
     : await args.listing.withoutCompanionCheckouts(
-        mergedWorktrees.filter((worktree) =>
+        suggestible.filter((worktree) =>
           shouldScanBroadWorkspaceCleanupWorktree({
             includeAllWorkspaces,
             repoIsFolder,
