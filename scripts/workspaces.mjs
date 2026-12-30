@@ -38,6 +38,9 @@ const suggested = async (scope) => {
 }
 
 if (mode === 'before') {
+  // Fresh profiles show threads only. Exercise the workspace cards and their menus across the upgrade.
+  const view = await app('(await window.api.settings.get()).unifiedSidebarView')
+  await app(`(await window.api.settings.set({ unifiedSidebarView: ${JSON.stringify({ ...view, workspaces: true, showProjectsSection: true })} }), true)`)
   await app(`(await window.api.settings.set({ workspaceDir: ${JSON.stringify(OLD_FOLDER)} }), true)`)
   await app(`(await window.api.repos.update({ repoId: ${JSON.stringify(repo.id)}, updates: { externalWorktreeVisibility: 'show' } }), true)`)
   const { workspaceDir } = await app('await window.api.settings.get()')
@@ -55,6 +58,7 @@ if (mode === 'before') {
 }
 
 if (mode === 'after') {
+  check(await app('(await window.api.settings.get()).unifiedSidebarView?.workspaces === true'), 'The workspace view stays enabled after upgrading')
   const unchanged = () => existsSync(path.join(official, '.git')) && JSON.stringify(filesOf(official)) === readFileSync(notes, 'utf8')
   const { workspaceDir } = await app('await window.api.settings.get()')
   check(same(workspaceDir, path.join(homedir(), 'orcavip', 'workspaces')), `New workspaces go to its own folder (${workspaceDir})`)
