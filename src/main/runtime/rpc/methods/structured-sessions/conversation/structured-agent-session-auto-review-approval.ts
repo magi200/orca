@@ -10,7 +10,7 @@ export const STRUCTURED_AGENT_SESSION_AUTO_REVIEW_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: AutoReviewApprovalParams,
-    // Only a person may approve, so only this computer's own Orca window: the CLI, plugins and any
+    // Only a person may approve, so only this computer's own OrcaVIP window: the CLI, plugins and any
     // paired client (whose agent marker is self-declared) could be an agent authorizing itself.
     handler: async ({ sessionId, itemId }, ctx): Promise<AgentSessionAutoReviewApprovalResult> => {
       if (ctx.caller?.kind !== 'desktop' || ctx.plugin) {

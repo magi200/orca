@@ -1,5 +1,5 @@
 /**
- * Orca: one spare for large replays, checked out until the parser finishes.
+ * OrcaVIP: one spare for large replays, checked out until the parser finishes.
  * @license MIT
  */
 

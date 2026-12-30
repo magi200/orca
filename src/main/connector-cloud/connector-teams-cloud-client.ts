@@ -1,4 +1,4 @@
-// A bot's Teams routes on Orca Cloud, for the signed-in Orca account.
+// A bot's Teams routes on OrcaVIP Cloud, for the signed-in OrcaVIP account.
 import {
   BOT_TEAMS_OFF,
   BOT_TEAMS_OWNER_SETS_UP,

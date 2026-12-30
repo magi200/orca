@@ -860,7 +860,7 @@ mod tests {
         };
         let home_filter = WatchFilter::new(home_canon.clone(), &opts).unwrap();
         assert!(!home_filter.should_emit(&home_canon.join("Library/Containers/foo")));
-        let scratch = home_canon.join("Library/Application Support/orca/scratch");
+        let scratch = home_canon.join("Library/Application Support/orcavip/scratch");
         let scratch_filter = WatchFilter::new(scratch.clone(), &opts).unwrap();
         assert!(scratch_filter.should_emit(&scratch.join("index.ts")));
     }

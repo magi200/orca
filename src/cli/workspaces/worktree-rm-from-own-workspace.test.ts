@@ -18,7 +18,7 @@ const WORKTREE_ID = 'repo-1::/work/probe'
 /** Runs `worktree rm` from a terminal inside the target against a host advertising `capabilities`. */
 async function runRmFromOwnTerminal(selector: string, capabilities: string[]) {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', 'term_self')
-  vi.stubEnv('ORCA_PANE_KEY', '')
+  vi.stubEnv('ORCAVIP_PANE_KEY', '')
   vi.stubEnv('ORCA_AGENT_SESSION_ID', '')
   // Any of these makes the client remote, and a remote client never looks for its caller.
   vi.stubEnv('ORCA_ENVIRONMENT', '')

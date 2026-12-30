@@ -40,7 +40,7 @@ describe.skipIf(process.platform !== 'linux')('orca command in Linux terminals',
 
     expect(runOrca()).toBe('this app\n')
     installApp('something else')
-    expect(runOrca).toThrow('Orca CLI is unavailable')
+    expect(runOrca).toThrow('OrcaVIP CLI is unavailable')
   })
 
   it('reaches a deb app upgraded in place while it runs with an inherited APPIMAGE', () => {

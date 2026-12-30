@@ -78,7 +78,7 @@ export function describeRuntimeCompatBlock(verdict: RuntimeCompatVerdict, server
     return 'Runtime client and server are compatible.'
   }
   if (verdict.reason === 'client-too-old') {
-    return `This Orca client is too old for the selected server. Update Orca on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
+    return `This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
   }
-  return `This app needs a newer Orca on ${server}. On that computer, open orca.dev/download and install Orca over the old version. Until then, anything running there keeps running.`
+  return `This app needs a newer OrcaVIP on ${server}. On that computer, open orca.dev/download and install OrcaVIP over the old version. Until then, anything running there keeps running.`
 }

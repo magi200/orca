@@ -198,7 +198,7 @@ it('waits for the word on a distro, and withdraws the notice once the text opens
     runtimeEnvironments: [
       {
         ...environment,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
       }
     ]
   })

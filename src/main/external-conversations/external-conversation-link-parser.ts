@@ -20,7 +20,7 @@ const ExternalConversationLinkAgentSchema = lazyZodSchema(() =>
     )
 )
 
-// A terminal pane's link from an older Orca has no session and is skipped.
+// A terminal pane's link from an older OrcaVIP has no session and is skipped.
 const ExternalConversationLinkSchema = lazyZodSchema(() =>
   z.object({
     source: z.enum(CONNECTOR_SOURCES),

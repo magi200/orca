@@ -95,12 +95,12 @@ async function continueUnreadMail(
         runtime,
         db,
         dispatchId,
-        'Orca restarted while its follow-up was starting'
+        'OrcaVIP restarted while its follow-up was starting'
       )
       return
     }
     // Interrupted before it placed an agent, so nothing runs and the start can be retried.
-    const reason = 'Orca restarted before this follow-up started.'
+    const reason = 'OrcaVIP restarted before this follow-up started.'
     db.workerDispatches.failWorkerStart(dispatchId, worker.stage, reason)
   }
   if (custodyOf(db, dispatchId) === 'reported' && !hasNewUnreadFollowUpMail(db, dispatchId)) {
@@ -165,7 +165,7 @@ async function continueUnreadMail(
   if (typeof followUpId !== 'string') {
     const dispatch = db.dispatches.getDispatchContextById(dispatchId)
     if (dispatch && !plan && !['pending', 'dispatched'].includes(dispatch.status)) {
-      const reason = 'Orca did not start it, so message its chat or terminal directly'
+      const reason = 'OrcaVIP did not start it, so message its chat or terminal directly'
       noticeUnreadMailNotContinued(runtime, db, dispatchId, reason)
     }
     return
@@ -286,7 +286,7 @@ function noticeUnreadMailNotContinued(
       mailbox: () => dispatchReportMailbox(db, dispatch),
       describe: (task) => ({
         subject: 'Mail did not reach the finished worker',
-        body: `Orca could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
+        body: `OrcaVIP could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
       }),
       payload: { dispatchId, reason }
     },

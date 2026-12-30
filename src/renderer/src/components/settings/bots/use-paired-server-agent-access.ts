@@ -51,7 +51,7 @@ export function usePairedServerAgentAccess(environmentIds: readonly string[]): {
         setServers(new Map(parsed.map((server) => [server.environmentId, server])))
       })
       .catch((error: unknown) => {
-        // An older Orca keeps no switch.
+        // An older OrcaVIP keeps no switch.
         if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_291)) {
           console.error('Failed to read paired server access:', error)
         }

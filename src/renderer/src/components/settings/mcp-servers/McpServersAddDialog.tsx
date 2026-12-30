@@ -176,7 +176,7 @@ export function McpServersAddDialog({
     setStep(null)
     setCustomUnsaved(false)
   }
-  /** After an add: on to its sign-in when Orca signs in to it, else done. */
+  /** After an add: on to its sign-in when OrcaVIP signs in to it, else done. */
   const added = (server: McpServerView): void => {
     close()
     if (mcpServerNeedsSignIn(server)) {

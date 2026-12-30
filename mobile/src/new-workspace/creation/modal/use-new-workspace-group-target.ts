@@ -110,7 +110,7 @@ export function useNewWorkspaceGroupPick(args: {
       label: noProjectName,
       detail:
         noProjectOffer?.state === 'update'
-          ? t('newWorkspace.launcher.noProjectNeedsUpdate', 'Update Orca')
+          ? t('newWorkspace.launcher.noProjectNeedsUpdate', 'Update OrcaVIP')
           : '',
       group: noProject
     },
