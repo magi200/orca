@@ -7,7 +7,7 @@ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-sc
 import type { CatalogRow } from './workspace-catalog-row'
 import type { RuntimeClient } from '../runtime/client'
 
-/** An older Orca without the folder catalog keeps its repo-backed rows; any other failure is real. */
+/** An older OrcaVIP without the folder catalog keeps its repo-backed rows; any other failure is real. */
 async function readOptional<TResult>(read: Promise<TResult>): Promise<TResult | undefined> {
   try {
     return await read

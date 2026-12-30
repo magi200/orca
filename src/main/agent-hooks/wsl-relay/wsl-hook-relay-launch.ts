@@ -49,12 +49,12 @@ export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
   return null
 }
 
-// Versioned directories keep parallel Orca builds from overwriting each other.
+// Versioned directories keep parallel OrcaVIP builds from overwriting each other.
 function guestRelayDirExpr(version: string): string {
   return `$HOME/${WSL_HOOK_RELAY_DIR}/${version}`
 }
 
-/** Prefer Orca's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
+/** Prefer OrcaVIP's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   return [
@@ -241,15 +241,15 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCA_AGENT_HOOK_PORT: coords.ORCA_AGENT_HOOK_PORT,
-    ORCA_AGENT_HOOK_TOKEN: coords.ORCA_AGENT_HOOK_TOKEN,
-    ORCA_AGENT_HOOK_ENV: coords.ORCA_AGENT_HOOK_ENV,
-    ORCA_AGENT_HOOK_VERSION: coords.ORCA_AGENT_HOOK_VERSION,
+    ORCAVIP_AGENT_HOOK_PORT: coords.ORCAVIP_AGENT_HOOK_PORT,
+    ORCAVIP_AGENT_HOOK_TOKEN: coords.ORCAVIP_AGENT_HOOK_TOKEN,
+    ORCAVIP_AGENT_HOOK_ENV: coords.ORCAVIP_AGENT_HOOK_ENV,
+    ORCAVIP_AGENT_HOOK_VERSION: coords.ORCAVIP_AGENT_HOOK_VERSION,
     [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
-  delete env.ORCA_AGENT_HOOK_ENDPOINT
+  delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
   addOrcaWslInteropEnv(env as Record<string, string>)
   return env
 }

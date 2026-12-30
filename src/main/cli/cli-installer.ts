@@ -19,7 +19,7 @@ import { buildWindowsForwarder } from './launchers/cli-dev-launcher'
 import { resolveCliLauncherPath } from './launchers/cli-launcher-path'
 import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-orca-dispatcher'
 
-/** Registers the terminal command for this Orca, reports its state, and removes it. */
+/** Registers the terminal command for this OrcaVIP, reports its state, and removes it. */
 export class CliInstaller {
   private readonly environment: CliInstallEnvironment
   private readonly appImage: CliAppImage
@@ -74,11 +74,11 @@ export class CliInstaller {
     const launcherPath = await this.resolveLauncherPath()
     if (!launcherPath) {
       const detail = this.appImage.hasUnverifiedRuntime
-        ? 'Orca could not verify the inherited AppImage runtime identity, so CLI registration is unavailable.'
+        ? 'OrcaVIP could not verify the inherited AppImage runtime identity, so CLI registration is unavailable.'
         : this.appImage.isInUse
           ? `The AppImage file at ${this.appImage.path} is missing. Move it back or re-run CLI registration from the current AppImage location.`
           : this.environment.isPackaged
-            ? 'The bundled CLI launcher is missing from this Orca build.'
+            ? 'The bundled CLI launcher is missing from this OrcaVIP build.'
             : 'Development mode uses a generated launcher for validation only.'
       return {
         platform: this.environment.platform,
@@ -116,7 +116,7 @@ export class CliInstaller {
         ? {
             ...inspectedStatus,
             state: 'stale' as const,
-            detail: `${spec.commandPath} does not point to the current Orca AppImage payload.`
+            detail: `${spec.commandPath} does not point to the current OrcaVIP AppImage payload.`
           }
         : inspectedStatus
     const pathDirectory = dirname(spec.commandPath)
@@ -140,7 +140,7 @@ export class CliInstaller {
     }
     if (initialStatus.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-Orca command at ${initialStatus.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-OrcaVIP command at ${initialStatus.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
     const extractedRoot = await this.appImage.ensurePayload()
@@ -152,7 +152,7 @@ export class CliInstaller {
     }
     if (status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-Orca command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-OrcaVIP command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -201,10 +201,10 @@ export class CliInstaller {
       return status
     }
     if (status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-Orca command at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove non-OrcaVIP command at ${status.commandPath}.`)
     }
     if (status.state === 'stale' && status.installMethod !== 'symlink') {
-      throw new Error(`Refusing to remove a command not owned by Orca at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove a command not owned by OrcaVIP at ${status.commandPath}.`)
     }
 
     if (status.state === 'stale' && this.isAppImageRegistrationOwnedBySibling(status)) {

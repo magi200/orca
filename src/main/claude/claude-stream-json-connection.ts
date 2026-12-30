@@ -32,7 +32,7 @@ import { isRecord } from '#shared/validation/record'
 export const CLAUDE_READER_DRAIN_AFTER_EXIT_MS = 2_000
 
 export type ClaudeStreamJsonLaunch = {
-  /** Orca's resolved user CLI; the SDK falls back to a bundled binary that is not installed. */
+  /** OrcaVIP's resolved user CLI; the SDK falls back to a bundled binary that is not installed. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   options: ClaudeStructuredSdkOptions

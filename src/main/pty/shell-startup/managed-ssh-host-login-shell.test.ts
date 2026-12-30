@@ -21,7 +21,7 @@ vi.mock('../../windows/windows-native-registry', async (importOriginal) => {
 vi.mock('@orca/process-host', () => ({ runProcessSync }))
 
 const originalPlatform = process.platform
-const managedEnv = { [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: 'C:\\Users\\test\\.orca\\server' }
+const managedEnv = { [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: 'C:\\Users\\test\\.orcavip\\server' }
 
 // Real CP936 (GBK) bytes emitted by reg.exe for "测试": 0xb2 0xe2 0xca 0xd4.
 const CP936_TEST_SHELL_BYTES = Buffer.concat([

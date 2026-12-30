@@ -82,7 +82,7 @@ function isFailedHookBlock(block: NativeChatBlock): boolean {
   )
 }
 
-/** A failure about a reply that finished (calls it could not check) explains the turn like Orca's
+/** A failure about a reply that finished (calls it could not check) explains the turn like OrcaVIP's
  *  stop row: it stays visible and leaves that reply the turn's answer. */
 function reportsOnFinishedReply(block: NativeChatBlock): boolean {
   return block.type === 'text' && block.failure?.kind === 'permissionCheckUnavailable'
@@ -152,7 +152,7 @@ function deriveTurnFoldRow(
           isBackgroundTaskBlock(block) ||
           isStoppedBeforeStartBlock(block)
       ),
-    // A row about Orca's own stop is stored red for clients that predate it; it reports no failure.
+    // A row about OrcaVIP's own stop is stored red for clients that predate it; it reports no failure.
     reportsFailure: message.blocks.some(
       (block) =>
         block.type === 'text' &&

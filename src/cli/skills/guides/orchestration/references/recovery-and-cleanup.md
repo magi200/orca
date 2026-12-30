@@ -21,7 +21,7 @@ changes; the same start against an unchanged failure (an unreachable host)
 fails the same way, so report it instead.
 
 Never retry, replace or restart work the user cancelled, such as a Task with
-result `cancelled`, unless the user asks for it again; Orca does not refuse it.
+result `cancelled`, unless the user asks for it again; OrcaVIP does not refuse it.
 
 `worker-stop` exits 1 with `stop_unknown` when it cannot prove the agent
 stopped; check `worker-show` before acting again.
@@ -100,7 +100,7 @@ ORCA orchestration worker-start --task <task_id> --run <owning_run_id> --termina
 It starts in that terminal's workspace; omit `--agent`, `--model`, `--effort`, and
 new-worktree creation. Follow [Placement and remote execution](placement-and-remote.md)
 for execution-host selection and Dispatch-addressed follow-ups. After starting
-independent work, end your turn; Orca wakes you. Follow a receipt's `next` action.
+independent work, end your turn; OrcaVIP wakes you. Follow a receipt's `next` action.
 
 ## Discard one cancelled worker's draft
 

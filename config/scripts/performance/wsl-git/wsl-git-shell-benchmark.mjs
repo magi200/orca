@@ -227,7 +227,7 @@ async function main() {
     ).stdout
       .toString('utf8')
       .trim()
-    const fixtureName = `.orca-wsl-git-shell-benchmark-${process.pid}-${randomUUID()}.txt`
+    const fixtureName = `.orcavip-wsl-git-shell-benchmark-${process.pid}-${randomUUID()}.txt`
     const fixturePath = posix.join(repo, fixtureName)
     const prepareStage = async () => {
       await runGit('fast', repo, ['reset', '--quiet', '--', fixtureName])

@@ -43,7 +43,7 @@ export const mayBeAntigravityIde = (platform: NodeJS.Platform, commandName: stri
 export const isAntigravityIdeLauncher = (realPath: string): boolean =>
   /\.app\/Contents\/Resources\/app\/bin\/antigravity[^/]*$/.test(realPath)
 
-// Extensionless commands cannot spawn on Windows; .cmd/.bat use Orca's shim handling.
+// Extensionless commands cannot spawn on Windows; .cmd/.bat use OrcaVIP's shim handling.
 export function isSpawnableCommand(platform: NodeJS.Platform, command: string): boolean {
   return platform !== 'win32' || /\.(exe|com|cmd|bat)$/i.test(command)
 }

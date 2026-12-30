@@ -98,7 +98,7 @@ function sidebar(options: Options = {}) {
             id: owner.folderWorkspaceId,
             projectGroupId: 'bots',
             name: owner.name,
-            folderPath: `/home/me/.orca/bots/${owner.folder}`
+            folderPath: `/home/me/.orcavip/bots/${owner.folder}`
           })
         ),
         collapsedGroups: new Set([

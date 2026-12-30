@@ -30,7 +30,7 @@ export type ManagedRuntimeInstallationDeps = {
   hostHasBuild?: () => boolean
   /** Told the release launches resolve to each time this reads the disk; null when none is whole. */
   onRelease?: (folder: string | null) => void
-  /** False while Orca shouldn't keep this copy current; absent means it should. */
+  /** False while OrcaVIP shouldn't keep this copy current; absent means it should. */
   updatesEnabled?: () => boolean
   /** Reject unless no host workload uses this runtime. */
   fence: (work: () => Promise<void>) => Promise<void>
@@ -142,7 +142,7 @@ export class ManagedRuntimeInstallation {
       ...(damaged && { damaged: true }),
       canRemove: release !== null || broken.length > 0,
       source,
-      // A copy Orca isn't keeping current offers its own Update.
+      // A copy OrcaVIP isn't keeping current offers its own Update.
       ...(((this.runtime.refreshPin && this.deps.updatesEnabled?.() !== false) || pinPending) && {
         updatesAutomatically: true as const
       })

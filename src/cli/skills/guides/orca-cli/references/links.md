@@ -15,7 +15,7 @@ ORCA reference find STA-1234 --json
 - Find accepts a full URL or native issue key such as `STA-1234`; no bare numbers or custom shorthand. It searches stored links across sources, not conversation text (`ORCA search`). Narrow with `--worktree` or `--repo`; optionally `--include-archived`, `--limit` (default 50 workspaces). Check `truncated` before assuming complete coverage. Remote selectors refer to the execution host; never use local `current` for a paired host.
 - Find returns all known agents in each matching workspace. `linked: true` requires recorded reference/session evidence; `linked: false` means ownership is unknown. Check `liveness` (`live`, `unverifiable`, `exited`) and choose the intended agent; never infer ownership merely from workspace membership.
 - Message the agent with `orchestration send` to the returned `mailbox` (`dispatch:<id>` / `orca_session_id:<id>`) when there is one, otherwise to its exact `terminal` handle. A `dispatch:<id>` mailbox means the agent is a supervised worker. A `run:<id>` targets a coordinator. Find does not send, and adding links from a shell records no agent ownership.
-- A send to a finished worker's `dispatch:<id>` can start new work: Orca gives it your message as a follow-up task. To only ask, check `liveness` first.
+- A send to a finished worker's `dispatch:<id>` can start new work: OrcaVIP gives it your message as a follow-up task. To only ask, check `liveness` first.
 
 ```text
 ORCA orchestration send --to <terminal-from-find> --subject 'Status' --body 'Status?' --type question --json

@@ -215,7 +215,7 @@ class WslHostSetupFailures {
     }
   }
 
-  /** Orca no longer tries this distro, so nothing would end the hold later. */
+  /** OrcaVIP no longer tries this distro, so nothing would end the hold later. */
   async endWithRun(distro: string): Promise<void> {
     await this.loaded
     const moveHold = reasonsOf(this.failed.get(moveKey(distro)))
@@ -357,7 +357,7 @@ export async function noteWslHostSetUp(distro: string): Promise<void> {
   await failures?.noteSetUp(distro)
 }
 
-/** Orca's own move of this distro doesn't get through, though its host may be up. */
+/** OrcaVIP's own move of this distro doesn't get through, though its host may be up. */
 export async function noteWslMoveStopped(
   distro: string,
   reason: WslMoveStoppedReason
@@ -370,7 +370,7 @@ export async function noteWslMoveStopped(
   await failures?.keep(moveKey(distro), { reason })
 }
 
-/** Orca never tries a distro the user answered, so nothing else would tell. */
+/** OrcaVIP never tries a distro the user answered, so nothing else would tell. */
 export async function noteWslUserMoveFailed(distro: string, ran: boolean): Promise<void> {
   await failures?.keep((ran ? userMoveKey : userCheckKey)(distro), { reason: 'user_move_failed' })
 }
@@ -402,7 +402,7 @@ export async function noteWslMoveFinished(distro: string, whole = true): Promise
   await failures?.noteKnown(distro)
 }
 
-/** Until the move finishes. `thisRun`: until Orca restarts, for a distro it doesn't try itself. */
+/** Until the move finishes. `thisRun`: until OrcaVIP restarts, for a distro it doesn't try itself. */
 export async function noteWslMoveOpenWork(
   distro: string,
   reasons: readonly WslMoveStoppedReason[],
@@ -417,12 +417,12 @@ export async function noteWslMoveOpenWorkGone(distro: string): Promise<void> {
   await failures?.drop([openWorkKey(distro)])
 }
 
-/** Orca waits for the user with this distro: what only kept its own move waiting ends with the run. */
+/** OrcaVIP waits for the user with this distro: what only kept its own move waiting ends with the run. */
 export async function noteWslMoveLeftToUser(distro: string): Promise<void> {
   await failures?.endWithRun(distro)
 }
 
-/** The bridge is back only until Orca restarts. */
+/** The bridge is back only until OrcaVIP restarts. */
 export async function wslBridgeHeldThisRunOnly(): Promise<boolean> {
   return wslBridgeOfflineState() === 'setup_hold' && ((await failures?.holdsThisRunOnly()) ?? false)
 }

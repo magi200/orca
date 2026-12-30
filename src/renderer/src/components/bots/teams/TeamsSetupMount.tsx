@@ -20,7 +20,7 @@ const TeamsLeftoverDialog = lazyWithRetry(() =>
   import('./TeamsLeftoverDialog').then((module) => ({ default: module.TeamsLeftoverDialog }))
 )
 
-/** Teams' dialogs at the app root: one from Orca, and the one Teams itself opens. */
+/** Teams' dialogs at the app root: one from OrcaVIP, and the one Teams itself opens. */
 export function TeamsSetupMount(): React.JSX.Element {
   const itsMe = useTeamsItsMe()
   return (

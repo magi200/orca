@@ -22,7 +22,7 @@ export async function closingChatActsFor(
   uid: string
 ): Promise<BotRequestAsker[]> {
   try {
-    // An unreadable item falls back to the chat, as before Orca kept it.
+    // An unreadable item falls back to the chat, as before OrcaVIP kept it.
     const saved = await context.runtime.parts.bots.botItems
       .store()
       .madeActsFor(uid)

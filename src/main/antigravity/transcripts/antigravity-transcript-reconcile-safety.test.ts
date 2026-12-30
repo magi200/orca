@@ -63,7 +63,7 @@ function summarizeConversation(items: readonly AgentJournalRenderItem[]) {
   })
 }
 
-it('folds Orca background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
+it('folds OrcaVIP background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
   const sessionId = 'session-sta-23485-wakeup-fold'
   const harness = await setupHarness(sessionId)
 

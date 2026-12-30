@@ -146,7 +146,7 @@ describe('restoreDaemonWslHookRelays', () => {
       platform: () => 'win32',
       remoteHooksEnabled: () => true,
       managedHookSettings: () => ({ agentStatusHooksEnabled: hooksEnabled }),
-      hookCoordsEnv: () => ({ ORCA_AGENT_HOOK_PORT: '12345', ORCA_AGENT_HOOK_TOKEN: 'tok' }),
+      hookCoordsEnv: () => ({ ORCAVIP_AGENT_HOOK_PORT: '12345', ORCAVIP_AGENT_HOOK_TOKEN: 'tok' }),
       blockedForExec,
       spawnRelay
     })
