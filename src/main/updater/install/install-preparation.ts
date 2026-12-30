@@ -65,7 +65,7 @@ export class InstallPreparation {
     return true
   }
 
-  canProceed(version: string, trigger: UpdateInstallTrigger): boolean {
+  canProceed(version: string, trigger: UpdateInstallTrigger, chatsReady: () => boolean): boolean {
     const { settings, status, teamRules, handoff, requiredRestart } = this.updater
     if (teamRules.hold(version) || (trigger === 'team-policy' && !teamRules.requires(version))) {
       handoff.reset()
@@ -85,7 +85,8 @@ export class InstallPreparation {
       !wslHold &&
       !(
         (automatic || trigger === 'team-policy') &&
-        (enabled !== true || shouldWaitForQuiet(hasAutomaticInstallBlockingWork))
+        (enabled !== true ||
+          shouldWaitForQuiet(() => hasAutomaticInstallBlockingWork() || !chatsReady()))
       )
     ) {
       return true
