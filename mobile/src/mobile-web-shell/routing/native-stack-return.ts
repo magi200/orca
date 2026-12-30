@@ -6,8 +6,7 @@ import {
 import {
   nextPaneIntent,
   replaceBotRequest,
-  SESSION_PANE_INTENT_PARAM,
-  STANDALONE_SESSION_PARAM
+  SESSION_PANE_INTENT_PARAM
 } from '../../session/session-pane-intent'
 import { decodeURIComponentOrOriginal } from '../../../../src/shared/text/lenient-uri-decoding'
 
@@ -53,11 +52,10 @@ function hrefParts(href: string): HrefParts {
   }
 }
 
-// Sort query for Expo URL equality; omit empty params because screens use empty strings to clear requests, and
-// standalone because a page reports it for a session whose entry was opened without it.
+// Sort query for Expo URL equality; omit empty params because screens use empty strings to clear requests.
 function exactKey({ segments, query }: HrefParts): string {
   const params = [...query]
-    .filter(([key, value]) => value !== '' && key !== STANDALONE_SESSION_PARAM)
+    .filter(([, value]) => value !== '')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   return JSON.stringify([segments, params])
 }

@@ -235,7 +235,7 @@ function PrEditTextSheet({
       return
     }
     const sent = draft
-    if (await textAction.save(field, sent, current, base)) {
+    if (await textAction.save(field, sent, current)) {
       // Only the saved edit; one typed since in a reopened sheet stays.
       let saved = false
       setKeptText((text) => {

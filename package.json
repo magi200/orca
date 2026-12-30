@@ -1,6 +1,6 @@
 {
   "name": "orca",
-  "version": "1.4.328",
+  "version": "1.4.214",
   "description": "Next-gen IDE for parallel agentic development",
   "homepage": "https://github.com/stablyai/orca",
   "author": "stablyai",
@@ -63,7 +63,6 @@
     "check:react-compiler-compat-ratchet": "node config/scripts/static-analysis/ratchets/react-compiler/check-react-compiler-compat-ratchet.mjs",
     "check:flaky-test-pattern-ratchet": "node config/scripts/static-analysis/ratchets/test-quality/check-flaky-test-pattern-ratchet.mjs",
     "check:path-literal-ratchet": "node config/scripts/static-analysis/ratchets/source-budget/check-path-literal-ratchet.mjs",
-    "history:grep": "node config/scripts/git/history/grep-commits.mjs",
     "compat:find": "node config/scripts/static-analysis/compat-tags/find-release-text.mjs",
     "compat:list": "node config/scripts/static-analysis/compat-tags/list-compat-tags.mjs",
     "compat:removable": "node config/scripts/static-analysis/compat-tags/list-removable-compat.mjs",

@@ -105,7 +105,7 @@ export async function executeWorktreeRemoval(
     Boolean(removedMeta)
   )
   if (!registeredWorktree) {
-    return removeUnregisteredWorktree({
+    return removeUnregisteredWorktree(
       context,
       args,
       repo,
@@ -115,7 +115,7 @@ export async function executeWorktreeRemoval(
       registeredWorktrees,
       removedMeta,
       localWorktreeGitOptions
-    })
+    )
   }
   const deleteBranch = removedMeta?.preserveBranchOnDelete !== true
 
@@ -170,7 +170,7 @@ export async function executeWorktreeRemoval(
     !willCheckOrRunArchiveHook &&
     !removedMeta?.taskFolderMembers &&
     !args.expectedCheckout
-  return removeRegisteredLocalWorktree({
+  return removeRegisteredLocalWorktree(
     context,
     args,
     repo,
@@ -181,15 +181,14 @@ export async function executeWorktreeRemoval(
     localWorktreeGitOptions,
     hasLocalWorktreeGitOptions,
     deleteBranch,
-    prelistedWorktrees: canReusePrelisted ? registeredWorktrees : undefined,
+    canReusePrelisted ? registeredWorktrees : undefined,
     archiveHookOutcome,
-    preloadedLinkedPaths:
-      archiveHookOutcome.archiveHookRan || archiveHookOutcome.archiveHookOverride
-        ? undefined
-        : linkedPaths,
+    archiveHookOutcome.archiveHookRan || archiveHookOutcome.archiveHookOverride
+      ? undefined
+      : linkedPaths,
     // A hook may rewrite the marker, so only a removal without one keeps the earlier pin.
-    checkoutGuard: willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
-  })
+    willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
+  )
 }
 
 type ArchiveHookOutcome = Pick<
