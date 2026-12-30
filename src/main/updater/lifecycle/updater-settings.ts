@@ -99,7 +99,7 @@ export class UpdaterSettings {
     }
     const localMode =
       this.source.getAutomaticUpdateMode?.() ??
-      (this.source.getAutomaticUpdates?.() === false ? 'notify' : 'auto')
+      (this.source.getAutomaticUpdates?.() ? 'auto' : 'notify')
     if (
       localMode === 'off' &&
       (team?.forceUpdates === true || requiredMinimumVersion(team, currentVersion) !== undefined)

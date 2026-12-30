@@ -36,8 +36,6 @@ export type MobileWebBundleCompatManifest = {
   pageVersion?: number
   /** The desktop that built the page; a page crash report names it. */
   desktopVersion?: string
-  /** The app holds this page itself, so the computer need not serve one; its versions must still fit. */
-  heldByApp?: boolean
 }
 
 export type MobileWebBundleCompatVerdict =
@@ -81,13 +79,10 @@ export function evaluateMobileWebBundleCompat(input: {
   hostStatus: MobileWebBundleHostStatus
   manifest: MobileWebBundleCompatManifest | null
 }): MobileWebBundleCompatVerdict {
-  const { manifest } = input
-  if (
-    manifest?.heldByApp !== true &&
-    !input.hostCapabilities.includes(MOBILE_WEB_BUNDLE_CAPABILITY)
-  ) {
+  if (!input.hostCapabilities.includes(MOBILE_WEB_BUNDLE_CAPABILITY)) {
     return { kind: 'blocked', reason: 'bundle-unavailable' }
   }
+  const { manifest } = input
   if (manifest === null) {
     return { kind: 'ok', manifestChecked: false }
   }

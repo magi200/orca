@@ -50,12 +50,12 @@ import type {
   CreateWorktreeArgs,
   CreateWorktreeProgressEvent,
   CreateWorktreeResult,
-  ForceDeleteWorktreeBranchReply,
+  ForceDeleteWorktreeBranchResult,
   RemoveWorktreeResult,
   RunApprovedWorktreeSetupArgs,
   RunApprovedWorktreeSetupResult,
   SparsePreset
-} from '#shared/worktree/create-types'
+} from '../../../shared/worktree/create-types'
 import type { WorkspaceLineage, WorktreeLineage } from '../../../shared/worktree/lineage-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type {
@@ -152,12 +152,11 @@ export type WorktreeApi = {
       worktreeId: string
       branchName: string
       expectedHead: string
-      supportsBranchRecovery?: true
       hostId?: ExecutionHostId
       runtimeOwner?: { runtimeId: string; cleanupId?: string }
     },
     beforeSend?: () => void
-  ) => Promise<ForceDeleteWorktreeBranchReply>
+  ) => Promise<ForceDeleteWorktreeBranchResult>
   updateMeta: (args: {
     worktreeId: string
     executionHostId?: ExecutionHostId
