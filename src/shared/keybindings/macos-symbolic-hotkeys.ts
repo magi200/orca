@@ -158,7 +158,7 @@ function candidateBindings(actionId: KeybindingActionId, binding: string): strin
   )
 }
 
-/** Finds OrcaVIP bindings intercepted by Mission Control. */
+/** Finds Orca bindings intercepted by Mission Control. */
 export function findMacSystemHotkeyConflicts(
   definitions: readonly KeybindingDefinition[],
   platform: NodeJS.Platform,

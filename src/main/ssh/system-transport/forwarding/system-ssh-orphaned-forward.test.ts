@@ -54,7 +54,7 @@ function parentlessSsh(args: readonly string[], platform: NodeJS.Platform): SshF
 }
 
 describe('findOrphanedOrcaSshForward', () => {
-  it('recovers a forward OrcaVIP started before keepalives, but not one with other ServerAlive values', () => {
+  it('recovers a forward Orca started before keepalives, but not one with other ServerAlive values', () => {
     const otherKeepAliveArgs = forwardArgs(target).map((arg) =>
       arg === 'ServerAliveInterval=15' ? 'ServerAliveInterval=60' : arg
     )
@@ -98,14 +98,14 @@ describe('findOrphanedOrcaSshForward', () => {
   })
 })
 
-it('only stops intact, parentless OrcaVIP forwards whose process identity still matches', async () => {
+it('only stops intact, parentless Orca forwards whose process identity still matches', async () => {
   const prefix =
     '-o BatchMode=yes -T -S none -o ServerAliveInterval=15 -o ServerAliveCountMax=3'.split(' ')
   const suffix = '-N -o ExitOnForwardFailure=no -D 127.0.0.1:45679 -- example.invalid'.split(' ')
   const dynamic = [...prefix, ...suffix]
   const local = forwardArgs({ ...target, port: 2201, identityFile: '/keys/test' })
   for (const platform of ['linux', 'darwin'] as const) {
-    const rows: SshForwardProcessRow[] = [{ pid: 30, ppid: 1, command: 'OrcaVIP' }]
+    const rows: SshForwardProcessRow[] = [{ pid: 30, ppid: 1, command: 'Orca' }]
     const add = (pid: number, args: string[], ppid = 1): void => {
       rows.push({ ...parentlessSsh(args, platform), pid, ppid })
     }

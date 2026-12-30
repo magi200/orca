@@ -85,7 +85,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
 
   resetTasks(): ResetRemovedWork | undefined {
     return this.notifyCrewAfter('resetTasks', undefined, () => {
-      // Messages survive, and so do replies waiting for a paired OrcaVIP to pull them; close threads so orphaned questions cannot masquerade as generic replies.
+      // Messages survive, and so do replies waiting for a paired Orca to pull them; close threads so orphaned questions cannot masquerade as generic replies.
       const watermark = this.runResetTransaction(
         `
     ${OWE_REMOTE_RUN_CANCELS_SQL}

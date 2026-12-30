@@ -5,18 +5,18 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { enableOrcadCompileCache } from './orcad-compile-cache'
 
 const SHA = '0123456789abcdef'.repeat(4)
-const previous = process.env.ORCAVIP_USER_DATA
+const previous = process.env.ORCA_USER_DATA
 let profile: string
 
 beforeEach(async () => {
   profile = await mkdtemp(join(tmpdir(), 'orcad-compile-cache-'))
-  process.env.ORCAVIP_USER_DATA = profile
+  process.env.ORCA_USER_DATA = profile
 })
 afterEach(async () => {
   if (previous === undefined) {
-    delete process.env.ORCAVIP_USER_DATA
+    delete process.env.ORCA_USER_DATA
   } else {
-    process.env.ORCAVIP_USER_DATA = previous
+    process.env.ORCA_USER_DATA = previous
   }
   await rm(profile, { recursive: true, force: true })
 })

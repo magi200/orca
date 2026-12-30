@@ -25,12 +25,12 @@ export function botGitHubErrorMessage(code: string, hostName: string | null): st
     case 'already_linked':
       return translate(
         'bots.github.errors.alreadyLinked',
-        'This OrcaVIP account is linked to another GitHub user. Unlink it in Settings › Bots › GitHub first.'
+        'This Orca account is linked to another GitHub user. Unlink it in Settings › Bots › GitHub first.'
       )
     case 'wrong_account':
       return translate(
         'bots.github.errors.wrongAccount',
-        'This sign-in was started from another OrcaVIP account. Sign in with GitHub again from this one.'
+        'This sign-in was started from another Orca account. Sign in with GitHub again from this one.'
       )
     case 'rate_limited':
       return translate(
@@ -40,11 +40,11 @@ export function botGitHubErrorMessage(code: string, hostName: string | null): st
     case 'github_unavailable':
       return translate('bots.github.errors.unavailable', 'GitHub did not answer. Try again.')
     case 'signed_out':
-      return translate('bots.github.errors.signedOut', 'Sign in to OrcaVIP Cloud to connect GitHub.')
+      return translate('bots.github.errors.signedOut', 'Sign in to Orca Cloud to connect GitHub.')
     case 'cloud_unreachable':
       return translate(
         'bots.github.errors.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')
@@ -92,7 +92,7 @@ export function gitHubMention(bot: Pick<Bot, 'folder'>): string {
   return `${GITHUB_BOT_MENTION} ${bot.folder}`
 }
 
-/** What the install step says before OrcaVIP is installed on a repository. */
+/** What the install step says before Orca is installed on a repository. */
 export function gitHubInstallMessage(step: {
   requested: boolean
   ipAllowListBlocked: boolean
@@ -103,19 +103,19 @@ export function gitHubInstallMessage(step: {
   return step.requested
     ? translate(
         'bots.github.connect.requested',
-        'An owner of the organization has been asked to approve the OrcaVIP app.'
+        'An owner of the organization has been asked to approve the Orca app.'
       )
     : translate(
         'bots.github.connect.notInstalled',
-        'The OrcaVIP app is not on any of your repositories yet.'
+        'The Orca app is not on any of your repositories yet.'
       )
 }
 
-/** Shown instead of "not installed" when GitHub refuses OrcaVIP due to an org IP allow list. */
+/** Shown instead of "not installed" when GitHub refuses Orca due to an org IP allow list. */
 export function gitHubIpAllowListMessage(): string {
   return translate(
     'bots.github.connect.ipAllowList',
-    'Your organization\'s IP allow list blocks OrcaVIP. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
+    'Your organization\'s IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
   )
 }
 

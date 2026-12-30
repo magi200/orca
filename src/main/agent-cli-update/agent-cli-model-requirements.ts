@@ -1,4 +1,4 @@
-// The CLI version each model on OrcaVIP's list needs, read from OrcaVIP's repo at most once a minute.
+// The CLI version each model on Orca's list needs, read from Orca's repo at most once a minute.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'

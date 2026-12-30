@@ -1,5 +1,5 @@
-//! OrcaVIP's native Windows agent hook, registered as `orca-agent-hook.exe <agent>`: answers
-//! the agent's reply, then posts the hook payload to OrcaVIP's loopback listener and waits for
+//! Orca's native Windows agent hook, registered as `orca-agent-hook.exe <agent>`: answers
+//! the agent's reply, then posts the hook payload to Orca's loopback listener and waits for
 //! the reply, so status events arrive in the order the agent emitted them.
 //!
 //! Why native: the `.cmd` form costs a cmd.exe start (plus the user's AutoRun) and
@@ -81,7 +81,7 @@ struct Agent {
 
 /// Canonical pane identity names and the aliases CLAUDE_CODE_SUBPROCESS_ENV_SCRUB keeps; see
 /// src/shared/agent-hook-listener/transport/agent-hook-scrub-safe-env.ts.
-const PANE_KEY: [&str; 2] = ["ORCAVIP_PANE_KEY", "ORCA_AGENT_PANE"];
+const PANE_KEY: [&str; 2] = ["ORCA_PANE_KEY", "ORCA_AGENT_PANE"];
 const LAUNCH_TOKEN: [&str; 2] = ["ORCA_AGENT_LAUNCH_TOKEN", "ORCA_AGENT_LAUNCH"];
 
 // Why first: Claude-compatible permission hooks fail closed on empty stdout (#14818).
@@ -99,7 +99,7 @@ fn agent(name: &str) -> Option<Agent> {
                 "GROK_HOOK_EVENT",
                 "DEVIN_PROJECT_DIR",
             ],
-            // A VS Code extension session can inherit the launching OrcaVIP pane's hook credentials.
+            // A VS Code extension session can inherit the launching Orca pane's hook credentials.
             exit_values: &[
                 ("CLAUDE_CODE_ENTRYPOINT", "claude-vscode"),
                 ("CODEBUDDY_SESSION_KIND", "bg"),
@@ -156,8 +156,8 @@ impl Watchdog {
             deadline,
             state: Arc::new(Mutex::new(LateState {
                 source: source.to_string(),
-                port: var("ORCAVIP_AGENT_HOOK_PORT"),
-                token: var("ORCAVIP_AGENT_HOOK_TOKEN"),
+                port: var("ORCA_AGENT_HOOK_PORT"),
+                token: var("ORCA_AGENT_HOOK_TOKEN"),
                 stage: "files",
                 reported: false,
             })),
@@ -261,7 +261,7 @@ fn main() {
         let _ = stdout.write_all(reply);
         let _ = stdout.flush();
     }
-    // Why no stdin for an unknown agent: a newer OrcaVIP may register one this copy predates.
+    // Why no stdin for an unknown agent: a newer Orca may register one this copy predates.
     if let (Some(agent), Some(watchdog)) = (admitted, watchdog) {
         run(&agent, &watchdog, started_unix_ms);
     }
@@ -289,8 +289,8 @@ fn common_form<'a>(pane_key: String, launch_token: String, endpoint: &str) -> Ve
         ("tabId", var("ORCA_TAB_ID")),
         ("launchToken", launch_token),
         ("worktreeId", var("ORCA_WORKTREE_ID")),
-        ("env", coord(endpoint, "ORCAVIP_AGENT_HOOK_ENV")),
-        ("version", coord(endpoint, "ORCAVIP_AGENT_HOOK_VERSION")),
+        ("env", coord(endpoint, "ORCA_AGENT_HOOK_ENV")),
+        ("version", coord(endpoint, "ORCA_AGENT_HOOK_VERSION")),
     ]
 }
 
@@ -345,7 +345,7 @@ fn run(agent: &Agent, watchdog: &Watchdog, started_unix_ms: Option<u64>) {
 /// Replaces the curl step for managed scripts: loads coordinates, reads bounded stdin, and posts.
 fn run_post(source: &str, limit_ms: u64, extra_args: &[String], started_at: Instant, watchdog: &Watchdog) -> i32 {
     let endpoint = read_endpoint_file();
-    let (port, token) = (coord(&endpoint, "ORCAVIP_AGENT_HOOK_PORT"), coord(&endpoint, "ORCAVIP_AGENT_HOOK_TOKEN"));
+    let (port, token) = (coord(&endpoint, "ORCA_AGENT_HOOK_PORT"), coord(&endpoint, "ORCA_AGENT_HOOK_TOKEN"));
     // Without coordinates exit 0 and leave stdin unread so the script can fall back cleanly.
     if port.is_empty() || token.is_empty() {
         return 0;
@@ -379,7 +379,7 @@ fn run_post(source: &str, limit_ms: u64, extra_args: &[String], started_at: Inst
         None if stdin_payload.oversized => return HANDLED_EXIT_CODE,
         None => stdin_payload.bytes,
     };
-    let mut form = common_form(var("ORCAVIP_PANE_KEY"), var("ORCA_AGENT_LAUNCH_TOKEN"), &endpoint);
+    let mut form = common_form(var("ORCA_PANE_KEY"), var("ORCA_AGENT_LAUNCH_TOKEN"), &endpoint);
     form.extend(extra_fields);
     watchdog.set_stage("listener");
     if post(source, &port, &token, &form, &payload, None, watchdog.deadline) == PostOutcome::TimedOut {
@@ -398,15 +398,15 @@ fn admit_and_load_coordinates(
         return None;
     }
     let pane_key = identity_value(PANE_KEY, agent.restores_scrubbed_identity, &lookup);
-    // Why (#11549): outside an OrcaVIP pane exit before opening any endpoint file or reading stdin.
+    // Why (#11549): outside an Orca pane exit before opening any endpoint file or reading stdin.
     if pane_key.is_empty() {
         return None;
     }
-    // Why: refresh the listener coordinates for terminals that survived an OrcaVIP restart.
+    // Why: refresh the listener coordinates for terminals that survived an Orca restart.
     let endpoint = read_endpoint();
     let coordinate = |key: &str| endpoint_value(&endpoint, key).unwrap_or_else(|| lookup(key));
-    let port = coordinate("ORCAVIP_AGENT_HOOK_PORT");
-    let token = coordinate("ORCAVIP_AGENT_HOOK_TOKEN");
+    let port = coordinate("ORCA_AGENT_HOOK_PORT");
+    let token = coordinate("ORCA_AGENT_HOOK_TOKEN");
     if port.is_empty() || token.is_empty() {
         return None;
     }
@@ -441,7 +441,7 @@ fn identity_value(
 /// The file src/shared/agent-hook-listener/transport/endpoint-publication.ts writes, or "" if unreadable.
 fn read_endpoint_file() -> String {
     let mut text = String::new();
-    let read = File::open(var("ORCAVIP_AGENT_HOOK_ENDPOINT")).and_then(|file| {
+    let read = File::open(var("ORCA_AGENT_HOOK_ENDPOINT")).and_then(|file| {
         file.take(ENDPOINT_FILE_BYTE_LIMIT)
             .read_to_string(&mut text)
     });
@@ -500,7 +500,7 @@ fn post(
         body.push(b'&');
     }
     append_form_field(&mut body, "payload", payload);
-    // Not `agentProcess`: an older OrcaVIP that can't check a Windows identity must not record one.
+    // Not `agentProcess`: an older Orca that can't check a Windows identity must not record one.
     // Optional, so an event near the size cap still reports without it.
     if let Some(identity) = identity {
         let mut field = Vec::with_capacity(160);
@@ -658,7 +658,7 @@ mod tests {
         };
         assert_eq!(resolve("claude"), "pane");
         assert_eq!(resolve("antigravity"), "");
-        let both = |name: &str| if name == "ORCAVIP_PANE_KEY" { "live" } else { "alias" }.into();
+        let both = |name: &str| if name == "ORCA_PANE_KEY" { "live" } else { "alias" }.into();
         assert_eq!(identity_value(PANE_KEY, true, both), "live");
     }
 
@@ -673,27 +673,27 @@ mod tests {
 
         // Endpoint-only env (no pane key) must never open the endpoint file for either agent.
         let endpoint_only = |name: &str| match name {
-            "ORCAVIP_AGENT_HOOK_PORT" => "4321".into(),
-            "ORCAVIP_AGENT_HOOK_TOKEN" => "tok".into(),
-            "ORCAVIP_AGENT_HOOK_ENDPOINT" => "/tmp/should-not-open".into(),
+            "ORCA_AGENT_HOOK_PORT" => "4321".into(),
+            "ORCA_AGENT_HOOK_TOKEN" => "tok".into(),
+            "ORCA_AGENT_HOOK_ENDPOINT" => "/tmp/should-not-open".into(),
             _ => String::new(),
         };
         for current in [&claude, &agy] {
             let opened = Cell::new(false);
             let result = admit_and_load_coordinates(current, endpoint_only, || {
                 opened.set(true);
-                "set ORCAVIP_AGENT_HOOK_PORT=9999\r\nset ORCAVIP_AGENT_HOOK_TOKEN=fresh\r\n".into()
+                "set ORCA_AGENT_HOOK_PORT=9999\r\nset ORCA_AGENT_HOOK_TOKEN=fresh\r\n".into()
             });
             assert!(result.is_none());
-            assert!(!opened.get(), "endpoint file opened outside OrcaVIP for {}", current.source);
+            assert!(!opened.get(), "endpoint file opened outside Orca for {}", current.source);
         }
 
         // Scrub-safe alias alone must be rejected without opening endpoint for antigravity,
         // and admitted with rotated endpoint refresh for claude.
         let alias_only = |name: &str| match name {
             "ORCA_AGENT_PANE" => "pane-alias".into(),
-            "ORCAVIP_AGENT_HOOK_PORT" => "1111".into(),
-            "ORCAVIP_AGENT_HOOK_TOKEN" => "stale".into(),
+            "ORCA_AGENT_HOOK_PORT" => "1111".into(),
+            "ORCA_AGENT_HOOK_TOKEN" => "stale".into(),
             _ => String::new(),
         };
         let agy_opened = Cell::new(false);
@@ -707,7 +707,7 @@ mod tests {
         let claude_opened = Cell::new(false);
         let admitted = admit_and_load_coordinates(&claude, alias_only, || {
             claude_opened.set(true);
-            "set ORCAVIP_AGENT_HOOK_PORT=2222\r\nset ORCAVIP_AGENT_HOOK_TOKEN=rotated\r\n".into()
+            "set ORCA_AGENT_HOOK_PORT=2222\r\nset ORCA_AGENT_HOOK_TOKEN=rotated\r\n".into()
         });
         assert!(claude_opened.get());
         let (pane_key, _, port, token) = admitted.expect("claude alias should admit");
@@ -715,7 +715,7 @@ mod tests {
 
         // Env-vetoed Claude (background session) must never open the endpoint file.
         let vetoed = |name: &str| match name {
-            "ORCAVIP_PANE_KEY" => "pane-1".into(),
+            "ORCA_PANE_KEY" => "pane-1".into(),
             "CLAUDE_JOB_DIR" => "job".into(),
             _ => String::new(),
         };

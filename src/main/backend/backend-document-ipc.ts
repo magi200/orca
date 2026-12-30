@@ -59,5 +59,5 @@ export function documentParams(
       senderWindow: { windowKey, kind, windowId }
     }
   }
-  throw new Error('This operation is not available to OrcaVIP windows.')
+  throw new Error('This operation is not available to Orca windows.')
 }

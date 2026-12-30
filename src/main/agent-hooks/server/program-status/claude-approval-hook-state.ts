@@ -1,6 +1,6 @@
 let retired = false
 
-/** Set by the hook install: this host's Claude goes without OrcaVIP's PermissionRequest hook. */
+/** Set by the hook install: this host's Claude goes without Orca's PermissionRequest hook. */
 export function setClaudeApprovalHookRetired(value: boolean): void {
   retired = value
 }

@@ -20,7 +20,7 @@ const buildServer: PublicKnownRuntimeEnvironment = {
   updatedAt: 1,
   lastUsedAt: null,
   runtimeId: null,
-  endpoints: [{ id: 'ws', kind: 'websocket', label: 'WebSocket', endpoint: 'ws://localhost:6868' }],
+  endpoints: [{ id: 'ws', kind: 'websocket', label: 'WebSocket', endpoint: 'ws://localhost:6768' }],
   preferredEndpointId: 'ws'
 }
 

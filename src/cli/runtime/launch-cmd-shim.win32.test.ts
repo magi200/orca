@@ -7,7 +7,7 @@ import { launchOrcaApp } from './launch'
 const TOUCHED_ENV = [
   'ORCA_OPEN_COMMAND',
   'ORCA_APP_EXECUTABLE',
-  'ORCAVIP_USER_DATA_PATH',
+  'ORCA_USER_DATA_PATH',
   'ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT'
 ] as const
 
@@ -55,7 +55,7 @@ describe.skipIf(process.platform !== 'win32')('launchOrcaApp executable override
     delete process.env.ORCA_OPEN_COMMAND
     delete process.env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT
     process.env.ORCA_APP_EXECUTABLE = shimPath
-    process.env.ORCAVIP_USER_DATA_PATH = userDataPath
+    process.env.ORCA_USER_DATA_PATH = userDataPath
 
     launchOrcaApp()
 

@@ -99,7 +99,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     if (onThisDevice && (flags.has('headless') || client.isRemote)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on-this-device opens the tab in the OrcaVIP desktop on this computer; leave out --headless, --environment and --pairing-code.'
+        '--on-this-device opens the tab in the Orca desktop on this computer; leave out --headless, --environment and --pairing-code.'
       )
     }
     // Not by cwd: a Windows shell in a \\wsl.localhost folder is on this computer.
@@ -126,7 +126,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `OrcaVIP can't tell which workspace the tab belongs in: ${cwd} is in none, and this is not an OrcaVIP terminal. Pass --worktree <selector>.`
+        `Orca can't tell which workspace the tab belongs in: ${cwd} is in none, and this is not an Orca terminal. Pass --worktree <selector>.`
       )
     }
     // Why the caller's tab: the split should sit beside the terminal that ran the command, not
@@ -157,7 +157,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     })
     const closed = result.result.closed !== false
     printBrowserResult(result, json, () =>
-      closed ? 'Tab closed' : 'No tab closed: OrcaVIP found no browser tab to close.'
+      closed ? 'Tab closed' : 'No tab closed: Orca found no browser tab to close.'
     )
     // A headless host reports closed: false when it found no page, so `tab close && next` stops.
     if (!closed) {

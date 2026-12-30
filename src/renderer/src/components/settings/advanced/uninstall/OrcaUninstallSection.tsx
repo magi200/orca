@@ -59,8 +59,8 @@ function OrcaUninstallSummary({
     return (
       <>
         {model.loadFailed
-          ? t('settings.uninstall.loadFailed', 'OrcaVIP could not check what it installed.')
-          : t('settings.uninstall.summary.loading', 'Checking what OrcaVIP installed…')}
+          ? t('settings.uninstall.loadFailed', 'Orca could not check what it installed.')
+          : t('settings.uninstall.summary.loading', 'Checking what Orca installed…')}
       </>
     )
   }
@@ -71,7 +71,7 @@ function OrcaUninstallSummary({
         <>
           {t(
             'settings.uninstall.summary.stillInUse',
-            'Some OrcaVIP files are still in use, so they stay for now.'
+            'Some Orca files are still in use, so they stay for now.'
           )}
         </>
       )
@@ -105,7 +105,7 @@ export function OrcaUninstallPanel({ model }: { model: OrcaUninstallModel }): Re
   const t = useTranslate()
   return (
     <SettingsGroupDisclosure
-      label={t('settings.uninstall.title', 'Uninstall OrcaVIP')}
+      label={t('settings.uninstall.title', 'Uninstall Orca')}
       summary={<OrcaUninstallSummary model={model} />}
     >
       <div className="divide-y divide-border border-t border-border">

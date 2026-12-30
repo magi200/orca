@@ -50,7 +50,7 @@ afterEach(async () => {
   await rm(data, { recursive: true, force: true })
 })
 
-// Recording began in an earlier boot, so no older OrcaVIP's processes remain.
+// Recording began in an earlier boot, so no older Orca's processes remain.
 async function seedRestartedBaseline() {
   await mkdir(join(data, 'agent-runtimes'), { recursive: true })
   await writeFile(
@@ -59,7 +59,7 @@ async function seedRestartedBaseline() {
   )
 }
 
-/** An OrcaVIP-published release, as an earlier build's Install left it. */
+/** An Orca-published release, as an earlier build's Install left it. */
 async function seedRelease({ pin, bytes }: { pin: ManagedRuntimePin; bytes: Buffer }) {
   const folder = join(root, pin.version)
   await mkdir(folder, { recursive: true })
@@ -129,7 +129,7 @@ async function writeRecord(fields: { attempts: number; lastAt: number }) {
   )
 }
 
-it('updates an older OrcaVIP install to the pinned release without a click', async () => {
+it('updates an older Orca install to the pinned release without a click', async () => {
   await seedRelease(OLD)
   const fetcher = serve()
   const subject = installation(fetcher)

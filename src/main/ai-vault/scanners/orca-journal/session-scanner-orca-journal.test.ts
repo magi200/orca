@@ -32,7 +32,7 @@ import { orcaJournalDiscoveries } from './session-scanner-orca-journal-sources'
 import { parseOrcaJournalSqliteSession } from './session-scanner-orca-journal-sqlite-read'
 import { makeRecord, seedJournalDb } from './session-scanner-orca-journal-seed.test-fixture'
 
-describe('OrcaVIP journal session scanner & search indexing', () => {
+describe('Orca journal session scanner & search indexing', () => {
   let root: string
 
   beforeEach(async () => {
@@ -65,7 +65,7 @@ describe('OrcaVIP journal session scanner & search indexing', () => {
     expect(nativePathsCoverSession(indexByAgent.get('opencode'), 'ses_7')).toBe(false)
   })
 
-  it('suppresses unowned and unprojected OrcaVIP journal hits before relay redaction strips filePath', async () => {
+  it('suppresses unowned and unprojected Orca journal hits before relay redaction strips filePath', async () => {
     const dbPath = '/tmp/agent-sessions.sqlite'
     const journalPath = `${dbPath}#orca-journal:orca-mobile-deleted`
     const nativePath = '/tmp/.claude/projects/ws/native-1.jsonl'

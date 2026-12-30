@@ -18,7 +18,7 @@ import {
 } from './wsl-default-distro'
 import { noteWslDefaultDistroWoken } from './wsl-default-distro-woken'
 
-// A user act for a default distro OrcaVIP couldn't name; its gated runs pass, nothing else's do.
+// A user act for a default distro Orca couldn't name; its gated runs pass, nothing else's do.
 const UNRESOLVED_DEFAULT_DISTRO = '\u0000unresolved-default'
 const DEFAULT_DISTRO_LABEL = 'the default distro'
 
@@ -68,7 +68,7 @@ export async function assertWslDistroRunningForExec(
   }
 }
 
-/** The last list that worked omits `distro` and OrcaVIP has not started it since. */
+/** The last list that worked omits `distro` and Orca has not started it since. */
 function wasLastListedStopped(distro: string): boolean {
   const last = peekConfirmedRunningWslDistrosObservation()
   return (
@@ -82,7 +82,7 @@ function wasLastListedStopped(distro: string): boolean {
 
 /**
  * For someone looking at the answer: "stopped" from an earlier list is asked again, since only WSL
- * knows of a start outside OrcaVIP. A list never starts a distro; one that fails keeps "stopped".
+ * knows of a start outside Orca. A list never starts a distro; one that fails keeps "stopped".
  */
 export async function assertWslDistroRunningNow(distro: string | null | undefined): Promise<void> {
   const askedAt = performance.now()

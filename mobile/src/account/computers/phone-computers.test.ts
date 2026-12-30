@@ -15,7 +15,7 @@ import {
   answer
 } from '../../test-support/phone-account-cloud-fixture'
 
-// The phone's real sign-in, computer list, pairing and host store against a small OrcaVIP Cloud with two
+// The phone's real sign-in, computer list, pairing and host store against a small Orca Cloud with two
 // computers. Only the socket to a computer is a stand-in.
 
 const device = vi.hoisted(() => ({

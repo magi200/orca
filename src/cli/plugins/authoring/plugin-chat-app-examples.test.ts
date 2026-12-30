@@ -27,7 +27,7 @@ async function typeErrors(example: string): Promise<string[]> {
     await writeFile(join(folder, file), text)
   }
   const config = ts.parseJsonConfigFileContent(
-    { extends: './.orcavip/types/tsconfig.json', include: ['*.ts'] },
+    { extends: './.orca/types/tsconfig.json', include: ['*.ts'] },
     ts.sys,
     folder
   )

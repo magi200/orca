@@ -46,7 +46,7 @@ export class WslDistroNotRunningError extends Error {
 
   constructor(distro: string) {
     super(
-      `The WSL distro ${distro} isn’t running, so OrcaVIP didn’t start it for a background request.`
+      `The WSL distro ${distro} isn’t running, so Orca didn’t start it for a background request.`
     )
     this.name = 'WslDistroNotRunningError'
   }
@@ -67,7 +67,7 @@ export class WslDistroConfirmedStoppedError extends WslDistroNotRunningError {
 export class WslDistroStoppedInSetUpError extends WslDistroConfirmedStoppedError {
   constructor(distro: string) {
     super(distro)
-    this.message = `${distro} stopped while OrcaVIP was setting it up. OrcaVIP starts it again only when you ask it to.`
+    this.message = `${distro} stopped while Orca was setting it up. Orca starts it again only when you ask it to.`
     this.name = 'WslDistroStoppedInSetUpError'
   }
 }
@@ -76,7 +76,7 @@ export class WslDistroStoppedInSetUpError extends WslDistroConfirmedStoppedError
 export class WslDistroUnverifiableConnectError extends Error {
   constructor(distro: string) {
     super(
-      `WSL didn’t answer whether ${distro} is running, so OrcaVIP didn’t start anything there yet.`
+      `WSL didn’t answer whether ${distro} is running, so Orca didn’t start anything there yet.`
     )
     this.name = 'WslDistroUnverifiableConnectError'
   }
@@ -119,7 +119,7 @@ export async function assertWslDistroMayStart(
 /** A launch connect (#49559) found no server installed: only the user's own Connect installs one. */
 export class WslOrcadNotInstalledError extends Error {
   constructor(distro: string) {
-    super(`OrcaVIP's server isn't installed in ${distro}; connect it to install it.`)
+    super(`Orca's server isn't installed in ${distro}; connect it to install it.`)
     this.name = 'WslOrcadNotInstalledError'
   }
 }

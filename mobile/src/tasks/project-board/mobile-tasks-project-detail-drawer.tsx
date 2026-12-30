@@ -195,7 +195,7 @@ export function renderMobileTasksProjectDetailDrawer(
                   !projectRowHostedRepo
                     ? t(
                         'tasks.projectDetailDrawer.mergeRepositoryRequirement',
-                        'Merge requires this repository in OrcaVIP.'
+                        'Merge requires this repository in Orca.'
                       )
                     : mergeHead
                       ? undefined

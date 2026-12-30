@@ -76,7 +76,7 @@ describe('Droid managed hooks', () => {
       text: '{ // audit\n "Stop": [] }',
       state: 'partial',
       detail: (path: string): string | null =>
-        `Managed hook missing for events: Stop; ${path} has comments; OrcaVIP cannot edit it`
+        `Managed hook missing for events: Stop; ${path} has comments; Orca cannot edit it`
     },
     { name: 'malformed', text: '{ "Stop": [', state: 'installed', detail: () => null }
   ])('installs settings.json hooks beside a $name hooks.json', async ({ text, state, detail }) => {
@@ -93,7 +93,7 @@ describe('Droid managed hooks', () => {
     expect(readJson(settingsPath)).toEqual({ hooks: { Stop: USER_STOP } })
   })
 
-  // Droid rejects a hooks.json whose event is not an array, so OrcaVIP must not repair it into use.
+  // Droid rejects a hooks.json whose event is not an array, so Orca must not repair it into use.
   it('leaves a non-array hooks.json event alone', () => {
     writeFileSync(settingsPath, '{}')
     writeFileSync(hooksPath, JSON.stringify({ Stop: null }))
@@ -102,13 +102,13 @@ describe('Droid managed hooks', () => {
     expect(readJson(hooksPath)).toEqual({ Stop: null })
   })
 
-  // STA-17696: installing and removing OrcaVIP hooks must preserve unrelated and composite user commands.
+  // STA-17696: installing and removing Orca hooks must preserve unrelated and composite user commands.
   it.each(['hooks.json', 'hooks/hooks.json'] as const)(
-    'preserves composite and user-maintained commands referencing the OrcaVIP hook in %s',
+    'preserves composite and user-maintained commands referencing the Orca hook in %s',
     async (relativeHooksFile) => {
       const targetHooksPath = join(factoryDir, relativeHooksFile)
       mkdirSync(join(factoryDir, 'hooks'), { recursive: true })
-      const scriptPath = join(home, '.orcavip', 'orcavip-hooks', 'droid-hook.sh')
+      const scriptPath = join(home, '.orca', 'agent-hooks', 'droid-hook.sh')
       const wrappedOrca = wrapPosixHookCommand(scriptPath)
       const compositeHooks = [
         {
@@ -135,29 +135,29 @@ describe('Droid managed hooks', () => {
     }
   )
 
-  it('recognizes OrcaVIP-owned command forms while rejecting composite user commands', () => {
+  it('recognizes Orca-owned command forms while rejecting composite user commands', () => {
     const matches = createManagedCommandMatcher('droid-hook.sh')
-    const posix = '/home/u/.orcavip/orcavip-hooks/droid-hook.sh'
-    const winCmd = 'C:\\Users\\Zoë & Co\\.orcavip\\orcavip-hooks\\droid-hook.cmd'
+    const posix = '/home/u/.orca/agent-hooks/droid-hook.sh'
+    const winCmd = 'C:\\Users\\Zoë & Co\\.orca\\agent-hooks\\droid-hook.cmd'
 
     expect(matches(posix)).toBe(true)
     expect(matches(`/bin/sh '${posix}'`)).toBe(true)
     expect(matches(wrapPosixHookCommand(posix))).toBe(true)
     expect(matches(wrapRuntimeHomeHookCommand('droid-hook'))).toBe(true)
     expect(matches(wrapWindowsHookCommand(winCmd))).toBe(true)
-    expect(matches('C:/Users/u/.orcavip/orcavip-hooks/orca-agent-hook.exe droid')).toBe(true)
+    expect(matches('C:/Users/u/.orca/agent-hooks/orca-agent-hook.exe droid')).toBe(true)
 
     expect(matches(`my-hook && ${posix}`)).toBe(false)
     expect(matches(`${wrapPosixHookCommand(posix)}; my-hook`)).toBe(false)
     expect(matches(`tee /tmp/log | /bin/sh '${posix}'`)).toBe(false)
     expect(matches(`${wrapWindowsHookCommand(winCmd)} && my-hook`)).toBe(false)
-    expect(matches('C:/Users/u/.orcavip/orcavip-hooks/orca-agent-hook.exe droid && my-hook')).toBe(false)
+    expect(matches('C:/Users/u/.orca/agent-hooks/orca-agent-hook.exe droid && my-hook')).toBe(false)
     expect(matches(`${posix}.custom`)).toBe(false)
-    // A quoted `]` in the profile path must not hide OrcaVIP's own wrapper.
-    expect(matches(wrapPosixHookCommand('/home/Dev [QA]/.orcavip/orcavip-hooks/droid-hook.sh'))).toBe(
+    // A quoted `]` in the profile path must not hide Orca's own wrapper.
+    expect(matches(wrapPosixHookCommand('/home/Dev [QA]/.orca/agent-hooks/droid-hook.sh'))).toBe(
       true
     )
-    expect(matches(wrapPosixHookCommand('/home/Dev && QA/.orcavip/orcavip-hooks/droid-hook.sh'))).toBe(
+    expect(matches(wrapPosixHookCommand('/home/Dev && QA/.orca/agent-hooks/droid-hook.sh'))).toBe(
       true
     )
     expect(matches(`TAG='x\\'; my-hook # ' /bin/sh '${posix}'`)).toBe(false)
@@ -166,7 +166,7 @@ describe('Droid managed hooks', () => {
         `if [ -f '${posix}' ]; then /bin/sh '${posix}'; else printf '%s\\n'\n'my-hook'; :; fi`
       )
     ).toBe(false)
-    // A user condition around the OrcaVIP script is the user's wrapper, not OrcaVIP's.
+    // A user condition around the Orca script is the user's wrapper, not Orca's.
     expect(matches(`if [ "$(date +%u)" -lt 6 ]; then /bin/sh '${posix}'; fi`)).toBe(false)
     expect(matches(`sh\n${posix}`)).toBe(false)
     const encoded = wrapWindowsHookCommand(winCmd).match(/-EncodedCommand\s+(\S+)/)![1]
@@ -182,7 +182,7 @@ describe('Droid managed hooks', () => {
     let injected = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        // Simulate a user saving a new hook in hooks.json right before OrcaVIP publishes its temp file.
+        // Simulate a user saving a new hook in hooks.json right before Orca publishes its temp file.
         if (!injected && path.startsWith(`${factoryDir}/.`)) {
           injected = true
           writeFileSync(
@@ -230,7 +230,7 @@ describe('Droid managed hooks', () => {
     expect(status).toMatchObject({
       state: 'error',
       configPath: hooksPath,
-      detail: `${hooksPath} kept changing while OrcaVIP updated it`
+      detail: `${hooksPath} kept changing while Orca updated it`
     })
     expect(readJson(hooksPath)).toEqual({
       Stop: [{ hooks: [{ type: 'command', command: `user-rev-${revision}` }] }]

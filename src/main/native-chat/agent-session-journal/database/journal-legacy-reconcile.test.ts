@@ -43,7 +43,7 @@ function turn(itemId: string, seq: number): ItemRow {
   }
 }
 
-/** An older OrcaVIP's writable open, adding a chat with its record, tab and saved history. */
+/** An older Orca's writable open, adding a chat with its record, tab and saved history. */
 function olderOrcaChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
   runJournalTransaction(original, () => {
     publishJournalSessionEpoch(original, { sessionId, workspaceId: 'workspace' }, 'epoch')
@@ -97,7 +97,7 @@ function items(db: Database.Database, sessionId: string): string[] {
     .map((row) => String(row.item_id))
 }
 
-it('keeps every chat and turn an older OrcaVIP saved after a downgrade, without changing either side', async () => {
+it('keeps every chat and turn an older Orca saved after a downgrade, without changing either side', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
@@ -109,15 +109,15 @@ it('keeps every chat and turn an older OrcaVIP saved after a downgrade, without 
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
 
-  // Upgrade: one chat converts, then the user goes back to the older OrcaVIP.
+  // Upgrade: one chat converts, then the user goes back to the older Orca.
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   const converted = items(first.db, 'converted')
-  // Deleted here before the downgrade, then continued in the older OrcaVIP.
+  // Deleted here before the downgrade, then continued in the older Orca.
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='empty'").run()
-  // Closed here (record kept), then continued in the older OrcaVIP.
+  // Closed here (record kept), then continued in the older Orca.
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='closed'").run()
   await first.close()
 
@@ -246,7 +246,7 @@ it('fills in revisions for chats converted before they were kept, then still kee
   ).toEqual({ value: '1' })
 })
 
-it('records a chat it cannot keep and does not retry it until the older OrcaVIP writes it again', async () => {
+it('records a chat it cannot keep and does not retry it until the older Orca writes it again', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
