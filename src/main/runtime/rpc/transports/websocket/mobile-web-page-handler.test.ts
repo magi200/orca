@@ -121,6 +121,20 @@ describe('phone page served to browsers', () => {
     }
   })
 
+  it('keeps the address an icon already on a Home Screen opens', async () => {
+    const manifest: unknown = JSON.parse((await get('/mobile-web/app.webmanifest')).body.toString())
+    expect(manifest).toMatchObject({ id: '/mobile-web', start_url: '/mobile-web', scope: '/' })
+    expect((await get('/mobile-web')).status).toBe(200)
+  })
+
+  it('tells the page the same build id its manifest has', async () => {
+    const page = (await get('/mobile-web')).body.toString()
+    const manifest = (await get('/mobile-web/manifest.json')).body.toString()
+    const tagged = /<meta name="orca-build" content="([0-9a-f]{64})"/.exec(page)?.[1]
+    expect(tagged).toBeDefined()
+    expect(JSON.parse(manifest).buildId).toBe(tagged)
+  })
+
   it('lets the page run only its own scripts and reach only this computer', async () => {
     for (const path of ['/mobile-web', '/h/web/session/wt-1']) {
       const directives = (await get(path)).policy.split('; ')
