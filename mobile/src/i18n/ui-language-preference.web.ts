@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { SUPPORTED_UI_LOCALES, type SupportedUiLocale } from '../../../src/shared/i18n/ui-locale'
+import { MOBILE_UI_LOCALES, type MobileUiLocale } from './mobile-ui-locales'
 import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/i18n/ui-language'
 import {
   askApp,
@@ -14,13 +14,12 @@ export type { MobileUiLanguagePreference }
 export function resolveMobileUiLocale(
   next: MobileUiLanguagePreference,
   deviceTags: readonly string[] = readDeviceUiLocaleTags()
-): SupportedUiLocale {
+): MobileUiLocale {
   return next === UI_LANGUAGE_SYSTEM ? resolveUiLocaleFromTags(deviceTags) : next
 }
 
 const read = (): MobileUiLanguagePreference =>
-  SUPPORTED_UI_LOCALES.find((locale) => locale === readAppSettings()?.language) ??
-  UI_LANGUAGE_SYSTEM
+  MOBILE_UI_LOCALES.find((locale) => locale === readAppSettings()?.language) ?? UI_LANGUAGE_SYSTEM
 
 /** The app owns the language and sends every page the one in use. */
 export async function setMobileUiLanguagePreference(
