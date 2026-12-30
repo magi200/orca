@@ -83,7 +83,8 @@ afterEach(() => {
 })
 it('handles background completion, macOS Squirrel errors, retries, and manual/notify reveal', async () => {
   await (make(ok), step())
-  const dlSt = { ...done, automaticDownload: true }
+  vi.setSystemTime(new Date(2026, 0, 1, 12))
+  const dlSt = { ...done, automaticDownload: true, automaticInstallHeld: true }
   run(pub(done), eq([n(installSpy), st(), outcomes], [0, dlSt, [bgOut('succeeded', 'none')]]))
   await (make(ok), step())
   const p100 = { ...d0, percent: 100 }
