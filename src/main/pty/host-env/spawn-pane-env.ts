@@ -47,14 +47,14 @@ export function stampPtySpawnPaneEnv(
   const { pane } = args
   if (!pane) {
     // Shell/hook identity must name this spawn's own pane, never an unproved renderer key.
-    delete env.ORCA_PANE_KEY
+    delete env.ORCAVIP_PANE_KEY
     delete env.ORCA_TAB_ID
     delete env.ORCA_WORKTREE_ID
     delete env.ORCA_AGENT_LAUNCH_TOKEN
     applyScrubSafeAgentEnvAliases(env)
     return
   }
-  env.ORCA_PANE_KEY = pane.paneKey
+  env.ORCAVIP_PANE_KEY = pane.paneKey
   if (pane.tabId !== undefined) {
     env.ORCA_TAB_ID = pane.tabId
   } else {

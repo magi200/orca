@@ -127,7 +127,7 @@ export function bindShellProbeLifetime(
   }
 }
 
-/** Shell PATH order first, then Orca's own entries the shell lacks, so nothing reachable before goes missing. */
+/** Shell PATH order first, then OrcaVIP's own entries the shell lacks, so nothing reachable before goes missing. */
 export function keepOrcaPathEntries(
   captured: NodeJS.ProcessEnv,
   orcaEnv: NodeJS.ProcessEnv

@@ -56,7 +56,7 @@ export function callerWslFolder(cwd: string): string | undefined {
   return [cwd, realPathOf(resolvePath(cwd))].find(isWslUncPath)
 }
 
-/** Unstamped rows belong to the answering Orca, as the caller-host rule treats them. */
+/** Unstamped rows belong to the answering OrcaVIP, as the caller-host rule treats them. */
 export function isOnCallerFilesystem(row: {
   hostId?: string | null
   hostUnresolved?: true

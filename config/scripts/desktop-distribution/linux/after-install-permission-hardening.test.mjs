@@ -65,7 +65,7 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
       mkdirSync(join(r, 'victim'))
       // chmod via execFileSync after mkdir: umask would otherwise clear the write bits under test.
       execFileSync('chmod', ['777', join(r, 'victim')])
-      symlinkSync(join(r, 'victim'), join(r, 'opt/Orca'))
+      symlinkSync(join(r, 'victim'), join(r, 'opt/OrcaVIP'))
     })
     expect(mode(join(root, 'victim'))).toBe(0o777)
   })
@@ -90,7 +90,7 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
     })
     expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
     expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
-    // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
+    // Case-insensitive: on macOS dev machines the /opt/OrcaVIP candidate matches this opt/orca tree first.
     expect(readlinkSync(join(root, 'usr/bin/orca-ide')).toLowerCase()).toBe(
       join(root, 'opt/orca/resources/bin/orca-ide').toLowerCase()
     )
@@ -109,7 +109,7 @@ const [APT_D, YUM_D, ZYPP_D] = ['etc/apt/sources.list.d', 'etc/yum.repos.d', 'et
 const [DEB_KEY, DEB_SRC] = ['usr/share/keyrings/orca-ide.gpg', `${APT_D}/orca-ide.sources`]
 const [RPM_KEY, YUM_REPO] = ['etc/pki/rpm-gpg/RPM-GPG-KEY-orca-ide', `${YUM_D}/orca-ide.repo`]
 const ZYPP_REPO = `${ZYPP_D}/orca-ide.repo`
-const PKG_DIR = 'opt/Orca/resources/linux/packaging'
+const PKG_DIR = 'opt/OrcaVIP/resources/linux/packaging'
 const [PKG_GPG, PKG_ASC] = [
   `${PKG_DIR}/orca-archive-keyring.gpg`,
   `${PKG_DIR}/orca-archive-keyring.asc`
@@ -130,9 +130,9 @@ function mkRoot(pkgType, { zypper = false, version = '1.4.330', dirs = [] } = {}
   ;['usr/bin', 'usr/share', 'etc', ...dirs].forEach(makeDir)
   const cfg = `#!/bin/sh\necho "apt_source_parts='${r}/${APT_D}/'"\necho "apt_sources_list='${r}/etc/apt/sources.list'"\n`
   const seed = [
-    ['opt/Orca/resources/bin/orca-ide', '#!/bin/sh\n', 0o755],
-    ['opt/Orca/resources/package-type', `${pkgType}\n`],
-    ['opt/Orca/resources/app.asar.unpacked/out/package.json', JSON.stringify({ version })],
+    ['opt/OrcaVIP/resources/bin/orca-ide', '#!/bin/sh\n', 0o755],
+    ['opt/OrcaVIP/resources/package-type', `${pkgType}\n`],
+    ['opt/OrcaVIP/resources/app.asar.unpacked/out/package.json', JSON.stringify({ version })],
     [PKG_GPG, 'GPG-KEY-V1'],
     [PKG_ASC, PGP('V1')],
     ['mock-bin/apt-config', cfg, 0o755],
@@ -163,7 +163,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     expect(read(r, DEB_KEY)).toBe('GPG-KEY-V1')
     expect(modes(r, [DEB_KEY, DEB_SRC])).toEqual([0o644, 0o644])
     const src = read(r, DEB_SRC)
-    hasLines(src, ['# Managed by Orca', 'Types: deb', `URIs: ${APT_URL}`, 'Suites: stable'])
+    hasLines(src, ['# Managed by OrcaVIP', 'Types: deb', `URIs: ${APT_URL}`, 'Suites: stable'])
     hasLines(src, ['Components: main', 'Architectures: amd64', `Signed-By: ${join(r, DEB_KEY)}`])
     put(r, DEB_SRC, `${src}Enabled: no\n`)
     put(r, PKG_GPG, 'GPG-KEY-V2')
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     expect(modes(yum, [RPM_KEY, YUM_REPO])).toEqual([0o644, 0o644])
     const txt = read(yum, YUM_REPO)
     const gpg = `gpgkey=file://${join(yum, RPM_KEY)}`
-    hasLines(txt, ['# Managed by Orca', `baseurl=${RPM_URL}`, 'gpgcheck=1', gpg])
+    hasLines(txt, ['# Managed by OrcaVIP', `baseurl=${RPM_URL}`, 'gpgcheck=1', gpg])
     put(yum, YUM_REPO, txt.replace('enabled=1', 'enabled=0'))
     put(yum, PKG_ASC, PGP('V2'))
     install(yum, ['2'])
@@ -250,7 +250,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     const dual = mkRoot('rpm', { zypper: true, dirs: [ZYPP_D, YUM_D] })
     put(dual, YUM_REPO, '[orca-admin]\nbaseurl=https://m.ex/rpm\n')
     install(dual, ['1'])
-    hasLines(read(dual, ZYPP_REPO), ['# Managed by Orca', 'type=rpm-md', 'autorefresh=1'])
+    hasLines(read(dual, ZYPP_REPO), ['# Managed by OrcaVIP', 'type=rpm-md', 'autorefresh=1'])
     remove(dual, ['0'])
     expect(hasAll(dual, [ZYPP_REPO, YUM_REPO, RPM_KEY])).toEqual([false, true, false])
 
@@ -266,7 +266,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
 
     const symAnc = mkRoot('rpm', { zypper: true })
     const victimRel = 'victim-zypp/repos.d/orca-ide.repo'
-    put(symAnc, victimRel, `# Managed by Orca\n[orca-ide]\nbaseurl=${RPM_URL}\n`)
+    put(symAnc, victimRel, `# Managed by OrcaVIP\n[orca-ide]\nbaseurl=${RPM_URL}\n`)
     symlinkSync(join(symAnc, 'victim-zypp'), join(symAnc, 'etc/zypp'))
     remove(symAnc, ['0'])
     expect(has(symAnc, victimRel)).toBe(true)

@@ -31,8 +31,8 @@ beforeEach(() => {
   vi.stubEnv('ORCA_CODEX_HOME', undefined)
   fakeHomeDir = mkdtempSync(join(tmpdir(), 'orca-codex-instructions-home-'))
   userDataDir = mkdtempSync(join(tmpdir(), 'orca-codex-instructions-user-data-'))
-  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-  process.env.ORCA_USER_DATA_PATH = userDataDir
+  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
+  process.env.ORCAVIP_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
   mkdirSync(join(fakeHomeDir, '.codex'), { recursive: true })
   writeFileSync(join(fakeHomeDir, '.codex', 'AGENTS.md'), 'default instructions\n')
@@ -43,9 +43,9 @@ afterEach(() => {
   rmSync(fakeHomeDir, { recursive: true, force: true })
   rmSync(userDataDir, { recursive: true, force: true })
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.ORCAVIP_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
   }
 })
 
@@ -119,7 +119,7 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
-it('refreshes Orca-owned instructions when the configured home changes and keeps account-owned files', () => {
+it('refreshes OrcaVIP-owned instructions when the configured home changes and keeps account-owned files', () => {
   const customHome = join(userDataDir, 'codex-accounts-backup')
   const account = join(userDataDir, 'account')
   const ownAccount = join(userDataDir, 'own-account')

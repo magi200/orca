@@ -16,7 +16,7 @@ import {
   encodeStructuredValue
 } from '../../../shared/runtime/structured-json-codec'
 
-const PARENT_GONE_ERROR = pluginError('unavailable', 'Orca is no longer running')
+const PARENT_GONE_ERROR = pluginError('unavailable', 'OrcaVIP is no longer running')
 const useStructuredJson = process.env[PLUGIN_HOST_STRUCTURED_IPC_ENV] === '1'
 delete process.env[PLUGIN_HOST_STRUCTURED_IPC_ENV]
 
@@ -37,8 +37,8 @@ const runtime = createPluginWorkerRuntime({
   prepareModuleLoading: registerPluginWorkerSourceHooks
 })
 
-// Windows finds a connection holder's children only while it lives, so there Orca ends it after its
-// fatal message; it leaves by itself only when Orca does not.
+// Windows finds a connection holder's children only while it lives, so there OrcaVIP ends it after its
+// fatal message; it leaves by itself only when OrcaVIP does not.
 function exitAfterFatal(): void {
   if (process.platform === 'win32' && runtime.shutdownGraceMs() > PLUGIN_WORKER_SHUTDOWN_GRACE_MS) {
     setTimeout(() => process.exit(1), PLUGIN_WORKER_SHUTDOWN_GRACE_MS)
