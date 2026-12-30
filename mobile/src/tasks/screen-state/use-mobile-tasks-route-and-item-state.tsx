@@ -253,7 +253,10 @@ export function useMobileTasksRouteAndItemState() {
     itemState.readDetailPayload,
     itemState.reconcilePrFileConnection
   )
-  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(hostId, itemSelection.actionItem)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(
+    hostId,
+    itemSelection.actionItem
+  )
   const [mergeMethodTaskItem, setMergeMethodTaskItem] = useState<HostedMergeStart | null>(null)
   const [mergeMethodProjectRow, setMergeMethodProjectRow] = useState<ProjectMergeStart | null>(null)
   const [pendingHostedMerge, setPendingHostedMerge] = useState<PendingHostedMerge | null>(null)

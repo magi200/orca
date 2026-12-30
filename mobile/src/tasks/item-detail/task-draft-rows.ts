@@ -14,7 +14,8 @@ export function useTaskCommentDraft(hostId: string, item: ActionableTaskItem | n
   return useDurableDraftField(item && taskCommentDraftKey(hostId, taskItemIdentity(item)), 'text')
 }
 
-const projectCommentKey = (hostId: string, row: GitHubProjectRow) => taskCommentDraftKey(hostId, `githubProject:${row.id}`)
+const projectCommentKey = (hostId: string, row: GitHubProjectRow) =>
+  taskCommentDraftKey(hostId, `githubProject:${row.id}`)
 
 export function flushProjectRowCommentDraft(hostId: string, row: GitHubProjectRow) {
   return flushDurableDraftFields(projectCommentKey(hostId, row))
