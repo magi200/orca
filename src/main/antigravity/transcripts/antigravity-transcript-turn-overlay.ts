@@ -170,7 +170,7 @@ export function materializeTranscriptTurns(
   for (let i = 0; i < baseCount + appendedTurns.length; i++) {
     const turn =
       i < baseCount ? (patchedTurns.get(i) ?? base.rawTurns[i]!) : appendedTurns[i - baseCount]!
-    // OrcaVIP journals `/compact` as a command turn excluded from journal turns; drop matching transcript steps so they cannot shift alignment.
+    // Orca journals `/compact` as a command turn excluded from journal turns; drop matching transcript steps so they cannot shift alignment.
     if (turn.user?.fullText === '/compact') {
       continue
     }

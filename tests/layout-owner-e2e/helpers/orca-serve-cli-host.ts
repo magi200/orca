@@ -49,7 +49,7 @@ export function cliServeProfile(parent: string): { userDataDir: string; env: Nod
       // How `orca serve` from a dev checkout finds its app (config/scripts/development/launch/orca-dev.mjs).
       ORCA_APP_EXECUTABLE: resolveElectronExecutable(process.cwd()),
       ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT: '1',
-      ORCAVIP_USER_DATA_PATH: userDataDir
+      ORCA_USER_DATA_PATH: userDataDir
     }
   }
 }

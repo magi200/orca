@@ -18,14 +18,14 @@ let plan: CodexWslRuntimeHookInstallPlan
 
 beforeEach(() => {
   rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-hooks-json-')))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(rootDir, 'user-data'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', join(rootDir, 'user-data'))
   const home = join(rootDir, '.codex')
   mkdirSync(home)
   plan = {
     configPath: join(home, 'hooks.json'),
     tomlPath: join(home, 'config.toml'),
-    scriptPath: join(home, '.orcavip', 'orcavip-hooks', 'codex-hook.sh'),
-    commandScriptPath: '/home/dev/.codex/.orcavip/orcavip-hooks/codex-hook.sh',
+    scriptPath: join(home, '.orca', 'agent-hooks', 'codex-hook.sh'),
+    commandScriptPath: '/home/dev/.codex/.orca/agent-hooks/codex-hook.sh',
     trustConfigPath: '/home/dev/.codex/hooks.json',
     wslDistro: 'Ubuntu',
     linuxRuntimeHome: '/home/dev/.codex'

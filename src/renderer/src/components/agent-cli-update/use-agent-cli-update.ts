@@ -17,7 +17,7 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 export type AgentCliUpdateView = {
   /** Set while the user's own CLI on this host is behind its latest release. */
   update: AgentCliUpdate | null
-  /** Set while OrcaVIP's model list requires a newer CLI than this install channel publishes. */
+  /** Set while Orca's model list requires a newer CLI than this install channel publishes. */
   channelLag?: AgentCliChannelLag | null
   /** The version last read there; absent until a check has. */
   installedVersion?: string | null

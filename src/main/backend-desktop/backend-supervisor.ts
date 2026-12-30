@@ -349,7 +349,7 @@ export class BackendSupervisor {
       return this.ensureReady(true)
     }
     if (demand && !this.desiredRunning) {
-      throw new Error('OrcaVIP is shutting down.')
+      throw new Error('Orca is shutting down.')
     }
     if (demand && !this.ready) {
       throw new Error(backendRoleMessages(this.role).disconnected)
@@ -370,10 +370,10 @@ export class BackendSupervisor {
 
   private async ensureReady(explicit: boolean): Promise<void> {
     if (!this.desiredRunning) {
-      throw new Error('OrcaVIP is shutting down.')
+      throw new Error('Orca is shutting down.')
     }
     if (explicit && this.disposeFailedStartup && !this.disposeFailedStartup()) {
-      throw new Error('Previous OrcaVIP backend process is still shutting down. Try again shortly.')
+      throw new Error('Previous Orca backend process is still shutting down. Try again shortly.')
     }
     if (this.ready) {
       return this.ready

@@ -11,7 +11,7 @@ import { PLUGIN_HOST_API_1_7_SINCE } from './plugin-host-api-workspace-methods'
 import { pluginHostMethodSinceFor, type PluginHostMethodSpec } from './plugin-host-method-spec'
 
 /**
- * The first OrcaVIP release offering each Host API minor, indexed by minor. Why a table: authors
+ * The first Orca release offering each Host API minor, indexed by minor. Why a table: authors
  * declare `engines.orca`, not a minor, so the validator needs the release a method arrived in.
  * Method floors use `since`/`framesSince`; `paramsSince` and `extendedSince` are ignored, as
  * a param or result field cannot be seen statically.
@@ -32,10 +32,10 @@ export const PLUGIN_HOST_API_MINOR_SINCE: readonly string[] = [
   PLUGIN_HOST_API_1_11_SINCE
 ]
 
-/** `orca.host.has` arrived with manifest format 2; on older OrcaVIP a guard throws instead of answering. */
+/** `orca.host.has` arrived with manifest format 2; on older Orca a guard throws instead of answering. */
 export const PLUGIN_HOST_HAS_SINCE = PLUGIN_MANIFEST_V2_SINCE
 
-/** The oldest OrcaVIP whose surface offers the method; null for a minor this table does not know. */
+/** The oldest Orca whose surface offers the method; null for a minor this table does not know. */
 export function pluginHostMethodRelease(
   entry: PluginHostMethodSpec,
   surface: PluginSurface

@@ -58,7 +58,7 @@ function Approval({ importer, back }: Pick<ReviewProps, 'importer' | 'back'>) {
           count: items.length,
           defaultValue_one: 'Install {{count}} extension?'
         })}
-        description={t('browser.import.extensions.what', 'What each one can do in OrcaVIP’s browser')}
+        description={t('browser.import.extensions.what', 'What each one can do in Orca’s browser')}
         back={back}
       />
       <ImportBody>
@@ -313,11 +313,11 @@ function reviewDescription({ source, destination }: ReviewProps, t: Translate): 
   const name =
     source.duplicateName && directoryLabel ? `${profileName} (${directoryLabel})` : profileName
   return name && name !== 'Default'
-    ? t('browser.import.route', 'From {{name}} into {{destination}} in OrcaVIP', {
+    ? t('browser.import.route', 'From {{name}} into {{destination}} in Orca', {
         name,
         destination
       })
-    : t('browser.import.into', 'Into your {{destination}} profile in OrcaVIP', { destination })
+    : t('browser.import.into', 'Into your {{destination}} profile in Orca', { destination })
 }
 
 export function BrowserDataImportReview(props: ReviewProps) {

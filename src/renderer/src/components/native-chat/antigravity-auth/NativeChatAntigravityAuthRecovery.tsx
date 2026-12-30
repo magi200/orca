@@ -150,7 +150,7 @@ export type NativeChatAuthRecovery = {
   actions: React.ReactNode
 }
 
-/** A transcript notice's way around a sign-in failure: OrcaVIP's own stop rows never offer one. */
+/** A transcript notice's way around a sign-in failure: Orca's own stop rows never offer one. */
 export function useNativeChatNoticeAuthRecovery({
   block,
   agentName,

@@ -50,7 +50,7 @@ export function noProjectGroup(host: ProjectAdmissionHost, name: string): HostPr
 const updateNeeded = () =>
   translate(
     'newWorkspace.launcher.updateForNoProject',
-    'Update OrcaVIP on that computer to start without a project.'
+    'Update Orca on that computer to start without a project.'
   )
 
 /** Makes the thread's own folder on the computer, then starts in it. */

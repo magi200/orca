@@ -6,7 +6,7 @@ import {
 import { teamSharingOn } from '../../../../../bots/team-share/team-sharing-switch'
 import { viewedAnswer } from '../../../../../bots/team-share/bot-share-connector-views'
 import { SHARE_BY_BOT } from '#shared/bots/sharing/bot-share-rpc-methods'
-// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own OrcaVIP
+// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Orca
 // account, for whichever of its clients asks (its own window, a paired desktop or the web client).
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -57,7 +57,7 @@ function withOwner<T extends ConnectorBotSlackState>(slack: T, links: readonly C
   }
 }
 
-/** Runs `run` with this host's cloud client, as the host's own OrcaVIP account. */
+/** Runs `run` with this host's cloud client, as the host's own Orca account. */
 export function withHostCloudClient<T>(
   context: RpcContext,
   run: (client: BotsCloudClient) => Promise<BotSlackResult<T>>
@@ -82,7 +82,7 @@ async function setUpSlackApp(
   expectedAccountId?: string
 ) {
   const { runtime } = context
-  // The owner's approval of OrcaVIP adds bots only for the owner: a teammate gets the bot's own link.
+  // The owner's approval of Orca adds bots only for the owner: a teammate gets the bot's own link.
   const mayUseOrca = viaOrca === true && botShareScopeOf(context) === null
   const cloud = runtime.parts.bots.getConnectorCloud()
   const accountChanged = { ok: false as const, error: CONNECT_ACCOUNT_CHANGED }
@@ -263,7 +263,7 @@ export const BOT_SLACK_METHODS = [
     ): Promise<RpcResultByMethod[typeof BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD]> =>
       setUpSlackApp(context, params, expectedAccountId)
   }),
-  // Another signed-in OrcaVIP account (a paired desktop's own) creates the app with its grant; the code
+  // Another signed-in Orca account (a paired desktop's own) creates the app with its grant; the code
   // is spent only by that desktop's own cloud session, never through any runtime's RPC.
   defineMethod({
     name: 'bots.slack.handOff',

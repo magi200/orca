@@ -66,7 +66,7 @@ function unsetEnvVarCommand(
   t: Translate = translate
 ): { label: string; command: string } {
   if (IS_WINDOWS) {
-    // User-scope changes require a fresh shell and OrcaVIP relaunch.
+    // User-scope changes require a fresh shell and Orca relaunch.
     return {
       label: t(
         'auto.components.github.project.GhAuthErrorHelp.fd17b3019f',
@@ -148,7 +148,7 @@ export function buildRemediation(
       ),
       detail: t(
         'projectViews.authHelp.ghMissingDetail',
-        'OrcaVIP uses `gh` to talk to GitHub Projects. Install it from cli.github.com, then sign in.'
+        'Orca uses `gh` to talk to GitHub Projects. Install it from cli.github.com, then sign in.'
       ),
       commands: [
         {
@@ -179,12 +179,12 @@ export function buildRemediation(
     const removal = IS_WINDOWS
       ? t(
           'projectViews.authHelp.envTokenRemoveWindows',
-          'Find where `{{varName}}` is set (System or User environment variables, or your PowerShell profile), remove it, then restart OrcaVIP so the new environment is picked up.',
+          'Find where `{{varName}}` is set (System or User environment variables, or your PowerShell profile), remove it, then restart Orca so the new environment is picked up.',
           { varName }
         )
       : t(
           'projectViews.authHelp.envTokenRemovePosix',
-          "Find where `{{varName}}` is exported (commonly `~/.zshrc`, `~/.zshenv`, `~/.bashrc`, `~/.profile`, or your shell's secrets manager), remove it, then restart OrcaVIP so the new environment is picked up.",
+          "Find where `{{varName}}` is exported (commonly `~/.zshrc`, `~/.zshenv`, `~/.bashrc`, `~/.profile`, or your shell's secrets manager), remove it, then restart Orca so the new environment is picked up.",
           { varName }
         )
     return {
@@ -199,24 +199,24 @@ export function buildRemediation(
     }
   }
 
-  // OrcaVIP’s inherited token can still shadow credentials refreshed in a separate terminal.
+  // Orca’s inherited token can still shadow credentials refreshed in a separate terminal.
   if (diag.envTokenInProcess && (!active || diag.missingScopes.length > 0)) {
     const varName = diag.envTokenInProcess
     return {
       summary: t(
         'projectViews.authHelp.envTokenInherited',
-        "OrcaVIP inherited `{{varName}}` from your shell, and `gh` is using that token. `gh auth refresh` doesn't apply to env-supplied tokens.",
+        "Orca inherited `{{varName}}` from your shell, and `gh` is using that token. `gh auth refresh` doesn't apply to env-supplied tokens.",
         { varName }
       ),
       detail: IS_WINDOWS
         ? t(
             'projectViews.authHelp.envTokenInheritedDetailWindows',
-            'Unset `{{varName}}` in the shell that launches OrcaVIP (or in your user environment variables), then restart OrcaVIP.',
+            'Unset `{{varName}}` in the shell that launches Orca (or in your user environment variables), then restart Orca.',
             { varName }
           )
         : t(
             'projectViews.authHelp.envTokenInheritedDetailPosix',
-            'Unset `{{varName}}` in the shell that launches OrcaVIP (or in your shell rc file), then restart OrcaVIP.',
+            'Unset `{{varName}}` in the shell that launches Orca (or in your shell rc file), then restart Orca.',
             { varName }
           ),
       commands: [findEnvVarCommand(varName, t), unsetEnvVarCommand(varName, t)],

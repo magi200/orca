@@ -214,7 +214,7 @@ export async function registerCoreHandlers({
     })
     const orcaAccount = lifecycleOptions.orcaAccount
     if (!orcaAccount) {
-      throw new Error('OrcaVIP account service must be initialized before core handlers')
+      throw new Error('Orca account service must be initialized before core handlers')
     }
     registerDesktopOrcaProfileHandlers(ipcMain, orcaAccount, isFullTrustUIRendererMainFrame, {
       store,

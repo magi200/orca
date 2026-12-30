@@ -21,7 +21,7 @@ export function SignedOutLine() {
       style={({ pressed }) => [styles.line, pressed && pressedStyle]}
     >
       <Text style={styles.text}>
-        {t('account.signedOut.line', 'You were signed out of OrcaVIP.')}{' '}
+        {t('account.signedOut.line', 'You were signed out of Orca.')}{' '}
         <Text style={styles.link}>{t('account.signedOut.signIn', 'Sign in')}</Text>
       </Text>
     </Pressable>
@@ -33,7 +33,7 @@ export function OrcaUnreachableLine() {
   const t = useMobileTranslation()
   return (
     <QuietLine
-      text={t('account.signIn.unreachable', 'Can’t reach OrcaVIP. Check your internet connection.')}
+      text={t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
     />
   )
 }

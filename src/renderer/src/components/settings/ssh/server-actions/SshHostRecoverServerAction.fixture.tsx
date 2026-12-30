@@ -4,7 +4,7 @@ import type { SshManagedServerStatus } from '../../../../../../shared/remote-run
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
 const DETAIL =
-  'orcad holds the data root. If it is not running anywhere, run `/opt/bun /slot/orcad.js --reclaim-stale-lock --data-root /home/dev/.orcavip` on the machine it ran on.'
+  'orcad holds the data root. If it is not running anywhere, run `/opt/bun /slot/orcad.js --reclaim-stale-lock --data-root /home/dev/.orca` on the machine it ran on.'
 
 const status: SshManagedServerStatus = {
   kind: 'managed',
@@ -15,7 +15,7 @@ const status: SshManagedServerStatus = {
 const eligible: OrcadManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
-  lockPath: '/home/dev/.orcavip/orcad.lock',
+  lockPath: '/home/dev/.orca/orcad.lock',
   evidence: {
     pid: 4182,
     host: 'devbox-2',

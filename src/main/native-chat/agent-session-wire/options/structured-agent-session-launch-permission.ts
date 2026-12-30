@@ -27,7 +27,7 @@ export function structuredAgentSessionImmediatePermission(
   if (!support || !definition) {
     return null
   }
-  // A read-only run (a look or a tidy-up) launches asking whatever its chat chose, and OrcaVIP's
+  // A read-only run (a look or a tidy-up) launches asking whatever its chat chose, and Orca's
   // allow-list answers its approvals only under Ask; reading the chat's mode would replace it.
   return deps.isReadOnlySession?.(record.sessionId)
     ? 'ask'

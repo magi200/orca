@@ -110,7 +110,7 @@ function formatLaunchFailure(
   return `Installed Electron browser provider did not become ready: ${summary}${outputDetail}`
 }
 
-/** Spawns the installed OrcaVIP Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
+/** Spawns the installed Orca Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
 export async function launchElectronSidecarRuntime(options: {
   executablePath: string
   profile: ElectronSidecarProfile

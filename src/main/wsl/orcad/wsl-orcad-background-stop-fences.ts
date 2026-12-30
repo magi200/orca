@@ -174,7 +174,7 @@ export function assertNoBackgroundStopAtSpawn(distro: string): void {
 
 /**
  * `assertBackgroundStillRunning`, then a running list probed after `requestedAt`. Why: a stop
- * nothing reported yet (`wsl --terminate` with no OrcaVIP wsl.exe in the distro) leaves no note or mark
+ * nothing reported yet (`wsl --terminate` with no Orca wsl.exe in the distro) leaves no note or mark
  * to prove past, and its own notes land after the next spawn. Inside a user act or connect it reads
  * nothing.
  */
@@ -197,7 +197,7 @@ export async function proveFencedRunningSince(distro: string, requestedAt: numbe
 }
 
 /**
- * A list probed after `requestedAt`, unless an OrcaVIP-owned wsl.exe lives (wsl-running-witness).
+ * A list probed after `requestedAt`, unless an Orca-owned wsl.exe lives (wsl-running-witness).
  * Windows QA: owned wsl.exe exit within ~5 ms of a terminate, always before the list drops it.
  */
 async function assertListedRunningSince(distro: string, requestedAt: number): Promise<void> {

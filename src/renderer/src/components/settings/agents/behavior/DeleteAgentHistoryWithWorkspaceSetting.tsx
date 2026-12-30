@@ -81,7 +81,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
             <TooltipContent side="bottom" className="max-w-72">
               {t(
                 'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryTooltip',
-                'Total OrcaVIP chat history on {{host}}, including current workspaces.',
+                'Total Orca chat history on {{host}}, including current workspaces.',
                 { host: hostLabel }
               )}
             </TooltipContent>
@@ -90,11 +90,11 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
       }
       confirmTitle={t(
         'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmTitle',
-        'Delete OrcaVIP chats from deleted workspaces?'
+        'Delete Orca chats from deleted workspaces?'
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmDescription',
-        "OrcaVIP will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Orca will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
@@ -163,13 +163,13 @@ function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.cliConfirmDescription',
-        "OrcaVIP will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Orca will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
 }
 
-/** The single switch hosts before the split read: OrcaVIP, Claude Code and Codex history together. */
+/** The single switch hosts before the split read: Orca, Claude Code and Codex history together. */
 function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
   const search = getDeleteOrcaChatsSearchEntry()
@@ -185,7 +185,7 @@ function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Elem
         ),
         description: t(
           'components.settings.agents.deleteHistoryWithWorkspace.legacyDescription',
-          'Permanently delete OrcaVIP, Claude Code and Codex chats when you delete a workspace.'
+          'Permanently delete Orca, Claude Code and Codex chats when you delete a workspace.'
         )
       }}
       confirmTitle={t(
@@ -194,7 +194,7 @@ function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Elem
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.legacyConfirmDescription',
-        "OrcaVIP will delete OrcaVIP, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Orca will delete Orca, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
@@ -217,7 +217,7 @@ function HistoryDeletionSwitch({
     | 'deleteAgentTranscriptsWithWorkspace'
     | 'deleteChatHistoryWithWorkspace'
   >
-  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update OrcaVIP". */
+  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update Orca". */
   whenUnsupported?: React.JSX.Element | null
   search: { title: string; description: string; keywords: string[] }
   badge?: string
@@ -262,7 +262,7 @@ function HistoryDeletionSwitch({
             setting.state === 'unsupported'
               ? t(
                   'components.settings.agents.deleteHistoryWithWorkspace.unsupported',
-                  'Update OrcaVIP on {{host}} to use this setting there.',
+                  'Update Orca on {{host}} to use this setting there.',
                   { host: hostLabel }
                 )
               : search.description

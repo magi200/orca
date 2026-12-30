@@ -239,7 +239,7 @@ export class ChatAppOutbox {
           if (now() - fill.filledAt > DAY_MS) {
             return false
           }
-          // If OrcaVIP quits now, nobody knows whether it arrived.
+          // If Orca quits now, nobody knows whether it arrived.
           post.tried = true
           state.setPlan(open.account.id, key, plan)
           try {

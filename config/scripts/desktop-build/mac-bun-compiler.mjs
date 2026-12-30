@@ -7,7 +7,7 @@ import {
   giveMacExecutableUniqueUuid
 } from '../desktop-distribution/macos/macos-executable-uuid.cjs'
 
-const APP_ID = 'io.github.magi200.orcavip'
+const APP_ID = 'com.stablyai.orca'
 const APP_NAME = 'Orca'
 
 /** Bun ties compiled bytecode to its own LC_UUID, so the compiler must already carry Orca's (#21988). */

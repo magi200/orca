@@ -1,4 +1,4 @@
-// Copilot CLI permission-granting flags so OrcaVIP never stacks `--yolo` onto user-specified allow rules.
+// Copilot CLI permission-granting flags so Orca never stacks `--yolo` onto user-specified allow rules.
 // Deny rules (`--deny-tool`, `--deny-url`) win over `--yolo`/`--allow-all`, so deny-only args keep Full access.
 export const COPILOT_PERMISSION_CARRIERS = [
   '--allow-all',
@@ -11,7 +11,7 @@ export const COPILOT_PERMISSION_CARRIERS = [
   '--yolo'
 ] as const
 
-// Zero-operand Copilot CLI switches forwarded by OrcaVIP; optional-value flags stay uncertain.
+// Zero-operand Copilot CLI switches forwarded by Orca; optional-value flags stay uncertain.
 export const COPILOT_LAUNCH_SWITCHES = [
   '--disable-builtin-mcps',
   '--disable-client-telemetry',

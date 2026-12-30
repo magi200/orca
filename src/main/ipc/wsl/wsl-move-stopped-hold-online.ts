@@ -78,7 +78,7 @@ const lastingBlockers = (blockers: readonly WslMoveBlocker[]): WslMoveBlocker[] 
   blockers.filter(({ actions }) => actions.some((action) => action !== 'wait'))
 
 /**
- * OrcaVIP doesn't try this distro until the user acts: they answered its prompt or removed its host, a
+ * Orca doesn't try this distro until the user acts: they answered its prompt or removed its host, a
  * Remove is unfinished, or another distro took its name.
  */
 export function wslMoveIsLeftToUser(record: WslMoveOrchestratorRecord): boolean {
