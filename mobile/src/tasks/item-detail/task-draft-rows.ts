@@ -10,8 +10,11 @@ function taskCommentDraftKey(hostId: string, id: string): string {
 }
 
 /** The open item's comment box, kept per item. */
-export function useTaskCommentDraft(hostId: string, item: ActionableTaskItem | null) {
-  return useDurableDraftField(item && taskCommentDraftKey(hostId, taskItemIdentity(item)), 'text')
+export function useTaskCommentDraft(hostId: string | undefined, item: ActionableTaskItem | null) {
+  return useDurableDraftField(
+    hostId && item ? taskCommentDraftKey(hostId, taskItemIdentity(item)) : null,
+    'text'
+  )
 }
 
 const projectCommentKey = (hostId: string, row: GitHubProjectRow) =>
