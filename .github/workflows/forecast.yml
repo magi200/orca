@@ -1,79 +1,88 @@
-name: Try the patches on upstream's main
-
-# Once a day, before a release does it. Pushes and publishes nothing.
+name: Measure Windows worker dependencies
 on:
-  schedule:
-    - cron: '41 5 * * *'
   workflow_dispatch:
-    inputs:
-      stack_ref:
-        description: Branch holding the patches (empty = the one in stack.json)
-        type: string
-        default: ''
-
 permissions:
   contents: read
-
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
 jobs:
-  forecast:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  measure:
+    name: Measure ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: upstream
+            repo: stablyai/orca
+            ref: 912043fc29f2c5c0a0cb36b64b2e1d80f3a82aa7
+    runs-on: windows-2022
+    timeout-minutes: 150
     permissions:
       contents: read
-      issues: write
+      actions: read
     env:
-      NODE_OPTIONS: --max-old-space-size=8192
+      JOBS: max
+      NODE_OPTIONS: --max-old-space-size=4096
+      TrackFileAccess: 'false'
     steps:
-      # The patched source goes in the workspace itself, because upstream's setup actions expect it there.
+      - run: git config --global checkout.workers 0
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
       - uses: actions/checkout@v6
         with:
           path: .automation
           persist-credentials: false
-      - run: node scripts/compose.mjs main "$GITHUB_WORKSPACE"
-        working-directory: .automation
-        env:
-          CHECK: '1'
-          STACK_REF: ${{ inputs.stack_ref }}
-          GH_TOKEN: ${{ github.token }}
-      # Patches can fit as text and still call something upstream changed.
-      - uses: ./.github/actions/install-node-dependencies
-        id: node
-        continue-on-error: true
+      # Anything left in the source tree is packed into the app.
+      - shell: bash
+        run: mv .automation "$RUNNER_TEMP/automation"
+      - uses: pnpm/setup@v2
         with:
-          native-runtime: node
-          node-version: '24'
-      - uses: ./.github/actions/install-mobile-dependencies
-        id: mobile
-        continue-on-error: true
-      - name: Types
-        id: types
-        if: steps.node.outcome == 'success' && steps.mobile.outcome == 'success'
-        continue-on-error: true
-        run: |
-          node .automation/scripts/check-types.mjs .automation/types.txt
-      # The web app is upstream's phone app, and its build stops on a native part it has no answer for.
-      - name: Web app
-        id: web-app
-        if: steps.node.outcome == 'success' && steps.mobile.outcome == 'success'
-        continue-on-error: true
+          install: false
+      - id: node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: ./.github/actions/prepare-dev-windows-rust
+      - id: eb
         shell: bash
-        run: pnpm build:mobile-web 2>&1 | tee .automation/web-app.txt
-      # Upstream's main is sometimes broken by itself for a while; that is not a patch's fault.
-      - name: Types of upstream alone
-        id: upstream-types
-        if: steps.types.outcome == 'failure'
-        continue-on-error: true
-        run: |
-          git checkout -q --force --detach "$(node -p "require('./.automation/compose-report.json').base")"
-          node .automation/scripts/check-types.mjs .automation/upstream-types.txt
-      - run: node scripts/report-forecast.mjs
-        working-directory: .automation
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TYPES: ${{ steps.types.outcome }}
-          WEB_APP: ${{ steps.web-app.outcome }}
-      - uses: actions/upload-artifact@v7
+        run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
         with:
-          name: compose-report
-          path: .automation/compose-report.json
-          retention-days: 14
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-builder-win-${{ steps.eb.outputs.versions }}
+      - uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile --ignore-scripts
+      - shell: bash
+        run: pnpm rebuild bun && pnpm run build:packages
+      - uses: ./.github/actions/prepare-native-runtime
+        with:
+          native-runtime: electron
+          node-version: ${{ steps.node.outputs.node-version }}
+          persist-native-cache: 'false'
+      - uses: ./.github/actions/install-mobile-dependencies
+      - uses: ./.github/actions/build-bun-aot-runtime-asset
+      - name: Add the identical readout to both copies of the guard
+        shell: bash
+        run: node "$RUNNER_TEMP/automation/scripts/measure-worker.mjs"
+      - name: Build app
+        run: pnpm build:release
+        env:
+          # A "dev" identity keeps official telemetry silent.
+          ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: warp-${{ matrix.label }}
+          path: ${{ runner.temp }}/worker-closure.json
+          if-no-files-found: error
+          retention-days: 7
