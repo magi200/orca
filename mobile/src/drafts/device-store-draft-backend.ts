@@ -7,6 +7,7 @@ import {
 } from '../device-store/device-store-value-codec'
 
 type DeviceStoreDraftBackendOptions = {
+  clearOverCap?: boolean
   shrinkOverCap?: (value: unknown) => unknown
   /** What to write instead once another tab of this browser has changed the row; without it that tab's value stays. */
   merge?: (stored: unknown) => unknown
@@ -33,7 +34,9 @@ export function deviceStoreDraftBackend(
       kept = options.shrinkOverCap(kept)
       encoded = kept === null ? null : encodeDeviceStoreValue(kept)
     }
-    return encoded
+    return options.clearOverCap && (encoded?.length ?? 0) > DEVICE_STORE_MAX_VALUE_LENGTH
+      ? null
+      : encoded
   }
   const landed = (raw: string | null): true => {
     expected = raw
