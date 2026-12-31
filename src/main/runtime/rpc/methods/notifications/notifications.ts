@@ -1,6 +1,6 @@
 import type { z } from 'zod'
-import { createNotificationStreamFilter } from './notification-stream-policy'
 import { withNotificationPlace } from '../../../push/notifications/notification-place'
+import { createNotificationStreamFilter } from './notification-stream-policy'
 import {
   defineStreamingMethod,
   defineMethod,
@@ -151,7 +151,9 @@ export const NOTIFICATION_METHODS = [
       if (context.plugin || !isPersonCaller(context)) {
         throw new InvalidArgumentError('Only a person can snooze thread notifications.')
       }
-      return setThreadNotificationSnooze(context.runtime.parts.host.requireStore(), params)
+      return {
+        applied: setThreadNotificationSnooze(context.runtime.parts.host.requireStore(), params)
+      }
     }
   }),
   defineMethod({
