@@ -5,7 +5,10 @@ import type { NativeChatMessage } from '../../../../../../src/shared/native-chat
 import { encodeNativeChatTranscriptIdentity } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-transcript-retention'
 import type { StructuredAgentSessionState } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
 import { decodeDeviceStoreValue } from '../../../../device-store/device-store-value-codec'
-import { readPageDeviceStore } from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
+import {
+  hostRowKey,
+  readPageDeviceStore
+} from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
 import {
   resolveMobileNativeChat,
   type MobileNativeChatTab
@@ -80,7 +83,20 @@ export function storedTabChatTranscriptIdentity(
 
 // Identities carry worktree paths and transcript paths, so the key is a hash; the store already fences hosts.
 export function chatTranscriptStoreKey(identity: string): string {
-  return `transcript:${bytesToHex(sha256(identity))}`
+  const key = `transcript:${bytesToHex(sha256(identity))}`
+  const hostId = hostOfTranscript(identity)
+  return hostId === null ? key : hostRowKey(hostId, key)
+}
+
+// An identity opens with its source, `[hostId, worktreeId]`, each encoded as JSON.
+function hostOfTranscript(identity: string): string | null {
+  try {
+    const [source]: unknown[] = JSON.parse(identity)
+    const [hostId]: unknown[] = JSON.parse(String(source))
+    return typeof hostId === 'string' ? hostId : null
+  } catch {
+    return null
+  }
 }
 
 function readStoredValue(raw: string): StoredChatTranscript | null {
