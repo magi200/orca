@@ -14,11 +14,15 @@ import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
 import { resolveSshWorkspaceForget } from './ssh-workspace-forget-resolution'
 import { resolveWorktreeOperationRouteForHost } from '@/lib/workspace/ownership/worktree-operation-route'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import {
+  belongsToOfficialOrca,
+  maySuggestRemoval
+} from '#shared/worktree/visibility/own-creation-record'
 import {
   getWorktreeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   isConfirmedWorktree,
   resolveWorktreeBatchDeleteTargets,
@@ -123,15 +127,24 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     return
   }
 
+  // Forgetting above only drops a record; everything below deletes files.
+  if (belongsToOfficialOrca(target.path, target)) {
+    showNoDeletableWorkspacesToast()
+    return
+  }
+
   const deleteLineage = getWorkspaceDeleteLineage(
     target,
     getIndexedAllWorktrees(selectWorktreesByRepo(state)),
     state.worktreeLineageById
   )
   const hasLineageChildren = deleteLineage.descendants.length > 0
-  // Skip-confirm preferences never authorize discarding unsaved editor text.
+  // Skip-confirm preferences never authorize discarding unsaved editor text, nor deleting a workspace
+  // that this app did not make.
+  const isOwn = maySuggestRemoval(target)
   const skipConfirm =
     !options.forceConfirm &&
+    isOwn &&
     !target.taskFolderRoot &&
     (state.settings?.skipDeleteWorktreeConfirm ?? false) &&
     collectRemovalUnsavedFiles(useAppStore.getState, [target]).length === 0
@@ -155,7 +168,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
           ])
         }
       : {}),
-    ...(options.forceConfirm || hasLineageChildren ? { allowSkipConfirm: false } : {})
+    ...(options.forceConfirm || hasLineageChildren || !isOwn ? { allowSkipConfirm: false } : {})
   })
 }
 
@@ -203,8 +216,9 @@ export function runWorktreeBatchDelete(
         )
       : null
   const singleTargetHasLineageChildren = (singleTargetLineage?.descendants.length ?? 0) > 0
+  const mustConfirm = options.forceConfirm || !targets.every(maySuggestRemoval)
   const skipConfirm =
-    !options.forceConfirm &&
+    !mustConfirm &&
     targets.length === 1 &&
     !targets[0].taskFolderRoot &&
     !singleTargetHasLineageChildren &&
@@ -240,9 +254,7 @@ export function runWorktreeBatchDelete(
             ])
           }
         : {}),
-      ...(options.forceConfirm || singleTargetHasLineageChildren
-        ? { allowSkipConfirm: false }
-        : {}),
+      ...(mustConfirm || singleTargetHasLineageChildren ? { allowSkipConfirm: false } : {}),
       ...(options.onDeleted ? { onDeleted: options.onDeleted } : {}),
       ...(options.forceOnConfirm === false ? { forceOnConfirm: false } : {})
     })
