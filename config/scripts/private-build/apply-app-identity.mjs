@@ -1,0 +1,135 @@
+// Turns the patched source into OrcaVIP. Stops when upstream moved something a rule relies on.
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import {
+  applyRule,
+  editText,
+  forbiddenLine,
+  locateFile,
+  officialFolderLine
+} from './app-identity-checks.mjs'
+import {
+  COPIES,
+  EDITS,
+  FORBIDDEN,
+  ICONS,
+  isRenamed,
+  RULES,
+  WEB_ICONS
+} from './app-identity-rules.mjs'
+
+const root = path.resolve(process.argv[2] ?? '.')
+const problems = []
+const contents = new Map()
+const named = execFileSync(
+  'git',
+  // A file can ask for the command's launcher without naming Orca at all.
+  'grep -lziI -e orca -e 6768 -e agent-hooks -e getBundledLauncherPath -- .'.split(' '),
+  { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+)
+const tracked = execFileSync('git', ['ls-files', '-z'], {
+  cwd: root,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024
+}).split('\0')
+const locate = (file) => {
+  const { path: found = null, moved, problem } = locateFile(tracked, file)
+  if (problem) {
+    problems.push(problem)
+  } else if (moved) {
+    console.log(`${file} moved to ${found}`)
+  }
+  return found
+}
+const places = new Map(
+  [...new Set(EDITS.map(({ file }) => file))].map((file) => [file, locate(file)])
+)
+const edited = [...places.values()].filter(Boolean)
+for (const file of new Set([
+  ...named.split('\0').filter((name) => name && isRenamed(name)),
+  ...edited
+])) {
+  const before = readFileSync(path.join(root, file), 'utf8')
+  const windows = before.includes('\r\n')
+  contents.set(file, { before, windows, text: windows ? before.replaceAll('\r\n', '\n') : before })
+}
+
+for (const rule of RULES) {
+  const { shipped, others, problem } = applyRule(rule, contents)
+  console.log(`${rule.name}: ${shipped} in the app, ${others} elsewhere`)
+  if (problem) {
+    problems.push(problem)
+  }
+}
+
+for (const edit of EDITS) {
+  const entry = contents.get(places.get(edit.file))
+  if (!entry) {
+    continue
+  }
+  const { text, problem } = editText(entry.text, edit)
+  entry.text = text
+  if (problem) {
+    problems.push(problem)
+  }
+}
+
+for (const rule of FORBIDDEN) {
+  for (const [file, { text }] of contents) {
+    const line = forbiddenLine(rule, file, text)
+    if (line !== null) {
+      problems.push(`${rule.name} is back: ${file}:${line}`)
+    }
+  }
+}
+for (const [file, { text }] of contents) {
+  const line = officialFolderLine(file, text)
+  if (line !== null) {
+    problems.push(
+      `official Orca's data folder is used in ${file}:${line}; rename it in app-identity-rules.mjs, or list it there as an exception with its reason`
+    )
+  }
+}
+
+if (problems.length) {
+  for (const problem of problems) {
+    console.error(`::error::${problem}`)
+  }
+  process.exit(1)
+}
+let changed = 0
+for (const [file, { before, windows, text }] of contents) {
+  const after = windows ? text.replaceAll('\n', '\r\n') : text
+  if (after === before) {
+    continue
+  }
+  writeFileSync(path.join(root, file), after)
+  changed += 1
+}
+for (const { from, to, replace } of COPIES) {
+  writeFileSync(
+    path.join(root, to),
+    readFileSync(path.join(root, from), 'utf8').replace(...replace)
+  )
+}
+const icons = path.join(import.meta.dirname, 'icons')
+for (const [from, to] of Object.entries(ICONS)) {
+  copyFileSync(path.join(icons, from), path.join(root, to))
+}
+const webIcons = path.join(root, WEB_ICONS.file)
+writeFileSync(
+  webIcons,
+  WEB_ICONS.sizes.reduce(
+    (text, size) => {
+      const icon = readFileSync(path.join(icons, `web-${size}.png`)).toString('base64')
+      const next = text.replace(new RegExp(`('${size}':\\s*)'[A-Za-z0-9+/=]+'`), `$1'${icon}'`)
+      if (next === text) {
+        throw new Error(`${WEB_ICONS.file} has no ${size} icon`)
+      }
+      return next
+    },
+    readFileSync(webIcons, 'utf8')
+  )
+)
+console.log(`Renamed ${changed} files`)
