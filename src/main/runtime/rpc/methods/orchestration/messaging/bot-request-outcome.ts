@@ -88,9 +88,9 @@ export async function settleBotRequestFailure(
   const why = continues ? 'failed-continues' : 'failed'
   const text =
     notice === 'held'
-      ? 'Orca could not move this chat to another account yet. It is still trying.'
+      ? 'OrcaVIP could not move this chat to another account yet. It is still trying.'
       : typeof notice === 'number'
-        ? `Usage limit reached. Orca continues at ${formatUsageLimitResetClock(notice)}.`
+        ? `Usage limit reached. OrcaVIP continues at ${formatUsageLimitResetClock(notice)}.`
         : await failureNamingHostCap(
             runtime.parts.orchestration.getOrchestrationDb(),
             failure,
@@ -99,7 +99,7 @@ export async function settleBotRequestFailure(
   // The reason is mailed to other agents and paired computers, so redact it as worker escalations do.
   const reason = text ? redactFailure(text) : undefined
   noteBotQuestionFailure(failure.sessionId, { requestId: failure.id, why, reason })
-  // A send never handed to the agent never reached it: the request is still open, and Orca hands it
+  // A send never handed to the agent never reached it: the request is still open, and OrcaVIP hands it
   // over again on the chat's next turn that starts (or its Retry card does), so its sender hears
   // that, and is never told to take it over. The mail lane keeps a rejected send held and resends
   // it once a later send in that chat is accepted (settleStructuredMailAttempt's 'rejected' case).
@@ -117,7 +117,7 @@ export async function settleBotRequestFailure(
 }
 
 /** The open requests a send never handed to its agent carried each get their one notice. A sender
- *  Orca can't verify yet is not told now; the request stays open, so it still ends as it would. */
+ *  OrcaVIP can't verify yet is not told now; the request stays open, so it still ends as it would. */
 async function tellPendingNotStarted(
   runtime: OrcaRuntimeService,
   failure: StructuredAgentSessionRequestFailure,
@@ -297,7 +297,7 @@ async function settleBotRequests(
   )
 }
 
-/** Orca sends the chat "continue" once the limit resets, which runs the failed turn's work again.
+/** OrcaVIP sends the chat "continue" once the limit resets, which runs the failed turn's work again.
  *  Nothing else reruns a failed turn on its own: Resume releases only the mail queued behind it. */
 async function continuesAfterUsageLimit(sessionId: string): Promise<boolean> {
   const host = getStructuredAgentSessionHost()

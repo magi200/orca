@@ -9,7 +9,7 @@ export type HostedReviewLocalGitOptions = {
 
 export type HostedReviewExecutionOptions = {
   localGitExecOptions?: HostedReviewLocalGitOptions
-  /** Configured Orca shared links are clean only when untracked real symlinks, never user files. */
+  /** Configured OrcaVIP shared links are clean only when untracked real symlinks, never user files. */
   sharedLinks?: { repoPath: string; paths: readonly string[] }
 }
 

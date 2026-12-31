@@ -1,7 +1,7 @@
 import { isPlainRecord } from '../../../validation/plain-record'
 
-/** What Orca writes for itself: the fields that show it, then what may stand beside them. A notice is
- *  here only where its text tells people all of it but Orca's ids. */
+/** What OrcaVIP writes for itself: the fields that show it, then what may stand beside them. A notice is
+ *  here only where its text tells people all of it but OrcaVIP's ids. */
 const ORCAS_OWN: readonly (readonly [readonly string[], readonly string[]])[] = [
   [['aboutRequest'], []],
   [['botAnswer', 'requestId'], ['aboutRequest']],
@@ -47,7 +47,7 @@ function isOrcasOwn(payload: string): boolean {
   }
 }
 
-/** Orca's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
+/** OrcaVIP's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
 function payloadForPeople(payload: string): string | null {
   if (!payload.startsWith('{"botRequest":')) {
     return isOrcasOwn(payload) ? null : payload

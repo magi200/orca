@@ -72,7 +72,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('drops malformed entries so worktree list/ps layouts build', async () => {
     writeProfileSettings({
-      workspaceDir: 'D:/orca/workspaces',
+      workspaceDir: 'D:/orcavip/workspaces',
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
@@ -88,7 +88,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('never places a worktree inside the repo for a blank workspace directory (#23896)', async () => {
     const repo = { path: '/repos/app' }
-    const defaultWorktreePath = join(homedir(), 'orca', 'workspaces', 'app', 'fix')
+    const defaultWorktreePath = join(homedir(), 'orcavip', 'workspaces', 'app', 'fix')
     writeProfileSettings({ workspaceDir: '', nestWorkspaces: true })
     const store = await createStore()
     const newWorktreePath = (): string =>
@@ -110,21 +110,21 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
     const store = await createStore()
     const app = getAppEnvironment()
     vi.spyOn(app, 'isPackaged').mockReturnValue(true)
-    vi.spyOn(app, 'getAppPath').mockReturnValue('C:/Program Files/Orca/resources/app.asar')
+    vi.spyOn(app, 'getAppPath').mockReturnValue('C:/Program Files/OrcaVIP/resources/app.asar')
     const save = (workspaceDir: string) =>
       handleSettingsSet(store, undefined, { sender: { id: 1 } }, { workspaceDir })
     await withPlatform('win32', async () => {
-      await save('C:/Program Files/Orca Projects')
+      await save('C:/Program Files/OrcaVIP Projects')
       const { workspaceDirHistory } = store.getSettings()
       for (const refused of [
-        'c:/PROGRAM FILES/Orca/',
-        'C:/Program Files/tmp/../Orca/work',
-        'C:/Program Files/Orca /work.',
-        '\\\\?\\C:\\Program Files\\Orca\\work'
+        'c:/PROGRAM FILES/OrcaVIP/',
+        'C:/Program Files/tmp/../OrcaVIP/work',
+        'C:/Program Files/OrcaVIP /work.',
+        '\\\\?\\C:\\Program Files\\OrcaVIP\\work'
       ]) {
         await expect(save(refused)).rejects.toThrow('workspace_directory_inside_installation')
       }
-      expect(store.getSettings().workspaceDir).toBe('C:/Program Files/Orca Projects')
+      expect(store.getSettings().workspaceDir).toBe('C:/Program Files/OrcaVIP Projects')
       expect(store.getSettings().workspaceDirHistory).toEqual(workspaceDirHistory)
 
       const holdLookup = (path: string) => {
@@ -141,7 +141,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
       const releaseValid = holdLookup('Z:\\valid')
       const valid = save('Z:/valid')
-      await expect(save('C:/Program Files/Orca')).rejects.toThrow(
+      await expect(save('C:/Program Files/OrcaVIP')).rejects.toThrow(
         'workspace_directory_inside_installation'
       )
       releaseValid()

@@ -210,7 +210,7 @@ export type PreloadApi = {
   backgroundWorker?: BackgroundWorkerApi
   /** Desktop only: multi-window workspace ownership snapshot and cross-window selection. */
   ownership?: WindowOwnershipApi
-  /** Desktop backend mode only: since when Orca's backend is gone. */
+  /** Desktop backend mode only: since when OrcaVIP's backend is gone. */
   orcaAway?: OrcaAwayApi
   automations: AutomationsApi
   wsl: RuntimeApi['wsl']

@@ -63,7 +63,7 @@ describe('sign-in honors the Command setting', () => {
   it('formats custom ACP sign-in commands per shell without dropping Windows quoting or execution-policy lookup', () => {
     expect(
       customAgentSignInCommand(
-        ['C:\\Users\\dev\\AppData\\Roaming\\orca\\vibe.cmd', 'login'],
+        ['C:\\Users\\dev\\AppData\\Roaming\\orcavip\\vibe.cmd', 'login'],
         'posix'
       )
     ).toBe(

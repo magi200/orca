@@ -22,7 +22,7 @@ function orcaAwayNotice(t: Translate): NativeChatComposerNotice {
     kind: 'host',
     tone: 'muted',
     text: t('components.native-chat.hostOutage.reconnecting', '{{hostName}} is reconnecting…', {
-      hostName: 'Orca'
+      hostName: 'OrcaVIP'
     }),
     action: {
       label: t('auto.startup.webHostUnreachable.retry', 'Retry now'),

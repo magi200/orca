@@ -76,7 +76,7 @@ function formatNextRun(automation: Automation, botPaused: boolean): string {
   return automation.enabled && !botPaused ? new Date(automation.nextRunAt).toISOString() : 'none'
 }
 
-// An event-only automation keeps a schedule no Orca reaches; show what starts it instead.
+// An event-only automation keeps a schedule no OrcaVIP reaches; show what starts it instead.
 function formatWhen(automation: Automation, botPaused: boolean): string {
   const events = (automation.on ?? []).map(describeAutomationEventTrigger)
   if (automation.once) {
@@ -89,7 +89,7 @@ function formatWhen(automation: Automation, botPaused: boolean): string {
   return events.length > 0 ? `${schedule}  also on ${events.length} event(s)` : schedule
 }
 
-// A wait: one run, then Orca deletes it.
+// A wait: one run, then OrcaVIP deletes it.
 function formatOnce(automation: Automation): string {
   const by = automation.once?.by
   if (by === undefined) {
@@ -200,7 +200,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       : []),
     ...projectLines,
     `workspaceMode: ${automation.workspaceMode}`,
-    // The saved choice only: what an unset choice does depends on the host's Orca version.
+    // The saved choice only: what an unset choice does depends on the host's OrcaVIP version.
     ...(automation.workspaceMode === 'new_per_run'
       ? [`setup: ${automation.setupDecision ?? 'not set'}`]
       : []),

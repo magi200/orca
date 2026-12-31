@@ -92,7 +92,7 @@ export function wslHostHangOf(error: unknown): { hang?: WslHostHang } {
   return {}
 }
 
-/** The PC slept or Orca was frozen while a command waited: its time limit says nothing about WSL. */
+/** The PC slept or OrcaVIP was frozen while a command waited: its time limit says nothing about WSL. */
 export function sleptDuringWslHostSetUp(hang: WslHostHang | undefined): boolean {
   return hang !== undefined && hang.timer !== 'on_time'
 }

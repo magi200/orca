@@ -125,7 +125,7 @@ function useUsageDisplay(): ReturnType<typeof normalizeUsagePercentageDisplay> {
   return normalizeUsagePercentageDisplay(useAppStoreKey('usagePercentageDisplay'))
 }
 
-/** Whether Orca is reading a local Claude account it has no numbers for yet. */
+/** Whether OrcaVIP is reading a local Claude account it has no numbers for yet. */
 function useAccountReadInFlight(
   unreadAccountId: string | undefined,
   reading: ProviderRateLimits | null
@@ -157,7 +157,7 @@ export function AccountUsageDetails({
           ? t('accounts.usageRead.reading', 'Reading usage…')
           : unreadAccountId === undefined
             ? t('auto.components.status.bar.UsageRosterPanel.noUsageData', 'No usage data')
-            : t('accounts.usageRead.failed', "Orca couldn't read this account's usage")}
+            : t('accounts.usageRead.failed', "OrcaVIP couldn't read this account's usage")}
       </p>
     )
   }
@@ -409,7 +409,7 @@ export function AccountCardUsage({
     ) : (
       <EmptyAccountUsage
         provider={provider}
-        reason={t('accounts.usageRead.failed', "Orca couldn't read this account's usage")}
+        reason={t('accounts.usageRead.failed', "OrcaVIP couldn't read this account's usage")}
       />
     )
 

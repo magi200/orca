@@ -10,7 +10,7 @@ import {
 import { followLocalFileSymlinks } from '../filesystem/local-file-io/local-disk-write-precondition'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
-const ORCA_DIR = '.orca'
+const ORCA_DIR = '.orcavip'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 function escapeError(relPath: string): Error {
@@ -188,7 +188,7 @@ function unwrapOrThrow(result: PathResolution, relPath: string): string {
   throw escapeError(relPath)
 }
 
-/** Canonical `.orca/issue-command` path inside `repoPath` for reading, or null if absent/escaping. */
+/** Canonical `.orcavip/issue-command` path inside `repoPath` for reading, or null if absent/escaping. */
 export async function resolveContainedIssueCommandReadPath(
   repoPath: string
 ): Promise<string | null> {
@@ -209,7 +209,7 @@ export async function resolveContainedIssueCommandReadPath(
   return target.status === 'ok' ? target.path : null
 }
 
-/** Ensures `.orca` and `.orca/issue-command` resolve inside `repoPath` before saving. */
+/** Ensures `.orcavip` and `.orcavip/issue-command` resolve inside `repoPath` before saving. */
 export async function resolveContainedIssueCommandWritePath(repoPath: string): Promise<string> {
   const repo = await resolveCanonicalRepo(repoPath)
   if (repo.status === 'error') {
@@ -228,7 +228,7 @@ export async function resolveContainedIssueCommandWritePath(repoPath: string): P
   )
 }
 
-/** Verifies `.orca` is inside `repoPath` before clearing `.orca/issue-command` (unlinking a leaf link never touches its target). */
+/** Verifies `.orcavip` is inside `repoPath` before clearing `.orcavip/issue-command` (unlinking a leaf link never touches its target). */
 export async function resolveContainedIssueCommandClearPath(
   repoPath: string
 ): Promise<string | null> {
@@ -246,7 +246,7 @@ export async function resolveContainedIssueCommandClearPath(
   return join(unwrapOrThrow(orcaDir, ORCA_DIR), ISSUE_COMMAND_FILENAME)
 }
 
-/** Canonical `.gitignore` path inside `repoPath` for appending `.orca`, or null if escaping. */
+/** Canonical `.gitignore` path inside `repoPath` for appending `.orcavip`, or null if escaping. */
 export async function resolveContainedGitignoreWritePath(repoPath: string): Promise<string | null> {
   const repo = await resolveCanonicalRepo(repoPath)
   if (repo.status !== 'ok') {

@@ -190,7 +190,7 @@ export function automaticAccountSwitchReasonText(
     case 'no-other-account':
       return translate(
         'accounts.automaticSwitchReason.noOtherAccount',
-        "{{agent}} is out of usage. Orca couldn't find another saved {{agent}} account to switch to.",
+        "{{agent}} is out of usage. OrcaVIP couldn't find another saved {{agent}} account to switch to.",
         { agent }
       )
     case 'all-cooling-down':
@@ -208,7 +208,7 @@ export function automaticAccountSwitchReasonText(
     case 'not-signed-in':
       return translate(
         'accounts.automaticSwitchReason.notSignedIn',
-        '{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.',
+        '{{agent}} is out of usage. Your other accounts need signing in again before OrcaVIP can switch.',
         { agent }
       )
     case 'could-not-check':

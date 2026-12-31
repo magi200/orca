@@ -212,7 +212,7 @@ describe('corrupt settings startup recovery (STA-6266)', () => {
 
     settled.settings.codexManagedAccounts = [codexWithFuture]
     settled.settings.claudeManagedAccounts = [claudeWithFuture]
-    settled.settings.voice.dictationTerms = [{ term: 'Orca', heardAs: 'orka', future: 1 }]
+    settled.settings.voice.dictationTerms = [{ term: 'OrcaVIP', heardAs: 'orka', future: 1 }]
     settled.settings.sourceControlAi = {
       ...settled.settings.sourceControlAi,
       future: 1,
@@ -242,7 +242,7 @@ describe('corrupt settings startup recovery (STA-6266)', () => {
     expect(loaded.settings.codexManagedAccounts).toEqual([codexWithFuture])
     expect(loaded.settings.claudeManagedAccounts).toEqual([claudeWithFuture])
     expect(loaded.settings.voice?.dictationTerms).toEqual([
-      { term: 'Orca', heardAs: 'orka', future: 1 }
+      { term: 'OrcaVIP', heardAs: 'orka', future: 1 }
     ])
     expect(loaded.settings.sourceControlAi?.prCreationDefaults?.draft).toBe(true)
     expect(Reflect.get(loaded.settings.sourceControlAi ?? {}, 'future')).toBe(1)

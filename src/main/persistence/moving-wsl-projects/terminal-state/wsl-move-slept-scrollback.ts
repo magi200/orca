@@ -90,7 +90,7 @@ export async function readSleptScrollback(
         problems: [
           {
             exportReason: 'history_read_failed' as const,
-            text: 'saved terminal history Orca could not read'
+            text: 'saved terminal history OrcaVIP could not read'
           }
         ]
       }
@@ -243,7 +243,7 @@ export async function readWslMoveSleptScrollbackFromHistory(
     if (detection.status === 'unreadable' || detection.hasUnreadableRecovery) {
       problems.push({
         exportReason: 'history_unreadable',
-        text: `saved terminal history Orca could not fully read for the tab ${tabName(leaf.tabId)}: close this tab, or open it if it is asleep, then check again`,
+        text: `saved terminal history OrcaVIP could not fully read for the tab ${tabName(leaf.tabId)}: close this tab, or open it if it is asleep, then check again`,
         paneKey: pane.paneKey,
         workspaceId: pane.workspaceId
       })

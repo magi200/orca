@@ -39,7 +39,7 @@ type ChatAppDescriptor = {
   readonly command: string | null
   /** CLI verbs advertised in per-bot rules, look-around reads, and cross-app refusal hints. */
   readonly verbs?: readonly CoreChatVerb[]
-  /** What Orca Cloud must list before a run's results can go to one of its channels. */
+  /** What OrcaVIP Cloud must list before a run's results can go to one of its channels. */
   readonly resultsFeature?: string
   /** True when the app is strictly paired-owner-only via `orca bot post --to owner`. */
   readonly ownerOnly?: true
@@ -250,7 +250,7 @@ export function botConnectedChatApps(
   return connected
 }
 
-/** The connected chat apps whose channels or groups a bot's results can go to. One of Orca Cloud's counts by
+/** The connected chat apps whose channels or groups a bot's results can go to. One of OrcaVIP Cloud's counts by
  *  its saved link, as only the host can tell whether the cloud takes posts there. */
 export function botResultApps(bot: BotChatAppLinks): ChatAppSource[] {
   return botConnectedChatApps(bot, { cloudHasTeams: true }).filter((app) => {

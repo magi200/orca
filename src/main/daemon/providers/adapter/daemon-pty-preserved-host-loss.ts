@@ -26,7 +26,7 @@ type PreservedHostLossParts = {
 }
 
 /**
- * Ends every PTY of a daemon kept from an older Orca (no respawn) that never comes back, as host
+ * Ends every PTY of a daemon kept from an older OrcaVIP (no respawn) that never comes back, as host
  * loss, so their panes can cold-restore.
  * Why (#38432): when a kept daemon died, nothing ended its PTYs, so every pane stayed "connected"
  * on a frozen frame and input went nowhere.

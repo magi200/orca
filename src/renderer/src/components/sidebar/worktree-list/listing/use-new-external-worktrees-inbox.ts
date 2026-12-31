@@ -12,7 +12,7 @@ import { buildNewExternalWorktreesInboxCandidates } from './new-external-worktre
 
 const EMPTY_INBOX_ACTION_STATE = new Map<string, NewExternalWorktreesInboxActionState>()
 
-/** Worktrees made outside Orca since then: list them, or stop listing them for a project. */
+/** Worktrees made outside OrcaVIP since then: list them, or stop listing them for a project. */
 export function useNewExternalWorktreesInbox({
   repos,
   visibleReposForRows,

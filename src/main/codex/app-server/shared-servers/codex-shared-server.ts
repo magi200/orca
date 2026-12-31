@@ -307,7 +307,7 @@ export class CodexSharedServer implements CodexSharedLeaseHost {
       this.physicalConnection?.respondWithError(
         frame.request.id,
         NO_OWNER_ERROR_CODE,
-        'no Orca chat holds this thread'
+        'no OrcaVIP chat holds this thread'
       )
     }
   }

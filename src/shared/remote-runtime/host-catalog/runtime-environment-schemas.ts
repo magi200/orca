@@ -42,7 +42,7 @@ export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
 
 export type RuntimeSshTunnelLink = z.infer<typeof RuntimeSshTunnelLinkSchema>
 
-/** A server Orca deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
+/** A server OrcaVIP deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
 const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
   RuntimeSshTunnelLinkSchema.extend({
     // Absent on disk: the sidecar persists SSH links without it, so older builds read them unchanged.
@@ -51,7 +51,7 @@ const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
 )
 export type OrcadSshDeploymentLink = z.infer<typeof OrcadSshDeploymentLinkSchema>
 
-/** A server Orca deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
+/** A server OrcaVIP deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
 const OrcadDeploymentLinkSchema = lazyZodSchema(() =>
   z.union([OrcadSshDeploymentLinkSchema, OrcadWslDeploymentLinkSchema])
 )

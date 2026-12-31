@@ -209,7 +209,7 @@ describe('structured mail: one turn per wake', () => {
     const card = [...chat.cards.values()][0]!.body
     expect(card.blocks[0]).toMatchObject({
       text: expect.stringMatching(
-        /^\[Orca: 5 messages, oldest first; a later message from the same sender may supersede/
+        /^\[OrcaVIP: 5 messages, oldest first; a later message from the same sender may supersede/
       )
     })
   })

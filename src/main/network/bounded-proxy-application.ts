@@ -24,7 +24,7 @@ export async function runBoundedProxyApplication<T>(apply: () => Promise<T>): Pr
 }
 
 function proxyApplicationError(): Error {
-  return new Error('Orca could not apply the saved network proxy. Try again after it reconnects.')
+  return new Error('OrcaVIP could not apply the saved network proxy. Try again after it reconnects.')
 }
 
 /** A settings edit supersedes the previous attempt. Requests sharing a failure join one retry. */

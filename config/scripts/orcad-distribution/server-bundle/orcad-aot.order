@@ -16749,8 +16749,8 @@ M 6766 src/shared/agent-launch/plugins/opencode/opencode-tui-config-registration
 F 6766 0 b0 - 1:1
 M 6767 src/shared/agent-launch/plugins/opencode/opencode-tui-plugin-install.ts
 F 6767 0 b0 - 1:1
-M 6768 src/main/opencode2/status-plugin-setup-source.ts
-F 6768 0 b0 - 1:1
+M 6868 src/main/opencode2/status-plugin-setup-source.ts
+F 6868 0 b0 - 1:1
 M 6769 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
 F 6769 0 b0 - 1:1
 M 6770 src/main/opencode/status-hooks/overlay-dir-names.ts
@@ -27728,11 +27728,11 @@ M 8858 src/main/opencode/status-hooks/plugin-source/status-plugin-post-source.ts
 F 8858 0 b0 - 3:1
 M 8859 src/main/opencode/status-hooks/plugin-source/status-plugin-factory-source.ts
 F 8859 0 b0 - 6:1
-F 6768 2 b0 - 5:1
+F 6868 2 b0 - 5:1
 F 6767 2 b0 - 18:1
 M 8860 src/main/opencode/status-hooks/plugin-source/status-plugin-legacy-tui-source.ts
 F 8860 0 b0 - 1:1
-F 6768 3 b0 - 17:1
+F 6868 3 b0 - 17:1
 M 8861 src/main/opencode2/status-plugin-tui-source.ts
 F 8861 0 b0 - 4:1
 M 8862 src/main/opencode/status-hooks/plugin-source/status-plugin-delivery-source.ts

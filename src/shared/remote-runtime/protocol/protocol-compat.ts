@@ -3,8 +3,8 @@ import { AGENT_SESSION_BACKGROUND_TASK_STOP_CAPABILITY } from '../../agent-sessi
 import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../host-catalog/remote-server-update'
 import { MIN_COMPATIBLE_RUNTIME_SERVER_VERSION, RUNTIME_PROTOCOL_VERSION } from './protocol-version'
 
-/** The oldest server the desktop app, Orca Web and the CLI accept. */
-// Not v1.4.224 or later yet: a server Orca installs over SSH or in WSL (v1.4.224, v1.4.228) must pass this gate before Orca can update it.
+/** The oldest server the desktop app, OrcaVIP Web and the CLI accept. */
+// Not v1.4.224 or later yet: a server OrcaVIP installs over SSH or in WSL (v1.4.224, v1.4.228) must pass this gate before OrcaVIP can update it.
 export const OLDEST_ACCEPTED_SERVER = 'v1.4.200'
 
 export type RuntimeCompatVerdict =
@@ -104,7 +104,7 @@ export function describeRuntimeCompatBlock(verdict: RuntimeCompatVerdict, server
     return 'Runtime client and server are compatible.'
   }
   if (verdict.reason === 'client-too-old') {
-    return `This Orca client is too old for the selected server. Update Orca on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
+    return `This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
   }
-  return `This app needs Orca ${OLDEST_ACCEPTED_SERVER} or newer on ${server}. On that computer, open orca.dev/download, install Orca over the old version and restart it. Until then, anything running there keeps running.`
+  return `This app needs OrcaVIP ${OLDEST_ACCEPTED_SERVER} or newer on ${server}. On that computer, open orca.dev/download, install OrcaVIP over the old version and restart it. Until then, anything running there keeps running.`
 }

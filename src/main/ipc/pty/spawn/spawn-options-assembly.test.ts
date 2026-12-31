@@ -233,7 +233,7 @@ describe('Windows launch env in WSL terminals', () => {
         getAuthoritativeWindowId: () => null,
         getGroupGridSizes: () => ({}),
         getSingleGroupGridSize: () => undefined,
-        readAgentHookEnv: () => ({ ORCA_AGENT_HOOK_OPENCODE_TUI: '1' }),
+        readAgentHookEnv: () => ({ ORCAVIP_AGENT_HOOK_OPENCODE_TUI: '1' }),
         readHostAccountEnv: () => ({})
       },
       new AttachedWindowPublishers()
@@ -328,7 +328,7 @@ describe('Windows launch env in WSL terminals', () => {
   it('handles Claude DISABLE_AUTOUPDATER across real startup/resume plans, user settings, project settings and raw launches', async () => {
     vi.stubEnv('WSLENV', '')
 
-    // 1. Suppressed first start with no user or project DISABLE_AUTOUPDATER: Orca's 1 does not cross.
+    // 1. Suppressed first start with no user or project DISABLE_AUTOUPDATER: OrcaVIP's 1 does not cross.
     const unsetPlan = buildAgentStartupPlan({
       agent: 'claude',
       prompt: '',
@@ -446,7 +446,7 @@ describe('Windows launch env in WSL terminals', () => {
 
 const hooksOff = { ...getDefaultSettings('home'), agentStatusHooksEnabled: false }
 
-async function draftFolder(name = 'Orca'): Promise<string> {
+async function draftFolder(name = 'OrcaVIP'): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'orca-draft-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const userData = join(root, name)
@@ -459,7 +459,7 @@ it.each(['posix', 'powershell', 'cmd'] as const)(
   async (shell) => {
     const platform = shell === 'posix' ? 'linux' : 'win32'
     stubPlatform(platform)
-    const userData = await draftFolder(shell === 'powershell' ? "Orca's $data`" : "Orca's ^& data")
+    const userData = await draftFolder(shell === 'powershell' ? "OrcaVIP's $data`" : "OrcaVIP's ^& data")
     for (const [agent, args] of [
       ['pi', '--model demo'],
       ['omp', '--custom demo'],

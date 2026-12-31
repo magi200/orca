@@ -45,7 +45,7 @@ const LIST_TURNS = 'thread/turns/list'
 const LOADED_TURN_TIMEOUT_MS = 10_000
 const SKIPPED_READ_CONCURRENCY = 8
 const KEPT_UNREACHABLE_DETAIL =
-  "Orca couldn't reconnect to this chat's agent, which is still running. Send again to reconnect."
+  "OrcaVIP couldn't reconnect to this chat's agent, which is still running. Send again to reconnect."
 
 type Connection = Pick<CodexAppServerConnection, 'request' | 'relay'>
 

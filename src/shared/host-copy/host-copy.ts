@@ -13,8 +13,8 @@ export const HOST_COPY = {
   transcriptUnavailable: 'Transcript unavailable',
   gitLabJobTraceHeadOmitted:
     '[Earlier log output omitted: this job log is too large to load in full.]',
-  mcpServerRemoved: 'Orca removed this server. Your next message restarts the chat without it.',
-  claudeUnrenderableContent: 'Claude sent content Orca cannot display yet',
+  mcpServerRemoved: 'OrcaVIP removed this server. Your next message restarts the chat without it.',
+  claudeUnrenderableContent: 'Claude sent content OrcaVIP cannot display yet',
   commandNotStarted: 'The command has not started yet.',
   chatCopyNoConversation: 'This chat has no saved conversation to copy.',
   chatCopySaveUnconfirmed:
@@ -22,13 +22,13 @@ export const HOST_COPY = {
   chatCopyNotOnHost: 'This chat has no saved conversation available on this host.',
   chatCopyAfterRewind: 'Send a message after rewinding this chat, then open it in a terminal.',
   piDialogTooLarge:
-    'Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.',
+    'Pi requested a dialog that was too large or exceeded the open dialog limit, so OrcaVIP cancelled it.',
   skillSourceRepo: 'Repo {{name}}',
   skillSourceClaudePlugin: 'Claude plugin {{plugin}}',
   skillSourceAntigravityPlugin: 'Antigravity plugin {{plugin}}',
   skillSourceClaudePlugins: 'Claude plugins',
   orcaAccountCertificateFailed:
-    'Orca couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.',
+    'OrcaVIP couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.',
   orcaAccountOrgPolicyInvalid:
     'This device has an invalid organization policy ({{error}}). Contact your IT administrator.',
   orcaAccountOrgNotApproved:
@@ -43,7 +43,7 @@ export const HOST_COPY = {
   noMergeInProgress: 'There is no merge in progress.',
   rebaseStateChanged: 'Rebase state changed while checking.',
   workspacePortInvalidTarget: 'Invalid process or port.',
-  workspacePortCannotStopSelf: 'Orca cannot stop its own process.',
+  workspacePortCannotStopSelf: 'OrcaVIP cannot stop its own process.',
   workspacePortOwnershipTimeout: 'Port ownership verification timed out. Rescan and try again.',
   workspacePortNotListening: 'The port is no longer listening.',
   workspacePortLocalOwnedOnly: 'Only workspace-owned local processes can be stopped here.',
@@ -69,19 +69,19 @@ export function hostCopyEnglish(code: HostCopyCode, params: Record<string, strin
   )
 }
 
-/** Orca's own git refusals; git's output never carries a code. */
+/** OrcaVIP's own git refusals; git's output never carries a code. */
 export type GitHostCopyCode = Extract<
   HostCopyCode,
   'gitAmInProgress' | 'noMergeInProgress' | 'rebaseStateChanged'
 >
 
-/** Orca's own refusals to stop a workspace port; the OS's message never carries a code. */
+/** OrcaVIP's own refusals to stop a workspace port; the OS's message never carries a code. */
 export type WorkspacePortHostCopyCode = Extract<HostCopyCode, `workspacePort${string}`>
 
 /** A commit or merge result: `error` stays English for older readers and logs. */
 export type GitCommitOutcome = { success: boolean; error?: string; errorCode?: string }
 
-/** Orca's fixed status-row sentences, matched only on the rows that carry them. */
+/** OrcaVIP's fixed status-row sentences, matched only on the rows that carry them. */
 type HostCopyStatusRowCode = Extract<HostCopyCode, 'claudeUnrenderableContent' | 'piDialogTooLarge'>
 
 /** Which fixed sentence a status row shows: Claude's unrenderable-content fallback row (it keeps
