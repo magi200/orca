@@ -10,7 +10,7 @@ import type { StructuredAgentSessionTargetSelection } from '../../../../shared/a
 export type QueuedMessageState = 'waiting' | 'dispatched' | 'returned' | 'withdrawn'
 
 /** Pre-switch queued cards require explicit Send on the new harness; publish as a plain hold. */
-export const QUEUED_MESSAGE_HELD_PROVIDER_SWITCH = 'provider_switch' as const
+const QUEUED_MESSAGE_HELD_PROVIDER_SWITCH = 'provider_switch' as const
 
 /** Per-card conversion hold; unknown reasons remain held, retired reasons derive from queue pauses. */
 export type QueuedMessageHoldReason =
@@ -32,7 +32,7 @@ export function journalDomainAdmittedPersonal(card: QueuedMessageAuthor): boolea
   return card.unattended !== true && card.body?.from === undefined
 }
 
-/** A person's own text from OrcaVIP, whose queue offers them Resume. Mail, internal cards, automation
+/** A person's own text from Orca, whose queue offers them Resume. Mail, internal cards, automation
  *  runs and connector messages have nobody there to press it. */
 export function queuedByPersonInOrca(card: QueuedMessageAuthor): boolean {
   return journalDomainAdmittedPersonal(card) && card.body?.origin === undefined

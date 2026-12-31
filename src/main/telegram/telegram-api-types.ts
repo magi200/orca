@@ -85,7 +85,7 @@ export type TelegramMessage = {
   entities?: TelegramMessageEntity[]
   caption_entities?: TelegramMessageEntity[]
   media_group_id?: string
-  /** Set by OrcaVIP, not Telegram: every item of a folded album, this one included. */
+  /** Set by Orca, not Telegram: every item of a folded album, this one included. */
   album?: TelegramMessage[]
   photo?: TelegramPhotoSize[]
   document?: TelegramDocument
@@ -93,7 +93,8 @@ export type TelegramMessage = {
   audio?: TelegramMediaFile
   video?: TelegramMediaFile
   video_note?: TelegramMediaFile
-  forum_topic_created?: { name?: string }
+  /** `is_name_implicit`: Telegram named the topic, not the person who made it. */
+  forum_topic_created?: { name?: string; is_name_implicit?: true }
   migrate_to_chat_id?: number
   migrate_from_chat_id?: number
 }

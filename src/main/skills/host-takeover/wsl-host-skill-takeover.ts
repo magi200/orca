@@ -34,7 +34,7 @@ const skillRootsSchema = lazyZodSchema(() =>
   z.object({ sources: z.array(z.object({ path: z.string(), sourceKind: z.string() })) })
 )
 
-export type WslHostSkillCall = (method: string, params: unknown) => Promise<unknown>
+type WslHostSkillCall = (method: string, params: unknown) => Promise<unknown>
 
 /** `host-lacks` alone allows Windows to go on managing the files. */
 type HostVerdict = 'host-owns' | 'host-lacks' | 'unknown'
@@ -80,7 +80,7 @@ async function askHost(held: HeldSkillReceipt, call: WslHostSkillCall): Promise<
     if (handoversUnderWay.has(held.operationId)) {
       return 'unknown'
     }
-    // First: an install that outlived OrcaVIP could otherwise finish right after the host's "no".
+    // First: an install that outlived Orca could otherwise finish right after the host's "no".
     const reply = await call('skills.cancelInstall', { operationId: held.operationId })
     if (cancelReplySchema.parse(reply).cancelled) {
       return 'unknown'
@@ -123,7 +123,7 @@ async function isFolderGone({ distro, receipt }: HeldSkillReceipt): Promise<bool
   return inspections.get(path)?.kind === 'missing'
 }
 
-export async function settleSkillReceipt(
+async function settleSkillReceipt(
   stateDirectory: string,
   held: HeldSkillReceipt,
   call: WslHostSkillCall
@@ -181,7 +181,7 @@ export class SkillKeptForWslHostError extends Error {
   constructor(
     readonly distro: string,
     readonly reason: 'host-owns' | 'stopped' | 'unknown',
-    /** The install record OrcaVIP could not read, so the user can free, repair or delete it. */
+    /** The install record Orca could not read, so the user can free, repair or delete it. */
     readonly unreadableRecord?: string
   ) {
     super(`skill-removal-kept-for-wsl-host-${reason}`)

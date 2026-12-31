@@ -11,7 +11,7 @@ import { startRuntimeStatusProbe } from '../../transport/connection/runtime-stat
 import { useAllHostClients } from '../../transport/connection/use-all-host-clients'
 import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { hasReachedAppVersion } from '../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import { appSession } from '../app-session'
 import { TextButton } from '../text-button'
 import { useWebAppCopy, type WebAppCopy } from '../web-app-copy'

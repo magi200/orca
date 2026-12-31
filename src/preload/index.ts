@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
+import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '#shared/app-lifecycle/windows/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
 import type { PreloadApi } from './api-types'
 import { installBrowserFindListener } from './renderer/renderer-runtime'
@@ -77,6 +77,8 @@ import { fsApi } from './api/filesystem/fs-bridge'
 import { gitApi } from './api/source-control/git-bridge'
 import { uiApi } from './api/window-ui/ui-bridge'
 import { ownershipApi } from './api/window-ui/ownership-bridge'
+import { orcaAwayApi } from './api/window-ui/orca-away-bridge'
+import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '#shared/backend/desktop-core-owner-switch'
 import { memoryApi } from './api/diagnostics/memory-bridge'
 import { claudeUsageApi } from './api/agent-usage/claude-usage-bridge'
 import { codexUsageApi } from './api/agent-usage/codex-usage-bridge'
@@ -202,6 +204,7 @@ const api = {
   git: gitApi,
   ui: uiApi,
   ownership: ownershipApi,
+  ...(ORCA_DESKTOP_CORE_OWNER_IS_BACKEND ? { orcaAway: orcaAwayApi } : {}),
   memory: memoryApi,
   claudeUsage: claudeUsageApi,
   codexUsage: codexUsageApi,

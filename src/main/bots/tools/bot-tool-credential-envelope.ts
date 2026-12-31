@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
 import { getSecretStore, hasSecretStore } from '#shared/secure-storage/secret-store'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
 const ENVELOPE_PATTERN = /^(?:sealed|plain):[A-Za-z0-9+/=]*$/
 const Headers = lazyZodSchema(() => z.record(z.string(), z.string()))
@@ -37,7 +38,7 @@ const CredentialsFile = lazyZodSchema(() =>
     olderLayout: OlderLayout.optional()
   })
 )
-export type OlderCredentialsLayout = z.infer<typeof OlderLayout>
+type OlderCredentialsLayout = z.infer<typeof OlderLayout>
 /** An entry as read: its envelope, kept as written, and what it holds, null when it doesn't open here. */
 export type Slot = { envelope: string; entry: Entry | null }
 export type Stored = Record<string, Slot>
@@ -76,21 +77,13 @@ function unseal(envelope: string): string {
 export function refuseUnsealedSecrets(hasSecret: boolean): void {
   if (hasSecret && !canSeal()) {
     throw new Error(
-      'OrcaVIP can’t lock saved tool values on this computer because it has no system keyring, so it won’t save them.'
+      'Orca can’t lock saved tool values on this computer because it has no system keyring, so it won’t save them.'
     )
   }
 }
 
 export function sealEntry(folder: string, id: string, entry: Entry): Slot {
   return { envelope: seal(JSON.stringify({ folder: resolve(folder), id, entry })), entry }
-}
-
-const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
 }
 
 /**
@@ -106,7 +99,7 @@ function parseCredentialsFile(text: string | null): {
   if (text === null) {
     return { envelopes: {}, unparsedEnvelopes: {}, olderLayout: null }
   }
-  const json = parseJson(text)
+  const json = parseJsonOrNull(text)
   const parsed = CredentialsFile.safeParse(json)
   if (parsed.success) {
     const envelopes: Record<string, string> = {}

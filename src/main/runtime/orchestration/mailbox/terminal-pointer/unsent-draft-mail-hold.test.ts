@@ -185,8 +185,8 @@ it("delivers at a usage limit, whose notice offers Esc under Claude's live input
 
 it.each([
   { shown: 'an undimmed suggestion', before: '', after: 'run the tests' },
-  { shown: 'text OrcaVIP typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
-  { shown: "OrcaVIP's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
+  { shown: 'text Orca typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
+  { shown: "Orca's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
 ])('still delivers after ten minutes over $shown', async ({ before, after, writer }) => {
   const claude = await claudeWithMail()
   const facts = claude.runtime.parts.records.terminalRunFacts

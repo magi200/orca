@@ -8,9 +8,9 @@ import {
 } from '@/lib/bot-catalog-snapshot'
 import { readBotHostDown, type BotHostDown } from '@/lib/bot-host-views'
 import { cn } from '@/lib/class-names'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { BotWindowClaim } from '../../../../../../shared/window-ownership/window-claims'
+import type { Bot } from '#shared/bot-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { BotWindowClaim } from '#shared/window-ownership/window-claims'
 import { botHostDownText } from './BotRowActivityLine'
 import { BOT_SIDEBAR_ROW_CLASS_NAME } from './BotSidebarRow'
 
@@ -40,7 +40,7 @@ export function BotWindowOfflineStrip({
           : down === 'full'
             ? t(
                 'sidebar.botWindow.hostFullNotice',
-                '{{bot}}’s computer has reached its connection limit. OrcaVIP will keep trying.',
+                '{{bot}}’s computer has reached its connection limit. Orca will keep trying.',
                 { bot: botName }
               )
             : t(
@@ -65,7 +65,7 @@ function readUnresolvedBotHostStatus(hostId: ExecutionHostId): UnresolvedBotHost
   return 'loading'
 }
 
-export function useUnresolvedBotHostStatus(hostId: ExecutionHostId): UnresolvedBotHostStatus {
+function useUnresolvedBotHostStatus(hostId: ExecutionHostId): UnresolvedBotHostStatus {
   const read = useCallback(() => readUnresolvedBotHostStatus(hostId), [hostId])
   return useSyncExternalStore(subscribeToBotChanges, read, read)
 }

@@ -1,24 +1,24 @@
-import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { AgentJournalCursor } from '../../shared/agent-session/journal/agent-session-journal-identity'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type {
   AgentJournalRenderItem,
   AgentJournalSnapshot
-} from '../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   connectorReplyStampsOf,
   nonLiveSubmissionMessageIds,
   startedSubmissionMessageIds,
   supersededEmptyConversations,
   type ConnectorReplyStamp
-} from '../../shared/agent-session/journal/journal-connector-reply-turn'
-import type { AgentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/journal/journal-connector-reply-turn'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import {
   latestStructuredAgentSessionAssistantMessage,
   latestStructuredAgentSessionFailure
-} from '../../shared/agent-session/requests/structured-agent-session-latest-request'
-import { structuredAgentSessionTurnReply } from '../../shared/agent-session/requests/structured-agent-session-turn-reply'
-import { CODEX_ASYNC_QUESTION_TOOL } from '../../shared/native-chat/input/questions/codex-async-question-input'
-import type { AgentJournalTurnOpenerRows } from '../../shared/agent-session/journal/agent-session-journal-turn-opener'
+} from '#shared/agent-session/requests/structured-agent-session-latest-request'
+import { structuredAgentSessionTurnReply } from '#shared/agent-session/requests/structured-agent-session-turn-reply'
+import { CODEX_ASYNC_QUESTION_TOOL } from '#shared/native-chat/input/questions/codex-async-question-input'
+import type { AgentJournalTurnOpenerRows } from '#shared/agent-session/journal/agent-session-journal-turn-opener'
 import type { ConversationChat } from './external-conversation-chat'
 import {
   endedChatTurnOpener,
@@ -26,7 +26,7 @@ import {
   latestTurnOpener,
   readEndedChatOpenerRows
 } from './external-conversation-turn-opener'
-import { journalTurnAnsweredMessages } from '../../shared/agent-session/journal/journal-turn-answered-messages'
+import { journalTurnAnsweredMessages } from '#shared/agent-session/journal/journal-turn-answered-messages'
 import { typedOnAnotherDevice } from '../bots/turns/bot-typed-in-orca'
 
 // A chat's ended turn, read from its journal as of the turn's end.
@@ -47,7 +47,7 @@ export type EndedChatTurn = {
    *  inside it, and whether a tool call inside it may have acted. */
   turnItemId?: string
   turnStartedAt?: number
-  /** The turn's row says OrcaVIP cancelled it only to take a newer message. */
+  /** The turn's row says Orca cancelled it only to take a newer message. */
   steered?: true
   stamps?: ConnectorReplyStamp[]
   turnProse?: string
@@ -57,7 +57,7 @@ export type EndedChatTurn = {
   /** The turn answered a message besides its opener (a steer, a joined bot request): no one asker. */
   turnAnsweredOthers?: boolean
   turnHasLocalSteer?: true
-  /** A paired device OrcaVIP can't place as the owner typed a message the turn answered (its opener,
+  /** A paired device Orca can't place as the owner typed a message the turn answered (its opener,
    *  or a steer the provider took into it): the turn is never the owner's. */
   typedByAnother?: true
   /** Conversations with a live follow-up handed into this turn or a later turn already open. */
@@ -99,6 +99,7 @@ export async function endedTurn(
         .journalReads(sessionId)
         .then((reads) =>
           reads.operationWindow({
+            caller: 'ended-turn',
             turnIds: [turnId],
             itemIds: [turnId],
             anchorsOnly: true,

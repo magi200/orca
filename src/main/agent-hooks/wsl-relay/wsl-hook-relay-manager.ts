@@ -20,9 +20,9 @@ import type { WslRelayRecovery } from './wsl-hook-relay-recovery'
 import { wslHookRelayStateKey } from './wsl-hook-relay-state-key'
 import { SshChannelMultiplexer } from '../../ssh/protocol/ssh-channel-multiplexer'
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
-import { AGENT_HOOK_REQUEST_REPLAY_METHOD } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import { sanitizeWslHookInstanceKey } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { AGENT_HOOK_REQUEST_REPLAY_METHOD } from '#shared/agent-hook-listener/transport/agent-hook-relay'
+import { sanitizeWslHookInstanceKey } from '#shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   recordManagedWslCodexHome,
   wslRuntimeHomePathsEqual
@@ -36,7 +36,7 @@ import {
 } from './wsl-hook-relay-state-machine'
 import type { WslRelayDistroState } from './wsl-hook-relay-state'
 import { createWslRelayIdleStopForManager, type WslRelayIdleStop } from './wsl-hook-relay-idle-stop'
-import type { WslHookInstallProps } from '../../../shared/telemetry/schemas/telemetry-wsl-hook-install-schema'
+import type { WslHookInstallProps } from '#shared/telemetry/schemas/telemetry-wsl-hook-install-schema'
 export class WslHookRelayManager {
   private deps: WslHookRelayManagerDeps
   private recovery: WslRelayRecovery
@@ -175,8 +175,8 @@ export class WslHookRelayManager {
       }
     }
     const coords = this.deps.hookCoordsEnv()
-    const port = Number(coords.ORCAVIP_AGENT_HOOK_PORT ?? '')
-    if (!Number.isInteger(port) || port <= 0 || !coords.ORCAVIP_AGENT_HOOK_TOKEN) {
+    const port = Number(coords.ORCA_AGENT_HOOK_PORT ?? '')
+    if (!Number.isInteger(port) || port <= 0 || !coords.ORCA_AGENT_HOOK_TOKEN) {
       return
     }
     const bundle = this.deps.resolveBundle()

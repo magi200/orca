@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { isPluginUiLanguage } from '../../../../shared/i18n/ui-language'
+import { isPluginUiLanguage } from '#shared/i18n/ui-language'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   usePluginLanguagePackStore,
@@ -18,7 +18,7 @@ import { appStoreActions } from '@/store/actions'
 
 /**
  * Shows the Full Disk Access hint after macOS raises a consent dialog naming
- * OrcaVIP (#9756). Users who never see one never see this.
+ * Orca (#9756). Users who never see one never see this.
  */
 export function useMacosTccPromptNotice(): void {
   const openSettingsPage = appStoreActions.openSettingsPage

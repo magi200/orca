@@ -22,8 +22,11 @@ function soleSystemBlock(message: NativeChatMessage | undefined) {
   return block?.type === 'text' ? block : undefined
 }
 
-const isStop = (message: NativeChatMessage | undefined): boolean =>
-  soleSystemBlock(message)?.orcaStop !== undefined
+/** A stop for a move draws no row of its own, so its note stays one. */
+function isStop(message: NativeChatMessage | undefined): boolean {
+  const stop = soleSystemBlock(message)?.orcaStop
+  return stop !== undefined && stop.cause !== 'move'
+}
 
 function isContinuedNote(message: NativeChatMessage | undefined): boolean {
   const block = soleSystemBlock(message)
@@ -94,7 +97,7 @@ function revisedJoin(rows: Rows): Rows | null {
   return joined
 }
 
-/** OrcaVIP's stop and its "asked the agent to continue" note are one event, so they draw as one row. */
+/** Orca's stop and its "asked the agent to continue" note are one event, so they draw as one row. */
 export function withJoinedRestartRows(rows: Rows): Rows {
   const revised = revisedJoin(rows)
   if (revised) {

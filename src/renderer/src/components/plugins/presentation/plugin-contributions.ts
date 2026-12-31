@@ -1,12 +1,12 @@
-import type { PluginCatalogType } from '../../../../../shared/plugins/catalog/plugin-catalog-release'
-import { PLUGIN_LANGUAGE_PACK_MIN_COVERAGE } from '../../../../../shared/plugins/languages/plugin-language-pack-usability'
-import type { PluginContributionSummaryItem } from '../../../../../shared/plugins/contributions/plugin-contribution-summary'
+import type { PluginCatalogType } from '#shared/plugins/catalog/plugin-catalog-release'
+import { PLUGIN_LANGUAGE_PACK_MIN_COVERAGE } from '#shared/plugins/languages/plugin-language-pack-usability'
+import type { PluginContributionSummaryItem } from '#shared/plugins/contributions/plugin-contribution-summary'
 import {
   PLUGIN_CONTRIBUTION_POINT_POLICY,
   type PluginContributionPoint
-} from '../../../../../shared/plugins/contributions/plugin-contribution-points'
-import type { PluginManifest } from '../../../../../shared/plugins/manifest/plugin-manifest'
-import { pluginMcpServerListing } from '../../../../../shared/plugins/contributions/plugin-mcp-server-contribution'
+} from '#shared/plugins/contributions/plugin-contribution-points'
+import type { PluginManifest } from '#shared/plugins/manifest/plugin-manifest'
+import { pluginMcpServerListing } from '#shared/plugins/contributions/plugin-mcp-server-contribution'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { languageDisplayName } from '@/i18n/ui-intl-formatters'
@@ -38,7 +38,7 @@ export type PluginContribution = {
   tone: 'default' | 'warning' | 'destructive'
 }
 
-/** What a plugin adds, minus commands, from either its manifest or OrcaVIP's live registrations. */
+/** What a plugin adds, minus commands, from either its manifest or Orca's live registrations. */
 export type PluginContributionSource = {
   themes: readonly { id: string; label: string; base?: 'light' | 'dark' }[]
   terminalThemes: readonly { id: string; label: string; mode?: 'light' | 'dark' | 'unknown' }[]
@@ -98,7 +98,7 @@ export function nameFromContributionPath(path: string): string {
 
 export function manifestContributionSource(manifest: PluginManifest): PluginContributionSource {
   const { contributes } = manifest
-  // Why label: the source shares the shape of OrcaVIP's live registrations, which name it so.
+  // Why label: the source shares the shape of Orca's live registrations, which name it so.
   const titled = <Item extends { title: string }>({ title, ...item }: Item) => ({
     ...item,
     label: title
@@ -183,7 +183,7 @@ function languageDetail(
     return {
       detail: t(
         'auto.components.settings.pluginContributions.languageIncomplete',
-        '{{value0}}% translated, too incomplete to use as OrcaVIP’s language',
+        '{{value0}}% translated, too incomplete to use as Orca’s language',
         { value0: coverage }
       ),
       tone: 'warning'

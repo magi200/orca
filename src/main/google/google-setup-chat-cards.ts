@@ -1,20 +1,20 @@
-// The setup cards OrcaVIP writes into a bot's chat as its Google setup run moves. Each is written once,
+// The setup cards Orca writes into a bot's chat as its Google setup run moves. Each is written once,
 // on the change that calls for it; the card then draws from the run, so it locks and updates itself.
 import {
   googleSetupCardBody,
   googleSetupCardKey,
   type GoogleSetupCardRef
-} from '../../shared/google/google-setup-card'
+} from '#shared/google/google-setup-card'
 import {
   GOOGLE_SETUP_STEPS,
   googleSetupStepIsPersonsTurn,
   type GoogleSetupRun,
   type GoogleSetupStep
-} from '../../shared/google/google-setup-run'
+} from '#shared/google/google-setup-run'
 import {
   googleSetupAnswered as answered,
   googleSetupWaitingCard
-} from '../../shared/google/google-setup-waiting-card'
+} from '#shared/google/google-setup-waiting-card'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { writeInChatThrough } from '../bots/chats/bot-chat-status-line'
 import { writeReservedSetupCards } from './google-setup-card-delivery'

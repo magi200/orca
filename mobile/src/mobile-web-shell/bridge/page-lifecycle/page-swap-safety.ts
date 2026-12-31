@@ -27,7 +27,7 @@ function unsentText(field: EditableField): string {
   return text ?? ''
 }
 
-export type PageSwapSafety = {
+type PageSwapSafety = {
   // Answers one round. When a reload waits on it, the first input or opened sheet after a safe answer calls retract
   // once, so a slow page elsewhere cannot complete the round on this page's stale yes.
   answer(requestInFlight: boolean, retract: (() => void) | null): boolean
@@ -139,7 +139,7 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
   }
 }
 
-export type BridgeAppPresence = {
+type BridgeAppPresence = {
   acceptAppInactive: () => void
   acceptAppResumed: (round: number, reloading: boolean) => void
   navigated: () => void

@@ -1,8 +1,8 @@
 import type { HandlerContext } from '../dispatch/dispatch'
 
 // Guides wrap feature-specific text in these blocks so agents only learn features the host has on.
-export const GUIDE_HOST_CAPABILITIES = ['artifact-publishing', 'skill-publishing'] as const
-export type GuideHostCapability = (typeof GUIDE_HOST_CAPABILITIES)[number]
+const GUIDE_HOST_CAPABILITIES = ['artifact-publishing', 'skill-publishing'] as const
+type GuideHostCapability = (typeof GUIDE_HOST_CAPABILITIES)[number]
 
 const HOST_CAPABILITY_BLOCK =
   /<!-- host-capability: ([a-z-]+) -->\n+([\s\S]*?)\n+<!-- \/host-capability -->(\n*)/g
@@ -40,7 +40,7 @@ export async function readEnabledHostCapabilities(
       enabled.add('skill-publishing')
     }
   } catch {
-    // OrcaVIP not running, sandboxed, or an older host; the publish commands still enforce the real gate.
+    // Orca not running, sandboxed, or an older host; the publish commands still enforce the real gate.
   }
   return enabled
 }

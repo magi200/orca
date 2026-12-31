@@ -114,7 +114,7 @@ function normalizeStringText(value: string, limit: number, dropHiddenBlocks = tr
   return builder
 }
 
-// OrcaVIP's own hand-off prompt says nothing about the work; the title it names does.
+// Orca's own hand-off prompt says nothing about the work; the title it names does.
 function titleSource(value: string, limit: number, automatic = true): string {
   if (limit !== SESSION_TITLE_TEXT_LIMIT) {
     return value

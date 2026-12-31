@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { BottomDrawerModalHost } from '../../components/bottom-drawer/bottom-drawer-modal-host'
 import { MessageBox } from '../../components/composer-input/MessageBox'
 import { TextField } from '../../components/composer-input/TextField'
 import { ListGroup } from '../../components/list/ListGroup'
+import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { MobileBotFormHeader } from '../core/MobileBotFormHeader'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerError, triggerSuccess } from '../../platform/haptics/haptics'
@@ -63,7 +64,7 @@ type NewBotSheetProps = {
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose OrcaVIP account a server's is compared with. */
+  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
   pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
@@ -103,7 +104,7 @@ function NewBotForm(props: NewBotSheetProps) {
   )
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The computer refused a longer purpose because its OrcaVIP is older: the update notice, not an error.
+  // The computer refused a longer purpose because its Orca is older: the update notice, not an error.
   const [purposeRefusedBy, setPurposeRefusedBy] = useState<string | null>(null)
   // Keep the draft intact while trying a template. An offer or handover stays pinned.
   const [choice, setChoice] = useState<{ proposal: BotProposal; avatar: string } | null>(null)
@@ -121,6 +122,17 @@ function NewBotForm(props: NewBotSheetProps) {
   const [importing, setImporting] = useState(false)
   // From a link stays under the computer and agent pickers it opens.
   const [receiving, setReceiving] = useState(false)
+  const typed = Boolean(typedName?.trim() || purpose.trim())
+  const [askingToDiscard, setAskingToDiscard] = useState(false)
+  const leave = () => {
+    if (!typed) {
+      props.onClose()
+      return
+    }
+    // The app's own sheets open at the bottom edge, under a keyboard that is already up.
+    Keyboard.dismiss()
+    setAskingToDiscard(true)
+  }
   const listed = props.computers.find((entry) => entry.id === computerId)
   // A chosen computer that drops out keeps its name, unreachable, so Runs on can move the draft.
   const [lastChosen, setLastChosen] = useState(listed)
@@ -341,7 +353,8 @@ function NewBotForm(props: NewBotSheetProps) {
           creating={creating}
           setCreating={setCreating}
           onBack={() => setReceiving(false)}
-          onClose={props.onClose}
+          // Text typed before it stays: closing goes back to that form.
+          onClose={typed ? () => setReceiving(false) : props.onClose}
           onAfterClose={props.onAfterClose}
           onCreated={(bot) => computer && props.onCreated(bot, computer)}
           onOpenBot={(bot) => computer && props.onOpenBot?.(bot, computer)}
@@ -349,7 +362,9 @@ function NewBotForm(props: NewBotSheetProps) {
       ) : null}
       <BottomDrawer
         visible={props.visible && !importing && !receiving && picking === null}
-        dismissible={!creating && !typedName?.trim() && !purpose.trim()}
+        interactive={!askingToDiscard}
+        dismissible={!creating && !typed}
+        onDismissBlocked={creating ? undefined : leave}
         onClose={props.onClose}
         onAfterClose={props.onAfterClose}
       >
@@ -363,11 +378,13 @@ function NewBotForm(props: NewBotSheetProps) {
           }
           leading={{
             label: t('common.cancel', 'Cancel'),
-            onPress: props.onClose,
+            symbol: 'close',
+            onPress: leave,
             disabled: creating
           }}
           trailing={{
             label: t('bots.new.create', 'Create'),
+            symbol: 'check',
             onPress: () => void create(),
             disabled: !ready,
             busy: creating
@@ -433,6 +450,16 @@ function NewBotForm(props: NewBotSheetProps) {
           />
         )}
       </BottomDrawer>
+      <ConfirmModal
+        visible={props.visible && askingToDiscard}
+        title={t('automations.mobile.discardChangesTitle', 'Discard changes?')}
+        message={t('bots.new.title', 'New bot')}
+        confirmLabel={t('automations.mobile.discard', 'Discard')}
+        cancelLabel={t('automations.mobile.keepEditing', 'Keep editing')}
+        destructive
+        onConfirm={props.onClose}
+        onCancel={() => setAskingToDiscard(false)}
+      />
     </BottomDrawerModalHost>
   )
 }

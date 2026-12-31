@@ -154,8 +154,10 @@ export type UISlicePreferences = {
   setWorkspaceBoardOpacity: (opacity: number) => void
   workspaceBoardColumnWidth: number
   setWorkspaceBoardColumnWidth: (width: number) => void
-  /** Dragged cap on the sidebar Bots section; null keeps the default 40% cap. */
+  /** Dragged size of the sidebar Bots section; null keeps the default 40% cap. */
   sidebarBotsHeight: number | null
+  /** The Bots height is the section's real height; false means it is only a maximum. */
+  sidebarBotsHeightIsExact: boolean
   sidebarThreadsHeight: number | null
   /** The Threads height was dragged with the Projects list out of view, so it must leave that list room. */
   sidebarThreadsSizedWithoutProjects: boolean
@@ -163,6 +165,7 @@ export type UISlicePreferences = {
   setSidebarSectionHeights: (heights: {
     bots?: number | null
     threads?: number | null
+    botsHeightIsExact?: boolean
     threadsSizedWithoutProjects?: boolean
   }) => void
   sidebarProjectsFirst: boolean
@@ -218,7 +221,7 @@ export type UISliceSurfaces = {
   /** Square CSS-pixel size so imported sprites can be resized. */
   petSize: number
   setPetSize: (size: number) => void
-  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside OrcaVIP. */
+  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside Orca. */
   petOutsideWindow: boolean
   setPetOutsideWindow: (outside: boolean) => void
   pendingRevealWorktree: UISliceCore['pendingRevealWorktree']

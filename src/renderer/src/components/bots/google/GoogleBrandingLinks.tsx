@@ -1,7 +1,7 @@
 import React from 'react'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { useTranslate } from '@/i18n/use-translate'
-import { GOOGLE_PERSONAL_APP_LINKS } from '../../../../../shared/google/google-console-setup'
+import { GOOGLE_PERSONAL_APP_LINKS } from '#shared/google/google-console-setup'
 
 /** The links a personal app's Branding page needs, each ready to copy. */
 export function GoogleBrandingLinks(): React.JSX.Element {
@@ -39,7 +39,7 @@ export function GoogleBrandingLinks(): React.JSX.Element {
       <p className="text-xs text-muted-foreground">
         {t(
           'bots.google.links.owner',
-          'You’re the owner of this Google app; these links just point to OrcaVIP.'
+          'You’re the owner of this Google app; these links just point to Orca.'
         )}
       </p>
     </div>

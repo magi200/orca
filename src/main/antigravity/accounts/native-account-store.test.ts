@@ -7,7 +7,7 @@ import {
   getSecretStore,
   setSecretStore,
   type SecretStore
-} from '../../../shared/secure-storage/secret-store'
+} from '#shared/secure-storage/secret-store'
 import { createEncryptedAntigravityAccountStore } from './native-account-store'
 import { AntigravityAccountService } from './native-account-service'
 import { credential, harness, refreshedWithoutIdToken } from './native-account-test-fixtures'
@@ -23,7 +23,7 @@ import { openOrcadSecret, sealOrcadSecret } from '../../orcad/credentials/orcad-
 import {
   resetWindowsSecurityLoadForTests,
   setWindowsSecurityForTests
-} from '../../../shared/secure-storage/windows-security-addon'
+} from '#shared/secure-storage/windows-security-addon'
 
 let dir: string
 beforeEach(() => {
@@ -312,7 +312,7 @@ describe('protected Antigravity account snapshots', () => {
     const unnamed = refreshedWithoutIdToken(1, 'refresh-1', null)
     const h = harness(unnamed)
     await expect(h.service.addCurrentAccount()).rejects.toThrow(
-      "OrcaVIP can't tell which Google account agy is signed in to."
+      "Orca can't tell which Google account agy is signed in to."
     )
     expect(h.getVault().accounts).toEqual([])
     await h.service.addCurrentAccount({ keepUnidentified: true })

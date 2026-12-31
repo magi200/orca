@@ -1,7 +1,7 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type { Translate } from '@/i18n/use-translate'
 import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-host-label'
 import type { SidebarHostOption } from '../../../sidebar/worktree-list/controls/sidebar-host-options'
@@ -28,7 +28,7 @@ export function browserSessionHostOption(
             )
           : t(
               'auto.components.settings.BrowserPane.c0f85056d9',
-              'Browser profiles on this OrcaVIP server.'
+              'Browser profiles on this Orca server.'
             )
   }
 }

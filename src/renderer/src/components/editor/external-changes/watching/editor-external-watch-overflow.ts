@@ -13,7 +13,7 @@ import { runtimePathsExist } from '@/runtime/files/metadata/runtime-path-existen
 import {
   PATH_EXISTENCE_BATCH_MAX,
   type PathExistenceResult
-} from '../../../../../../shared/file-access/path-existence-batch'
+} from '#shared/file-access/path-existence-batch'
 import {
   getLocalWindowsWslAliasOption,
   getOpenFileRuntimeOwner,
@@ -252,7 +252,7 @@ export function settleCaseOnlyRenamedTabs(
   target: EditorExternalWatchTarget,
   files: readonly OpenFile[]
 ): void {
-  // Why: OrcaVIP's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
+  // Why: Orca's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
   const settled = files.filter(
     (file) => !isActiveMoveSourcePath(target.worktreeId, target.runtimeEnvironmentId, file.filePath)
   )

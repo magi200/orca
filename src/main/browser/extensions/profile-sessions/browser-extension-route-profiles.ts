@@ -25,7 +25,7 @@ const ROUTE_PROFILE_PREFIX = 'route-'
 const routeProfilesById = new Map<string, BrowserExtensionRouteProfile>()
 
 /** Stable across restarts, so the instance keeps its saved state with its partition's storage. */
-export function browserExtensionRouteProfileId(partition: string): string {
+function browserExtensionRouteProfileId(partition: string): string {
   if (!isBrowserRoutePartition(partition)) {
     throw new Error('browser_extension_route_partition_invalid')
   }
@@ -51,7 +51,7 @@ export function browserExtensionRouteSessionProfile(
 }
 
 /**
- * Before a remote page's storage is wiped: stop its extensions and forget the state OrcaVIP keeps for
+ * Before a remote page's storage is wiped: stop its extensions and forget the state Orca keeps for
  * them outside the partition, also when they didn't run this launch. Never opens the session.
  */
 export async function retireBrowserExtensionRouteProfile(partition: string): Promise<void> {

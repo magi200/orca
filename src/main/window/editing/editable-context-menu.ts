@@ -3,8 +3,8 @@ import {
   type RichMarkdownContextMenuCommand,
   type RichMarkdownContextMenuCommandPayload,
   type RichMarkdownContextMenuTableTarget
-} from '../../../shared/editor/markdown/rich-markdown-context-menu'
-import type { ContextMenuSpelling } from '../../../shared/browser/guest-lifecycle/browser-guest-events'
+} from '#shared/editor/markdown/rich-markdown-context-menu'
+import type { ContextMenuSpelling } from '#shared/browser/guest-lifecycle/browser-guest-events'
 import { translateMain } from '../../i18n/main-i18n'
 import { editableContextMenuLabels } from './editable-context-menu-labels'
 
@@ -197,7 +197,7 @@ function buildNativeEditMenuTemplate(
   ]
 }
 
-/** The spelling actions an editable context menu offers; OrcaVIP's window and browser pages share it. */
+/** The spelling actions an editable context menu offers; Orca's window and browser pages share it. */
 export function readContextMenuSpelling(
   params: Pick<Electron.ContextMenuParams, 'dictionarySuggestions' | 'misspelledWord'>
 ): ContextMenuSpelling {

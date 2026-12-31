@@ -14,7 +14,7 @@ import { findPaneResources } from './worker-terminal-pane-resources'
 
 const RELEASABLE_STATES_SQL = WORKER_RELEASABLE_STATES.map((state) => `'${state}'`).join(', ')
 
-// The owner Dispatch, local or a paired host's attachment, finished in a state OrcaVIP may close.
+// The owner Dispatch, local or a paired host's attachment, finished in a state Orca may close.
 export const OWNER_RELEASABLE_SQL = `(
   EXISTS (
     SELECT 1 FROM worker_dispatches w
@@ -76,7 +76,7 @@ function setArmedPaneCountdown(
 }
 
 /** Reads only terminals with a deadline, through their deadline index, not every unreleased terminal. */
-export const NEXT_WORKER_TERMINAL_AUTO_RELEASE_SQL = `SELECT MIN(at) AS at FROM (
+const NEXT_WORKER_TERMINAL_AUTO_RELEASE_SQL = `SELECT MIN(at) AS at FROM (
   SELECT MIN(auto_release_at) AS at FROM worker_terminal_resources INDEXED BY idx_worker_terminal_resources_auto_release
    WHERE ${WORKER_TERMINAL_AUTO_RELEASE_LIVE_SQL}
   UNION ALL

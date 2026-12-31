@@ -7,8 +7,8 @@ import {
   getProjectIdentityKey,
   isRepoKeyedProjectId,
   isProjectRemoteIdentityPending
-} from '../../../../../shared/project/host-setup/project-host-setup-projection'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/project/host-setup/project-host-setup-projection'
+import type { Repo } from '#shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
 import { cleanupFailedEphemeralVmWorkspace } from '@/runtime/ephemeral-vm/ephemeral-vm-failed-create-cleanup'
 import { gateVmCreateOnEnvironmentCheck } from '@/runtime/ephemeral-vm/ephemeral-vm-environment-check'
@@ -55,11 +55,11 @@ async function prepareEphemeralVmRecipeRequest(
         sourceRepo && isProjectRemoteIdentityPending(sourceRepo)
           ? translate(
               'auto.lib.ephemeralVmWorktreeCreation.remoteIdentityPending',
-              "OrcaVIP is still checking this repository's Git remote. Try again shortly."
+              "Orca is still checking this repository's Git remote. Try again shortly."
             )
           : translate(
               'auto.lib.ephemeralVmWorktreeCreation.hostLocalProjectUnsupported',
-              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after OrcaVIP re-checks it, which can take a few minutes.'
+              'Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after Orca re-checks it, which can take a few minutes.'
             )
     })
     return null
@@ -271,7 +271,7 @@ export async function cleanupEphemeralVmRuntimeForFailedCreate(
   settleVmCreateCheckoutAfterCleanup(creationId, cleanedUp)
 }
 
-export function getProvisionedRootSparseCheckoutError(): string {
+function getProvisionedRootSparseCheckoutError(): string {
   return translate(
     'auto.lib.ephemeralVmWorktreeCreation.sparseCheckoutUnsupported',
     'Provisioned-root recipes do not support sparse checkout.'

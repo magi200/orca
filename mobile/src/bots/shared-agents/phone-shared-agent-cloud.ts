@@ -1,4 +1,4 @@
-// A teammate's phone on OrcaVIP Cloud's shares routes, with its share credential (it has no OrcaVIP sign-in):
+// A teammate's phone on Orca Cloud's shares routes, with its share credential (it has no Orca sign-in):
 // a message held for a host that is away, and the states of those it held.
 import {
   ConnectorShareHeldSchema,
@@ -6,14 +6,12 @@ import {
   sharePath,
   type ConnectorShareHeld,
   type ConnectorShareHoldRequest
-} from '../../../../src/shared/connector-share-contract'
+} from '#shared/connector-share-contract'
 import type { z } from 'zod'
 
 const REQUEST_TIMEOUT_MS = 15_000
 
-export type PhoneSharedAgentCloudAnswer<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: number | null }
+type PhoneSharedAgentCloudAnswer<T> = { ok: true; value: T } | { ok: false; status: number | null }
 
 async function call<T>(
   origin: string,

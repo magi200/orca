@@ -6,23 +6,20 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { refreshAccessRequests, type HostAccessRequest } from '@/lib/bot-access-requests'
-import type { Bot, BotMember } from '../../../../../shared/bot-types'
-import type { BotSlackResult } from '../../../../../shared/connector-bot-slack-contract'
-import type { BotPeopleFound } from '../../../../../shared/bots/access/bot-people-found'
-import { BOT_ACCESS_COPY } from '../../../../../shared/bots/access/bot-access-copy'
-import { botSharedApproves } from '../../../../../shared/bots/access/bot-access-grant'
+import type { Bot, BotMember } from '#shared/bot-types'
+import type { BotSlackResult } from '#shared/connector-bot-slack-contract'
+import type { BotPeopleFound } from '#shared/bots/access/bot-people-found'
+import { BOT_ACCESS_COPY } from '#shared/bots/access/bot-access-copy'
+import { botSharedApproves } from '#shared/bots/access/bot-access-grant'
 import { BotConnectorSection, BotPeopleChips } from '../connectors/bot-connector-people'
 import { BotAccessControlLine, BotAccessDetails } from './BotAccessReach'
 import { BotAccessWarningLine } from './BotAccessWarningLine'
-import type {
-  BotAccessApprovers,
-  BotAccessConnector
-} from '../../../../../shared/bots/access/bot-access-reach'
+import type { BotAccessApprovers, BotAccessConnector } from '#shared/bots/access/bot-access-reach'
 import { AttentionDot } from '../needs-you/AttentionDot'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
 import { AskRows, AskSection, WhoCanAskPeopleRows } from './BotWhoCanAskInsetList'
 import { OrcaCloudSignInLine } from '../connectors/orca-cloud-sign-in'
-import { accessRequestPerson } from '../../../../../shared/bots/access/bot-access-request'
+import { accessRequestPerson } from '#shared/bots/access/bot-access-request'
 import { requestLine, useBotWhoCanAsk } from './use-bot-who-can-ask'
 
 /** One connector's people: who is listed, how to find more, and what the card says around them. */
@@ -111,7 +108,7 @@ function AccessRequestRows({
 }
 
 /** A save that failed, with Try again; every view of a Who can ask list says it this way. */
-export function BotWhoCanAskSaveFailed({
+function BotWhoCanAskSaveFailed({
   message,
   retry,
   className
@@ -216,11 +213,11 @@ export function BotWhoCanAskList({
       {requests.length > 0 ? (
         <AccessRequestRows requests={requests} onReview={review} onDecline={decline} />
       ) : null}
-      {/* Requests come through OrcaVIP Cloud: signed out, nobody's shows, so say why. */}
+      {/* Requests come through Orca Cloud: signed out, nobody's shows, so say why. */}
       {requestsWaitOnSignIn ? (
         <OrcaCloudSignInLine
           className="mb-3"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need OrcaVIP sign-in.')}
+          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
           onSignedIn={refreshAccessRequests}
         />
       ) : null}

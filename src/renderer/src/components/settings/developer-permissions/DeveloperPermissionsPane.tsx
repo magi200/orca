@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 import type {
   DeveloperPermissionId,
   DeveloperPermissionState
-} from '../../../../../shared/app-lifecycle/permissions/developer-permissions-types'
+} from '#shared/app-lifecycle/permissions/developer-permissions-types'
 import { Button } from '../../ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -130,7 +130,7 @@ const PERMISSIONS: PermissionDefinition[] = [
     get description() {
       return translate(
         'auto.components.settings.DeveloperPermissionsPane.7ca17b62c8',
-        'macOS attributes agent and terminal access to OrcaVIP. Grant access and restart OrcaVIP to reduce prompts when reading other apps’ data.'
+        'macOS attributes agent and terminal access to Orca. Grant access and restart Orca to reduce prompts when reading other apps’ data.'
       )
     },
     get actionLabel() {
@@ -325,7 +325,7 @@ export function DeveloperPermissionsPane(): React.JSX.Element {
             <ShieldCheck className="size-4" />
             {t(
               'auto.components.settings.DeveloperPermissionsPane.6f011b9bf6',
-              "Terminal tools inherit OrcaVIP's macOS privacy envelope."
+              "Terminal tools inherit Orca's macOS privacy envelope."
             )}
           </span>
         }

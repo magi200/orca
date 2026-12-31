@@ -1,6 +1,7 @@
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns'
 import type { LookupFunction } from 'node:net'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
+import type { ProxyLookupSession } from './electron-default-proxy-session'
 import { resolveEnvProxyUrlForWebSocket } from '../../shared/network/websocket/env-proxy-websocket-agent'
 import {
   RoutedWebSocketAgent,
@@ -18,22 +19,36 @@ const MAX_CACHED_ORIGINS = 32
 
 /**
  * The route a main-process WebSocket to `target` takes, in the same order as child processes: the
- * inherited proxy environment, then OrcaVIP's proxy setting, then the OS proxy (PAC included) as the
+ * inherited proxy environment, then Orca's proxy setting, then the OS proxy (PAC included) as the
  * Chromium session resolves it. SOCKS-only routes, lookups that time out and hosts without a
  * session use the environment alone, which was the only source before. An OS-sourced proxy was
  * never used before, so a tunnel through it that fails dials directly (directFallback); the
- * environment and OrcaVIP's setting are explicit choices and stay strict.
+ * environment and Orca's setting are explicit choices and stay strict.
  */
-export async function lookupWebSocketRoute(target: URL): Promise<WebSocketRoute | null> {
+export async function lookupWebSocketRoute(
+  target: URL,
+  proxySession?: ProxyLookupSession
+): Promise<WebSocketRoute | null> {
   const httpTarget = new URL(target.href)
   httpTarget.protocol = target.protocol === 'wss:' ? 'https:' : 'http:'
+  const settings = proxySession ? readNetworkProxySettings() : null
   let resolved: Awaited<ReturnType<typeof resolveConfiguredOrSystemProxyEnv>> | null
   try {
     resolved = await resolveConfiguredOrSystemProxyEnv(undefined, {
+      proxySession,
       targetUrls: [httpTarget.href]
     })
   } catch {
     resolved = null
+  }
+  if (proxySession) {
+    const current = readNetworkProxySettings()
+    if (
+      current?.httpProxyUrl !== settings?.httpProxyUrl ||
+      current?.httpProxyBypassRules !== settings?.httpProxyBypassRules
+    ) {
+      throw new Error('Proxy settings changed during relay lookup')
+    }
   }
   const proxy = resolveEnvProxyUrlForWebSocket(target, resolved?.env ?? process.env)
   return proxy ? { proxy, directFallback: resolved?.source === 'system' } : null

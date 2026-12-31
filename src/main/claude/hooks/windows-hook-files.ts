@@ -2,8 +2,8 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
-import type { AgentHookInstallStatus } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
 import { writeManagedScript } from '../../agent-hooks/installation/scripts/managed-hook-script-write'
 import { getLockedExecutableAsidePath } from '../../agent-hooks/installation/scripts/locked-executable-rename'
 import {
@@ -92,7 +92,7 @@ export async function probeClaudeHookInstall(
   return version
 }
 
-export function getWindowsClaudeHookPayloadPath(entryPath: string): string {
+function getWindowsClaudeHookPayloadPath(entryPath: string): string {
   return join(dirname(entryPath), PAYLOAD_FILE_NAME)
 }
 
@@ -160,7 +160,7 @@ export function getWindowsClaudeHookEntry(): string {
     '"%ORCA_CLAUDE_HOOK_IMPL%"',
     ':missing_impl',
     'echo {}',
-    // Require canonical ORCAVIP_PANE_KEY before draining stdin so alias-only callers return immediately.
+    // Require canonical ORCA_PANE_KEY before draining stdin so alias-only callers return immediately.
     ...buildWindowsHookEnvironmentGuardLines(),
     WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
     WINDOWS_HOOK_STDIN_DRAIN_COMMAND,

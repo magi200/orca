@@ -1,8 +1,8 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import { BellRing, Upload } from 'lucide-react'
 import { toast } from 'sonner'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { usesCustomNotificationSound } from '#shared/notifications/notification-settings-types'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -180,7 +180,7 @@ export function NotificationStep({
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             {t(
               'auto.components.onboarding.NotificationStep.0fe570690c',
-              'Pick the alert OrcaVIP plays after a desktop notification is delivered.'
+              'Pick the alert Orca plays after a desktop notification is delivered.'
             )}
           </p>
         </div>

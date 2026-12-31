@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { getUIZoomFactor } from '@/app-shell/chrome/ui-zoom'
-import { browserPageZoomLevelToFactor } from '../../../../../../shared/browser/site-settings/browser-page-zoom'
+import { browserPageZoomLevelToFactor } from '#shared/browser/site-settings/browser-page-zoom'
 
 export type BrowserPageViewportSize = { width: number; height: number }
 
 /** Guest `innerWidth`/`innerHeight` for a host box measured in window DIP. */
-export function toBrowserPageGuestViewportSize(
+function toBrowserPageGuestViewportSize(
   hostBoxWindowDip: BrowserPageViewportSize,
   screenScale: number,
   pageZoomFactor: number
@@ -26,7 +26,7 @@ export function toBrowserPageGuestViewportSize(
 /** The guest's live zoom level, or null until it can be read. */
 function readGuestZoomLevel(webview: Electron.WebviewTag | null): number | null {
   try {
-    // Why the live level: an embedder (UI) zoom change overwrites the guest's zoom behind OrcaVIP's back.
+    // Why the live level: an embedder (UI) zoom change overwrites the guest's zoom behind Orca's back.
     return webview?.getZoomLevel() ?? null
   } catch {
     // getZoomLevel throws until dom-ready, which is also when a saved site zoom lands.

@@ -1,9 +1,9 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import type { CliInstallStatus } from '#shared/cli/cli-install-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
@@ -191,7 +191,7 @@ export function CliSection({
                       getInstallDescription(currentPlatform, t)
                     : t(
                         'settings.general.cli.description',
-                        'OrcaVIP’s own terminals already have it.'
+                        'Orca’s own terminals already have it.'
                       )}
               </p>
               {statusRegion}
@@ -311,10 +311,10 @@ export function CliSection({
           <div id={GENERAL_SETTING_ANCHORS.cliSkill}>
             <AgentSkillSetupPanel
               variant="row"
-              title={t('settings.general.cli.skillTitle', 'OrcaVIP skill for agents')}
+              title={t('settings.general.cli.skillTitle', 'Orca skill for agents')}
               description={t(
                 'auto.components.settings.CliSection.e8012c03a1',
-                'Enables agents to use OrcaVIP workspace, terminal, and progress commands.'
+                'Enables agents to use Orca workspace, terminal, and progress commands.'
               )}
               skillNames={[ORCA_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}

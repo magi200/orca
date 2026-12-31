@@ -1,17 +1,17 @@
 import { githubTaskBinding } from '@/lib/work-items/github/github-task-observation'
 import type { AppStoreGet, AppStoreSet } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
+import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
 import { findCachedWorkItemSources } from './work-item-cache-sources'
 import type { WorkItemsCacheError } from '../cache/cache-model'
-import { isWorkItemPageIncomplete } from '../../../../../shared/github/work-items/work-item-page-errors'
-import { isGitHubWorkItemsSshRemoteRequiredError } from '../../../../../shared/github/work-items/work-item-ssh-error'
-import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
-import { isGitHubWorkItemsQueryTooLarge } from '../../../../../shared/github/work-items/work-items-query-bounds'
-import { reconcileCatalogRows } from '../../../../../shared/collections/catalog-row-reconcile'
-import { structuralValuesEqual } from '../../../../../shared/collections/structural-value-equality'
+import { isWorkItemPageIncomplete } from '#shared/github/work-items/work-item-page-errors'
+import { isGitHubWorkItemsSshRemoteRequiredError } from '#shared/github/work-items/work-item-ssh-error'
+import { getTaskSourceCacheScope } from '#shared/work-items/task-source-context'
+import { isGitHubWorkItemsQueryTooLarge } from '#shared/github/work-items/work-items-query-bounds'
+import { reconcileCatalogRows } from '#shared/collections/catalog-row-reconcile'
+import { structuralValuesEqual } from '#shared/collections/structural-value-equality'
 import { workItemsCacheKey } from '../cache/cache-identity'
-import { sharedPromiseSettlementWaiters } from '../../../../../shared/concurrency/promise-settlement-waiters'
+import { sharedPromiseSettlementWaiters } from '#shared/concurrency/promise-settlement-waiters'
 import { isFresh, withBoundedCacheEntry, WORK_ITEMS_CACHE_TTL } from '../cache/cache-policy'
 import {
   acquireProviderRequestSlot as acquireWorkItemSlot,
@@ -177,7 +177,7 @@ export const createWorkItemFetchActions = (
         if (!get().githubSourceCollections.accept(attempt, envelope, query, true)) {
           return undefined
         }
-        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know OrcaVIP's Repo.id.
+        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know Orca's Repo.id.
         const repoHostId = getGitHubWorkItemRowHostId(
           requestState,
           repoId,

@@ -1,11 +1,11 @@
 import * as z from 'zod'
 import type { MobileUiLocale } from './mobile-ui-locales'
-import { SHA256_PATTERN } from '../../../src/shared/mobile-web-bundle/manifest-contract'
+import { SHA256_PATTERN } from '#shared/mobile-web-bundle/manifest-contract'
 import {
   MOBILE_WEB_BUNDLE_LOCALE_CATALOG_METHOD,
   MobileWebBundleLocaleCatalogResultSchema
-} from '../../../src/shared/mobile-web-bundle/locale-catalog-contract'
-import { withTimeoutResult } from '../../../src/shared/concurrency/promise-timeout-fallback'
+} from '#shared/mobile-web-bundle/locale-catalog-contract'
+import { withTimeoutResult } from '#shared/concurrency/promise-timeout-fallback'
 import {
   decodeDeviceStoreValue,
   encodeDeviceStoreValue

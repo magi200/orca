@@ -70,7 +70,7 @@ async function fetchWebStoreResource(
 }
 
 /** Download URL shape from electron-chrome-web-store (MIT, Samuel Maddock). */
-export function chromeWebStoreCrxUrl(
+function chromeWebStoreCrxUrl(
   extensionId: string,
   chromeVersion: string = process.versions.chrome
 ): string {
@@ -190,7 +190,7 @@ export async function downloadWebStoreCrx(
   }
 }
 
-/** The store's listing icon as a data URL for OrcaVIP's prompt (the renderer CSP blocks remote images). */
+/** The store's listing icon as a data URL for Orca's prompt (the renderer CSP blocks remote images). */
 export async function fetchWebStoreIconDataUrl(
   iconUrl: string,
   fetcher: Fetcher = fetchWithElectronManualRedirects

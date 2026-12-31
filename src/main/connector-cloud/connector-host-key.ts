@@ -1,5 +1,5 @@
 // This install's connector host key: proves to the auth service that a mint comes from the machine
-// that owns the install id, so a leaked id alone can't act as this host. The OrcaVIP Cloud connector
+// that owns the install id, so a leaked id alone can't act as this host. The Orca Cloud connector
 // service verifies it.
 import {
   createHash,
@@ -17,7 +17,7 @@ import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { withFileTransactionLock } from '../filesystem/file-transaction-lock'
 import { isFileMissing } from '#shared/errors/errno-code'
 
-export const CONNECTOR_HOST_KEY_FILENAME = 'connector-host-key.json'
+const CONNECTOR_HOST_KEY_FILENAME = 'connector-host-key.json'
 // Set per account when the cloud refused this key for it; that account's mints then ask to
 // replace the key until the cloud accepts (it does only right after a fresh sign-in).
 const RESET_PENDING_PREFIX = 'connector-host-key-reset-pending.'
@@ -30,7 +30,7 @@ const KeyFile = lazyZodSchema(() =>
 
 export type ConnectorHostKey = { privateKey: KeyObject; publicKey: string }
 
-export type ConnectorHostProof = {
+type ConnectorHostProof = {
   publicKey: string
   signedAt: number
   nonce: string

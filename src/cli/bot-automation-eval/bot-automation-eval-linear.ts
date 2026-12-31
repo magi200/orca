@@ -1,6 +1,6 @@
 // The stand-in's Linear workspace: one world every scenario shares (bot-automation-eval-linear-world.json),
 // as a run's sets and creates left it (bot-automation-eval-linear-writes.ts). Reads and searches
-// answer as OrcaVIP Cloud's own;
+// answer as Orca Cloud's own;
 // the connector service records those answers from its real verb code,
 // and bot-automation-eval-linear.test.ts holds this file to them.
 import WORLD from './bot-automation-eval-linear-world.json'
@@ -145,7 +145,7 @@ export function readLinearIssue(issue: LinearIssue, run?: LinearRun) {
   }
 }
 
-export type LinearSearch = { text?: string; state?: string; assignee?: string; label?: string }
+type LinearSearch = { text?: string; state?: string; assignee?: string; label?: string }
 
 /** A team's or the workspace's issues matching a search, latest activity first. Words match as
  *  substrings here; Linear ranks them by relevance, which no recording can stand in for. */

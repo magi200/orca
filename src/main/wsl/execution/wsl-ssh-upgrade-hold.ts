@@ -25,7 +25,7 @@ const HOLD_SCRIPT = [
 type WslSshUpgradeHold = { release(): void }
 
 /** ssh-config imports store the resolved HostName in `host`, so aliases to loopback match too. */
-export function isLoopbackSshHost(host: string): boolean {
+function isLoopbackSshHost(host: string): boolean {
   const normalized = host.trim().toLowerCase()
   return LOOPBACK_HOSTS.has(normalized) || /^127(?:\.\d{1,3}){3}$/u.test(normalized)
 }
@@ -39,7 +39,7 @@ export async function holdWslForSshUpgrade(
     return await tryHoldWslForSshUpgrade(context, signal)
   } catch (error) {
     signal?.throwIfAborted()
-    console.warn('[wsl] could not keep WSL running for the OrcaVIP server update', error)
+    console.warn('[wsl] could not keep WSL running for the Orca server update', error)
     return null
   }
 }
@@ -96,7 +96,7 @@ async function tryHoldWslForSshUpgrade(
   return null
 }
 
-export async function startWslSshUpgradeHold(
+async function startWslSshUpgradeHold(
   distro: string,
   { boot, namespace }: { boot: string; namespace: string },
   signal?: AbortSignal
@@ -123,7 +123,7 @@ export async function startWslSshUpgradeHold(
   return await waitForWslSshUpgradeHold(child, signal)
 }
 
-export function waitForWslSshUpgradeHold(
+function waitForWslSshUpgradeHold(
   child: ChildProcessWithoutNullStreams,
   signal?: AbortSignal
 ): Promise<WslSshUpgradeHold | null> {
@@ -154,7 +154,7 @@ export function waitForWslSshUpgradeHold(
     if (acknowledged && !released) {
       // The SSH update may still be healthy; only the caller's signal (user cancel) aborts it.
       console.warn(
-        '[wsl] keep-alive for the OrcaVIP server update exited early; continuing without it'
+        '[wsl] keep-alive for the Orca server update exited early; continuing without it'
       )
     }
     release()

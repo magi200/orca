@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { lazyZodSchema } from '../../../../src/shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { HostOrcaRestartImpact } from '../../host-screen/identity/updates/host-orca-update'
 import { browserStorage } from '../stand-ins/async-storage'
 

@@ -5,7 +5,7 @@ import type {
   BrowserPagePromptDetails,
   BrowserPagePromptKind,
   BrowserPagePromptRequest
-} from '../../../../../shared/browser/prompts/browser-page-prompt'
+} from '#shared/browser/prompts/browser-page-prompt'
 import {
   useConfirmationDialog,
   type ConfirmationDialogContextValue
@@ -36,7 +36,7 @@ export type BrowserPagePromptHandler<K extends BrowserPagePromptKind> = {
     details: BrowserPagePromptDetails<K>,
     signal: AbortSignal
   ) => Promise<BrowserPagePromptAnswer<K> | null>
-  /** The user said yes but OrcaVIP could not carry it out. */
+  /** The user said yes but Orca could not carry it out. */
   onFailed?: (details: BrowserPagePromptDetails<K>) => void
 }
 

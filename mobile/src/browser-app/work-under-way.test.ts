@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
-import type { RpcMethodName } from '../../../src/shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { followRequest, pickedOnThisScreen, uploadOrDictationRuns } from './work-under-way'
 
 // Typed, so a method renamed upstream fails the type check here instead of losing a file to a reload.

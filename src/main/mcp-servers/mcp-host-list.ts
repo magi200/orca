@@ -14,7 +14,7 @@ import {
   type McpFileAgent,
   type McpServer,
   type McpServerWorkspaces
-} from '../../shared/mcp-servers/mcp-servers'
+} from '#shared/mcp-servers/mcp-servers'
 import { botToolCredentialsFingerprint } from '../bots/tools/bot-tool-credentials'
 import {
   botToolEntries,
@@ -28,7 +28,7 @@ import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { McpServersError } from './mcp-servers-error'
 import { assertNotFromPlugin, pluginViewOf } from './mcp-plugin-server-mark'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const AgentFilesSchema = lazyZodSchema(() => z.record(z.string(), z.unknown()))
 const ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/
@@ -69,7 +69,7 @@ function viewOf(
   }
 }
 
-/** Every entry with a unique id; one missing or repeated (an edit outside OrcaVIP) gets a new one. */
+/** Every entry with a unique id; one missing or repeated (an edit outside Orca) gets a new one. */
 function withIds(entries: readonly BotToolEntry[]): { entries: HostEntry[]; assigned: boolean } {
   const seen = new Set<string>()
   let assigned = false
@@ -108,7 +108,7 @@ export async function readHostEntries(folder: string): Promise<HostList> {
   return { entries: withIds(botToolEntries(saved)).entries, file: saved.file }
 }
 
-/** The file's `agentFiles`: which agents' own MCP file the user let OrcaVIP keep its servers in. */
+/** The file's `agentFiles`: which agents' own MCP file the user let Orca keep its servers in. */
 export function agentFilesOf(file: Readonly<Record<string, unknown>>): McpAgentFiles {
   const stored = AgentFilesSchema.safeParse(file.agentFiles).data ?? {}
   return mcpAgentFilesFrom((agent) => stored[agent] === true)
@@ -161,7 +161,7 @@ export async function listMcpServers(folder = mcpHostListFolder()): Promise<McpS
   return (await readMcpHostList(folder)).servers
 }
 
-/** What mcpServers.list answers: the servers, and the agents whose own file OrcaVIP may keep them in. */
+/** What mcpServers.list answers: the servers, and the agents whose own file Orca may keep them in. */
 export async function readMcpHostList(
   folder = mcpHostListFolder()
 ): Promise<{ servers: McpServer[]; agentFiles: McpAgentFiles }> {
@@ -173,7 +173,7 @@ export async function readMcpHostList(
   }
 }
 
-/** The user's consent, or its withdrawal, for OrcaVIP to keep its servers in `agent`'s own MCP file. */
+/** The user's consent, or its withdrawal, for Orca to keep its servers in `agent`'s own MCP file. */
 export async function setMcpAgentFileAllowed(
   agent: McpFileAgent,
   allowed: boolean,
@@ -249,7 +249,7 @@ export async function updateMcpServer(
   return storedView(folder, id)
 }
 
-/** Removing a server OrcaVIP signs in to revokes that sign-in with it (bot-tools-file's write). A
+/** Removing a server Orca signs in to revokes that sign-in with it (bot-tools-file's write). A
  *  plugin's server goes only with the plugin, or the next sync would bring it back. */
 export async function removeMcpServer(id: string, folder = mcpHostListFolder()): Promise<void> {
   await changeHostEntries(folder, (entries) => {
@@ -336,7 +336,7 @@ export function setMcpServerSharedProcess(
       if ('url' in entry.server) {
         throw new McpServersError(
           'mcp_server_not_command',
-          'Only a server OrcaVIP starts with a command can share one process.'
+          'Only a server Orca starts with a command can share one process.'
         )
       }
       return settingsOf(entry.extras).sharedProcess === enabled

@@ -6,18 +6,18 @@ import { useAppStore } from '@/store'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type {
   WslDriveUncConversionRequest,
   WslDriveUncConversionResult
-} from '../../../../shared/wsl-move/wsl-drive-unc-conversion-types'
+} from '#shared/wsl-move/wsl-drive-unc-conversion-types'
 import {
   wslDriveUncConversionMessages,
   wslDriveUncConversionRetryable,
   type WslDriveUncConversionProblem
 } from './wsl-drive-unc-conversion-copy'
 
-export type WslDriveUncConversionStep =
+type WslDriveUncConversionStep =
   | { kind: 'idle' }
   | { kind: 'review' }
   /** `worktrees`: the WSL Git worktrees the user agreed to point at Windows paths. */
@@ -29,7 +29,7 @@ export type WslDriveUncConversionStep =
 
 /**
  * Converts UNC Windows-drive projects to `drivePath` only when the user confirms; success
- * restarts OrcaVIP. `offline`: the projects are offline, which changes the remedies the copy offers.
+ * restarts Orca. `offline`: the projects are offline, which changes the remedies the copy offers.
  */
 export function useWslDriveUncConversion(
   request: WslDriveUncConversionRequest | null,
@@ -95,12 +95,12 @@ export function useWslDriveUncConversion(
       })
     } catch {
       setStep({ kind: 'idle' })
-      toast.error(t('wslDriveUnc.failed', 'OrcaVIP could not convert this project.'))
+      toast.error(t('wslDriveUnc.failed', 'Orca could not convert this project.'))
       return
     }
     if (result.outcome === 'restarting') {
       setIsRestarting(true)
-      toast(t('wslDriveUnc.restarting', 'Restarting OrcaVIP to convert this project…'))
+      toast(t('wslDriveUnc.restarting', 'Restarting Orca to convert this project…'))
       return
     }
     if (result.outcome === 'confirm-worktree-links') {

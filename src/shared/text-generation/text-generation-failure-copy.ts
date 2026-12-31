@@ -15,7 +15,7 @@ export const TEXT_GENERATION_FAILURE_COPY = {
   outputTooLarge:
     '{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.',
   windowsBatchUnsafeArguments:
-    "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so OrcaVIP sends the prompt on stdin.",
+    "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Orca sends the prompt on stdin.",
   cliTerminated: '{{label}} CLI command was terminated before exiting.',
   cliTerminatedWithDetail: '{{label}} CLI command was terminated before exiting: {{detail}}',
   cliFailed: '{{label}} CLI command failed with code {{exitCode}}.',
@@ -67,7 +67,7 @@ export const TEXT_GENERATION_FAILURE_COPY = {
     'Agent "{{agent}}" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.',
   noModelForAgent: 'No model is available for {{label}}.',
   planCustomCommandEmpty:
-    'Custom command is empty. Add one in Settings → Git → AI Commit Messages.',
+    'Custom command is empty. Add one in Settings → Git & review → Source Control AI defaults.',
   planAgentUnsupported: 'Agent "{{agent}}" does not support AI commit messages.',
   planModelUnavailable: 'Model "{{model}}" is not available for {{label}}.',
   planModelWithoutThinking: 'Model "{{model}}" does not support a thinking effort level.',
@@ -81,7 +81,7 @@ type TemplateSlots<S extends string> = S extends `${string}{{${infer Slot}}}${in
   ? Slot | TemplateSlots<Rest>
   : never
 
-export type TextGenerationFailureValues<C extends TextGenerationFailureCode> = Record<
+type TextGenerationFailureValues<C extends TextGenerationFailureCode> = Record<
   TemplateSlots<(typeof TEXT_GENERATION_FAILURE_COPY)[C]>,
   string | number
 >

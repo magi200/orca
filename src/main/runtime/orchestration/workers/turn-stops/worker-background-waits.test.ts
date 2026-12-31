@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
@@ -12,18 +12,18 @@ import { StructuredAgentSessionLaunchContinuationOnce } from '../../../agent-ses
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { createRestTestRig } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-rest-test-rig.test-fixture'
 import { agentSessionRecordFixture } from '../../../../native-chat/testing/agent-session-record-test-fixture'
-import { agentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { agentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { SELF_WAKE_FALLBACK_MS } from './chat-worker-background-wake'
-import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
+import { BACKGROUND_WAKE_SENDER } from '#shared/orchestration/mailbox/background-wake-sender'
 import { observeWorker } from './worker-presence-report'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import {
   chatPaneKey,
   structuredAgentSessionTabId
-} from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+} from '#shared/agent-session/view/structured-agent-session-projection'
 
 const PANE = 'tab_worker:11111111-1111-4111-8111-111111111111'
 const HANDLE = 'term_worker'
@@ -96,7 +96,7 @@ describe('a worker waiting on its own background task', () => {
     vi.useRealTimers()
   })
 
-  // One OrcaVIP process: a restart is a new one over the same database.
+  // One Orca process: a restart is a new one over the same database.
   function startOrca(
     incarnation = 'incarnation_1',
     retryGoneReport?: (id: string, retry: () => Promise<boolean>) => void
@@ -224,7 +224,7 @@ describe('a worker waiting on its own background task', () => {
 
     beforeEach(() => {
       if (!isOrcaSessionId(SESSION)) {
-        throw new Error('test session id must be an OrcaVIP session id')
+        throw new Error('test session id must be an Orca session id')
       }
       chatDispatch = db.dispatches.createDispatchContext({
         taskId: db.tasks.createTask({ spec: 'watch CI', runId }).id,

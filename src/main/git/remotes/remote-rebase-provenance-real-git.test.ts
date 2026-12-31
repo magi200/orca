@@ -51,7 +51,7 @@ describe('gitPullRebaseFromBase against a real remote', () => {
         stdio: ['ignore', 'pipe', 'pipe']
       })
     const write = (file: string, text: string) => writeFileSync(join(repoPath, file), text)
-    git('config', 'user.name', 'OrcaVIP Test')
+    git('config', 'user.name', 'Orca Test')
     git('config', 'user.email', 'orca@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
@@ -78,7 +78,7 @@ describe('gitPullRebaseFromBase against a real remote', () => {
     const upstreamPath = join(repoPath, '..', 'upstream')
     git('clone', '--quiet', git('remote', 'get-url', 'origin').trim(), upstreamPath)
     const upstreamGit = (...args: string[]) => git('-C', upstreamPath, ...args)
-    upstreamGit('config', 'user.name', 'OrcaVIP Test')
+    upstreamGit('config', 'user.name', 'Orca Test')
     upstreamGit('config', 'user.email', 'orca@example.test')
     upstreamGit('config', 'commit.gpgSign', 'false')
     upstreamGit('config', 'core.hooksPath', '.git/no-hooks')
@@ -140,5 +140,37 @@ describe('gitPullRebaseFromBase against a real remote', () => {
     const conflicted = readFileSync(join(repoPath, 'app.txt'), 'utf8')
     expect(conflicted).toContain('feature\n')
     expect(conflicted).toContain('fea ture\n')
+  })
+
+  it.each([
+    ['the base starts tracking', 'base'],
+    ['its own commits add and later remove', 'own commits'],
+    ['its own commits add and later untrack unchanged', 'untracked']
+  ])('refuses before replacing an ignored local file that %s', async (_name, addedBy) => {
+    const { repoPath, git, write } = createPublishedFeatureBehindOrigin(false)
+    if (addedBy === 'base') {
+      const { upstreamPath, upstreamGit } = cloneUpstreamMain(repoPath, git)
+      writeFileSync(join(upstreamPath, '.env'), 'team\n')
+      upstreamGit('add', '.env')
+      upstreamGit('commit', '--quiet', '-m', 'track .env')
+      upstreamGit('push', '--quiet', 'origin', 'main')
+    } else {
+      write('.env', addedBy === 'untracked' ? 'mine\n' : 'old\n')
+      git('add', '.env')
+      git('commit', '--quiet', '-m', 'add .env')
+      git('rm', '--quiet', '.env')
+      git('commit', '--quiet', '-m', 'remove .env')
+    }
+    write('.git/info/exclude', '.env\n')
+    write('.env', 'mine\n')
+    const head = git('rev-parse', 'HEAD')
+
+    await expect(gitPullRebaseFromBase(repoPath, 'origin/main')).rejects.toThrow(
+      'Pull would overwrite untracked files (.env).'
+    )
+    expect(readFileSync(join(repoPath, '.env'), 'utf8')).toBe('mine\n')
+    expect(git('rev-parse', 'HEAD')).toBe(head)
+    expect(git('branch', '--show-current')).toBe('feature\n')
+    expect(git('status', '--porcelain')).toBe('')
   })
 })

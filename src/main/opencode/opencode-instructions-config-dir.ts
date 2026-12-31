@@ -13,7 +13,7 @@ import { readEnvironmentVariable } from '#shared/shell/launch/environment-overla
 const GLOBAL_INSTRUCTIONS_FILE = 'AGENTS.md'
 
 /** The first release line that drops config `instructions` and reads its config folder's AGENTS.md. */
-export const OPENCODE_CONFIG_DIR_INSTRUCTIONS_FIRST_VERSION = '2.0.0'
+const OPENCODE_CONFIG_DIR_INSTRUCTIONS_FIRST_VERSION = '2.0.0'
 
 export function openCodeTakesConfigDirInstructions(version: string | null): boolean {
   return (
@@ -22,7 +22,7 @@ export function openCodeTakesConfigDirInstructions(version: string | null): bool
   )
 }
 
-/** The config folder the child would read without OrcaVIP: its own OPENCODE_CONFIG_DIR, else the XDG one. */
+/** The config folder the child would read without Orca: its own OPENCODE_CONFIG_DIR, else the XDG one. */
 export function openCodeSourceConfigDirectory(env: Readonly<Record<string, string>>): string {
   return (
     readEnvironmentVariable(env, 'OPENCODE_CONFIG_DIR')?.trim() ||

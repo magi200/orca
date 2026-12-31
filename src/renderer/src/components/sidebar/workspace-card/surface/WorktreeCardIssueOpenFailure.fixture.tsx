@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { FIXTURE_REPO, makeWorktree } from '../../worktree-card-slot-fixture-seeds'
 import { Toaster } from '../../../ui/sonner'
 import WorktreeCard from './WorktreeCard'
@@ -26,7 +26,7 @@ async function waitFor<T>(read: () => T | null, label: string): Promise<T> {
   }
 }
 
-/** The card's issue menu > Open in OrcaVIP browser fails; the toast names why, never the link. */
+/** The card's issue menu > Open in Orca browser fails; the toast names why, never the link. */
 export const openInOrcaBrowserRefused = defineFixture({
   width: 400,
   setup: () =>
@@ -99,9 +99,9 @@ export const openInOrcaBrowserRefused = defineFixture({
     const item = await waitFor(
       () =>
         [...doc.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((entry) =>
-          entry.textContent?.includes('Open in OrcaVIP browser')
+          entry.textContent?.includes('Open in Orca browser')
         ) ?? null,
-      'Open in OrcaVIP browser'
+      'Open in Orca browser'
     )
     item.click()
     const toast = await waitFor(

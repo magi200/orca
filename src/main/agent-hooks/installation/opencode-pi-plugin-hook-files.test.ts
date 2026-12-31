@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
@@ -13,7 +14,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const disk = vi.hoisted(() => ({ full: false }))
+const disk = vi.hoisted(() => ({ full: false, staged: () => {} }))
 
 // A full disk: the file is opened (an in-place write truncates it), a few bytes land, the rest fails.
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -28,6 +29,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
       : actual.writeFile(path, data, options)
   const open: typeof actual.open = async (...args) => {
     const handle = await actual.open(...args)
+    disk.staged()
     if (disk.full) {
       const write = handle.writeFile.bind(handle)
       handle.writeFile = (data: unknown) => failAfter(write(String(data).slice(0, 10)))
@@ -42,6 +44,7 @@ import { findPluginHookFiles, removePluginHookFiles } from './opencode-pi-plugin
 const dirs: string[] = []
 
 afterEach(() => {
+  disk.staged = () => {}
   disk.full = false
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true })
@@ -51,9 +54,9 @@ afterEach(() => {
 function seedTuiPlugin(): { dir: string; entry: string; href: string } {
   const dir = mkdtempSync(join(tmpdir(), 'orca-opencode-hook-files-'))
   dirs.push(dir)
-  const entry = join(dir, 'plugins', 'orcavip-opencode-status-tui', 'tui.js')
-  mkdirSync(join(dir, 'plugins', 'orcavip-opencode-status-tui'), { recursive: true })
-  writeFileSync(entry, 'process.env.ORCAVIP_AGENT_HOOK_PORT\n')
+  const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
+  mkdirSync(join(dir, 'plugins', 'orca-opencode-status-tui'), { recursive: true })
+  writeFileSync(entry, 'process.env.ORCA_AGENT_HOOK_PORT\n')
   return { dir, entry, href: pathToFileURL(entry).href }
 }
 
@@ -62,15 +65,58 @@ function seedPiExtension(agentDir: string, file: string, managed = true): string
   mkdirSync(join(agentDir, 'extensions'), { recursive: true })
   writeFileSync(
     target,
-    managed ? '// @orcavip-managed-pi-extension\nexport default {}\n' : 'export default {}\n'
+    managed ? '// @orca-managed-pi-extension\nexport default {}\n' : 'export default {}\n'
   )
   return target
 }
 
 const removeOpenCodePlugin = (dir: string) =>
-  removePluginHookFiles({ homeDir: dir, openCodeConfigDir: dir, agents: ['opencode'] })
+  removePluginHookFiles({ homeDir: dir, openCodeConfigDir: dir, env: {}, agents: ['opencode'] })
 
 describe('removePluginHookFiles', () => {
+  it.each(['plugin', 'config'])(
+    'keeps a replacement %s made while staging the TUI edit',
+    async (target) => {
+      const { dir, entry, href } = seedTuiPlugin()
+      const config = join(dir, 'tui.json')
+      writeFileSync(config, JSON.stringify({ plugin: [href] }))
+      const path = target === 'plugin' ? entry : config
+      disk.staged = () => writeFileSync(path, 'mine')
+      await removeOpenCodePlugin(dir)
+      expect(readFileSync(path, 'utf8')).toBe('mine')
+      expect(existsSync(entry)).toBe(true)
+    }
+  )
+  it('keeps the TUI plugin when its config cannot be read', async () => {
+    const { dir, entry } = seedTuiPlugin()
+    mkdirSync(join(dir, 'tui.json'))
+    expect((await removeOpenCodePlugin(dir))[0].error).toBeTruthy()
+    expect(existsSync(entry)).toBe(true)
+  })
+  it.each(['shared', 'linked'])('protects the last enabled agent in a %s home', async (mode) => {
+    const { dir } = seedTuiPlugin()
+    const pi = join(dir, '.pi', 'agent')
+    const file = seedPiExtension(pi, 'orca-agent-status.ts')
+    const env: NodeJS.ProcessEnv = {}
+    if (mode === 'shared') {
+      env.PI_CODING_AGENT_DIR = pi
+    } else {
+      mkdirSync(join(dir, '.omp'))
+      symlinkSync(pi, join(dir, '.omp', 'agent'), 'junction')
+    }
+    const off = (agent: string, disabledTuiAgents: ('pi' | 'omp')[]) =>
+      removePluginHookFiles({
+        homeDir: dir,
+        env,
+        agents: [agent],
+        launchSettings: { disabledTuiAgents }
+      })
+    await off('pi', ['pi'])
+    expect(existsSync(file)).toBe(true)
+    await off('omp', ['pi', 'omp'])
+    expect(existsSync(file)).toBe(false)
+  })
+
   it('keeps tui.jsonc whole and tui.js for a retry when the rewrite hits a full disk', async () => {
     const { dir, entry, href } = seedTuiPlugin()
     const configPath = join(dir, 'tui.jsonc')
@@ -83,7 +129,7 @@ describe('removePluginHookFiles', () => {
     expect(removal.error).toBe('ENOSPC: no space left on device, write')
     expect(readFileSync(configPath, 'utf8')).toBe(original)
     expect(readdirSync(dir).sort()).toEqual(['plugins', 'tui.jsonc'])
-    expect(readFileSync(entry, 'utf8')).toBe('process.env.ORCAVIP_AGENT_HOOK_PORT\n')
+    expect(readFileSync(entry, 'utf8')).toBe('process.env.ORCA_AGENT_HOOK_PORT\n')
   })
 
   it('finds and removes managed Pi, OMP, Prime Agent, and OpenCode files across env and launchSettings while preserving unmarked user files', async () => {
@@ -96,14 +142,14 @@ describe('removePluginHookFiles', () => {
     const pinnedOmpDir = join(root, 'omp-pinned')
     const customXdg = join(root, 'xdg')
 
-    const managedPi = seedPiExtension(customPiDir, 'orcavip-agent-status.ts', true)
-    const userPi = seedPiExtension(customPiDir, 'orcavip-titlebar-spinner.ts', false)
-    const managedPrime = seedPiExtension(customPrimeDir, 'orcavip-agent-status.ts', true)
-    const managedOmp = seedPiExtension(customOmpDir, 'orcavip-agent-status.ts', true)
-    const pinnedOmp = seedPiExtension(pinnedOmpDir, 'orcavip-agent-status.ts', true)
-    const openCodePlugin = join(customXdg, 'opencode', 'plugins', 'orcavip-opencode-status.js')
+    const managedPi = seedPiExtension(customPiDir, 'orca-agent-status.ts', true)
+    const userPi = seedPiExtension(customPiDir, 'orca-titlebar-spinner.ts', false)
+    const managedPrime = seedPiExtension(customPrimeDir, 'orca-agent-status.ts', true)
+    const managedOmp = seedPiExtension(customOmpDir, 'orca-agent-status.ts', true)
+    const pinnedOmp = seedPiExtension(pinnedOmpDir, 'orca-agent-status.ts', true)
+    const openCodePlugin = join(customXdg, 'opencode', 'plugins', 'orca-opencode-status.js')
     mkdirSync(join(customXdg, 'opencode', 'plugins'), { recursive: true })
-    writeFileSync(openCodePlugin, 'process.env.ORCAVIP_AGENT_HOOK_PORT\n')
+    writeFileSync(openCodePlugin, 'process.env.ORCA_AGENT_HOOK_PORT\n')
 
     const env = {
       PI_CODING_AGENT_DIR: customPiDir,
@@ -142,10 +188,10 @@ describe('removePluginHookFiles', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-invalid-env-hook-files-'))
     dirs.push(root)
     const homeDir = join(root, 'home')
-    const defaultPiFile = seedPiExtension(join(homeDir, '.pi', 'agent'), 'orcavip-agent-status.ts')
+    const defaultPiFile = seedPiExtension(join(homeDir, '.pi', 'agent'), 'orca-agent-status.ts')
     const relativeTargetDir = join(root, 'relative-pi-target')
-    const relativeTargetFile = seedPiExtension(relativeTargetDir, 'orcavip-agent-status.ts')
-    const escapedFile = seedPiExtension(join(root, 'outside', 'agent'), 'orcavip-agent-status.ts')
+    const relativeTargetFile = seedPiExtension(relativeTargetDir, 'orca-agent-status.ts')
+    const escapedFile = seedPiExtension(join(root, 'outside', 'agent'), 'orca-agent-status.ts')
     const relativeOverride = relative(process.cwd(), relativeTargetDir)
     const env = {
       // Cross-drive Windows runners (D: cwd vs C: tmpdir) return an absolute path from relative().
@@ -160,4 +206,13 @@ describe('removePluginHookFiles', () => {
     expect(existsSync(relativeTargetFile)).toBe(true)
     expect(existsSync(escapedFile)).toBe(true)
   })
+})
+
+it('unregisters a deleted OpenCode plugin without touching other registrations', async () => {
+  const { dir, entry, href } = seedTuiPlugin()
+  rmSync(entry)
+  const config = join(dir, 'tui.json')
+  writeFileSync(config, JSON.stringify({ plugin: [href, 'mine'] }))
+  await removeOpenCodePlugin(dir)
+  expect(JSON.parse(readFileSync(config, 'utf8')).plugin).toEqual(['mine'])
 })

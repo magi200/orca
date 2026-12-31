@@ -57,7 +57,7 @@ function windowsStateCommand(
 export const ORCAD_STATE_MUTATION_DEADLINE_SECONDS = 15 * 60
 
 /** Host serialization and deadline survive SSH channel loss, preventing overlapping restores after client timeout. */
-export function serializedStateMutationCommand(
+function serializedStateMutationCommand(
   baseDir: string,
   script: string,
   heartbeatSeconds = ORCAD_STATE_MUTATION_FENCE_HEARTBEAT_SECONDS,
@@ -148,7 +148,7 @@ export function captureOrcadStateSnapshotCommand(
       `members=; for m in ${plainMemberWords()}; do`,
       'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
       'links=$(find "$root/$m" -type l -print 2>&1) && [ -z "$links" ] ||',
-      'snapshot_fail "$m holds a symbolic link or an entry OrcaVIP cannot read: $links";',
+      'snapshot_fail "$m holds a symbolic link or an entry Orca cannot read: $links";',
       'members="$members $m"; fi; done;',
       // Set umask before directory creation so the whole snapshot is owner-only.
       'if [ -z "$members" ]; then echo EMPTY; else umask 077;',

@@ -3,7 +3,7 @@ import { isQuietBotResult } from '../../../bot-quiet-result'
 export const SYSTEM_MESSAGE_PREAMBLE =
   'The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.'
 export const SYSTEM_MESSAGE_OPEN = '<SYSTEM_MESSAGE>'
-export const SYSTEM_MESSAGE_CLOSE = '</SYSTEM_MESSAGE>'
+const SYSTEM_MESSAGE_CLOSE = '</SYSTEM_MESSAGE>'
 export const REQUEST_OPEN = '<USER_REQUEST>'
 export const REQUEST_CLOSE = '</USER_REQUEST>'
 export const METADATA_OPEN = '<ADDITIONAL_METADATA>'
@@ -31,7 +31,7 @@ const COMMAND_OUTPUT_LINE = /^Command output:[ \t]*$/
 const OUTPUT_PREVIEW_PREFIX = "The tool's output was truncated due to being too long."
 const OUTPUT_PREVIEW_HEADER = 'Here is a preview with the middle of the output truncated:'
 const TRUNCATION_LINE =
-  /^(?:\u2026 \(\d+ bytes\)|\[OrcaVIP: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\])$/
+  /^(?:\u2026 \(\d+ bytes\)|\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\])$/
 type TaskVerb = 'finished' | 'canceled' | 'failed' | 'timed-out'
 export type TaskNoticeHeader =
   | { kind: 'task-result'; verb: TaskVerb; inlineDetail: string }

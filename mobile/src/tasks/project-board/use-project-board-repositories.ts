@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { githubProjectHost } from '../../../../src/shared/github/projects/project-identity'
+import { githubProjectHost } from '#shared/github/projects/project-identity'
 import { mapWithConcurrency } from '../item-detail/mobile-tasks-item-mapping'
 import type { RepoSummary } from '../mobile-tasks-provider-detail-types'
 import type { GitHubProjectRow } from '../mobile-tasks-view-state-types'
@@ -10,7 +10,7 @@ import { githubProjectRepoSlugRead } from './mobile-task-project-board-operation
 import type { ProjectProjectionModel } from './use-mobile-tasks-project-projection'
 import type { ProjectBoardState } from './use-project-board-state'
 
-/** Finds which OrcaVIP project a board row's repository is, asking the host for each project's GitHub address. */
+/** Finds which Orca project a board row's repository is, asking the host for each project's GitHub address. */
 export function useProjectBoardRepositories(
   screen: Pick<
     ProjectProjectionModel,

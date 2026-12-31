@@ -7,11 +7,11 @@ import {
   type AiVaultPrepareSessionResumeArgs,
   type AiVaultPrepareSessionResumeResult,
   isPerAccountManagedCodexHome
-} from '../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
-import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
+} from '#shared/ai-vault/resume/ai-vault-resume-preparation'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
+import { errnoCodeOrUnknown } from '#shared/errors/errno-code'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import {
   appendCodexSessionHealAuditRecord,
@@ -29,12 +29,12 @@ import {
   settleLegacySessionCopyName,
   swapLegacySessionCopy
 } from '../bridges/codex-legacy-session-copy'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { legacyCopyLocks } from '../bridges/codex-legacy-session-copy-lock-holder'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
 
 const RETRYABLE_RESUME_ERROR =
-  'OrcaVIP could not safely move this legacy Codex session into your system Codex home. Retry resume; if it still fails, check that both Codex session folders are readable and writable.'
+  'Orca could not safely move this legacy Codex session into your system Codex home. Retry resume; if it still fails, check that both Codex session folders are readable and writable.'
 
 const materializations = new Map<string, Promise<void>>()
 

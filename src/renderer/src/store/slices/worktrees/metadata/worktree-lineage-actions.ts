@@ -1,16 +1,13 @@
-import { settleAllOrThrowFirst } from '../../../../../../shared/concurrency/map-with-concurrency'
+import { settleAllOrThrowFirst } from '#shared/concurrency/map-with-concurrency'
 import type { WorktreeSlice } from '../worktree-slice-contract'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   ipcOrRuntimeTargetForHostId,
   runtimeTargetForOwnerEnvironment
 } from '../../../../runtime/rpc/targets/runtime-client-target'
 import { lineageStoreKeyOfTarget } from './cross-store-lineage-state'
 import { refreshCrossStoreLineageForTarget } from './cross-store-lineage-hydration'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   applyWorktreeLineageUpdate,
   refreshWorktreeLineageForTarget,
@@ -133,7 +130,7 @@ export function createAssignWorktreeParent(
 }
 
 /** Set Parent to a workspace on another machine: each child's store saves a ref built from verified
- * ids. Every ref is built first, so a refusal (an older OrcaVIP, an unconfirmed parent) writes nothing. */
+ * ids. Every ref is built first, so a refusal (an older Orca, an unconfirmed parent) writes nothing. */
 export function createAssignCrossStoreWorktreeParent(
   set: AppStoreSet,
   get: AppStoreGet,

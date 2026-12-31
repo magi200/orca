@@ -15,13 +15,13 @@ const OWNERSHIP_PROOF_MAX_BACKOFF_MS = 1_000
 
 let ownerIdentity: Promise<ProviderProcessIdentityRead> | undefined
 
-export type ProviderOwnershipLaunchRows = {
+type ProviderOwnershipLaunchRows = {
   owner: ProviderProcessRow
   leader: ProviderProcessRow
   watcher: ProviderProcessRow
 }
 
-/** Proves OrcaVIP, the launch leader and its watcher before the CLI runs; the error names each failed check. */
+/** Proves Orca, the launch leader and its watcher before the CLI runs; the error names each failed check. */
 export async function proveProviderOwnershipBeforeLaunch(
   leaderPid: number,
   watcherPid: number,

@@ -7,12 +7,12 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { toast } from 'sonner'
 import { signedOutHere } from '@/lib/host-copy/bot-host-copy'
-import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
-import { slackOrcaWorkspace } from '../../../../../shared/bots/slack-orca-setup'
+import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
+import { slackOrcaWorkspace } from '#shared/bots/slack-orca-setup'
 import { botSlackErrorMessage } from './bot-slack-copy'
 import { slackTeamState } from '@/lib/bot-slack-state'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
-import { connectorBrowserChoices } from '@/lib/connector-page-browser-policy'
+import { connectorBrowserChoices } from '@/lib/bots/connectors/connector-page-browser-policy'
 import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
 import { SlackTryItPreview } from './SlackTryItPreview'
 import {
@@ -122,7 +122,7 @@ function BotSlackSetupFlow({
   const offer = useSlackHandOffOffer(bot, step)
   const outage = useResumeWhenHostReturns(step, useBotHostOutage(bot.hostId), retry)
   const problem = slackSetupProblem(step, outage)
-  // Back from Slack's page in OrcaVIP's browser once the install ends, or needs the owner. Stepping aside
+  // Back from Slack's page in Orca's browser once the install ends, or needs the owner. Stepping aside
   // mounts this flow anew, which checks again before it waits again: that is not an end.
   const settled =
     step.kind === 'installed' ||

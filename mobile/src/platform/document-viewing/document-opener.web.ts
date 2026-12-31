@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { parseExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   NativeVerbError,
   useNativeVerbs,
@@ -76,7 +76,7 @@ export function useDocumentOpener(kind: DocumentKind): DocumentOpener | null {
             throw new DocumentOpenRefusedError(
               translate(
                 'files.documentPreview.attachmentNeedsUpdate',
-                'Update OrcaVIP Mobile to open chat attachments in another app.'
+                'Update Orca Mobile to open chat attachments in another app.'
               )
             )
           }

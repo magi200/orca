@@ -2,10 +2,10 @@ import { app } from 'electron'
 import { access, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isBrowserRoutePartition } from '../../routing/partitions/browser-route-identity'
-import { getSecretStore, hasSecretStore } from '../../../../shared/secure-storage/secret-store'
-import { writeSecureFile } from '../../../../shared/secure-storage/secure-file'
+import { getSecretStore, hasSecretStore } from '#shared/secure-storage/secret-store'
+import { writeSecureFile } from '#shared/secure-storage/secure-file'
 import { isValidCdpCookie, type CdpCookie } from '../browser-cdp-cookie'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const SNAPSHOT_FORMAT = 'orca-browser-session-cookies-v1'
 const SNAPSHOT_DIRECTORY = 'browser-session-cookies'
@@ -99,7 +99,7 @@ type SessionCookieSnapshotReadOutcome =
   | { ok: false; reason: SessionCookieSnapshotUnreadReason }
 
 /**
- * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later OrcaVIP
+ * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Orca
  * can read those bytes, so live cookies may replace them. `{ ok: false, reason }` means a file that
  * might read on a later launch (an I/O error, a newer format, mixed/unusable rows, or a locked
  * keychain): keep it intact for a later retry.

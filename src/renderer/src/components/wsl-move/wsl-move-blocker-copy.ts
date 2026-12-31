@@ -5,7 +5,7 @@ import type {
   WslMoveBlocker,
   WslMoveBlockerKind,
   WslMoveBlockingChat
-} from '../../../../shared/wsl-move/wsl-move-driver-types'
+} from '#shared/wsl-move/wsl-move-driver-types'
 import { wslMovePanesToClose } from './wsl-move-blocking-pane'
 
 export function wslMoveBlockerTitle(
@@ -41,8 +41,8 @@ export function wslMoveBlockerTitle(
           )
     case 'unverifiable':
       return one
-        ? t('wslMove.blocker.unverifiableOne', 'OrcaVIP cannot check a terminal right now')
-        : t('wslMove.blocker.unverifiableMany', 'OrcaVIP cannot check {{n}} terminals right now', {
+        ? t('wslMove.blocker.unverifiableOne', 'Orca cannot check a terminal right now')
+        : t('wslMove.blocker.unverifiableMany', 'Orca cannot check {{n}} terminals right now', {
             n
           })
     case 'automation-running':
@@ -82,10 +82,10 @@ function wslMoveChatBlockerTitle(
     return names
       ? t(
           'wslMove.blocker.chatUnverifiableNamed',
-          'OrcaVIP cannot check these chats right now: {{names}}',
+          'Orca cannot check these chats right now: {{names}}',
           { names }
         )
-      : t('wslMove.blocker.chatUnverifiable', 'OrcaVIP cannot check a chat right now')
+      : t('wslMove.blocker.chatUnverifiable', 'Orca cannot check a chat right now')
   }
   return names
     ? t('wslMove.blocker.chatWorkingNamed', 'Chats working or waiting for an answer: {{names}}', {
@@ -94,7 +94,7 @@ function wslMoveChatBlockerTitle(
     : t('wslMove.blocker.chatWorking', 'A chat is working or waiting for an answer')
 }
 
-/** Waiting helps only while no terminal is one that OrcaVIP can never check. */
+/** Waiting helps only while no terminal is one that Orca can never check. */
 function unverifiableHint(blocker: WslMoveBlocker, t: Translate): string {
   const toClose = wslMovePanesToClose(blocker).length
   // Resource Manager also lists other projects' terminals, so the text names whose to end.

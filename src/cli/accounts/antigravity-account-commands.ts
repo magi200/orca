@@ -3,8 +3,8 @@ import {
   type AntigravityAccountSelectResult,
   type AntigravityAccountState,
   type AntigravityAccountTarget
-} from '../../shared/agent-accounts/antigravity/antigravity-account-types'
-import { ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
+} from '#shared/agent-accounts/antigravity/antigravity-account-types'
+import { ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -58,7 +58,7 @@ export function antigravityAccounts(ctx: HandlerContext) {
     if (!(await supportsAntigravityAccounts(ctx))) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update or restart this OrcaVIP host to manage Antigravity accounts.'
+        'Update or restart this Orca host to manage Antigravity accounts.'
       )
     }
     return client.call('accounts.antigravityList', target)

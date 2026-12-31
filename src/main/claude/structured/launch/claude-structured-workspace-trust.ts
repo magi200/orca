@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
-import { shouldPreTrustAgentWorkspace } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
-import { readEnvironmentVariable } from '../../../../shared/shell/launch/environment-overlay'
+import { shouldPreTrustAgentWorkspace } from '#shared/agent-launch/permissions/agent-workspace-trust-decision'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 import {
   applyStructuredChatWorkspaceTrust,
   type StructuredChatWorkspaceTrust
@@ -32,7 +32,7 @@ export function withClaudeWorkspaceTrust(
   return async (basis, identity) => {
     const resolved = await part(basis, identity)
     const { tools } = resolved.launch.options
-    // Read-only runs (look-around and reply-only) have all tool decisions owned by OrcaVIP's SDK hook.
+    // Read-only runs (look-around and reply-only) have all tool decisions owned by Orca's SDK hook.
     if (
       basis.readOnly !== null ||
       basis.toolFree ||

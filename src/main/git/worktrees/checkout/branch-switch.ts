@@ -24,7 +24,7 @@ import { parseCheckoutOverwriteRefusal, parseCheckoutSkippedPaths } from './chec
 import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-/** A switch OrcaVIP refused before touching the checkout; the message is shown to the user as-is. */
+/** A switch Orca refused before touching the checkout; the message is shown to the user as-is. */
 export class BranchSwitchRefusedError extends Error {
   constructor(message: string) {
     super(message)
@@ -47,7 +47,7 @@ export class BranchSwitchLandedWithWarningError extends Error {
 function filesLeftBehindMessage(branch: string, skippedPaths: readonly string[]): string {
   const files = skippedPaths.length === 1 ? '1 file' : `${skippedPaths.length} files`
   const pronoun = skippedPaths.length === 1 ? 'it' : 'them'
-  return `Switched to ${branch}, but ${files} kept the old branch's content because another program has ${pronoun} open (${skippedPaths[0]}). Close that program, then discard the changes OrcaVIP shows for ${pronoun} to finish the switch.`
+  return `Switched to ${branch}, but ${files} kept the old branch's content because another program has ${pronoun} open (${skippedPaths[0]}). Close that program, then discard the changes Orca shows for ${pronoun} to finish the switch.`
 }
 
 /** Git's own progress lines on stderr; never the reason a switch reported an error. */
@@ -64,8 +64,8 @@ export function gitFailureLine(stderr: string): string | null {
   return lines.find((line) => /^(error|fatal):/.test(line)) ?? lines.at(-1) ?? null
 }
 
-export type BranchSwitchDeps = {
-  /** Status as the panel reads it, so OrcaVIP's own shared-path symlinks don't count as changes. */
+type BranchSwitchDeps = {
+  /** Status as the panel reads it, so Orca's own shared-path symlinks don't count as changes. */
   getStatus: () => Promise<GitStatusResult>
   /** The provider's checkout, so the user's switch keeps the interactive git queue. */
   checkout: (
@@ -79,7 +79,7 @@ export type BranchSwitchDeps = {
   onSwitched?: () => void
 }
 
-export type BranchSwitchResult = {
+type BranchSwitchResult = {
   branch: string
   head?: string
   /** The live branch the checkout left, or null when it was already on `branch`. */
@@ -105,13 +105,14 @@ export async function withCheckoutLock<T>(worktreePath: string, run: () => Promi
 }
 
 function changedFilesReason(status: GitStatusResult): string {
-  const count = status.statusLength ?? status.entries.length
+  // Why: a partially staged file has a staged and an unstaged entry; count it once.
+  const count = status.statusLength ?? new Set(status.entries.map((entry) => entry.path)).size
   const first = status.entries[0]
   const submodule = status.entries.find((entry) => entry.submodule)
   if (submodule) {
     return changedSubmoduleReason(submodule.path)
   }
-  if (first && first.path.startsWith('.orcavip/browser-downloads/')) {
+  if (first && first.path.startsWith('.orca/browser-downloads/')) {
     return `Move or delete the downloaded file ${first.path} before switching branches.`
   }
   const files = count === 1 ? `1 changed file (${first?.path ?? ''})` : `${count} changed files`
@@ -223,7 +224,7 @@ async function readRefusal(
   const status = await deps.getStatus()
   if (status.readError !== undefined) {
     return {
-      refusal: `OrcaVIP couldn't read this checkout's changes, so it didn't switch branches. ${status.readError}`,
+      refusal: `Orca couldn't read this checkout's changes, so it didn't switch branches. ${status.readError}`,
       previousBranch: null,
       alreadyOnTarget: false
     }
@@ -257,7 +258,7 @@ async function readRefusal(
       }
     } catch (error) {
       return refuse(
-        `OrcaVIP couldn't read this checkout's changes, so it didn't switch branches. ${errorMessage(error)}`
+        `Orca couldn't read this checkout's changes, so it didn't switch branches. ${errorMessage(error)}`
       )
     }
   }
@@ -354,10 +355,12 @@ export async function switchBranchGuarded(
         if (commitTarget) {
           throw new Error(
             gitFailureLine(readGitCommandFailureStderr(error) ?? '') ??
-              "OrcaVIP couldn't check out this commit. Check this repository in a terminal, then try again."
+              "Orca couldn't check out this commit. Check this repository in a terminal, then try again."
           )
         }
-        throw typeof target === 'string' ? error : branchSwitchFailure(error, branch)
+        throw typeof target === 'string'
+          ? error
+          : branchSwitchFailure(error, branch, resolved.creation?.kind)
       }
       deps.onSwitched?.()
       const stderr = readGitCommandFailureStderr(error) ?? ''

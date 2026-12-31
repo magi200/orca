@@ -20,7 +20,7 @@ import { compareKeys } from '../catalog/orcad-source-key-order'
 export const ORCAD_MIGRATION_SCROLLBACK_OVER_LIMIT =
   'more saved terminal history than one move carries: close some terminal tabs'
 
-export type ProjectedOrcadMigrationScrollback = {
+type ProjectedOrcadMigrationScrollback = {
   session: WorkspaceSessionState
   snapshots: OrcadMigrationTerminalScrollbackSnapshot[]
   blockedItems: string[]
@@ -114,7 +114,7 @@ export function projectOrcadMigrationSessionScrollback(
       }
       if (!ref || !digest) {
         ;(leaveBehind ? leftBehindItems : blockedItems).push(
-          `saved terminal history OrcaVIP could not read for tab ${tabId}`
+          `saved terminal history Orca could not read for tab ${tabId}`
         )
         continue
       }

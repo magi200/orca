@@ -1,5 +1,5 @@
 // Projects stored Feishu/Lark credentials plus live WS/REST/state snapshots into UI runtime rows.
-import { botLarkServiceName } from '../../shared/bot-types'
+import { botLarkServiceName } from '#shared/bot-types'
 import type { LarkCredentialStore } from './lark-credential-store'
 import type { LarkAppRuntimeState } from './lark-host-service-types'
 import type { LarkRestClient } from './lark-rest-client'
@@ -56,6 +56,6 @@ export function larkProblem(live: LarkAppRuntimeState | undefined, hasClient: bo
     return { dead: true, text }
   }
   return {
-    text: `${service} messages from ${place} do not arrive right now; OrcaVIP keeps retrying. Sending may still work.`
+    text: `${service} messages from ${place} do not arrive right now; Orca keeps retrying. Sending may still work.`
   }
 }

@@ -9,7 +9,7 @@ import type {
   OpenCodeUsageSessionRow,
   OpenCodeUsageSnapshot,
   OpenCodeUsageSummary
-} from '../../shared/agent-usage/analytics/opencode-usage-types'
+} from '#shared/agent-usage/analytics/opencode-usage-types'
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import type {
   OpenCodeUsageDailyAggregate,
@@ -109,7 +109,7 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
       tokens += row.totalTokens
       estimatedCostUsd = addCost(estimatedCostUsd, row.estimatedCostUsd)
     }
-    // OpenCode records each message's cost itself, so no row is unpriced by OrcaVIP.
+    // OpenCode records each message's cost itself, so no row is unpriced by Orca.
     return { day, tokens, estimatedCostUsd, hasUnpricedModels: false }
   }
 

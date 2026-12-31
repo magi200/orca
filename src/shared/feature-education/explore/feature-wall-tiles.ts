@@ -1,4 +1,4 @@
-export type FeatureWallTileId =
+type FeatureWallTileId =
   | 'tile-01'
   | 'tile-02'
   | 'tile-03'
@@ -20,7 +20,7 @@ type FeatureWallTileBase = {
   docsUrl: string
 }
 
-export type FeatureWallTile =
+type FeatureWallTile =
   | (FeatureWallTileBase & {
       kind: 'media'
       gifPath: string
@@ -31,7 +31,7 @@ export type FeatureWallTile =
       kind: 'agent-status-mockup'
     })
 
-export const FEATURE_WALL_MEDIA_TILE_IDS = [
+const FEATURE_WALL_MEDIA_TILE_IDS = [
   'tile-01',
   'tile-02',
   'tile-03',
@@ -120,7 +120,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     kind: 'media',
     title: 'Remote workspaces',
     caption:
-      'Run agents on a remote machine with the same OrcaVIP editing, git, and terminal workflow.',
+      'Run agents on a remote machine with the same Orca editing, git, and terminal workflow.',
     gifPath: 'tile-06.webp',
     posterPath: 'tile-06.poster.jpg',
     recordedAtPath: 'tile-06.recorded-at.json',
@@ -155,8 +155,8 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
   {
     id: 'tile-09',
     kind: 'media',
-    title: 'OrcaVIP CLI',
-    caption: 'Agents can drive OrcaVIP too: create workspaces, snapshot screens, click, and fill.',
+    title: 'Orca CLI',
+    caption: 'Agents can drive Orca too: create workspaces, snapshot screens, click, and fill.',
     gifPath: 'tile-09.webp',
     posterPath: 'tile-09.poster.jpg',
     recordedAtPath: 'tile-09.recorded-at.json',

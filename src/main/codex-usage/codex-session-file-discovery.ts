@@ -16,7 +16,7 @@ import { listGuestCodexAccountHomes } from '../codex-accounts/managed-homes/gues
 import { getLegacyCopiedCodexSessionBridgeScanPreference } from '../codex/history/bridges/codex-session-bridge'
 import { normalizeFsPath } from '../usage/worktree-attribution/usage-path-comparison'
 import { listBackgroundRunUsageFiles } from '../usage/background-run-usage'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 
 const YIELD_EVERY_DISCOVERY_ENTRIES = 100
 
@@ -73,7 +73,7 @@ function appendDiscoveredFiles(target: string[], source: readonly string[]): voi
 export function getCodexSessionDirectories(): string[] {
   // Include runtime, system and account homes to avoid undercounting multi-account usage.
   // Archiving moves a rollout to archived_sessions, so both roots count toward usage.
-  // The primary runtime uses an OrcaVIP-owned home regardless of ambient CODEX_HOME.
+  // The primary runtime uses an Orca-owned home regardless of ambient CODEX_HOME.
   return [
     ...[getOrcaManagedCodexHomePath(), getSystemCodexHomePath()].flatMap((home) =>
       [...HISTORY_DIRECTORIES].map((name) => join(home, name))

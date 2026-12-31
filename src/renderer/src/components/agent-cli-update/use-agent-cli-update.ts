@@ -10,14 +10,14 @@ import {
   isAgentCliUpdateAgent,
   type AgentCliChannelLag,
   type AgentCliUpdate
-} from '../../../../shared/agent-launch/installation/agent-cli-update'
+} from '#shared/agent-launch/installation/agent-cli-update'
 import { openAgentCliUpdateFailure } from './agent-cli-update-failure-modal'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type AgentCliUpdateView = {
   /** Set while the user's own CLI on this host is behind its latest release. */
   update: AgentCliUpdate | null
-  /** Set while OrcaVIP's model list requires a newer CLI than this install channel publishes. */
+  /** Set while Orca's model list requires a newer CLI than this install channel publishes. */
   channelLag?: AgentCliChannelLag | null
   /** The version last read there; absent until a check has. */
   installedVersion?: string | null

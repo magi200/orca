@@ -1,6 +1,6 @@
-import { abortSignalReason } from '../../../../src/shared/concurrency/abort-signal-reason'
-import { isLinkLocalEndpoint } from '../../../../src/shared/network/link-local-address'
-import { isLoopbackEndpoint } from '../../../../src/shared/network/loopback-address'
+import { abortSignalReason } from '#shared/concurrency/abort-signal-reason'
+import { isLinkLocalEndpoint } from '#shared/network/link-local-address'
+import { isLoopbackEndpoint } from '#shared/network/loopback-address'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import type { RpcClient } from '../rpc/rpc-client-contract'
 import type { ConnectionState } from './connection-state'
@@ -56,7 +56,7 @@ export function createUndialableDirectClient(): RpcClient {
           options?.timeoutMs === undefined
             ? undefined
             : setTimeout(
-                () => fail(new Error('Timed out while connecting to the remote OrcaVIP runtime.')),
+                () => fail(new Error('Timed out while connecting to the remote Orca runtime.')),
                 Math.max(0, options.timeoutMs)
               )
         waiters.add(fail)

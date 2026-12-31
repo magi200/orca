@@ -10,6 +10,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { savedHostName } from '@/runtime/hosts/display/saved-host-name'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 
 export function renderAppearanceSettingsSection(
@@ -173,9 +174,7 @@ export function renderStatsSettingsSection(
   const hostTarget = model.settingsHostScope.target
   const hostName =
     hostTarget.kind === 'environment'
-      ? (model.runtimeEnvironments.find(
-          (environment) => environment.id === hostTarget.environmentId
-        )?.name ?? hostTarget.environmentId)
+      ? (savedHostName(model, hostTarget.environmentId) ?? hostTarget.environmentId)
       : null
   return (
     <SettingsSection
@@ -183,7 +182,7 @@ export function renderStatsSettingsSection(
       title={t('auto.components.settings.Settings.084f34826d', 'Stats & usage')}
       description={t(
         'auto.components.settings.Settings.8acf3f22e0',
-        'OrcaVIP stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
+        'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
       )}
       searchEntries={navigation.getSectionSearchEntries('stats')}
     >

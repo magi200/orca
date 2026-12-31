@@ -96,12 +96,14 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
   if (!detectedHost && !isWslOrcadHostTarget(target)) {
     clearSshHostPlatformWindowsShellEvidence(target.id)
   }
-  const host = detectedHost ?? (await detectRemoteHostPlatform(connection, { signal }))
+  const neverWindows = isWslOrcadHostTarget(target)
+  const host =
+    detectedHost ?? (await detectRemoteHostPlatform(connection, { signal, neverWindows }))
   if (!host) {
     throw new OrcadHostUnsupportedError(
       isWslOrcadHostTarget(target)
-        ? 'OrcaVIP’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
-        : 'OrcaVIP’s server doesn’t support this SSH host’s platform.'
+        ? 'Orca’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
+        : 'Orca’s server doesn’t support this SSH host’s platform.'
     )
   }
   const tagFailure = (error: unknown): never => {
@@ -131,7 +133,7 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
               return output
             }
             // The fallbacks run exactly as the default exec would.
-            return execCommand(connection, command, { signal })
+            return execCommand(connection, command, { signal, readOnly: true })
           }
         })
   }).catch(tagFailure)
@@ -182,7 +184,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const probe = parseOrcadMachineHomeProbe(
@@ -216,7 +218,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const orcadHome = orcadMachineHomeDir(host, loginHome, decision.machineKey)

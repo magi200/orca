@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { BotOwnTool } from '../../../../../shared/bot-tools'
+import type { BotOwnTool } from '#shared/bot-tools'
 import { base, clickWhenShown, named, Panel, settle, stub } from './bot-connectors-host-fixture'
 
 // The web and the phone, whose bots run on their paired server: the server signs the bot in, the
@@ -57,7 +57,7 @@ export const finishing = defineFixture({
   interact: signIn
 })
 
-/** The server runs an OrcaVIP from before it could sign in for another device. */
+/** The server runs an Orca from before it could sign in for another device. */
 export const updateNeeded = defineFixture({
   width: 372,
   setup: () =>

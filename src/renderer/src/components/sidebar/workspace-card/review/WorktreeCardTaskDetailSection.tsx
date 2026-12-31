@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { Copy, Globe, ListTodo, MonitorUp, Pencil } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
+import type { WorkspaceAttachment } from '#shared/worktree/types'
 import {
   WorktreeCardDetailSection,
   WorktreeCardDetailSectionContent
@@ -123,13 +123,13 @@ export function WorktreeCardTaskActions({
       {url && openInOrca ? (
         <DropdownMenuItem onClick={openInOrca}>
           <MonitorUp className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in OrcaVIP')}
+          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Orca')}
         </DropdownMenuItem>
       ) : null}
       {url && onOpenIssueInBrowser ? (
         <DropdownMenuItem onClick={() => onOpenIssueInBrowser(url)}>
           <Globe className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in OrcaVIP browser')}
+          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in Orca browser')}
         </DropdownMenuItem>
       ) : null}
       {onEdit ? (

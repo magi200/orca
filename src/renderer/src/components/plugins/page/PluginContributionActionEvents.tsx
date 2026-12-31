@@ -1,8 +1,8 @@
 // @protected-copy scope=file
 // Why: when a plugin's background code runs.
 import { Zap } from 'lucide-react'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
-import type { PluginEventName } from '../../../../../shared/plugins/contributions/plugin-event-contribution'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import type { PluginEventName } from '#shared/plugins/contributions/plugin-event-contribution'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { DetailRow } from './PluginDetailSections'
@@ -45,7 +45,7 @@ function eventTitle(event: PluginEventName, t: Translate = translate): string {
   }
 }
 
-/** One event subscription, in plain words; nothing to click, OrcaVIP delivers it on its own. */
+/** One event subscription, in plain words; nothing to click, Orca delivers it on its own. */
 export function PluginContributionEventRow({
   event
 }: {

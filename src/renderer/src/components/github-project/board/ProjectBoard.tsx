@@ -9,15 +9,12 @@ import {
   buildBoardColumns,
   resolveBoardColumnField,
   type ProjectBoardColumn
-} from '../../../../../shared/github/projects/project-board-columns'
-import {
-  EMPTY_PROJECT_GROUP_KEY,
-  sortRows
-} from '../../../../../shared/github/projects/project-group-sort'
+} from '#shared/github/projects/project-board-columns'
+import { EMPTY_PROJECT_GROUP_KEY, sortRows } from '#shared/github/projects/project-group-sort'
 import type {
   GitHubProjectFieldMutationValue,
   GitHubProjectRow
-} from '../../../../../shared/github/projects/project-types'
+} from '#shared/github/projects/project-types'
 
 const COLUMN_WIDTH_PX = 272
 const CARD_DRAG_MIME = 'application/x-orca-project-row'
@@ -107,7 +104,7 @@ export default function ProjectBoard({
         <div className="flex-none border-b border-border/50 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           {t(
             'projectBoard.noColumnField',
-            'This board view has no single-select or iteration field to group by, so OrcaVIP is listing items instead.'
+            'This board view has no single-select or iteration field to group by, so Orca is listing items instead.'
           )}
         </div>
         {fallback}

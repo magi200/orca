@@ -1,5 +1,5 @@
 import { Trans } from 'react-i18next'
-import type { AgentPermissionMode } from '../../../../../../shared/agent-launch/permissions/tui-agent-permissions'
+import type { AgentPermissionMode } from '#shared/agent-launch/permissions/tui-agent-permissions'
 import { i18n } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -99,7 +99,7 @@ export function AgentPermissionsSetting(props: AgentPermissionsSettingProps): Re
           <p className="text-xs text-muted-foreground">
             {t(
               'settings.agents.autoUnsupported',
-              'Approve for me needs a newer OrcaVIP on this host.'
+              'Approve for me needs a newer Orca on this host.'
             )}
           </p>
         ) : null}

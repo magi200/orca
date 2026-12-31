@@ -12,7 +12,7 @@ import type { SessionSearchIndexStore } from '../storage/session-search-store-ty
 // Cached listings retire without awaiting; drain held removals so a huge sweep stays bounded.
 export const REMOVALS_PER_FLUSH = 256
 
-export type SessionSearchRetirement = {
+type SessionSearchRetirement = {
   retired: string[]
   /** Rows kept: this pass could prove the file neither present nor gone. */
   unverifiable: string[]
@@ -22,7 +22,7 @@ export type SessionSearchRetirement = {
   degradedRoots: SessionSearchDegradedRoot[]
 }
 
-export type SessionSearchRetirementArgs = {
+type SessionSearchRetirementArgs = {
   store: Pick<SessionSearchIndexStore, 'removeFile' | 'flush'>
   /** Indexed paths absent from this pass’s discovery. */
   paths: readonly string[]
@@ -205,7 +205,7 @@ function proveSyntheticSource(
     return containerProof
   }
   const ids = enumerated.get(synthetic.container)
-  // Unknown foreign schemas can enumerate empty; require nonempty evidence unless OrcaVIP owns the schema.
+  // Unknown foreign schemas can enumerate empty; require nonempty evidence unless Orca owns the schema.
   if (!ids || (ids.size === 0 && !synthetic.allowsEmptyEnumeration)) {
     return {
       verdict: 'unverifiable',

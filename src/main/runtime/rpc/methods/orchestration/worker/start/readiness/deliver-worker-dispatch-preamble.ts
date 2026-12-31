@@ -1,10 +1,10 @@
-import type { RuntimeTerminalSend } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
+import type { RuntimeTerminalSend } from '#shared/terminal/runtime/runtime-terminal-send-contract'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import {
   orcaSessionIdOrHandle,
@@ -28,10 +28,11 @@ import type { AgentPromptExpectedBinding } from '../../../../../../terminal/inpu
 import { mayWorkerTakeBrief } from '../../../../../../orchestration/db/worker-dispatch/worker-awaiting-agent-stage'
 import { sendStructuredWorkerPreamble } from '../../../structured-workers/orchestration-structured-worker-session'
 import { chatAssigneeOf } from '../../../chat-assignee-admission'
+import { nameStartedCodexChatWorker } from '../../codex-worker-thread'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { sendChatTask, type ChatTaskDelivery } from '../../../chat-task-delivery'
 import { dispatchTaskSource } from '../../../../../../orchestration/coordinator/dispatch/dispatch-task-source'
-import type { AgentMessageSource } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
 import type { WorkerTurnStartObservation } from './worker-start-turn-observation'
 import { STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS } from '../../../../../../../native-chat/agent-session-wire/startup/structured-agent-session-startup-attempt-contract'
 import type { createStructuredWorkerSessionForWorktree } from '../placement/worker-placement-topology'
@@ -70,7 +71,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an OrcaVIP session ID.
+  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -88,7 +89,7 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskSpec: args.taskSpec,
     coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.peerRuns.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its OrcaVIP session ID, which binds to it.
+    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
     workerHandle:
       structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
         ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
@@ -125,6 +126,9 @@ export async function deliverWorkerDispatchPreamble(args: {
       from: workerTaskSource(args),
       ...(args.readinessTimeoutMs === undefined ? {} : { budgetMs: args.readinessTimeoutMs })
     })
+    if (structuredSession.identity.agent === 'codex') {
+      void nameStartedCodexChatWorker(args.db, args.dispatchId)
+    }
     return {
       structuredTurnStart:
         delivery === 'accepted'
@@ -134,9 +138,9 @@ export async function deliverWorkerDispatchPreamble(args: {
                 verdict: 'unobserved',
                 agentStarting: delivery,
                 reason:
-                  "The worker's agent hasn't finished starting. OrcaVIP holds the task and hands it " +
+                  "The worker's agent hasn't finished starting. Orca holds the task and hands it " +
                   `over once the agent is up. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, ` +
-                  'OrcaVIP sends an error report.'
+                  'Orca sends an error report.'
               }
             : {
                 verdict: 'unobserved',
@@ -194,7 +198,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   return { prompt: sent.prompt }
 }
 
-/** The startup ceiling after which OrcaVIP fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)

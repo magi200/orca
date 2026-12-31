@@ -67,7 +67,7 @@ export type PaneAgents = {
   readonly getAgentStatusTerminalHandleForPaneKey: (paneKey: string) => string | undefined
   readonly agentTransitions: AgentTransitionDetector
 
-  /** Rank launch authority first, then foreground evidence for agents OrcaVIP did not launch. */
+  /** Rank launch authority first, then foreground evidence for agents Orca did not launch. */
   getPaneTerminalAgent(ptyId: string | null | undefined): TerminalAgent | null
   getPaneAgentForTuiIdle(ptyId: string | null | undefined): TuiAgent | null
   readPaneAgentIdentity: PaneAgentStatuses['readIdentity']
@@ -85,6 +85,8 @@ export type PaneAgents = {
     pty: RuntimePtyWorktreeRecord
   ): AgentStatusIpcPayload | undefined
   claimIdleShellPromptForPty(ptyId: string): Promise<boolean>
+  /** A bare shell is reading a line here, with bracketed paste on. */
+  shellTakesPaste(ptyId: string): Promise<boolean>
   getTerminalAgentStatus(
     handle: string,
     options?: RuntimeTerminalAgentStatusOptions

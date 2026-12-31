@@ -1,7 +1,7 @@
-import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { WorktreeForceDeleteReason } from '../../../../../../shared/worktree/removal/removal'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WorktreeForceDeleteReason } from '#shared/worktree/removal/removal'
+import type { Worktree } from '#shared/worktree/types'
 
 export type WorktreeDeleteState = {
   isDeleting: boolean
@@ -13,7 +13,7 @@ export type WorktreeDeleteState = {
   lockReason?: string | null
   /** The removal was refused by a failed archive hook, so "Delete anyway" is offered (#19334). */
   canWaiveArchiveHook?: boolean
-  /** Refused because the workspace is inside this offline distro, so only Remove from OrcaVIP is offered. */
+  /** Refused because the workspace is inside this offline distro, so only Remove from Orca is offered. */
   wslOfflineDistro?: string
 }
 

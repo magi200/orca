@@ -1,17 +1,17 @@
 // Per-host state records for bot-catalog-snapshot, kept apart to keep the snapshot store focused.
-import type { Bot } from '../../../shared/bot-types'
-import type { BotListWaits } from '../../../shared/bots/automations/bot-list-waits'
+import type { Bot } from '#shared/bot-types'
+import type { BotListWaits } from '#shared/bots/automations/bot-list-waits'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { readKeptBotHostList } from './bot-host-kept-lists'
-import { reuseEqualJson } from '../../../shared/reuse-equal-json'
-import type { BotNeedsYouCounts } from '../../../shared/bots/core/bot-change-scope'
+import { reuseEqualJson } from '#shared/reuse-equal-json'
+import type { BotNeedsYouCounts } from '#shared/bots/core/bot-change-scope'
 import type { BotWorkIntro } from '#shared/bots/settings/bot-work-intro'
-import type { ConnectorCloudStatus } from '../../../shared/bots/connectors/connector-cloud-status'
+import type { ConnectorCloudStatus } from '#shared/bots/connectors/connector-cloud-status'
 
-/** What a host's bots.list says of its link to OrcaVIP Cloud. */
+/** What a host's bots.list says of its link to Orca Cloud. */
 export type BotHostConnectorStatus = ConnectorCloudStatus
 
 /** A listed host is read while connected; a disconnected one keeps its last read, shown dimmed. A
@@ -27,13 +27,16 @@ export type BotHostEntry = {
   listed: 'pending' | 'kept' | 'read' | 'failed'
   // Whether this session's first read ended, answered or not; a kept list shows either way.
   firstReadEnded: boolean
-  // Whether the host's OrcaVIP Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say.
+  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
   webhooks: boolean | undefined
-  // Whether OrcaVIP Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether the host's Orca Cloud sends events of Teams; undefined until it answered the host, from an older
+  // host, and for a kept list.
+  teamsEvents: boolean | undefined
+  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to OrcaVIP Cloud as its bots.list says it; undefined from an older host, or without OrcaVIP Cloud.
+  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // What the host's owner was told of the work settings, from this session's last full read.
   workIntro: BotWorkIntro | undefined
@@ -60,6 +63,7 @@ export function emptyBotHostEntry(state: BotHostState): BotHostEntry {
     firstReadEnded: false,
     threadReplies: false,
     webhooks: undefined,
+    teamsEvents: undefined,
     connectorNeedsSignIn: false,
     connectorStatus: undefined,
     workIntro: undefined,
@@ -115,6 +119,7 @@ export function startingBotHostEntry(hostId: ExecutionHostId, state: BotHostStat
         firstReadEnded: false,
         threadReplies: kept.threadReplies,
         webhooks: kept.webhooks,
+        teamsEvents: undefined,
         connectorNeedsSignIn: kept.connectorNeedsSignIn,
         connectorStatus: kept.connectorStatus,
         workIntro: undefined,
@@ -155,6 +160,7 @@ export function botHostEntryFacts(entry: BotHostEntry): unknown[] {
     entry.firstReadEnded,
     entry.threadReplies,
     entry.webhooks,
+    entry.teamsEvents,
     entry.waits,
     entry.pairedServerAskBotIds,
     entry.needsYou,

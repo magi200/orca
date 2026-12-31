@@ -9,12 +9,12 @@ import {
   getWindowParkVisible,
   subscribeWindowParkVisibility
 } from '@/lib/window-activity/window-park-visibility'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { OrcaChatHistoryDiskUsage } from '../../../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { OrcaChatHistoryDiskUsage } from '#shared/workspace-cleanup/orca-chat-history-disk-usage'
 
 const DISK_USAGE_TIMEOUT_MS = 10_000
 
-/** What the host's OrcaVIP chat history takes; null until read, or when the host can't say. */
+/** What the host's Orca chat history takes; null until read, or when the host can't say. */
 export function useOrcaChatHistoryDiskUsage(
   owner: RuntimeClientTarget,
   /** False while settings search hides the row: skips the RPC until visible. */

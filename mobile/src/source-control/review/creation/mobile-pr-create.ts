@@ -4,7 +4,7 @@ import type {
 } from './mobile-hosted-review-service'
 
 import { translate, type Translate } from '../../../i18n/mobile-i18n'
-import { isHostedReviewCreateEligibilityConfirmable } from '../../../../../src/shared/source-control/hosted-review/hosted-review-create-confirmation'
+import { isHostedReviewCreateEligibilityConfirmable } from '#shared/source-control/hosted-review/hosted-review-create-confirmation'
 import { hostedReviewCopy } from './hosted-review-copy'
 
 export function getMobilePrCreateSuccessWarning(
@@ -26,7 +26,7 @@ export function getMobilePrCreateSuccessWarning(
   if (outcome.linkError) {
     return translate(
       'sourceControl.prCreate.createdNotRefreshed',
-      '{{titleLabel}} created, but OrcaVIP could not refresh it yet.',
+      '{{titleLabel}} created, but Orca could not refresh it yet.',
       { titleLabel: copy.titleLabel }
     )
   }
@@ -56,7 +56,7 @@ export function getMobilePrCreateBlockMessage(
   ) {
     return t(
       'sourceControl.prCreate.lookupUnconfirmed',
-      'OrcaVIP could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.',
+      'Orca could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.',
       { reviewLabel: copy.reviewLabel }
     )
   }

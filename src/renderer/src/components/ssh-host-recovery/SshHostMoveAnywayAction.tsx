@@ -1,8 +1,5 @@
 import { useState } from 'react'
-import type {
-  SshManagedServerStatus,
-  SshTarget
-} from '../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshManagedServerStatus, SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -88,7 +85,7 @@ export function SshHostMoveAnywayDialog({
               <p>
                 {t(
                   'auto.components.settings.moveAnyway.description',
-                  'OrcaVIP sets itself up on {{host}} without the saved items below. They stay on this computer and don’t appear on {{host}}. Unsaved edits are kept, never deleted.',
+                  'Orca sets itself up on {{host}} without the saved items below. They stay on this computer and don’t appear on {{host}}. Unsaved edits are kept, never deleted.',
                   { host: target.label }
                 )}
               </p>

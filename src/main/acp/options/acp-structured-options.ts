@@ -4,9 +4,9 @@ import { AcpSessionModelListing } from './acp-session-model-listing'
 export type { AcpOptionWrite } from './acp-model-menu'
 import { acpInitializeForkSupport } from '../capabilities/acp-fork-support'
 import { acpSessionSlashCommand, isAcpWithheldCommand } from './acp-session-slash-command'
-import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
 
-import type { AgentSessionOptionsResult } from '../../../shared/agent-session/options/protocol/agent-session-options-result'
+import type { AgentSessionOptionsResult } from '#shared/agent-session/options/protocol/agent-session-options-result'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import {
   unpickedSessionConfiguredChoice,
@@ -45,9 +45,9 @@ export class AcpStructuredOptions {
   // A control without refreshed options leaves the prior current values unproven.
   private readonly unobservedCurrent = new Set<string>()
   writeRevision = 0
-  /** OrcaVIP's own writes in flight; config changes outside them are the agent's own. */
+  /** Orca's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
-  /** While OrcaVIP's hidden model command runs, its reply belongs to it, never to the chat. */
+  /** While Orca's hidden model command runs, its reply belongs to it, never to the chat. */
   commandReply: string | null = null
   /** The last model OMP reported while answering an applied selection. */
   answering?: { input: string; original: string; model: string }

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeEnvironmentStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { RemoteServerUpdateEntry } from '#shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import {
   WSL_PROJECTS_DEGRADATION_CAPABILITY,
   WSL_PROJECTS_NEED_APP_CODE,
   WSL_PROJECTS_NEED_APP_MESSAGES
 } from '#shared/remote-runtime/protocol/runtime-capability-degradation'
-import { RUNTIME_PROTOCOL_VERSION } from '../../../../../../shared/remote-runtime/protocol/protocol-version'
-import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import { RUNTIME_PROTOCOL_VERSION } from '#shared/remote-runtime/protocol/protocol-version'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useAppStore } from '@/store/index'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsSection } from '../../section-layout/SettingsSection'
@@ -43,19 +43,19 @@ function environment(id: string, address: string): PublicKnownRuntimeEnvironment
 }
 
 const servers: PublicKnownRuntimeEnvironment[] = [
-  { ...environment('dev-box', 'ws://192.0.2.12:6868'), connectionDependency: 'ssh-tunnel' },
-  environment('gpu-runner', 'ws://192.0.2.13:6868'),
-  environment('home-desktop', 'ws://192.0.2.14:6868')
+  { ...environment('dev-box', 'ws://192.0.2.12:6768'), connectionDependency: 'ssh-tunnel' },
+  environment('gpu-runner', 'ws://192.0.2.13:6768'),
+  environment('home-desktop', 'ws://192.0.2.14:6768')
 ]
 const wslHost: PublicKnownRuntimeEnvironment = {
-  ...environment('ubuntu-wsl', 'ws://192.0.2.16:6868'),
+  ...environment('ubuntu-wsl', 'ws://192.0.2.16:6768'),
   name: 'Ubuntu (WSL)',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
+  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
 }
 
 const windowsServers = [
-  environment('office-pc', 'ws://192.0.2.18:6868'),
-  environment('studio-pc', 'ws://192.0.2.19:6868')
+  environment('office-pc', 'ws://192.0.2.18:6768'),
+  environment('studio-pc', 'ws://192.0.2.19:6768')
 ]
 
 function wslNotice(selector: string): Pick<RuntimeStatus, 'degradations' | 'hostPlatform'> {
@@ -73,7 +73,7 @@ function wslNotice(selector: string): Pick<RuntimeStatus, 'degradations' | 'host
   }
 }
 
-const oldManualServer = environment('build-box', 'ws://192.0.2.17:6868')
+const oldManualServer = environment('build-box', 'ws://192.0.2.17:6768')
 
 function update(
   server: PublicKnownRuntimeEnvironment,
@@ -222,8 +222,8 @@ function Harness({
       <SettingsSection
         id="servers"
         forceVisible
-        title="Remote OrcaVIP servers"
-        description={web ? 'Connect to a saved OrcaVIP server.' : 'Work on another machine from here.'}
+        title="Remote Orca servers"
+        description={web ? 'Connect to a saved Orca server.' : 'Work on another machine from here.'}
         fullWidthDescriptionOnNarrow
       >
         <RuntimeEnvironmentsPane
@@ -343,7 +343,7 @@ export const minimumNoTargetVersion = paneFixture({
   activeId: 'no-target',
   saved: [
     {
-      ...environment('no-target', 'ws://192.0.2.17:6868'),
+      ...environment('no-target', 'ws://192.0.2.17:6768'),
       connectionDependency: 'ssh-tunnel'
     }
   ]

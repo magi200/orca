@@ -25,7 +25,7 @@ export function taskNotFoundRefusal(
   }
 }
 
-export type TaskNotStartableDetail = {
+type TaskNotStartableDetail = {
   taskId: string
   status: string
   unmetDependencies: string[]
@@ -78,12 +78,12 @@ const RECOGNIZED_AGENT_PROCESS_NAMES = [
   ...new Set(Object.values(TUI_AGENT_CONFIG).map((config) => config.expectedProcess))
 ].sort()
 
-export function buildInjectRejectionMessage(terminal: string): string {
+function buildInjectRejectionMessage(terminal: string): string {
   return (
     `Cannot dispatch --inject to terminal ${terminal}: no recognized agent detected. ` +
-    `OrcaVIP detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
+    `Orca detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
     'Start one in the terminal, let it finish launching, then retry; ' +
-    `or have OrcaVIP start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
+    `or have Orca start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
     'then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent>.'
   )
 }
@@ -102,7 +102,7 @@ export function injectRejectedRefusal(
       reason,
       nextSteps: [
         'Start a recognized agent CLI in that terminal and wait for it to finish launching, or pick a terminal that already runs one.',
-        `Or have OrcaVIP start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
+        `Or have Orca start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
       ]
     }
   }

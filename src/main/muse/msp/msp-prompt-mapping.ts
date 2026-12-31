@@ -1,4 +1,4 @@
-// Pure mapping helpers translating MSP approvals and userInput questions to OrcaVIP journal shapes.
+// Pure mapping helpers translating MSP approvals and userInput questions to Orca journal shapes.
 
 import type {
   AgentJournalPromptIntent,
@@ -18,7 +18,7 @@ import type {
   MspUserInputRequest
 } from './msp-protocol'
 
-export const MSP_USER_INPUT_MAX_CHARS = 500
+const MSP_USER_INPUT_MAX_CHARS = 500
 
 export const PENDING_PROMPT_RESOLUTION = {
   state: 'pending' as const,

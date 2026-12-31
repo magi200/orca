@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
-} from '../../../../../../shared/agent-accounts/managed-account-types'
-import { indexAccountUsageObservations } from '../../../../../../shared/agent-usage/rate-limits/account-usage-observations'
-import type { ProviderRateLimits } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { ProviderAccountOrder } from '../../../../../../shared/agent-accounts/provider-account-order'
+} from '#shared/agent-accounts/managed-account-types'
+import { indexAccountUsageObservations } from '#shared/agent-usage/rate-limits/account-usage-observations'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderAccountOrder } from '#shared/agent-accounts/provider-account-order'
 import { SettingsSection } from '../../section-layout/SettingsSection'
 import { SettingsSectionStack } from '../../section-layout/SettingsSectionStack'
 import { renderClaudeAccountsSection } from '../claude/accounts-pane-claude-section'
@@ -138,12 +138,13 @@ function AccountsSwitchFixture({ initialEnabled }: { initialEnabled: boolean }):
         <SettingsSection
           id="accounts"
           title="AI provider accounts"
-          description="Optional. OrcaVIP works with your existing provider logins; add accounts only if you want OrcaVIP to help switch between them."
+          description="Optional. Orca works with your existing provider logins; add accounts only if you want Orca to help switch between them."
           forceVisible
         >
           <SettingsSectionStack
             sections={[
               <AutomaticAccountSwitchingSetting
+                rotates={() => true}
                 key="automatic-switch"
                 label="Switch accounts automatically"
                 switching={{

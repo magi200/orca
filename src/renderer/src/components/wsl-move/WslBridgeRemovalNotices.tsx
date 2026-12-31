@@ -6,11 +6,16 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import { isWslHostsSettingOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
+import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { useWslHostsAcceptNewWork } from '../../runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { useWslBridgeCardHostSetup } from './wsl-bridge-host-setup'
 import { moveWslBridgeDistro } from './wsl-bridge-move-distro'
+import {
+  wslBridgeRemovalMoveStep,
+  wslBridgeRemovalTurnOnStep,
+  wslBridgeRemovalWhy
+} from './wsl-bridge-removal-copy'
 import { refreshWslBridgeDistroRegistry } from './wsl-bridge-distro-registry'
 import {
   withWslBridgeRemovalDismissal,
@@ -47,20 +52,12 @@ export function WslBridgeRemovalNoticeCard({
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move the projects to its host, or remove them from OrcaVIP.',
+          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
-        ? t(
-            'wslMove.removalNotice.switchOff',
-            'Turn on WSL hosts, then move them to the {{distro}} host.',
-            { distro }
-          )
-        : t(
-            'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in OrcaVIP.',
-            { distro }
-          )
+        ? wslBridgeRemovalTurnOnStep(notice, t)
+        : wslBridgeRemovalMoveStep(notice, t)
   const act = (): void => {
     if (cohort === 'switch-off') {
       void useAppStore.getState().updateSettings({ experimentalWslHosts: true })
@@ -88,16 +85,7 @@ export function WslBridgeRemovalNoticeCard({
             )}
       </p>
       <p className="text-xs leading-snug text-muted-foreground">
-        {bridgeOffline
-          ? t(
-              'wslMove.offline.noLongerOpens',
-              'OrcaVIP no longer opens WSL projects from Windows. Your files stay where they are.'
-            )
-          : t(
-              'wslMove.removalNotice.why',
-              'A future update stops opening WSL projects from Windows. Your files stay where they are.'
-            )}{' '}
-        {nextStep}
+        {wslBridgeRemovalWhy(bridgeOffline, t)} {nextStep}
       </p>
       {progress ? (
         <p className="text-xs leading-snug text-muted-foreground" aria-live="polite">

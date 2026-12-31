@@ -1,4 +1,4 @@
-// Which side began a linked chat's latest turn: its conversation, or someone in OrcaVIP.
+// Which side began a linked chat's latest turn: its conversation, or someone in Orca.
 import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
   ExternalConversationLink,
@@ -33,7 +33,7 @@ export function recordLastTurn(
 
 /**
  * A message a chat took, as its host admitted it: the turn it opens is its conversation's when the
- * message is a delivery or mail finishing its ask, else OrcaVIP's (typed, other mail, an automation). One
+ * message is a delivery or mail finishing its ask, else Orca's (typed, other mail, an automation). One
  * joining a running turn only ever makes it the conversation's. Recovery sends are not triggers.
  * Returns whether this session is linked.
  */
@@ -51,7 +51,8 @@ export function recordAdmittedTurn(
     delivered: () => body.origin === 'connector',
     reported: () => opensConversationReport(body, link)
   })
-  if (owned || !joinsRunningTurn) {
+  // A `/compact` is nobody's turn: what the row names stays.
+  if (!(body.kind === 'message' && body.command) && (owned || !joinsRunningTurn)) {
     recordLastTurn(deps, link, owned ? 'conversation' : 'orca', workspace)
   }
   syncAdmittedBotSwitch(deps, link, workspace, sessionId, clientMessageId, body, signal)

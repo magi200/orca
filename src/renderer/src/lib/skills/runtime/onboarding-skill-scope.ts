@@ -1,4 +1,4 @@
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { skillInstallProviderForAgent } from '../agent-skill-coverage'
 import type { BundledSkillTarget } from './bundled-skill-target'
 
@@ -20,7 +20,7 @@ export function resolveOnboardingSkillScope(input: {
   const { selectedAgent, chat, waitingForChatCatalog, projectTarget } = input
   const provider = selectedAgent ? skillInstallProviderForAgent(selectedAgent) : undefined
   if (chat) {
-    // OrcaVIP cannot install for a chosen agent without a provider; its own folders are still checked.
+    // Orca cannot install for a chosen agent without a provider; its own folders are still checked.
     if (waitingForChatCatalog || (selectedAgent && !provider)) {
       return { agent: selectedAgent, target: null }
     }

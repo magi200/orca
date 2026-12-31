@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router'
+import { useRouteHandoff } from '../../navigation/route-handoff'
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { layout, pressedStyle, spacing, type } from '../../theme/mobile-theme'
@@ -9,7 +9,7 @@ import { UpdateNeededText } from './UpdateNeededText'
 /** Under the computers that are left: why the account's are gone. */
 export function SignedOutLine() {
   const t = useMobileTranslation()
-  const router = useRouter()
+  const router = useRouteHandoff()
   const styles = useThemedStyles(stylesSheet)
   if (!usePhoneAccountOn()?.signedOutByService) {
     return null
@@ -21,7 +21,7 @@ export function SignedOutLine() {
       style={({ pressed }) => [styles.line, pressed && pressedStyle]}
     >
       <Text style={styles.text}>
-        {t('account.signedOut.line', 'You were signed out of OrcaVIP.')}{' '}
+        {t('account.signedOut.line', 'You were signed out of Orca.')}{' '}
         <Text style={styles.link}>{t('account.signedOut.signIn', 'Sign in')}</Text>
       </Text>
     </Pressable>
@@ -33,7 +33,7 @@ export function OrcaUnreachableLine() {
   const t = useMobileTranslation()
   return (
     <QuietLine
-      text={t('account.signIn.unreachable', 'Can’t reach OrcaVIP. Check your internet connection.')}
+      text={t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
     />
   )
 }

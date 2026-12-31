@@ -2,10 +2,10 @@ import { join, resolve } from 'node:path'
 import {
   AGENT_HOOK_TARGETS,
   type AgentHookTarget
-} from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { resolveXdgAppConfigDirectory } from '../../../shared/agent-launch/environment/xdg-app-config-directory'
-import { hermesProfileRoot } from '../../../shared/agent-launch/startup/hermes-profile'
-import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
+} from '#shared/agent-hook-listener/configuration/agent-hook-types'
+import { resolveXdgAppConfigDirectory } from '#shared/agent-launch/environment/xdg-app-config-directory'
+import { hermesProfileRoot } from '#shared/agent-launch/startup/hermes-profile'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 import { AMP_PLUGIN_FILE } from '../../amp/agent-status-plugin-source'
 import { readUserClaudeConfigDirAsSet } from '../../claude-accounts/profiles/claude-profile-paths'
 import { GROK_SYMLINK_CLEANUP_MARKER_SUFFIX } from '../../grok/grok-hook-symlink-cleanup-marker'
@@ -42,7 +42,7 @@ type AgentFootprintSpec = {
 
 const SETTINGS = 'settings.json'
 export const HERMES_PLUGIN_PATH = `plugins/${HERMES_PLUGIN_NAME}`
-const GROK_HOOK = 'hooks/orcavip-status.json'
+const GROK_HOOK = 'hooks/orca-status.json'
 const GROK_FILES = [GROK_HOOK, `${GROK_HOOK}${GROK_SYMLINK_CLEANUP_MARKER_SUFFIX}`]
 const cliSettingsSpec = (
   homeDir: string,
@@ -64,7 +64,7 @@ const AGENT_SPECS: Record<AgentHookTarget, AgentFootprintSpec> = {
   codex: {
     homeDir: '.codex',
     configFiles: ['hooks.json', 'config.toml'],
-    orcaNamedFiles: ['orcavip-agent-status.config.toml'],
+    orcaNamedFiles: ['orca-agent-status.config.toml'],
     homeEnv: ['CODEX_HOME']
   },
   qoder: cliSettingsSpec('.qoder', ['QODER_CONFIG_DIR'], 'QODER_CLI_HOME'),

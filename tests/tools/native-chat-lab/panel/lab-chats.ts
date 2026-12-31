@@ -3,12 +3,12 @@ import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-t
 import { settleAgentTabLaunch } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useAppStore } from '@/store/index'
-import { createStructuredAgentSessionOperationId } from '../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionSendBody
-} from '../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
-import type { RpcResultByMethod } from '../../../../src/shared/rpc-contract/rpc-result-by-method'
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { LabAgentId, LabCommand, LabSendRequest } from '../scenarios/lab-contract'
 import { LAB_SCENARIOS } from '../scenarios/lab-scenarios'
 import type { LabAction, LabScenario } from '../scenarios/lab-script'
@@ -46,7 +46,7 @@ async function sendUserMessage({ chatId, text, images }: LabSendRequest): Promis
     params
   )
   if (!answer.ok) {
-    throw new Error(`OrcaVIP refused the message: ${JSON.stringify(answer.refusal)}`)
+    throw new Error(`Orca refused the message: ${JSON.stringify(answer.refusal)}`)
   }
 }
 
@@ -91,7 +91,7 @@ let project: Promise<string> | null = null
 
 type Opening = Pick<LabSendRequest, 'text' | 'images'>
 
-/** Plays a scenario only as far as its first message. OrcaVIP starts the agent with that message. */
+/** Plays a scenario only as far as its first message. Orca starts the agent with that message. */
 function openingOf(scenario: LabScenario, agent: LabAgentId): Promise<Opening | null> {
   return new Promise((resolve) => {
     const never = new Promise<never>(() => {})
@@ -158,7 +158,7 @@ async function openChat(agent: LabAgentId, scenarioId: string): Promise<void> {
     })
   )
   if (settlement.kind !== 'structured') {
-    throw new Error(`OrcaVIP did not open the chat (${settlement.kind}).`)
+    throw new Error(`Orca did not open the chat (${settlement.kind}).`)
   }
   handOverControls(settlement.sessionId)
   before.forEach((tabId) => useAppStore.getState().closeUnifiedTab(tabId))
@@ -190,7 +190,7 @@ export function reportLabError(error: unknown): void {
   toast.error(`Chat lab: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-/** After a page reload OrcaVIP restores the open chat, so the launch scenario only plays once. */
+/** After a page reload Orca restores the open chat, so the launch scenario only plays once. */
 export async function startLab(): Promise<void> {
   connectToHub((request) => void sendUserMessage(request).catch(reportLabError))
   try {

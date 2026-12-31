@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { useAppStore } from '@/store/index'
 import { buildAutomationEditDraft } from './automation-edit-draft'
 import { AUTOMATION_DEFAULT_TIME, getDefaultWorktree } from './automation-draft-model'
@@ -126,7 +126,7 @@ export function useAutomationEditorActions({
     setEditingRowKey(row.key)
     const rowHostStableKey = rowRecoveryHost(row.key)?.stableKey ?? null
     const initialHost = automationCreateHostFor(editHostEntries, rowHostStableKey)
-    // A managed SSH host's row can only be saved by moving it to that host's OrcaVIP server.
+    // A managed SSH host's row can only be saved by moving it to that host's Orca server.
     const movingToServer = initialHost !== null && initialHost.stableKey !== rowHostStableKey
     const initialDestination = destinationForProject(
       latest.projectId,

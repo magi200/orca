@@ -1,8 +1,8 @@
 import {
   getRuntimeSshAccess,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import { isAuthError } from '../../ssh/connection/reconnect/ssh-reconnect-error-classification'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
@@ -219,7 +219,7 @@ export class OrcadManagedTunnelManager {
     checks: OrcadTunnelStartChecks = {}
   ): Promise<number> {
     if (!target.generation) {
-      throw new Error('Managed OrcaVIP SSH target has no registration generation.')
+      throw new Error('Managed Orca SSH target has no registration generation.')
     }
     this.buildTargets.set(environmentId, target.id)
     const managerGeneration = this.managerGeneration
@@ -238,7 +238,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: 0,
-      label: 'OrcaVIP on this host',
+      label: 'Orca on this host',
       remotePort,
       rereadRemotePort: checks.rereadRemotePort,
       verify: checks.verify,
@@ -403,7 +403,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: deployment.localPort,
-      label: `OrcaVIP on ${environment.name}`,
+      label: `Orca on ${environment.name}`,
       ...checks,
       ...(publishedPort !== null ? { remotePort: publishedPort } : {}),
       verify: async (localPort) => {

@@ -17,7 +17,7 @@ export type TerminalExitFacts = {
   exited?: { ptyId: string; incarnationId: string | null | undefined }
 }
 
-/** Records that a terminal OrcaVIP never owned has ended, so its settled workers stop reading
+/** Records that a terminal Orca never owned has ended, so its settled workers stop reading
  *  `retained`. Several workers may have reused one terminal; a live successor keeps its own row. */
 export function releaseEndedExternalWorkerTerminals(
   db: OrchestrationDb,
@@ -45,7 +45,8 @@ function releaseRowsOfEndedProcess(
     .prepare(
       `SELECT id FROM worker_terminal_resources
         WHERE process_incarnation = +? AND ownership_state = 'external'
-          AND release_state = 'not_requested' AND retained_reason = 'external_terminal'`
+          AND ((release_state = 'not_requested' AND retained_reason = 'external_terminal')
+            OR (release_state = 'retained' AND retained_reason = 'user_requested'))`
     )
     .all(processIncarnation)
   for (const { id } of rows) {

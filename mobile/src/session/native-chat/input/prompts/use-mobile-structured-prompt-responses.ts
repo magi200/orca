@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNotice'
-import type { AgentSessionPromptResult } from '../../../../../../src/shared/agent-session/agent-session-wire'
-import type { AgentJournalQuestionItem } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionPromptResult } from '#shared/agent-session/agent-session-wire'
+import type { AgentJournalQuestionItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   AGENT_SESSION_RESPONSE_OPTION_ID_MAX_LENGTH,
   agentSessionPromptQuestions,
@@ -10,13 +10,13 @@ import {
   isValidAgentSessionQuestionAnswers,
   legacyAgentSessionSelectedOptionId,
   type AgentSessionQuestionAnswer
-} from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-question-answer'
-import type { StructuredAgentSessionState } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
+} from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import {
   nativeChatAnswerSendIntent,
   type NativeChatSendFollowUp
-} from '../../../../../../src/shared/native-chat/input/composer/native-chat-follow-up-behavior'
-import { awaitingCurrentRequestsAuthority } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
+} from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import { awaitingCurrentRequestsAuthority } from '#shared/agent-session/requests/agent-session-current-requests'
 import {
   actionableStructuredApproval,
   actionableStructuredQuestion
@@ -61,7 +61,7 @@ export function useMobileStructuredPromptResponses(args: {
     sendFollowUp
   } = args
 
-  // Only a newer OrcaVIP on this chat's computer takes an answer this long.
+  // Only a newer Orca on this chat's computer takes an answer this long.
   const hostUpdateLine = useHostUpdateToast().message
   const respondPermission = useCallback(
     async (optionId: string, words?: string): Promise<boolean> => {

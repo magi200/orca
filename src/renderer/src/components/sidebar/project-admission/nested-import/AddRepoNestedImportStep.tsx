@@ -10,9 +10,9 @@ import { NestedRepoChecklist } from '@/components/repo/NestedRepoChecklist'
 import type {
   NestedRepoScanResult,
   ProjectGroupImportMode
-} from '../../../../../../shared/project/groups/project-group-types'
+} from '#shared/project/groups/project-group-types'
 import { NestedRepoScanLimitNotice } from '../../../repo/NestedRepoScanLimitNotice'
-import { getRuntimePathBasename } from '../../../../../../shared/file-access/cross-platform-path'
+import { getRuntimePathBasename } from '#shared/file-access/cross-platform-path'
 import { useTranslate } from '@/i18n/use-translate'
 
 type AddRepoNestedImportStepProps = {
@@ -126,7 +126,7 @@ export function AddRepoNestedImportStep({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.sidebar.AddRepoNestedImportStep.multiRepoPromptDescription',
-              'Recommended when these repositories belong together. OrcaVIP creates one project with coordinated multi-repo worktrees and unified Source Control.'
+              'Recommended when these repositories belong together. Orca creates one project with coordinated multi-repo worktrees and unified Source Control.'
             )}
           </p>
         </div>

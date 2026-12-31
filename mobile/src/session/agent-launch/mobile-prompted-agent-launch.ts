@@ -1,7 +1,7 @@
 import { translate } from '../../i18n/mobile-i18n'
 import { readAgentLaunchNotice } from './agent-launch-request'
-import type { AgentLaunchResult } from '../../../../src/shared/agent-launch/contracts/agent-launch-intent'
-import { chatPaneKey } from '../../../../src/shared/agent-session/view/structured-agent-session-projection'
+import type { AgentLaunchResult } from '#shared/agent-launch/contracts/agent-launch-intent'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import type { LaunchedAgentOpens } from './launched-agent-opener'
 import type { MobileExistingAgentLaunch } from './mobile-existing-agent-launch'
 
@@ -11,7 +11,7 @@ export type MobilePromptedAgentLaunch =
   | { kind: 'prompt-not-sent'; prompt: string; opens: LaunchedAgentOpens; warning?: string }
   /** Nothing started; `message` says why. */
   | { kind: 'not-started'; message: string }
-  /** Nothing started: the computer's OrcaVIP is too old to start an agent from a phone. */
+  /** Nothing started: the computer's Orca is too old to start an agent from a phone. */
   | { kind: 'host-update' }
   /** The agent may be running; do not launch again until the user has looked. */
   | { kind: 'unconfirmed'; message: string }

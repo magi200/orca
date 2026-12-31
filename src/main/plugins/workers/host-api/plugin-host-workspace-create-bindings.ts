@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
-import { pluginWorkspaceId } from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
+import { pluginWorkspaceId } from '#shared/plugins/workers/plugin-host-api-workspace-methods'
 import { WorktreeCreateSetupChoiceRefusedError } from '../../../runtime/workspaces/creation/worktree-create-setup-choice-refusal'
 import { bind, type BoundPluginHostMethod } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
@@ -62,7 +62,7 @@ async function projectWorktrees(call: PluginRuntimeRpc, project: PluginProjectTa
 const setupDecisionRequired = (): PluginHostCallError =>
   new PluginHostCallError(
     'action_failed',
-    "this project's setup script needs a decision; pass setup: 'skip' or create it in OrcaVIP"
+    "this project's setup script needs a decision; pass setup: 'skip' or create it in Orca"
   )
 
 export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
@@ -83,7 +83,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
     const name =
       params.name?.trim() ||
       (
-        await import('../../../../shared/worktree/naming/worktree-name-suggestion')
+        await import('#shared/worktree/naming/worktree-name-suggestion')
       ).suggestCreatureNameForPaths(existing.map((w) => w.path))
     // Never `run`, an approved setup hash or a startup command: those approve or run repository
     // code the person has not. Absent, setup follows the project's settings and approvals.
@@ -142,7 +142,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
 } satisfies Record<string, BoundPluginHostMethod>
 
 /** Whether a worktree is the one a create named `name` makes: it shows that name, or its folder
- *  is that name, or that name with the `-N` OrcaVIP adds when the name is taken. */
+ *  is that name, or that name with the `-N` Orca adds when the name is taken. */
 function madeFromName(
   worktree: { path: string; displayName?: string },
   name: string,
@@ -170,7 +170,7 @@ async function withCreatedWorkspace(
 ): Promise<unknown> {
   const known = new Set(before.map((worktree) => worktree.id))
   const { suggestionPathBasename } =
-    await import('../../../../shared/worktree/naming/worktree-name-suggestion')
+    await import('#shared/worktree/naming/worktree-name-suggestion')
   const created = await projectWorktrees(call, project).then(
     (after) =>
       after.filter(

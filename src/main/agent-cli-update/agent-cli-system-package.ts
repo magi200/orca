@@ -9,12 +9,12 @@ import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
 import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { createAgentCliCachedLookup, type AgentCliCachedLookup } from './agent-cli-cached-lookup'
 
-export type SystemPackage = {
+type SystemPackage = {
   /** The package's own version; it speaks for the CLI only when the CLI reports the same one. */
   installedVersion: string
   /** The version the upgrade command installs, from the package lists already on this host. */
   candidateVersion: string
-  /** What the user runs; the package manager needs root, so OrcaVIP can't run it. */
+  /** What the user runs; the package manager needs root, so Orca can't run it. */
   upgradeCommand: string
 }
 
@@ -41,7 +41,7 @@ function owned(name: string | undefined, version?: string): Owner | null {
 }
 
 // Each query reads local package data only, so a check never waits on a mirror.
-export const SYSTEM_PACKAGE_MANAGERS: Record<'pacman' | 'apt' | 'dnf' | 'apk', Manager> = {
+const SYSTEM_PACKAGE_MANAGERS: Record<'pacman' | 'apt' | 'dnf' | 'apk', Manager> = {
   pacman: {
     owner: (path) => ['pacman', ['-Qo', path]],
     readOwner: (stdout) => {

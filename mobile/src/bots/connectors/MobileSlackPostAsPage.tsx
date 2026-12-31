@@ -4,10 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActivityIndicator } from 'react-native'
 import { ArrowUpRight, Laptop } from 'lucide-react-native'
-import type {
-  ConnectorBotSlackState,
-  SlackPostAs
-} from '../../../../src/shared/connector-bot-slack-contract'
+import type { ConnectorBotSlackState, SlackPostAs } from '#shared/connector-bot-slack-contract'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -21,6 +18,7 @@ import { slackCall, slackSetPostAs } from './bot-slack-operations'
 import { useFollowHost } from './MobileConnectorAccountParts'
 import { slackErrorMessage } from './mobile-slack-copy'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { failToast } from '../../components/feedback/fail-toast'
 
 type Installed = Extract<ConnectorBotSlackState, { state: 'installed' }>
 
@@ -31,7 +29,7 @@ export function slackPosterNames(
   t: Translate
 ): Record<SlackPostAs, string> {
   return {
-    person: installed.poster?.name || t('bots.slack.postAs.orcaUser', 'OrcaVIP user'),
+    person: installed.poster?.name || t('bots.slack.postAs.orcaUser', 'Orca user'),
     computer: installed.computerName || hostName
   }
 }
@@ -100,7 +98,7 @@ export function MobileSlackPostAsPage(props: {
       slackSetPostAs.interpret
     )
     if (!result.ok) {
-      props.showToast(slackErrorMessage(result, props.hostName, t), 2400)
+      failToast(props.showToast, slackErrorMessage(result, props.hostName, t), 2400)
     }
     const link = result.ok && result.value && 'authorizeUrl' in result.value ? result.value : null
     // Left meanwhile: no link opens from a page that is gone.
@@ -150,7 +148,7 @@ export function MobileSlackPostAsPage(props: {
         separatorInset={WHO_FACE_INSET}
         footer={t(
           'bots.slack.postAs.linePlain',
-          'When you reply to a Slack thread from OrcaVIP, it posts as {{name}}.',
+          'When you reply to a Slack thread from Orca, it posts as {{name}}.',
           { name: names[current] }
         )}
       >
@@ -158,7 +156,7 @@ export function MobileSlackPostAsPage(props: {
           <ListRow
             key={choice}
             leading={face(choice)}
-            title={t('bots.slack.postAs.viaOrca', '{{name}} (via OrcaVIP)', { name: names[choice] })}
+            title={t('bots.slack.postAs.viaOrca', '{{name}} (via Orca)', { name: names[choice] })}
             subtitle={t('bots.slack.postAs.sample', 'Ship it after that')}
             selected={choice === (waiting ?? current)}
             disabled={!props.online}

@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { Bot } from '../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import { botErrorMessage } from '../core/bot-presentation'
 import { importGoogleApp } from './google-connect-client'
 import {
@@ -58,7 +58,7 @@ function HostOption({
   )
 }
 
-/** Before Google setup starts in chat: OrcaVIP hosted is on its way, so for now the owner makes their own app. */
+/** Before Google setup starts in chat: Orca hosted is on its way, so for now the owner makes their own app. */
 export function GoogleHostChoiceDialog({
   bot,
   open,
@@ -95,7 +95,7 @@ export function GoogleHostChoiceDialog({
           <HostOption
             value="orca"
             disabled
-            title={t('bots.google.hostChoice.orca', 'OrcaVIP hosted')}
+            title={t('bots.google.hostChoice.orca', 'Orca hosted')}
             badge={<Badge variant="comingSoon">{t('bots.google.hostChoice.soon', 'Soon')}</Badge>}
             note={t('bots.google.hostChoice.orcaNote', 'Sign in with Google.')}
           />

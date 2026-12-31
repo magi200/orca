@@ -6,7 +6,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type {
   SkillSharePreview,
   SkillShareProgress
-} from '../../../../../shared/skills/sharing/skill-sharing-contract'
+} from '#shared/skills/sharing/skill-sharing-contract'
 import { SkillSharePackageSummary } from './SkillSharePackageSummary'
 import { SkillShareReleaseNotesField } from './SkillShareReleaseNotesField'
 import { shortDigest } from './skill-package-digest'
@@ -86,7 +86,7 @@ function SkillShareAccessSummary({
           )
         : t(
             'auto.components.skills.SkillShareReviewContent.c15d90c10b',
-            'A connected OrcaVIP Cloud account is required.'
+            'A connected Orca Cloud account is required.'
           )}
     </p>
   )
@@ -97,6 +97,7 @@ export function SkillSharePreparationReview({
   hasCloudAccount,
   releaseNotes,
   publishingNewVersion,
+  readOnly,
   onReleaseNotesChange,
   onSubmit
 }: {
@@ -104,6 +105,7 @@ export function SkillSharePreparationReview({
   hasCloudAccount: boolean
   releaseNotes: string
   publishingNewVersion: boolean
+  readOnly: boolean
   onReleaseNotesChange: (notes: string) => void
   onSubmit: () => void
 }): React.JSX.Element {
@@ -114,6 +116,7 @@ export function SkillSharePreparationReview({
       <SkillShareReleaseNotesField
         value={releaseNotes}
         newVersion={publishingNewVersion}
+        readOnly={readOnly}
         onChange={onReleaseNotesChange}
         onSubmit={onSubmit}
       />

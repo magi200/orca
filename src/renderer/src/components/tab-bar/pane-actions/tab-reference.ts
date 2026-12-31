@@ -1,10 +1,10 @@
 import type {
   BrowserPage,
   BrowserWorkspace
-} from '../../../../../shared/browser/workspaces/browser-workspace-types'
+} from '#shared/browser/workspaces/browser-workspace-types'
 import type { RemoteBrowserPageHandle } from '@/store/slices/browser/browser-slice-contract'
 
-export type TabReferenceKind = 'terminal' | 'chat' | 'editor' | 'browser'
+type TabReferenceKind = 'terminal' | 'chat' | 'editor' | 'browser'
 
 export type TabReference = {
   unifiedTabId: string
@@ -14,7 +14,7 @@ export type TabReference = {
   filePath?: string | null
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */
   terminalTabId?: string | null
-  /** OrcaVIP session id for native chat tabs, needed when reopened tab ids do not embed it. */
+  /** Orca session id for native chat tabs, needed when reopened tab ids do not embed it. */
   orcaSessionId?: string | null
 }
 

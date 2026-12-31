@@ -1,4 +1,4 @@
-// WebSocket transport letting mobile clients reach the OrcaVIP runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
+// WebSocket transport letting mobile clients reach the Orca runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
 import type { Socket } from 'node:net'
 import { WebSocketServer, type WebSocket } from 'ws'
@@ -15,8 +15,8 @@ import {
 } from './node-websocket-lifecycle'
 import { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 import { assertPortNotShadowingListener } from './shadowed-port-probe'
-import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '../../../../../shared/remote-runtime/remote-runtime-memory-limits'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '#shared/remote-runtime/remote-runtime-memory-limits'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   classifyNetworkSource,
   normalizeSourceAddress,

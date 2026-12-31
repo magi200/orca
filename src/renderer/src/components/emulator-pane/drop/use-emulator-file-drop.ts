@@ -13,7 +13,7 @@ import {
   readWorkspaceFileDragSource
 } from '@/lib/files/drop/workspace-file-drag'
 import { emulatorHostTarget } from '@/lib/simulator/runtime/emulator-host-control'
-import { EMULATOR_ADD_FILE_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+import { EMULATOR_ADD_FILE_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import {
   addFilesToEmulator,
   showDropFailures,
@@ -32,7 +32,7 @@ function enqueueDrop(sequence: OsFileDropSequence, run: () => Promise<void>): vo
   sequence.deliveryTail = sequence.deliveryTail.then(run)
 }
 
-/** Adds files dropped on the pane, from the OS or OrcaVIP's file explorer, to the device shown. */
+/** Adds files dropped on the pane, from the OS or Orca's file explorer, to the device shown. */
 export function useEmulatorFileDrop({ worktreeId, deviceId, deviceName }: EmulatorFileDropArgs) {
   const t = useTranslate()
   const rootRef = useRef<HTMLDivElement | null>(null)

@@ -9,7 +9,7 @@ type Point = { x: number; y: number }
  * Maps a point of an app drawn portrait or landscape to the portrait frame serve-sim taps use, or
  * null when the device's rotation does not say which way the app is turned.
  */
-export function mapAxPointToDevice(
+function mapAxPointToDevice(
   { x, y }: Point,
   appOrientation: AxOrientation,
   deviceOrientation: SimulatorOrientation | null
@@ -29,7 +29,7 @@ export async function deviceTapPointForAxPoint(
   appOrientation: AxOrientation,
   udid: string
 ): Promise<Point> {
-  // iOS's own value: the helper's goes stale when something other than OrcaVIP turns the simulator.
+  // iOS's own value: the helper's goes stale when something other than Orca turns the simulator.
   let deviceOrientation = await readSimulatorOrientation(udid).catch(() => null)
   if (appOrientation === 'landscape' && deviceOrientation === 'portrait') {
     deviceOrientation = await readInnerDisplayOrientation(udid).catch(() => null)
@@ -38,7 +38,7 @@ export async function deviceTapPointForAxPoint(
   if (!mapped) {
     throw new EmulatorError(
       'emulator_error',
-      `Nothing was tapped: the app is drawn ${appOrientation} and OrcaVIP cannot tell which way the simulator is turned. Run \`orca emulator rotate ${appOrientation === 'landscape' ? 'landscape_left' : 'portrait'}\` and retry.`
+      `Nothing was tapped: the app is drawn ${appOrientation} and Orca cannot tell which way the simulator is turned. Run \`orca emulator rotate ${appOrientation === 'landscape' ? 'landscape_left' : 'portrait'}\` and retry.`
     )
   }
   return mapped

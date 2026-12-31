@@ -1,4 +1,4 @@
-import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { exchangePairingTicket } from '../../pairing/pairing-ticket-exchange'
 import { connect } from '../../transport/rpc/direct-rpc-connect'
 import { readProbedHostStatus } from '../../transport/connection/host-status-probe-operations'

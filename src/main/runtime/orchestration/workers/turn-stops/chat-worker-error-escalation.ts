@@ -1,7 +1,7 @@
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { AgentSessionJournalError } from '../../../../native-chat/agent-session-journal/writing/journal-write-guards'
 import { resolveStructuredWorkerIdentityForSession } from '../../terminal-authority/structured-sessions/structured-worker-authority'
@@ -80,7 +80,7 @@ export type ChatWorkerRunLiveness = (
 
 /** Lets a restart that failed on a proven-ended agent settle its Dispatch instead of reporting a rest.
  *  `settledRun` is read as the failure arrives: a lease adjudicated later does not explain this refusal. */
-export type ChatWorkerRestartFailure = {
+type ChatWorkerRestartFailure = {
   runtimeId: string
   /** The lease's run fence once adjudicated with no handoff under way; null otherwise. */
   settledRun: (sessionId: string) => number | null
@@ -143,7 +143,7 @@ export async function escalateChatWorkerError(
       return
     }
     const resetsAt = failure?.quotaStop?.resetsAt
-    if (resetsAt && resetsAt <= 8.64e15 && limit?.resetsAt === undefined) {
+    if (!limit?.switchHeld && resetsAt && resetsAt <= 8.64e15 && limit?.resetsAt === undefined) {
       limit = { continues: false, ...limit, resetsAt }
     }
     const baseRequestError = buildChatWorkerRequestError(request, { ...error, text, detail }, limit)
@@ -173,9 +173,9 @@ export async function escalateChatWorkerError(
       }
       return
     }
-    // A worker an earlier OrcaVIP started that can't come back after the restart: nothing runs it, and each
+    // A worker an earlier Orca started that can't come back after the restart: nothing runs it, and each
     // mail would only fail the same restart again, so the Dispatch fails once and its Task can start
-    // again. Unknown liveness is no proof, and a worker of this OrcaVIP, or a chat assigned a Task directly
+    // again. Unknown liveness is no proof, and a worker of this Orca, or a chat assigned a Task directly
     // (it has no worker row to say who started it), reports a rest as before.
     const startedEarlier = (dispatchId: string): boolean => {
       const worker = db.workerDispatches.getWorkerDispatch(dispatchId)

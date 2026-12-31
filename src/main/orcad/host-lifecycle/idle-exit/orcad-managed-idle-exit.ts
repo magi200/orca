@@ -1,21 +1,21 @@
 // Live terminals block idle exit; ordinary shutdown disconnects without killing their daemon.
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { RELAY_INSTALL_LOCK_NAME } from '../../../../shared/remote-runtime/relay/relay-install-lock-name'
+import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-install-lock-name'
 import type { RuntimeRpcClientActivity } from '../../../runtime/rpc/server/runtime-rpc'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
 import {
   ORCAD_IDLE_EXIT_TIMEOUT_MS,
   readOrcadE2EIdleTimeoutMs,
   readOrcadIdleTimeoutMs
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
 import {
   OrcadIdleExitMonitor,
   type OrcadIdleExitEvidence,
   type OrcadIdleProbe,
   type OrcadIdleVerdict
 } from './orcad-idle-exit-monitor'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export type OrcadManagedIdleExitConfig = { timeoutMs: number; activationRoot: string }
 
@@ -45,7 +45,7 @@ export type OrcadManagedIdleExitPorts = {
   hasStagedMigration: () => boolean
   /** Enabled schedules or unsettled runs would be lost on exit. */
   automationsBusy: () => boolean
-  /** Exit would shut down the emulators OrcaVIP started for a workspace. */
+  /** Exit would shut down the emulators Orca started for a workspace. */
   emulatorsBusy: () => Promise<boolean>
   activationFenceExists: (root: string) => Promise<boolean>
 }

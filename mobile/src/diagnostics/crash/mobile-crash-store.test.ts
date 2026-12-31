@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { crashMessageLine, crashRouteLabel, WITHHELD_MESSAGE } from './crash-message-line'
-import { formatMobileCrashReportText } from './mobile-crash-report'
+import {
+  crashMessageLine,
+  crashRouteLabel,
+  iosTerminationReasonLine,
+  WITHHELD_MESSAGE
+} from './crash-message-line'
+import { formatMobileCrashReportText, metricKitDetails } from './mobile-crash-report'
 import { createMobileCrashStore } from './mobile-crash-store'
 
 // A fixed clock: the store stamps reports and judges how fresh a hold is.
 const NOW = Date.parse('2026-12-01T10:00:00Z')
 
-function memoryStore() {
+function memoryStore(platform: 'android' | 'ios' = 'android') {
   let text: string | null = null
   let id = 0
   return createMobileCrashStore({
@@ -14,9 +19,9 @@ function memoryStore() {
     environment: () => ({
       appVersion: '0.0.40',
       appBuild: '212',
-      platform: 'android',
-      osRelease: '35',
-      device: 'Pixel 8'
+      platform,
+      osRelease: platform === 'ios' ? '18.3' : '35',
+      device: platform === 'ios' ? 'iPhone' : 'Pixel 8'
     }),
     newId: () => `report-${++id}`,
     now: () => new Date(NOW)
@@ -24,11 +29,48 @@ function memoryStore() {
 }
 
 describe('mobile crash reports', () => {
+  it('keeps diagnostic OS metadata separate when a later launch saves a crash', () => {
+    const store = memoryStore('ios')
+    const entry = {
+      crashOS: 'iPhone OS 18.2 (22C152)',
+      crashArchitecture: 'arm64e',
+      stackSelection: 'fallback'
+    }
+    store.record({
+      source: 'mobile-native',
+      processType: 'ios',
+      reason: 'native-crash',
+      details: metricKitDetails(entry)
+    })
+    const [saved] = store.pending()
+    expect(saved.osRelease).toBe('18.3')
+    expect(saved.details).toEqual({
+      crash_os: 'iPhone OS 18.2 (22C152)',
+      crash_architecture: 'arm64e',
+      stack_selection: 'fallback'
+    })
+  })
+
+  it('omits absent or malformed diagnostic metadata without rejecting legacy entries', () => {
+    const store = memoryStore('ios')
+    const legacy = { stack: 'legacy' }
+    store.record({
+      source: 'mobile-native',
+      processType: 'ios',
+      reason: 'native-crash',
+      details: { native_stack: legacy.stack, ...metricKitDetails(legacy) }
+    })
+    expect(store.pending()[0].details).toEqual({ native_stack: 'legacy' })
+    expect(
+      metricKitDetails({ crashOS: 'private text', crashArchitecture: {}, stackSelection: 'other' })
+    ).toEqual({})
+  })
+
   it('withholds a message that might name a computer and leaves other messages alone', () => {
     for (const withheld of [
       // Connection failures, as Android, Node, iOS and OpenSSH word them.
       'Unable to resolve host "foo.ts.net": No address associated with hostname',
-      'failed to connect to kelvins-mbp/100.64.1.2 (port 6868) after 10000ms',
+      'failed to connect to kelvins-mbp/100.64.1.2 (port 6768) after 10000ms',
       'ssh: Could not resolve hostname devbox: Name or service not known',
       'kelvin@devbox: Permission denied (publickey).',
       'Connection to wss://devbox/rpc timed out',
@@ -42,21 +84,21 @@ describe('mobile crash reports', () => {
       "kelvin@devbox's password:",
       'dial tcp: lookup devbox: no such host',
       // Anything shaped like a network location, wherever an engine puts it.
-      'Invalid URL: Kelvins-MacBook-Pro.local:6868',
-      'request to devbox:6868 failed',
-      'Failed to fetch ws://box.example.com:6868/rpc',
-      'paired with [fe80::1c2a:3bff:fe4d:5e6f%en0]:6868',
+      'Invalid URL: Kelvins-MacBook-Pro.local:6768',
+      'request to devbox:6768 failed',
+      'Failed to fetch ws://box.example.com:6768/rpc',
+      'paired with [fe80::1c2a:3bff:fe4d:5e6f%en0]:6768',
       'bad config {"host":"Kelvins MacBook Pro","port":1}',
       'SSH target not found: kelvin@devbox',
-      `"ws://devbox:6868/rpc" is not a constructor (evaluating 'new e.h()')`,
+      `"ws://devbox:6768/rpc" is not a constructor (evaluating 'new e.h()')`,
       `e.h is not a function. (In 'e.h()', 'e.h' is "host 'kelvins-mbp.local' is unreachable")`,
-      `Unexpected token 'd', "devbox:6868 refused" is not valid JSON`,
+      `Unexpected token 'd', "devbox:6768 refused" is not valid JSON`,
       "Cannot create property 'label' on string 'kelvin@3dprinter'",
       "Cannot use 'in' operator to search for 'id' in kelvins-mbp.local.",
       'Invalid time zone specified: dev.example.com/',
       'Cannot convert dev.example.com/ to a BigInt',
       'Invalid time zone specified: my_box.home/rpc',
-      'string "_gateway:6868" is not a function',
+      'string "_gateway:6768" is not a function',
       '此憑證無效，你可能正連接到冒用「devbox」的伺服器。',
       'SSH target not found: 20231234@gpu-server',
       '이 인증서가 유효하지 않습니다. ‘devbox’인 것처럼 위장한 서버에 연결되었을 수 있습니다.',
@@ -66,6 +108,15 @@ describe('mobile crash reports', () => {
     }
     // Android reports the exception's class apart from its message.
     expect(crashMessageLine('devbox', 'java.net.UnknownHostException')).toBe(WITHHELD_MESSAGE)
+
+    const context = '<RBSTerminateContext| domain:10 explanation:devbox.local:6768>'
+    const signal = 'exception 10, signal 9, code 0'
+    expect(
+      iosTerminationReasonLine(`Namespace FRONTBOARD, Code 0x8badf00d ${context}`, signal)
+    ).toBe('Namespace FRONTBOARD, Code 0x8badf00d')
+    expect(iosTerminationReasonLine(`Namespace devbox, Code 0x8badf00d ${context}`, signal)).toBe(
+      WITHHELD_MESSAGE
+    )
 
     // React's link stays, without the arguments it carries.
     expect(
@@ -80,7 +131,7 @@ describe('mobile crash reports', () => {
     for (const kept of [
       "undefined is not an object (evaluating 't.length')",
       "Cannot read properties of undefined (reading 'length')",
-      'java.lang.IllegalStateException: needs 1.4.297: OrcaVIP crash test: native',
+      'java.lang.IllegalStateException: needs 1.4.297: Orca crash test: native',
       'this.props.items: expected an array',
       "Property 'hostId' doesn't exist",
       'host.split is not a function',
@@ -180,10 +231,12 @@ describe('mobile crash reports', () => {
     // The window the caller draws around the native record must hold the error's own time.
     const window = { from: NOW - 60_000, to: NOW + 5_000 }
     expect(store.takeNativeEcho({ from: NOW - 3_600_000, to: NOW - 1_800_000 })).toBe(false)
-    // A native record from another build is another crash.
-    expect(store.takeNativeEcho({ ...window, build: '0.0.39 211' })).toBe(false)
+    // iOS reuses build numbers across versions.
+    expect(store.takeNativeEcho({ ...window, build: '0.0.40 211' })).toBe(false)
+    expect(store.takeNativeEcho({ ...window, build: '0.0.39 212' })).toBe(false)
+    expect(store.takeNativeEcho({ ...window, build: '212' })).toBe(false)
     expect(store.takeNativeEcho({ ...window, build: '0.0.40 212' })).toBe(true)
-    expect(store.takeNativeEcho({ ...window, build: '212' })).toBe(true)
+    expect(store.takeNativeEcho(window)).toBe(true)
     expect(store.takeNativeEcho(window)).toBe(false)
   })
 })

@@ -6,7 +6,7 @@ import {
   readLinkedLinearIssuesWithLimit,
   filterLinearIssuesForInOrcaWorkspace
 } from '@/components/task-page/linear/issues/task-page-linear-in-orca-issues'
-import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
+import type { LinearIssue } from '#shared/linear/issue-types'
 import { translate } from '@/i18n/i18n'
 
 function isCurrentLinearRequest(
@@ -113,13 +113,13 @@ export function useTaskPageLinearInOrcaEffects(
                   loaded === 0
                     ? translate(
                         'auto.components.TaskPage.linearHasWorktreeLoadFailed',
-                        'Unable to load Linear issues linked to an OrcaVIP workspace.'
+                        'Unable to load Linear issues linked to an Orca workspace.'
                       )
                     : loaded === results?.length
                       ? null
                       : translate(
                           'auto.components.TaskPage.linearHasWorktreePartialLoadFailed',
-                          'Some Linear issues linked to an OrcaVIP workspace could not be loaded. Refresh to try again.'
+                          'Some Linear issues linked to an Orca workspace could not be loaded. Refresh to try again.'
                         )
               }
             : {}),

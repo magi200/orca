@@ -1,9 +1,9 @@
 import type {
   ProviderRateLimits,
   UsageRateLimitFailureKind
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { stripTerminalControl } from '../../../../shared/terminal/protocol/escape/terminal-control-stripping'
-import { redactString } from '../../../../shared/observability/redactor'
+} from '#shared/agent-usage/rate-limits/rate-limit-types'
+import { stripTerminalControl } from '#shared/terminal/protocol/escape/terminal-control-stripping'
+import { redactString } from '#shared/observability/redactor'
 import { isProxyAuthenticationError } from '../../../network/system-proxy-pac-rules'
 import {
   ANTIGRAVITY_SIGNED_OUT_REASON,
@@ -23,7 +23,7 @@ export const ANTIGRAVITY_USAGE_FAILURE_REASONS: Partial<Record<UsageRateLimitFai
   }
 
 export const ANTIGRAVITY_UNSUPPORTED_USAGE_COMMAND_REASON =
-  'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so OrcaVIP stopped asking rather than spend quota on it. Update `agy` and restart OrcaVIP.'
+  'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.'
 
 export function antigravitySpawnFailureMessage(error: unknown): string {
   return `Antigravity usage is not available. The Antigravity CLI could not be started: ${error instanceof Error ? error.message : 'unknown error'}.`

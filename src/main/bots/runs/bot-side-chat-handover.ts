@@ -1,13 +1,13 @@
 // Hands a closed, deleted, or replaced bot side chat's active Runs and waits back to Home Chat.
 import { randomUUID } from 'node:crypto'
-import type { Automation } from '../../../shared/automations/automation-definition'
-import type { Bot } from '../../../shared/bot-types'
+import type { Automation } from '#shared/automations/automation-definition'
+import type { Bot } from '#shared/bot-types'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
-import { botHome, botHomeOfSession, type BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
+} from '#shared/agent-session/identity/orca-session-address'
+import { botHome, botHomeOfSession, type BotHomeOf } from '#shared/bots/chats/bot-home-of'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { canonicalOrcaSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
@@ -254,7 +254,7 @@ export async function handOverBotChatToHome(
         }
         const lead = isRep
           ? `Your previous Home Chat (${label}) was replaced. Its active orchestration Runs, chat-bound waits and open incoming requests were handed over here.`
-          : `Side chat ${label} was ${reason}. OrcaVIP handed its custody over to Home Chat, so worker reports, item mail, and linked waits now route here.`
+          : `Side chat ${label} was ${reason}. Orca handed its custody over to Home Chat, so worker reports, item mail, and linked waits now route here.`
         const aLine = activeAutos.length
           ? `Active waits/automations routed here: ${activeAutos.map((a) => `"${clipTitle(a.name) ?? a.id}"`).join(', ')}.`
           : ''

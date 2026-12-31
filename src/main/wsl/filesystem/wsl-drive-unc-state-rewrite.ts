@@ -17,7 +17,7 @@ import { wslUncDrivePathToWindows } from '#shared/file-access/wsl-paths'
 import { windowsDrivePathMap } from './rekey-path-map'
 import { collectRewriteRoots, rekeySavedState, type SavedStateRekey } from './saved-state-rekey'
 
-export type WslDriveUncStateScope = {
+type WslDriveUncStateScope = {
   distro: string
   repoIds: readonly string[]
   folderWorkspaceIds: readonly string[]
@@ -60,7 +60,7 @@ export function wslDriveUncRewriteRoots(
 }
 
 /**
- * The projects of the converted repos run OrcaVIP's Git on Windows. Terminals stay where they ran:
+ * The projects of the converted repos run Orca's Git on Windows. Terminals stay where they ran:
  * a project inferred its distro from the UNC path, which the drive path no longer carries.
  */
 export function withWindowsGit(
@@ -87,7 +87,7 @@ function windowsGitPreference(
   distro: string
 ): LocalWindowsRuntimePreference | null {
   if (current?.kind === 'windows-host') {
-    // Windows shells already; OrcaVIP's Git runs on Windows with them.
+    // Windows shells already; Orca's Git runs on Windows with them.
     return null
   }
   if (current?.kind === 'wsl') {

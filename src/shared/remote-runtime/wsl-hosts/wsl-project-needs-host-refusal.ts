@@ -1,6 +1,6 @@
-export const WSL_PROJECT_NEEDS_HOST_KIND = 'wsl_project_needs_host'
+const WSL_PROJECT_NEEDS_HOST_KIND = 'wsl_project_needs_host'
 
-export type WslProjectNeedsHostRefusal = {
+type WslProjectNeedsHostRefusal = {
   kind: typeof WSL_PROJECT_NEEDS_HOST_KIND
   distro: string
   linuxPath: string
@@ -12,7 +12,7 @@ export class WslProjectNeedsHostError extends Error {
 
   constructor(distro: string, linuxPath: string) {
     super(
-      `OrcaVIP can't add projects in WSL distro '${distro}' from Windows anymore. Add ${linuxPath} on the ${distro} host instead. No ${distro} host yet? In OrcaVIP on the Windows PC, choose Add Project and pick this folder.`
+      `Orca can't add projects in WSL distro '${distro}' from Windows anymore. Add ${linuxPath} on the ${distro} host instead. No ${distro} host yet? In Orca on the Windows PC, choose Add Project and pick this folder.`
     )
     this.name = 'WslProjectNeedsHostError'
     this.data = { kind: WSL_PROJECT_NEEDS_HOST_KIND, distro, linuxPath }

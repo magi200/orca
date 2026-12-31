@@ -5,7 +5,7 @@ import {
   GOOGLE_SETUP_ALLOW_NAMES_UP_TO,
   type GoogleSetupAction,
   type GoogleSetupBlocker
-} from '../../../../../../shared/google/google-setup-blocker'
+} from '#shared/google/google-setup-blocker'
 import { googleSetupServicesList, googleSetupStepTitle } from './google-setup-card-copy'
 
 export function googleSetupActionText(action: GoogleSetupAction): string {
@@ -69,7 +69,7 @@ export function googleSetupBlockerText(blocker: GoogleSetupBlocker): string {
         })
       )
     case 'no-key':
-      return translate('bots.googleSetup.blocker.noKey', 'OrcaVIP needs the app’s key first.')
+      return translate('bots.googleSetup.blocker.noKey', 'Orca needs the app’s key first.')
     case 'key-gone':
       return translate(
         'bots.googleSetup.blocker.keyGone',
@@ -112,7 +112,7 @@ export function googleSetupBlockerText(blocker: GoogleSetupBlocker): string {
     case 'check-failed':
       return translate(
         'bots.googleSetup.blocker.checkFailed',
-        'OrcaVIP couldn’t check {{services}}.',
+        'Orca couldn’t check {{services}}.',
         { services: googleSetupServicesList(blocker.services) }
       )
   }

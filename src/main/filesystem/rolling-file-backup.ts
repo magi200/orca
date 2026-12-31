@@ -4,13 +4,13 @@ import {
   copyFileWithWindowsRetry,
   removeFileWithWindowsRetry,
   renameFileWithWindowsRetry
-} from '../../shared/file-write/windows-retry-file-operations'
+} from '#shared/file-write/windows-retry-file-operations'
 
 export function writeRollingFileBackup(sourcePath: string, backupPath: string): void {
   stageRollingFileBackup(sourcePath, backupPath).commit()
 }
 
-export type StagedRollingFileBackup = {
+type StagedRollingFileBackup = {
   /** Replaces the previous backup with the staged copy. */
   commit: () => void
   /** Drops the staged copy and keeps the previous backup. */
@@ -76,7 +76,7 @@ export function stageRollingFileBackup(
 }
 
 /**
- * A read-only Windows backup OrcaVIP may make writable before replacing it. A hard-linked one is left
+ * A read-only Windows backup Orca may make writable before replacing it. A hard-linked one is left
  * alone: clearing its attribute would also change the other file.
  */
 export function isReplaceableReadOnlyBackup(backup: Pick<Stats, 'mode' | 'nlink'> | null): boolean {

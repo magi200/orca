@@ -1,17 +1,14 @@
 // Settings › Google wording. Each line says what to do or what you get.
 import { translate } from '@/i18n/i18n'
 import { hostCopyCodeText } from '@/lib/host-copy/host-copy-text'
-import type {
-  GoogleAccountView,
-  GoogleServiceReadiness
-} from '../../../../../shared/google/google-connect-types'
-import type { GoogleConsoleStep } from '../../../../../shared/google/google-console-setup'
+import type { GoogleAccountView, GoogleServiceReadiness } from '#shared/google/google-connect-types'
+import type { GoogleConsoleStep } from '#shared/google/google-console-setup'
 import {
   GOOGLE_CHOICE_SERVICES,
   GOOGLE_SERVICE_INFO,
   type GoogleService,
   type GoogleServiceChoice
-} from '../../../../../shared/google/google-scopes'
+} from '#shared/google/google-scopes'
 
 export function googleChoiceLabel(choice: GoogleServiceChoice): string {
   switch (choice) {
@@ -105,7 +102,7 @@ export function googleFixLabel(fix: NonNullable<ReturnType<typeof googleReadines
 }
 
 /** One row per thing the person picked (Drive, Docs and Sheets together), each showing its worst state. */
-export type GoogleReadinessRow = { key: string; label: string; readiness: GoogleServiceReadiness }
+type GoogleReadinessRow = { key: string; label: string; readiness: GoogleServiceReadiness }
 
 export function googleReadinessRows(account: GoogleAccountView): GoogleReadinessRow[] {
   const rows = new Map<string, GoogleReadinessRow>()
@@ -209,7 +206,7 @@ export function googleStepNotes(
         translate('bots.google.notes.branding.start', 'Click <b>Get started</b>.'),
         translate(
           'bots.google.notes.branding.name',
-          'App name <b>OrcaVIP</b>, and your email as the support email.'
+          'App name <b>Orca</b>, and your email as the support email.'
         ),
         kind === 'personal'
           ? translate('bots.google.notes.branding.external', 'Audience: <b>External</b>.')
@@ -260,7 +257,7 @@ export function googleStepNotes(
         ),
         translate(
           'bots.google.notes.client.download',
-          'Click <b>Download JSON</b>. OrcaVIP saves the key.'
+          'Click <b>Download JSON</b>. Orca saves the key.'
         )
       ]
   }

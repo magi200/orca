@@ -3,7 +3,7 @@ import type { DnrFrameAllowState } from '../matching/extension-matcher'
 import type { DnrResponseHeaders } from '../request-context'
 
 /** What a frame's navigation request carried, which its committed document is matched with. */
-export type DnrNavigation = { url: string; isPost: boolean; responseHeaders?: DnrResponseHeaders }
+type DnrNavigation = { url: string; isPost: boolean; responseHeaders?: DnrResponseHeaders }
 
 function originOf(url: string): string | null {
   try {
@@ -55,7 +55,7 @@ export class DnrFrameTracker {
       return cached
     }
     const tabId = this.resolveTabId(webContentsId)
-    // Why only tabs: a restored guest loads before OrcaVIP's window lists it as a tab.
+    // Why only tabs: a restored guest loads before Orca's window lists it as a tab.
     if (tabId !== -1) {
       this.tabIdByContents.set(webContentsId, tabId)
     }

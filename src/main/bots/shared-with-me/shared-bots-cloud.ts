@@ -1,4 +1,4 @@
-// The teammate's side of the shares routes on OrcaVIP Cloud: the agents shared with this account, an
+// The teammate's side of the shares routes on Orca Cloud: the agents shared with this account, an
 // accept for one, and a message held for a host that is away.
 import {
   ConnectorShareAcceptSchema,
@@ -8,8 +8,8 @@ import {
   sharePath,
   type ConnectorShareAcceptRequest,
   type ConnectorShareHoldRequest
-} from '../../../shared/connector-share-contract'
-import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-paths'
+} from '#shared/connector-share-contract'
+import { CONNECTOR_PATHS } from '#shared/connectors/connector-cloud-paths'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 
 /** One accepted share's device, whose offer from the host the next share-list read waits for. */
@@ -48,7 +48,7 @@ export function sharedBotsCloud(cloud: Pick<ConnectorCloud, 'call' | 'readShares
 
 export type SharedBotsCloud = ReturnType<typeof sharedBotsCloud>
 
-/** Whether the signed-in account's OrcaVIP Cloud takes shares; null until it answers. Another account
+/** Whether the signed-in account's Orca Cloud takes shares; null until it answers. Another account
  *  starts unknown, so it never keeps the last account's answer through a failed read. */
 export class CloudSharesSupport {
   value: boolean | null = null
@@ -95,7 +95,7 @@ export class CloudSharesSupport {
 
 /** A shares answer says the cloud takes shares; a 404 (an older cloud), a sign-out or no cloud says it
  *  doesn't; anything else (no answer, a 5xx) leaves what was known. */
-export function sharesSupported(
+function sharesSupported(
   answer: Awaited<ReturnType<SharedBotsCloud['mine']>> | null,
   known: boolean | null
 ): boolean | null {

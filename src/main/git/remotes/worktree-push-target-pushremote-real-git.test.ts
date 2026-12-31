@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, expect, it } from 'vitest'
 import { getRemoteFetchRefspecs } from '../refs/fork-remotes/fork-remote-refspec'
-import { composeWorktreeId } from '../../../shared/worktree/id'
-import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
+import { composeWorktreeId } from '#shared/worktree/id'
+import { hostWorktreeTarget } from '#shared/worktree/host-qualified-identity'
 import { Store } from '../../persistence/loading-store/store'
 import {
   cleanupUnusedWorktreePushTargetRemoteWithExec,
@@ -76,7 +76,7 @@ it('treats a remote that only a branch pushRemote points to as still in use', as
   ])
 })
 
-it('narrows a reused fork remote only when OrcaVIP created it', async () => {
+it('narrows a reused fork remote only when Orca created it', async () => {
   const { repoPath, git, execGit } = createRealGitRepo('orca-reused-fork-')
   const wide = '+refs/heads/*:refs/remotes/fork/*'
   const custom = '+refs/heads/release/*:refs/remotes/fork/release/*'

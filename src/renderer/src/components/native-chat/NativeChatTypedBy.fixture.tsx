@@ -1,8 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { ExternalConversationLink } from '../../../../shared/connectors/external-conversation-link'
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
-import type { QueuedMessageCard } from '../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { QueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import {
   NativeChatSlackMirrorContext,
   type NativeChatSlackMirror
@@ -10,7 +10,7 @@ import {
 import { NativeChatUserMessageRow } from './messages/rows/NativeChatUserMessageRow'
 import { NativeChatQueuedMessageCard } from './queue/NativeChatQueuedMessageCard'
 
-// The fixture window has no OrcaVIP sign-in, so the host's comparison (`own: false`) decides.
+// The fixture window has no Orca sign-in, so the host's comparison (`own: false`) decides.
 const SAM = { name: 'Sam Lee', accountId: 'sam', own: false, computer: "Sam's MacBook Pro" }
 const MIRRORED = 'm-mirrored'
 

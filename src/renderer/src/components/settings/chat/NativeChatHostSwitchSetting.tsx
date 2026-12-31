@@ -1,6 +1,6 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { HostOwnedSwitchKey } from '../../../../../shared/settings/host-owned-settings'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { HostOwnedSwitchKey } from '#shared/settings/host-owned-settings'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useHostSetting, useSettingsHostLabel } from '../host-scope/use-host-setting'
@@ -46,7 +46,7 @@ export function NativeChatHostSwitchSetting({
         setting.state === 'unsupported' || readOnly
           ? t(
               'components.settings.nativeChat.usageLimitContinueUnsupported',
-              'Update OrcaVIP on {{host}} to change this setting there.',
+              'Update Orca on {{host}} to change this setting there.',
               { host: hostLabel }
             )
           : description

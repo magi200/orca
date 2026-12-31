@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Trans } from 'react-i18next'
 import type { AppState } from '@/store/types'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { LocalBaseRefUpdateSuggestion } from '../../../../../../shared/worktree/base-refs/base-ref-drift-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { LocalBaseRefUpdateSuggestion } from '#shared/worktree/base-refs/base-ref-drift-types'
 import { Button } from '../../../ui/button'
 import { NoticeCloseButton } from '../../../ui/notice-close-button'
 import {
@@ -78,7 +78,7 @@ function SuggestionToastConfirmedCard({
             i18n={i18n}
             defaults={t(
               'auto.components.sidebar.local.base.ref.suggestion.toast.confirmedBody',
-              'OrcaVIP updates {{branch}} when you create a workspace. <settings>Settings</settings>'
+              'Orca updates {{branch}} when you create a workspace. <settings>Settings</settings>'
             )}
             values={{ branch: suggestion.localBranch }}
             components={{
@@ -182,11 +182,11 @@ function SuggestionToastPromptCard({
             i18n={i18n}
             defaults={t(
               'auto.components.sidebar.local.base.ref.suggestion.toast.promptBody',
-              'Local {{branch}} is <count>{{count}} commits behind</count>. OrcaVIP can sync it so AI diffs stay accurate.',
+              'Local {{branch}} is <count>{{count}} commits behind</count>. Orca can sync it so AI diffs stay accurate.',
               {
                 count: suggestion.behind,
                 defaultValue_one:
-                  'Local {{branch}} is <count>{{count}} commit behind</count>. OrcaVIP can sync it so AI diffs stay accurate.'
+                  'Local {{branch}} is <count>{{count}} commit behind</count>. Orca can sync it so AI diffs stay accurate.'
               }
             )}
             values={{ branch: suggestion.localBranch }}

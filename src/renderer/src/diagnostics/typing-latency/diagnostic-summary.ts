@@ -2,8 +2,8 @@
 import {
   isWindowsAbsolutePathLike,
   normalizeRuntimePathForComparison
-} from '../../../../shared/file-access/cross-platform-path'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+} from '#shared/file-access/cross-platform-path'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { getRendererAppPlatform } from '../../app-shell/platform/renderer-app-platform'
 
 export type LatencyPercentiles = {
@@ -46,7 +46,7 @@ export function typingSampleDurationMs(
   return startedAt === null ? null : Math.max(0, Math.round((stoppedAt ?? now) - startedAt))
 }
 
-export type WorktreeNestingCensus = {
+type WorktreeNestingCensus = {
   maxDepth: number
   nestedWorktrees: number
 }
@@ -61,7 +61,7 @@ function worktreeNestingKey(rawPath: string, foldPosixCase: boolean): string {
     : normalized
 }
 
-export function summarizeWorktreeNesting(
+function summarizeWorktreeNesting(
   worktrees: readonly WorktreeLike[],
   localPlatform: NodeJS.Platform = getRendererAppPlatform()
 ): WorktreeNestingCensus {
@@ -120,13 +120,13 @@ export type FocusedPaneCensus = {
   cols: number | null
   rows: number | null
   bufferLines: number | null
-  /** Agent identity from the pane's foreground process table, when OrcaVIP resolved one. */
+  /** Agent identity from the pane's foreground process table, when Orca resolved one. */
   foregroundAgent: string | null
   /** Agent identity from the hook-reported status row for the same pane. */
   statusAgentType: string | null
 }
 
-export type TypingCensusStoreView = {
+type TypingCensusStoreView = {
   worktreesByRepo?: Record<string, WorktreeLike[]> | null
   tabsByWorktree?: Record<string, unknown[]> | null
   unifiedTabsByWorktree?: Record<string, unknown[]> | null
@@ -136,7 +136,7 @@ export type TypingCensusStoreView = {
   settings?: Record<string, unknown> | null
 }
 
-export type TypingSettingsCensus = {
+type TypingSettingsCensus = {
   /** Question 1 from the field report: is auto tab-title generation on? */
   tabAutoGenerateTitle: boolean | null
   compactWorktreeCards: boolean | null

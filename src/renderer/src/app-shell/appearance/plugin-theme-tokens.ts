@@ -1,7 +1,7 @@
 import {
   pluginAppThemeCssFallback,
   type PluginThemeCssFallbackRule
-} from '../../../../shared/plugins/artifacts/plugin-theme-css-fallbacks'
+} from '#shared/plugins/artifacts/plugin-theme-css-fallbacks'
 import {
   BORDERS,
   CONTRAST_RULES,
@@ -11,13 +11,13 @@ import {
   type ContrastRule
 } from './plugin-theme-contrast-rules'
 
-import { contrastRatio, mix, over, type Rgba } from '../../../../shared/color/rgba-contrast'
-import type { ColorProbe } from '../../../../shared/color/browser-color-probe'
-import { PLUGIN_APP_THEME_REQUIRED_TOKENS } from '../../../../shared/plugins/artifacts/plugin-theme-artifact'
-import { isPaintableThemeColorValue } from '../../../../shared/theme/theme-color-value-policy'
+import { contrastRatio, mix, over, type Rgba } from '#shared/color/rgba-contrast'
+import type { ColorProbe } from '#shared/color/browser-color-probe'
+import { PLUGIN_APP_THEME_REQUIRED_TOKENS } from '#shared/plugins/artifacts/plugin-theme-artifact'
+import { isPaintableThemeColorValue } from '#shared/theme/theme-color-value-policy'
 
 export type { ColorProbe }
-export { browserColorProbe } from '../../../../shared/color/browser-color-probe'
+export { browserColorProbe } from '#shared/color/browser-color-probe'
 
 /** The `over` layers painted bottom-up; opaque only when the bottom layer is. */
 function paintedLayers(
@@ -163,7 +163,7 @@ export const HOST_PILL_OUTLINE_MIX_TOKEN = '--worktree-host-pill-outline-mix'
 const HOST_PILL_OUTLINE_MIX = 40
 
 /**
- * How much sidebar text the selected card's host pill outline mixes into the sidebar: OrcaVIP's 40%,
+ * How much sidebar text the selected card's host pill outline mixes into the sidebar: Orca's 40%,
  * raised to the smallest mix that stands out from the selected wash painted over the sidebar.
  */
 export function hostPillOutlineMixOver(foreground: Rgba, sidebar: Rgba, wash: Rgba | null): number {
@@ -172,7 +172,7 @@ export function hostPillOutlineMixOver(foreground: Rgba, sidebar: Rgba, wash: Rg
   }
   const card = wash ? over(wash, sidebar) : sidebar
   // Why the ring floor: the wash matches the pill's fill, so the outline alone keeps the pill from
-  // vanishing. OrcaVIP's own outline (2.3:1 light, 2.5:1 dark) already clears 2:1 and stays at 40%;
+  // vanishing. Orca's own outline (2.3:1 light, 2.5:1 dark) already clears 2:1 and stays at 40%;
   // a dimmer theme gets only the smallest mix that reaches it.
   for (let percent = HOST_PILL_OUTLINE_MIX; percent < 100; percent++) {
     if (contrastRatio(mix(foreground, sidebar, percent), card) >= MIN_RING_CONTRAST) {

@@ -1,8 +1,8 @@
 import { getFileOpenPosition } from './file-open-position'
-import type { GitStatusEntry } from '../../shared/git/status/git-status-types'
-import { stagedRenameSource } from '../../shared/git/status/git-status-staged-rename-source'
-import type { RuntimeFileOpenResult } from '../../shared/file-access/runtime-editor-file-open'
-import type { RuntimeNavigationTarget } from '../../shared/remote-runtime/session-graph/runtime-navigation'
+import type { GitStatusEntry } from '#shared/git/status/git-status-types'
+import { stagedRenameSource } from '#shared/git/status/git-status-staged-rename-source'
+import type { RuntimeFileOpenResult } from '#shared/file-access/runtime-editor-file-open'
+import type { RuntimeNavigationTarget } from '#shared/remote-runtime/session-graph/runtime-navigation'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
@@ -135,8 +135,8 @@ function requireOpened(result: RuntimeFileOpenResult, target: string): void {
   if (!result.opened) {
     throw new RuntimeClientError(
       'file_not_opened',
-      `Did not open ${target}: the OrcaVIP app declined this ${result.kind} file.`,
-      { nextSteps: ['Update the OrcaVIP app, which opens every file type the File Explorer does.'] }
+      `Did not open ${target}: the Orca app declined this ${result.kind} file.`,
+      { nextSteps: ['Update the Orca app, which opens every file type the File Explorer does.'] }
     )
   }
 }

@@ -1,6 +1,6 @@
 import type { Worker } from 'node:worker_threads'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { CodexHistoryDiskUsage } from '../../../../shared/workspace-cleanup/codex-history-disk-usage'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { CodexHistoryDiskUsage } from '#shared/workspace-cleanup/codex-history-disk-usage'
 import { spawnWorkerThread } from '../../../worker-threads/worker-thread-spawn'
 import { WorkerThreadRequestQueue } from '../../../worker-threads/worker-thread-request-queue'
 import {
@@ -14,7 +14,7 @@ import type {
   CodexHistoryDiskUsageWorkerResponse
 } from './codex-history-disk-usage-worker-protocol'
 import { createCodexHistoryDiskUsageReader } from './codex-history-disk-usage-reader'
-import { withTimeoutResult } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeoutResult } from '#shared/concurrency/promise-timeout-fallback'
 
 const WORKER_FILENAME = 'codex-history-disk-usage-worker-entry.js'
 // A walk past these reports a lower bound rather than holding a disk busy.
@@ -133,7 +133,7 @@ async function measure(
 
 const reader = createCodexHistoryDiskUsageReader(REUSE_MS)
 
-/** OrcaVIP deleted rollouts: the next read walks again. */
+/** Orca deleted rollouts: the next read walks again. */
 export function forgetCodexHistoryDiskUsage(): void {
   reader.forget()
 }

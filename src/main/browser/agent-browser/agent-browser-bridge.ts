@@ -10,7 +10,7 @@ import type { AgentBrowserCleanupOptions } from './session-lifecycle/agent-brows
 type PageScope = [worktreeId?: string, browserPageId?: string]
 type TabPick = [webContentsId: number, worktreeId?: string]
 
-/** Runs agents' browser commands on OrcaVIP's pages through the agent-browser helper. */
+/** Runs agents' browser commands on Orca's pages through the agent-browser helper. */
 export class AgentBrowserBridge {
   private readonly parts: Parts
 
@@ -30,6 +30,7 @@ export class AgentBrowserBridge {
 
   readonly isRoutedPage = (pageId: string) => this.parts.routing.isRoutedPage(pageId)
   readonly isAgentUsingPage = (pageId: string) => this.browser.control.isAgentUsingPage(pageId)
+  readonly personPick = (worktreeId: string) => this.parts.routing.personPick(worktreeId)
   readonly getActiveWebContentsId = () => this.parts.targets.getActiveWebContentsId()
   readonly getRoutedPageId = (worktreeId?: string) => this.parts.targets.getRoutedPageId(worktreeId)
   readonly getPageInfo = (...scope: PageScope) => this.parts.targets.getPageInfo(...scope)

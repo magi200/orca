@@ -5,8 +5,8 @@ import type { HandlerContext } from '../dispatch/dispatch'
 import { REPEATED_FLAG_SEPARATOR } from '../arguments/args'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { DATA_ACCOUNT_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
+import { DATA_ACCOUNT_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { ManagedDataAccountProvider } from '#shared/agent-accounts/managed-account-types'
 import {
   withInteractiveLoginCleanup,
   type InteractiveLoginSession
@@ -23,7 +23,7 @@ export async function assertDataAccountsSupported(
   if (!status.result.capabilities?.includes(DATA_ACCOUNT_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update or restart this OrcaVIP host to manage OpenCode, Devin, and Muse accounts.'
+      'Update or restart this Orca host to manage OpenCode, Devin, and Muse accounts.'
     )
   }
   if (provider === 'muse') {
@@ -32,7 +32,7 @@ export async function assertDataAccountsSupported(
     if (!snapshot.result.muse) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update or restart this OrcaVIP host to manage Muse accounts.'
+        'Update or restart this Orca host to manage Muse accounts.'
       )
     }
   }

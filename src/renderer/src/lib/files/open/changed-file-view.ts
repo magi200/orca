@@ -1,9 +1,9 @@
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { canPreviewLanguage, isServerTemplateFilePath } from '@/lib/browser/documents/file-preview'
 import type { Translate } from '@/i18n/use-translate'
 
 /** How an editor surface previews a changed file, by editor language: a page, rendered Markdown, or neither. */
-export type ChangedFileView = 'page' | 'markdown' | 'source'
+type ChangedFileView = 'page' | 'markdown' | 'source'
 
 /** Where an explicit open action puts a changed file; each destination has one name and icon on every surface. */
 export type ChangedFileOpenTarget = 'orca-browser' | 'markdown-preview' | 'editor'
@@ -23,8 +23,8 @@ export function changedFileOpenLabel(
 ): string {
   if (target === 'orca-browser') {
     return placement === 'side'
-      ? t('files.changedFile.openInOrcaBrowserToSide', 'Open in OrcaVIP Browser to the Side')
-      : t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in OrcaVIP Browser')
+      ? t('files.changedFile.openInOrcaBrowserToSide', 'Open in Orca Browser to the Side')
+      : t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Orca Browser')
   }
   if (target === 'markdown-preview') {
     return placement === 'side'

@@ -1,16 +1,20 @@
-/** Address any host-local chat by OrcaVIP session id, including /clear ancestors.
+/** Address any host-local chat by Orca session id, including /clear ancestors.
  * Unbound mail belongs to the root mailbox and points at the live session. Released leases may restart; closed/foreign/unknown chats refuse before storage. */
 
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import {
+  chatMoveNotice,
+  type AgentSessionConversationView
+} from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   parseOrcaSessionAddress,
   type OrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 // The caller codes, reused: each names the same fact about a session, whichever side of the mail it is on.
-import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '#shared/orchestration/orchestration-session-caller-codes'
 import {
   lookupOrcaAgentSession,
   structuredSessionMailReach,
@@ -22,23 +26,23 @@ import {
   readAgentSessionRecordStore,
   type AgentSessionRecordReader
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { AgentSessionConversationView } from '../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import type { ChatHostRuntime } from '../../../../session-tabs/chat/structured-chat-host-contract'
 import { agentHookServer } from '../../../../../agent-hooks/server/agent-hook-server'
 
 /** `address` is the named session's own spelling; the mailbox mail lands in is its identity address. */
-export type SessionRecipient = { sessionId: OrcaSessionId; address: OrcaSessionAddress }
+type SessionRecipient = { sessionId: OrcaSessionId; address: OrcaSessionAddress }
 
 /** Why a known chat takes no mail, as a picker words it: closed, run elsewhere, or not checkable. */
-export type SessionRecipientUnreachable = 'ended' | 'other-host' | 'unverifiable'
+type SessionRecipientUnreachable = 'ended' | 'other-host' | 'unverifiable'
 
 export type SessionRecipientRefusal = {
   code: (typeof CODES)[keyof typeof CODES]
   message: string
   /** Set by the reach check alone, so a chat list can say why without parsing the message. */
   unreachable?: SessionRecipientUnreachable
+  chatMove?: true
 }
 
 /** Whether a recipient may name a session, so the caller can install the session host first. */
@@ -101,7 +105,7 @@ export function readSessionRecipient(
       ? { sessionId, address: formatOrcaSessionAddress(sessionId) }
       : {
           code: CODES.unknown,
-          message: `${recipient} does not name an OrcaVIP session ID. No message was sent.`
+          message: `${recipient} does not name an Orca session ID. No message was sent.`
         }
   }
   const sessionId = isOrcaSessionId(recipient) ? recipient : null
@@ -169,7 +173,7 @@ function refuseUnreachableSessionRecipient(
   if (!store) {
     return {
       code: CODES.unknown,
-      message: `Agent session ${sessionId} cannot be verified: this OrcaVIP is not running its agent-session host. ${noEffect}`,
+      message: `Agent session ${sessionId} cannot be verified: this Orca is not running its agent-session host. ${noEffect}`,
       unreachable: 'unverifiable'
     }
   }
@@ -180,11 +184,20 @@ function refuseUnreachableSessionRecipient(
   if (found.kind === 'unknown') {
     return {
       code: CODES.unknown,
-      message: `No OrcaVIP agent session ${sessionId} exists on this host. ${noEffect}`,
+      message: `No Orca agent session ${sessionId} exists on this host. ${noEffect}`,
       unreachable: 'unverifiable'
     }
   }
   const reached = reach(store, found.record)
+  const move = ('session' in reached ? reached.session : found.record).chatMove
+  if (move) {
+    return {
+      code: CODES.hostBoundary,
+      chatMove: true,
+      message: `${chatMoveNotice(move)} ${noEffect}`,
+      unreachable: 'other-host'
+    }
+  }
   if (reached.kind === 'other-host') {
     return {
       code: CODES.hostBoundary,
@@ -218,18 +231,18 @@ function providerIdRefusal(
   store: AgentSessionRecordReader | null,
   noEffect = 'No message was sent.'
 ): SessionRecipientRefusal {
-  // The conversation's OrcaVIP session ID, which a `/clear`ed session keeps; not the live session's.
+  // The conversation's Orca session ID, which a `/clear`ed session keeps; not the live session's.
   const root = isOrcaSessionId(orcaSessionId)
     ? canonicalOrcaSessionId(orcaSessionId, store)
     : orcaSessionId
   const address = `${ORCA_SESSION_ADDRESS_PREFIX}${root}`
   return {
     code: CODES.providerId,
-    message: `${id} is the provider's own session id, which changes on /clear. This session's OrcaVIP session ID is ${address}; address it by that instead. ${noEffect}`
+    message: `${id} is the provider's own session id, which changes on /clear. This session's Orca session ID is ${address}; address it by that instead. ${noEffect}`
   }
 }
 
-/** Terminal agents have OrcaVIP ids, but mail reaches them only through their terminal for now. */
+/** Terminal agents have Orca ids, but mail reaches them only through their terminal for now. */
 function terminalAgentRefusal(
   sessionId: OrcaSessionId,
   terminalRecipient: TerminalAgentRecipient,

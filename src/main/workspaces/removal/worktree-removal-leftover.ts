@@ -2,7 +2,7 @@ import {
   CheckoutIdentityRefusal,
   differentCheckoutAtPathError,
   unregisteredFolderRefusal
-} from '../../../shared/worktree/removal/removal'
+} from '#shared/worktree/removal/removal'
 import type { LocalProjectWorktreeGitOptions } from '../execution-host/project-runtime-git-options'
 import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -12,8 +12,8 @@ import {
 } from '../../filesystem/host-tree-removal-failure'
 import { resolveLinkedWorktreeAdminDir } from '../../git/worktrees/removal/missing-worktree-registration-removal'
 import { tryRemoveEmptyHostDirectory } from '../../git/worktrees/removal/prunable-worktree-registration-removal'
-import type { RemoveWorktreeResult } from '../../../shared/worktree/create-types'
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
+import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import { listVisibleWorktreeGraphSharedStrict } from '../../git/worktrees/catalog/worktree-scan-cache'
 import type { GitWorktreeExecOptions } from '../../git/worktrees/worktree-operation-options'
 import {
@@ -82,7 +82,7 @@ export async function assertLeftoverIsRecordedCheckout(
   // A record without identity (written before it existed) cannot prove this folder is the one accepted; it stays listed.
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   const current = await readCheckoutMarkerState(record.worktreePath, options)
@@ -105,7 +105,7 @@ export async function assertCheckoutNotReplaced(
   }
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   if (current.kind !== 'file' || current.identity !== record.gitdir) {

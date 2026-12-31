@@ -98,10 +98,12 @@ export function pluginRuntimeDelegate(
     listTerminals: (...args) => runtime.parts.queries.listTerminals(...args),
     sendTerminal: (...args) => runtime.parts.input.sendTerminal(...args),
     // Under the notifications switch, as an owner notice is: off reaches neither the desktop nor phones.
-    dispatchPluginNotification: async (input) =>
-      runtime.parts.host.requireStore().getSettings().notifications?.enabled === false
+    dispatchPluginNotification: async (input) => {
+      const settings = runtime.parts.host.requireStore().getSettings().notifications
+      return settings?.enabled === false
         ? { delivered: false }
-        : runtime.parts.events.mobileNotifications.dispatchPlugin(input),
+        : runtime.parts.events.mobileNotifications.dispatchPlugin(input, settings)
+    },
     listAgentStatuses: agentStatuses,
     listAgentTaskTitles: pluginAgentTaskTitles(() => runtime.parts.crew.listAgentTasksByPaneKey())
   }
@@ -120,7 +122,7 @@ export function pluginAgentStatuses(hookServer: {
     })
 }
 
-/** Binds the plugin host to main's runtime: its delegate, and the hooks OrcaVIP's own code runs. */
+/** Binds the plugin host to main's runtime: its delegate, and the hooks Orca's own code runs. */
 export function bindPluginRuntime(
   service: PluginService,
   runtime: OrcaRuntimeService,

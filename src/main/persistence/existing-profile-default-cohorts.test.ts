@@ -14,7 +14,7 @@ import {
   writePersistedStateJson
 } from './persistence-test-harness'
 import { Store } from './loading-store/store'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '#shared/orca-profiles/profile-state-storage-paths'
 import {
   openProfileStateDatabase,
   openProfileStateDatabaseReadOnly
@@ -62,7 +62,7 @@ describe('existing-profile default cohorts', () => {
     workspaceSession: {}
   })
 
-  it('deletes OrcaVIP chats with their workspace only for new profiles or an earlier opt-in', async () => {
+  it('deletes Orca chats with their workspace only for new profiles or an earlier opt-in', async () => {
     expect(createStore().getSettings().deleteOrcaChatsWithWorkspace).toBe(true)
     await closeTestStores()
 

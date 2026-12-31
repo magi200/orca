@@ -1,8 +1,9 @@
-// Settings › Bots lists computers and OrcaVIP accounts rather than one picked host: this app's own
-// computer, then each paired server that lists bots, and each OrcaVIP account those computers run as,
+// Settings › Bots lists computers and Orca accounts rather than one picked host: this app's own
+// computer, then each paired server that lists bots, and each Orca account those computers run as,
 // once, since Slack, Linear and GitHub belong to an account rather than a computer.
 import { useSyncExternalStore } from 'react'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
+import { useLocalHostRename } from '@/runtime/hosts/display/saved-host-name'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -17,21 +18,21 @@ import { recomputeOn } from '@/lib/recompute-on'
 import { isBotHostDown } from '@/lib/bot-host-views'
 import { botHostHas } from '@/lib/bot-host-status'
 import { useBotHostOrcaAccounts } from '@/lib/bot-host-orca-account'
-import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
+import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import {
   getLocalExecutionHostLabel,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   relayedWslHostsSnapshot,
   subscribeRelayedWslHosts
-} from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
+} from '#shared/remote-runtime/relay/relayed-wsl-hosts'
 import { sharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 
 /** A computer of this account with its own group: not this one, and not a shared agent's host,
  *  which shows only as a row in This computer › Messages from other computers. */
-export function isBotSettingsServer(hostId: ExecutionHostId): boolean {
+function isBotSettingsServer(hostId: ExecutionHostId): boolean {
   return hostId !== LOCAL_EXECUTION_HOST_ID && sharedBotHostOf(hostId) === null
 }
 
@@ -40,12 +41,12 @@ export type BotSettingsComputer = {
   /** The computer's name: this one's local label, or the paired server's name in Settings. */
   name: string
   local: boolean
-  /** `update-needed`: its OrcaVIP can't list bots, or can't set up their connectors from here. */
+  /** `update-needed`: its Orca can't list bots, or can't set up their connectors from here. */
   state: 'live' | 'offline' | 'update-needed'
 }
 
 export type BotSettingsAccount = {
-  /** Null only for this computer when it isn't signed in to OrcaVIP. */
+  /** Null only for this computer when it isn't signed in to Orca. */
   email: string | null
   /** The computer whose runtime answers for the account's Slack, Linear and GitHub here. */
   hostId: ExecutionHostId
@@ -77,6 +78,7 @@ export function useBotSettingsComputers(): BotSettingsComputer[] {
         .join('\n')
     )
   ).split('\n')
+  const localRename = useLocalHostRename()
   const servers = [...listed, ...tooOld].flatMap((hostId, index): BotSettingsComputer[] =>
     !isBotSettingsServer(hostId)
       ? []
@@ -103,7 +105,7 @@ export function useBotSettingsComputers(): BotSettingsComputer[] {
   return [
     {
       hostId: LOCAL_EXECUTION_HOST_ID,
-      name: translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t),
+      name: localRename ?? translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t),
       local: true,
       state: 'live'
     },
@@ -112,7 +114,7 @@ export function useBotSettingsComputers(): BotSettingsComputer[] {
 }
 
 /**
- * The OrcaVIP accounts the computers run as, each once, this computer's first, signed in or not. A
+ * The Orca accounts the computers run as, each once, this computer's first, signed in or not. A
  * server still being read, signed out or lapsed has none: its own group says so and offers the
  * sign-in.
  */

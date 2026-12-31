@@ -56,8 +56,8 @@ export function chatReplyFollowUp(runtime: OrcaRuntimeService): StructuredMailFo
   return (db, message, sessionId) => replyFollowUp(runtime, db, message, chatReader(db, sessionId))
 }
 
-/** The reader a chat is, for `replyFollowUp`; undefined when OrcaVIP can no longer name its party. */
-export function chatReader(
+/** The reader a chat is, for `replyFollowUp`; undefined when Orca can no longer name its party. */
+function chatReader(
   db: OrchestrationDb,
   sessionId: string
 ): { party: OrchestrationCallerIdentity; sessionId: string } | undefined {
@@ -74,7 +74,7 @@ export function chatReader(
 /** The mail `reply` sends instead when it refuses this replier: null when it accepts. A reply that lands
  *  in a bot's chat comes from the bot a request went to, the party the mail went to, or the bot's own
  *  worker. Every `[Reply:]` hint asks this too. */
-export function refusedReplyFollowUp(
+function refusedReplyFollowUp(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   original: MessageRow,
@@ -110,7 +110,7 @@ export function refusedReplyFollowUp(
 }
 
 /** Who runs a printed `[Reply:]` hint: the mail's reader (a chat's own party), declaring the mail's address. */
-export function hintReplier(
+function hintReplier(
   runtime: OrcaRuntimeService,
   message: MessageRow,
   reader: { party: OrchestrationCallerIdentity; sessionId: string } | undefined
@@ -127,7 +127,7 @@ export function hintReplier(
       }
 }
 
-/** Where a reply goes, once OrcaVIP knows `refusedReplyFollowUp` accepts the replier. */
+/** Where a reply goes, once Orca knows `refusedReplyFollowUp` accepts the replier. */
 export function resolveCheckedReplyRecipient(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,

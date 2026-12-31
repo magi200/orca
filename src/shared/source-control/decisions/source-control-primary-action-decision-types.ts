@@ -22,7 +22,7 @@ export type SourceControlRemoteOpKind =
   | 'publish'
   | 'rebase'
 
-export type SourceControlPrimaryActionTitleIntent =
+type SourceControlPrimaryActionTitleIntent =
   | 'commit_in_progress'
   | 'force_push_in_progress'
   | 'action_in_progress'
@@ -103,9 +103,9 @@ export type SourceControlPrimaryActionDecisionInputs = {
   canPushLinkedReviewWithoutUpstream?: boolean
   isPrIntentInFlight?: boolean
   isHostedReviewCreationLoading?: boolean
-  // OrcaVIP rebased this branch: hide Pull/Sync faces; never promotes a force path.
+  // Orca rebased this branch: hide Pull/Sync faces; never promotes a force path.
   suppressPullAfterRebase?: boolean
-  // Desktop only: whitespace-twin divergence where Sync stops; Force Push only after OrcaVIP's own rebase.
+  // Desktop only: whitespace-twin divergence where Sync stops; Force Push only after Orca's own rebase.
   divergedTwinsNextStep?: DivergedTwinsNextStep
 }
 

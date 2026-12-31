@@ -41,6 +41,7 @@ it.each([30, 300])(
         isPackaged: () => false
       }).environment
     )
+    mkdirSync(join(home, 'opencode'), { recursive: true })
     let settings = getDefaultSettings(home)
     settings.agentStatusHooksEnabled = true
     settings.agentHookAdmission = { version: 3, phase: 'settled', selectedHookIds: ['opencode'] }
@@ -100,9 +101,10 @@ it.each([30, 300])(
       expect(panes.every((p) => p?.outcome.kind === 'adopted')).toBe(true)
       expect([passes.mock.calls.length, changed.mock.calls.length, visits]).toEqual([1, 1, count])
       expect([...waitingPlugins.values()].some((files) => files.opencode)).toBe(false)
-      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orcavip-opencode-status.js')
+      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orca-opencode-status.js')
       expect(existsSync(plugin(home))).toBe(true)
       const late = join(home, 'late')
+      mkdirSync(join(late, 'opencode'), { recursive: true })
       vi.stubEnv('XDG_CONFIG_HOME', late)
       const selected = settings
       settings = {
@@ -127,6 +129,7 @@ it.each([30, 300])(
       const search = vi.spyOn(presence, 'detectLocalTuiAgentCliPresence')
       for (const order of ['choice-first', 'search-first']) {
         const dir = join(home, order)
+        mkdirSync(join(dir, 'opencode'), { recursive: true })
         vi.stubEnv('XDG_CONFIG_HOME', dir)
         settings = {
           ...selected,
@@ -143,7 +146,7 @@ it.each([30, 300])(
             .ORCA_OMP_STATUS_EXTENSION
         const fallback = beforeQuit(false)
         const extension = beforeQuit(true)
-        expect(extension).toBe(join(ompHome, 'extensions', 'orcavip-agent-status.ts'))
+        expect(extension).toBe(join(ompHome, 'extensions', 'orca-agent-status.ts'))
         expect(fallback).not.toBe(extension)
         waitingPlugins.clear()
         const probe = Promise.withResolvers<void>()
@@ -156,6 +159,8 @@ it.each([30, 300])(
         const choose = async () => {
           settings = {
             ...selected,
+            // Custom commands leave installation to the delayed pane probe.
+            agentCmdOverrides: { opencode: join(dir, 'missing'), omp: join(dir, 'missing') },
             agentHookAdmission: {
               version: 3,
               phase: 'settled',

@@ -2,13 +2,13 @@ import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-befo
 import {
   requireGitStageWorktreeScopeReceipt,
   type GitStageWorktreeScope
-} from '../../../../../shared/git/paths/git-stage-worktree-scope'
+} from '#shared/git/paths/git-stage-worktree-scope'
 import { resolveLocalWorktreePath, type RuntimeGitContext } from './runtime-git-client-context'
-import type { ConflictResolution } from '../../../../../shared/source-control/listing/source-control-entry-actions'
+import type { ConflictResolution } from '#shared/source-control/listing/source-control-entry-actions'
 import type {
   BulkDiscardResult,
   DiscardStagedResult
-} from '../../../../../shared/source-control/listing/source-control-discard-all-sequence'
+} from '#shared/source-control/listing/source-control-discard-all-sequence'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
@@ -61,7 +61,7 @@ export async function resolveRuntimeGitConflict(
       throw new Error(
         translate(
           'auto.runtime.runtimeGitWorkingTreeClient.resolveConflictNeedsNewerHost',
-          'Resolving conflicts needs a newer OrcaVIP on this host. Update OrcaVIP on that host.'
+          'Resolving conflicts needs a newer Orca on this host. Update Orca on that host.'
         )
       )
     }
@@ -181,7 +181,7 @@ export async function discardStagedRuntimeGitPaths(
     throw new Error(
       translate(
         'auto.runtime.runtimeGitWorkingTreeClient.discardStagedNeedsNewerHost',
-        'Safe staged discard needs a newer OrcaVIP on this host. Update OrcaVIP, or use Unstage and review the changes before discarding.'
+        'Safe staged discard needs a newer Orca on this host. Update Orca, or use Unstage and review the changes before discarding.'
       )
     )
   }

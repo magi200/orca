@@ -1,7 +1,7 @@
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { Textarea } from '../../ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible'
 import { cn } from '@/lib/class-names'
@@ -9,6 +9,7 @@ import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isMacUserAgent, isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getManageSessionsSearchEntries } from './session-management/manage-sessions-search'
 import { getTerminalDefaultShellSearchEntry } from './terminal-default-shell-search'
 import {
@@ -78,6 +79,7 @@ export function TerminalPane({
   const showPosixShellSettings = !(isLocalWindowsHost ?? isWindows)
   const showWindowsShellSettings = !showPosixShellSettings || isWindowsTerminalHost
   const isMac = isMacUserAgent()
+  const isWebClient = isWebClientLocation()
   const windowsShell = settings.terminalWindowsShell ?? 'powershell.exe'
   const showWindowsPowerShellImplementation =
     showWindowsShellSettings && windowsShell === 'powershell.exe'
@@ -120,7 +122,7 @@ export function TerminalPane({
         title={t('auto.components.settings.TerminalPane.fd05fb109c', 'Terminal shell')}
         description={t(
           'auto.components.settings.TerminalPane.69724e8f0c',
-          'Choose what OrcaVIP opens for new local terminal panes.'
+          'Choose what Orca opens for new local terminal panes.'
         )}
       >
         <div className="space-y-3 py-3">
@@ -162,10 +164,8 @@ export function TerminalPane({
                   'auto.components.settings.TerminalPane.c2bf02ce2f',
                   'fish, nu, or /bin/zsh'
                 )}
-                onEdit={(next) => {
-                  setShellValidationError(null)
-                  updateSettings({ terminalDefaultShell: next })
-                }}
+                onInput={() => setShellValidationError(null)}
+                onEdit={(next) => updateSettings({ terminalDefaultShell: next })}
                 onCommit={() => void validateShell()}
                 className="w-full"
                 aria-label={t(
@@ -178,7 +178,7 @@ export function TerminalPane({
               <p id="default-shell-help" className="text-xs text-muted-foreground">
                 {t(
                   'auto.components.settings.TerminalPane.59573d0b33',
-                  'Enter a name on PATH or an executable path. OrcaVIP launches a login shell.'
+                  'Enter a name on PATH or an executable path. Orca launches a login shell.'
                 )}
               </p>
               {shellValidationError ? (
@@ -287,6 +287,7 @@ export function TerminalPane({
   const visibleSections = [
     defaultShellSection,
     isWindows &&
+    !isWebClient &&
     matchesSettingsSearch(searchQuery, getTerminalWindowsAdministratorSearchEntry()) ? (
       <SettingsGroup
         key="windows-administrator"
@@ -327,7 +328,7 @@ export function TerminalPane({
         searchQuery={searchQuery}
       />
     ) : null,
-    matchesSettingsSearch(searchQuery, getManageSessionsSearchEntries()) ? (
+    !isWebClient && matchesSettingsSearch(searchQuery, getManageSessionsSearchEntries()) ? (
       <ManageSessionsSection key="manage-sessions" />
     ) : null,
     matchesSettingsSearch(searchQuery, getTerminalAdvancedSearchEntries()) ||

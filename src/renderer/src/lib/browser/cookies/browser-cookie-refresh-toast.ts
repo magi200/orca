@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { BrowserCookieImportExecutionResult } from '@/store/slices/browser/browser-slice-contract'
-import type { BrowserCookieRefreshSource } from '../../../../../shared/browser/cookies/browser-cookie-refresh'
+import type { BrowserCookieRefreshSource } from '#shared/browser/cookies/browser-cookie-refresh'
 import { browserCookieImportFailureText } from './browser-cookie-import-error-copy'
 import { browserCookieImportSummaryNotes } from './browser-cookie-import-toast'
 import { formatCookieRefreshSourceLabel } from './browser-cookie-refresh'
@@ -73,11 +73,11 @@ export function emitBrowserCookieRefreshToast({
     keptChangedSites.length > 0
       ? translate(
           'browser.cookieRefresh.toast.keptChanged',
-          'Kept {{count}} sites that changed in OrcaVIP: {{sites}}',
+          'Kept {{count}} sites that changed in Orca: {{sites}}',
           {
             count: keptChangedSites.length,
             sites: formatKeptSiteList(keptChangedSites),
-            defaultValue_one: 'Kept {{count}} site that changed in OrcaVIP: {{sites}}'
+            defaultValue_one: 'Kept {{count}} site that changed in Orca: {{sites}}'
           }
         )
       : null

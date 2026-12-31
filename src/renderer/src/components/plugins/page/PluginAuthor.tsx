@@ -1,6 +1,6 @@
 // @protected-copy scope=file
 // Why: authorship claims and publisher bylines.
-import { pluginDisplayText } from '../../../../../shared/plugins/plugin-display-text'
+import { pluginDisplayText } from '#shared/plugins/plugin-display-text'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -51,7 +51,7 @@ function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): stri
     case 'git':
       return t(
         'auto.components.settings.PluginAuthor.gitClaim',
-        'Publisher derived by OrcaVIP from the repository URL. Authorship is not verified.'
+        'Publisher derived by Orca from the repository URL. Authorship is not verified.'
       )
     case 'manifest':
       return t(

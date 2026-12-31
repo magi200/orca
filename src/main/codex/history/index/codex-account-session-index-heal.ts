@@ -1,4 +1,4 @@
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { filterPendingCodexHealThreads } from './codex-session-index-heal-filter'
 import {
   readCodexThreadsForIndexHeal,
@@ -26,7 +26,7 @@ const failedThreadIdsByHome = new Map<string, Set<string>>()
 
 /**
  * Indexes `pendingThreads` (thread id -> rollout timestamp), newest rollout
- * first, skipping threads that already failed in this home since OrcaVIP started.
+ * first, skipping threads that already failed in this home since Orca started.
  */
 export async function healPendingCodexAccountThreads(
   codexHomePath: string,

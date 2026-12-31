@@ -3,13 +3,13 @@ import {
   agentSessionFailureFact,
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentSessionExecutionOptions } from '../../../shared/agent-session/options/protocol/agent-session-execution-options'
+} from '#shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionExecutionOptions } from '#shared/agent-session/options/protocol/agent-session-execution-options'
 import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
 import { StructuredAgentSessionInputNotAdmitted } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
-import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { confirmsListedEffortAtSend } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { confirmsListedEffortAtSend } from '#shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { AcpAgentError } from '../transport/acp-errors'
 import { AcpModelCommandRefusedError } from './acp-model-command'
 import {
@@ -34,7 +34,7 @@ import {
 export type AcpStaleModelRecycle = {
   /** Claims the one recycle a send's message, or with `model` the chat's model, allows. */
   claim: (model?: string) => boolean
-  /** Whether OrcaVIP's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
+  /** Whether Orca's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
   freshlyListed: (model: string) => Promise<boolean>
 }
 
@@ -253,7 +253,7 @@ function currentVariant(session: AcpStructuredSession, selected: string | undefi
   return effort ? { base, selected, effort, current: menu.currentValue } : undefined
 }
 
-/** Only a model OrcaVIP's fresh catalog lists may be missing from this process's own list. */
+/** Only a model Orca's fresh catalog lists may be missing from this process's own list. */
 async function recyclesUnlisted(
   session: AcpStructuredSession,
   staleModel: AcpStaleModelRecycle | undefined,
@@ -347,7 +347,7 @@ function offeredEffort(
     : effort
 }
 
-/** OrcaVIP's own words name the agent and the next step; the agent's reply stays a diagnostic. */
+/** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */
 function modelCommandRefusal(
   error: AcpModelCommandRefusedError,
   value: string,

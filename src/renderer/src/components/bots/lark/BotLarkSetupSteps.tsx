@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItemSlot } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
-import type { LarkRegion } from '../../../../../shared/connector-bot-lark-contract'
+import type { LarkRegion } from '#shared/connector-bot-lark-contract'
 import { AttentionDot } from '../needs-you/AttentionDot'
 import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import { formatQrCountdown } from '../connectors/connector-qr-countdown'
@@ -51,7 +51,7 @@ export function LarkErrorAlert(p: {
   const message = settingReason
     ? t(
         'bots.lark.error.invalidEndpointSetting',
-        '{{reason}} Correct or remove this environment variable on {{host}}, then restart OrcaVIP.',
+        '{{reason}} Correct or remove this environment variable on {{host}}, then restart Orca.',
         { reason: settingReason, host: p.hostLabel }
       )
     : duplicateWhere === 'local'

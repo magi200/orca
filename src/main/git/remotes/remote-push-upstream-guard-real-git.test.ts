@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resolveConfiguredBranchPushTarget } from '../../../shared/git/remotes/git-configured-branch-target'
+import { resolveConfiguredBranchPushTarget } from '#shared/git/remotes/git-configured-branch-target'
 import {
   resolveConfiguredGitPushTarget,
   type GitPushTargetResolution
-} from '../../../shared/git/remotes/git-push-target-resolution'
+} from '#shared/git/remotes/git-push-target-resolution'
 import * as gitExecFileModule from '../command-runner/git-exec-file'
 import { collectMultiRepoWorkspaceStatus } from '../../runtime/workspaces/source-control/multi-repo-status-aggregator'
 import { pushCompanionMember } from '../../runtime/workspaces/task-folder/project-worktree-companion-actions'
@@ -57,7 +57,7 @@ describe('Push target guard for branches tracking upstream/base remotes (real Gi
       }
     }
     cfg({
-      'user.name': 'OrcaVIP Test',
+      'user.name': 'Orca Test',
       'user.email': 'orca@example.test',
       'commit.gpgSign': 'false',
       'core.hooksPath': '.git/no-hooks'
@@ -243,7 +243,7 @@ describe('Push target guard for branches tracking upstream/base remotes (real Gi
     expect(remoteBranchTip('origin', 'missing')).toBeNull()
   })
 
-  it('Fetch in a narrow clone prunes only the deleted branches OrcaVIP recorded', async () => {
+  it('Fetch in a narrow clone prunes only the deleted branches Orca recorded', async () => {
     const { git, repoPath } = createMultiRemoteRepo()
     git('config', 'remote.origin.fetch', '+refs/heads/main:refs/remotes/origin/main')
     git('push', '-q', 'origin', 'main:refs/pull/7/head')
@@ -274,6 +274,26 @@ describe('Push target guard for branches tracking upstream/base remotes (real Gi
     )
 
     expect(remoteBranchTip('origin', 'feature')).toBe(existingOriginFeature)
+  })
+
+  it('Force Push keeps a commit that a fetch brought in after the user last looked', async () => {
+    const { repoPath, git, commit, pushDetachedCommit, remoteBranchTip } = createMultiRemoteRepo()
+    git('switch', '--quiet', '-c', 'feature', 'origin/feature')
+    const seenTip = commit('my feature')
+    await gitPush(repoPath)
+    git('commit', '--quiet', '--amend', '--allow-empty', '-m', 'my rebased feature')
+    const teammateTip = pushDetachedCommit('origin', 'feature', 'origin/feature', 'teammate fix')
+    const forcePush = (upstreamOid: string) =>
+      gitPush(repoPath, false, undefined, {
+        forceWithLease: true,
+        pushLease: { upstreamName: 'origin/feature', upstreamOid }
+      })
+
+    await expect(forcePush(seenTip)).rejects.toThrow(/stale info/)
+    expect(remoteBranchTip('origin', 'feature')).toBe(teammateTip)
+
+    await forcePush(teammateTip)
+    expect(remoteBranchTip('origin', 'feature')).toBe(git('rev-parse', 'HEAD').trim())
   })
 
   it('Force Push first-publish fallback fails if origin/<branch> appears and is fetched before git push', async () => {

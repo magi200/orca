@@ -56,7 +56,7 @@ export function getRichMarkdownPlaceholder(
   return variant ? toggleHeadingPlaceholder(variant) : toggleTextPlaceholder()
 }
 
-export function moveDetailsSummarySelectionToContent(editor: Editor): boolean {
+function moveDetailsSummarySelectionToContent(editor: Editor): boolean {
   const { state, view } = editor
   const { selection } = state
   const { $from, empty } = selection
@@ -95,7 +95,7 @@ export function moveDetailsSummarySelectionToContent(editor: Editor): boolean {
   return true
 }
 
-export function moveFromEmptyDetailsBodyToSummary(editor: Editor): boolean {
+function moveFromEmptyDetailsBodyToSummary(editor: Editor): boolean {
   const { state, view } = editor
   const { selection } = state
   const { $from, empty } = selection
@@ -145,7 +145,7 @@ export function moveFromEmptyDetailsBodyToSummary(editor: Editor): boolean {
   return true
 }
 
-export function exitEmptyDetailsBody(editor: Editor): boolean {
+function exitEmptyDetailsBody(editor: Editor): boolean {
   const { state, view } = editor
   const { selection } = state
   const { $from, empty } = selection
@@ -216,7 +216,7 @@ const OrcaDetails = Details.extend({
           return parsed ? { 'data-orca-toggle': parsed } : {}
         }
       },
-      // The source tag had no OrcaVIP class; the HTML attribute carries that through copy and paste.
+      // The source tag had no Orca class; the HTML attribute carries that through copy and paste.
       plain: {
         default: false,
         parseHTML: (element) => element.hasAttribute('data-orca-plain'),

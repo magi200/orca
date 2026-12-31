@@ -1,9 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, normalize, parse, resolve, win32 } from 'node:path'
-import { readEnvironmentVariable } from '../../../../shared/shell/launch/environment-overlay'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 import { normalizeAgentSessionsDir } from '../../discovery/agent-session-directories'
-import { normalizedOmpProfile } from '../../../../shared/agent-launch/startup/omp-profile'
+import { normalizedOmpProfile } from '#shared/agent-launch/startup/omp-profile'
 
 function safeRoot(value: string): string {
   const trimmed = value.trim()
@@ -32,7 +32,7 @@ export function resolveOmpSessionsDir(
   const env = options.env ?? process.env
   const home = options.homeDir ?? homedir()
   const platform = options.platform ?? process.platform
-  // OrcaVIP's legacy override accepts a sessions root, agent root, or .omp root.
+  // Orca's legacy override accepts a sessions root, agent root, or .omp root.
   const ompCodingAgentDir = readEnvironmentVariable(env, 'OMP_CODING_AGENT_DIR', platform)
   if (ompCodingAgentDir?.trim()) {
     return safeRoot(normalizeAgentSessionsDir(ompCodingAgentDir, '.omp', home))
@@ -71,7 +71,7 @@ export function resolveOmpSessionsDir(
   return safeRoot(join(agentDir, 'sessions'))
 }
 
-/** Existing session dirs of named profiles: each OMP run picks its profile from its own env, not OrcaVIP's. */
+/** Existing session dirs of named profiles: each OMP run picks its profile from its own env, not Orca's. */
 export function ompProfileSessionsDirs(
   options: {
     env?: NodeJS.ProcessEnv

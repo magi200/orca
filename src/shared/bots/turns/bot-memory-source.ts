@@ -1,4 +1,4 @@
-// Where a bot's new memories came from, as OrcaVIP saw it: the messages that started its turns, never
+// Where a bot's new memories came from, as Orca saw it: the messages that started its turns, never
 // the bot's say-so. A label is what MEMORY.md and Settings show after "from"; null is the owner.
 import type { AgentJournalCursor } from '../../agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalItemBody } from '../../agent-session/journal/agent-session-journal-types'
@@ -14,7 +14,7 @@ const MAX_LABEL_LENGTH = 200
 const MAX_URL_LENGTH = 300
 /** A label shows 200 characters and each place, and each person of a place, adds at least one
  *  after cleaning: a 201st place or a place's 201st person starts past them. */
-export const BOT_MEMORY_SOURCES_SHOWN = MAX_LABEL_LENGTH
+const BOT_MEMORY_SOURCES_SHOWN = MAX_LABEL_LENGTH
 
 /** A chat's outside sources, small enough to cross from the journal worker whatever the chat holds:
  *  places in first-seen order with their people, and up to two links (one is shown, two none). */
@@ -23,7 +23,7 @@ export type BotMemorySources = {
   urls: string[]
 }
 
-/** One line, nothing that reads as OrcaVIP's own marks. */
+/** One line, nothing that reads as Orca's own marks. */
 export function cleanBotMemoryLabel(text: string): string {
   return sliceAtCodeUnitLimit(text.replace(SEPARATORS, ' ').trim(), MAX_LABEL_LENGTH)
 }

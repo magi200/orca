@@ -2,7 +2,7 @@ import { defineMethod } from '../../core'
 import {
   UsageCredentialApiKeyParams,
   UsageCredentialSessionCookieParams
-} from '../../../../../shared/rpc-contract/accounts/usage-credentials-params'
+} from '#shared/rpc-contract/accounts/usage-credentials-params'
 import {
   assertMiniMaxCredentialOpensHere,
   clearMiniMaxApiKeyCredential,
@@ -26,7 +26,7 @@ import {
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 // Host pollers own these keys; replies expose presence/protection only. Hosts without pollers refuse calls (including WSL).
-// Never overwrite keys sealed by another OrcaVIP app; forgetting them is allowed.
+// Never overwrite keys sealed by another Orca app; forgetting them is allowed.
 export const USAGE_CREDENTIAL_METHODS = [
   defineMethod({
     name: 'accounts.minimaxCredentialsStatus',

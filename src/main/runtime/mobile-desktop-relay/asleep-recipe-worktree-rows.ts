@@ -1,13 +1,10 @@
-import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { isEphemeralVmSuspended } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { isEphemeralVmSuspended } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
 import { listRecipeHostRuntimes } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store-async'
-import type { EphemeralVmRuntimeRecord } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { isEphemeralVmRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { MobileRelayServerWorktreeRow } from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
-import {
-  getWorktreePathBasenameFromId,
-  splitWorktreeIdForFilesystem
-} from '../../../shared/worktree/id'
+import type { EphemeralVmRuntimeRecord } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { isEphemeralVmRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { MobileRelayServerWorktreeRow } from '#shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import { getWorktreePathBasenameFromId, splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import type { MobileDesktopRelayHostListing } from './mobile-desktop-relay-hosts'
 
 const ASLEEP_ACTIVITY = {
@@ -120,7 +117,7 @@ export function resolveRelayedWorktreesForPhone(
   const isAsleepRecord = (entry: EphemeralVmRuntimeRecord) =>
     entry.runtimeEnvironmentId === environmentId &&
     isEphemeralVmSuspended(entry) &&
-    // An answering server verified after suspend (e.g. resumed outside OrcaVIP) wins over a stale record.
+    // An answering server verified after suspend (e.g. resumed outside Orca) wins over a stale record.
     (checkedAt === null || (typeof entry.updatedAt === 'number' && checkedAt <= entry.updatedAt))
   const asleep =
     latest && isAsleepRecord(latest)

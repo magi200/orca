@@ -1,4 +1,4 @@
-// An item's file link uses OrcaVIP's standard file-link action popover, confined to its bot's folder:
+// An item's file link uses Orca's standard file-link action popover, confined to its bot's folder:
 // a bot wrote the path, so unlike a chat link a click is no grant to read elsewhere or open a folder.
 // In a group's panel it opens beside the room, as the room's chat links do, not in the bot's own chat.
 import type { MouseEvent as ReactMouseEvent } from 'react'
@@ -13,7 +13,7 @@ import { isCurrentTabWindowWorkspace } from '@/lib/workspace/ownership/window-ow
 import { useAppStore } from '@/store'
 import { worktreeHostFoldsUnicodeSpellings } from '@/runtime/hosts/platform/worktree-host-folds-unicode-spellings'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   getRuntimeTargetHostId,
   runtimeTargetEnvironmentId
@@ -32,9 +32,9 @@ import {
   isTerminalLinkActionActivation,
   isTerminalLinkDirectActivation
 } from '@/components/terminal-pane/links/gestures/terminal-link-activation'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { isPathInsideWorktree } from '../../../../../../shared/terminal/links/terminal-links'
-import { createNativeChatFileHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { isPathInsideWorktree } from '#shared/terminal/links/terminal-links'
+import { createNativeChatFileHref } from '#shared/native-chat/file-access/native-chat-href-routing'
 import { resolveNativeChatFileLink } from '../../../native-chat/links/actions/native-chat-file-link'
 import type { NativeChatFileLinkContext } from '../../../native-chat/links/actions/native-chat-file-link-context'
 import { showFileLinkUnresolvedToast } from '@/lib/files/open/native-chat-file-link-toasts'
@@ -42,8 +42,8 @@ import { nativeChatFileOpenDeps } from '../../../native-chat/links/actions/nativ
 import { nativeChatPlainLinkClickBehavior } from '../../../native-chat/links/actions/native-chat-link-click-behavior'
 import type { NativeChatLinkActionRequestHost } from '../../../native-chat/links/actions/native-chat-link-click-context'
 import { resolveNativeChatHttpLinkSourceOwner } from '@/lib/browser/navigation/native-chat-http-link-source-owner'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { BotOpenFileTarget } from '../../../../../../shared/window-ownership/bot-open-request'
+import type { Bot } from '#shared/bot-types'
+import type { BotOpenFileTarget } from '#shared/window-ownership/bot-open-request'
 
 export type BotItemFileContext = {
   /** Where opens land: the bot's folder, or a group room's home with the bot's folder as pathBase. */

@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { PaneTopWarningBanner } from '../../appearance/pane-top-banner/PaneTopWarningBanner'
 import {
   dismissHeldPaneBanner,
@@ -9,7 +9,7 @@ import {
   useNewerDaemonHold
 } from '@/store/terminals/ownership/newer-daemon-hold-state'
 
-/** Shown on a restored pane held back because a newer OrcaVIP build's daemon may still run it. */
+/** Shown on a restored pane held back because a newer Orca build's daemon may still run it. */
 export function NewerDaemonHoldBanner({
   tabId,
   leafId
@@ -32,7 +32,7 @@ export function NewerDaemonHoldBanner({
           ? t('terminal.newerDaemonBanner.failedTitle', "Couldn't reopen this terminal")
           : t(
               'terminal.newerDaemonBanner.title',
-              'This terminal was opened in a newer version of OrcaVIP'
+              'This terminal was opened in a newer version of Orca'
             )
       }
       body={

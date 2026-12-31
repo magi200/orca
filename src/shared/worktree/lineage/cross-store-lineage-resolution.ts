@@ -13,8 +13,8 @@ import type { Worktree } from '../types'
 /** The viewer's own store; other stores are keyed by their paired runtime environment id. */
 export const OWN_LINEAGE_STORE_KEY = ''
 
-/** One OrcaVIP store as the viewer sees it: its installationId (identity) and its saved cross-store records. */
-export type LineageStoreView = {
+/** One Orca store as the viewer sees it: its installationId (identity) and its saved cross-store records. */
+type LineageStoreView = {
   installationId: string | undefined
   crossStoreLineageByChildKey: Readonly<Record<string, unknown>> | undefined
 }

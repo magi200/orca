@@ -7,7 +7,7 @@ import { AgentSkillSetupPanel } from '@/components/skills/setup/AgentSkillSetupP
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 
 export function BrowserUseSkillSetupCard(props: {
   compact?: boolean
@@ -37,7 +37,7 @@ export function BrowserUseSkillSetupCard(props: {
       )}
       description={t(
         'auto.components.feature.wall.BrowserUseSkillSetupCard.cbc45022d4',
-        "Enables agents to navigate and verify pages in OrcaVIP's browser."
+        "Enables agents to navigate and verify pages in Orca's browser."
       )}
       skillNames={[ORCA_CLI_SKILL_NAME]}
       installed={skill.installed}

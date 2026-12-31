@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { RotateCw } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   hostWindowMaterial,
   resolveWindowMaterial,
@@ -8,7 +8,7 @@ import {
   windowMaterialPreference,
   type WindowMaterial,
   type WindowMaterialHost
-} from '../../../../../shared/app-lifecycle/windows/window-material'
+} from '#shared/app-lifecycle/windows/window-material'
 import { Button } from '../../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
@@ -108,7 +108,7 @@ function RestartBanner(): React.JSX.Element {
         <p className="text-xs text-muted-foreground">
           {t(
             'settings.windowMaterial.restartDescription',
-            'Restart OrcaVIP to apply the window material change.'
+            'Restart Orca to apply the window material change.'
           )}
         </p>
       </div>

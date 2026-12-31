@@ -10,7 +10,7 @@ import {
 } from '../generated/acp-protocol.generated'
 import { keptAcpSessionStart, type AcpSessionStarted } from '../protocol/acp-session-setup'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const SESSION_STARTS = ['session/new', 'session/load', 'session/resume']
 /** Starts that name the session they open; their answer doesn't. */
@@ -36,7 +36,7 @@ const ACP_RELAY_KEEP: ProviderRelayKeepSpec = {
   requests: [SET_MODEL, ...SESSION_REOPENS]
 }
 
-/** With the dialect's fixed housekeeping replies; never one for a request OrcaVIP shows the person. */
+/** With the dialect's fixed housekeeping replies; never one for a request Orca shows the person. */
 export function acpRelayKeep(
   dialect: AcpLaunchSpec['dialect'],
   options?: { perSession?: boolean }
@@ -55,7 +55,7 @@ export function acpRelayKeep(
 }
 
 /** A kept state change, replayed as the `session/update` the agent sent or implied. */
-export type AcpKeptUpdate = { sessionId: string | undefined; update: Record<string, unknown> }
+type AcpKeptUpdate = { sessionId: string | undefined; update: Record<string, unknown> }
 
 /** What a reattached agent already did for the app that started it. */
 export type AcpKeptAgent = {
@@ -288,7 +288,7 @@ export function restorableAcpSession(
   kept: AcpKeptAgent,
   sessionId: string | undefined
 ): AcpSessionStarted | null {
-  // One that ended while OrcaVIP was closed still opens, so its last output reaches the chat first.
+  // One that ended while Orca was closed still opens, so its last output reaches the chat first.
   const { initialize, sessionStart, modelId } = kept
   if (!initialize || !sessionStart) {
     return null

@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
+import type { AntigravityAccountState } from '#shared/agent-accounts/antigravity/antigravity-account-types'
 import type { AntigravityChatSignInControls } from '../../../provider-accounts/use-antigravity-chat-sign-in'
 import { AntigravityAccountSignIn } from './AntigravityAccountSignIn'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
@@ -95,7 +95,7 @@ export const keychainDidNotAnswer = defineFixture({
   render: () => rows(null, { error: "The keychain didn't answer. Unlock it and try again." })
 })
 
-// A WSL distro, where OrcaVIP can't run agy's sign-in.
+// A WSL distro, where Orca can't run agy's sign-in.
 export const notSignedInTerminal = defineFixture({
   width,
   render: () =>
@@ -271,7 +271,7 @@ export const keychainDenied = defineFixture({
   render: () =>
     rows(unread, {
       error:
-        "OrcaVIP was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
+        "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
     })
 })
 

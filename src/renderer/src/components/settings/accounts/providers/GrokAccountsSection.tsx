@@ -6,8 +6,8 @@ import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
-import type { GrokAccountStatus } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { formatRateLimitUserFacingError } from '../../../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
+import type { GrokAccountStatus } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import { formatRateLimitUserFacingError } from '#shared/agent-usage/status-copy/rate-limit-user-facing-error'
 import { useUsageAfterReset } from '../../../status-bar/usage/useResetCountdownClock'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
@@ -123,16 +123,16 @@ export function GrokAccountsSection(): React.JSX.Element {
                 {tokenFresh
                   ? t(
                       'auto.components.settings.GrokAccountsSection.b36fa2c908',
-                      'Signed in. OrcaVIP reads the Grok CLI session stored on disk.'
+                      'Signed in. Orca reads the Grok CLI session stored on disk.'
                     )
                   : usageUnsupported
                     ? t(
                         'auto.lib.rateLimits.errors.grokSignInExpired',
-                        'Grok sign-in expired — run grok on the computer running OrcaVIP; sign in if prompted. No chat message is needed.'
+                        'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.'
                       )
                     : t(
                         'auto.components.settings.GrokAccountsSection.f08c41de73',
-                        'Session expired — run grok on the computer running OrcaVIP and wait for it to start. If prompted, complete sign-in, then click Refresh usage. No chat message is needed.'
+                        'Session expired — run grok on the computer running Orca and wait for it to start. If prompted, complete sign-in, then click Refresh usage. No chat message is needed.'
                       )}
               </p>
             </>

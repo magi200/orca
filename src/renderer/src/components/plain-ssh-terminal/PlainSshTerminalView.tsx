@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { StableCellFitAddon } from '@/lib/pane-manager/terminal-fit/terminal-stable-cell-fit-addon'
-import { TerminalKittyKeyboardModeTracker } from '../../../../shared/terminal/protocol/input-modes/terminal-kitty-keyboard-mode-tracker'
+import { TerminalKittyKeyboardModeTracker } from '#shared/terminal/protocol/input-modes/terminal-kitty-keyboard-mode-tracker'
 import { translate } from '@/i18n/i18n'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffectiveMacOptionAsAlt } from '@/lib/keyboard-layout/use-effective-mac-option-as-alt'
@@ -23,12 +23,12 @@ import { openStandaloneTerminal } from '@/components/standalone-terminal/open-st
 import { removePlainSshPanel } from '@/ssh/plain-ssh-terminal-panels'
 import { usePluginFontLoadKey } from '@/store/plugins/appearance/plugin-fonts'
 import type { ITheme, Terminal } from '@xterm/xterm'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type {
   PlainSshTerminalEvent,
   PlainSshTerminalOpenResult
-} from '../../../../shared/terminal/runtime/plain-ssh-terminal'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/terminal/runtime/plain-ssh-terminal'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type PlainSshTerminalPhase =
   | { kind: 'opening' }
@@ -40,24 +40,24 @@ export type PlainSshTerminalPhase =
 const EARLY_DATA_CHAR_LIMIT = 256 * 1024
 const SCROLLBACK_ROWS = 5_000
 
-export function plainSshOpenFailureText(
+function plainSshOpenFailureText(
   result: Extract<PlainSshTerminalOpenResult, { ok: false }>
 ): string {
   switch (result.reason) {
     case 'unknown-target':
       return translate(
         'auto.components.plainSshTerminal.unknownTarget',
-        'This SSH host is no longer saved in OrcaVIP.'
+        'This SSH host is no longer saved in Orca.'
       )
     case 'not-blocked':
       return translate(
         'auto.components.plainSshTerminal.notBlocked',
-        'OrcaVIP can reach this host again, so use its terminals instead. Plain SSH is only for while OrcaVIP can’t set up on the host.'
+        'Orca can reach this host again, so use its terminals instead. Plain SSH is only for while Orca can’t set up on the host.'
       )
     case 'already-open':
       return translate(
         'auto.components.plainSshTerminal.alreadyOpen',
-        'Another OrcaVIP window already has a plain SSH terminal open to this host.'
+        'Another Orca window already has a plain SSH terminal open to this host.'
       )
     case 'cancelled':
       return translate(
@@ -105,7 +105,7 @@ function resolveThemeColors(
   }
 }
 
-/** One plain SSH session on OrcaVIP's standalone terminal; it starts on mount and hangs up on unmount. */
+/** One plain SSH session on Orca's standalone terminal; it starts on mount and hangs up on unmount. */
 export function PlainSshTerminalView({
   targetId,
   hidden,
@@ -183,7 +183,7 @@ export function PlainSshTerminalView({
         kind: 'failed',
         message: translate(
           'auto.components.plainSshTerminal.terminalUnavailable',
-          'OrcaVIP couldn’t open a terminal here.'
+          'Orca couldn’t open a terminal here.'
         )
       })
       return
@@ -234,7 +234,19 @@ export function PlainSshTerminalView({
         removePlainSshPanel(targetId)
       }
     }
-    unsubscribe = api.onEvent((event) => {
+    const end = (): void => {
+      if (phase !== 'done') {
+        finish({ kind: 'ended', exitCode: 0, signal: 1 })
+      }
+    }
+    const offBackend = api.onPortLost
+      ? api.onPortLost(end)
+      : window.api.ssh.onBackendConnectionChanged?.((connected) => {
+          if (!connected) {
+            end()
+          }
+        })
+    const offEvent = api.onEvent((event) => {
       if (phase === 'opening') {
         // Exits are always kept: a session that ended before its id arrived must still end here.
         if (event.kind === 'exit') {
@@ -256,10 +268,14 @@ export function PlainSshTerminalView({
         handle(event, sessionId)
       }
     })
+    unsubscribe = () => {
+      offEvent()
+      offBackend?.()
+    }
     void api
       .open({ targetId, cols: terminal.cols, rows: terminal.rows })
       .then((result) => {
-        if (disposed) {
+        if (disposed || phase === 'done') {
           if (result.ok) {
             api.close({ sessionId: result.sessionId })
           }
@@ -287,7 +303,7 @@ export function PlainSshTerminalView({
         terminal.focus()
       })
       .catch((error: unknown) => {
-        if (!disposed) {
+        if (!disposed && phase !== 'done') {
           finish({
             kind: 'failed',
             message: errorMessage(error)

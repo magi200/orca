@@ -1,8 +1,8 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../src/shared/execution-host/execution-host'
-import type { MobileRelayHost } from '../../../../src/shared/remote-runtime/relay/mobile-relay-hosts-contract'
+} from '#shared/execution-host/execution-host'
+import type { MobileRelayHost } from '#shared/remote-runtime/relay/mobile-relay-hosts-contract'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { BotComputerAnswer } from '../links/bot-link-host-reads'
 import { hostBotsKey, pairedHostIdOfBotsKey } from '../core/host-bots-read'
@@ -33,7 +33,7 @@ export function botComputerUpdateTarget(
 }
 
 function updateOrcaOn(host: string, t: Translate): string {
-  return t('bots.list.updateOrcaOn', 'Update OrcaVIP on {{host}}', { host })
+  return t('bots.list.updateOrcaOn', 'Update Orca on {{host}}', { host })
 }
 
 function refusalWords(
@@ -48,7 +48,7 @@ function refusalWords(
     case 'update':
       return updateOrcaOn(label, t)
     case 'update-desktop':
-      return t('bots.new.updateDesktopFirst', 'Update OrcaVIP on {{host}} first', {
+      return t('bots.new.updateDesktopFirst', 'Update Orca on {{host}} first', {
         host: desktopLabel
       })
   }

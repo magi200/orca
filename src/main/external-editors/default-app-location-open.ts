@@ -4,9 +4,9 @@ import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readMacosBundleId } from '../macos-permissions/macos-tcc-reset'
 import { openPathWithSystemDefault } from '../system-default-open-path'
-import { formatFileLinkLocation } from '../../shared/file-links/file-link-location'
-import { isPositiveSafeInteger } from '../../shared/validation/positive-safe-integer'
-import type { RuntimeFileOpenPosition } from '../../shared/file-access/runtime-editor-file-open'
+import { formatFileLinkLocation } from '#shared/file-links/file-link-location'
+import { isPositiveSafeInteger } from '#shared/validation/positive-safe-integer'
+import type { RuntimeFileOpenPosition } from '#shared/file-access/runtime-editor-file-open'
 
 // Bundles whose app accepts `--goto path:line:column` on its command line.
 const GOTO_CAPABLE_MAC_APPS = new Set([
@@ -46,7 +46,7 @@ async function openInMacDefaultEditor(
     }
     // Same `open -n -g` hand-off as the editor's CLI, minus its Node startup and `--env` forwarding.
     // The editor sees a desktop (non-Dock) open, so it reuses the file's window like a CLI open, and
-    // the empty env keeps OrcaVIP's variables out while a cold start resolves the login-shell env.
+    // the empty env keeps Orca's variables out while a cold start resolves the login-shell env.
     const result = await runProcess({
       program: '/usr/bin/open',
       args: [

@@ -1,4 +1,4 @@
-import type { GitPushTarget } from '../../../../shared/worktree/types'
+import type { GitPushTarget } from '#shared/worktree/types'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 
 export type GetStatusOptions = GitRuntimeOptions & {
@@ -14,6 +14,6 @@ export type GetStatusOptions = GitRuntimeOptions & {
   bypassEffectiveUpstreamNegativeCache?: boolean
   /** Explicit publish target to measure upstreamStatus against when tracking differs or is unset. */
   pushTarget?: GitPushTarget
-  /** Hide real symlinks at OrcaVIP-shared paths; directory-only ignore rules cannot hide those links. */
+  /** Hide real symlinks at Orca-shared paths; directory-only ignore rules cannot hide those links. */
   sharedLinkPaths?: readonly string[]
 }

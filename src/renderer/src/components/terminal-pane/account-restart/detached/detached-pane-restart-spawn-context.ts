@@ -1,7 +1,7 @@
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { AppState } from '@/store/types'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
-import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 
 export function buildPaneIdentityEnv(
   state: AppState,
@@ -22,7 +22,7 @@ export function buildPaneIdentityEnv(
           ORCA_WORKSPACE_ROOT: folderWorkspace.folderPath
         }
       : {}),
-    ORCAVIP_PANE_KEY: makePaneKey(tabId, leafId),
+    ORCA_PANE_KEY: makePaneKey(tabId, leafId),
     ORCA_TAB_ID: tabId,
     ORCA_WORKTREE_ID: worktreeId
   }

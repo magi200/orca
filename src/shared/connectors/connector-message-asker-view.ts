@@ -1,7 +1,8 @@
-// What a chat draws for a message OrcaVIP delivered from a connector, on desktop and phone alike: the
+// What a chat draws for a message Orca delivered from a connector, on desktop and phone alike: the
 // "Sam Lee · Slack" tag over it and the folded lines from people without access that came with it.
 import type { ConnectorMessageAsker, ConnectorNoAccessLine } from '../connector-message-asker'
 import { connectorSourceName, type ConnectorSource } from './external-conversation-link'
+import { pluginTagsPlainText } from './plugin-chat-tags'
 import { slackMarkupPlainText } from './slack-message-markup'
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
@@ -50,9 +51,12 @@ export function connectorAskerPlaceLabel(asker: ConnectorMessageAsker, t: Transl
     case 'direct_message':
       return t('components.native-chat.connectorAsker.directMessage', '{{source}} DM', { source })
     case 'group_message':
-      return t('components.native-chat.connectorAsker.groupMessage', '{{source}} group DM', {
-        source
-      })
+      // Feishu/Lark's is any group.
+      return asker.source === 'lark'
+        ? source
+        : t('components.native-chat.connectorAsker.groupMessage', '{{source}} group DM', {
+            source
+          })
     case 'public_channel':
     case 'private_channel':
     case 'channel':
@@ -72,7 +76,7 @@ export function connectorAskerTagView(
   const person = own
     ? t('components.native-chat.connectorAsker.you', 'You')
     : (asker.name ?? unnamed)
-  // Another OrcaVIP bot wrote it on their behalf: "Sam Lee via Scout".
+  // Another Orca bot wrote it on their behalf: "Sam Lee via Scout".
   const name = asker.via
     ? t('components.native-chat.connectorAsker.via', '{{name}} via {{bot}}', {
         name: person,
@@ -139,7 +143,12 @@ export function connectorNoAccessView(
         name,
         initials: connectorAskerInitials(name),
         title: `${name} · ${sourceName} · ${noAccessLabel}`,
-        text: asker.source === 'slack' ? slackMarkupPlainText(line.text) : line.text
+        text:
+          asker.source === 'slack'
+            ? slackMarkupPlainText(line.text)
+            : asker.source === 'plugin'
+              ? pluginTagsPlainText(line.text)
+              : line.text
       }
     })
   }

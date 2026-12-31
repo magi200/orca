@@ -8,12 +8,12 @@ import type { HooksConfig } from '../agent-hooks/installation/configuration/hook
 import { isOrcaOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
 import { readGrokHookConfigSnapshot } from './grok-hook-config-file'
 import { getGrokManagedScriptFileName } from './grok-hook-script'
-import { isFileMissing } from '../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 type BackupAction = { kind: 'delete' } | { kind: 'rewrite'; contents: string } | null
 
-/** Our writes keep a rolling `.bak` of the hook file, which still names OrcaVIP's script after
- * removal: delete it when only OrcaVIP's entries were in it, otherwise strip just those. */
+/** Our writes keep a rolling `.bak` of the hook file, which still names Orca's script after
+ * removal: delete it when only Orca's entries were in it, otherwise strip just those. */
 function backupAction(config: HooksConfig | null, raw: string | null): BackupAction {
   if (!config || raw === null) {
     return null

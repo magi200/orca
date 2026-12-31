@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import type { RuntimeTransportMetadata } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type { BotSharePhoneCredentialOutbox } from '../../../bots/team-share/bot-share-phone-credentials'
 import {
   daemonSocketDirIsTrusted,
@@ -109,7 +109,7 @@ export class RuntimeRpcLifecycle {
         host.serverRelay.queuePhonesChanged()
         // A connector that said hello before this (orca serve) says it again, now with hostKey.
         host.runtime.parts.bots.notifyBotShareHostKeyReady()
-        // Phone credential removals a quit left queued go to OrcaVIP Cloud again.
+        // Phone credential removals a quit left queued go to Orca Cloud again.
         void host.phoneCredentials.drain()
         host.identity.publishDescriptor(await loadHostDescriptor(options.userDataPath))
         try {

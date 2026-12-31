@@ -16,7 +16,7 @@ const EVENT_TYPES = [
 const DWELL_MS = 60_000
 // gh misses events until its stream attaches, so only reads made after this count as covered.
 const ATTACH_MS = 5_000
-// Bounds how long a listener can outlive a crashed OrcaVIP.
+// Bounds how long a listener can outlive a crashed Orca.
 const LISTEN_MS = 10 * 60_000
 // Older gh, no preview access, or no free subscription: keep polling and ask again later.
 const UNAVAILABLE_PAUSE_MS = 30 * 60_000
@@ -95,9 +95,11 @@ class PREventListener {
       }
       current.coveredFrom = attachedAt + ATTACH_MS
       for (;;) {
-        if (await this.nextEvent(current, subscription, signal)) {
+        const hadEvent = await this.nextEvent(current, subscription, signal)
+        // Each replacement stream misses events while attaching, whether the previous one saw an event or timed out.
+        current.coveredFrom = Date.now() + ATTACH_MS
+        if (hadEvent) {
           // The read waits for the next stream, so a change between the two streams is not missed.
-          current.coveredFrom = Date.now() + ATTACH_MS
           void sleep(ATTACH_MS, signal).then(
             () => this.hooks.changed(current.key),
             () => {}

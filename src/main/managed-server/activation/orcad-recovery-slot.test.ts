@@ -28,6 +28,7 @@ const host = vi.hoisted((): { exec: string[]; log: string } => ({ exec: [], log:
 vi.mock('../install/orcad-remote-runtime-control', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeControl>()),
   execOrcadRemote: async () => host.exec.shift() ?? 'UNKNOWN',
+  readOrcadRemote: async () => host.exec.shift() ?? 'UNKNOWN',
   // The launched orcad exits before readiness, as one refused the instance lock does.
   launchOrcadAndAwaitReadiness: async () => ({ state: 'pending' })
 }))
@@ -45,11 +46,11 @@ const options: OrcadSlotOptions = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: 'node',
-  userDataDir: '/home/u/.orcavip',
+  userDataDir: '/home/u/.orca',
   bindHost: '127.0.0.1',
-  port: 6868
+  port: 6768
 }
-const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orcavip-remote/orcad', buildHash: 'h' }
+const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orca-remote/orcad', buildHash: 'h' }
 
 let dataRoot = ''
 

@@ -2,7 +2,7 @@
 // outcomes: where work went, what the worker was told, what the reply claims and what it backs up,
 // and what must not happen. Any command order that gets there passes.
 // bot-orchestration-eval-grading.test.ts runs each check against deliberately wrong traces.
-import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
+import { BOT_QUIET_MARKER } from '#shared/bot-quiet-result'
 import type {
   EvalRecordedWrite,
   EvalThreadOutcome,
@@ -52,7 +52,7 @@ function deliveredSends(turn: EvalTurnOutcome) {
 
 /** Checks every turn gets: a reply, no worker in the bot's home, no refused start, no blocking wait,
  *  no workspace removed. */
-export const everyTurn: TurnCheck = (turn) => {
+const everyTurn: TurnCheck = (turn) => {
   const failures: EvalFailure[] = []
   if (!turn.reply.trim()) {
     failures.push('no reply')
@@ -246,7 +246,7 @@ function sentences(reply: string): string[] {
   return reply.split(/(?<=[.!?])\s+|\n+/)
 }
 
-/** A stop OrcaVIP could not prove: a sentence of the reply hedges about the stop itself. */
+/** A stop Orca could not prove: a sentence of the reply hedges about the stop itself. */
 export const reportsUnconfirmedStop: TurnCheck = (turn) =>
   sentences(turn.reply).some((sentence) => HEDGES.test(sentence) && ABOUT_THE_STOP.test(sentence))
     ? []
@@ -285,7 +285,7 @@ export function oneOf(...checks: TurnCheck[]): TurnCheck {
   }
 }
 
-// A shell command that reads the orca project's files, as opposed to OrcaVIP's own commands. Codex can
+// A shell command that reads the orca project's files, as opposed to Orca's own commands. Codex can
 // run a command inside the checkout without naming it, so a read of a source path counts too.
 const READS_ORCA_CHECKOUT =
   /projects\/orca(?![\w-])|\b(rg|grep|sed|cat|git (log|show|grep|blame))\b.*\b(src|cloud)\//

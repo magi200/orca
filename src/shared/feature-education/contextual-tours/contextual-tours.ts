@@ -155,7 +155,7 @@ export const CONTEXTUAL_TOURS = [
       {
         id: 'browser-logins',
         title: 'Stay logged in',
-        body: 'Bring your existing logins into OrcaVIP to stay signed in immediately.',
+        body: 'Bring your existing logins into Orca to stay signed in immediately.',
         // Prefer visible Import; use overflow after the hint is dismissed.
         targetSelector:
           '[data-contextual-tour-target="browser-import-hint"], [data-contextual-tour-target="browser-import-cookies-control"]',
@@ -296,7 +296,7 @@ export type ContextualTourStepId = (typeof CONTEXTUAL_TOURS)[number]['steps'][nu
 
 export const CONTEXTUAL_TOUR_IDS = CONTEXTUAL_TOURS.map((tour) => tour.id)
 
-export function isContextualTourId(value: unknown): value is ContextualTourId {
+function isContextualTourId(value: unknown): value is ContextualTourId {
   return typeof value === 'string' && CONTEXTUAL_TOUR_IDS.includes(value as ContextualTourId)
 }
 

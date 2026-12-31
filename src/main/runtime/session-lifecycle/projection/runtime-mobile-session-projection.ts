@@ -1,17 +1,17 @@
 import { readyTerminalPty } from './mobile-terminal-ready-pty'
 import { frameAgentStatus } from './frame-agent-status'
-import { normalizeCompatibleAgentTitleForOwner } from '../../../../shared/agent-status/title/agent-title-owner'
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import { normalizeCompatibleAgentTitleForOwner } from '#shared/agent-status/title/agent-title-owner'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type {
   RuntimeMobileSessionBrowserTab,
   RuntimeMobileSessionClientTab,
   RuntimeMobileSessionTerminalTab
-} from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
+} from '#shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type {
   RuntimeMobileSessionTabsResult,
   RuntimeMobileSessionTabsSnapshot
-} from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   hasValidMobileTerminalTabIdentity,
   mobileTerminalTabPaneKey,
@@ -92,7 +92,7 @@ function projectBrowserTab(
   if (!liveTab && !host.isRendererOwnedMobileBrowserTab(snapshot, tab)) {
     return null
   }
-  // Bridge active means BrowserView/webContents, not OrcaVIP tab; the row keeps the renderer's session focus.
+  // Bridge active means BrowserView/webContents, not Orca tab; the row keeps the renderer's session focus.
   return { ...tab, title: liveTab?.title || tab.title, url: liveTab?.url || tab.url }
 }
 

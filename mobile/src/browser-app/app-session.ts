@@ -1,8 +1,8 @@
 import {
   WEB_LOGIN_SERVICE_WORKER_PATH,
   type WebLoginPublicState
-} from '../../../src/shared/web-login/web-login-contract'
-import type { PairingOffer } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/web-login/web-login-contract'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import {
   browserHostIdOf,
   clearAllBrowserShellPairings,

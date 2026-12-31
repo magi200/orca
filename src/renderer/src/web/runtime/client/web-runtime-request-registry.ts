@@ -1,7 +1,7 @@
 import { RuntimeConnectionChangedBeforeSendError } from '../../../runtime/rpc/calls/runtime-rpc-result'
-import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { isOrchestrationMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { isOrchestrationMutation } from '#shared/orchestration/orchestration-rpc-contract'
+import { ORCHESTRATION_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { createWebRuntimeTransportError } from './web-runtime-client-error'
 import type { WebRuntimePendingRequest } from './web-runtime-connection-frame-router'
 
@@ -41,7 +41,7 @@ export class WebRuntimeRequestRegistry {
       ) {
         this.pending.delete(id)
         window.clearTimeout(timeout)
-        reject(new Error('Remote OrcaVIP runtime is not connected.'))
+        reject(new Error('Remote Orca runtime is not connected.'))
       }
     })
   }
@@ -128,7 +128,7 @@ export class WebRuntimeRequestRegistry {
         this.pending.delete(id)
         window.clearTimeout(timeout)
         cleanup()
-        reject(new Error('Remote OrcaVIP runtime is not connected.'))
+        reject(new Error('Remote Orca runtime is not connected.'))
         return
       }
       callOptions?.onDispatched?.()

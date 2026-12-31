@@ -1,5 +1,5 @@
 // A host's Slack, Linear and GitHub setup (`bots.slack/linear/github/links/connect.*`), run on that host as
-// its own OrcaVIP account: this app's runtime for its own bots, a paired server's for the server's.
+// its own Orca account: this app's runtime for its own bots, a paired server's for the server's.
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
@@ -7,22 +7,22 @@ import {
   sharedBotHostOf
 } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
   BOT_SLACK_REMOVE_TIMEOUT_MS,
   type BotSlackResult,
   type ConnectorBotSlackViaOrcaResponse,
   type SlackPostAs
-} from '../../../shared/connector-bot-slack-contract'
-import type { ConnectorDiscordState } from '../../../shared/connector-bot-discord-contract'
+} from '#shared/connector-bot-slack-contract'
+import type { ConnectorDiscordState } from '#shared/connector-bot-discord-contract'
 import { CHAT_CONNECT_TIMEOUT_MS } from '#shared/plugins/workers/plugin-chat-protocol'
 import {
   CONNECT_ACCOUNT_CHANGED,
   type ConnectorConnectSource,
   type ConnectorSignInSource
-} from '../../../shared/connectors/connector-cloud-contract'
-import type { ConnectorLinkKey } from '../../../shared/connectors/connector-links-contract'
+} from '#shared/connectors/connector-cloud-contract'
+import type { ConnectorLinkKey } from '#shared/connectors/connector-links-contract'
 import type {
   ConnectorLinkedAccount,
   ConnectorTripResult,
@@ -38,10 +38,10 @@ import {
   BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD,
   type BotSlackSetUp as SlackSetUpArgs,
   type SlackPersonLink
-} from '../../../shared/rpc-contract/bots-connector-setup-params'
+} from '#shared/rpc-contract/bots-connector-setup-params'
 import { CONNECT_UPDATE_HOST } from '@/lib/host-copy/bot-host-copy'
 import { botHostTarget } from './bot-hosts'
-import { BOTS_SLACK_SCOPED_REMOVE_RUNTIME_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
+import { BOTS_SLACK_SCOPED_REMOVE_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 
 /** The methods that answer `{ ok, value }` themselves. */
 type ConnectorMethod = {
@@ -122,7 +122,6 @@ export function botSlackCalls(hostId: ExecutionHostId) {
     saveGrant: (args: { refreshToken: string }) => call(hostId, 'bots.slack.saveGrant', args),
     /** Without a team, the bot's first workspace; `teams` lists every one, from a newer cloud. */
     state: (args: { botId: string; teamId?: string }) => call(hostId, 'bots.slack.state', args),
-    ownerSignInOffered: () => call(hostId, 'bots.slack.ownerSignInOffered'),
     setUpApp: (args: SlackSetUpArgs) => call(hostId, 'bots.slack.setUpApp', args),
     setUpAppForAccount: (args: SlackSetUpArgs & { expectedAccountId: string }) =>
       callRuntimeRpc(botHostTarget(hostId), BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD, args).catch(
@@ -135,7 +134,7 @@ export function botSlackCalls(hostId: ExecutionHostId) {
               : BOT_SLACK_DESKTOP_ERRORS.failed
         })
       ),
-    /** A one-time code this desktop's own OrcaVIP account redeems to create the bot's app. */
+    /** A one-time code this desktop's own Orca account redeems to create the bot's app. */
     handOff: (args: { botId: string; teamId: string }) => call(hostId, 'bots.slack.handOff', args),
     /** After a hand-off: the host records the app as its cloud reads it. */
     adoptApp: (args: { botId: string; teamId: string }) =>
@@ -239,12 +238,12 @@ export function botTelegramCalls(hostId: ExecutionHostId) {
 
 export function botTeamsCalls(hostId: ExecutionHostId) {
   return {
-    /** Refused with `teams_off` where the computer's OrcaVIP account doesn't have Teams. */
+    /** Refused with `teams_off` where the computer's Orca account doesn't have Teams. */
     offered: () =>
       callRuntimeRpc(botHostTarget(hostId), 'bots.teams.offered').catch(
         (error: unknown): RpcResultByMethod['bots.teams.offered'] => ({
           ok: false,
-          // An owner's older OrcaVIP refuses a teammate every question about Teams but its state.
+          // An owner's older Orca refuses a teammate every question about Teams but its state.
           error:
             isSharedBotHost(hostId) &&
             (isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||
@@ -289,7 +288,7 @@ export function botTeamsCalls(hostId: ExecutionHostId) {
   }
 }
 
-/** "Link OrcaVIP account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
+/** "Link Orca account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
 export const teamsLinkMeStart =
   (hostId: ExecutionHostId, pressed: string): ConnectorTripCalls['start'] =>
   async () => {
@@ -333,8 +332,8 @@ export function teamsSetupStart(
   }
 }
 
-/** Past the time a plugin has to connect, after its last connection was closed. */
-const PLUGIN_CONNECT_TIMEOUT_MS = CHAT_CONNECT_TIMEOUT_MS + 30_000
+/** Past the time a plugin has to connect, twice where unreadable logins are given up: first to try the login. */
+const PLUGIN_CONNECT_TIMEOUT_MS = 2 * CHAT_CONNECT_TIMEOUT_MS + 30_000
 
 export function botPluginCalls(hostId: ExecutionHostId) {
   return {
@@ -347,6 +346,14 @@ export function botPluginCalls(hostId: ExecutionHostId) {
       accountId?: string
       replaceUnreadable?: true
     }) => call(hostId, 'bots.plugin.connect', args, PLUGIN_CONNECT_TIMEOUT_MS),
+    /** The answer that ends it also connects the account. */
+    signIn: (args: {
+      botId: string
+      signIn: string
+      answer?: { ask: string; typed: Record<string, string> }
+    }) => call(hostId, 'bots.plugin.signIn', args, PLUGIN_CONNECT_TIMEOUT_MS),
+    stopSignIn: (args: { botId: string; signIn: string }) =>
+      call(hostId, 'bots.plugin.stopSignIn', args),
     claimState: (args: { botId: string; accountId: string }) =>
       call(hostId, 'bots.plugin.claimState', args),
     retry: (args: { botId: string; accountId: string }) => call(hostId, 'bots.plugin.retry', args),

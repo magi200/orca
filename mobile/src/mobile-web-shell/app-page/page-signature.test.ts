@@ -1,8 +1,8 @@
 import { createPrivateKey, sign } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { newPageKey } from '../../../../config/scripts/build/mobile-web-app/sign-mobile-web-bundle.mjs'
-import { computeMobileWebBundleId } from '../../../../src/shared/mobile-web-bundle/manifest-contract'
-import { mobileWebPageStatement } from '../../../../src/shared/mobile-web-bundle/page-statement'
+import { computeMobileWebBundleId } from '#shared/mobile-web-bundle/manifest-contract'
+import { mobileWebPageStatement } from '#shared/mobile-web-bundle/page-statement'
 import { MobileWebBundleManifestReadSchema } from '../../transport/web-bundle/mobile-web-bundle-reply-schemas'
 import { isPageSigned, validSignatures } from './page-signature'
 
@@ -60,7 +60,7 @@ test('a page keeps only the signatures that verified, so withdrawing its key dro
   expect(validSignatures(manifest, both).map(({ keyId }) => keyId)).toEqual(['orca'])
 })
 
-test('only a page OrcaVIP signed, unchanged since, may draw the app itself', () => {
+test('only a page Orca signed, unchanged since, may draw the app itself', () => {
   expect(accepted(signed)).toBe(true)
   // A signature an older app cannot check yet does not spoil the one it can.
   expect(

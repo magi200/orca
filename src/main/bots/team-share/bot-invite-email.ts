@@ -1,4 +1,4 @@
-// The invite email for someone a bot was just shared with, sent by OrcaVIP Cloud's sign-in service as
+// The invite email for someone a bot was just shared with, sent by Orca Cloud's sign-in service as
 // this host's signed-in account (the bot's owner). Only the email: the share stands either way.
 import type { OrcaCloudSession } from '../../orca-profiles/cloud-session/profile-cloud-session-store'
 import { mainSessionFetch } from '../../network/main-session-fetch'
@@ -11,7 +11,7 @@ import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 const InviteAnswer = lazyZodSchema(() => z.object({ sent: z.boolean() }))
 
 /** `requestId`: one per press of Share or Resend, so no retry inside it mails twice. */
-export type BotInviteEmail = {
+type BotInviteEmail = {
   to: string
   agentName: string
   mascot?: BotMascotId
@@ -24,7 +24,7 @@ export type BotInviteCloudCall = <T>(
 ) => Promise<{ status: 'ok'; value: T } | { status: 'reconnect-required' }>
 
 /** One invite request; a rejected access token throws so the session refreshes and retries once. */
-export async function postBotInvite(
+async function postBotInvite(
   apiBaseUrl: string,
   accessToken: string,
   invite: BotInviteEmail,
@@ -55,7 +55,7 @@ export async function postBotInvite(
   return answer.data?.sent === true
 }
 
-/** Whether the email went out; false (Email not sent) on a host with no OrcaVIP Cloud. `signal`
+/** Whether the email went out; false (Email not sent) on a host with no Orca Cloud. `signal`
  *  ends the wait. Never throws, since a share is never refused for its email. */
 export async function sendBotInviteEmail(
   call: BotInviteCloudCall | null,

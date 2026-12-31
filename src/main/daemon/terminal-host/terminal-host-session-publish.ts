@@ -1,17 +1,17 @@
 import { recordOpenCodeTerminalProfile } from '../../pty/opencode-terminal-profile'
-import { terminalStartError } from '../../../shared/terminal/pty/lifecycle/terminal-start-failure'
-import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
+import { terminalStartError } from '#shared/terminal/pty/lifecycle/terminal-start-failure'
+import type { PtyCreationDisposition } from '#shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { SubprocessHandle } from '../sessions/session-subprocess-handle'
-import type { WslGuestRoot } from '../../../shared/shell/wsl/wsl-guest-root-marker'
-import { buildStartupCommandSubmission } from '../../../shared/shell/launch/startup-command-submission'
+import type { WslGuestRoot } from '#shared/shell/wsl/wsl-guest-root-marker'
+import { buildStartupCommandSubmission } from '#shared/shell/launch/startup-command-submission'
 import {
   stageStartupCommand,
   startupStagingFailureNotice,
   type StartupCommandStaging
-} from '../../../shared/shell/launch/startup-command-staging'
-import { resolvePtyOwnerBackend } from '../../../shared/terminal/pty/lifecycle/pty-owner-backend'
+} from '#shared/shell/launch/startup-command-staging'
+import { resolvePtyOwnerBackend } from '#shared/terminal/pty/lifecycle/pty-owner-backend'
 import { getDaemonSessionResultMetadata } from '../protocol/daemon-create-or-attach-result'
-import { extractUncShareHost } from '../../../shared/file-access/unc-host'
+import { extractUncShareHost } from '#shared/file-access/unc-host'
 import { Session } from '../sessions/session'
 import {
   observeReturnedTerminalProcess,
@@ -166,7 +166,7 @@ export async function spawnAndPublishSession(
     throw error
   }
   recordOpenCodeTerminalProfile(session, opts.env)
-  recordSessionSpawnPaneKey(session, opts.env?.ORCAVIP_PANE_KEY)
+  recordSessionSpawnPaneKey(session, opts.env?.ORCA_PANE_KEY)
 
   try {
     trackSessionInput(session, subprocess, deps.reportReadinessEvent)
@@ -232,7 +232,7 @@ export async function spawnAndPublishSession(
         // Diagnostics must never turn a live PTY into a failed create.
       }
     }
-    // Why: only OrcaVIP-wrapped shells advertise the paste-safe startup barrier.
+    // Why: only Orca-wrapped shells advertise the paste-safe startup barrier.
     session.writeStartupCommand(
       buildStartupCommandSubmission(staging.current.command, {
         bracketedPasteSafe

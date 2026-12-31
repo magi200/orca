@@ -1,7 +1,7 @@
 import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
   MOBILE_WEB_BUILD_META
-} from '../../../src/shared/mobile-web-bundle/mobile-web-browser-path'
+} from '#shared/mobile-web-bundle/mobile-web-browser-path'
 import { prepareDraftReload } from '../drafts/durable-draft-rows'
 import { hasPendingInactiveWork } from '../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import { createPageSwapSafety } from '../mobile-web-shell/bridge/page-lifecycle/page-swap-safety'

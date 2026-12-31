@@ -1,12 +1,12 @@
 /** A move that keeps failing before it finishes: when that is worth telling, and why it failed. */
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST } from '../../../../shared/orcad-migration/orcad-migration-source-kind'
-import { WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL } from '../../../../shared/wsl-move/wsl-move-driver-types'
+import { ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST } from '#shared/orcad-migration/orcad-migration-source-kind'
+import { WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL } from '#shared/wsl-move/wsl-move-driver-types'
 import type {
   WslMoveOrchestratorRecord,
   WslMoveOrchestratorState
-} from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+} from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { wslFailureWithoutCommand } from './wsl-failure-reason'
 import { wslMoveRefusalMessage } from './wsl-move-copy'
 import { wslMoveResetReason } from './wsl-move-host-copy'
@@ -22,7 +22,7 @@ export function isWslMoveFailingRepeatedly({
     state.kind === 'backoff' &&
     state.waits === undefined &&
     state.reason !== 'wsl_move_finished_earlier_move' &&
-    // Nothing was tried, and OrcaVIP's own wait needs no one.
+    // Nothing was tried, and Orca's own wait needs no one.
     state.reason !== 'wsl_move_distro_unverified' &&
     (attempts >= 2 || (state.retries ?? 0) >= 3)
   )

@@ -18,7 +18,7 @@ import {
 import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-orca-env'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { resolveWslExecutablePath } from '../../wsl/execution/wsl-executable-path'
-import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 import { resolveWslInteropSpawnCwd } from '../../wsl/execution/wsl-interop-spawn-directory'
 import {
   WSL_HOOK_RELAY_BUNDLE_NAME,
@@ -28,11 +28,11 @@ import {
   WSL_HOOK_RELAY_STALE_EXIT_CODE,
   WSL_HOOK_RELAY_VERSION_ENV,
   WSL_HOOK_RELAY_VERSION_FILE
-} from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+} from '#shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 
 const INSTALL_TIMEOUT_MS = 30_000
 
-export type WslHookRelayBundle = { jsPath: string; version: string }
+type WslHookRelayBundle = { jsPath: string; version: string }
 
 export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
   for (const dir of relayBundleCandidates('wsl')) {
@@ -49,13 +49,13 @@ export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
   return null
 }
 
-// Versioned directories keep parallel OrcaVIP builds from overwriting each other.
+// Versioned directories keep parallel Orca builds from overwriting each other.
 function guestRelayDirExpr(version: string): string {
   return `$HOME/${WSL_HOOK_RELAY_DIR}/${version}`
 }
 
-/** Prefer OrcaVIP's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
-export function buildGuestLaunchScript(version: string): string {
+/** Prefer Orca's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
+function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   return [
     '#!/bin/sh',
@@ -68,7 +68,7 @@ export function buildGuestLaunchScript(version: string): string {
 }
 
 /** Quoted heredocs avoid cross-boundary argv quoting; PID temp names isolate concurrent installs. */
-export function buildGuestInstallScript(bundleJs: Buffer, version: string): string {
+function buildGuestInstallScript(bundleJs: Buffer, version: string): string {
   const b64 = bundleJs.toString('base64').replace(/(.{1,120})/g, '$1\n')
   return [
     'set -e',
@@ -227,7 +227,7 @@ export async function launchWslRelayWithInstall(options: {
   }
 }
 
-export function formatWslRelayFailure(failure: WslRelayStartupFailure): string {
+function formatWslRelayFailure(failure: WslRelayStartupFailure): string {
   const detail = failure.stderr.trim()
   return `startup failed (${failure.kind}, code ${failure.code ?? 'unknown'})${detail ? `: ${detail}` : ''}`
 }
@@ -241,15 +241,15 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCAVIP_AGENT_HOOK_PORT: coords.ORCAVIP_AGENT_HOOK_PORT,
-    ORCAVIP_AGENT_HOOK_TOKEN: coords.ORCAVIP_AGENT_HOOK_TOKEN,
-    ORCAVIP_AGENT_HOOK_ENV: coords.ORCAVIP_AGENT_HOOK_ENV,
-    ORCAVIP_AGENT_HOOK_VERSION: coords.ORCAVIP_AGENT_HOOK_VERSION,
+    ORCA_AGENT_HOOK_PORT: coords.ORCA_AGENT_HOOK_PORT,
+    ORCA_AGENT_HOOK_TOKEN: coords.ORCA_AGENT_HOOK_TOKEN,
+    ORCA_AGENT_HOOK_ENV: coords.ORCA_AGENT_HOOK_ENV,
+    ORCA_AGENT_HOOK_VERSION: coords.ORCA_AGENT_HOOK_VERSION,
     [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
-  delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
+  delete env.ORCA_AGENT_HOOK_ENDPOINT
   addOrcaWslInteropEnv(env as Record<string, string>)
   return env
 }

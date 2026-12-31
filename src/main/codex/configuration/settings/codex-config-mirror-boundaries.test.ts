@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { upsertHookTrustContent } from '../../trust/toml/config-toml-hook-trust-edit'
 import { mergeSystemCodexConfigIntoRuntime } from './codex-config-mirror-merge'
+import { rewriteRelativePathConfigValues } from './codex-config-path-reference-rewrite'
 
 const block = (home: string, opening = '# example block begins\n') => `[projects."/example"]
 trust_level = "trusted"
@@ -83,7 +84,7 @@ trusted_hash = "backslash"
 [hooks.state.'${home.replaceAll('\\', '/')}/config.toml:pre_tool_use:0:0']
 trusted_hash = "slash"
 `
-  const runtimeHome = String.raw`C:\Users\me\.orcavip\codex`
+  const runtimeHome = String.raw`C:\Users\me\.orca\codex`
   const systemHome = String.raw`C:\Users\me\.codex`
   const system = `model = "new"\n${variants(systemHome)}`
   const mergeWindows = (runtime: string): string =>
@@ -93,13 +94,13 @@ trusted_hash = "slash"
     }).content
   const merged = mergeWindows(`model = "old"\n${variants(runtimeHome)}`)
   expect(merged.indexOf('"backslash"')).toBeLessThan(merged.indexOf('"slash"'))
-  expect(merged).toContain(String.raw`[hooks.state.'C:\Users\me\.orcavip\codex\config.toml`)
+  expect(merged).toContain(String.raw`[hooks.state.'C:\Users\me\.orca\codex\config.toml`)
   expect(merged).not.toContain(String.raw`.codex\config.toml`)
   expect(mergeWindows(merged)).toBe(merged)
 })
 
 it('settles byte-identical across repeated mirror and approval passes on Windows layouts', () => {
-  const runtimeHome = String.raw`C:\Users\me\AppData\Roaming\orcavip\codex-account`
+  const runtimeHome = String.raw`C:\Users\me\AppData\Roaming\orca\codex-account`
   const systemHome = String.raw`C:\Users\me\.codex`
   const runtimeHooks = `${runtimeHome}\\hooks.json`
   const system = [
@@ -167,4 +168,40 @@ it('settles byte-identical across repeated mirror and approval passes on Windows
   expect(pass3).toContain(`[hooks.state.'${runtimeHooks}:stop:0:0']`)
   expect(pass3).toContain(`[hooks.state.'${runtimeHooks.replaceAll('\\', '/')}:stop:0:0']`)
   expect(pass3).toContain('enabled = false')
+})
+
+it('does not rewrite commented-out relative path settings under wildcard TOML tables', () => {
+  const input = [
+    '[agents]',
+    '# reviewer.config_file = "reviewer.toml"',
+    '  # indented.config_file = "indented.toml"',
+    'active.config_file = "active.toml"',
+    '',
+    '[profiles]',
+    '# fast.model_instructions_file = "fast.md"',
+    'fast.model_instructions_file = "live-fast.md"',
+    '',
+    '[model_providers]',
+    '# custom.auth.cwd = "./auth"',
+    'custom.auth.cwd = "./live-auth"',
+    ''
+  ].join('\n')
+
+  const expected = [
+    '[agents]',
+    '# reviewer.config_file = "reviewer.toml"',
+    '  # indented.config_file = "indented.toml"',
+    "active.config_file = '/system/.codex/active.toml'",
+    '',
+    '[profiles]',
+    '# fast.model_instructions_file = "fast.md"',
+    "fast.model_instructions_file = '/system/.codex/live-fast.md'",
+    '',
+    '[model_providers]',
+    '# custom.auth.cwd = "./auth"',
+    "custom.auth.cwd = '/system/.codex/live-auth'",
+    ''
+  ].join('\n')
+
+  expect(rewriteRelativePathConfigValues(input, '/system/.codex')).toBe(expected)
 })

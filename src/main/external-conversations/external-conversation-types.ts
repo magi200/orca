@@ -1,3 +1,5 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalConnectorDelivery } from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
 import type { ConnectorMessageTiming } from '../../shared/connector-asker-prompt'
@@ -90,7 +92,7 @@ export const CONNECTOR_REFUSALS = [
   'unsupported_agent',
   'delivery_id_reused',
   'delivery_backlog_full',
-  // An answer's: the prompt was answered or moved on, only OrcaVIP can answer it, or no such option.
+  // An answer's: the prompt was answered or moved on, only Orca can answer it, or no such option.
   'prompt_not_pending',
   'prompt_unsupported',
   'option_not_offered',
@@ -98,7 +100,7 @@ export const CONNECTOR_REFUSALS = [
   'conversation_cancelled',
   // A Stop pressed for a turn that is no longer the conversation's current one.
   'turn_not_running',
-  // A start for a bot this OrcaVIP does not have, or one its owner paused.
+  // A start for a bot this Orca does not have, or one its owner paused.
   'bot_not_found',
   'bot_paused',
   // A send whose linked chat was deleted (CHAT_GONE_REFUSAL), to a cloud that then starts anew.
@@ -112,14 +114,23 @@ export type ConnectorRefusal = (typeof CONNECTOR_REFUSALS)[number]
 
 /** accepted confirms the chat took the message, not that the agent acted on it. */
 export type Delivery =
-  | { outcome: 'accepted'; inTurn?: true; muted?: true }
+  /** `answered`: Orca said its own line to it, so no turn runs for it; `cleared`: and cleared the chat. */
+  /** `command`: it was a command to the chat (`!compact`), no words for its agent. */
+  | {
+      outcome: 'accepted'
+      inTurn?: true
+      muted?: true
+      answered?: true
+      cleared?: true
+      command?: true
+    }
   | { outcome: 'refused'; reason: ConnectorRefusal; failure?: ConnectorFailure }
   | {
       outcome: 'unknown'
       reason: 'writer_failed' | 'replayed_after_restart'
     }
 
-/** A delivered message: the text as an older OrcaVIP reads it, and on a bot's, who asked, where, what
+/** A delivered message: the text as an older Orca reads it, and on a bot's, who asked, where, what
  *  they wrote and what came before, which the agent reads instead. `note` follows either: the bot's
  *  automations the message also matches. `memorySource` labels an event no one asked through. */
 export type ConnectorMessage = {
@@ -143,9 +154,23 @@ export type ConnectorMessage = {
   answerAsyncQuestionId?: string
   /** Forwarded words or a tag alone: a question it closes was not answered. */
   notAnAnswer?: true
+  /** What the bot sent last before it, from outside its chat (connector-post-note). */
+  sentBefore?: readonly SentPost[]
 }
 
-/** A later message as the turn takes it: its words as an older OrcaVIP reads them, and its asker. */
+/** A post an app took; `id` names the message, `from` the chat that sent it. */
+export const SentPostSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string(),
+    botId: z.string(),
+    text: z.string(),
+    at: z.number(),
+    from: z.string().optional()
+  })
+)
+export type SentPost = z.infer<typeof SentPostSchema>
+
+/** A later message as the turn takes it: its words as an older Orca reads them, and its asker. */
 export type ConnectorLaterText = {
   text: string
   asker?: ConnectorAsker
@@ -155,7 +180,7 @@ export type ConnectorLaterText = {
 /** What a connector start carries: the bot's home and its agent, checked by the seam, and who asked. */
 export type ConnectorStartInput = Pick<
   ConnectorMessage,
-  'asker' | 'note' | 'sent' | 'later' | 'reply' | 'choice' | 'images' | 'notAnAnswer'
+  'asker' | 'note' | 'sent' | 'later' | 'reply' | 'choice' | 'images' | 'notAnAnswer' | 'sentBefore'
 > & {
   agent: string
   target: ExternalConversationBot

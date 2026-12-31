@@ -134,7 +134,7 @@ function isCopilotToolHookDuringBlock(
 }
 
 /** Claude's approval or question dialog over a row its hooks still call working: this host goes without
- *  OrcaVIP's PermissionRequest hook, or a session's hook has yet to land. */
+ *  Orca's PermissionRequest hook, or a session's hook has yet to land. */
 export function isClaudeWaitOverWorkingHook(
   previous: EnrichedAgentHookEventPayload | undefined,
   payload: ParsedAgentStatusPayload
@@ -169,7 +169,7 @@ function isCopilotSubagentStopDuringTurn(
 
 /** Claude's dialog report can land before its SessionStart hook, and nothing repeats it for 10 minutes.
  *  A late process answer restates the row with its own payload, which says nothing about the block. */
-export function programBlockKeptByHook(
+function programBlockKeptByHook(
   previous: EnrichedAgentHookEventPayload,
   event: AgentHookEventPayload,
   facet: ProgramStatusFacet | undefined,

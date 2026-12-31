@@ -11,7 +11,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { skillBackupPaths } from '@/lib/skills/presentation/skill-backup-location'
 import { SkillBackupPathLine } from '../freshness/SkillBackupPathLine'
 import { SkillRefusalNotice } from '../freshness/SkillRefusalNotice'
-import { bundledSkillRefusalNotices } from '../../../../../shared/skills/bundled/bundled-skill-backup-refusal'
+import { bundledSkillRefusalNotices } from '#shared/skills/bundled/bundled-skill-backup-refusal'
 
 export function BundledSkillInstallStatus(props: {
   install: Pick<BundledSkillInstall, 'state' | 'retry'>
@@ -47,7 +47,7 @@ export function BundledSkillInstallStatus(props: {
             )
           : t(
               'auto.components.settings.BundledSkillInstallStatus.updateServer',
-              'Update OrcaVIP on the server to install its skills.'
+              'Update Orca on the server to install its skills.'
             )}
       </p>
     )

@@ -29,7 +29,7 @@ import {
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 
 const API = 'https://backend.composio.dev/api/v3.1'
-// The bot connects apps only through OrcaVIP's Connect card, so Composio never hands it a raw link.
+// The bot connects apps only through Orca's Connect card, so Composio never hands it a raw link.
 // The remote workbench is a second place code runs with the owner's sign-ins; the bot has a shell.
 const SESSION_SETTINGS = { manage_connections: { enable: false }, workbench: { enable: false } }
 const TIMEOUT_MS = 15_000
@@ -45,9 +45,9 @@ import {
   composioErrorOf,
   isComposioLimit,
   isComposioPlanLimit,
-  parseJson,
   retryAfterMs
 } from './composio-api-errors'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
 export { ComposioNeedsOwnSignInError } from './composio-api-errors'
 
@@ -85,7 +85,7 @@ export class ComposioApi {
     } catch {
       throw new ComposioUnavailableError('Composio didn’t answer. Check your connection.')
     }
-    const json = parseJson(text)
+    const json = parseJsonOrNull(text)
     // 403 is one endpoint the key may not use; only 401 says the key itself is refused.
     if (response.status === 401) {
       throw new ComposioKeyRejectedError()
@@ -116,7 +116,7 @@ export class ComposioApi {
     }
     const parsed = schema.safeParse(json)
     if (!parsed.success) {
-      throw new ComposioUnavailableError('Composio sent an answer OrcaVIP couldn’t read.')
+      throw new ComposioUnavailableError('Composio sent an answer Orca couldn’t read.')
     }
     return parsed.data
   }
@@ -158,7 +158,7 @@ export class ComposioApi {
     return { id: session.session_id, mcpUrl: session.mcp.url }
   }
 
-  /** Brings a session made earlier to OrcaVIP's settings, in place; false when Composio no longer has it. */
+  /** Brings a session made earlier to Orca's settings, in place; false when Composio no longer has it. */
   async refreshSession(sessionId: string): Promise<boolean> {
     try {
       await this.call(`/tool_router/session/${encodeURIComponent(sessionId)}`, z.unknown(), {

@@ -2,12 +2,12 @@ import { resolve as resolvePath } from 'node:path'
 import {
   isPathInsideOrEqual,
   normalizeRuntimePathForComparison
-} from '../../shared/file-access/cross-platform-path'
+} from '#shared/file-access/cross-platform-path'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../shared/execution-host/execution-host'
-import { resolveRealPathSync } from '../../shared/file-access/real-path-sync'
+} from '#shared/execution-host/execution-host'
+import { resolveRealPathSync } from '#shared/file-access/real-path-sync'
 import { isWslUncPath, parseWslUncPath } from '#shared/file-access/wsl-paths'
 import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
 
@@ -56,7 +56,7 @@ export function callerWslFolder(cwd: string): string | undefined {
   return [cwd, realPathOf(resolvePath(cwd))].find(isWslUncPath)
 }
 
-/** Unstamped rows belong to the answering OrcaVIP, as the caller-host rule treats them. */
+/** Unstamped rows belong to the answering Orca, as the caller-host rule treats them. */
 export function isOnCallerFilesystem(row: {
   hostId?: string | null
   hostUnresolved?: true

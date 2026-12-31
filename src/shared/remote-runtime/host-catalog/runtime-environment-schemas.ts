@@ -19,7 +19,7 @@ export const RuntimeAccessEndpointSchema = lazyZodSchema(() =>
   })
 )
 
-export const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
+const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
   RuntimeAccessEndpointSchema.omit({
     deviceToken: true,
     publicKeyB64: true
@@ -28,9 +28,7 @@ export const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
 
 export type PublicRuntimeAccessEndpoint = z.infer<typeof PublicRuntimeAccessEndpointSchema>
 
-export const RuntimeEnvironmentSourceSchema = lazyZodSchema(() =>
-  z.enum(['manual', 'ephemeral-vm'])
-)
+const RuntimeEnvironmentSourceSchema = lazyZodSchema(() => z.enum(['manual', 'ephemeral-vm']))
 export type RuntimeEnvironmentSource = z.infer<typeof RuntimeEnvironmentSourceSchema>
 
 export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
@@ -44,8 +42,8 @@ export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
 
 export type RuntimeSshTunnelLink = z.infer<typeof RuntimeSshTunnelLinkSchema>
 
-/** A server OrcaVIP deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
-export const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
+/** A server Orca deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
+const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
   RuntimeSshTunnelLinkSchema.extend({
     // Absent on disk: the sidecar persists SSH links without it, so older builds read them unchanged.
     kind: z.literal('ssh').optional()
@@ -53,8 +51,8 @@ export const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
 )
 export type OrcadSshDeploymentLink = z.infer<typeof OrcadSshDeploymentLinkSchema>
 
-/** A server OrcaVIP deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
-export const OrcadDeploymentLinkSchema = lazyZodSchema(() =>
+/** A server Orca deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
+const OrcadDeploymentLinkSchema = lazyZodSchema(() =>
   z.union([OrcadSshDeploymentLinkSchema, OrcadWslDeploymentLinkSchema])
 )
 export type OrcadDeploymentLink = z.infer<typeof OrcadDeploymentLinkSchema>

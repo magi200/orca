@@ -16,7 +16,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 
 /** The guide renders the skill row, so unlike other providers those facts are required. */
-export type LinearSetupReadiness = TaskProviderReadiness & {
+type LinearSetupReadiness = TaskProviderReadiness & {
   skillInstalled: boolean
   skillChecking: boolean
   skillUnverifiable: boolean
@@ -156,7 +156,7 @@ export function LinearAgentSkillGuide({
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.LinearAgentSkillGuide.setupConnectBody',
-                'Personal API key so OrcaVIP can list issues and open linked workspaces.'
+                'Personal API key so Orca can list issues and open linked workspaces.'
               )}
             </p>
           </div>

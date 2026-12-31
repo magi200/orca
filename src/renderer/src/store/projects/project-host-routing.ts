@@ -16,6 +16,7 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { assertRuntimeEnvironmentCapability } from '../../runtime/rpc/compatibility/runtime-capability-proof'
+import { isSharedBotEnvironment } from '@/runtime/hosts/shared-bot-hosts/shared-bot-environment'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { adoptEndpointProjectCatalog } from '../../../../shared/project/catalog/endpoint-catalog-adoption'
@@ -63,7 +64,7 @@ export function assertNotSshProjectHost(
   )
 }
 
-/** This computer's SSH host has no OrcaVIP server yet; Connect sets one up. */
+/** This computer's SSH host has no Orca server yet; Connect sets one up. */
 export class SshProjectHostWithoutServerError extends Error {
   constructor(
     readonly targetId: string,
@@ -99,7 +100,7 @@ async function assertProjectHostSetupRuntimeCapability(target: RuntimeClientTarg
   await assertRuntimeEnvironmentCapability(
     target.environmentId,
     PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-    'The selected OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.',
+    'The selected Orca server does not support project host setup yet. Update Orca on the server and try again.',
     15_000
   )
 }
@@ -129,6 +130,10 @@ export async function fetchProjectHostSetupCompatibility(
         await projectsApi.list(),
         await projectsApi.listHostSetups()
       )
+    }
+    // A shared assistant's host refuses both reads to a teammate; its repo.list is all they get.
+    if (isSharedBotEnvironment(target.environmentId)) {
+      return null
     }
     await assertProjectHostSetupRuntimeCapability(target)
     const [projectResponse, setupResponse] = await Promise.all([
@@ -162,14 +167,14 @@ export async function assertProjectHostSetupMutationRuntimeCapabilities(
     await assertRuntimeEnvironmentCapability(
       target.environmentId,
       PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to link folder projects.',
+      'Update Orca on this host to link folder projects.',
       15_000
     )
   }
   await assertRuntimeEnvironmentCapability(
     target.environmentId,
     WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY,
-    'The selected OrcaVIP server does not support explicit workspace run hosts yet. Update OrcaVIP on the server and try again.',
+    'The selected Orca server does not support explicit workspace run hosts yet. Update Orca on the server and try again.',
     15_000
   )
 }

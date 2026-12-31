@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import { OPENCODE_WSL_TEXT_TASK_FILENAME } from '../../../../shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
-import { SearchSubprocessLineAccumulator } from '../../../../shared/process-streams/search-subprocess-lines'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { OPENCODE_WSL_TEXT_TASK_FILENAME } from '#shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
+import { SearchSubprocessLineAccumulator } from '#shared/process-streams/search-subprocess-lines'
 import { relayBundleCandidates } from '../../../wsl/execution/relay-bundle-paths'
 import { ensureWslPinnedRuntime } from '../../../wsl/execution/wsl-pinned-runtime'
 import { runWslProcess, type WslSpec } from '../../../wsl/execution/wsl-runner'
@@ -67,7 +67,7 @@ async function prepareGuestRuntime(distro: string): Promise<OpenCodeWslGuestRunt
     .map((directory) => join(directory, OPENCODE_WSL_TEXT_TASK_FILENAME))
     .find(existsSync)
   if (!helper) {
-    throw new Error('The bundled WSL OpenCode text task is missing. Reinstall OrcaVIP to repair it.')
+    throw new Error('The bundled WSL OpenCode text task is missing. Reinstall Orca to repair it.')
   }
   const run = async (spec: WslSpec, timeoutMs = 15_000): Promise<string> => {
     const result = await runWslProcess({ ...spec, distro, timeoutMs, maxOutputBytes: 16 * 1024 })

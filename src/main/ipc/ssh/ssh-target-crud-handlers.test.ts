@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type * as SshTargetRegistry from '../../ssh/targets/ssh-target-registry'
 
 const mocks = vi.hoisted(() => ({
@@ -38,7 +38,7 @@ vi.mock('../../runtime/environments/catalog/runtime-environment-saved-ids', () =
 vi.mock('../../managed-server/lifecycle/orcad-managed-migration-status', () => ({
   listPendingManagedOrcadMigrations: mocks.pendingMigrations
 }))
-vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => '/user-data' })
 }))
 
@@ -46,7 +46,7 @@ import { getRegisteredSshTargetMutations } from '../../ssh/targets/ssh-target-re
 import { registerSshTargetCrudHandlers } from './ssh-target-crud-handlers'
 import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 
-const MANAGED_HOST_REFUSAL = /OrcaVIP runs on this host/
+const MANAGED_HOST_REFUSAL = /Orca runs on this host/
 
 function seedClaimedTarget(environmentId: string): void {
   mocks.targets.set('ssh-1', {

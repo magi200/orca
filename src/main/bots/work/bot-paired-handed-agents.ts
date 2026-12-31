@@ -17,7 +17,7 @@ const PAIRED_READ_REUSE_MS = 10_000
 // after each miss in a row, so reads while it is away cost nothing.
 const PAIRED_UNREACHABLE_BACKOFF_MS = [5_000, 10_000, 30_000, 60_000, 120_000] as const
 
-export type BotPairedRuntime = {
+type BotPairedRuntime = {
   parts: {
     bots: Pick<RuntimeBotsPart, 'records'>
     orchestration: Pick<RuntimeOrchestrationPart, 'callOrchestrationWorkerServer'>
@@ -55,7 +55,7 @@ function psAnswer(runtime: BotPairedRuntime, environmentId: string, now: number)
   const misses = cached?.retryAt !== null && cached ? cached.misses : 0
   const rows = runtime.parts.orchestration
     .callOrchestrationWorkerServer(environmentId, 'worktree.ps', {}, PAIRED_READ_TIMEOUT_MS)
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `worktree.ps` answers RuntimeWorktreePsResult on every paired OrcaVIP; rows are read field by field below.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `worktree.ps` answers RuntimeWorktreePsResult on every paired Orca; rows are read field by field below.
     .then((result) => (result as { worktrees?: RuntimeWorktreePsSummary[] }).worktrees ?? [])
   const answer: PsAnswer = { askedAt: now, rows, misses, retryAt: null }
   byEnvironment.set(environmentId, answer)

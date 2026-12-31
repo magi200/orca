@@ -30,7 +30,7 @@ export type LarkCard2 = {
 
 export type LarkCardStep = { title: string; status: 'completed' | 'in_progress' | 'pending' }
 
-export type LarkSettledStatusKind = 'done' | 'failed' | 'stopped'
+export type LarkSettledStatusKind = 'done' | 'failed' | 'stopped' | 'background'
 
 export const LARK_CARD_SUMMARY_MAX_BYTES = 120
 const LARK_CARD_SUMMARY_SCAN_MAX_CHARS = 2_048
@@ -198,7 +198,7 @@ export function formatSettledStatusTitle(input: {
 export function buildStatusCard(input: {
   /** None while the turn has said nothing yet. */
   statusText?: string
-  /** Set when OrcaVIP wrote `statusText` itself. */
+  /** Set when Orca wrote `statusText` itself. */
   own?: ConnectorOwnActivity
   isCommand?: boolean
   steps?: readonly LarkCardStep[]

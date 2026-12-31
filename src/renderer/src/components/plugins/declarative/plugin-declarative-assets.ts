@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { PluginLinkClick } from '../../../../../shared/plugins/view/plugin-view-protocol'
+import type { PluginLinkClick } from '#shared/plugins/view/plugin-view-protocol'
 
 /**
  * What a drawn panel needs from its host beyond events: plugin image files (as object URLs the
@@ -14,7 +14,7 @@ export type PluginDeclarativeHostServices = {
 
 export const PluginDeclarativeHostServicesContext = createContext<PluginDeclarativeHostServices>({})
 
-/** Links OrcaVIP opens outside itself; anything else in Markdown stays text. */
+/** Links Orca opens outside itself; anything else in Markdown stays text. */
 export function isPluginDeclarativeExternalHref(href: string | undefined): href is string {
   return typeof href === 'string' && /^(https?:\/\/|mailto:)/i.test(href) && href.length <= 2048
 }

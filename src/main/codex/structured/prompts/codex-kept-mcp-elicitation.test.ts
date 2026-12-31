@@ -36,16 +36,16 @@ import { noteProviderRelayRunPlacement } from '../../../provider-relay/provider-
 import { createStructuredAgentSessionOwnerProbe } from '../../../runtime/agent-session/ownership/structured-agent-session-owner-probe'
 import * as runtimeAttribution from '../../../runtime/agent-session/records/agent-session-runtime-attribution'
 import { SqlAgentSessionJournal } from '../../../native-chat/agent-session-journal/store/journal-sql-store'
-import { computeAgentSessionPayloadFingerprint } from '../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
+import { computeAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import {
   createStructuredAgentSessionOperationId,
   structuredAgentSessionPayloadFingerprint
-} from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+} from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionSendBody
-} from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { AgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-types'
 import { CODEX_MCP_ELICITATION_METHOD } from './codex-prompt-registry'
 import { codexPromptIdentity } from './codex-structured-prompt-items'
 
@@ -58,6 +58,7 @@ type FakeCodexServer = {
   relayId: string | undefined
   pending: CodexAppServerServerRequest[]
   replies: PendingReply[]
+  turnStarted: Promise<void>
   prepareNextConnect: () => void
   waitForReleased: () => Promise<void>
   connect: (
@@ -75,6 +76,7 @@ function createFakeCodexServer(options: {
   let activeHandlers: CodexAppServerConnectionHandlers = {}
   let resolveReleased: (() => void) | null = null
   let releasedPromise: Promise<void> = Promise.resolve()
+  const turnStarted = Promise.withResolvers<void>()
   const resetReleased = () => {
     releasedPromise = new Promise<void>((resolve) => {
       resolveReleased = resolve
@@ -84,6 +86,7 @@ function createFakeCodexServer(options: {
     relayId: options.relayId,
     pending: [],
     replies,
+    turnStarted: turnStarted.promise,
     prepareNextConnect: resetReleased,
     waitForReleased: () => releasedPromise,
     connect: async (handlers, reattached) => {
@@ -130,6 +133,7 @@ function createFakeCodexServer(options: {
                   threadId: THREAD,
                   turn: { id: TURN, status: 'inProgress' }
                 })
+                turnStarted.resolve()
                 if (options.emitOnTurnStart !== false) {
                   server.pending = [options.elicitation]
                   if (outputReleased) {
@@ -495,7 +499,7 @@ async function createRig(server: FakeCodexServer, sessionId: string) {
     )
   }
 
-  /** Simulates OrcaVIP quitting while the daemon keeps the Codex process alive, then relaunching. */
+  /** Simulates Orca quitting while the daemon keeps the Codex process alive, then relaunching. */
   async function restartOrcaKeepingRelay(options?: {
     nextServer?: FakeCodexServer
     beforeReopen?: () => Promise<void>
@@ -579,7 +583,7 @@ async function startPromptedRig(options: {
 }
 
 describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
-  it('keeps a single answerable Gmail-style approval card across two OrcaVIP restarts', async () => {
+  it('keeps a single answerable Gmail-style approval card across two Orca restarts', async () => {
     const sessionId = `kept-gmail-${randomUUID()}`
     const { server, rig } = await startPromptedRig({ sessionId, relayId: 'r-codex-gmail-1' })
     const before = await rig.waitForActionable(1)
@@ -618,13 +622,11 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
       relayId: 'r-codex-heal-1',
       emitOnTurnStart: false
     })
-    await vi.waitFor(async () => {
-      const work = await rig.host.reads.currentWorkAtRest(sessionId)
-      expect(work?.working()).toBe(true)
-    })
+    // A queued send already reads as working; the turn starts only after the thread handle is saved.
+    await server.turnStarted
     await rig.host.flushStreamedEvents(sessionId)
 
-    // Seed 3 stuck legacy copies exactly as OrcaVIP 1.4.290 / 1.4.291 wrote them before upgrade.
+    // Seed 3 stuck legacy copies exactly as Orca 1.4.290 / 1.4.291 wrote them before upgrade.
     const legacyApproval = legacyApprovalBody()
     server.pending = [gmailApprovalRequest(101)]
     await rig.restartOrcaKeepingRelay({

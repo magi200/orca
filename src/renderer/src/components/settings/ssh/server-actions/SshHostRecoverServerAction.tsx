@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadManagedStaleLockReclaimResult } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   hasOrcadStaleLockLaunchCheck,
   ORCAD_RECLAIM_STALE_LOCK_FLAG,
@@ -11,7 +11,7 @@ import type {
   SshRemotePlatform
 } from '#shared/remote-runtime/ssh/ssh-types'
 import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-orcad-api'
-import { quotePosixShellUnlessPlain } from '../../../../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -51,7 +51,7 @@ export function canRecoverSshHostServer(
 }
 
 /** The command the refusal names, for the user to run on the host by hand. */
-export function staleLockReclaimCommandFrom(detail: string): string | null {
+function staleLockReclaimCommandFrom(detail: string): string | null {
   return (
     detail
       .match(/`([^`]*)`/g)
@@ -180,7 +180,7 @@ function OpenRecoverServerDialog({
           <DialogDescription>
             {t(
               'components.settings.recoverServer.summary',
-              'An earlier run left a lock, so OrcaVIP’s server can’t start.'
+              'An earlier run left a lock, so Orca’s server can’t start.'
             )}
           </DialogDescription>
         </DialogHeader>
@@ -202,7 +202,7 @@ function OpenRecoverServerDialog({
             <Label htmlFor="ssh-host-recover-server-confirm" variant="dialog">
               {t(
                 'components.settings.recoverServer.confirmCheckHomeFolder',
-                'No other machine sharing this home folder is running OrcaVIP'
+                'No other machine sharing this home folder is running Orca'
               )}
             </Label>
           </div>
@@ -288,7 +288,7 @@ function CheckOutcome({
         <p className="text-[13px]">
           {t(
             'auto.components.settings.recoverServer.reclaimedNotStarted',
-            'The lock was cleared, but OrcaVIP’s server did not start.'
+            'The lock was cleared, but Orca’s server did not start.'
           )}
         </p>
         {check.notRestarted ? <DialogError>{check.notRestarted}</DialogError> : null}
@@ -300,7 +300,7 @@ function CheckOutcome({
       <p className="text-[13px] text-muted-foreground">
         {t(
           'auto.components.settings.recoverServer.none',
-          'There is no lock to clear any more. Reconnect to start this host’s OrcaVIP server.'
+          'There is no lock to clear any more. Reconnect to start this host’s Orca server.'
         )}
       </p>
     )
@@ -369,7 +369,7 @@ function ManualLockDelete({ lockPath }: { lockPath: string | undefined }): React
       <DialogWarning>
         {t(
           'auto.components.settings.recoverServer.manualDeleteWarning',
-          'Only do this if no other machine sharing this home runs OrcaVIP for this profile.'
+          'Only do this if no other machine sharing this home runs Orca for this profile.'
         )}
       </DialogWarning>
     </div>

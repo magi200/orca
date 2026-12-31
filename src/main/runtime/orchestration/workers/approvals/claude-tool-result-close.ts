@@ -8,14 +8,15 @@
 import { readClaudeTranscriptTailText } from '../../../../claude/transcripts/claude-transcript-tail-text'
 import type { WorkerApprovalOutcome } from '#shared/orchestration/approvals/worker-approval-payload'
 import { isRecord } from '#shared/validation/record'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
-export type ClaudeToolResult = { isError: boolean; text: string }
+type ClaudeToolResult = { isError: boolean; text: string }
 /** What the transcript holds for one call so far: the hook decision Claude took, then its result. */
 export type ClaudeToolRecord = {
   hookDecision: 'allow' | 'deny' | null
   result: ClaudeToolResult | null
 }
-export type ClaudeToolClose = 'hook-denied' | 'user-denied' | 'auto-denied' | 'ran' | 'other'
+type ClaudeToolClose = 'hook-denied' | 'user-denied' | 'auto-denied' | 'ran' | 'other'
 
 // Why a tail: the newest tool call's result is at the end of a transcript that can be many MB.
 const TAIL_BYTES = 512 * 1024
@@ -37,19 +38,11 @@ export async function readClaudeToolRecord(
   }
   const record: ClaudeToolRecord = { hookDecision: null, result: null }
   for (const line of text.split('\n')) {
-    const entry = line.includes(toolUseId) ? parseLine(line) : null
+    const entry = line.includes(toolUseId) ? parseJsonOrNull(line) : null
     record.hookDecision ??= hookDecisionIn(entry, toolUseId)
     record.result ??= toolResultIn(entry, toolUseId)
   }
   return record.hookDecision || record.result ? record : null
-}
-
-function parseLine(line: string): unknown {
-  try {
-    return JSON.parse(line)
-  } catch {
-    return null
-  }
 }
 
 /** `{type: 'attachment', attachment: {type: 'hook_permission_decision', decision, toolUseID}}`. */
@@ -89,9 +82,9 @@ function textOf(content: unknown): string {
     : ''
 }
 
-/** `ourDeny`: the message OrcaVIP's hook sent, so only that text, bare or behind Code Mode's prefix, is
- *  credited to OrcaVIP. */
-export function claudeToolClose(result: ClaudeToolResult, ourDeny: string | null): ClaudeToolClose {
+/** `ourDeny`: the message Orca's hook sent, so only that text, bare or behind Code Mode's prefix, is
+ *  credited to Orca. */
+function claudeToolClose(result: ClaudeToolResult, ourDeny: string | null): ClaudeToolClose {
   if (!result.isError) {
     return 'ran'
   }
@@ -115,7 +108,7 @@ export function claudeUserStoppedTurn(result: ClaudeToolResult): boolean {
   )
 }
 
-/** Whether Claude took OrcaVIP's hook answer for this call. Its record of the hook decision says so
+/** Whether Claude took Orca's hook answer for this call. Its record of the hook decision says so
  *  outright; without one (an older Claude, or a Code Mode script's call), only a result that answer
  *  alone gives: our deny text, or, after an allow, anything but a person's No or the auto-block,
  *  since an allowed command that fails records an error result too. */
@@ -134,7 +127,7 @@ export function claudeTookHookAnswer(
   return decision === 'deny' ? close === 'hook-denied' : close === 'ran' || close === 'other'
 }
 
-// How each tool_result names a close OrcaVIP did not make; null says no more than "closed".
+// How each tool_result names a close Orca did not make; null says no more than "closed".
 const CLOSE_HOW: Record<ClaudeToolClose, Pick<WorkerApprovalOutcome, 'by' | 'decision'> | null> = {
   ran: { by: 'worker-terminal', decision: 'allow' },
   'user-denied': { by: 'worker-terminal', decision: 'deny' },
@@ -143,7 +136,7 @@ const CLOSE_HOW: Record<ClaudeToolClose, Pick<WorkerApprovalOutcome, 'by' | 'dec
   other: null
 }
 
-/** Who closed a prompt OrcaVIP did not answer, from this call's result; null when it names no one. */
+/** Who closed a prompt Orca did not answer, from this call's result; null when it names no one. */
 export function claudeToolCloseHow(
   result: ClaudeToolResult | null
 ): Pick<WorkerApprovalOutcome, 'by' | 'decision'> | null {

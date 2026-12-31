@@ -1,4 +1,4 @@
-import { agentChatPermissionModeCopy } from '../../../../shared/agent-session/options/permissions/structured-agent-session-permission-option'
+import { agentChatPermissionModeCopy } from '#shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { readAgentSessionExecutionOptions } from '#shared/agent-session/options/protocol/agent-session-execution-options'
 import {
   childHasResetLaunchOptions,
@@ -17,7 +17,7 @@ import {
   saveStructuredAgentSessionListing,
   saveStructuredAgentSessionStartReadbackListing
 } from './structured-agent-session-start-listing'
-import type { StructuredAgentSessionStartupAttempts } from './structured-agent-session-startup-attempt'
+import type { StructuredAgentSessionStartupAttempts } from './structured-agent-session-startup-deadlines'
 import {
   noteStructuredAgentSessionRuntimeOptions,
   noteStructuredAgentSessionReportedOptions
@@ -61,11 +61,8 @@ export type StructuredAgentSessionProviderStartedContext = {
 }
 
 /** A failure is the adapter's verdict on required provider work or on this child ending before it
- *  was ready, or OrcaVIP refusing what the open answered; `stale` retires only this owner. */
-export type StructuredAgentSessionProviderStartedOutcome =
-  | 'ready'
-  | 'stale'
-  | AgentSessionStartFailure
+ *  was ready, or Orca refusing what the open answered; `stale` retires only this owner. */
+type StructuredAgentSessionProviderStartedOutcome = 'ready' | 'stale' | AgentSessionStartFailure
 
 export async function settleStructuredAgentSessionProviderStarted(
   context: StructuredAgentSessionProviderStartedContext,
@@ -84,7 +81,7 @@ export async function settleStructuredAgentSessionProviderStarted(
     context.deps.adapter.startupEnding?.(event.sessionId, event.acquisitionGeneration)
   const local: LocalSettlement = { started: false, fenced: false }
   // A death the adapter reports ends the start without waiting on its bookkeeping below, but
-  // never once OrcaVIP's own handle or rewind write began: only that write's answer says whether
+  // never once Orca's own handle or rewind write began: only that write's answer says whether
   // the start may run again, and the contract guard bounds the wait for it.
   const died = context.runtimeState.startupAttempts.rootExit(event.sessionId, child).then(() => {
     const ending = local.started ? undefined : ended()
@@ -287,10 +284,14 @@ function saveCommandSelection(
           context.sessions.get(sessionId)?.child !== child ||
           child.close ||
           childHasResetLaunchOptions(child) ||
-          input?.clientMessageId !== change.clientMessageId ||
+          !input ||
+          (input.clientMessageId !== change.clientMessageId &&
+            !input.earlier?.includes(change.clientMessageId)) ||
           !saved?.model ||
           saved.model !== previous.model ||
-          (saved.effort !== undefined && saved.effort !== previous.effort)
+          ('effort' in change.previous &&
+            saved.effort !== undefined &&
+            saved.effort !== previous.effort)
         ) {
           return
         }

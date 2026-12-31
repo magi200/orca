@@ -36,7 +36,7 @@ function isWellFormedLocaleId(value: string): boolean {
 
 // Locale IDs become filenames/i18next keys; a bounded BCP 47 subset excludes path syntax.
 // Intl rejects shape-valid, ill-formed tags (`en-US-US`) at install, not silently when formatting.
-export const pluginLocaleIdSchema = lazyZodSchema(() =>
+const pluginLocaleIdSchema = lazyZodSchema(() =>
   z
     .string()
     .min(2)
@@ -50,7 +50,7 @@ export const pluginLanguagePackContributionSchema = lazyZodSchema(() =>
     .object({
       locale: pluginLocaleIdSchema.meta(
         pluginFieldDoc(
-          'BCP 47 locale the pack translates OrcaVIP into. Each locale appears once, ignoring case.',
+          'BCP 47 locale the pack translates Orca into. Each locale appears once, ignoring case.',
           PLUGIN_SCHEMA_SINCE_V1,
           ['pt-BR']
         )
@@ -90,7 +90,7 @@ export const pluginKeybindingContributionSchema = lazyZodSchema(() =>
         .max(128)
         .meta(
           pluginFieldDoc(
-            'Key chord OrcaVIP recognizes, such as `Mod+Shift+K`. `Mod` is Cmd on macOS and Ctrl elsewhere. Each chord may be bound once on every platform.',
+            'Key chord Orca recognizes, such as `Mod+Shift+K`. `Mod` is Cmd on macOS and Ctrl elsewhere. Each chord may be bound once on every platform.',
             PLUGIN_SCHEMA_SINCE_V1,
             ['Mod+Shift+K']
           )
@@ -101,7 +101,7 @@ export const pluginKeybindingContributionSchema = lazyZodSchema(() =>
             ctx.addIssue({ code: 'custom', message: normalized.error })
             return z.NEVER
           }
-          // Older OrcaVIP builds reject a literal `+` key (`Mod++`), so require the portable `Plus` spelling.
+          // Older Orca builds reject a literal `+` key (`Mod++`), so require the portable `Plus` spelling.
           if (normalized.value.endsWith('+Plus') && !/\bplus\b/i.test(value)) {
             ctx.addIssue({ code: 'custom', message: 'write the + key as Plus, like Mod+Plus' })
             return z.NEVER

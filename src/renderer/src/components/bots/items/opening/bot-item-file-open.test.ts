@@ -12,7 +12,7 @@ import {
   downloadRemoteTerminalFile
 } from '@/components/terminal-pane/links/files/terminal-remote-file-download-open'
 import type { LinkActionRequest } from '@/components/link-actions/link-action-request'
-import { PATH_OUTSIDE_ALLOWED_DIRECTORIES } from '../../../../../../shared/file-access/local-file-access'
+import { PATH_OUTSIDE_ALLOWED_DIRECTORIES } from '#shared/file-access/local-file-access'
 import {
   handleBotItemFileLinkClick,
   type BotItemFileContext,
@@ -114,7 +114,7 @@ const openFilePathMock = vi.fn(async () => true)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) OrcaVIP' })
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Orca' })
   vi.stubGlobal('window', {
     ...globalThis.window,
     api: { shell: { openFilePath: openFilePathMock } }

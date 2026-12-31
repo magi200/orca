@@ -142,7 +142,7 @@ export function OpenAccountComputer({
           title={t('connection.connectionHealth.connectFailed', "Can't connect")}
           message={t(
             'worktree.hostWorkspaceListStates.checkHost',
-            'Check that your computer is awake and OrcaVIP is running'
+            'Check that your computer is awake and Orca is running'
           )}
           action={reconnect}
         />
@@ -152,13 +152,14 @@ export function OpenAccountComputer({
           title={t('worktree.hostWorkspaceListStates.computerOffline', 'This computer is offline')}
           message={t(
             'connection.connectionHealth.hostOfflineDetail',
-            "Check it's awake, OrcaVIP is running, and you're signed in"
+            "Check it's awake, Orca is running, and you're signed in"
           )}
           action={reconnect}
         />
       ) : (
         <MobileStateView
           loading
+          onRetry={retry}
           title={
             name
               ? t('accounts.screen.connectingTo', 'Connecting to {{name}}…', { name })

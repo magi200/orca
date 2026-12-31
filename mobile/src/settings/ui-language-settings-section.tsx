@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ListRow } from '../components/list/ListGroup'
 import { PickerModal } from '../components/sheets/PickerModal'
-import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/i18n/ui-language'
+import { UI_LANGUAGE_SYSTEM } from '#shared/i18n/ui-language'
 import { isMobilePseudoLocalizationEnabled, setMobilePseudoLocalization } from '../i18n/mobile-i18n'
 import { MOBILE_UI_LANGUAGE_NATIVE_NAMES, MOBILE_UI_LOCALES } from '../i18n/mobile-ui-locales'
 import {

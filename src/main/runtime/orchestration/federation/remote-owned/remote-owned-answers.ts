@@ -1,13 +1,13 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { z } from 'zod'
 import type { OrchestrationMethodAccessDeclaration } from '../../../rpc/methods/orchestration/access/orchestration-method-access'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { stripAnsiEscapeSequences } from '../../../../../shared/terminal/protocol/escape/ansi-escape-sequences'
-import { toSafeDisplayBlock } from '../../../../../shared/text/display-text-safety'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
+import { toSafeDisplayBlock } from '#shared/text/display-text-safety'
 import {
   RemoteRuntimeClientError,
   type RemoteRuntimePairingStage
-} from '../../../../../shared/remote-runtime/remote-runtime-client-error'
+} from '#shared/remote-runtime/remote-runtime-client-error'
 import { isIdleStopRefusal, isRemoteServerUnreachable } from './remote-server-unreachable'
 import { OrchestrationError } from '../../orchestration-error'
 import { UnsentRequestError } from '../unsent-request-error'
@@ -64,7 +64,7 @@ export function failedStartOutcome(
   }
 }
 
-/** This OrcaVIP's caller, Run, server and local question fields mean nothing there: the server names the caller itself. */
+/** This Orca's caller, Run, server and local question fields mean nothing there: the server names the caller itself. */
 export function paramsForServer(
   access: OrchestrationMethodAccessDeclaration,
   values: Record<string, unknown>
@@ -106,10 +106,12 @@ const BEFORE_AUTHENTICATED: ReadonlySet<RemoteRuntimePairingStage> = new Set([
   'access-grant'
 ])
 
-/** Only the handshake leaves before the server authenticates this OrcaVIP, so a call that failed sooner never reached it. */
+/** Only the handshake leaves before the server authenticates this Orca, so a call that failed sooner never reached it. */
 export function failedBeforeSending(error: unknown): boolean {
   return (
     error instanceof UnsentRequestError ||
+    // This Orca refused to send to a server that is too old.
+    (error instanceof OrchestrationError && error.code === 'runtime_compat_block') ||
     isIdleStopRefusal(error) ||
     (error instanceof RemoteRuntimeClientError &&
       error.pairingStage !== undefined &&
@@ -125,11 +127,11 @@ export function errorData(error: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
-/** What the server's answer says that this OrcaVIP says otherwise. */
-export type ServerTerms = {
+/** What the server's answer says that this Orca says otherwise. */
+type ServerTerms = {
   server: string
   forward?: RemoteForwardKey
-  /** The link the call went under: the server's Run for it is this OrcaVIP's Run here. */
+  /** The link the call went under: the server's Run for it is this Orca's Run here. */
   link?: { peer_run_id: string | null; run_id: string }
   /** The error is a start this command never sent. */
   neverSent?: boolean

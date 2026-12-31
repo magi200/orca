@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
-import { PLUGIN_WORKSPACE_TERMINAL_LIMIT } from '../../../../shared/plugins/workers/plugin-host-api-workspace-context'
-import { PLUGIN_HOST_ID_MAX_LENGTH } from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
+import { PLUGIN_WORKSPACE_TERMINAL_LIMIT } from '#shared/plugins/workers/plugin-host-api-workspace-context'
+import { PLUGIN_HOST_ID_MAX_LENGTH } from '#shared/plugins/workers/plugin-host-api-workspace-methods'
 import { PluginHostCallError } from './plugin-host-call-scope'
 import type { PluginHostServices } from './plugin-host-method-bindings'
 import { forgetPluginOpenedTerminal, isPluginOpenedTerminal } from './plugin-opened-terminals'
@@ -35,7 +35,7 @@ const terminalFocusAnswer = lazyZodSchema(() =>
   z.object({ focus: z.object({ navigated: z.boolean().optional() }) })
 )
 
-export const TERMINAL_CLOSE_REFUSAL =
+const TERMINAL_CLOSE_REFUSAL =
   'terminal.close closes only terminals of the focused workspace or ones this plugin opened'
 
 /** Whether the terminal belongs to the focused workspace now, as `terminal.sendText` checks. */
@@ -77,14 +77,14 @@ export const PLUGIN_TERMINAL_ACTION_HANDLERS = {
     }
   }),
   'terminal.focus': bind(api['terminal.focus'], async ({ terminalId }, ctx) => {
-    // Focus means OrcaVIP's window; headless serve has none to show.
+    // Focus means Orca's window; headless serve has none to show.
     renderer(ctx.services)
     const answer = await effect(ctx, 'terminal.focus', {
       terminal: terminalId,
       // This window only: paired phones and other clients are not steered by a plugin.
       navigation: 'host'
     })
-    // `navigated: false`: a newer focus request won, or OrcaVIP's window did not move to it.
+    // `navigated: false`: a newer focus request won, or Orca's window did not move to it.
     return { focused: terminalFocusAnswer.parse(answer).focus.navigated !== false }
   }),
   'terminal.close': bind(api['terminal.close'], async ({ terminalId }, ctx) => {
@@ -98,7 +98,7 @@ export const PLUGIN_TERMINAL_ACTION_HANDLERS = {
     }
     await effect(ctx, 'terminal.close', { terminal: terminalId })
     forgetPluginOpenedTerminal(ctx.pluginId, terminalId)
-    // Why no exit report: a local close answers before OrcaVIP knows whether the process stopped.
+    // Why no exit report: a local close answers before Orca knows whether the process stopped.
     return { closed: true as const }
   })
 } satisfies Record<string, BoundPluginHostMethod>

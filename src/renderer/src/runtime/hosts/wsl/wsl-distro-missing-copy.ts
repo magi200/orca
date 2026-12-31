@@ -3,12 +3,12 @@ import type { Translate } from '@/i18n/use-translate'
 import {
   findMissingWslDistroTerminalRefusal,
   type MissingWslDistroTerminalRefusal
-} from '../../../../../shared/execution-host/project-runtime-terminal-refusal'
+} from '#shared/execution-host/project-runtime-terminal-refusal'
 import {
   projectRuntimeRepairSentence,
   projectRuntimeRepairSourceSentence
-} from '../../../../../shared/execution-host/project-runtime-repair-message'
-import { stripClientEnvironmentFooter } from '../../../../../shared/feedback/client-environment-info'
+} from '#shared/execution-host/project-runtime-repair-message'
+import { stripClientEnvironmentFooter } from '#shared/feedback/client-environment-info'
 
 /** The pane's own context: a project opened from a `\\wsl.localhost\<distro>` share names that distro. */
 export type WslDistroMissingContext = { bridgeDistro?: string | null }
@@ -38,7 +38,7 @@ function missingDistroMessage(
     lines.push(
       t(
         'auto.components.terminal.pane.TerminalErrorToast.wslBridgeDistroMissing',
-        "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from OrcaVIP."
+        "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from Orca."
       )
     )
   }
@@ -68,7 +68,7 @@ export function wslDistroNotInstalledReadMessage(distro: string, t: Translate = 
   )
 }
 
-/** Every line is this refusal: an uninstalled distro is a user state, not an OrcaVIP bug to report. */
+/** Every line is this refusal: an uninstalled distro is a user state, not an Orca bug to report. */
 export function isWslDistroMissingOnlyText(text: string): boolean {
   const lines = stripClientEnvironmentFooter(text)
     .split('\n')

@@ -12,8 +12,8 @@ import {
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
-import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 
 const movingLeaves = new Set<string>()
 
@@ -34,7 +34,7 @@ export function holdPaneTabMove(
     toast.error(
       translate(
         'terminal.paneMove.draftsUnavailable',
-        'This pane can only move once OrcaVIP has loaded saved chat drafts.'
+        'This pane can only move once Orca has loaded saved chat drafts.'
       )
     )
     return null
@@ -61,7 +61,7 @@ export function reportUnconfirmedPaneMove(): void {
   toast.warning(
     translate(
       'terminal.paneMove.unconfirmed',
-      "OrcaVIP couldn't confirm the pane move. Check your tabs before trying again."
+      "Orca couldn't confirm the pane move. Check your tabs before trying again."
     )
   )
 }

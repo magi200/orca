@@ -1,5 +1,5 @@
 import { SettingsBackButton } from '@/components/settings/navigation/SettingsBackButton'
-import { pluginDisplayText } from '../../../../../shared/plugins/plugin-display-text'
+import { pluginDisplayText } from '#shared/plugins/plugin-display-text'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -67,7 +67,7 @@ type PluginDetailPageProps = {
 function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
   const source = entry.installed?.source
   if (entry.installed?.bundled || source?.kind === 'bundled') {
-    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with OrcaVIP')
+    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Orca')
   }
   if (source?.kind === 'local-path') {
     return t('auto.components.settings.PluginDetailPage.localFolder', 'Local folder')

@@ -7,11 +7,7 @@ import {
   requiredString
 } from '../rpc-param-primitives'
 
-export type DispatchMutationMessageType =
-  | 'worker_done'
-  | 'heartbeat'
-  | 'escalation'
-  | 'decision_gate'
+type DispatchMutationMessageType = 'worker_done' | 'heartbeat' | 'escalation' | 'decision_gate'
 
 export function isDispatchMutationMessageType(
   type: string | undefined
@@ -120,9 +116,11 @@ export const ReplyParams = lazyZodSchema(() =>
 export const InboxParams = lazyZodSchema(() =>
   z.object({
     limit: OptionalFiniteNumber,
+    // One message, however old; the other filters still apply.
+    id: OptionalString,
     // Filter inbox by handle to agree with check --all.
     terminal: OptionalString,
-    // Only this Run's mail; a paired OrcaVIP's inbox is always narrowed to its Run.
+    // Only this Run's mail; a paired Orca's inbox is always narrowed to its Run.
     run: OptionalString,
     // Only worker questions no one has answered yet, even ones check already returned.
     pendingQuestions: OptionalBoolean
@@ -168,7 +166,7 @@ export const DispatchParams = lazyZodSchema(() =>
   })
 )
 
-/** An OrcaVIP agent session id; the answer is its conversation's OrcaVIP session ID. */
+/** An Orca agent session id; the answer is its conversation's Orca session ID. */
 export const SessionAddressParams = lazyZodSchema(() =>
   z.object({
     sessionId: requiredString('Missing sessionId')

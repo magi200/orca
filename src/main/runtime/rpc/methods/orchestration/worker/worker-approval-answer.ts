@@ -1,6 +1,6 @@
 import type { RuntimeOrchestrationPart } from '../../../../orchestration/runtime-orchestration-part'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import { ApprovalAnswerParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-approval-answer-params'
+import { ApprovalAnswerParams } from '#shared/rpc-contract/orchestration/orchestration-approval-answer-params'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { structuredMailboxCustody } from '../../../../orchestration/mailbox/routing/structured-session-mail-target'
 import {
@@ -13,7 +13,7 @@ import {
   closedApproval,
   type WorkerApprovalAnswerDecision,
   type WorkerApprovalDecision
-} from '../../../../../../shared/orchestration/approvals/worker-approval-payload'
+} from '#shared/orchestration/approvals/worker-approval-payload'
 import { closeReportedApproval } from '../../../../orchestration/workers/approvals/worker-approval-report'
 import {
   reportWorkerApprovalClosed,
@@ -44,16 +44,16 @@ import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worke
 import {
   formatOrcaSessionAddress,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { replaceWrappedDispatchCapabilities } from '../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
-export type WorkerApprovalAnswerReceipt = {
+type WorkerApprovalAnswerReceipt = {
   approvalId: string
   dispatchId: string
   decision: WorkerApprovalAnswerDecision
-  /** The worker's own label for the option OrcaVIP picked. */
+  /** The worker's own label for the option Orca picked. */
   option: string
-  /** The agent's answer could not carry the reason, so OrcaVIP queued it on the original dispatch. */
+  /** The agent's answer could not carry the reason, so Orca queued it on the original dispatch. */
   reasonMessageId: string | null
 }
 
@@ -82,7 +82,7 @@ type ApprovalAnswerRuntime = CoordinatorLivenessRuntime & {
   }
 }
 
-/** Answers a worker's open approval as OrcaVIP, and closes the card at once when the prompt is already
+/** Answers a worker's open approval as Orca, and closes the card at once when the prompt is already
  *  gone; the access check decided who may answer and with what reason. */
 export async function answerWorkerApproval(
   params: z.infer<typeof ApprovalAnswerParams>,
@@ -114,14 +114,14 @@ export async function answerWorkerApproval(
     access
   )
   const custody = structuredMailboxCustody(`dispatch:${dispatch.id}`, db)
-  // OrcaVIP can't tell whether this is a chat worker: answering or closing either way could be wrong.
+  // Orca can't tell whether this is a chat worker: answering or closing either way could be wrong.
   if (
     custody === 'unverifiable' &&
     !runtime.parts.workers.terminalWorkerApprovals.isHeld(params.prompt)
   ) {
     throw new OrchestrationError(
       'approval_refused',
-      `OrcaVIP could not read the worker's chat, so ${params.prompt} was not answered. Try again.`,
+      `Orca could not read the worker's chat, so ${params.prompt} was not answered. Try again.`,
       { effectsApplied: false }
     )
   }
@@ -136,7 +136,7 @@ export async function answerWorkerApproval(
       message: access.reason ?? 'Denied by the owner.'
     })
     if (!answered.ok) {
-      // A prompt OrcaVIP no longer holds (a restart, an ended hook) can never close on its own.
+      // A prompt Orca no longer holds (a restart, an ended hook) can never close on its own.
       if (
         answered.code === 'approval_not_open' &&
         !runtime.parts.workers.terminalWorkerApprovals.isHeld(params.prompt)

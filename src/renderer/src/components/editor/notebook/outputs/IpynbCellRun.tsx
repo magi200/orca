@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { formatToolDuration } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
+import { formatToolDuration } from '#shared/native-chat/tools/native-chat-tool-identity'
 import { IpynbCellOutputs } from './IpynbCellOutputs'
 import { IpynbRunPrompt } from '../cells/IpynbCellToolbar'
 import { withPendingDisplays } from '@/lib/editor/notebook/ipynb-display-updates'
@@ -25,7 +25,7 @@ export function IpynbCellRunPrompt({
     <IpynbRunPrompt
       executionCount={run && !run.committed && !run.displays ? run.executionCount : executionCount}
       state={run?.finishedAt === null ? 'running' : queued ? 'queued' : 'idle'}
-      // Only a kernel execution has a duration worth showing, not an OrcaVIP notice.
+      // Only a kernel execution has a duration worth showing, not an Orca notice.
       duration={
         run?.finishedAt && run.executionCount !== null
           ? formatToolDuration(run.finishedAt - run.startedAt, t)

@@ -1,14 +1,14 @@
 import type { OrcadActivationLockControl } from './orcad-activation-lock'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
+import type { OrcadManagedStopRequest } from '#shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
 import { settleOrcadDecommissionStop } from '../lifecycle/orcad-decommission-stop'
 import type { OrcadSnapshotVerdict } from './orcad-activation-transaction'
 import type { OrcadCandidateProcess } from './orcad-foreground-candidate-process'
 import {
   ORCAD_LAUNCHER_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/orcad-distribution/orcad-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/orcad-distribution/orcad-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   ORCAD_PID_FILENAME,
@@ -46,7 +46,7 @@ import {
   recoverOrcadIncumbent,
   type OrcadIncumbentRecoveryOptions
 } from './orcad-incumbent-recovery'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
 /** A stopped incumbent this update never relaunches needs no build hash; an unreadable one must not block it (#52171). */
@@ -69,7 +69,7 @@ export async function resolveTransactionIncumbent(
 
 const LEFT_STOPPED = (version: string): string =>
   `orcad ${version} was not running before this update and could not start, so it was left ` +
-  'stopped. OrcaVIP will try the update again.'
+  'stopped. Orca will try the update again.'
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(

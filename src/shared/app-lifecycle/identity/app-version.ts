@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../text/compare-code-units'
 import { isPrivateRevision } from './private-revision'
 
 type ParsedVersion = {
@@ -50,7 +51,7 @@ function compareIdentifiers(left: string, right: string): number {
   if (leftNumeric && rightNumeric) {
     const leftDigits = left.replace(/^0+(?=\d)/, '')
     const rightDigits = right.replace(/^0+(?=\d)/, '')
-    return leftDigits.length - rightDigits.length || compareAscii(leftDigits, rightDigits)
+    return leftDigits.length - rightDigits.length || compareCodeUnits(leftDigits, rightDigits)
   }
   if (leftNumeric) {
     return -1
@@ -58,11 +59,7 @@ function compareIdentifiers(left: string, right: string): number {
   if (rightNumeric) {
     return 1
   }
-  return compareAscii(left, right)
-}
-
-function compareAscii(left: string, right: string): number {
-  return left === right ? 0 : left < right ? -1 : 1
+  return compareCodeUnits(left, right)
 }
 
 /** Returns negative if left < right, 0 if equal, positive if left > right. */

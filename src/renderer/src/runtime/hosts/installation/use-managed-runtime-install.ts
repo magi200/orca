@@ -5,17 +5,17 @@ import {
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store'
-import { isAgentSessionHandleProvider } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import { isAgentSessionHandleProvider } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   MANAGED_RUNTIME_INSTALL_RUNTIME_CAPABILITY,
   MANAGED_RUNTIME_REMOVE_RUNTIME_CAPABILITY
-} from '../../../../../shared/agent-launch/installation/managed-runtime-install'
-import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/agent-launch/installation/managed-runtime-install'
+import { lastVerifiedRuntimeStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   hostStructuredAgentsReadFailed,
   loadHostStructuredAgents,
@@ -39,7 +39,7 @@ import {
 import { useHostStructuredAgent } from '../../native-chat/agent-catalogs/use-host-structured-agent'
 
 export type ManagedRuntimeInstallObservation =
-  /** OrcaVIP provides no runtime for this agent on this host, or the host cannot install one. */
+  /** Orca provides no runtime for this agent on this host, or the host cannot install one. */
   | { kind: 'inactive' }
   /** A reachable host has not yet answered its capabilities or agent list. */
   | { kind: 'pending' }
@@ -66,7 +66,7 @@ const localInstallCapable = (): boolean | null =>
 const localRemoveCapable = (): boolean =>
   readLocalRuntimeCapabilities().includes(MANAGED_RUNTIME_REMOVE_RUNTIME_CAPABILITY)
 
-/** The install state of the runtime OrcaVIP provides for `agent` on the target's host. Subscribes
+/** The install state of the runtime Orca provides for `agent` on the target's host. Subscribes
  *  only while `shown`, so a hidden chat holds no subscription. */
 export function useManagedRuntimeInstall(
   target: RuntimeClientTarget,
@@ -145,7 +145,7 @@ export function useManagedRuntimeInstall(
     snapshot?.kind === 'known' && snapshot.state.operation?.phase === 'succeeded'
       ? snapshot.state.operation.id
       : null
-  // OrcaVIP's installed copy is an installed agent, so every agent list of that host is dropped and
+  // Orca's installed copy is an installed agent, so every agent list of that host is dropped and
   // the surfaces showing one read it again; a surface opened later catches an unobserved settle.
   useEffect(() => {
     if (!settled || reDetectedAfter.has(settled)) {

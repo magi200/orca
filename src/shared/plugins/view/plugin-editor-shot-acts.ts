@@ -26,7 +26,7 @@ const EDITOR_ACT_SCHEMAS = {
   )
 }
 
-export const pluginEditorShotActSchema = lazyZodSchema(() =>
+const pluginEditorShotActSchema = lazyZodSchema(() =>
   z.union([EDITOR_ACT_SCHEMAS.click, EDITOR_ACT_SCHEMAS.drag, EDITOR_ACT_SCHEMAS.key])
 )
 export type PluginEditorShotAct = z.infer<typeof pluginEditorShotActSchema>
@@ -52,7 +52,7 @@ function issueOf(index: number, value: unknown): string {
   return `${where} (${verb})${path}: ${first?.message ?? 'invalid'}`
 }
 
-/** `--act`'s JSON for an editor shot, checked here so a typo fails before OrcaVIP opens anything. */
+/** `--act`'s JSON for an editor shot, checked here so a typo fails before Orca opens anything. */
 export function parsePluginEditorShotActs(
   json: string
 ): { ok: true; acts: PluginEditorShotAct[] } | { ok: false; error: string } {
@@ -80,7 +80,7 @@ export function parsePluginEditorShotActs(
 type InputModifier = (typeof KEY_MODIFIERS)[number] | 'leftbuttondown'
 
 /** The subset of Electron's `InputEvent` these acts send through `webContents.sendInputEvent`. */
-export type PluginEditorInputEvent =
+type PluginEditorInputEvent =
   | {
       type: 'mouseMove' | 'mouseDown' | 'mouseUp'
       x: number

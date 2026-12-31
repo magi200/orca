@@ -1,5 +1,5 @@
-import type { GitAdmissionTier } from '../../shared/rpc-contract/source-control/git-admission-tier-params'
-import type { GhAccountBinding } from '../../shared/github/accounts/account-binding'
+import type { GitAdmissionTier } from '#shared/rpc-contract/source-control/git-admission-tier-params'
+import type { GhAccountBinding } from '#shared/github/accounts/account-binding'
 
 export type HostedReviewLocalGitOptions = {
   wslDistro?: string
@@ -9,7 +9,7 @@ export type HostedReviewLocalGitOptions = {
 
 export type HostedReviewExecutionOptions = {
   localGitExecOptions?: HostedReviewLocalGitOptions
-  /** Configured OrcaVIP shared links are clean only when untracked real symlinks, never user files. */
+  /** Configured Orca shared links are clean only when untracked real symlinks, never user files. */
   sharedLinks?: { repoPath: string; paths: readonly string[] }
 }
 

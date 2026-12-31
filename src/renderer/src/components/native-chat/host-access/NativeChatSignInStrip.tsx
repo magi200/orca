@@ -28,8 +28,8 @@ import {
   antigravityAuthFailureLead,
   antigravityFoundLine
 } from '@/components/native-chat/antigravity-auth/antigravity-auth-words'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { NativeChatInstallTile } from './NativeChatInstallTile'
 
 export type NativeChatSignInStripState = {
@@ -57,7 +57,7 @@ export function useAntigravityChatSignInStrip(
     : null
 }
 
-export const nativeChatSignInTitle = (agentLabel: string, t: Translate = translate): string =>
+const nativeChatSignInTitle = (agentLabel: string, t: Translate = translate): string =>
   t('components.native-chat.signIn.title', 'Sign in to {{agent}} to start chatting', {
     agent: agentLabel
   })
@@ -76,7 +76,7 @@ function failedLine(view: AntigravityChatSignInView, t: Translate): string {
 }
 
 /** The install strip's sibling once agy is installed. One main control per state: Sign in with
- *  Google (what else OrcaVIP found waits in its menu), or, while this client signs in, the box for
+ *  Google (what else Orca found waits in its menu), or, while this client signs in, the box for
  *  the code Google shows. A refused code returns here with its reason, ready to sign in again. */
 export function NativeChatSignInStrip(props: {
   state: NativeChatSignInStripState

@@ -1,10 +1,7 @@
 // The phone's words for the Google setup cards, in the computer's English (google-setup-card-copy,
 // google-setup-blocker-copy and google-copy in the renderer).
-import type { GoogleServiceChoice } from '../../../../../../src/shared/google/google-scopes'
-import type {
-  GoogleSetupMode,
-  GoogleSetupStep
-} from '../../../../../../src/shared/google/google-setup-run'
+import type { GoogleServiceChoice } from '#shared/google/google-scopes'
+import type { GoogleSetupMode, GoogleSetupStep } from '#shared/google/google-setup-run'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { formatList } from '../../../../i18n/list-format'
 
@@ -24,7 +21,7 @@ export function googleSetupPathNote(t: Translate, mode: GoogleSetupMode, bot: st
     case 'do-it-for-me':
       return t('chat.botCards.google.path.doItNote', '{{bot}} clicks through it', { bot })
     case 'guide-here':
-      return t('chat.botCards.google.path.guideHereHow', 'You click, in OrcaVIP')
+      return t('chat.botCards.google.path.guideHereHow', 'You click, in Orca')
     case 'guide-browser':
       return t('chat.botCards.google.path.guideBrowserHow', 'You click, with a step at a time here')
   }
@@ -115,7 +112,7 @@ export function googleSetupStepNotes(
     case 'branding':
       return [
         t('chat.botCards.google.notes.branding.begin', 'Click <b>Get started</b>'),
-        t('chat.botCards.google.notes.branding.app', 'App name <b>OrcaVIP</b>'),
+        t('chat.botCards.google.notes.branding.app', 'App name <b>Orca</b>'),
         t(
           'chat.botCards.google.notes.branding.emails',
           'Your own email for <b>support</b> and <b>contact</b>'
@@ -165,7 +162,7 @@ export function googleSetupStepNotes(
         ),
         t(
           'chat.botCards.google.notes.client.download',
-          'Click <b>Download JSON</b>. OrcaVIP saves the key.'
+          'Click <b>Download JSON</b>. Orca saves the key.'
         )
       ]
   }

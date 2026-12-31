@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 import {
   type WorkspaceCleanupBlocker,
@@ -6,8 +6,8 @@ import {
   type WorkspaceCleanupScanError,
   type WorkspaceCleanupUnverifiedRemovalConsent,
   shouldForceWorkspaceCleanupRemoval
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+} from '#shared/workspace-cleanup/workspace-cleanup'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { translate } from '@/i18n/i18n'
 import type { WorkspaceCleanupFailure } from './workspace-cleanup-removal'
 
@@ -107,11 +107,11 @@ export function getWorkspaceCleanupRepoScanFailure(
     message: error.executionHostId
       ? translate(
           'auto.store.slices.workspace.cleanup.gitStatusUnavailable',
-          "OrcaVIP couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
+          "Orca couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
         )
       : translate(
           'auto.store.slices.workspace.cleanup.gitStatusUnavailableOlderPeer',
-          "OrcaVIP couldn't match this git-status failure to a host. Update the older connected peer, or delete the workspace from its host-specific sidebar or project list."
+          "Orca couldn't match this git-status failure to a host. Update the older connected peer, or delete the workspace from its host-specific sidebar or project list."
         ),
     canDeleteAnyway: true
   }
@@ -129,7 +129,7 @@ export function getWorkspaceCleanupGitUnavailableFailure(
     reasonCode: 'git-status-unavailable',
     message: translate(
       'auto.store.slices.workspace.cleanup.gitStatusUnavailable',
-      "OrcaVIP couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
+      "Orca couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
     ),
     canDeleteAnyway: true
   }

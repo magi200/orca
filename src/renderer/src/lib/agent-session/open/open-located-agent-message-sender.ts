@@ -20,8 +20,8 @@ import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structur
 import { agentMessageSenderUnavailableText } from '@/lib/agent-session/senders/native-chat-agent-message-sender-target'
 import type { AgentMessageSenderTarget } from '@/lib/agent-session/senders/native-chat-agent-message-sender-target'
 import { activateWorktreeAgentPane } from '@/lib/agent-session/open/use-worktree-agent-activation'
-import { findTabByChatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-tab'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { findTabByChatPaneKey } from '#shared/agent-session/view/structured-agent-session-tab'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { AppState } from '@/store/types'
 import type { LocatedAgentSender } from '@/runtime/native-chat/agent-senders/agent-sender-index'
@@ -171,7 +171,7 @@ export function showLookupFailure(
 ): void {
   if (failure === 'unreachable') {
     toast.error(
-      translate('components.native-chat.writeNotice.unreachable', "OrcaVIP couldn't reach the agent.")
+      translate('components.native-chat.writeNotice.unreachable', "Orca couldn't reach the agent.")
     )
   } else {
     feedback.hostCannotOpen(name)

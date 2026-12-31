@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import SyncDatabase from '../../sqlite/sync-database'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
-import type { ConnectorSource } from '../../../shared/connectors/external-conversation-link'
+import type { ConnectorSource } from '#shared/connectors/external-conversation-link'
 import {
   ADDED_COLUMNS,
   BOT_WORK_SCHEMA,
@@ -18,10 +18,10 @@ import {
 } from './bot-work-rows'
 
 /** A connector conversation the work came from: a Slack thread, a Linear issue, a GitHub thread. */
-export type BotConversationAddress = { source: ConnectorSource; externalId: string }
+type BotConversationAddress = { source: ConnectorSource; externalId: string }
 
-/** One of the bot's own chats in OrcaVIP, by its session id: it has no reply address. */
-export type BotChatAddress = { source: 'chat'; externalId: string }
+/** One of the bot's own chats in Orca, by its session id: it has no reply address. */
+type BotChatAddress = { source: 'chat'; externalId: string }
 
 /** Where the work came from: a connector conversation, or one of the bot's chats. */
 export type BotWorkAddress = BotConversationAddress | BotChatAddress
@@ -46,7 +46,7 @@ export type BotWorkRow = BotWorkRef & {
   host: BotWorkHost
   /** The thread's default for follow-ups; a superseded row stays live for its work's links. */
   current: boolean
-  /** The turn that started it was asked in OrcaVIP, not through the conversation's connector. */
+  /** The turn that started it was asked in Orca, not through the conversation's connector. */
   askedInApp: boolean
   createdAt: number
   closedAt: number | null

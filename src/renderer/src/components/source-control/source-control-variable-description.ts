@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { SourceControlActionVariable } from '../../../../shared/source-control/ai/recipes/source-control-ai-action-variables'
+import type { SourceControlActionVariable } from '#shared/source-control/ai/recipes/source-control-ai-action-variables'
 
 export function sourceControlVariableDescription(
   variable: SourceControlActionVariable,
@@ -10,7 +10,7 @@ export function sourceControlVariableDescription(
     case 'basePrompt':
       return t(
         'sourceControl.variables.basePrompt',
-        'OrcaVIP’s built-in prompt for this action, including the context OrcaVIP knows how to gather safely.'
+        'Orca’s built-in prompt for this action, including the context Orca knows how to gather safely.'
       )
     case 'branch':
       return t('sourceControl.variables.branch', 'The current source-control branch name.')
@@ -62,7 +62,7 @@ export function sourceControlVariableDescription(
     case 'assistantMessage':
       return t(
         'sourceControl.variables.assistantMessage',
-        'The initial agent response, when OrcaVIP has one available.'
+        'The initial agent response, when Orca has one available.'
       )
     case 'linkedIssue':
       return t(

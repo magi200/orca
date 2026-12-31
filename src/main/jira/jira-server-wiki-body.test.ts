@@ -128,7 +128,7 @@ it.each([
   ['the HTML nests too deeply', 'plain *text*', '<b>'.repeat(20_000)],
   ['the HTML has too many elements', 'plain *text*', '<p>a</p>'.repeat(20_000)],
   ['the HTML has too many lines', 'plain *text*', `<pre>${'a\n'.repeat(6000)}</pre>`],
-  ['OrcaVIP stored it as Markdown', '**Fixed**\n# Step', '<p>**Fixed**</p><ol><li>Step</li></ol>']
+  ['Orca stored it as Markdown', '**Fixed**\n# Step', '<p>**Fixed**</p><ol><li>Step</li></ol>']
 ])('keeps the stored text when %s', async (_reason, description, html) => {
   jiraRequest.mockResolvedValue({
     key: 'A-1',
@@ -171,8 +171,8 @@ it('follows a short Jira Cloud search page up to the requested issue limit', asy
   ])
 })
 
-it('keeps the Jira Cloud issues already found when a later page fails', async () => {
-  getClients.mockResolvedValueOnce([
+it('keeps the Jira Cloud issues already found when a later page fails, unless the read is strict', async () => {
+  getClients.mockResolvedValue([
     { site: { id: 'cloud', authType: 'cloud', siteUrl: 'https://team.atlassian.net' } }
   ])
   jiraRequest.mockImplementation(async (_client, _path, { body }) => {
@@ -184,6 +184,9 @@ it('keeps the Jira Cloud issues already found when a later page fails', async ()
   expect((await searchIssues('project = A', 2)).map((issue) => issue.url)).toEqual([
     'https://team.atlassian.net/browse/A-1'
   ])
+  await expect(searchIssues('project = A', 2, 'cloud', undefined, true)).rejects.toThrow(
+    'Too many requests'
+  )
 })
 
 it('keeps the first Jira Cloud page of every site when a later page never answers', async () => {

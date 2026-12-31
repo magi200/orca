@@ -76,7 +76,7 @@ function PendingMenuDismissal({ onDismiss }: { onDismiss: () => void }): null {
   return null
 }
 
-export type StatusBarProps = {
+type StatusBarProps = {
   floatingTerminalOpen: boolean
 }
 
@@ -173,7 +173,7 @@ export function StatusBarSurface({
                   >
                     <PanelsTopLeft className="size-3.5" />
                     {showFloatingWorkspaceAttentionDot ? (
-                      // Why: amber = OrcaVIP's "needs attention" convention; ring matches the fill so the dot reads on the icon.
+                      // Why: amber = Orca's "needs attention" convention; ring matches the fill so the dot reads on the icon.
                       <span
                         aria-hidden
                         data-floating-terminal-attention

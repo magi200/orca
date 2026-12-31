@@ -2,7 +2,7 @@ import type { IPty } from 'node-pty'
 import { recordConptySpawnStartedAt } from './conpty-spawn-time'
 import { errorMessage } from '#shared/errors/error-message'
 
-// Failures specific to OrcaVIP's bundled conpty.dll path; pipe-creation failures are transient and stay out.
+// Failures specific to Orca's bundled conpty.dll path; pipe-creation failures are transient and stay out.
 const BUNDLED_CONPTY_FAILURE_PREFIXES = [
   'Cannot launch conpty: ConptyCreatePseudoConsole failed',
   'Cannot launch conpty: GetProcAddress(ConptyCreatePseudoConsole) failed',
@@ -12,8 +12,8 @@ const BUNDLED_CONPTY_FAILURE_PREFIXES = [
 ]
 
 // Re-try the bundled ConPTY after this long or this many system spawns, so a one-off failure cannot pin a long-lived daemon.
-export const BUNDLED_CONPTY_RETRY_AFTER_MS = 10 * 60_000
-export const BUNDLED_CONPTY_RETRY_AFTER_SPAWNS = 20
+const BUNDLED_CONPTY_RETRY_AFTER_MS = 10 * 60_000
+const BUNDLED_CONPTY_RETRY_AFTER_SPAWNS = 20
 
 type BundledConptyMemo = { message: string; at: number; systemSpawns: number }
 
@@ -29,7 +29,7 @@ function memoActive(memo: BundledConptyMemo): boolean {
   )
 }
 
-export function isBundledConptyFailure(error: unknown): boolean {
+function isBundledConptyFailure(error: unknown): boolean {
   const message = errorMessage(error)
   return BUNDLED_CONPTY_FAILURE_PREFIXES.some((prefix) => message.startsWith(prefix))
 }

@@ -1,15 +1,15 @@
-// The updater RPCs Edit computer's OrcaVIP row and update sheet use; all run on the computer itself.
+// The updater RPCs Edit computer's Orca row and update sheet use; all run on the computer itself.
 import * as z from 'zod'
 import type {
   RemoteServerUpdateInstallResult,
   RemoteServerUpdateRestartImpact,
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
-} from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
-import type { UpdateStatus } from '../../../../../src/shared/updater/update-status-types'
+} from '#shared/remote-runtime/host-catalog/remote-server-update'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
-import type { RpcMethodName } from '../../../../../src/shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 const DelayedUpdateSchema = z.object({
   version: z.string(),

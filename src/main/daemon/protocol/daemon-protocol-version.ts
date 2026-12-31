@@ -1,4 +1,6 @@
 // Why: daemons survive app updates, so wire behavior must be version-gated.
+// v77 lets a daemon with chats give up its address to a same-version successor (see CHATS_ASIDE_PROTOCOL_VERSION).
+// v76 is never a daemon's own version: it is the address v77 daemons move aside to. Bump by two to keep one free.
 // v75 moves new terminals onto a fresh daemon and detached orca-terminal-host (pty-host-v2) with Unix PTY pixel reporting.
 // v74 bounds unendable detached relay work by the detached cap (`providerRelayUnendableCap`).
 // v73 sends openWorkTracked on relayAttach so flagless older daemons are treated as untracked.
@@ -24,7 +26,7 @@
 // v53 rolls the daemon-side terminal fixes since v1.4.241 (foreground confirmation for chat continuation, ConPTY reflow, WSL malloc tunables) into a fresh daemon.
 // v52 rolls the daemon-side terminal fixes since v1.4.240 (ConPTY, teardown, spawn pane keys) into a fresh daemon.
 // v51 checks terminal identity, ownership and attachments before reserving teardown.
-// v50 makes the `codex` function keep OrcaVIP's terminal identity under a filtering shell_environment_policy.
+// v50 makes the `codex` function keep Orca's terminal identity under a filtering shell_environment_policy.
 // v49 makes the `claude` function follow the selection over the user's own CLAUDE_CONFIG_DIR.
 // v48 skips v47, which the 1.4.227 release (1.4.224 plus picks) took; its daemon is adopted as previous.
 // v46 starts each new Linux terminal in its own systemd scope beside the daemon's.
@@ -33,8 +35,10 @@
 // v43 dropped it with the revert); v41 stages long startup commands as sourced scripts; v40 rolled
 // the #25130/#24636 shell-wrapper changes and the wider agent list into a fresh daemon; older owners
 // stay attachable.
-export const PROTOCOL_VERSION = 75
+export const PROTOCOL_VERSION = 77
 export const RUST_PTY_HANDOVER_PROTOCOL_VERSION = 75
+/** Address and hello version of a current daemon moved aside, so every scan for older daemons finds it. */
+export const CHATS_ASIDE_PROTOCOL_VERSION = PROTOCOL_VERSION - 1
 export const IDLE_FENCED_TERMINATION_PROTOCOL_VERSION = 67
 export const REPAINT_REQUEST_PROTOCOL_VERSION = 60
 export const FOCUS_LOSS_REPORT_PROTOCOL_VERSION = 56
@@ -42,7 +46,7 @@ export const PTY_FOREGROUND_OBSERVATION_PROTOCOL_VERSION = 55
 export const FENCED_TERMINATION_PROTOCOL_VERSION = 51
 export const CLAUDE_ACCOUNT_FUNCTION_DAEMON_PROTOCOL_VERSION = 42
 export const CLAUDE_ACCOUNT_FUNCTION_REVERTED_DAEMON_PROTOCOL_VERSION = 43
-// v39 gives plain fish panes OrcaVIP's codex function through XDG_DATA_DIRS.
+// v39 gives plain fish panes Orca's codex function through XDG_DATA_DIRS.
 export const CODEX_FISH_SHELL_FUNCTION_DAEMON_PROTOCOL_VERSION = 39
 // Why: older daemons reject `setColorQueryReplyColors` as an unknown request type.
 export const COLOR_QUERY_REPLY_COLORS_DAEMON_PROTOCOL_VERSION = 38
@@ -53,6 +57,8 @@ export const HISTORY_SEED_TRANSFER_PROTOCOL_VERSION = 30
 export const COMPLETION_PROCESS_INSPECTION_PROTOCOL_VERSION = 27
 export const PTY_FLOW_CONTROL_PROTOCOL_VERSION = 19
 export const TAKE_PENDING_OUTPUT_PROTOCOL_VERSION = 13
+// First version whose every build reports drainedRecords; without them a rotation keeps only live rows.
+export const DRAINED_RECORDS_PROTOCOL_VERSION = 34
 export const GET_FOREGROUND_PROCESS_PROTOCOL_VERSION = 11
 export const GET_SNAPSHOT_PROTOCOL_VERSION = 4
 // Why: `getSize` landed in v18; older daemons reject it as an unknown request type.

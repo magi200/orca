@@ -1,7 +1,7 @@
 import { OrchestrationStore } from '../orchestration-store'
 import type { DispatchStatus } from '../orchestration-records'
-import type { WorkerAutoCloseState } from '../../../../../shared/orchestration/workers/worker-auto-close'
-import type { TerminalExitCause } from '../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
+import type { WorkerAutoCloseState } from '#shared/orchestration/workers/worker-auto-close'
+import type { TerminalExitCause } from '#shared/terminal/pty/lifecycle/terminal-exit-cause'
 import {
   deriveWorkerTerminalListState,
   type WorkerDispatchListState,
@@ -102,7 +102,7 @@ type ListedWorkerTerminal = {
   resource: WorkerTerminalResourceRow | null
   /** The follow-up its terminal went to, and the shared row it last held (null when none names it). */
   handedOn: { toDispatchId: string; resource: WorkerTerminalResourceRow | null } | null
-  /** The paired OrcaVIP's name when its Run here coordinates this worker. */
+  /** The paired Orca's name when its Run here coordinates this worker. */
   coordinatedFrom: string | null
   createdAt: string
   databaseId: number

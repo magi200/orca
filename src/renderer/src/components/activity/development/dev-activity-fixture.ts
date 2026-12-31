@@ -1,8 +1,8 @@
 import { useAppStore } from '@/store'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
+import type { Repo } from '#shared/repository/repo-types'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
+import type { Worktree } from '#shared/worktree/types'
 
 const FIXTURE_REPO_ID = 'dev-fixture-repo'
 const FIXTURE_WORKTREE_ID = `${FIXTURE_REPO_ID}::/dev/orca-sample`
@@ -16,7 +16,7 @@ function fixtureRepo(): Repo {
   return {
     id: FIXTURE_REPO_ID,
     path: '/dev/orca-sample',
-    displayName: 'OrcaVIP Sample App',
+    displayName: 'Orca Sample App',
     badgeColor: '#8b5cf6',
     addedAt: Date.now(),
     kind: 'git',

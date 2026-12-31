@@ -2,9 +2,9 @@ import {
   PAIRING_OFFER_VERSION,
   PairingOfferSchema,
   type PairingOffer
-} from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { parsePairingCode } from '../../pairing/pairing'
-import type { WebLoginGrant } from '../../../../src/shared/web-login/web-login-contract'
+import type { WebLoginGrant } from '#shared/web-login/web-login-contract'
 import { latchHostToE2EEV2 } from '../../transport/encryption/e2ee-v2-host-latch'
 import {
   BROWSER_SHELL_PAIRING_HASH_PARAM as PAIRING_HASH_PARAM,

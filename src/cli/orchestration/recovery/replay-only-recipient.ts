@@ -1,6 +1,6 @@
-import { ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
-import { RETRY_NOT_REPLAYABLE_CODE } from '../../../shared/orchestration/orchestration-retry-request-id'
-import type { RuntimeRequestSelection } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
+import { RETRY_NOT_REPLAYABLE_CODE } from '#shared/orchestration/orchestration-retry-request-id'
+import type { RuntimeRequestSelection } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { RuntimeClientError } from '../../runtime/connection/types'
 
 /**
@@ -16,7 +16,7 @@ export function replayOnlyRecipientCheck(params: unknown): RuntimeRequestSelecti
       }
       throw new RuntimeClientError(
         RETRY_NOT_REPLAYABLE_CODE,
-        'The connected OrcaVIP cannot replay this request without risking a second copy, so the retry was not sent.',
+        'The connected Orca cannot replay this request without risking a second copy, so the retry was not sent.',
         { reason: 'recipient_cannot_replay', requestSent: false, effectsApplied: false }
       )
     }

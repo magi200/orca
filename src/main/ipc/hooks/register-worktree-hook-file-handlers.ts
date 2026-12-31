@@ -3,8 +3,8 @@ import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import {
   getRepoDialableSshTargetId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
+} from '#shared/execution-host/execution-host'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import { joinWorktreeRelativePath } from '../../filesystem/runtime-relative-paths'
 import {
   readIssueCommandUnlessWslStopped,
@@ -43,7 +43,7 @@ export function registerWorktreeHookFileHandlers(
           localContent: null,
           sharedContent: null,
           effectiveContent: null,
-          localFilePath: joinWorktreeRelativePath(repo.path, '.orcavip/issue-command'),
+          localFilePath: joinWorktreeRelativePath(repo.path, '.orca/issue-command'),
           source: 'none' as const
         }
       }

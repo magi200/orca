@@ -3,7 +3,7 @@ import {
   type AcpStructuredChild
 } from '../session/children/acp-structured-child'
 import type { StructuredAgentSessionAdapter } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import type { AcpPromptCancel } from '../acp-dialects/acp-dialect'
 import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
 import {
@@ -130,7 +130,7 @@ export async function settleAcpPermissionTransition(
       return true
     }
     if (hasDeferredAcpPermissionMode(session, input.mode)) {
-      // Cancel an OrcaVIP-owned turn and retry once; an external gateway turn cannot be fixed by a restart.
+      // Cancel an Orca-owned turn and retry once; an external gateway turn cannot be fixed by a restart.
       if (!acpTurnInFlight(session)) {
         return false
       }

@@ -11,7 +11,7 @@ import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/ag
 import type { AgentSessionReplacedRuntime } from '../../../runtime/agent-session/ownership/agent-session-replaced-runtime'
 import { hostDiskFullStopRowBody, orcaStopRowBody } from './structured-agent-session-orca-stop-row'
 
-export type StaleCut = { by: 'death' } | { by: 'replaced'; fence: number } | null
+type StaleCut = { by: 'death' } | { by: 'replaced'; fence: number } | null
 
 export function isUnverifiableTurn(item: AgentJournalRenderItem): boolean {
   return readAgentJournalTurn(item.body)?.state === 'unverifiable'
@@ -33,7 +33,7 @@ export function staleStopRow(
 } | null {
   const cuts = items.map(cutBy)
   const evidence = input.deathEvidence
-  // Death diagnostics stay in logs; show only provider stop and associated OrcaVIP shutdown cause.
+  // Death diagnostics stay in logs; show only provider stop and associated Orca shutdown cause.
   if (evidence && cuts.some((cut) => cut?.by === 'death')) {
     return {
       kind: 'item',

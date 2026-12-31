@@ -1,6 +1,6 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { AgentSessionRegisteredAgent } from '#shared/agent-session/agent-discovery/agent-session-registered-agents'
 import {
   hostStructuredAgentsVersion,
@@ -26,7 +26,7 @@ export function chatProviderAgents(
 }
 
 /** Host-registered custom ACP agents (non-built-in structured chat providers). */
-export function customChatProviderAgents(
+function customChatProviderAgents(
   executionHostId: string,
   statuses: HostStructuredAgentsStatuses
 ): readonly AgentSessionRegisteredAgent[] {
@@ -90,7 +90,7 @@ export function resolveMenuChatAgents(args: {
   ].filter(isTuiAgent)
 }
 
-/** The chat agents whose chat runs a program OrcaVIP downloads on that host, apart from their CLI. */
+/** The chat agents whose chat runs a program Orca downloads on that host, apart from their CLI. */
 export function managedRuntimeChatAgents(
   executionHostId: string,
   statuses: HostStructuredAgentsStatuses

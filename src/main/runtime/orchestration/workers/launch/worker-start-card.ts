@@ -1,12 +1,12 @@
-import { isBotGroupMemberSession } from '../../../../../shared/bots/groups/bot-group'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import { loadedBotGroups } from '../../../../bots/groups/bot-group-runtime-registry'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type {
   AgentJournalAgentHandoffItem,
   AgentJournalAgentStartItem
-} from '../../../../../shared/agent-session/journal/agent-journal-creation-facts'
-import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
+} from '#shared/agent-session/journal/agent-journal-creation-facts'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import { WORKER_AGENT_STARTING_STAGE } from '../../db/worker-dispatch/worker-awaiting-agent-stage'
@@ -91,7 +91,7 @@ export async function prepareWorkerStartCard(
   runtime: OrcaRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): Promise<(args: WorkerStarted) => void> {
-  // A paired OrcaVIP has no chat here to show the card in, and is no bot here.
+  // A paired Orca has no chat here to show the card in, and is no bot here.
   const callerSession = sessionCallerOf(caller)
   const sessionId = callerSession?.sessionId
   const member = isBotGroupMemberSession(sessionId)

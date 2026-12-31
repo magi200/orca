@@ -14,7 +14,11 @@ import type { CodexHookHome } from '../../trust/hooks/codex-hook-orca-approvals'
 import type { CodexHookHashes } from '../../trust/hooks/codex-hook-trust-derivation'
 import { readHookTrustEntries } from '../../trust/toml/config-toml-trust'
 import { computeCodexTrustKey } from '../../trust/identity/codex-trust-identity'
-import { reconcileCodexHookEntriesInHome } from './codex-real-home-hook-install'
+import { cleanupLegacySystemManagedHooks } from './codex-hook-legacy-cleanup'
+import {
+  reconcileCodexHookEntriesInHome,
+  removeRealHomeCodexHookForOptOut
+} from './codex-real-home-hook-install'
 
 const HASHES: CodexHookHashes = {
   session_start: 'sha256:1111111111111111111111111111111111111111111111111111111111111111',
@@ -49,22 +53,22 @@ function stopApprovalKey(home: CodexHookHome, groupIndex = 0): string {
 beforeEach(() => {
   rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-real-home-'))
   testHome.dir = rootDir
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = join(rootDir, 'user-data')
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = join(rootDir, 'user-data')
 })
 
 afterEach(() => {
   testHome.dir = ''
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   rmSync(rootDir, { recursive: true, force: true })
 })
 
 describe('reconcileCodexHookEntriesInHome', () => {
-  it('rebuilds a NUL-filled hooks.json from its .bak even when OrcaVIP hooks are already there', async () => {
+  it('rebuilds a NUL-filled hooks.json from its .bak even when Orca hooks are already there', async () => {
     const home = createHome('nul-filled')
     const args = { hashes: HASHES, isEnabled: () => true, convertOlderForms: false }
     writeFileSync(
@@ -112,6 +116,47 @@ describe('reconcileCodexHookEntriesInHome', () => {
         trustedHash: HASHES.stop,
         enabled: true
       })
+    }
+  )
+})
+
+describe("removing Orca's Codex hooks", () => {
+  const orca = {
+    type: 'command',
+    command: '/bin/sh "/home/dev/.config/orca/agent-hooks/codex-hook.sh"'
+  }
+  const user = { hooks: [{ type: 'command', command: 'echo user' }] }
+  const removals = [
+    { name: 'legacy cleanup', remove: () => cleanupLegacySystemManagedHooks() },
+    { name: 'opt-out', remove: (home: CodexHookHome) => removeRealHomeCodexHookForOptOut([], home) }
+  ]
+  const shapes = [
+    { shape: 'null entry', stop: [null, { hooks: [orca] }, user], kept: [null, user] },
+    {
+      shape: 'null hook and non-string command',
+      stop: [{ hooks: [orca] }, { hooks: [null, { command: 5 }, orca] }, user],
+      kept: [{ hooks: [null, { command: 5 }] }, user]
+    }
+  ]
+
+  it.each(removals.flatMap((removal) => shapes.map((shape) => ({ ...removal, ...shape }))))(
+    '$name keeps a $shape and the user approval',
+    async ({ remove, stop, kept }) => {
+      const home = createHome('.codex')
+      writeFileSync(home.hooksJsonPath, JSON.stringify({ hooks: { Stop: stop } }))
+      writeFileSync(
+        home.tomlPath,
+        `[hooks.state.${JSON.stringify(stopApprovalKey(home, 2))}]\ntrusted_hash = "${HASHES.stop}"\n`
+      )
+
+      await remove(home)
+
+      expect(JSON.parse(readFileSync(home.hooksJsonPath, 'utf-8'))).toEqual({
+        hooks: { Stop: kept }
+      })
+      const approvals = readHookTrustEntries(home.tomlPath)
+      expect(approvals.size).toBe(1)
+      expect(approvals.get(stopApprovalKey(home, 1))?.trustedHash).toBe(HASHES.stop)
     }
   )
 })

@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { AgentJournalSubmission } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { MessageRow } from './NativeChatMessageRow'
 import { useStructuredAgentSessionDeliveryNotices } from '../../session/structured/delivery/use-structured-agent-session-delivery-notices'
 import { NativeChatHostSetupContext } from '../../host-access/native-chat-host-setup'
@@ -211,7 +211,7 @@ export const rtlBidi = defineFixture({
           blocks: [
             {
               type: 'text',
-              text: 'افتح ملف `index.html` ثم أعد تشغيل OrcaVIP.'
+              text: 'افتح ملف `index.html` ثم أعد تشغيل Orca.'
             }
           ]
         }}
@@ -229,7 +229,7 @@ export const rtlBidi = defineFixture({
               type: 'text',
               text: [
                 '### ملخص التغييرات',
-                'افتح ملف `index.html` ثم أعد تشغيل OrcaVIP.',
+                'افتح ملف `index.html` ثم أعد تشغيل Orca.',
                 'React هو إطار عمل لبناء واجهات المستخدم.',
                 '- تحقق من الإعدادات في `src/app.ts`.\n- أعد تشغيل التطبيق.\n- Run `pnpm test` to verify.',
                 '> ملاحظة مهمة: يجب حفظ الملف قبل إعادة التشغيل.',

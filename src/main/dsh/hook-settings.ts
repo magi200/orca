@@ -35,7 +35,7 @@ export function getDshRemoteConfigPath(remoteHome: string): string {
   return pathPosix.join(remoteHome.replace(/\/$/, ''), '.dsh', 'cordis.patch.yml')
 }
 
-export function getDshManagedScriptFileName(): string {
+function getDshManagedScriptFileName(): string {
   return process.platform === 'win32' ? `${DSH_SCRIPT_BASE}.cmd` : `${DSH_SCRIPT_BASE}.sh`
 }
 
@@ -50,8 +50,8 @@ export function getDshManagedHooksPath(): string {
 export function getDshRemoteManagedHooksPath(remoteHome: string): string {
   return pathPosix.join(
     remoteHome.replace(/\/$/, ''),
-    '.orcavip',
-    'orcavip-hooks',
+    '.orca',
+    'agent-hooks',
     DSH_MANAGED_HOOKS_FILE_NAME
   )
 }
@@ -70,7 +70,7 @@ export function getDshManagedCommandMatcher(): (command: string | undefined) => 
   return createManagedCommandMatcher(getDshManagedScriptFileName())
 }
 
-/** This is OrcaVIP-owned config: DSH reads the explicit path rather than a user hooks.json convention. */
+/** This is Orca-owned config: DSH reads the explicit path rather than a user hooks.json convention. */
 export function buildDshManagedHooksFile(command: string): string {
   const hooks: Record<string, HookDefinition[]> = {}
   for (const event of DSH_HOOK_EVENTS) {

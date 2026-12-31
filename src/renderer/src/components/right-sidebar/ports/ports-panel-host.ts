@@ -17,7 +17,7 @@ import {
 } from '../../../../../shared/execution-host/host-authority'
 
 /** Where the Ports panel looks for the active workspace's listeners. */
-export type PortsPanelHost =
+type PortsPanelHost =
   /** No single owner; the panel says so instead of scanning some other host. */
   | { kind: 'unknown' }
   /** A user SSH target this client dials itself; its view also manages forwards. */
@@ -86,7 +86,7 @@ export function portsPanelForwardTargetId(
   return (environment && getOrcadSshDeployment(environment)?.sshTargetId) || null
 }
 
-/** Any other paired server forwards over the connection OrcaVIP already keeps to it. */
+/** Any other paired server forwards over the connection Orca already keeps to it. */
 export function portsPanelForwardEnvironmentId(
   host: PortsPanelHost,
   sshForwardTargetId: string | null

@@ -2,10 +2,10 @@ import { BOT_WORK_CHOICE_DEFAULTS } from '#shared/bots/settings/bot-work-choices
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, expect, it } from 'vitest'
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { BotAgent } from '../../../shared/bot-types'
-import { OWNER_ACTS_FOR } from '../../../shared/bots/access/bot-acts-for'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { BotAgent } from '#shared/bot-types'
+import { OWNER_ACTS_FOR } from '#shared/bots/access/bot-acts-for'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { readBotActiveWork } from '../work/bot-active-work-read'
 import type { BotItemRecord } from '../items/bot-items-schema'
@@ -216,6 +216,39 @@ it('keeps a saved idle reminder through later comments, until the item goes In p
   expect(await reminded(again)).toBe(false)
 })
 
+it('never says nothing is live when an item changes status between the reads', async () => {
+  const actor = { kind: 'bot' as const, botId: BOT, chatId: OWNER_CHAT }
+  const [item] = items.list({
+    botId: BOT,
+    statuses: ['working'],
+    chatIds: [OWNER_CHAT],
+    limit: 1
+  }).items
+  items.add(
+    {
+      ownerBotId: BOT,
+      chatId: OWNER_CHAT,
+      source: { kind: 'home', title: null },
+      actsForAccounts: null,
+      title: 'Tidy the help texts',
+      status: 'planned',
+      links: []
+    },
+    actor
+  )
+  const list = items.list.bind(items)
+  vi.spyOn(items, 'list').mockImplementationOnce((query) => {
+    const needsYou = list(query)
+    items.set(item.uid, { status: 'needs_you', comment: 'Which invite?' }, actor)
+    return needsYou
+  })
+  expect(await turnText(OWNER_CHAT)).not.toContain('no live work now')
+  expect(await turnText(OWNER_CHAT)).toContain('needs you: "Owner invite delay"')
+
+  items.set(item.uid, { status: 'done' }, actor)
+  expect(await turnText(OWNER_CHAT)).toContain('no live work now. Open items: 1 planned')
+})
+
 it("tells a teammate's turn who asks, and lists each person only their own items", async () => {
   const teammate = await turnText(TEAMMATE_CHAT)
   expect(teammate).toContain('"Kim"')
@@ -232,7 +265,7 @@ it("tells a teammate's turn who asks, and lists each person only their own items
   expect(owner).not.toContain('not your owner')
 })
 
-// An invited person with no linked OrcaVIP account is a guest: not a teammate, and not the owner.
+// An invited person with no linked Orca account is a guest: not a teammate, and not the owner.
 it.each([
   { who: 'a Feishu/Lark guest', source: 'lark', role: 'member', hearsOwnerChats: false },
   { who: 'a Slack guest', source: 'slack', role: 'member', hearsOwnerChats: false },

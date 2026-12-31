@@ -1,5 +1,5 @@
 // Opens a bot host's page in this computer's browser for local bots, or in a paired server's own
-// OrcaVIP browser tab when a caller explicitly routes through the server's session (or falls back on
+// Orca browser tab when a caller explicitly routes through the server's session (or falls back on
 // an older host). The link setting still picks foreground or background there.
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
@@ -29,14 +29,14 @@ import { isSameBot, type BotRef } from './bot-hosts'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+} from '#shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 
-export type BotHostPageOptions = {
+type BotHostPageOptions = {
   /** The bot the page is for, whose workspace it must open in; without one, any bot of the host
    *  lends its workspace. */
   bot?: BotRef
-  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in OrcaVIP". */
+  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Orca". */
   local: 'system' | 'link-setting'
   onBrowserOpenComplete?: OpenHttpLinkOptions['onBrowserOpenComplete']
   linkContext?: OpenHttpLinkOptions['linkContext']
@@ -82,7 +82,7 @@ export function openBotHostPageOrSay(
 }
 
 /** Why a server's page opened nowhere: it has no bot to open it in, or its browser isn't reachable now. */
-export function botHostUnroutedMessage(hostId: ExecutionHostId): string {
+function botHostUnroutedMessage(hostId: ExecutionHostId): string {
   const host = selectExecutionHostDisplayLabel(useAppStore.getState(), hostId)
   return botHostHasPageBot(hostId)
     ? translate(
@@ -120,7 +120,7 @@ function hostBot(hostId: ExecutionHostId, ref?: BotRef) {
 }
 
 /** Opens the page in a workspace of the host's bots, only if that page's owner is the host itself. */
-export function openOnServer(
+function openOnServer(
   hostId: ExecutionHostId,
   url: string,
   ref?: BotRef,
@@ -131,7 +131,7 @@ export function openOnServer(
     return false
   }
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
-  // An OrcaVIP-browser page is owned as resolved here; routed only when that owner is another computer.
+  // An Orca-browser page is owned as resolved here; routed only when that owner is another computer.
   const state = useAppStore.getState()
   const owner = resolveNativeChatHttpLinkSourceOwner(state, worktreeId)
   // Decided before opening: a link the workspace's browser can't host would go to the system browser.

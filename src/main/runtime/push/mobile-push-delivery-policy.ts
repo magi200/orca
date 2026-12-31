@@ -7,8 +7,8 @@ import {
   reservePhoneAlertCooldown
 } from '#shared/notifications/notification-burst-cooldown'
 import type { MobileNotificationEvent } from '#shared/notifications/mobile-notification-events'
-import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
-import { NOTIFICATION_PUSH_COVERAGE_MAX_ID_CHARS } from '../../../shared/rpc-contract/notifications/notifications-params'
+import type { NotificationDispatchRequest } from '#shared/notifications/notification-settings-types'
+import { NOTIFICATION_PUSH_COVERAGE_MAX_ID_CHARS } from '#shared/rpc-contract/notifications/notifications-params'
 import type { PushSendNotification } from './push-gateway-client'
 
 export type MobilePushDeliveryMode = 'full' | 'redacted' | 'disabled'
@@ -38,7 +38,7 @@ export function redactedMobilePushNotificationId(notificationId: string): string
   return `${REDACTED_MOBILE_PUSH_NOTIFICATION_ID_PREFIX}${createHash('sha256').update(notificationId).digest('hex')}`
 }
 
-export function agentPushTurnId(request: NotificationDispatchRequest): string | undefined {
+function agentPushTurnId(request: NotificationDispatchRequest): string | undefined {
   const at = request.agentAttentionAt
   if (!at || !Number.isSafeInteger(at)) {
     return
@@ -138,10 +138,10 @@ function redactedMobilePushBody(
 ): string {
   if (content.source === 'agent-task-complete') {
     return content.agentState === 'needs-input'
-      ? 'An agent needs your attention. Open OrcaVIP to view.'
-      : 'An agent finished. Open OrcaVIP to view.'
+      ? 'An agent needs your attention. Open Orca to view.'
+      : 'An agent finished. Open Orca to view.'
   }
-  return 'New notification. Open OrcaVIP to view.'
+  return 'New notification. Open Orca to view.'
 }
 
 /** Shapes the outbound push payload according to the host's privacy mode (redacted omits paths/output). */
@@ -164,7 +164,7 @@ export function buildMobilePushNotificationPayload(
       ...(event.notificationId
         ? { notificationId: redactedMobilePushNotificationId(event.notificationId) }
         : {}),
-      title: 'OrcaVIP',
+      title: 'Orca',
       body: redactedMobilePushBody(content)
     }
   }

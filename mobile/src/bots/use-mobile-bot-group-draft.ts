@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, type SetStateAction } from 'react'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../src/shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   clearMobileNativeChatDraftForSend,
   editMobileNativeChatDraft,
@@ -10,7 +10,7 @@ import {
   setMobileNativeChatDraftText,
   useMobileNativeChatDraft
 } from '../session/native-chat/composer/drafts/mobile-native-chat-draft-store'
-import { appendReturnedDraftText } from '../../../src/shared/native-chat/input/drafts/returned-draft-text'
+import { appendReturnedDraftText } from '#shared/native-chat/input/drafts/returned-draft-text'
 import { draftTextHash } from '../drafts/draft-row-key'
 import {
   loadMobileNativeChatDrafts,

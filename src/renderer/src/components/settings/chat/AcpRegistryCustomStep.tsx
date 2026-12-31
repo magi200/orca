@@ -46,11 +46,11 @@ export function AcpRegistryCustomStep({
     activeMode === 'cli'
       ? t(
           'settings.chat.customCli.dialogDescription',
-          'Launch any terminal agent CLI or alternate profile from OrcaVIP’s new-tab menu with optional status hooks.'
+          'Launch any terminal agent CLI or alternate profile from Orca’s new-tab menu with optional status hooks.'
         )
       : t(
           'settings.chat.customAcp.dialogDescription',
-          'Connect any stdio Agent Client Protocol (ACP) server to OrcaVIP Chat UI.'
+          'Connect any stdio Agent Client Protocol (ACP) server to Orca Chat UI.'
         )
 
   return (
@@ -103,6 +103,7 @@ export function AcpRegistryCustomStep({
       {activeMode === 'cli' && onSaveCliAgent ? (
         <CustomCliAgentForm
           existingIds={allCustomIds}
+          target={target}
           onSave={onSaveCliAgent}
           onClose={onClose}
           onCancel={onBack}

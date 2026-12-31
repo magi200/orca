@@ -9,23 +9,20 @@ import { useAppStore } from '@/store'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
-import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { mascotAvatar } from '../../../../../shared/bot-avatar'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { BotActivity, BotWorkerRow } from '../../../../../shared/bots/work/bot-activity-model'
-import type {
-  BotChatTreeChat,
-  BotChatTreeRead
-} from '../../../../../shared/bots/chat-tree/bot-chat-tree'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import { mascotAvatar } from '#shared/bot-avatar'
+import type { Bot } from '#shared/bot-types'
+import type { BotActivity, BotWorkerRow } from '#shared/bots/work/bot-activity-model'
+import type { BotChatTreeChat, BotChatTreeRead } from '#shared/bots/chat-tree/bot-chat-tree'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   folderWorkspaceKey,
   worktreeWorkspaceKey
-} from '../../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { BotSidebarEntry } from './rows/BotSidebarEntry'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 
 const now = Date.now()
 const MIN = 60_000
@@ -63,19 +60,19 @@ const localBot: Bot = {
 
 const SOULS = {
   [releaseBot.id]:
-    '# Bot-Release-Manager\n\nHelp OrcaVIP ship daily releases by identifying blockers, coordinating release cuts, scanning for regressions.\n'
+    '# Bot-Release-Manager\n\nHelp Orca ship daily releases by identifying blockers, coordinating release cuts, scanning for regressions.\n'
 }
 
 // The bot's home lists locally here, so its workers nest under it the simple way; the bot itself is m4's.
 const home = makeFolderWorkspace({
   id: releaseBot.folderWorkspaceId,
   name: releaseBot.name,
-  folderPath: `~/.orcavip/bots/${releaseBot.folder}`
+  folderPath: `~/.orca/bots/${releaseBot.folder}`
 })
 const docsHome = makeFolderWorkspace({
   id: localBot.folderWorkspaceId,
   name: localBot.name,
-  folderPath: `~/.orcavip/bots/${localBot.folder}`
+  folderPath: `~/.orca/bots/${localBot.folder}`
 })
 
 const repo: Repo = {
@@ -136,7 +133,7 @@ const homeChat: AgentStatusEntry = {
   stateHistory: [],
   toolName: 'Bash',
   toolInput:
-    'cd ~/.orcavip/bots/bot-release-manager; "${ORCA_CLI_COMMAND:-orca}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
+    'cd ~/.orca/bots/bot-release-manager; "${ORCA_CLI_COMMAND:-orca}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
 }
 
 function treeChat(

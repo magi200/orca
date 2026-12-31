@@ -7,10 +7,7 @@ import type {
   AgentAttentionSurfaceSubject,
   AgentAttentionLiveness
 } from '@/attention/agent-attention-contract'
-import {
-  isTerminalLeafId,
-  makePaneKey
-} from '../../../../../shared/workspace-layout/stable-pane-id'
+import { isTerminalLeafId, makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import {
   getPaneKeyTabId,
   hasLivePtyForNotification,
@@ -79,7 +76,7 @@ export function createTerminalAttentionSurface(
     },
     isSurfaceViewed: (subject) =>
       !ownerWindowClosed && isViewedTerminalPane(state, subject.workspaceId, subject.surfaceKey),
-    // Why: in-app selection alone is not viewing — a backgrounded OrcaVIP, Settings or an away user still need unread.
+    // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) =>
       !ownerWindowClosed && isWorkspaceOnScreen(state, workspaceId),
     isWorkspaceActive: (workspaceId) =>

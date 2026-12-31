@@ -1,4 +1,4 @@
-// A bot's Teams routes on OrcaVIP Cloud, for the signed-in OrcaVIP account.
+// A bot's Teams routes on Orca Cloud, for the signed-in Orca account.
 import {
   BOT_TEAMS_OFF,
   BOT_TEAMS_OWNER_SETS_UP,
@@ -83,7 +83,7 @@ export function teamsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           ConnectorBotTeamsPeopleResponse
         )
       ),
-    /** Microsoft's sign-in for "It's me", which links only the person the link was made for. */
+    /** Microsoft's sign-in for "Link Orca account", which links only the person the link was made for. */
     linkTeamsPerson: async (pressed: string, options: ConnectStartOptions) =>
       teamsAnswer(
         await cloud.call(

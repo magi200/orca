@@ -1,6 +1,6 @@
-import type { CodeEditorThemeChoice } from '../../../../../shared/plugins/appearance/plugin-appearance-settings-types'
-import type { PluginThemeRegistration } from '../../../../../shared/plugins/artifacts/plugin-theme-artifact'
-import { pluginAppThemeCssFallback } from '../../../../../shared/plugins/artifacts/plugin-theme-css-fallbacks'
+import type { CodeEditorThemeChoice } from '#shared/plugins/appearance/plugin-appearance-settings-types'
+import type { PluginThemeRegistration } from '#shared/plugins/artifacts/plugin-theme-artifact'
+import { pluginAppThemeCssFallback } from '#shared/plugins/artifacts/plugin-theme-css-fallbacks'
 import { derivePluginMonacoTheme, type PluginMonacoTheme } from './plugin-monaco-theme'
 import type { AppThemePaint } from '../../../app-shell/appearance/document-theme'
 import {
@@ -10,8 +10,8 @@ import {
 
 type ThemeBase = 'light' | 'dark'
 
-/** Colors for the code surfaces OrcaVIP paints itself (notebook cells, code excerpts, prompt box). */
-export type CodeEditorColors = {
+/** Colors for the code surfaces Orca paints itself (notebook cells, code excerpts, prompt box). */
+type CodeEditorColors = {
   background: string
   foreground: string
   mutedForeground: string
@@ -19,7 +19,7 @@ export type CodeEditorColors = {
 }
 
 /** An editor theme chosen apart from the app theme; its base can differ from the app's mode. */
-export type CodeEditorThemeOverride = { base: ThemeBase; colors: CodeEditorColors }
+type CodeEditorThemeOverride = { base: ThemeBase; colors: CodeEditorColors }
 
 export type CodeEditorTheme = {
   /** Null keeps Monaco's built-in vs / vs-dark. */
@@ -28,7 +28,7 @@ export type CodeEditorTheme = {
   override: CodeEditorThemeOverride | null
 }
 
-// Why Monaco's own vs / vs-dark colors: OrcaVIP's code surfaces must match what Monaco paints.
+// Why Monaco's own vs / vs-dark colors: Orca's code surfaces must match what Monaco paints.
 const BUILT_IN_COLORS: Record<ThemeBase, CodeEditorColors> = {
   light: {
     background: '#fffffe',

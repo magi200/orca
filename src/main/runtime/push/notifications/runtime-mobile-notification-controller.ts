@@ -1,12 +1,12 @@
 import {
   NotificationAttentionReadFrontiers,
   notificationWasAcknowledged
-} from '../../../../shared/notifications/notification-attention-acknowledgement'
+} from '#shared/notifications/notification-attention-acknowledgement'
 import {
   getEffectiveNotificationSoundId,
   type NotificationAttentionAcknowledgement,
   type NotificationSettings
-} from '../../../../shared/notifications/notification-settings-types'
+} from '#shared/notifications/notification-settings-types'
 import {
   reserveNotificationCooldown,
   reservePhoneAlertCooldown
@@ -15,29 +15,35 @@ import {
   structuredPromptNoLongerPending,
   structuredPromptWasSettled,
   type StructuredAttentionState
-} from '../../../../shared/agent-session/view/agent-session-attention'
+} from '#shared/agent-session/view/agent-session-attention'
 import type {
   MobilePushTestResult,
   MobilePushRegisterInput,
   MobilePushRegisterResult
-} from '../../../../shared/notifications/mobile-push-contract'
+} from '#shared/notifications/mobile-push-contract'
 import {
   MobileNotificationReplayBuffer,
   recordMobileNotificationDelivery
 } from './mobile-notification-replay'
-import type * as Rpc from '../../../../shared/rpc-contract/notifications/notifications-params'
+import type * as Rpc from '#shared/rpc-contract/notifications/notifications-params'
 import { notifyRuntimeListeners as notify } from '../../events/runtime-listener-delivery'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { MobileNotificationDismissalStore } from './mobile-notification-dismissal-store'
 import { DesktopClientPresenceTracker } from './desktop-client-presence-tracker'
-import type { DeliveredNotificationIdentity } from '../../../../shared/notifications/mobile-notification-identity'
+import type { DeliveredNotificationIdentity } from '#shared/notifications/mobile-notification-identity'
 import type {
   MobileNotificationDispatchEvent,
   MobileNotificationEvent
 } from '#shared/notifications/mobile-notification-events'
-import { unscopeSharedFolderWorkspaceKey } from '../../../../shared/workspace/identity/shared-folder-workspace-id'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { unscopeSharedFolderWorkspaceKey } from '#shared/workspace/identity/shared-folder-workspace-id'
 import { OpenTurnNotices } from './open-turn-notices'
 import { StructuredQuestionRecovery as Recovery } from './structured-question-recovery'
+
+/** The Machines switch covers this desktop's banners only; phones still get the notice. */
+function mutesThisComputer(settings: NotificationSettings | undefined): boolean {
+  return settings?.mutedNotificationSourceIds.includes(LOCAL_EXECUTION_HOST_ID) === true
+}
 
 /** The desktop push service, once it exists; absent on hosts that never started one. */
 export type MobilePushRegistrar = {
@@ -126,9 +132,11 @@ export class RuntimeMobileNotificationController {
     return (await this.pushRegistrar?.unregister(deviceId)) ?? { unregistered: false }
   }
 
-  /** The subset of these phones this host pushes itself; empty when it pushes none. */
+  /** The subset of these phones this host pushes itself, and whether a desktop is active here. */
   async coveredPushTokenDigests(request: Rpc.PushCoverageRequest): Promise<Rpc.PushCoverageResult> {
-    return (await this.pushRegistrar?.coveredTokenDigests(request)) ?? { coveredTokenDigests: [] }
+    const desktopAway = this.resolveDesktopAway(getRuntimeDesktopSurface())
+    const covered = await this.pushRegistrar?.coveredTokenDigests(request)
+    return { ...(covered ?? { coveredTokenDigests: [] }), desktopAway }
   }
 
   /** `bindForget` runs for a connection without a live report, before it is recorded. */
@@ -326,16 +334,16 @@ export class RuntimeMobileNotificationController {
 
   reconcileStructuredQuestionAttention = this.pending.reconcile
 
-  async dispatchPlugin(input: {
-    pluginId: string
-    title: string
-    body?: string
-  }): Promise<{ delivered: boolean }> {
+  async dispatchPlugin(
+    input: { pluginId: string; title: string; body?: string },
+    settings: NotificationSettings | undefined
+  ): Promise<{ delivered: boolean }> {
     const title = `${input.pluginId}: ${input.title}`
     const body = input.body ?? ''
     let delivered = false
     try {
-      delivered = getRuntimeDesktopSurface().showNotification({ title, body })
+      delivered =
+        !mutesThisComputer(settings) && getRuntimeDesktopSurface().showNotification({ title, body })
     } catch {
       // Headless runtimes still relay the notification to mobile clients.
     }
@@ -356,7 +364,7 @@ export class RuntimeMobileNotificationController {
       return
     }
     const { id, title, body, worktreeId, paneKey, raisedBySessionId } = notice
-    if (notice.desktop !== false) {
+    if (notice.desktop !== false && !mutesThisComputer(settings)) {
       const sound = settings && {
         id: getEffectiveNotificationSoundId(settings),
         volume: settings.customSoundVolume

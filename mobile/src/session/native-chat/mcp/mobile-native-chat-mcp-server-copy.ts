@@ -1,18 +1,18 @@
 import type {
   AgentSessionMcpServer,
   AgentSessionMcpSignIn
-} from '../../../../../src/shared/agent-session/options/protocol/agent-session-mcp'
+} from '#shared/agent-session/options/protocol/agent-session-mcp'
 import {
   agentSessionMcpServerDisplayName,
   agentSessionMcpShownStatus,
   ORCA_MCP_SOURCE
-} from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
+} from '#shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
 export function mobileMcpSourceLabel(source: string, t: Translate): string {
   switch (source) {
     case 'orca':
-      return 'OrcaVIP'
+      return 'Orca'
     case 'claudeai':
       return 'claude.ai'
     case 'project':
@@ -31,7 +31,7 @@ export function mobileMcpSourceLabel(source: string, t: Translate): string {
 }
 
 export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Translate): string {
-  // The chat keeps its launch copy of a server OrcaVIP changed until the next message restarts it.
+  // The chat keeps its launch copy of a server Orca changed until the next message restarts it.
   if (server.orcaChange === 'removed') {
     return t('chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
   }
@@ -49,12 +49,12 @@ export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Tran
     case 'pending':
       return t('chat.mcp.status.pending', 'Connecting…')
     case 'needs-auth':
-      // OrcaVIP signs in to its own servers, from its MCP servers page.
+      // Orca signs in to its own servers, from its MCP servers page.
       return server.canSignIn || server.source === ORCA_MCP_SOURCE
         ? t('chat.mcp.status.needsAuth', 'Needs sign-in')
         : t('chat.mcp.status.needsAuthAfterSend', 'Needs sign-in. Send a message to sign in here.')
     case 'failed':
-      // OrcaVIP's own check found it before the agent started, with the reason desktop gives.
+      // Orca's own check found it before the agent started, with the reason desktop gives.
       if (server.orca && !server.error) {
         return server.orca.url === null
           ? t('chat.mcp.status.commandNotFound', 'Command not found')
@@ -74,7 +74,7 @@ export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Tran
   }
 }
 
-export type MobileMcpSummaryPart = { text: string; attention: boolean }
+type MobileMcpSummaryPart = { text: string; attention: boolean }
 
 /** The tray header's summary after the title: the sign-in under way, else the non-zero counts. */
 export function mobileMcpTraySummary(

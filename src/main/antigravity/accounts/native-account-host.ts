@@ -95,7 +95,7 @@ async function resolveWslAccountDistro(wslDistro: string | null | undefined): Pr
   }
   const distro = wslDistro?.trim() || (await resolveWslDefaultDistro())
   if (typeof distro !== 'string' || !distro) {
-    throw new Error('OrcaVIP could not determine the default WSL distro for Antigravity accounts.')
+    throw new Error('Orca could not determine the default WSL distro for Antigravity accounts.')
   }
   return distro
 }
@@ -135,6 +135,7 @@ export async function getAntigravityAccountService(
       getAntigravityAccountVaultPath(),
       {
         launchRestore: {
+          current: AGY_HOST_SELECTION.current,
           signInHoldsLogin: antigravitySignInHoldsNativeLogin,
           mayHaveDrifted: AGY_HOST_SELECTION.mayHaveDrifted,
           driftGeneration: AGY_HOST_SELECTION.driftGeneration,

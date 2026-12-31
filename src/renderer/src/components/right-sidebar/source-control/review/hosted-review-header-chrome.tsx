@@ -1,6 +1,6 @@
 import type React from 'react'
-import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
-import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { getProviderChecksOutcome } from '#shared/source-control/checks/provider-check-summary'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { ReviewIcon } from '@/components/github/review-status-icon'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
@@ -90,7 +90,7 @@ export function HostedReviewHeaderLink({
               return
             }
           }
-          // Keep review details in OrcaVIP’s Checks tab.
+          // Keep review details in Orca’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >

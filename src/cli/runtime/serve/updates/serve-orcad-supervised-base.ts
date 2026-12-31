@@ -1,23 +1,23 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isValidAppVersion } from '../../../../shared/app-lifecycle/identity/app-version'
-import { ORCAD_TEMPLATE_MANIFEST_FILENAME } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { ORCAD_TEMPLATE_MANIFEST_FILENAME } from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import {
   ORCAD_ACTIVATION_FILENAME,
   ORCAD_ACTIVATION_TRANSACTION_DIRNAME
 } from '../../../../main/managed-server/orcad-serve-update-runtime'
-import { SERVE_RUNTIME_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
+import { SERVE_RUNTIME_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
 import {
   ORCAD_REMOTE_DIRNAME,
   parseOrcadServerTarballManifest,
   type OrcadServerTarballManifest
-} from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { resolveForegroundOrcaExecutable } from '../../orca-app-executable'
 import { resolveLocalServeRuntime } from '../startup/serve-orcad-launch'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { PACKAGED_APP_ROOT_NAME } from '../supervision/serve-supervisor-relocation'
 import type { SupervisedOrcadBootBlocked } from './serve-orcad-slot-resolution'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 /** The build a supervised server falls back to: a server tarball, or the Linux desktop package that started it. */
 export type SupervisedOrcadBase = {
@@ -64,7 +64,7 @@ export function readBootBase(
     code: 'orcad_boot_base_unreadable',
     slot: null,
     retry: true,
-    diagnostic: `The installed OrcaVIP package could not be read, so nothing was started: ${errorMessage(error)}`
+    diagnostic: `The installed Orca package could not be read, so nothing was started: ${errorMessage(error)}`
   }))
 }
 
@@ -76,7 +76,7 @@ async function readPackageBase(
   const pkg: unknown = JSON.parse(await readFile(join(appRoot, 'out', 'package.json'), 'utf8'))
   const appVersion = pkg && typeof pkg === 'object' && 'version' in pkg ? pkg.version : null
   if (typeof appVersion !== 'string' || !isValidAppVersion(appVersion)) {
-    throw new Error(`the installed OrcaVIP package names no valid version (${String(appVersion)}).`)
+    throw new Error(`the installed Orca package names no valid version (${String(appVersion)}).`)
   }
   const manifest = await readFile(
     join(dirname(appRoot), 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME),

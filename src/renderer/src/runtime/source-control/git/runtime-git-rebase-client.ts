@@ -3,7 +3,7 @@ import type {
   ContinueRebaseAction,
   ContinueRebaseRequest,
   ContinueRebaseResult
-} from '../../../../../shared/git/status/git-status-types'
+} from '#shared/git/status/git-status-types'
 import { GIT_WRITE_RPC_RESPONSE_TIMEOUT_MS } from '#shared/git/commands/git-write-rpc-timeout'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -48,7 +48,7 @@ export async function continueRuntimeGitRebase(
         outcome: 'failed',
         message: translate(
           'auto.runtime.runtimeGitSyncClient.continueRebaseNeedsNewerHost',
-          'Continuing a rebase needs a newer OrcaVIP on this host. Update OrcaVIP on that host.'
+          'Continuing a rebase needs a newer Orca on this host. Update Orca on that host.'
         )
       }
     }

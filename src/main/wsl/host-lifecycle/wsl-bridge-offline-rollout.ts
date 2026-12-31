@@ -12,7 +12,7 @@
 // COMPAT(desktop-core-owner): neither this rollout nor Stage 2 runs in backend-owner mode
 // (ORCA_DESKTOP_CORE_OWNER=backend): no process there runs the move orchestrator, so offline stays
 // off. Both must be handed over to the backend before that flip makes it the default.
-import { wslMoveAutoMovesBridgeProjects } from '../../../shared/wsl-move/wsl-move-rollout-stage'
+import { wslMoveAutoMovesBridgeProjects } from '#shared/wsl-move/wsl-move-rollout-stage'
 import { noteWslBridgeOffline, wslBridgeOffline } from './wsl-bridge-offline'
 import type { WslBridgeStaysOnReason } from '#shared/remote-runtime/wsl-hosts/wsl-bridge-hold-reason'
 import {
@@ -23,7 +23,7 @@ import {
 
 /**
  * `rollout_in` / `rollout_out`: a percent rollout that does or doesn't reach this install.
- * `phone_hold`: it does, but a phone holds OrcaVIP's own moves.
+ * `phone_hold`: it does, but a phone holds Orca's own moves.
  * `setup_hold`: it does, but the WSL host of a distro with bridge projects can't be set up.
  */
 export type WslBridgeOfflineState =
@@ -75,7 +75,7 @@ export function noteWslBridgeOfflineAtLaunch(
  * leaves offline off for the run. Offline can only turn off mid-run: if Stage 2 narrows past this
  * install, offline turns off with it and stays off.
  */
-export function resolveWslBridgeOfflineForInstall(
+function resolveWslBridgeOfflineForInstall(
   installId: string | undefined,
   autoMoveRefusal: WslBridgeStaysOnReason | null
 ): void {

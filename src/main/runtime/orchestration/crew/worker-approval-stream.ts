@@ -3,7 +3,7 @@ import type {
   OrchestrationCrewRow,
   OrchestrationWorkerApprovalEntry,
   OrchestrationWorkerApprovalsFrame
-} from '../../../../shared/orchestration/orchestration-crew'
+} from '#shared/orchestration/orchestration-crew'
 
 export type WorkerApprovalStreamSources = {
   /** The mailboxes the party's workers report to; re-read only when topology changes. */
@@ -72,7 +72,7 @@ export function subscribeWorkerApprovals(
       }
       mailed = true
     } else if (facets.has('topology') || facets.has('traffic')) {
-      // Runs, Dispatches or routing moved: OrcaVIP's approval reports are only ever inserted, addressed.
+      // Runs, Dispatches or routing moved: Orca's approval reports are only ever inserted, addressed.
       mailboxes = undefined
     } else {
       return

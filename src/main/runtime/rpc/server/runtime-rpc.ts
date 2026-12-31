@@ -1,17 +1,17 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
-import type { BotShareProvisionPhoneParams } from '../../../../shared/bots/sharing/bot-share-phone'
-import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
+import type { BotShareProvisionPhoneParams } from '#shared/bots/sharing/bot-share-phone'
+import type { DesktopPairingNotification } from '#shared/remote-runtime/pairing/desktop-pairing-notification'
 import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_IDLE_STOP_CLOSE_REASON,
   ORCAD_IDLE_STOP_TERMINALS_ENDED_REASON,
   ORCAD_STOPPING_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
 import type {
   ConnectorDelivery,
   ConnectorDeliveryResult
-} from '../../../../shared/connectors/connector-cloud-contract'
+} from '#shared/connectors/connector-cloud-contract'
 import type { BotShareDevices } from '../../../bots/team-share/bot-share-access'
 import type { RemovedPhoneSignOut } from '../../../phone-account-access/signed-in-phones'
 import type {
@@ -21,6 +21,7 @@ import type {
 import type { MobileDesktopRelayHosts } from '../../mobile-desktop-relay/mobile-desktop-relay-hosts'
 import type { PushUnregisterOutbox } from '../../push/push-unregister-outbox'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
+import type { UnpairedDeviceAuthNotice } from '../mobile/unpaired-device-auth-throttle'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { AccountPhone, DeviceOrcaAccount, PairedDeviceTypist } from './pairing/device-entry'
 import type { DeviceRegistry } from './pairing/device-registry'
@@ -158,7 +159,7 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
     this.parts.credentials.setOnPushUnregisterQueued(callback)
   }
 
-  setOnUnpairedDeviceAuthFailure(callback: (() => void) | null): void {
+  setOnUnpairedDeviceAuthFailure(callback: UnpairedDeviceAuthNotice | null): void {
     this.parts.sockets.setOnUnpairedDeviceAuthFailure(callback)
   }
 

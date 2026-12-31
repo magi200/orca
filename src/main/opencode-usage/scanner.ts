@@ -1,5 +1,5 @@
 import { dirname } from 'node:path'
-import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
+import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
 import Database from '../sqlite/sync-database'
 import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggregation'
 import {
@@ -115,7 +115,7 @@ export async function scanOpenCodeUsageDatabases(
   worktrees: OpenCodeUsageWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned?: (count: number) => void,
-  /** OrcaVIP-managed accounts relocate XDG_DATA_HOME, so the default lookup misses their stores. */
+  /** Orca-managed accounts relocate XDG_DATA_HOME, so the default lookup misses their stores. */
   accountDataDirs: readonly string[] = []
 ): Promise<{
   processedDatabases: OpenCodeUsagePersistedDatabase[]

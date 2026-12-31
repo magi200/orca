@@ -1,5 +1,5 @@
-import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
-import type { AntigravityChatAuthConfig } from '../../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { AntigravityChatAuthConfig } from '#shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS,
   type AntigravityAccountRenameResult,
@@ -7,8 +7,8 @@ import {
   type AntigravityAccountState,
   type AntigravityChatSignInIntent,
   type AntigravityAccountTarget
-} from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
-import type { ClaudeAccountSwitchRunningSessions } from '../../../../../shared/agent-accounts/claude/claude-account-switch-settings'
+} from '#shared/agent-accounts/antigravity/antigravity-account-types'
+import type { ClaudeAccountSwitchRunningSessions } from '#shared/agent-accounts/claude/claude-account-switch-settings'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {
   ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
@@ -20,13 +20,13 @@ import {
   ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CHAT_SIGN_IN_RUNTIME_CAPABILITY,
   ANTIGRAVITY_LOGIN_CHANGES_RUNTIME_CAPABILITY
-} from '../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import type { RuntimeRpcSuccess } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type {
   AntigravityChatApiKeyStatus,
   AntigravityChatAuthDetection
-} from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/rpc-contract/accounts/antigravity-accounts-params'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   assertRuntimeEnvironmentCapability,
   runtimeEnvironmentSupportsCapability
@@ -62,7 +62,7 @@ export async function callAntigravityAccounts(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
     )
   }
   const sendUsageMenu =
@@ -140,7 +140,7 @@ export function reorderAntigravityAccounts(
           owner.kind === 'environment' &&
           !status?.capabilities?.includes(ANTIGRAVITY_ACCOUNT_ORDER_RUNTIME_CAPABILITY)
         ) {
-          throw new Error('Update OrcaVIP on this host to reorder its saved Antigravity accounts.')
+          throw new Error('Update Orca on this host to reorder its saved Antigravity accounts.')
         }
         return { target, accountIds }
       }
@@ -160,7 +160,7 @@ export async function selectAntigravityAccount(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
-      'This execution host does not support native Antigravity Accounts yet. Update OrcaVIP on that host.'
+      'This execution host does not support native Antigravity Accounts yet. Update Orca on that host.'
     )
   }
   const terminals =
@@ -198,7 +198,7 @@ async function assertChatSignInHost(owner: RuntimeClientTarget): Promise<void> {
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_SIGN_IN_RUNTIME_CAPABILITY,
-      'This execution host does not support Antigravity chat sign-in yet. Update OrcaVIP on that host.'
+      'This execution host does not support Antigravity chat sign-in yet. Update Orca on that host.'
     )
   }
 }
@@ -268,7 +268,7 @@ export async function callAntigravityChatAuthConfig(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_AUTH_CONFIG_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to configure Gemini Enterprise for Antigravity chats.'
+      'Update Orca on this host to configure Gemini Enterprise for Antigravity chats.'
     )
   }
   return callRuntimeRpc<
@@ -290,7 +290,7 @@ export async function callAntigravityChatApiKey(
     await assertRuntimeEnvironmentCapability(
       owner.environmentId,
       ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to sign Antigravity chats in with a Gemini API key.'
+      'Update Orca on this host to sign Antigravity chats in with a Gemini API key.'
     )
   }
   return action.kind === 'save'

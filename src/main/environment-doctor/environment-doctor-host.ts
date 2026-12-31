@@ -22,11 +22,11 @@ import {
 } from '../workspace-hooks/setup-runner-script-text'
 import { getSetupEnvVars } from '../workspace-hooks/setup-hook-env-vars'
 import { decodeShellOutputTail } from '../windows/windows-shell-output-decoding'
-import { gitCredentialPromptGuardEnv } from '../../shared/git/commands/git-credential-prompt-env'
+import { gitCredentialPromptGuardEnv } from '#shared/git/commands/git-credential-prompt-env'
 import { withCliRuntimeOnPathAsync } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 import { pathEnvRelativeTo } from '#shared/shell/command-resolution/node-cli-command-resolution'
 import { boundWindowsPathEnv } from '#shared/shell/launch/windows-path-budget'
-import { scriptDeclaresPosixShell } from '../../shared/workspace-setup/setup-script-shebang'
+import { scriptDeclaresPosixShell } from '#shared/workspace-setup/setup-script-shebang'
 import type { EnvironmentDoctorCommandResult, EnvironmentDoctorDeps } from './environment-doctor'
 
 const SETUP_TIMEOUT_MS = 30 * 60_000
@@ -134,7 +134,7 @@ export function createHostEnvironmentDoctorDeps(
     runSetupScript: async ({ worktreePath, rootPath, script }) => {
       const dir = await mkdtemp(join(tmpdir(), 'orca-env-doctor-'))
       try {
-        // Like OrcaVIP's runner: Windows uses cmd unless the script's shebang asks for a POSIX shell.
+        // Like Orca's runner: Windows uses cmd unless the script's shebang asks for a POSIX shell.
         const bash =
           process.platform !== 'win32'
             ? 'bash'
@@ -147,7 +147,7 @@ export function createHostEnvironmentDoctorDeps(
           bash ? buildPosixRunnerScript(script) : buildWindowsRunnerScript(script),
           'utf8'
         )
-        // Unattended like OrcaVIP's setup run: no credential prompt can wait on a terminal.
+        // Unattended like Orca's setup run: no credential prompt can wait on a terminal.
         const env = gitCredentialPromptGuardEnv({
           ...(await baseEnv()),
           ...getSetupEnvVars({ path: rootPath }, worktreePath)

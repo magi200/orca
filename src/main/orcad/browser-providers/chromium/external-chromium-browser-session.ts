@@ -2,8 +2,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { BrowserError } from '../../../browser/browser-error'
 import {
   AGENT_BROWSER_BATCH_ARGS,
@@ -13,8 +13,8 @@ import {
   UnreadableAgentBrowserReply,
   parseAgentBrowserJsonOutput
 } from '../../../browser/agent-browser/protocol/agent-browser-batch-command'
-import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { Screenshot } from '../../../../shared/rpc-contract/browser/browser-observation-params'
+import { BROWSER_UNAVAILABLE_ERROR_CODE } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { Screenshot } from '#shared/rpc-contract/browser/browser-observation-params'
 import {
   agentBrowserScreenshotArgs,
   readAgentBrowserScreenshot
@@ -235,7 +235,7 @@ export class ExternalChromiumBrowserSession {
 
   async run(
     command: readonly string[],
-    // Raw CLI tokens permit global options. Use only for OrcaVIP-authored or passthrough lines.
+    // Raw CLI tokens permit global options. Use only for Orca-authored or passthrough lines.
     options: RunOptions = {}
   ): Promise<unknown> {
     const { envelope, stderr } = await this.execute(

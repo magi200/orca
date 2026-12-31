@@ -9,8 +9,8 @@ import {
   useBotHostOrcaAccountSettled
 } from '@/lib/bot-host-orca-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../../shared/orca-account-runtime-capabilities'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '#shared/orca-account-runtime-capabilities'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an
@@ -69,7 +69,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.signIn.unconfigured',
-          'OrcaVIP on {{host}} was built without OrcaVIP Cloud sign-in. Install OrcaVIP’s release build there to sign it in.',
+          'Orca on {{host}} was built without Orca Cloud sign-in. Install Orca’s release build there to sign it in.',
           { host }
         )}
       </p>
@@ -78,7 +78,7 @@ export function BotHostSignInBlocked({
   if (why === 'unread') {
     return (
       <div className="flex flex-col gap-1">
-        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s OrcaVIP sign-in.', { host })}</p>
+        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Orca sign-in.', { host })}</p>
         <Button
           variant="outline"
           size="xs"
@@ -93,7 +93,7 @@ export function BotHostSignInBlocked({
   return (
     <>
       <p>
-        {t('bots.host.notice.cantSave', '{{host}} can’t save an OrcaVIP sign-in: {{reason}}', {
+        {t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
           host,
           reason: why.cantSave
         })}
@@ -101,7 +101,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.notice.cantSaveNext',
-          'Unlock or set up a keychain on {{host}} and restart OrcaVIP there, then sign it in here.',
+          'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
           { host }
         )}
       </p>
@@ -110,10 +110,10 @@ export function BotHostSignInBlocked({
 }
 
 /** What an older server shows where Sign in on <server> would be. */
-export function signInUpdateFirst(host: string): string {
+function signInUpdateFirst(host: string): string {
   return translate(
     'bots.host.signIn.updateFirst',
-    'Update OrcaVIP on {{host}}, then sign it in from here.',
+    'Update Orca on {{host}}, then sign it in from here.',
     { host }
   )
 }

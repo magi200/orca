@@ -8,7 +8,7 @@ import type { PhoneHoldStart } from './wsl-move-phone-hold-start'
 import type { WslMovePresence } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 
 /** Rows go only when a computer unpairs; a phone not seen this long no longer counts. */
-export const RELAYED_PHONE_COUNTS_FOR_MS = 30 * 24 * 60 * 60_000
+const RELAYED_PHONE_COUNTS_FOR_MS = 30 * 24 * 60 * 60_000
 
 export type RelayedPhoneRegistry = Pick<DeviceRegistry, 'getDevice' | 'isReadable' | 'listDevices'>
 
@@ -26,7 +26,7 @@ function losesMovedProjects(
 
 const UNREADABLE = 'unreadable'
 
-/** Why OrcaVIP's own move must wait for such a phone, or null when none is left out. */
+/** Why Orca's own move must wait for such a phone, or null when none is left out. */
 export function relayedPhoneHold(
   /** Null until the pairing server has loaded it, or when it could not. */
   registry: RelayedPhoneRegistry | null,

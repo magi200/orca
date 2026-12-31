@@ -1,7 +1,7 @@
 import React from 'react'
 import { PluginDeclarativeBadge } from '@/components/plugins/declarative/PluginDeclarativeDisplay'
 import { PluginDeclarativeIconGlyph } from '@/components/plugins/declarative/plugin-declarative-icons'
-import type { PluginDeclarativeTone } from '../../../../../../shared/plugins/declarative/plugin-declarative-catalog'
+import type { PluginDeclarativeTone } from '#shared/plugins/declarative/plugin-declarative-catalog'
 import { cn } from '@/lib/class-names'
 import { cardElement, type CardHostElement } from './card-template-compiler'
 
@@ -26,7 +26,7 @@ const OVERFLOW: Readonly<Record<string, string>> = {
   clip: 'overflow-x-clip',
   visible: 'overflow-visible'
 }
-// Markers OrcaVIP's own code and tests select on; a template may only reuse these.
+// Markers Orca's own code and tests select on; a template may only reuse these.
 const MARKERS: Readonly<Record<string, string>> = {
   'parent-content': 'data-worktree-card-parent-content',
   'meta-row': 'data-worktree-card-meta-row',

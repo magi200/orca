@@ -1,8 +1,8 @@
 import type {
   AccountDeletionPreviewResult,
   DesktopAccountDeletionStartResult
-} from '../../../../../../shared/orca-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
+} from '#shared/orca-profiles/account-deletion'
+import type { OrcaProfileAuthStatus } from '#shared/orca-profiles/orca-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { OrcaUninstallPanel } from '../uninstall/OrcaUninstallSection'
@@ -64,7 +64,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
     hookScripts: null,
     hosts: [],
     terminalDaemon: {
-      location: '~/Library/Application Support/orcavip/daemon',
+      location: '~/Library/Application Support/orca/daemon',
       state: 'present',
       detail: null
     },
@@ -119,7 +119,7 @@ export const advancedSection = defineFixture({
       <SettingsGroup title="Uninstall">
         <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
-      <SettingsGroup title="OrcaVIP account">
+      <SettingsGroup title="Orca account">
         <DeleteAccountSection />
       </SettingsGroup>
     </div>

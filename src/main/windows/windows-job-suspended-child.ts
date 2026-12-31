@@ -24,14 +24,14 @@ function destroyEndedSocket(this: Socket): void {
 
 type SuspendedSpawnApi = Required<Pick<WindowsJobObjectApi, 'resumeSpawned' | 'terminateSpawned'>>
 
-export type SuspendedJobSpawn = {
+type SuspendedJobSpawn = {
   child: ChildProcess
   assigned: boolean
   /** Upper bound recorded while the root process handle still held its PID, before CloseHandle. */
   handleReleasedAtMs: () => number | null
 }
 
-// Variables libuv copies from OrcaVIP's own environment when a child's omits them.
+// Variables libuv copies from Orca's own environment when a child's omits them.
 const REQUIRED_ENV = [
   'HOMEDRIVE',
   'HOMEPATH',

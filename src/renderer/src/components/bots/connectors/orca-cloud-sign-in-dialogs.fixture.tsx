@@ -1,11 +1,11 @@
-// Each setup dialog a bot asks for OrcaVIP sign-in in, signed out and once Sign in carried it on.
+// Each setup dialog a bot asks for Orca sign-in in, signed out and once Sign in carried it on.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import {
   openGitHubInstall,
   resetGitHubInstallForTests,
   useGitHubInstallRecord
-} from '@/lib/bot-github-install-record'
+} from '@/lib/bots/connectors/bot-github-install-record'
 import { BotGitHubSetupDialog } from '../github/BotGitHubSetupDialog'
 import { BotLinearSetupDialog } from '../linear/BotLinearSetupDialog'
 import { BotShareFlow } from '../sharing/BotShareFlow'

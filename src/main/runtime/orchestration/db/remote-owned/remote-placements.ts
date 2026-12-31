@@ -187,7 +187,7 @@ export function releaseRemotePlacement(
 
 /**
  * A settled or abandoned Task gives up its reservation when no start under it can have reached the
- * server: every send failed before leaving this OrcaVIP. Any other reservation may stand for a
+ * server: every send failed before leaving this Orca. Any other reservation may stand for a
  * Dispatch the server created, so it keeps holding the Task and is returned. `retryOf` limits this
  * to a reservation that retries that Dispatch.
  */
@@ -249,7 +249,7 @@ export function recordRemoteStart(
       placement?.conversation_id === params.conversationId &&
       (placement.request_key === params.requestKey || placement.dispatch_id === params.dispatchId)
     const adopted = link && ours ? adoptRemoteAttempt(db, link, params) : undefined
-    // This OrcaVIP's own receipt of the start it sent: its asker is the attempt's, as a local creator.
+    // This Orca's own receipt of the start it sent: its asker is the attempt's, as a local creator.
     if (adopted && placement?.request_key === params.requestKey && !placement.asker_unproven) {
       markRemoteAskerProven(db, adopted.dispatch_id, placement)
     }
@@ -284,7 +284,7 @@ export function adoptRemoteAttempt(
     return record
   }
   if (known) {
-    // A Dispatch this OrcaVIP already knew predates the placement's attempt or reservation; only a new one is its answer.
+    // A Dispatch this Orca already knew predates the placement's attempt or reservation; only a new one is its answer.
     return record
   }
   db.db

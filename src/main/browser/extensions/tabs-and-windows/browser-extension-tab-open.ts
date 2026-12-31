@@ -17,7 +17,7 @@ import {
   resolveSessionSourcePageId
 } from './browser-extension-tab-target'
 
-/** How long an extension's new tab waits for OrcaVIP's window and its restored workspaces. */
+/** How long an extension's new tab waits for Orca's window and its restored workspaces. */
 const MAIN_WINDOW_WAIT_MS = 30_000
 
 export type BrowserExtensionTabOpenPlacement = {
@@ -39,7 +39,7 @@ function liveGuestForPage(pageId: string): Electron.WebContents | null {
  * The workspace this profile's tabs were last used in: the active page's, else any open tab's.
  * Used only when no workspace is active, so an extension tab still has somewhere to go.
  */
-export function recentWorktreeIdForBrowserProfile(profileId: string): string | undefined {
+function recentWorktreeIdForBrowserProfile(profileId: string): string | undefined {
   const sess = getBrowserExtensionSessionForProfile(profileId)
   if (!sess) {
     return undefined
@@ -60,7 +60,7 @@ export function recentWorktreeIdForBrowserProfile(profileId: string): string | u
 }
 
 /** Picks a live This-device page in this route profile's session: caller/opener, active, then any. */
-export function resolveClientHostedSourcePageIdForBrowserProfile(
+function resolveClientHostedSourcePageIdForBrowserProfile(
   profileId: string,
   preferredPageId?: string
 ): string | undefined {
@@ -76,17 +76,17 @@ export function resolveClientHostedSourcePageIdForBrowserProfile(
   return resolveSessionSourcePageId(sess, candidates, liveGuestForPage)
 }
 
-/** Opens a tab through OrcaVIP's renderer-owned tab path, in the caller's browser profile. */
+/** Opens a tab through Orca's renderer-owned tab path, in the caller's browser profile. */
 export async function openBrowserExtensionTab(
   browserProfileId: string,
   url: string,
   placement: BrowserExtensionTabOpenPlacement
 ): Promise<number> {
   const profile = getBrowserExtensionProfile(browserProfileId)
-  // Why wait: extensions open tabs as they load (onInstalled), before OrcaVIP's window can take them.
+  // Why wait: extensions open tabs as they load (onInstalled), before Orca's window can take them.
   const mainWindow = profile ? await whenBrowserMainWindowReady(MAIN_WINDOW_WAIT_MS) : null
   if (!mainWindow || !profile) {
-    throw new BrowserExtensionApiError('OrcaVIP has no window to open a tab in')
+    throw new BrowserExtensionApiError('Orca has no window to open a tab in')
   }
   const target = browserExtensionTabTarget(profile, placement, {
     recentWorktreeId: recentWorktreeIdForBrowserProfile,

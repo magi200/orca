@@ -14,8 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatWindowLabel } from '@/lib/workspace/ownership/window-label'
-import type { ClaimResult } from '../../../../../shared/window-ownership/window-ownership-contracts'
-import type { TabWindowDestination } from '../../../../../shared/window-ownership/tab-window-destinations'
+import type { ClaimResult } from '#shared/window-ownership/window-ownership-contracts'
+import type { TabWindowDestination } from '#shared/window-ownership/tab-window-destinations'
 import {
   moveGroupToNewWindow,
   moveGroupToWindow,
@@ -39,7 +39,7 @@ function claimFailureMessage(result: ClaimResult, t: Translate): string | null {
     case 'host_outdated':
       return t(
         'tabWindow.hostOutdated',
-        'Update OrcaVIP on this workspace’s server to move its tabs between windows.'
+        'Update Orca on this workspace’s server to move its tabs between windows.'
       )
     case 'group_unsupported':
     case 'workspace_archived':

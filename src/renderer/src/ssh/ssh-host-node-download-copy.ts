@@ -2,8 +2,8 @@
 import type {
   SshManagedServerNodeDownloadBlocked,
   SshManagedServerStatus
-} from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { NodeDistMirrorRefusal } from '../../../shared/node-runtime/node-dist-mirror'
+} from '#shared/remote-runtime/ssh/ssh-types'
+import type { NodeDistMirrorRefusal } from '#shared/node-runtime/node-dist-mirror'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -46,12 +46,12 @@ export function nodeDownloadBlockedText(
     case 'unset':
       return t(
         'auto.components.settings.sshHostServer.nodeDownloadBlocked',
-        'Neither this computer nor this host could download Node.js, which OrcaVIP’s server needs. Use a Node.js mirror, or check the network on both machines.'
+        'Neither this computer nor this host could download Node.js, which Orca’s server needs. Use a Node.js mirror, or check the network on both machines.'
       )
     case 'unsupported':
       return t(
         'auto.components.settings.sshHostServer.nodeDownloadBlockedNoMirror',
-        'Neither this computer nor this host could download Node.js, which OrcaVIP’s server needs. Check the network or proxy on both machines, then connect again.'
+        'Neither this computer nor this host could download Node.js, which Orca’s server needs. Check the network or proxy on both machines, then connect again.'
       )
     case 'tried':
       return t(

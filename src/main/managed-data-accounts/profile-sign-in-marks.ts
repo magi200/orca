@@ -1,13 +1,13 @@
 import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
-} from '../../shared/agent-accounts/managed-account-types'
+} from '#shared/agent-accounts/managed-account-types'
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
-} from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+} from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { join, relative, resolve } from 'node:path'
 import { getManagedDataAccountService, type ManagedDataAccountService } from './service'
 
@@ -101,7 +101,7 @@ export function profileOfDataHome(
 }
 
 /** Devin on Windows reads its profile from %APPDATA%; everything else from XDG_DATA_HOME. */
-export function launchDataHome(
+function launchDataHome(
   agent: string,
   env: Readonly<Record<string, string>> | undefined,
   platform: NodeJS.Platform
@@ -110,7 +110,7 @@ export function launchDataHome(
 }
 
 /** A chat on a saved profile opened signed in, or failed because it is signed out: the profile is
- *  marked signed out until it signs in again. Only a failure OrcaVIP saw marks it. */
+ *  marked signed out until it signs in again. Only a failure Orca saw marks it. */
 export function noteProfileSignIn(
   agent: string,
   env: Readonly<Record<string, string>> | undefined,
@@ -139,6 +139,6 @@ export function noteProfileSignIn(
       .then(() => (signedIn ? undefined : signInListener?.(provider, id, false)))
       .catch(() => {})
   } catch {
-    // A launch OrcaVIP can't place on a saved profile marks nothing.
+    // A launch Orca can't place on a saved profile marks nothing.
   }
 }

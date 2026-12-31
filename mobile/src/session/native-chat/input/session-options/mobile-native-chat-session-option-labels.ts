@@ -2,16 +2,16 @@ import type { Translate } from '../../../../i18n/mobile-i18n'
 import type {
   SessionOptionDescriptor,
   SessionOptionSelectChoice
-} from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import {
   nativeChatSessionChoiceLabel,
   selectedNativeChatChoice
-} from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-labels'
+} from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
-import { isAgentChatPermissionMode } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
-import { agentPermissionSettingsSourceName } from '../../../../../../src/shared/agent-launch/permissions/agent-permission-settings-source'
-import { translateClaudeBuiltinModelDescription } from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-claude-codex'
-import { translateGrokBuiltinModelDescription } from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-grok'
+import { isAgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { agentPermissionSettingsSourceName } from '#shared/agent-launch/permissions/agent-permission-settings-source'
+import { translateClaudeBuiltinModelDescription } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-claude-codex'
+import { translateGrokBuiltinModelDescription } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-grok'
 import {
   mobilePermissionModeCopy,
   mobilePermissionModeLabel
@@ -169,7 +169,7 @@ function permissionValueLabel(
         : null
 }
 
-/** An Own chat's reported mode by its translated name; null until the agent reports one OrcaVIP can name. */
+/** An Own chat's reported mode by its translated name; null until the agent reports one Orca can name. */
 function reportedPermissionLabel(descriptor: SessionOptionDescriptor, t: Translate): string | null {
   if (descriptor.kind.type !== 'select' || descriptor.kind.currentValue !== 'own') {
     return null

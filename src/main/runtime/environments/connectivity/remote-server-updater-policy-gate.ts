@@ -107,7 +107,7 @@ export async function enforceRemoteServerUpdaterPolicy(options: {
       ? fail(
           method,
           'remote_update_manual_required',
-          'This server is too old to enforce your team’s update policy. Update OrcaVIP on the server manually.',
+          'This server is too old to enforce your team’s update policy. Update Orca on the server manually.',
           hostRuntimeId
         )
       : requestsExactTarget
@@ -137,6 +137,7 @@ export async function enforceRemoteServerUpdaterPolicy(options: {
         expectedVersion,
         hostPlatform: hostStatus.hostPlatform,
         installMode: hostStatus.remoteUpdateSupport?.installMode,
+        distribution: hostStatus.remoteUpdateSupport?.distribution,
         team: effectiveTeam,
         memberChannel: policyContext.memberChannel,
         getUpdateDelayDays: policyContext.getUpdateDelayDays,
@@ -166,7 +167,8 @@ export async function enforceRemoteServerUpdaterPolicy(options: {
   const target = {
     currentVersion,
     hostPlatform: hostStatus.hostPlatform,
-    installMode: hostStatus.remoteUpdateSupport?.installMode
+    installMode: hostStatus.remoteUpdateSupport?.installMode,
+    distribution: hostStatus.remoteUpdateSupport?.distribution
   }
   const checkOptions = {
     includePrerelease: parsed.data.includePrerelease,

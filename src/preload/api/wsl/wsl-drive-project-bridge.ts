@@ -9,11 +9,11 @@ import type {
   WslDriveProjectConversionResult,
   WslDriveProjectPreview,
   WslDriveProjectTarget
-} from '../../../shared/wsl-move/wsl-drive-project-types'
+} from '#shared/wsl-move/wsl-drive-project-types'
 import type {
   WslDriveProjectWorktreeRepairRequest,
   WslWorktreeRepairResult
-} from '../../../shared/wsl-move/wsl-worktree-repair-types'
+} from '#shared/wsl-move/wsl-worktree-repair-types'
 
 /** Converting a WSL project on a Windows drive to Windows Git or Windows; main gates every call. */
 export type WslDriveProjectApi = {
@@ -37,7 +37,7 @@ export type WslDriveProjectApi = {
     projectId: string
     startDistro: boolean
   }) => Promise<DistroWorktreeMovePlan>
-  /** The user's confirmed move; OrcaVIP restarts when it worked. */
+  /** The user's confirmed move; Orca restarts when it worked. */
   moveWorktrees: (request: DistroWorktreeMoveRequest) => Promise<DistroWorktreeMoveResult>
   worktreeMoveNotices: (projectId: string) => Promise<DistroWorktreeMoveNotice[]>
   dismissWorktreeMoveNotice: (migrationId: string) => Promise<void>

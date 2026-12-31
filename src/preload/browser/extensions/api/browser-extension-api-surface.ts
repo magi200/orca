@@ -2,26 +2,7 @@
  * What the extension preload installs on `chrome`/`browser`. Main's namespace registry is the
  * authority (it validates every call); this list only tells the preload which functions and events
  * to create before extension code runs.
- *
- * Why written out here: this module is bundled into a sandboxed preload whose `require` resolves
- * only 'electron', so importing shared code would emit a chunk the context cannot load.
  */
-
-import type {
-  BROWSER_EXTENSION_ACTIVE_TABS_CHANNEL,
-  BROWSER_EXTENSION_ACTIVE_TABS_EVENT,
-  BROWSER_EXTENSION_ACTIVE_TABS_NAMESPACE
-} from '../../../../shared/browser/extensions/browser-extension-channels'
-
-export const PRELOAD_BROWSER_EXTENSION_INVOKE_CHANNEL = 'browserExtension:invoke'
-export const PRELOAD_BROWSER_EXTENSION_EVENT_CHANNEL = 'browserExtension:event'
-export const PRELOAD_BROWSER_EXTENSION_FRAME_LIFETIME_CHANNEL = 'browserExtension:frameLifetime'
-export const PRELOAD_BROWSER_EXTENSION_ACTIVE_TABS_CHANNEL: typeof BROWSER_EXTENSION_ACTIVE_TABS_CHANNEL =
-  'browserExtension:activeTabs'
-export const PRELOAD_BROWSER_EXTENSION_ACTIVE_TABS_NAMESPACE: typeof BROWSER_EXTENSION_ACTIVE_TABS_NAMESPACE =
-  'orcaActiveTabs'
-export const PRELOAD_BROWSER_EXTENSION_ACTIVE_TABS_EVENT: typeof BROWSER_EXTENSION_ACTIVE_TABS_EVENT =
-  'onChanged'
 
 export type BrowserExtensionSurfaceMethod = {
   /**
@@ -46,7 +27,7 @@ export type BrowserExtensionSurfaceNamespace = {
 
 export type BrowserExtensionSurface = Record<string, BrowserExtensionSurfaceNamespace>
 
-// OrcaVIP owns all action state (Electron's built-ins keep none main can read), so nothing runs natively.
+// Orca owns all action state (Electron's built-ins keep none main can read), so nothing runs natively.
 const ACTION_SURFACE: BrowserExtensionSurfaceNamespace = {
   methods: {
     setTitle: {},
@@ -114,7 +95,7 @@ export const BROWSER_EXTENSION_API_SURFACE: BrowserExtensionSurface = {
   },
   tabs: {
     methods: {
-      // Electron provides native metadata and audio/mute/autoDiscardable filters; OrcaVIP handles
+      // Electron provides native metadata and audio/mute/autoDiscardable filters; Orca handles
       // url/title (covering optional grants, activeTab and redaction), window and activation.
       query: {
         native: {
@@ -166,9 +147,9 @@ export const BROWSER_EXTENSION_API_SURFACE: BrowserExtensionSurface = {
       'onCreatedNavigationTarget'
     ]
   },
-  // Why OrcaVIP's events: Electron never fires these, and a native one would double-fire if it starts.
+  // Why Orca's events: Electron never fires these, and a native one would double-fire if it starts.
   runtime: {
-    // getContexts: Electron's answer plus the side panels OrcaVIP hosts, which Electron never sees.
+    // getContexts: Electron's answer plus the side panels Orca hosts, which Electron never sees.
     methods: { openOptionsPage: {}, getContexts: { native: {} } },
     events: ['onInstalled', 'onStartup']
   },

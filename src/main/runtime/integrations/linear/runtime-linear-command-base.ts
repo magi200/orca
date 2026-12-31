@@ -82,7 +82,7 @@ export class RuntimeLinearCommandBase {
       if (!worktree) {
         throw new LinearAgentAccessError(
           'linear_issue_required',
-          'Run --current from inside an OrcaVIP-managed worktree or pass an issue id.'
+          'Run --current from inside an Orca-managed worktree or pass an issue id.'
         )
       }
     }
@@ -90,7 +90,7 @@ export class RuntimeLinearCommandBase {
     if (!worktree) {
       throw new LinearAgentAccessError(
         'linear_issue_required',
-        'Run --current from inside an OrcaVIP-managed worktree or pass an issue id.'
+        'Run --current from inside an Orca-managed worktree or pass an issue id.'
       )
     }
 
@@ -221,7 +221,7 @@ export class RuntimeLinearCommandBase {
   }
 }
 
-export type LinearLinkedIssueUpdatedEvent = Extract<
+type LinearLinkedIssueUpdatedEvent = Extract<
   RuntimeClientEvent,
   { type: 'linearLinkedIssueUpdated' }
 >

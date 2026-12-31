@@ -48,7 +48,7 @@ import {
   projectOrcadMigrationSessionScrollback
 } from '../scrollback/orcad-source-scrollback-state'
 
-export type OrcadMigrationSourceWorkspaceSessionInspection = {
+type OrcadMigrationSourceWorkspaceSessionInspection = {
   payload: WorkspaceSessionState | undefined
   snapshots: OrcadMigrationTerminalScrollbackSnapshot[]
   /** Blocker names and remedies. */
@@ -57,7 +57,7 @@ export type OrcadMigrationSourceWorkspaceSessionInspection = {
   leftBehindItems: string[]
 }
 
-const UNREADABLE_SESSION = 'saved tabs OrcaVIP could not read'
+const UNREADABLE_SESSION = 'saved tabs Orca could not read'
 
 /** Unrecognized session shapes block the move rather than failing connection. */
 export function collectOrcadMigrationSourceWorkspaceSession(

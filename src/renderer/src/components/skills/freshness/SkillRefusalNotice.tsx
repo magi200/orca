@@ -1,12 +1,12 @@
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
-import type { BundledSkillRefusalNotice } from '../../../../../shared/skills/bundled/bundled-skill-backup-refusal'
+import type { BundledSkillRefusalNotice } from '#shared/skills/bundled/bundled-skill-backup-refusal'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
 import { skillRefusalLines } from './skill-backup-refusal-copy'
 
 /**
- * A copy OrcaVIP left on another drive instead of backing it up: why, the full host path with a
+ * A copy Orca left on another drive instead of backing it up: why, the full host path with a
  * keyboard-reachable Copy path, then what to do next.
  */
 export function SkillRefusalNotice({

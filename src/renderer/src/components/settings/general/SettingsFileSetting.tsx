@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import {
   SETTINGS_FILE_NAME,
   type SettingsFileStatus
-} from '../../../../../shared/settings/settings-file/settings-file-types'
+} from '#shared/settings/settings-file/settings-file-types'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -82,9 +82,9 @@ export function SettingsFileSettingView({
               {unreadable
                 ? t(
                     'settings.general.settingsFile.unreadable',
-                    'OrcaVIP can’t read this file, so your last settings stay in use.'
+                    'Orca can’t read this file, so your last settings stay in use.'
                   )
-                : t('settings.general.settingsFile.unwritable', 'OrcaVIP can’t save to this file.')}
+                : t('settings.general.settingsFile.unwritable', 'Orca can’t save to this file.')}
               {status.pendingCount > 0
                 ? ` ${t(
                     'settings.general.settingsFile.pending',

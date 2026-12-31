@@ -1,11 +1,11 @@
 // Settings › MCP servers on the picked host: its list, or one server's page. A host that doesn't serve
-// MCP servers (an older OrcaVIP, or one with them off) or is offline says so instead.
+// MCP servers (an older Orca, or one with them off) or is offline says so instead.
 import { SettingsSubpageHeading } from '@/components/settings/navigation/SettingsBackButton'
 import React, { useCallback } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useSettingsHostLabel } from '../host-scope/use-host-setting'
 import type { McpServerSubPage } from './mcp-server-sub-page'
 import { McpServersPane } from './McpServersPane'

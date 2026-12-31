@@ -3,7 +3,7 @@ import { getKeybindingConflictIdentity } from './matching-key'
 import { isDigitIndexActionId } from './definitions'
 import type { KeybindingActionId, KeybindingDefinition, KeybindingOverrides } from './types'
 
-export type MacDigitRowCode =
+type MacDigitRowCode =
   | 'Digit1'
   | 'Digit2'
   | 'Digit3'
@@ -29,7 +29,7 @@ export type MacCapturedDigitChord = MacCapturedChordModifiers & {
   digit: number
 }
 
-export type MacSystemHotkeyConflict = {
+type MacSystemHotkeyConflict = {
   actionId: KeybindingActionId
   binding: string
   capturedBindings: string[]
@@ -158,7 +158,7 @@ function candidateBindings(actionId: KeybindingActionId, binding: string): strin
   )
 }
 
-/** Finds OrcaVIP bindings intercepted by Mission Control. */
+/** Finds Orca bindings intercepted by Mission Control. */
 export function findMacSystemHotkeyConflicts(
   definitions: readonly KeybindingDefinition[],
   platform: NodeJS.Platform,

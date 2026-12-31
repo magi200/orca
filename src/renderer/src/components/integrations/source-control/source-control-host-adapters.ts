@@ -10,7 +10,7 @@ import type {
   BitbucketConnectArgs,
   BitbucketConnectResult,
   BitbucketConnectionStatus
-} from '../../../../../shared/bitbucket/bitbucket-credentials'
+} from '#shared/bitbucket/bitbucket-credentials'
 import type { HostIntegrationAdapter } from '../task-trackers/use-host-integration-connection'
 
 const failedResult = (error: string) => ({ ok: false as const, error })
@@ -79,7 +79,7 @@ export const BITBUCKET_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.bitbucket.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Bitbucket credentials from here.',
+      'Update Orca on {{host}} to change its Bitbucket credentials from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>

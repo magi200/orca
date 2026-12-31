@@ -1,5 +1,5 @@
-import { isKeybindingActionId } from '../../../../shared/keybindings/definitions'
-import type { KeybindingActionId } from '../../../../shared/keybindings/types'
+import { isKeybindingActionId } from '#shared/keybindings/definitions'
+import type { KeybindingActionId } from '#shared/keybindings/types'
 
 export type AppCommandSource =
   | 'plugin-keybinding'
@@ -22,7 +22,7 @@ export function registerAppCommandDispatcher(dispatcher: AppCommandDispatcher): 
   }
 }
 
-/** Runs OrcaVIP's own handler for the action; plugin commands that replace it never run here. */
+/** Runs Orca's own handler for the action; plugin commands that replace it never run here. */
 export function dispatchAppCommand(actionId: string, source: AppCommandSource): boolean {
   return isKeybindingActionId(actionId) && currentDispatcher !== null
     ? currentDispatcher(actionId, source)

@@ -6,10 +6,10 @@ import { NativeChatQuestionCard } from '../prompts/NativeChatQuestionCard'
 import { NativeChatQueuedMessageList } from './NativeChatQueuedMessageList'
 import { NativeChatComposer } from '../composer/NativeChatComposer'
 import type { StructuredAgentSessionQueuedMessagesController } from './use-structured-agent-session-queued-messages'
-import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
-import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
-import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
+import type { QueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
+import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '#shared/agent-session/requests/agent-session-queued-message-wire'
+import type { AskPrompt } from '#shared/native-chat/input/questions/native-chat-ask-types'
 
 const sender = (name: string): AgentMessageSource => ({
   kind: 'agent',
@@ -102,7 +102,7 @@ const QUESTIONS: AskPrompt['questions'] = [
     multiSelect: false,
     options: [
       { label: "Post to the owner's DM (Recommended)", description: 'The owner gets the card.' },
-      { label: 'Stay in OrcaVIP only', description: 'No Slack card at all.' }
+      { label: 'Stay in Orca only', description: 'No Slack card at all.' }
     ]
   },
   {
@@ -117,10 +117,10 @@ const QUESTIONS: AskPrompt['questions'] = [
   },
   {
     header: 'Queued answer',
-    question: 'If the person already answered in OrcaVIP, what does the Slack card show?',
+    question: 'If the person already answered in Orca, what does the Slack card show?',
     multiSelect: false,
     options: [
-      { label: 'Answered in OrcaVIP', description: 'The card updates in place.' },
+      { label: 'Answered in Orca', description: 'The card updates in place.' },
       { label: 'Leave it as is', description: 'It keeps its buttons until it expires.' }
     ]
   }

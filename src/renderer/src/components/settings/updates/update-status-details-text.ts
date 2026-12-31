@@ -1,7 +1,7 @@
 import type { Translate } from '@/i18n/use-translate'
 import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
-import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import type { UpdateStatusRowModel } from './update-status-row-model'
 
 /** The text kept behind the About status row's "Show details", or null when there is none. */
@@ -49,7 +49,7 @@ export function detailsText(
       return status.state === 'not-available' && status.unsupportedSystemUpdate
         ? t(
             'macosUpdateRequirement.settingsStatus',
-            'OrcaVIP {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
+            'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
             {
               version: status.unsupportedSystemUpdate.version,
               macos: status.unsupportedSystemUpdate.minimumMacosVersion
@@ -60,7 +60,7 @@ export function detailsText(
       return status.state === 'available'
         ? t(
             'auto.components.settings.GeneralUpdateSettingsSection.externallyManagedVersionAvailable',
-            'Version {{version}} is available. Update OrcaVIP through your system package manager — OrcaVIP cannot install this release itself.',
+            'Version {{version}} is available. Update Orca through your system package manager — Orca cannot install this release itself.',
             { version: status.version }
           )
         : null

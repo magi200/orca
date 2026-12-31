@@ -6,7 +6,7 @@ import {
   WSL_MOVE_UNREAD_CHATS_ID,
   type WslMoveBlocker,
   type WslMoveRowRef
-} from '../../../../shared/wsl-move/wsl-move-driver-types'
+} from '#shared/wsl-move/wsl-move-driver-types'
 import { closeWslMoveDialog } from './wsl-move-dialog-close'
 import { showBlockingChat, showBlockingTerminal } from './WslMoveOrchestratorStatusLine'
 import { wslMoveBlockerHint, wslMoveBlockerTitle } from './wsl-move-blocker-copy'
@@ -112,7 +112,7 @@ export function WslMoveBlockerList({
         <p className="text-xs text-muted-foreground" data-testid="wsl-move-usable-until-restart">
           {t(
             'wslMove.blockers.usableUntilRestart',
-            'You can use these projects until OrcaVIP restarts. Once this work has ended, choose Move again.'
+            'You can use these projects until Orca restarts. Once this work has ended, choose Move again.'
           )}
         </p>
       ) : null}

@@ -1,12 +1,12 @@
 import type React from 'react'
 import { Loader2, Store, Zap } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import type { PluginThemeRegistration } from '../../../../../../shared/plugins/artifacts/plugin-theme-artifact'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PluginThemeRegistration } from '#shared/plugins/artifacts/plugin-theme-artifact'
 import {
   editorThemeSlotUpdate,
   MATCH_TERMINAL_APP_THEME,
   pluginAppThemeSlotUpdate
-} from '../../../../../../shared/plugins/appearance/plugin-theme-settings'
+} from '#shared/plugins/appearance/plugin-theme-settings'
 import { Button } from '../../../ui/button'
 import {
   SettingsSearchableSelect,
@@ -159,7 +159,7 @@ export function AppearanceThemeControl({
   )
 }
 
-/** The app theme painted while OrcaVIP is in one mode: built-in, the terminal's colors, or any
+/** The app theme painted while Orca is in one mode: built-in, the terminal's colors, or any
  *  enabled plugin theme of that mode. */
 export function AppearanceThemeSlotSelect({
   base,

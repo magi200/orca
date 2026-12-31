@@ -17,14 +17,14 @@ const STORE_VERSION = 2
 const INSTALLED_DIRECTORY = 'installed'
 const STORE_FILE = 'terminal-restore-hints.json'
 // Bound retention for panes never reopened after migration.
-export const ORCAD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const ORCAD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const MAX_INSTALLED_MIGRATIONS = 256
 
 export type OrcadTerminalRestoreHintPlacement = OrcadMigrationTerminalRestoreHint & {
   worktreeId: string
 }
 
-export type OrcadTerminalRestoreHintMigration = {
+type OrcadTerminalRestoreHintMigration = {
   migrationKey: string
   migrationId: string
 }
@@ -158,7 +158,7 @@ export class OrcadTerminalRestoreHintStore {
 
   private write(next: TerminalRestoreHintStoreDocument, now: number): void {
     if (this.writtenByNewerBuild) {
-      throw new Error('terminal restore hint store was written by a newer OrcaVIP build')
+      throw new Error('terminal restore hint store was written by a newer Orca build')
     }
     const document = {
       ...next,
@@ -230,7 +230,7 @@ function readStoreDocument(path: string): TerminalRestoreHintStoreDocument | 'ne
     }
   }
   if (NewerStoreVersionSchema.safeParse(value).success) {
-    console.warn('[orcad-migration] keeping a terminal restore hint store from a newer OrcaVIP build')
+    console.warn('[orcad-migration] keeping a terminal restore hint store from a newer Orca build')
     return 'newer-build'
   }
   return unreadableStore()

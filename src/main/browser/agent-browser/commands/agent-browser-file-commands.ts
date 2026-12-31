@@ -1,19 +1,19 @@
 import { BrowserError } from '../../browser-error'
 import { sendGuestCdpCommand } from '../../cdp/debugger/guest-cdp-command'
-import { redactKagiSessionToken } from '../../../../shared/browser/navigation/browser-url'
+import { redactKagiSessionToken } from '#shared/browser/navigation/browser-url'
 import { assertFinitePointerValues } from '../../cdp/input/cdp-pointer-input'
 import { acquireElectronDebugger } from '../../cdp/debugger/electron-debugger-lease'
 import { assertExpectedPageUrlForStep } from '../../cdp/input/browser-expected-page-url'
 import { assertUploadFilesExist } from '../../cdp/input/browser-upload-files'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import {
   AGENT_DOWNLOAD_REPLY_DEADLINE_MS,
   AGENT_DOWNLOAD_START_TIMEOUT_MS
-} from '../../../../shared/browser/downloads/agent-download-timing'
+} from '#shared/browser/downloads/agent-download-timing'
 import type { WebContents } from 'electron'
-import type { BrowserUploadResult } from '../../../../shared/browser/runtime/runtime-browser-contracts'
+import type { BrowserUploadResult } from '#shared/browser/runtime/runtime-browser-contracts'
 import {
   FILE_INPUT_FRAME_URL_FUNCTION,
   FILE_UPLOAD_TARGET_FUNCTION
@@ -119,7 +119,7 @@ export class AgentBrowserFileCommands {
     return { objectId, sessionId: opened.sessionId }
   }
 
-  // OrcaVIP's will-download handler picks every save path, so agent-browser's own download
+  // Orca's will-download handler picks every save path, so agent-browser's own download
   // (CDP download behavior + rename) never sees the file; claim the download here instead.
   async download(
     selector: string,

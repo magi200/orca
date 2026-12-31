@@ -12,7 +12,7 @@ import {
   hasEnvKeyValue,
   readInheritedBypassRules
 } from './configured-proxy-child-env'
-import type { ProxySession } from './electron-default-proxy-session'
+import type { ProxyLookupSession } from './electron-default-proxy-session'
 import { isProxySessionPinnedOverride } from './proxy-settings'
 import {
   coalescedProxySessionReadiness,
@@ -86,13 +86,13 @@ async function awaitBounded<T>(
   }
 }
 
-/** Precedence: inherited Go-usable proxy env > OrcaVIP Settings proxy > OS system proxy (Chromium session). */
+/** Precedence: inherited Go-usable proxy env > Orca Settings proxy > OS system proxy (Chromium session). */
 export async function resolveConfiguredOrSystemProxyEnv(
   env: NodeJS.ProcessEnv | undefined,
   options: {
     settings?: NetworkProxySettings
     targetUrls: readonly string[]
-    proxySession?: ProxySession | null
+    proxySession?: ProxyLookupSession | null
     platform?: NodeJS.Platform
     signal?: AbortSignal
     resolveTimeoutMs?: number

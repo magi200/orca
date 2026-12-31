@@ -3,7 +3,7 @@ import type {
   DiscoveredSkill,
   SkillDiscoverySource,
   SkillSourceKind
-} from '../../../../../shared/skills/discovery/skills'
+} from '#shared/skills/discovery/skills'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -30,7 +30,7 @@ export type InstalledAgentSkillScan = {
   sourceKinds?: readonly SkillSourceKind[]
 }
 
-export type InstalledAgentSkillVerdict = {
+type InstalledAgentSkillVerdict = {
   /** Nothing proves the skill absent, so no surface may render it as undone. */
   installedUnverifiable: boolean
   /** The request itself failed, unlike an unreadable folder, which affects only its readers. */
@@ -63,7 +63,7 @@ export function getInstalledAgentSkillVerdict(
   }
 }
 
-// Why: Claude desktop owns `~/.claude/skills/synced/<bucket>/<name>` copies; they are not OrcaVIP feature installs.
+// Why: Claude desktop owns `~/.claude/skills/synced/<bucket>/<name>` copies; they are not Orca feature installs.
 export function isClaudeDesktopSyncedSkill(skill: DiscoveredSkill): boolean {
   return skill.sourceKind === 'home' && isClaudeSyncedSkillCopy(skill)
 }

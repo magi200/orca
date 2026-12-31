@@ -55,7 +55,7 @@ export function formatBotItemWrite(view: BotItemWriteView): string {
     [
       `item ${item.number}`,
       STATUS_WORDS[item.status],
-      ...(item.madeBy && item.owner.botId !== item.madeBy.botId
+      ...(view.otherBotOwner || (item.madeBy && item.owner.botId !== item.madeBy.botId)
         ? [`for ${item.owner.name ?? item.owner.botId}`]
         : []),
       ...(item.assignee?.kind === 'owner' ? ['assigned to owner'] : []),
@@ -188,7 +188,7 @@ function eventLine(event: BotItemEvent): string | null {
       ? ''
       : event.actor.kind === 'owner'
         ? `${event.actor.person?.name.replace(/\s+/g, ' ').trim() || 'Owner'}: `
-        : 'OrcaVIP: '
+        : 'Orca: '
   const data = event.data
   const words = (() => {
     switch (event.kind) {

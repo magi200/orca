@@ -20,7 +20,7 @@ import {
 } from '../profile-sessions/browser-extension-session-loader'
 
 /**
- * chrome.privacy as types.ChromeSetting objects. OrcaVIP has no built-in password manager or
+ * chrome.privacy as types.ChromeSetting objects. Orca has no built-in password manager or
  * autofill, so the `services` values are bookkeeping that password managers read back; the
  * network and websites settings report Chrome's defaults and are not controllable here.
  */
@@ -40,7 +40,7 @@ const FIXED_DEFAULTS: Record<string, unknown> = {
   'websites.referrersEnabled': true,
   'websites.doNotTrackEnabled': false,
   'websites.protectedContentEnabled': true,
-  // Off in OrcaVIP: no Google error-page suggestions, and Electron ships no Privacy Sandbox APIs.
+  // Off in Orca: no Google error-page suggestions, and Electron ships no Privacy Sandbox APIs.
   'services.alternateErrorPagesEnabled': false,
   'websites.topicsEnabled': false,
   'websites.fledgeEnabled': false,
@@ -56,7 +56,7 @@ type LevelOfControl =
 type SettingValue = { value: unknown; levelOfControl: LevelOfControl }
 
 /** Chrome: the most recent setter wins; every other extension sees it as controlled by another. */
-export function resolvePrivacySetting(
+function resolvePrivacySetting(
   setting: string,
   extensionId: string,
   stateByExtension: Record<string, Pick<BrowserExtensionProfileState, 'privacy'>>
@@ -206,7 +206,7 @@ function changeSetting(
   value: { value: unknown } | null
 ): void {
   if (!(setting in CONTROLLABLE_DEFAULTS)) {
-    throw new BrowserExtensionApiError(`${setting} cannot be changed in OrcaVIP`)
+    throw new BrowserExtensionApiError(`${setting} cannot be changed in Orca`)
   }
   const before = readActiveProfile(caller)
   getBrowserExtensionProfileStateStore().update(
@@ -245,10 +245,7 @@ function settingMethods(setting: string): Record<string, BrowserExtensionMethod>
   }
 }
 
-export const PRIVACY_SETTINGS = [
-  ...Object.keys(CONTROLLABLE_DEFAULTS),
-  ...Object.keys(FIXED_DEFAULTS)
-]
+const PRIVACY_SETTINGS = [...Object.keys(CONTROLLABLE_DEFAULTS), ...Object.keys(FIXED_DEFAULTS)]
 
 export function registerPrivacyNamespace(): void {
   registerBrowserExtensionNamespace('privacy', {

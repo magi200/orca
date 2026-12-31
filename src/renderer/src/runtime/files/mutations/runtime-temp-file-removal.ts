@@ -1,8 +1,8 @@
-import { assertFileMutationOwnershipCapability } from '../../../../../shared/file-write/file-mutation-ownership'
+import { assertFileMutationOwnershipCapability } from '#shared/file-write/file-mutation-ownership'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
-} from '../../../../../shared/remote-runtime/remote-runtime-client-error-classification'
+} from '#shared/remote-runtime/remote-runtime-client-error-classification'
 import {
   runtimeHostContactRegainedSince,
   subscribeRuntimeHostContactRegained,
@@ -69,7 +69,7 @@ async function deleteFromAnsweringHost(host: TempFileHost, params: unknown): Pro
   const options = {
     timeoutMs: 15_000,
     expectedEnvironmentPairingRevision: host.expectedEnvironmentPairingRevision,
-    // Nobody asked for this cleanup: it must never wake a host OrcaVIP stopped idle.
+    // Nobody asked for this cleanup: it must never wake a host Orca stopped idle.
     background: true
   }
   const status = await callRuntimeRpc(host.target, 'status.get', undefined, options)

@@ -1,5 +1,5 @@
 // What happens around a phone opened by sign-in: the person is told of it once, and once it is removed
-// here, or listed by OrcaVIP Cloud as ended, it may no longer open this computer.
+// here, or listed by Orca Cloud as ended, it may no longer open this computer.
 import { MAX_REMOVED_SESSIONS } from '#shared/connector-computer-contract'
 import type { AccountPhone } from '../runtime/rpc/server/pairing/device-entry'
 import type { AccountPhonesStore } from './account-phones-store'
@@ -7,16 +7,16 @@ import type { AccountPhonesStore } from './account-phones-store'
 // The sign-in service tries a failed email again no sooner than this.
 const REPORT_AGAIN_MS = 60_000
 
-/** What is still owed after a removal; empty once the phone is signed out of OrcaVIP. */
+/** What is still owed after a removal; empty once the phone is signed out of Orca. */
 export type RemovedPhoneSignOut = {
   /** The sign-in service has not taken the sign-out yet. */
   stillSignedIn?: true
-  /** Nor could that be saved, so it is asked again only until OrcaVIP quits. */
+  /** Nor could that be saved, so it is asked again only until Orca quits. */
   signOutUnsaved?: true
 }
 
 export class SignedInPhones {
-  // As OrcaVIP Cloud last listed them; the ones removed here are in the store.
+  // As Orca Cloud last listed them; the ones removed here are in the store.
   private listed: readonly string[] = []
   // When each phone was last reported, on the clock that doesn't step.
   private readonly reportedAt = new Map<string, number>()
@@ -65,7 +65,7 @@ export class SignedInPhones {
     }
   }
 
-  /** Cuts a phone off here at once and for good, then signs it out of OrcaVIP. While the sign-in
+  /** Cuts a phone off here at once and for good, then signs it out of Orca. While the sign-in
    *  service has not taken that yet, each register asks again. */
   async remove(phone: AccountPhone): Promise<RemovedPhoneSignOut> {
     const { store } = this.deps
@@ -98,15 +98,13 @@ export class SignedInPhones {
     )
   }
 
-  /** Whether to show a notice of this phone: once per sign-in, though it may open this computer again. */
-  async announceOnce({ sessionId }: AccountPhone): Promise<boolean> {
+  /** Count the notice once per sign-in, only when a desktop listener received it. */
+  async announceOnce({ sessionId }: AccountPhone, tell: () => boolean): Promise<void> {
     const { store } = this.deps
     await store.load()
-    const first = !store.wasTold('announced', sessionId)
-    if (first) {
+    if (!store.wasTold('announced', sessionId) && tell()) {
       store.noteTold('announced', sessionId)
     }
-    return first
   }
 
   /** The sign-in service emails the person once per phone. Asked when the phone is let in, at most

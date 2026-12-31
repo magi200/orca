@@ -11,8 +11,8 @@ import {
   normalizeBrowserNavigationUrl,
   SEARCH_ENGINE_LABELS,
   type SearchEngine
-} from '../../../../../../shared/browser/navigation/browser-url'
-import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
+} from '#shared/browser/navigation/browser-url'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { copyFailedGrabToastMessage } from '../../annotate/grab/grab-toast-messages'
 import type { BrowserPageContextMenuState } from '../../describe-page/browser-page-types'
 import { BrowserPageExtensionMenuItems } from '../extensions/browser-page-extension-menu-items'
@@ -171,7 +171,7 @@ function buildMenuSections(
   if (linkUrl) {
     sections.push([
       item(
-        t('auto.components.browser.pane.BrowserPane.b5b87d6cbb', 'Open Link In OrcaVIP Browser'),
+        t('auto.components.browser.pane.BrowserPane.b5b87d6cbb', 'Open Link In Orca Browser'),
         () => actions.openInNewTab(linkUrl, false)
       ),
       ...externalItem(

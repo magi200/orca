@@ -25,7 +25,7 @@ import { orchestrationDbFile } from '../../runtime/orchestration/db/orchestratio
 import { journalDomainDatabasePath } from '../../native-chat/agent-session-journal/database/journal-host-database'
 import { commitSavedStateRekey } from './saved-state-rekey-commit'
 import { rewriteWslDriveUncState } from './wsl-drive-unc-state-rewrite'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { applyWslDriveUncWorktreeLinks, type WorktreeLinkIo } from './wsl-drive-unc-worktree-links'
 
 export type WslDriveUncConversionStartupDeps = {
@@ -84,7 +84,7 @@ async function runOne(
       return { migrationId, outcome: 'resuming', store: 'journal', detail: errorMessage(error) }
     }
   }
-  // Past the commit OrcaVIP's Git for Windows owns the project, so it must follow its worktrees. A
+  // Past the commit Orca's Git for Windows owns the project, so it must follow its worktrees. A
   // failed link is retried at the next startup and never holds back the stores.
   if (
     record.worktreeLinks?.length &&

@@ -12,7 +12,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   BrowserPasswordFieldFocusEvent,
   BrowserPasswordSuggestion
-} from '../../../../../shared/browser/passwords/browser-passwords-types'
+} from '#shared/browser/passwords/browser-passwords-types'
 import {
   clearBrowserPasswordFocusedField,
   isBrowserPasswordFillClickAllowed,
@@ -49,7 +49,7 @@ function anchorStyle(
   }
 }
 
-/** OrcaVIP-drawn list of saved logins for the focused field; the page can neither see nor click it. */
+/** Orca-drawn list of saved logins for the focused field; the page can neither see nor click it. */
 export function BrowserPasswordFillDropdown({
   browserPageId,
   isActive,
@@ -135,7 +135,7 @@ function BrowserPasswordFillList({
       selection="palette"
       onMouseDown={(event) => {
         event.preventDefault()
-        // Why on press: pressing OrcaVIP's UI blurs the page field, which closes this list before the click.
+        // Why on press: pressing Orca's UI blurs the page field, which closes this list before the click.
         if (event.button === 0) {
           choose(suggestion)
         }
@@ -187,9 +187,11 @@ function BrowserPasswordFillList({
         >
           <CommandInput ref={focusPicker} readOnly wrapperClassName="sr-only" />
           <CommandList>
-            <CommandGroup heading={t('browser.passwords.fill.title', 'Saved logins')}>
-              {exact.map(renderRow)}
-            </CommandGroup>
+            {exact.length > 0 ? (
+              <CommandGroup heading={t('browser.passwords.fill.title', 'Saved logins')}>
+                {exact.map(renderRow)}
+              </CommandGroup>
+            ) : null}
             {sameSite.length > 0 ? (
               <CommandGroup
                 heading={t('browser.passwords.fill.otherLogins', 'Other logins on this site')}

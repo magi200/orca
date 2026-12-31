@@ -21,7 +21,7 @@ type WorkspaceRow = {
   removalRecorded?: true
 }
 
-export type PluginEditorWorkspace = {
+type PluginEditorWorkspace = {
   worktreeId: string
   relativePath: string
   filePath: string
@@ -30,7 +30,7 @@ export type PluginEditorWorkspace = {
 }
 
 /** Folder workspaces as rows keyed like the tabs they hold, on their own host. */
-export function folderWorkspaceRows(
+function folderWorkspaceRows(
   folderWorkspaces:
     | readonly Pick<
         FolderWorkspace,
@@ -122,7 +122,7 @@ export async function showWorkspaceForFile(
   if (!found) {
     const state = useAppStore.getState()
     let created = false
-    // Why local: plugin open resolves paths on the OrcaVIP that runs it, which is this one.
+    // Why local: plugin open resolves paths on the Orca that runs it, which is this one.
     const repo = await state.addRepoPath(fallbackFolder, 'folder', {
       runtimeEnvironmentId: null,
       onProjectCreated: () => {

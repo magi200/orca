@@ -1,4 +1,4 @@
-// `bots.links.*`: the host account's linked Slack, GitHub and Linear people, as its own OrcaVIP account.
+// `bots.links.*`: the host account's linked Slack, GitHub and Linear people, as its own Orca account.
 import { BotLinkedAccount } from '#shared/rpc-contract/bots-connector-setup-params'
 import type { BotsCloudClient } from '../../../../../connector-cloud/bots-cloud-client'
 import { clearWorkspaceLogin } from '../../../../../linear/accounts/linear-login-store'
@@ -21,7 +21,7 @@ async function forgetLinearLoginOnceUnlinked(
   }
 }
 
-export const BOT_LINKS_LIST = defineMethod({
+const BOT_LINKS_LIST = defineMethod({
   name: 'bots.links.list',
   permission: 'accounts-admin',
   share: 'not-shared',
@@ -33,7 +33,7 @@ export const BOT_LINKS_LIST = defineMethod({
   }
 })
 
-export const BOT_LINKS_UNLINK = defineMethod({
+const BOT_LINKS_UNLINK = defineMethod({
   name: 'bots.links.unlink',
   permission: 'accounts-admin',
   share: 'not-shared',

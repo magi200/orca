@@ -1,7 +1,7 @@
 import { Cpu, File, FileCode, FileJson, FileText, Folder, Image, Puzzle } from 'lucide-react'
-import type { PluginCatalogType } from '../../../../../shared/plugins/catalog/plugin-catalog-release'
-import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
-import { paintableThemeColorOr } from '../../../../../shared/theme/theme-color-value-policy'
+import type { PluginCatalogType } from '#shared/plugins/catalog/plugin-catalog-release'
+import { formatKeybinding } from '#shared/keybindings/formatting'
+import { paintableThemeColorOr } from '#shared/theme/theme-color-value-policy'
 
 /** Colours a theme plugin paints with, read from its live registration or its catalog entry. */
 export type PluginArtPalette = {
@@ -35,7 +35,7 @@ function hashKey(key: string): number {
 // Why two: a theme pair shows its dark and light palettes side by side.
 const THEME_ART_SLOTS = ['first', 'second'] as const
 
-/** The palette minus colors OrcaVIP won't paint, which fall back to the live theme's own. */
+/** The palette minus colors Orca won't paint, which fall back to the live theme's own. */
 function paintablePalette(palette: PluginArtPalette): PluginArtPalette {
   return {
     background: paintableThemeColorOr(palette.background, 'var(--background)'),

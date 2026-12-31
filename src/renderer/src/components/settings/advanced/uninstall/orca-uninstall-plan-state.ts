@@ -1,4 +1,4 @@
-import { getOrcaUninstallStepStates } from '../../../../../../shared/uninstall/orca-uninstall-steps'
+import { getOrcaUninstallStepStates } from '#shared/uninstall/orca-uninstall-steps'
 import {
   ORCA_UNINSTALL_STEPS,
   type OrcaUninstallAgentEntry,
@@ -6,7 +6,7 @@ import {
   type OrcaUninstallHostEntry,
   type OrcaUninstallPlan,
   type OrcaUninstallRunStepArgs
-} from '../../../../../../shared/uninstall/orca-uninstall-types'
+} from '#shared/uninstall/orca-uninstall-types'
 
 export function isOrcaUninstallProblem(state: OrcaUninstallEntryState): boolean {
   return state === 'error' || state === 'needs-user'
@@ -18,7 +18,7 @@ export function countOrcaUninstallProblems(plan: OrcaUninstallPlan): number {
   ).length
 }
 
-/** Kept for a reason that can still clear (an agent that failed), not because another OrcaVIP build uses it. */
+/** Kept for a reason that can still clear (an agent that failed), not because another Orca build uses it. */
 export function countOrcaUninstallPendingKept(plan: OrcaUninstallPlan): number {
   if (plan.otherOrcaBuildName) {
     return 0
@@ -65,7 +65,7 @@ export function mergeOrcaUninstallStepResult(
   { step, only }: OrcaUninstallRunStepArgs
 ): OrcaUninstallPlan {
   switch (step) {
-    case 'orcavip-hooks':
+    case 'agent-hooks':
       return {
         ...previous,
         agents: mergeById(previous.agents, next.agents, agentId, only),

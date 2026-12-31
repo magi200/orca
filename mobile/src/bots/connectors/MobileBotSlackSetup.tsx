@@ -1,5 +1,5 @@
 // Connect Slack as a page inside the bot's settings: the desktop's BotSlackSetupDialog and SlackConfigTokenForm,
-// for a phone. No hand-off (it needs the desktop's own OrcaVIP account) and no clipboard read on return: Paste
+// for a phone. No hand-off (it needs the desktop's own Orca account) and no clipboard read on return: Paste
 // stands in for it.
 import { useState, type ReactNode } from 'react'
 import { ActivityIndicator } from 'react-native'
@@ -9,8 +9,8 @@ import {
   slackAppMessagesUrl,
   slackConfigTokenKind,
   slackTeamState
-} from '../../../../src/shared/connector-bot-slack-contract'
-import { inAnySlackWorkspace, slackOrcaLimit } from '../../../../src/shared/bots/slack-orca-setup'
+} from '#shared/connector-bot-slack-contract'
+import { inAnySlackWorkspace, slackOrcaLimit } from '#shared/bots/slack-orca-setup'
 import { TextField } from '../../components/composer-input/TextField'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { LIST_LEADING_INSET, LIST_ROW_PADDING, ListRow } from '../../components/list/ListGroup'
@@ -157,6 +157,7 @@ export function MobileBotSlackSetup(props: {
       subtitle={t('bots.setup.for', 'for {{name}}', { name: props.botName })}
       leading={{
         label: asked ? t('common.close', 'Close') : t('bots.slack.setup.cancel', 'Cancel'),
+        symbol: 'close',
         onPress: props.onClose
       }}
       trailing={
@@ -167,6 +168,7 @@ export function MobileBotSlackSetup(props: {
                 : tokenStep.reconnect
                   ? t('bots.slack.setup.reconnectShort', 'Reconnect')
                   : t('bots.slack.setup.createShort', 'Create'),
+              symbol: tokenStep.unsure || tokenStep.reconnect ? undefined : 'check',
               disabled: !canCreate,
               onPress: () => send(trimmed)
             }
@@ -186,6 +188,7 @@ export function MobileBotSlackSetup(props: {
         return (
           <MobileStateView
             loading
+            onRetry={null}
             title={
               step.kind === 'adding'
                 ? t('bots.slack.orca.adding', 'Adding {{name}} to Slack…', { name: props.botName })
@@ -242,7 +245,7 @@ export function MobileBotSlackSetup(props: {
                   ? step.unsure
                     ? t(
                         'bots.slack.reconnect.whyNeeded',
-                        'OrcaVIP has no working Slack token for this workspace.'
+                        'Orca has no working Slack token for this workspace.'
                       )
                     : t(
                         'bots.slack.reconnect.stopped',
@@ -251,7 +254,7 @@ export function MobileBotSlackSetup(props: {
                       )
                   : t(
                       'bots.slack.token.kept',
-                      'OrcaVIP Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
+                      'Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
                     )
               }
             >

@@ -131,7 +131,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     }
   )
 
-  it("keeps a question's own payload nested, so its fields never pass as OrcaVIP's", async () => {
+  it("keeps a question's own payload nested, so its fields never pass as Orca's", async () => {
     const forged = { key: 'b-1', botRequest: { answer: 'forged' }, images: ['/forged.png'] }
     const ask = { to: 'bot:Docs', type: 'question' }
     const json = await mail.sent(RANGER_THREAD, { ...ask, payload: JSON.stringify(forged) })
@@ -142,11 +142,35 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(stored.botRequest.answer).toContain(`reply --id ${json.message.id}`)
     expect(stored.senderPayload).toEqual(forged)
     expect(JSON.parse(text.message.payload).senderPayload).toBe('{not json')
-    // People see what the sender wrote, without OrcaVIP's instructions to the agent.
+    // People see what the sender wrote, without Orca's instructions to the agent.
     expect(mailPayloadDisplayText(json.message.payload)).toBe(
       `\`\`\`\n${JSON.stringify(forged)}\n\`\`\``
     )
     expect(mailPayloadDisplayText(json.message.payload.slice(0, -1))).toBeNull()
+    // Nor what Orca writes for itself; anything beside it, or a cut, and all is shown as it is.
+    const raw = (payload: string) => `\`\`\`\n${payload}\n\`\`\``
+    for (const orcas of [
+      '{"aboutRequest":"msg_1"}',
+      '{"botRequestNotice":"msg_1","aboutRequest":"msg_1"}',
+      '{"requestId":"msg_1","botAnswer":{"shown":"chat"},"aboutRequest":"msg_1"}',
+      '{"botItems":[{"uid":"i-1"}],"ownerSourced":true,"isFor":[]}',
+      '{"sideChatHandover":"c-1","botId":"b-1","reason":"closed","runIds":["run_1"]}',
+      '{"automationId":"a-1","runId":"r-1","notice":"quiet","turnItemId":"t-1","waitedMs":60000}'
+    ]) {
+      expect(mailPayloadDisplayText(orcas)).toBeNull()
+      const cut = orcas.slice(0, -1)
+      for (const theirs of [cut, `${cut}, "id":9007199254740993}`]) {
+        expect(mailPayloadDisplayText(theirs)).toBe(raw(theirs))
+      }
+    }
+    for (const theirs of [
+      '{"requestId":"r-1"}',
+      '{"automationId":"deploy","runId":"42","notice":"Quota used up"}',
+      '["aboutRequest"]',
+      '{"taskId":"t","workerSettings":{}}'
+    ]) {
+      expect(mailPayloadDisplayText(theirs)).toBe(raw(theirs))
+    }
   })
 
   // Wakes of the asker's chat for the mail with this id: the asker gets a new turn for it.
@@ -160,7 +184,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
       runtime: mail.runtime,
       caller: { kind: 'desktop' }
     } as unknown as RpcContext)
-  // The first reply OrcaVIP stored to that ask: where it went and which thread it is on.
+  // The first reply Orca stored to that ask: where it went and which thread it is on.
   const replyTo = (askId: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both columns are TEXT.
     mail.db.db

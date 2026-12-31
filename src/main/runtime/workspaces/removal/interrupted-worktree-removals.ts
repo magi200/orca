@@ -19,7 +19,7 @@ import type { InterruptedWorktreeRemovalHost } from './interrupted-worktree-remo
 import { interruptedLocalWorktreeRemovalJob } from './runtime-interrupted-local-worktree-removal'
 import { assertStoredWorktreeCompanionsClean } from '../task-folder/project-worktree-companion-cleanup'
 
-export type InterruptedWorktreeRemovalsHost = {
+type InterruptedWorktreeRemovalsHost = {
   getStore(): RuntimeStore | null
   endUnsharedTeammateWorkspaces(opts: { inventory: boolean }): Promise<void>
   stopPtys(
@@ -54,7 +54,7 @@ export class InterruptedWorktreeRemovals {
       (record) => interruptedLocalWorktreeRemovalJob(record, this.jobHost(store), 'startup'),
       (record) => interruptedRemovalStoppedDistro(store, record)
     )
-    // A teammate's own workspace whose share went while OrcaVIP was off ends now, as its removal would.
+    // A teammate's own workspace whose share went while Orca was off ends now, as its removal would.
     void this.host.endUnsharedTeammateWorkspaces({ inventory: true }).catch((error: unknown) => {
       console.warn("[team-share] could not end a removed teammate's workspaces", error)
     })

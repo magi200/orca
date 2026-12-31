@@ -3,7 +3,7 @@ import { spawnProcess } from '@orca/process-host'
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import {
   spawnManagedProviderProcess,
   type ManagedProviderProcess,
@@ -198,7 +198,7 @@ export class JsonlRpcAgentConnection {
     return this.managed.lastCloseResult
   }
 
-  /** `requested`: OrcaVIP was closing the agent when it exited. */
+  /** `requested`: Orca was closing the agent when it exited. */
   onExit(listener: (requested?: boolean) => void): void {
     this.managed.onExit(() => listener(this.closing))
   }

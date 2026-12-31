@@ -1,9 +1,6 @@
-import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
-import {
-  authorityKey,
-  type HostAuthority
-} from '../../../../../shared/execution-host/host-authority'
-import type { Worktree } from '../../../../../shared/worktree/types'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
+import { authorityKey, type HostAuthority } from '#shared/execution-host/host-authority'
+import type { Worktree } from '#shared/worktree/types'
 import type { AppState } from '../../types'
 import { findFolderWorkspaceOwner } from '@/lib/workspace/ownership/folder-workspace-runtime-owner'
 import {
@@ -14,8 +11,8 @@ import {
   findIndexedDetectedWorktrees,
   findIndexedWorktreeRows
 } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   selectDetectedWorktreesByRepo,
   selectWorktreesByRepo
@@ -78,7 +75,7 @@ export function findDetectedCopyRows(
     .filter(isRowOfCopy(state, authority))
 }
 
-/** The rows a copy's notes are read from: a checkout OrcaVIP hides is only a detected row. Duplicates share notes, the last winning as in the id index. */
+/** The rows a copy's notes are read from: a checkout Orca hides is only a detected row. Duplicates share notes, the last winning as in the id index. */
 export function findCopyRows(
   state: DiffCommentSelectorState,
   worktreeId: string,

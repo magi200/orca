@@ -21,7 +21,7 @@ import {
 } from '@/store/slices/worktrees/listing/worktree-refresh-result'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
-import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { RemovalUnsavedFilesNotice } from './RemovalUnsavedFilesNotice'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { useAppStore } from '@/store'
@@ -29,9 +29,9 @@ import { previewNestedWorktreeRemoval } from '@/store/slices/worktrees/teardown/
 import { getOtherAppWorkspacesWarning } from './delete-worktree-dialog-copy'
 import { otherAppWorkspaces } from './worktree-delete-request'
 import { useTranslate } from '@/i18n/use-translate'
-import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import type { GitWorktreeInfo, Worktree } from '../../../../../../shared/worktree/types'
-import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
+import { composeWorktreeId, getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import type { GitWorktreeInfo, Worktree } from '#shared/worktree/types'
+import type { WorktreeRemovalTarget } from '#shared/worktree/removal/removal'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
@@ -47,7 +47,7 @@ import {
   getSshTargetIdForExecutionHost,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 
 export function DeleteNestedWorktreesDialog({
   target,

@@ -4,12 +4,12 @@ import {
   orcadUpdateConsent,
   ORCAD_UPDATE_LEGACY_CHATS_CODE,
   ORCAD_UPDATE_TERMINALS_RUNNING_CODE
-} from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   ORCAD_HOST_NEWER_DEFERRAL_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
@@ -18,7 +18,7 @@ import {
 } from '@/runtime/hosts/updates/managed-server-copy'
 
 /** Only counted terminals can proceed directly. A legacy chat handoff needs confirmation. */
-export type WslHostDeferredUpdateAction =
+type WslHostDeferredUpdateAction =
   | 'update-keeping-terminals'
   | 'confirm-legacy-chats'
   /** The server stopped and could not restart; plain Update defers again, so it opens the Update anyway confirm (#52171). */
@@ -29,7 +29,7 @@ export type WslHostDeferredUpdateAction =
 export function wslHostDeferredUpdateAction(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateAction {
-  // A newer OrcaVIP's host refuses Update; Force stays in the menu.
+  // A newer Orca's host refuses Update; Force stays in the menu.
   if (!deferred || deferred.code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
     return null
   }
@@ -52,7 +52,7 @@ export type WslHostDeferredUpdateRequest = {
   pastLiveTerminals?: WslHostPastLiveTerminals
 }
 
-/** Always an Update, so its admission keeps refusing a newer OrcaVIP's host; never Force. */
+/** Always an Update, so its admission keeps refusing a newer Orca's host; never Force. */
 export function wslHostDeferredUpdateRequest(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateRequest | null {
@@ -109,19 +109,19 @@ function stoppedServerLine(deferred: WslHostDeferredUpdate, t: Translate): strin
   if (deferred.forceable) {
     return t(
       'auto.components.settings.wslHosts.stoppedServer',
-      'OrcaVIP’s server on this host stopped and couldn’t restart. Update to repair it; open terminals keep running.'
+      'Orca’s server on this host stopped and couldn’t restart. Update to repair it; open terminals keep running.'
     )
   }
   // The live daemon is one the update cannot attach, so updating would cut its terminals off.
   if (deferred.code === ORCAD_UPDATE_STRANDS_LIVE_TERMINALS_CODE) {
     return t(
       'auto.components.settings.wslHosts.stoppedServerTerminalsRunning',
-      'OrcaVIP’s server on this host stopped and can’t be updated while its terminals run. Close them, then update.'
+      'Orca’s server on this host stopped and can’t be updated while its terminals run. Close them, then update.'
     )
   }
   return t(
     'auto.components.settings.wslHosts.stoppedServerRetry',
-    'OrcaVIP’s server on this host stopped and couldn’t restart. Try the update again.'
+    'Orca’s server on this host stopped and couldn’t restart. Try the update again.'
   )
 }
 
@@ -133,7 +133,7 @@ export function wslHostUpdateAnywayMessage(
   return deferred.incumbentStopped
     ? t(
         'auto.components.settings.wslHosts.stoppedServerConfirm',
-        'OrcaVIP’s server on this host isn’t running, so nothing runs inside it. Updating starts the new server, and terminals in the kept terminal daemon keep running.'
+        'Orca’s server on this host isn’t running, so nothing runs inside it. Updating starts the new server, and terminals in the kept terminal daemon keep running.'
       )
     : forceUpdateMessage(t, wslHostUpdateAnywayRequest(deferred).pastLiveTerminals)
 }

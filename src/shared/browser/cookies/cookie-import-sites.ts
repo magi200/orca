@@ -51,7 +51,7 @@ export function countCookieImportSites(domains: readonly string[]): number {
   return sites.size
 }
 
-export type CookieImportSitesParse =
+type CookieImportSitesParse =
   | { ok: true; sites: string[] | undefined }
   | { ok: false; reason: string }
 
@@ -77,7 +77,7 @@ export function parseCookieImportSites(
         : null
     if (!site) {
       const label = String(entry).slice(0, 64)
-      return { ok: false, reason: `"${label}" isn't a site OrcaVIP can import.` }
+      return { ok: false, reason: `"${label}" isn't a site Orca can import.` }
     }
     sites.add(site)
     if (sites.size > max) {

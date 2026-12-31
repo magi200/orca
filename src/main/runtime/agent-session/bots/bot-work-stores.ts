@@ -20,7 +20,7 @@ export class BotWorkStores {
     botSessions: () => BotSessionHooks,
     changed: (scope: BotChangeScope) => void
   ) {
-    // The runtime's one bots DB worker: every bot store's SQL runs in it, off this thread.
+    // The runtime's one bots DB worker: the SQL for items and the work record runs in it, off this thread.
     const db = new BotsDbWorkerClient()
     const workRuntime = botWorkRuntime(deps)
     this.botWork = runtimeBotWork(workRuntime, db)
@@ -38,7 +38,7 @@ export class BotWorkStores {
     })
   }
 
-  /** Sends the item mail a restart left owed and journals what closed while OrcaVIP was off. */
+  /** Sends the item mail a restart left owed and journals what closed while Orca was off. */
   catchUp(): void {
     this.botItems.startRecovery()
     this.journal.catchUp()

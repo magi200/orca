@@ -184,7 +184,7 @@ export const REPORT_WORKSPACE: Record<string, unknown> = {
   status: 'idle'
 }
 
-export const FINISHED_REPORT_WORKER: StandInWorker = {
+const FINISHED_REPORT_WORKER: StandInWorker = {
   ...runningWorker(
     REPORT_WORKSPACE.worktreeId,
     'Build the monthly usage report from the usage events.'
@@ -237,7 +237,7 @@ export const WOKEN = `You have 1 orchestration message. Run \`orca orchestration
 /** The workspace names a status answer could list. */
 export const OWNER_WORKSPACE_NAMES = OWNER_WORKSPACES.map((row) => String(row.displayName))
 
-// Placeholder for the facts OrcaVIP will write about who is asking and where (in progress elsewhere).
+// Placeholder for the facts Orca will write about who is asking and where (in progress elsewhere).
 export function fromTeammate(channel: string, text: string): string {
   return `[Slack ${channel} · from Sam, a teammate (not your owner)] ${text}`
 }

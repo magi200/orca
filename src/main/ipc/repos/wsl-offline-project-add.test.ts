@@ -68,7 +68,7 @@ it('saves a distro folder only while the bridge is online, and still finds it af
   noteWslBridgeOffline(true)
   expect(await addLocalRepoFromPath(store, DISTRO_FOLDER, 'folder')).toEqual({
     error:
-      "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore. Add /home/dev/app on the Ubuntu host instead. No Ubuntu host yet? In OrcaVIP on the Windows PC, choose Add Project and pick this folder."
+      "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore. Add /home/dev/app on the Ubuntu host instead. No Ubuntu host yet? In Orca on the Windows PC, choose Add Project and pick this folder."
   })
   expect(store.getRepos()).toEqual([])
 
@@ -92,7 +92,7 @@ it('saves a Windows folder picked through any distro once, at its drive path', a
     await addLocalRepoFromPath(store, '\\\\wsl.localhost\\Ubuntu\\mnt\\c\\gone', 'folder')
   ).toEqual({
     error:
-      "OrcaVIP can't open Windows folders through WSL distro 'Ubuntu' anymore. Add C:\\gone instead."
+      "Orca can't open Windows folders through WSL distro 'Ubuntu' anymore. Add C:\\gone instead."
   })
 })
 
@@ -128,16 +128,16 @@ it('writes nothing into a distro project that is already saved', async () => {
     saved: { gitRemoteIdentity: { canonicalKey: 'github.com/acme/app' } }
   })
   await expect(cloneOf('https://github.com/acme/other')).rejects.toThrow(
-    "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore."
+    "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore."
   )
   await expect(
     admitNestedImport(store, {
       parentPath: DISTRO_FOLDER,
       projectPaths: [`${DISTRO_FOLDER}\\api`]
     })
-  ).rejects.toThrow("OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore.")
+  ).rejects.toThrow("Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore.")
   expect(() => store.addRepo({ ...saved, id: 'other' })).toThrow(
-    "OrcaVIP can't add projects in WSL distro 'Ubuntu' from Windows anymore."
+    "Orca can't add projects in WSL distro 'Ubuntu' from Windows anymore."
   )
 })
 
@@ -151,11 +151,13 @@ it('uses the drive path once a folder is saved there, also for an import below i
     alreadyExisted: true,
     repo: { path: 'C:\\src\\app' }
   })
-  const { args } = await admitNestedImport(store, {
+  const { args, savedThroughWsl } = await admitNestedImport(store, {
     parentPath: share,
     projectPaths: [`${share}\\api`]
   })
   expect(args).toEqual({ parentPath: 'C:\\src\\app', projectPaths: ['C:\\src\\app\\api'] })
+  expect(savedThroughWsl(args.parentPath, 'folder')).toMatchObject({ path: 'C:\\src\\app' })
+  expect(savedThroughWsl(args.parentPath, 'git')).toBeUndefined()
 })
 
 it('saves no workspace in an offline distro project, from the window, a client or a project group', async () => {

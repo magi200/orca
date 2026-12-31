@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import type { SkillCloudVersion } from '../../../../../shared/skills/sharing/skill-cloud-contract'
-import type { SkillBundleInstallPreview } from '../../../../../shared/skills/installation/skill-bundle-install-contract'
+import type { SkillCloudVersion } from '#shared/skills/sharing/skill-cloud-contract'
+import type { SkillBundleInstallPreview } from '#shared/skills/installation/skill-bundle-install-contract'
 import { SkillPackageChecklist } from './SkillPackageChecklist'
 import { checklistItemsFromVersion } from './skill-package-checklist-items'
 import { SkillInstallRiskNotice } from './SkillInstallRiskNotice'
@@ -121,7 +121,7 @@ export function SkillBundleInstallReview(props: {
           <p className="text-xs leading-5 text-muted-foreground">
             {t(
               'auto.components.skills.SkillBundleInstallReview.01c5a11e12',
-              'OrcaVIP will keep these local copies by default. Select only the copies you want to discard and replace.'
+              'Orca will keep these local copies by default. Select only the copies you want to discard and replace.'
             )}
           </p>
           <div className="space-y-2">

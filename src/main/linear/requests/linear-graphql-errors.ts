@@ -1,14 +1,14 @@
 import { parseRetryAfterHeaderMs } from '#shared/network/retry-after-header'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
-export type LinearGraphQLError = {
+type LinearGraphQLError = {
   message: string
   type?: string
   path?: string[]
   extensions?: Record<string, unknown>
 }
 
-export type LinearErrorDetails = {
+type LinearErrorDetails = {
   status?: number
   errors?: LinearGraphQLError[]
   data?: unknown
@@ -32,7 +32,7 @@ export class LinearError extends Error {
   }
 }
 
-// A 2xx response whose body OrcaVIP could not read: the request was accepted, so a write may have committed.
+// A 2xx response whose body Orca could not read: the request was accepted, so a write may have committed.
 export class ResponseUnreadableLinearError extends LinearError {
   constructor(message: string, details: LinearErrorDetails = {}) {
     super(message, details)

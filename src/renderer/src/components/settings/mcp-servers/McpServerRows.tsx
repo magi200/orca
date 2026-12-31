@@ -12,10 +12,7 @@ import {
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { BotToolLogo } from '@/components/bots/apps/BotToolLogo'
-import {
-  mcpMoveRemovesFrom,
-  type DiscoveredMcpServer
-} from '../../../../../shared/mcp-servers/mcp-servers'
+import { mcpMoveRemovesFrom, type DiscoveredMcpServer } from '#shared/mcp-servers/mcp-servers'
 import type { McpRowStatus } from './mcp-server-words'
 import { mcpAgentLabel, mcpServerTitle } from './mcp-server-words'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -24,7 +21,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 const ROW_BODY = 'flex min-h-[42px] w-full items-center gap-3'
 const ROW = `${ROW_BODY} text-left outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring/50`
 
-export const MCP_STATUS_DOT: Record<McpRowStatus['tone'], string | null> = {
+const MCP_STATUS_DOT: Record<McpRowStatus['tone'], string | null> = {
   success: null,
   attention: 'bg-status-warning',
   failed: 'bg-destructive'
@@ -204,8 +201,8 @@ function shortPath(path: string): string {
 }
 
 /**
- * A server set up in the host's agents: Move to OrcaVIP, or from ⋯, copy it or open its files. When
- * OrcaVIP's list reaches none of its agents, Move would take nothing out, so the row offers Copy.
+ * A server set up in the host's agents: Move to Orca, or from ⋯, copy it or open its files. When
+ * Orca's list reaches none of its agents, Move would take nothing out, so the row offers Copy.
  */
 export function McpDiscoveredRow({
   server,
@@ -248,8 +245,8 @@ export function McpDiscoveredRow({
         {server.movable ? (
           <Button variant="outline" size="sm" disabled={busy} onClick={moves ? onMove : onCopy}>
             {moves
-              ? t('settings.mcpServers.found.move', 'Move to OrcaVIP')
-              : t('settings.mcpServers.found.copy', 'Copy to OrcaVIP')}
+              ? t('settings.mcpServers.found.move', 'Move to Orca')
+              : t('settings.mcpServers.found.copy', 'Copy to Orca')}
           </Button>
         ) : null}
         {(server.movable && moves) || (onOpenFile && server.files.length > 0) ? (
@@ -271,7 +268,7 @@ export function McpDiscoveredRow({
                 <>
                   <DropdownMenuItem onSelect={onCopy}>
                     <Copy />
-                    {t('settings.mcpServers.found.copy', 'Copy to OrcaVIP')}
+                    {t('settings.mcpServers.found.copy', 'Copy to Orca')}
                   </DropdownMenuItem>
                   {onOpenFile && server.files.length > 0 ? <DropdownMenuSeparator /> : null}
                 </>

@@ -5,17 +5,17 @@ import { stubBots } from '../../../../component-fixtures/fixture-bots'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { saveBotPins } from '../ordering/bot-pins'
 import { publishBotGroups } from '@/lib/bot-group-catalog-snapshot'
-import type { BotGroup } from '../../../../../../shared/bots/groups/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import type { Bot } from '../../../../../../shared/bot-types'
-import { mascotAvatar, type BotMascotId } from '../../../../../../shared/bot-avatar'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import type { Bot } from '#shared/bot-types'
+import { mascotAvatar, type BotMascotId } from '#shared/bot-avatar'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../../dismiss/confirmation/confirmation-dialog'
 import { SidebarBotsSection } from '../SidebarBotsSection'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { setRendererUiLanguage } from '@/i18n/i18n'
-import type { SupportedUiLocale } from '../../../../../../shared/i18n/ui-locale'
+import type { SupportedUiLocale } from '#shared/i18n/ui-locale'
 
 function bot(
   id: string,
@@ -78,7 +78,7 @@ export const foldedHeader = defineFixture({
         id: owner.folderWorkspaceId,
         projectGroupId: 'bots',
         name: owner.name,
-        folderPath: `/home/me/.orcavip/bots/${owner.folder}`,
+        folderPath: `/home/me/.orca/bots/${owner.folder}`,
         isUnread: owner.id === 'docs'
       })
     ),
@@ -112,7 +112,7 @@ function localizedHeader(
           id: owner.folderWorkspaceId,
           projectGroupId: 'bots',
           name: owner.name,
-          folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+          folderPath: `/home/me/.orca/bots/${owner.folder}`
         })
       ),
       agentStatusByPaneKey: acceptedAgentStatuses(
@@ -164,7 +164,7 @@ const HOMES = (owners: readonly Pick<Bot, 'folderWorkspaceId' | 'name' | 'folder
       id: owner.folderWorkspaceId,
       projectGroupId: 'bots',
       name: owner.name,
-      folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+      folderPath: `/home/me/.orca/bots/${owner.folder}`
     })
   )
 
@@ -322,7 +322,7 @@ export const foldedUnreadManyNarrowHeader = defineFixture({
         id: owner.folderWorkspaceId,
         projectGroupId: 'bots',
         name: owner.name,
-        folderPath: `/home/me/.orcavip/bots/${owner.folder}`,
+        folderPath: `/home/me/.orca/bots/${owner.folder}`,
         isUnread: index >= 1 && index <= 10
       })
     ),

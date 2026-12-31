@@ -9,11 +9,11 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import type { PluginDeclarativeProps } from '../../../../../shared/plugins/declarative/plugin-declarative-catalog'
-import type { PluginDeclarativeEventArg } from '../../../../../shared/plugins/declarative/plugin-declarative-messages'
+import type { PluginDeclarativeProps } from '#shared/plugins/declarative/plugin-declarative-catalog'
+import type { PluginDeclarativeEventArg } from '#shared/plugins/declarative/plugin-declarative-messages'
 import { usePluginDeclarativeHostValue } from './plugin-declarative-host-value'
 
-/** A press on one of OrcaVIP's own controls, which may grant the panel one user gesture. */
+/** A press on one of Orca's own controls, which may grant the panel one user gesture. */
 export type PluginDeclarativePress = {
   control: 'Button' | 'IconButton' | 'ListItem' | 'Link'
   /** Which tracked element the press landed on, for the settle check. */
@@ -23,7 +23,7 @@ export type PluginDeclarativePress = {
 }
 
 /** How an event came about: a press that may grant a gesture, or a numbered value edit. */
-export type PluginDeclarativeEmitOptions = { press?: PluginDeclarativePress; edit?: number }
+type PluginDeclarativeEmitOptions = { press?: PluginDeclarativePress; edit?: number }
 
 /** Fires a guest callback. */
 export type PluginDeclarativeEmit = (

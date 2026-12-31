@@ -8,9 +8,7 @@ import {
 
 // Normalize Edit Host input to a websocket authority without requiring re-pairing.
 
-export type NormalizeHostEndpointResult =
-  | { ok: true; endpoint: string }
-  | { ok: false; error: string }
+type NormalizeHostEndpointResult = { ok: true; endpoint: string } | { ok: false; error: string }
 
 type WebsocketUrlPortResolution =
   | { kind: 'missing' }
@@ -23,7 +21,7 @@ type RawSchemeAuthority = {
   hasPathOrQuery: boolean
 }
 
-const DEFAULT_PORT = '6868'
+const DEFAULT_PORT = '6768'
 
 export function displayHostEndpoint(endpoint: string): string {
   try {

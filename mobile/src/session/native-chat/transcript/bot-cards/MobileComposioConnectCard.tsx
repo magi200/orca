@@ -2,12 +2,9 @@
 // the host waits for it, so the card ticks over on return. An app Composio can't sign in to yet shows the
 // owner's one-time setup in Composio, then Check again.
 import { useCallback, useEffect, useState } from 'react'
-import { Image, View } from 'react-native'
-import {
-  COMPOSIO_PAGES,
-  composioAppGuideUrl,
-  composioLogoUrl
-} from '../../../../../../src/shared/composio/composio-apps'
+import { View } from 'react-native'
+import { COMPOSIO_PAGES, composioAppGuideUrl } from '#shared/composio/composio-apps'
+import { AppLogo } from '../../../../components/icons/AppLogo'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { openExternalLink } from '../../../../platform/external-links/external-link'
 import { CHAT_CARD_ICON } from '../kit/mobile-native-chat-card-layout'
@@ -116,9 +113,7 @@ export function MobileComposioConnectCard({
       dropMobileComposioPending(hostKey, card.botId, app.slug)
       rereadMobileComposio(hostKey, card.botId)
     })
-  const logo = (size: number) => (
-    <Image source={{ uri: composioLogoUrl(app.slug) }} style={{ width: size, height: size }} />
-  )
+  const logo = (size: number) => <AppLogo slug={app.slug} size={size} />
   const problem = error ? ({ tone: 'red', text: error } as const) : null
   const later = {
     label: mobileNativeChatSavedForLater(t, app.name),
@@ -204,7 +199,7 @@ export function MobileComposioConnectCard({
           ? t('chat.botCards.composio.finishInBrowser', 'Finish in your browser')
           : keyMissing
             ? t('chat.botCards.composio.keyFirst', 'Add your Composio key first.')
-            : t('chat.botCards.composio.connectKept', 'Composio keeps the sign-in, not OrcaVIP.')
+            : t('chat.botCards.composio.connectKept', 'Composio keeps the sign-in, not Orca.')
       }
       problem={problem}
       // Folded, a cancel that was refused would go unseen.
@@ -219,7 +214,7 @@ export function MobileComposioConnectCard({
                 onPress: () => openExternalLink(pending.url)
               },
               {
-                // OrcaVIP stops waiting; the page already open in the browser is Composio's.
+                // Orca stops waiting; the page already open in the browser is Composio's.
                 label: t('chat.botCards.composio.stopWaiting', 'Stop waiting'),
                 pending: busy,
                 onPress: cancel

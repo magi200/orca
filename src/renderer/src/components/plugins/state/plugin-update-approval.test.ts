@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PluginMarketplaceHostInstallPreview } from '../../../../../preload/api/plugins/plugin-host-api'
-import {
-  pluginManifestSchema,
-  type PluginManifest
-} from '../../../../../shared/plugins/manifest/plugin-manifest'
+import { pluginManifestSchema, type PluginManifest } from '#shared/plugins/manifest/plugin-manifest'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn() } }))
 
@@ -17,7 +14,7 @@ function previewFor(
 ): PluginMarketplaceHostInstallPreview {
   return {
     marketplaceSourceId: 'official',
-    marketplaceName: 'OrcaVIP Plugins',
+    marketplaceName: 'Orca Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c',
     pluginKey,

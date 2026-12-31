@@ -1,7 +1,7 @@
-// A teammate's phone reaching an agent shared with them. The phone has no OrcaVIP sign-in of its own, so
+// A teammate's phone reaching an agent shared with them. The phone has no Orca sign-in of its own, so
 // the teammate's computer asks the agent's host for a second key, a child of its own, and hands it over
-// their existing pairing. The phone then reaches the host over OrcaVIP Relay on its own, and holds messages
-// in OrcaVIP Cloud with a share credential whose hash the host installed there.
+// their existing pairing. The phone then reaches the host over Orca Relay on its own, and holds messages
+// in Orca Cloud with a share credential whose hash the host installed there.
 import * as z from 'zod'
 import { isDevicePublicKeyB64 } from '../../remote-runtime/pairing/device-key-proof'
 import { BotShareIdSchema } from './bot-team-shares'
@@ -13,9 +13,7 @@ const Name = lazyZodSchema(() => z.string().min(1).max(200))
 // Canonical padded base64 of 32 bytes: a Curve25519 key the host seals the phone's offer to.
 const SealKey = lazyZodSchema(() => z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/))
 // SHA-256 of the phone's share credential, base64url, as the contract's ShareCredentialHashSchema.
-export const BotShareCredentialHashSchema = lazyZodSchema(() =>
-  z.string().regex(/^[A-Za-z0-9_-]{43}$/)
-)
+const BotShareCredentialHashSchema = lazyZodSchema(() => z.string().regex(/^[A-Za-z0-9_-]{43}$/))
 
 /** The host's method a teammate's computer calls for its phone; refused to a phone's own key. */
 export const BOT_SHARE_PROVISION_PHONE_METHOD = 'botShare.provisionPhone'
@@ -117,7 +115,7 @@ export const SharedBotPhoneGrant = SharedBotPhoneShare.extend({
 export type SharedBotPhoneGrant = z.infer<typeof SharedBotPhoneGrant>
 
 /** Why a computer gave its phone no grant: the agent isn't shared with it now, or its host isn't
- *  reachable to ask, or the host or OrcaVIP Cloud refused. */
+ *  reachable to ask, or the host or Orca Cloud refused. */
 export const SHARED_BOTS_PHONE_ERRORS = {
   unknownShare: 'shared_bot_unknown',
   hostOffline: 'shared_bot_host_offline',

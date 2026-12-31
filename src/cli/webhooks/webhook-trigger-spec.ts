@@ -1,6 +1,6 @@
 // `--on 'webhook.call where="<path> <op> [values]" contains=… pick=<path>,… subject-from=<path> subject=…'`.
-import type { AutomationWebhookTrigger } from '../../shared/automation-event-triggers'
-import { WEBHOOK_WHERE_OPS, type WebhookWhere } from '../../shared/connector-webhook-contract'
+import type { AutomationWebhookTrigger } from '#shared/automation-event-triggers'
+import { WEBHOOK_WHERE_OPS, type WebhookWhere } from '#shared/connector-webhook-contract'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 const KEYS = ['where', 'contains', 'pick', 'subject-from', 'subject'] as const
@@ -109,5 +109,5 @@ export const WEBHOOK_TRIGGER_OPTIONS = [
   "  pick=<path>,<path>  quote only these fields to the run; the full body is in a file in the bot's folder",
   "  subject-from=<path>  calls with the same value here fold into that subject's unfinished run",
   '  subject=<value>  only calls whose subject-from value is this',
-  "  Your owner copies the URL with Copy URL on the automation's card in OrcaVIP. Never write a webhook URL yourself, and never ask for, repeat or accept a webhook key."
+  "  Your owner copies the URL with Copy URL on the automation's card in Orca. Never write a webhook URL yourself, and never ask for, repeat or accept a webhook key."
 ].join('\n')

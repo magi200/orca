@@ -8,11 +8,8 @@ import {
   readCustomEditorEdit,
   type CustomEditorDocument,
   type CustomEditorEdit
-} from '../../../../../shared/plugins/frames/plugin-custom-editor-bridge'
-import {
-  EDITOR_METHODS,
-  FRAME_EVENTS
-} from '../../../../../shared/plugins/frames/plugin-frame-bridge'
+} from '#shared/plugins/frames/plugin-custom-editor-bridge'
+import { EDITOR_METHODS, FRAME_EVENTS } from '#shared/plugins/frames/plugin-frame-bridge'
 import {
   pluginError,
   pluginEvent,
@@ -23,11 +20,11 @@ import {
   readPluginEnvelope,
   type PluginEnvelope,
   type PluginError
-} from '../../../../../shared/plugins/frames/plugin-protocol'
+} from '#shared/plugins/frames/plugin-protocol'
 import {
   createPanelMessageBudget,
   structuredCloneMessageBytes
-} from '../../../../../shared/plugins/frames/plugin-panel-message-budget'
+} from '#shared/plugins/frames/plugin-panel-message-budget'
 
 import { handleCustomEditorFrameEvent } from './plugin-custom-editor-frame-events'
 import { createPendingOutsideMerge } from './plugin-custom-editor-outside-merge'
@@ -40,7 +37,7 @@ import type {
 } from './plugin-custom-editor-host-types'
 import { createCustomEditorViewStateLane } from './plugin-custom-editor-view-state'
 
-/** The frame only ever holds the document: OrcaVIP owns the buffer, dirty state and save. */
+/** The frame only ever holds the document: Orca owns the buffer, dirty state and save. */
 export function createCustomEditorHost(options: CustomEditorHostOptions): CustomEditorHost {
   const budget =
     options.budget ??
@@ -208,7 +205,7 @@ export function createCustomEditorHost(options: CustomEditorHostOptions): Custom
   const refuseEdit = (data: unknown, refusal: CustomEditorEditRefusal): void => {
     options.onEditRefused?.(refusal)
     if (refusal === 'oversized') {
-      // The held edit stays: an edit OrcaVIP refuses carries nothing to replace it with.
+      // The held edit stays: an edit Orca refuses carries nothing to replace it with.
       lostAfterHeld ||= heldEdit !== null
       lostEdit = true
       answer(pluginRequestId(data), CUSTOM_EDITOR_TOO_LARGE)

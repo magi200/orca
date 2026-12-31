@@ -1,8 +1,8 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatMessageList } from '../../NativeChatMessageList'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import { orchestrationMailFixture } from '../../../../../../shared/agent-session/orchestration-mail.test-fixture'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { orchestrationMailFixture } from '#shared/agent-session/orchestration-mail.test-fixture'
 
 const STARTED_AT = 1_800_000_000_000
 let sent = 0
@@ -36,7 +36,7 @@ const messages: NativeChatMessage[] = [
         name: 'Edit',
         state: 'completed',
         input: {
-          file_path: '/Users/alice/orcavip/workspaces/orca/feature-x/src/components/greeting.ts',
+          file_path: '/Users/alice/orca/workspaces/orca/feature-x/src/components/greeting.ts',
           old_string: 'return "Hello"',
           new_string: 'return `Hello, ${name}`'
         }

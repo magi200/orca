@@ -14,8 +14,8 @@ import {
   RestartLaunchSettledParams,
   RestartResumableParams,
   RestartResumeParams
-} from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import { ContinueInterruptedParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
+} from '#shared/rpc-contract/structured-agent-session/structured-agent-session-params'
+import { ContinueInterruptedParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
 import { structuredAgentsReadBy } from '../structured-agent-session-policy'
 import { restartRowsFor } from '../../../../../native-chat/agent-session-wire/recovery/structured-agent-session-restart-resume-set'
 import {
@@ -169,7 +169,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.continueInterrupted',
     permission: 'workspace',
     share: 'not-shared',
-    // Continue a turn OrcaVIP's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
+    // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
     callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: ContinueInterruptedParams,
     handler: async (

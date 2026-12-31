@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { Shuffle } from 'lucide-react-native'
 import type { BotAgent } from '../../../../src/shared/bot-types'
 import { ActionSheetModal } from '../../components/sheets/ActionSheetModal'
@@ -27,6 +27,7 @@ import {
   readSignedInEmail,
   type NewBotAgentChoices
 } from './new-bot-host-reads'
+import { WaitSpinner } from '../../components/feedback/WaitSpinner'
 
 /** New bot's picture, with Another picture's shuffle on its corner. */
 export function NewBotPicture(props: {
@@ -58,7 +59,10 @@ export function NewBotPicture(props: {
  *  callers (`readOfferAgentChoices`). */
 export function useNewBotAgentChoices(
   client: RpcClient | null,
-  read: (client: RpcClient) => Promise<NewBotAgentChoices> = readNewBotAgentChoices
+  read: (
+    client: RpcClient,
+    signal: AbortSignal
+  ) => Promise<NewBotAgentChoices> = readNewBotAgentChoices
 ): NewBotAgentChoices | null {
   const [answer, setAnswer] = useState<{ client: RpcClient; choices: NewBotAgentChoices } | null>(
     null
@@ -67,20 +71,21 @@ export function useNewBotAgentChoices(
     if (!client) {
       return
     }
-    let live = true
-    void read(client).then((choices) => {
-      if (live) {
-        setAnswer({ client, choices })
-      }
-    })
-    return () => {
-      live = false
-    }
+    const reading = new AbortController()
+    void read(client, reading.signal).then(
+      (choices) => {
+        if (!reading.signal.aborted) {
+          setAnswer({ client, choices })
+        }
+      },
+      () => undefined
+    )
+    return () => reading.abort()
   }, [client, read])
   return answer && answer.client === client ? answer.choices : null
 }
 
-/** A server signed in to another OrcaVIP account than the paired computer's: that account's email. */
+/** A server signed in to another Orca account than the paired computer's: that account's email. */
 export function useOtherOrcaAccount(
   server: RpcClient | null,
   paired: RpcClient | null
@@ -90,17 +95,19 @@ export function useOtherOrcaAccount(
     if (!server || !paired) {
       return
     }
-    let live = true
-    void Promise.all([readSignedInEmail(server), readSignedInEmail(paired)]).then(
+    const reading = new AbortController()
+    void Promise.all([
+      readSignedInEmail(server, reading.signal),
+      readSignedInEmail(paired, reading.signal)
+    ]).then(
       ([theirs, ours]) => {
-        if (live) {
+        if (!reading.signal.aborted) {
           setAnswer({ server, email: theirs && ours && theirs !== ours ? theirs : null })
         }
-      }
+      },
+      () => undefined
     )
-    return () => {
-      live = false
-    }
+    return () => reading.abort()
   }, [server, paired])
   return answer && answer.server === server ? answer.email : null
 }
@@ -144,9 +151,7 @@ export function NewBotAgentRow(props: {
         props.loading ? undefined : agent ? botAgentLabel(agent) : t('bots.new.noAgent', 'None')
       }
       {...(agent ? { valueIcon: <MobileAgentIcon agentId={agent} size={14} /> } : {})}
-      accessory={
-        props.loading ? <ActivityIndicator size="small" color={colors.textMuted} /> : undefined
-      }
+      accessory={props.loading ? <WaitSpinner color={colors.textMuted} /> : undefined}
       picker={agent !== null}
       busy={props.loading || props.busy}
       {...(agent ? { onPress: props.onPick } : {})}
@@ -179,7 +184,7 @@ export function newBotComputerNote(
   return facts.otherAccount
     ? t(
         'bots.new.otherAccount',
-        '{{host}} uses its own OrcaVIP account ({{email}}). Its bots post and connect as that account.',
+        '{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.',
         { host: facts.host, email: facts.otherAccount }
       )
     : null
@@ -258,7 +263,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   pressed: { opacity: 0.7 }
 }))
 
-/** The computer refused a purpose over 200 characters because its OrcaVIP is older. */
+/** The computer refused a purpose over 200 characters because its Orca is older. */
 export function NewBotPurposeUpdateNotice(props: {
   computer: NewBotComputer | undefined
   /** The computer that refused; a later pick of another computer hides the notice. */
@@ -276,7 +281,7 @@ export function NewBotPurposeUpdateNotice(props: {
   )
 }
 
-/** The computer's OrcaVIP is too old to list other apps' bots to import. */
+/** The computer's Orca is too old to list other apps' bots to import. */
 export function NewBotImportUpdateNotice(props: { computer: NewBotComputer | undefined }) {
   const t = useMobileTranslation()
   return (
@@ -300,7 +305,7 @@ function NewBotUpdateNotice(props: { computer: NewBotComputer | undefined; featu
   ) : null
 }
 
-/** The computer refused the purpose for its length because its OrcaVIP is older than the 200-character cap. */
+/** The computer refused the purpose for its length because its Orca is older than the 200-character cap. */
 export function isOlderHostPurposeRefusal(error: unknown, purpose: string): boolean {
   return (
     error instanceof RpcRefusedError &&
@@ -309,7 +314,7 @@ export function isOlderHostPurposeRefusal(error: unknown, purpose: string): bool
 }
 
 /** The agent a card asked for, which the computer only offers to install first: not picked at first. */
-export function askedNotRunnable(
+function askedNotRunnable(
   seed: NewBotSeed | undefined,
   agent: BotAgent,
   answer: NewBotAgentChoices | null

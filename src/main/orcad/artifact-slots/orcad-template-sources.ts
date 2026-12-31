@@ -6,13 +6,13 @@ import {
   orcadTemplateCommonFilenames,
   orcadTemplatePackagedRipgrep,
   orcadTemplateTargetFilenames
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+} from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import {
   orcadStandaloneArtifactFilenames,
   orcadStandaloneTemplateCommonFilenames,
   orcadStandaloneTemplateTargetFilenames
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-standalone-artifacts'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/remote-runtime/orcad-distribution/orcad-standalone-artifacts'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import type { ArtifactSource, ExpectedSha256 } from './orcad-artifact-source-verification'
 import {
   isStandaloneBunTemplateManifest,
@@ -33,7 +33,7 @@ export function resolveTemplateArtifactSources(
   if (!targetManifest) {
     if (isStandaloneBunTemplateManifest(manifest) && target === 'linux-x64-glibc217') {
       throw new OrcadHostUnsupportedError(
-        'This host has Linux glibc below 2.28, which the standalone OrcaVIP server does not support (minimum glibc 2.28 required).'
+        'This host has Linux glibc below 2.28, which the standalone Orca server does not support (minimum glibc 2.28 required).'
       )
     }
     throw new OrcadHostUnsupportedError(`Packaged orcad template does not support ${target}`)
@@ -93,7 +93,7 @@ export function resolveExpectedTemplateSha256(
   if (!targetManifest) {
     if (isStandaloneBunTemplateManifest(manifest) && target === 'linux-x64-glibc217') {
       throw new OrcadHostUnsupportedError(
-        'This host has Linux glibc below 2.28, which the standalone OrcaVIP server does not support (minimum glibc 2.28 required).'
+        'This host has Linux glibc below 2.28, which the standalone Orca server does not support (minimum glibc 2.28 required).'
       )
     }
     throw new OrcadHostUnsupportedError(`Packaged orcad template does not support ${target}`)

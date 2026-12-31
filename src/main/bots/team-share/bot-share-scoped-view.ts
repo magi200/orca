@@ -17,7 +17,9 @@ import { botShareReachesSession, botShareScopeOf } from './bot-share-chats'
 import { isWorkOf, workPersonOfSession } from './work-person'
 import type { BotToolProblem, BotTools } from '../../../shared/bot-tools'
 import type { BotActivityRead } from '../../../shared/bots/work/bot-activity-schema'
+import type { AutomationListResult } from '#shared/automations/ownership/automation-list-scope'
 import { readBotShareActivity } from './bot-share-activity'
+import { teammateAutomationList } from './teammate-automations'
 import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
 import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
 import type { ConnectorDiscordState } from '../../../shared/connector-bot-discord-contract'
@@ -48,7 +50,7 @@ import {
 
 type EveryScopedMethod<T extends Record<BotShareScopedMethod, unknown>> = T
 
-export type BotShareScopedView = EveryScopedMethod<{
+type BotShareScopedView = EveryScopedMethod<{
   'bots.list': (bots: readonly Bot[]) => Bot[]
   'bots.roster': () => BotRosterEntry[]
   /** The shared agent's chats and work, as its reader's (their own, or the owner's on a view of his). */
@@ -65,7 +67,7 @@ export type BotShareScopedView = EveryScopedMethod<{
     sessionId: string,
     inScope?: (sessionId: string) => boolean
   ) => boolean
-  /** The protocol and capabilities a teammate's OrcaVIP checks; nothing of the owner's computer. */
+  /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
   /** The shared bot's Linear workspaces, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
@@ -81,7 +83,9 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.teams.offered': (features: ReadonlySet<string>) => TeamsOffered
   /** Read as the shared bot reads it (its own accounts), without the app's key; `view` strips the rest. */
   'google.status': { bot: Bot | null; view: (view: GoogleStatusView) => GoogleStatusView }
-  /** By bot: the teammate's own Activity, built from their chats alone. */
+  /** The automations they made on the shared agent. */
+  'automation.list': (listed: AutomationListResult) => AutomationListResult
+  /** By bot: the teammate's own Activity, built from their chats and automations alone. */
   'bots.activity': () => Promise<BotActivityRead>
   /** By bot: the shared bot's Slack and Composio, read as their allowlisted views. */
   'bots.slack.state': (state: ConnectorBotSlackStateResponse) => ConnectorBotSlackStateResponse
@@ -95,7 +99,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
-/** The owner as this host's OrcaVIP sign-in names them to a teammate: display name, else email;
+/** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
  *  null when signed out or neither is set. */
 export function hostOwnerName(): string | null {
   const account = getOrcaServerSignIn()?.status()
@@ -165,6 +169,7 @@ export function botShareScopedView(
     'bots.teams.offered': (features) =>
       takesTeamsTeammateSetup(features) ? {} : { ownerSetsUp: true },
     'google.status': sharedGoogleStatus(runtime.parts.bots.records.list(), scope.botId),
+    'automation.list': (listed) => teammateAutomationList(scope, listed),
     'bots.activity': () => readBotShareActivity(runtime, scope),
     'bots.slack.state': botShareSlackState,
     'bots.teams.state': (state) =>
@@ -184,7 +189,7 @@ function sharedGoogleStatus(
   return { bot, view: (view) => (bot ? botShareGoogleStatus(view, bot) : view) }
 }
 
-/** Each must be passed on, even when the status lacks it: a teammate's OrcaVIP checks them. */
+/** Each must be passed on, even when the status lacks it: a teammate's Orca checks them. */
 type CheckedByTeammate =
   | 'appVersion'
   | 'capabilities'

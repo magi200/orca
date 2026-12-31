@@ -1,4 +1,4 @@
-// OrcaVIP's own sign-in to a bot's app run on the bot's host for this window (`bots.tools.signIn.*`):
+// Orca's own sign-in to a bot's app run on the bot's host for this window (`bots.tools.signIn.*`):
 // the page opens routed through the host, or on this device with its address pasted back.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import {
@@ -10,15 +10,15 @@ import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import type { BrowserOpenResult } from '@/lib/browser/navigation/browser-link-destination'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import { translate } from '@/i18n/i18n'
-import { openConnectorPageIn } from '@/lib/connector-page-browser-open'
-import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
-import { readBotHostStatus } from '@/lib/bot-host-status'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { openConnectorPageIn } from '@/lib/bots/connectors/connector-page-browser-open'
 import {
-  botToolSignInPastedQuery,
-  type BotToolSignInAttemptView
-} from '../../../../../shared/bot-tool-sign-in'
-import { BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
+  connectorBrowserChoices,
+  type ConnectorBrowser
+} from '@/lib/bots/connectors/connector-page-browser-policy'
+import { readBotHostStatus } from '@/lib/bot-host-status'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { botToolSignInPastedQuery, type BotToolSignInAttemptView } from '#shared/bot-tool-sign-in'
+import { BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import { changed } from '@/lib/bots/settings/bot-tools-revision'
 import {
   begin,
@@ -39,7 +39,7 @@ const HOST_RETRY_MS = 2_000
 
 export { useBotToolHostSignIn } from '@/lib/bots/settings/bot-tool-sign-in-state'
 
-/** The name of each bot host's computer as it last said it, for "Update OrcaVIP on …". */
+/** The name of each bot host's computer as it last said it, for "Update Orca on …". */
 const hostNames = new Map<ExecutionHostId, string>()
 export function botToolHostName(hostId: ExecutionHostId): string | null {
   return hostNames.get(hostId) ?? null
@@ -54,7 +54,7 @@ async function hostSignsInForDevices(hostId: ExecutionHostId): Promise<boolean> 
 }
 
 /**
- * OrcaVIP's own sign-in run on the bot's host for this window. `routed`: the page opens in the bot's
+ * Orca's own sign-in run on the bot's host for this window. `routed`: the page opens in the bot's
  * workspace browser, whose traffic goes through the host, so the app returns to the host's own
  * listener; when it can't open there, it signs in by paste instead. `paste`: the page opens in this
  * device's browser and the address it lands on is pasted back. Answers the page, to open again.

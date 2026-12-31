@@ -2,7 +2,7 @@ import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-befo
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import type { BrowserCookieSourceSitesResult } from '../../../../../shared/browser/cookies/browser-cookie-source-sites'
+import type { BrowserCookieSourceSitesResult } from '#shared/browser/cookies/browser-cookie-source-sites'
 
 /**
  * Sites in the source profile an import would read. Pages and SSH hosts read this desktop's
@@ -36,7 +36,7 @@ export async function listBrowserCookieImportSourceSites(args: {
       reason: isMethodMissing(error, HOSTS_BEFORE.v1_4_307)
         ? translate(
             'browser.cookieImport.errors.serverCantImportSites',
-            'Update OrcaVIP on this server to import chosen sites.'
+            'Update Orca on this server to import chosen sites.'
           )
         : (readIpcErrorDetail(error) ?? String(error))
     }

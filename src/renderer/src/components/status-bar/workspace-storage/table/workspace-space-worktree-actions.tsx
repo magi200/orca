@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ellipsis, FolderSearch, Trash2 } from 'lucide-react'
-import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
+import type { WorkspaceSpaceWorktree } from '#shared/workspace-disk-space/workspace-space-types'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getRevealInFileManagerLabel,
@@ -59,7 +59,7 @@ export function WorkspaceSpaceWorktreeMenuItems({
                 : !canOpenWorkspace
                   ? t(
                       'workspaceSpace.delete.unmanaged',
-                      'This workspace is no longer managed by OrcaVIP.'
+                      'This workspace is no longer managed by Orca.'
                     )
                   : t(
                       'workspaceSpace.delete.unavailable',

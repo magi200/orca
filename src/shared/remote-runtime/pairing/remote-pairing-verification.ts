@@ -59,7 +59,8 @@ function hasValidRuntimeStatus(status: Record<string, unknown>): boolean {
 }
 
 export function verifyRemotePairingRuntimeStatus(
-  value: unknown
+  value: unknown,
+  { acceptTooOld = false } = {}
 ): { ok: true; runtimeStatus: RuntimeStatus } | RemotePairingFailure {
   if (typeof value !== 'object' || value === null) {
     return {
@@ -73,7 +74,7 @@ export function verifyRemotePairingRuntimeStatus(
     return {
       ok: false,
       kind: 'access-link-invalid',
-      message: 'This link grants mobile-only access. Generate a link for another OrcaVIP client.'
+      message: 'This link grants mobile-only access. Generate a link for another Orca client.'
     }
   }
   const versionFields = [
@@ -94,15 +95,18 @@ export function verifyRemotePairingRuntimeStatus(
     }
   }
   const compatibility = evaluateRuntimeStatusCompat(status)
-  if (compatibility.kind === 'blocked') {
+  if (
+    compatibility.kind === 'blocked' &&
+    !(acceptTooOld && compatibility.reason === 'server-too-old')
+  ) {
     return {
       ok: false,
       kind: 'protocol-incompatible',
       errorCode: compatibility.reason,
       message:
         compatibility.reason === 'client-too-old'
-          ? 'Update this OrcaVIP client before adding the remote host.'
-          : 'Update OrcaVIP on the remote host before adding it.'
+          ? 'Update this Orca client before adding the remote host.'
+          : 'Update Orca on the remote host before adding it.'
     }
   }
   if (!hasValidRuntimeStatus(status)) {

@@ -4,9 +4,9 @@ import { copyLinkText } from '@/lib/clipboard/copy-link-text'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../../../shared/orca-account-runtime-capabilities'
-import type { OrcaAccountServerStatus } from '../../../../../../shared/orca-account-server-sign-in'
+} from '#shared/execution-host/execution-host'
+import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '#shared/orca-account-runtime-capabilities'
+import type { OrcaAccountServerStatus } from '#shared/orca-account-server-sign-in'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -27,8 +27,8 @@ const CODE_PILL = {
   )
 }
 
-export type WslHostAccountNoticeStatus = Pick<OrcaAccountServerStatus, 'state' | 'storage'>
-export type WslHostNoticeVariant = 'row' | 'mobile-single' | 'mobile-group'
+type WslHostAccountNoticeStatus = Pick<OrcaAccountServerStatus, 'state' | 'storage'>
+type WslHostNoticeVariant = 'row' | 'mobile-single' | 'mobile-group'
 
 export function isWslHostAccountSignedOut(
   account: WslHostAccountNoticeStatus | null | undefined
@@ -114,7 +114,7 @@ export function WslHostOrcaAccountNoticeView(
     (p.updateRequired
       ? t(
           'components.settings.wslHosts.account.updateFirst',
-          'Update OrcaVIP to sign in for direct phone access.'
+          'Update Orca to sign in for direct phone access.'
         )
       : t(
           'components.settings.wslHosts.account.signedOutDetail',
@@ -130,7 +130,7 @@ export function WslHostOrcaAccountNoticeView(
       : p.updateRequired
         ? t(
             'components.settings.wslHosts.account.mobileSingleUpdateFirst',
-            'needs an OrcaVIP update for direct phone access.'
+            'needs an Orca update for direct phone access.'
           )
         : expired
           ? t(
@@ -144,7 +144,7 @@ export function WslHostOrcaAccountNoticeView(
   const mobileGroupStatus =
     cantSaveCopy ??
     (p.updateRequired
-      ? t('components.settings.wslHosts.account.mobileUpdateFirstShort', 'Update OrcaVIP first')
+      ? t('components.settings.wslHosts.account.mobileUpdateFirstShort', 'Update Orca first')
       : expired
         ? t('components.settings.wslHosts.account.mobileExpiredShort', 'Sign-in expired')
         : t('components.settings.wslHosts.account.mobileSignedOutShort', 'Signed out'))
@@ -172,7 +172,7 @@ export function WslHostOrcaAccountNoticeView(
                   ? t('components.settings.wslHosts.account.expiredHeading', 'Sign-in expired')
                   : t(
                       'components.settings.wslHosts.account.signedOutHeading',
-                      'Signed out of OrcaVIP'
+                      'Signed out of Orca'
                     )}
               </p>
               <p className="text-muted-foreground">{rowDetail}</p>

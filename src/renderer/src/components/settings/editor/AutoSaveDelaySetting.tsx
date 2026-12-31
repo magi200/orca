@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GENERAL_SETTING_ANCHORS } from '../general/general-setting-anchors'
 import { getGeneralEditorSettingKeywords } from './general-editor-search'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { Label } from '../../ui/label'
@@ -9,7 +9,7 @@ import {
   DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS,
   MAX_EDITOR_AUTO_SAVE_DELAY_MS,
   MIN_EDITOR_AUTO_SAVE_DELAY_MS
-} from '../../../../../shared/editor/saving/editor-auto-save-delay'
+} from '#shared/editor/saving/editor-auto-save-delay'
 import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { Input } from '../../ui/input'
 import { useSaveNumberBeforeWindowClose } from '../form-controls/use-save-number-before-window-close'
@@ -85,7 +85,7 @@ export function AutoSaveDelaySetting({
       )}
       description={t(
         'auto.components.settings.GeneralEditorSettingsSection.1bec6d8318',
-        'How long OrcaVIP waits after your last edit before saving automatically.'
+        'How long Orca waits after your last edit before saving automatically.'
       )}
       keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.autoSaveDelay)}
       className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
@@ -97,7 +97,7 @@ export function AutoSaveDelaySetting({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.GeneralEditorSettingsSection.8112cd6dcf',
-            'How long OrcaVIP waits after your last edit before saving automatically. First launch defaults to'
+            'How long Orca waits after your last edit before saving automatically. First launch defaults to'
           )}{' '}
           {DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS}{' '}
           {t('auto.components.settings.GeneralEditorSettingsSection.fc5c5306ff', 'ms.')}

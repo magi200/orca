@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
-} from '../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+} from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import type * as FolderLink from '../../workspaces/catalog/imported-folder-project-link'
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { rekeyAgentSessionRecordWorkspaces } from '../../runtime/agent-session/records/agent-session-workspace-rekey'
 
 const { chatHost, ipcHandlers } = vi.hoisted(() => {
@@ -140,7 +140,7 @@ describe('desktop re-add of a removed project (#40409)', () => {
     expect(repo.id).not.toBe(OLD)
     // An editor shot removes the project it added, so a saved one must never be reported as new.
     expect(await add()).toMatchObject({ repo: { id: repo.id }, alreadyExisted: true })
-    // A folder project's root id is `<repoId>::<path>`, which OrcaVIP records as a git-worktree location.
+    // A folder project's root id is `<repoId>::<path>`, which Orca records as a git-worktree location.
     expect(chats.locations()).toEqual([
       { workspaceId: `${repo.id}::${dir}`, workspaceKind: 'git-worktree' }
     ])

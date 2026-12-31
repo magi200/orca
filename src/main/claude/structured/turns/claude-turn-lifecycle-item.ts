@@ -1,8 +1,8 @@
-import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentJournalTurnItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentJournalTurnOutcome } from '../../../../shared/agent-status/lifecycle/agent-turn-outcome'
-import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { agentJournalTurnBody } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentJournalTurnItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalTurnOutcome } from '#shared/agent-status/lifecycle/agent-turn-outcome'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalTurnBody } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { StructuredAgentSessionAppendOptions } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import { claudeResultOutcome } from './claude-result-outcome'
 import type { ClaudeCommandTurn } from './claude-command-turn'
@@ -11,7 +11,7 @@ export type ClaudeCurrentTurn = {
   sessionId: string
   turnId: string
   startedAt: number
-  /** Host submission time; absent when the provider resumes without an OrcaVIP send. */
+  /** Host submission time; absent when the provider resumes without an Orca send. */
   requestedAt?: number
   /** Anchor to the user echo, an unechoed started submission, or the provider-resumed lifecycle row. */
   userItemId: string

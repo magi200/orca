@@ -5,21 +5,21 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import {
   listEphemeralVmRuntimes,
   upsertEphemeralVmRuntime
-} from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
+} from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
 import type {
   EphemeralVmCleanupOwner,
   EphemeralVmRuntimeRecord,
   EphemeralVmWorkspaceDeletion
-} from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { addManagedOrcadEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
+} from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { addManagedOrcadEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
 import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   closeEnvironmentStore,
   useInlineEnvironmentStoreForCli
-} from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
-import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
-import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
+} from '#shared/remote-runtime/host-store/runtime-environment-store-worker-client'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { removeTempDirs } from '#shared/testing/remove-temp-dirs.test-support'
 import { Store } from '../../persistence/loading-store/store'
 import {
   closeTestStores,
@@ -34,10 +34,8 @@ const environment = vi.hoisted(() => ({
   list: vi.fn<(root: string, selector: string) => Promise<RuntimeRpcResponse<unknown>>>()
 }))
 
-vi.mock('electron', () => ({
-  app: { getPath: () => environment.userDataPath },
-  BrowserWindow: { getAllWindows: () => [] },
-  ipcMain: {}
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
+  getAppEnvironment: () => ({ getPath: () => environment.userDataPath })
 }))
 vi.mock('../../runtime/environments/requests/runtime-environment-transport-routing', () => ({
   callRuntimeEnvironment: environment.list
@@ -141,7 +139,7 @@ it('asks the managed server of a VM recorded only by its SSH target', async () =
       sshTargetId: 'runtime-ssh-vm',
       sshTargetGeneration: 1,
       localPort: 41000,
-      remotePort: 6868
+      remotePort: 6768
     }
   })
   vmLists([B])

@@ -12,7 +12,7 @@ import { SheetSecondaryButton } from '../../components/sheets/SheetSecondaryButt
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { currentAppStateStatus } from '../../platform/app-state-status'
 import { SettingsNote } from '../../settings/settings-screen-frame'
-import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { pressedStyle, radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
@@ -166,8 +166,8 @@ export function MobileCrashReportPrompt() {
             <SheetHeader
               title={
                 contained
-                  ? t('crashReport.uiErrorTitle', 'OrcaVIP hit a recoverable UI error')
-                  : t('crashReport.closedTitle', 'OrcaVIP closed unexpectedly')
+                  ? t('crashReport.uiErrorTitle', 'Orca hit a recoverable UI error')
+                  : t('crashReport.closedTitle', 'Orca closed unexpectedly')
               }
             />
             <SettingsNote>
@@ -203,7 +203,7 @@ export function MobileCrashReportPrompt() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: detailsOpen }}
-              style={styles.detailsToggle}
+              style={({ pressed }) => [styles.detailsToggle, pressed && pressedStyle]}
               onPress={() => setDetailsOpen((open) => !open)}
             >
               {detailsOpen ? (
@@ -256,7 +256,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     marginHorizontal: spacing.lg,
     marginBottom: spacing.md,
     padding: spacing.md,
-    borderRadius: radii.surface,
+    borderRadius: radii.group,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     backgroundColor: colors.sheetGroup

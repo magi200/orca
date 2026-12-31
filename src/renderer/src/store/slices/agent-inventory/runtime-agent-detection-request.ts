@@ -1,10 +1,10 @@
 import { getRuntimeEnvironmentStatus } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
-import { PREFLIGHT_WORKSPACE_SCOPED_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/preflight-runtime-capabilities'
+import { PREFLIGHT_WORKSPACE_SCOPED_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/preflight-runtime-capabilities'
 
 export class RuntimeAgentDetectionNeedsServerUpdateError extends Error {
   constructor() {
-    super("Update OrcaVIP on this server to list this workspace's agents.")
+    super("Update Orca on this server to list this workspace's agents.")
     this.name = 'RuntimeAgentDetectionNeedsServerUpdateError'
   }
 }

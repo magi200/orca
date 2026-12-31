@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { nativeChatSentPrompts } from './native-chat-sent-prompt-history'
 
 function userMessage(
@@ -18,11 +18,11 @@ function userMessage(
 }
 
 describe('nativeChatSentPrompts', () => {
-  it('recalls what the owner wrote, not the turns OrcaVIP wrote', () => {
+  it('recalls what the owner wrote, not the turns Orca wrote', () => {
     const messages = [
-      userMessage('1', 'OrcaVIP: you were just created.', { orcaNotice: 'bot-created' }),
+      userMessage('1', 'Orca: you were just created.', { orcaNotice: 'bot-created' }),
       userMessage('2', 'Card answered.', { orcaNotice: 'card-answer' }),
-      userMessage('3', 'OrcaVIP: take over this workspace.', {
+      userMessage('3', 'Orca: take over this workspace.', {
         orcaNotice: 'took-over',
         tookOver: { workspace: 'parser' }
       }),

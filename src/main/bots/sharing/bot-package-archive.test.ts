@@ -2,10 +2,10 @@ import { mkdtemp, mkdir, readFile, rm, writeFile, chmod, symlink } from 'node:fs
 import { tmpdir } from 'node:os'
 import { join, win32 } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { Automation } from '../../../shared/automations/automation-definition'
+import type { Automation } from '#shared/automations/automation-definition'
 import { EVENT_ONLY_SCHEDULE } from '#shared/automation-event-triggers'
 import type { BotSharePicks } from '#shared/bots/sharing/bot-share-picks'
-import { parseBotPackage, planBotFromPackage } from '../../../shared/bots/sharing/bot-package'
+import { parseBotPackage, planBotFromPackage } from '#shared/bots/sharing/bot-package'
 import { candidateFlagSpots } from '#shared/bots/sharing/bot-share-flag-spots'
 import { reviewFlagSpots, reviewPartFiles } from '#shared/bots/sharing/bot-share-review-files'
 import { describeObservedSkillFile } from '../../skills/package-archive/skill-package-identity'
@@ -82,7 +82,7 @@ async function writeHome(home: string): Promise<void> {
     ['memory/area-owners.md', 'Web: Dara\n'],
     ['memory/imported-hermes.md', 'From Hermes\n'],
     [
-      '.orcavip/bot-tools.json',
+      '.orca/bot-tools.json',
       JSON.stringify({
         servers: [
           {
@@ -141,6 +141,16 @@ describe('bot package export and archive', () => {
           id: 'teammate',
           name: 'A teammate made this in their chat',
           bot: { botId: bot.id, runsIn: 'new', resultsTo: 'chat', home: 'acct-teammate' }
+        }),
+        automation({
+          id: 'asker',
+          name: 'Made for somebody who asked',
+          bot: {
+            botId: bot.id,
+            runsIn: 'new',
+            resultsTo: 'chat',
+            isFor: { kind: 'unknown', notOwner: true }
+          }
         })
       ]
     })
@@ -501,13 +511,13 @@ describe('what a bot export may read', () => {
       )
       const linkedFile = join(root, 'home-a')
       await writeHome(linkedFile)
-      await rm(join(linkedFile, '.orcavip', 'bot-tools.json'))
-      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orcavip', 'bot-tools.json'))
+      await rm(join(linkedFile, '.orca', 'bot-tools.json'))
+      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orca', 'bot-tools.json'))
       const shareable = await readBotShareable({ bot, home: linkedFile, automations: [] })
       expect(shareable.tools).toEqual([])
       expect(shareable.leftOut).toContainEqual({
         kind: 'tool',
-        name: '.orcavip/bot-tools.json',
+        name: '.orca/bot-tools.json',
         why: 'linked'
       })
     }
@@ -522,13 +532,13 @@ describe('what a bot export may read', () => {
     )
     const linkedFolder = join(root, 'home-b')
     await writeHome(linkedFolder)
-    await rm(join(linkedFolder, '.orcavip'), { recursive: true })
-    await symlink(outside, join(linkedFolder, '.orcavip'), 'junction')
+    await rm(join(linkedFolder, '.orca'), { recursive: true })
+    await symlink(outside, join(linkedFolder, '.orca'), 'junction')
     const shareable = await readBotShareable({ bot, home: linkedFolder, automations: [] })
     expect(shareable.tools).toEqual([])
     expect(shareable.leftOut).toContainEqual({
       kind: 'tool',
-      name: '.orcavip/bot-tools.json',
+      name: '.orca/bot-tools.json',
       why: 'linked'
     })
   })
@@ -712,7 +722,7 @@ describe('reading a bot archive', () => {
 
 describe('the bot transport digest', () => {
   it('is the one the cloud computes for the same files', () => {
-    // What the OrcaVIP Cloud connector service computes over these files.
+    // What the Orca Cloud connector service computes over these files.
     expect(
       botPackageDigest([
         {

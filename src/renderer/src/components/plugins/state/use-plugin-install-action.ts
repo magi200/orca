@@ -6,8 +6,8 @@ import type {
   PluginMarketplaceHostInstallPreview,
   PluginMarketplaceHostListing
 } from '../../../../../preload/api/plugins/plugin-host-api'
-import { pluginExecutionProfile } from '../../../../../shared/plugins/contributions/plugin-execution-profile'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { pluginExecutionProfile } from '#shared/plugins/contributions/plugin-execution-profile'
+import { errorMessage } from '#shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import { pluginInstallErrorMessage } from '../presentation/plugin-error-presentation'
 import { catalogInstallTrustPrompt } from '@/store/plugins/installation/plugin-install-trust'
@@ -38,7 +38,7 @@ function catalogInstallErrorMessage(cause: unknown): string {
   if (detail.includes('safety list')) {
     return translate(
       'auto.components.settings.pluginInstallAction.blocked',
-      'OrcaVIP’s safety list blocks this plugin.'
+      'Orca’s safety list blocks this plugin.'
     )
   }
   return pluginInstallErrorMessage(cause)

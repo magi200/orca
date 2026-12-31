@@ -12,7 +12,7 @@ import type {
   RuntimeTerminalSetPaneTitle
 } from '#shared/terminal/runtime/runtime-terminal-contracts'
 
-export type TerminalNamesHost = {
+type TerminalNamesHost = {
   getNotifier(): RuntimeNotifier | null
   getLeaves(): ReadonlyMap<string, RuntimeLeafRecord>
   getLivePtyForHandle(
@@ -108,7 +108,7 @@ export class TerminalNames {
     }
     const { leaf } = this.host.getLiveLeafForHandle(handle)
     if (!this.host.hasAuthoritativeWindow() || !this.notifier) {
-      throw new Error('Pane titles require a running OrcaVIP desktop with set-pane-title support')
+      throw new Error('Pane titles require a running Orca desktop with set-pane-title support')
     }
     const normalizedTitle = title?.trim() || null
     if (!this.notifier.setPaneTitle(leaf.tabId, leaf.leafId, normalizedTitle, leaf.worktreeId)) {

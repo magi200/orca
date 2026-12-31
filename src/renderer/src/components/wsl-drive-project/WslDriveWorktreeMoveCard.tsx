@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type {
   DistroWorktreeMovePlan,
   DistroWorktreeMoveResult
 } from '#shared/wsl-move/distro-worktree-move-types'
+import { WslDriveOfflineGitHint } from './WslDriveOfflineGitHint'
 import { WslDriveWorktreeMoveDialog } from './WslDriveWorktreeMoveDialog'
 import {
   closeChatsFirst,
@@ -40,12 +42,13 @@ export function WslDriveWorktreeMoveCard({
   onResultCleared: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const isOffline = useAppStoreKey('wslBridgeOffline')
   const [isConfirming, setIsConfirming] = useState(false)
   const [problem, setProblem] = useState<string[] | null>(null)
   if (plan.outcome === 'not-applicable') {
     return null
   }
-  const reasons = plan.outcome === 'checked' ? reasonsToStay(plan, t) : []
+  const reasons = plan.outcome === 'checked' ? reasonsToStay(plan, isOffline, t) : []
   const onDrive = plan.outcome === 'checked' ? plan.onDrive : undefined
   const canMove = plan.outcome === 'checked' && reasons.length === 0 && !onDrive?.blocked.length
   const check = (startDistro: boolean): void => {
@@ -57,7 +60,7 @@ export function WslDriveWorktreeMoveCard({
   }
   const showResult = (result: DistroWorktreeMoveResult): void => {
     setIsConfirming(false)
-    setProblem(worktreeMoveProblem(result, runsWindowsGit, t))
+    setProblem(worktreeMoveProblem(result, runsWindowsGit, isOffline, t))
     void onCheck({ startDistro: false })
   }
   return (
@@ -148,16 +151,17 @@ export function WslDriveWorktreeMoveCard({
   )
 }
 
-type Reason = { path: string; text: string }
+type Reason = { path: string; text: string; hint?: React.ReactNode }
 
 function WorkspaceReasons({ reasons }: { reasons: readonly Reason[] }): React.JSX.Element {
   return (
     <ul className="list-disc space-y-1 pl-5">
-      {reasons.map(({ path, text }) => (
+      {reasons.map(({ path, text, hint }) => (
         <li key={path}>
           <span className="text-foreground">{path}</span>
           <br />
           {text}
+          {hint}
         </li>
       ))}
     </ul>
@@ -172,35 +176,36 @@ function moveOffer(
   return runsWindowsGit
     ? t(
         'wslDriveWorktreeMove.card.onWindowsGit',
-        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. OrcaVIP can recreate them on your Windows drive. The old folders stay on disk; OrcaVIP deletes nothing in them.',
+        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive. The old folders stay on disk; Orca deletes nothing in them.',
         {
           count: worktrees.length,
           distro,
           defaultValue_one:
-            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. OrcaVIP can recreate it on your Windows drive. The old folder stays on disk; OrcaVIP deletes nothing in it.'
+            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive. The old folder stays on disk; Orca deletes nothing in it.'
         }
       )
     : t(
         'wslDriveWorktreeMove.card.text',
-        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. OrcaVIP can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; OrcaVIP deletes nothing in them.',
+        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them.',
         {
           count: worktrees.length,
           distro,
           defaultValue_one:
-            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. OrcaVIP can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; OrcaVIP deletes nothing in it.'
+            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Orca deletes nothing in it.'
         }
       )
 }
 
 function reasonsToStay(
-  { worktrees, chats }: CheckedPlan,
+  { worktrees, chats, distro }: CheckedPlan,
+  isOffline: boolean,
   t: ReturnType<typeof useTranslate>
 ): Reason[] {
   return worktrees.flatMap((worktree) => {
     const { path } = worktree
     const openChats = chats?.filter((chat) => chat.isOpen && chat.path === path) ?? []
     const texts = [
-      ...(worktree.canMove ? [] : [worktreeMoveBlockerMessage(worktree.blocker, t)]),
+      ...(worktree.canMove ? [] : [worktreeMoveBlockerMessage(worktree.blocker, isOffline, t)]),
       ...(openChats.length > 0
         ? [
             closeChatsFirst(
@@ -210,7 +215,11 @@ function reasonsToStay(
           ]
         : [])
     ]
-    return texts.length > 0 ? [{ path, text: texts.join(' ') }] : []
+    const hint =
+      worktree.canMove || !isOffline ? null : (
+        <WslDriveOfflineGitHint blocker={worktree.blocker} distro={distro} path={path} />
+      )
+    return texts.length > 0 ? [{ path, text: texts.join(' '), hint }] : []
   })
 }
 
@@ -222,13 +231,13 @@ function unknownPlanMessage(
     case 'distro-stopped':
       return t(
         'wslDriveWorktreeMove.card.distroStopped',
-        '{{distro}} isn’t running, so OrcaVIP can’t check the workspaces this project has in it.',
+        '{{distro}} isn’t running, so Orca can’t check the workspaces this project has in it.',
         { distro: plan.distro }
       )
     case 'distro-unverifiable':
       return t(
         'wslDriveWorktreeMove.card.distroUnknown',
-        'OrcaVIP can’t tell whether {{distro}} is running, so it didn’t check the workspaces this project has in it.',
+        'Orca can’t tell whether {{distro}} is running, so it didn’t check the workspaces this project has in it.',
         { distro: plan.distro }
       )
     case 'windows-git-missing':
@@ -236,13 +245,13 @@ function unknownPlanMessage(
     case 'windows-git-too-old':
       return t(
         'wslDriveWorktreeMove.card.gitTooOld',
-        'This project has workspaces inside its WSL distro. To move them to your Windows drive, OrcaVIP needs Git for Windows 2.33 or later, and this computer has {{version}}. Update Git for Windows, then check again.',
+        'This project has workspaces inside its WSL distro. To move them to your Windows drive, Orca needs Git for Windows 2.33 or later, and this computer has {{version}}. Update Git for Windows, then check again.',
         { version: plan.version }
       )
     case 'records-unreadable':
       return t(
         'wslDriveWorktreeMove.card.recordsUnreadable',
-        'OrcaVIP couldn’t read this repository’s worktree records, so it can’t move anything.'
+        'Orca couldn’t read this repository’s worktree records, so it can’t move anything.'
       )
   }
 }

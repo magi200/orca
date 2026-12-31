@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type {
   SourceControlAiSettingsPatch,
   SourceControlAiSettings
-} from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
-import { buildBranchNamePrompt } from '../../../../../shared/source-control/ai/naming/branch-name-from-work'
-import { normalizeSourceControlAiSettings } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings'
+} from '#shared/source-control/ai/settings/source-control-ai-settings-types'
+import { buildBranchNamePrompt } from '#shared/source-control/ai/naming/branch-name-from-work'
+import { normalizeSourceControlAiSettings } from '#shared/source-control/ai/settings/source-control-ai-settings'
 import {
   resolveSourceControlActionCommandTemplate,
   setSourceControlActionDefault
-} from '../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
+} from '#shared/source-control/ai/recipes/source-control-ai-actions'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '../../ui/button'
@@ -46,7 +46,7 @@ const BUILT_IN_BRANCH_NAME_PROMPT = buildBranchNamePrompt({
   firstPrompt: '{first agent prompt}',
   assistantMessage: '{agent initial response, when available}'
 })
-export function shouldOpenAutoRenameBranchAdvanced(searchQuery: string): boolean {
+function shouldOpenAutoRenameBranchAdvanced(searchQuery: string): boolean {
   return (
     normalizeSettingsSearchQuery(searchQuery) !== '' &&
     matchesSettingsSearch(searchQuery, getAutoRenameBranchAdvancedSearchEntries())
@@ -209,7 +209,7 @@ export function AutoRenameBranchFromWorkSetting({
                     i18n={i18n}
                     defaults={t(
                       'auto.components.settings.AutoRenameBranchFromWorkSetting.commandTemplateDescription',
-                      'Include the <promptLink>built-in prompt</promptLink> with <basePrompt>{basePrompt}</basePrompt>. Use <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage> for context. OrcaVIP adds your prefix to the generated name (e.g. <example>fix-login-flow</example>).'
+                      'Include the <promptLink>built-in prompt</promptLink> with <basePrompt>{basePrompt}</basePrompt>. Use <firstPrompt>{firstPrompt}</firstPrompt> and <assistantMessage>{assistantMessage}</assistantMessage> for context. Orca adds your prefix to the generated name (e.g. <example>fix-login-flow</example>).'
                     )}
                     components={{
                       basePrompt: <code className="font-mono" />,

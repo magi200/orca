@@ -37,6 +37,7 @@ export async function turnGroupOperation(
   // Attribution walks back from the turn, so the window ends where the turn after it opens: its cost
   // never grows with what the chat ran since. It holds the turn before, the room turn a wake follows.
   const { snapshot } = await reads.operationWindow({
+    caller: 'bot-group-turn-operation',
     itemIds: [turnItemId],
     throughAnchoredTurns: true,
     turnShape: true
@@ -85,14 +86,16 @@ export async function sendingGroupOperation(
 /** For a turn no send opened (a background task's end woke the member), the operation of the
  *  newest earlier turn any send opened, room or not (the caller's ownership check rejects the
  *  rest), widening the read over the newest turns until one did. */
-export async function wokenTurnOperation(
+async function wokenTurnOperation(
   reads: Pick<JournalSqlReads, 'operationWindow'>,
   turnItemId: string,
   takesOver?: BotGroupTakesOver
 ): Promise<string | null> {
   for (let newestTurns = 8; ; newestTurns *= 4) {
     const { snapshot, complete } = await reads.operationWindow({
+      caller: 'bot-group-turn-operation',
       latestTurns: newestTurns,
+      includeUnansweredHistory: true,
       turnShape: true
     })
     const operationId = botGroupLatestOperation(snapshot, turnItemId, takesOver)
@@ -105,7 +108,7 @@ export async function wokenTurnOperation(
 }
 
 /** Such a record names itself; Codex's always names a prompt, which then exists nowhere. A prompt
- *  typed outside OrcaVIP has no send either, but its turn is private to that chat. */
+ *  typed outside Orca has no send either, but its turn is private to that chat. */
 export function openedByMember(
   snapshot: GroupJournal,
   itemId: string,
@@ -172,7 +175,7 @@ function continuedWithin(
 
 /** The operation whose work this turn goes on with: of the turn its record names as its origin, else
  *  of the turn before, back past turns that went on with earlier work too. Null once that reaches a
- *  prompt typed outside OrcaVIP, whose work is private to that chat. */
+ *  prompt typed outside Orca, whose work is private to that chat. */
 export async function continuedOperation(
   reads: Pick<JournalSqlReads, 'operationWindow'>,
   journal: GroupJournal,
@@ -194,6 +197,7 @@ export async function continuedOperation(
     itemId = found.before
     // Holds the turn and the one before it, however long the chat is.
     const window = { itemIds: [itemId], throughAnchoredTurns: true, turnShape: true }
-    snapshot = (await reads.operationWindow(window)).snapshot
+    snapshot = (await reads.operationWindow({ ...window, caller: 'bot-group-turn-operation' }))
+      .snapshot
   }
 }

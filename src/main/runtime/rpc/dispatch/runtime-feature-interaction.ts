@@ -1,5 +1,5 @@
-import type { FeatureInteractionId } from '../../../../shared/feature-education/interactions/feature-interaction-catalog'
-import { isBrowserPaneUiRuntimeRpcParams } from '../../../../shared/remote-runtime/rpc/runtime-rpc-feature-interaction-source'
+import type { FeatureInteractionId } from '#shared/feature-education/interactions/feature-interaction-catalog'
+import { isBrowserPaneUiRuntimeRpcParams } from '#shared/remote-runtime/rpc/runtime-rpc-feature-interaction-source'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 
 export function getRuntimeFeatureInteractionId(
@@ -44,7 +44,7 @@ export function getRuntimeFeatureInteractionId(
   if (method === 'orchestration.partyLocation' || method === 'orchestration.sessionActiveRuns') {
     return null
   }
-  // A paired OrcaVIP polls these in the background, even while nobody uses orchestration.
+  // A paired Orca polls these in the background, even while nobody uses orchestration.
   if (method === 'orchestration.peerMailPull' || method === 'orchestration.peerMailAck') {
     return null
   }

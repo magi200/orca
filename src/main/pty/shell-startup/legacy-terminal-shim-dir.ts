@@ -18,7 +18,7 @@ const LEGACY_SHIM_ROOT_DIR = 'orca-terminal-attribution'
 // Distinguish retired version 7 so rollback rewrites tombstones instead of treating them as active wrappers.
 const LEGACY_SHIM_VERSION = '7-neutralized'
 const NEUTRALIZATION_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 30_000]
-export const LEGACY_TERMINAL_SHIM_ENV_KEYS = [
+const LEGACY_TERMINAL_SHIM_ENV_KEYS = [
   'ORCA_ENABLE_GIT_ATTRIBUTION',
   'ORCA_GIT_COMMIT_TRAILER',
   'ORCA_GH_PR_FOOTER',
@@ -150,7 +150,7 @@ function pathEntrySpellings(dir: string, windows: boolean): string[] {
 // Keep .. lexical: collapsing through a symlink can erase a real PATH entry, and remote/WSL paths cannot be resolved locally.
 // Missed legacy spellings remain safe because tombstones exclude their directory by inode.
 export function isLegacyTerminalShimPathEntry(entry: string): boolean {
-  // Remote Windows env can reach any host; recognize both slash styles in OrcaVIP's fixed layout.
+  // Remote Windows env can reach any host; recognize both slash styles in Orca's fixed layout.
   const normalized = stripTrailingSeparators(entry.replaceAll('\\', '/'), true).toLowerCase()
   return (
     normalized.endsWith(`/${LEGACY_SHIM_ROOT_DIR}/posix`) ||

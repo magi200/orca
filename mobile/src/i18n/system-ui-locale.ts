@@ -1,9 +1,9 @@
 import { getLocales } from 'expo-localization'
-import { DEFAULT_UI_LOCALE, type UiLocaleParts } from '../../../src/shared/i18n/ui-locale'
+import { DEFAULT_UI_LOCALE, type UiLocaleParts } from '#shared/i18n/ui-locale'
 import { matchMobileUiLocaleParts, type MobileUiLocale } from './mobile-ui-locales'
 
 // Hermes has no Intl.Locale: read script (4 letters) and region (2 letters or 3 digits) subtags directly.
-export function parseUiLocaleTag(tag: string): UiLocaleParts | null {
+function parseUiLocaleTag(tag: string): UiLocaleParts | null {
   const [language, ...subtags] = tag.trim().replace(/_/g, '-').split('-')
   if (!/^[a-z]{2,3}$/i.test(language ?? '')) {
     return null

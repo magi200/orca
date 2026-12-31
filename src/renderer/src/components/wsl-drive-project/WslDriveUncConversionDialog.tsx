@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
-import type { WslDriveUncConversionRequest } from '../../../../shared/wsl-move/wsl-drive-unc-conversion-types'
+import type { WslDriveUncConversionRequest } from '#shared/wsl-move/wsl-drive-unc-conversion-types'
 import { useWslBridgeWayBack } from '../wsl-move/use-wsl-bridge-way-back'
 import { useWslDriveUncConversion } from './use-wsl-drive-unc-conversion'
 import { wslDriveUncWorktreeLinksMessage } from './wsl-drive-unc-conversion-copy'
@@ -65,12 +65,12 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
             {linkedWorktrees
               ? t(
                   'wslDriveUnc.reviewWorktreeLinks',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
                   { drivePath }
                 )
               : t(
                   'wslDriveUnc.review',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
                   { drivePath }
                 )}
           </DialogDescription>
@@ -89,7 +89,7 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
               ? wayBack
               : t(
                   'wslDriveUnc.opensThroughWsl',
-                  'OrcaVIP opens this project through WSL again for now.'
+                  'Orca opens this project through WSL again for now.'
                 )}
           </p>
         ) : null}
@@ -97,7 +97,7 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
           start={
             problem && remove ? (
               <Button type="button" variant="ghost" size="sm" onClick={remove}>
-                {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
+                {t('wslMove.offline.remove', 'Remove from Orca…')}
               </Button>
             ) : undefined
           }

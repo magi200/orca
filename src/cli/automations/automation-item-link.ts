@@ -9,7 +9,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { callerChat } from './automation-caller-chat'
 
 /** Why the automation can't be linked to this item, or null: it must be the bot's own open item. */
-export function automationItemRefusal(
+function automationItemRefusal(
   item: Pick<BotItem, 'number' | 'status' | 'owner'>,
   botId: string
 ): string | null {
@@ -37,7 +37,7 @@ export async function automationItemFlag(
   if (!status.result.capabilities?.includes(BOTS_ITEM_WAITING_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot link automations to items. Update OrcaVIP on that host.'
+      'This Orca host cannot link automations to items. Update Orca on that host.'
     )
   }
   const shown = await client.call('bots.items.show', {

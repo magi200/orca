@@ -1,5 +1,5 @@
-import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
 import type { PaneForegroundAgentEntry } from '../../../store/slices/agent-status/pane-authority/pane-foreground-agent'
 
 export type PaneAgentSessionIdState = {
@@ -24,7 +24,7 @@ export function resolvePaneAgentSessionId(
   return state.sleepingAgentSessionsByPaneKey[paneKey]?.providerSession.id ?? null
 }
 
-/** Copy OrcaVIP Session ID's gate. A trusted live row offers it only when its host stamped the field (an id,
+/** Copy Orca Session ID's gate. A trusted live row offers it only when its host stamped the field (an id,
  *  or null while unresolved), which older hosts never do; a sleeping record only when this app owns the pane on a non-Windows
  *  host, the one place its saved provider key resolves. */
 export function canPaneOfferAgentId(

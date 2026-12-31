@@ -1,4 +1,4 @@
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../../pty/host-env/spawn-env-keys'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../../runtime/agent-session/environment/structured-session-child-env'
 import {
@@ -9,7 +9,7 @@ import {
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { ProviderProcessLaunch } from '../../../provider-process/provider-process-launch'
 import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
-import { compareAppVersions } from '../../../../shared/app-lifecycle/identity/app-version'
+import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
 import type { AgentCliVersionCheck } from '../../../agent-launch/preflight/agent-cli-version-probe'
 import { AgentCliInstallationError } from '../../../native-chat/agent-launch/agent-cli-installation-error'
 import type { PiBackgroundWorkLaunch } from '../background-work/rpc-background-work-bridge'
@@ -32,9 +32,9 @@ export type PiRpcLaunchOptions = {
   skillDirs?: readonly string[]
   /** Absent: every tool Pi has. */
   tools?: PiToolLimit
-  /** OrcaVIP's background-work bridge for this launch; absent when it could not be prepared. */
+  /** Orca's background-work bridge for this launch; absent when it could not be prepared. */
   backgroundWork?: PiBackgroundWorkLaunch
-  /** OrcaVIP's background-compaction hook extension path; absent when unavailable or limited-tools. */
+  /** Orca's background-compaction hook extension path; absent when unavailable or limited-tools. */
   backgroundCompactionExtension?: string
   rosterExtension?: string
   /** The extension that registers a bot's own tools, and the servers it reads; absent: none. */

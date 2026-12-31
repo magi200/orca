@@ -1,15 +1,15 @@
 /** Pairing offers requested by this host's owner: the desktop's Settings and `orca pair` mint the same offers. */
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
-import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
+import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { MobileRelayMintFailure } from '#shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { PairingAdminRpcContext } from '../../core'
-import type { DesktopPairingNotification } from '../../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
+import type { DesktopPairingNotification } from '#shared/remote-runtime/pairing/desktop-pairing-notification'
 import type {
   PairingCreateOfferParams,
   PairingCreateOfferResult
-} from '../../../../../shared/remote-runtime/pairing/pairing-create-offer-contract'
-import { classifyRemotePairingHostname } from '../../../../../shared/remote-runtime/pairing/remote-pairing-address'
-import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
+} from '#shared/remote-runtime/pairing/pairing-create-offer-contract'
+import { classifyRemotePairingHostname } from '#shared/remote-runtime/pairing/remote-pairing-address'
+import type { RuntimePairingReach } from '#shared/remote-runtime/pairing/runtime-pairing-reach'
 import { renderServePairingQr } from '../../../../server/serve-pairing-output'
 import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './network/network-exposure-guidance'
 import { resolveAdvertisedPairingHostname } from './network/pairing-endpoint'
@@ -41,7 +41,7 @@ const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'
 
 const LOOPBACK_PINNED_GUIDANCE =
-  'This OrcaVIP listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
+  'This Orca listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
 
 function isLoopbackPinned(server: PairingOfferServer): boolean {
   return pinnedListenerAddress(server.getNetworkExposureBindHost()) === null
@@ -57,7 +57,7 @@ function noPairingAddress(
   return pairingUnavailable(
     'invalid_advertised_endpoint',
     scope === 'mobile'
-      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through OrcaVIP Relay.`
+      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
       : LOOPBACK_PINNED_GUIDANCE
   )
 }
@@ -180,15 +180,15 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'OrcaVIP Relay needs this host signed in to OrcaVIP. Run `orca auth login` here, then retry.'
+    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'OrcaVIP Relay isn’t included with the OrcaVIP account this host is signed in to.'
+    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'OrcaVIP Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
   }
-  return loopbackPinned ? 'OrcaVIP Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(

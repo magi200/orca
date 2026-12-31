@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.webkit.WebViewCompat
+import com.facebook.react.bridge.ReactContext
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Queues
@@ -72,6 +73,7 @@ class OrcaMobileWebShellModule : Module() {
       callbacksContext = appContext.reactContext?.applicationContext?.also {
         it.registerComponentCallbacks(memoryCallbacks)
       }
+      (appContext.reactContext as? ReactContext)?.addExtraWindowEventListener(MobileWebShellKeyboardMotion.sheets)
     }
 
     OnDestroy {
@@ -93,6 +95,8 @@ class OrcaMobileWebShellModule : Module() {
       if (!directory.mkdirs() && !directory.isDirectory) throw UnableToCreateGenerationStoreException()
       Uri.fromFile(directory).toString()
     }
+
+    Function("keyboardMotion") { MobileWebShellKeyboardMotion.current() }
 
     // Lets isolation-unavailable name the WebView to update.
     Function("currentWebViewProvider") {
@@ -135,7 +139,7 @@ class OrcaMobileWebShellModule : Module() {
       MobileWebShellLaunchPage.remember(context, note)
     }
 
-    // Takes a FileProvider content:// URI; the grant lets the chosen viewer read OrcaVIP's cache file.
+    // Takes a FileProvider content:// URI; the grant lets the chosen viewer read Orca's cache file.
     AsyncFunction("presentPdf") { uri: String ->
       presentInViewer(
         uri = uri,

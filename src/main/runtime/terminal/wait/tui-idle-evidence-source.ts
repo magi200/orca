@@ -64,6 +64,7 @@ export type TuiIdleEvidenceSource = {
   readRuledScreen?(ptyId: string | null | undefined): RuledScreen | null
   /** Same ruled grid only once it has applied every PTY chunk; clears in-place dismissed banners immediately. */
   readCaughtUpRuledScreen?(ptyId: string): RuledScreen | null
+  readPlaceholderPrefix?(ptyId: string, fromBottom: 0 | 1, line: string): string | null
   /** The PTY's quiet clock: its last output, else when main began receiving its silent stream. */
   getOutputClockAt?(ptyId: string | null | undefined): number | null
   /** Whether mail delivery would type into this pane now (drafts, prompts and overlays hold it). */
@@ -162,7 +163,7 @@ function screenInputVetoReader(
 
 /** The agent whose paint corroborates a name-only idle: launch authority first, else the title's
  *  agent, the same fallback `nameOnlyIdleNeedsCorroboration` uses. Why: an adopted pane, or a Claude
- *  run through a command OrcaVIP does not recognize, is identified by its title alone; without this the
+ *  run through a command Orca does not recognize, is identified by its title alone; without this the
  *  title required corroboration while the paint check fell back to any visible byte, so a printing
  *  preexec hook could still settle it before the composer existed (STA-14925).
  *
@@ -191,6 +192,26 @@ function paintAgent(
     : null
 }
 
+/** People can type the Tab hint too. Only Hermes's colored placeholder caret identifies an empty input. */
+function hermesReadyLines(
+  source: TuiIdleEvidenceSource,
+  ptyId: string,
+  lines: readonly string[]
+): readonly string[] {
+  for (const fromBottom of [0, 1] as const) {
+    const index = lines.length - 1 - fromBottom
+    const line = lines[index]
+    if (line?.endsWith('  ⇥ Tab')) {
+      const prefix = source.readPlaceholderPrefix?.(ptyId, fromBottom, line)
+      if (prefix && /^\s*(?:[a-z0-9][a-z0-9_-]{0,63} )?\S+ +$/.test(prefix)) {
+        // Let the regular Hermes rules check the prompt and its adjacent ready status.
+        return lines.with(index, prefix)
+      }
+    }
+  }
+  return lines
+}
+
 export function ptyTuiIdleEvidence(
   source: TuiIdleEvidenceSource,
   pty: RuntimePtyWorktreeRecord,
@@ -215,6 +236,10 @@ export function ptyTuiIdleEvidence(
     return ruledScreen
   }
   const readScreen = screenReader(source, agent, pty.ptyId, readRuled)
+  const readReadyScreen = () => {
+    const live = agent === 'hermes' ? readCaughtUp() : null
+    return live ? hermesReadyLines(source, pty.ptyId, live.lines) : readScreen()
+  }
   // Why: an agent's own ready report (explicit idle title, adopted idle, first-party done) from a
   // finished command or from before a reattach speaks for a program that may no longer be there.
   const titleIsCurrent = isCurrentCommandStatus(pty, pty.lastOscTitleEpochMs)
@@ -291,7 +316,7 @@ export function ptyTuiIdleEvidence(
       (isKnownReadyPromptBody(
         askText,
         agent,
-        readScreen,
+        readReadyScreen,
         record.lastOutputAt !== null,
         (rowsAroundCursor) => source.readCursorLineContext?.(pty.ptyId, rowsAroundCursor) ?? null
       ) &&

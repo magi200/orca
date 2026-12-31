@@ -21,7 +21,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
     title: translate('auto.components.settings.general.search.d9168badd2', 'Auto save delay'),
     description: translate(
       'auto.components.settings.general.search.8ea61ad55c',
-      'How long OrcaVIP waits after your last edit before saving automatically.'
+      'How long Orca waits after your last edit before saving automatically.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.general.search.86f54575c7', 'autosave'],
@@ -71,7 +71,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.general.search.collapseUnchangedDesc',
-      'Show changes with surrounding lines. Expand hidden lines as needed. View All Changes always collapses unchanged lines.'
+      'Show changes with surrounding lines. Expand hidden lines as needed. “View all” always collapses unchanged lines.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.general.search.3b5733573e', 'diff'],

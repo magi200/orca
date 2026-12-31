@@ -41,6 +41,10 @@ import { createCodexSessionResumeLaunchPreparation } from './codex-session-resum
 import { resolveCodexHostHomeOwner } from './codex-resume-account-eligibility'
 import { getOrcaManagedCodexHomePath } from '../../configuration/homes/codex-home-paths'
 
+// No Codex CLI here, so an archived thread cannot be restored first.
+vi.mock(import('../archive/codex-thread-command'), () => ({
+  runCodexThreadCommand: async () => false
+}))
 vi.mock('node:fs/promises', async (load) => {
   const actual = await load<typeof fs>()
   return { ...actual, link: vi.fn(actual.link) }
@@ -70,8 +74,8 @@ afterEach(async () => {
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
   dirsToClean.push(root)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
-  // Preparing a home installs its hooks, whose scripts live in ~/.orcavip.
+  vi.stubEnv('ORCA_USER_DATA_PATH', root)
+  // Preparing a home installs its hooks, whose scripts live in ~/.orca.
   vi.stubEnv('HOME', root)
   vi.stubEnv('USERPROFILE', root)
   const systemHome = join(root, '.codex')
@@ -302,7 +306,7 @@ describe('R1490 real-start Codex resume routing', () => {
           command: `codex resume ${THREAD_ID}`,
           resumeOrigin: 'saved',
           resumeProviderSession: { ...providerSession, transcriptPath },
-          env: { ORCAVIP_PANE_KEY: paneKey, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: worktreeId }
+          env: { ORCA_PANE_KEY: paneKey, ORCA_TAB_ID: 't1', ORCA_WORKTREE_ID: worktreeId }
         })
       return { env, starts, main, window, ptyId }
     }

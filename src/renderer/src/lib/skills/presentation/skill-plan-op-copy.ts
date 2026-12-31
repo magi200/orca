@@ -2,19 +2,19 @@ import {
   isBundledSkillLeaveReason,
   type BundledSkillOutcome,
   type BundledSkillPlan
-} from '../../../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import type {
   BundledSkillLocation,
   BundledSkillLocationState
-} from '../../../../../shared/skills/bundled/bundled-skill-locations'
+} from '#shared/skills/bundled/bundled-skill-locations'
 import {
   bundledSkillInstallAgents,
   bundledSkillOutcomeText,
   summarizeBundledSkillPlan,
   type BundledSkillPlanState,
   type BundledSkillResultSummary
-} from '../../../../../shared/skills/bundled/bundled-skill-summary'
-import { SKILL_INSTALL_PROVIDERS } from '../../../../../shared/skills/installation/skill-install-providers'
+} from '#shared/skills/bundled/bundled-skill-summary'
+import { SKILL_INSTALL_PROVIDERS } from '#shared/skills/installation/skill-install-providers'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SkillBackupLocation } from './skill-backup-location'
@@ -38,7 +38,7 @@ export function updatedSkillsLabel(
     : updated
 }
 
-/** Translated reason OrcaVIP left a location alone; unknown reasons from newer hosts fall back. */
+/** Translated reason Orca left a location alone; unknown reasons from newer hosts fall back. */
 export function leaveReasonText(
   reason: string | null | undefined,
   t: Translate = translate
@@ -48,31 +48,31 @@ export function leaveReasonText(
   }
   switch (reason) {
     case 'edited':
-      // Why neutral: an older OrcaVIP release with extra files and a hand edit both land here.
+      // Why neutral: an older Orca release with extra files and a hand edit both land here.
       return t(
         'auto.components.skills.skillPlanOpCopy.differsFromOrca',
-        "This copy differs from OrcaVIP's"
+        "This copy differs from Orca's"
       )
     case 'other-build':
       return t(
         'auto.components.skills.skillPlanOpCopy.otherBuild',
-        'Installed by another OrcaVIP version'
+        'Installed by another Orca version'
       )
     case 'other':
       return t('auto.components.skills.skillPlanOpCopy.other', 'A different skill uses this name')
     case 'unwritable':
       return t(
         'auto.components.skills.skillPlanOpCopy.unwritable',
-        "OrcaVIP can't write to this folder"
+        "Orca can't write to this folder"
       )
     case 'unreadable':
-      return t('auto.components.skills.skillPlanOpCopy.unreadable', "OrcaVIP can't read every file")
+      return t('auto.components.skills.skillPlanOpCopy.unreadable', "Orca can't read every file")
     case 'busy':
       return t('auto.components.skills.skillPlanOpCopy.busy', 'Another install is still running')
     case 'shared-not-current':
       return t(
         'auto.components.skills.skillPlanOpCopy.sharedNotCurrent',
-        "The shared copy isn't OrcaVIP's"
+        "The shared copy isn't Orca's"
       )
   }
 }
@@ -102,7 +102,7 @@ export function locationStateText(location: BundledSkillLocation): string {
       location.reason === 'other-build'
         ? translate(
             'auto.components.skills.skillPlanOpCopy.otherBuildKept',
-            'Kept: written by another OrcaVIP version'
+            'Kept: written by another Orca version'
           )
         : translate(
             'auto.components.skills.skillPlanOpCopy.updateSkipped',
@@ -230,7 +230,7 @@ export function agentNames(agents: readonly string[]): string {
     .join(', ')
 }
 
-export function installForAgentsLabel(agents: readonly string[], t: Translate = translate): string {
+function installForAgentsLabel(agents: readonly string[], t: Translate = translate): string {
   const names = agentNames(agents)
   if (!names) {
     return t('auto.components.skills.skillPlanOpCopy.install', 'Install')

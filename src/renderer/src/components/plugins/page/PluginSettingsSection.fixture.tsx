@@ -1,12 +1,12 @@
-import type { PluginDeclaredSettingsSnapshot } from '../../../../../shared/plugins/contributions/plugin-settings-values'
-import type { PluginJsonValue } from '../../../../../shared/plugins/workers/plugin-host-api'
+import type { PluginDeclaredSettingsSnapshot } from '#shared/plugins/contributions/plugin-settings-values'
+import type { PluginJsonValue } from '#shared/plugins/workers/plugin-host-api'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { PluginSettingsSection } from './PluginSettingsSection'
 
 const settings: PluginDeclaredSettingsSnapshot['settings'] = [
   {
     key: 'markThroughCli',
-    title: "Mark and remove workspaces through OrcaVIP's CLI",
+    title: "Mark and remove workspaces through Orca's CLI",
     description: 'Experimental. Uses the orca CLI instead of the plugin API.',
     type: 'boolean',
     default: false

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { removeStaleLocalWorktreeRegistration } from '../../../workspaces/removal/local-worktree-removal-recovery'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import { deleteBranchAfterWorktreeRemoval, forceDeleteLocalBranch } from './worktree-branch-removal'
 import { removeWorktree } from './worktree-removal'
 
@@ -75,7 +75,7 @@ describe('worktree branch deletion merge proof against the real Git binary', () 
     await git(['push', '-q', '-u', 'origin', 'feature'], worktreePath)
     const head = (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
 
-    // `git branch -d` would accept `@{upstream}` containment; OrcaVIP must prove merge into base first.
+    // `git branch -d` would accept `@{upstream}` containment; Orca must prove merge into base first.
     const result = await removeWorktree(repoPath, worktreePath, false)
 
     expect(result).toEqual({

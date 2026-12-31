@@ -4,10 +4,10 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { stubUsageLimitFeed } from '../../../../component-fixtures/fixture-usage-limit-feed'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
-import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import type { Bot } from '../../../../../../shared/bot-types'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import type { Bot } from '#shared/bot-types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../../dismiss/confirmation/confirmation-dialog'
 import { BotRow } from './BotRow'
 import { cn } from '@/lib/class-names'
@@ -63,7 +63,7 @@ const chats: AgentStatusEntry[] = [...owners, resumesBot].map((owner) => ({
   lastAssistantMessage: 'I removed nothing: none of the 31 qa-*-qg worktrees are stale.'
 }))
 
-/** Its Look around run stopped on the usage limit: the same mark whether OrcaVIP continues it or not. */
+/** Its Look around run stopped on the usage limit: the same mark whether Orca continues it or not. */
 export const usageLimitRows = defineFixture({
   width: 640,
   store: {

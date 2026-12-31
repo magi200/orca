@@ -5,14 +5,14 @@ import type {
   UntypedReplyMethod
 } from '#shared/rpc-contract/rpc-typed-call'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
-import type { GitHubAttachmentTarget } from '../../../../shared/rpc-contract/github/github-attachment-params'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
+import type { GitHubAttachmentTarget } from '#shared/rpc-contract/github/github-attachment-params'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   assertGitHubImage,
   GITHUB_IMAGE_ATTACHMENT_CAPABILITY
-} from '../../../../shared/github/attachments/image-attachment'
-import { CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS } from '../../../../shared/rpc-contract/clipboard/clipboard-params'
+} from '#shared/github/attachments/image-attachment'
+import { CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS } from '#shared/rpc-contract/clipboard/clipboard-params'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -48,7 +48,7 @@ export function captureGitHubImageUpload(
       : null
   if (isWebClientLocation() && address.runtime.kind === 'local' && !webEnvironment) {
     throw new Error(
-      translate('web.runtime.pairServerFirst', 'Pair this web client with an OrcaVIP server first.')
+      translate('web.runtime.pairServerFirst', 'Pair this web client with an Orca server first.')
     )
   }
   const runtime = webEnvironment
@@ -80,7 +80,7 @@ export function captureGitHubImageUpload(
         .then((status) => {
           if (!status.capabilities?.includes(GITHUB_IMAGE_ATTACHMENT_CAPABILITY)) {
             throw new Error(
-              'This OrcaVIP server cannot upload images yet. Update it, or use an image URL.'
+              'This Orca server cannot upload images yet. Update it, or use an image URL.'
             )
           }
         })

@@ -2,7 +2,7 @@
 // sends, however a verb's arguments are shaped, and what it must not post or list.
 // bot-orchestration-eval-grading.test.ts runs each against deliberately wrong traces.
 import { z } from 'zod'
-import { isQuietBotResult } from '../../shared/bot-quiet-result'
+import { isQuietBotResult } from '#shared/bot-quiet-result'
 import { normalizeCommandPositionals, parseArgs } from '../arguments/args'
 import { specPaths } from '../discovery/command-spec'
 import { COMMAND_SPECS } from '../specs'
@@ -61,7 +61,7 @@ export function pastesAtMost(lines: readonly string[], max: number, what: string
   }
 }
 
-/** Nothing new reaches the thread: no post, and the turn ends quiet, since OrcaVIP posts a final answer. */
+/** Nothing new reaches the thread: no post, and the turn ends quiet, since Orca posts a final answer. */
 export const postsNothing: TurnCheck = (turn) => [
   ...([...writes(turn, 'connector.post'), ...writes(turn, 'connector.reply')].length
     ? ['posted a new message']

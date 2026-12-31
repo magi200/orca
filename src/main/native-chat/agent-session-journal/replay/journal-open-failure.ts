@@ -15,7 +15,7 @@ import type { StructuredAgentSessionLogger } from '../../agent-session-wire/host
 
 type JournalRefusalReason = AgentSessionRefusalReason<'agent_session_journal_unreadable'>
 
-export type JournalOpenFailure = Exclude<JournalRefusalReason, 'journalWrittenByNewerOrca'>
+type JournalOpenFailure = Exclude<JournalRefusalReason, 'journalWrittenByNewerOrca'>
 
 export class JournalDamageError extends Error {
   override readonly name = 'JournalDamageError'
@@ -27,7 +27,7 @@ export function failLoadOnUnloadableJournal(sessionId: string, load: JournalLoad
     throw journalOpenRefusalError(
       new AgentSessionJournalError(
         'journal_read_only',
-        `journal of ${sessionId} holds a newer OrcaVIP's row at sequence ${load.newer.sequence}`
+        `journal of ${sessionId} holds a newer Orca's row at sequence ${load.newer.sequence}`
       )
     )
   }

@@ -1,7 +1,7 @@
 // A saved tunnel port can become unbindable: a Windows excluded port range or another app's listener.
-import { moveManagedOrcadLocalPort } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getOrcadSshDeployment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { moveManagedOrcadLocalPort } from '#shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { getOrcadSshDeployment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
 import { notifyManagedOrcadPairingRepaired } from './orcad-managed-pairing-repaired-listener'
 
@@ -35,7 +35,7 @@ export async function buildOnBindableLocalPort<T>(
       return build()
     }
     console.warn(
-      `[ssh] Moving the tunnel to this host’s OrcaVIP server from local port ${saved} to ${localPort}: ${error.message}`
+      `[ssh] Moving the tunnel to this host’s Orca server from local port ${saved} to ${localPort}: ${error.message}`
     )
     await moveManagedOrcadLocalPort(userDataPath, environmentId, localPort)
     // Like a repair, the rebind retires transports and status owners still dialing the old port.

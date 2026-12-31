@@ -1,10 +1,10 @@
-import type { ExecutionHostKind } from '../../../../../shared/execution-host/execution-host'
-import type { ExecutionHostHealth } from '../../../../../shared/execution-host/execution-host-health'
-import type { RuntimeCompatVerdict } from '../../../../../shared/remote-runtime/protocol/protocol-compat'
-import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
+import type { ExecutionHostKind } from '#shared/execution-host/execution-host'
+import type { ExecutionHostHealth } from '#shared/execution-host/execution-host-health'
+import type { RuntimeCompatVerdict } from '#shared/remote-runtime/protocol/protocol-compat'
+import type { RuntimeHostBlockedReason } from '#shared/remote-runtime/host-status/runtime-host-status'
 
 // Host scoping belongs to the scope strip; this menu manages lifecycle and section collapse.
-export type HostHeaderMenuAction =
+type HostHeaderMenuAction =
   | 'runtime-repair'
   | 'wsl-start'
   | 'wsl-set-aside'
@@ -15,21 +15,21 @@ export type HostHeaderMenuAction =
   | 'runtime-check-connection'
   | 'remove'
 
-export type HostHeaderMenuModel = {
+type HostHeaderMenuModel = {
   actions: HostHeaderMenuAction[]
   blocked: {
     reason: 'client-too-old' | 'server-too-old'
   } | null
 }
 
-export type HostHeaderMenuInput = {
+type HostHeaderMenuInput = {
   kind: ExecutionHostKind
   health: ExecutionHostHealth
   /** SSH connection status drives Reconnect vs Disconnect. */
   sshConnected?: boolean
   compatibility?: RuntimeCompatVerdict
   blockedReason?: RuntimeHostBlockedReason
-  /** False for a server OrcaVIP pairs itself (over SSH), whose repair is Connect, not an access link. */
+  /** False for a server Orca pairs itself (over SSH), whose repair is Connect, not an access link. */
   repairableWithAccessLink?: boolean
   /** A WSL host whose distro is stopped; Start is the one act that boots it. */
   wslDistroStopped?: boolean

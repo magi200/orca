@@ -1,7 +1,7 @@
 import React from 'react'
 import { SquareTerminal } from 'lucide-react'
-import type { CliWorkspaceProvenance } from '../../../../../../shared/worktree/types'
-import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
+import type { CliWorkspaceProvenance } from '#shared/worktree/types'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import {
   WorktreeCardDetailSection,
   WorktreeCardDetailSectionContent
@@ -23,7 +23,7 @@ export function WorktreeCardCliDetailSection({
     <WorktreeCardDetailSection>
       <DetailHeader
         icon={<SquareTerminal className="size-3 text-muted-foreground" />}
-        label={t('auto.components.sidebar.WorktreeCardMeta.cliHeader', 'OrcaVIP CLI')}
+        label={t('auto.components.sidebar.WorktreeCardMeta.cliHeader', 'Orca CLI')}
       />
       <WorktreeCardDetailSectionContent className="space-y-1.5">
         <div className="text-[13px] font-semibold leading-snug text-foreground break-words">

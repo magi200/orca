@@ -42,7 +42,7 @@ function selectHostAccount(accountId: string): void {
   AGY_HOST_SELECTION.note({ selectedAccountId: accountId, accounts: [] })
 }
 
-/** One local terminal running agy in conversation `conv` (or one OrcaVIP doesn't know, with null);
+/** One local terminal running agy in conversation `conv` (or one Orca doesn't know, with null);
  *  `events` records stops and relaunches. */
 async function runtimeWithAgyTerminal(
   options: {
@@ -128,6 +128,7 @@ async function runtimeWithAgyTerminal(
       return true
     },
     getForegroundProcess: async () => 'agy',
+    confirmForegroundProcess: async () => 'agy',
     getSize: () => size
   })
   // The relaunch itself is the terminal service's; this records what it was asked to start.
@@ -153,7 +154,7 @@ async function runtimeWithAgyTerminal(
     options.isWsl
   )
   if (!conversation) {
-    // An agy OrcaVIP launched, before any hook named its conversation.
+    // An agy Orca launched, before any hook named its conversation.
     runtime.parts.records.ptysById.get(AGY)!.launchAgent = 'antigravity'
   }
   const sleeping = session.sleepingAgentSessionsByPaneKey!
@@ -234,22 +235,29 @@ it.each([
   }
 )
 
-it('rechecks Antigravity after an inconclusive read even when the cached name has changed to a shell', async () => {
+it.each([
+  ['agy', true],
+  ['vim', false]
+])('uses confirmed foreground %s when the quick read reports bash', async (foreground, inFront) => {
   const { runtime } = await runtimeWithAgyTerminal()
-  let sampled = false
   runtime.parts.ptyHost.setPtyController({
     write: () => true,
     kill: () => true,
-    getForegroundProcess: async () => (sampled ? 'zsh' : null),
-    confirmForegroundProcess: async () => {
-      if (sampled) {
-        return 'agy'
-      }
-      sampled = true
-      return null
-    }
+    getForegroundProcess: async () => 'bash',
+    confirmForegroundProcess: async () => foreground
   })
   const moves = runtime.parts.usageLimits.antigravityPaneMoves
-  expect(await moves.isInFront(AGY, 'initial')).toBe('unchecked')
-  expect(await moves.isInFront(AGY, 'retry')).toBe(true)
+  expect(await moves.isInFront(AGY, 'initial')).toBe(inFront)
+})
+
+it('excludes a saved agy conversation from the window restart list after suspension', async () => {
+  const { runtime } = await runtimeWithAgyTerminal()
+  runtime.parts.ptyHost.ptyController!.confirmForegroundProcess = async () => 'bash'
+  selectHostAccount('next')
+  const reply = await runtime.parts.usageLimits.onAntigravityAccountSwitched({
+    from: 'prev',
+    to: 'next',
+    movesRunningSessions: true
+  })
+  expect(reply.runningTerminals?.terminals).toEqual([])
 })

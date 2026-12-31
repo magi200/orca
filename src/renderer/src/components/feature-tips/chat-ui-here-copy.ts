@@ -1,4 +1,4 @@
-import type { ChatUiLaunchTipVariant } from '../../../../shared/feature-education/chat-ui-launch-tip-audience'
+import type { ChatUiLaunchTipVariant } from '#shared/feature-education/chat-ui-launch-tip-audience'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -32,7 +32,7 @@ export function getChatUiHereVariantCopy(
     paragraphs: [
       t(
         'featureTips.chatUiHere.onIntro',
-        'Chat UI is out of Experimental and now part of OrcaVIP. Your agents keep opening as chats, with rich messages, visuals and images.'
+        'Chat UI is out of Experimental and now part of Orca. Your agents keep opening as chats, with rich messages, visuals and images.'
       ),
       t(
         'featureTips.chatUiHere.onTerminal',

@@ -4,7 +4,7 @@ import { memberMayCall, teammateMethodClass } from '../../../bots/team-share/tea
 import { BOT_TEAM_PAUSED_TEXT } from '#shared/bots/sharing/bot-share-role'
 import { PHONE_CHAT_METHODS } from './phone-chat-methods'
 import type { RpcMethodPermission, RuntimeDeviceGrant } from './rpc-method-permission'
-import type { RpcMethodShare } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
+import type { RpcMethodShare } from '#shared/bots/sharing/bot-share-rpc-methods'
 
 export type RpcCallerScope =
   | { kind: 'owner' }
@@ -24,7 +24,7 @@ export type BotShareCallerScope = {
   kind: 'bot-share'
   botId: string
   accountId: string
-  /** Their OrcaVIP works in the agent's workspaces (`bots.share-workspaces.v1`): every method as
+  /** Their Orca works in the agent's workspaces (`bots.share-workspaces.v1`): every method as
    *  `teammateMethodClass` classifies it, each list kept to the agent's workspaces. */
   workspaceTier?: true
   /** Shared with them by their team, where they are a Member: only methods marked for Members. Read

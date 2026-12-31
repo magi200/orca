@@ -12,7 +12,7 @@ export type ElectronDebuggerLease = {
   release: () => void
 }
 
-export type ElectronDebuggerLeaseOptions = {
+type ElectronDebuggerLeaseOptions = {
   /** True when held by an active screencast keeping frames compositing at stream rate. */
   screencast?: boolean
 }
@@ -21,7 +21,7 @@ const debuggerLeases = new WeakMap<WebContents, DebuggerLeaseState>()
 const leaseDetachListeners = new Set<(webContents: WebContents) => void>()
 const viewportOnlyAttaches = new WeakSet<WebContents>()
 
-/** OrcaVIP attached this debugger only to emulate a viewport, which a page's next load reapplies. */
+/** Orca attached this debugger only to emulate a viewport, which a page's next load reapplies. */
 export function noteViewportOnlyDebuggerAttach(webContents: WebContents): void {
   viewportOnlyAttaches.add(webContents)
 }
@@ -46,7 +46,7 @@ export function hasActiveScreencastDebuggerLease(webContents: WebContents): bool
   return (debuggerLeases.get(webContents)?.screencastOwners.size ?? 0) > 0
 }
 
-/** OrcaVIP's own detach drops the page's device metrics; listeners put a held size back. */
+/** Orca's own detach drops the page's device metrics; listeners put a held size back. */
 export function onElectronDebuggerLeaseDetached(
   listener: (webContents: WebContents) => void
 ): () => void {

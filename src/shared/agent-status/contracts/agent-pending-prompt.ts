@@ -4,7 +4,7 @@ export type PendingPromptOption = {
   id: string
   label: string
   description?: string
-  /** Set when OrcaVIP worded the label, not the agent. For apps this host draws; never sent to the cloud. */
+  /** Set when Orca worded the label, not the agent. For apps this host draws; never sent to the cloud. */
   own?: NativeChatApprovalOwnOption
 }
 
@@ -15,6 +15,8 @@ export type PendingPrompt =
       promptId: string
       tool: string
       summary?: string
+      /** What is to be allowed is missing, cut or redacted. For apps this host draws, like `own`. */
+      isPartial?: true
       options: PendingPromptOption[]
     }
   | {
@@ -26,5 +28,5 @@ export type PendingPrompt =
       byReply?: true
       outlivesTurn?: true
     }
-  /** The agent is waiting on something only OrcaVIP's own views can answer. */
+  /** The agent is waiting on something only Orca's own views can answer. */
   | { kind: 'unsupported'; promptId: string; text?: string; byReply?: true }

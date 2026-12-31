@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 
 import path from 'node:path'
 import os from 'node:os'
 import { assertMacGuiLaunchAllowed } from '../../config/scripts/gui-launch/macos-gui-launch-preflight.mjs'
-import { prepareE2ESocketOwnerHelper } from './helpers/e2e-socket-owner-helper'
+import { prepareE2ESocketOwnerHelper } from './electron-app/e2e-socket-owner-helper'
 
 export const E2E_TEST_REPO_PATH_FILE_ENV = 'ORCA_E2E_TEST_REPO_PATH_FILE'
 const RUN_TEST_REPO_PATH_FILE =
@@ -105,7 +105,7 @@ export function seedTestRepository(): string {
 
   writeFileSync(
     path.join(testRepoDir, 'README.md'),
-    '# OrcaVIP E2E Test Repo\n\nThis repo was created automatically for Playwright tests.\n'
+    '# Orca E2E Test Repo\n\nThis repo was created automatically for Playwright tests.\n'
   )
   writeFileSync(path.join(testRepoDir, 'CLAUDE.md'), '# CLAUDE.md\n\nTest instructions for E2E.\n')
   writeFileSync(

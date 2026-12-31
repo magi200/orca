@@ -6,8 +6,8 @@ import {
   withBotOfferAnswer,
   type BotOfferAnswer,
   type BotOfferAnswerUpdate
-} from '../../../../shared/bots/requests/bot-offer-answers'
-import { runtimeHostStatusFailure } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/bots/requests/bot-offer-answers'
+import { runtimeHostStatusFailure } from '#shared/remote-runtime/host-status/runtime-host-status'
 import {
   RuntimeConnectionChangedBeforeSendError,
   RuntimeRpcCallError
@@ -82,7 +82,7 @@ vi.mock('@/lib/bot-hosts', () => ({
       throw new RuntimeRpcCallError(
         runtimeHostStatusFailure(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime to respond.'
+          'Timed out waiting for the remote Orca runtime to respond.'
         )
       )
     }

@@ -6,7 +6,7 @@ import { noteRoutedMessagesToRunMailbox } from './run-mailbox-audience-cache'
 /** Mail a settling helper creator never handled, now owned by its Run's mailbox. */
 export type MailHandBack = { mailbox: string; messageIds: string[]; types: string[] }
 
-// OrcaVIP's own notice that a question went unanswered is also from `run:`; it can't continue a worker.
+// Orca's own notice that a question went unanswered is also from `run:`; it can't continue a worker.
 const FROM_COORDINATOR_SQL = `(EXISTS (
   SELECT 1 FROM runs r
   WHERE r.id = messages.run_id AND messages.from_handle IN ${currentRunCoordinatorAddressesSql('r')})
@@ -87,7 +87,7 @@ export function handHelperMailToRun(
 }
 
 // Keep the transferred IDs as the outer loop even if this Run has an indexed unread inbox.
-export const COMMITTED_HAND_BACK_TYPES_SQL = `SELECT DISTINCT m.type
+const COMMITTED_HAND_BACK_TYPES_SQL = `SELECT DISTINCT m.type
   FROM json_each(?1) AS transferred CROSS JOIN messages m ON m.id = transferred.value
   WHERE m.to_handle = ?2 AND m.read = 0 AND m.delivery_contract = 'current_delivery'
     AND (m.type <> 'question' OR EXISTS (

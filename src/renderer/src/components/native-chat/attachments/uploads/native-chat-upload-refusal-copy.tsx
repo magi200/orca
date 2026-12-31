@@ -1,8 +1,8 @@
 import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { RotateCw } from 'lucide-react'
-import * as Att from '../../../../../../shared/agent-session/agent-session-attachments'
-import { nativeChatTextAttachmentParts } from '../../../../../../shared/native-chat/attachments/native-chat-text-attachment-references'
-import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import * as Att from '#shared/agent-session/agent-session-attachments'
+import { nativeChatTextAttachmentParts } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { describeDropSkipReason } from '@/lib/files/drop/drop-skip-reason-copy'
@@ -171,7 +171,7 @@ function intakeRefusalNotice(
           : r.kind === 'wsl-offline'
             ? t(
                 'components.native-chat.composer.uploadWslOffline',
-                "Can't attach {{name}}: OrcaVIP no longer opens its project in {{distro}} from Windows. Copy the file to a Windows folder first.",
+                "Can't attach {{name}}: Orca no longer opens its project in {{distro}} from Windows. Copy the file to a Windows folder first.",
                 { name: r.name, distro: r.distro }
               )
             : t('components.native-chat.composer.uploadUnreadable', "Can't read {{name}}", {
@@ -235,7 +235,7 @@ export function buildComposerUploadNotices({
     const host = hostLabel(r.environmentId)
     const text = t(
       'components.native-chat.composer.uploadOldHost',
-      "{{host}} can't receive files. Update OrcaVIP on it.",
+      "{{host}} can't receive files. Update Orca on it.",
       { host }
     )
     notices.push({

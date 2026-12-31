@@ -3,14 +3,11 @@ import type { Translate } from '@/i18n/use-translate'
 import {
   hasOfficialPluginPublisher,
   splitQualifiedPluginKey
-} from '../../../../shared/plugins/catalog/plugin-marketplace'
-import {
-  pluginNameClashKeys,
-  type PluginNameCandidate
-} from '../../../../shared/plugins/plugin-name-clashes'
-import { pluginDisplayText } from '../../../../shared/plugins/plugin-display-text'
+} from '#shared/plugins/catalog/plugin-marketplace'
+import { pluginNameClashKeys, type PluginNameCandidate } from '#shared/plugins/plugin-name-clashes'
+import { pluginDisplayText } from '#shared/plugins/plugin-display-text'
 
-export function pluginNameWithPublisher(
+function pluginNameWithPublisher(
   name: string,
   publisher: string,
   t: Translate = translate
@@ -27,7 +24,7 @@ export function disambiguatedPluginNames(
   items: readonly PluginNameCandidate[],
   t?: Translate
 ): Map<string, string> {
-  // OrcaVIP's own plugin names read in the UI language; other plugins keep theirs.
+  // Orca's own plugin names read in the UI language; other plugins keep theirs.
   const named = t
     ? items.map((item) => ({
         ...item,
@@ -45,7 +42,7 @@ export function disambiguatedPluginNames(
   )
 }
 
-/** The OrcaVIP-derived publisher in a plugin key; OrcaVIP's reserved one marks official content. */
+/** The Orca-derived publisher in a plugin key; Orca's reserved one marks official content. */
 function contentPublisher(pluginKey: string): Pick<PluginNameCandidate, 'publisher' | 'official'> {
   return {
     publisher: splitQualifiedPluginKey(pluginKey)?.publisher ?? null,
@@ -57,7 +54,7 @@ function contentPublisher(pluginKey: string): Pick<PluginNameCandidate, 'publish
 export type PluginContentLabelItem = { id: string; pluginKey: string; label: string }
 
 /**
- * Labels for one picker's plugin content. `plainLabels` are OrcaVIP's own choices in the same picker
+ * Labels for one picker's plugin content. `plainLabels` are Orca's own choices in the same picker
  * (built-in themes), which keep their names, so a plugin entry sharing one shows its publisher.
  */
 export function disambiguatedPluginContentLabels(

@@ -14,7 +14,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import type {
   SkillCloudOperation,
   SkillCloudOwnedShare
-} from '../../../../../shared/skills/sharing/skill-cloud-contract'
+} from '#shared/skills/sharing/skill-cloud-contract'
 import { SkillSharedLinksView } from './SkillSharedLinksView'
 import { useOwnedSkillShares } from './use-owned-skill-shares'
 
@@ -123,7 +123,7 @@ it('shows sign-in guidance over a revoke error from the same refresh', async () 
 
   act(() => result.current.refresh())
   await act(() => result.current.revoke(firstShare))
-  expect(result.current.error).toBe('OrcaVIP could not revoke this link.')
+  expect(result.current.error).toBe('Orca could not revoke this link.')
 
   await act(async () => refresh.resolve(reconnectRequired))
   expect(result.current.error).toBe('Sign in again to manage shared links.')

@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { PLUGIN_HOST_API } from '#shared/plugins/workers/plugin-host-api'
 import {
   PLUGIN_TERMINAL_READ_MAX_LINES,
   pluginWorkspaceId
-} from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+} from '#shared/plugins/workers/plugin-host-api-workspace-methods'
 import {
   bind,
   type BoundPluginHostMethod,
@@ -12,8 +12,8 @@ import {
 } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
 import { claimPluginReplacedActionRun } from '../../commands/plugin-command-replacement-deadline'
-import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   pluginHostEffect as effect,
   pluginHostRenderer as renderer,
@@ -138,7 +138,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'workspace.open': bind(api['workspace.open'], async ({ workspaceId }, ctx) => {
     const hostWorkspaceId = await wslHostWorkspaceId(ctx, workspaceId)
     if (hostWorkspaceId) {
-      // The runtime lists none of a WSL host's workspaces; OrcaVIP's window shows them.
+      // The runtime lists none of a WSL host's workspaces; Orca's window shows them.
       const wslHosts = await runningWslHosts(ctx.services)
       ctx.scope.assertActive()
       await renderer(ctx.services).openWslHostWorkspace(hostWorkspaceId, wslHosts)
@@ -146,7 +146,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
     }
     const scope = parseWorkspaceKey(workspaceId)
     if (scope?.type === 'folder') {
-      // The runtime activates Git worktrees only; OrcaVIP's window shows a folder workspace.
+      // The runtime activates Git worktrees only; Orca's window shows a folder workspace.
       const wslHosts = await runningWslHosts(ctx.services)
       ctx.scope.assertActive()
       await renderer(ctx.services).openFolderWorkspace(scope.folderWorkspaceId, wslHosts)
@@ -183,7 +183,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
     if (renamed === undefined) {
       throw new PluginHostCallError('action_failed', 'no workspace has this id')
     }
-    // OrcaVIP keeps the old name while the workspace is moving to or from WSL.
+    // Orca keeps the old name while the workspace is moving to or from WSL.
     if (renamed !== trimmed) {
       throw new PluginHostCallError('conflict', 'the workspace cannot be renamed right now')
     }
@@ -270,7 +270,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'commands.run': bind(api['commands.run'], async ({ action }, { pluginId, services, scope }) => {
     scope.assertActive()
     claimPluginReplacedActionRun(pluginId, action)
-    // Always OrcaVIP's own action, never a plugin command that replaces it: a replacement that
+    // Always Orca's own action, never a plugin command that replaces it: a replacement that
     // calls commands.run for the original would otherwise call itself.
     await renderer(services).runAction(action)
     return { ran: true as const }

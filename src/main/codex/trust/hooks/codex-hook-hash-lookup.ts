@@ -1,5 +1,5 @@
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
-import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import { ORCAD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { dedupeInFlightRun } from '#shared/concurrency/in-flight-run-dedupe'
 import {
   resolveCodexCommand,
@@ -25,8 +25,8 @@ import {
   readMemoizedCodexHookAnswerSync,
   readMemoizedVersionAnswer
 } from './codex-hook-trust-memo'
-import { normalizeRuntimePathForComparison as codexBinaryKey } from '../../../../shared/file-access/cross-platform-path'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { normalizeRuntimePathForComparison as codexBinaryKey } from '#shared/file-access/cross-platform-path'
+import { errorMessage } from '#shared/errors/error-message'
 
 // Cold hash derivation must not delay launches beyond this bound.
 export const CODEX_HOOK_LAUNCH_WAIT_MS = 3_000
@@ -79,7 +79,7 @@ export async function lookupCodexHookAnswer(
     const answer = zeroWait
       ? readMemoizedCodexHookAnswerSync(codexPath, command, fingerprint)
       : await readMemoizedCodexHookAnswer(codexPath, command, fingerprint)
-    return answer ?? { kind: 'pending', failure: 'OrcaVIP has not asked Codex yet' }
+    return answer ?? { kind: 'pending', failure: 'Orca has not asked Codex yet' }
   }
   return dedupeInFlightRun(derivations, fingerprint, () =>
     askCodexForHookHashes(codexPath, command, fingerprint)
@@ -205,7 +205,7 @@ export const CODEX_ANSWER_AWAITED: CodexHookAnswer = {
 function codexNotFound(codexPath: string): CodexHookAnswer {
   return {
     kind: 'pending',
-    failure: `OrcaVIP could not find Codex at ${codexPath}`,
+    failure: `Orca could not find Codex at ${codexPath}`,
     codexMissing: true
   }
 }
@@ -219,7 +219,7 @@ export function resolveCodexHookAnswerForLaunch(waitMs: number): Promise<CodexHo
   )
 }
 
-/** Include all remembered versions to recognize OrcaVIP's earlier approvals. */
+/** Include all remembered versions to recognize Orca's earlier approvals. */
 export function readEveryKnownCodexHookHashes(): CodexHookHashes[] {
   return [...readAnsweredCodexHookHashes(), ...readEveryMemoizedCodexHookHashes()]
 }

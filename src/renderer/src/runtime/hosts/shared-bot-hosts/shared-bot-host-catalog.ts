@@ -1,24 +1,24 @@
-// The agents shared with this OrcaVIP account, as main publishes them. Each is a host the app reaches by
+// The agents shared with this Orca account, as main publishes them. Each is a host the app reaches by
 // its environment id, as a paired server (main signs in there with the share's key).
 import { useSyncExternalStore } from 'react'
 import type {
   SharedBotHostsState,
   SharedBotHostView,
   SharedBotRequestView
-} from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/bots/shared-with-me/shared-bot-hosts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { parseSharedFolderWorkspaceId } from '../../../../../shared/workspace/identity/shared-folder-workspace-id'
+} from '#shared/execution-host/execution-host'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { parseSharedFolderWorkspaceId } from '#shared/workspace/identity/shared-folder-workspace-id'
 import { readBotHostListed, readHostBots } from '@/lib/bot-catalog-snapshot'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 import {
   applySharedHostMembership,
   indexSharedBotHosts,
@@ -30,7 +30,7 @@ const NO_HOSTS = indexSharedBotHosts([])
 const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let catalog = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
-// Whether this account's OrcaVIP Cloud takes shares; null until it answers either way.
+// Whether this account's Orca Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
@@ -78,9 +78,38 @@ export function installSharedBotHostCatalog(
   onHostsChanged: SharedBotHostsChanged = () => {}
 ): () => void {
   hostsChanged = onHostsChanged
-  const stop = window.api.sharedBotHosts.onChanged(setState)
-  firstAnswer = window.api.sharedBotHosts.list().then(setState, () => {})
+  let revision = 0
+  let latest: Promise<void>
+  const refresh = (): Promise<void> => {
+    const request = ++revision
+    const answer: Promise<void> = window.api.sharedBotHosts
+      .list()
+      .then(
+        (state) => {
+          if (request === revision) {
+            setState(state)
+          }
+        },
+        () => {}
+      )
+      .then(() => (answer === latest ? undefined : latest))
+    latest = answer
+    return answer
+  }
+  const stop = window.api.sharedBotHosts.onChanged((state) => {
+    revision++
+    setState(state)
+  })
+  const off = window.api.ssh?.onBackendConnectionChanged?.((connected) => {
+    revision++
+    if (connected) {
+      void refresh()
+    }
+  })
+  firstAnswer = refresh()
   return () => {
+    revision++
+    off?.()
     stop()
     firstAnswer = Promise.resolve()
     const before = catalog
@@ -260,7 +289,7 @@ export function agentHomeOwnerHostId(
   )
 }
 
-/** The one gate on every sharing entry: true only once this account's OrcaVIP Cloud answered its shares
+/** The one gate on every sharing entry: true only once this account's Orca Cloud answered its shares
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true

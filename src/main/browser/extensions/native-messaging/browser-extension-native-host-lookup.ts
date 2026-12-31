@@ -19,11 +19,11 @@ import {
 const HOST_NAME = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/
 const MAX_MANIFEST_BYTES = 1024 * 1024
 
-export function isValidNativeHostName(name: string): boolean {
+function isValidNativeHostName(name: string): boolean {
   return HOST_NAME.test(name)
 }
 
-export type NativeHostManifest = {
+type NativeHostManifest = {
   name: string
   path: string
   allowedOrigins: { host: string; path: RegExp }[]
@@ -49,7 +49,7 @@ function originPattern(entry: unknown): { host: string; path: RegExp } | null {
 }
 
 /** Chrome's manifest checks; any bad field makes the whole file unusable. */
-export function parseNativeHostManifest(text: string): NativeHostManifest | null {
+function parseNativeHostManifest(text: string): NativeHostManifest | null {
   let parsed: unknown
   try {
     parsed = parseJsonWithoutByteOrderMark(text)
@@ -84,16 +84,13 @@ export function parseNativeHostManifest(text: string): NativeHostManifest | null
   }
 }
 
-export function nativeHostManifestAllows(
-  manifest: NativeHostManifest,
-  extensionId: string
-): boolean {
+function nativeHostManifestAllows(manifest: NativeHostManifest, extensionId: string): boolean {
   return manifest.allowedOrigins.some(
     (pattern) => pattern.host === extensionId && pattern.path.test('/')
   )
 }
 
-export type NativeHostLookupDeps = {
+type NativeHostLookupDeps = {
   platform: NodeJS.Platform
   sources: NativeHostManifestSource[]
   /** Null when missing or unreadable. */
@@ -103,14 +100,14 @@ export type NativeHostLookupDeps = {
   readRegistryDefault: (root: 'HKCU' | 'HKLM', key: string) => string | null
 }
 
-export type NativeHostResolution =
+type NativeHostResolution =
   | { ok: true; program: string; manifestPath: string }
   | { ok: false; error: string }
 
 /**
  * Finds the host the extension may start. Unlike Chrome, which reads a single location per level,
  * a broken, stale or forbidding manifest in one browser's folder falls through to the next: apps
- * write one per browser they know and OrcaVIP reads several. Forbidden wins over not found.
+ * write one per browser they know and Orca reads several. Forbidden wins over not found.
  */
 export async function resolveNativeMessagingHost(
   name: string,

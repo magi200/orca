@@ -17,11 +17,8 @@ import {
   TriangleAlert,
   Wrench
 } from 'lucide-react-native'
-import { allMemory, pickedOf } from '../../../../src/shared/bots/sharing/bot-share-pick-lists'
-import {
-  pickedSkillNames,
-  unpackableSkills
-} from '../../../../src/shared/bots/sharing/bot-share-skill-picks'
+import { allMemory, pickedOf } from '#shared/bots/sharing/bot-share-pick-lists'
+import { pickedSkillNames, unpackableSkills } from '#shared/bots/sharing/bot-share-skill-picks'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 import { LoadingSpinner } from '../../components/feedback/LoadingSpinner'
 import { ListRow } from '../../components/list/ListGroup'
@@ -37,6 +34,7 @@ import { botShareCheckSummary, botShareLines } from './bot-share-copy'
 import type { useHostOrcaSignIn } from './use-host-orca-sign-in'
 import type { PhoneShareLinkState } from './use-phone-bot-share-link'
 import { uniqueEvents, type ShareContext, type ShareList } from './mobile-share-pages'
+import { WaitSpinner } from '../../components/feedback/WaitSpinner'
 
 export type Phase = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; updated: boolean }
 /** "2 of 3", or every name when all are picked. */
@@ -115,7 +113,7 @@ export function ShareOverview(props: {
         <ListRow
           leading={icon(Brain)}
           title={t('bots.share.includeMemory', 'Include memory')}
-          accessory={<LoadingSpinner size={16} color={colors.textMuted} />}
+          accessory={<WaitSpinner color={colors.textMuted} />}
         />
       </SettingsSection>
     )
@@ -292,7 +290,7 @@ export function ShareFoot(props: {
             <ListRow
               leading={<LoadingSpinner size={18} color={colors.textSecondary} />}
               title={t('bots.share.waitingSignIn', 'Waiting for sign-in in your browser')}
-              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to OrcaVIP.', {
+              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Orca.', {
                 host: props.hostName
               })}
               accessory={
@@ -308,8 +306,8 @@ export function ShareFoot(props: {
             {signIn.view.phase === 'failed'
               ? hostCopyCodeText(signIn.view.errorCode, t, signIn.view.errorParams) ||
                 signIn.view.error ||
-                t('bots.share.signIn', 'Sign in to OrcaVIP to share.')
-              : t('bots.share.signIn', 'Sign in to OrcaVIP to share.')}
+                t('bots.share.signIn', 'Sign in to Orca to share.')
+              : t('bots.share.signIn', 'Sign in to Orca to share.')}
           </Text>
         )}
         {waiting ? null : (

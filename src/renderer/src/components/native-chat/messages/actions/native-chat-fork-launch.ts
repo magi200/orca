@@ -27,7 +27,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
-export type NativeChatForkRequest = {
+type NativeChatForkRequest = {
   agent: TuiAgent
   worktreeId: string
   target: RuntimeClientTarget
@@ -65,7 +65,7 @@ function executionHostIdFor(target: RuntimeClientTarget): ExecutionHostId {
 export type NativeChatSideChatRequest = { question?: string }
 
 /** Whether a side question reached the fork; `unconfirmed` may have. */
-export type NativeChatSideQuestionDelivery = 'sent' | 'failed' | 'unconfirmed'
+type NativeChatSideQuestionDelivery = 'sent' | 'failed' | 'unconfirmed'
 
 /** The chat a fork opened (or may have opened), and, for a side question, whether it went out. */
 export type NativeChatForkOutcome = {
@@ -204,7 +204,7 @@ function forkFailureDetail(agentLabel: string, error: unknown): string {
   if (code === STRUCTURED_LAUNCH_FORK_UNSUPPORTED_REFUSAL) {
     return translate(
       'components.native-chat.fork.hostUnsupported',
-      'This host runs an older OrcaVIP. Update OrcaVIP on the host, then try again.'
+      'This host runs an older Orca. Update Orca on the host, then try again.'
     )
   }
   if (code === 'structured_agent_session_host_permission') {

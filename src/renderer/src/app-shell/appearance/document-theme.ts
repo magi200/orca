@@ -1,8 +1,8 @@
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   PLUGIN_APP_THEME_TOKENS,
   type PluginThemeRegistration
-} from '../../../../shared/plugins/artifacts/plugin-theme-artifact'
+} from '#shared/plugins/artifacts/plugin-theme-artifact'
 import {
   browserColorProbe,
   HOST_PILL_OUTLINE_MIX_TOKEN,
@@ -16,11 +16,11 @@ import { CHAT_HINT_MIX_TOKEN, chatHintMix } from './chat-hint-mix'
 import { noticeSurfaceTokens } from './notice-surface-tokens'
 import { tabContrastTokens } from './tab-contrast-mix'
 import { themeAccentButtonTokens } from './theme-accent-button-tokens'
-import { isPaintableThemeColorValue } from '../../../../shared/theme/theme-color-value-policy'
+import { isPaintableThemeColorValue } from '#shared/theme/theme-color-value-policy'
 
-export type DocumentThemePreference = GlobalSettings['theme']
+type DocumentThemePreference = GlobalSettings['theme']
 
-export const THEME_TRANSITION_DISABLED_CLASS = 'theme-transition-disabled'
+const THEME_TRANSITION_DISABLED_CLASS = 'theme-transition-disabled'
 
 const DARK_MODE_QUERY = '(prefers-color-scheme: dark)'
 
@@ -119,14 +119,14 @@ type PluginThemeRoot = {
   toggleAttribute?: (name: string, force?: boolean) => boolean
 }
 
-export type CachedPluginAppTheme = {
+type CachedPluginAppTheme = {
   id: string
   revision: string
   base: 'light' | 'dark'
   tokens: Record<string, string>
 }
 
-/** What an app theme paint needs: a plugin theme, or one OrcaVIP synthesizes (Match Terminal). */
+/** What an app theme paint needs: a plugin theme, or one Orca synthesizes (Match Terminal). */
 export type AppThemePaint = Pick<PluginThemeRegistration, 'base' | 'tokens'> & {
   id: string
   revision: string
@@ -187,7 +187,7 @@ function withFloatingSurfaces(tokens: Record<string, string>): Record<string, st
 const MAX_WARNED_TOKENS = 8
 let lastUnpaintableWarning = ''
 
-/** One dev warning per theme that sets colors OrcaVIP won't paint; names only, values are the
+/** One dev warning per theme that sets colors Orca won't paint; names only, values are the
  *  plugin's own text. */
 function warnUnpaintableTokens(themeId: string, tokens: Readonly<Record<string, string>>): void {
   const names = Object.keys(tokens).filter((token) => !isPaintableThemeColorValue(tokens[token]))
@@ -203,7 +203,7 @@ function warnUnpaintableTokens(themeId: string, tokens: Readonly<Record<string, 
   const shown = names.slice(0, MAX_WARNED_TOKENS).join(', ')
   const more = names.length > MAX_WARNED_TOKENS ? ` +${names.length - MAX_WARNED_TOKENS}` : ''
   console.warn(
-    `[plugin-theme] ${names.length} token(s) keep OrcaVIP's colors because their values change with the color scheme or are not plain colors: ${shown}${more}`
+    `[plugin-theme] ${names.length} token(s) keep Orca's colors because their values change with the color scheme or are not plain colors: ${shown}${more}`
   )
 }
 

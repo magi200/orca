@@ -1,10 +1,10 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import type { UiLanguage } from '../../../../../../shared/i18n/ui-language'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { UiLanguage } from '#shared/i18n/ui-language'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
-} from '../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import { NativeChatComposerActions } from './NativeChatComposerActions'
 import { NativeChatPermissionModePicker } from '../../session/options/controls/NativeChatPermissionModePicker'
@@ -36,13 +36,13 @@ const STATES = {
     icon: 'settings-2',
     hint: 'Uses your Claude Code permission settings.'
   },
-  // Own settings with a reported mode OrcaVIP has no name for.
+  // Own settings with a reported mode Orca has no name for.
   unnamed: {
     current: 'own',
     reported: 'read-only',
     name: 'Claude Code settings',
     icon: 'settings-2',
-    hint: "OrcaVIP can't show this mode."
+    hint: "Orca can't show this mode."
   },
   // A saved value this build doesn't recognize.
   unknown: { current: 'legacy-mode', name: 'Permissions', icon: 'settings-2' }

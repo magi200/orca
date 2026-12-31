@@ -1,4 +1,4 @@
-import type { ConflictResolution } from '../../../../src/shared/source-control/listing/source-control-entry-actions'
+import type { ConflictResolution } from '#shared/source-control/listing/source-control-entry-actions'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
 
 export const MOBILE_COMPLETE_MERGE_ACTION_ID = 'complete-merge'
@@ -6,7 +6,7 @@ export const MOBILE_COMPLETE_MERGE_ACTION_ID = 'complete-merge'
 export function mobileConflictNeedsNewerHostMessage(): string {
   return translate(
     'sourceControl.conflictActions.needsNewerHost',
-    'Update OrcaVIP on the computer running this workspace to resolve merge conflicts from your phone.'
+    'Update Orca on the computer running this workspace to resolve merge conflicts from your phone.'
   )
 }
 

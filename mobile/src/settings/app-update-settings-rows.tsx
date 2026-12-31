@@ -23,7 +23,7 @@ function checkRowValue(
     return t('settings.appUpdateSettingsRows.checkFailed', "Couldn't check")
   }
   if (lastCheckedAt === null) {
-    return t('settings.appUpdateSettingsRows.neverChecked', 'Never')
+    return t('settings.appUpdateSettingsRows.neverChecked', 'Never checked')
   }
   const delta = now - lastCheckedAt
   if (delta < 60_000) {
@@ -86,7 +86,7 @@ export function AppUpdateSettingsRows(props: {
       {available ? (
         <ListRow
           key="update"
-          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to OrcaVIP {{version}}', {
+          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Orca {{version}}', {
             version: available
           })}
           // Opens the store, so it ends in ↗ like Settings' other rows that leave the app.

@@ -8,10 +8,11 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type {
   BrowserPagePromptRequest,
   BrowserStreamedPagePromptKind
-} from '../../../../src/shared/browser/prompts/browser-page-prompt'
+} from '#shared/browser/prompts/browser-page-prompt'
 import { browserPagePromptAnswer } from './mobile-browser-command-operations'
+import { failToast } from '../../components/feedback/fail-toast'
 
-export type MobileBrowserPagePromptRequest = BrowserPagePromptRequest<BrowserStreamedPagePromptKind>
+type MobileBrowserPagePromptRequest = BrowserPagePromptRequest<BrowserStreamedPagePromptKind>
 
 export type MobileBrowserPagePromptState = {
   request: MobileBrowserPagePromptRequest
@@ -40,7 +41,7 @@ function phoneCanOpen(url: string | undefined): url is string {
 }
 
 function downloadNotice(event: PageEvent): string | null {
-  // A feature in OrcaVIP took it (e.g. Google setup): name that, never its private file.
+  // A feature in Orca took it (e.g. Google setup): name that, never its private file.
   const claimed = event.download?.claimLabel
   const saved = event.download?.savePath
   const path = typeof claimed === 'string' ? claimed : typeof saved === 'string' ? saved : ''
@@ -167,7 +168,8 @@ export function useMobileBrowserPagePrompts(args: {
       }
       // A streamed page's link opens here, never on the host. Answered first: leaving for the other app ends the stream the host takes answers from.
       if (!opensHere || !(await openExternalLink(link))) {
-        onToastRef.current(
+        failToast(
+          onToastRef.current,
           translate(
             'browser.pagePrompt.openFailed',
             "Couldn't open an app for this {{scheme}} link.",

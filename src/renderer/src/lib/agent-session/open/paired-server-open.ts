@@ -2,8 +2,8 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import type { StructuredSessionOpenResult } from '../../../../../shared/agent-session/view/open-structured-agent-session'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { StructuredSessionOpenResult } from '#shared/agent-session/view/open-structured-agent-session'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
 
 /** Only a local unknown lookup may use the worker's recorded server; a paired host names its own pairings. */
@@ -32,7 +32,7 @@ export const pairedServerOpenText = {
   unpaired: (agent?: string) =>
     translate(
       'auto.lib.activateAiVaultStructuredSession.pairedServerUnpaired',
-      "{{agent}} runs on a computer this OrcaVIP is no longer paired with, so it can't open it.",
+      "{{agent}} runs on a computer this Orca is no longer paired with, so it can't open it.",
       {
         agent:
           agent || translate('auto.lib.activateAiVaultStructuredSession.thisAgent', 'This agent')
@@ -41,7 +41,7 @@ export const pairedServerOpenText = {
   unreachable: (server: string, agent?: string) =>
     translate(
       'auto.lib.activateAiVaultStructuredSession.pairedServerUnreachable',
-      "OrcaVIP couldn't reach {{server}} to open {{agent}}.",
+      "Orca couldn't reach {{server}} to open {{agent}}.",
       {
         server,
         agent: agent || translate('auto.lib.activateAiVaultStructuredSession.theAgent', 'the agent')
@@ -60,7 +60,7 @@ export const pairedServerOpenText = {
   elsewhere: (server: string, agent?: string) =>
     translate(
       'auto.lib.activateAiVaultStructuredSession.pairedServerElsewhere',
-      "{{agent}} runs on a computer paired with {{server}}, not with this one, so OrcaVIP can't open it here.",
+      "{{agent}} runs on a computer paired with {{server}}, not with this one, so Orca can't open it here.",
       {
         server,
         agent:
@@ -70,7 +70,7 @@ export const pairedServerOpenText = {
 }
 
 /** The opener's notices for an open on a paired server: what can't be reached or is gone names that server. */
-export function pairedServerOpenFeedback(
+function pairedServerOpenFeedback(
   base: StructuredSessionOpenFeedback,
   server: string,
   agent: string | undefined

@@ -3,14 +3,16 @@ import type { Translate } from '../../i18n/mobile-i18n'
 import { HOST_OFFLINE } from './bot-slack-operations'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
+  BOT_SLACK_WORKSPACE_LIMIT,
   slackErrorParts,
   slackTeamState,
   type SlackErrorSource
 } from '../../../../src/shared/connector-bot-slack-contract'
+import { BOT_MAX_CONNECTOR_WORKSPACES } from '#shared/bot-types'
 import { slackOrcaLimit, slackOrcaWorkspace } from '../../../../src/shared/bots/slack-orca-setup'
 import type { PhoneSlackView } from './use-phone-bot-slack'
 
-export type SlackRowFace = {
+type SlackRowFace = {
   /** The workspace's name once Slack says it. */
   workspace: string | null
   description: string
@@ -34,14 +36,14 @@ export function slackErrorMessage(
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to OrcaVIP Cloud to connect {{service}}.',
+        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
         {
           host: hostName,
           service: 'Slack'
         }
       )
     case 'account_changed':
-      return t('bots.host.errors.accountChanged', '{{host}}’s OrcaVIP sign-in changed. Start again.', {
+      return t('bots.host.errors.accountChanged', '{{host}}’s Orca sign-in changed. Start again.', {
         host: hostName
       })
     case 'invalid_request':
@@ -62,7 +64,7 @@ export function slackErrorMessage(
       if (slackOrcaLimit(reason)) {
         return t(
           'bots.slack.errors.orcaLimit',
-          'OrcaVIP can’t add more bots to this Slack workspace right now. You can still connect only this one.'
+          'Orca can’t add more bots to this Slack workspace right now. You can still connect only this one.'
         )
       }
       return reason
@@ -73,19 +75,25 @@ export function slackErrorMessage(
     case 'unknown_bot':
       return t(
         'bots.slack.errors.unknownBot',
-        'OrcaVIP Cloud has not seen this bot yet. Try again in a minute.'
+        'Orca Cloud has not seen this bot yet. Try again in a minute.'
       )
     case 'wrong_workspace':
       return t(
         'bots.slack.errors.wrongWorkspace',
         'This bot’s Slack app is in another workspace. Remove it from Slack first.'
       )
+    case BOT_SLACK_WORKSPACE_LIMIT:
+      return t(
+        'bots.slack.errors.workspaceLimit',
+        'This bot is already in {{count}} Slack workspaces, the most it can be in. Remove it from one, then try again.',
+        { count: BOT_MAX_CONNECTOR_WORKSPACES }
+      )
     case 'not_installed':
       return t('bots.slack.errors.notInstalled', 'Add this bot to Slack first.')
     case 'cloud_unreachable':
       return t(
         'bots.slack.errors.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default: {
       if (reason) {

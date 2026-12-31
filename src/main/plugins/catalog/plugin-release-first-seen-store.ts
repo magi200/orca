@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
 const firstSeenSchema = lazyZodSchema(() =>
   z.record(
@@ -12,7 +13,7 @@ const firstSeenSchema = lazyZodSchema(() =>
 )
 
 /**
- * When this OrcaVIP first saw each plugin's newest catalog release. Why local: catalogs carry no
+ * When this Orca first saw each plugin's newest catalog release. Why local: catalogs carry no
  * listed-at time, and the auto-update hold-back must survive restarts so takedowns get time to land.
  */
 export class PluginReleaseFirstSeenStore {
@@ -39,18 +40,10 @@ export class PluginReleaseFirstSeenStore {
   private async read(): Promise<z.infer<typeof firstSeenSchema>> {
     if (!this.cache) {
       const raw = await readFile(this.filePath, 'utf8').catch(() => null)
-      const parsed = raw ? firstSeenSchema.safeParse(safeJson(raw)) : null
+      const parsed = raw ? firstSeenSchema.safeParse(parseJsonOrNull(raw)) : null
       // Why reset on damage: a lost record only restarts that release's hold-back.
       this.cache = parsed?.success ? parsed.data : {}
     }
     return this.cache
-  }
-}
-
-function safeJson(raw: string): unknown {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
   }
 }

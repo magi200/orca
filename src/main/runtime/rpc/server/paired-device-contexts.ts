@@ -30,6 +30,7 @@ import type { WebLoginServerAccess } from './web-login-server-access'
 export type PairedDeviceContext = Pick<
   RpcDispatchStreamingOptions,
   | 'pairedDeviceHeldByOneClient'
+  | 'pairedDeviceSince'
   | 'updateClientCapabilities'
   | 'deviceSelf'
   | 'manualUpdateOnly'
@@ -76,6 +77,12 @@ export class PairedDeviceContexts {
   ): PairedDeviceContext {
     return {
       pairedDeviceHeldByOneClient: authenticatedSocket !== undefined && isHeldByOneClient(device),
+      // A phone that moved to a device key got a new row then; the one it came from has the real date.
+      pairedDeviceSince: () =>
+        (device.forkedFrom === undefined
+          ? undefined
+          : this.host.identity.deviceRegistry?.getDevice(device.forkedFrom)?.pairedAt) ??
+        device.pairedAt,
       updateClientCapabilities:
         authenticatedSocket && device.scope === 'mobile'
           ? (next) => {

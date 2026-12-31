@@ -3,9 +3,9 @@ import { PowerOff } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { DetectedWorktreeListResult } from '../../../../../../shared/worktree/types'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { DetectedWorktreeListResult } from '#shared/worktree/types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import {
   handleRepoHeaderActionPointerDown,
@@ -99,7 +99,7 @@ export function RepoWslDistroStoppedIndicator({
               <div className="text-muted-foreground">
                 {t(
                   'auto.components.sidebar.RepoScanUnavailableIndicator.wslHostStoppedHint',
-                  'OrcaVIP reconnects to this project’s WSL host once the distro runs. Click the icon to start it.'
+                  'Orca reconnects to this project’s WSL host once the distro runs. Click the icon to start it.'
                 )}
               </div>
             ) : (
@@ -107,7 +107,7 @@ export function RepoWslDistroStoppedIndicator({
                 <div className="text-muted-foreground">
                   {t(
                     'auto.components.sidebar.RepoScanUnavailableIndicator.wslRetained',
-                    'Showing the worktrees OrcaVIP already knew about. They refresh when OrcaVIP sees the distro running.'
+                    'Showing the worktrees Orca already knew about. They refresh when Orca sees the distro running.'
                   )}
                 </div>
                 <div className="text-muted-foreground">

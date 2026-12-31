@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import type * as GitExecFile from '../../command-runner/git-exec-file'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
 import { areWorktreePathsEqual } from '../catalog/worktree-path-comparison'
@@ -170,7 +170,7 @@ describe('addWorktree recovery for stale missing registrations', () => {
 })
 
 describe('addWorktree when git fails after creating the checkout', () => {
-  // What OrcaVIP's create flows pass after picking and claiming a path that does not exist.
+  // What Orca's create flows pass after picking and claiming a path that does not exist.
   const provenAbsent = { pathProvenAbsent: true }
 
   async function writeFailingHook(extraCommands = ''): Promise<void> {

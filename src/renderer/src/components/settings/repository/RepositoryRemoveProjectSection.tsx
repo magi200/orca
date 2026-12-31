@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ProjectHostSetup } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { SettingsProjectRemovalScope } from '../navigation/settings-project-list'
 import { getSettingsCheckoutFolderName } from '../navigation/settings-checkout-list'
 import { Button } from '../../ui/button'
@@ -44,12 +41,12 @@ function getRemoveProjectDescription(
   if (scope === 'checkout') {
     return t(
       'auto.components.settings.RepositoryPane.removeProjectCheckout',
-      'Remove this checkout from OrcaVIP. Other checkouts of this project stay.'
+      'Remove this checkout from Orca. Other checkouts of this project stay.'
     )
   }
   return t(
     'auto.components.settings.RepositoryPane.removeProjectAllHosts',
-    'Remove this project from OrcaVIP on all configured hosts.'
+    'Remove this project from Orca on all configured hosts.'
   )
 }
 

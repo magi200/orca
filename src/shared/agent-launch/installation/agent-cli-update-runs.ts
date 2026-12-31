@@ -26,7 +26,7 @@ export type AgentCliUpdateRun =
       phase: 'failed'
       /** Capped by the host, so the failure view can show all of it. */
       output: string
-      /** What OrcaVIP ran; absent when nothing ran. */
+      /** What Orca ran; absent when nothing ran. */
       command?: string
       /** The release it aimed for; absent when unread or the host predates it. */
       latestVersion?: string
@@ -94,16 +94,19 @@ export function sameAgentCliUpdates(
 /** The failed row a run's answer leaves, or null when the update landed. */
 export function agentCliUpdateRunAfter(
   result: AgentCliUpdateRunResult,
-  finishedAt: number
+  finishedAt: number,
+  /** The release on offer when it started, for a host or a dropped call that names none. */
+  offered?: string
 ): AgentCliUpdateRun | null {
   if (result.ok) {
     return null
   }
+  const latestVersion = result.latestVersion ?? offered
   return {
     phase: 'failed',
     output: result.output,
     ...(result.command ? { command: result.command } : {}),
-    ...(result.latestVersion ? { latestVersion: result.latestVersion } : {}),
+    ...(latestVersion ? { latestVersion } : {}),
     finishedAt
   }
 }

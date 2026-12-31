@@ -25,7 +25,7 @@ import {
 } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
-export type WslHostAgentProbe = {
+type WslHostAgentProbe = {
   isWslHost?: boolean
   mounts?: readonly string[]
   homePath?: string
@@ -168,7 +168,7 @@ function* stockProgramLookup(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs OrcaVIP's CLI as `orca` or `orca-ide`) keep their command.
+  // Wrapper launches (Agent Teams runs Orca's CLI as `orca` or `orca-ide`) keep their command.
   if (
     program !== config.detectCmd ||
     getTuiAgentDetectCommands(config).includes(getOrcaCliCommandNameForPlatform(platform))

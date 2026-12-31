@@ -2,8 +2,8 @@ import {
   agentSessionExecutionLocationsEqual,
   type AgentSessionExecutionLocation,
   type AgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { agentSessionLeaseIsReleased } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+} from '#shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionLeaseIsReleased } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { setAgentSessionTabVisibility } from './agent-session-tab-table'
 import { clearSuccessor } from './agent-session-sender-identity-revision'
 import type { AgentSessionStoreState } from './agent-session-store-state'
@@ -52,7 +52,7 @@ export function forgetIdleAgentSessionRecord(
 }
 
 /** A whole chat to delete for good: every session of its /clear lineage, and the agent
- *  conversations it held, which OrcaVIP then never lists or adopts again. */
+ *  conversations it held, which Orca then never lists or adopts again. */
 export type AgentSessionChatForget = Readonly<DeletedChat>
 
 /** Deletes every record of the chat and its tabs, or none: each lease must be released, and a /clear

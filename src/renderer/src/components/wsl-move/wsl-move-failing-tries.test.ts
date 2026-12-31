@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import { wslMoveFailureReason } from './wsl-move-failing-tries'
 import { wslMoveOfflineStatus } from './wsl-move-offline-status'
 import { wslMoveOrchestratorLine } from './wsl-move-orchestrator-copy'
@@ -28,7 +28,7 @@ const ownMove = (
   updatedAt: 0
 })
 
-describe("a move OrcaVIP started that doesn't work", () => {
+describe("a move Orca started that doesn't work", () => {
   it.each([
     ['a hiccup', ownMove({ retries: 2 })],
     ['one try that paused terminals', ownMove({}, 1)],
@@ -82,7 +82,7 @@ describe("a move OrcaVIP started that doesn't work", () => {
       userAsked: true
     }
     const connected = { ...host, connection: 'connected' } as const
-    expect(wslMoveOrchestratorLine(record, undefined, connected)?.text).toMatch(/^OrcaVIP finished/)
+    expect(wslMoveOrchestratorLine(record, undefined, connected)?.text).toMatch(/^Orca finished/)
     const nothingLeft = { ...connected, hasMovableProjects: false }
     expect(wslMoveOrchestratorLine(record, undefined, nothingLeft)).toBeNull()
   })

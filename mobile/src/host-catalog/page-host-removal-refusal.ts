@@ -2,7 +2,7 @@
 // Keep the error outside the .web sibling so shared screen catches can import it.
 
 /** The machine token. `message` is user-facing copy, so callers branch on this. */
-export const PAGE_HOST_REMOVAL_UNAVAILABLE_CODE = 'page_host_removal_unavailable'
+const PAGE_HOST_REMOVAL_UNAVAILABLE_CODE = 'page_host_removal_unavailable'
 
 const PAGE_HOST_REMOVAL_UNAVAILABLE_NAME = 'PageHostRemovalUnavailableError'
 
@@ -11,7 +11,7 @@ export class PageHostRemovalUnavailableError extends Error {
 
   constructor() {
     // Name the native removal surface because retrying inside this page cannot succeed.
-    super('Remove this host from the host list in the OrcaVIP app.')
+    super('Remove this host from the host list in the Orca app.')
     this.name = PAGE_HOST_REMOVAL_UNAVAILABLE_NAME
   }
 }

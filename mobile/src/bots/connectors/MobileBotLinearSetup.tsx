@@ -1,12 +1,12 @@
 // Connect Linear as a page inside the bot's settings: the desktop's BotLinearSetupFlow. Linear's sign-in
-// returns to 127.0.0.1 on the host, so it opens in OrcaVIP's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
 // phone waits; the steps after it (pick, admin install, turn on) are all here.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react-native'
-import { botLinearWorkspaces, type BotLinearLink } from '../../../../src/shared/bot-types'
-import type { ConnectorLinearWorkspace } from '../../../../src/shared/connector-bot-linear-contract'
-import { BOT_LINEAR_OFF } from '../../../../src/shared/connector-bot-linear-contract'
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
+import { botLinearWorkspaces, type BotLinearLink } from '#shared/bot-types'
+import type { ConnectorLinearWorkspace } from '#shared/connector-bot-linear-contract'
+import { BOT_LINEAR_OFF } from '#shared/connector-bot-linear-contract'
+import { BOT_CONNECTOR_NAMES } from '#shared/bots/create/bot-templates'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
@@ -24,6 +24,7 @@ import type { ConnectorPage } from './connector-pages'
 import type { PhoneLinearView } from './use-phone-connector-account'
 import { usePhoneConnectTrip, useSignInOnOpen } from './use-phone-connect-trip'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { failToast } from '../../components/feedback/fail-toast'
 
 // Linear never returns from its own error page, so after this long the wait says what it likely is.
 const STUCK_MS = 30_000
@@ -231,7 +232,7 @@ export function MobileBotLinearSetup(props: {
               footer={
                 step.error
                   ? undefined
-                  : t('bots.connect.opensOnHost', 'Opens in OrcaVIP’s browser on {{host}}.', {
+                  : t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
                       host: hostName
                     })
               }
@@ -273,7 +274,7 @@ export function MobileBotLinearSetup(props: {
               now - step.since > STUCK_MS
                 ? t(
                     'bots.linear.connect.stuck',
-                    'Stuck on a Linear page that says “Could not find OAuth client”? OrcaVIP’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
+                    'Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
                   )
                 : null
             }
@@ -310,7 +311,7 @@ export function MobileBotLinearSetup(props: {
             first
             footer={t(
               'bots.linear.setup.install',
-              'OrcaVIP is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
+              'Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
               { workspace: linearWorkspaceLabel(step.workspace.name, step.workspace.urlKey) }
             )}
           >
@@ -325,7 +326,7 @@ export function MobileBotLinearSetup(props: {
               value={t('bots.linear.setup.installing', 'Waiting for the install…')}
               onPress={() =>
                 void copyText(step.installUrl, () =>
-                  props.showToast(t('bots.share.copyFailed', 'Couldn’t copy the link'))
+                  failToast(props.showToast, t('bots.share.copyFailed', 'Couldn’t copy the link'))
                 )
               }
             />
@@ -349,8 +350,12 @@ export function MobileBotLinearSetup(props: {
         subtitle={t('bots.setup.for', 'for {{name}}', { name: bot.name })}
         leading={
           waiting
-            ? { label: t('bots.connect.cancel', 'Cancel'), onPress: cancel }
-            : { label: t('bots.linear.setup.close', 'Close'), onPress: props.onClose }
+            ? { label: t('bots.connect.cancel', 'Cancel'), symbol: 'close', onPress: cancel }
+            : {
+                label: t('bots.linear.setup.close', 'Close'),
+                symbol: 'close',
+                onPress: props.onClose
+              }
         }
         trailing={
           step.kind === 'turn-on'

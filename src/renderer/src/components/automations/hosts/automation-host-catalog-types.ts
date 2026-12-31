@@ -2,8 +2,8 @@ import type {
   AutomationOwnerRef,
   StableAutomationAuthorityRef,
   StableAutomationCatalogRef
-} from '../../../../../shared/automations/ownership/automation-owner-ref'
-import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/automations/ownership/automation-owner-ref'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
 
 /** Authority storage-query health, independent of execution targets; SSH downtime must not prevent listing/editing stored records. */
 export type AutomationAuthorityHealth =
@@ -53,7 +53,7 @@ export type AutomationHostCatalogEntry = {
   querySupport: AutomationHostQuerySupport
   /** Present only while `querySupport` is degraded; explains which repair, if any, applies. */
   scopeGap?: AutomationHostScopeGap
-  /** A desktop SSH host whose managed OrcaVIP server owns its automations: that server's self entry. */
+  /** A desktop SSH host whose managed Orca server owns its automations: that server's self entry. */
   servedBy?: string
 }
 
@@ -75,7 +75,7 @@ export type AutomationCatalogSshMirrorInput = {
   missingConnectionStatus?: SshConnectionStatus
 }
 
-export type AutomationDesktopAuthorityInput = {
+type AutomationDesktopAuthorityInput = {
   label: string
   /** Desktop storage is local IPC, so this reflects query/cache state only. */
   authorityHealth?: AutomationAuthorityHealth
@@ -84,7 +84,7 @@ export type AutomationDesktopAuthorityInput = {
   orphanCount?: number
 }
 
-export type AutomationRuntimeAuthorityInput = {
+type AutomationRuntimeAuthorityInput = {
   environmentId: string
   label: string
   pairingRevision: number
@@ -93,7 +93,7 @@ export type AutomationRuntimeAuthorityInput = {
   querySupport: AutomationHostQuerySupport
   ssh: AutomationCatalogSshMirrorInput
   orphanCount?: number
-  /** The desktop SSH target this runtime is the managed OrcaVIP server for. */
+  /** The desktop SSH target this runtime is the managed Orca server for. */
   managedSshTargetId?: string
 }
 

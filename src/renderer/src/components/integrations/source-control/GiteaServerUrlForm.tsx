@@ -9,11 +9,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useServerSettingValue } from '@/components/settings/host-scope/use-host-setting'
-import {
-  hostAcceptsSettingWrite,
-  readHostOwnedSetting
-} from '../../../../../shared/settings/host-owned-settings'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { hostAcceptsSettingWrite, readHostOwnedSetting } from '#shared/settings/host-owned-settings'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
 
 const GITEA_BASE_URL_ENV = { baseUrlEnv: 'ORCA_GITEA_API_BASE_URL' }
@@ -190,7 +187,7 @@ export function GiteaServerUrlForm({
             i18n={i18n}
             defaults={t(
               'settings.integrations.gitea.remoteHostUnsupported',
-              'Update OrcaVIP on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.',
+              'Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.',
               GITEA_BASE_URL_ENV
             )}
             values={GITEA_BASE_URL_ENV}

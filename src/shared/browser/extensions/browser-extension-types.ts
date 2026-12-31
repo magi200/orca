@@ -6,7 +6,7 @@ export type InstalledBrowserExtension = {
   id: string
   name: string
   version: string
-  /** Store installs: `<userData>/browser-extensions/<id>/<version>`; unpacked: the user's folder (loaded from OrcaVIP's copy). */
+  /** Store installs: `<userData>/browser-extensions/<id>/<version>`; unpacked: the user's folder (loaded from Orca's copy). */
   path: string
   source: BrowserExtensionSource
   /** Stable install/update precedence; absent on records written by older versions. */
@@ -38,7 +38,7 @@ export type BrowserExtensionListing = {
 }
 
 export type BrowserExtensionListResult = {
-  /** False until OrcaVIP restarts with the experimental setting on. */
+  /** False until Orca restarts with the experimental setting on. */
   active: boolean
   extensions: BrowserExtensionListing[]
 }
@@ -59,7 +59,7 @@ export const BROWSER_EXTENSIONS_CHANGED_CHANNEL = 'browserExtensions:changed'
 
 export type BrowserExtensionListParams = { profileId?: string }
 /** What the CLI lists: no icon data or permission lists, which would bloat agent context. */
-export type BrowserExtensionSummary = Pick<
+type BrowserExtensionSummary = Pick<
   BrowserExtensionListing,
   'id' | 'name' | 'version' | 'source' | 'path' | 'enabled' | 'loadError'
 >

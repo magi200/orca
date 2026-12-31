@@ -1,8 +1,8 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
-import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+import type { ReleaseBuild, ReleaseChannel } from '#shared/updater/release-channel'
 import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
@@ -15,13 +15,13 @@ import type {
   QuitAndInstallAdmission,
   UpdateCheckOptions,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
+} from '#shared/updater/update-status-types'
 import type {
   RemoteServerUpdateInstallOptions,
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
-} from '../../../shared/remote-runtime/host-catalog/remote-server-update'
+} from '#shared/remote-runtime/host-catalog/remote-server-update'
 import type { TeamRestartOptions } from '../install/required-team-restart'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
@@ -97,7 +97,7 @@ export class UpdaterSetup {
     if (status.current.state === 'downloaded' && !status.current.installing) {
       downloads.publishProgress(status.current)
     } else {
-      downloads.downloadOfferAutomatically()
+      downloads.downloadOfferAutomatically({ recheckMetered: true })
     }
   }
 
@@ -233,7 +233,7 @@ export class UpdaterSetup {
 
     const autoUpdater = feed.autoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after OrcaVIP publishes the offer and finishes release checks.
+    // Start automatic downloads after Orca publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (feed.source === 'release') {
       autoUpdater.allowDowngrade = false

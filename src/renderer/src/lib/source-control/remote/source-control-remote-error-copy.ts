@@ -2,11 +2,11 @@ import { translate } from '@/i18n/i18n'
 import {
   classifySubmodulePushFailure,
   formatSubmodulePushFailureSentence
-} from '../../../../../shared/git/remotes/git-remote-error'
+} from '#shared/git/remotes/git-remote-error'
 import {
   LINT_PUSH_FAILURE_SUMMARY,
   PRE_PUSH_FAILURE_SUMMARY
-} from '../../../../../shared/source-control/recovery/source-control-push-failure'
+} from '#shared/source-control/recovery/source-control-push-failure'
 
 export type PushLikeOperation = 'publish' | 'sync' | 'forcePush' | 'push'
 export type RemoteOperation = PushLikeOperation | 'fetch' | 'fastForward' | 'rebase' | 'pull'
@@ -18,7 +18,7 @@ export function translateSubmodulePushFailureDetail(message: string): string | n
   if (!failure) {
     return null
   }
-  // Case-variant normalized text is not OrcaVIP's sentence; show it verbatim.
+  // Case-variant normalized text is not Orca's sentence; show it verbatim.
   if (
     failure.detail !==
     formatSubmodulePushFailureSentence(failure.submoduleName, failure.remoteChanged)
@@ -50,7 +50,7 @@ export function translateSubmodulePushFailureDetail(message: string): string | n
       )
 }
 
-// Detail is a whole sentence (translated OrcaVIP copy or verbatim git output).
+// Detail is a whole sentence (translated Orca copy or verbatim git output).
 export function operationFailedWithDetail(operation: RemoteOperation, detail: string): string {
   switch (operation) {
     case 'publish':

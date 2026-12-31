@@ -1,5 +1,5 @@
 /**
- * Server-side kill switches and percent cohorts, carried by the update-campaign payload OrcaVIP already
+ * Server-side kill switches and percent cohorts, carried by the update-campaign payload Orca already
  * polls (`nudge.json`). Older builds ignore the block. A flag falls back to its baked value when the
  * block is absent, invalid, or out of the entry's version range, so the payload only moves what it names.
  */
@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from '../releases/updater-fallback'
 import {

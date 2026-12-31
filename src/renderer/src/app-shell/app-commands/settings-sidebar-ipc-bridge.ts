@@ -18,7 +18,7 @@ import { useAppStore } from '@/store/index'
 import { showWorkspaceListThen } from '@/components/app-rail/app-rail-navigation'
 import { openPluginInstallLink } from '@/store/plugins/navigation/plugin-preview-request'
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { registerMobilePairingIpcBridge } from '@/components/settings/mobile/pairing/mobile-qr-auto-generate'
 import { createLazyEventBridge } from '@/hooks/ipc-events/lazy-event-bridge'
 
@@ -132,7 +132,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
           id: 'unpaired-device-auth-failure',
           description: translate(
             'auto.hooks.useIpcEvents.11992d0337',
-            'If this was your phone or another OrcaVIP client, re-pair it from Settings → Mobile.'
+            'If this was your phone or another Orca client, re-pair it from Settings → Mobile.'
           ),
           // Why: main emits this recovery path once per session, so it must remain visible until acted on or dismissed.
           duration: Infinity,

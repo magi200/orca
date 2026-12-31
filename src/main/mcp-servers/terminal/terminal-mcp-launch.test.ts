@@ -10,14 +10,14 @@ import {
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV
-} from '../../../shared/agent-accounts/claude/claude-profile-routing'
-import { tokenizeStartupCommand } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
+} from '#shared/agent-accounts/claude/claude-profile-routing'
+import { tokenizeStartupCommand } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import { changeBotToolEntries } from '../../bots/tools/bot-tools-file'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { withTerminalMcpServers, type TerminalMcpLaunchInput } from './terminal-mcp-launch'
 import { museArgsMcpServerNames, museTerminalMcpArgs } from './terminal-mcp-muse-adapter'
 
@@ -119,7 +119,7 @@ describe('the host list in an agent terminal', () => {
         type: 'stdio',
         command: launcher,
         args: ['mcp', 'exec', 'id-pg-000001', '--agent', 'claude', '--workspace', 'repo-1::/r'],
-        env: { ORCAVIP_USER_DATA_PATH: expect.any(String) }
+        env: { ORCA_USER_DATA_PATH: expect.any(String) }
       },
       plain: { type: 'http', url: 'https://plain.example.test/mcp' }
     })
@@ -173,7 +173,7 @@ describe('the host list in an agent terminal', () => {
     chmodSync(fakeMuse, 0o755)
     const museConfigHome = tempDir('mcp-terminal-muse-cfg-')
     mkdirSync(join(museConfigHome, 'muse'), { recursive: true })
-    // `plain` is already in Muse's settings.json, so OrcaVIP must skip it (Muse refuses reserved names on -c).
+    // `plain` is already in Muse's settings.json, so Orca must skip it (Muse refuses reserved names on -c).
     writeFileSync(
       join(museConfigHome, 'muse', 'settings.json'),
       JSON.stringify({
@@ -220,7 +220,7 @@ describe('the host list in an agent terminal', () => {
       transport: 'stdio',
       command: launcher,
       args: ['mcp', 'exec', 'id-pg-000001', '--agent', 'muse', '--workspace', 'repo-1::/r'],
-      env: { ORCAVIP_USER_DATA_PATH: '${ORCA_MUSE_MCP_ENV_0}' }
+      env: { ORCA_USER_DATA_PATH: '${ORCA_MUSE_MCP_ENV_0}' }
     })
     expect(input.env.ORCA_MUSE_MCP_ENV_0).toBeTruthy()
   })

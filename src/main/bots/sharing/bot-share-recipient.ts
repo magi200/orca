@@ -10,11 +10,12 @@ import {
 import { scanBotText } from '#shared/bots/sharing/bot-text-scan'
 import { BOT_MEMORY_SEED } from '../workspaces/bot-home'
 import { scanBotPackage, type BotPackageContent } from './bot-package-content'
-import { BOT_DISPLAY_NAME_MAX, compareCodeUnits, landingLine } from './bot-package-transport'
+import { BOT_DISPLAY_NAME_MAX, landingLine } from './bot-package-transport'
+import { compareCodeUnits } from '#shared/text/compare-code-units'
 
 /** Where a received package came from, as the cloud and archive reader verified it. Never rewritten:
  *  Report and the copy's record name this version, whatever the review left out of it. */
-export type BotShareSource = Readonly<{
+type BotShareSource = Readonly<{
   shareId: string
   packageId: string
   versionId: string
@@ -25,7 +26,7 @@ export type BotShareSource = Readonly<{
 }>
 
 /** A file of the new home, by its package path; `MEMORY.md` is the home's complete index. */
-export type BotRecipientFile = Readonly<{ path: string; text: string }>
+type BotRecipientFile = Readonly<{ path: string; text: string }>
 
 export type BotRecipientContent = Readonly<{
   kind: 'recipient'
@@ -45,7 +46,7 @@ function attributionName(publisher: string | null): string {
 }
 
 /** Prepares a canonical package for one recipient, once: its notes say who shared them, and MEMORY.md
- *  lists them. `droppedKeys` are bot.json fields the package carried that OrcaVIP doesn't use. */
+ *  lists them. `droppedKeys` are bot.json fields the package carried that Orca doesn't use. */
 export function prepareRecipientContent(
   content: BotPackageContent,
   source: BotShareSource,

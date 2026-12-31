@@ -1,7 +1,7 @@
 import { ArrowUpFromLine, X } from 'lucide-react-native'
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { radii, spacing } from '../theme/mobile-theme'
+import { radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 
@@ -13,7 +13,7 @@ export function AppUpdateCard(props: {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
-  const title = t('home.appUpdateCard.title', 'OrcaVIP {{version}} is available', {
+  const title = t('home.appUpdateCard.title', 'Orca {{version}} is available', {
     version: props.version
   })
   return (
@@ -22,7 +22,7 @@ export function AppUpdateCard(props: {
         accessibilityRole="button"
         accessibilityLabel={t(
           'home.appUpdateCard.updateAccessibilityLabel',
-          'OrcaVIP {{version}} is available, tap to update',
+          'Orca {{version}} is available, tap to update',
           { version: props.version }
         )}
         style={({ pressed }) => [styles.cardMain, pressed && styles.cardPressed]}
@@ -40,7 +40,7 @@ export function AppUpdateCard(props: {
         accessibilityRole="button"
         accessibilityLabel={t(
           'home.appUpdateCard.dismissAccessibilityLabel',
-          'Dismiss OrcaVIP {{version}} update',
+          'Dismiss Orca {{version}} update',
           { version: props.version }
         )}
         hitSlop={8}
@@ -58,7 +58,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: spacing.lg,
-    borderRadius: radii.surface,
+    borderRadius: radii.group,
     backgroundColor: colors.sheetGroup,
     overflow: 'hidden'
   },
@@ -72,20 +72,20 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingVertical: spacing.md
   },
   cardPressed: { backgroundColor: colors.translucentFill },
-  title: { flex: 1, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
+  title: { ...type.rowTitle, flex: 1, minWidth: 0, color: colors.textPrimary, fontWeight: '600' },
   updateButton: {
-    minHeight: 32,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radii.control,
+    borderRadius: radii.button,
     backgroundColor: colors.translucentFill
   },
   updateLabel: { color: colors.accentBlue, fontSize: 15, fontWeight: '600' },
   dismissButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     marginHorizontal: spacing.xs,
-    borderRadius: radii.control,
+    borderRadius: radii.button,
     alignItems: 'center',
     justifyContent: 'center'
   },

@@ -19,7 +19,7 @@ import type { TerminalResumeScopes } from './terminal-resume-scopes'
 
 type TerminalSendAction = { text?: string; enter?: boolean; interrupt?: boolean }
 
-export type PluginHookedTerminalInputHost = {
+type PluginHookedTerminalInputHost = {
   getPty(ptyId: string): RuntimePtyWorktreeRecord | undefined
   getLivePty(handle: string): RuntimePtyWorktreeRecord | undefined
   getPtyId(handle: string): string | undefined
@@ -37,7 +37,7 @@ export type PluginHookedTerminalInputHost = {
   ): Promise<RuntimeTerminalSend>
 }
 
-/** Text and prompts OrcaVIP writes to terminals pass plugin hooks first (`terminal.send`,
+/** Text and prompts Orca writes to terminals pass plugin hooks first (`terminal.send`,
  *  `agent.prompt.before`), in order per terminal; with no plugin listing one, a write adds no
  *  await. */
 export class PluginHookedTerminalInput {

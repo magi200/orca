@@ -1,11 +1,11 @@
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
-import { isWorkspaceScopedPluginContext } from '../../../../../shared/plugins/contributions/plugin-command-contribution'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import { isWorkspaceScopedPluginContext } from '#shared/plugins/contributions/plugin-command-contribution'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import type { AppState } from '@/store/types'
 
-/** Only these statuses back the Adds rows with OrcaVIP's live registrations, so a "try it" does what it says. */
+/** Only these statuses back the Adds rows with Orca's live registrations, so a "try it" does what it says. */
 export function isPluginContributionLive(
   plugin: PluginHostListEntry | null
 ): plugin is PluginHostListEntry {

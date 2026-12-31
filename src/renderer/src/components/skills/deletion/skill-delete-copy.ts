@@ -15,7 +15,7 @@ export function skillDeleteBlockReasonLabel(
     case 'bundled': {
       return t(
         'auto.components.skills.SkillDelete.reasonBundled',
-        'Bundled with OrcaVIP — it would be restored'
+        'Bundled with Orca — it would be restored'
       )
     }
     case 'plugin': {
@@ -27,7 +27,7 @@ export function skillDeleteBlockReasonLabel(
     case 'unowned': {
       return t(
         'auto.components.skills.SkillDelete.reasonUnowned',
-        'This skill lives outside OrcaVIP’s skill folders — delete it where it is stored'
+        'This skill lives outside Orca’s skill folders — delete it where it is stored'
       )
     }
     case 'missing': {
@@ -147,7 +147,7 @@ export function skillDeleteBlockedLines(plan: SkillDeletePlan): string[] {
   )
 }
 
-export type SkillDeleteResultLine = { key: string; label: string }
+type SkillDeleteResultLine = { key: string; label: string }
 
 /** Keep non-deleted results as persistent reason lines so users can act after a toast would disappear. */
 export function skillDeleteResultLines(

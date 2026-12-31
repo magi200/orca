@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
-import { canonicalPeer } from '../../../../../shared/imessage-address'
-import type { Bot } from '../../../../../shared/bot-types'
+import { canonicalPeer } from '#shared/imessage-address'
+import type { Bot } from '#shared/bot-types'
 import { ConnectorSetupDialog, useSetupStepAside } from '../connectors/connector-setup-surface'
 import { ConnectorSetupHeader } from '../connectors/connector-connect-parts'
 import { Access } from './IMessageAccess'
@@ -115,7 +115,7 @@ export default function IMessageSetupDialog({ bot, close }: { bot: Bot; close: (
         )}
         {((view?.step === 'claim' && view.closed) || access?.automation === 'closed') && (
           <p role="status" className="text-sm">
-            {t('bots.imessage.closed', 'Open Messages on this Mac, then return to OrcaVIP.')}
+            {t('bots.imessage.closed', 'Open Messages on this Mac, then return to Orca.')}
           </p>
         )}
         {access && (

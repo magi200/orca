@@ -5,7 +5,7 @@ export const ORCAD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
 export const ORCAD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
 /** Desktops repair a host's server on these texts: a file is missing, or its content changed. */
 export const ORCAD_ARTIFACTS_ALTERED_MESSAGE =
-  'The bundled OrcaVIP artifacts are incomplete or altered'
+  'The bundled Orca artifacts are incomplete or altered'
 export const ORCAD_ARTIFACT_IDENTITY_MESSAGE =
   'The bundled runtime returned invalid readiness identity'
 /** Thrown by the asking side when the answer names another build than the one installed. */
@@ -17,7 +17,7 @@ export const ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS = 90_000
 // Server startup follows the disposable native/SQLite probe on every bundled launch.
 export const ORCAD_STARTUP_READINESS_TIMEOUT_MS = ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS + 90_000
 
-export const ORCAD_PREFLIGHT_RUNTIMES = ['node', 'bun'] as const
+const ORCAD_PREFLIGHT_RUNTIMES = ['node', 'bun'] as const
 
 /** The runtime the caller launched; the candidate must prove it ran under exactly this one. */
 export type OrcadPreflightRuntimeIdentity = {

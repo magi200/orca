@@ -8,7 +8,6 @@ import {
   readConnectionDiagnosticsSnapshot,
   readHydratedConnectionLog
 } from './connection-diagnostics-screen-data'
-import { getReportableConnectionIncidentId } from './connection-diagnostics-analysis'
 import {
   buildConnectionDiagnosticsReport,
   formatConnectionLogHistory
@@ -21,7 +20,7 @@ import {
   readMobileRelayCredentialBundle,
   type MobileRelayCredentialBundle
 } from '../host-credentials/mobile-relay-credential-bundle'
-import { withTimeout } from '../../../src/shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 
 const relayCredentialReads = new Map<string, Promise<MobileRelayCredentialBundle | null>>()
 
@@ -59,10 +58,9 @@ export function createNativeDiagnosticsOperations(
       const appEntries = await readHydratedConnectionLog(connectionLogStore, NATIVE_APP_LOG_ID)
       if (!host) {
         return {
-          report: `OrcaVIP Mobile connection diagnostics\nApp: OrcaVIP Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`,
+          report: `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`,
           appVersion,
-          platform,
-          incidentId: null
+          platform
         }
       }
       const snapshot = await readConnectionDiagnosticsSnapshot(context, connectionLogStore, host.id)
@@ -87,14 +85,7 @@ export function createNativeDiagnosticsOperations(
           relayCredential
         }),
         appVersion,
-        platform,
-        incidentId: getReportableConnectionIncidentId({
-          endpoint: host.endpoint,
-          state: snapshot.state,
-          activePath: snapshot.activePath,
-          pendingPath: snapshot.pendingPath,
-          entries: snapshot.entries
-        })
+        platform
       }
     },
     submit: submitConnectionDiagnostics

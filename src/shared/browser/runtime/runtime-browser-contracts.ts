@@ -52,7 +52,7 @@ type BrowserSnapshotDelta =
       treeChange?: { startLine: number; deleteCount: number; lines: string[] }
     }
 
-/** A passkey (WebAuthn) request the page is waiting on; OrcaVIP's browser has no UI to complete it. */
+/** A passkey (WebAuthn) request the page is waiting on; Orca's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
 export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
@@ -96,7 +96,7 @@ export type BrowserActionEffects = {
   consoleErrors?: string[]
   /** Still pending when the page settled. */
   passkeyRequest?: BrowserPasskeyRequest
-  /** The page asked for the system print dialog, which OrcaVIP refused so it would not take the user's screen. */
+  /** The page asked for the system print dialog, which Orca refused so it would not take the user's screen. */
   blockedPrint?: { origin: string }
   /** Snapshot lines changed since the last reading; `full` is the whole new tree. Absent when unread. */
   page?: 'unchanged' | { lines: string[]; removedLines: number; full: boolean; truncated: boolean }
@@ -196,6 +196,10 @@ export type BrowserTabInfo = {
   openerBrowserPageId?: string
   /** False for a restored tab whose page has not loaded; a command aimed at it loads it. */
   loaded?: boolean
+  /** An agent opened it since Orca started: the asking one, or another. Unset on the user's tabs. */
+  openedBy?: 'you' | 'agent'
+  /** The browser tab the user last selected in its workspace. */
+  userCurrent?: true
 }
 
 export type BrowserTabListResult = { tabs: BrowserTabInfo[] }

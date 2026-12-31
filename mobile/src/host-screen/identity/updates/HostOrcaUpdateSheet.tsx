@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { CircleAlert, CircleCheck, Info, SquareTerminal, WifiOff } from 'lucide-react-native'
 import type { RemoteServerUpdateRestartImpact } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
 import { isRemoteServerCurrentButOlderThanClient } from '../../../../../src/shared/remote-runtime/host-updates/remote-server-version-skew'
@@ -24,6 +24,7 @@ import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import type { HostOrcaRestartImpact, HostOrcaUpdate } from './host-orca-update'
 import { offeredOrcaVersion } from './host-orca-update-snapshot'
+import { WaitSpinner } from '../../../components/feedback/WaitSpinner'
 
 // Many running agents would push Restart off the screen; the rest fold into one "N more" row.
 const RESTART_ROWS_SHOWN = 4
@@ -32,7 +33,7 @@ const VERSION_VALUE_CHARS = 24
 // Long enough to read "Updated to"; the toast where the user is says it again.
 const UPDATED_CLOSE_MS = 1500
 
-/** One sheet for the whole OrcaVIP update on a computer: download, who restarts, restart, back online. */
+/** One sheet for the whole Orca update on a computer: download, who restarts, restart, back online. */
 export function HostOrcaUpdateSheet(props: {
   visible: boolean
   hostName: string
@@ -74,11 +75,14 @@ export function HostOrcaUpdateSheet(props: {
 
   const restarting = phase === 'restarting'
   const ended = phase === 'failed' || phase === 'updated' || phase === 'current'
-  const leading = restarting
+  // Closing the sheet never stops these; the row carries on where it left off.
+  const underway = props.update.busy || restarting
+  const leading = underway
     ? t('host.updates.hide', 'Hide')
     : ended
       ? t('common.close', 'Close')
       : t('common.cancel', 'Cancel')
+  const failureLine = orcaUpdateFailureLine(entry?.error ?? null, t)
   const timedOut = phase === 'failed' && entry?.error === 'remote_update_reconnect_timeout'
   const versions = target
     ? t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest: target })
@@ -99,14 +103,15 @@ export function HostOrcaUpdateSheet(props: {
     <BottomDrawer visible={props.visible} onClose={props.onClose}>
       <View>
         <SheetHeader
-          title={t('host.updates.updateOrca', 'Update OrcaVIP')}
+          title={t('host.updates.updateOrca', 'Update Orca')}
           subtitle={props.hostName}
-          leading={{ label: leading, onPress: props.onClose }}
+          leading={{ label: leading, symbol: 'close', onPress: props.onClose }}
         />
         {restarting ? (
           <MobileStateView
             loading
-            title={t('host.updates.restarting', 'Restarting OrcaVIP on {{host}}…', {
+            onRetry={null}
+            title={t('host.updates.restarting', 'Restarting Orca on {{host}}…', {
               host: props.hostName
             })}
           />
@@ -131,7 +136,7 @@ export function HostOrcaUpdateSheet(props: {
                 ? clientName
                   ? t('host.updates.olderThanHost', 'Older than {{host}}', { host: clientName })
                   : t('host.updates.olderThanClient', 'Older than this app')
-                : t('host.updates.alreadyCurrent', 'OrcaVIP is up to date')
+                : t('host.updates.alreadyCurrent', 'Orca is up to date')
             }
             message={currentVersion}
           />
@@ -155,8 +160,8 @@ export function HostOrcaUpdateSheet(props: {
           <MobileStateView
             icon={CircleAlert}
             title={t('host.updates.couldntUpdate', 'Couldn’t update')}
-            message={orcaUpdateFailureLine(entry?.error ?? null, t)}
-            details={entry?.error ?? null}
+            message={failureLine}
+            details={failureLine === entry?.error ? null : (entry?.error ?? null)}
             action={
               props.online
                 ? entry?.error === 'remote_update_runtime_changed' || entry?.needsRecheck
@@ -171,7 +176,7 @@ export function HostOrcaUpdateSheet(props: {
             <RestartImpactList impact={impact} />
             <View style={styles.footer}>
               <SheetPrimaryButton
-                label={t('host.updates.restartOrca', 'Restart OrcaVIP')}
+                label={t('host.updates.restartOrca', 'Restart Orca')}
                 disabled={!props.online || impact?.state === 'loading'}
                 busy={props.update.busy}
                 onPress={props.onRestart}
@@ -210,7 +215,7 @@ export function HostOrcaUpdateSheet(props: {
   )
 }
 
-/** The host's failure in one line; OrcaVIP's own codes get words, anything else is the host's text. */
+/** The host's failure in one line; Orca's own codes get words, anything else is the host's text. */
 function orcaUpdateFailureLine(error: string | null, t: Translate): string {
   switch (error) {
     case null:
@@ -233,7 +238,7 @@ function orcaUpdateFailureLine(error: string | null, t: Translate): string {
     case 'remote_update_runtime_changed':
       return t(
         'host.updates.failedRuntimeChanged',
-        'OrcaVIP restarted since it was checked. Check again before retrying.'
+        'Orca restarted since it was checked. Check again before retrying.'
       )
     case 'remote_update_not_available':
     case 'remote_update_status_unavailable':
@@ -256,18 +261,14 @@ function RestartImpactList(props: { impact: HostOrcaRestartImpact | null }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   if (!props.impact || props.impact.state === 'loading') {
-    return (
-      <View style={styles.impactLoading}>
-        <ActivityIndicator size="small" color={colors.textSecondary} />
-      </View>
-    )
+    return <WaitSpinner style={styles.impactLoading} />
   }
   if (props.impact.state === 'unknown') {
     return (
       <Text style={styles.note}>
         {t(
           'host.updates.impactUnknown',
-          'Couldn’t check what’s running there. Agents and terminals OrcaVIP runs itself will stop.'
+          'Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.'
         )}
       </Text>
     )

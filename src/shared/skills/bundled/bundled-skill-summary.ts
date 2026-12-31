@@ -37,14 +37,14 @@ const OP_PLAN_STATE: Readonly<Record<BundledSkillOpKind, BundledSkillPlanState>>
 }
 
 export const BUNDLED_SKILL_LEAVE_REASON_TEXT: Readonly<Record<BundledSkillLeaveReason, string>> = {
-  // Why neutral: an older OrcaVIP release with extra files and a hand edit both land here.
-  edited: "This copy differs from OrcaVIP's",
-  'other-build': 'Installed by another OrcaVIP version',
+  // Why neutral: an older Orca release with extra files and a hand edit both land here.
+  edited: "This copy differs from Orca's",
+  'other-build': 'Installed by another Orca version',
   other: 'A different skill uses this name',
-  unwritable: "OrcaVIP can't write to this folder",
-  unreadable: "OrcaVIP can't read every file",
+  unwritable: "Orca can't write to this folder",
+  unreadable: "Orca can't read every file",
   busy: 'Another install is still running',
-  'shared-not-current': "The shared copy isn't OrcaVIP's"
+  'shared-not-current': "The shared copy isn't Orca's"
 }
 
 /** What Update does at one location, for plain-text surfaces; the app translates its own. */
@@ -64,7 +64,7 @@ export const BUNDLED_SKILL_PLAN_OP_TEXT: Readonly<
 function opPlanState(
   op: Pick<BundledSkillOp, 'kind' | 'reason' | 'previous'>
 ): BundledSkillPlanState {
-  // Other owners’ same-named skills, and another OrcaVIP build's copy, are listed without flagging them.
+  // Other owners’ same-named skills, and another Orca build's copy, are listed without flagging them.
   if (op.kind === 'leave' && (op.reason === 'other' || op.reason === 'other-build')) {
     return 'current'
   }
@@ -82,7 +82,7 @@ export function bundledSkillPlanState(entry: BundledSkillPlanEntry): BundledSkil
   }, 'current')
 }
 
-export type BundledSkillPlanSummary = {
+type BundledSkillPlanSummary = {
   /** Badge: only global-scope rewrites; link-only work is "Install for <agent>", never an update. */
   badge: 'update' | 'repair' | null
   hasWork: boolean
@@ -139,7 +139,7 @@ export function bundledSkillInstallAction(plan: BundledSkillPlan): BundledSkillI
   if (paths.length > 0) {
     return { kind: 'replace', paths }
   }
-  // Another OrcaVIP build's copy is kept on purpose: an installed skill, not one to fix.
+  // Another Orca build's copy is kept on purpose: an installed skill, not one to fix.
   const current =
     plan.skills.length > 0 &&
     plan.skills.every(
@@ -164,7 +164,7 @@ export function bundledSkillInstallAgents(
   return [...new Set(agents)].sort()
 }
 
-/** Replaces a copy whose hash matches a shipped OrcaVIP release; deletes only OrcaVIP's own swap leftovers. */
+/** Replaces a copy whose hash matches a shipped Orca release; deletes only Orca's own swap leftovers. */
 export function isBundledSkillAutoUpdateOp(
   op: Pick<BundledSkillOp, 'kind' | 'cleanup' | 'previous'>
 ): boolean {
@@ -175,7 +175,7 @@ export function isBundledSkillAutoUpdateOp(
   )
 }
 
-/** A location already holds exactly this build's bytes; executing records it as OrcaVIP's copy. */
+/** A location already holds exactly this build's bytes; executing records it as Orca's copy. */
 export function holdsCurrentBundledSkillCopy(entry: BundledSkillPlanEntry): boolean {
   return entry.ops.some(
     (op) =>
@@ -186,7 +186,7 @@ export function holdsCurrentBundledSkillCopy(entry: BundledSkillPlanEntry): bool
 }
 
 function opNeedsConsent(op: BundledSkillOp, autoUpdating: boolean): boolean {
-  // An old copy holding edits OrcaVIP has not yet backed up waits on the user, never on deletion.
+  // An old copy holding edits Orca has not yet backed up waits on the user, never on deletion.
   if (op.cleanup.some((item) => item.action === 'backup')) {
     return true
   }
@@ -201,7 +201,7 @@ function opNeedsConsent(op: BundledSkillOp, autoUpdating: boolean): boolean {
 
 /**
  * Skills the nudge asks about: stale, broken or hand-edited copies.
- * `autoUpdating` names skills whose hash-verified locations OrcaVIP is updating silently.
+ * `autoUpdating` names skills whose hash-verified locations Orca is updating silently.
  */
 export function bundledSkillNudgeEntries(
   plan: BundledSkillPlan,
@@ -269,19 +269,19 @@ export function bundledSkillOutcomeText(outcome: BundledSkillOutcome): BundledSk
   }, 'No change')
 }
 
-export type BundledSkillLeftAlone = {
+type BundledSkillLeftAlone = {
   path: string
   reason: string
   /** For translated surfaces; null for a reason this build does not know. */
   code: BundledSkillLeaveReason | null
 }
 
-export type BundledSkillOutcomeSummary = {
+type BundledSkillOutcomeSummary = {
   name: string
   text: BundledSkillOutcomeText
   /** Printed as warnings; never part of the exit code. */
   leftAlone: BundledSkillLeftAlone[]
-  /** e.g. "Updated - 1 skipped: This copy differs from OrcaVIP's". */
+  /** e.g. "Updated - 1 skipped: This copy differs from Orca's". */
   line: string
 }
 
@@ -291,9 +291,7 @@ function leaveReasonText(reason: string | undefined): string {
     : 'This copy was kept as it is'
 }
 
-export function summarizeBundledSkillOutcome(
-  outcome: BundledSkillOutcome
-): BundledSkillOutcomeSummary {
+function summarizeBundledSkillOutcome(outcome: BundledSkillOutcome): BundledSkillOutcomeSummary {
   const text = bundledSkillOutcomeText(outcome)
   const leftAlone = outcome.ops
     .filter((op) => op.kind === 'leave')

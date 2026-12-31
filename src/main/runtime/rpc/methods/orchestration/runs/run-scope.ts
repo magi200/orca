@@ -1,5 +1,5 @@
-import type { OrchestrationCompatibilityEvidence } from '../../../../../../shared/orchestration/orchestration-compatibility-evidence'
-import { orchestrationSkillRecoveryData } from '../../../../../../shared/orchestration/orchestration-rpc-contract'
+import type { OrchestrationCompatibilityEvidence } from '#shared/orchestration/orchestration-compatibility-evidence'
+import { orchestrationSkillRecoveryData } from '#shared/orchestration/orchestration-rpc-contract'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -9,7 +9,7 @@ import {
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { currentCoordinatorAddress } from './displaced-coordinator'
-import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
+import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '#shared/orchestration/mailbox/orchestration-party-identity'
 import { resolveDeclaredCallerParty } from '../../../../orchestration/addressing/orchestration-party'
 import {
   findCallerWorkerDispatches,
@@ -110,7 +110,7 @@ export function resolveOrchestrationCaller(
     if (params.requireStablePane) {
       throw new OrchestrationError(
         'stable_pane_required',
-        'The coordinator terminal has no stable pane identity. Run this command inside a live OrcaVIP terminal.'
+        'The coordinator terminal has no stable pane identity. Run this command inside a live Orca terminal.'
       )
     }
     return null

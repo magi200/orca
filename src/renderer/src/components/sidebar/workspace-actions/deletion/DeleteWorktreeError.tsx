@@ -10,7 +10,7 @@ import {
   isUncheckedWorktreeRemovalRefusal,
   PARTIAL_WORKTREE_REMOVAL_WARNING,
   type WorktreeForceDeleteReason
-} from '../../../../../../shared/worktree/removal/removal'
+} from '#shared/worktree/removal/removal'
 import { getUncheckedRemovalRefusalCopy } from './delete-worktree-toast'
 
 function getForceDeleteSummary(
@@ -67,7 +67,7 @@ function getUncheckedSummary(canForceDelete: boolean, t: Translate): string {
     ? getUncheckedRemovalRefusalCopy(t)
     : t(
         'worktree.delete.reason.uncheckedNoForce',
-        "OrcaVIP couldn't check this workspace for uncommitted changes or submodules."
+        "Orca couldn't check this workspace for uncommitted changes or submodules."
       )
 }
 

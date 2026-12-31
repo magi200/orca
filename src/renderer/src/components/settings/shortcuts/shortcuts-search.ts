@@ -1,5 +1,5 @@
-import { isFloatingWorkspaceKeybindingActionId } from '../../../../../shared/settings/floating-workspace-cohort'
-import { KEYBINDING_DEFINITIONS } from '../../../../../shared/keybindings/definitions'
+import { isFloatingWorkspaceKeybindingActionId } from '#shared/settings/floating-workspace-cohort'
+import { KEYBINDING_DEFINITIONS } from '#shared/keybindings/definitions'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
@@ -11,7 +11,7 @@ export const getTerminalShortcutPolicySearchEntry = createLocalizedCatalog(
     title: translate('auto.components.settings.shortcuts.search.d6b5c7dd6d', 'Terminal shortcuts'),
     description: translate(
       'auto.components.settings.shortcuts.search.ebd7d81e1d',
-      'Choose who handles a shortcut when both OrcaVIP and the terminal use it.'
+      'Choose who handles a shortcut when both Orca and the terminal use it.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.shortcuts.search.ca6a0c2df7', 'shortcut'],

@@ -1,8 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import { getSecretStore, type SecretStore } from '../../shared/secure-storage/secret-store'
+import {
+  isElectronSyncEncryptionAvailable,
+  sealElectronSyncSecret,
+  unsealElectronSyncSecret
+} from './electron-sync-secret-sealing'
+import { isSecretUnavailableError } from './protected-secret-async-cache'
 
 export type SavedCredentialUnreadable =
-  /** Desktop safeStorage and orcad host keys cannot decrypt each other's files in ~/.orcavip. */
+  /** Desktop safeStorage and orcad host keys cannot decrypt each other's files in ~/.orca. */
   'sealed-elsewhere' | 'unreadable'
 
 export type SavedCredentialFile = {
@@ -19,6 +25,15 @@ export function canRoundTripSyncSecret(store: SecretStore): boolean {
       store.decryptString(store.encryptString('orca-secret-store-probe')) ===
       'orca-secret-store-probe'
     )
+  } catch {
+    return false
+  }
+}
+
+async function canRoundTripElectronSyncSecret(store: SecretStore): Promise<boolean> {
+  try {
+    const sealed = await sealElectronSyncSecret('orca-secret-store-probe', store)
+    return (await unsealElectronSyncSecret(sealed, store)) === 'orca-secret-store-probe'
   } catch {
     return false
   }
@@ -56,21 +71,24 @@ export async function savedCredentialUnreadable(
     return 'unreadable'
   }
   const secretStore = getSecretStore()
-  if (!secretStore.isEncryptionAvailable() || !canRoundTripSyncSecret(secretStore)) {
+  if (!isElectronSyncEncryptionAvailable(secretStore)) {
     return 'unreadable'
   }
   try {
-    secretStore.decryptString(cipher)
+    await unsealElectronSyncSecret(cipher, secretStore)
     return undefined
-  } catch {
+  } catch (error) {
+    if (isSecretUnavailableError(error)) {
+      return 'unreadable'
+    }
     // Classify decryption failure as foreign only after checking format and store health.
-    return 'sealed-elsewhere'
+    return (await canRoundTripElectronSyncSecret(secretStore)) ? 'sealed-elsewhere' : 'unreadable'
   }
 }
 
-/** Prevent paired clients from overwriting credentials sealed by another local OrcaVIP app. */
+/** Prevent paired clients from overwriting credentials sealed by another local Orca app. */
 export function refuseCredentialSealedElsewhere(credentialName: string): never {
   throw new Error(
-    `The ${credentialName} on this computer was saved by another OrcaVIP app here, which this one cannot read. Change it in that app, or forget it here first.`
+    `The ${credentialName} on this computer was saved by another Orca app here, which this one cannot read. Change it in that app, or forget it here first.`
   )
 }

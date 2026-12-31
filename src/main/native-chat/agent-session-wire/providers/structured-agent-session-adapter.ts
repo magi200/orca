@@ -1,4 +1,7 @@
-import type { McpAppToolResult } from '../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
+import type {
+  AgentJournalMcpApp,
+  McpAppToolResult
+} from '../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { StructuredMessageSteeringInputs } from '../../../../shared/agent-session/options/codex-message-compiler'
 import type * as McpOpt from '../../../../shared/agent-session/options/protocol/agent-session-mcp'
 import type { PrepareStructuredRewind } from './structured-agent-session-rewind-contract'
@@ -77,7 +80,7 @@ export type StructuredAgentSessionCommandRun = {
   running: AgentJournalTurnItem
   /** Only agents declaring `compactInstructions` receive this. */
   instructions?: string
-  /** OrcaVIP compacts an idle chat on its own. */
+  /** Orca compacts an idle chat on its own. */
   idle?: true
 }
 
@@ -91,7 +94,7 @@ export type StructuredAgentSessionEndedEvent = {
   /** Absent means provider exit without extra detail; host faults retain their own classification. */
   failure?: SubmissionRejectionFact
   cause: 'unexpected-exit' | 'requested-close'
-  /** An unexpected exit OrcaVIP caused by stopping the agent after its own failure; log only. */
+  /** An unexpected exit Orca caused by stopping the agent after its own failure; log only. */
   closedByOrca?: true
   deathEvidenceKind?: 'kill-delivered'
   /** Relay connection dropped before exit was observed; exit was not proven from the agent itself. */
@@ -118,6 +121,7 @@ export type StructuredAgentSessionOptionsReportedEvent =
     /** A live command changed the selection, conditional on the prior input still being current. */
     commandSelection?: {
       clientMessageId: string
+      /** Without an `effort` key, only the model must still match. */
       previous: { model: string; effort?: string }
       next: { model?: string; effort?: string }
     }
@@ -172,7 +176,13 @@ export type StructuredAgentSessionMcpApps = {
   callTool(
     sessionId: string,
     /** `confirmed`: the person allowed a call the agent would otherwise run unasked. */
-    call: { server: string; tool: string; arguments: Record<string, unknown>; confirmed?: boolean }
+    call: {
+      server: string
+      tool: string
+      arguments: Record<string, unknown>
+      confirmed?: true | { target: string }
+      source?: { app: AgentJournalMcpApp; itemId: string; confirmationOwner: string | null }
+    }
   ): Promise<McpAppToolResult>
   readResource(sessionId: string, read: { server: string; uri: string }): Promise<unknown>
 }
@@ -248,6 +258,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   }): Promise<{ ok: true } | { ok: false; rejected: string; goalsDisabled?: true }>
   /** Derive unanswered retained work from the live child; false without one. */
   holdsDispatch?(sessionId: string): boolean
+  /** Background calls the provider still holds when a chat reaches a usage limit. */
+  usageLimitWork?(id: string): { command: boolean; schedule: boolean } | undefined
   /** Settles once a usage limit's missing reset for `turnItemId` was read or given up on. */
   usageLimitResetRead?(sessionId: string, turnItemId: string): Promise<void> | undefined
   /** Fresh answer before an idle stop: provider-declared work keeps the child; undefined has none to ask. */
@@ -311,7 +323,7 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
     response: AgentSessionPromptResponse
     fence: number
     commit: () => Promise<void>
-    /** Called once OrcaVIP handed a reply to the agent's input, with the items whose answers it
+    /** Called once Orca handed a reply to the agent's input, with the items whose answers it
      *  carried; a write that fails after that is not seen here. */
     handedOff?: (itemIds: readonly string[]) => void
   }): Promise<void>

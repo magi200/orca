@@ -5,7 +5,7 @@ import { runProcess } from '@orca/process-host'
 import { DEFAULT_PROCESS_TIMEOUT_MS, type ProcessResult } from '@orca/process-host/process-spec'
 import { cloneMacTree } from '../../../filesystem/macos-tree-clone'
 import { rm } from '../../../filesystem/asar-transparent-fs'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '#shared/runtime/orcad-internal-child'
 import { DAEMON_V8_FLAGS } from '../../launch/daemon-launched-child-spawn'
 import { ensurePrivateDirAsync } from '../../endpoint/publication/daemon-private-file-modes'
 import {
@@ -17,8 +17,8 @@ import {
 import { withMacBundlePublishLock } from './macos-bundle-publish-lock'
 
 /** Both helpers share this name; only the Node one ships inside the app. */
-export const MAC_TERMINAL_HOST_BUNDLE = 'OrcaVIP Agents.app'
-export const MAC_TERMINAL_HOST_EXECUTABLE = 'OrcaVIP Agents'
+export const MAC_TERMINAL_HOST_BUNDLE = 'Orca Agents.app'
+export const MAC_TERMINAL_HOST_EXECUTABLE = 'Orca Agents'
 export const MAC_DAEMON_COPY_PREFIX = 'terminal-host-'
 
 export type MacDaemonRuntime = 'node' | 'bun-jit'

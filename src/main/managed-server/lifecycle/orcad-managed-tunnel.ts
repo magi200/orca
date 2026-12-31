@@ -1,6 +1,6 @@
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import { probeManagedOrcadTunnel } from './orcad-managed-tunnel-resume'
 import { ensureManagedOrcadServing } from './orcad-managed-serving'
@@ -139,7 +139,7 @@ export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment)
   return managedTunnels.verifyServing(environment)
 }
 
-// System SSH forwards have independent processes and can outlive OrcaVIP.
+// System SSH forwards have independent processes and can outlive Orca.
 export function shutdownOrcadManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()
 }

@@ -4,22 +4,19 @@ import type {
   PluginCliUpdateAllResult,
   PluginCliUpdateOutcome
 } from '#shared/plugins/installation/plugin-cli-replies'
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
+import { compareAppVersions, isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import {
   PLUGIN_APPROVAL_REQUIRED_CODE,
   PLUGIN_INSTALL_FAILED_CODE,
   PLUGIN_NOT_FOUND_CODE,
   PluginApprovalRequiredError,
   PluginCliError
-} from '../../../shared/plugins/approval/plugin-cli-approval'
+} from '#shared/plugins/approval/plugin-cli-approval'
 import {
   PLUGIN_COMMIT_PATTERN,
   type PluginLockEntry
-} from '../../../shared/plugins/installation/plugin-install-lockfile'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/plugins/installation/plugin-install-lockfile'
+import { errorMessage } from '#shared/errors/error-message'
 import { verifyHashAddressedPluginContent } from '../artifacts/plugin-content-integrity'
 import { getUserPluginsDir } from '../discovery/plugin-discovery'
 import { catalogUpdateCandidate } from './plugin-cli-catalog-candidates'
@@ -49,7 +46,7 @@ async function updateCandidate(
   const { source } = entry
   switch (source.kind) {
     case 'bundled':
-      return { status: 'pinned', reason: 'It is bundled with OrcaVIP and updates with OrcaVIP.' }
+      return { status: 'pinned', reason: 'It is bundled with Orca and updates with Orca.' }
     case 'marketplace':
       return catalogUpdateCandidate(host, deps.catalogs, entry, settleDroppedCatalog)
     case 'local-path':
@@ -105,7 +102,7 @@ export async function updatePluginFromCli(
   if (!entry) {
     throw new PluginCliError(
       PLUGIN_NOT_FOUND_CODE,
-      `${pluginKey} is not installed on this OrcaVIP host.`,
+      `${pluginKey} is not installed on this Orca host.`,
       {
         pluginKey,
         nextSteps: [
@@ -230,7 +227,9 @@ export function updateAllApprovalError(result: PluginCliUpdateAllResult): Plugin
   return new PluginCliError(PLUGIN_APPROVAL_REQUIRED_CODE, lines.join('\n'), {
     ...result,
     nextSteps: [
-      'Each update below grows access or comes from a different repository. Confirm with your user first.',
+      result.approvals.some((request) => request.update?.growth?.chatApp)
+        ? 'Each update below grows access, comes from a different repository or replaces a plugin that connects a chat app. Confirm with your user first.'
+        : 'Each update below grows access or comes from a different repository. Confirm with your user first.',
       ...result.approvals.map(
         (request) =>
           `To approve ${request.pluginKey}, run: orca plugin update ${request.pluginKey} ${request.approveFlag}`

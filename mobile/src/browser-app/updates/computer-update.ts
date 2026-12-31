@@ -1,7 +1,7 @@
 // Takes a computer from the version it runs to the newest one, step by step, after one confirmation.
 // Every step is upstream's own: the computer's updater checks, downloads, verifies and installs.
-import { hasReachedAppVersion } from '../../../../src/shared/app-lifecycle/identity/app-version'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
+import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { errorMessage } from '#shared/errors/error-message'
 import { restartImpactShown } from '../../host-screen/identity/updates/host-orca-restart-impact'
 import {
   discardHostOrcaUpdate,
@@ -94,7 +94,7 @@ async function takeToNewest(
     const snapshot = readHostOrcaUpdateState(hostId).snapshot!
     const { appVersion, runtimeId, status, support } = snapshot
     if (!support.automatic) {
-      // It loads a moment after the computer's OrcaVIP starts.
+      // It loads a moment after the computer's Orca starts.
       updaterMissingSince ??= Date.now()
       if (
         support.reason !== 'updater-unavailable' ||

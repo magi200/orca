@@ -1,13 +1,13 @@
 import { tmpdir } from 'node:os'
 import { basename, join, win32 as pathWin32 } from 'node:path'
 import { statSync } from 'node:fs'
-import { encodePowerShellCommand } from '../../../shared/shell/launch/powershell-command-encoding'
+import { encodePowerShellCommand } from '#shared/shell/launch/powershell-command-encoding'
 import {
   getPowerShellOsc133Bootstrap,
   isPowerShellExecutableName
 } from '../../pty/shell-startup/powershell-osc133-bootstrap'
-import { getFishCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
-import { getFishClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
+import { getFishCodexShellLaunchPreflight } from '#shared/shell/launch/agents/codex-shell-function'
+import { getFishClaudeShellFunction } from '#shared/shell/launch/agents/claude-shell-function'
 import { getFishXdgDataDirsLaunchEnv } from '../../pty/shell-startup/fish-xdg-data-dirs-handoff'
 import { getFishShellReadyInitCommand } from '../../pty/shell-startup/shell-templates'
 import {
@@ -26,20 +26,20 @@ import {
   resolveInheritedZdotdir
 } from '../../pty/shell-startup/zsh-wrapper-dir-ownership'
 import { SHELL_READY_MARKER } from './daemon-shell-ready-marker'
-import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
+import { isWslShellName } from '#shared/shell/launch/local-windows-terminal-runtime'
+import { addWslEnvKeys } from '#shared/shell/wsl/wsl-env'
 
-const ORCA_USER_DATA_PATH_ENV = 'ORCAVIP_USER_DATA_PATH'
+const ORCA_USER_DATA_PATH_ENV = 'ORCA_USER_DATA_PATH'
 
 function getShellReadyWrapperBaseDir(): string {
   const userDataPath = process.env[ORCA_USER_DATA_PATH_ENV]
   // Isolate content-addressed trees from older daemons that overwrite the legacy shell-ready directory.
-  // Temp fallback serves old/test launchers; production supplies ORCAVIP_USER_DATA_PATH.
+  // Temp fallback serves old/test launchers; production supplies ORCA_USER_DATA_PATH.
   // Only file sizes are checked, so do not use the shared-temp fallback in production.
   return join(userDataPath || tmpdir(), userDataPath ? 'shell-wrappers' : 'orca-shell-wrappers')
 }
 
-// Cache the digest per base directory so changing ORCAVIP_USER_DATA_PATH selects a fresh root.
+// Cache the digest per base directory so changing ORCA_USER_DATA_PATH selects a fresh root.
 let cachedShellReadyWrapperRoot: { baseDir: string; root: string } | null = null
 
 export function getShellReadyWrapperRoot(): string {
@@ -110,7 +110,7 @@ export function shellPathSupportsPtyStartupBarrier(shellPath: string): boolean {
 }
 
 /**
- * A wsl.exe PTY always runs OrcaVIP's guest login-shell script, which emits the ready marker through the
+ * A wsl.exe PTY always runs Orca's guest login-shell script, which emits the ready marker through the
  * guest bash/zsh wrapper or, for a guest shell without one, itself. So the host can hold a startup
  * command behind the barrier even though the host-visible shell is wsl.exe.
  */

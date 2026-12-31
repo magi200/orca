@@ -4,12 +4,8 @@ import type { Translate } from '../../i18n/mobile-i18n'
 import {
   BOTS_CHAT_APP_PEOPLE_RUNTIME_CAPABILITY,
   BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY
-} from '../../../../src/shared/bot-runtime-capabilities'
-import {
-  botDiscordServers,
-  botLinearWorkspaces,
-  botSlackApps
-} from '../../../../src/shared/bot-types'
+} from '#shared/bot-runtime-capabilities'
+import { botDiscordServers, botLinearWorkspaces, botSlackApps } from '#shared/bot-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useReadsAtMostEveryMinute } from './phone-connector-reads'
 import { usePhoneBotSlack } from './use-phone-bot-slack'
@@ -37,7 +33,7 @@ export function useWhoCanAskConnectors(
   t: Translate
 ): WhoCanAskConnector[] {
   const { reads, hostKey } = route
-  // The owner's links are an OrcaVIP Cloud call each: read as the page opens, then at most once a minute.
+  // The owner's links are an Orca Cloud call each: read as the page opens, then at most once a minute.
   const again = useReadsAtMostEveryMinute(reads)
   const slack = usePhoneBotSlack(client, hostKey, bot.id, reads, botSlackApps(bot).length > 0)
   const linear = usePhoneLinearAccount(client, hostKey, botLinearWorkspaces(bot).length > 0, again)

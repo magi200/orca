@@ -4,10 +4,7 @@ import {
   observeFilePublication
 } from '../../../filesystem/file-content-observation'
 import { join } from 'node:path'
-import {
-  hookDefinitionHasManagedCommand,
-  removeManagedCommands
-} from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
+import { stripManagedHookEntries } from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
 import { writeHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-write'
 import { readHooksJsonWithRaw } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import { resolveHooksJsonWritePath } from '../../../agent-hooks/installation/configuration/hook-config-write-path'
@@ -31,9 +28,9 @@ import { runExclusivelyForCodexTrustConfig } from '../../trust/toml/codex-trust-
 import { getRealHomeHookKeySourcePaths } from './codex-real-home-hooks-json'
 import { mutateRealHomeHooksPreservingUserTrust } from '../../trust/hooks/codex-user-hook-trust-moves'
 
-const LEGACY_ORCA_PROFILE_NAME = 'orcavip-agent-status'
-const LEGACY_ORCA_PROFILE_BLOCK_START = '# BEGIN ORCAVIP AGENT STATUS HOOKS'
-const LEGACY_ORCA_PROFILE_BLOCK_END = '# END ORCAVIP AGENT STATUS HOOKS'
+const LEGACY_ORCA_PROFILE_NAME = 'orca-agent-status'
+const LEGACY_ORCA_PROFILE_BLOCK_START = '# BEGIN ORCA AGENT STATUS HOOKS'
+const LEGACY_ORCA_PROFILE_BLOCK_END = '# END ORCA AGENT STATUS HOOKS'
 
 export function getLegacyCodexProfileTomlPath(): string {
   return join(getSystemCodexHomePath(), `${LEGACY_ORCA_PROFILE_NAME}.config.toml`)
@@ -65,7 +62,6 @@ async function sweepLegacySystemManagedHooks(): Promise<void> {
   const sourcePaths = getRealHomeHookKeySourcePaths()
   const nextHooks = { ...config.hooks }
   const trustEntries: CodexTrustEntry[] = []
-  let removedManagedHook = false
   for (const [eventName, definitions] of Object.entries(nextHooks)) {
     if (!Array.isArray(definitions)) {
       continue
@@ -81,18 +77,9 @@ async function sweepLegacySystemManagedHooks(): Promise<void> {
         trustEntries.push(entry)
       }
     }
-    const cleaned = removeManagedCommands(definitions, isRetiredCodexHookCommand)
-    removedManagedHook ||= definitions.some((definition) =>
-      hookDefinitionHasManagedCommand(definition, isRetiredCodexHookCommand)
-    )
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
   }
 
-  if (removedManagedHook) {
+  if (stripManagedHookEntries(nextHooks, isRetiredCodexHookCommand)) {
     // Preserve other hook managers' metadata in the user's system file.
     const hooksWritePath = resolveHooksJsonWritePath(legacyConfigPath)
     mutateRealHomeHooksPreservingUserTrust({
@@ -106,7 +93,7 @@ async function sweepLegacySystemManagedHooks(): Promise<void> {
           resolveHooksJsonWritePath(legacyConfigPath) !== hooksWritePath
         ) {
           // Refuse to overwrite a concurrent save with this stale parse.
-          throw new Error('System Codex hooks changed since OrcaVIP read them')
+          throw new Error('System Codex hooks changed since Orca read them')
         }
         writeHooksJson(hooksWritePath, { ...config, hooks: nextHooks }, { preserveMode: true })
       }
@@ -115,7 +102,7 @@ async function sweepLegacySystemManagedHooks(): Promise<void> {
   }
 }
 
-export function stripLegacyManagedProfileBlock(content: string): string {
+function stripLegacyManagedProfileBlock(content: string): string {
   const regions = findManagedTomlBlocks(content, {
     startMarker: LEGACY_ORCA_PROFILE_BLOCK_START,
     endMarker: LEGACY_ORCA_PROFILE_BLOCK_END

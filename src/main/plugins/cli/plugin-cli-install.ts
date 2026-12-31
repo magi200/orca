@@ -8,20 +8,18 @@ import {
   PluginApprovalRequiredError,
   PluginCliError,
   type PluginApprovalUpdateInfo
-} from '../../../shared/plugins/approval/plugin-cli-approval'
-import type { PluginConsentRequest } from '../../../shared/plugins/approval/plugin-consent-request'
-import { pluginUpdateGrowsAccess } from '../../../shared/plugins/approval/plugin-update-access-growth'
-import {
-  isSamePluginSource,
-  pluginSourceLabel
-} from '../../../shared/plugins/catalog/plugin-marketplace'
-import { parsePluginGitInstallInput } from '../../../shared/plugins/installation/plugin-git-install-input'
-import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
+} from '#shared/plugins/approval/plugin-cli-approval'
+import type { PluginConsentRequest } from '#shared/plugins/approval/plugin-consent-request'
+import { pluginUpdateNeedsApproval } from '#shared/plugins/approval/plugin-update-access-growth'
+import { isSamePluginSource, pluginSourceLabel } from '#shared/plugins/catalog/plugin-marketplace'
+import { parsePluginGitInstallInput } from '#shared/plugins/installation/plugin-git-install-input'
+import type { PluginInstallSource } from '#shared/plugins/installation/plugin-install-lockfile'
 import type { RpcCallerIdentity } from '../../runtime/rpc/callers/rpc-caller-identity'
 import {
   livePluginActivationState,
   type PluginPolicySource
 } from '../activation/plugin-activation-policy'
+import type { PluginService } from '../plugin-service'
 import {
   installCatalogReleaseWithApproval,
   readApprovedPredecessor,
@@ -44,6 +42,8 @@ export type PluginCliInstallService = PluginCliApprovalService & {
   readonly options: PluginCliApprovalService['options'] &
     PluginPolicySource & { userDataPath: string; hostVersion: string }
   refresh: () => Promise<void>
+  isBeingRemoved: PluginService['isBeingRemoved']
+  replaceVersion: PluginService['replaceVersion']
 }
 
 export type PluginCliInstallDeps = {
@@ -75,7 +75,7 @@ export function candidateHost(deps: PluginCliInstallDeps): PluginCliCandidateHos
 const GIT_INPUT_ERRORS: Record<string, string> = {
   'missing-git-url': 'Pass a repository such as owner/repo or a Git URL.',
   'git-url-credentials':
-    "Remove the username or token from the URL. OrcaVIP uses the OrcaVIP host's own Git sign-in (credential helper or SSH agent).",
+    "Remove the username or token from the URL. Orca uses the Orca host's own Git sign-in (credential helper or SSH agent).",
   'invalid-git-url':
     'Use owner/repo, an https:// or ssh:// repository URL, git@host:owner/repo.git, or a release, tag, tree or file page URL.',
   'invalid-git-ref': "The version after @ or # isn't a valid tag, branch or commit name."
@@ -130,7 +130,7 @@ function locationOf(source: PluginInstallSource): PluginInstallLocation | null {
 
 function locationLabel(location: PluginInstallLocation | null): string {
   if (!location) {
-    return 'OrcaVIP (bundled)'
+    return 'Orca (bundled)'
   }
   return location.kind === 'folder' ? location.path : pluginSourceLabel(location)
 }
@@ -161,21 +161,29 @@ export async function settlePluginCliCandidate(
   const { service, applyConsent } = deps
   const { pluginKey } = candidate
   const previous = (await deps.catalogs.installer.readInstallLockfile()).plugins[pluginKey] ?? null
-  const discovered = service.findValidPlugin(pluginKey)
-  const predecessor = readApprovedPredecessor(service.options, discovered)
+  const installed = service.findValidPlugin(pluginKey)
+  const predecessor = readApprovedPredecessor(service.options, installed)
   const approvedDevCopy =
-    discovered?.isDev === true &&
-    livePluginActivationState(service.options, discovered) === 'approved'
+    installed?.isDev === true &&
+    livePluginActivationState(service.options, installed) === 'approved'
   const repositoryMoved = previous ? pluginInstallMove(previous.source, candidate.location) : null
-  const growth = predecessor ? await readPreviewAccessGrowth(predecessor, candidate) : null
+  // Whoever has a chat app is asked, also while it is off or when the new version has none.
+  const replacesChatApp =
+    installed?.isDev === false && (installed.manifest.contributes.chatApps?.length ?? 0) > 0
+  const known = replacesChatApp ? installed : predecessor
+  const growth = known ? await readPreviewAccessGrowth(known, candidate) : null
   const keepsApproval =
-    growth !== null && repositoryMoved === null && !pluginUpdateGrowsAccess(growth)
+    predecessor !== null &&
+    growth !== null &&
+    repositoryMoved === null &&
+    !pluginUpdateNeedsApproval(growth)
   // Why: updating a plugin that is not running grants nothing; it stays as the user left it.
   const grants = action === 'install' || predecessor !== null
   // Why a move needs the flag for every kind: a content-only fingerprint does not name its source.
   const needsFlag =
-    grants &&
-    (repositoryMoved !== null || (!keepsApproval && pluginNeedsCliApproval(candidate.manifest)))
+    replacesChatApp ||
+    (grants &&
+      (repositoryMoved !== null || (!keepsApproval && pluginNeedsCliApproval(candidate.manifest))))
   if (needsFlag) {
     const update: PluginApprovalUpdateInfo | undefined = previous
       ? { fromVersion: previous.version, growth, repositoryMoved }

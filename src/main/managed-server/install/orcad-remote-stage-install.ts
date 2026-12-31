@@ -158,7 +158,7 @@ async function finalizeStagedPayload(options: PublishOptions, payload: string): 
     })
     if (result.trim() !== `${EXEC_STDIN_WRITE_DONE}\nOK`) {
       throw new Error(
-        `The installed OrcaVIP bundle at ${payload} is missing required artifacts or its version write was not confirmed.`
+        `The installed Orca bundle at ${payload} is missing required artifacts or its version write was not confirmed.`
       )
     }
     return
@@ -180,7 +180,7 @@ async function finalizeStagedPayload(options: PublishOptions, payload: string): 
   await verifyLocalInstallArtifacts(conn, host, payload, installModel, signal)
 }
 
-export async function publishStagedRemotePosixInstall(options: PublishOptions): Promise<void> {
+async function publishStagedRemotePosixInstall(options: PublishOptions): Promise<void> {
   const { conn, host, remoteDir, installModel, owner, signal } = options
   const stageName = `${REMOTE_STAGE_PREFIX}${owner.token}`
   const stageDir = joinRemotePath(host, remoteDir, stageName)

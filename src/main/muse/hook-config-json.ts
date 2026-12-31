@@ -1,23 +1,23 @@
 import { readFileSync } from 'node:fs'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
-import { editJsoncPath } from '../../shared/json/jsonc-edit'
-import { withoutByteOrderMark } from '../../shared/text/byte-order-mark'
+import { editJsoncPath } from '#shared/json/jsonc-edit'
+import { withoutByteOrderMark } from '#shared/text/byte-order-mark'
 import {
   readCrashNulFilledHookConfigBackup,
   toHookConfigSource
 } from '../agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup'
-import { isPlainRecord } from '../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 // Muse strips nonstandard environment variables from managed hooks unless allowlisted.
 export const MUSE_MANAGED_HOOK_ENV_VARS = [
-  'ORCAVIP_AGENT_HOOK_PORT',
-  'ORCAVIP_AGENT_HOOK_TOKEN',
-  'ORCAVIP_AGENT_HOOK_ENV',
-  'ORCAVIP_AGENT_HOOK_VERSION',
-  'ORCAVIP_AGENT_HOOK_TRANSPORT',
-  'ORCAVIP_AGENT_HOOK_ENDPOINT',
-  'ORCAVIP_PANE_KEY',
+  'ORCA_AGENT_HOOK_PORT',
+  'ORCA_AGENT_HOOK_TOKEN',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION',
+  'ORCA_AGENT_HOOK_TRANSPORT',
+  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',
@@ -96,7 +96,7 @@ export function serializeMuseSettings(
   const existing = current?.managed_hooks_env_vars
   const listed = Array.isArray(existing) ? existing : []
   const orcaNames: readonly string[] = MUSE_MANAGED_HOOK_ENV_VARS
-  // Removal keeps only names the user added; an emptied list goes with OrcaVIP's pointer.
+  // Removal keeps only names the user added; an emptied list goes with Orca's pointer.
   const nextNames =
     managedHooksPath !== undefined
       ? [

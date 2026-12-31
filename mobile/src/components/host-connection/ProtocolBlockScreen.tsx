@@ -2,8 +2,10 @@ import { isGooglePlayInstall, useWallAppUpdate } from '../../app-update/use-wall
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { leaveHostRoute } from '../../host-route-exit'
 import { useRouteHandoff } from '../../navigation/route-handoff'
-import { Platform, Pressable, Text, View } from 'react-native'
-import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { Platform, Text, View } from 'react-native'
+import { SheetPrimaryButton } from '../sheets/SheetPrimaryButton'
+import { SheetSecondaryButton } from '../sheets/SheetSecondaryButton'
+import { radii, spacing, typography, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -17,7 +19,7 @@ const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/orca-ide/id6766130217'
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
 
 // Protocol/bundle/page-route walls are terminal: no native workspace fallback; update the relevant app or bundle.
-export type BlockedVerdict =
+type BlockedVerdict =
   | Extract<CompatVerdict, { kind: 'blocked' }>
   | Extract<MobileWebBundleCompatVerdict, { kind: 'blocked' }>
   | PageRouteRefusalVerdict
@@ -78,7 +80,7 @@ function mobileUpdateChannelTarget(t: Translate): { label: string; url: string }
 function blockTitle(remedy: Exclude<BlockRemedy, 'update-desktop'>, t: Translate): string {
   switch (remedy) {
     case 'update-mobile':
-      return t('components.protocolBlockScreen.updateMobileTitle', 'Update OrcaVIP Mobile')
+      return t('components.protocolBlockScreen.updateMobileTitle', 'Update Orca Mobile')
     case 'refresh-bundle':
       return t(
         'components.protocolBlockScreen.refreshWorkspaceTitle',
@@ -103,17 +105,17 @@ function blockBody(
       case 'app-store':
         return t(
           'components.protocolBlockScreen.mobileTooOldAppStore',
-          'This host needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from the App Store, then try this host again.'
+          'This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.'
         )
       case 'google-play':
         return t(
           'components.protocolBlockScreen.mobileTooOldGooglePlay',
-          'This host needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from Google Play, then try this host again.'
+          'This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.'
         )
       case 'github-releases':
         return t(
           'components.protocolBlockScreen.mobileTooOldGitHubReleases',
-          'This host needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from GitHub Releases, then try this host again.'
+          'This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.'
         )
     }
   }
@@ -121,28 +123,28 @@ function blockBody(
     case 'app-store':
       return t(
         'components.protocolBlockScreen.workspaceNeedsUpdateAppStore',
-        "This host's mobile workspace needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from the App Store, then try this host again."
+        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again."
       )
     case 'google-play':
       return t(
         'components.protocolBlockScreen.workspaceNeedsUpdateGooglePlay',
-        "This host's mobile workspace needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from Google Play, then try this host again."
+        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again."
       )
     case 'github-releases':
       return t(
         'components.protocolBlockScreen.workspaceNeedsUpdateGitHubReleases',
-        "This host's mobile workspace needs a newer OrcaVIP Mobile app. Update OrcaVIP Mobile from GitHub Releases, then try this host again."
+        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again."
       )
   }
 }
 
-/** Where this phone gets a newer OrcaVIP Mobile: the known update, else its store. */
+/** Where this phone gets a newer Orca Mobile: the known update, else its store. */
 export function useMobileUpdateLink(): { label: string; url: string } {
   const t = useMobileTranslation()
   const mobileUpdate = useWallAppUpdate()
   return mobileUpdate
     ? {
-        label: t('components.protocolBlockScreen.getVersion', 'Get OrcaVIP {{version}}', {
+        label: t('components.protocolBlockScreen.getVersion', 'Get Orca {{version}}', {
           version: mobileUpdate.version
         }),
         url: mobileUpdate.url
@@ -177,7 +179,7 @@ function DesktopUpdateWall({ reachable }: { reachable: boolean }) {
         computer
         feature={t(
           'components.protocolBlockScreen.desktopUpdateFeature',
-          'This phone needs a newer OrcaVIP there. On the computer, open OrcaVIP and check for updates.'
+          'This phone needs a newer Orca there. On the computer, open Orca and check for updates.'
         )}
         {...(reachable ? { recheck: back } : { unreachable: back })}
       />
@@ -217,28 +219,20 @@ function PhoneSideWall({
       <View style={styles.card}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{body}</Text>
-        {primaryAction ? (
-          <Pressable
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-            onPress={() => {
+        <View style={styles.actions}>
+          {primaryAction ? (
+            <SheetPrimaryButton
+              label={primaryAction.label}
               // Use external-link seam: page’s RN openURL calls window.open, which both shells refuse despite resolving.
-              openExternalLink(primaryAction.url)
-            }}
-          >
-            <Text style={styles.primaryButtonText}>{primaryAction.label}</Text>
-          </Pressable>
-        ) : null}
-        <Pressable
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-          onPress={() => {
+              onPress={() => openExternalLink(primaryAction.url)}
+            />
+          ) : null}
+          <SheetSecondaryButton
+            label={t('components.protocolBlockScreen.backToHosts', 'Back to hosts')}
             // Back to the Home under this screen, not a second one stacked on it (a page hands this to the shell).
-            leaveHostRoute(router)
-          }}
-        >
-          <Text style={styles.secondaryButtonText}>
-            {t('components.protocolBlockScreen.backToHosts', 'Back to hosts')}
-          </Text>
-        </Pressable>
+            onPress={() => leaveHostRoute(router)}
+          />
+        </View>
         <Text style={styles.recoveryNote}>{recoveryNote}</Text>
       </View>
     </View>
@@ -256,48 +250,10 @@ const stylesSheet = themedStyleSheet((colors) => ({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg
   },
-  card: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.surface,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
-  },
-  title: {
-    fontSize: typography.titleSize,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: spacing.sm
-  },
-  body: {
-    fontSize: typography.bodySize,
-    color: colors.textSecondary,
-    lineHeight: 20,
-    marginBottom: spacing.lg
-  },
-  primaryButton: {
-    backgroundColor: colors.textPrimary,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.control,
-    alignItems: 'center',
-    marginBottom: spacing.sm
-  },
-  primaryButtonText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    color: colors.bgBase
-  },
-  secondaryButton: {
-    backgroundColor: colors.bgRaised,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.control,
-    alignItems: 'center'
-  },
-  secondaryButtonText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
+  card: { backgroundColor: colors.translucentFill, borderRadius: radii.sheet, padding: spacing.xl },
+  title: { ...type.detailTitle, color: colors.textPrimary, marginBottom: spacing.sm },
+  body: { ...type.body, color: colors.textSecondary, marginBottom: spacing.lg },
+  actions: { gap: spacing.sm },
   recoveryNote: {
     fontSize: typography.metaSize,
     color: colors.textMuted,

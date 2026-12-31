@@ -1,4 +1,4 @@
-// The checks a Google setup write passes before it applies: the key is in OrcaVIP, Google answers for
+// The checks a Google setup write passes before it applies: the key is in Orca, Google answers for
 // every chosen service, and the run is still the one the checks read.
 import {
   googleSetupRunActive,
@@ -6,12 +6,9 @@ import {
   googleSetupAwaitsKey,
   type GoogleSetupCard,
   type GoogleSetupRun
-} from '../../../../../../shared/google/google-setup-run'
-import type { GoogleStatusView } from '../../../../../../shared/google/google-connect-types'
-import {
-  googleSetupDoneRefusal,
-  googleSetupKeyBlocker
-} from '../../../../../../shared/google/google-setup-blocker'
+} from '#shared/google/google-setup-run'
+import type { GoogleStatusView } from '#shared/google/google-connect-types'
+import { googleSetupDoneRefusal, googleSetupKeyBlocker } from '#shared/google/google-setup-blocker'
 import { resolveGoogleConnect } from '../../../../../google/google-connect-slot'
 import { markGoogleSetupFinishedOutside } from '../../../../../google/google-setup-finished-outside'
 import {
@@ -23,11 +20,11 @@ import {
 } from '../../../../../google/google-setup-runs'
 import { rewriteGoogleSetupWaitingCard } from '../../../../../google/google-setup-chat-cards'
 import { requireSetupPageInAgentWorkspace } from '../../../../../google/google-setup-page-binding'
-import type { GoogleSetupWrite } from '../../../../../../shared/rpc-contract/google-setup-params'
+import type { GoogleSetupWrite } from '#shared/rpc-contract/google-setup-params'
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { InvalidArgumentError, type RpcContext } from '../../../core'
-import { sameBotHome } from '../../../../../../shared/bots/chats/bot-home-of'
+import { sameBotHome } from '#shared/bots/chats/bot-home-of'
 import {
   callerSetupHome,
   joinRunningGoogleSetup,
@@ -96,7 +93,7 @@ export async function hostGoogle(): Promise<Pick<
   }
 }
 
-/** Whether the setup's key isn't in OrcaVIP; no Google here means no key. */
+/** Whether the setup's key isn't in Orca; no Google here means no key. */
 export function keyMissing(
   run: GoogleSetupRun,
   google: Awaited<ReturnType<typeof hostGoogle>>
@@ -104,8 +101,8 @@ export function keyMissing(
   return !google || googleSetupKeyBlocker(run, google) !== null
 }
 
-/** The bot marks client done only once the key reached OrcaVIP, so a missed download shows at once. */
-export async function refuseClientDoneWithoutKey(
+/** The bot marks client done only once the key reached Orca, so a missed download shows at once. */
+async function refuseClientDoneWithoutKey(
   botId: string,
   run: GoogleSetupRun | null,
   change: GoogleSetupChange
@@ -126,7 +123,7 @@ export async function refuseClientDoneWithoutKey(
       applied(botId, 'owner', { action: 'key-missed' })
     }
     throw new InvalidArgumentError(
-      "OrcaVIP doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
+      "Orca doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
     )
   }
 }
@@ -141,7 +138,7 @@ export function requireUnchangedRun(
   if (!checked) {
     if (!allowNewRun && current) {
       throw new InvalidArgumentError(
-        'This Google setup changed while OrcaVIP checked it. Run `orca bot google-setup show` and carry on from there.'
+        'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
       )
     }
     return
@@ -155,13 +152,13 @@ export function requireUnchangedRun(
     homeChanged
   ) {
     throw new InvalidArgumentError(
-      'This Google setup changed while OrcaVIP checked it. Run `orca bot google-setup show` and carry on from there.'
+      'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
     )
   }
 }
 
 /** A bot's `done` stands only once Google answers for every chosen service. */
-export async function refuseUnfinishedDone(run: GoogleSetupRun | null): Promise<void> {
+async function refuseUnfinishedDone(run: GoogleSetupRun | null): Promise<void> {
   if (run?.state !== 'running') {
     return
   }
@@ -230,7 +227,7 @@ export async function checkGoogleSetupWrite(
 
 /** A start, stamped with the caller's Home (an agent's, the chat it ran from: from outside its chats
  *  it's refused, as its cards would have no Home). A person's other change only on a run in theirs. */
-export async function startedIn(
+async function startedIn(
   context: RpcContext,
   botId: string,
   params: { change: GoogleSetupChange; callerSessionId?: string },
@@ -261,7 +258,7 @@ export function requireCurrentAnswer(
 ): void {
   const latest = run && googleSetupAnswerCopy(run, card, values)
   if (copy === undefined && latest && card === 'step' && values[0] === 'take-over') {
-    throw new InvalidArgumentError('Update OrcaVIP to hand this replacement step back to the bot.')
+    throw new InvalidArgumentError('Update Orca to hand this replacement step back to the bot.')
   }
   if (
     copy === undefined &&
@@ -269,7 +266,7 @@ export function requireCurrentAnswer(
     (card === 'account' || card === 'services' || (card === 'path' && values[0] !== 'import')) &&
     run?.answers[card]
   ) {
-    throw new InvalidArgumentError('Update OrcaVIP to answer this replacement setup card again.')
+    throw new InvalidArgumentError('Update Orca to answer this replacement setup card again.')
   }
   const connected = card === 'step' && values[0] === 'done' && values[1] === 'connect'
   if (
@@ -293,7 +290,7 @@ export async function requireGoogleSetupRun(
     throw new InvalidArgumentError('This Google setup card changed. Use the latest card in Home.')
   }
   if (!runId && run.restarted) {
-    throw new InvalidArgumentError('Update OrcaVIP to answer cards after restarting Google setup.')
+    throw new InvalidArgumentError('Update Orca to answer cards after restarting Google setup.')
   }
   return run.id
 }

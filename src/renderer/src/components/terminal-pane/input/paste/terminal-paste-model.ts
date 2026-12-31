@@ -36,7 +36,7 @@ export type TerminalPastePlan = {
   target: TerminalPasteTarget
   payload: TerminalPastePayload
   mode: 'direct' | 'chunked' | 'bracketed-terminal' | 'windows-input-record' | 'reject'
-  // Every OrcaVIP-built paste path must normalize LF to CR before ConPTY, matching xterm native paste.
+  // Every Orca-built paste path must normalize LF to CR before ConPTY, matching xterm native paste.
   newlinePolicy: 'preserve' | 'terminal-cr' | 'windows-input-record'
   windowsInputRecordNewline?: WindowsInputRecordNewline
   runtimeKey: string
@@ -47,6 +47,7 @@ export type TerminalPastePlan = {
 }
 
 export type TerminalPasteTextOptions = {
+  agentInForeground?: boolean
   forceBracketedPaste?: boolean
   forceBracketedPasteForMultiline?: boolean
   windowsInputRecordNewline?: WindowsInputRecordNewline

@@ -1,6 +1,6 @@
-import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Project, ProjectHostSetup } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 
 export const repo: Repo = {
   id: 'repo-1',
@@ -43,7 +43,7 @@ const remoteRepo: Repo = {
 
 export const project: Project = {
   id: 'github:stablyai/orca',
-  displayName: 'OrcaVIP',
+  displayName: 'Orca',
   badgeColor: '#737373',
   sourceRepoIds: [repo.id, remoteRepo.id],
   createdAt: 1,

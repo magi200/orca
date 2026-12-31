@@ -1,4 +1,3 @@
-import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type {
   AgentSkillShareOperation,
   AgentSkillShareResult
@@ -19,7 +18,7 @@ import {
   readPublishingServerName,
   withOldHostRecovery
 } from '../hosts/publishing-host-name'
-import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
+import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 const SHARE_TIMEOUT_MS = 10 * 60_000
@@ -49,7 +48,7 @@ function rejectForwardedSkillFilesystem(ctx: HandlerContext, command: string): v
   }
   throw new RuntimeClientError(
     'invalid_environment',
-    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an OrcaVIP terminal on that machine.`
+    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an Orca terminal on that machine.`
   )
 }
 
@@ -129,19 +128,7 @@ async function callShare(
     target: { cwd: string }
   }
 ): Promise<RuntimeRpcSuccess<AgentSkillShareOperation>> {
-  try {
-    return await ctx.client.call('skills.share', params, {
-      timeoutMs: SHARE_TIMEOUT_MS
-    })
-  } catch (error) {
-    if (error instanceof RuntimeRpcFailureError && isMethodMissing(error, HOSTS_BEFORE.v1_4_187)) {
-      throw new RuntimeClientError(
-        'update_required',
-        'The connected OrcaVIP runtime does not support agent skill sharing yet. Update OrcaVIP on that machine and try again.'
-      )
-    }
-    throw error
-  }
+  return await ctx.client.call('skills.share', params, { timeoutMs: SHARE_TIMEOUT_MS })
 }
 
 export const SKILL_SHARING_HANDLERS: Record<string, CommandHandler> = {

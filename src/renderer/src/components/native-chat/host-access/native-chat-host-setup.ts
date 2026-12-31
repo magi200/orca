@@ -100,8 +100,10 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
-  /** The user's own CLI update on the chat's host; null for agents OrcaVIP can't update. */
+  /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
   update?: AgentCliUpdateView | null
+  /** The chat's agent has background work, so Orca keeps it even after its CLI is updated. */
+  backgroundWork?: boolean
   /** The chat's host, so setup links open Settings on it. */
   host?: RuntimeClientTarget
   /** Rows whose failure no later successful turn resolved; absent when the transcript is unknown. */
@@ -190,7 +192,7 @@ function useNativeChatSignIn(
       ? 'posix'
       : hostShell
   })
-  // agy signs in from OrcaVIP, so its terminal command (`system`) never runs from here.
+  // agy signs in from Orca, so its terminal command (`system`) never runs from here.
   const antigravity = useNativeChatAgySignIn(
     input.agent,
     input.account,

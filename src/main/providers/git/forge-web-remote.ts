@@ -20,7 +20,7 @@ function isOnServer(gitea: GiteaRepoRef, serverUrl: string): boolean {
     : web.pathname === '/' || web.pathname === server.pathname
 }
 
-/** The repository a remote names on Azure DevOps or on the Gitea server set in OrcaVIP. */
+/** The repository a remote names on Azure DevOps or on the Gitea server set in Orca. */
 export const forgeRemotes: ForgeRemoteResolvers = {
   azureDevOps: async (repoPath, remoteName, options) => {
     const azure = await getAzureDevOpsRepoRefForRemote(repoPath, remoteName, undefined, options)

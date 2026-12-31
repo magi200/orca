@@ -3,11 +3,11 @@ import { nativeChatAppearanceStyle } from '../appearance/native-chat-appearance-
 import { NativeChatLinkProviders } from '../links/actions/NativeChatLinkProviders'
 import { NativeChatTurnDiffRollup } from '../tools/diffs/NativeChatTurnDiffRollup'
 import { NativeChatTextAttachments } from '../media/text/NativeChatTextAttachments'
-import { nativeChatTurnDiffs } from '../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import { nativeChatTurnDiffs } from '#shared/native-chat/tools/native-chat-turn-diffs'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { NativeChatFileOpener } from '../links/actions/use-native-chat-file-link-click'
 import type { AppState } from '@/store/types'
-import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../../../../shared/agent-session/agent-session-attachments'
+import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '#shared/agent-session/agent-session-attachments'
 
 function edit(id: string, path: string, patch: string): NativeChatMessage {
   return {
@@ -50,7 +50,7 @@ const opener: NativeChatFileOpener = {
   open: () => {}
 }
 
-// A local workspace, so the HTML row offers the OrcaVIP Browser.
+// A local workspace, so the HTML row offers the Orca Browser.
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: seeds only the repo/worktree fields the browser-availability predicate reads.
 const localWorkspace = {
   repos: [{ id: 'repo', path: '/repo', displayName: 'repo', badgeColor: '#888', addedAt: 0 }],

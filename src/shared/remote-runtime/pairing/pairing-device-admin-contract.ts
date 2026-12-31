@@ -9,13 +9,13 @@ export const PairingRevokeDeviceParamsSchema = lazyZodSchema(() =>
   z.object({ deviceId: z.string().min(1).max(256) }).strict()
 )
 
-export type PairingDeviceSummary = {
+type PairingDeviceSummary = {
   deviceId: string
   name: string
   scope: DeviceScope
   pairedAt: number
   lastSeenAt: number | null
-  /** A phone signed in to this host's OrcaVIP account: revoking it signs it out of OrcaVIP too. */
+  /** A phone signed in to this host's Orca account: revoking it signs it out of Orca too. */
   signedIn?: true
 }
 

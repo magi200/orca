@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { WslHostDistro } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import { wslSetVersion2Command } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import type { WslHostDistro } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 
 export function wslDistroStateLabel(distro: WslHostDistro, t: Translate = translate): string {
   if (distro.version === 1) {
@@ -22,7 +22,7 @@ export function wslDistroStateLabel(distro: WslHostDistro, t: Translate = transl
 export function wsl1DistroReason(name: string, t: Translate = translate): string {
   return t(
     'auto.components.sidebar.AddWslHostFormPanel.wsl1Reason',
-    'WSL 1 can’t run an OrcaVIP host; convert with {{command}}',
+    'WSL 1 can’t run an Orca host; convert with {{command}}',
     { command: wslSetVersion2Command(name) }
   )
 }

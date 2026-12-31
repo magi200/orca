@@ -381,6 +381,16 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
           forMainFrameOnly: true
         )
       )
+      // WebKit on iPhone answers no media query for it.
+      if UIAccessibility.isReduceTransparencyEnabled {
+        controller.addUserScript(
+          WKUserScript(
+            source: "globalThis.__orcaReduceTransparency=true",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+          )
+        )
+      }
     } else {
       controller.removeScriptMessageHandler(forName: MobileWebShellBridge.handlerName)
       controller.removeAllUserScripts()
@@ -647,7 +657,7 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
     MobileWebShellWarmUp.release()
     clearBridgeTarget()
-    // Jetsam takes WebContent while OrcaVIP is backgrounded; the report can arrive as the app resumes, before it is active.
+    // Jetsam takes WebContent while Orca is backgrounded; the report can arrive as the app resumes, before it is active.
     let background = webView.window == nil || UIApplication.shared.applicationState != .active
     emit(loadState.failed(.renderProcessGone, background: background))
   }

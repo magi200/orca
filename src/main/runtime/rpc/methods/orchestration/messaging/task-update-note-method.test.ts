@@ -3,7 +3,7 @@ import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { peerCoordinatorCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 
 const CREATOR_SESSION = '11111111-1111-4111-8111-111111111111'
@@ -305,7 +305,7 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
         peerRun: {
           conversationId: 'peer_conv_1',
           runId: 'home_run_1',
-          label: 'Home OrcaVIP'
+          label: 'Home Orca'
         }
       })
       const parsedPeer = method.params?.parse({ run: peerRun.run_id, note: 'peer note' })

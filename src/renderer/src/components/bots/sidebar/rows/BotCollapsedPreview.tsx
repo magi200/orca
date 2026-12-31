@@ -16,10 +16,10 @@ import {
   botPreviewSignal,
   rankBotsForPreview,
   type BotPreviewSignal
-} from '../../../../../../shared/bots/sidebar/bot-collapsed-preview'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
-import { getFolderWorkspaceHostIdentity } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
+} from '#shared/bots/sidebar/bot-collapsed-preview'
+import type { Bot } from '#shared/bot-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import { getFolderWorkspaceHostIdentity } from '#shared/folder-workspaces/folder-workspace-worktree'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { extractPinnedVirtualRange } from '@/lib/list-interaction/pinned-virtual-range'
@@ -32,7 +32,7 @@ import { botErrorMessage } from '../../core/bot-presentation'
 import { botSidebarEntryKey } from '../../hosts/bot-sidebar-entry-keys'
 import { BotPreviewEdge, BotPreviewWorkingRing } from './bot-preview-indicators'
 import type { BotHomeWorkersEntry } from '../ordering/use-bot-sidebar-arrangement'
-import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
+import type { WorktreeStatus } from '#shared/worktree/row-display/worktree-status-rollup'
 import {
   botPreviewFaceStart,
   PREVIEW_TRACK_HEIGHT,

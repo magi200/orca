@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
-import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
-import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { activeProviderContext } from '#shared/agent-session/conversation-context/agent-session-provider-context'
+import { agentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '#shared/agent-session/failures/agent-session-failure-words'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { providerTimelineSink } from '../../../../native-chat/agent-session-timeline/provider-timeline-plan'
@@ -128,7 +128,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** OrcaVIP quits: its timers go with it. */
+  /** Orca quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }

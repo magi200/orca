@@ -1,6 +1,10 @@
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
-import { printOrchestrationResult, renderOrchestrationArgv } from '../agent-view'
+import {
+  printFullOrchestrationResult,
+  printOrchestrationResult,
+  renderOrchestrationArgv
+} from '../agent-view'
 import { remoteHost, WORKER_LIST_VIEW } from './worker-agent-views'
 import {
   formatHelperStops,
@@ -37,10 +41,12 @@ const keepWorkerOpen: CommandHandler = async ({ flags, client, json }) => {
     printOrchestrationResult(result, json, WORKER_RELEASE_VIEW)
     return
   }
-  if (result.result.state === 'release_unknown') {
-    process.exitCode = 1
-  }
-  printResult(result, json, formatWorkerRelease)
+  printFullOrchestrationResult(
+    result,
+    json,
+    formatWorkerRelease,
+    WORKER_RELEASE_VIEW.failure?.(result.result)
+  )
 }
 
 function approvalAnswerHandler(decision: 'allow' | 'deny'): CommandHandler {
@@ -82,14 +88,12 @@ export const ORCHESTRATION_WORKER_TERMINAL_HANDLERS: Record<string, CommandHandl
       })
       return
     }
-    if (workerStopFailure(result.result)) {
-      process.exitCode = 1
-    }
-    printResult(
+    printFullOrchestrationResult(
       result,
       json,
       (value) =>
-        `Worker ${value.dispatchId} [${value.state}] process=${value.processAction}${value.reason ? `\n${value.reason}` : ''}${value.lastError ? `\n${value.lastError}` : ''}${value.warning ? `\nWarning: ${value.warning}` : ''}${value.helperWarning ? `\nWarning: ${value.helperWarning}` : ''}${formatHelperStops(value.helpers)}${value.helperStopError ? `\n${value.helperStopError}` : ''}`
+        `Worker ${value.dispatchId} [${value.state}] process=${value.processAction}${value.reason ? `\n${value.reason}` : ''}${value.lastError ? `\n${value.lastError}` : ''}${value.warning ? `\nWarning: ${value.warning}` : ''}${value.helperWarning ? `\nWarning: ${value.helperWarning}` : ''}${formatHelperStops(value.helpers)}${value.helperStopError ? `\n${value.helperStopError}` : ''}`,
+      workerStopFailure(result.result)
     )
   },
 
@@ -116,11 +120,12 @@ export const ORCHESTRATION_WORKER_TERMINAL_HANDLERS: Record<string, CommandHandl
       printOrchestrationResult(result, json, WORKER_RELEASE_VIEW)
       return
     }
-    // Retained, pending, and already-released are settled outcomes; only release_unknown fails.
-    if (result.result.state === 'release_unknown') {
-      process.exitCode = 1
-    }
-    printResult(result, json, formatWorkerRelease)
+    printFullOrchestrationResult(
+      result,
+      json,
+      formatWorkerRelease,
+      WORKER_RELEASE_VIEW.failure?.(result.result)
+    )
   },
 
   'orchestration worker-keep-open': keepWorkerOpen,
@@ -159,7 +164,7 @@ export const ORCHESTRATION_WORKER_TERMINAL_HANDLERS: Record<string, CommandHandl
     if (requiresCurrentListSemantics && !result.result.page) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'The connected OrcaVIP runtime did not prove support for the requested worker-list flags, so no inventory was printed. Update the connected OrcaVIP runtime and retry.'
+        'The connected Orca runtime did not prove support for the requested worker-list flags, so no inventory was printed. Update the connected Orca runtime and retry.'
       )
     }
     if (!flags.has('full')) {

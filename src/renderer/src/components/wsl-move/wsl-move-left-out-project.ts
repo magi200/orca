@@ -21,12 +21,12 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../shared/repository/repo-types'
+} from '#shared/execution-host/execution-host'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import type { PersistedOpenFile } from '#shared/workspace-session/workspace-session-state-types'
-import type { WslMoveRowRef } from '../../../../shared/wsl-move/wsl-move-driver-types'
+import type { WslMoveRowRef } from '#shared/wsl-move/wsl-move-driver-types'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { findWslHostForDistro, localRepo, wslMoveRowIsHere } from './wsl-move-scope-rows'
 
@@ -39,7 +39,7 @@ export type WslMoveLeftOutProject = WslMoveRowRef & {
   hasOutsideFolders?: boolean
 }
 
-export type WslMoveLeftOutStep = 'add' | 'remove'
+type WslMoveLeftOutStep = 'add' | 'remove'
 
 type LeftOutState = Pick<AppState, 'repos' | 'folderWorkspaces' | 'runtimeEnvironments'>
 
@@ -85,7 +85,7 @@ export async function addWslMoveLeftOutOnHost(
 ): Promise<Repo | null> {
   const state = useAppStore.getState()
   const runtimeEnvironmentId = hostEnvironmentId(state.runtimeEnvironments, distro)
-  // The add wakes only a host OrcaVIP stopped idle, so a distro stopped elsewhere is started first.
+  // The add wakes only a host Orca stopped idle, so a distro stopped elsewhere is started first.
   if (!runtimeEnvironmentId || !(await startStoppedWslHostForUserAct(runtimeEnvironmentId))) {
     return null
   }
@@ -122,7 +122,7 @@ function confirmedDraftsOf(
   ]
 }
 
-/** Removes only OrcaVIP's row: the group's Archive script could change files, so it never runs here. */
+/** Removes only Orca's row: the group's Archive script could change files, so it never runs here. */
 export async function removeWslMoveLeftOutFolder(
   folderWorkspaceId: string,
   name: string,
@@ -166,7 +166,7 @@ export async function removeWslMoveLeftOutFolder(
           return deleted
         } catch (error) {
           toast.error(
-            translate('wslMove.leftOut.removeFailed', 'Couldn’t remove {{name}} from OrcaVIP', {
+            translate('wslMove.leftOut.removeFailed', 'Couldn’t remove {{name}} from Orca', {
               name
             }),
             { description: readIpcErrorDetail(error) ?? String(error) }

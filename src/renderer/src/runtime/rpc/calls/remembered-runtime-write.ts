@@ -24,7 +24,7 @@ function errorCode(error: unknown): unknown {
   return error instanceof Error && 'code' in error ? error.code : undefined
 }
 
-function isReplyLost(error: unknown): boolean {
+export function isReplyLost(error: unknown): boolean {
   const code = errorCode(error)
   return (
     !isRuntimeRequestUnsent(error) &&
@@ -58,7 +58,7 @@ export async function callRememberedRuntimeWrite<TResult>(
   params: object,
   options: RuntimeRpcCallOptions = {}
 ): Promise<TResult> {
-  // In OrcaVIP Web, `local` is its paired server.
+  // In Orca Web, `local` is its paired server.
   if (target.kind === 'local' && !isPairedWebClientWindow()) {
     return callRuntimeRpc<TResult>(target, method, params, options)
   }

@@ -1,4 +1,4 @@
-import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import { projectGroupHookOwner } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import { getRepositoryGitHooksSearchEntries } from '@/components/settings/repository/hooks/repository-git-hooks-search-entries'
 import { getAdvancedPaneSearchEntries } from '@/components/settings/advanced/advanced-search'
 import { getDeveloperPermissionsPaneSearchEntries } from '@/components/settings/developer-permissions/developer-permissions-search'
@@ -17,8 +17,8 @@ import {
   PROJECT_SETTINGS_SECTION_ID,
   type SettingsNavSection
 } from '@/components/settings/navigation/settings-navigation-types'
-import { getRepoKindLabel } from '../../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import { getRepoKindLabel } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   Blocks,
   Bug,
@@ -63,9 +63,9 @@ export function buildRemoteSettingsSections(
       : []),
     {
       id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote OrcaVIP Servers'),
+      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
       description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved OrcaVIP server.')
+        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
         : t(
             'auto.components.settings.Settings.remoteServersDescription',
             'Work on another machine from here.'
@@ -153,7 +153,7 @@ export function buildRemoteSettingsSections(
             title: t('auto.hooks.useSettingsNavigationMetadata.pluginsTitle', 'Plugins'),
             description: t(
               'auto.hooks.useSettingsNavigationMetadata.pluginsDescription',
-              'Install and manage OrcaVIP plugins.'
+              'Install and manage Orca plugins.'
             ),
             icon: Blocks,
             searchEntries: getPluginsPaneSearchEntries(),

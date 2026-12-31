@@ -2,7 +2,7 @@ import { NativeChatSessionOptionPickers } from './NativeChatSessionOptionPickers
 import { ProviderFrameRow } from '../../../messages/diagnostics/NativeChatProviderDetails'
 import { defineFixture } from '../../../../../component-fixtures/component-fixture'
 import { MessageRow } from '../../../messages/rows/NativeChatMessageRow'
-import { projectStructuredItemToNativeChat } from '../../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { projectStructuredItemToNativeChat } from '#shared/agent-session/view/structured-agent-session-projection'
 
 const head = JSON.stringify({
   type: 'fallback',
@@ -10,7 +10,7 @@ const head = JSON.stringify({
   to: { model: 'claude-opus-4-8' }
 })
 const raw = {
-  text: 'Claude sent content OrcaVIP cannot display yet',
+  text: 'Claude sent content Orca cannot display yet',
   providerFrame: {
     provider: 'claude',
     kind: 'message:assistant:content:fallback',

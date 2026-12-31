@@ -9,8 +9,8 @@ import {
   ReleaseMismatchError
 } from './runtime-archive-download'
 import { findOrcadCachePath } from './orcad-cache-path'
-import { orcadNodeRuntimeExecutable } from '../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { nodeDistMirrorUrl } from '../../shared/node-runtime/node-dist-mirror'
+import { orcadNodeRuntimeExecutable } from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { nodeDistMirrorUrl } from '#shared/node-runtime/node-dist-mirror'
 import { configuredNodeDistMirror } from './node-dist-mirror-setting'
 import {
   NODE_RUNTIME_PIN,
@@ -18,8 +18,8 @@ import {
   nodeRuntimeExecutablePath,
   nodeRuntimeReleaseUrl,
   type NodeRuntimeTarget
-} from '../../shared/node-runtime/node-runtime-pin'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/node-runtime/node-runtime-pin'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type PinnedRuntimeMaterializeOptions = {
   fetcher?: MainHttpClient['fetch']
@@ -115,7 +115,7 @@ function unreachableArchiveError(
   const cause = errorMessage(error)
   return new DesktopDownloadUnreachableError(
     `This computer couldn't download ${archive.label} from ${archive.url} (${cause}). ` +
-      `OrcaVIP uploads ${archive.label} to the host from this computer, so the host doesn't need ` +
+      `Orca uploads ${archive.label} to the host from this computer, so the host doesn't need ` +
       `internet access, but this computer must reach that address once. Check this computer's ` +
       `network connection or proxy and connect again, set a mirror in Settings > Advanced > ` +
       `Network > Node.js download mirror, or download that file on another machine ` +

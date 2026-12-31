@@ -1,9 +1,9 @@
 // `orca bot reply --leave-thread`: the calling bot stops being woken in the Slack thread its chat
-// answers, until someone @mentions it. OrcaVIP decides which bot, which thread and whether this turn
-// may, from its own records; the agent names nothing. The thread is then owed OrcaVIP's own
+// answers, until someone @mentions it. Orca decides which bot, which thread and whether this turn
+// may, from its own records; the agent names nothing. The thread is then owed Orca's own
 // confirmation, saved with the mute, which the turn's end posts.
-import type { SlackPlace } from '../../../../../shared/connectors/external-conversation-link'
-import { ConnectorLeaveThread } from '../../../../../shared/rpc-contract/connectors/connector-params'
+import type { SlackPlace } from '#shared/connectors/external-conversation-link'
+import { ConnectorLeaveThread } from '#shared/rpc-contract/connectors/connector-params'
 import { botOfSession } from '../../../../bots/chats/bot-session-tabs'
 import { sameSession } from '../../../../bots/turns/bot-turn-for'
 import { sessionCallerOf } from '../../../orchestration/addressing/orchestration-caller-identity'
@@ -27,14 +27,11 @@ import { readThreadMute } from '../../../../external-conversations/external-conv
 import type { ConversationKey } from '../../../../external-conversations/external-conversation-types'
 import { defineMethod } from '../../core'
 import { ConnectorActError } from './connector-act'
-import {
-  isLeaveThreadCloudSource,
-  leaveThreadCloudFeature
-} from '../../../../../shared/connector-cloud-features'
+import { isLeaveThreadCloudSource, leaveThreadCloudFeature } from '#shared/connector-cloud-features'
 import {
   LEAVE_THREAD_REFUSALS,
   LEAVE_THREAD_UNCONFIRMED
-} from '../../../../../shared/connectors/connector-leave-thread-copy'
+} from '#shared/connectors/connector-leave-thread-copy'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 const {
@@ -55,7 +52,7 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
     const bot = runtime.parts.bots.records.enabled()
       ? botOfSession(runtime.parts.bots.records, sessionId)
       : null
-    // Only the chat itself, as OrcaVIP verified the caller: never one chat leaving for another.
+    // Only the chat itself, as Orca verified the caller: never one chat leaving for another.
     const caller = sessionCallerOf(context.orchestrationCaller)?.sessionId
     if (!bot || caller === undefined || !sameSession(caller, sessionId)) {
       throw new ConnectorActError(
@@ -171,7 +168,7 @@ function leaveFrom(
     const host = await requireStructuredHost(runtime)
     const { snapshot } = await (
       await host.journalReads(sessionId)
-    ).operationWindow({ latestTurns: 2, turnShape: true })
+    ).operationWindow({ caller: 'connector-leave-thread', latestTurns: 2, turnShape: true })
     return leaveThreadRefusal(snapshot.items, snapshot.submissions, {
       ...key,
       ...(slackPlace ? { slackPlace } : {})

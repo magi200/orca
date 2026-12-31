@@ -1,8 +1,8 @@
-import { AGENT_SESSION_FAILURE_COPY } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
+import { AGENT_SESSION_FAILURE_COPY } from '#shared/agent-session/failures/agent-session-failure-copy'
 import type {
   AgentSessionFailureCopyId,
   AgentSessionFailureCopyValues
-} from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
+} from '#shared/agent-session/failures/agent-session-failure-copy'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
 export function sendFailureCopy(t: Translate) {
@@ -198,7 +198,7 @@ export function sendFailureCopy(t: Translate) {
     writeFailed: (values) =>
       t(
         'session.failure.writeFailed',
-        "OrcaVIP couldn't hand this message to the agent, so it was not sent.",
+        "Orca couldn't hand this message to the agent, so it was not sent.",
         values
       ),
     cancelled: (values) =>

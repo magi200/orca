@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { WslDriveProjectPreview } from '../../../../shared/wsl-move/wsl-drive-project-types'
-import type { WslDriveRuntimeAskProject } from '../../../../shared/wsl-move/wsl-drive-runtime-ask'
+import type { WslDriveProjectPreview } from '#shared/wsl-move/wsl-drive-project-types'
+import type { WslDriveRuntimeAskProject } from '#shared/wsl-move/wsl-drive-runtime-ask'
 import { getRuntimeSessionWarning } from '../settings/repository/runtime/runtime-session-warning'
 import { allocateEntryRequestId } from '../sidebar/project-admission/menu/launch-add-project-menu-action'
 import {
@@ -83,7 +83,7 @@ export function WslDriveRuntimeProjectAsk({
       })
     } catch {
       setStep({ kind: 'ask' })
-      toast.error(t('wslDriveProject.checkFailed', 'OrcaVIP could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
     }
   }
   const convert = async (preview: WslDriveProjectPreview): Promise<void> => {
@@ -111,7 +111,7 @@ export function WslDriveRuntimeProjectAsk({
           toast.error(
             t(
               'wslDriveRuntimeAsk.project.lineEndingsFailed',
-              'OrcaVIP could not set core.autocrlf in this repo.'
+              'Orca could not set core.autocrlf in this repo.'
             )
           )
         })

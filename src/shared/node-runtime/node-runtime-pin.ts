@@ -27,9 +27,7 @@ export const COMPAT_SERVER_TARGET_BASES: Record<CompatServerTarget, ServerTarget
 }
 
 // Include every target for Windows SSH node-pty/ConPTY slots, although managed orcad launch remains POSIX-only (orcad-remote-host-support.ts).
-export const ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS.filter(
-  (target) => !target.startsWith('darwin-')
-)
+export const ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS
 
 export type NodeRuntimePin = {
   version: string

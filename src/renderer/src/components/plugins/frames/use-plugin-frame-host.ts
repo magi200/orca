@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { FRAME_EVENTS } from '../../../../../shared/plugins/frames/plugin-frame-bridge'
+import { FRAME_EVENTS } from '#shared/plugins/frames/plugin-frame-bridge'
 import {
   PLUGIN_FRAME_IPC_CHANNEL,
   PLUGIN_FRAME_KEY_CHANNEL
-} from '../../../../../shared/plugins/frames/plugin-frame-guest'
-import { pluginEvent } from '../../../../../shared/plugins/frames/plugin-protocol'
-import { pluginPanelPushSchema } from '../../../../../shared/plugins/workers/plugin-panel-bridge-protocol'
+} from '#shared/plugins/frames/plugin-frame-guest'
+import { pluginEvent } from '#shared/plugins/frames/plugin-protocol'
+import { pluginPanelPushSchema } from '#shared/plugins/workers/plugin-panel-bridge-protocol'
 import {
   createPluginFrameEnvelopeHandler,
   createPluginFrameMessageHandler,
@@ -29,7 +29,7 @@ export function usePluginFrameHost(options: {
   sessionToken: string | null
   editor?: PluginFrameEditorChannel
   declarative?: PluginFrameDeclarativeChannel
-  /** Must be stable: a one-shot grant from presses on OrcaVIP's own controls. */
+  /** Must be stable: a one-shot grant from presses on Orca's own controls. */
   consumeHostActivation?: () => boolean
   /** Must be stable: counts the panel's host calls in flight. */
   trackHostCall?: () => () => void

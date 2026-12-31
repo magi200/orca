@@ -8,7 +8,7 @@ import {
 import { splitWorktreeId } from '#shared/worktree/id'
 import { worktreePtyBelongsToHost, type WorktreePtyHostFence } from './worktree-pty-host-fence'
 
-export type ProjectRemovalImpact = {
+type ProjectRemovalImpact = {
   liveTerminals: number
   workspacesWithMetadata: number
 }
@@ -69,5 +69,5 @@ export function describeProjectRemovalRefusal(impact: ProjectRemovalImpact): str
   if (parts.length === 0) {
     return null
   }
-  return `This project has ${parts.join(' and ')}. Removing it detaches those terminals from OrcaVIP and deletes the saved workspace details. Re-run with --force to remove it anyway.`
+  return `This project has ${parts.join(' and ')}. Removing it detaches those terminals from Orca and deletes the saved workspace details. Re-run with --force to remove it anyway.`
 }

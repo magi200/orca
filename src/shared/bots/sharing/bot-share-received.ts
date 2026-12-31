@@ -1,5 +1,5 @@
 // A received shared bot as its review shows it. The files are what Create writes, byte for byte;
-// main builds both from one list (bot-share-received-files.ts).
+// main reads both from the reviewed files (recipientFiles in bot-share-receive.ts).
 import type { BotPackageV1, BotShareFlag } from './bot-package'
 import type { BotTextFlag } from './bot-text-scan'
 
@@ -9,7 +9,7 @@ export const BOT_SHARE_RECEIVE_ERRORS = {
   updated: 'bot_share_updated',
   /** The link was stopped, or never existed. */
   stopped: 'bot_share_stopped',
-  /** The review is gone (it expired, or OrcaVIP restarted): open the link again. */
+  /** The review is gone (it expired, or Orca restarted): open the link again. */
   expired: 'bot_share_review_expired'
 } as const
 

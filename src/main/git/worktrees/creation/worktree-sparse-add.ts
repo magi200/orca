@@ -5,7 +5,7 @@ import { getLocalWorktreePathAccess } from '../../../workspaces/removal/local-wo
 import { readCheckoutMarkerIdentity } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { checkoutWorkersGitArgs } from './checkout-workers-git-args'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import { retryOnGitLockContention } from '../../../../shared/git/commands/git-lock-contention'
+import { retryOnGitLockContention } from '#shared/git/commands/git-lock-contention'
 import { resolveRevParsePath } from '../catalog/worktree-path-comparison'
 import { readWorktreeHeadOid } from '../catalog/worktree-list-reader'
 import { verifySkippedPathsAbsent } from './verify-skipped-paths-absent'
@@ -180,7 +180,7 @@ export async function addSparseWorktree(
             ? failure.message
             : checkoutRemoved
               ? `the worktree was removed but branch "${branch}" could not be deleted`
-              : `OrcaVIP could not safely remove "${worktreePath}". Check for edits and detached commits. Only if this is the failed checkout and nothing needs saving, run git worktree remove --force -- <path> from the main checkout. Retry with the existing branch`
+              : `Orca could not safely remove "${worktreePath}". Check for edits and detached commits. Only if this is the failed checkout and nothing needs saving, run git worktree remove --force -- <path> from the main checkout. Retry with the existing branch`
         wrapped.message = `${wrapped.message} (cleanup also failed — ${detail})`
       }
     }

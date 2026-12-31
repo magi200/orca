@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import type { BuiltInWindowsTerminalShell } from '../../../../shared/shell/launch/windows-terminal-shell'
-import { WINDOWS_GIT_BASH_SHELL } from '../../../../shared/shell/launch/windows-terminal-shell'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { BuiltInWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
+import { WINDOWS_GIT_BASH_SHELL } from '#shared/shell/launch/windows-terminal-shell'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { cn } from '@/lib/class-names'
 import { useWindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
 import { SettingsSegmentedControl } from '../settings/form-controls/SettingsFormControls'
@@ -210,7 +210,7 @@ export function WindowsTerminalStep({
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               {t(
                 'auto.components.onboarding.WindowsTerminalStep.defaultShellDescription',
-                'Choose the shell OrcaVIP opens for new Windows terminal panes.'
+                'Choose the shell Orca opens for new Windows terminal panes.'
               )}
             </p>
           </div>

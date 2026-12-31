@@ -9,7 +9,7 @@
 // and leaves Tab and the keys to the panel, as a plain list does.
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLatestHandler } from '@/lib/use-latest-handler'
-import type { BotItem } from '../../../../../../shared/bots/items/bot-items'
+import type { BotItem } from '#shared/bots/items/bot-items'
 import { botItemsDocumentHidden, type BotItemsViewport } from './bot-items-viewport'
 import {
   DEFAULT_ROW_SIZES,
@@ -249,7 +249,7 @@ export function BotItemRowsWindow({
   }, [carried, drifted, measure, rebase])
 
   // Focus inside a row keeps it drawn and makes it the group's Tab stop until focus moves elsewhere on the
-  // page. A window losing focus (OrcaVIP in the background) keeps both, so the row is there when OrcaVIP comes back.
+  // page. A window losing focus (Orca in the background) keeps both, so the row is there when Orca comes back.
   const [focused, setFocused] = useState<RowPick | null>(null)
   // Until a row is focused, the Tab stop is the group's first row, whichever that is now.
   const [stop, setStop] = useState<RowPick | null>(null)

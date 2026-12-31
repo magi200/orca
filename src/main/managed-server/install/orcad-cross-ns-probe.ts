@@ -30,7 +30,7 @@ const GUARD_SHARED_SHELL_NAMES = new Set(
 )
 
 /** Shortens guard-internal `orcad_*` shell identifiers at emit time so WSL launches stay well within Windows command budgets. */
-export function compactPosixGuardShell(parts: readonly string[]): string {
+function compactPosixGuardShell(parts: readonly string[]): string {
   const map = new Map<string, string>()
   let idx = 0
   return parts.join(' ').replace(/(?<![/.])\borcad_[a-z0-9_]+\b/gu, (name) => {
@@ -50,7 +50,7 @@ export function compactPosixGuardShell(parts: readonly string[]): string {
 const CROSS_NS_HELLO =
   '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"orca-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
 
-/** `wsl`: OrcaVIP's own WSL connection. Any other host (`ssh`) keeps a timed-out connect as UNKNOWN. */
+/** `wsl`: Orca's own WSL connection. Any other host (`ssh`) keeps a timed-out connect as UNKNOWN. */
 export type OrcadProbeMode = 'ssh' | 'wsl' | 'wsl-set-aside'
 
 export const orcadProbeMode = (wslHost: boolean, setAside = false): OrcadProbeMode =>
@@ -102,7 +102,7 @@ export const crossNsNodeSocketProbe = (mode: OrcadProbeMode): string =>
   'if(e&&e.code==="ENOENT"){const er=X(l)?"MISSING_SOCK":"CLEAN";if(w&&tcp(er))return;E(er);}E(sock("UNKNOWN"));});})();'
 
 /** Probes the shared Unix/WebSocket runtime across PID namespaces: prints REFUSED, MISSING_SOCK, CLEAN, BAD_META, BUSY, or UNKNOWN. */
-export function posixCrossNamespaceDeadProbeCommand(
+function posixCrossNamespaceDeadProbeCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   remoteInstallDir: string,

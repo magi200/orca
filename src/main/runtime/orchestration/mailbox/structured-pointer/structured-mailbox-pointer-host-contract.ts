@@ -1,19 +1,19 @@
-import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
-import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
+import type { ChatMailPlace } from '#shared/connectors/external-conversation-link'
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MailOwnershipRow } from '../../db/messages/undelivered-inbox-query'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { OrchestrationMessageWaiter } from '../terminal-pointer/mailbox-pointer-eligibility'
 import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
 import type { SenderSnapshotResolver } from '../senders/agent-message-sender'
-import type { BotItemReportFact } from '../../../../../shared/bots/items/bot-item-report-hint'
-import type { BotItemOwner } from '../../../../../shared/bots/items/bot-item-owner'
+import type { BotItemReportFact } from '#shared/bots/items/bot-item-report-hint'
+import type { BotItemOwner } from '#shared/bots/items/bot-item-owner'
 import type { EscalationRetryConditions } from '../notifications/mail-pointer-repoint-scheduler'
 /** What the structured mailbox lane needs from a chat host: ordinary sends, and reads of what became of them. */
-import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredSendAnswer as StructuredMailSendState } from '../../../../native-chat/agent-session-wire/delivery/structured-agent-session-queued-send-answer'
 import type { MessageRow } from '../../db/orchestration-records'
-import type { ReportFollowUpAction } from '../../../../../shared/orchestration/mailbox/orchestration-report-follow-up'
+import type { ReportFollowUpAction } from '#shared/orchestration/mailbox/orchestration-report-follow-up'
 import type {
   JournalMailAttempt,
   JournalMailObservation
@@ -80,7 +80,7 @@ export type StructuredMailboxPointerHost = {
   agentStartedFor?: (sessionId: string) => string | undefined
   /** Restored mail may go to this chat now: its agent runs, or recovery may start it. */
   takesRestoredMail?: (sessionId: string, mailboxHandle: string) => boolean
-  /** No agent runs in this chat and OrcaVIP removed its workspace: mail can never start it. */
+  /** No agent runs in this chat and Orca removed its workspace: mail can never start it. */
   chatGone?: (sessionId: string) => boolean
 }
 
@@ -108,7 +108,7 @@ export type StructuredMailReportItem = (
   message: MessageRow
 ) => Promise<BotItemReportFact | null>
 
-/** The owning bot of an OrcaVIP-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
+/** The owning bot of an Orca-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
 export type StructuredMailItemOwner = (message: MessageRow) => BotItemOwner | null
 
 export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationMessageWaiter> = {
@@ -133,13 +133,13 @@ export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationM
   replyFollowUp?: StructuredMailFollowUp
   /** The item a finished worker's report names, read at each delivery. */
   reportItem?: StructuredMailReportItem
-  /** The owning bot of OrcaVIP-authored item mail, read at each delivery. */
+  /** The owning bot of Orca-authored item mail, read at each delivery. */
   itemOwner?: StructuredMailItemOwner
   /** Where the reading chat says its work stands; the general rule unless the runtime says. */
   statusRule?: (sessionId: string) => string
   /** The chat's bound conversation and whether its answer to this mail lands there; null if unbound. */
   conversationPlace?: (sessionId: string, from: AgentMessageSource) => ChatMailPlace | null
-  /** What OrcaVIP calls a sender now, snapshotted onto the message; null when it has no name. */
+  /** What Orca calls a sender now, snapshotted onto the message; null when it has no name. */
   senderSnapshotReader?: () => SenderSnapshotResolver
   senderSnapshot: SenderSnapshotResolver
   /** Backoff schedule for retrying transient start/admission failures; defaults to exponential backoff. */

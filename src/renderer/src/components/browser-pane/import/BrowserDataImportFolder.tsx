@@ -44,7 +44,7 @@ export function folderMessage(
     case 'unreadable':
       return t(
         'browser.import.folder.unreadable',
-        'OrcaVIP couldn’t read this profile. Check its permissions or try another folder.'
+        'Orca couldn’t read this profile. Check its permissions or try another folder.'
       )
     case 'empty':
       return t(
@@ -238,12 +238,14 @@ function FolderProfiles({
 
 export function BrowserDataImportFolder(props: Props) {
   const { folder, first, back, disabled, select, file, initial } = props
-  const { pending, choice, path, error } = folder
+  const { pending, choice, path, error, cancelPending } = folder
   const t = useTranslate()
   const id = useId()
   const field = useRef<HTMLInputElement>(null)
   const multiple = choice && choice.profiles.length > 1
   const message = folderMessage(error, t)
+  // Detection can replace the initial folder page while a pasted path is still being checked.
+  useLayoutEffect(() => cancelPending, [cancelPending])
   useLayoutEffect(() => {
     const input = field.current
     if (input && choice) {
@@ -265,9 +267,9 @@ export function BrowserDataImportFolder(props: Props) {
           first
             ? t(
                 'browser.import.folder.none',
-                'No browsers found on this computer. Point OrcaVIP to yours.'
+                'No browsers found on this computer. Point Orca to yours.'
               )
-            : t('browser.import.folder.guide', 'Point OrcaVIP to the folder that holds its data.')
+            : t('browser.import.folder.guide', 'Point Orca to the folder that holds its data.')
         }
         back={first ? undefined : back}
       />

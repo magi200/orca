@@ -1,5 +1,5 @@
 import React, { useId } from 'react'
-import type { TerminalShortcutPolicy } from '../../../../../shared/keybindings/types'
+import type { TerminalShortcutPolicy } from '#shared/keybindings/types'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
@@ -27,7 +27,7 @@ export function ShortcutTerminalPolicyControl({
       )}
       description={t(
         'auto.components.settings.ShortcutTerminalPolicyControl.0f55c6f15c',
-        'Choose who handles a shortcut when both OrcaVIP and the terminal use it.'
+        'Choose who handles a shortcut when both Orca and the terminal use it.'
       )}
       keywords={keywords}
       className="max-w-none"
@@ -58,7 +58,7 @@ export function ShortcutTerminalPolicyControl({
               <SelectItem value="orca-first">
                 {t(
                   'auto.components.settings.ShortcutTerminalPolicyControl.63308571d8',
-                  'OrcaVIP first'
+                  'Orca first'
                 )}
               </SelectItem>
               <SelectItem value="terminal-first">

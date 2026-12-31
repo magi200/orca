@@ -17,7 +17,7 @@ import { fileStatSignature } from '../../filesystem/file-stat-signature'
 import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
 import { detectNativeHostAbi } from '../native-runtime/native-host-abi'
 
-export const ORCAD_STARTUP_QUALIFIED_FILENAME = '.orcad-startup-qualified'
+const ORCAD_STARTUP_QUALIFIED_FILENAME = '.orcad-startup-qualified'
 const ARTIFACT_STAT_CONCURRENCY = 16
 
 // Launch environment that changes how Node, its native modules, PTY host selection, or temp files behave.
@@ -40,7 +40,7 @@ export async function isQualifiableOrcadSlot(
   env: NodeJS.ProcessEnv = process.env,
   resourcesPath: string | undefined = process.resourcesPath
 ): Promise<boolean> {
-  const userData = env.ORCAVIP_USER_DATA
+  const userData = env.ORCA_USER_DATA
   // The slot is seen with links resolved while the data root keeps its configured spelling.
   const profileOwned = async (): Promise<boolean> =>
     !!userData &&

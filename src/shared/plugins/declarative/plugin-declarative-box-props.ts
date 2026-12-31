@@ -9,7 +9,7 @@ import {
 } from './plugin-declarative-prop-schemas'
 
 /** Largest pixel size a Box accepts; bigger sizes would only push the panel off screen. */
-export const PLUGIN_BOX_MAX_PX = 4096
+const PLUGIN_BOX_MAX_PX = 4096
 
 // Why only px and whole percents: no `calc()`, `vh` or other CSS reaches the renderer.
 const length = lazyZodSchema(() =>
@@ -18,12 +18,7 @@ const length = lazyZodSchema(() =>
     .optional()
 )
 
-export const PLUGIN_BOX_BACKGROUNDS = [
-  'none',
-  'muted',
-  'card',
-  ...PLUGIN_DECLARATIVE_TONES
-] as const
+const PLUGIN_BOX_BACKGROUNDS = ['none', 'muted', 'card', ...PLUGIN_DECLARATIVE_TONES] as const
 
 const boxProps = lazyZodSchema(() =>
   z
@@ -55,5 +50,5 @@ const boxProps = lazyZodSchema(() =>
     .strict()
 )
 
-/** Catalog 4 (OrcaVIP 1.4.248): a general layout container, styled only through tokens. */
+/** Catalog 4 (Orca 1.4.248): a general layout container, styled only through tokens. */
 export const PLUGIN_DECLARATIVE_BOX_CATALOG = { Box: component(boxProps, 'any') } as const

@@ -1,9 +1,9 @@
-import { UI_LANGUAGE_NATIVE_NAMES } from '../../../src/shared/i18n/ui-language'
+import { UI_LANGUAGE_NATIVE_NAMES } from '#shared/i18n/ui-language'
 import {
   matchUiLocaleParts,
   SUPPORTED_UI_LOCALES,
   type UiLocaleParts
-} from '../../../src/shared/i18n/ui-locale'
+} from '#shared/i18n/ui-locale'
 
 // Languages only the phone ships, kept out of the shared list so upstream syncs stay clean.
 export const MOBILE_UI_LOCALES = [...SUPPORTED_UI_LOCALES, 'vi'] as const

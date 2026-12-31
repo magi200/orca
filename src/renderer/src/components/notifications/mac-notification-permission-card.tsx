@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BellRing, Check, Settings, TriangleAlert } from 'lucide-react'
-import type { NotificationDeliveryProbeResult } from '../../../../shared/notifications/notification-settings-types'
+import type { NotificationDeliveryProbeResult } from '#shared/notifications/notification-settings-types'
 import { Button } from '@/components/ui/button'
 import { CollapsePresence } from '@/components/ui/collapse'
 import { useTranslate } from '@/i18n/use-translate'
@@ -140,7 +140,7 @@ export function MacNotificationPermissionCard({
               <div className="text-sm font-medium text-foreground">
                 {t(
                   'auto.components.onboarding.NotificationStep.95d99b52fa',
-                  'Allow notifications for OrcaVIP'
+                  'Allow notifications for Orca'
                 )}
               </div>
               <p className="max-w-[58ch] text-[13px] leading-relaxed text-muted-foreground">
@@ -175,13 +175,13 @@ export function MacNotificationPermissionCard({
               <div className="text-sm font-medium text-foreground">
                 {t(
                   'auto.components.onboarding.NotificationStep.90b5d2e363',
-                  'macOS is not delivering OrcaVIP notifications'
+                  'macOS is not delivering Orca notifications'
                 )}
               </div>
               <p className="max-w-[58ch] text-[13px] leading-relaxed text-muted-foreground">
                 {t(
                   'auto.components.onboarding.mac.notification.permission.card.721d2bedb6',
-                  'Turn on Allow notifications for OrcaVIP in System Settings.'
+                  'Turn on Allow notifications for Orca in System Settings.'
                 )}
               </p>
             </div>

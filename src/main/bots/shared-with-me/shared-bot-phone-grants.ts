@@ -20,7 +20,7 @@ import {
 } from './shared-bot-host-store'
 import type { SharedBotLink } from './shared-bot-pairing'
 
-export type SharedBotPhoneGrantsDeps = {
+type SharedBotPhoneGrantsDeps = {
   /** Loaded: every call here comes once the kept shares are (`sharedHostPhoneGrants`). */
   store: SharedBotHostStore
   /** The kept shares the cloud still lists. */
@@ -32,9 +32,9 @@ export type SharedBotPhoneGrantsDeps = {
     method: string,
     params: unknown
   ) => Promise<RuntimeRpcResponse<unknown>>
-  /** The signed-in OrcaVIP account the shares are with; null signed out. */
+  /** The signed-in Orca account the shares are with; null signed out. */
   account: () => string | null
-  /** OrcaVIP Cloud's connector origin, which the phone holds messages at; null without a cloud. */
+  /** Orca Cloud's connector origin, which the phone holds messages at; null without a cloud. */
   origin: () => string | null
   /** The shares offered to the account, and its Accept or Decline of one, which phones show too. */
   requests: () => readonly SharedBotPhoneRequest[]
@@ -110,7 +110,10 @@ export class SharedBotPhoneGrants {
     if (!provisioned) {
       throw new Error(SHARED_BOTS_PHONE_ERRORS.refused)
     }
-    const current = this.deps.store.get(entry.shareId) ?? entry
+    const current = this.deps.store.get(entry.shareId)
+    if (!current || current.deviceKey.publicKeyB64 !== entry.deviceKey.publicKeyB64) {
+      throw new Error(SHARED_BOTS_PHONE_ERRORS.unknownShare)
+    }
     this.deps.store.put({
       ...current,
       phones: [

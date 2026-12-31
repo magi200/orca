@@ -1,5 +1,5 @@
 // Each bot's salvage record on its host: every line the status move took out of MEMORY.md, by its
-// hash, with where it stands. Kept beside the profile, not in the bot's home, so only a line OrcaVIP
+// hash, with where it stands. Kept beside the profile, not in the bot's home, so only a line Orca
 // itself moved is ever offered back: a line written into a journal file by hand never is.
 import { randomUUID } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -15,7 +15,7 @@ export function salvageStoreFile(userDataPath: string): string {
 
 /** Where a moved line stands. `moved` is not looked at yet; the rest follow the design's states,
  *  and kept, kept-already-present, declined, unrestorable and non-candidate are final. */
-export const SALVAGE_STATES = [
+const SALVAGE_STATES = [
   'moved',
   'non-candidate',
   'candidate',
@@ -43,10 +43,10 @@ const BotSalvageSchema = lazyZodSchema(() =>
 )
 const FileSchema = lazyZodSchema(() => z.object({ bots: z.record(z.string(), BotSalvageSchema) }))
 
-export type SalvageSource = z.infer<typeof SourceSchema>
-export type BotSalvage = z.infer<typeof BotSalvageSchema>
+type SalvageSource = z.infer<typeof SourceSchema>
+type BotSalvage = z.infer<typeof BotSalvageSchema>
 
-export type SalvageStoreIo = {
+type SalvageStoreIo = {
   read: () => Promise<string | null>
   write: (text: string) => Promise<void>
 }

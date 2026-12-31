@@ -4,7 +4,7 @@ import type {
   SshConnectionState,
   SshConnectionStatus,
   SshTarget
-} from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/ssh/ssh-types'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import { Checkbox } from '../../../ui/checkbox'
@@ -230,7 +230,7 @@ export function SshTargetCard({
           </span>
           {servedByOrcaServer ? (
             <Badge variant="hostContext" className="self-center">
-              {t('auto.components.settings.SshTargetCard.orcaServer', 'OrcaVIP server')}
+              {t('auto.components.settings.SshTargetCard.orcaServer', 'Orca server')}
             </Badge>
           ) : null}
           {/* Keep the separator outside monospace spans so its width stays compact. */}

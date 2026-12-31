@@ -1,27 +1,27 @@
 import {
   generationArgumentText,
   type GenerationArgument
-} from '../../shared/source-control/ai/generation/generation-argument'
-import { conversationNameTaskPrompt } from '../../shared/source-control/ai/generation/conversation-name-generation'
+} from '#shared/source-control/ai/generation/generation-argument'
+import { conversationNameTaskPrompt } from '#shared/source-control/ai/generation/conversation-name-generation'
 import {
   textGenerationFailure,
   textGenerationFailureCodeFields
-} from '../../shared/text-generation/text-generation-failure-copy'
-import { runClaudeGenerationAttempts } from '../../shared/text-generation/launch/claude-background-run-isolation'
-import { stripPrefilledReasoningPreamble } from '../../shared/source-control/ai/generation/commit-message-agent-output'
-import type { CommandTemplateBackslash } from '../../shared/source-control/ai/generation/commit-message-prompt'
-import { isCustomAgentId } from '../../shared/source-control/ai/generation/commit-message-agent-spec'
+} from '#shared/text-generation/text-generation-failure-copy'
+import { runClaudeGenerationAttempts } from '#shared/text-generation/launch/claude-background-run-isolation'
+import { stripPrefilledReasoningPreamble } from '#shared/source-control/ai/generation/commit-message-agent-output'
+import type { CommandTemplateBackslash } from '#shared/source-control/ai/generation/commit-message-prompt'
+import { isCustomAgentId } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   planCommitMessageGeneration,
   type CommitMessagePlan
-} from '../../shared/source-control/ai/generation/commit-message-plan'
-import type { ResolvedSourceControlAiGenerationParams } from '../../shared/source-control/ai/source-control-ai-operation-resolution'
+} from '#shared/source-control/ai/generation/commit-message-plan'
+import type { ResolvedSourceControlAiGenerationParams } from '#shared/source-control/ai/source-control-ai-operation-resolution'
 import { openCodeVariantRetryPlan } from '#shared/source-control/ai/generation/opencode-generation-command'
 import { cursorUnsupportedTrustRetryPlan } from './failures/cursor-unsupported-trust-retry'
 import { copilotUnavailableModelRetryPlan } from './failures/copilot-unavailable-model-retry'
 import { codexUnavailableModelRetryPlan } from './failures/codex-unavailable-model-retry'
 import { withClaudeAccountOverrideReason } from './failures/claude-account-override-failure'
-import { mergeCommandEnvironment } from '../../shared/shell/launch/command-environment'
+import { mergeCommandEnvironment } from '#shared/shell/launch/command-environment'
 import { runLocalPlanForAgent } from './execution/source-control-local-generation'
 import { sourceControlGenerationTimeoutMs } from './execution/source-control-generation-limits'
 import { resolveGenerationBinary } from './execution/managed-generation-binary'
@@ -72,7 +72,7 @@ export async function runGenerationRequest(input: {
   if (!planned.ok) {
     return { success: false, error: planned.error, ...textGenerationFailureCodeFields(planned) }
   }
-  // Chats already run OrcaVIP's copy of an agent the user hasn't installed; its text tasks must too.
+  // Chats already run Orca's copy of an agent the user hasn't installed; its text tasks must too.
   // The lookup awaits before the agent registers its cancel token, so the lane token covers it.
   const local = input.target.kind === 'local' ? input.target : null
   const openCodeArgs = planned.plan.openCodeTask?.runArgs

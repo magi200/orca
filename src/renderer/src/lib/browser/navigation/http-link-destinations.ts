@@ -22,7 +22,7 @@ export type OpenHttpLinkOptions = {
   allowClientBrowserFallback?: boolean
   /** Unconditional: always use the system browser regardless of settings. */
   forceSystemBrowser?: boolean
-  /** Unconditional for local sources: open inside OrcaVIP regardless of settings. */
+  /** Unconditional for local sources: open inside Orca regardless of settings. */
   forceInApp?: boolean
   /** The Shift escape-hatch modifier was held; resolveModifierRouting decides what it means. */
   modifierHeld?: boolean
@@ -75,7 +75,7 @@ export function canSourceOwnerOpenInOrca(
 }
 
 /** Which destinations a clicked link offers, primary first; a remote source that
- *  cannot reach OrcaVIP's managed browser offers only the system browser. */
+ *  cannot reach Orca's managed browser offers only the system browser. */
 export function httpLinkActionDestinationsFor(
   settings: { openLinksInApp?: boolean } | null | undefined,
   sourceOwner: HttpLinkSourceOwner,
@@ -110,7 +110,7 @@ export function httpLinkDestinationLabel(
   t: Translate = translate
 ): string {
   return destination === 'orca'
-    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'OrcaVIP Browser')
+    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'Orca Browser')
     : t('auto.components.terminal.pane.TerminalLinkActionPopover.systemBrowser', 'System Browser')
 }
 
@@ -119,7 +119,7 @@ export function buildHttpLinkActions(
   open: (destination: HttpLinkDestination | undefined) => void | Promise<void>,
   source?: {
     worktreeId: string
-    url?: string
+    url: string
     sourceOwner?: HttpLinkSourceOwner
     sourceTabId?: string | null
     openInSourceGroup: () => void | Promise<void>
@@ -153,19 +153,20 @@ export function buildHttpLinkActions(
           }
         ]
       : undefined
-  const alternateDestination = destinations?.alternate
-  if (!alternateDestination) {
+  if (!destinations?.alternate) {
     return { primary, ...(secondaryActions ? { secondaryActions } : {}) }
   }
-  return {
-    primary,
-    ...(secondaryActions ? { secondaryActions } : {}),
-    alternate: {
-      external: alternateDestination === 'system',
-      label: httpLinkDestinationLabel(alternateDestination, t),
-      run: () => open(alternateDestination)
-    }
+  const alternateDestination = destinations.alternate
+  const alternate = {
+    external: alternateDestination === 'system',
+    label: httpLinkDestinationLabel(alternateDestination, t),
+    run: () => open(alternateDestination)
   }
+  // Local HTML files have no source URL here and always use Shift for the other browser.
+  if (source && httpLinkDirectClickDestination(destinations, true) !== alternateDestination) {
+    return { primary, secondaryActions: [alternate, ...(secondaryActions ?? [])] }
+  }
+  return { primary, alternate, ...(secondaryActions ? { secondaryActions } : {}) }
 }
 
 export type HttpLinkRoutingPreferenceRequester = (

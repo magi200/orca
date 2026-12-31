@@ -11,17 +11,17 @@ import { DialogFooter } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import type { BotDiscordView } from '@/lib/bot-discord-state'
-import type { Bot, BotDiscordServer } from '../../../../../shared/bot-types'
+import type { Bot, BotDiscordServer } from '#shared/bot-types'
 import {
   discordGuildDefaultBot,
   type ConnectorDiscordUser
-} from '../../../../../shared/connector-bot-discord-contract'
+} from '#shared/connector-bot-discord-contract'
 import { discordMention } from './bot-discord-copy'
 import { discordNeedsHandle } from './discord-setup-step'
 
 const DISCORD_MENTION_PREFIX = '@Orca'
 
-export function DiscordTryItPreview({
+function DiscordTryItPreview({
   bot,
   asker,
   needsHandle
@@ -45,7 +45,7 @@ export function DiscordTryItPreview({
   return (
     <section aria-labelledby={headingId} className="space-y-2">
       <h3 id={headingId} className="text-xs font-medium">
-        {t('bots.discord.setup.tryIt', 'Try it in any channel OrcaVIP can see')}
+        {t('bots.discord.setup.tryIt', 'Try it in any channel Orca can see')}
       </h3>
       {/* A sample, not a real conversation: screen readers get what to type instead. */}
       <p className="sr-only">

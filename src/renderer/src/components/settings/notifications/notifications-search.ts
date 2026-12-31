@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -25,7 +25,7 @@ const getHostNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEnt
     ),
     description: translate(
       'auto.components.settings.notifications.search.0534c76311',
-      'Master switch for OrcaVIP desktop notifications.'
+      'Master switch for Orca desktop notifications.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],

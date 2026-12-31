@@ -10,8 +10,8 @@ import {
 } from './telemetry-wsl-move-event-schemas'
 
 // Counts only ever leave as these buckets, so a payload can't single out an install by an exact tally.
-export const WSL_USAGE_COUNT_BUCKETS = ['0', '1', '2-5', '6-20', '21+'] as const
-export type WslUsageCountBucket = (typeof WSL_USAGE_COUNT_BUCKETS)[number]
+const WSL_USAGE_COUNT_BUCKETS = ['0', '1', '2-5', '6-20', '21+'] as const
+type WslUsageCountBucket = (typeof WSL_USAGE_COUNT_BUCKETS)[number]
 
 export function bucketWslUsageCount(count: number): WslUsageCountBucket {
   if (count <= 0) {
@@ -125,7 +125,14 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
        */
       bridge_projects_windows_drive: countBucketSchema.optional(),
       bridge_projects_distro_worktrees: countBucketSchema.optional(),
-      /** As the unknown drives, for a letter that had no drive when OrcaVIP last looked. */
+      /**
+       * Two parts of `bridge_projects_distro_worktrees`: only the place for new worktrees is in a
+       * distro; and a worktree is, in a project that runs in WSL, which Orca offers to move to the
+       * Windows drive. The rest have a worktree there and no such offer.
+       */
+      bridge_projects_distro_location_only: countBucketSchema.optional(),
+      bridge_projects_distro_worktrees_drive_move: countBucketSchema.optional(),
+      /** As the unknown drives, for a letter that had no drive when Orca last looked. */
       bridge_projects_missing_drive: countBucketSchema.optional(),
       bridge_projects_wsl1: countBucketSchema.optional(),
       bridge_projects_wsl2: countBucketSchema.optional(),
@@ -189,9 +196,9 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
       codex_auth_drain_failed: countBucketSchema.optional(),
       /**
        * Installed user distros not proven free of a retired Codex sign-in, over all launches. Proven:
-       * OrcaVIP looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
+       * Orca looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
        * failed look and a later find all count here. Omitted while the registry is unreadable.
-       * `_left`: of those, where OrcaVIP looked and a sign-in, an unfinished drain or a Codex terminal
+       * `_left`: of those, where Orca looked and a sign-in, an unfinished drain or a Codex terminal
        * on the retired home was there. Omitted also while the saved looks are unreadable.
        */
       codex_auth_drain_unproven: countBucketSchema.optional(),

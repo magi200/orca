@@ -25,24 +25,24 @@ export function CustomCliAdvancedFields({
     form.hookPreset === 'osc-7501'
       ? t(
           'settings.chat.customCli.hookHintOsc',
-          'Emit OSC 7501 with app={{id}} to report live working/idle status to OrcaVIP.',
+          'Emit OSC 7501 with app={{id}} to report live working/idle status to Orca.',
           { id: derivedId || 'my-agent' }
         )
       : form.hookPreset === 'http-status'
         ? t(
             'settings.chat.customCli.hookHintHttpStatus',
-            'POST JSON { "paneKey": "$ORCAVIP_PANE_KEY", "status": "working" | "waiting" | "done" | "stopped" | "error" } to http://127.0.0.1:$ORCAVIP_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Orca-Agent-Hook-Token: $ORCAVIP_AGENT_HOOK_TOKEN.'
+            'POST JSON { "paneKey": "$ORCA_PANE_KEY", "status": "working" | "waiting" | "done" | "stopped" | "error" } to http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.'
           )
         : form.hookPreset === 'claude-hooks'
           ? t(
               'settings.chat.customCli.hookHintClaude',
-              'OrcaVIP injects its Claude-compatible hook plugin and routes /hook/custom/claude/{{id}}.',
+              'Orca injects its Claude-compatible hook plugin and routes /hook/custom/claude/{{id}}.',
               { id: derivedId || 'my-agent' }
             )
           : form.hookPreset === 'pi-extension'
             ? t(
                 'settings.chat.customCli.hookHintPi',
-                'OrcaVIP installs its Pi status extension into PI_CODING_AGENT_DIR and routes /hook/custom/pi/{{id}}.',
+                'Orca installs its Pi status extension into PI_CODING_AGENT_DIR and routes /hook/custom/pi/{{id}}.',
                 { id: derivedId || 'my-agent' }
               )
             : null

@@ -5,7 +5,7 @@ import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import { openConnectorPageByDefault } from '@/lib/connector-page-browser-open'
+import { openConnectorPageByDefault } from '@/lib/bots/connectors/connector-page-browser-open'
 import type { Bot } from '#shared/bot-types'
 import type { ConnectorBotTeamsCompany } from '#shared/connector-bot-teams-contract'
 import { ConnectorTryIt } from '../connectors/ConnectorTryIt'
@@ -102,12 +102,12 @@ function TeamsCompanyProblem({
               domain
                 ? t(
                     'bots.teams.problem.broken',
-                    '{{name}}’s identity at {{company}} is gone or no longer trusts OrcaVIP.',
+                    '{{name}}’s identity at {{company}} is gone or no longer trusts Orca.',
                     { name, company: domain }
                   )
                 : t(
                     'bots.teams.problem.brokenUnnamed',
-                    '{{name}}’s identity at Microsoft is gone or no longer trusts OrcaVIP.',
+                    '{{name}}’s identity at Microsoft is gone or no longer trusts Orca.',
                     { name }
                   )
             }
@@ -280,12 +280,12 @@ function TeamsCompanyWork({
             {domain
               ? t(
                   'bots.teams.consent.ask',
-                  'A Microsoft admin at {{company}} has to allow OrcaVIP once, for everyone there.',
+                  'A Microsoft admin at {{company}} has to allow Orca once, for everyone there.',
                   { company: domain }
                 )
               : t(
                   'bots.teams.consent.askUnnamed',
-                  'A Microsoft admin of your company has to allow OrcaVIP once, for everyone there.'
+                  'A Microsoft admin of your company has to allow Orca once, for everyone there.'
                 )}
           </p>
           {actionUrl ? <TeamsConsentMessage name={name} link={actionUrl} /> : null}
@@ -300,12 +300,12 @@ function TeamsCompanyWork({
             {domain
               ? t(
                   'bots.teams.allowed.signIn',
-                  'OrcaVIP is allowed at {{company}}. Sign in once more to make {{name}}.',
+                  'Orca is allowed at {{company}}. Sign in once more to make {{name}}.',
                   { company: domain, name }
                 )
               : t(
                   'bots.teams.allowed.signInUnnamed',
-                  'Your company allows OrcaVIP. Sign in once more to make {{name}}.',
+                  'Your company allows Orca. Sign in once more to make {{name}}.',
                   { name }
                 )}
           </p>
@@ -413,6 +413,6 @@ function TeamsCompanyWork({
         />
       )
     case 'unknown':
-      return checkAgain(t('bots.teams.unknown', 'OrcaVIP can’t check {{name}} in Teams.', { name }))
+      return checkAgain(t('bots.teams.unknown', 'Orca can’t check {{name}} in Teams.', { name }))
   }
 }

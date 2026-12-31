@@ -13,7 +13,7 @@ import {
   SessionId
 } from '../../rpc-contract/structured-agent-session/structured-agent-session-identifiers'
 
-// What OrcaVIP Cloud carries between a shared bot's host and a teammate's device, sealed with a fresh
+// What Orca Cloud carries between a shared bot's host and a teammate's device, sealed with a fresh
 // key so the cloud can't read it: the host's relay offer, and a held message. Platform crypto is
 // injected (desktop: Node, phone: Hermes), as the pairing handshake's is.
 
@@ -136,7 +136,7 @@ export function openBotTeamShareOffer(
 const ComputerCode = lazyZodSchema(() =>
   z.object({ v: z.literal(1), requestId: Id, pairingUrl: z.string().min(1) })
 )
-export type ComputerCode = z.infer<typeof ComputerCode>
+type ComputerCode = z.infer<typeof ComputerCode>
 
 /** The code sealed to the key of the phone's sign-in. */
 export function sealComputerCode(

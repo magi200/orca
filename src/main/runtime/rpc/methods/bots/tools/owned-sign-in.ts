@@ -1,5 +1,5 @@
 import { SHARE_BY_BOT } from '#shared/bots/sharing/bot-share-rpc-methods'
-// bots.tools.signIn.*: OrcaVIP's own sign-in to a bot's app, run on the bot's host for the device that
+// bots.tools.signIn.*: Orca's own sign-in to a bot's app, run on the bot's host for the device that
 // asks. The app returns to this host's listener (a routed page) or the device pastes the returned
 // query; only that device may wait on, finish or cancel it, and the bot itself never signs in.
 import type { BotToolSignInAttemptView } from '#shared/bot-tool-sign-in'
@@ -19,6 +19,7 @@ import {
 import {
   cancelBotToolSignInAttempt,
   finishBotToolSignInAttempt,
+  isBotToolSignInOpen,
   startBotToolSignInAttempt,
   waitBotToolSignInAttempt
 } from '../../../../../bots/tool-oauth/bot-tool-sign-in-attempts'
@@ -31,7 +32,7 @@ import { endSignInWithAccess } from '../../../../../bots/team-share/bot-share-ch
 function signInOwner(callerSessionId: string | undefined, context: RpcContext): string {
   context.runtime.parts.bots.records.assertEnabled()
   if (botOfCaller(context.runtime, callerSessionId, context.pairedDeviceId)) {
-    throw new InvalidArgumentError('A bot can’t sign itself in to apps. Sign in from OrcaVIP.')
+    throw new InvalidArgumentError('A bot can’t sign itself in to apps. Sign in from Orca.')
   }
   if (!context.caller) {
     throw new Error('This client can’t sign in to apps on this computer.')
@@ -61,7 +62,7 @@ export const BOT_TOOLS_OWNED_SIGN_IN_METHODS = [
       return inHostWords(async () => {
         const key = await ownedSignInKey(folder, params.name, { signal: context.signal })
         if (!key) {
-          throw new InvalidArgumentError('OrcaVIP doesn’t sign in to this tool.')
+          throw new InvalidArgumentError('Orca doesn’t sign in to this tool.')
         }
         const attempt = await startBotToolSignInAttempt(
           owner,
@@ -71,9 +72,10 @@ export const BOT_TOOLS_OWNED_SIGN_IN_METHODS = [
             ? { callerLoopbackPort: params.callerLoopbackPort }
             : undefined
         )
-        endSignInWithAccess(context, () =>
-          cancelBotToolSignInAttempt(owner, attempt.flowId, { evenExchanging: true })
-        )
+        endSignInWithAccess(context, {
+          isOpen: () => isBotToolSignInOpen(attempt.flowId),
+          end: () => cancelBotToolSignInAttempt(owner, attempt.flowId, { evenExchanging: true })
+        })
         return attempt
       })
     }

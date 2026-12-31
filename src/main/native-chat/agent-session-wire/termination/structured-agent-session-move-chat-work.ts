@@ -15,14 +15,14 @@ import type { StructuredAgentSessionCloseWork } from './structured-agent-session
 
 const READ_TIMEOUT_MS = 5_000
 
-export type StructuredAgentSessionMoveBlockingChat = {
+type StructuredAgentSessionMoveBlockingChat = {
   sessionId: string
   workspaceId: string
   title: string | null
   state: 'working' | 'unverifiable'
 }
 
-export type StructuredAgentSessionMoveChatHost = {
+type StructuredAgentSessionMoveChatHost = {
   deps: Pick<StructuredAgentSessionHostDeps, 'store'>
   tasks: Pick<StructuredAgentSessionTaskQueue, 'pendingMembers'>
   lifetime: Pick<StructuredAgentSessionConversationLifetime, 'closeForWorkspaceSleep'>
@@ -136,7 +136,7 @@ export async function readStructuredAgentSessionMoveBlockingChats(
   return chats.flat()
 }
 
-/** Open chats at their usage limit that OrcaVIP continues by itself, which a pause would cancel. */
+/** Open chats at their usage limit that Orca continues by itself, which a pause would cancel. */
 export async function readStructuredAgentSessionScheduledContinues(
   host: {
     deps: Pick<StructuredAgentSessionHostDeps, 'store'>

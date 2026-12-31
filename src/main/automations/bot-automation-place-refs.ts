@@ -1,17 +1,14 @@
 // A bot automation's places (each rule's in=, project= and subject, and where its results post) as refs, where
-// the host's OrcaVIP Cloud takes them; else as the ids and keys an older cloud matches by name.
+// the host's Orca Cloud takes them; else as the ids and keys an older cloud matches by name.
 import {
   isCloudEventTrigger,
   type AutomationCloudEventTrigger,
   type AutomationEventTrigger
-} from '../../shared/automation-event-triggers'
-import { withTriggerNames } from '../../shared/automation-trigger-filters'
-import { assertWorkflowRepoRef, needsWorkflows } from '../../shared/automation-github-triggers'
-import type { AutomationBotResultsTo } from '../../shared/automation-bot-target'
-import type {
-  Automation,
-  AutomationUpdateInput
-} from '../../shared/automations/automation-definition'
+} from '#shared/automation-event-triggers'
+import { withTriggerNames } from '#shared/automation-trigger-filters'
+import { assertWorkflowRepoRef, needsWorkflows } from '#shared/automation-github-triggers'
+import type { AutomationBotResultsTo } from '#shared/automation-bot-target'
+import type { Automation, AutomationUpdateInput } from '#shared/automations/automation-definition'
 import {
   isRefOf,
   LEGACY_PLACE_WORDS,
@@ -19,7 +16,7 @@ import {
   legacyPlaceOf,
   legacyResultPlaceOf,
   legacySubjectOf
-} from '../../shared/connector-place-names'
+} from '#shared/connector-place-names'
 import {
   ConnectorRefNotFoundError,
   type ConnectorRefResolver,
@@ -34,9 +31,9 @@ export type ChannelLookup = (
 export type BotPlaces = { on?: AutomationEventTrigger[]; resultsTo?: AutomationBotResultsTo }
 type ResultPlace = Extract<AutomationBotResultsTo, object>
 
-const NO_LOOKUP = "this computer's OrcaVIP Cloud can't look up names and links yet"
+const NO_LOOKUP = "this computer's Orca Cloud can't look up names and links yet"
 const RUN_REPO_LOOKUP =
-  "github.workflow_finished needs this computer's OrcaVIP Cloud to look up the run's repo, and it can't now: try again once it's connected."
+  "github.workflow_finished needs this computer's Orca Cloud to look up the run's repo, and it can't now: try again once it's connected."
 
 /**
  * One value as a ref, through the cloud. Where it can't say (no cloud that takes refs, a bot it
@@ -151,7 +148,7 @@ export async function withPlaceRefs(
     }
     if (role === 'project') {
       // No older cloud matches a project, so only a ref is saved.
-      const refusal = `project= needs this computer's OrcaVIP Cloud to look up "${value}", and it can't now: try again once it's connected.`
+      const refusal = `project= needs this computer's Orca Cloud to look up "${value}", and it can't now: try again once it's connected.`
       return await asRef(resolve, { botId, source: rule.source, role, value }, null, refusal)
     }
     const [legacy, words] =

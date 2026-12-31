@@ -1,4 +1,4 @@
-// Monaco internals OrcaVIP imports by path. Keep this file a script so the declarations stay ambient.
+// Monaco internals Orca imports by path. Keep this file a script so the declarations stay ambient.
 declare module 'monaco-editor/esm/nls.messages.*.js'
 
 declare module 'monaco-editor/esm/vs/basic-languages/python/python.js' {
@@ -19,7 +19,42 @@ declare module 'monaco-editor/esm/vs/basic-languages/cpp/cpp.js' {
   export const language: languages.IMonarchLanguage
 }
 
+declare module 'monaco-editor/esm/vs/basic-languages/csharp/csharp.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/hcl/hcl.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
 declare module 'monaco-editor/esm/vs/basic-languages/julia/julia.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/kotlin/kotlin.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/ruby/ruby.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/php/php.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/rust/rust.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/scala/scala.js' {
   import type { languages } from 'monaco-editor'
   export const language: languages.IMonarchLanguage
 }
@@ -29,12 +64,17 @@ declare module 'monaco-editor/esm/vs/basic-languages/shell/shell.js' {
   export const language: languages.IMonarchLanguage
 }
 
+declare module 'monaco-editor/esm/vs/basic-languages/sql/sql.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
 declare module 'monaco-editor/esm/vs/basic-languages/swift/swift.js' {
   import type { languages } from 'monaco-editor'
   export const language: languages.IMonarchLanguage
 }
 
-// Monaco contributions lack public types; declare only OrcaVIP’s paste-override surface.
+// Monaco contributions lack public types; declare only Orca’s paste-override surface.
 declare module 'monaco-editor/esm/vs/editor/contrib/clipboard/browser/clipboard.js' {
   type PasteImplementation = () => boolean | Promise<unknown>
   export const PasteAction:

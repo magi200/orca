@@ -33,7 +33,7 @@ export function getProjectHostIds(
   return hostIds
 }
 
-export function getExplicitProjectHostIds(
+function getExplicitProjectHostIds(
   project: Project,
   setups: readonly ProjectHostSetup[],
   repos: readonly Repo[]
@@ -68,7 +68,7 @@ export function indexProjectHostSetupsByProjectId(
   return setupsByProjectId
 }
 
-export function getProjectSourceRepos(
+function getProjectSourceRepos(
   project: Project,
   reposById: ReadonlyMap<string, readonly Repo[]>
 ): Repo[] {
@@ -82,7 +82,7 @@ export function getProjectSourceRepos(
 }
 
 // Why: the host-id resolvers rescan every setup and repo per project; feeding them the project's own slices keeps a catalog refresh linear.
-export function createProjectHostIdIndex(
+function createProjectHostIdIndex(
   setups: readonly ProjectHostSetup[],
   reposById: ReadonlyMap<string, readonly Repo[]>,
   resolveHostIds: (
@@ -111,7 +111,7 @@ export function createProjectHostIdIndex(
 }
 
 // Why: mergePreviousProjectMetadata scans the whole catalog's repo key set; a view holding only this pair's repos keeps that scan per-project.
-export function restrictReposToProjectPair(
+function restrictReposToProjectPair(
   previous: Project,
   current: Project,
   reposById: ReadonlyMap<string, readonly Repo[]>
@@ -144,7 +144,7 @@ export function mergeFetchedProjectCompatibilityForHost({
       return setup.hostId === hostId
     }
     const owner = parseExecutionHostId(setup.hostId)
-    // Why: desktop persistence owns local and direct-SSH setups; runtime setups stay authoritative on their remote OrcaVIP server.
+    // Why: desktop persistence owns local and direct-SSH setups; runtime setups stay authoritative on their remote Orca server.
     return setup.hostId === LOCAL_EXECUTION_HOST_ID || owner?.kind === 'ssh'
   }
   const fetchedSetupsForHost = fetched.projectHostSetups.filter(setupBelongsToFetchedCatalog)

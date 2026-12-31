@@ -3,7 +3,7 @@ import type { Components } from 'react-markdown'
 import CommentMarkdown, {
   type CommentMarkdownExtension
 } from '@/components/comment-markdown/CommentMarkdown'
-import { isPluginDeclarativeImagePath } from '../../../../../shared/plugins/declarative/plugin-declarative-content-props'
+import { isPluginDeclarativeImagePath } from '#shared/plugins/declarative/plugin-declarative-content-props'
 import {
   pluginDeclarativeGestureId,
   useGestureTrackRef
@@ -52,7 +52,7 @@ const PLUGIN_MARKDOWN: CommentMarkdownExtension = {
   components
 }
 
-/** GitHub-flavoured Markdown through OrcaVIP's sanitized renderer, with plugin-safe links and images. */
+/** GitHub-flavoured Markdown through Orca's sanitized renderer, with plugin-safe links and images. */
 export function PluginDeclarativeMarkdown({ content }: { content: string }): React.JSX.Element {
   const gestureId = pluginDeclarativeGestureId.markdown(content)
   const trackRef = useGestureTrackRef(gestureId)

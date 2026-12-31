@@ -7,6 +7,7 @@ export const TERMINAL_THEME_MODE_SETTING_ID = 'terminal-theme-mode'
 
 export const getTerminalDarkThemeSearchEntries = createLocalizedCatalog(() => [
   {
+    settingsSearchTargetId: TERMINAL_THEME_MODE_SETTING_ID,
     title: translate('auto.components.settings.terminal.search.ee9665265e', 'Dark theme'),
     description: translate(
       'auto.components.settings.terminal.search.13f6310dd3',
@@ -85,10 +86,11 @@ export const getTerminalLightThemeSearchEntries = createLocalizedCatalog(() => [
     ])
   },
   {
+    settingsSearchTargetId: TERMINAL_THEME_MODE_SETTING_ID,
     title: translate('auto.components.settings.terminal.search.e4d3288a81', 'Light theme'),
     description: translate(
       'auto.components.settings.terminal.search.1dee533bd9',
-      'Choose the theme used when OrcaVIP is in light mode.'
+      'Choose the theme used when Orca is in light mode.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.terminal.search.f66a7cf715', 'terminal'],
@@ -125,7 +127,7 @@ export const getTerminalYamlImportSearchEntries = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.terminal.search.yaml_import.description',
-      'Import theme YAML files as OrcaVIP terminal themes.'
+      'Import theme YAML files as Orca terminal themes.'
     ),
     keywords: [
       translate('auto.components.settings.terminal.search.yaml_import.keyword_yaml', 'yaml'),
@@ -146,7 +148,7 @@ export const getTerminalWarpImportSearchEntries = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.terminal.search.warp_import.description',
-      'Import Warp themes as OrcaVIP terminal themes.'
+      'Import Warp themes as Orca terminal themes.'
     ),
     keywords: [
       translate('auto.components.settings.terminal.search.warp_import.keyword_warp', 'warp'),
@@ -171,7 +173,7 @@ export const getClaudeCodeThemeSyncSearchEntry = createLocalizedCatalog(() => [
     ),
     description: translate(
       'components.settings.terminal.claudeCodeThemeSync.description',
-      'Sync Claude Code colors across this computer, even outside OrcaVIP. Turn off to restore the previous theme. Choosing a theme in Claude Code stops syncing.'
+      'Sync Claude Code colors across this computer, even outside Orca. Turn off to restore the previous theme. Choosing a theme in Claude Code stops syncing.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.terminal.search.0ce176909a', 'theme'],

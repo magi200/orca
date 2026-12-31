@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest'
 import { RuntimeRpcCallError } from '../../runtime/rpc/calls/runtime-rpc-result'
-import { SSH2_STARTUP_TIMEOUT_MESSAGE } from '../../../../shared/remote-runtime/ssh/ssh-network-failure-vocabulary'
+import { SSH2_STARTUP_TIMEOUT_MESSAGE } from '#shared/remote-runtime/ssh/ssh-network-failure-vocabulary'
 import { provideFocusedHostEnvironmentId } from '@/runtime/rpc/calls/runtime-rpc-background-read'
 import { observeRuntimeHostStatusForPendingRemovals } from './pending-runtime-repo-removal-replay'
 import {
@@ -79,7 +79,7 @@ describe('replayPendingRuntimeRepoRemovals', () => {
     vi.unstubAllGlobals()
   })
 
-  // Guards against starting a WSL distro OrcaVIP stopped idle: the user's click there was for something else.
+  // Guards against starting a WSL distro Orca stopped idle: the user's click there was for something else.
   test.each(['wsl:ubuntu', 'relayed-wsl:paired-server:wsl%3AUbuntu'])(
     'keeps an owed removal for %s without asking it to wake',
     async (environmentId) => {

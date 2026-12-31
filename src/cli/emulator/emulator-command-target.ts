@@ -8,10 +8,10 @@ import {
 } from '../workspace-selection/caller-host-worktree-selection'
 import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
 
-export type EmulatorCliTarget = {
+type EmulatorCliTarget = {
   worktree?: string
   device?: string
-  emulator?: string // OrcaVIP id from list
+  emulator?: string // Orca id from list
 }
 
 async function optionalCurrentWorktreeSelector(

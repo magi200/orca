@@ -1,6 +1,6 @@
 # Native Chat Lab
 
-A dev build of OrcaVIP with simulated agents and a panel beside the chat that puts it in any state. The chat, its host code, journal, store and rendering are the real ones, so chat edits hot-reload as in `pnpm dev`. Use it to check a native chat change, or to show the user one. To screenshot a single component, use [component fixtures](../../../docs/agents-md-refs/component-fixtures.md) instead.
+A dev build of Orca with simulated agents and a panel beside the chat that puts it in any state. The chat, its host code, journal, store and rendering are the real ones, so chat edits hot-reload as in `pnpm dev`. Use it to check a native chat change, or to show the user one. To screenshot a single component, use [component fixtures](../../../docs/agents-md-refs/component-fixtures.md) instead.
 
 ## Check your own change
 
@@ -36,7 +36,11 @@ If a state needs clicks after that, list them by button name.
 | `--no-panel` | hides the panel, for clean screenshots   |          |
 | `--keep`     | keeps the temporary profile after exit   |          |
 
-Scenarios: `empty`, `short`, `long`, `very-long`, `images`, `rich`, `live-turn`, `everything`, `waiting`, `queued`, `idle-background`, `trouble`.
+Scenarios: `empty`, `short`, `long`, `very-long`, `images`, `rich`, `live-turn`, `command-run`, `real-pace`, `thought-run`, `long-command-run`, `everything`, `waiting`, `queued`, `idle-background`, `trouble`.
+
+## Measure how steady the live line is
+
+`node tests/tools/native-chat-lab/measure-stability.mjs <cdpUrl> "Commands at a real pace"` plays a scenario and prints each change a reader saw, then an `instability` score: lines of text replaced or moved per minute, plus half a point for each flash under 1 second, flip back and row change. Lower is steadier. Compare versions on the same scenario only.
 
 ## Panel
 
@@ -68,7 +72,7 @@ Wrap calls in `Promise.all` to overlap them, and in `chat.instantly` to build hi
 
 ## How it works
 
-`launch/start-lab.mjs` starts the normal dev app with a temporary home and profile, and points OrcaVIP's agent commands at `agent/lab-agent-entry.ts`. That program speaks each agent's own protocol over stdio: Claude's stream-json, Codex's app-server and Grok's ACP. A Vite plugin in `launch/` adds the panel and relays its commands to the agent.
+`launch/start-lab.mjs` starts the normal dev app with a temporary home and profile, and points Orca's agent commands at `agent/lab-agent-entry.ts`. That program speaks each agent's own protocol over stdio: Claude's stream-json, Codex's app-server and Grok's ACP. A Vite plugin in `launch/` adds the panel and relays its commands to the agent.
 
 If the chat supports a new provider event, encode it in the matching `agent/*-wire.ts`, copying a recorded frame rather than inventing one.
 

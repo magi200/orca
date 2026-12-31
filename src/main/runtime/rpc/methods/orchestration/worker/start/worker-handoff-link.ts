@@ -1,4 +1,4 @@
-// The one handoff a worker is started for, only when OrcaVIP's records make it certain: the item it is
+// The one handoff a worker is started for, only when Orca's records make it certain: the item it is
 // started on or, for a start that names nothing, the turn that makes it. Anything else has no link, and
 // is not counted.
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
@@ -23,7 +23,7 @@ export async function handoffOfWorkerStart(
       ? item && itemHandoff(db, sessionId, item)
       : await turnHandoff(runtime, db, sessionId)
   } catch {
-    // Only a count depends on it, so a failed read never holds up a start.
+    // A failed attribution read must not block starting a worker.
     return undefined
   }
 }

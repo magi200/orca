@@ -1,7 +1,7 @@
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { getWindowsPathAccess } from '@/lib/files/os-open/windows-path-access'
 import { translate } from '@/i18n/i18n'
 import { isMissingRuntimePathError } from '../metadata/runtime-file-metadata-client'
@@ -66,7 +66,7 @@ export function showWslHostFileOpenFailedToast(error: unknown, name: string): vo
 }
 
 /** The Start offer for a refused open, the same one the stopped terminal and chat cards make. */
-export function wslHostFileOpenToastAction(
+function wslHostFileOpenToastAction(
   error: unknown
 ): { label: string; onClick: () => void } | undefined {
   if (!(error instanceof WslHostFileOpenStoppedError)) {
@@ -161,7 +161,7 @@ export async function openWslHostFileInPlace(source: RuntimeFileReadArgs): Promi
     throw new Error(
       translate(
         'components.native-chat.hostOutage.unverifiable',
-        "OrcaVIP couldn't check whether {{distro}} is running",
+        "Orca couldn't check whether {{distro}} is running",
         { distro: host.distro }
       ),
       { cause: error }

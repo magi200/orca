@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
-import type { PluginManifest } from '../../../../../shared/plugins/manifest/plugin-manifest'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import type { PluginManifest } from '#shared/plugins/manifest/plugin-manifest'
 import { usePluginIconThemes } from '@/store/plugins/appearance/plugin-icon-themes'
 import {
   ensurePluginLanguagePacksLoaded,
@@ -19,7 +19,7 @@ import {
 } from '../presentation/plugin-contributions'
 import { statusBarItemTitles } from '../presentation/plugin-contribution-row-labels'
 
-/** What an installed plugin adds right now, from OrcaVIP's live registrations; empty for others. */
+/** What an installed plugin adds right now, from Orca's live registrations; empty for others. */
 function useInstalledPluginContributionSource(
   plugin: PluginHostListEntry | null
 ): PluginContributionSource {

@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { PairedServerListItem } from '../../../../../shared/rpc-contract/paired-server-asks-params'
+import type { PairedServerListItem } from '#shared/rpc-contract/paired-server-asks-params'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 
 const ignore = (): void => {}
@@ -28,7 +28,7 @@ export const thisComputer = defineFixture({
   )
 })
 
-// A server whose OrcaVIP can't send these: off can't turn on; a saved on can still be turned off.
+// A server whose Orca can't send these: off can't turn on; a saved on can still be turned off.
 export const unsupported = defineFixture({
   width: 720,
   render: () => (

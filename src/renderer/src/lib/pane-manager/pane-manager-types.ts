@@ -8,9 +8,9 @@ import type { Unicode11Addon } from '@xterm/addon-unicode11'
 import type { WebLinksAddon } from '@xterm/addon-web-links'
 import type { WebglAddon } from '@xterm/addon-webgl'
 import type { SerializeAddon } from '@xterm/addon-serialize'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { TerminalLeafId } from '../../../../shared/workspace-layout/stable-pane-id'
-import type { TerminalPanePlacement } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-placement'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { TerminalLeafId } from '#shared/workspace-layout/stable-pane-id'
+import type { TerminalPanePlacement } from '#shared/workspace-layout/terminal-topology/terminal-pane-placement'
 import type { ScrollState } from './terminal-scroll/pane-scroll-snapshot'
 import type { TerminalWebglAutoDecision } from './terminal-rendering/terminal-webgl-auto-policy'
 
@@ -127,7 +127,7 @@ export type PaneStyleOptions = {
 
 export type ManagedPane = {
   id: number
-  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCAVIP_PANE_KEY and
+  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCA_PANE_KEY and
    *  persisted leaf-keyed state; `id` is only the live renderer handle. */
   leafId: TerminalLeafId
   /** Compatibility alias while callers migrate from the older stablePaneId name. */

@@ -1,7 +1,7 @@
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import { isAbsolute, posix, win32 } from 'node:path'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   expandHomeArgs,
@@ -9,21 +9,21 @@ import {
   pathEnvRelativeTo,
   resolveExecutableCommand,
   type resolveCliCommand
-} from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+} from '#shared/shell/command-resolution/node-cli-command-resolution'
 import {
   resolveCliCommandAsync,
   resolveExecutableCommandAsync
-} from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
-import { isCodexAppFallback } from '../../../shared/shell/command-resolution/codex-app-launcher'
-import { allowedAgentCommandPlan } from '../../../shared/agent-launch/startup/allowed-agent-command-plan'
+} from '#shared/shell/command-resolution/node-cli-command-async-resolution'
+import { isCodexAppFallback } from '#shared/shell/command-resolution/codex-app-launcher'
+import { allowedAgentCommandPlan } from '#shared/agent-launch/startup/allowed-agent-command-plan'
 import {
   hasExplicitTuiLaunchCommand,
   structuredAgentCommandPlan
-} from '../../../shared/agent-launch/startup/tui-agent-launch-command-override'
+} from '#shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import {
   AgentSessionPreSpawnError,
   isAgentSessionPreSpawnError
@@ -153,7 +153,7 @@ function finalizeOverride(
     throw plan
       ? withProviderDiagnostic(
           refusal,
-          providerDiagnostic(`'${plan.program}' isn't a program OrcaVIP can find`, 'person')
+          providerDiagnostic(`'${plan.program}' isn't a program Orca can find`, 'person')
         )
       : refusal
   }
@@ -170,7 +170,7 @@ function finalizeStockCommand(
   resolved: string | null,
   options: CommandOptions
 ): StructuredAgentCommand {
-  // The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks).
+  // The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks).
   const managed =
     isTuiAgent(agent) &&
     (resolved === null ||

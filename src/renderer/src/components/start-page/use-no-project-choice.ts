@@ -168,7 +168,7 @@ export function useNoProjectChoice({
         : selected && currentHost?.kind === 'needs-setup'
           ? currentHost.detail
           : selected && pairing.pending
-            ? t('threads.hostPending', 'Wait for OrcaVIP to verify this host, then try again.')
+            ? t('threads.hostPending', 'Wait for Orca to verify this host, then try again.')
             : selected && !pairing.matches
               ? t('startPage.hostChanged', 'This host changed. Choose a host again before sending.')
               : null
@@ -185,6 +185,7 @@ export function useNoProjectChoice({
       : defaultChatHost
   return {
     offered: available || selected,
+    hasChoice: picked !== undefined,
     defaultChatHost,
     threadHostId,
     selected,

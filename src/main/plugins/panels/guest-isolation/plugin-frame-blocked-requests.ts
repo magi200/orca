@@ -1,14 +1,14 @@
 /**
- * Requests a plugin frame tried and OrcaVIP refused: the guest session cancels everything off the
+ * Requests a plugin frame tried and Orca refused: the guest session cancels everything off the
  * plugin's origin, and the guest's content policy refuses some first. One page can try hundreds
  * (a font CDN, say), so they are counted per kind and origin and logged once per flush, outside
  * the console's line budget, instead of crowding out the plugin's real errors.
  */
 
-export type PluginFrameBlock = { kind: string; origin: string }
+type PluginFrameBlock = { kind: string; origin: string }
 
 /** How long counts gather before they are logged; teardown logs what is left at once. */
-export const PLUGIN_FRAME_BLOCKED_FLUSH_MS = 5_000
+const PLUGIN_FRAME_BLOCKED_FLUSH_MS = 5_000
 
 // Chromium's console text for a content-policy refusal that names a URL: current wording
 // ("Loading the font '…' violates …", captured from Electron 43) and older ("Refused to load …").
@@ -19,7 +19,7 @@ const CSP_FALLBACK_NOTE = /Note that '([\w-]+)' was not explicitly set/
 
 /** At most this many kind-and-origin counts are kept and logged per flush; the rest fold into one
  *  line, so a page trying hundreds of origins cannot flood the plugin's log. */
-export const PLUGIN_FRAME_BLOCKED_MAX_LINES = 8
+const PLUGIN_FRAME_BLOCKED_MAX_LINES = 8
 const MAX_BUCKETS = 32
 
 // The resource types Electron reports, as the directive a reader knows them by.

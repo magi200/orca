@@ -2,15 +2,10 @@
 // desktop's BotGitHubCard with GitHubAccountSettings' default bot. Adding repositories opens GitHub's
 // install page in the phone's browser, and the host notices the change itself.
 import { saveRemovingMembers } from '../core/bot-sheet-operations'
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
+import { BOT_CONNECTOR_NAMES } from '#shared/bots/create/bot-templates'
 import { useRef, useState, type ReactNode } from 'react'
 import { Ellipsis, LogIn, Plus, RefreshCw, Unlink } from 'lucide-react-native'
-import {
-  botMemberSource,
-  botMembersFrom,
-  gitHubMembersOf,
-  type BotMember
-} from '../../../../src/shared/bot-types'
+import { botMemberSource, botMembersFrom, gitHubMembersOf, type BotMember } from '#shared/bot-types'
 import {
   GITHUB_BOT_MENTION,
   ghSignedOut,
@@ -18,9 +13,9 @@ import {
   gitHubUserFor,
   type ConnectorGitHubInstallation,
   type ConnectorGitHubState
-} from '../../../../src/shared/connector-bot-github-contract'
-import { botMemberAvatarUrl } from '../../../../src/shared/bots/avatars/bot-member-avatar-url'
-import type { BotUpdateParams } from '../../../../src/shared/rpc-contract/bots-params'
+} from '#shared/connector-bot-github-contract'
+import { botMemberAvatarUrl } from '#shared/bots/avatars/bot-member-avatar-url'
+import type { BotUpdateParams } from '#shared/rpc-contract/bots-params'
 import { ListRow } from '../../components/list/ListGroup'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../../components/nav-bar/PullDownMenu'
@@ -45,6 +40,7 @@ import { connectorAccountErrorMessage } from './mobile-connector-account-copy'
 import type { PhoneGitHubView } from './use-phone-connector-account'
 import { MobileGhSignedOutLine } from './MobileGhSignedOutLine'
 import { GitHubAccountSection, GitHubRepositoriesSection } from './MobileBotGitHubSections'
+import { failToast } from '../../components/feedback/fail-toast'
 
 /** Off this org: the owner saves the bot, a teammate asks the host. */
 function RemoveGitHubConfirm(
@@ -78,7 +74,7 @@ function RemoveGitHubConfirm(
         partial
           ? t(
               'bots.github.connection.removeOrgNote',
-              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The OrcaVIP app stays installed there.',
+              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.',
               { org: place }
             )
           : teammate
@@ -88,7 +84,7 @@ function RemoveGitHubConfirm(
               )
             : t(
                 'bots.github.connection.removeNote',
-                'People can no longer ask it on GitHub, and its GitHub people are cleared. The OrcaVIP app stays installed.'
+                'People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.'
               )
       }
       confirmLabel={t('bots.github.connection.removeConfirm', 'Remove')}
@@ -192,7 +188,11 @@ export function MobileBotGitHubPage(props: {
   const place = installation?.accountLogin ?? BOT_CONNECTOR_NAMES.github
   const report = (result: { ok: true } | { ok: false; error: string }) => {
     if (!result.ok) {
-      props.showToast(connectorAccountErrorMessage('github', result.error, hostName, t), 2400)
+      failToast(
+        props.showToast,
+        connectorAccountErrorMessage('github', result.error, hostName, t),
+        2400
+      )
     }
     return github.refresh()
   }
@@ -346,7 +346,7 @@ export function MobileBotGitHubPage(props: {
             title={t('bots.github.connection.finishSetup', 'Finish setup')}
             value={
               account
-                ? t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')
+                ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
                 : t('settings.bots.githubStatus.unlinked', 'Not linked')
             }
             navigates

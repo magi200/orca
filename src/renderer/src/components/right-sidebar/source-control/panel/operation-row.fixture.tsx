@@ -1,6 +1,6 @@
 import React from 'react'
-import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
-import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
+import type { GitStatusEntry } from '#shared/git/status/git-status-types'
+import { getWorktreeGitIdentityDisplay } from '#shared/worktree/row-display/git-identity-display'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { UncommittedEntryRow } from '../listing/uncommitted-entry-row'
 import { SourceControlBranchContextRow } from './branch-context-row'
@@ -95,7 +95,7 @@ function Row({
         busy: busy === 'abort',
         reason:
           busy === 'host-unsupported'
-            ? 'This host runs an older OrcaVIP that cannot continue or abort a cherry-pick.'
+            ? 'This host runs an older Orca that cannot continue or abort a cherry-pick.'
             : null,
         onAbort: () => {}
       }}

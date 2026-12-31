@@ -11,7 +11,7 @@ import { resolveGoogleConnect } from '../../google/google-connect-slot'
 import { BOT_TOKEN_ENDED, botOfToken } from '../access/bot-of-caller'
 
 /** Null when the bot may use Google; else the one sentence to act on. A non-bot caller is the owner. */
-export function botGoogleRefusal(bot: Pick<Bot, 'name' | 'google'> | null): string | null {
+function botGoogleRefusal(bot: Pick<Bot, 'name' | 'google'> | null): string | null {
   if (!bot || bot.google === true) {
     return null
   }
@@ -32,7 +32,7 @@ export function readGoogleRefusal(
 
 /** Owner-only changes to this host's Google setup are refused from a bot's chat and agents' CLI. */
 export const GOOGLE_OWNER_ONLY =
-  'Only your owner can change Google on this computer; ask them in OrcaVIP.'
+  'Only your owner can change Google on this computer; ask them in Orca.'
 
 /** This host's Google, read for one bot: only the accounts it may use. A host without Google has no app. */
 export async function hostGoogleBotState(

@@ -4,7 +4,7 @@ import {
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_CLI_ENV,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
-} from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+} from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 
 /** Hands a session's tool environment to the shared process, by the provider's own session id;
@@ -33,14 +33,14 @@ export type SharedToolProcessSessionEnvGap = (input: {
 
 export type SharedToolProcessConfig = {
   publishSessionEnv: PublishSharedToolProcessSessionEnv
-  /** Read before a chat that must run OrcaVIP commands as itself starts. */
+  /** Read before a chat that must run Orca commands as itself starts. */
   sessionEnvGap: SharedToolProcessSessionEnvGap
   /** Publishes per-chat inline visuals env and prompt instructions through the shared tool process. */
   deliverVisuals?: true
 }
 
 /** A sealed child's caller identity, and the environment a shared process gives that session's
- *  tools instead: this app's CLI, the token OrcaVIP trades for the identity, and the identity unset. */
+ *  tools instead: this app's CLI, the token Orca trades for the identity, and the identity unset. */
 export function sharedToolProcessSessionEnv(
   sealed: Readonly<Record<string, string>>,
   token: string,

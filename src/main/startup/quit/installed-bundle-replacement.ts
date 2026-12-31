@@ -1,6 +1,6 @@
 import { app } from 'electron'
+import { readAsarPackageVersion } from '../../filesystem/asar-package-version'
 import { lstatBigInt } from '../../filesystem/asar-transparent-fs'
-import { readAsarPackageVersion } from './asar-package-version'
 
 export type InstalledBundleChange = {
   changed: boolean
@@ -9,7 +9,7 @@ export type InstalledBundleChange = {
   installedVersion: string | null
 }
 
-// Package managers (Homebrew casks, deb/rpm) can swap the bundle under a running OrcaVIP: renderer
+// Package managers (Homebrew casks, deb/rpm) can swap the bundle under a running Orca: renderer
 // files then come from the new build while this main process still runs the old one. The renderer
 // lives in app.asar.unpacked, but those installers replace app.asar with it, so app.asar stands in.
 let launchIdentity: Promise<string | null> | undefined

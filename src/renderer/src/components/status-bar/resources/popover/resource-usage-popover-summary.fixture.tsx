@@ -1,7 +1,7 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { renderResourceUsageSummary } from './resource-usage-popover-summary'
 import { ResourceUsageStatusSegment } from '../ResourceUsageStatusSegment'
-import type { MemorySnapshot } from '../../../../../../shared/diagnostics/process-stats-types'
+import type { MemorySnapshot } from '#shared/diagnostics/process-stats-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -30,7 +30,7 @@ const overRamOwnerSplit = {
 
 const longLabelOverrides: Record<string, string> = {
   'resourceManager.memory': 'Speicherauslastung',
-  'resourceManager.owner.orca': 'OrcaVIP-App',
+  'resourceManager.owner.orca': 'Orca-App',
   'resourceManager.owner.browser': 'Browser-Tabs',
   'resourceManager.owner.agents': 'KI-Agenten',
   'resourceManager.owner.otherTerminals': 'Weitere Terminalprozesse'

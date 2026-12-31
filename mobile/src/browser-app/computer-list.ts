@@ -1,5 +1,5 @@
 import { loadHostCatalog, removeHost, savePairedHost } from '../host-catalog/host-store'
-import type { PairingOffer } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import {
   browserHostIdOf,
   offerFromGrant,

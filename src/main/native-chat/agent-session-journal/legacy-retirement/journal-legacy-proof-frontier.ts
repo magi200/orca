@@ -10,7 +10,7 @@ import type { JournalSqlReaderPool } from '../journal-sql-reader-pool'
 import type { JournalSqlConversions } from '../conversion/journal-sql-conversions'
 import type { JournalSqlOwner } from '../journal-sql-owner'
 
-export type LegacyProofFrontier = {
+type LegacyProofFrontier = {
   cursor: LegacyProofCursor | null
   page?: LegacyProofPage
   session: number
@@ -155,7 +155,7 @@ export async function completeJournalLegacyProof(
           // Rows too large for one reply fail the same way at every retry.
           if (isJournalReaderReplyLimitFailure(error)) {
             throw new JournalLegacyRetentionError(
-              'an older OrcaVIP chat is too large to convert in one reply',
+              'an older Orca chat is too large to convert in one reply',
               'source-oversize'
             )
           }

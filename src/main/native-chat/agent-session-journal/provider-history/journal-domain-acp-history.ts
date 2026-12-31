@@ -1,7 +1,7 @@
 import {
   agentJournalItemKey,
   parseAgentJournalItemKey
-} from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+} from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { providerTimelineKeyPart } from '../../agent-session-timeline/provider-timeline-identity'
 import {
   acpHistoryHasOutput,
@@ -9,7 +9,7 @@ import {
   type AcpNativeTurn,
   type AcpPromptWords
 } from '../../../acp/history/acp-history-turn-content'
-import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { journalCanonicalItemId, journalVisibleItem } from '../history/journal-sql-item-reads'
 import { ITEMS_BY_KIND_PAGE_JSON_BUDGET } from '../items/journal-items-by-kind-page'
 import { boundedStoredJson, boundedStoredJsonSql } from '../output/journal-stored-json-bounds'
@@ -60,7 +60,7 @@ export type JournalAcpHistoryItems = {
   consumed: number
 }
 
-/** The kinds ACP catch-up reads; every kind but OrcaVIP cards. */
+/** The kinds ACP catch-up reads; every kind but Orca cards. */
 const KINDS = `('message','tool-call','diff','approval','question','status','turn')`
 
 /** Turns scanned per page; each answers a few short strings. */
@@ -100,7 +100,7 @@ function sentWords({ db, prefix }: JournalSqlScope, itemId: string): AcpPromptWo
   return body?.kind === 'message' && !body.command ? acpPromptWords(body.blocks) : null
 }
 
-/** What OrcaVIP sent into a turn that already ran; the prompt that opened it isn't one. */
+/** What Orca sent into a turn that already ran; the prompt that opened it isn't one. */
 function readFollowups(scope: JournalSqlScope): JournalAcpHistory['followups'] {
   return scope.db
     .prepare(`SELECT sent.item_id,sent.turn_item_id
@@ -128,7 +128,7 @@ export function readJournalDomainAcpHistory(
   const natives: JournalAcpHistory['natives'] = []
   let scanned = 0
   let last: JournalAcpTurnCursor | null = null
-  // Leaves out status rows: OrcaVIP's own notes on a turn (stopped, failed, cut off) are no answer.
+  // Leaves out status rows: Orca's own notes on a turn (stopped, failed, cut off) are no answer.
   const scoped =
     db.prepare(`SELECT item_id,kind FROM journal_items INDEXED BY journal_items_stop_turn
     WHERE session_id=? AND epoch=? AND hidden=0 AND turn_item_id=?

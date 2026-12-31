@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import type { RemoteInstallTransport } from './remote-install-transport'
 import { execHostCommand } from '../../ssh/remote-exec/remote-host-exec'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
-import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
+import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-install-lock-name'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { remoteInstallDirName, type RemoteInstallModel } from './remote-install-model'
 import {
@@ -47,15 +47,15 @@ export async function readLocalFullVersion(localDir: string): Promise<string> {
       throw error
     }
     throw new Error(
-      `OrcaVIP's local server build is missing its version marker at ${versionFile}. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server build is missing its version marker at ${versionFile}. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   })
   const v = raw.trim()
   if (!v) {
     throw new Error(
-      `OrcaVIP's local server version marker at ${versionFile} is empty. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server version marker at ${versionFile} is empty. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   }
   return v

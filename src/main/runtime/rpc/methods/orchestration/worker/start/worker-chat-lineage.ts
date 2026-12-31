@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { isInBotHome } from '../../../../../../bots/workspaces/bot-home-membership'
 import {
   sessionCallerOf,
@@ -27,7 +27,7 @@ export function startsInChatLineage(
   if (isInBotHome(runtime.parts.bots.records, sessionCallerOf(caller))) {
     return true
   }
-  // A paired OrcaVIP's start continues its lineage here; nobody else can claim one.
+  // A paired Orca's start continues its lineage here; nobody else can claim one.
   if (params.chatLineage === true && caller?.kind === 'peer') {
     return true
   }

@@ -11,7 +11,7 @@ import {
 
 export type PiBackgroundWorkLaunch = {
   extension: string
-  /** This child's private request folder, named for the OrcaVIP process that owns it; the child creates it. */
+  /** This child's private request folder, named for the Orca process that owns it; the child creates it. */
   directory: string
 }
 
@@ -56,7 +56,7 @@ export function trackPiProbeFolder(pathOrName: string | null | undefined, active
 }
 
 /** A folder outlives its child only when its owner died; active or kept Pi relay folders stay. */
-export async function reclaimAbandonedProbeFolders(probes: string): Promise<void> {
+async function reclaimAbandonedProbeFolders(probes: string): Promise<void> {
   const names = await readdir(probes).catch(() => [])
   await Promise.all(
     names.map(async (name) => {

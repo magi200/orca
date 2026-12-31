@@ -36,12 +36,12 @@ export async function getMacUpdateRunningInstances(
     killOnOutputLimit: true
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
-    throw new Error('Could not check running OrcaVIP instances')
+    throw new Error('Could not check running Orca instances')
   }
   return parseMacUpdateRunningInstances(result.stdout, currentPid)
 }
 
-export function parseMacUpdateRunningInstances(listing: string, currentPid: number): number[] {
+function parseMacUpdateRunningInstances(listing: string, currentPid: number): number[] {
   const pids: unknown = JSON.parse(listing)
   if (
     !Array.isArray(pids) ||

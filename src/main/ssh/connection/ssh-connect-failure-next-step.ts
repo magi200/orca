@@ -1,5 +1,11 @@
+import { errorMessage } from '#shared/errors/error-message'
 import { isHostKeyVerificationError } from '../host-keys/ssh-host-key-decision'
-import { isAuthError, isPassphraseError } from './reconnect/ssh-reconnect-error-classification'
+import {
+  isAuthError,
+  isPassphraseError,
+  isUnansweredAgentSignatureError
+} from './reconnect/ssh-reconnect-error-classification'
+import { isSshSessionStartFailure } from './ssh-session-start-failure'
 
 type FailureKind =
   | 'host-key'
@@ -15,8 +21,8 @@ type FailureKind =
 const NEXT_STEPS: Record<FailureKind, string> = {
   'host-key':
     'SSH couldn’t confirm this host’s identity. Run ssh to this host in a terminal to see why and trust or update its key, then connect again.',
-  auth: 'The host didn’t accept any sign-in OrcaVIP offered. Check the user name and the key, ssh-agent or password for this host, then connect again.',
-  passphrase: 'OrcaVIP couldn’t unlock the SSH key. Check its passphrase, then connect again.',
+  auth: 'The host didn’t accept any sign-in Orca offered. Check the user name and the key, ssh-agent or password for this host, then connect again.',
+  passphrase: 'Orca couldn’t unlock the SSH key. Check its passphrase, then connect again.',
   refused:
     'Nothing accepted the SSH connection at this address. Check the host name and port, and that sshd is running on the host.',
   'host-name': 'The host name couldn’t be looked up. Check the name and your network connection.',
@@ -39,8 +45,12 @@ const SHELL_COMMAND_MISSING =
 
 // SSH's own wording, raw or through system ssh, names the failure; match it, not exact codes alone.
 function classify(error: Error): FailureKind | null {
-  // OrcaVIP's own host-key refusals already name their exact fix.
+  // Orca's own host-key refusals already name their exact fix.
   if (isHostKeyVerificationError(error) || /cancel/i.test(error.message)) {
+    return null
+  }
+  // The host refused nothing; the agent's approval went unanswered.
+  if (isUnansweredAgentSignatureError(error)) {
     return null
   }
   if (/host key verification failed/i.test(error.message)) {
@@ -87,4 +97,11 @@ function classify(error: Error): FailureKind | null {
 export function describeSshConnectFailure(error: Error): string {
   const kind = classify(error)
   return kind ? `${NEXT_STEPS[kind]} (${error.message})` : error.message
+}
+
+/** For a rejected connect, which can also fail after SSH was up; those keep their own words. */
+export function describeRejectedSshConnect(error: unknown): string {
+  return error instanceof Error && isSshSessionStartFailure(error)
+    ? describeSshConnectFailure(error)
+    : errorMessage(error)
 }

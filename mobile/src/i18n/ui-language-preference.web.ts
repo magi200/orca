@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { MOBILE_UI_LOCALES, type MobileUiLocale } from './mobile-ui-locales'
-import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/i18n/ui-language'
+import { UI_LANGUAGE_SYSTEM } from '#shared/i18n/ui-language'
 import {
   askApp,
   onAppSettings,

@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 /** Host-qualified identity of the worktree, when it has one. Captured before a removal purges
  *  the metadata row, since listeners hear `removed` only after. */
@@ -13,7 +13,7 @@ export type RuntimeWorktreeLifecycleEvent =
     } & WorktreeLifecycleIdentity)
   | ({ kind: 'removed'; worktreeId: string; path: string } & WorktreeLifecycleIdentity)
 
-/** A created worktree's identity, from the row OrcaVIP just built for it. */
+/** A created worktree's identity, from the row Orca just built for it. */
 export function createdWorktreeLifecycleIdentity(worktree: {
   identity?: { key: string }
   hostId?: ExecutionHostId

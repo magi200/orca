@@ -1,5 +1,5 @@
-import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   structuredAgentSessionPermissionRequiresAcquisition,
   type LaunchToolsRefresh,
@@ -63,7 +63,7 @@ export function createFreshInputAdmission(
       ) {
         return { kind: 'acquire' as const, reason: 'permission' as const }
       }
-      // A new turn after OrcaVIP changed the bot's tools starts a child that has them; a send that
+      // A new turn after Orca changed the bot's tools starts a child that has them; a send that
       // joins work still owed goes to this child with the tools it has.
       // Pending too: an outgrown kept child gets no input until it can be replaced.
       if ((await toolsRefresh()) !== 'not-due') {

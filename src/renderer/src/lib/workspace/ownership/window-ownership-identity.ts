@@ -1,7 +1,7 @@
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import type { ProjectWindowScope } from '../../../../../shared/sidebar-list/project-window-scope'
-import { MAIN_WINDOW_KEY } from '../../../../../shared/window-ownership/window-claims'
-import type { PreloadWindowKind } from '../../../../../shared/window-ownership/window-identity-arguments'
+import type { ProjectWindowScope } from '#shared/sidebar-list/project-window-scope'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
+import type { PreloadWindowKind } from '#shared/window-ownership/window-identity-arguments'
 
 export function currentWindowKey(): string {
   const raw = typeof window !== 'undefined' ? window.api?.ownership?.windowKey : undefined
@@ -54,7 +54,7 @@ export function isSecondaryAppWindow(): boolean {
   return kind === 'project' || kind === 'bot' || kind === 'workspace' || kind === 'tab'
 }
 
-/** False in OrcaVIP Web: a browser tab has no other windows, and the server refuses window moves from it. */
+/** False in Orca Web: a browser tab has no other windows, and the server refuses window moves from it. */
 export function canMoveBetweenWindows(): boolean {
   return (
     !isPairedWebClientWindow() &&

@@ -1,15 +1,15 @@
 import { resolve as resolvePath } from 'node:path'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { projectGroupIdFromRepoId } from '../../shared/folder-workspaces/folder-workspace-worktree'
-import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-workspace-worktree'
-import { parseWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../../shared/execution-host/execution-host'
-import { readOrchestrationCompatibilityEvidence } from '../../shared/orchestration/orchestration-compatibility-evidence'
+} from '#shared/execution-host/execution-host'
+import { readOrchestrationCompatibilityEvidence } from '#shared/orchestration/orchestration-compatibility-evidence'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { refuseUnresolvedOwner, type CatalogRow } from './workspace-catalog-row'
@@ -20,7 +20,7 @@ function isFolderRow(row: CatalogRow): boolean {
   return parseWorkspaceKey(row.id)?.type === 'folder'
 }
 
-/** The workspace this OrcaVIP terminal belongs to: a repo-backed id or a folder key. */
+/** The workspace this Orca terminal belongs to: a repo-backed id or a folder key. */
 export function getCallerWorkspaceIds(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): string[] {
@@ -165,7 +165,7 @@ export function selectEnclosingWorktreeSelectionOnHost(
           : '--worktree'
     throw new RuntimeClientError(
       'selector_ambiguous',
-      `${action}More than one OrcaVIP workspace matched the current directory. Choose an exact ${purpose === 'parent' ? 'parent workspace' : 'workspace'}.`,
+      `${action}More than one Orca workspace matched the current directory. Choose an exact ${purpose === 'parent' ? 'parent workspace' : 'workspace'}.`,
       {
         workspaces: owners.map((row, index) => ({
           kind: isFolderRow(row) ? 'folder workspace' : 'worktree',
@@ -188,7 +188,7 @@ export function selectEnclosingWorktreeSelectionOnHost(
   return selections[0]
 }
 
-export function selectEnclosingRepoOnHost(
+function selectEnclosingRepoOnHost(
   catalog: readonly CatalogRow[],
   cwd: string,
   hostId: ExecutionHostId,
@@ -222,7 +222,7 @@ export function selectEnclosingRepoOnHost(
       .sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)))
     throw new RuntimeClientError(
       'selector_ambiguous',
-      `More than one OrcaVIP project contains the current directory: ${currentPath}. Choose the project with --repo or --project.`,
+      `More than one Orca project contains the current directory: ${currentPath}. Choose the project with --repo or --project.`,
       {
         projects,
         nextSteps: [
@@ -264,7 +264,7 @@ export function selectWorktreeIdOnHost(
   return match ? worktreeSelections([match], catalog)[0]!.selector : undefined
 }
 
-/** The workspace this OrcaVIP terminal names; native folders and the floating terminal have no catalog row. */
+/** The workspace this Orca terminal names; native folders and the floating terminal have no catalog row. */
 export function selectCallerTerminalWorkspace(
   catalog: readonly CatalogRow[],
   hostId: ExecutionHostId
@@ -279,7 +279,7 @@ export function selectCallerTerminalWorkspace(
     if (!scoped) {
       throw new RuntimeClientError(
         'selector_not_found',
-        `This terminal's workspace ${worktreeId} is not listed by OrcaVIP on this host. Run the command from a workspace directory or pass --worktree <selector> (or all) where the command accepts it.`
+        `This terminal's workspace ${worktreeId} is not listed by Orca on this host. Run the command from a workspace directory or pass --worktree <selector> (or all) where the command accepts it.`
       )
     }
     return scoped

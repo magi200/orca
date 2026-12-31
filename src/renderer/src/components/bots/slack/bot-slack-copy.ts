@@ -1,11 +1,12 @@
 import { translate } from '@/i18n/i18n'
-import type { Bot } from '../../../../../shared/bot-types'
+import { BOT_MAX_CONNECTOR_WORKSPACES, type Bot } from '#shared/bot-types'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
+  BOT_SLACK_WORKSPACE_LIMIT,
   slackErrorParts,
   type SlackErrorSource
-} from '../../../../../shared/connector-bot-slack-contract'
-import { slackOrcaLimit } from '../../../../../shared/bots/slack-orca-setup'
+} from '#shared/connector-bot-slack-contract'
+import { slackOrcaLimit } from '#shared/bots/slack-orca-setup'
 import { HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import { hostSetupErrorMessage } from '@/lib/host-copy/bot-host-copy'
 
@@ -43,7 +44,7 @@ export function botSlackErrorMessage(
       if (slackOrcaLimit(reason)) {
         return translate(
           'bots.slack.errors.orcaLimit',
-          'OrcaVIP can’t add more bots to this Slack workspace right now. You can still connect only this one.'
+          'Orca can’t add more bots to this Slack workspace right now. You can still connect only this one.'
         )
       }
       return reason
@@ -56,12 +57,18 @@ export function botSlackErrorMessage(
     case 'unknown_bot':
       return translate(
         'bots.slack.errors.unknownBot',
-        'OrcaVIP Cloud has not seen this bot yet. Try again in a minute.'
+        'Orca Cloud has not seen this bot yet. Try again in a minute.'
       )
     case 'wrong_workspace':
       return translate(
         'bots.slack.errors.wrongWorkspace',
         'This bot’s Slack app is in another workspace. Remove it from Slack first.'
+      )
+    case BOT_SLACK_WORKSPACE_LIMIT:
+      return translate(
+        'bots.slack.errors.workspaceLimit',
+        'This bot is already in {{count}} Slack workspaces, the most it can be in. Remove it from one, then try again.',
+        { count: BOT_MAX_CONNECTOR_WORKSPACES }
       )
     case 'handoff_expired':
       return translate(
@@ -71,11 +78,11 @@ export function botSlackErrorMessage(
     case 'not_installed':
       return translate('bots.slack.errors.notInstalled', 'Add this bot to Slack first.')
     case 'signed_out':
-      return translate('bots.slack.errors.signedOut', 'Sign in to OrcaVIP Cloud to connect Slack.')
+      return translate('bots.slack.errors.signedOut', 'Sign in to Orca Cloud to connect Slack.')
     case 'cloud_unreachable':
       return translate(
         'bots.slack.errors.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default: {
       if (reason) {

@@ -6,13 +6,13 @@ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-c
 import {
   ANTIGRAVITY_CHAT_AUTH_CONFIG_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY
-} from '../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   AntigravityChatAuthConfigError,
   resolveAntigravityChatAuthConfig,
   type AntigravityChatAuthConfig
-} from '../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+} from '#shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 
 export type AntigravityChatAuthMethod = AntigravityChatAuthConfig['method']
 
@@ -35,7 +35,7 @@ export type AntigravityChatAuth = {
 }
 
 /** Chats on these methods skip agy's Google login; Gemini Enterprise still signs in with it. */
-export const chatsSkipGoogleLogin = (config: AntigravityChatAuthConfig | null): boolean =>
+const chatsSkipGoogleLogin = (config: AntigravityChatAuthConfig | null): boolean =>
   config?.method === 'gemini-api-key' || config?.method === 'agent-platform'
 
 const hostKey = (owner: RuntimeClientTarget): string =>
@@ -120,7 +120,7 @@ export function useAntigravityChatAuth(
             failed: last?.key !== (environmentId ?? '') || !last.config,
             error: translate(
               'accounts.antigravity.settingsLoadFailed',
-              "OrcaVIP couldn't load your Antigravity sign-in settings. Try again."
+              "Orca couldn't load your Antigravity sign-in settings. Try again."
             )
           }))
         }
@@ -170,7 +170,7 @@ export function useAntigravityChatAuth(
           throw new Error(
             translate(
               'accounts.antigravity.settingsSaveFailed',
-              "OrcaVIP couldn't save your Antigravity sign-in settings. Try again."
+              "Orca couldn't save your Antigravity sign-in settings. Try again."
             )
           )
         })

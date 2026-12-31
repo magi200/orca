@@ -6,7 +6,7 @@ import {
   BotItemsDone,
   BotItemsLink,
   BotItemsSet
-} from '../../../../../../shared/rpc-contract/bots-items-params'
+} from '#shared/rpc-contract/bots-items-params'
 
 import {
   dispatchStarterBotId,
@@ -31,12 +31,9 @@ import {
   type BotItemLinkInput
 } from '../../../../../bots/items/bot-items-input'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { Bot } from '../../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import type { RuntimeAutomationCommands } from '../../../../integrations/automations/runtime-automation-commands'
-import {
-  itemWaitFacts,
-  type ItemWaitFacts
-} from '../../../../../../shared/automations/item-wait-events'
+import { itemWaitFacts, type ItemWaitFacts } from '#shared/automations/item-wait-events'
 import { commentAsMaker, requireMakerCommentChat } from './maker-comment'
 import {
   currentChat,
@@ -46,6 +43,7 @@ import { pendingAsyncQuestionPrompt } from '../../../../../external-conversation
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { CONNECTOR_SOURCE_NAMES } from '#shared/connectors/external-conversation-link'
 import { localItemCards } from '../../../../../bots/items/bot-item-local-cards'
+import { startedWorkIsFor } from '../../../../../bots/turns/bot-read-for'
 import type { BotItemSlackOrigin } from '../../../../../bots/items/bot-item-slack-origin'
 import { closingChatActsFor } from './close-acts-for'
 import { checkBotItemCloseGuard } from './close-guard'
@@ -104,7 +102,7 @@ const SET = defineMethod({
     const images = attached.images.length > 0 ? attached.images : undefined
     // Asked by the item's own thread chat while its thread's turn ran, the owner's answer, mailed to
     // that chat, goes back to that thread. Home Chat, which the bot's direct messages share with its
-    // owner in OrcaVIP, keeps it in OrcaVIP, as does an ask about another chat's item.
+    // owner in Orca, keeps it in Orca, as does an ask about another chat's item.
     const asked =
       ask &&
       writer.source.kind === 'thread' &&
@@ -122,10 +120,8 @@ const SET = defineMethod({
     const chatQuestion = awaited
       ? { chatQuestion: { sessionId: writer.sessionId, itemId: awaited } }
       : {}
-    const question =
-      status === 'needs_you' && (ask !== undefined || Boolean(comment?.trim()))
-        ? await questionInItsChat(context, writer, item)
-        : null
+    const asks = status === 'needs_you' && (ask !== undefined || Boolean(comment?.trim()))
+    const question = asks ? await questionInItsChat(context, writer, item) : null
     const changes = {
       ...(closing ? { closedFor: await closingChatActsFor(context, writer, item.uid) } : {}),
       expectedVersion,
@@ -141,6 +137,7 @@ const SET = defineMethod({
       ask,
       images,
       ...asked,
+      ...(asks ? { askedFor: await startedWorkIsFor(context.runtime, writer.sessionId) } : {}),
       ...chatQuestion,
       suppressSlackOriginCard: question && question.state !== 'ask' ? true : undefined
     }
@@ -324,10 +321,10 @@ function startersOf(
 
 /** What `item set` tells an assistant whose question belongs in the Slack thread it works in. */
 const SLACK_QUESTION_WORDS = {
-  card: "OrcaVIP posts this question in the Slack thread as a card, after your reply. Don't repeat it there.",
-  ask: 'OrcaVIP posts no card for this question: ask it in your reply there, in plain words, with its options. Slack shows file names without their folders, so tell such options apart in words.',
+  card: "Orca posts this question in the Slack thread as a card, after your reply. Don't repeat it there.",
+  ask: 'Orca posts no card for this question: ask it in your reply there, in plain words, with its options. Slack shows file names without their folders, so tell such options apart in words.',
   already_there:
-    'Your open question is already in the Slack thread, so OrcaVIP posts no card. If this one asks something else, ask it in your reply there, in plain words.'
+    'Your open question is already in the Slack thread, so Orca posts no card. If this one asks something else, ask it in your reply there, in plain words.'
 } as const
 
 type ChatQuestion = {

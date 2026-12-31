@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
-import { waitForPromiseWithSignal } from '../../../../../shared/concurrency/abort-signal-reason'
-import type { ServerTarget } from '../../../../../shared/node-runtime/node-runtime-pin'
-import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../../shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
-import { parseWslUncPath, toWindowsWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import type { ServerTarget } from '#shared/node-runtime/node-runtime-pin'
+import { OPENCODE_SQLITE_READER_FILENAME } from '#shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
+import { parseWslUncPath, toWindowsWslUncPath } from '#shared/file-access/wsl-paths'
 import { NODE_SQLITE_READER_API_SOURCE } from '../../../../sqlite/node-sqlite-reader-api'
 import { relayBundleCandidates } from '../../../../wsl/execution/relay-bundle-paths'
 import { materializeNodeRuntimeArchive } from '../../../../node-runtime/pinned-runtime-materializer'
@@ -21,8 +21,8 @@ import { getRemoteHostPlatform } from '../../../../ssh/remote-host/ssh-remote-pl
 import { runWslProcess, type WslSpec } from '../../../../wsl/execution/wsl-runner'
 import { describeWslProcessFailure } from '../../../../wsl/execution/wsl-process-failure'
 import { admitWslTranscriptPath } from '../../../../native-chat/transcript-filesystem/wsl-transcript-running-admission'
-import { AI_VAULT_SCAN_ISSUE_COPY } from '../../../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { AI_VAULT_SCAN_ISSUE_COPY } from '#shared/ai-vault/scanning/ai-vault-scan-issue-copy'
+import { errorMessage } from '#shared/errors/error-message'
 import { WSL_READER_DATABASE_PROBE } from './opencode-wsl-database-probe'
 import type { OpenCodeWslRuntime } from './session-scanner-opencode-wsl-runtime'
 
@@ -201,7 +201,7 @@ async function prepare(
     }
   }
   if (!reader) {
-    throw new Error('The bundled WSL SQLite reader is missing. Reinstall OrcaVIP to repair it.')
+    throw new Error('The bundled WSL SQLite reader is missing. Reinstall Orca to repair it.')
   }
   const hasDatabase = await run({
     script: WSL_READER_DATABASE_PROBE,
@@ -239,7 +239,7 @@ async function prepare(
     }
     // Reuse SSH runtime-store validation; leave legacy vault-sqlite Bun installations untouched.
     const host = getRemoteHostPlatform(arch === 'x86_64' ? 'linux-x64' : 'linux-arm64')
-    const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orcavip`, target)
+    const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orca`, target)
     executable = posixNodeRuntimeExecutable(host, runtimeDir)
     const probe = await run({
       script: probeRemoteNodeRuntimeCommand(host, runtimeDir, target),

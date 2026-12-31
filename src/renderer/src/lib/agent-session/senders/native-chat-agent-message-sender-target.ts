@@ -4,13 +4,13 @@ import {
   resolveAgentMessageSender,
   type AgentSenderResolution
 } from '@/runtime/native-chat/agent-senders/agent-sender-associations'
-import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { isKnownDifferentAgentKind } from '../../../../../shared/orchestration/mailbox/agent-sender-resolution'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { isKnownDifferentAgentKind } from '#shared/orchestration/mailbox/agent-sender-resolution'
 import {
   agentMessageSavedKind,
   agentMessageSenderCanOpen
-} from '../../../../../shared/agent-session/view/messages/agent-message-presentation'
+} from '#shared/agent-session/view/messages/agent-message-presentation'
 import {
   readAgentMessageSenderRow,
   type SenderLocation
@@ -21,12 +21,12 @@ import { locateLegacyAgentMessageSender } from './native-chat-agent-message-send
 /** Product switch: a terminal sender whose terminal exited or was respawned. 'host-lookup' keeps
  *  the host's own lookup on click, which may open the shell restored in its old pane; 'plain'
  *  shows the name without a link. */
-export const GONE_TERMINAL_SENDER_CLICK: 'host-lookup' | 'plain' = 'host-lookup'
+const GONE_TERMINAL_SENDER_CLICK: 'host-lookup' | 'plain' = 'host-lookup'
 
 /** The one answer a card's avatar, link and click read, on every host. */
 export type AgentMessageSenderTarget =
   | Exclude<AgentSenderResolution, { kind: 'legacy' }>
-  /** The host publishes nothing (an older OrcaVIP): what this window can place for it, if anything;
+  /** The host publishes nothing (an older Orca): what this window can place for it, if anything;
    *  the click still asks that host. */
   | { kind: 'legacy'; location?: SenderLocation }
   /** Its terminal now runs a different kind of agent than the card saved. */
@@ -143,7 +143,7 @@ export function agentMessageSenderUnavailableText(
     : target.kind === 'ambiguous'
       ? translate(
           'components.native-chat.agentMessage.senderAmbiguous',
-          "OrcaVIP can't tell which terminal {{name}} is running in. Open it from the sidebar.",
+          "Orca can't tell which terminal {{name}} is running in. Open it from the sidebar.",
           { name: subject }
         )
       : translate(

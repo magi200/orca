@@ -3,10 +3,10 @@ import type {
   AgentJournalProducerLinkage,
   AgentJournalPromptCancelCause,
   AgentJournalQuestionItem
-} from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentJournalTurnScope } from '../../../../shared/agent-session/journal/agent-session-journal-turn-scope'
-import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentJournalTurnScope } from '#shared/agent-session/journal/agent-session-journal-turn-scope'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   boundJournalPromptBody,
   cancelledJournalPromptBody
@@ -40,11 +40,11 @@ type ClaudeJournalPromptEntry = {
   /** Waiting status requires a durable prompt card. */
   written: boolean
   landed?: Promise<void>
-  /** Why Claude dropped the request, when OrcaVIP knows: its Stop ended the turn or the agent ended. */
+  /** Why Claude dropped the request, when Orca knows: its Stop ended the turn or the agent ended. */
   cancelCause?: Extract<AgentJournalPromptCancelCause, 'turnEnded' | 'agentEnded'>
 }
 
-export type ClaudeOpenPromptCard = { promptKey: string; asker: string }
+type ClaudeOpenPromptCard = { promptKey: string; asker: string }
 
 function cancelledPromptBody(
   body: AgentJournalApprovalItem | AgentJournalQuestionItem,
@@ -178,7 +178,7 @@ export class ClaudeJournalPrompts {
     if (items.length === 0) {
       return ADMITTED
     }
-    // Otherwise the abort can be the agent's withdrawal or a Stop or exit OrcaVIP did not see.
+    // Otherwise the abort can be the agent's withdrawal or a Stop or exit Orca did not see.
     const cancelCause = entry?.cancelCause ?? 'aborted'
     const mutations = items.map(({ identity, body, turnScope }) => ({
       kind: 'item' as const,
@@ -284,7 +284,7 @@ export class ClaudeJournalPrompts {
     return this.urlElicitations.complete(message, at)
   }
 
-  /** OrcaVIP is interrupting the turn: a card it drops now records that the turn ended. Returns the
+  /** Orca is interrupting the turn: a card it drops now records that the turn ended. Returns the
    *  undo for an interrupt Claude refused. */
   markTurnStopped(): () => void {
     const marked = [...this.items.values()].filter((entry) => entry.cancelCause === undefined)

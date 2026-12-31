@@ -7,13 +7,13 @@ import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
 import { WorktreeCardNotificationsMutedBadge } from '@/components/sidebar/workspace-card/identity/WorktreeCardNotificationsMutedBadge'
 import { WorktreeTitleInlineRename } from '@/components/sidebar/workspace-card/identity/WorktreeTitleInlineRename'
-import { botStatusNeedsAttention } from '../../../../../../shared/bots/sidebar/bot-collapsed-preview'
-import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
+import { botStatusNeedsAttention } from '#shared/bots/sidebar/bot-collapsed-preview'
+import type { WorktreeStatus } from '#shared/worktree/row-display/worktree-status-rollup'
 import { useOpenThroughExit } from '@/hooks/use-open-through-exit'
 import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectDrawsWorktreeCardV2 } from '@/store/appearance/worktree-card-style'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   BotAvatarStatusBadge,
   botAvatarBadgeCutout,
@@ -27,12 +27,12 @@ import type {
   BotSidebarSelectionEntry
 } from '../ordering/use-bot-sidebar-selection'
 import type { UsageLimitStopBadgeTip } from '../../core/BotUsageLimitMark'
-import { BOT_NAME_MAX_LENGTH } from '../../../../../../shared/bot-types'
+import { BOT_NAME_MAX_LENGTH } from '#shared/bot-types'
 
 export type { BotSidebarRowSelection }
 
 /** One row of the Bots section, a bot's or a group's: picture, name and time, then its newest line. */
-export type BotSidebarRowProps = {
+type BotSidebarRowProps = {
   entryKey: string
   /** The row's picture: a bot's avatar, or a group's member faces. */
   avatar: React.ReactNode

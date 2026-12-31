@@ -2,9 +2,9 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatTurnDiffRollup } from './NativeChatTurnDiffRollup'
 import { NativeChatMessageList } from '../../NativeChatMessageList'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
-import { nativeChatTurnDiffs } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import type { NativeChatTurnDiffFile } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+import { nativeChatTurnDiffs } from '#shared/native-chat/tools/native-chat-turn-diffs'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { NativeChatTurnDiffFile } from '#shared/native-chat/tools/native-chat-turn-diffs'
 
 const messages: NativeChatMessage[] = [
   {
@@ -32,7 +32,7 @@ const messages: NativeChatMessage[] = [
         name: 'Edit',
         state: 'completed',
         input: {
-          file_path: '/Users/alice/orcavip/workspaces/orca/feature-x/src/components/greeting.ts',
+          file_path: '/Users/alice/orca/workspaces/orca/feature-x/src/components/greeting.ts',
           old_string: 'return "Hello"',
           new_string: 'return `Hello, ${name}`'
         }

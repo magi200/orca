@@ -108,7 +108,7 @@ export type BotItemAddInput = {
   uid?: string
   /** Made by another bot, or another chat of this one, through a bot request. */
   madeBy?: BotItemMadeBy
-  /** The teammates it is for, by OrcaVIP account (`botItemPeopleOfChat`); null or absent: the owner's. */
+  /** The teammates it is for, by Orca account (`botItemPeopleOfChat`); null or absent: the owner's. */
   actsForAccounts?: readonly string[] | null
   title: string
   description?: string
@@ -121,6 +121,8 @@ export type BotItemAddInput = {
   slackOrigin?: BotItemSlackOrigin
   /** Whom the adding turn acted for, when its read was firm; a close keeps it (see `madeActsFor`). */
   actsFor?: readonly BotRequestAsker[]
+  /** Whom the adding turn's work is for (`startedWorkIsFor`): mail about the item keeps to it. */
+  workIsFor?: readonly BotRequestAsker[]
 }
 
 /** A chat's async question (its journal row) that a bot's item ask carries. */
@@ -158,6 +160,9 @@ export type BotItemSetInput = {
   /** Set by the host, never a client: the chat whose conversation's turn asked `ask`, so the
    *  owner's answer goes back to that conversation. */
   askedInConversation?: string
+  /** Set by the host, never a client: whom the turn that asks is for, whoever opened it first. The
+   *  answer's work stays theirs. */
+  askedFor?: readonly BotRequestAsker[]
   /** Set by the host, never a client: the asking chat's open async question, which the owner's
    *  answer to this ask (or to a later ask replacing it) settles in that chat. */
   chatQuestion?: BotItemChatQuestion

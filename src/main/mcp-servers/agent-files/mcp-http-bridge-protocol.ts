@@ -5,7 +5,7 @@ import {
   StreamableHTTPError
 } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
-import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
+import { errnoCodeOrUnknown } from '#shared/errors/errno-code'
 
 export type Connect = () => Promise<McpServerConnection>
 export type HttpConnection = Extract<McpServerConnection, { url: string }>
@@ -164,7 +164,7 @@ export const waitForShutdown = (): Promise<void> =>
   })
 
 /**
- * The server never ran the message: nothing listened (OrcaVIP restarted, so its relay moved), or it
+ * The server never ran the message: nothing listened (Orca restarted, so its relay moved), or it
  * refused the token or session before running anything.
  */
 export function neverReachedServer(error: unknown): boolean {

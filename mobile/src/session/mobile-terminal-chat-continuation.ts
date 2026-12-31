@@ -11,6 +11,8 @@ import { STRUCTURED_AGENT_SESSION_CLI_SOURCE_RUNTIME_CAPABILITY } from '../../..
 import { AGENT_SESSION_CREATE_TAB_PLACEMENT_RUNTIME_CAPABILITY } from '../../../src/shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import type { AgentSessionRefusalReference } from '../../../src/shared/agent-session/failures/agent-session-wire-refusals'
 import type { TuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent'
+import { loadMobileNativeChatDrafts } from './native-chat/composer/drafts/mobile-native-chat-draft-persistence'
+import { mobileNativeChatHoldsUnsent } from './native-chat/composer/drafts/mobile-native-chat-unsent'
 import { mobileAgentSessionRefusalText } from './native-chat/agent-session/mobile-agent-session-refusal-text'
 import {
   preflightMobileStructuredAgentResume,
@@ -125,6 +127,15 @@ export async function continueMobileTerminalInChat(
         hasUnsettledOrchestrationDispatch(live.agentStatus?.orchestration)
       ) {
         report(copy.terminalChanged())
+        return
+      }
+      const { hostId, worktreeId } = scope.route
+      if (!(await loadMobileNativeChatDrafts(hostId, worktreeId))) {
+        report(copy.failed(copy.tryAgain(), false))
+        return
+      }
+      if (mobileNativeChatHoldsUnsent(scope.route, source.tab.id)) {
+        report(copy.unsent())
         return
       }
       // Asked before the close so the host is already watching when the pane goes.
@@ -275,6 +286,11 @@ const copy = {
       '{{process}} is running in this terminal. Quit it, then continue in chat.',
       { process }
     ),
+  unsent: () =>
+    translate(
+      'session.terminalChatContinuation.unsent',
+      "You have a message here that you haven't sent. Send or clear it, then continue in chat."
+    ),
   unavailable: (agent: string) =>
     translate(
       'session.terminalChatContinuation.unavailable',
@@ -284,12 +300,12 @@ const copy = {
   uncheckable: () =>
     translate(
       'session.terminalChatContinuation.uncheckable',
-      "OrcaVIP couldn't check what's running in this terminal. Try again."
+      "Orca couldn't check what's running in this terminal. Try again."
     ),
   terminalChanged: () =>
     translate(
       'session.terminalChatContinuation.terminalChanged',
-      'This terminal changed while OrcaVIP checked it. Try again.'
+      'This terminal changed while Orca checked it. Try again.'
     ),
   tryAgain: () => translate('session.terminalChatContinuation.tryAgain', 'Try again.'),
   failed: (detail: string, terminalClosed: boolean) =>
@@ -309,7 +325,7 @@ const copy = {
   unconfirmed: () =>
     translate(
       'session.terminalChatContinuation.unconfirmed',
-      "OrcaVIP couldn't confirm the chat opened. Check your tabs before trying again."
+      "Orca couldn't confirm the chat opened. Check your tabs before trying again."
     ),
   workerTaskOpen: () =>
     translate(

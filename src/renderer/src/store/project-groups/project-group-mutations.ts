@@ -113,17 +113,13 @@ export function createProjectGroupMutationActions(
         if (!target) {
           return false
         }
+        // The group dialog, the only caller, deletes the workspaces it lists first.
+        const request = { groupId, workspacesDeletedFirst: true }
         const deleted =
           target.kind === 'local'
-            ? await window.api.projectGroups.delete({ groupId })
-            : (
-                await callRuntimeRpc(
-                  target,
-                  'projectGroup.delete',
-                  { groupId },
-                  { timeoutMs: 15_000 }
-                )
-              ).deleted
+            ? await window.api.projectGroups.delete(request)
+            : (await callRuntimeRpc(target, 'projectGroup.delete', request, { timeoutMs: 15_000 }))
+                .deleted
         if (!deleted) {
           return false
         }
@@ -222,7 +218,7 @@ export function createProjectGroupMutationActions(
         if (stillExists) {
           failedProjectRemovals.push({
             projectId,
-            reason: 'Project remained in OrcaVIP after removeProject completed.'
+            reason: 'Project remained in Orca after removeProject completed.'
           })
         } else {
           removedProjectIds.push(projectId)

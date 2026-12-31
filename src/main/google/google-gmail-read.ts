@@ -2,21 +2,21 @@
 // thread or message as text, paged by offset across its bodies. Mail is someone else's
 // words; the CLI shows it fenced as content.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { mapWithConcurrencyUntilFailure } from '../../shared/concurrency/map-with-concurrency'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { mapWithConcurrencyUntilFailure } from '#shared/concurrency/map-with-concurrency'
 import type {
   GmailAttachment,
   GmailMessageView,
   GmailReadView,
   GmailSearchView
-} from '../../shared/google/google-read-types'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+} from '#shared/google/google-read-types'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import {
   formatMegabytes,
   TOOL_DOWNLOAD_MAX_BYTES,
   TOOL_LIST_PAGE_SIZE,
   TOOL_TEXT_PAGE_CHARS
-} from '../../shared/tool-output-limits'
+} from '#shared/tool-output-limits'
 import {
   GoogleToolError,
   parseGoogleJson,
@@ -314,7 +314,7 @@ export async function downloadGmailAttachment(
   const assertFits = (size: number): void => {
     if (size > maxBytes) {
       throw new GoogleToolError(
-        `${attachment.name} is larger than ${formatMegabytes(maxBytes)}, more than OrcaVIP hands an agent at once; open it in Gmail.`
+        `${attachment.name} is larger than ${formatMegabytes(maxBytes)}, more than Orca hands an agent at once; open it in Gmail.`
       )
     }
   }
@@ -332,7 +332,7 @@ export async function downloadGmailAttachment(
   })
   const bytes = await gmailAttachmentBytes(answer)
   if (!bytes) {
-    throw new GoogleToolError('Google answered in a shape OrcaVIP does not understand.')
+    throw new GoogleToolError('Google answered in a shape Orca does not understand.')
   }
   assertFits(bytes.length)
   return { ...attachment, bytes }

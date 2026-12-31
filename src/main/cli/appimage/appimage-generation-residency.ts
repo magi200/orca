@@ -5,7 +5,7 @@ import { resolve, sep } from 'node:path'
 import type { ProcessLivenessVerdict } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
 import { hasErrorCode } from '#shared/errors/errno-code'
 
-export type ResidentExecutableScan =
+type ResidentExecutableScan =
   | { status: 'scanned'; executables: readonly string[]; unreadablePid: string | null }
   | { status: 'unavailable' }
 
@@ -30,7 +30,7 @@ export async function scanResidentExecutables(): Promise<ResidentExecutableScan>
       }
     } catch (error) {
       // Exited processes cannot be resident; non-dumpable processes can deny /proc access.
-      // OrcaVIP is dumpable and holds leases; unexpected errors could hide a resident.
+      // Orca is dumpable and holds leases; unexpected errors could hide a resident.
       if (!['ENOENT', 'ESRCH', 'EACCES', 'EPERM'].some((code) => hasErrorCode(error, code))) {
         unreadablePid = pid
       }

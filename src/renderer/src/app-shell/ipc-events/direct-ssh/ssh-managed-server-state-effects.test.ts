@@ -4,8 +4,8 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { publicRuntimeEnvironment } from '@/runtime/rpc/testing/paired-runtime-environment-test-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { SshConnectionState } from '#shared/remote-runtime/ssh/ssh-types'
 import { applySshManagedServerTransition } from './ssh-managed-server-state-effects'
 
 const answers = vi.hoisted((): { server: () => Promise<{ repos: unknown[] }> } => ({
@@ -61,7 +61,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   hosts += 1
   host = `ssh-${hosts}`
-  // The older OrcaVIP added `unmoved` after `moved` went to the server.
+  // The older Orca added `unmoved` after `moved` went to the server.
   listedHere = [here('moved', '/home/u/moved'), here('unmoved', '/home/u/unmoved')]
   answers.server = async () => ({ repos: [project('moved', '/home/u/moved/')] })
   Object.assign(window, {

@@ -2,14 +2,14 @@ import { CHECKPOINT_IDENTITY_ENV } from '../../native-chat/checkpoints/git/git-c
 import { requireMove, type MoveGit } from './move-git'
 import type { MoveState } from './move-snapshot'
 
-const prefix = 'refs/orcavip/moves/'
+const prefix = 'refs/orca/moves/'
 const idPattern = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
 /** `id` is a random UUID naming one move on both computers. */
 export type MoveBundle = { id: string; commit: string }
 
 /** Saved once an arrival is complete, and kept: a chat can wait long for its answer. */
-export type FinishedMove = {
+type FinishedMove = {
   commit: string
   /** The branch it arrived on. */
   branch: string
@@ -47,11 +47,11 @@ function commit(git: MoveGit, tree: string, parent: string | null, message: unkn
 }
 
 /** The staged tree on top of HEAD, the files on top of that. */
-export async function saveMoveState(git: MoveGit, id: string, state: MoveState) {
+export async function saveMoveState(git: MoveGit, id: string, state: MoveState, cwd?: string) {
   const { head, branch, intent } = state
   const staged = await commit(git, state.index, head, { branch, intent })
   const oid = await commit(git, state.files, staged, 'Workspace snapshot')
-  await git.run(['update-ref', '--no-deref', moveRef(id), oid])
+  await git.run(['update-ref', '--no-deref', moveRef(id), oid], { cwd })
   return oid
 }
 

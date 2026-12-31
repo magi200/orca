@@ -1,5 +1,5 @@
 // Each bot's Composio apps on its host. A bot's sign-ins belong to its own Composio user, and its
-// Composio tool is that user's session MCP server, reached through OrcaVIP's relay, which adds the key.
+// Composio tool is that user's session MCP server, reached through Orca's relay, which adds the key.
 import type { BotHomeOf } from '#shared/bots/chats/bot-home-of'
 import {
   composioUserOfBot,
@@ -8,7 +8,7 @@ import {
   type ComposioConnection,
   type ComposioConnections,
   type ComposioStatus
-} from '../../shared/composio/composio-apps'
+} from '#shared/composio/composio-apps'
 import type { BotToolsHome } from '../bots/tools/bot-tools-host'
 import { removeBotTool } from '../bots/tools/bot-tools-removal'
 import { readBotToolServers } from '../bots/tools/bot-tools-file'
@@ -116,7 +116,7 @@ export class ComposioBots extends ComposioKeyAccess {
     if (failed.length > 0) {
       const names = failed.map((botId) => this.deps.nameOf?.(botId) ?? botId).join(', ')
       throw new Error(
-        `OrcaVIP couldn’t take the Composio tool off ${names}, so the key is kept. Try again.`
+        `Orca couldn’t take the Composio tool off ${names}, so the key is kept. Try again.`
       )
     }
     await this.deps.keys.clear()
@@ -202,6 +202,11 @@ export class ComposioBots extends ComposioKeyAccess {
     } finally {
       release()
     }
+  }
+
+  /** Whether the Connect that gave this link still waits, not a newer one of its app. */
+  isConnecting(botId: string, app: string, url: string): boolean {
+    return this.waits.of(botId).some((wait) => wait.app === app && wait.url === url)
   }
 
   cancelConnect(botId: string, app: string, by: BotHomeOf | null): void {

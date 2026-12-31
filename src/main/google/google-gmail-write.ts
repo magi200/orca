@@ -1,15 +1,15 @@
 // Gmail writes for `orca gmail draft|send|archive|label|mark-read`. Mail is drafted first and sent
 // as its own step; a reply stays in its thread, and a revised draft keeps what it doesn't change.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type {
   GmailDraftView,
   GmailModifyView,
   GmailSendView,
   GmailTrashDraftView
-} from '../../shared/google/google-write-types'
-import { formatMegabytes, TOOL_DOWNLOAD_MAX_BYTES } from '../../shared/tool-output-limits'
+} from '#shared/google/google-write-types'
+import { formatMegabytes, TOOL_DOWNLOAD_MAX_BYTES } from '#shared/tool-output-limits'
 import { GoogleToolError, parseGoogleJson, type GoogleApi } from './google-api-client'
 import {
   composeForward,
@@ -22,8 +22,8 @@ import { header, MessageSchema, type Message } from './google-gmail-message'
 import { GMAIL, GMAIL_CALLS_AT_ONCE } from './google-gmail-read'
 import { parseGmailRef } from './google-gmail-ref'
 import { randomBytes } from 'node:crypto'
-import { splitAddresses } from '../../shared/google/email-address-list'
-import { mapWithConcurrencyUntilFailure } from '../../shared/concurrency/map-with-concurrency'
+import { splitAddresses } from '#shared/google/email-address-list'
+import { mapWithConcurrencyUntilFailure } from '#shared/concurrency/map-with-concurrency'
 import { buildMimeMessage } from './gmail-mime-message'
 
 const UPLOAD = 'https://gmail.googleapis.com/upload/gmail/v1/users/me'
@@ -116,7 +116,7 @@ export async function saveGmailDraft(
   const bytes = attachments.reduce((sum, file) => sum + file.data.length, 0)
   if (bytes > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `Attachments come to ${formatMegabytes(bytes)}; a draft from OrcaVIP takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
+      `Attachments come to ${formatMegabytes(bytes)}; a draft from Orca takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
     )
   }
   const mime = { ...composed.mime, attachments }
@@ -267,7 +267,7 @@ export async function modifyGmail(
   }
   if (names.some((name) => ['trash', 'spam'].includes(labelKey(name)))) {
     throw new GoogleToolError(
-      "OrcaVIP doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
+      "Orca doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
     )
   }
   const adding = new Set(args.add.map(labelKey))

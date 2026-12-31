@@ -16,7 +16,7 @@ import type { PtyHookRows } from '../query/pty-hook-rows'
 import type { TrustedTerminalScreens } from '../output/trusted-terminal-screens'
 import type { AntigravityMailGuard } from './antigravity-mail-guard'
 
-export type TerminalInputHoldsHost = {
+type TerminalInputHoldsHost = {
   getRecipientAgent(ptyId: string): TerminalAgent | null
   /** An approval someone still has to answer, for this pane or, with no key, for any. */
   hasOpenApproval(paneKey?: string): boolean
@@ -26,7 +26,7 @@ export type TerminalInputHoldsHost = {
 
 /** What a terminal shows that typed input would answer: an approval, a dialog or an open subagent. */
 export class TerminalInputHolds {
-  /** Terminals whose worker OrcaVIP is stopping: mail typed now would start its next turn. */
+  /** Terminals whose worker Orca is stopping: mail typed now would start its next turn. */
   private readonly workerStopPtyIds = new Set<string>()
 
   constructor(

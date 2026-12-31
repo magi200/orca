@@ -1,5 +1,5 @@
 // MEMORY.md as the owner sees it: one fact per list line, optionally dated, everything else kept byte for byte.
-// OrcaVIP, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
+// Orca, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
 
 import { botMemoryPutBack } from './bot-memory-anchors'
 import { BOT_MEMORY_FENCE, botMemoryFenceOpeners } from './bot-memory-fences'
@@ -13,11 +13,11 @@ export type BotMemoryFact = {
   /** `YYYY-MM-DD`, when the line starts with one. */
   date: string | null
   text: string
-  /** Where OrcaVIP saw it come from; null for the owner's own and the owner's chat. */
+  /** Where Orca saw it come from; null for the owner's own and the owner's chat. */
   source: string | null
 }
 
-export const BOT_MEMORY_SOURCE_SEPARATOR = ' · from: '
+const BOT_MEMORY_SOURCE_SEPARATOR = ' · from: '
 
 const FACT_LINE = /^(\s*[-*]\s+)(.*)$/
 /** The how-to line a new bot's MEMORY.md starts with (bot-home.ts), not a fact. */
@@ -118,7 +118,7 @@ function factParts(raw: string): FactParts | null {
 }
 
 /**
- * OrcaVIP's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
+ * Orca's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
  * the line was rewritten, keeps its old mark or none; a new one gets `label` (null: the owner's).
  * Whatever source a changed line claims is dropped either way.
  */
@@ -170,7 +170,7 @@ export function dropBotMemoryFact(text: string, fact: string): { text: string; d
 export type BotMemoryLine = {
   line: string
   after: string | null
-  /** An Undo put it back in OrcaVIP's record only: the file already had the fact. */
+  /** An Undo put it back in Orca's record only: the file already had the fact. */
   alreadyInFile?: boolean
 }
 
@@ -232,6 +232,23 @@ export function onlyBotMemoryFactsChanged(before: string, after: string): boolea
   return a.length === b.length && a.every((line, index) => line === b[index])
 }
 
+/** Whether the lines `known` (loaded once) shares with the file stand there unchanged and in the same
+ *  order, blank lines aside: a `BotMemoryChange` can't say a moved, repeated or redated line. */
+export function botMemoryLinesInPlace(known: string, loaded: string, file: string): boolean {
+  const shared = (text: string, other: string): string => {
+    const { lines } = splitLines(text)
+    const keys = lineKeys(lines)
+    const otherKeys = botMemoryFactKeys(other)
+    return lines
+      .filter((raw, index) => raw.trim() !== '' && (!keys[index] || otherKeys.has(keys[index])))
+      .map((raw) => `${raw.trimEnd()}\n`)
+      .join('')
+  }
+  // Lines past the loaded ones were not given, or were pushed there by new ones.
+  const held = shared(known, file)
+  return held.startsWith(shared(loaded, known)) && shared(file, known).startsWith(held)
+}
+
 /** The facts `after` has that `before` hasn't, and the reverse. */
 export function botMemoryChange(before: string, after: string): BotMemoryChange {
   const afterKeys = new Set<string | null>()
@@ -283,13 +300,13 @@ export function applyBotMemoryChange(text: string, change: BotMemoryChange): str
   return changed ? kept.join(eol) : text
 }
 
-/** A source's words and its link, as OrcaVIP writes them: "Slack, Dana <https://…>". */
+/** A source's words and its link, as Orca writes them: "Slack, Dana <https://…>". */
 export function botMemorySourceLink(source: string): { text: string; url: string | null } {
   const linked = /^(.*?)\s*<(https:\/\/[^\s<>]+)>$/.exec(source)
   return linked ? { text: linked[1], url: linked[2] } : { text: source, url: null }
 }
 
-/** A fact's identity: its text without OrcaVIP's mark, spacing aside. */
+/** A fact's identity: its text without Orca's mark, spacing aside. */
 function factKey(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }

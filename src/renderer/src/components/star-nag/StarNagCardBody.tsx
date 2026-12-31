@@ -33,8 +33,7 @@ export function StarNagCardBody({
       return
     }
     onSetVisible(false)
-    // Do not block closing on persistence; failure only risks prompting at the same threshold next launch.
-    void window.api.starNag.dismiss()
+    void window.api.starNag.dismiss().catch(() => onSetVisible(true))
   }, [busy, onSetVisible])
 
   const handleLater = (): void => {
@@ -42,7 +41,7 @@ export function StarNagCardBody({
       return
     }
     onSetVisible(false)
-    void window.api.starNag.later()
+    void window.api.starNag.later().catch(() => onSetVisible(true))
   }
 
   useEffect(() => {
@@ -133,14 +132,14 @@ export function StarNagCardBody({
           <div className="flex items-center gap-2">
             <Star className="size-4 fill-amber-400/60 text-amber-400/80" />
             <h3 id="star-nag-heading" className="text-sm font-semibold">
-              {t('auto.components.StarNagCard.5f6df21046', 'Enjoying OrcaVIP?')}
+              {t('auto.components.StarNagCard.5f6df21046', 'Enjoying Orca?')}
             </h3>
           </div>
 
           <p className="text-sm text-muted-foreground">
             {t(
               'auto.components.StarNagCard.30c36231c1',
-              'OrcaVIP is open source. If it helped today, a GitHub star helps other developers find it.'
+              'Orca is open source. If it helped today, a GitHub star helps other developers find it.'
             )}
           </p>
 

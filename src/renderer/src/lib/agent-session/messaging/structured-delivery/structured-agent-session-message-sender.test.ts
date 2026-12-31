@@ -41,7 +41,7 @@ import { deleteQueuedMessageCard } from '@/components/native-chat/queue/structur
 import { structuredAgentSessionDeliveryNotices } from '@/components/native-chat/session/structured/delivery/structured-agent-session-delivery-notices'
 import { connectedRuntimeStatus } from '@/runtime/rpc/testing/paired-runtime-environment-test-fixture'
 import { useAppStore } from '@/store/index'
-import { agentJournalSubmissionKey } from '../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 
 describe('structured agent session message sender', () => {
   beforeEach(() => {
@@ -296,7 +296,7 @@ describe('structured agent session message sender', () => {
             : { recorded: false }
         }
       }
-      throw new Error('Remote OrcaVIP runtime closed the connection')
+      throw new Error('Remote Orca runtime closed the connection')
     })
     const paired = { target: { kind: 'environment', environmentId } } as const
     const first = send('first lost', paired)

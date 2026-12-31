@@ -21,18 +21,18 @@ import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { DEFAULT_RPC_DISPATCH_CONFIG } from '../../runtime/rpc/methods/eager-rpc-method-registry'
 import type { BotShareDevices } from './bot-share-access'
 import { teammateTabListKey, type TabListPerson } from './teammate-rules'
-import { createSessionTabsTabDeltaDecoder } from '../../../shared/remote-runtime/session-graph/session-tabs-tab-delta'
+import { createSessionTabsTabDeltaDecoder } from '#shared/remote-runtime/session-graph/session-tabs-tab-delta'
 import { botShareAsker } from './bot-share-chats'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { remoteRuntimeClientCapabilities } from '../../../shared/remote-runtime/remote-runtime-client-capabilities'
+import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '#shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
+import { remoteRuntimeClientCapabilities } from '#shared/remote-runtime/remote-runtime-client-capabilities'
 import { makeTestBot } from '../core/bot.test-fixture'
 import { createChatAs } from './teammate-chat-create.test-support'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { teammateOwnWorkspaceReads } from './teammate-own-workspace-reads.test-support'
-import { botHome } from '../../../shared/bots/chats/bot-home-of'
-import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
-import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../shared/workspace-session/teammate-homes-session-partition'
+import { botHome } from '#shared/bots/chats/bot-home-of'
+import { personWorkspaceKey } from '#shared/workspace/identity/person-workspace-key'
+import { TEAMMATE_HOMES_SESSION_PARTITION } from '#shared/workspace-session/teammate-homes-session-partition'
 import { teammateHomeFirstSettled } from './teammate-home-first'
 import { loadTeammateRigModules } from './teammate-rig-modules.test-support'
 
@@ -78,7 +78,7 @@ export async function settleTeammateRig(): Promise<void> {
 /** The app's data folder, where a started chat's agent home is made: the test's own. */
 export function stubUserData(): void {
   userData ??= mkdtempSync(join(tmpdir(), 'orca-teammate-user-data-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
 }
 
 const share = (accountId: string, name: string) => ({

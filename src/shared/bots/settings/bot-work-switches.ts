@@ -8,7 +8,7 @@ type BotWorkSwitch = {
   editDefault: (on: boolean) => BotWorkChoiceDefaults
 }
 
-/** The two choices as Settings shows them, on every client: a switch each, on for today's way. */
+/** The two choices as Settings shows them, on every client: a switch each, on for the list's first value. */
 export const BOT_WORK_SWITCHES: readonly BotWorkSwitch[] = [
   {
     key: 'codeWork',
@@ -24,7 +24,7 @@ export const BOT_WORK_SWITCHES: readonly BotWorkSwitch[] = [
   }
 ]
 
-/** How the bot works now, from what its host answered; null from a host whose OrcaVIP keeps neither choice. */
+/** How the bot works now, from what its host answered; null from a host whose Orca keeps neither choice. */
 export function listedBotWorkChoices(
   bot: Partial<BotWorkChoices> & { workChoiceDefaults?: BotWorkChoices }
 ): BotWorkChoices | null {

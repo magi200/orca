@@ -1,10 +1,10 @@
-// "Open OrcaVIP"'s orca://<source>/link from a sign-in this phone opened in its own browser: it goes only to
+// "Open Orca"'s orca://<source>/link from a sign-in this phone opened in its own browser: it goes only to
 // the trip waiting on it here, which hands it to its own host to redeem; with none waiting it is dropped.
 import {
   parseConnectorLinkUrl,
   type ConnectorLinkDeepLink,
   type ConnectorLinkSource
-} from '../../../../src/shared/connectors/connector-return-link-url'
+} from '#shared/connectors/connector-return-link-url'
 
 // Held outside React: the link arrives through the app's link router, not the trip's screen.
 const waiting = new Map<ConnectorLinkSource, (token: string) => void>()
@@ -18,7 +18,7 @@ function notifyClaimChanged(): void {
   publishClaim?.([...waiting.keys()])
 }
 
-/** Set by a shell that hands "Open OrcaVIP"'s link to the page whose trip waits on it. */
+/** Set by a shell that hands "Open Orca"'s link to the page whose trip waits on it. */
 export function publishConnectorReturnReach(reaches: boolean): void {
   reachesWaitingTrip = reaches
 }
@@ -51,7 +51,7 @@ export function publishConnectorReturnWaitStart(notify: (() => void) | null): ()
 /** Whether a trip waiting here can receive its link at all; without it, a sign-in can't move here. */
 export const connectorReturnReachesTrip = (): boolean => reachesWaitingTrip
 
-/** Whether any phone-browser trip on this page is waiting for its "Open OrcaVIP" return link or redeeming it. */
+/** Whether any phone-browser trip on this page is waiting for its "Open Orca" return link or redeeming it. */
 export const hasWaitingConnectorReturn = (): boolean => waiting.size > 0 || redeeming > 0
 
 /** Holds swap-safety protection for an in-flight redeem even if the return-link timer expires mid-request. */
@@ -90,16 +90,6 @@ export function deliverConnectorReturn(link: ConnectorLinkDeepLink): boolean {
     return false
   }
   take(link.token)
-  return true
-}
-
-/** True for a connector link, which is then handed on (or dropped) and never routed. */
-export function takeConnectorReturn(url: string): boolean {
-  const link = parseConnectorLinkUrl(url)
-  if (!link) {
-    return false
-  }
-  deliverConnectorReturn(link)
   return true
 }
 

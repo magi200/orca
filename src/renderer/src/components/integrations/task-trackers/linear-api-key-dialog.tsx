@@ -155,12 +155,12 @@ export function LinearApiKeyDialog({
     (workspace
       ? t(
           'taskProviders.linear.workspaceApiKeyHint',
-          'Paste a Personal API key for {{workspace}}. If this workspace is already connected, OrcaVIP replaces its stored key.',
+          'Paste a Personal API key for {{workspace}}. If this workspace is already connected, Orca replaces its stored key.',
           { workspace: workspace.organizationName }
         )
       : t(
           'taskProviders.linear.apiKeyHint',
-          'Paste a Personal API key for the Linear workspace you want OrcaVIP to use. If that workspace is already connected, OrcaVIP replaces its stored key.'
+          'Paste a Personal API key for the Linear workspace you want Orca to use. If that workspace is already connected, Orca replaces its stored key.'
         ))
   const storageCopy = host?.remote
     ? t('taskProviders.linear.hostKeyStorage', 'This key is stored on {{host}}.', {
@@ -179,16 +179,11 @@ export function LinearApiKeyDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        scrollable
         overlayClassName={overlayClassName}
         className={cn('sm:max-w-lg', contentClassName)}
         onPointerDownOutside={guardOutsideDismiss}
         onInteractOutside={guardOutsideDismiss}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && connectState !== 'connecting') {
-            event.preventDefault()
-            void handleConnect()
-          }
-        }}
       >
         <DialogHeader className="gap-3">
           <DialogTitle className="leading-tight">{resolvedTitle}</DialogTitle>
@@ -212,6 +207,13 @@ export function LinearApiKeyDialog({
                   connectState: current.connectState === 'error' ? 'idle' : current.connectState,
                   connectError: current.connectState === 'error' ? null : current.connectError
                 }))
+              }}
+              onKeyDown={(event) => {
+                // Why: Enter on Cancel or the help links must run that control, not submit the key.
+                if (event.key === 'Enter' && connectState !== 'connecting') {
+                  event.preventDefault()
+                  void handleConnect()
+                }
               }}
               disabled={connectState === 'connecting'}
               aria-invalid={connectState === 'error'}
@@ -239,7 +241,7 @@ export function LinearApiKeyDialog({
             <p>
               {t(
                 'auto.components.linear.api.key.dialog.d56d3629f4',
-                'Prefer full access when OrcaVIP should show every team the account can access in that workspace. Restricted keys only expose permitted teams, and private teams require the key owner to have access.'
+                'Prefer full access when Orca should show every team the account can access in that workspace. Restricted keys only expose permitted teams, and private teams require the key owner to have access.'
               )}
             </p>
             <p>

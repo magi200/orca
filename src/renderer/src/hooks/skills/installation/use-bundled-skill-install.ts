@@ -16,11 +16,11 @@ import {
   bundledSkillInstallAction,
   summarizeBundledSkillOutcomes,
   type BundledSkillResultSummary
-} from '../../../../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-summary'
 import type {
   BundledSkillInstallResult,
   BundledSkillPlanRequest
-} from '../../../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import {
   bundledSkillTargetKey,
   type BundledSkillTarget
@@ -52,13 +52,13 @@ export type BundledSkillInstallState =
       /** The host this run wrote on, so its backup paths say where they are. */
       backupHost?: SkillBackupHost
     }
-  /** An older server ("Update OrcaVIP on the server"), or an SSH host no server serves yet. */
+  /** An older server ("Update Orca on the server"), or an SSH host no server serves yet. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
   /** The request itself failed; nothing says what reached the disk. */
   | { kind: 'failed'; message: string }
 
 /** What a Replace turns on besides the copy; it waits until the user agrees to the move. */
-export type BundledSkillReplaceSetup = {
+type BundledSkillReplaceSetup = {
   run: () => void | Promise<void>
   /** False once the user changed or left the choices they pressed Replace with. */
   isCurrent?: () => boolean

@@ -1,9 +1,9 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import type { AgentHookInstallStatus } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { CLAUDE_HOOK_PLUGIN_NAME } from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
+import { CLAUDE_HOOK_PLUGIN_NAME } from '#shared/agent-hook-listener/providers/claude/claude-hook-plugin'
+import { isPlainRecord } from '#shared/validation/plain-record'
 import type {
   HookCommandConfig,
   HooksConfig
@@ -17,7 +17,7 @@ import { hasSameManagedHookInvocation, type ClaudeCompatibleHookSettings } from 
 const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
   version: '1.0.0',
-  description: 'OrcaVIP agent status hooks for Claude config folders that have none',
+  description: 'Orca agent status hooks for Claude config folders that have none',
   author: { name: 'stablyai' },
   license: 'MIT'
 }
@@ -49,7 +49,7 @@ export function getClaudeHookPluginDir(userDataPath: string): string {
   return join(userDataPath, 'claude-hook-plugin', CLAUDE_HOOK_PLUGIN_NAME)
 }
 
-/** Reuse OrcaVIP's merged entries, keeping already-installed managed events when version lookup failed. */
+/** Reuse Orca's merged entries, keeping already-installed managed events when version lookup failed. */
 function buildClaudeHookPluginHooks(
   merged: NonNullable<HooksConfig['hooks']>,
   plan: ClaudeManagedHookPlan,
@@ -81,7 +81,7 @@ function buildClaudeHookPluginHooks(
   return hooks
 }
 
-/** A Claude started with a config folder that has no OrcaVIP hooks loads these through its pane's shell function. */
+/** A Claude started with a config folder that has no Orca hooks loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   service: { agent: AgentHookInstallStatus['agent']; settings: ClaudeCompatibleHookSettings },
   merged: NonNullable<HooksConfig['hooks']>,

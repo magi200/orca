@@ -1,7 +1,7 @@
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
-import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { ProjectHostSetup } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { RepositoryRemoveProjectSection } from './RepositoryRemoveProjectSection'
 
@@ -30,7 +30,7 @@ function setup(id: string, hostId: ProjectHostSetup['hostId'], path: string): Pr
 
 const setups = [
   setup('a', 'local', '/Users/dev/orca'),
-  setup('b', 'local', '/Users/dev/orcavip/workspaces/orca'),
+  setup('b', 'local', '/Users/dev/orca/workspaces/orca'),
   setup('c', 'ssh:openclaw', '/home/dev/orca')
 ]
 

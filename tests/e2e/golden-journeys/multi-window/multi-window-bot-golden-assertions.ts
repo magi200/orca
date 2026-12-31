@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
-import { workspaceIdentityOf } from '../../../../src/shared/window-ownership/window-claims'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { workspaceIdentityOf } from '#shared/window-ownership/window-claims'
 import { waitForSessionReady } from '../../desktop/renderer-probes/store'
 import {
   execInTerminal,
@@ -121,7 +121,7 @@ export async function runOrcaBotChatsOpenFocusInTerminal(args: {
     `const r = cp.spawnSync(${JSON.stringify(process.execPath)}, [`,
     `  ${JSON.stringify(cliEntry)}, 'bot', 'chats', 'open', ${JSON.stringify(args.chatId)},`,
     `  '--bot', ${JSON.stringify(args.botName)}, '--focus', '--json'`,
-    `], { env: { ...process.env, ORCAVIP_USER_DATA_PATH: ${JSON.stringify(args.userDataDir)} }, encoding: 'utf8' });`,
+    `], { env: { ...process.env, ORCA_USER_DATA_PATH: ${JSON.stringify(args.userDataDir)} }, encoding: 'utf8' });`,
     `if (r.status !== 0) { console.error(r.stderr || r.stdout); process.exit(r.status || 1); }`,
     `console.log(${JSON.stringify(args.doneMarker)});`
   ].join(' ')

@@ -2,10 +2,7 @@ import React from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type {
-  AppMemory,
-  UsageValues
-} from '../../../../../../shared/diagnostics/process-stats-types'
+import type { AppMemory, UsageValues } from '#shared/diagnostics/process-stats-types'
 import type { Metric } from '../workspace-attribution/resource-usage-merge-types'
 import { formatMemoryCompact } from './resource-memory-format'
 
@@ -144,11 +141,11 @@ export function AppSection({
                 isCollapsed
                   ? t(
                       'auto.components.status.bar.ResourceUsageStatusSegment.e419d27083',
-                      'Expand OrcaVIP'
+                      'Expand Orca'
                     )
                   : t(
                       'auto.components.status.bar.ResourceUsageStatusSegment.53dd5560ae',
-                      'Collapse OrcaVIP'
+                      'Collapse Orca'
                     )
               }
               aria-expanded={!isCollapsed}
@@ -162,7 +159,7 @@ export function AppSection({
           }
         >
           <span className="min-w-0 flex-1 truncate font-medium">
-            {t('auto.components.status.bar.ResourceUsageStatusSegment.288a4dd177', 'OrcaVIP')}
+            {t('auto.components.status.bar.ResourceUsageStatusSegment.288a4dd177', 'Orca')}
           </span>
         </ResourceRowLead>
         <MetricPair cpu={app.cpu} memory={app.memory} />

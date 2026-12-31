@@ -1,9 +1,9 @@
 // Drive files as the Drive, Docs and Sheets commands name them: an id or any Google link to one,
 // a folder also by its name, and one summary shape for every answer.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
-import type { DriveFileSummary } from '../../shared/google/google-files-types'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import type { DriveFileSummary } from '#shared/google/google-files-types'
 import { GoogleToolError, parseGoogleJson, type GoogleApi } from './google-api-client'
 
 export const DRIVE = 'https://www.googleapis.com/drive/v3'
@@ -59,7 +59,7 @@ export function driveIdOf(ref: string): string | null {
       return id
     }
     throw new GoogleToolError(
-      'That Google link has no file id OrcaVIP can use. Use the id `orca drive search` prints.'
+      'That Google link has no file id Orca can use. Use the id `orca drive search` prints.'
     )
   }
   return ID.test(trimmed) ? trimmed : null

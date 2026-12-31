@@ -43,13 +43,13 @@ const PALETTE_KEY_MAP: readonly (readonly [keyof TerminalColorOverrides, readonl
 
 const RECOGNIZED_COLOR_KEYS = new Set(PALETTE_KEY_MAP.flatMap(([, aliases]) => aliases))
 
-export type ParseExternalPaletteOptions = {
+type ParseExternalPaletteOptions = {
   sourceLabel?: string
   importedAt?: string
 }
 
 /**
- * Parses a flat `key = "value"` TOML palette (e.g. `~/.config/orcavip/theme.toml` or Omarchy's
+ * Parses a flat `key = "value"` TOML palette (e.g. `~/.config/orca/theme.toml` or Omarchy's
  * `colors.toml`) into a `TerminalCustomTheme`. Returns null on syntax errors, unrendered
  * template placeholders (`{{ ... }}`), invalid hex colors on recognized keys, or incomplete palettes.
  */

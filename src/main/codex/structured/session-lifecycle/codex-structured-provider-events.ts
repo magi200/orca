@@ -3,6 +3,7 @@ import { disposeCodexServerRequest } from '../prompts/codex-server-request-dispo
 import type { CodexJournalTranslationAdmission } from '../journal/codex-structured-journal-contracts'
 import * as codexRewind from '../threads/codex-structured-rewind'
 import { noteCodexAnswerWriting } from '../turns/codex-answer-writing'
+import { noteCodexPlannedSleep } from '../turns/codex-planned-sleep'
 import { noteCodexGoalTurn } from '../turns/codex-goal-turn'
 import type { CodexSession, CodexStructuredSessionEvent } from './codex-structured-session-state'
 import { CODEX_TOKEN_USAGE_METHOD } from '../background-work/codex-subagent-activity'
@@ -70,6 +71,7 @@ export function deliverCodexNotification(
   const admission = emit(session, event)
   if (admission.accepted) {
     noteCodexAnswerWriting(session, event)
+    noteCodexPlannedSleep(session, event)
   }
   return admission
 }
@@ -122,7 +124,7 @@ export function deliverCodexServerRequest(
     session.connection.respondWithError(
       request.id,
       -32001,
-      `OrcaVIP could not durably record ${request.method} prompt (${admission.reason})`
+      `Orca could not durably record ${request.method} prompt (${admission.reason})`
     )
   }
   return admission

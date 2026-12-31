@@ -1,7 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
-import { getDefaultWorkspaceCleanupRules } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupReport } from '../../../../../shared/workspace-cleanup/workspace-cleanup-run'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import { getDefaultWorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
+import type { WorkspaceCleanupReport } from '#shared/workspace-cleanup/workspace-cleanup-run'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSection } from '../section-layout/SettingsSection'
@@ -28,12 +28,12 @@ const report: WorkspaceCleanupReport = {
       chatHistory: { deleted: 38, failed: 0, freedBytes: 214_000_000 },
       rows: [
         {
-          worktreeId: 'app::/Users/test/orcavip/workspaces/app/login-form',
+          worktreeId: 'app::/Users/test/orca/workspaces/app/login-form',
           repoId: 'app',
           repoName: 'app',
           displayName: 'login-form',
           branch: 'login-form',
-          path: '/Users/test/orcavip/workspaces/app/login-form',
+          path: '/Users/test/orca/workspaces/app/login-form',
           outcome: 'removed',
           reason: 'merged',
           prNumber: 412,
@@ -64,7 +64,7 @@ function Pane(): React.JSX.Element {
       <SettingsSection
         id="workspace-cleanup"
         title="Workspace Cleanup"
-        description="Remove workspaces you're done with. Before removing anything, OrcaVIP checks again for unsaved work."
+        description="Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work."
         forceVisible
       >
         <WorkspaceCleanupSettingsPane

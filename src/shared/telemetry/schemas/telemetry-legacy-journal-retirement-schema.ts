@@ -20,7 +20,7 @@ export const LEGACY_JOURNAL_RETIREMENT_REASONS = [
   'source-oversize'
 ] as const
 
-export const LEGACY_JOURNAL_RETIREMENT_OUTCOMES = [
+const LEGACY_JOURNAL_RETIREMENT_OUTCOMES = [
   // No old file, and nothing saved says this store deleted one.
   'absent',
   // Kept for now, for the reason in `defer`.
@@ -39,7 +39,7 @@ export const LEGACY_JOURNAL_RETIREMENT_OUTCOMES = [
   'proving'
 ] as const
 
-export const LEGACY_JOURNAL_RETIREMENT_ERRORS = [
+const LEGACY_JOURNAL_RETIREMENT_ERRORS = [
   'none',
   // Paused for activity, or stopped by quitting.
   'interrupted',
@@ -47,7 +47,7 @@ export const LEGACY_JOURNAL_RETIREMENT_ERRORS = [
   'conversion',
   // The store or the file could not be read or written.
   'storage',
-  // A check that waits on something to settle, such as a chat an older OrcaVIP wrote.
+  // A check that waits on something to settle, such as a chat an older Orca wrote.
   'pending',
   'other'
 ] as const
@@ -82,15 +82,15 @@ export const legacyJournalDeleteFailureSchema = lazyZodSchema(() =>
   })
 )
 
-export const LEGACY_JOURNAL_RETIREMENT_DEFERS = [
+const LEGACY_JOURNAL_RETIREMENT_DEFERS = [
   'none',
   // This process does not hold the profile lock, so it cannot check the store.
   'not_owner',
-  // Without a running version, retirement cannot establish that OrcaVIP was updated.
+  // Without a running version, retirement cannot establish that Orca was updated.
   'no_version',
   // This version copied the chats, or is older: deletion waits for an update.
   'same_version',
-  // An older OrcaVIP wrote the file since; the next launch takes that in first.
+  // An older Orca wrote the file since; the next launch takes that in first.
   'not_reconciled',
   // The file's storage can't be locked safely, so it is never deleted there.
   'unsupported_storage',
@@ -101,7 +101,7 @@ export const LEGACY_JOURNAL_RETIREMENT_DEFERS = [
  * Shapes builds left behind that an inventory refusal saw (`none`: neither); `unknown` for any other
  * outcome, and for refusals saved before this was recorded.
  */
-export const LEGACY_JOURNAL_RETIREMENT_ARTIFACTS = [
+const LEGACY_JOURNAL_RETIREMENT_ARTIFACTS = [
   'unknown',
   'none',
   'source_json',
@@ -174,7 +174,7 @@ export const legacyJournalRetirementSchema = lazyZodSchema(() =>
     .strict()
 )
 
-export const legacyJournalRetirementHostVersionSchema = lazyZodSchema(() =>
+const legacyJournalRetirementHostVersionSchema = lazyZodSchema(() =>
   z
     .string()
     .max(64)

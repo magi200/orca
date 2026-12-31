@@ -62,13 +62,13 @@ export function waitForPendingWorktreeRemoval(
   return settlementsByWorktreeId.get(worktreeId)?.result
 }
 
-export function assertAcceptedBranchChoice(
+function assertAcceptedBranchChoice(
   record: WorktreeRemovalRecord | undefined,
   deleteBranch: boolean | undefined
 ): void {
   if (record && deleteBranch !== undefined && record.deleteBranch !== deleteBranch) {
     throw new Error(
-      `OrcaVIP already accepted removal of ${record.worktreePath} with a different branch choice. That cleanup may already have run; check the branch before retrying.`
+      `Orca already accepted removal of ${record.worktreePath} with a different branch choice. That cleanup may already have run; check the branch before retrying.`
     )
   }
 }

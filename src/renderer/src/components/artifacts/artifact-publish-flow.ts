@@ -1,15 +1,12 @@
 import { toast } from 'sonner'
-import type {
-  ArtifactPublishResult,
-  ArtifactWriteRequest
-} from '../../../../shared/artifacts/artifacts'
+import type { ArtifactPublishResult, ArtifactWriteRequest } from '#shared/artifacts/artifacts'
 import {
   ARTIFACT_MAX_CONTENT_BYTES,
   ARTIFACT_MAX_REQUEST_BYTES,
   ARTIFACT_RATE_LIMITED_CODE,
   artifactContentByteLength,
   artifactWriteRequestByteLength
-} from '../../../../shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
@@ -17,7 +14,7 @@ import { useAppStore } from '@/store'
 
 const LOCAL_RUNTIME = { kind: 'local' } as const
 
-export type ArtifactPublishPreparationErrorCode =
+type ArtifactPublishPreparationErrorCode =
   | 'empty'
   | 'too-large'
   | 'unreadable'
@@ -51,9 +48,7 @@ function describeErrorCause(cause: unknown): { name?: string; code?: string } | 
   return { name: typeof cause }
 }
 
-export function validateArtifactPublishRequest(
-  request: ArtifactWriteRequest
-): ArtifactWriteRequest {
+function validateArtifactPublishRequest(request: ArtifactWriteRequest): ArtifactWriteRequest {
   if (!request.content) {
     throw new ArtifactPublishPreparationError('empty')
   }
@@ -109,7 +104,7 @@ export async function publishArtifactFromSurface(
       toast.error(
         translate(
           'auto.components.artifacts.artifact-publish-flow.bba20daa6d',
-          'Sign in to OrcaVIP and try again.'
+          'Sign in to Orca and try again.'
         )
       )
       return null
@@ -175,7 +170,7 @@ function artifactPreparationErrorDescription(code: ArtifactPublishPreparationErr
     case 'unreadable':
       return translate(
         'auto.components.artifacts.artifact-publish-flow.e2ed5acd8c',
-        "OrcaVIP couldn't read this file. Check that it still exists and you can open it, then try again."
+        "Orca couldn't read this file. Check that it still exists and you can open it, then try again."
       )
     case 'visual-unreadable':
       return translate(

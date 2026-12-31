@@ -3,15 +3,12 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useLanguageReadiness } from '@/i18n/language-readiness'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginLanguagePackStore } from '@/store/plugins/localization/plugin-language-packs'
-import {
-  getRendererLanguageDetection,
-  SUPPORTED_UI_LOCALES
-} from '../../../../shared/i18n/ui-locale'
-import { isPluginUiLanguage, UI_LANGUAGE_SYSTEM } from '../../../../shared/i18n/ui-language'
+import { getRendererLanguageDetection, SUPPORTED_UI_LOCALES } from '#shared/i18n/ui-locale'
+import { isPluginUiLanguage, UI_LANGUAGE_SYSTEM } from '#shared/i18n/ui-language'
 import {
   isUsablePluginLanguagePack,
   PLUGIN_LANGUAGE_PACK_MIN_COVERAGE
-} from '../../../../shared/plugins/languages/plugin-language-pack-usability'
+} from '#shared/plugins/languages/plugin-language-pack-usability'
 import { requestPluginBrowse } from '@/store/plugins/navigation/plugin-preview-request'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { foldSearchText } from '#shared/locale-lowercase-index'
@@ -123,7 +120,7 @@ export function LanguageBrowser({
         ]
       : []),
     ...SUPPORTED_UI_LOCALES.flatMap((locale) => {
-      // Why: built-ins keep OrcaVIP's curated names ("中文（简体）", "Português (Brasil)") so variants stay distinct.
+      // Why: built-ins keep Orca's curated names ("中文（简体）", "Português (Brasil)") so variants stay distinct.
       const names = { ...languageNames(locale), native: getUiLanguageNativeLabel(locale) }
       if (!matches(names.native, names.english, locale)) {
         return []

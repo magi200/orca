@@ -8,7 +8,7 @@ import {
   getUpstreamStatus,
   invalidateGitUpstreamStatusReads
 } from '../source-control/upstream/upstream'
-import { hasUpstreamPatchIdCollision } from '../../../shared/git/remotes/git-upstream-status'
+import { hasUpstreamPatchIdCollision } from '#shared/git/remotes/git-upstream-status'
 import { gitPull } from './remote'
 
 let root = ''
@@ -46,7 +46,7 @@ beforeEach(async () => {
   work = join(root, 'work')
   git(root, ['init', '-q', '--bare', 'remote.git'])
   git(root, ['init', '-q', 'work'])
-  git(work, ['config', 'user.name', 'OrcaVIP Test'])
+  git(work, ['config', 'user.name', 'Orca Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['config', 'core.autocrlf', 'false'])
   git(work, ['remote', 'add', 'origin', remote])
@@ -72,7 +72,8 @@ describe('gitPull patch-id collision safety against real git', () => {
     await commitFile(work, 'file.txt', 'name = "AB"\n', 'local AB')
     const localHead = git(work, ['rev-parse', 'HEAD'])
 
-    await expect(gitPull(work)).rejects.toThrow()
+    // Git prints conflicts on stdout; the message must still name the conflict.
+    await expect(gitPull(work)).rejects.toThrow('CONFLICT (content): Merge conflict in file.txt')
     expect(git(work, ['rev-parse', 'HEAD'])).toBe(localHead)
     expect(git(work, ['rev-parse', '--verify', 'MERGE_HEAD'])).toBe(
       git(other, ['rev-parse', 'HEAD'])

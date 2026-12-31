@@ -8,16 +8,16 @@ import { isFileMissing } from '#shared/errors/errno-code'
 const CGROUP_V2_MOUNT = '/sys/fs/cgroup'
 const BYTES_PER_MB = 1024 * 1024
 
-export type LinuxCgroupLeafKind = 'orca' | 'login-session' | 'root' | 'other'
+type LinuxCgroupLeafKind = 'orca' | 'login-session' | 'root' | 'other'
 
-export type MemoryStallAverages = {
+type MemoryStallAverages = {
   someAvg10?: number
   someAvg60?: number
   fullAvg10?: number
   fullAvg60?: number
 }
 
-export type LinuxCgroupMemoryLimit = {
+type LinuxCgroupMemoryLimit = {
   dir: string
   maxMB: number
   /** memory.events.local `oom`: this cgroup's own limit was hit (kernel 5.2+), not a descendant's. */
@@ -27,24 +27,24 @@ export type LinuxCgroupMemoryLimit = {
 export type LinuxOomKillCounters = {
   /** Host-wide kernel OOM kills from /proc/vmstat (kernel 4.13+). */
   vmstatOomKill?: number
-  /** Resolved cgroup v2 directory for OrcaVIP main's counters. */
+  /** Resolved cgroup v2 directory for Orca main's counters. */
   cgroupDir?: string
-  /** Kills inside OrcaVIP main's cgroup v2 subtree from memory.events `oom_kill`. */
+  /** Kills inside Orca main's cgroup v2 subtree from memory.events `oom_kill`. */
   cgroupOomKill?: number
   /** Whole-cgroup OOM kills from memory.events `oom_group_kill`. */
   cgroupOomGroupKill?: number
   cgroupLeafKind?: LinuxCgroupLeafKind
   /** True when the walked chain reached the machine's real root cgroup (not a cgroup namespace root). */
   chainReachesRoot?: boolean
-  /** The terminal daemon's cgroup when it runs in a separate scope from OrcaVIP main. */
+  /** The terminal daemon's cgroup when it runs in a separate scope from Orca main. */
   daemonCgroupPath?: string
   daemonCgroupOomKill?: number
   daemonCgroupOomGroupKill?: number
-  /** True when the daemon shares OrcaVIP main's cgroup. */
+  /** True when the daemon shares Orca main's cgroup. */
   daemonSharesCgroup?: boolean
-  /** Smallest numeric memory.max at or above OrcaVIP's cgroup; undefined when unlimited. */
+  /** Smallest numeric memory.max at or above Orca's cgroup; undefined when unlimited. */
   cgroupMemoryMaxMB?: number
-  /** Every limited cgroup at or above OrcaVIP's, deepest first. */
+  /** Every limited cgroup at or above Orca's, deepest first. */
   memoryLimits?: LinuxCgroupMemoryLimit[]
   /** True when an ancestor memory.max was unreadable or hidden above a cgroup namespace root. */
   memoryLimitsIncomplete?: boolean
@@ -80,7 +80,7 @@ async function readPseudoFile(filePath: string): Promise<string | undefined> {
   return result.kind === 'ok' ? result.content : undefined
 }
 
-export function parseKeyedCounter(text: string | undefined, key: string): number | undefined {
+function parseKeyedCounter(text: string | undefined, key: string): number | undefined {
   if (text === undefined) {
     return undefined
   }
@@ -95,7 +95,7 @@ export function parseKeyedCounter(text: string | undefined, key: string): number
 }
 
 /** Unified-hierarchy cgroup v2 path from the `0::/path` line; v1-only hosts have none. */
-export function parseCgroupV2Path(procCgroup: string | undefined): string | undefined {
+function parseCgroupV2Path(procCgroup: string | undefined): string | undefined {
   if (procCgroup === undefined) {
     return undefined
   }
@@ -109,7 +109,7 @@ export function parseCgroupV2Path(procCgroup: string | undefined): string | unde
 }
 
 /** Lines are `some avg10=1.23 avg60=4.56 avg300=0.00 total=123456`. */
-export function parseMemoryPressureStall(raw: string | undefined): MemoryStallAverages | undefined {
+function parseMemoryPressureStall(raw: string | undefined): MemoryStallAverages | undefined {
   if (raw === undefined) {
     return undefined
   }
@@ -137,7 +137,7 @@ function cgroupDirForPath(cgroupPath: string): string {
   return `${CGROUP_V2_MOUNT}${cgroupPath === '/' ? '' : cgroupPath}`
 }
 
-export function classifyCgroupLeafKind(cgroupPath: string): LinuxCgroupLeafKind {
+function classifyCgroupLeafKind(cgroupPath: string): LinuxCgroupLeafKind {
   const leaf = cgroupPath.split('/').findLast(Boolean)
   if (!leaf) {
     return 'root'
@@ -148,7 +148,7 @@ export function classifyCgroupLeafKind(cgroupPath: string): LinuxCgroupLeafKind 
   return /orca/i.test(leaf) ? 'orca' : 'other'
 }
 
-export function cgroupV2AncestorDirs(dir: string): string[] {
+function cgroupV2AncestorDirs(dir: string): string[] {
   if (dir !== CGROUP_V2_MOUNT && !dir.startsWith(`${CGROUP_V2_MOUNT}/`)) {
     return [dir]
   }

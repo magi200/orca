@@ -8,16 +8,13 @@ import {
   invalidateAutomaticPushTargetUpstreamStatusCache,
   storeCachedAutomaticPushTargetUpstreamStatus
 } from '@/store/slices/editor/git/push-target-upstream-refresh-cache'
-import type {
-  GitStatusResult,
-  GitUpstreamStatus
-} from '../../../../../../shared/git/status/git-status-types'
+import type { GitStatusResult, GitUpstreamStatus } from '#shared/git/status/git-status-types'
 import type { EditorGitSlice } from '@/store/slices/editor/types/editor-git-slice'
 import type { GitRuntimeOperationOptions } from '@/store/slices/editor/types/git-runtime-operation'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { GitPushTarget } from '../../../../../../shared/worktree/types'
-import { needsUpstreamStatusFollowUp } from '../../../../../../shared/git/remotes/git-publish-target-status'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { GitPushTarget } from '#shared/worktree/types'
+import { needsUpstreamStatusFollowUp } from '#shared/git/remotes/git-publish-target-status'
 import {
   beginAutomaticUpstreamRefresh,
   beginStrictUpstreamRefresh,
@@ -183,7 +180,7 @@ export async function refreshGitStatusForWorktree({
       return
     }
     if (pushTarget) {
-      // Use OrcaVIP's explicit publish target for PR-created worktrees rather than Git's configured upstream.
+      // Use Orca's explicit publish target for PR-created worktrees rather than Git's configured upstream.
       const cachedUpstreamStatus = getCachedAutomaticPushTargetUpstreamStatus({
         target,
         worktreeId,

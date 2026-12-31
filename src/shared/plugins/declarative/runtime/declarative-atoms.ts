@@ -4,8 +4,8 @@ const ATOM = Symbol.for('orca.declarative.atom')
 
 /** Where a keyed atom's value survives: `memory` (this panel run), `plugin`, `workspace`, or
  *  `storage`: the plugin's own storage under the atom's key, shared with its worker. */
-export type OrcaPersistScope = 'memory' | 'plugin' | 'workspace' | 'storage'
-export type OrcaAtomOptions<T> = {
+type OrcaPersistScope = 'memory' | 'plugin' | 'workspace' | 'storage'
+type OrcaAtomOptions<T> = {
   persist?: OrcaPersistScope
   /** Bump when the stored shape changes; `migrate` then receives the older value. */
   version?: number
@@ -166,7 +166,7 @@ export function derived<T>(compute: () => T): OrcaAtom<T> {
   return create(compute(), { readonly: true, compute })
 }
 
-/** A read-only atom only OrcaVIP updates (for example `ctx.visible`). */
+/** A read-only atom only Orca updates (for example `ctx.visible`). */
 export function hostAtom<T>(initial: T): { atom: OrcaAtom<T>; set: (value: T) => void } {
   const result = create(initial, { readonly: true })
   return { atom: result, set: (value) => assign(result[ATOM], value, false) }

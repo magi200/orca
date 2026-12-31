@@ -24,7 +24,7 @@ export type CreateOptions = {
   selection?: MobileComposerCreateSelection
 }
 
-export type CreatedWorkspace = { worktreeId: string; name: string; warning?: string }
+type CreatedWorkspace = { worktreeId: string; name: string; warning?: string }
 
 export type SheetSetupTrustPrompt = OrcaHookTrustPrompt & {
   selection?: MobileComposerCreateSelection
@@ -112,7 +112,7 @@ export function useNewWorkspaceSetupTrust(args: {
           args.setError(
             translate(
               'sourceControl.reviewErrors.connectionChanged',
-              'The OrcaVIP server connection changed. Try again.'
+              'The Orca server connection changed. Try again.'
             )
           )
         }

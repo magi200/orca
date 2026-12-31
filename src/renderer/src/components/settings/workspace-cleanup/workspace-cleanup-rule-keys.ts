@@ -2,8 +2,8 @@ import {
   WORKSPACE_ARCHIVE_SUPPORTED,
   type WORKSPACE_CLEANUP_RULE_KEYS,
   type WorkspaceCleanupRules
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupRuleReason } from '../../../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+} from '#shared/workspace-cleanup/workspace-cleanup-policy'
+import type { WorkspaceCleanupRuleReason } from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
 
 export type WorkspaceCleanupRuleKey = (typeof WORKSPACE_CLEANUP_RULE_KEYS)[number]
 
@@ -19,7 +19,7 @@ export const WORKSPACE_CLEANUP_RULE_REASON: Record<
   orchestrationWorkers: 'orchestration-worker'
 }
 
-/** Turns one rule on or off; turning the inactive rule on picks delete while OrcaVIP cannot archive. */
+/** Turns one rule on or off; turning the inactive rule on picks delete while Orca cannot archive. */
 export function setWorkspaceCleanupRuleEnabled(
   rules: WorkspaceCleanupRules,
   key: WorkspaceCleanupRuleKey,

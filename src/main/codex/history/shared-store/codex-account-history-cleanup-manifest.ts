@@ -23,7 +23,7 @@ export const HISTORY_CLEANUP_MANIFEST = '.orca-history-cleanup.json'
 export const SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
 /**
  * Where history copies wait between their rename and their delete; a launch cut short leaves them
- * for the next to put back. The merge suffix keeps it through an older OrcaVIP's account removal.
+ * for the next to put back. The merge suffix keeps it through an older Orca's account removal.
  */
 export const COPIES_TRASH_DIR = '.orca-copies-trash.orca-profile-merge'
 /** The account's own databases from before sharing stopped; kept, never read again. */
@@ -33,7 +33,7 @@ export const CODEX_DATABASE_FILE = /\.sqlite(?:-wal|-shm)?$/
 /** `path` is relative to its home with `/` separators. */
 export type FileFacts = { path: string; bytes: number; mtimeMs: number }
 
-export type ContentCheck = {
+type ContentCheck = {
   at: string
   /** Byte-equal once either form is decompressed. */
   sameContent: boolean
@@ -44,7 +44,7 @@ export type ContentCheck = {
   transientFailures?: number
 }
 
-export type LeftBehindRollout = FileFacts & {
+type LeftBehindRollout = FileFacts & {
   kind: 'set-aside-twin' | 'merge-conflict'
   /** The store file holding this content: the other form of a twin, else the same name. */
   storePath: string | null
@@ -72,7 +72,7 @@ function toManifestPath(root: string, path: string): string {
   return relative(root, path).split(/[\\/]/).join('/')
 }
 
-export function factsOf(root: string, path: string, stats: BigIntStats): FileFacts {
+function factsOf(root: string, path: string, stats: BigIntStats): FileFacts {
   return {
     path: toManifestPath(root, path),
     bytes: Number(stats.size),

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { paneClaudeTarget } from '../../host-state/terminal-pane-claude-target'
 import { PaneTopWarningBanner } from '../../appearance/pane-top-banner/PaneTopWarningBanner'
 import { appStoreActions } from '@/store/actions'
@@ -90,7 +90,7 @@ export function ClaudeDiffPanelNoticeBanner({
     <PaneTopWarningBanner
       title={t(
         'terminal.claudeDiffPanelNotice.title',
-        "Claude Code can open its own diff panel beside the chat in wide terminals. That panel is Claude's, not OrcaVIP's."
+        "Claude Code can open its own diff panel beside the chat in wide terminals. That panel is Claude's, not Orca's."
       )}
       body={t(
         'terminal.claudeDiffPanelNotice.body',

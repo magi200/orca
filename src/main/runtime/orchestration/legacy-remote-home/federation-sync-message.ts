@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   MESSAGE_TYPES,
   type MessagePriority,
@@ -14,14 +14,14 @@ import {
   PROVIDER_TURN_FAILURE_KINDS
 } from '../db/dispatch-context/dispatch-worker-result'
 
-export type RelayedMessage = {
+type RelayedMessage = {
   from: string
   subject: string
   body: string
   type: MessageType
   priority: MessagePriority
   threadId: string | null
-  /** The message a reply answers; an older worker's OrcaVIP omits it. */
+  /** The message a reply answers; an older worker's Orca omits it. */
   replyTo?: string
   payload: string | null
 }

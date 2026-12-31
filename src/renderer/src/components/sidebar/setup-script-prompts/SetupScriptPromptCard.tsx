@@ -5,7 +5,6 @@ import { useAppStoreKey, useAppStoreEntry } from '@/store/use-app-store-keys'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import {
-  buildImportedHookSettings,
   formatCandidateProvenance,
   formatCandidateSource,
   getDetectedSetupPreviewContent,
@@ -212,10 +211,10 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
         async () => {
           try {
             const importedRepoId = activeRepo.id
-            const nextSettings = buildImportedHookSettings(activeRepo, candidate, hasSharedHooks)
+            const { setup, archive, devcontainerCommands } = candidate
             const didUpdate = await updateRepo(
               activeRepo.id,
-              { hookSettings: nextSettings },
+              { importedSetup: { setup, archive, devcontainerCommands, hasSharedHooks } },
               { hostId: importedHostId }
             )
             if (!didUpdate) {
@@ -263,7 +262,7 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
                   onOpenSettings: () => openLocalCommandSettings(importedRepoId, importedHostId),
                   description: translate(
                     'auto.components.sidebar.SetupScriptPromptCard.a49196d538',
-                    'Runs when OrcaVIP creates a new worktree.'
+                    'Runs when Orca creates a new worktree.'
                   )
                 })
               }

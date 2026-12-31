@@ -6,7 +6,7 @@ import {
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-identity'
 import { restartOrcaFromUi } from '@/lib/app-restart/restart-orca-from-ui'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
-import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslBridgeOfflineProject } from './OfflineWslProject'
 import type { WslBridgeOfflineNextStep } from './wsl-bridge-offline'
 import { refreshWslBridgeDistroRegistry } from './wsl-bridge-distro-registry'
@@ -59,7 +59,7 @@ export function useWslBridgeOfflineActions(
       return [
         {
           id: 'restart',
-          label: t('wslMove.offline.restart', 'Restart OrcaVIP'),
+          label: t('wslMove.offline.restart', 'Restart Orca'),
           run: () => restartOrcaFromUi(t)
         }
       ]

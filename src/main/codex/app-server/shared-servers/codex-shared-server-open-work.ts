@@ -12,7 +12,7 @@ const MAX_PAGES = 64
 
 type Reads = Pick<CodexAppServerConnection, 'request'>
 /** The daemon's marker groups (codex-app-server-relay.ts): `turn` [thread], `command` [thread, item]. */
-export type CodexSharedOpenWork = Record<string, string[][]>
+type CodexSharedOpenWork = Record<string, string[][]>
 
 /** Every page of a cursor listing; throws when one fails or it never ends. */
 async function readPages(
@@ -39,7 +39,7 @@ async function readPages(
       return items
     }
   }
-  throw new Error(`codex ${method} listed more pages than OrcaVIP reads`)
+  throw new Error(`codex ${method} listed more pages than Orca reads`)
 }
 
 /** Every thread the server has loaded; throws when the listing fails. */

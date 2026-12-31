@@ -10,14 +10,11 @@ import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { resetComposioClientForTest } from '../composio/composio-client'
 import { resetBotToolSignInsForTest } from '../tools/bot-tools-client'
 import { retryBotToolCheck } from '@/lib/bots/settings/bot-tools-revision'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { BotOwnTool, BotToolProblem } from '../../../../../shared/bot-tools'
-import type {
-  WebhookCallRow,
-  WebhookSummary
-} from '../../../../../shared/rpc-contract/webhooks-params'
-import { mascotAvatar } from '../../../../../shared/bot-avatar'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { Bot } from '#shared/bot-types'
+import type { BotOwnTool, BotToolProblem } from '#shared/bot-tools'
+import type { WebhookCallRow, WebhookSummary } from '#shared/rpc-contract/webhooks-params'
+import { mascotAvatar } from '#shared/bot-avatar'
+import { errorMessage } from '#shared/errors/error-message'
 import { BotConnectorsSection } from '../../settings/bots/BotConnectorsSection'
 
 export const base: Bot = {
@@ -91,11 +88,11 @@ export type StubOptions = {
   connectionsFail?: boolean
   /** Vercel and a server added by URL, as the bot's tools; Vercel needs sign-in on Codex. */
   tools?: boolean
-  /** The bot's tools, when OrcaVIP signs in to them (in place of `tools`). */
+  /** The bot's tools, when Orca signs in to them (in place of `tools`). */
   owned?: BotOwnTool[]
   /** What each read of the tools' problems answers; none by default. */
   problems?: () => Promise<Record<string, BotToolProblem>>
-  /** How a Connect goes: the browser opens and waits, or the app refuses OrcaVIP's registration. */
+  /** How a Connect goes: the browser opens and waits, or the app refuses Orca's registration. */
   connect?: 'waiting' | 'unsupported'
   /** The host refuses a new address with this message (Add by URL's sorting). */
   addRefused?: string
@@ -104,7 +101,7 @@ export type StubOptions = {
   /** The tool the host answers an add with; Vercel, signed out, by default. */
   added?: BotOwnTool
   /** A web or phone window, whose bots run on its paired server: `paste` signs in there by paste;
-   *  `finishing` has the pasted address being exchanged; `old-host` runs an OrcaVIP that can't. */
+   *  `finishing` has the pasted address being exchanged; `old-host` runs an Orca that can't. */
   host?: 'paste' | 'finishing' | 'old-host'
   /** A Google setup run the host still has open for every bot. */
   googleSetupRunning?: boolean

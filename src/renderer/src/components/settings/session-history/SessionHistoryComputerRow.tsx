@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch'
 
 const NO_DETAILS: readonly string[] = []
 
-export type SessionHistoryComputerRowProps = {
+type SessionHistoryComputerRowProps = {
   kind: 'local' | 'server'
   name: string
   /** Paired servers only; a host that never answered has no version to claim. */
@@ -46,7 +46,7 @@ export function SessionHistoryComputerRow({
           <span className="truncate text-sm font-medium">{name}</span>
           {version ? (
             <span className="shrink-0 text-[11px] text-muted-foreground">
-              {t('sessionHistory.settings.serverVersion', 'OrcaVIP v{{version}}', { version })}
+              {t('sessionHistory.settings.serverVersion', 'Orca v{{version}}', { version })}
             </span>
           ) : null}
         </div>

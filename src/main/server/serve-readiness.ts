@@ -1,10 +1,10 @@
 import type {
   OrcadHealth,
   PairingOfferUnavailableReason
-} from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+} from '#shared/remote-runtime/orcad-distribution/orcad-health-types'
 import { WSL_PROJECTS_NEED_APP_CODE } from '#shared/remote-runtime/protocol/runtime-capability-degradation'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
-import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { describePtyProcessCeiling } from '#shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
 
@@ -106,7 +106,7 @@ export function renderServeReadiness(
 
 function renderHumanReadiness(readiness: ServeReadiness): string {
   const lines = [
-    'OrcaVIP server ready',
+    'Orca server ready',
     `Bound endpoint: ${readiness.boundEndpoint ?? 'websocket unavailable'}`,
     `Advertised endpoint: ${readiness.advertisedEndpoint ?? 'unavailable'}`
   ]

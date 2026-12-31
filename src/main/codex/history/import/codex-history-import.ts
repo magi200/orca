@@ -1,7 +1,7 @@
 import { mkdir, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import {
   COMPRESSED_ROLLOUT_SUFFIX,
   rolloutTwinPath
@@ -34,7 +34,7 @@ export type CodexHistoryImportArgs = {
   indexPendingDir: string
   /** Names this run's staged copies, so a sweep leaves them alone. */
   runId: string
-  /** The import setting is unchanged and OrcaVIP isn't quitting. */
+  /** The import setting is unchanged and Orca isn't quitting. */
   isCurrent: () => boolean
   /** Resolves once no launch waits for the history queue. */
   waitForLaunches: () => Promise<void>

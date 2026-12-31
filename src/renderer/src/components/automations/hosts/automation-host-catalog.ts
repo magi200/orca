@@ -1,14 +1,14 @@
 import {
   hostStableKey,
   parseHostStableKey
-} from '../../../../../shared/automations/ownership/automation-owner-key'
+} from '#shared/automations/ownership/automation-owner-key'
 import { translate } from '@/i18n/i18n'
 import type {
   AutomationOwnerRef,
   StableAutomationAuthorityRef,
   StableAutomationCatalogRef
-} from '../../../../../shared/automations/ownership/automation-owner-ref'
-import { isOwnedSshTargetId } from '../../../../../shared/execution-host/execution-host'
+} from '#shared/automations/ownership/automation-owner-ref'
+import { isOwnedSshTargetId } from '#shared/execution-host/execution-host'
 import {
   automationAuthorityCatalogKey,
   type AutomationCatalogSshMirrorInput,
@@ -25,7 +25,7 @@ import { orderAutomationHostCatalogEntries } from './automation-host-catalog-ord
 
 /** Project mirrored state without connecting or probing; authority health/capabilities are inputs, so rendering the picker adds no network traffic. */
 
-export function automationOrphanEntryLabel(): string {
+function automationOrphanEntryLabel(): string {
   return translate(
     'auto.components.automations.hostCatalog.orphanEntryLabel',
     'Unassigned legacy automations'
@@ -44,7 +44,7 @@ type AuthorityProjectionContext = {
   ssh: AutomationCatalogSshMirrorInput
   referenced: ReferencedAuthorityScope
   orphanCount: number | undefined
-  /** Desktop SSH target id to the self entry of the managed OrcaVIP server that serves it. */
+  /** Desktop SSH target id to the self entry of the managed Orca server that serves it. */
   servedBy?: ReadonlyMap<string, string>
 }
 

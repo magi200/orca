@@ -5,18 +5,15 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { BotChatRow } from '../../../../../shared/bots/chats/bot-chat-row'
-import type { BotChatTreeChat } from '../../../../../shared/bots/chat-tree/bot-chat-tree'
-import {
-  botMentionOffersChat,
-  botMentionToken
-} from '../../../../../shared/bots/turns/bot-mention-context'
-import { BOTS_CHAT_MENTIONS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
+import type { Bot } from '#shared/bot-types'
+import type { BotChatRow } from '#shared/bots/chats/bot-chat-row'
+import type { BotChatTreeChat } from '#shared/bots/chat-tree/bot-chat-tree'
+import { botMentionOffersChat, botMentionToken } from '#shared/bots/turns/bot-mention-context'
+import { BOTS_CHAT_MENTIONS_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type {
   NativeChatBotChatPick,
   NativeChatBotChatPicker,
@@ -149,14 +146,14 @@ export function useBotChatPicker(
           why: hostLabel
             ? t(
                 'bots.chat.mentionChatOlderHost',
-                "The OrcaVIP on {{host}} can't send to a specific chat yet.",
+                "The Orca on {{host}} can't send to a specific chat yet.",
                 {
                   host: hostLabel
                 }
               )
             : t(
                 'bots.chat.mentionChatOlderHostHere',
-                "This OrcaVIP can't send to a specific chat yet."
+                "This Orca can't send to a specific chat yet."
               )
         }
       }
@@ -340,7 +337,7 @@ function chatPick(
         state: 'unavailable',
         why: t(
           'bots.chat.mentionChatUnverifiable',
-          "OrcaVIP can't confirm this chat can take messages."
+          "Orca can't confirm this chat can take messages."
         )
       }
   }

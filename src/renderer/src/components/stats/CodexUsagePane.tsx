@@ -22,7 +22,7 @@ const SCOPE_OPTIONS: { value: CodexUsageScope; label: string }[] = [
   {
     value: 'orca',
     get label() {
-      return translate('auto.components.stats.CodexUsagePane.201766b754', 'OrcaVIP worktrees only')
+      return translate('auto.components.stats.CodexUsagePane.201766b754', 'Orca worktrees only')
     }
   },
   {
@@ -205,7 +205,7 @@ export function CodexUsagePane(): React.JSX.Element {
           />
           <StatCard
             label={costCardLabel}
-            value={formatCost(summary?.estimatedCostUsd ?? null)}
+            value={formatCost(summary?.estimatedCostUsd ?? null, intlLocale)}
             icon={<Coins className="size-4" />}
           />
         </div>

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { LINEAR_WRITE_BODY_CAP } from '../../../../shared/linear/agent-access'
+import { LINEAR_WRITE_BODY_CAP } from '#shared/linear/agent-access'
 import {
   addIssueCommentForAgent as addLinearIssueCommentForAgent,
   createIssueAttachment as createLinearIssueAttachment,
@@ -18,8 +18,8 @@ import type {
   LinearCommentDeleteRequest,
   LinearCommentDeleteResult,
   LinearCommentEditResult
-} from '../../../../shared/linear/agent-access'
-import type * as LinearAgentResults from '../../../../shared/linear/agent-result-types'
+} from '#shared/linear/agent-access'
+import type * as LinearAgentResults from '#shared/linear/agent-result-types'
 import type { LinearAgentWriteTarget } from './linear-agent-write-target'
 import { runLinearWriteAction } from './runtime-linear-write-action'
 import { linearCreateStyleUnconfirmed } from './linear-write-retry'
@@ -287,7 +287,7 @@ function linearCommentChangeUnconfirmed(
   const readBack = `orca linear issue ${issue} --comments --workspace ${workspaceId} --json`
   return linearError(
     'linear_write_unconfirmed',
-    `Linear may have applied the comment ${verb}, but OrcaVIP could not confirm it.`,
+    `Linear may have applied the comment ${verb}, but Orca could not confirm it.`,
     {
       workspaceId,
       issueIdentifier: comment.issue.identifier,

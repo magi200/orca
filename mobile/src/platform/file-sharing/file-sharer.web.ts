@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { parseExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { translate } from '../../i18n/mobile-i18n'
 import {
   NativeVerbError,
@@ -42,7 +42,7 @@ export function useFileSharer(): FileSharer | null {
             ),
             translate(
               'files.fileExplorerRowActions.shareHostOutdated',
-              'Update OrcaVIP where this workspace runs to share files'
+              'Update Orca where this workspace runs to share files'
             )
           )
         }
@@ -71,7 +71,7 @@ export function useFileSharer(): FileSharer | null {
                 throw new FileShareRefusedError(
                   translate(
                     'chat.nativeChatImageViewer.photosAccessDenied',
-                    'Allow OrcaVIP to add photos in Settings'
+                    'Allow Orca to add photos in Settings'
                   )
                 )
               }
@@ -83,7 +83,7 @@ export function useFileSharer(): FileSharer | null {
                 ),
                 translate(
                   'files.filePreviewShare.videoHostOutdated',
-                  'Update OrcaVIP where this workspace runs to save videos'
+                  'Update Orca where this workspace runs to save videos'
                 )
               )
             }

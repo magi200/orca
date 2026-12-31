@@ -1,9 +1,10 @@
 import { errorStatus } from '../../../agent-hooks/installation/managed-agent-hook-status-report'
 import { win32 as pathWin32 } from 'node:path'
-import type { AgentHookInstallStatus } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
+import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
 import {
   createManagedCommandMatcher,
-  removeManagedCommands
+  removeManagedCommands,
+  stripManagedHookEntries
 } from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
 import { writeManagedScript } from '../../../agent-hooks/installation/scripts/managed-hook-script-write'
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
@@ -51,7 +52,7 @@ export function skippedWslHookInstallStatus(runtimeHomePath: string): AgentHookI
     state: 'not_installed',
     configPath: pathWin32.join(runtimeHomePath, 'hooks.json'),
     managedHooksPresent: false,
-    detail: 'The WSL distro is not running; OrcaVIP installs these hooks once it runs.'
+    detail: 'The WSL distro is not running; Orca installs these hooks once it runs.'
   }
 }
 
@@ -86,25 +87,14 @@ async function installManagedHooksIntoWslRuntimeExclusively(
 
   if (!isAddableHooksFile(config)) {
     console.warn(
-      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so OrcaVIP shows no Codex status in ${plan.wslDistro} until they are removed`
+      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so Orca shows no Codex status in ${plan.wslDistro} until they are removed`
     )
   }
 
   const isManagedCommand = createManagedCommandMatcher('codex-hook.sh')
   const command = wrapReadablePosixHookCommand(plan.commandScriptPath)
   const nextHooks = { ...config.hooks }
-  const managedEvents = new Set<string>(CODEX_EVENTS)
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
+  stripManagedHookEntries(nextHooks, isManagedCommand, new Set(CODEX_EVENTS))
 
   const trustEntries: CodexTrustEntry[] = []
   for (const eventName of CODEX_EVENTS) {
@@ -157,11 +147,11 @@ async function installManagedHooksIntoWslRuntimeExclusively(
         configPath: plan.configPath,
         managedHooksPresent: true,
         detail:
-          'Hooks installed but trust is pending: the WSL distro stopped before OrcaVIP could write it. OrcaVIP writes it once the distro runs.'
+          'Hooks installed but trust is pending: the WSL distro stopped before Orca could write it. Orca writes it once the distro runs.'
       }
     }
     if (grant.lane === 'fallback') {
-      // Upsert only OrcaVIP's entries to preserve user approvals not rebuilt here.
+      // Upsert only Orca's entries to preserve user approvals not rebuilt here.
       upsertHookTrustEntries(plan.tomlPath, trustEntries)
     }
   } catch (error) {
@@ -198,17 +188,7 @@ export function refreshWslRuntimeUserHooks(
 
   const isManagedCommand = createManagedCommandMatcher('codex-hook.sh')
   const nextHooks = { ...config.hooks }
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (!Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
+  stripManagedHookEntries(nextHooks, isManagedCommand)
   writeCodexHooksJson(plan.configPath, nextHooks, { otherFields: config })
   try {
     // Mount roots may have changed; clean earlier source paths while the ledger is still present.

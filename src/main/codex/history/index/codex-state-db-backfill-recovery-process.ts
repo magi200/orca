@@ -1,8 +1,8 @@
 import type { ChildProcess } from 'node:child_process'
 import type { EventEmitter } from 'node:events'
 import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
-import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { withCliRuntimeOnPath } from '#shared/shell/command-resolution/node-cli-command-resolution'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import { buildWslCodexAppServerArgs } from '../../../codex-cli/wsl-codex-command'
 import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
 import { terminateCodexProbeChild } from '../../../codex-cli/codex-probe-termination'
@@ -25,7 +25,7 @@ export type CodexBackfillRecoveryChild = Pick<
 > &
   EventEmitter
 
-export type CodexBackfillRecoveryProcess = {
+type CodexBackfillRecoveryProcess = {
   child: CodexBackfillRecoveryChild
   supervised: boolean
 }
@@ -54,7 +54,7 @@ export function spawnCodexBackfillRecoveryProcess(
     return { child, supervised: false }
   }
   const command = resolveCommand()
-  // The POSIX watcher stops this long-lived child even if OrcaVIP crashes.
+  // The POSIX watcher stops this long-lived child even if Orca crashes.
   const spawnSpec = createProviderSpawnSpec(
     { command, args: [...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS], cwd: codexHomePath },
     withCliRuntimeOnPath(command, {

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
-import { unixSocketPathFits } from '../../../shared/network/unix-socket-path-limit'
+import { unixSocketPathFits } from '#shared/network/unix-socket-path-limit'
 import { ensureOwnedPrivateDir } from '../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { removeTreeWithReadOnlyFolders } from '../../filesystem/read-only-tree-removal'
 import { launchPreparationFailure } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
@@ -62,7 +62,7 @@ function acpTempRoot(dataRoot: string, logger?: StructuredAgentSessionLogger): s
     logger?.warn('ACP agent temp folder kept in the data folder', { scope: 'acp-temp', error })
     return dataRoot
   }
-  // Why: a hash keeps the path short and stops two OrcaVIP copies wiping each other's runs.
+  // Why: a hash keeps the path short and stops two Orca copies wiping each other's runs.
   return join(owner, createHash('sha256').update(dataRoot).digest('hex').slice(0, 8))
 }
 

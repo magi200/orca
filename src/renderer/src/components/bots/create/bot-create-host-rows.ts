@@ -1,17 +1,17 @@
 // How New bot's Computer list shows each host: its group, its right-side text, and its fix.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { hostPlatformDisplayName } from '../../../../../shared/execution-host/host-platform-label'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { hostPlatformDisplayName } from '#shared/execution-host/host-platform-label'
 import { botCreateHostBlockedHint, type BotCreateHost } from './bot-create-hosts'
 
 /** `reconnecting` is `reconnect` in progress. */
 export type BotCreateHostAction = 'reconnect' | 'reconnecting' | 'update'
 
-export type BotCreateHostRow = {
+type BotCreateHostRow = {
   host: BotCreateHost
   group: 'ready' | 'unavailable'
-  /** OS and other OrcaVIP account, or a setup requirement for an SSH-only host. */
+  /** OS and other Orca account, or a setup requirement for an SSH-only host. */
   meta: string | null
   /** Not-available rows: the fix, when there is one. */
   action: BotCreateHostAction | null
@@ -19,7 +19,7 @@ export type BotCreateHostRow = {
   hint: string | null
 }
 
-export type BotCreateHostRowsInput = {
+type BotCreateHostRowsInput = {
   /** Hosts that were ready when the list opened; groups stay put while it is open. Null: now. */
   readyAtOpen: ReadonlySet<ExecutionHostId> | null
   otherAccountOf: (hostId: ExecutionHostId) => string | null
@@ -59,7 +59,7 @@ export function botCreateHostRows(
         group: ready ? 'ready' : 'unavailable',
         meta:
           host.blocked === 'needs-server'
-            ? t('bots.new.hostNeedsServer', 'Needs OrcaVIP server')
+            ? t('bots.new.hostNeedsServer', 'Needs Orca server')
             : null,
         action: hostAction(host, input),
         hint: botCreateHostBlockedHint(host, updatable, t)

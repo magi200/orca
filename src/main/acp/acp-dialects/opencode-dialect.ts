@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { usageLimitResetsAt } from '../../../shared/agent-session/failures/agent-session-usage-limit'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { usageLimitResetsAt } from '#shared/agent-session/failures/agent-session-usage-limit'
 import {
   readProviderRetry,
   type AgentSessionProviderRetry
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import { AcpAgentError } from '../transport/acp-errors'
 import type {
   CompactionUpdate,
@@ -140,7 +140,7 @@ const compactionMarkerSchema = lazyZodSchema(() =>
   z.object({
     status: z.enum(['started', 'completed', 'failed']),
     messageId: z.string(),
-    // Only the /compact OrcaVIP sent; an auto-compaction from a queued prompt reports in the same drain.
+    // Only the /compact Orca sent; an auto-compaction from a queued prompt reports in the same drain.
     reason: z.literal('manual'),
     error: z.looseObject({ type: z.string(), message: z.string() }).optional().catch(undefined)
   })

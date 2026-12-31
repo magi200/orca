@@ -3,9 +3,12 @@ import type { Translate } from '@/i18n/use-translate'
 import type {
   ExecutionHostHealth,
   ExecutionHostVmState
-} from '../../../../../shared/execution-host/execution-host-health'
-import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { RuntimeCompatVerdict } from '../../../../../shared/remote-runtime/protocol/protocol-compat'
+} from '#shared/execution-host/execution-host-health'
+import type { RuntimeHostBlockedReason } from '#shared/remote-runtime/host-status/runtime-host-status'
+import {
+  OLDEST_ACCEPTED_SERVER,
+  type RuntimeCompatVerdict
+} from '#shared/remote-runtime/protocol/protocol-compat'
 
 export function getExecutionHostHealthLabel(
   health: ExecutionHostHealth,
@@ -57,20 +60,31 @@ export function describeRuntimeCompatBlock(
   if (verdict.reason === 'client-too-old') {
     return t(
       'runtime.compat.clientTooOld',
-      'This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
+      'This Orca client is too old for the selected server. Update Orca on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
       {
         clientProtocol: verdict.clientProtocolVersion,
         requiredProtocol: verdict.requiredClientProtocolVersion
       }
     )
   }
-  return describeServerTooOld(host, t)
+  return describeServerTooOld(host, t, verdict.updatableFromHere)
 }
 
-export function describeServerTooOld(host: string, t: Translate = translate): string {
+export function describeServerTooOld(
+  host: string,
+  t: Translate = translate,
+  updatableFromHere = false
+): string {
+  if (updatableFromHere) {
+    return t(
+      'runtime.compat.serverTooOldOpenUpdates',
+      'This app needs Orca {{version}} or newer on {{host}}. Open Updates in the status bar to update it or see how. Until then, anything running there keeps running.',
+      { host, version: OLDEST_ACCEPTED_SERVER }
+    )
+  }
   return t(
     'runtime.compat.serverTooOld',
-    'This app needs a newer OrcaVIP on {{host}}. On that computer, open orca.dev/download and install OrcaVIP over the old version. Until then, anything running there keeps running.',
-    { host }
+    'This app needs Orca {{version}} or newer on {{host}}. On that computer, open orca.dev/download, install Orca over the old version and restart it. Until then, anything running there keeps running.',
+    { host, version: OLDEST_ACCEPTED_SERVER }
   )
 }

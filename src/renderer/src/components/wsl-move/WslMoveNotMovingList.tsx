@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { WslMoveLeftOutProject } from './wsl-move-left-out-project'
 import { WslMoveLeftOutProjectActions } from './WslMoveLeftOutProjectActions'
 import { WslMoveOutsideFolderList } from './WslMoveOutsideFolderList'
-import type { WslMoveOutsideFolders } from '../../../../shared/wsl-move/wsl-move-repo-folders'
+import type { WslMoveOutsideFolders } from '#shared/wsl-move/wsl-move-repo-folders'
 import { runWslWorktreeRepairClick } from './wsl-worktree-repair-feedback'
 
 export type WslMoveNotMovingLine = {
@@ -86,7 +86,7 @@ export function WslMoveNotMovingList({
                 <p className="text-foreground">
                   {t(
                     'wslMove.repair.confirm',
-                    'Repair points these worktrees at Linux paths now, before the move. Until this project moves to the {{distro}} host, Git for Windows and OrcaVIP on this computer can’t use them, and Git for Windows may later prune their records. Nothing is deleted now.',
+                    'Repair points these worktrees at Linux paths now, before the move. Until this project moves to the {{distro}} host, Git for Windows and Orca on this computer can’t use them, and Git for Windows may later prune their records. Nothing is deleted now.',
                     { distro }
                   )}
                 </p>

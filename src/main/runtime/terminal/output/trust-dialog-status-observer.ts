@@ -1,6 +1,6 @@
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { ParsedAgentStatusPayload } from '../../../../shared/agent-status/contracts/agent-status-types'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import type { ParsedAgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground-verdict'
 import { startupDialogPrompt, startupDialogReason } from './startup-dialog-screen'
@@ -106,7 +106,7 @@ export class TrustDialogStatusObserver {
     if (this.choiceAt.get(ptyId) === outputSequence) {
       return false
     }
-    // A card restored after an OrcaVIP restart has no owner here until new output arrives.
+    // A card restored after an Orca restart has no owner here until new output arrives.
     const agent = this.panes.get(ptyId)?.owned?.agent ?? this.deps.getPaneAgent(ptyId)
     const emulator = this.deps.getEmulator(ptyId)
     if (

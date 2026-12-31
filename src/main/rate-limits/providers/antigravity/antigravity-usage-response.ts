@@ -2,15 +2,15 @@ import type {
   ProviderRateLimits,
   RateLimitBucket,
   RateLimitWindow
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { stripPoolDirectionSuffix } from '../../../../shared/agent-usage/display/grouped-usage-pool'
-import { selectAntigravitySummaryBuckets } from '../../../../shared/agent-usage/rate-limits/antigravity-usage-buckets'
+} from '#shared/agent-usage/rate-limits/rate-limit-types'
+import { stripPoolDirectionSuffix } from '#shared/agent-usage/display/grouped-usage-pool'
+import { selectAntigravitySummaryBuckets } from '#shared/agent-usage/rate-limits/antigravity-usage-buckets'
 import { deriveMostConstrainedWindow } from '../../rate-limit-bucket-summary'
 import { isRecord } from '#shared/validation/record'
 
 /** Parse command.data from agy print envelopes (verified 1.2.11); response text rounds fractions and loses ids/disabled flags. */
 
-// agy names windows; OrcaVIP maps them to minutes.
+// agy names windows; Orca maps them to minutes.
 const WEEKLY_WINDOW_MINUTES = 10_080
 const SESSION_WINDOW_MINUTES = 300
 

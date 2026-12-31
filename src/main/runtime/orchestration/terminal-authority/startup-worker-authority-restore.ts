@@ -1,12 +1,12 @@
 import { waitForStartupPhases } from '../../rpc/startup/startup-phase-wait'
 
 // Long enough for a desktop renderer to reattach its terminals; well inside the CLI's 60 s request timeout.
-export const STARTUP_IDENTITY_WAIT_MS = 30_000
+const STARTUP_IDENTITY_WAIT_MS = 30_000
 // A host whose restore never reports back (no window, renderer crash) stops holding callers.
 const STARTUP_RESTORE_CAP_MS = 120_000
 
 /**
- * The first restore of worker terminal authority after OrcaVIP starts. Until it finishes, a terminal's
+ * The first restore of worker terminal authority after Orca starts. Until it finishes, a terminal's
  * pane and process read as unknown, which must not be scored as a changed worker identity.
  */
 export class StartupWorkerAuthorityRestore {

@@ -3,7 +3,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMoveBackDestinationLabel } from '@/app-shell/chrome/window-move-back-action'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-identity'
 import { useWslHostsAcceptNewWork } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
-import { isWslHostsSettingOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
+import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { useWslBridgeDistroRegistry } from './wsl-bridge-distro-registry'
 import { wslBridgeOfflineNextStep, type WslBridgeOfflineNextStep } from './wsl-bridge-offline'
 import type { WslBridgeOfflineProject } from './OfflineWslProject'
@@ -15,7 +15,7 @@ import {
   wslMoveOrchestratorRecordFor
 } from './wsl-move-orchestrator-status'
 
-export type WslBridgeOfflineStepState = {
+type WslBridgeOfflineStepState = {
   step: WslBridgeOfflineNextStep
   /** The project's own words for that step. */
   why: string
@@ -76,7 +76,7 @@ function wslBridgeOfflineWhy(
   if ((step === 'move' || step === 'cannotMove') && isSecondaryAppWindow()) {
     return t(
       'wslMove.offline.mainWindowWhy',
-      'OrcaVIP no longer opens WSL projects from Windows, and moves to the {{distro}} host start in the main window. Choose “{{action}}” first. Your files stay where they are.',
+      'Orca no longer opens WSL projects from Windows, and moves to the {{distro}} host start in the main window. Choose “{{action}}” first. Your files stay where they are.',
       { distro, action: moveBackLabel }
     )
   }
@@ -84,13 +84,13 @@ function wslBridgeOfflineWhy(
     case 'notInstalled':
       return t(
         'wslMove.offline.notInstalledWhy',
-        'WSL no longer lists {{distro}} as installed, so OrcaVIP can’t open projects in it. If you install it again under the same name, choose Check again. Otherwise, you can remove this from OrcaVIP.',
+        'WSL no longer lists {{distro}} as installed, so Orca can’t open projects in it. If you install it again under the same name, choose Check again. Otherwise, you can remove this from Orca.',
         { distro }
       )
     case 'checking':
       return t(
         'wslMove.offline.noLongerOpens',
-        'OrcaVIP no longer opens WSL projects from Windows. Your files stay where they are.'
+        'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
       )
     case 'moving':
       return t(
@@ -101,7 +101,7 @@ function wslBridgeOfflineWhy(
     case 'finishRemoval':
       return t(
         'wslMove.offline.finishRemoval',
-        'OrcaVIP couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, then move this project.',
+        'Orca couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, then move this project.',
         { distro }
       )
     case 'move':

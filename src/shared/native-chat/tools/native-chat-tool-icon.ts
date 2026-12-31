@@ -15,7 +15,7 @@ export type NativeChatToolCategory =
   | 'unknown'
   | 'fileChange'
   | 'webSearch'
-  /** A shell command that drove OrcaVIP's browser through its CLI. */
+  /** A shell command that drove Orca's browser through its CLI. */
   | 'browser'
   | 'mcpToolCall'
   | 'subAgentActivity'
@@ -62,6 +62,8 @@ const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([
   // Antigravity's file reads; Qwen Code and Grok also name theirs read_file.
   ['read_file', 'read'],
   ['view_file', 'read'],
+  // Devin rows saved before its dialect normalized the display title.
+  ['read file', 'read'],
   ['search', 'search'],
   ['list', 'listFiles'],
   // Antigravity's search, listing and web tools. Qwen Code and Gemini CLI also send

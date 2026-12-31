@@ -65,7 +65,7 @@ export type CreateOrAttachRequest = {
     /** Preserve the selected shell instead of defaulting to the daemon’s platform fallback. */
     shellOverride?: string
     terminalShellArgs?: string[]
-    /** OrcaVIP-generated wrapper startup args for plain shells hosted by `orca-terminal-host`. */
+    /** Orca-generated wrapper startup args for plain shells hosted by `orca-terminal-host`. */
     shellStartupArgs?: string[]
     /** Preferred WSL distro for generic `wsl.exe` launches. */
     terminalWindowsWslDistro?: string | null
@@ -263,6 +263,8 @@ export type TakePendingOutputResult = {
   overflowed: boolean
   /** The newest output of an overflow and the screen it continues from; absent on older daemons and when it does not fit the reply. */
   overflowTail?: { base: TerminalSnapshot; records: PendingOutputRecord[] }
+  /** The last take whose output cleared the scrollback, 0 for none: older saved rows must not come back. Absent on older daemons. */
+  lastClearSeq?: number
   snapshot: TerminalSnapshot | null
 }
 

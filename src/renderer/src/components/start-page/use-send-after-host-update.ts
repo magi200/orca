@@ -127,7 +127,7 @@ export function useSendAfterHostUpdate({
     toast.warning(
       t(
         'startPage.hostUpdate.notSent',
-        "OrcaVIP on {{host}} is updated, but your task wasn't sent. Check the choices under it, then send it.",
+        "Orca on {{host}} is updated, but your task wasn't sent. Check the choices under it, then send it.",
         { host: request.hostName }
       )
     )
@@ -185,7 +185,8 @@ export function useSendAfterHostUpdate({
       onKeyDownCapture: (event: KeyboardEvent): void => {
         if (
           waiting &&
-          (pressedEffortStep(event.nativeEvent) !== null ||
+          ((pressedEffortStep(event.nativeEvent) !== null &&
+            readNativeChatComposerDraft(draftScopeKey).text === '') ||
             (!KEYS_THAT_CHANGE_NOTHING.has(event.key) && mayChangeChoices(event)))
         ) {
           cancel()

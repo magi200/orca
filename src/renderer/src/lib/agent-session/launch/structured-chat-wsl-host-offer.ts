@@ -25,9 +25,9 @@ import {
   findWslHostForDistro,
   wslMoveProjectOfWorkspace
 } from '@/components/wsl-move/wsl-move-scope-rows'
-import type { WslMoveRowRef } from '../../../../../shared/wsl-move/wsl-move-driver-types'
-import { wslSetVersion2Command } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import { isWslHostsSettingOn } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type { WslMoveRowRef } from '#shared/wsl-move/wsl-move-driver-types'
+import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 
 /** Flat so a shallow-compared selector can return it. */
 export type WslHostChatOffer = {
@@ -40,7 +40,7 @@ export type WslHostChatOffer = {
   bridgeOffline?: true
 }
 
-export type WslHostChatAction = {
+type WslHostChatAction = {
   label: string
   primary: true
   disabled: boolean
@@ -48,7 +48,7 @@ export type WslHostChatAction = {
 }
 
 /** This workspace's local WSL project, while this desktop can add WSL hosts; else null. */
-export type WslHostChatOfferState = Parameters<typeof readWslHostOfferGate>[0] & {
+type WslHostChatOfferState = Parameters<typeof readWslHostOfferGate>[0] & {
   repos: Parameters<typeof wslMoveProjectOfWorkspace>[0]['repos']
   folderWorkspaces?: Parameters<typeof wslMoveProjectOfWorkspace>[0]['folders']
   runtimeEnvironments: Parameters<typeof findWslHostForDistro>[0]
@@ -98,7 +98,7 @@ export function wslHostChatOfferText(
   if (bridgeOffline) {
     return t(
       'wslMove.offline.refusal',
-      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from OrcaVIP. If {{distro}} uses WSL 1, convert it first: {{command}}',
+      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it first: {{command}}',
       { distro, command: wslSetVersion2Command(distro) }
     )
   }
@@ -141,7 +141,7 @@ export function wslHostChatOfferAction(
 }
 
 /** Resolves when this click's work is done; a click during a setup joins it and opens nothing. */
-export async function runWslHostChatOffer(
+async function runWslHostChatOffer(
   hostReady: boolean,
   distro: string,
   only: WslMoveRowRef
@@ -163,7 +163,7 @@ async function setUpWslHostForChat(distro: string): Promise<boolean> {
   const hint = (): string =>
     translate(
       'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-      'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
+      'Installing and starting the Orca server in the distro. The first time can take a minute.'
     )
   const adding = toast.loading(hint())
   const stopProgress = window.api.runtimeEnvironments?.wslHosts?.onAddProgress?.((progress) => {

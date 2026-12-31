@@ -1,5 +1,5 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
-import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
+import type { ClaudeAccountRecipe } from '#shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import type { ClaudeCliFlagCheck } from '../../cli-capabilities/claude-cli-flag-support'
 import type { claudeBotSessionOptions } from './claude-bot-session-options'
@@ -28,7 +28,7 @@ export type ClaudeStructuredSdkOptions = Pick<
   >
 
 export type ClaudeStructuredLaunch = {
-  /** Always OrcaVIP's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
+  /** Always Orca's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   /** The launch carries grants this run issued; it keeps today's launch and is never relayed. */

@@ -10,7 +10,7 @@ import { isBackgroundTaskBlock } from '#shared/native-chat/native-chat-types'
 import { AGENT_CHILD_WORK_ID_MAX_LENGTH } from '#shared/agent-status/child-work/agent-status-child-work-value-guards'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 
-export function acpBackgroundTaskHandle(taskId: string): AgentChildWorkEvidenceHandle {
+function acpBackgroundTaskHandle(taskId: string): AgentChildWorkEvidenceHandle {
   return { idKind: 'task_id', id: `${ACP_BACKGROUND_TASK_ID_PREFIX}${taskId}` }
 }
 
@@ -46,7 +46,7 @@ export function acpBackgroundTaskChildWork(
   event: ProviderTimelineEvent,
   observedAt: number,
   stoppable: boolean,
-  /** Tasks OrcaVIP inferred and cannot stop must not hold the session busy. */
+  /** Tasks Orca inferred and cannot stop must not hold the session busy. */
   inferred: (taskId: string) => boolean = () => false
 ): AgentChildWorkEvidence[] {
   return backgroundTaskBlocks(event).flatMap((block): AgentChildWorkEvidence[] => {

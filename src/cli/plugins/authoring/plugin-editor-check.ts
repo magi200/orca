@@ -5,7 +5,7 @@ import type {
   PluginEditorCheckIssue,
   PluginEditorStaticCheck
 } from '../../../main/plugins/testing/plugin-editor-static-check'
-import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
+import { parsePluginManifest } from '#shared/plugins/manifest/plugin-manifest'
 import { pluginTestingFiles } from './plugin-test-runner'
 
 export type PluginEditorCheck = {
@@ -40,7 +40,7 @@ export async function checkPluginEditors(
   )
   const check = loaded.checkPluginEditorEntry
   if (!check) {
-    throw new Error('this OrcaVIP build has no custom editor check')
+    throw new Error('this Orca build has no custom editor check')
   }
   const checks: PluginEditorCheck[] = []
   for (const editor of editors) {

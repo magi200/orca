@@ -1,4 +1,4 @@
-import { MAIL_EXAMPLE_NOTE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
+import { MAIL_EXAMPLE_NOTE } from '#shared/orchestration/mailbox/agent-status-rule'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow, MessageRow } from '../../db/orchestration-records'
 
@@ -33,6 +33,6 @@ export function workerDoneRejectionReason(
   const open = openDispatchForResend(db, msg.from_handle, msg.sender_pane_key)
   const command = workerDoneResendCommand(msg.from_handle, open)
   return open
-    ? `worker_done requires ${requirement}. The sender's open Dispatch is ${open.id} (task ${open.task_id}). If this report is for task ${open.task_id}, the sender can resend with its OrcaVIP CLI's ${command}.`
-    : `worker_done requires ${requirement}. The sender can resend with its OrcaVIP CLI's ${command}, using the ids from its Dispatch prompt.`
+    ? `worker_done requires ${requirement}. The sender's open Dispatch is ${open.id} (task ${open.task_id}). If this report is for task ${open.task_id}, the sender can resend with its Orca CLI's ${command}.`
+    : `worker_done requires ${requirement}. The sender can resend with its Orca CLI's ${command}, using the ids from its Dispatch prompt.`
 }

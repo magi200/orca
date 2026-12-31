@@ -1,4 +1,4 @@
-// The computers New bot can make a bot on, why the others can't yet, and whose OrcaVIP account each runs under.
+// The computers New bot can make a bot on, why the others can't yet, and whose Orca account each runs under.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -10,15 +10,15 @@ import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/v
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
+import { BOTS_CREATE_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
-import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
-import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/execution-host/execution-host'
+import { buildExecutionHostRegistry } from '#shared/execution-host/execution-host-registry'
+import { getHostDisplayLabelOverrides } from '#shared/execution-host/host-setting-overrides'
+import { lastVerifiedRuntimeStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
 import { useBotWslSetup, type BotWslSetup } from '../hosts/use-bot-wsl-setup'
 import { useBotWslWakes } from '../hosts/use-bot-wsl-wakes'
 import { useBotCreateDefaultHost } from './bot-create-default-host'
@@ -29,7 +29,7 @@ export type BotCreateHostBlock = 'offline' | 'no-bots' | 'needs-server'
 export type BotCreateHost = {
   hostId: ExecutionHostId
   label: string
-  /** This window's own computer: in OrcaVIP Web, its one server. */
+  /** This window's own computer: in Orca Web, its one server. */
   own?: boolean
   /** Why a bot can't be made there now; absent when it can. */
   blocked?: BotCreateHostBlock
@@ -41,16 +41,16 @@ export type BotCreateHost = {
   platform?: NodeJS.Platform | null
   /** The host keeps paths the Windows way; absent for this app's own, which knows its own. */
   windows?: boolean
-  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes OrcaVIP's
+  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Orca's
    *  idle stop): unreachable now, but picking it wakes it, so it can be picked. */
   sleeping?: boolean
   /** A sleeping host this dialog is waking: picked, but no bot can be made until it answers. */
   waking?: boolean
 }
 
-export type BotCreateHostsInput = Pick<AppState, 'runtimeEnvironments' | 'sshTargetLabels'> & {
+type BotCreateHostsInput = Pick<AppState, 'runtimeEnvironments' | 'sshTargetLabels'> & {
   wslHostStatuses?: AppState['wslHostStatuses']
-  /** OrcaVIP Web's one server (`getPairedWebClientEnvironmentId`): its "this computer", so listed once. */
+  /** Orca Web's one server (`getPairedWebClientEnvironmentId`): its "this computer", so listed once. */
   webServerId?: string | null
   /** WSL hosts this dialog started waking (`useBotWslWakes`). */
   waking?: ReadonlySet<string>
@@ -60,7 +60,7 @@ export type BotCreateHostsInput = Pick<AppState, 'runtimeEnvironments' | 'sshTar
 }
 
 /** Configured computers, with creation available locally and on bot-capable paired servers. */
-export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
+function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
   const registry = buildExecutionHostRegistry({
     repos: [],
     settings: null,
@@ -136,13 +136,13 @@ export function botCreateHostBlockedHint(
   }
   if (host.blocked === 'no-bots') {
     return updatable
-      ? t('bots.new.hostUpdate', 'Update OrcaVIP on {{host}}', { host: host.label })
-      : t('bots.new.hostNoBots', 'OrcaVIP on {{host}} can’t run bots yet', { host: host.label })
+      ? t('bots.new.hostUpdate', 'Update Orca on {{host}}', { host: host.label })
+      : t('bots.new.hostNoBots', 'Orca on {{host}} can’t run bots yet', { host: host.label })
   }
   if (host.blocked === 'needs-server') {
     return t(
       'bots.new.hostNeedsServerHint',
-      'Set up an OrcaVIP server on {{host}} in Settings → Remote OrcaVIP Servers to run bots.',
+      'Set up an Orca server on {{host}} in Settings → Remote Orca Servers to run bots.',
       {
         host: host.label
       }
@@ -155,7 +155,7 @@ export type BotCreateHostChoice = {
   hosts: readonly BotCreateHost[]
   host: BotCreateHost
   setHostId: (hostId: ExecutionHostId) => void
-  /** The server's own OrcaVIP account, shown when it differs from this app's: the bot runs as it. */
+  /** The server's own Orca account, shown when it differs from this app's: the bot runs as it. */
   otherAccount: string | null
   /** `otherAccount` for each listed host whose account was read. */
   otherAccountOf: (hostId: ExecutionHostId) => string | null
@@ -174,7 +174,7 @@ export type BotCreateHostChoice = {
 
 /** Each server's environment by its host id, built once per host list: the Computer list looks one up
  *  per row, so a scan per row would grow with the square of the hosts. */
-export function serverEnvironmentIndex(
+function serverEnvironmentIndex(
   hosts: readonly BotCreateHost[]
 ): ReadonlyMap<ExecutionHostId, string> {
   const index = new Map<ExecutionHostId, string>()

@@ -4,11 +4,11 @@ import {
   activeBrowserExtensionsBanner,
   browserExtensionsBannerStyle,
   type BrowserExtensionsBanner
-} from '../../../../shared/browser/extensions/browser-extensions-banner'
+} from '#shared/browser/extensions/browser-extensions-banner'
 import type {
   ContextualTourId,
   ContextualTourStepActionKind
-} from '../../../../shared/feature-education/contextual-tours/contextual-tours'
+} from '#shared/feature-education/contextual-tours/contextual-tours'
 import { trackBrowserExtensionsBannerAction } from '@/diagnostics/telemetry/browser-extensions-telemetry'
 import type { ActiveTourRenderState } from './ContextualTourOverlaySurface'
 
@@ -27,7 +27,7 @@ export function withBrowserExtensionsBannerLook(
       copy === 'everyday'
         ? translate(
             'auto.components.contextual.tours.contextual.tour.step.copy.browser.extensions.intro.everydayTitle',
-            'Your everyday browser tools, in OrcaVIP'
+            'Your everyday browser tools, in Orca'
           )
         : state.title,
     control: { kind: 'browser-extension-icons', colored: coloredIcons }

@@ -9,13 +9,13 @@ export type DeviceStoreWriteOp = {
   readonly expected?: string | null
 }
 
-export type DeviceStoreRefusal = 'too-large' | 'over-cap' | 'unavailable'
+type DeviceStoreRefusal = 'too-large' | 'over-cap' | 'unavailable'
 
 export type DeviceStoreWriteResult =
   | { readonly written: true }
   | { readonly written: false; readonly refusal: DeviceStoreRefusal }
 
-export type DeviceStoreReadResult =
+type DeviceStoreReadResult =
   | { readonly status: 'ok'; readonly values: readonly (string | null)[] }
   | { readonly status: 'unavailable' }
 

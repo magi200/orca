@@ -3,10 +3,10 @@ import type {
   AgentMessageSender,
   AgentMessageSource,
   OrchestrationMailMessage
-} from '../../../../../../shared/agent-session/journal/agent-session-message-source'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import type { OrchestrationSessionWorker } from '../../../../../../shared/orchestration-session-workers'
-import { nativeChatEventPlan } from '../../../../../../shared/native-chat/transcript/events/native-chat-event-plan'
+} from '#shared/agent-session/journal/agent-session-message-source'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { OrchestrationSessionWorker } from '#shared/orchestration-session-workers'
+import { nativeChatEventPlan } from '#shared/native-chat/transcript/events/native-chat-event-plan'
 import { NativeChatWorkersContext } from '../../native-chat-workers-context'
 import { NativeChatAgentMessageCard } from './NativeChatAgentMessageCard'
 
@@ -25,7 +25,7 @@ function mailRow(
   senders: readonly AgentMessageSender[],
   mail: readonly Mail[]
 ): NativeChatMessage & { from: AgentMessageSource } {
-  let text = mail.length > 1 ? `[OrcaVIP: ${mail.length} messages, oldest first]\n\n` : ''
+  let text = mail.length > 1 ? `[Orca: ${mail.length} messages, oldest first]\n\n` : ''
   const messages = mail.map(({ subject, body, senderIndex }, index): OrchestrationMailMessage => {
     text += '──── From: TERM_WORKER (term_worker) (status) ────\nSubject: '
     const at = text.length

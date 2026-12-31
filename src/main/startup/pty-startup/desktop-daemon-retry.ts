@@ -9,7 +9,7 @@ import {
   registerDeferredDaemonProviderInitializer,
   type DeferredDaemonInitContext
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export function reportDaemonError(error: unknown): void {
   const reason = errorMessage(error)

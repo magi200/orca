@@ -46,7 +46,7 @@ export type WslHostLaunchPort = {
   connectFailed: (record: WslHostDeploymentRecord, error: unknown) => void
 }
 
-export type WslHostLaunchSkip =
+type WslHostLaunchSkip =
   | 'opted-out'
   | 'gated'
   | 'idle-stopped'
@@ -66,7 +66,7 @@ const RESTING_STATES = new Set<WslHostStatus['state']>(['distro-stopped', 'idle'
 // One launch per service: a second call (a re-registered window) attempts nothing.
 const launched = new WeakSet<WslHostConnector>()
 
-/** The user, or OrcaVIP until the user acts, left this host off: no connect nobody asked for. */
+/** The user, or Orca until the user acts, left this host off: no connect nobody asked for. */
 export function wslHostLeftOff(
   record: WslHostDeploymentRecord,
   status: WslHostStatus | undefined,
@@ -76,7 +76,7 @@ export function wslHostLeftOff(
   if (record.connectOnLaunch === false) {
     return 'opted-out'
   }
-  // OrcaVIP stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
+  // Orca stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
   // a host held after one is never re-dialed from here.
   if (isWslHostIdleStopped(record.environmentId)) {
     return 'idle-stopped'
@@ -92,13 +92,13 @@ export function wslHostLeftOff(
 }
 
 /** Why the launch leaves this host alone; null when it may try. Spawns nothing. */
-export function wslHostLaunchSkip(
+function wslHostLaunchSkip(
   port: Pick<WslHostLaunchPort, 'deps' | 'connector' | 'mayWake' | 'status'>,
   record: WslHostDeploymentRecord,
   /** The launch's own connect failed, so a Failed status is its own. */
   retry = false
 ): WslHostLaunchSkip | null {
-  // Turned off in Settings → Remote OrcaVIP servers: the row disables Connect, so launch connects nothing.
+  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }

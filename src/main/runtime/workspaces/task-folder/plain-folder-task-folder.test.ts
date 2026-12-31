@@ -4,8 +4,8 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Project, ProjectHostSetup } from '../../../../shared/project/project-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Project, ProjectHostSetup } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { removeCompanionCheckout } from './companion-checkout-removal'
 import {
   assertCompanionMembersCleanForRemoval,
@@ -71,7 +71,7 @@ function initGitRepo(repoPath: string): void {
     cwd: repoPath,
     stdio: 'ignore'
   })
-  execFileSync('git', ['config', 'user.name', 'OrcaVIP Test'], { cwd: repoPath, stdio: 'ignore' })
+  execFileSync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoPath, stdio: 'ignore' })
   execFileSync('git', ['commit', '--allow-empty', '-m', 'init'], { cwd: repoPath, stdio: 'ignore' })
 }
 
@@ -184,7 +184,7 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
         anchorCheckoutPath: ''
       })
     ).rejects.toThrow(/uncommitted changes/i)
-    // A phone forces every delete and never lists this file, so its force can't delete it.
+    // A phone never lists this file, so its delete, forced or not, can't take it.
     await expect(
       assertCompanionMembersCleanForRemoval({
         members: materialized.members,
@@ -245,6 +245,28 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(await fs.readFile(configPath, 'utf8')).toBe('{}')
     const parentCompose = await fs.readFile(composePath, 'utf8')
     expect(parentCompose).toBe('version: "3.9"\n')
+  })
+
+  it("removes a member with a clean submodule in a phone's delete that is not forced", async () => {
+    const { taskRoot, member } = await materializeApiCompanion()
+    const lib = await createTempDir('orca-plain-lib-')
+    initGitRepo(lib)
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'protocol.file.allow=always', ...args], {
+        cwd: member.checkoutPath,
+        stdio: 'ignore'
+      })
+    git('submodule', 'add', lib, 'lib')
+    git('commit', '-m', 'add lib')
+    const members = { members: [member], anchorCheckoutPath: '' }
+
+    await assertCompanionMembersCleanForRemoval({ ...members, checkForcedChanges: true })
+    await cleanupCompanionMembersForWorktree({
+      ...members,
+      taskFolderRoot: taskRoot,
+      keepCompanionChanges: true
+    })
+    await expect(fs.lstat(member.checkoutPath)).rejects.toThrow()
   })
 
   it('shares a suffix when an unprefixed branch already exists in the second Git member', async () => {
@@ -367,9 +389,9 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(listBranches(webPath)).toEqual(['main', 'neil/old', 'neil/ui-tweaks-2'])
   })
 
-  it('preserves user files in .orcavip after the last checkout is removed', async () => {
+  it('preserves user files in .orca after the last checkout is removed', async () => {
     const taskFolderRoot = await createTempDir('orca-plain-notes-')
-    const notes = path.join(taskFolderRoot, '.orcavip', 'notes.md')
+    const notes = path.join(taskFolderRoot, '.orca', 'notes.md')
     await fs.mkdir(path.dirname(notes))
     await fs.writeFile(notes, 'draft')
     await cleanupCompanionMembersForWorktree({

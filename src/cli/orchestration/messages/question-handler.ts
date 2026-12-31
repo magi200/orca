@@ -8,13 +8,13 @@ import { printResult } from '../../output/command-result-output'
 import { renderCommand } from '../recovery/orchestration-mutation-recovery'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { RuntimeClient } from '../../runtime/client'
-import { ORCHESTRATION_ASK_RETURNS_AT_ONCE_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
+import { ORCHESTRATION_ASK_RETURNS_AT_ONCE_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { resolveOrchestrationCliExecutable } from '../recovery/orchestration-recovery-command'
 import {
   clampOrchestrationAskTimeoutMs,
   ORCHESTRATION_ASK_MAX_TIMEOUT_MS,
   resolveOrchestrationAskClientTimeoutMs
-} from '../../../shared/orchestration/mailbox/orchestration-ask-timeout'
+} from '#shared/orchestration/mailbox/orchestration-ask-timeout'
 import type { OrchestrationAskResult } from '#shared/orchestration/mailbox/orchestration-ask-result'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
 import { withReceiptNext } from '../receipt-next-text'
@@ -62,7 +62,7 @@ export const ORCHESTRATION_QUESTION_HANDLER: Record<string, CommandHandler> = {
         '--options is only valid when creating a new question.'
       )
     }
-    // Only a new question returns at once, and only from an OrcaVIP that can; resume and --wait still wait.
+    // Only a new question returns at once, and only from an Orca that can; resume and --wait still wait.
     const wait =
       resume !== undefined ||
       flags.has('wait') ||

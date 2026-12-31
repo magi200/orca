@@ -11,7 +11,7 @@ import type {
 import { isCursorNativeAgentTitle } from '#shared/agent-status/title/agent-title-core'
 import type { RuntimeClientEventBus } from '../../client/events/runtime-client-event-bus'
 
-export type TerminalSideEffectsHost = {
+type TerminalSideEffectsHost = {
   trackers(): ReadonlyMap<string, RuntimePtyTitleTrackerEntry>
   getPty(ptyId: string): RuntimePtyWorktreeRecord | undefined
   getOutputSequence(ptyId: string): number
@@ -147,7 +147,7 @@ export class TerminalSideEffects {
     const recordTitle = this.host.getPty(ptyId)?.lastOscTitle
     const normalizedTitle = tracker?.getLastNormalizedTitle() ?? null
     // Why: a record-fallback snapshot must not replay the bare cursor-agent literal over a
-    // tracker title OrcaVIP synthesized from hooks — but with no tracker title it is the pane's
+    // tracker title Orca synthesized from hooks — but with no tracker title it is the pane's
     // only Cursor identity, so restored/mobile tabs keep it (#10258).
     const rawTitle =
       recordTitle && (normalizedTitle === null || !isCursorNativeAgentTitle(recordTitle))

@@ -3,15 +3,15 @@ import { useNativeChatViewGuard } from '../../pane/ownership/native-chat-view-me
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { selectedNativeChatChoice } from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { translate } from '@/i18n/i18n'
-import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
-import type { SlashCommandSuggestion } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
+import { mayHoldAgentReferences } from '#shared/orchestration/mailbox/orchestration-agent-reference'
+import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
+import type { SlashCommandSuggestion } from '#shared/native-chat/input/commands/native-chat-slash-commands'
 import {
   isNativeChatSideChatCommand,
   nativeChatSideChatCommandToken,
   parseNativeChatSideChatDraft,
   withNativeChatSideChatCommands
-} from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
+} from '#shared/native-chat/input/commands/native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
 import type { NativeChatPickerState } from './use-native-chat-picker-state'
 import { nativeChatPendingAttachmentSnapshot } from '@/store/native-chat/attachments/native-chat-pending-attachment-cache'
@@ -40,13 +40,13 @@ export function withNativeChatSideChatRows(
   })
 }
 
-export type NativeChatSideChatCommand = {
+type NativeChatSideChatCommand = {
   matchesDraft: (draft: string) => boolean
   /** The draft is a side question and a fork from this chat is opening: Send waits on it. */
   opening: (draft: string) => boolean
   /** The draft is the side question whose Send is opening that fork: Send shows it going out. */
   sent: (draft: string) => boolean
-  /** Starts a side chat for a `/side` or `/btw` draft; false means the draft is not OrcaVIP's. */
+  /** Starts a side chat for a `/side` or `/btw` draft; false means the draft is not Orca's. */
   consume: (draft: string) => boolean
   /** Choosing the row completes `/btw ` for the question; only Send runs it. */
   interceptPick: <TItem extends NativeChatPickerItem>(

@@ -1,19 +1,22 @@
-import { worktreeRemovalReplyTimeoutMs } from '../../../../src/shared/worktree/removal/archive-hook-removal-gate'
-import { RECIPE_REMOVAL_REPLY_TIMEOUT_MS } from '../../../../src/shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
-import { parseWorkspaceKey } from '../../../../src/shared/workspace/identity/workspace-scope'
-import { maySuggestRemoval } from '../../../../src/shared/worktree/visibility/own-creation-record'
+import { worktreeRemovalReplyTimeoutMs } from '#shared/worktree/removal/archive-hook-removal-gate'
+import { RECIPE_REMOVAL_REPLY_TIMEOUT_MS } from '#shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import type { keptCheckoutCertainty } from '../../../../src/shared/worktree/create-types'
+import type { keptCheckoutCertainty } from '#shared/worktree/create-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
 import { folderWorkspaceRemove, worktreeRemove } from '../host-screen-operations'
 
 type RemovableRow = Pick<Worktree, 'worktreeId' | 'recipeEnvironment' | 'createdAt'>
 
-export type WorktreeRemoveHooks = {
+type WorktreeRemoveHooks = {
   runHooks: boolean
   allowFailedArchiveHook?: true
 }
+
+/** Without `force` a current host refuses, before the archive script runs, a checkout with changes the sheet did not show. */
+type WorktreeRemoveOptions = WorktreeRemoveHooks & { force: boolean }
 
 type WorktreeRemoveRequest =
   | {
@@ -26,17 +29,18 @@ type WorktreeRemoveRequest =
       params: WorktreeRemoveHooks & {
         worktree: string
         force: true
+        keepUncommittedChanges?: true
         destroyHost?: true
         confirmedOtherApp?: true
       }
       timeoutMs: number
     }
 
-/** The phone's delete: a folder row leaves OrcaVIP as desktop's Remove Workspace does (git cannot select it); a row
+/** The phone's delete: a folder row leaves Orca as desktop's Remove Workspace does (git cannot select it); a row
  *  the desktop tagged with its recipe environment also asks for that environment's destroy, which the delete sheet named. */
 function buildWorktreeRemoveRequest(
   item: RemovableRow,
-  hooks: WorktreeRemoveHooks
+  { force, ...hooks }: WorktreeRemoveOptions
 ): WorktreeRemoveRequest {
   const scope = parseWorkspaceKey(item.worktreeId)
   if (scope?.type === 'folder') {
@@ -52,7 +56,9 @@ function buildWorktreeRemoveRequest(
     kind: 'worktree',
     params: {
       worktree: `id:${item.worktreeId}`,
+      // The host checks for unshown changes itself; an older one strips that field and deletes as before.
       force: true,
+      ...(force ? {} : { keepUncommittedChanges: true }),
       ...hooks,
       ...(destroysEnvironment ? { destroyHost: true } : {}),
       // The delete sheet named it as another app's.
@@ -80,10 +86,10 @@ type WorktreeRemoveOutcome =
 export async function requestWorktreeRemove(
   client: RpcClient,
   item: RemovableRow,
-  hooks: WorktreeRemoveHooks,
+  removal: WorktreeRemoveOptions,
   beforeSend: () => void
 ): Promise<WorktreeRemoveOutcome> {
-  const request = buildWorktreeRemoveRequest(item, hooks)
+  const request = buildWorktreeRemoveRequest(item, removal)
   // A delete left waiting for a connection would run on a reconnect the user no longer expects.
   const options = { timeoutMs: request.timeoutMs, failWhenDisconnected: true, beforeSend }
   if (request.kind === 'folder') {

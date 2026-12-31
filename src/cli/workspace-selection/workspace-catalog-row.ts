@@ -1,5 +1,5 @@
-import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import { parseWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 /** One workspace the cwd rule can pick: a repo-backed row or a group-level folder keyed `folder:<id>`. */
@@ -21,7 +21,7 @@ export function refuseUnresolvedOwner(innermost: readonly CatalogRow[]): void {
   }
   throw new RuntimeClientError(
     'selector_ambiguous',
-    `OrcaVIP can't tell which host owns the folder workspace containing the current directory (${unresolved.map((row) => `${row.id} at ${row.path}`).join(', ')}), so it won't guess the workspace.`,
+    `Orca can't tell which host owns the folder workspace containing the current directory (${unresolved.map((row) => `${row.id} at ${row.path}`).join(', ')}), so it won't guess the workspace.`,
     {
       workspaces: innermost.map((row) => ({
         kind: parseWorkspaceKey(row.id)?.type === 'folder' ? 'folder workspace' : 'worktree',

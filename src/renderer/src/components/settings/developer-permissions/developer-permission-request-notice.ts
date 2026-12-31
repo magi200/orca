@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { DeveloperPermissionRequestResult } from '../../../../../shared/app-lifecycle/permissions/developer-permissions-types'
+import type { DeveloperPermissionRequestResult } from '#shared/app-lifecycle/permissions/developer-permissions-types'
 
 /** Reports only permission outcomes supported by the corresponding macOS API. */
 export function showDeveloperPermissionRequestNotice(
@@ -35,7 +35,7 @@ export function showDeveloperPermissionRequestNotice(
       {
         description: translate(
           'auto.components.settings.DeveloperPermissionsPane.localNetworkPromptGuidance',
-          'If prompted, choose Allow. If no prompt appears, open System Settings and enable OrcaVIP under Privacy & Security → Local Network.'
+          'If prompted, choose Allow. If no prompt appears, open System Settings and enable Orca under Privacy & Security → Local Network.'
         ),
         action: {
           label: translate(

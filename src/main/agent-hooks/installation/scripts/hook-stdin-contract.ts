@@ -1,24 +1,24 @@
 import { ORCA_SCRUB_SAFE_PANE_ENV } from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 
-export type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
+type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
 
-/** Canonical OrcaVIP pane identity environment variable. */
-export const ORCA_PANE_ENV = 'ORCAVIP_PANE_KEY' as const
+/** Canonical Orca pane identity environment variable. */
+const ORCA_PANE_ENV = 'ORCA_PANE_KEY' as const
 
-export type PaneGuardOptions = {
+type PaneGuardOptions = {
   /** Also admit `ORCA_AGENT_PANE` for callers/hosts that restore the scrub-safe alias. */
   acceptScrubSafeAlias?: boolean
-  /** Exact neutral stdout line emitted via shell builtins before exiting 0 outside OrcaVIP. */
+  /** Exact neutral stdout line emitted via shell builtins before exiting 0 outside Orca. */
   fallbackStdout?: string
 }
 
-/** One-line POSIX early exit outside OrcaVIP: exits 0 before stdin reads when both canonical and alias pane vars are absent. */
+/** One-line POSIX early exit outside Orca: exits 0 before stdin reads when both canonical and alias pane vars are absent. */
 export function buildPosixPaneEarlyExitCommand(): string {
   return `[ -n "\${${ORCA_PANE_ENV}-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ] || exit 0`
 }
 
 /** Windows `cmd.exe` condition checking pane identity without expanding values. */
-export function buildWindowsCmdPaneGuardCondition(
+function buildWindowsCmdPaneGuardCondition(
   options: Pick<PaneGuardOptions, 'acceptScrubSafeAlias'> = {}
 ): string {
   return options.acceptScrubSafeAlias
@@ -26,7 +26,7 @@ export function buildWindowsCmdPaneGuardCondition(
     : `if not defined ${ORCA_PANE_ENV}`
 }
 
-/** Windows `.cmd` early exit outside OrcaVIP, placed before endpoint load or stdin reads. */
+/** Windows `.cmd` early exit outside Orca, placed before endpoint load or stdin reads. */
 export function buildWindowsCmdPaneEarlyExitLine(options: PaneGuardOptions = {}): string {
   const check = buildWindowsCmdPaneGuardCondition(options)
   if (options.fallbackStdout === undefined) {
@@ -36,10 +36,10 @@ export function buildWindowsCmdPaneEarlyExitLine(options: PaneGuardOptions = {})
 }
 
 // Use the default PATH to drain stdin on stripped-PATH/NixOS hosts and avoid repo-local cat.
-export const POSIX_HOOK_STDIN_READER = '{ command -p cat 2>/dev/null || cat; }'
+const POSIX_HOOK_STDIN_READER = '{ command -p cat 2>/dev/null || cat; }'
 export const POSIX_HOOK_STDIN_DRAIN_COMMAND = `${POSIX_HOOK_STDIN_READER} >/dev/null 2>&1 || :`
 /** Tail-position drain: replaces the shell with /bin/cat instead of forking a child process. */
-export const POSIX_HOOK_STDIN_EXEC_DRAIN_COMMAND = `if { [ -p /dev/stdin ] || [ -S /dev/stdin ]; } && [ -f /bin/cat ] && [ -x /bin/cat ]; then exec /bin/cat >/dev/null 2>&1; fi; ${POSIX_HOOK_STDIN_DRAIN_COMMAND}`
+const POSIX_HOOK_STDIN_EXEC_DRAIN_COMMAND = `if { [ -p /dev/stdin ] || [ -S /dev/stdin ]; } && [ -f /bin/cat ] && [ -x /bin/cat ]; then exec /bin/cat >/dev/null 2>&1; fi; ${POSIX_HOOK_STDIN_DRAIN_COMMAND}`
 /** Neutral JSON answer before tail-exec draining; ignores SIGPIPE so a closed stdout cannot abort the drain. */
 export const POSIX_HOOK_NEUTRAL_JSON_EXEC_DRAIN_COMMAND = `trap '' PIPE; printf '{}\\n' 2>/dev/null || :; ${POSIX_HOOK_STDIN_EXEC_DRAIN_COMMAND}`
 /** For writers that may hold stdin open: drain in the background so the hook still returns at once. */
@@ -50,7 +50,7 @@ export const POSIX_HOOK_JSON_STDIN_FIRST_BYTE_TIMEOUT_SECONDS = 5
 /** Stop stalled input that never forms complete JSON. */
 export const POSIX_HOOK_JSON_STDIN_IDLE_TIMEOUT_SECONDS = 1.5
 /** Caps held-open stdin at 3 s so stdin + 1.5 s curl stays well under agy's 10 s kill; normal EOF returns immediately. */
-export const POSIX_HOOK_BOUNDED_STDIN_TIMEOUT_SECONDS = 3
+const POSIX_HOOK_BOUNDED_STDIN_TIMEOUT_SECONDS = 3
 
 // Grok keeps stdin open: return complete JSON unchanged, decode incrementally, and fail only before reading.
 const POSIX_HOOK_JSON_STDIN_PYTHON = [
@@ -93,7 +93,7 @@ const POSIX_HOOK_JSON_STDIN_PYTHON = [
 
 // Embed the script once to avoid oversized command lines flagged by EDR.
 const POSIX_HOOK_JSON_STDIN_PYTHON_VAR = 'orca_hook_json_stdin_py'
-export const POSIX_HOOK_JSON_STDIN_PRELUDE: readonly string[] = [
+const POSIX_HOOK_JSON_STDIN_PRELUDE: readonly string[] = [
   `${POSIX_HOOK_JSON_STDIN_PYTHON_VAR}='${POSIX_HOOK_JSON_STDIN_PYTHON}'`
 ]
 
@@ -107,7 +107,7 @@ const POSIX_HOOK_JSON_STDIN_HOME_GUARD = '{ [ -d "${HOME:-}" ] || unset HOME; }'
 export const POSIX_HOOK_JSON_STDIN_READER = `${POSIX_HOOK_JSON_STDIN_HOME_GUARD}; ${jsonStdinInterpreter('python3')} || ${jsonStdinInterpreter('python')} || ${POSIX_HOOK_STDIN_READER}`
 
 /** Emit prelude before capture when overriding the reader for callers that keep stdin open. */
-export type PosixHookStdinReader = {
+type PosixHookStdinReader = {
   readonly reader: string
   readonly prelude: readonly string[]
 }
@@ -147,7 +147,7 @@ export const POSIX_HOOK_BOUNDED_STDIN: PosixHookStdinReader = {
   prelude: []
 }
 
-// Exit immediately outside OrcaVIP before any reader prelude or stdin read; in-pane callers still capture stdin.
+// Exit immediately outside Orca before any reader prelude or stdin read; in-pane callers still capture stdin.
 export function buildPosixHookPayloadCapture(
   emptyPayloadPolicy: PosixHookEmptyPayloadPolicy = 'exit',
   stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] },
@@ -165,7 +165,7 @@ export function buildPosixHookPayloadCapture(
   ]
 }
 
-export type PosixHookSpoolOptions = {
+type PosixHookSpoolOptions = {
   /** Only the WSL guest Claude hook spools tool events for relay hand-over. */
   spoolToolEvents?: boolean
 }
@@ -183,7 +183,7 @@ export function buildPosixHookSpoolLines(
     eventFormat,
     '"paneKey":"%s","tabId":"%s","worktreeId":"%s","env":"%s","version":"%s","launchToken":"%s","source":"%s","receivedAt":%s,"agentProcess":"%s","tmuxPane":"%s","payload":%s}\\n\'',
     eventArg,
-    ' "$(spool_json_escape "${ORCAVIP_PANE_KEY:-}")" "$(spool_json_escape "${ORCA_TAB_ID:-}")" "$(spool_json_escape "${ORCA_WORKTREE_ID:-}")" "$(spool_json_escape "${ORCAVIP_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${ORCAVIP_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${ORCA_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
+    ' "$(spool_json_escape "${ORCA_PANE_KEY:-}")" "$(spool_json_escape "${ORCA_TAB_ID:-}")" "$(spool_json_escape "${ORCA_WORKTREE_ID:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${ORCA_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
     source,
     '")" "$spool_now" "$(spool_json_escape "${orca_agent_process:-}")" "$(spool_json_escape "${orca_tmux_pane:-}")" "$spool_payload"; } >> "$spool_file" 2>/dev/null || :'
   )
@@ -199,16 +199,16 @@ export function buildPosixHookSpoolLines(
   return [
     'spool_hook_event() {',
     ...(spoolClaudeToolEvents ? [] : [skipToolEventLine]),
-    '  [ -n "${ORCAVIP_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
-    // Stale endpoint variables outside OrcaVIP must not accumulate unattributed spool records.
-    '  [ -n "${ORCAVIP_PANE_KEY:-}" ] || return 0',
-    // A stale variable must not create spool state for an absent OrcaVIP installation.
-    '  [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] || return 0',
-    '  spool_base=${ORCAVIP_AGENT_HOOK_ENDPOINT%/*}',
+    '  [ -n "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
+    // Stale endpoint variables outside Orca must not accumulate unattributed spool records.
+    '  [ -n "${ORCA_PANE_KEY:-}" ] || return 0',
+    // A stale variable must not create spool state for an absent Orca installation.
+    '  [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ] || return 0',
+    '  spool_base=${ORCA_AGENT_HOOK_ENDPOINT%/*}',
     '  spool_dir="$spool_base/spool"',
     '  mkdir -p "$spool_dir" 2>/dev/null || return 0',
     '  chmod 700 "$spool_dir" 2>/dev/null || :',
-    "  spool_id=$(printf %s \"${ORCAVIP_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
+    "  spool_id=$(printf %s \"${ORCA_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
     '  spool_file="$spool_dir/pane-$spool_id.jsonl"',
     '  if [ -f "$spool_file" ] && find "$spool_file" -mtime +7 -print -quit 2>/dev/null | grep -q .; then : > "$spool_file"; fi',
     '  [ -f "$spool_file" ] || : > "$spool_file"',
@@ -235,9 +235,9 @@ export const WINDOWS_HOOK_STDIN_DRAIN_COMMAND = `${WINDOWS_HOOK_STDIN_READER} >n
 // Expand the endpoint path on CALL's second pass so percent signs in the path stay literal.
 // Clear any inherited curl config path so a fallback without endpoint.cmd never uses a stale token file.
 export const WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND =
-  'set "ORCAVIP_AGENT_HOOK_CURL_CONFIG="\r\nif defined ORCAVIP_AGENT_HOOK_ENDPOINT if exist "%ORCAVIP_AGENT_HOOK_ENDPOINT%" call "%%ORCAVIP_AGENT_HOOK_ENDPOINT%%" 2>nul'
+  'set "ORCA_AGENT_HOOK_CURL_CONFIG="\r\nif defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul'
 
-const WINDOWS_HOOK_COORDINATE_VARS = ['ORCAVIP_AGENT_HOOK_PORT', 'ORCAVIP_AGENT_HOOK_TOKEN'] as const
+const WINDOWS_HOOK_COORDINATE_VARS = ['ORCA_AGENT_HOOK_PORT', 'ORCA_AGENT_HOOK_TOKEN'] as const
 const WINDOWS_HOOK_ENVIRONMENT_VARS = [...WINDOWS_HOOK_COORDINATE_VARS, ORCA_PANE_ENV] as const
 
 /** Check listener coordinates after pane admission and endpoint refresh. */
@@ -255,7 +255,7 @@ export const WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${WINDOWS_HOOK_ENVIRO
   (name) => `[ -z "\${${name}-}" ]`
 ).join(' || ')}; then exit 0; fi`
 
-/** Check OrcaVIP context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
+/** Check Orca context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
 export const WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${WINDOWS_HOOK_ENVIRONMENT_VARS.map(
   (name) => `-not $env:${name}`
 ).join(' -or ')}) { exit 0 }`

@@ -1,5 +1,5 @@
 // The profile a Hermes agent's Arguments select (`-p`/`--profile`), which its terminal runs, so
-// OrcaVIP's chats and its plugin follow it too.
+// Orca's chats and its plugin follow it too.
 import { join } from 'node:path'
 import { parseHermesProfileFlag } from '#shared/agent-launch/startup/hermes-profile'
 import { hermesProfileIsLive } from '#shared/hermes/hermes-active-profile-home'
@@ -8,6 +8,7 @@ import {
   type AgentLaunchProfileSettings
 } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { resolveAbsoluteDirOverride } from '#shared/file-access/absolute-dir-override'
+import { expandHomeEnv } from '#shared/shell/command-resolution/node-cli-command-resolution'
 import { structuredAgentConfiguredArgs } from '../native-chat/agent-launch/structured-agent-configured-args'
 import {
   isAgentStatusHooksEnabledForAgent,
@@ -57,7 +58,7 @@ export function hermesSettingsNamedProfile(settings: AgentLaunchProfileSettings)
 
 /** The HERMES_HOME these settings' own launch env pins, which a chat's account binding reads first. */
 function hermesLaunchEnvHome(settings: AgentLaunchProfileSettings): string | undefined {
-  return resolveTuiAgentLaunchEnv('hermes', settings).HERMES_HOME
+  return expandHomeEnv(resolveTuiAgentLaunchEnv('hermes', settings)).HERMES_HOME
 }
 
 /** The home Hermes launches with these settings run from: the absolute HERMES_HOME their env pins,
@@ -70,7 +71,7 @@ export function hermesSettingsHome(
 }
 
 /** Whether a settings save moved Hermes' launches to a home or named profile that must now get
- *  OrcaVIP's plugin, or its chats there lose it. */
+ *  Orca's plugin, or its chats there lose it. */
 export function hermesLaunchNeedsPlugin(
   before: AgentLaunchProfileSettings,
   after: AgentLaunchProfileSettings & NonNullable<AgentStatusHooksSettings>

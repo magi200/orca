@@ -13,7 +13,7 @@ import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/command
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import { parseMuseSettingsText } from './hook-config-json'
 import { managedMuseAccountConfigHomes } from './muse-managed-account-env'
-import { resolveXdgAppConfigDirectory } from '../../shared/agent-launch/environment/xdg-app-config-directory'
+import { resolveXdgAppConfigDirectory } from '#shared/agent-launch/environment/xdg-app-config-directory'
 
 const MUSE_SCRIPT_BASE = 'muse-hook'
 
@@ -66,7 +66,7 @@ export function getMuseRemoteConfigPath(remoteHome: string): string {
 }
 
 export function getMuseRemoteManagedHooksPath(remoteHome: string): string {
-  return `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/${MUSE_MANAGED_HOOKS_FILE_NAME}`
+  return `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${MUSE_MANAGED_HOOKS_FILE_NAME}`
 }
 
 export function getMuseManagedCommand(scriptPath: string): string {

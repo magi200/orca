@@ -56,7 +56,7 @@ export const TEAMS_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       notes: [
         "Run it from the bot's chat that the thread woke; messages anywhere else are refused.",
         'A message is a ref that `orca teams read` prints. For the message that woke you, `orca bot reply --react` needs no ref.',
-        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. OrcaVIP manages 👀 there.'
+        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. Orca manages 👀 there.'
       ]
     }
   }

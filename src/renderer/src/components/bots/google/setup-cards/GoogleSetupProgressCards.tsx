@@ -7,22 +7,22 @@ import { Button } from '@/components/ui/button'
 import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTarget, type BotRef } from '@/lib/bot-hosts'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import {
   googleSetupAwaitsKey,
   type GoogleSetupRun,
   type GoogleSetupStep
-} from '../../../../../../shared/google/google-setup-run'
+} from '#shared/google/google-setup-run'
 import {
   googleSetupProgressView,
   googleSetupShownStepStatus,
   googleSetupStepCardView
-} from '../../../../../../shared/google/google-setup-card-view'
+} from '#shared/google/google-setup-card-view'
 import { GoogleBrandingLinks } from '../GoogleBrandingLinks'
-import { googleConsoleStepUrl } from '../../../../../../shared/google/google-console-setup'
-import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
-import type { GoogleSetupFoundKey } from '../../../../../../shared/google/google-setup-ipc-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { googleConsoleStepUrl } from '#shared/google/google-console-setup'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import type { GoogleSetupFoundKey } from '#shared/google/google-setup-ipc-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { type GoogleHostView, openInMyBrowser, refreshGoogle } from '../google-connect-client'
 import { googleStepNotes } from '../google-copy'
 import { GoogleSetupBlockerPanel } from './GoogleSetupBlockerPanel'
@@ -38,7 +38,7 @@ import { answerGoogleSetup, stopGoogleSetup, useGoogleSetupBlocker } from './goo
 import { useNativeChatViewGuard } from '../../../native-chat/pane/ownership/native-chat-view-memory'
 
 function keySource(run: GoogleSetupRun, armed: boolean, remoteHost: boolean): KeySource {
-  // Local OrcaVIP browsers and paired client-hosted pages claim the key in main as it downloads;
+  // Local Orca browsers and paired client-hosted pages claim the key in main as it downloads;
   // guide-browser and remote-host setups watch this desktop's Downloads folder as a fallback.
   if (!armed || !googleSetupAwaitsKey(run)) {
     return null
@@ -293,7 +293,7 @@ export function GoogleSetupStepCard({
   botName: string
   step: GoogleSetupStep
   run: GoogleSetupRun
-  /** OrcaVIP writes a waiting step card again at the bottom; only the newest copy acts. */
+  /** Orca writes a waiting step card again at the bottom; only the newest copy acts. */
   newest: boolean
 }): React.JSX.Element {
   const t = useTranslate()

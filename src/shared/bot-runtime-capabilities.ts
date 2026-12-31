@@ -25,6 +25,10 @@ export const BOTS_CHAT_MENTIONS_RUNTIME_CAPABILITY = 'bots.chat-mentions.v1' as 
 // Host checks linked-chat authority at open commit; the served phone page selects the exact item.
 export const BOTS_SESSION_LINKS_RUNTIME_CAPABILITY = 'bots.session-links.v1' as const
 
+// Host takes `clientWriteId` on bots.tools.add and mcpServers.add and keeps the answer for a client that lost
+// the reply. An older host refuses the field.
+export const TOOL_ADD_WRITE_ID_RUNTIME_CAPABILITY = 'tools.add-write-id.v1' as const
+
 // Host serves a bot's items to phones (bots.items.owner.* routed for them, Needs you counts on bots.list);
 // an older host refuses a phone's item calls, so the phone keeps its bot sheet without Items.
 export const BOTS_ITEMS_RUNTIME_CAPABILITY = 'bots.items.v1' as const
@@ -133,12 +137,12 @@ export const BOTS_CHAT_APP_PEOPLE_RUNTIME_CAPABILITY = 'bots.chat-app-people.v1'
 // it, so the phone only lists and removes who is already there.
 export const BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY = 'bots.teams-people.v1' as const
 
-// Host lets a phone run Google's sign-in (google.signIn.start/wait/cancel), its page in OrcaVIP's browser there;
+// Host lets a phone run Google's sign-in (google.signIn.start/wait/cancel), its page in Orca's browser there;
 // an older host refuses those calls, so the phone hands that step to the computer.
 export const BOTS_GOOGLE_PHONE_SIGN_IN_RUNTIME_CAPABILITY = 'bots.google-phone-sign-in.v1' as const
 
-// Host lets a teammate's OrcaVIP that advertises it work in a shared agent's workspaces (its home and its
-// workers' worktrees), each list scoped to them; an older host, or a teammate's older OrcaVIP, keeps chats and files.
+// Host lets a teammate's Orca that advertises it work in a shared agent's workspaces (its home and its
+// workers' worktrees), each list scoped to them; an older host, or a teammate's older Orca, keeps chats and files.
 export const BOTS_SHARE_WORKSPACES_CAPABILITY = 'bots.share-workspaces.v1' as const
 
 // Host lets a workspace teammate's connection act in another teammate's workspace of the shared agent,
@@ -150,7 +154,7 @@ export const BOTS_SHARE_TEAMMATE_VIEWS_CAPABILITY = 'bots.share-teammate-views.v
 export const BOTS_SHARE_OWNER_VIEW_CAPABILITY = 'bots.share-owner-view.v1' as const
 
 // Host lets a teammate add, sign in to and remove the shared agent's connectors as its owner does; an
-// older host refuses those calls, so a teammate's OrcaVIP shows its connectors read-only there.
+// older host refuses those calls, so a teammate's Orca shows its connectors read-only there.
 export const BOTS_SHARE_CONNECTOR_ACTIONS_CAPABILITY = 'bots.share-connector-actions.v1' as const
 
 // Host has `bots.connection.set`: a teammate takes the shared agent off one Linear workspace, GitHub org or
@@ -166,7 +170,7 @@ export const BOTS_LARK_ACCOUNT_SCAN_RUNTIME_CAPABILITY = 'bots.lark-account-scan
 export const BOTS_SHARE_PAIRED_OWNER_VIEWS_CAPABILITY = 'bots.share-paired-owner-views.v1' as const
 
 // Host lets a phone finish a sign-in in its own browser when nothing can show the page: Linear's and GitHub's
-// trip ends at "Open OrcaVIP" (bots.connect.start `returnTo`), and Google's address is pasted (google.finishSignIn).
+// trip ends at "Open Orca" (bots.connect.start `returnTo`), and Google's address is pasted (google.finishSignIn).
 export const CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY =
   'connectors.sign-in-on-phone.v1' as const
 
@@ -214,6 +218,7 @@ export const BOT_RUNTIME_CAPABILITIES = [
   BOTS_SLACK_ICON_RUNTIME_CAPABILITY,
   BOTS_CREATE_RUNTIME_CAPABILITY,
   BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
+  TOOL_ADD_WRITE_ID_RUNTIME_CAPABILITY,
   BOTS_CONNECTORS_RUNTIME_CAPABILITY,
   BOTS_SLACK_SCOPED_REMOVE_RUNTIME_CAPABILITY,
   BOTS_TEMPLATES_RUNTIME_CAPABILITY,

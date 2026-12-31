@@ -5,7 +5,8 @@ import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-
 import type { BotRequestActsFor } from '../../../../../bots/access/bot-request-asker'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
-import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
+import { passedOn, type BotRequestAsker } from '#shared/bots/access/bot-acts-for'
+import { BOT_ITEM_MAIL_SENDER } from '#shared/bots/items/bot-item-mail-sender'
 import { stampedActsFor } from '../../../../../bots/access/bot-stamped-askers'
 import { resolveOrchestrationParty } from '../../../../orchestration/addressing/orchestration-party'
 import { sendsAsDispatchWorker } from '../../../../orchestration/mailbox/senders/agent-message-relation'
@@ -33,7 +34,7 @@ const REQUEST_MAIL_SQL = `SELECT 'request' AS kind FROM bot_requests WHERE messa
   UNION ALL SELECT 'notice' FROM messages WHERE id = ? AND from_handle = ?
   LIMIT 1`
 
-// No caller can send as the notice's sender, so its list is OrcaVIP's own.
+// No caller can send as the notice's sender, so its list is Orca's own.
 const NOTICE_REQUESTS_SQL = `SELECT listed.value AS id FROM messages n
   CROSS JOIN json_each(n.payload, '$.incomingRequestIds') listed
   WHERE n.id = ? AND n.from_handle = ?`
@@ -57,12 +58,28 @@ export function requestIdsOfMail(db: OrchestrationDb, messageId: string): readon
     .flatMap(({ id }) => (typeof id === 'string' ? [id] : []))
 }
 
-/** Whom the worker that sent a mail was started for, by its Dispatch's stamp; null for mail of anyone
- *  else, of a worker on another computer, or of one whose stamp names nobody. */
+/** Whom the worker that sent a mail was started for, by its Dispatch's stamp, or the teammate whose Orca
+ *  sent it; null for mail of anyone else, of a worker on another computer, or of one whose stamp names nobody. An answer to
+ *  a request, or Orca's word of one, is for whom the request was. Orca's own mail of an item says itself whom it is for, or adds nobody
+ *  (items-mail.ts): no caller can send as its sender. */
 export function workerMailIsFor(db: OrchestrationDb, messageId: string): BotRequestAsker[] | null {
   const mail = db.inbox.getMessageById(messageId)
   if (!mail) {
     return null
+  }
+  // First: the sender's label and payload are the paired Orca's own words.
+  const teammate = db.peerMail.getPeerMailMessage(messageId)?.teammate_asker
+  if (teammate) {
+    return stampedActsFor(`[${teammate}]`)
+  }
+  if (mail.from_handle === BOT_ITEM_MAIL_SENDER) {
+    const isFor = parsePayload(mail.payload)?.isFor
+    return Array.isArray(isFor) ? isFor : []
+  }
+  const about = parsePayload(mail.payload)?.aboutRequest
+  if (typeof about === 'string') {
+    const isFor = botRequestActsFor(db, about)?.isFor
+    return isFor ? passedOn(isFor) : null
   }
   const sender = resolveOrchestrationParty(mail.from_handle, db)
   const named =
@@ -138,8 +155,8 @@ export function answersRequest(
   return id ? { answersRequest: id } : {}
 }
 
-/** Who sent a request: this OrcaVIP's own bot, or a sender on a paired computer (either side of the
- *  pairing). That bot is no bot of this OrcaVIP's, so only its name is kept, beside its computer. */
+/** Who sent a request: this Orca's own bot, or a sender on a paired computer (either side of the
+ *  pairing). That bot is no bot of this Orca's, so only its name is kept, beside its computer. */
 export function botRequestSender(
   { bot, sessionless }: Pick<ActingSender, 'bot' | 'sessionless'>,
   {

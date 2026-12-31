@@ -18,7 +18,7 @@ import {
 import { WorktreeJumpPalette } from '@/components/worktree-jump/worktree-jump-palette-preload'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
@@ -119,7 +119,7 @@ const SidebarNav = React.memo(function SidebarNav({
     shouldShowSkillsButton(settings)
   )
   const automationsActive = highlightedPage === 'automations'
-  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and OrcaVIP Mobile live on the rail instead.
+  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
   const mobileActive = highlightedPage === 'mobile'
   const artifactsActive = highlightedPage === 'artifacts'
@@ -331,7 +331,7 @@ const SidebarNav = React.memo(function SidebarNav({
                       strokeWidth={mobileActive ? 2.25 : 1.75}
                     />
                     <span className="min-w-0 flex-1 truncate">
-                      {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'OrcaVIP Mobile')}
+                      {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')}
                     </span>
                   </button>
                   {mobileDevices.hasPairedDevice ? (

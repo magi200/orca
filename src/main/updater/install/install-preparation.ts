@@ -10,6 +10,7 @@ import {
   type PreQuitCleanupFailureMode,
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
+import { chatMoveInstallHeld } from '../lifecycle/chat-move-install-hold'
 import { wslMoveInstallHold } from '../lifecycle/updater-wsl-move-install-hold'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { prepareRendererForUpdate } from '../../window/renderer-relays/native-unload-coordinator'
@@ -80,9 +81,12 @@ export class InstallPreparation {
       return false
     }
 
+    const afterDownload = trigger === 'after-download'
     const wslHold = wslMoveInstallHold()
     if (
       !wslHold &&
+      !chatMoveInstallHeld() &&
+      !(afterDownload && hasAutomaticInstallBlockingWork()) &&
       !(
         (automatic || trigger === 'team-policy') &&
         (enabled !== true ||
@@ -99,7 +103,11 @@ export class InstallPreparation {
         requiredRestart.waitForQuiet(version)
         return false
       }
-      status.send({ state: 'downloaded', version, automaticInstallHeld: true }, { force: true })
+      // Live sessions deliberately hold the restart; a clicked update then waits for Restart to Update.
+      status.send(
+        { state: 'downloaded', version, ...(afterDownload ? {} : { automaticInstallHeld: true }) },
+        { force: true }
+      )
       return false
     }
     recordUpdaterLifecycle(wslHold.lifecycleEvent, { version: version || null })

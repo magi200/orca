@@ -3,7 +3,7 @@ import type {
   ComputerUsePermissionId,
   ComputerUsePermissionStatus,
   ComputerUsePermissionStatusResult
-} from '../../../shared/computer/computer-use-permissions-types'
+} from '#shared/computer/computer-use-permissions-types'
 import {
   resolveMacOSComputerUseAppPath,
   resolveMacOSComputerUseExecutablePath
@@ -94,7 +94,7 @@ async function readPermissionStatusFromHelper(
   executablePath: string,
   onHelperSpawn: () => void
 ): Promise<HelperPermissionStatus> {
-  // A direct child, so a timeout stops this probe by PID; the helper disclaims OrcaVIP so TCC checks its own grant.
+  // A direct child, so a timeout stops this probe by PID; the helper disclaims Orca so TCC checks its own grant.
   const probe = runProcess({
     program: executablePath,
     args: ['--permission-status'],

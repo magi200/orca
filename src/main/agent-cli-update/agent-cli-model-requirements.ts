@@ -1,4 +1,4 @@
-// The CLI version each model on OrcaVIP's list needs, read from OrcaVIP's repo at most once a minute.
+// The CLI version each model on Orca's list needs, read from Orca's repo at most once a minute.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
@@ -11,6 +11,7 @@ import {
 } from '#shared/agent-session/options/model-catalog/legacy-agent-models'
 import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
 import type {
+  AGENT_CLI_MODEL_REQUIREMENT_AGENTS,
   AgentCliModelRequirement,
   AgentCliUpdateAgent
 } from '#shared/agent-launch/installation/agent-cli-update'
@@ -52,7 +53,7 @@ export type AgentCliModelRequirementList = {
   models: PublishedModel[]
   newestFirst: PublishedModel[]
   /** The highest version any listed model needs. */
-  needs: Record<'claude' | 'codex', string>
+  needs: Record<(typeof AGENT_CLI_MODEL_REQUIREMENT_AGENTS)[number], string>
   signature: string
   /** Always `toISOString()`'s form, so text order is time order; empty without such a date. */
   updatedAt: string

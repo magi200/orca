@@ -26,7 +26,7 @@ type WorkspaceStatus = NonNullable<WorkspaceList['workspaces'][number]['status']
 const projectListAnswer = lazyZodSchema(() =>
   z.object({
     repos: z.array(
-      // A malformed `hiddenAt` reads as shown, as OrcaVIP's sidebar reads it, not as a failed list.
+      // A malformed `hiddenAt` reads as shown, as Orca's sidebar reads it, not as a failed list.
       pluginRepoRow.extend({ path: z.string(), hiddenAt: z.number().optional().catch(undefined) })
     )
   })
@@ -73,13 +73,13 @@ async function readWorkspaceStatuses(call: PluginRuntimeRpc): Promise<WorkspaceS
   }
 }
 
-export const PLUGIN_WORKSPACE_STATUS_TTL_MS = 1000
+const PLUGIN_WORKSPACE_STATUS_TTL_MS = 1000
 // Why shared: `worktree.ps` refreshes every terminal host, so plugins polling together share one
 // listing in flight, however long it takes, and its answer for a second after it lands. Keyed by
 // the runtime RPC it came from.
 type StatusRead = { read: Promise<WorkspaceStatuses>; settledAt: number | null }
 /** What the shared status listing is keyed by: the runtime RPC, or the services without one. */
-export type PluginStatusListingOwner =
+type PluginStatusListingOwner =
   | NonNullable<PluginHostServices['runtimeRpc']>
   | PluginHostServices
   | PluginRuntimeRpc
@@ -122,7 +122,7 @@ function projectHostId(repo: {
 
 /**
  * `workspace.list`: Git worktrees (and folder projects), then project-group folders, then with
- * `wsl` the same of each running WSL host. With `includeStatus`, each of this OrcaVIP's own rows it
+ * `wsl` the same of each running WSL host. With `includeStatus`, each of this Orca's own rows it
  * has a status for carries it. `statusSource` keys the shared status listing (the runtime RPC the
  * call came through).
  */
@@ -160,7 +160,7 @@ export async function listPluginWorkspaces(
       own.worktreesTruncated ||
       onWsl.hosts.some(({ listing }) => listing.worktreesTruncated) ||
       workspaces.length < candidates.length,
-    // A WSL host's rows never carry a status, so only this OrcaVIP's rows count.
+    // A WSL host's rows never carry a status, so only this Orca's rows count.
     ...(statuses
       ? {
           statusTruncated:

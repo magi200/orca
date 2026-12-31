@@ -1,19 +1,19 @@
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
-import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { getSelectedClaudeAccountIdInState } from '../../../claude-accounts/selection/runtime-selection'
-import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { isRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import type {
   ClaudeAccountSelectionChange,
   ClaudeHostRunningSessionsMove,
   ClaudeRateLimitAccountsState
-} from '../../../../shared/agent-accounts/managed-account-types'
+} from '#shared/agent-accounts/managed-account-types'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeNotifier } from '../../client/events/runtime-notifier-contract'
 import { claudeHostAccountSwitch } from './claude-host-account-switch'
 import type { ClaudeRunningPaneMoves } from './claude-running-pane-account-move'
 
-/** After an OrcaVIP restart each read asks the terminal's provider for its screen. */
+/** After an Orca restart each read asks the terminal's provider for its screen. */
 const PROMPT_READ_CONCURRENCY = 4
 
 export type ClaudeAccountSwitchNoticesHost = {

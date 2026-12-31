@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
-import type { FeatureTip } from '../../../../shared/feature-education/feature-tips'
+import type { FeatureTip } from '#shared/feature-education/feature-tips'
 import { getLocalizedFeatureTipCopy } from './feature-tip-localized-copy'
 import { FeatureTipDialogFrame } from './FeatureTipDialogFrame'
 import { BotsTipGroupVisual } from './BotsTipGroupVisual'
@@ -135,7 +135,7 @@ export function BotsTeammateTipDialog({
     >
       <div className="bt-eyebrow">
         <span className="bt-new">{t('featureTips.eyebrowNew', 'New')}</span>
-        {t('featureTips.botsTeammate.product', 'OrcaVIP Bots')}
+        {t('featureTips.botsTeammate.product', 'Orca Bots')}
       </div>
       <div className="bt-copy-stack">
         {pages.map((copy, index) => (

@@ -1,14 +1,14 @@
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import { BINARY_PROBE_BYTES } from '../../../../../shared/file-preview/binary-buffer'
+import { BINARY_PROBE_BYTES } from '#shared/file-preview/binary-buffer'
 import {
   IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
   filePreviewExtension
-} from '../../../../../shared/file-preview/file-preview-kind'
+} from '#shared/file-preview/file-preview-kind'
 import type {
   RuntimeFilePreviewResult,
   RuntimeFileReadChunkResult
-} from '../../../../../shared/file-content/runtime-file-read'
+} from '#shared/file-content/runtime-file-read'
 import {
   rangeReadTarget,
   readRemoteRuntimeFileChunk,
@@ -20,12 +20,9 @@ import {
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
-import { MAX_FILE_RANGE_READ_BYTES } from '../../../../../shared/file-content/file-range-read'
+import { MAX_FILE_RANGE_READ_BYTES } from '#shared/file-content/file-range-read'
 import type { RuntimeFileReadArgs } from '../runtime-file-client-types'
-import {
-  remoteFilePath,
-  remoteFileRequest
-} from '../../../../../shared/file-access/remote-file-locator'
+import { remoteFilePath, remoteFileRequest } from '#shared/file-access/remote-file-locator'
 import {
   isRenewableGrantError,
   renewTerminalArtifactGrant
@@ -40,14 +37,14 @@ export const REMOTE_FILE_CHANGED_DURING_READ_MESSAGE =
 export const REMOTE_PATH_IS_DIRECTORY_MESSAGE = 'Remote path is a directory'
 // Why: an older server has no files.stat/readChunk, so a truncated files.read cannot be completed.
 export const REMOTE_FILE_PAGED_READ_UNSUPPORTED_MESSAGE =
-  'Remote file is larger than the 512 KB this OrcaVIP server can send. Update the server to open it.'
+  'Remote file is larger than the 512 KB this Orca server can send. Update the server to open it.'
 
 export type RendererRuntimeFilePreviewResult = RuntimeFilePreviewResult & {
   /** Raw decoded bytes when a paged remote binary read skips re-encoding to base64. */
   binaryBytes?: Uint8Array<ArrayBuffer>
 }
 
-export type PagedRemoteFileRead =
+type PagedRemoteFileRead =
   | { kind: 'ok'; bytes: Uint8Array<ArrayBuffer> }
   // An older host without files.stat/files.readChunk: the caller keeps its one-reply error.
   | { kind: 'unsupported' }
@@ -100,7 +97,7 @@ export function assertStillWanted(isWanted: (() => boolean) | undefined): void {
 }
 
 /** Host calls for one file; a paired web client binds them to its own session. */
-export type ChunkedFileReader = {
+type ChunkedFileReader = {
   stat: () => Promise<RuntimeFileSnapshot>
   readChunk: (offset: number, length: number) => Promise<RuntimeFileReadChunkResult>
 }

@@ -7,13 +7,13 @@ import {
 import { isPlainRecord } from '#shared/validation/plain-record'
 
 /** Late replies to timed-out or aborted internal probes are swallowed for 60s without background timers. */
-export const RELAY_SWALLOW_TOMBSTONE_TTL_MS = 60_000
+const RELAY_SWALLOW_TOMBSTONE_TTL_MS = 60_000
 /** Maximum retained swallow tombstones per live relay link (oldest evicted FIFO). */
-export const RELAY_MAX_SWALLOW_TOMBSTONES = 256
+const RELAY_MAX_SWALLOW_TOMBSTONES = 256
 
 type RelayRedemption = { forwarded: boolean }
 
-export type RelayedPhoneTextReply = {
+type RelayedPhoneTextReply = {
   frame: string
   method?: string
 }
@@ -87,7 +87,7 @@ export class RelayedPhoneReplies {
       return Promise.reject(new Error('The relayed request was cancelled.'))
     }
     if (timeoutMs <= 0) {
-      return Promise.reject(new Error('Timed out confirming the executing OrcaVIP server.'))
+      return Promise.reject(new Error('Timed out confirming the executing Orca server.'))
     }
     return new Promise((resolve, reject) => {
       let settled = false
@@ -110,7 +110,7 @@ export class RelayedPhoneReplies {
       }
       const timer = setTimeout(() => {
         finishPending(
-          () => reject(new Error('Timed out confirming the executing OrcaVIP server.')),
+          () => reject(new Error('Timed out confirming the executing Orca server.')),
           true
         )
       }, timeoutMs)
@@ -125,7 +125,7 @@ export class RelayedPhoneReplies {
         },
         cancel: () => {
           finishPending(
-            () => reject(new Error('The executing OrcaVIP server connection changed.')),
+            () => reject(new Error('The executing Orca server connection changed.')),
             false
           )
         }
@@ -133,7 +133,7 @@ export class RelayedPhoneReplies {
       try {
         if (!send()) {
           finishPending(
-            () => reject(new Error('The executing OrcaVIP server connection changed.')),
+            () => reject(new Error('The executing Orca server connection changed.')),
             false
           )
         }

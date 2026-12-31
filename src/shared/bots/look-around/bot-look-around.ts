@@ -3,11 +3,11 @@
 import type { BotFailure } from '../core/bot-failure-copy'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { containsSecretLike } from '../../crash-reporting/crash-report-redaction'
+import { containsSecretLike } from '../../crash-reporting/contains-secret-like'
 import type { BotAgent } from '../../bot-types'
 import { startOfLocalDay } from '../../automations/scheduling/automation-cron-occurrence'
 
-/** Only these agents have a place where OrcaVIP can hold a run to reads. */
+/** Only these agents have a place where Orca can hold a run to reads. */
 export const LOOK_AROUND_AGENTS = ['claude', 'codex'] as const satisfies readonly BotAgent[]
 
 export function lookAroundSupported(agent: string): boolean {

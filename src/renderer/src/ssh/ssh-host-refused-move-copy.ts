@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SshHostServerStatusLine } from './ssh-host-server-status-copy'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 
 // Why a cap: a refusal can list every blocking tab; the whole text stays behind "Details".
 export const REFUSAL_INLINE_CHARS = 280
@@ -24,12 +24,12 @@ export function leaveBehindLine(
     text: inline
       ? t(
           'auto.components.settings.sshHostServer.refusedLeaveBehind',
-          'Some saved items for this host can’t move to its OrcaVIP server: {{items}}. Move anyway connects the host and keeps them on this computer.',
+          'Some saved items for this host can’t move to its Orca server: {{items}}. Move anyway connects the host and keeps them on this computer.',
           { items: inline }
         )
       : t(
           'auto.components.settings.sshHostServer.refusedLeaveBehindUnnamed',
-          'Some saved items for this host can’t move to its OrcaVIP server. Move anyway connects the host and keeps them on this computer.'
+          'Some saved items for this host can’t move to its Orca server. Move anyway connects the host and keeps them on this computer.'
         ),
     ...(reason ? { detail: reason } : {})
   }
@@ -47,7 +47,7 @@ export function refusedLine(
       tone: 'destructive',
       text: t(
         'auto.components.settings.sshHostServer.refusedBlocked',
-        'OrcaVIP isn’t set up on this host yet: something on the host stops the move.'
+        'Orca isn’t set up on this host yet: something on the host stops the move.'
       )
     }
   }
@@ -57,7 +57,7 @@ export function refusedLine(
     tone: 'destructive',
     text: t(
       'auto.components.settings.sshHostServer.refusedBlockedReason',
-      'OrcaVIP isn’t set up on this host yet. {{reason}}',
+      'Orca isn’t set up on this host yet. {{reason}}',
       { reason: inline }
     ),
     detail: reason

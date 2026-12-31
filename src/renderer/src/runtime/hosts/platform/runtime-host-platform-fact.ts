@@ -1,7 +1,7 @@
 // A runtime host's OS, from its own status entry: a paired server's, or a relayed WSL host's.
-import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { runtimeHostContactForEntry } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { lastVerifiedRuntimeStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
+import { runtimeHostContactForEntry } from '#shared/remote-runtime/host-status/runtime-host-contact'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { translate } from '@/i18n/i18n'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
@@ -12,12 +12,12 @@ import { relayedWslHostPlatformFact } from './relayed-wsl-host-platform-fact'
 const runtimePlatformWithheld = (): string =>
   translate(
     'auto.lib.executionHostFacts.runtimePlatformWithheld',
-    'The OrcaVIP server has not reported its operating system yet. Reconnect to it and try again.'
+    'The Orca server has not reported its operating system yet. Reconnect to it and try again.'
   )
 const runtimePlatformUpdate = (): string =>
   translate(
     'auto.lib.executionHostFacts.runtimePlatformUpdate',
-    'This OrcaVIP server does not report its operating system. Update the server to launch agents on it.'
+    'This Orca server does not report its operating system. Update the server to launch agents on it.'
   )
 
 /** A paired server still being reached may yet report the facts a launch needs. */

@@ -1,7 +1,7 @@
 import type {
   AgentLaunchModeReason,
   AgentLaunchModeReceipt
-} from '../../shared/agent-launch/contracts/agent-launch-intent'
+} from '#shared/agent-launch/contracts/agent-launch-intent'
 
 /** Who preferred a chat: the caller, the user's default, or the worker lineage it starts under. */
 export type ChatPreference = 'requested' | 'default' | 'lineage'
@@ -51,8 +51,8 @@ export const DOWNGRADE_DETAIL: Record<AgentLaunchDowngradeReason, string> = {
   structured_unsupported_on_host: 'the execution host cannot create one here',
   agent_cli_too_old: 'the installed CLI is too old for chat — update it to the latest version',
   chat_runtime_not_installed:
-    "its chat runtime isn't installed on this host (install it from a new chat tab in OrcaVIP)",
-  chat_cannot_run_orca_commands: "its chats here can't run OrcaVIP commands as themselves"
+    "its chat runtime isn't installed on this host (install it from a new chat tab in Orca)",
+  chat_cannot_run_orca_commands: "its chats here can't run Orca commands as themselves"
 }
 
 export function downgraded(

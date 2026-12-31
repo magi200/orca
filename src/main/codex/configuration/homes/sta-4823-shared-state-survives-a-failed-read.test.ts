@@ -136,8 +136,8 @@ beforeEach(() => {
   fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-home-'))
   userDataDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-data-'))
   runtimeHomePath = join(userDataDir, 'codex-runtime-home', 'home')
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = userDataDir
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
   getPathMock.mockImplementation((name: string) => {
     if (name === 'userData') {
@@ -156,9 +156,9 @@ afterEach(() => {
   realFs.rmSync(fakeHomeDir, { recursive: true, force: true })
   realFs.rmSync(userDataDir, { recursive: true, force: true })
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   vi.clearAllMocks()
 })
@@ -299,6 +299,32 @@ describe('STA-4823 — an unreadable pane registry must not erase every attribut
     })
     paneRegistry._internals.resetCache()
   }
+
+  it('keeps both Codex accounts when daemon inventory is unknown', async () => {
+    seedTwoAttributedPanes()
+    const before = realFs.readFileSync(registryPath(), 'utf-8')
+    await paneRegistry.warmCodexPaneAccounts()
+    await paneRegistry.reconcileCodexPaneAccountsWithLivePtys(async () => null)
+    expect(realFs.readFileSync(registryPath(), 'utf-8')).toBe(before)
+  })
+
+  it('keeps a queued account when cleanup removes stale panes before retry', async ({
+    onTestFinished
+  }) => {
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    seedTwoAttributedPanes()
+    denials.denyReads(registryPath())
+    paneRegistry.recordCodexPaneAccount('pty-3', { selectionKey: 'host', accountId: 'account-3' })
+    denials.release(registryPath())
+    await paneRegistry.readCodexPaneAccount(PANE)
+
+    await paneRegistry.reconcileCodexPaneAccountsWithLivePtys(async () => ['pty-3'])
+
+    paneRegistry._internals.resetCache()
+    expect(paneRegistry.getCodexPaneAccount('pty-3')?.accountId).toBe('account-3')
+    expect(paneRegistry.getCodexPaneAccount(PANE)).toBeNull()
+  })
 
   it('reports unreadable attribution and preserves records for the queued spawn retry', () => {
     seedTwoAttributedPanes()

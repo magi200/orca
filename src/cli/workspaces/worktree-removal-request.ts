@@ -1,21 +1,21 @@
 import {
   WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY,
   WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY
-} from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import type { RuntimeWorktreeRemoveResult } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import { worktreeRemovalReplyTimeoutMs } from '../../shared/worktree/removal/archive-hook-removal-gate'
+} from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import type { RuntimeWorktreeRemoveResult } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import { worktreeRemovalReplyTimeoutMs } from '#shared/worktree/removal/archive-hook-removal-gate'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { isReplyLost } from '../runtime/connection/client-error-recovery'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   callerStopUnsupportedError,
   type CallerInRemovalTarget
 } from './worktree-removal-caller-in-target'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
-export type WorktreeRemovalRequest = {
+type WorktreeRemovalRequest = {
   worktree: string
   hostId: string
   force: boolean
@@ -50,7 +50,7 @@ export async function requestWorktreeRemoval(
           if (capabilities === null) {
             throw new RuntimeClientError(
               'invalid_runtime_response',
-              'The OrcaVIP host returned an invalid status response.'
+              'The Orca host returned an invalid status response.'
             )
           }
           if (
@@ -65,7 +65,7 @@ export async function requestWorktreeRemoval(
             return deleteBranch === undefined ? params : { ...params, deleteBranch }
           }
           console.error(
-            'warning: This OrcaVIP host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
+            'warning: This Orca host is older and uses its existing branch policy. Keep-by-default and --delete-branch do not apply.'
           )
           return params
         },
@@ -79,7 +79,7 @@ export async function requestWorktreeRemoval(
     if (dispatched && isReplyLost(error)) {
       throw new RuntimeClientError(
         'worktree_removal_in_progress',
-        `Stopped waiting, but OrcaVIP may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
+        `Stopped waiting, but Orca may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
       )
     }
     throw error

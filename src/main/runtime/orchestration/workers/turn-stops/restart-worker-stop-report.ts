@@ -1,4 +1,4 @@
-// A worker whose turn ended while OrcaVIP was down, or whose chat the run that just ended cut and OrcaVIP did
+// A worker whose turn ended while Orca was down, or whose chat the run that just ended cut and Orca did
 // not continue, raised no live edge. One pass at startup observes each as a live edge would: a terminal
 // as its live stop, so a rest already reported is not reported again, and a chat as the restart left it.
 // Other chats are not opened.
@@ -11,7 +11,7 @@ import { crashCutResumeMarker } from '../../../../native-chat/agent-session-wire
 import { restartCutOfMarker } from '../../../../native-chat/agent-session-wire/recovery/structured-agent-session-restart-witnesses'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { StructuredAgentSessionRestartCut } from '../../../../native-chat/agent-session-wire/recovery/structured-agent-session-restart-resume-contract'
-import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
+import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
 import {
   reportSavedInterruption,
   type RestartWorkerChats,
@@ -55,9 +55,10 @@ export type RestartWorkerStopReportDeps = {
 }
 
 const CUT_BY: Record<StructuredAgentSessionRestartCut['cause'], string> = {
-  crash: 'OrcaVIP crashed during its turn',
-  quit: 'OrcaVIP quit during its turn',
-  update: 'OrcaVIP restarted to update during its turn'
+  crash: 'Orca crashed during its turn',
+  quit: 'Orca quit during its turn',
+  update: 'Orca restarted to update during its turn',
+  move: 'Orca stopped its turn to move the chat'
 }
 
 export function openDispatchIds(db: OrchestrationDb): string[] {
@@ -79,7 +80,7 @@ type CutChatReport = {
   remote: boolean
 }
 
-/** A chat worker OrcaVIP did not continue: reported as the restart left it, never as an idle finish. */
+/** A chat worker Orca did not continue: reported as the restart left it, never as an idle finish. */
 async function reportCutChat({
   deps,
   chats,
@@ -283,7 +284,7 @@ export function reportDismissedCutWorkers(
       observeCutWorkerGone(deps, { kind: 'local', dispatch: worker.dispatch }, sessionId, cut, {
         from: worker.from,
         cause: cut.continuationUnconfirmed
-          ? `${CUT_BY[cut.cause]}; OrcaVIP asked its agent to continue but never saw it start, and its restart offer was dismissed`
+          ? `${CUT_BY[cut.cause]}; Orca asked its agent to continue but never saw it start, and its restart offer was dismissed`
           : `${CUT_BY[cut.cause]}, and its restart offer was dismissed`,
         lastOutput: deps.lastOutput(sessionId)
       })

@@ -3,7 +3,7 @@
 import { getMainHttpClient } from '../../network/http-client'
 import type { AcpRegistryBinaryTarget } from './acp-registry-catalog'
 
-export type AcpRegistryArchiveFormat = 'tar.gz' | 'zip' | 'file'
+type AcpRegistryArchiveFormat = 'tar.gz' | 'zip' | 'file'
 
 const UNSUPPORTED_ARCHIVE_SUFFIXES = ['.tar.bz2', '.tbz2', '.tar.xz', '.txz', '.7z', '.rar']
 
@@ -17,7 +17,7 @@ export function acpRegistryReleaseMember(cmd: string): string | null {
     : null
 }
 
-/** Resolves an archive format supported by OrcaVIP's managed-runtime extractor. */
+/** Resolves an archive format supported by Orca's managed-runtime extractor. */
 export function acpRegistryArchiveFormat(
   url: string,
   options?: { allowRawFile?: boolean }

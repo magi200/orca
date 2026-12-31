@@ -11,7 +11,7 @@ const Name = lazyZodSchema(() => z.string().min(1).max(200))
 // Canonical padded base64 of 32 bytes (the contract's CANONICAL_KEY_B64).
 const PublicKey = lazyZodSchema(() => z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/))
 
-/** One person in a bot's hello sharedWith: an OrcaVIP account, or an email not yet resolved to one. */
+/** One person in a bot's hello sharedWith: an Orca account, or an email not yet resolved to one. */
 export const ConnectorBotShareSchema = lazyZodSchema(() =>
   z.union([
     z.object({ shareId: BotShareIdSchema, accountId: Id }),
@@ -35,8 +35,8 @@ const ShareDeliveryFields = {
 const isOnItsShare = (delivery: { shareId: string; conversation: { externalId: string } }) =>
   delivery.conversation.externalId === delivery.shareId
 
-// An invited email signed in to OrcaVIP: the host rewrites that invite as this account.
-export const ShareResolvedDelivery = lazyZodSchema(() =>
+// An invited email signed in to Orca: the host rewrites that invite as this account.
+const ShareResolvedDelivery = lazyZodSchema(() =>
   z
     .object({
       ...ShareDeliveryFields,
@@ -67,7 +67,7 @@ export const ShareAcceptDelivery = lazyZodSchema(() =>
 )
 
 // The teammate declined the share: its owner sees so, and a new share id asks them again.
-export const ShareDeclinedDelivery = lazyZodSchema(() =>
+const ShareDeclinedDelivery = lazyZodSchema(() =>
   z
     .object({ ...ShareDeliveryFields, kind: z.literal('share_declined'), accountId: Id })
     .refine(isOnItsShare)
@@ -79,7 +79,7 @@ export const MAX_HELD_MESSAGE_CHARS = 1024 * 1024 - 4 * 1024
 
 // A teammate's message held while the host was away, sealed to the host's hello hostKey. Only the
 // host can open it; the sender it names is checked against the host's own share device rows.
-export const ShareSendDelivery = lazyZodSchema(() =>
+const ShareSendDelivery = lazyZodSchema(() =>
   z
     .object({
       ...ShareDeliveryFields,
@@ -121,7 +121,7 @@ export function shareOfferPath(botId: string, shareId: string): string {
 
 const MAX_SHARE_HELD_STATES = 500
 
-export const SHARE_HELD_STATES = ['waiting', 'delivered', 'not_sent'] as const
+const SHARE_HELD_STATES = ['waiting', 'delivered', 'not_sent'] as const
 
 export const ConnectorSharesMineSchema = lazyZodSchema(() =>
   z.object({

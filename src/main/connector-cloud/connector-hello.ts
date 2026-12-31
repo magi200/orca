@@ -1,4 +1,4 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 // What a hello says about this machine, always within the cloud's request cap.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
@@ -13,7 +13,7 @@ import {
   type ConnectorBot,
   type ConnectorCloudFeature,
   type ConnectorTrigger
-} from '../../shared/connectors/connector-cloud-contract'
+} from '#shared/connectors/connector-cloud-contract'
 import {
   CONNECTOR_WAKE_FEATURE,
   ConnectorHelloWakeOfferSchema
@@ -28,9 +28,10 @@ import {
   CONNECTOR_SHARE_NAMES_FEATURE,
   CONNECTOR_SHARE_PHONES_FEATURE,
   CONNECTOR_SHARES_HELD_FEATURE,
+  CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE,
   CONNECTOR_TEAMS_READ_FEATURE,
   listsTeams
-} from '../../shared/connector-cloud-features'
+} from '#shared/connector-cloud-features'
 import type { ConnectorResult } from './connector-cloud-request'
 import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
@@ -41,7 +42,7 @@ import { jsonBytes } from './connector-snapshot'
 // prEvents: pull request events for its bots' workers, listed only while it takes them. batchedSends:
 // a conversation's sends that queued behind its start or send come in one poll and run as one turn.
 // ownDmChats: a bot start for a DM that ran in the bot's Chat opens the DM a chat of its own.
-// askerNote: OrcaVIP's lines on where a bot was asked come apart from the asker's words.
+// askerNote: Orca's lines on where a bot was asked come apart from the asker's words.
 // connector-wake-v1: takes a wake offer (connector-wake-channel.ts). resume: a send's `resume`
 // continues a chat whose newest turn failed (external-conversation-resume.ts). bots.shares: it
 // handles every share delivery (share_resolved, share_accept, share_send); said whether or not
@@ -78,7 +79,7 @@ const PROMPT_KINDS = ['approval', 'question']
 const SOURCES = ['slack', 'linear', 'github', 'discord']
 
 // The answer as this machine reads it: the shared contract's wake offer beside the rest.
-export const ConnectorHelloAnswer = lazyZodSchema(() =>
+const ConnectorHelloAnswer = lazyZodSchema(() =>
   ConnectorHelloResponse.extend({
     wake: ConnectorHelloWakeOfferSchema,
     // Absent from a cloud that doesn't say which shares it holds; unreadable, it holds none.
@@ -86,7 +87,7 @@ export const ConnectorHelloAnswer = lazyZodSchema(() =>
   })
 )
 
-export type ConnectorHelloSaid = {
+type ConnectorHelloSaid = {
   /** Null: left out, so the cloud keeps the bots it has until its answer says whether it takes pages. */
   bots: ConnectorBot[] | null
   /** Sent in pages before the hello, which names them. */
@@ -236,7 +237,8 @@ export function connectorHello(
       ...(machine.prEvent ? ['prEvents'] : []),
       ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
       ...(said.sharePhones ? [CONNECTOR_SHARE_PHONES_FEATURE] : []),
-      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : [])
+      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : []),
+      ...(said.teams ? [CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE] : [])
     ],
     sources: said.teams ? [...SOURCES, 'teams'] : SOURCES,
     ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})

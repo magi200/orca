@@ -5,7 +5,7 @@ import { useAppStore } from '@/store/index'
 import {
   isAgentChatPermissionMode,
   newChatPermissionModeForSettings
-} from '../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+} from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { nativeChatPermissionModeLabel } from '@/lib/agent-session/options/native-chat-permission-mode-labels'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 
@@ -19,12 +19,12 @@ export function hostPermissionRefusedText(
   return kind === 'unverified'
     ? t(
         'components.native-chat.hostPermission.unverified',
-        "OrcaVIP couldn't confirm the host's permissions for {{value0}}.",
+        "Orca couldn't confirm the host's permissions for {{value0}}.",
         { value0: agentLabel }
       )
     : t(
         'components.native-chat.hostPermission.outdatedHost',
-        'This host runs an older OrcaVIP that ignores chat permissions, so {{value0}} would run here without asking. Update OrcaVIP on this host to use {{value1}}.',
+        'This host runs an older Orca that ignores chat permissions, so {{value0}} would run here without asking. Update Orca on this host to use {{value1}}.',
         {
           value0: agentLabel,
           value1: nativeChatPermissionModeLabel(
@@ -40,7 +40,7 @@ export function notifyHostPermissionRefused(agent: string, kind: 'refused' | 'un
   toast.error(
     translate(
       'components.native-chat.hostPermission.launchRefused',
-      'OrcaVIP did not start a {{value0}} chat',
+      'Orca did not start a {{value0}} chat',
       { value0: agentLabel }
     ),
     {

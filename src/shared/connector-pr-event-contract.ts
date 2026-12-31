@@ -3,7 +3,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
-export const PR_EVENT_TYPES = [
+const PR_EVENT_TYPES = [
   'check_failed',
   'check_passed',
   'comment',
@@ -14,7 +14,7 @@ export const PR_EVENT_TYPES = [
   'reopened'
 ] as const
 
-/** One event on a pull request this machine's bot owner opened; never a fork's, nor the OrcaVIP app's. */
+/** One event on a pull request this machine's bot owner opened; never a fork's, nor the Orca app's. */
 export const PrEvent = lazyZodSchema(() =>
   z.object({
     key: z.string().min(1),

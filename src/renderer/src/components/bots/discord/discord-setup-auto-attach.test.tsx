@@ -18,13 +18,13 @@ import {
   type TabsDrawnFromMain
 } from '@/store/slices/tabs/tabs-drawn-from-main.test-fixture'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import { BotSchema, type Bot, type BotDiscordServer } from '../../../../../shared/bot-types'
+import { BotSchema, type Bot, type BotDiscordServer } from '#shared/bot-types'
 import type {
   ConnectorDiscordGuild,
   ConnectorDiscordState
-} from '../../../../../shared/connector-bot-discord-contract'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+} from '#shared/connector-bot-discord-contract'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { DiscordSetupMount, useOwnedDiscordSetup } from './DiscordSetupMount'
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
@@ -284,7 +284,7 @@ async function stepAsideToOrcaBrowser() {
   fireEvent.pointerDown(openInTrigger)
   fireEvent.click(openInTrigger)
   await flush()
-  fireEvent.click(screen.getByRole('menuitem', { name: /OrcaVIP browser on this computer/ }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /Orca browser on this computer/ }))
   await flush(12)
   return runtime
 }
@@ -392,7 +392,7 @@ describe('Discord setup auto-attach paths', () => {
     expect(readPendingDiscordInstall(LOCAL_EXECUTION_HOST_ID, cedar.id)).toBeNull()
   })
 
-  it('attaches a server approved while the open setup was stepped aside for the OrcaVIP browser', async () => {
+  it('attaches a server approved while the open setup was stepped aside for the Orca browser', async () => {
     const runtime = await stepAsideToOrcaBrowser()
 
     // Expanding remounts the steps, whose fresh read is the first to see the server.
@@ -404,7 +404,7 @@ describe('Discord setup auto-attach paths', () => {
   })
 
   it.each([{ saveFails: false }, { saveFails: true }])(
-    'saves an OrcaVIP browser approval once when setup comes back mid-save, with Add if it fails: $saveFails',
+    'saves an Orca browser approval once when setup comes back mid-save, with Add if it fails: $saveFails',
     async ({ saveFails }) => {
       const runtime = await stepAsideToOrcaBrowser()
       const read = Promise.withResolvers<void>()
@@ -436,7 +436,7 @@ describe('Discord setup auto-attach paths', () => {
     }
   )
 
-  it("does not attach another OrcaVIP account's servers when the account changes while setup is open", async () => {
+  it("does not attach another Orca account's servers when the account changes while setup is open", async () => {
     const cedar = makeBot('bot-cedar', 'Cedar')
     publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
     const runtime = setupRuntime([], [cedar])

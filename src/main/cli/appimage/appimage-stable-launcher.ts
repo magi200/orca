@@ -25,7 +25,7 @@ const LAUNCHER_MARKER = '# orca-appimage-stable-launcher'
 const LAUNCHER_WAIT_SECONDS = 5
 const LAUNCHER_MAX_BYTES = 16 * 1024
 
-export type AppImageLauncherEndpoint = 'live' | 'installed'
+type AppImageLauncherEndpoint = 'live' | 'installed'
 
 export function resolveAppImageStableLauncherPath(cacheRootPath: string): string {
   return join(resolve(cacheRootPath), LAUNCHER_DIRECTORY_NAME, LINUX_CLI_COMMAND_NAME)
@@ -239,7 +239,7 @@ while (( SECONDS <= deadline )); do
   fi
   sleep 0.1
 done
-printf 'OrcaVIP CLI is not ready; reopen OrcaVIP or register the CLI again.\\n' >&2
+printf 'Orca CLI is not ready; reopen Orca or register the CLI again.\\n' >&2
 exit 1
 `
 }

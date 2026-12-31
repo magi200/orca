@@ -7,12 +7,9 @@ import {
   PluginInstallParams,
   PluginUninstallParams,
   PluginUpdateParams
-} from '../../../../../shared/rpc-contract/plugins/plugins-params'
-import {
-  PLUGIN_NOT_FOUND_CODE,
-  PluginCliError
-} from '../../../../../shared/plugins/approval/plugin-cli-approval'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
+} from '#shared/rpc-contract/plugins/plugins-params'
+import { PLUGIN_NOT_FOUND_CODE, PluginCliError } from '#shared/plugins/approval/plugin-cli-approval'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 import { listPluginsForClients } from '../../../../plugins/discovery/plugin-client-list'
 import type { PluginService } from '../../../../plugins/plugin-service'
 import {
@@ -68,7 +65,7 @@ function installDeps(
     catalogs: services.catalogs,
     applyConsent: services.applyConsent,
     // Why the hostname: a credential fix must happen on the machine whose Git ran.
-    executionHost: `the OrcaVIP host (${hostname()})`,
+    executionHost: `the Orca host (${hostname()})`,
     caller: context.caller
   }
 }
@@ -142,7 +139,7 @@ export const PLUGIN_INSTALL_METHODS = [
           {
             pluginKey: params.pluginKey,
             nextSteps: [
-              'Plugins bundled with OrcaVIP cannot be removed; disable them with `orca plugin disable`.',
+              'Plugins bundled with Orca cannot be removed; disable them with `orca plugin disable`.',
               'Remove a development folder with `orca plugin dev unload`.'
             ]
           }
@@ -189,7 +186,7 @@ export const PLUGIN_INSTALL_METHODS = [
 function catalogDeps(services: ResolvedPluginInstallRpcServices) {
   return {
     catalogs: services.catalogs,
-    host: { executionHost: `the OrcaVIP host (${hostname()})` },
+    host: { executionHost: `the Orca host (${hostname()})` },
     service: services.pluginService
   }
 }

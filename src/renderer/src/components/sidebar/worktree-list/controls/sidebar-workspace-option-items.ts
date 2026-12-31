@@ -8,7 +8,7 @@ import {
   WORKSPACE_SORT_BY_CHOICES,
   type WORKSPACE_CARD_DISPLAY_CHOICES,
   type WorkspaceViewChoice
-} from '../../../../../../shared/workspace-view/workspace-view-options'
+} from '#shared/workspace-view/workspace-view-options'
 import { translate } from '@/i18n/i18n'
 
 // Key localized copy by shared choice IDs so new options require desktop labels at compile time.
@@ -154,7 +154,7 @@ const CARD_DISPLAY_LABELS: Record<
     translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.8d62c68b35', 'Notes'),
   automation: () =>
     translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.automation', 'Automation'),
-  cli: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.cli', 'OrcaVIP CLI'),
+  cli: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.cli', 'Orca CLI'),
   ports: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.2d74665a56', 'Ports'),
   'inline-agents': () => translate('sidebar.cardDisplay.status', 'Status'),
   host: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.host', 'Host'),

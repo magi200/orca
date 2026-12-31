@@ -4,9 +4,9 @@ import type {
   JiraIssueSummaryGenerationRequest,
   JiraIssueSummaryGenerationCancellation,
   JiraIssueSummaryGenerationResult
-} from '../../../../shared/jira/jira-issue-summary-generation'
-import { JIRA_ISSUE_SUMMARY_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-detail-capabilities'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/jira/jira-issue-summary-generation'
+import { JIRA_ISSUE_SUMMARY_RUNTIME_CAPABILITY } from '#shared/jira/jira-detail-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '../rpc/compatibility/runtime-capability-proof'
 
@@ -32,7 +32,7 @@ export async function generateRuntimeJiraIssueSummary(
         success: false,
         error: translate(
           'components.jiraIssueTitleField.hostUpdateRequired',
-          'Generating Jira titles requires a newer OrcaVIP server. Update the Jira connection’s host and try again.'
+          'Generating Jira titles requires a newer Orca server. Update the Jira connection’s host and try again.'
         )
       }
     }

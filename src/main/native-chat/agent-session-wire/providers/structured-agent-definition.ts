@@ -1,9 +1,9 @@
 // Agent modules declare definitions; the runtime registry owns shared lookup instead of agent-name branches.
 
-import type { AgentSessionCapabilities } from '../../../../shared/agent-session/capabilities/agent-session-capabilities'
-import type { AgentSessionStoredAgent } from '../../../../shared/agent-session/lifecycle/records/agent-session-stored-agent'
-import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
-import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionCapabilities } from '#shared/agent-session/capabilities/agent-session-capabilities'
+import type { AgentSessionStoredAgent } from '#shared/agent-session/lifecycle/records/agent-session-stored-agent'
+import type { AgentSessionModelOption } from '#shared/agent-session/options/model-catalog/agent-session-model-option'
+import type { AgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 
 export type StructuredAgentListedSelection = (
@@ -36,11 +36,11 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
   /** Every start gives the agent its session's current standing instructions, a reopened
    *  conversation included; otherwise a reopened one keeps those it began with. */
   instructionsEachStart: boolean
-  /** Whether the agent starts its own turn on background exit: `guaranteed` skips OrcaVIP wakes;
-   *  `fallback` lets the agent wake itself first and wakes via OrcaVIP only if no turn starts;
+  /** Whether the agent starts its own turn on background exit: `guaranteed` skips Orca wakes;
+   *  `fallback` lets the agent wake itself first and wakes via Orca only if no turn starts;
    *  `none` never starts one by default. Absent means unproven. */
   wakesOnBackgroundExit?: 'guaranteed' | 'fallback' | 'none'
-  /** Absent means OrcaVIP never supplies this agent’s managed runtime. */
+  /** Absent means Orca never supplies this agent’s managed runtime. */
   managedRuntime?: () => boolean
   /** Whether a chat pinned to `home` runs a program the host has rather than the managed runtime. */
   runsHostProgram?: (home: AgentSessionAccountHome) => boolean

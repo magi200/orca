@@ -4,7 +4,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type PluginView, type Transaction } from '@tiptap/pm/state'
 import { Mapping, StepMap } from '@tiptap/pm/transform'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
-import { isMarkdownCarouselLanguage } from '../../../../../../shared/markdown/markdown-carousel'
+import { isMarkdownCarouselLanguage } from '#shared/markdown/markdown-carousel'
 import {
   isChromiumAccessibilityActive,
   subscribeChromiumAccessibility
@@ -389,7 +389,7 @@ export const RichMarkdownCodeBlockLowlight = CodeBlock.extend<RichMarkdownCodeBl
     }
   },
   addKeyboardShortcuts() {
-    // Why: Tiptap's Mod-Alt-c conflicts with OrcaVIP keybindings (editor.copyContext, fileExplorer.copyPath) and AltGr+C.
+    // Why: Tiptap's Mod-Alt-c conflicts with Orca keybindings (editor.copyContext, fileExplorer.copyPath) and AltGr+C.
     const addBaseShortcuts = getExtensionField<
       NonNullable<typeof CodeBlock.config.addKeyboardShortcuts>
     >(CodeBlock, 'addKeyboardShortcuts', this)

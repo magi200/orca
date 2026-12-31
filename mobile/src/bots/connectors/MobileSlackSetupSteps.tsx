@@ -1,11 +1,11 @@
 // Connect Slack's pick and problem steps on the phone, as the desktop's BotSlackSetupDialog draws its
 // ConnectorWorkspacePicker and SlackSetupProblemStep.
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
-import { botSlackApps } from '../../../../src/shared/bot-types'
-import { slackSetupProblemCode } from '../../../../src/shared/bots/connectors/slack-setup-problem-details'
-import { slackTeamState } from '../../../../src/shared/connector-bot-slack-contract'
+import { botSlackApps } from '#shared/bot-types'
+import { slackSetupProblemCode } from '#shared/bots/connectors/slack-setup-problem-details'
+import { slackTeamState } from '#shared/connector-bot-slack-contract'
 import { LIST_ROW_PADDING, ListRow } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
@@ -13,6 +13,7 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { PhoneBot } from '../core/host-bots-operations'
 import { MobileConnectorLogo } from './MobileConnectorSourceIcon'
 import { MobileBotTextButton } from '../core/MobileBotTextButton'
+import { BotHostConnectedContext } from '../panel/bot-host-connected'
 import { spacing } from '../../theme/mobile-theme'
 import { readSlack, type PhoneSlackView } from './use-phone-bot-slack'
 import {
@@ -20,7 +21,7 @@ import {
   type SlackAdminPress,
   type SlackAdminStep as AdminStep,
   type SlackOrcaStep as OrcaStep
-} from '../../../../src/shared/bots/slack-orca-setup'
+} from '#shared/bots/slack-orca-setup'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 /** Each workspace's name as one of the host's bots there reads it (one read per bot, again once the
@@ -28,9 +29,9 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 function useSlackTeamNames(
   client: RpcClient | null,
   hostBots: readonly PhoneBot[],
-  teamIds: readonly string[],
-  online: boolean
+  teamIds: readonly string[]
 ): ReadonlyMap<string, string> {
+  const connected = useContext(BotHostConnectedContext)
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map())
   // The first bot in each workspace, one line of `botId teamId…` each, so the effect reruns only when it changes.
   const readers = new Map<string, string[]>()
@@ -42,7 +43,7 @@ function useSlackTeamNames(
   }
   const key = [...readers].map(([botId, teams]) => [botId, ...teams].join(' ')).join('\n')
   useEffect(() => {
-    if (!client || !online) {
+    if (!client || !connected) {
       return
     }
     let current = true
@@ -63,7 +64,7 @@ function useSlackTeamNames(
     return () => {
       current = false
     }
-  }, [client, online, key])
+  }, [client, connected, key])
   return names
 }
 
@@ -79,7 +80,7 @@ export function SlackPickStep(props: {
 }) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const names = useSlackTeamNames(props.client, props.hostBots, props.teamIds, props.online)
+  const names = useSlackTeamNames(props.client, props.hostBots, props.teamIds)
   const orcaName = (teamId: string) =>
     props.slack.status === 'ready' && slackOrcaWorkspace(props.slack.slack, teamId)?.teamName
   return (
@@ -130,7 +131,7 @@ export function SlackConnectOnly(props: {
   )
 }
 
-/** Slack asks about OrcaVIP once for the whole workspace; OrcaVIP then adds this bot and later ones. */
+/** Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones. */
 export function SlackOrcaStep(props: {
   step: OrcaStep
   botName: string
@@ -147,19 +148,19 @@ export function SlackOrcaStep(props: {
   const words = {
     first: t(
       'bots.slack.orca.first',
-      'Approve OrcaVIP in Slack to add {{name}}. You only do this once.',
+      'Approve Orca in Slack to add {{name}}. You only do this once.',
       { name }
     ),
     already: t(
       'bots.slack.orca.already',
-      '{{workspace}} already has OrcaVIP in Slack. Press Allow there to add {{name}}.',
+      '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
       { workspace: step.teamName ?? step.teamId, name }
     ),
-    declined: t('bots.slack.orca.declined', 'OrcaVIP wasn’t approved in Slack.'),
-    unopened: t('bots.slack.orca.unopened', 'Approve OrcaVIP in Slack to add {{name}}.', { name }),
+    declined: t('bots.slack.orca.declined', 'Orca wasn’t approved in Slack.'),
+    unopened: t('bots.slack.orca.unopened', 'Approve Orca in Slack to add {{name}}.', { name }),
     waiting: t(
       'bots.slack.orca.waitingDetail',
-      'Finish in Slack. If an admin has to approve OrcaVIP, come back here once they do.'
+      'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
     )
   }[screen]
   return (
@@ -237,7 +238,7 @@ export function SlackAdminStep(props: {
   )
 }
 
-/** Slack may hold an app OrcaVIP has no secrets for: the person looks before another one is made. */
+/** Slack may hold an app Orca has no secrets for: the person looks before another one is made. */
 export function SlackUncertainStep(props: {
   botName: string
   online: boolean
@@ -250,7 +251,7 @@ export function SlackUncertainStep(props: {
       <SettingsNote>
         {t(
           'bots.slack.setup.uncertain',
-          'Slack may have created an app named {{name}} that OrcaVIP cannot use. Delete it in Slack app settings if it is there, then set up again.',
+          'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
           { name: props.botName }
         )}
       </SettingsNote>
@@ -289,7 +290,7 @@ export function SlackProblemStep(props: {
 }) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const names = useSlackTeamNames(props.client, props.hostBots, [props.teamId], props.online)
+  const names = useSlackTeamNames(props.client, props.hostBots, [props.teamId])
   const other = props.kind === 'other-user'
   return (
     <>

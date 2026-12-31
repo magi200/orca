@@ -243,6 +243,11 @@ export function getRegisteredLauncherPath(
     `platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'`,
     `platform === 'linux' ? LINUX_CLI_COMMAND_NAME : platform === 'win32' ? '${slug}' : 'orca'`
   ),
+  at(
+    'serve-pairing-readiness.ts',
+    `process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'`,
+    `process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : process.platform === 'win32' ? '${slug}' : 'orca'`
+  ),
   at('cli-path-registration.test.ts', `'orca.exe'), 'stub'`, `'${slug}.exe'), 'stub'`),
   at(
     'orca-cli-child-path.ts',

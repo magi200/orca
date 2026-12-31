@@ -5,7 +5,7 @@ import { pluginFieldDoc, PLUGIN_PANEL_BRIDGE_SINCE } from '../manifest/plugin-sc
 
 export const PLUGIN_SETTING_LIMIT = 64
 export const PLUGIN_SETTING_ENUM_LIMIT = 64
-export const PLUGIN_SETTING_STRING_MAX_LENGTH = 10_000
+const PLUGIN_SETTING_STRING_MAX_LENGTH = 10_000
 
 const SINCE = PLUGIN_PANEL_BRIDGE_SINCE
 const scalar = lazyZodSchema(() =>
@@ -13,7 +13,7 @@ const scalar = lazyZodSchema(() =>
 )
 
 /**
- * One setting OrcaVIP shows under the plugin in Settings, described with a subset of JSON Schema.
+ * One setting Orca shows under the plugin in Settings, described with a subset of JSON Schema.
  * Code reads it with `settings.get(key)` (the `settings:own` capability) and hears changes with
  * `settings.onDidChange`; an unset setting reads as its `default`.
  */

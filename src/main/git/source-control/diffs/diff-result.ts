@@ -4,7 +4,7 @@ import { getLargeDiffRenderLimit } from '#shared/source-control/diff/large-diff-
 import {
   IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
   filePreviewExtension,
-  isRasterImagePath
+  isRasterImageOrPdfPath
 } from '#shared/file-preview/file-preview-kind'
 import type { GitBlobReadResult } from './git-blob-read'
 
@@ -35,14 +35,14 @@ export function buildBlobDiffResult(
   }
   // A partial preview must not replace readable text, including a pointer whose object is missing.
   if (
-    !isRasterImagePath(filePath) ||
+    !isRasterImageOrPdfPath(filePath) ||
     (original?.exists && !original.isBinary) ||
     (modified?.exists && !modified.isBinary)
   ) {
     return render(true)
   }
   const preview = render(false)
-  // A paired client may still be able to open the original diff without the cached images.
+  // A paired client may still be able to open the original diff without the cached previews.
   if (maxContentBytes !== undefined && gitDiffExceedsTransportBudget(preview, maxContentBytes)) {
     return render(true)
   }
@@ -70,7 +70,7 @@ export async function buildReadableBlobDiffResult(
   // Changes mode (compareAgainstHead) shows the editor's own text, so it still needs the HEAD side.
   if (modified.failed && !compareAgainstHead) {
     throw new Error(
-      `Could not read ${filePath}. Another program may be using it, or OrcaVIP may lack permission.`
+      `Could not read ${filePath}. Another program may be using it, or Orca may lack permission.`
     )
   }
   if (!result.largeDiffRenderLimit && modified.diskBaseline) {

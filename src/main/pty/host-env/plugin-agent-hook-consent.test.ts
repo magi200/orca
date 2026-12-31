@@ -179,7 +179,7 @@ describe('local plugin selection', () => {
     expect(pane?.AGY_UNIFIED_LOGIN).toBe(project)
   })
 
-  it('lets the project choose the terminal login when OrcaVIP supplied the host default', async () => {
+  it('lets the project choose the terminal login when Orca supplied the host default', async () => {
     vi.stubEnv('AGY_UNIFIED_LOGIN', undefined)
     vi.stubEnv('ORCA_AGY_LOGIN_DEFAULT', undefined)
     defaultAgyUnifiedLogin(process.env)
@@ -199,6 +199,39 @@ describe('local plugin selection', () => {
     expect({ ...process.env, ...pane }.AGY_UNIFIED_LOGIN).toBe('0')
   })
 
+  const startup = (state: GlobalSettings) =>
+    reconcileStartupManagedAgentHooks({
+      getSettings: () => state,
+      isQuitting: () => false,
+      shouldHydrateShellPath: false
+    })
+
+  it('does not add files to enabled homes on startup', async () => {
+    mkdirSync(piDir)
+    const settings = selected('pi')
+    settings.agentCmdOverrides = { pi: process.execPath }
+    await startup(settings)
+    expect(existsSync(join(piDir, 'extensions'))).toBe(false)
+  })
+  it('keeps Windows Pi files out of an automatically disabled WSL launch', () => {
+    launch(waitingSettings(), { isWsl: true, launchAgent: 'pi', launchCommand: 'pi' })
+    expect(existsSync(join(piDir, 'extensions'))).toBe(false)
+  })
+
+  it('cleans up older plugin files at disabled startup and keeps them gone on launch', async () => {
+    const settings = {
+      ...selected(),
+      agentStatusHooksEnabled: false,
+      agentHookAdmission: undefined
+    }
+    const file = writeFixture(
+      join(piDir, 'extensions', 'orca-prefill.ts'),
+      '// @orca-managed-pi-extension'
+    )
+    await startup(settings)
+    launch(settings, { launchAgent: 'pi', launchCommand: 'pi' })
+    expect(existsSync(file)).toBe(false)
+  })
   const pluginAgents = ['opencode', 'opencode2', 'pi', 'omp'] as const
   function waitingSettings(): GlobalSettings {
     return {
@@ -215,17 +248,17 @@ describe('local plugin selection', () => {
     join(dir, 'plugins', `orca-${agent}-status.js`)
 
   it('installs only selected status files in explicit and bare shells, retaining fresh OMP config', () => {
-    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orcavip-agent-status.ts'))
+    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orca-agent-status.ts'))
     for (const dir of [piDir, ompDir, primeDir]) {
       mkdirSync(dir)
     }
     const bare = launch(selected('pi'), { agentsOnPath: new Set(['pi', 'omp']) })
     expect([status(piDir), status(ompDir)]).toEqual([true, false])
-    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orcavip-agent-status.ts'))
+    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orca-agent-status.ts'))
     const omp = launch(selected('pi'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orcavip-prefill.ts'))).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orcavip-titlebar-spinner.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orca-prefill.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orca-titlebar-spinner.ts'))).toBe(false)
     assertInsideRoot(omp.ORCA_OMP_FRESH_CONFIG)
     launch(selected('omp'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(true)
@@ -252,12 +285,6 @@ describe('local plugin selection', () => {
     expect(readFileSync(saved, 'utf8')).toBe('{"user":"mine"}')
     expect(JSON.parse(readFileSync(join(copy, name), 'utf8')).topLevelEntries).toEqual([])
     writeFixture(join(source, 'later.txt'), 'keep')
-    const startup = (state: GlobalSettings) =>
-      reconcileStartupManagedAgentHooks({
-        getSettings: () => state,
-        isQuitting: () => false,
-        shouldHydrateShellPath: false
-      })
     await startup({
       ...settings,
       agentHookAdmission: { version: 3, phase: 'settled', autoOff: true }
@@ -280,7 +307,7 @@ describe('local plugin selection', () => {
       const seed = (file: string, marker: string) =>
         writeFixture(file, old ? `// older ${marker}` : 'mine')
       const files = [piDir, ompDir].map((dir) =>
-        seed(join(dir, 'extensions', 'orcavip-agent-status.ts'), '@orcavip-managed-pi-extension')
+        seed(join(dir, 'extensions', 'orca-agent-status.ts'), '@orca-managed-pi-extension')
       )
       const source = join(root, 'source')
       mkdirSync(source)
@@ -296,9 +323,9 @@ describe('local plugin selection', () => {
           'waiting'
         ).OPENCODE_CONFIG_DIR
         for (const dir of [config, assertInsideRoot(copy)]) {
-          files.push(seed(plugin(dir, agent), 'ORCAVIP_AGENT_HOOK_PORT'))
+          files.push(seed(plugin(dir, agent), 'ORCA_AGENT_HOOK_PORT'))
           files.push(
-            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCAVIP_AGENT_HOOK_PORT')
+            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCA_AGENT_HOOK_PORT')
           )
         }
       }

@@ -5,8 +5,8 @@ import { mainSessionFetch } from '../../../network/main-session-fetch'
 import {
   hasBrowserExtensionWarnings,
   newBrowserExtensionWarnings
-} from '../../../../shared/browser/extensions/browser-extension-permission-warnings'
-import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
+} from '#shared/browser/extensions/browser-extension-permission-warnings'
+import type { InstalledBrowserExtension } from '#shared/browser/extensions/browser-extension-types'
 import {
   forgetHeldBrowserExtensionUpdate,
   getHeldBrowserExtensionUpdate,
@@ -259,7 +259,7 @@ export async function reviewHeldBrowserExtensionUpdate(
     }
     if (!samePermissionSummary(staged.access, held.access)) {
       await discardStagedWebStoreExtension(staged)
-      throw new Error('The update changed since OrcaVIP checked it; it will be offered again')
+      throw new Error('The update changed since Orca checked it; it will be offered again')
     }
     await commitStagedWebStoreExtension(staged, null)
   })

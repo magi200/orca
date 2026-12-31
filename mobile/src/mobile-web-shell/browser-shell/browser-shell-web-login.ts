@@ -1,6 +1,6 @@
 import nacl from 'tweetnacl'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../../../src/shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   DEFAULT_WEB_ALERT_CHOICES,
   WEB_LOGIN_ALERTS_PATH,
@@ -19,8 +19,8 @@ import {
   type WebLoginSignInRequest,
   type WebPushSubscriptionInput,
   type WebPushTestResult
-} from '../../../../src/shared/web-login/web-login-contract'
-import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/web-login/web-login-contract'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import {
   decodeCanonicalBase64Bytes,
   encodeBase64Bytes
@@ -218,7 +218,7 @@ export function describeThisDevice(): string {
       : (/Android|Windows|Macintosh|Linux/.exec(userAgent)?.[0].replace('Macintosh', 'Mac') ??
         'Web')
   const place = window.matchMedia('(display-mode: standalone)').matches
-    ? 'OrcaVIP'
+    ? 'My Orca'
     : (/Edg|Firefox|FxiOS|CriOS|Chrome|Safari/
         .exec(userAgent)?.[0]
         .replace('Edg', 'Edge')

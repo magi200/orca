@@ -2,7 +2,7 @@ export const HISTORY_SWIPE_GESTURE_CHANNEL = 'history-swipe:gesture'
 export const HISTORY_SWIPE_WHEEL_CHANNEL = 'history-swipe:wheel'
 /** Main tells the frame the swipe locked horizontally; the next gesture-channel message unlocks it. */
 export const HISTORY_SWIPE_LOCK_CHANNEL = 'history-swipe:lock'
-/** Renderer reports whether OrcaVIP app history can navigate back/forward so main skips locking unavailable directions. */
+/** Renderer reports whether Orca app history can navigate back/forward so main skips locking unavailable directions. */
 export const HISTORY_SWIPE_AVAILABILITY_CHANNEL = 'history-swipe:availability'
 
 export type HistorySwipeDirection = 'back' | 'forward'
@@ -21,7 +21,7 @@ export type HistorySwipeIndicatorState = {
   direction: HistorySwipeDirection
   /** Travel divided by trigger distance (0..2.5); >= 1 means releasing navigates. */
   progress: number
-  /** The browser page the swipe is over, or null for OrcaVIP's own UI. */
+  /** The browser page the swipe is over, or null for Orca's own UI. */
   browserPageId: string | null
 }
 
@@ -31,7 +31,7 @@ export type HistorySwipeUpdate =
   | { kind: 'cancel' }
 
 // Tuning in CSS px of trackpad travel (close to Safari's feel).
-export const HISTORY_SWIPE_TRIGGER_DISTANCE = 120
+const HISTORY_SWIPE_TRIGGER_DISTANCE = 120
 const AXIS_LOCK_DISTANCE = 12
 const AXIS_LOCK_RATIO = 1.4
 const MAX_PROGRESS = 2.5

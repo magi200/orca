@@ -1,9 +1,9 @@
 // Why: work deferred for a stopped distro drains only when some probe sees it running. A distro
-// started outside OrcaVIP (another app, a console) is seen by no OrcaVIP probe, so refused reads would
+// started outside Orca (another app, a console) is seen by no Orca probe, so refused reads would
 // keep saying "not running" indefinitely. `wsl --list --running` never boots a distro, so while
 // work waits, list again on a slow, backing-off cadence.
-export const WSL_DEFERRED_RECHECK_FIRST_MS = 30_000
-export const WSL_DEFERRED_RECHECK_MAX_MS = 120_000
+const WSL_DEFERRED_RECHECK_FIRST_MS = 30_000
+const WSL_DEFERRED_RECHECK_MAX_MS = 120_000
 
 type RecheckDeps = {
   /** Drops waiting work nobody wants any more (e.g. its distro was unregistered). */

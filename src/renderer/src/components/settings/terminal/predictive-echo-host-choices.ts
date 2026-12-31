@@ -3,11 +3,11 @@ import {
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
-import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
-import { isWslHostRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+} from '#shared/execution-host/execution-host'
+import { getManagedOrcadSshTargetId } from '#shared/execution-host/managed-orcad-execution-host'
+import { getHostDisplayLabelOverrides } from '#shared/execution-host/host-setting-overrides'
+import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { AppState } from '@/store/types'
 import {
   CLIENT_DEFAULT_SCOPE,
@@ -20,7 +20,7 @@ type RemoteHostChoice = {
   aliasHostIds: readonly ExecutionHostId[]
 }
 
-/** All remote hosts, then each one: a server that OrcaVIP runs over SSH is one choice covering both of its hosts. */
+/** All remote hosts, then each one: a server that Orca runs over SSH is one choice covering both of its hosts. */
 export function predictiveEchoHostChoices({
   defaultScopeLabel,
   hostOverrides,

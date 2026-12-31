@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { useAppStore } from '@/store/index'
 import { isForgottenWebEnvironment } from '@/store/slices/runtime-status/runtime-status-hydration'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -269,7 +269,7 @@ export function RuntimeEnvironmentsPane({
         <p className="text-xs text-destructive">
           {t(
             'auto.components.settings.managedServers.loadFailed',
-            'OrcaVIP couldn’t load SSH hosts and unfinished moves. Reopen Settings to try again.'
+            'Orca couldn’t load SSH hosts and unfinished moves. Reopen Settings to try again.'
           )}
         </p>
       ) : null}

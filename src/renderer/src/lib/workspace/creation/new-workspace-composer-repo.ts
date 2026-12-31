@@ -2,21 +2,21 @@ import {
   getRepoExecutionHostId,
   isRuntimeOwnedSshTargetId,
   parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { getProjectIdentityKey } from '../../../../../shared/project/host-setup/project-host-setup-projection'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/execution-host/execution-host'
+import { getProjectIdentityKey } from '#shared/project/host-setup/project-host-setup-projection'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   isEphemeralVmRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
-} from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { isRepoHiddenFromProjects } from '../../../../../shared/project/catalog/hidden-projects'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { isRepoHiddenFromProjects } from '#shared/project/catalog/hidden-projects'
 
 type RuntimeEnvironmentSource = Pick<
   PublicKnownRuntimeEnvironment,
   'id' | 'source' | 'orcadDeployment'
 >
 
-/** Per-workspace runtimes: runtime-owned SSH targets, and a recipe VM's OrcaVIP server, paired or deployed over its SSH target. */
+/** Per-workspace runtimes: runtime-owned SSH targets, and a recipe VM's Orca server, paired or deployed over its SSH target. */
 function isPerWorkspaceRuntimeRepo(
   repo: Repo,
   runtimeEnvironments: readonly RuntimeEnvironmentSource[]

@@ -1,12 +1,12 @@
-import { resolveHostAgentStartupShell } from '../../../../../../shared/shell/launch/windows-terminal-shell'
-import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { TUI_AGENT_CONFIG } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { resolveHostAgentStartupShell } from '#shared/shell/launch/windows-terminal-shell'
+import type { AgentStartupShell } from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import { TUI_AGENT_CONFIG } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   buildAgentDraftLaunchPlan,
   buildAgentStartupPlan,
   type AgentStartupPlan
-} from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
+} from '#shared/agent-launch/startup/tui-agent-startup'
 
 type StartupPlanBase = Omit<
   Parameters<typeof buildAgentStartupPlan>[0],
@@ -38,7 +38,7 @@ export function planLaunchAgentStartupPrompt(args: {
       ...base,
       prompt: '',
       allowEmptyPromptLaunch: true,
-      // Why: OrcaVIP's own Enter must not answer a startup update prompt.
+      // Why: Orca's own Enter must not answer a startup update prompt.
       suppressStartupUpdatePrompt: suppressUpdater
     }),
     pasteDraftAfterLaunch: prompt,

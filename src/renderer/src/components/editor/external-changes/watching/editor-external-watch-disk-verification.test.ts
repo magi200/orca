@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDiskBaselineSignature } from '../../../../../../shared/file-write/disk-baseline-signature'
+import { getDiskBaselineSignature } from '#shared/file-write/disk-baseline-signature'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { EditorExternalWatchTarget } from '@/lib/editor/external-changes/watching/editor-external-watch-targets'
 
@@ -148,7 +148,7 @@ describe('a reload for the other views of a file', () => {
     await vi.runAllTimersAsync()
     expect(reloaded.pop()).toEqual(['tab-1', 'preview'])
 
-    // The same while OrcaVIP reads the disk to tell the change from its own save.
+    // The same while Orca reads the disk to tell the change from its own save.
     mocks.openFiles = saved
     mocks.readRuntimeFileContent.mockResolvedValue({ content: 'from outside\n', isBinary: false })
     scheduleSelfWriteAwareEditorExternalReload(target, notification, saved[0], {

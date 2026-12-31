@@ -4,7 +4,7 @@ import {
   type LinkActionRequest
 } from '@/components/link-actions/link-action-request'
 import type { CommentMarkdownLinkClickHandler } from '@/components/comment-markdown/comment-markdown-element-renderers'
-import { routeNativeChatHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
+import { routeNativeChatHref } from '#shared/native-chat/file-access/native-chat-href-routing'
 import { useAppStore } from '../../../../store/index'
 import type { AppState } from '@/store/types'
 import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
@@ -41,7 +41,7 @@ export type NativeChatWebLinkSource = Pick<
 /** Where a web link opens from, when it should not open from the transcript's own context. */
 export type NativeChatWebLinkSourceResolver = (state: AppState) => NativeChatWebLinkSource | null
 
-/** Match terminal destination popovers: files open in OrcaVIP/default app, HTTP(S) links in a browser. */
+/** Match terminal destination popovers: files open in Orca/default app, HTTP(S) links in a browser. */
 export function useNativeChatLinkActions(
   context: NativeChatFileLinkContext | null,
   rootRef: RefObject<HTMLElement | null>,
@@ -84,7 +84,7 @@ export function useNativeChatLinkActions(
 
 /** One transcript's link clicks; `request` shows the shared destination popover. A group room
  *  has one popover and a link context per member, so it calls this once per member. */
-export function useNativeChatLinkClick(
+function useNativeChatLinkClick(
   context: NativeChatFileLinkContext | null,
   request: (request: LinkActionRequest) => void,
   rootRef: RefObject<HTMLElement | null>,

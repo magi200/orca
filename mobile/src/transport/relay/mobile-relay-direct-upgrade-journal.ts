@@ -1,17 +1,17 @@
 import { Platform } from 'react-native'
 import * as z from 'zod'
-import { hashRelayCredential } from '../../../../src/shared/remote-runtime/relay/relay-credential-hash'
+import { hashRelayCredential } from '#shared/remote-runtime/relay/relay-credential-hash'
 import {
   deletePairingKeychainItem,
   readPairingKeychainItem,
   writePairingKeychainItem
 } from '../../host-credentials/pairing-keychain'
 import { markHostCredentialWrite } from '../../host-credentials/host-credential-write-revision'
-import { encodeBase64Url } from '../../../../src/shared/text/base64-url'
+import { encodeBase64Url } from '#shared/text/base64-url'
 
 const Base64Url32ByteSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 
-export const MobileRelayDirectUpgradeJournalSchema = z
+const MobileRelayDirectUpgradeJournalSchema = z
   .object({
     v: z.literal(1),
     hostId: z.string().min(1),
@@ -75,6 +75,6 @@ export async function deleteMobileRelayDirectUpgradeJournal(hostId: string): Pro
 
 function requireNativeSecretStore(): void {
   if (Platform.OS === 'web') {
-    throw new Error('OrcaVIP Relay upgrade state requires a native secret store')
+    throw new Error('Orca Relay upgrade state requires a native secret store')
   }
 }

@@ -18,8 +18,8 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { BotRef } from '@/lib/bot-hosts'
 import type { BrowserOpenResult } from '@/lib/browser/navigation/browser-link-destination'
 import { cn } from '@/lib/class-names'
-import { openConnectorPageIn } from '@/lib/connector-page-browser-open'
-import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
+import { openConnectorPageIn } from '@/lib/bots/connectors/connector-page-browser-open'
+import type { ConnectorBrowser } from '@/lib/bots/connectors/connector-page-browser-policy'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useAppStore } from '@/store'
 
@@ -46,10 +46,10 @@ function connectorBrowserOptions(t: Translate, service: string, host: string) {
       Icon: Globe
     },
     local: {
-      label: t('bots.connectorBrowser.localOrcaBrowser', 'OrcaVIP browser on this computer'),
+      label: t('bots.connectorBrowser.localOrcaBrowser', 'Orca browser on this computer'),
       description: t(
         'bots.connectorBrowser.localOrcaSignIn',
-        '{{service}} sign-in in OrcaVIP on this computer.',
+        '{{service}} sign-in in Orca on this computer.',
         {
           service
         }
@@ -57,10 +57,10 @@ function connectorBrowserOptions(t: Translate, service: string, host: string) {
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'OrcaVIP browser on {{host}}', { host }),
+      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Orca browser on {{host}}', { host }),
       description: t(
         'bots.connectorBrowser.pairedOrcaSignIn',
-        '{{service}} sign-in in OrcaVIP for {{host}}.',
+        '{{service}} sign-in in Orca for {{host}}.',
         {
           service,
           host

@@ -2,7 +2,7 @@ import React from 'react'
 import { Info, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { WslMoveStayedWorkspace } from '../../../../shared/wsl-move/wsl-move-stayed-workspace'
+import type { WslMoveStayedWorkspace } from '#shared/wsl-move/wsl-move-stayed-workspace'
 import { closeStayedWorkspaceNotice, useStayedWorkspace } from './wsl-move-stayed-workspace-store'
 
 /** What stayed on this computer when the workspace's project moved, one sentence per thing. */
@@ -36,7 +36,7 @@ export function WslMoveStayedWorkspaceText({
     tabsKept === 'host-has-tabs'
       ? t(
           'wslMove.stayedWorkspace.hostHasTabs',
-          'Some tabs are kept on this computer because this workspace has tabs of its own. To bring over its terminal and browser tabs, close all tabs here and restart OrcaVIP.'
+          'Some tabs are kept on this computer because this workspace has tabs of its own. To bring over its terminal and browser tabs, close all tabs here and restart Orca.'
         )
       : null,
     tabsKept === 'not-taken'
@@ -45,7 +45,7 @@ export function WslMoveStayedWorkspaceText({
     textOpensAtNextStart
       ? t(
           'wslMove.stayedWorkspace.textAtNextStart',
-          'Unsaved edits in this workspace open the next time OrcaVIP starts.'
+          'Unsaved edits in this workspace open the next time Orca starts.'
         )
       : null,
     outputKept

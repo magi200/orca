@@ -1,5 +1,5 @@
-import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
-import type { WorkspaceVisibleTabType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { TopLevelView } from '#shared/ui-chrome/ui-chrome-types'
+import type { WorkspaceVisibleTabType } from '#shared/workspace-layout/tab-groups/tab-types'
 
 function closestFocusedElement(element: unknown, selector: string): unknown {
   if (
@@ -74,7 +74,7 @@ export function resolveZoomTarget(args: {
   if (activeTabType === 'simulator') {
     return 'simulator'
   }
-  // Why: with focus outside the pane, the chord belongs to OrcaVIP's own zoom.
+  // Why: with focus outside the pane, the chord belongs to Orca's own zoom.
   if (activeTabType === 'browser') {
     return 'ui'
   }

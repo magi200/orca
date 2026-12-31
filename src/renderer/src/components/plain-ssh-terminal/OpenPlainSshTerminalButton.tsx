@@ -1,5 +1,5 @@
-import type { SshManagedServerStatus } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { isSshHostMoveBlocked } from '../../../../shared/remote-runtime/ssh/ssh-host-move-blocked'
+import type { SshManagedServerStatus } from '#shared/remote-runtime/ssh/ssh-types'
+import { isSshHostMoveBlocked } from '#shared/remote-runtime/ssh/ssh-host-move-blocked'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { showPlainSshPanel } from '@/ssh/plain-ssh-terminal-panels'
@@ -33,7 +33,7 @@ export function OpenPlainSshTerminalButton({
       <span className="text-xs text-muted-foreground">
         {t(
           'auto.components.plainSshTerminal.openHint',
-          'Keeps you working on the host while OrcaVIP can’t set up there.'
+          'Keeps you working on the host while Orca can’t set up there.'
         )}
       </span>
     </span>

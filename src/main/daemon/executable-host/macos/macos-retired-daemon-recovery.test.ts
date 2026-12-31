@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { resolveDaemonUnixSocketPath } from '../../endpoint/publication/daemon-socket-endpoint-path'
+import { resolveDaemonUnixSocketPath } from '../../endpoint/publication/daemon-unix-socket-path'
 import {
   getDaemonPidPath,
   getDaemonSocketPath,
@@ -57,7 +57,7 @@ describe('macOS retired launchd slot endpoint retirement verification', () => {
 
       try {
         const supersededPrimaryJob: RetiredMacDaemonJob = {
-          service: 'gui/501/io.github.magi200.orcavip.terminal.test.v74',
+          service: 'gui/501/com.stablyai.orca.terminal.test.v74',
           protocolVersion: PROTOCOL_VERSION,
           pid: process.pid + 99_999,
           launchNonce: 'nonce-old-primary',

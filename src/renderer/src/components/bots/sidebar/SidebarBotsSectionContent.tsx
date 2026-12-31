@@ -15,23 +15,23 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useKnownNoBot } from '@/lib/bot-known-no-bot'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import * as group from '../../../../../shared/sidebar-list/sections/group-keys'
-import { physicalWorkspaceOf } from '../../../../../shared/workspace/identity/person-workspace-key'
+import * as group from '#shared/sidebar-list/sections/group-keys'
+import { physicalWorkspaceOf } from '#shared/workspace/identity/person-workspace-key'
 import type { SidebarBotsSectionProps } from './SidebarBotsSection'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { selectSidebarCycleOrigin } from '@/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state'
-import { botGroupMemberBots } from '../../../../../shared/bots/groups/bot-group-roster'
+import { botGroupMemberBots } from '#shared/bots/groups/bot-group-roster'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { BotSidebarDragFrame, BotSidebarDragContext } from './ordering/BotSidebarDragFrame'
 import { BotGroupRow } from './rows/BotGroupRow'
 import { SharedBotRequestRows } from '../sharing/SharedBotRequestRows'
 import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useBotGroupDelete } from '../groups/use-bot-group-delete'
-import type { BotGroup } from '../../../../../shared/bots/groups/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import { BotSidebarSectionHeader } from './BotSidebarSectionHeader'
 
 import { LazyBotGroupMembersDialog, LazyBotCreationDialog } from '../create/lazy-bot-dialogs'
-import { summarizeBotPreview } from '../../../../../shared/bots/sidebar/bot-collapsed-preview'
+import { summarizeBotPreview } from '#shared/bots/sidebar/bot-collapsed-preview'
 import { BotSidebarSearchHost } from './BotSidebarSearch'
 import { observeBotActiveLine } from './bot-auto-unfold-memory'
 import * as pending from '../../sidebar/worktree-list/navigation/pending-reveal-inputs'
@@ -353,6 +353,7 @@ export function SidebarBotsSectionContent({
                         const props = {
                           bot: entry.bot,
                           asks: list.permissions.get(botRefKey(entry.bot))?.length ?? 0,
+                          elsewhere: list.elsewhere.get(entry.id),
                           home: entry.home,
                           rowRef,
                           isActive: isActiveEntry(entry),

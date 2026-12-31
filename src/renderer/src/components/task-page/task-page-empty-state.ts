@@ -1,9 +1,9 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab'
+type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab'
 
-export type RepoBackedTaskEmptyState = {
+type RepoBackedTaskEmptyState = {
   title: string
   description: string
 }
@@ -24,7 +24,7 @@ export function getRepoBackedTaskEmptyState(
       ),
       description: t(
         'auto.components.taskPageEmptyState.noProjectSourcesDescription',
-        'Select at least one project source so OrcaVIP knows which host/account to fetch tasks from.'
+        'Select at least one project source so Orca knows which host/account to fetch tasks from.'
       )
     }
   }

@@ -1,4 +1,4 @@
-import type { FeatureTip, FeatureTipId } from '../../../../shared/feature-education/feature-tips'
+import type { FeatureTip, FeatureTipId } from '#shared/feature-education/feature-tips'
 import { translate } from '@/i18n/i18n'
 
 const FEATURE_TIP_COPY: Record<
@@ -45,7 +45,7 @@ const FEATURE_TIP_COPY: Record<
     title: () =>
       translate(
         'auto.components.feature.tips.feature.tip.copy.3eacedec93',
-        'Let agents drive OrcaVIP with the OrcaVIP CLI'
+        'Let agents drive Orca with the Orca CLI'
       ),
     description: () =>
       translate(

@@ -1,4 +1,4 @@
-// What a bot host says of itself: its computer name and the capabilities its OrcaVIP has.
+// What a bot host says of itself: its computer name and the capabilities its Orca has.
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import {
   readRuntimeStatuses,
@@ -8,17 +8,17 @@ import type { AppState } from '@/store/types'
 import {
   parseRoutableExecutionHostId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus,
   type RuntimeEnvironmentStatus
-} from '../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
 import type { Bot } from '#shared/bot-types'
 import { BOTS_SHARE_CONNECTION_SET_CAPABILITY } from '#shared/bot-runtime-capabilities'
-import { normalizeMachineName } from '../../../shared/remote-runtime/host-metadata/machine-name'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { relayedWslHostOf } from '../../../shared/remote-runtime/relay/relayed-wsl-hosts'
+import { normalizeMachineName } from '#shared/remote-runtime/host-metadata/machine-name'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { relayedWslHostOf } from '#shared/remote-runtime/relay/relayed-wsl-hosts'
 import {
   botHostHasCapability,
   pairedBotHostStatus,
@@ -69,7 +69,7 @@ export async function readBotHostStatus(
     : pairedStatus(hostId)
 }
 
-/** Whether the host's OrcaVIP has `capability`; this app's own runtime is this build, so it does. */
+/** Whether the host's Orca has `capability`; this app's own runtime is this build, so it does. */
 export function botHostHas(
   hostId: ExecutionHostId,
   capability: string,

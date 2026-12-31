@@ -6,12 +6,12 @@ import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
 const CACHE_CHECKPOINT_MS = 30_000
 const CACHE_SCHEMA_VERSION = 3
 
-export type CachedRolloutLinks = {
+type CachedRolloutLinks = {
   base: string | null
   attachedTo: string | null
 }
 
-/** Each rollout's settled fork/attached links, kept across sweeps in OrcaVIP's data folder. */
+/** Each rollout's settled fork/attached links, kept across sweeps in Orca's data folder. */
 export type CodexRolloutHistoryBaseCache = {
   get(rolloutId: string): CachedRolloutLinks | undefined
   set(rolloutId: string, base: string | null, attachedTo: string | null): Promise<void>

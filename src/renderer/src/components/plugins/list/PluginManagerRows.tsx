@@ -223,7 +223,7 @@ export function installedPluginControls(
         ) : null}
         {plugin.source?.kind === 'marketplace' ? (
           <RollbackItem
-            pluginKey={plugin.pluginKey}
+            plugin={plugin}
             onSelect={() => handlers.onRollbackRequest(plugin.pluginKey)}
           />
         ) : null}
@@ -240,7 +240,7 @@ export function installedPluginControls(
         ) : plugin.bundled ? (
           <DropdownMenuItem disabled>
             <Trash2 />
-            {t('auto.components.settings.PluginManagerRows.bundledWithOrca', 'Bundled with OrcaVIP')}
+            {t('auto.components.settings.PluginManagerRows.bundledWithOrca', 'Bundled with Orca')}
           </DropdownMenuItem>
         ) : null}
       </MoreButton>
@@ -250,14 +250,14 @@ export function installedPluginControls(
 
 // Why: menu content mounts on open, so the rollback version is read only when someone looks.
 function RollbackItem({
-  pluginKey,
+  plugin,
   onSelect
 }: {
-  pluginKey: string
+  plugin: PluginHostListEntry
   onSelect: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const version = usePluginRollbackVersion(pluginKey)
+  const version = usePluginRollbackVersion(plugin)
   if (!version) {
     return null
   }

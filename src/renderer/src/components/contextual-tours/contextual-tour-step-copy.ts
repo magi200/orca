@@ -4,7 +4,7 @@ import { getClientHostedBrowserTourViewer } from './client-hosted-browser-tour-v
 import { WORKSPACE_LOCALIZED_STEP_COPY } from './contextual-tour-workspace-step-copy'
 import { APP_RAIL_TOUR_STEP_COPY } from '../app-rail/intro/app-rail-tour-step-copy'
 import { UNIFIED_SIDEBAR_TOUR_STEP_COPY } from './unified-sidebar-tour-step-copy'
-import type { ContextualTourStepId } from '../../../../shared/feature-education/contextual-tours/contextual-tours'
+import type { ContextualTourStepId } from '#shared/feature-education/contextual-tours/contextual-tours'
 
 export type LocalizedContextualTourStepCopy = {
   title: string
@@ -110,7 +110,7 @@ const LOCALIZED_STEP_COPY: Partial<Record<string, StepCopyThunk>> = {
     ),
     body: translate(
       'auto.components.contextual.tours.contextual.tour.step.copy.browser.logins.body',
-      'Bring your existing logins into OrcaVIP to stay signed in immediately.'
+      'Bring your existing logins into Orca to stay signed in immediately.'
     )
   }),
   'browser-extensions-intro': () => ({

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, expect, it, vi } from 'vitest'
-import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
+import { GitCommandTimeoutError } from '#shared/git/commands/git-command-timeout'
 import { isGitWorktreeMutationInFlight } from '../../git/command-runner/git-worktree-mutation-state'
 import Database from '../../sqlite/sync-database'
 import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
@@ -163,7 +163,7 @@ it('recovers file rewind each time new files made a capture run out of time', as
   expect(await t.canRestore('turn-2')).toBe(false)
   await t.release()
   expect((await t.keptIndex()).files).toContain('big.slow')
-  expect(await git(t.repo, ['for-each-ref', 'refs/orcavip/checkpoints'])).toBe('')
+  expect(await git(t.repo, ['for-each-ref', 'refs/orca/checkpoints'])).toBe('')
 
   await t.hold()
   await writeFile(path.join(t.repo, 'more.slow'), 'more\n')
@@ -214,7 +214,7 @@ it('does not reuse an index from other Git settings in a repository without comm
 
   await git(t.repo, ['config', 'filter.slow.clean', 'tr a-z A-Z'])
   await t.capture('turn-2')
-  const ref = await git(t.repo, ['for-each-ref', '--format=%(refname)', 'refs/orcavip/checkpoints'])
+  const ref = await git(t.repo, ['for-each-ref', '--format=%(refname)', 'refs/orca/checkpoints'])
   expect(await git(t.repo, ['show', `${ref}:big.slow`])).toBe('LARGE')
 })
 

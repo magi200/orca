@@ -1,5 +1,5 @@
-import { isTailscaleEndpoint } from '../../../src/shared/remote-runtime/remote-runtime-tailscale-hint'
-import { clampUtf8TextPrefix } from '../../../src/shared/text/utf8-byte-limits'
+import { isTailscaleEndpoint } from '#shared/remote-runtime/remote-runtime-tailscale-hint'
+import { clampUtf8TextPrefix } from '#shared/text/utf8-byte-limits'
 import type {
   ConnectionLogEntry,
   MobileConnectionDiagnosticPath
@@ -52,14 +52,14 @@ export function buildConnectionDiagnosticsReport(args: {
     englishReportTranslate
   )
   const lines: string[] = []
-  lines.push('OrcaVIP Mobile connection diagnostics')
+  lines.push('Orca Mobile connection diagnostics')
   lines.push(`Generated: ${new Date(now).toISOString()}`)
-  lines.push(`App: OrcaVIP Mobile ${args.appVersion} · ${args.platform}`)
+  lines.push(`App: Orca Mobile ${args.appVersion} · ${args.platform}`)
   lines.push(`Bridge protocol: ${args.bridgeProtocolVersion}`)
   const desktopAppVersion =
     args.state === 'connected' ? normalizeHostAppVersion(args.desktopAppVersion) : null
   lines.push(
-    `Host OrcaVIP version: ${desktopAppVersion ?? (args.state === 'connected' ? 'unknown' : 'unknown (not currently connected)')}`
+    `Host Orca version: ${desktopAppVersion ?? (args.state === 'connected' ? 'unknown' : 'unknown (not currently connected)')}`
   )
   lines.push(`Host: ${redactConnectionLogText(args.hostName)}`)
   lines.push(

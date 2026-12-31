@@ -3,7 +3,7 @@ import type * as Os from 'node:os'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
+import { _resetSecretStoreForTests, setSecretStore } from '#shared/secure-storage/secret-store'
 
 const homeState = vi.hoisted(() => ({ dir: '' }))
 
@@ -49,7 +49,7 @@ describe('deepseek-credential-commands', () => {
     rmSync(homeState.dir, { recursive: true, force: true })
   })
 
-  it('allows local saveDeepSeekApiKeyCredential to replace a key sealed by another OrcaVIP app while assertDeepSeekApiKeyOpensHere still refuses paired writes', async () => {
+  it('allows local saveDeepSeekApiKeyCredential to replace a key sealed by another Orca app while assertDeepSeekApiKeyOpensHere still refuses paired writes', async () => {
     const keyPath = deepSeekApiKeyEnvelopeFile().path
     mkdirSync(dirname(keyPath), { recursive: true })
     writeFileSync(
@@ -63,7 +63,7 @@ describe('deepseek-credential-commands', () => {
       apiKeyUnreadable: 'sealed-elsewhere'
     })
     await expect(assertDeepSeekApiKeyOpensHere()).rejects.toThrow(
-      'The DeepSeek API key on this computer was saved by another OrcaVIP app here, which this one cannot read. Change it in that app, or forget it here first.'
+      'The DeepSeek API key on this computer was saved by another Orca app here, which this one cannot read. Change it in that app, or forget it here first.'
     )
 
     const updated = await saveDeepSeekApiKeyCredential(null, 'sk-local-replacement')

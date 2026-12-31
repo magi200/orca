@@ -18,7 +18,7 @@ export function hasCustomCodexHomeOverride(
   const normalizedOrcaCodexHome = orcaCodexHome
     ? normalizePathForComparison(orcaCodexHome, platform)
     : undefined
-  // Custom native homes need ownership tracking before OrcaVIP can safely mutate and clean them.
+  // Custom native homes need ownership tracking before Orca can safely mutate and clean them.
   return Boolean(
     normalizedCodexHome &&
     normalizedCodexHome !== normalizedOrcaCodexHome &&
@@ -46,19 +46,20 @@ export function hasCustomCodexHomeOverrideForLaunch(
   if (!home) {
     return false
   }
+  const configHome = getLaunchEnvValue(launchEnv, 'XDG_CONFIG_HOME', platform)
   // Windows panes may use either PowerShell edition or Git Bash.
   const shellCodexHomes =
     platform === 'win32'
       ? [
           ...readPowerShellProfileEnvValues('CODEX_HOME', home),
-          readBashStartupEnvVar('CODEX_HOME', home)
+          readBashStartupEnvVar('CODEX_HOME', home, configHome)
         ]
       : [
           readShellStartupEnvVar(
             'CODEX_HOME',
             home,
             getLaunchEnvValue(launchEnv, 'SHELL', platform),
-            getLaunchEnvValue(launchEnv, 'XDG_CONFIG_HOME', platform)
+            configHome
           )
         ]
   return shellCodexHomes.some(

@@ -1,13 +1,13 @@
-import { withTimeoutResult } from '../../shared/concurrency/promise-timeout-fallback'
+import { withTimeoutResult } from '#shared/concurrency/promise-timeout-fallback'
 import {
   getOrcaUninstallStepStates,
   markOrcaUninstallStepFailed
-} from '../../shared/uninstall/orca-uninstall-steps'
+} from '#shared/uninstall/orca-uninstall-steps'
 import {
   ORCA_UNINSTALL_STEPS,
   type OrcaUninstallPlan,
   type OrcaUninstallStep
-} from '../../shared/uninstall/orca-uninstall-types'
+} from '#shared/uninstall/orca-uninstall-types'
 import {
   areTerminalDaemonTargetsApproved,
   UnverifiedTerminalDaemonError
@@ -54,7 +54,7 @@ export async function previewUninstall(
       error instanceof UnverifiedTerminalDaemonError
         ? translateMain(
             'settings.uninstall.detail.unverifiedDaemon',
-            'OrcaVIP could not verify the process ID. Stop the terminal background process manually.'
+            'Orca could not verify the process ID. Stop the terminal background process manually.'
           )
         : orcaUninstallErrorText(error)
   }
@@ -211,7 +211,7 @@ export async function commitOrcaUninstall(
         plan = markOrcaUninstallStepFailed(
           plan,
           { step },
-          translateMain('settings.uninstall.stepFailed', 'OrcaVIP could not finish this step.')
+          translateMain('settings.uninstall.stepFailed', 'Orca could not finish this step.')
         )
       }
     }

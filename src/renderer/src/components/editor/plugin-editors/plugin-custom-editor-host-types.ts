@@ -1,10 +1,10 @@
-import type { CustomEditorKeyChord } from '../../../../../shared/plugins/frames/plugin-custom-editor-bridge'
+import type { CustomEditorKeyChord } from '#shared/plugins/frames/plugin-custom-editor-bridge'
 import type { PluginFrameEditorChannel } from '../../plugins/frames/plugin-frame-host'
 import type {
   PluginFrameMessageContext,
   PluginFrameWindow
 } from '../../plugins/frames/plugin-frame-host-lanes'
-import type { PanelMessageBudget } from '../../../../../shared/plugins/frames/plugin-panel-message-budget'
+import type { PanelMessageBudget } from '#shared/plugins/frames/plugin-panel-message-budget'
 
 export type CustomEditorEditRefusal = 'oversized' | 'rate_limited'
 
@@ -16,7 +16,7 @@ export type CustomEditorBinaryDocument = { bytes: Uint8Array<ArrayBuffer>; fileT
 
 export type CustomEditorHostOptions = {
   getFrameWindow: () => PluginFrameWindow | null
-  /** The buffer as OrcaVIP holds it now. */
+  /** The buffer as Orca holds it now. */
   getDocument: () => { text: string; readOnly: boolean }
   /** Binary editors only: the document's bytes, or null while they load. */
   getBinaryDocument?: () => CustomEditorBinaryDocument | null

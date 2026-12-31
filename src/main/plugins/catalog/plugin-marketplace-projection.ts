@@ -4,23 +4,20 @@ import {
   isOfficialOrganizationGitSource,
   type PluginMarketplaceEntry,
   type PluginMarketplaceGitSource
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+} from '#shared/plugins/catalog/plugin-marketplace'
 import type {
   PluginBlockNotice,
   PluginKillListEntry
-} from '../../../shared/plugins/catalog/plugin-kill-list'
+} from '#shared/plugins/catalog/plugin-kill-list'
 import type {
   PluginMarketplaceCachedSnapshot,
   PluginMarketplaceRegisteredSource
 } from './plugin-marketplace-store'
-import { selectPluginCatalogRelease } from '../../../shared/plugins/catalog/plugin-catalog'
-import {
-  pluginShaImageUrl,
-  type PluginHostImages
-} from '../../../shared/plugins/images/plugin-image-url'
-import type { PluginCatalogRelease } from '../../../shared/plugins/catalog/plugin-catalog-release'
-import { estimatePluginAddedAt } from '../../../shared/plugins/catalog/plugin-added-at'
-import type { RequiredPluginRule } from '../../../shared/orca-profiles/orca-cloud-team-policy'
+import { selectPluginCatalogRelease } from '#shared/plugins/catalog/plugin-catalog'
+import { pluginShaImageUrl, type PluginHostImages } from '#shared/plugins/images/plugin-image-url'
+import type { PluginCatalogRelease } from '#shared/plugins/catalog/plugin-catalog-release'
+import { estimatePluginAddedAt } from '#shared/plugins/catalog/plugin-added-at'
+import type { RequiredPluginRule } from '#shared/orca-profiles/orca-cloud-team-policy'
 import type { PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
 import { requiredPluginReleaseAllowed } from '../installation/required-plugin-release-policy'
 
@@ -43,7 +40,7 @@ export type PluginMarketplaceSourceState = {
 
 export type PluginMarketplaceListing = {
   marketplaceSourceId: string
-  /** The Git URL OrcaVIP reads the catalog from, never the catalog's own claim. */
+  /** The Git URL Orca reads the catalog from, never the catalog's own claim. */
   marketplaceUrl: string
   marketplaceName: string
   marketplaceOwner: string
@@ -60,7 +57,7 @@ export type PluginMarketplaceListing = {
    *  official plugins and undated releases; catalogs carry no listing date of their own. */
   addedAt?: string
   /** The release offered to this host: the newest it can install, else the one needing the least
-   *  newer OrcaVIP. Absent for v1 catalogs. */
+   *  newer Orca. Absent for v1 catalogs. */
   release?: PluginCatalogRelease
   /** Every release the catalog lists for this plugin, newest first. */
   releases?: PluginCatalogRelease[]
@@ -69,7 +66,7 @@ export type PluginMarketplaceListing = {
 } & PluginCatalogListingDetails
 
 /** Display fields a release carries, flattened so list rows need not know release records. */
-export type PluginCatalogListingDetails = {
+type PluginCatalogListingDetails = {
   name?: string
   version?: string
   license?: string
@@ -89,7 +86,7 @@ const DETAIL_KEYS = [
 ] as const satisfies readonly (keyof PluginCatalogListingDetails & keyof PluginCatalogRelease)[]
 
 /** Catalog images as the renderer loads them: hash-addressed, verified, never hotlinked. */
-export function pluginCatalogListingImages(release: PluginCatalogRelease | undefined): {
+function pluginCatalogListingImages(release: PluginCatalogRelease | undefined): {
   images?: PluginHostImages
 } {
   const images = release?.images
@@ -112,7 +109,7 @@ export function pluginCatalogListingImages(release: PluginCatalogRelease | undef
 }
 
 /** The release to offer this host; without a host version, the newest. */
-export function offeredCatalogRelease(
+function offeredCatalogRelease(
   releases: readonly PluginCatalogRelease[] | undefined,
   hostVersion: string | null
 ): PluginCatalogRelease | undefined {
@@ -137,7 +134,7 @@ export function pluginViewListing(listing: PluginMarketplaceListing): PluginMark
   }
 }
 
-export function pluginCatalogListingDetails(
+function pluginCatalogListingDetails(
   release: PluginCatalogRelease | undefined
 ): PluginCatalogListingDetails {
   if (!release) {

@@ -17,6 +17,8 @@ export function AccountNoComputer(props: {
   unreachable: boolean
   updateNeeded: boolean
   onScanCode: () => void
+  /** What floats over the screen's foot, e.g. Home's tab bar. */
+  bottomInset?: number
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -32,7 +34,7 @@ export function AccountNoComputer(props: {
       <ScrollView contentContainerStyle={styles.content}>
         <Laptop size={26} color={colors.textSecondary} strokeWidth={1.75} />
         <Text style={[text.largeTitle, styles.title]} accessibilityRole="header">
-          {t('account.noComputer.title', 'Open OrcaVIP on\nyour computer')}
+          {t('account.noComputer.title', 'Open Orca on\nyour computer')}
         </Text>
         <Text style={[text.message, styles.message]}>
           {before}
@@ -52,11 +54,11 @@ export function AccountNoComputer(props: {
         />
         {props.unreachable ? (
           <Text style={[text.message, styles.message]} accessibilityLiveRegion="polite">
-            {t('account.signIn.unreachable', 'Can’t reach OrcaVIP. Check your internet connection.')}
+            {t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
           </Text>
         ) : null}
       </ScrollView>
-      <View style={styles.foot}>
+      <View style={[styles.foot, { marginBottom: props.bottomInset ?? 0 }]}>
         <SheetSecondaryButton
           icon={ScanQrCode}
           label={t('account.noComputer.scan', 'Scan QR code instead')}

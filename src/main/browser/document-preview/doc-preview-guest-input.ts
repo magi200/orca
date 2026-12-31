@@ -1,4 +1,4 @@
-import type { KeybindingOverrides } from '../../../shared/keybindings/types'
+import type { KeybindingOverrides } from '#shared/keybindings/types'
 import { setupGuestEscapeForwarding } from '../guest-lifecycle/input/shortcuts/browser-guest-escape-forwarding'
 import { setupGrabShortcutForwarding } from '../guest-lifecycle/input/shortcuts/browser-guest-grab-shortcuts'
 import { setupGuestShortcutForwarding } from '../guest-lifecycle/input/shortcuts/browser-guest-shortcut-forwarding'
@@ -43,7 +43,7 @@ export function attachWorkspaceDocGuestInput({
       return browserPageId !== null && getWorkspaceDocPageGuest(browserPageId, host.id) === guest
     }
   })
-  // Why: a focused preview swallows keys, so OrcaVIP's window shortcuts (Ctrl+Tab, close tab) are
+  // Why: a focused preview swallows keys, so Orca's window shortcuts (Ctrl+Tab, close tab) are
   // forwarded to its own host as for plugin frames; browser-page chords except zoom stay with the document.
   const disposeShortcutForwarding = setupGuestShortcutForwarding({
     browserTabId: `workspace-doc:${guest.id}`,

@@ -1,6 +1,6 @@
-import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
-import { PeerRunCancelResult } from '../../../../../shared/orchestration/remote-owned-wire'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { PeerRunCancelResult } from '#shared/orchestration/remote-owned-wire'
+import { errorMessage } from '#shared/errors/error-message'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
@@ -29,18 +29,19 @@ const CANCEL_TIMEOUT_MS = 120_000
 // Enough to keep one slow server from holding every other owed action back.
 const RESEND_CONCURRENCY = 4
 
-/** Codes that mean the server never answered, or this OrcaVIP never sent: a resend keeps its key. */
+/** Codes that mean the server never answered, or this Orca never sent: a resend keeps its key. */
 const NO_ANSWER_CODES = new Set([
   ...REMOTE_SERVER_UNREACHABLE_CODES,
   'invalid_runtime_response',
   'peer_changed',
+  'runtime_compat_block',
   'runtime_environment_changed',
   'server_required',
   'server_pairing_changed',
   'remote_link_closed'
 ])
 
-/** Whether the server got the call and answered it, rather than this OrcaVIP never reaching it. */
+/** Whether the server got the call and answered it, rather than this Orca never reaching it. */
 export function serverAnswered(error: unknown): boolean {
   return error instanceof OrchestrationError && !NO_ANSWER_CODES.has(error.code)
 }
@@ -114,7 +115,7 @@ export async function sendOwedRemoteStop(
  * Sends the cancel an A reset owes the server for one link. B closes the peer Run and runs its
  * ordinary stop on each live worker; the debt ends when it answers that none remain.
  */
-export async function sendOwedRemoteRunCancel(
+async function sendOwedRemoteRunCancel(
   runtime: RemoteOwnedRuntime,
   link: RemoteRunLinkRow,
   now: () => number = Date.now
@@ -173,7 +174,7 @@ export async function sendOwedRemoteRunCancel(
   }
 }
 
-/** Everything this OrcaVIP owes one server, resent from its pull loop until the server answers for it. */
+/** Everything this Orca owes one server, resent from its pull loop until the server answers for it. */
 export async function resendOwedRemoteActions(
   runtime: RemoteOwnedRuntime,
   db: OrchestrationDb,

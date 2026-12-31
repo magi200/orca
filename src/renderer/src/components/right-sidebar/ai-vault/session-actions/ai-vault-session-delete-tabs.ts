@@ -4,8 +4,8 @@ import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entr
 import { closeTerminalTab } from '@/components/terminal/tab-lifecycle/terminal-tab-actions'
 import { closeMountedTerminalLeaf } from '@/components/terminal-pane/layout/close/mounted-terminal-leaf-close-registry'
 import { createTerminalPtyOwnershipIndex } from '@/store/terminals/retirement/terminal-pty-ownership-index'
-import type { AiVaultDeleteSessionResult } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-deletion'
-import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultDeleteSessionResult } from '#shared/ai-vault/contracts/ai-vault-session-deletion'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultOriginalPaneTarget, OriginalPaneState } from './ai-vault-original-pane'
 import { findAllOriginalAiVaultSessionPanes } from './ai-vault-original-pane-tabs'
 import {
@@ -144,7 +144,7 @@ export async function executeAiVaultSessionDeleteWithTabClose(args: {
     if (closeTabs(args.session) > 0) {
       closedAny = true
     } else if (!closedAny) {
-      // No open OrcaVIP surface owns this session, so retrying cannot release an external lock.
+      // No open Orca surface owns this session, so retrying cannot release an external lock.
       break
     }
     await waitForRelease()

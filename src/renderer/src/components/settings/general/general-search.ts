@@ -14,6 +14,7 @@ import {
   getAutomaticUpdatesSearchEntry,
   getCheckForUpdatesSearchEntry,
   getRemoteServerUpdatesSearchEntry,
+  getServerAutomaticUpdatesSearchEntry,
   getUpdateDelaySearchEntry
 } from '../updates/updates-search'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
@@ -23,7 +24,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
     title: translate('auto.components.settings.general.search.0e030ce4e3', 'Workspace directory'),
     description: translate(
       'auto.components.settings.general.search.d0bc793689',
-      'Where OrcaVIP creates workspace folders.'
+      'Where Orca creates workspace folders.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.general.search.7baf524b04', 'workspace'],
@@ -41,7 +42,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
     ),
     description: translate(
       'auto.components.settings.general.search.externalWorktreesDescription',
-      'Choose whether worktrees created outside OrcaVIP appear by default.'
+      'Choose whether worktrees created outside Orca appear by default.'
     ),
     keywords: searchKeywords([
       ['settings.general.search.keywords.source', 'source'],
@@ -51,7 +52,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
       ['settings.general.search.keywords.claude', 'Claude'],
       ['settings.general.search.keywords.gsd', 'GSD'],
       ['auto.components.settings.general.search.externalKeyword', 'external'],
-      ['settings.general.search.keywords.nonOrca', 'non-OrcaVIP'],
+      ['settings.general.search.keywords.nonOrca', 'non-Orca'],
       ['auto.components.settings.general.search.visibility', 'visibility'],
       ['auto.components.settings.general.search.sidebar', 'sidebar'],
       ['auto.components.settings.agents.search.87fffe6c20', 'show'],
@@ -149,10 +150,10 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
     }),
     description: translate(
       'auto.components.settings.general.search.ca529079bf',
-      'Register or remove the OrcaVIP CLI command.'
+      'Register or remove the Orca CLI command.'
     ),
     keywords: searchKeywords([
-      translate('auto.components.settings.general.search.327e3fa70d', 'OrcaVIP CLI'),
+      translate('auto.components.settings.general.search.327e3fa70d', 'Orca CLI'),
       ['settings.general.search.keywords.command_line', 'command line'],
       ['auto.components.settings.general.search.924a660a78', 'cli'],
       ['auto.components.settings.general.search.fb4f338a3d', 'path'],
@@ -170,10 +171,10 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   },
   {
     targetSectionId: GENERAL_SETTING_ANCHORS.cliSkill,
-    title: translate('settings.general.cli.skillTitle', 'OrcaVIP skill for agents'),
+    title: translate('settings.general.cli.skillTitle', 'Orca skill for agents'),
     description: translate(
       'auto.components.settings.general.search.244e3fb4c8',
-      'Install the OrcaVIP skill so agents know to use the OrcaVIP CLI.'
+      'Install the Orca skill so agents know to use the Orca CLI.'
     ),
     keywords: searchKeywords([
       translate('auto.components.settings.general.search.2d9f7b42df', 'Agent skill'),
@@ -184,20 +185,27 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
 ])
 
 type GeneralUpdateSearchOptions = {
-  includeAutomaticUpdates?: boolean
+  includeAppUpdates?: boolean
   includeUpdateDelay?: boolean
   includeRemoteServerUpdates?: boolean
+  /** The Updates heading and its Star action; false when the group has no row to show. */
+  includeUpdatesHeading?: boolean
+  /** Name of the picked server, when it can restart itself onto an update. */
+  selfUpdatingServerLabel?: string
 }
 
 export function getGeneralUpdateSearchEntries(
   options: GeneralUpdateSearchOptions = {}
 ): SettingsSearchEntry[] {
-  const includeAutomaticUpdates = options.includeAutomaticUpdates ?? !isWebClientLocation()
-  const includeUpdateDelay = options.includeUpdateDelay ?? true
+  const includeAppUpdates = options.includeAppUpdates ?? !isWebClientLocation()
+  const includeUpdateDelay = includeAppUpdates && (options.includeUpdateDelay ?? true)
   const includeRemoteServerUpdates = options.includeRemoteServerUpdates === true
   return [
-    ...(includeAutomaticUpdates ? [getAutomaticUpdatesSearchEntry()] : []),
-    getCheckForUpdatesSearchEntry(),
+    ...(includeAppUpdates
+      ? [getAutomaticUpdatesSearchEntry(), getCheckForUpdatesSearchEntry()]
+      : options.selfUpdatingServerLabel !== undefined
+        ? [getServerAutomaticUpdatesSearchEntry(options.selfUpdatingServerLabel)]
+        : []),
     ...(includeUpdateDelay ? [getUpdateDelaySearchEntry()] : []),
     ...(includeRemoteServerUpdates ? [getRemoteServerUpdatesSearchEntry()] : [])
   ]
@@ -220,6 +228,7 @@ export function getGeneralPaneSearchEntries(
     ...getGeneralNavigationSearchEntries(),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
+    ...(options.includeUpdatesHeading === false ? [] : getGeneralUpdatesHeadingSearchEntries()),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
     ...getGeneralEditorSearchEntries(),
     ...getGeneralCliSearchEntries(),
@@ -227,7 +236,7 @@ export function getGeneralPaneSearchEntries(
       ? [getSettingsFileSearchEntry()]
       : []),
     ...getGeneralUpdateSearchEntries(options),
-    ...getGeneralSupportSearchEntries()
+    ...(options.includeUpdatesHeading === false ? [] : getGeneralSupportSearchEntries())
   ]
 }
 
@@ -249,19 +258,18 @@ export function getGeneralWorkspaceSettingKeywords(sectionId: string): string[] 
   return getGeneralWorkspaceSearchKeywordsByAnchor().get(sectionId)
 }
 
-export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() => [
-  ...(['folder', 'worktrees', 'open-in', 'editor'] as const).map((page) => ({
+export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() =>
+  (['folder', 'worktrees', 'open-in', 'editor'] as const).map((page) => ({
     title: getGeneralSubPageTitle(page, translate)
-  })),
-  ...getGeneralUpdatesHeadingSearchEntries()
-])
+  }))
+)
 
 /** The card's own name and its old About name; a match on these shows every update row. */
 export const getGeneralUpdatesTitleSearchEntries = createLocalizedCatalog(() => [
   {
     title: translate('settings.general.about.title', 'Updates'),
     keywords: searchKeywords([
-      ['settings.general.search.keywords.orcaUpdates', 'OrcaVIP Updates'],
+      ['settings.general.search.keywords.orcaUpdates', 'Orca Updates'],
       ['settings.general.search.keywords.about', 'about'],
       ['settings.general.search.keywords.aboutTitle', 'About'],
       ['settings.general.search.keywords.update', 'update'],
@@ -281,11 +289,11 @@ export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() =
 )
 
 export function getGeneralUpdatesCardSearchEntries(
-  options?: GeneralUpdateSearchOptions
+  options: GeneralUpdateSearchOptions = {}
 ): SettingsSearchEntry[] {
   return [
-    ...getGeneralUpdatesHeadingSearchEntries(),
+    ...(options.includeUpdatesHeading === false ? [] : getGeneralUpdatesHeadingSearchEntries()),
     ...getGeneralUpdateSearchEntries(options),
-    ...getGeneralSupportSearchEntries()
+    ...(options.includeUpdatesHeading === false ? [] : getGeneralSupportSearchEntries())
   ]
 }

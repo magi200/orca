@@ -1,7 +1,4 @@
-import type {
-  WebAlertChoices,
-  WebPushTestResult
-} from '../../../src/shared/web-login/web-login-contract'
+import type { WebAlertChoices, WebPushTestResult } from '#shared/web-login/web-login-contract'
 import {
   canPush,
   testPush,

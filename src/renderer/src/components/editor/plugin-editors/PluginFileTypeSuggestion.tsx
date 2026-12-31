@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Puzzle } from 'lucide-react'
 import type { PluginFileTypeHostSuggestion } from '../../../../../preload/api/plugins/plugin-host-api'
-import { fileTypeOfPath } from '../../../../../shared/plugins/contributions/plugin-file-type'
+import { fileTypeOfPath } from '#shared/plugins/contributions/plugin-file-type'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -15,7 +15,7 @@ import { appStoreActions } from '@/store/actions'
 // Why module scope: "Not now" lasts for the session, across tabs and remounts.
 const hiddenThisSession = new Set<string>()
 
-/** Offers a catalog plugin for a file type OrcaVIP can't open or highlight, or (`editor`) a custom
+/** Offers a catalog plugin for a file type Orca can't open or highlight, or (`editor`) a custom
  *  editor for one it shows as text. Never installs. */
 export function PluginFileTypeSuggestion({
   filePath,

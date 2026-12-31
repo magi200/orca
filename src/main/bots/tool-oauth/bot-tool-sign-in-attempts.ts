@@ -1,12 +1,9 @@
-// OrcaVIP's own sign-in to a bot's app, run on the bot's host for the device that asked. A paired
-// desktop opens the page in OrcaVIP's browser routed to this host, so the app returns to this host's own
+// Orca's own sign-in to a bot's app, run on the bot's host for the device that asked. A paired
+// desktop opens the page in Orca's browser routed to this host, so the app returns to this host's own
 // listener; a phone, the web or the CLI pastes the address its browser ended on and sends only its
 // query. Tokens and the PKCE verifier never leave this host.
 import { randomInt, randomUUID } from 'node:crypto'
-import type {
-  BotToolSignInAttemptView,
-  BotToolSignInFailure
-} from '../../../shared/bot-tool-sign-in'
+import type { BotToolSignInAttemptView, BotToolSignInFailure } from '#shared/bot-tool-sign-in'
 import { readBotToolOAuth } from '../tools/bot-tool-credentials'
 import { BotToolSignInError, now, type BotToolOAuthKey } from './bot-tool-oauth'
 import type { BotToolSignInAttempt } from './bot-tool-oauth-sign-in'
@@ -23,7 +20,7 @@ import {
 } from './bot-tool-sign-in-flows'
 
 /** `routed`: this host listens for the return; `paste`: the device sends back the returned query. */
-export type BotToolSignInMode = 'routed' | 'paste'
+type BotToolSignInMode = 'routed' | 'paste'
 
 // Keep long polls inside typical RPC deadlines.
 const WAIT_MS = 20_000
@@ -49,7 +46,7 @@ const attempts = new Map<string, Pending>()
 
 /**
  * A paste's return address: the loopback address the tool's registration was made for, so a paste
- * doesn't register OrcaVIP with the app again (nobody listens there), else a random port.
+ * doesn't register Orca with the app again (nobody listens there), else a random port.
  */
 function pasteRedirect(stored: string | undefined): string {
   let reused: URL | null = null
@@ -256,6 +253,11 @@ export async function finishBotToolSignInAttempt(
   }
   await finishPending(pending, query)
   return pending.view
+}
+
+export function isBotToolSignInOpen(flowId: string): boolean {
+  const state = attempts.get(flowId)?.view.state
+  return state === 'waiting' || state === 'finishing'
 }
 
 /** Ends the attempt unless its code is already being exchanged (`evenExchanging`: then too); answers

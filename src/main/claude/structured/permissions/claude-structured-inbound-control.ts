@@ -1,4 +1,4 @@
-import { isAgentFullAccessBlocked } from '../../../../shared/agent-launch/permissions/agent-full-access-policy'
+import { isAgentFullAccessBlocked } from '#shared/agent-launch/permissions/agent-full-access-policy'
 import type {
   CanUseTool,
   ElicitationResult,
@@ -42,7 +42,7 @@ import {
   claudePermissionSubject
 } from './claude-permission-presentation'
 
-export type ClaudePermissionCallbackDeps = {
+type ClaudePermissionCallbackDeps = {
   sessionId: string
   prompts: ClaudePromptRegistry
   emit: (event: ClaudeStructuredSessionEvent) => void
@@ -78,7 +78,7 @@ function asksOnlyForFolder(options: Parameters<CanUseTool>[2]): boolean {
 function denySafeResult(toolUseId: string | undefined): PermissionResult {
   return {
     behavior: 'deny',
-    message: 'OrcaVIP could not decode this permission request.',
+    message: 'Orca could not decode this permission request.',
     ...(toolUseId ? { toolUseID: toolUseId } : {})
   }
 }
@@ -153,7 +153,7 @@ function awaitClaudePromptAnswer<R extends ClaudePromptReply>(
 }
 
 /** Malformed requests are denied; provider cancellation forgets the callback without replying. */
-export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
+function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
   canUseTool: CanUseTool
   onUserDialog: OnUserDialog
   onElicitation: OnElicitation
@@ -243,7 +243,7 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
 
 type ClaudeExitHandler = NonNullable<ClaudeStreamJsonConnectionHandlers['onExit']>
 
-/** One process's permission handlers. Only OrcaVIP's Full access launch grants auto-allow; Own settings
+/** One process's permission handlers. Only Orca's Full access launch grants auto-allow; Own settings
  *  never does, whatever Claude reports, and no other process's launch or reports carry over. */
 export function claudeLaunchPermissions(
   deps: Omit<ClaudePermissionCallbackDeps, 'fullAccessAt' | 'readOnly'>,

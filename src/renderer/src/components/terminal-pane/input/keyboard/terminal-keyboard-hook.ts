@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { KeybindingPlatform } from '../../../../../../shared/keybindings/types'
+import type { KeybindingPlatform } from '#shared/keybindings/types'
 import type { KeyboardHandlersDeps } from './terminal-keyboard-dependencies'
 import { createTerminalKeyboardRuntime } from './terminal-keyboard-runtime'
 import { createTerminalKeyboardEventHandlers } from './terminal-keyboard-event-handlers'
@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/index'
 /**
  * Installs terminal-pane shortcuts on the tab keyboard scope.
  * Uses the shared shortcut policy before forwarding unmatched input to xterm
- * so configurable OrcaVIP actions remain consistent across local and SSH panes.
+ * so configurable Orca actions remain consistent across local and SSH panes.
  */
 export function useTerminalKeyboardShortcuts({
   tabId,

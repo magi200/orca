@@ -5,6 +5,7 @@ import {
   getDefaultSshTargetLabel,
   getEditingTargetFromSshConfigHost,
   getSshTargetDraftConnectionFields,
+  getSshTargetDraftIdentityFile,
   hasAdvancedConnectionValues,
   type EditingTarget
 } from '../../../ssh-host-form/ssh-target-draft'
@@ -20,7 +21,7 @@ import {
   type SshTarget,
   type SshTargetAddResult,
   type SshTargetCreateInput
-} from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/ssh/ssh-types'
 
 import { isDuplicateSshTarget, type SshTargetIdentity } from './ssh-target-duplicate'
 
@@ -76,7 +77,7 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
       )
     }
   }
-  const identityFile = form.identityFile.trim() || undefined
+  const identityFile = getSshTargetDraftIdentityFile(form)
   const proxyCommand = form.proxyCommand.trim() || undefined
   const jumpHost = form.jumpHost.trim() || undefined
   const systemSshConnectionReuse = form.systemSshConnectionReuse ? undefined : false
@@ -106,7 +107,7 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
         field: 'host',
         message: translate(
           'auto.components.sidebar.AddRemoteHostDialog.sshAlreadyExists',
-          'That SSH host is already in OrcaVIP.'
+          'That SSH host is already in Orca.'
         )
       }
     }
@@ -144,7 +145,7 @@ export async function prefillFormFromSshConfigHost(
     throw new Error(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerRestartRequired',
-        'Restart OrcaVIP to finish applying the SSH config picker update.'
+        'Restart Orca to finish applying the SSH config picker update.'
       )
     )
   }
@@ -188,8 +189,8 @@ export async function addAllSshConfigHostsToOrca({
     toast.success(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshImportSynced',
-        'Added {{count}} hosts to OrcaVIP.',
-        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to OrcaVIP.' }
+        'Added {{count}} hosts to Orca.',
+        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to Orca.' }
       )
     )
     return { kind: 'added', count: result.targets.length }

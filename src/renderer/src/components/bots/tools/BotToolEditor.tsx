@@ -4,13 +4,8 @@ import { flushSync } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import type {
-  BotToolContext,
-  BotToolDetails,
-  BotToolInput,
-  BotToolServer
-} from '../../../../../shared/bot-tools'
-import { parseBotToolPaste } from '../../../../../shared/bot-tool-paste'
+import type { BotToolContext, BotToolDetails, BotToolInput, BotToolServer } from '#shared/bot-tools'
+import { parseBotToolPaste } from '#shared/bot-tool-paste'
 import { botToolErrorMessage } from './bot-tools-client'
 import {
   botToolDraftError,
@@ -18,7 +13,7 @@ import {
   draftFromServer,
   emptyBotToolDraft,
   type BotToolDraft
-} from '../../../../../shared/bots/tools/bot-tool-draft'
+} from '#shared/bots/tools/bot-tool-draft'
 import { BotToolDetailsFields } from './BotToolDetailsFields'
 import { BotToolEditorFooter } from './BotToolEditorFooter'
 import { BotToolExecutionContext } from './BotToolExecutionContext'
@@ -28,7 +23,7 @@ import { BotToolPastedServers } from './BotToolPastedServers'
 import { BotToolSourceField } from './BotToolSourceField'
 
 /** The editor outside a bot (Settings › MCP servers): its own words, and no bot facts. */
-export type BotToolEditorWords = {
+type BotToolEditorWords = {
   sourceLabel: string
   sourceHint: string
   nameTaken: (name: string) => string
@@ -64,12 +59,12 @@ function CommandWarning({ host }: { host: string | null }): React.JSX.Element {
       {host
         ? t(
             'settings.bots.tools.details.commandWarningOnHost',
-            'The command runs in this bot’s home folder on {{host}}. OrcaVIP may also run it to test the tool when you add or save it. Only add software you trust.',
+            'The command runs in this bot’s home folder on {{host}}. Orca may also run it to test the tool when you add or save it. Only add software you trust.',
             { host }
           )
         : t(
             'settings.bots.tools.details.commandWarning',
-            'The command runs in this bot’s home folder on this computer. OrcaVIP may also run it to test the tool when you add or save it. Only add software you trust.'
+            'The command runs in this bot’s home folder on this computer. Orca may also run it to test the tool when you add or save it. Only add software you trust.'
           )}
     </p>
   )

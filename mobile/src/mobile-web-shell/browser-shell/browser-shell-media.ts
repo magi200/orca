@@ -1,4 +1,4 @@
-import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
+import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '#shared/clipboard/clipboard-image'
 import { encodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import {
   BRIDGE_MEDIA_MAX_LIVE_HANDLES,

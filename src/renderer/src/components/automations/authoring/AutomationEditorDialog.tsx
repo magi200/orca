@@ -113,9 +113,9 @@ type AutomationEditorDialogProps = {
   settings: GlobalSettings | null
   draft: AutomationDraft
   bots: readonly Bot[]
-  /** Present only while creating an OrcaVIP automation. */
+  /** Present only while creating an Orca automation. */
   createDestination?: AutomationCreateDestinationControl
-  /** Present only while editing an OrcaVIP automation; selecting another host moves the record. */
+  /** Present only while editing an Orca automation; selecting another host moves the record. */
   editDestination?: AutomationCreateDestinationControl
   /** Why a save was refused. Belongs here rather than on the page: this dialog covers it. */
   notice?: AutomationActionNotice | null
@@ -359,7 +359,8 @@ export function AutomationEditorDialog({
         <AutomationEditorDialogFooter
           isEditing={isEditing}
           isSaving={isSaving}
-          canSave={canSave && (surface !== 'chat' || chatSupported === true)}
+          // The form keeps its text while it fades out, so a double click must not save it twice.
+          canSave={open && canSave && (surface !== 'chat' || chatSupported === true)}
           hasProjects={repos.length > 0 || draft.bot !== null}
           onOpenChange={requestOpenChange}
           onSave={() => {

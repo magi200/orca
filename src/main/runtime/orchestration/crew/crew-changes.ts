@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { CrewReadDependencies } from './crew-read-dependencies'
-import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 
 /** `assignments`: scoped Dispatches' own rows changed (stage, liveness), not who a crew shows. */
 /** `identity`: the runtime's terminal records changed somewhere; a crew rebuilds only if what its
@@ -20,7 +20,7 @@ export type CrewInvalidation = ReadonlySet<CrewFacet> & {
   readonly trafficAddresses?: ReadonlySet<string>
   /** A status or name change about these panes only; panes no crew row shows are skipped. */
   readonly paneKeys?: ReadonlySet<string>
-  /** As `paneKeys`, for chats named by their OrcaVIP session. */
+  /** As `paneKeys`, for chats named by their Orca session. */
   readonly sessionIds?: ReadonlySet<string>
   /** A topology or assignments change about these dispatches only; dispatches no crew row shows are skipped. */
   readonly dispatchIds?: ReadonlySet<string>
@@ -41,7 +41,7 @@ export function crewChatStatusChange(sessionId: string): CrewInvalidation {
 }
 
 /** A hook status row added, changed or removed: a status and name change about its pane alone. */
-export function crewStatusRowChange(mutation: {
+function crewStatusRowChange(mutation: {
   before: { paneKey: string } | null
   after: { paneKey: string } | null
 }): CrewInvalidation {
@@ -236,7 +236,7 @@ export class CrewRelevance {
 export const TERMINAL_IDENTITY_CHANGE: CrewInvalidation = new Set(['identity'])
 
 /** Only bindings a row can show: an unrelated pane's row appearing or leaving rebuilds nothing. */
-export function crewShownBindings(
+function crewShownBindings(
   rows: CrewReadDependencies['statuses'],
   relevance: CrewRelevance | undefined
 ): Map<string, CrewReadDependencies['statuses'][number]['binding']> {

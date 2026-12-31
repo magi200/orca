@@ -3,8 +3,8 @@ import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react'
 import type {
   BundledSkillOutcome,
   BundledSkillPlan
-} from '../../../../../shared/skills/bundled/bundled-skill-plan'
-import { summarizeBundledSkillPlan } from '../../../../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-plan'
+import { summarizeBundledSkillPlan } from '#shared/skills/bundled/bundled-skill-summary'
 import { useSkillFreshness } from '@/hooks/skills/freshness/useSkillFreshness'
 import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
 import { bundledSkillTargetKey } from '@/lib/skills/runtime/bundled-skill-target'
@@ -138,11 +138,11 @@ function DialogHeadline({
         {unsupported === 'connect-host'
           ? t(
               'auto.components.skills.SkillFreshnessUpdateDialog.connectHost',
-              'Connect to this SSH host to check its OrcaVIP skills.'
+              'Connect to this SSH host to check its Orca skills.'
             )
           : t(
               'auto.components.skills.SkillFreshnessUpdateDialog.updateServer',
-              'Update OrcaVIP on the server to update its OrcaVIP skills.'
+              'Update Orca on the server to update its Orca skills.'
             )}
       </p>
     )

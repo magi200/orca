@@ -29,7 +29,7 @@ export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
     if (defaultAccount === undefined) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update OrcaVIP on this computer to pick a default Google account.'
+        'Update Orca on this computer to pick a default Google account.'
       )
     }
     const accounts = status.result.accounts.map((entry) => entry.email)
@@ -40,7 +40,7 @@ export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
 }
 
 /** A host with accounts but no default couldn't read its saved one, so nothing without --account runs. */
-export function googleDefaultAccountLine(
+function googleDefaultAccountLine(
   defaultAccount: string | null,
   accounts: readonly string[]
 ): string {

@@ -7,8 +7,8 @@ import { gateTransportOnBackgroundStops } from './wsl-orcad-background-stop-fenc
 import { pinnedWslHostLinuxUser } from './wsl-orcad-host-user'
 import { orcadPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-orcad-conflict'
 import type { WslOrcadHostTarget } from './wsl-orcad-host-target'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { ORCAD_BUN_RUNTIME_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { ORCAD_BUN_RUNTIME_FILENAME } from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
 
 const USER_MARKER = '__ORCA_WSL_USER__ '
 const KEY_MARKER = '__ORCA_WSL_KEY__ '
@@ -68,7 +68,7 @@ export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): str
 export const WSL_ACCOUNT_FACTS_COMMAND = wslAccountFactsCommand()
 
 /** `name` is null when the account has no passwd entry, so nothing may pin it. */
-export type WslLinuxAccount = { uid: string; name: string | null }
+type WslLinuxAccount = { uid: string; name: string | null }
 
 export type WslAccountFacts = {
   account?: WslLinuxAccount
@@ -112,7 +112,7 @@ export function noteWslOtherAccountServer(distro: string, other: WslLinuxAccount
   if (!warnedPeers.has(key)) {
     warnedPeers.add(key)
     console.warn(
-      `[wsl-hosts] ${distro} also runs OrcaVIP’s server for the Linux user ${accountName(other)}; this host keeps its own account’s server and port.`
+      `[wsl-hosts] ${distro} also runs Orca’s server for the Linux user ${accountName(other)}; this host keeps its own account’s server and port.`
     )
   }
 }
@@ -154,7 +154,7 @@ export class WslHostAccountChangedError extends OrcadHostUnsupportedError {
   ) {
     // Neutral: a reset identity looks the same; only Connect's search can tell the user changed.
     super(
-      `The OrcaVIP server for ${distro}’s default Linux user (${accountName(account)}) isn’t the one ` +
+      `The Orca server for ${distro}’s default Linux user (${accountName(account)}) isn’t the one ` +
         'this desktop paired with. Click Connect to look for it under the distro’s other Linux ' +
         'users, or remove the WSL host and add it again to use this one.'
     )
@@ -167,8 +167,8 @@ export class WslHostPairedAccountMissingError extends OrcadHostUnsupportedError 
   readonly code = 'wsl_host_paired_account_missing'
   constructor(distro: string) {
     super(
-      `No Linux user in ${distro} runs the OrcaVIP server this desktop paired with (it was ` +
-        'reinstalled, its identity was reset, or OrcaVIP couldn’t look as root). Remove the WSL host ' +
+      `No Linux user in ${distro} runs the Orca server this desktop paired with (it was ` +
+        'reinstalled, its identity was reset, or Orca couldn’t look as root). Remove the WSL host ' +
         'and add it again.'
     )
     this.name = 'WslHostPairedAccountMissingError'

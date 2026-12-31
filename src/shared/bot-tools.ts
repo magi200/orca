@@ -3,6 +3,8 @@
 import * as z from 'zod'
 import type { BotToolSignInStatus } from './bot-tool-sign-in'
 import type { BotAgent } from './bot-types'
+import { botToolLauncher, botToolLaunchTarget } from './bots/tools/bot-tool-launch-target'
+import { withoutPastedWindowsPathWrapping } from './file-access/typed-wsl-host-path'
 import type { ToolInputHostCopyCode } from './host-copy/tool-input-host-copy'
 import { englishTranslate, type CopyTranslate } from './i18n/english-translate'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
@@ -60,11 +62,11 @@ export const BotToolUrl = lazyZodSchema(() =>
       }
     }, 'Use an HTTP or HTTPS URL without embedded credentials')
 )
+// Spawned without a shell, so pasted "Copy as path" quotes would be part of the file name.
 const Executable = lazyZodSchema(() =>
-  Text.pipe(z.string().min(1).max(1024)).refine(
-    (value) => value.trim() === value && !/[\r\n]/.test(value),
-    'Enter one executable path'
-  )
+  Text.pipe(z.string().min(1).max(1024))
+    .refine((value) => value.trim() === value && !/[\r\n]/.test(value), 'Enter one executable path')
+    .transform((value) => withoutPastedWindowsPathWrapping(value).trim())
 )
 export const BotToolServerSchema = lazyZodSchema(() =>
   z.union([
@@ -78,7 +80,7 @@ export const BotToolServerSchema = lazyZodSchema(() =>
           Text.refine((value) => !/[\r\n]/.test(value))
         )
         .optional(),
-      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through OrcaVIP's relay. */
+      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through Orca's relay. */
       credential: z
         .string()
         .regex(/^[A-Za-z0-9_-]{8,64}$/)
@@ -176,12 +178,12 @@ export type BotToolProblem = {
   reason?: 'lost-login'
 }
 
-/** Whether OrcaVIP words this problem itself; a reason from a newer host isn't, so its text is the host's. */
+/** Whether Orca words this problem itself; a reason from a newer host isn't, so its text is the host's. */
 export function botToolProblemOwnWords(problem: BotToolProblem | undefined): boolean {
   return problem?.reason === 'lost-login'
 }
 
-/** A problem's text: OrcaVIP's own words for a cause it knows, else the host's (CLI or server output). */
+/** A problem's text: Orca's own words for a cause it knows, else the host's (CLI or server output). */
 export function botToolProblemText(
   problem: BotToolProblem | undefined,
   t: CopyTranslate = englishTranslate
@@ -212,7 +214,7 @@ export type BotOwnTool = {
   detail: string
   /** Signs in in a browser through its agent's CLI (a remote server); a command never does. */
   remote: boolean
-  /** Present only on a tool OrcaVIP signs in to itself, whichever agent the bot runs. */
+  /** Present only on a tool Orca signs in to itself, whichever agent the bot runs. */
   signIn?: BotToolSignInStatus
   /** Its saved key is missing or doesn't open on this computer, and its server offers no sign-in. */
   keyMissing?: true
@@ -277,7 +279,7 @@ function nameFromScriptPath(path: string): string {
 }
 
 /** A short name from a URL's host or a command's package: mcp.notion.com → notion. */
-export function botToolNameFrom(detail: string): string {
+export function botToolNameFrom(detail: string, fallback = 'tool'): string {
   let name: string
   try {
     name = meaningful(new URL(detail).hostname.split('.'))
@@ -293,7 +295,20 @@ export function botToolNameFrom(detail: string): string {
       name = meaningful(words) || meaningful([scope ?? ''])
     }
   }
-  return BOT_TOOL_NAME_PATTERN.test(name) ? name : 'tool'
+  return BOT_TOOL_NAME_PATTERN.test(name) ? name : fallback
+}
+
+/** A short name for a start command, from its separate words so a quoted value stays whole. */
+export function botToolNameFromCommand(words: readonly string[]): string {
+  const launcher = botToolLauncher(words)
+  if (!launcher) {
+    return botToolNameFrom(words.join(' '))
+  }
+  if (launcher === 'cmd') {
+    return botToolNameFromCommand(words.slice(2))
+  }
+  const target = botToolLaunchTarget(words)
+  return target ? botToolNameFrom(`${launcher} ${target}`, launcher) : launcher
 }
 
 /** `name`, or the first of name-2, name-3… that nothing in `taken` uses. */

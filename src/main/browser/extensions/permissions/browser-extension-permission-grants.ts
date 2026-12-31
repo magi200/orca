@@ -15,7 +15,7 @@ function stringList(value: unknown): string[] {
     : []
 }
 
-export function isOriginPattern(value: string): boolean {
+function isOriginPattern(value: string): boolean {
   return value === '<all_urls>' || value.includes('://')
 }
 
@@ -52,7 +52,7 @@ export function originPatternCovers(granted: string, requested: string): boolean
   }
   const g = parseExtensionMatchPattern(granted)
   const r = parseExtensionMatchPattern(requested)
-  // OrcaVIP loads all extensions with allowFileAccess: false, so file:// origins are never covered.
+  // Orca loads all extensions with allowFileAccess: false, so file:// origins are never covered.
   if (!g || !r || g.scheme === 'file' || r.scheme === 'file') {
     return false
   }
@@ -101,7 +101,7 @@ export function containsBrowserExtensionPermissions(
   )
 }
 
-/** Host patterns an extension may use in OrcaVIP-owned checks: the manifest's plus granted ones. */
+/** Host patterns an extension may use in Orca-owned checks: the manifest's plus granted ones. */
 export function browserExtensionHostPatterns(
   manifest: ManifestLike,
   state: Pick<BrowserExtensionProfileState, 'grantedPermissions' | 'grantedOrigins'>
@@ -115,7 +115,7 @@ export function hasBrowserExtensionHostPermission(patterns: string[], url: strin
 
 const NOT_IN_MANIFEST = 'Only permissions specified in the manifest may be requested.'
 
-export type BrowserExtensionPermissionRequestPlan =
+type BrowserExtensionPermissionRequestPlan =
   | { kind: 'invalid'; error: string }
   | { kind: 'already-granted' }
   | { kind: 'prompt'; add: BrowserExtensionPermissionSet }
@@ -149,7 +149,7 @@ export function planBrowserExtensionPermissionRequest(
     : { kind: 'prompt', add }
 }
 
-export type BrowserExtensionPermissionRemovalPlan =
+type BrowserExtensionPermissionRemovalPlan =
   | { kind: 'invalid'; error: string }
   | { kind: 'remove'; removed: BrowserExtensionPermissionSet }
 

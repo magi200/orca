@@ -1,7 +1,7 @@
-import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
-import { extractAntigravityUserRequest } from '../../../shared/agent-hook-listener/transcript-lines'
-import { stripAntigravityOrcaContextPrefix } from '../../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
-import { extractString } from '../../../shared/text/trimmed-string'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { extractAntigravityUserRequest } from '#shared/agent-hook-listener/transcript-lines'
+import { stripAntigravityOrcaContextPrefix } from '#shared/agent-session/view/messages/antigravity-orca-context-prefix'
+import { extractString } from '#shared/text/trimmed-string'
 import { timestampMs } from '../../ai-vault/parsing/session-record-time'
 
 export function isAntigravitySystemMessageRecord(record: Record<string, unknown>): boolean {
@@ -27,7 +27,7 @@ export function decodeAntigravityTranscriptRecord(
     (type === 'USER_INPUT' || type === 'REQUEST')
   ) {
     const raw = extractAntigravityUserRequest(content)
-    // Retain raw text when only OrcaVIP context exists so at-rest reconciliation keeps turn alignment;
+    // Retain raw text when only Orca context exists so at-rest reconciliation keeps turn alignment;
     // display projection hides pure-context imported user items.
     const text = raw ? stripAntigravityOrcaContextPrefix(raw) || raw : ''
     return text

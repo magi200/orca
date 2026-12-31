@@ -7,7 +7,7 @@ import {
   type ConnectorLarkAppStatus,
   type ConnectorLarkQrStartResult,
   type LarkRegion
-} from '../../../../../shared/connector-bot-lark-contract'
+} from '#shared/connector-bot-lark-contract'
 
 export type LarkAppAlreadyLinkedError = {
   code: typeof LARK_SETUP_ERR.appAlreadyLinked
@@ -206,7 +206,7 @@ export const larkManualPermissionsJson = (): string =>
 
 export const formatLarkPairingCommand = (code: string): string => `pair ${code}`
 
-/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the OrcaVIP agent name. */
+/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the Orca agent name. */
 export function larkAppDisplayName(
   appBotName: string | undefined,
   fallbackBotName: string,

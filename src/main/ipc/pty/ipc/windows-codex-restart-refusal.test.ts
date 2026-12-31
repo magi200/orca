@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { runPtyIpcSpawn } from './spawn-run'
 import { makeRuntimePtySpawnTestDeps } from '../runtime/spawn-preflight-test-deps-fixture'
 import type { PtySpawnIpcDeps } from '../spawn/spawn-types'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { getLocalPtyProvider } from '../../../providers/pty/registry'
 import { DaemonPtyInventoryObservation } from '../../../daemon/providers/adapter/daemon-pty-inventory-observation'
 import { createCodexSessionResumeLaunchPreparation } from '../../../codex/history/resume/codex-session-resume-launch-preparation'
@@ -19,7 +19,7 @@ it.each(['original writer is unproven', 'destination lock folder is a file'])(
   'keeps a verified conversation running when the %s',
   async (failure) => {
     const dataDir = await mkdtemp(join(tmpdir(), 'orca-codex-unproven-writer-'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', dataDir)
+    vi.stubEnv('ORCA_USER_DATA_PATH', dataDir)
     const realPlatform = process.platform
     const probe = vi.spyOn(writerLocks, 'startCodexThreadLockProbe')
     try {
@@ -72,7 +72,7 @@ it.each(['original writer is unproven', 'destination lock folder is a file'])(
 it('keeps the old native Windows Codex PTY when its resume cannot be verified', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'orca-codex-restart-'))
   const realPlatform = process.platform
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', dataDir)
+  vi.stubEnv('ORCA_USER_DATA_PATH', dataDir)
   const inventory = new DaemonPtyInventoryObservation(new Set(), new Map())
   const listing = inventory.begin()
   inventory.commit(

@@ -7,13 +7,13 @@ import {
 } from '../arguments/flags'
 import { REPEATED_FLAG_SEPARATOR } from '../arguments/args'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { WAIT_MAX_DEADLINE_MS } from '../../shared/automation-once'
-import { parseGitHubPrRefOrLink } from '../../shared/bots/items/bot-items'
+import { WAIT_MAX_DEADLINE_MS } from '#shared/automation-once'
+import { parseGitHubPrRefOrLink } from '#shared/bots/items/bot-items'
 
 type Flags = Map<string, string | boolean>
 
 /** Without --by or --for, a watch wakes this long after it is made, whatever has happened. */
-export const WATCH_PR_DEFAULT_MS = 2 * 60 * 60 * 1000
+const WATCH_PR_DEFAULT_MS = 2 * 60 * 60 * 1000
 
 /** What a watch hears besides CI. */
 const WATCH_PR_EVENTS = [
@@ -25,7 +25,7 @@ const WATCH_PR_EVENTS = [
   'comment'
 ] as const
 
-/** CI's result: one ci_finished where the host's OrcaVIP Cloud sends it, else passed and failed (the
+/** CI's result: one ci_finished where the host's Orca Cloud sends it, else passed and failed (the
  *  deadline still catches what neither hears, such as a cancelled check on an older cloud). */
 function ciEvents(ciFinished: boolean): readonly string[] {
   return ciFinished ? ['ci_finished'] : ['ci_passed', 'ci_failed']
@@ -33,9 +33,9 @@ function ciEvents(ciFinished: boolean): readonly string[] {
 
 /** Named here too, since a caller's prompt may not say which pull request it is. */
 const deadlineLine = (pr: string) =>
-  `If OrcaVIP says the deadline came first, no event came in time: read ${pr} fresh with gh (state, mergeable, checks) before acting.`
+  `If Orca says the deadline came first, no event came in time: read ${pr} fresh with gh (state, mergeable, checks) before acting.`
 
-export function parseWatchedPr(raw: string): string {
+function parseWatchedPr(raw: string): string {
   const pr = parseGitHubPrRefOrLink(raw)
   if (!pr) {
     throw new RuntimeClientError(
@@ -47,7 +47,7 @@ export function parseWatchedPr(raw: string): string {
 }
 
 /** Milliseconds in "45m", "2h" or "1h30m", up to a wait's furthest deadline. */
-export function parseWatchDuration(raw: string): number {
+function parseWatchDuration(raw: string): number {
   const match = /^(?:(\d+)h)?(?:(\d+)m)?$/i.exec(raw.trim())
   const ms = (Number(match?.[1] ?? 0) * 60 + Number(match?.[2] ?? 0)) * 60 * 1000
   if (!match || !Number.isFinite(ms) || ms <= 0 || ms > WAIT_MAX_DEADLINE_MS) {
@@ -74,7 +74,7 @@ function watchDeadline(flags: Flags, now: number): string {
 }
 
 /** The create flags a watch stands for: a --once wait with a deadline on each of its events.
- *  ciFinished: the bot's OrcaVIP Cloud sends github.ci_finished. */
+ *  ciFinished: the bot's Orca Cloud sends github.ci_finished. */
 export function watchPrCreateFlags(flags: Flags, now: number, ciFinished: boolean): Flags {
   const pr = parseWatchedPr(getRequiredStringFlag(flags, 'pr'))
   const asked = getOptionalPromptFlag(flags)

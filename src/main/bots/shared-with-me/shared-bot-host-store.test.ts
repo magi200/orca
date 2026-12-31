@@ -10,7 +10,7 @@ import {
 import { applySharedBotMine, sharedBotRequests } from './shared-bot-mine-apply'
 import type { MineShare } from './shared-bot-pairing'
 
-describe('the shared agents file a newer OrcaVIP wrote', () => {
+describe('the shared agents file a newer Orca wrote', () => {
   const dirs: string[] = []
   afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 
@@ -23,7 +23,7 @@ describe('the shared agents file a newer OrcaVIP wrote', () => {
 
   it('persists the latest renewals together without restoring removed shares', async () => {
     const dir = fileIn({ v: 1, shares: [] })
-    const store = new SharedBotHostStore(dir)
+    const store = new SharedBotHostStore(dir, undefined, 'preserve')
     await store.load()
     let serialized = 0
     const shares = ['share-1', 'share-2', 'share-3'].map((shareId) => ({

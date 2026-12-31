@@ -1,9 +1,9 @@
 // On-demand file download handler for `orca telegram read <messageRef> --download <fileId>`.
-import { botTelegramBots } from '../../shared/bot-types'
+import { botTelegramBots } from '#shared/bot-types'
 import type {
   ConnectorActionArgs,
   ConnectorActionResponse
-} from '../../shared/connector-action-contract'
+} from '#shared/connector-action-contract'
 import { classifyDownloadedAttachment } from '../external-conversations/connector-inbound-attachments'
 import { quotedAuthorAccess } from '../local-connectors/sender-role'
 import { abortedLocalAction, type LocalActionContext } from '../local-connectors/chat-actions'
@@ -18,7 +18,7 @@ const refuse = (refusal: string, message: string): ConnectorActionResponse => ({
   message
 })
 const GONE =
-  'That Telegram file is no longer in memory (OrcaVIP restarted or newer messages pushed it out). Ask the sender to send it again.'
+  'That Telegram file is no longer in memory (Orca restarted or newer messages pushed it out). Ask the sender to send it again.'
 const TOO_LARGE = 'That Telegram file is over the 20 MB download limit.'
 
 export async function handleTelegramRead(
@@ -82,7 +82,7 @@ export async function handleTelegramRead(
   }
   const store = getAgentSessionAttachmentStore()
   if (!store) {
-    return refuse('unavailable', "OrcaVIP's attachment store isn't ready; couldn't save that file.")
+    return refuse('unavailable', "Orca's attachment store isn't ready; couldn't save that file.")
   }
   let bytes: Buffer
   try {

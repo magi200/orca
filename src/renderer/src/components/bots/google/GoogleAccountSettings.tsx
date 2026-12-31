@@ -9,10 +9,10 @@ import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GoogleStatusView } from '../../../../../shared/google/google-connect-types'
-import type { GoogleServiceChoice } from '../../../../../shared/google/google-scopes'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { GoogleStatusView } from '#shared/google/google-connect-types'
+import type { GoogleServiceChoice } from '#shared/google/google-scopes'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { googleSignInChoices } from './google-account-readiness'
 import { GoogleAccountRow } from './GoogleAccountRow'
 import { GoogleServicePicker } from './GoogleServicePicker'
@@ -223,7 +223,7 @@ function AccountList({
       </div>
       {canAdd ? null : (
         <p className="text-xs text-muted-foreground">
-          {t('bots.google.updateToAdd', 'Update OrcaVIP on {{host}} to add another Google account.', {
+          {t('bots.google.updateToAdd', 'Update Orca on {{host}} to add another Google account.', {
             host
           })}
         </p>

@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, readFile, readlink, rename, rmdir, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
+import type { CliInstallStatus } from '#shared/cli/cli-install-types'
 import { isPermissionError } from '../../filesystem/permission-errors'
-import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-import { isFileMissing } from '../../../shared/errors/errno-code'
+import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
+import { isFileMissing } from '#shared/errors/errno-code'
 
-export type EntryIdentity = {
+type EntryIdentity = {
   dev: bigint
   ino: bigint
   mode: bigint
@@ -14,7 +14,7 @@ export type EntryIdentity = {
   ctimeNs: bigint
 }
 
-export type EntrySnapshot = { identity: EntryIdentity; isSymbolicLink: boolean }
+type EntrySnapshot = { identity: EntryIdentity; isSymbolicLink: boolean }
 export type CommandQuarantine = {
   directoryPath: string
   heldPath: string
@@ -99,7 +99,7 @@ export function hasSameSnapshot(left: EntrySnapshot | null, right: EntrySnapshot
   )
 }
 
-export async function hashCommandFile(path: string): Promise<string> {
+async function hashCommandFile(path: string): Promise<string> {
   return createHash('sha256')
     .update(await readFile(path))
     .digest('hex')
@@ -138,7 +138,7 @@ export async function inspectStableCommand(
       return { fileSha256, rawSymlinkTarget, snapshot: afterEvidence, status }
     }
   }
-  throw new Error(`The command at ${commandPath} changed while OrcaVIP inspected it.`)
+  throw new Error(`The command at ${commandPath} changed while Orca inspected it.`)
 }
 
 export async function quarantineCommandPath(commandPath: string): Promise<CommandQuarantine> {
@@ -202,7 +202,7 @@ export function buildMacPrivilegedSymlinkReadableCommand(args: {
 }): string {
   const commandPath = quotePosixShellDoubleQuotedApostrophe(args.commandPath)
   const changed = quotePosixShellDoubleQuotedApostrophe(
-    `The command at ${args.commandPath} changed while OrcaVIP inspected it.`
+    `The command at ${args.commandPath} changed while Orca inspected it.`
   )
   return (
     `if [ -L ${commandPath} ] && [ "$(/usr/bin/stat -f '%d:%i' ${commandPath})" = ${quotePosixShellDoubleQuotedApostrophe(`${args.expected.dev}:${args.expected.ino}`)} ]; ` +

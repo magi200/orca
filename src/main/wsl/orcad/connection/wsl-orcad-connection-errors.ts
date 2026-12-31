@@ -1,9 +1,12 @@
 import type { WslRunningDistrosRead } from '../../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../../discovery/wsl-distro-holder-record'
 import type { WslOrcadLaunch } from '../wsl-orcad-launch-contract'
+import { noteQuotedError } from '../../../managed-server/activation/orcad-quoted-error'
 import { confirmsRunning } from '../liveness/wsl-orcad-liveness-evidence'
 import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-orcad-set-aside-leftovers'
 import { errorMessage } from '#shared/errors/error-message'
+import { wslHostStatusDetailText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { WslOrcadUnrecordedInstanceError } from '../wsl-orcad-instance-adoption'
 import {
   wslConnectFailedStatus,
   type WslOrcadConnectionStatus
@@ -19,6 +22,7 @@ export class WslOrcadLaunchDeferredError extends Error {
   constructor(readonly launch: WslOrcadDeferredLaunch) {
     super(launch.reason, launch.launchBlocked ? { cause: launch.launchBlocked } : undefined)
     this.name = 'WslOrcadLaunchDeferredError'
+    noteQuotedError(this, launch.quotedError)
   }
 }
 
@@ -27,11 +31,12 @@ export function wslConnectFailureStatus(
   error: unknown
 ): Extract<WslOrcadConnectionStatus, { state: 'failed' }> {
   const refused = error instanceof WslSetAsideRefusedError ? error : null
+  const coded = error instanceof WslOrcadUnrecordedInstanceError ? error.coded : refused?.coded
   const failure = refused ? refused.cause : error
   const deferral = failure instanceof WslOrcadLaunchDeferredError ? failure.launch : null
   return {
     ...wslConnectFailedStatus(errorMessage(error), deferral),
-    ...(refused ? { reasonCode: refused.coded.code, reasonParams: refused.coded.params } : {}),
+    ...(coded ? { reasonCode: coded.code, reasonParams: coded.params } : {}),
     ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true as const } : {})
   }
 }
@@ -46,7 +51,7 @@ export class WslDistroNotRunningError extends Error {
 
   constructor(distro: string) {
     super(
-      `The WSL distro ${distro} isn’t running, so OrcaVIP didn’t start it for a background request.`
+      `The WSL distro ${distro} isn’t running, so Orca didn’t start it for a background request.`
     )
     this.name = 'WslDistroNotRunningError'
   }
@@ -63,11 +68,20 @@ export class WslDistroConfirmedStoppedError extends WslDistroNotRunningError {
   }
 }
 
+/** The distro stopped while something else the user asked for ran in it, such as a Remove. */
+export class WslDistroStoppedMeanwhileError extends WslDistroConfirmedStoppedError {
+  constructor(distro: string) {
+    super(distro)
+    this.message = wslHostStatusDetailText('distroStoppedMeanwhile', { distro }).text
+    this.name = 'WslDistroStoppedMeanwhileError'
+  }
+}
+
 /** The distro stopped while a set-up the user clicked ran in it; only another click starts it again. */
 export class WslDistroStoppedInSetUpError extends WslDistroConfirmedStoppedError {
   constructor(distro: string) {
     super(distro)
-    this.message = `${distro} stopped while OrcaVIP was setting it up. OrcaVIP starts it again only when you ask it to.`
+    this.message = `${distro} stopped while Orca was setting it up. Orca starts it again only when you ask it to.`
     this.name = 'WslDistroStoppedInSetUpError'
   }
 }
@@ -76,7 +90,7 @@ export class WslDistroStoppedInSetUpError extends WslDistroConfirmedStoppedError
 export class WslDistroUnverifiableConnectError extends Error {
   constructor(distro: string) {
     super(
-      `WSL didn’t answer whether ${distro} is running, so OrcaVIP didn’t start anything there yet.`
+      `WSL didn’t answer whether ${distro} is running, so Orca didn’t start anything there yet.`
     )
     this.name = 'WslDistroUnverifiableConnectError'
   }
@@ -119,7 +133,7 @@ export async function assertWslDistroMayStart(
 /** A launch connect (#49559) found no server installed: only the user's own Connect installs one. */
 export class WslOrcadNotInstalledError extends Error {
   constructor(distro: string) {
-    super(`OrcaVIP's server isn't installed in ${distro}; connect it to install it.`)
+    super(`Orca's server isn't installed in ${distro}; connect it to install it.`)
     this.name = 'WslOrcadNotInstalledError'
   }
 }

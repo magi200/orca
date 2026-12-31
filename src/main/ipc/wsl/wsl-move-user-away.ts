@@ -1,6 +1,6 @@
 /**
- * Whether the user is away from OrcaVIP, for Stage 2's automatic move: it sleeps their terminals, so
- * it starts only after a while with no input anywhere on the computer, or with OrcaVIP's window
+ * Whether the user is away from Orca, for Stage 2's automatic move: it sleeps their terminals, so
+ * it starts only after a while with no input anywhere on the computer, or with Orca's window
  * minimized, hidden or gone. A visible window with recent input means they are there.
  */
 import { powerMonitor } from 'electron'
@@ -30,18 +30,21 @@ function idleSeconds(readIdleSeconds: () => number): number | null {
 export function wslMovePresenceFrom(
   readIdleSeconds: () => number,
   window: AwayWindow | null,
-  /** Ms since the computer last woke; null when it hasn't since OrcaVIP started watching. */
+  /** Ms since the computer last woke; null when it hasn't since Orca started watching. */
   sinceResumeMs: number | null
 ): WslMovePresence {
-  const resumed = sinceResumeMs !== null && sinceResumeMs < WSL_MOVE_RESUME_GRACE_MS
-  const idle = resumed ? null : idleSeconds(readIdleSeconds)
+  // Before the window: WSL may not answer yet either, whether Orca's window shows or not.
+  if (sinceResumeMs !== null && sinceResumeMs < WSL_MOVE_RESUME_GRACE_MS) {
+    return 'resumed'
+  }
+  const idle = idleSeconds(readIdleSeconds)
   if (idle !== null && idle >= WSL_MOVE_AUTO_IDLE_SECONDS) {
     return 'away'
   }
   if (!window || window.isDestroyed() || window.isMinimized() || !window.isVisible()) {
     return 'away'
   }
-  return resumed ? 'resumed' : idle === null ? 'idle-unreadable' : 'active'
+  return idle === null ? 'idle-unreadable' : 'active'
 }
 
 let resumedAt: number | null = null

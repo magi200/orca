@@ -70,7 +70,7 @@ export function deriveComposerAutocomplete(
   discovery: NativeChatSkillDiscoverySnapshot = { ...EMPTY_DISCOVERY, skills },
   dismissedTriggerKey: string | null = null,
   sessionSkills?: readonly NativeChatSessionSkill[],
-  commandAvailable?: (name: string) => boolean,
+  acceptsCommandText?: (text: string) => boolean,
   mentionNameMatches?: (query: string) => boolean
 ): ComposerAutocomplete {
   const before = draft.slice(0, caret)
@@ -85,7 +85,7 @@ export function deriveComposerAutocomplete(
       discovery,
       dismissedTriggerKey,
       sessionSkills,
-      commandAvailable
+      acceptsCommandText
     )
   }
   // Mid-prompt slash tokens use the command menu without dispatch; dollar tokens open the agent’s skills-only menu.
@@ -109,7 +109,7 @@ export function deriveComposerAutocomplete(
           discovery,
           dismissedTriggerKey,
           sessionSkills,
-          commandAvailable
+          acceptsCommandText
         )
   const mention = matchMentionTrigger(before, mentionNameMatches)
   if (mention) {
@@ -142,7 +142,7 @@ function deriveSlashAutocomplete(
   discovery: NativeChatSkillDiscoverySnapshot,
   dismissedTriggerKey: string | null,
   sessionSkills: readonly NativeChatSessionSkill[] | undefined,
-  commandAvailable?: (name: string) => boolean
+  acceptsCommandText?: (text: string) => boolean
 ): ComposerAutocomplete {
   const triggerKey = `${prefix}:${triggerPosition}`
   if (dismissedTriggerKey === triggerKey) {
@@ -158,7 +158,7 @@ function deriveSlashAutocomplete(
     triggerPosition === 0 ? sessionSkills : sessionSkills?.filter((skill) => !skill.mcp),
     undefined,
     prefix,
-    commandAvailable
+    acceptsCommandText
   )
   return {
     mode: 'slash',
@@ -368,11 +368,11 @@ export function replaceMentionRange(
   path: string
 ): { draft: string; caret: number; replacedEnd: number } {
   const before = `${draft.slice(0, from)}${mentionLead(draft, from)}${spacedMention(token)}`
-  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (OrcaVIP agent id)` is typed.
+  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (Orca agent id)` is typed.
   const [name] = token
     .trimEnd()
     .replace(/^\[Bot: /, '')
-    .split(/\]\(| \(OrcaVIP agent /, 1)
+    .split(/\]\(| \(Orca agent /, 1)
   const nameEnd = typedNameEnd(draft, from, to, [path, name.replace(/\\([[\]\\])/g, '$1')])
   const replacedEnd = mentionReplaceEnd(draft, nameEnd, token)
   return { draft: before + draft.slice(replacedEnd), caret: before.length, replacedEnd }

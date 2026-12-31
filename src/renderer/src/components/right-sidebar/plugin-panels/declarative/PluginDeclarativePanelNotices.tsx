@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { PluginDeclarativeIssue } from './use-plugin-declarative-tree'
 
 /** How long the "Reloaded" mark stays after a dev hot reload. */
-export const PLUGIN_DECLARATIVE_RELOADED_NOTICE_MS = 2_000
+const PLUGIN_DECLARATIVE_RELOADED_NOTICE_MS = 2_000
 
 /**
  * A components panel's issue: a load failure (a broken dev save) is a persistent inline error
@@ -61,7 +61,7 @@ export function PluginDeclarativeIssueNotice({
     )
   }
   return (
-    // Polite and plugin-attributed: this is the plugin's text, not an OrcaVIP failure.
+    // Polite and plugin-attributed: this is the plugin's text, not an Orca failure.
     <div
       role="status"
       className="border-b border-border px-3 py-1.5 text-xs break-words text-muted-foreground"

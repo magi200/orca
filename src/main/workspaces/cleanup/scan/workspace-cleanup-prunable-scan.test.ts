@@ -1,4 +1,4 @@
-// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside OrcaVIP.
+// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside Orca.
 import { execFile } from 'node:child_process'
 import {
   chmod,

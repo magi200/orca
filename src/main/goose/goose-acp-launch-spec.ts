@@ -3,10 +3,10 @@ import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { GOOSE_ACP_DIALECT } from '../acp/acp-dialects/goose-dialect'
 import { deliverGooseInstructions } from '../acp/launch/acp-instructions'
 import type { AcpAccountBinding } from '../acp/launch/acp-account-binding'
-import { isLegacyAgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
-import { resolveAbsoluteDirOverride } from '../../shared/file-access/absolute-dir-override'
-import { readEnvironmentVariable } from '../../shared/shell/launch/environment-overlay'
+import { isLegacyAgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentSessionSetupFor } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { resolveAbsoluteDirOverride } from '#shared/file-access/absolute-dir-override'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
 import { resolveStructuredEnvAccountHomePath } from '../runtime/agent-session/environment/structured-agent-account-home'
 import { sessionIdFromFileName } from '../ai-vault/parsing/session-scanner-accumulator'
 import {
@@ -15,7 +15,7 @@ import {
   type StructuredAgentSessionHistory
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 
-// Goose's identifier flags can resume any stored session, including an ACP session an OrcaVIP chat owns;
+// Goose's identifier flags can resume any stored session, including an ACP session an Orca chat owns;
 // `--fork` copies the session into a new ID instead.
 function parseGooseResumeArgs(args: readonly string[]): StructuredAgentResumeInvocation | null {
   if ((!args.includes('--resume') && !args.includes('-r')) || args.includes('--fork')) {

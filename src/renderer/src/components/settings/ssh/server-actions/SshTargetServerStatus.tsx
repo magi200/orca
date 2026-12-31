@@ -1,7 +1,4 @@
-import type {
-  SshConnectionState,
-  SshTarget
-} from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshConnectionState, SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { DropdownMenuItem, DropdownMenuSeparator } from '../../../ui/dropdown-menu'
@@ -121,7 +118,7 @@ export function SshTargetServerMenuItems({
       ) : null}
       {canRestart ? (
         <DropdownMenuItem onSelect={() => onOpenDialog('restart')}>
-          {t('auto.components.settings.restartServer.action', 'Restart OrcaVIP’s server…')}
+          {t('auto.components.settings.restartServer.action', 'Restart Orca’s server…')}
         </DropdownMenuItem>
       ) : null}
       {canRecover ? (

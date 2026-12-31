@@ -1,7 +1,8 @@
 import { Loader2, Link2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { parseHostAccessLink } from '../../../../shared/remote-runtime/pairing/remote-pairing-address'
+import { cleanPastedPairingCode } from '#shared/remote-runtime/pairing/pasted-pairing-code'
+import { parseHostAccessLink } from '#shared/remote-runtime/pairing/remote-pairing-address'
 import {
   Dialog,
   DialogContent,
@@ -140,7 +141,7 @@ function RuntimeRepairForm({
         <DialogDescription>
           {t(
             'auto.components.settings.RuntimeRepairDialog.descriptionShareComputer',
-            '{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote OrcaVIP Servers → Share this computer, create a link for another OrcaVIP, then paste it here.',
+            '{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote Orca Servers → Share this computer, create a link for another Orca, then paste it here.',
             { name }
           )}
         </DialogDescription>
@@ -164,7 +165,7 @@ function RuntimeRepairForm({
           }
           onChange={(event) => {
             setFailure(null)
-            setAccessLink(event.target.value)
+            setAccessLink(cleanPastedPairingCode(event.target.value))
           }}
           placeholder={t(
             'auto.components.settings.RuntimeHostAccessForm.accessLinkPlaceholder',

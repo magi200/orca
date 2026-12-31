@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
 import type { Bot } from '#shared/bot-types'
 import type { BotResultPlace, BotResultPlaces } from '#shared/bots/connectors/bot-result-places'
 import type { AutomationBotResultsTo } from '#shared/automation-bot-target'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
 import { makeWorktree } from '../../sidebar/worktree-card-slot-fixture-seeds'
@@ -121,7 +121,7 @@ export const medium = editorFixture(600)
 export const narrowLongName = editorFixture(360, {
   ...DRAFT,
   name: 'Weekday dependency audit across every repository',
-  scheduleWarning: 'This schedule was edited outside OrcaVIP and will be replaced on save.'
+  scheduleWarning: 'This schedule was edited outside Orca and will be replaced on save.'
 })
 
 /** The default 1080px dialog keeps its two columns. */

@@ -13,13 +13,13 @@ import { foldWhitespace } from '../../text/whitespace-folding'
 const FALLBACK_COMMIT_FAILURE_SUMMARY = 'Commit failed.'
 const LINT_COMMIT_FAILURE_SUMMARY = 'Lint failed during commit.'
 const PRE_COMMIT_FAILURE_SUMMARY = 'Pre-commit hook failed.'
-export const COMMIT_FAILURE_SUMMARY_SCAN_CODE_UNITS = 64 * 1024
+const COMMIT_FAILURE_SUMMARY_SCAN_CODE_UNITS = 64 * 1024
 
 const COMMIT_FAILURE_PROMPT_OUTPUT_LIMIT = 12_000
 const COMMIT_FAILURE_REPLY_INSTRUCTION =
   'Reply with the root cause, files changed, validation run, final git status, and anything left for the user.'
 
-// Why: bash prints the setlocale line on hosts without the en_US.UTF-8 locale OrcaVIP pins for Git.
+// Why: bash prints the setlocale line on hosts without the en_US.UTF-8 locale Orca pins for Git.
 const LOW_SIGNAL_LINE_PATTERN =
   /^(?:npm\s+(?:warn|warning)\b.*(?:env|config)|npm\s+notice\b|husky\s+-\s+deprecated\b|hint:|\S+: warning: setlocale:)/i
 const HOOK_PATTERN = /\b(?:pre-commit|precommit|husky|lint-staged)\b/i
@@ -173,10 +173,7 @@ export function buildFixCommitFailurePrompt({
   return appendCommitFailureCustomInstruction(prompt, customInstruction ?? '')
 }
 
-export function appendCommitFailureCustomInstruction(
-  prompt: string,
-  customInstruction: string
-): string {
+function appendCommitFailureCustomInstruction(prompt: string, customInstruction: string): string {
   const trimmedInstruction = customInstruction.trim()
   if (!trimmedInstruction) {
     return prompt

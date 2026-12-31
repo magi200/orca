@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
-import type { WebAlertChoices } from '../../../../src/shared/web-login/web-login-contract'
+import type { WebAlertChoices } from '#shared/web-login/web-login-contract'
 import { ListRow } from '../../components/list/ListGroup'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 import NotificationsScreen from '../../settings/notification-settings-screen'

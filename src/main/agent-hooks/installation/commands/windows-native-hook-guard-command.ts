@@ -1,4 +1,4 @@
-import { ORCA_SCRUB_SAFE_PANE_ENV } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { ORCA_SCRUB_SAFE_PANE_ENV } from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { getSystem32ExePath } from '../../../windows/windows-command-paths'
 import { MANAGED_HOOK_TIMEOUT_SECONDS } from '../configuration/hook-config-schema'
 import type { HookCommandConfig } from '../configuration/hook-config-schema'
@@ -10,7 +10,7 @@ const CMD_PREFIX = [...CMD_FLAGS, '2>nul'] as const
 const NEUTRAL_REPLY = ['||', '(echo', '{}&', 'exit', '0)'] as const
 const GUARDED_EXIST_PREFIX = [
   ...CMD_FLAGS,
-  ...`(if not defined ORCAVIP_PANE_KEY if not defined ${ORCA_SCRUB_SAFE_PANE_ENV} (echo {}& exit 0)) & if exist`.split(
+  ...`(if not defined ORCA_PANE_KEY if not defined ${ORCA_SCRUB_SAFE_PANE_ENV} (echo {}& exit 0)) & if exist`.split(
     ' '
   )
 ] as const

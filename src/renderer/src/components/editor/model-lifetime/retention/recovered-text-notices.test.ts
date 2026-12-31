@@ -15,9 +15,9 @@ import { registerSessionWriteFlush } from '@/lib/workspace/persistence/open-draf
 import { offerTeamSharing } from '@/runtime/hosts/shared-bot-hosts/team-sharing-offered.test-fixture'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { useAppStore } from '@/store/index'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { WslHostStatus } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { PersistedOpenFile } from '../../../../../../shared/workspace-session/workspace-session-state-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { PersistedOpenFile } from '#shared/workspace-session/workspace-session-state-types'
 import { recoverStrandedEditorDrafts } from './stranded-editor-draft-recovery'
 
 const disk = vi.hoisted(() => ({
@@ -198,7 +198,7 @@ it('waits for the word on a distro, and withdraws the notice once the text opens
     runtimeEnvironments: [
       {
         ...environment,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
+        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
       }
     ]
   })

@@ -1,11 +1,11 @@
 // Add apps to <bot>: every app the bot can be given, in one wide dialog filtered by chips. Each app is
 // listed once under its direct route; Composio's apps have a section of their own. Add opens the app's
-// setup: OrcaVIP's own connector dialogs, the Composio account and sign-in, Webhooks, or an app by URL.
+// setup: Orca's own connector dialogs, the Composio account and sign-in, Webhooks, or an app by URL.
 import React from 'react'
 import { DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { BotAppsCatalog, type BotAppsStep } from '../apps/BotAppsCatalog'
-import type { Bot } from '../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import { GoogleAccountsStep, useGoogleSignedInFor } from '../google/GoogleAccountsChoice'
 import type { ConnectorSetupOptions } from './ConnectorSetupDialogs'
 import { type BotConnectorId, manageConnectors } from './bot-connector-descriptions'

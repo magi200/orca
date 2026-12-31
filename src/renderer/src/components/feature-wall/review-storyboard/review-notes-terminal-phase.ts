@@ -1,7 +1,7 @@
 import { NOTE_TARGETS } from './review-migration-scenario'
 import { translate } from '@/i18n/i18n'
 
-export type TerminalPhaseContext = {
+type TerminalPhaseContext = {
   term: HTMLDivElement
   diffScroll: HTMLDivElement
   wait: (ms: number) => Promise<void>
@@ -76,7 +76,7 @@ export async function runTerminalPhase(ctx: TerminalPhaseContext): Promise<void>
   if (loadedEl) {
     const loadedText = translate(
       'auto.components.feature.wall.reviewStoryboard.loadedNotes',
-      'Loaded {{count}} review notes from OrcaVIP',
+      'Loaded {{count}} review notes from Orca',
       { count: NOTE_TARGETS.length }
     )
     loadedEl.replaceChildren(

@@ -1,15 +1,15 @@
-// Separate OrcaVIP’s notice wording from verbatim external errors so the latter stay readable and copyable.
+// Separate Orca’s notice wording from verbatim external errors so the latter stay readable and copyable.
 
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { isClipboardTextTooLargeError } from '../../../../../../shared/clipboard/clipboard-text'
+import { isClipboardTextTooLargeError } from '#shared/clipboard/clipboard-text'
 import type { NativeChatSignInNoticeView } from '../../host-access/native-chat-sign-in-notice'
 
 export type NativeChatComposerNoticeContent = {
   text: string
   /** Inline presentation of the sentence when it contains navigation. */
   content?: React.ReactNode
-  /** Text from outside OrcaVIP (a host or system error), shown apart and copyable. */
+  /** Text from outside Orca (a host or system error), shown apart and copyable. */
   errorText?: string
 }
 
@@ -52,7 +52,7 @@ export function nativeChatNoticeFromError(
 }
 
 /** Says `headline` through a notice setter, with the error's own text apart when it has any. */
-export function setNativeChatNoticeFromError(
+function setNativeChatNoticeFromError(
   setNotice: (text: string | null, errorText?: string) => void,
   error: unknown,
   headline: string,
@@ -66,7 +66,7 @@ export function setNativeChatNoticeFromError(
   }
 }
 
-/** Local errors and main’s size refusals already use OrcaVIP wording; keep other paste errors apart under headline. */
+/** Local errors and main’s size refusals already use Orca wording; keep other paste errors apart under headline. */
 export function setNativeChatPasteFailure(
   setNotice: (text: string | null, errorText?: string) => void,
   error: unknown,

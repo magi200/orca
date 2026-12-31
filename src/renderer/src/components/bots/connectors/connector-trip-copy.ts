@@ -1,8 +1,8 @@
 // What a connect trip (Connect Linear, Connect GitHub, Sign in with Slack) says when it ends, and
 // where its account shows afterwards, per source: every surface that runs or finishes one reads it here.
 import { translate } from '@/i18n/i18n'
-import { BOT_SLACK_SIGN_IN_OFF } from '../../../../../shared/connector-bot-slack-contract'
-import type { ConnectorConnectSource } from '../../../../../shared/connectors/connector-cloud-contract'
+import { BOT_SLACK_SIGN_IN_OFF } from '#shared/connector-bot-slack-contract'
+import type { ConnectorConnectSource } from '#shared/connectors/connector-cloud-contract'
 import { botDiscordErrorMessage } from '../discord/bot-discord-copy'
 import { botGitHubErrorMessage } from '../github/bot-github-copy'
 import { botLinearErrorMessage } from '../linear/bot-linear-copy'
@@ -27,7 +27,7 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
     case 'wrong_account':
       return translate(
         'bots.slack.errors.wrongAccount',
-        'This sign-in was started from another OrcaVIP account. Sign in with Slack again from this one.'
+        'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
       )
     default:
       return botSlackErrorMessage(code, hostName)

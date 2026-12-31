@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActivityIndicator } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { Check, Server } from 'lucide-react-native'
-import type { MobileRelayHost } from '../../../../../src/shared/remote-runtime/relay/mobile-relay-hosts-contract'
-import type { OrcadManagedPastLiveTerminals } from '../../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { MOBILE_RELAY_HOSTS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/relay/mobile-desktop-relay-contract'
-import { MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/protocol/host-runtime-capabilities'
+import type { MobileRelayHost } from '#shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import type { OrcadManagedPastLiveTerminals } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { MOBILE_RELAY_HOSTS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '#shared/remote-runtime/relay/mobile-desktop-relay-contract'
+import { MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/host-runtime-capabilities'
 import { ListRow } from '../../../components/list/ListGroup'
 import { ConfirmModal } from '../../../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -21,8 +21,8 @@ import {
   useDueManagedServerUpdateKeys,
   useManagedServerUpdate
 } from './host-managed-server-update'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
-import { isRemoteServerCurrentButOlderThanClient } from '../../../../../src/shared/remote-runtime/host-updates/remote-server-version-skew'
+import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { isRemoteServerCurrentButOlderThanClient } from '#shared/remote-runtime/host-updates/remote-server-version-skew'
 import {
   discardHostOrcaUpdate,
   downloadHostOrcaUpdate,
@@ -33,6 +33,7 @@ import {
   settleHostOrcaUpdate,
   type HostOrcaUpdate
 } from './host-orca-update'
+import { hostOrcaUpdateRowValue } from './host-orca-update-row-value'
 import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
 import { hostOrcaUpdateKey } from './host-orca-update-transport'
@@ -73,9 +74,9 @@ function HostServerUpdateRow(props: {
   managed: boolean
   client: RpcClient | null
   online: boolean
-  /** The OrcaVIP this computer would move an SSH-managed server to: its own. */
+  /** The Orca this computer would move an SSH-managed server to: its own. */
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   onOpenSheet: (key: string, name: string) => void
@@ -148,8 +149,7 @@ function RelayedServerRow(props: {
       title={props.host.label}
       leading={<Server size={18} color={colors.textPrimary} />}
       subtitle={t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest })}
-      value={t('host.updates.update', 'Update')}
-      valueColor={colors.accentBlue}
+      {...hostOrcaUpdateRowValue(props.update, t, colors)}
       disabled={!props.online}
       onPress={() => props.onOpenSheet(props.updateKey, props.host.label)}
     />
@@ -200,7 +200,7 @@ function ManagedServerRow(props: {
       })
     }
   }
-  // The computer moves the server to its own OrcaVIP, so the versions read as OrcaVIP's; only when those
+  // The computer moves the server to its own Orca, so the versions read as Orca's; only when those
   // match (a rebuild of the same version) do the server's build ids tell the two apart.
   const appVersions =
     status?.activeAppVersion != null &&
@@ -239,7 +239,7 @@ function ManagedServerRow(props: {
           onTryAgain={() => update()}
         />
       ) : run.phase === 'idle' && managedServerBehindComputer(props.update, props.computerOffer) ? (
-        // Nothing to deploy yet: the newer OrcaVIP comes to the server through the computer's update.
+        // Nothing to deploy yet: the newer Orca comes to the server through the computer's update.
         <ListRow
           title={props.host.label}
           leading={leading}
@@ -299,16 +299,16 @@ function updateAnywayMessage(t: Translate, consent: OrcadManagedPastLiveTerminal
   return consent.uncounted
     ? t(
         'host.updates.updateAnywayUncounted',
-        'OrcaVIP couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals OrcaVIP’s server runs itself will end.'
+        'Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.'
       )
     : t(
         'host.updates.updateAnywayCounted',
-        'Terminals are running on this host. They keep running through the update, and their panes reconnect when OrcaVIP’s server restarts.'
+        'Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.'
       )
 }
 
 /**
- * The servers this computer reaches that have an OrcaVIP update, as rows for the Updates group, and
+ * The servers this computer reaches that have an Orca update, as rows for the Updates group, and
  * the update sheet a self-updating server opens (the computer's own sheet, through its connection).
  */
 export function useHostServerUpdates(props: {
@@ -317,7 +317,7 @@ export function useHostServerUpdates(props: {
   online: boolean
   hostCapabilities: readonly string[]
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   showToast: (message: string) => void

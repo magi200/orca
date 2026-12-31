@@ -76,7 +76,7 @@ export function fitsPluginBounds(row: {
 }
 
 /** The answers of `worktree.list`, `repo.list` and `folderWorkspace.list` from one runtime. */
-export type PluginWorkspaceListingAnswers = { listed: unknown; repos: unknown; folders: unknown }
+type PluginWorkspaceListingAnswers = { listed: unknown; repos: unknown; folders: unknown }
 
 export type PluginWorkspaceListing = {
   /** Git worktrees and folder projects, at most `PLUGIN_WORKSPACE_LIST_LIMIT`. */
@@ -108,7 +108,7 @@ export function projectPluginWorkspaceListing(
       kind: folder ? ('folder' as const) : ('worktree' as const),
       name: worktree.displayName.slice(0, LABEL_MAX),
       project: repo?.displayName?.slice(0, LABEL_MAX) || null,
-      // This OrcaVIP's `project.list` does not list a WSL host's projects.
+      // This Orca's `project.list` does not list a WSL host's projects.
       projectId: wslHostId ? null : worktree.repoId,
       path: worktree.path,
       branch: folder ? null : (branchName(worktree.branch)?.slice(0, LABEL_MAX) ?? null),

@@ -10,19 +10,19 @@ import {
 } from '../activation/orcad-activation-lock'
 import { readOrcadActivationRecord } from '../activation/orcad-activation-record-store'
 import { runFencedStop, type updateTerminalCounts } from '../activation/orcad-fenced-stop'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import type { OrcadTerminalCensus } from '#shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import type { OrcadSlotOptions } from '../activation/orcad-recovery-slot'
 import {
   createOrcadManagedStopRequest,
   readRemoteOrcadManagedStopTarget
 } from './orcad-managed-remote-stop'
 import { stopIncumbentBehindTerminalBarrier } from './orcad-rollback-terminal-barrier'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const stopTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
 
-export type OrcadIdleRestartStop =
+type OrcadIdleRestartStop =
   | { state: 'retired'; version: string }
   /** The surviving daemon still spawns terminals with old attribution. */
   | { state: 'daemon-kept'; version: string; reason: string }
@@ -73,7 +73,7 @@ async function recountThenStop(
       state: 'kept',
       reason: translate(
         'settings.recoverServer.errors.noActivatedServer',
-        'This host has no activated OrcaVIP server.'
+        'This host has no activated Orca server.'
       )
     }
   }
@@ -105,7 +105,7 @@ async function recountThenStop(
           : target.fencedManagedStop && census.chatSessions !== 0
             ? translate(
                 'settings.recoverServer.errors.unverifiedRunningChats',
-                'OrcaVIP could not verify that the server has no running chats. Retry when the host answers.'
+                'Orca could not verify that the server has no running chats. Retry when the host answers.'
               )
             : null)
       return otherWork === null ? null : { state: 'kept', reason: otherWork }
@@ -155,7 +155,7 @@ async function stopRetiringIdleDaemon(
         version: request.version,
         reason: translate(
           'settings.recoverServer.errors.daemonKeptRunning',
-          'This host’s OrcaVIP server restarted, but its terminal daemon kept running because a terminal was open at the stop, so terminals may still lack local network access.'
+          'This host’s Orca server restarted, but its terminal daemon kept running because a terminal was open at the stop, so terminals may still lack local network access.'
         )
       }
     }

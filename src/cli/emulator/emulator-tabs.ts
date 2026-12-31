@@ -1,5 +1,5 @@
 import type { CommandHandler } from '../dispatch/dispatch'
-import { EMULATOR_TABS_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+import { EMULATOR_TABS_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { getOptionalStringFlag, getPresentStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
@@ -17,7 +17,7 @@ async function requireTabsSupport(client: RuntimeClient, what: string): Promise<
   if (runtime.reachable && !runtime.capabilities?.includes(EMULATOR_TABS_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      `This OrcaVIP host does not support ${what}. Update OrcaVIP on it and retry.`
+      `This Orca host does not support ${what}. Update Orca on it and retry.`
     )
   }
 }

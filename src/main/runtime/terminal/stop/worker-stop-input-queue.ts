@@ -3,7 +3,7 @@ import type { OrchestrationMessageWaiter } from '../../orchestration/mailbox/ter
 import type { TerminalRunFactsRegister } from '../lifecycle/terminal-run-facts'
 import type { TerminalInputHolds } from '../wait/terminal-input-holds'
 
-export type WorkerStopInputQueueHost = {
+type WorkerStopInputQueueHost = {
   getPtyId(handle: string): string | null
   inputHolds(): Pick<TerminalInputHolds, 'beginWorkerStop' | 'endWorkerStop'>
   runFacts(): Pick<TerminalRunFactsRegister, 'readProcessStartedAt' | 'readLastTextInputAt'>
@@ -34,7 +34,7 @@ export class WorkerStopInputQueue {
     }
   }
 
-  /** No input can still wait behind the agent's turn. False when unknown, as in a process OrcaVIP attached to. */
+  /** No input can still wait behind the agent's turn. False when unknown, as in a process Orca attached to. */
   isEmptySince(handle: string, since: number | undefined): boolean {
     const ptyId = this.host.getPtyId(handle)
     const facts = this.host.runFacts()

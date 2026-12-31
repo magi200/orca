@@ -3,13 +3,13 @@ import type {
   BundledSkillPlan,
   BundledSkillPlanRequest,
   LocalBundledSkillPlanRequest
-} from '../../../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import {
   BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY,
   BUNDLED_ORCA_SKILL_CAPABILITY,
   BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY
-} from '../../../../../shared/skills/capabilities/skill-install-capability'
-import { bundledSkillNames } from '../../../../../shared/skills/bundled/bundled-skill-names'
+} from '#shared/skills/capabilities/skill-install-capability'
+import { bundledSkillNames } from '#shared/skills/bundled/bundled-skill-names'
 import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-target'
 import { captureRuntimeTargetPairing } from '../../rpc/environment-revisions/runtime-target-pairing'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -31,11 +31,11 @@ async function supportsSelectedNames(
   )
 }
 
-/** `unsupported`: the host answered its status and predates the capability ("Update OrcaVIP on
+/** `unsupported`: the host answered its status and predates the capability ("Update Orca on
  *  the server"). A failed probe is not this; it rejects like any other error. */
 export type BundledSkillPlanResult =
   | { kind: 'plan'; plan: BundledSkillPlan }
-  /** `connect-host`: an SSH host no OrcaVIP server serves yet; never planned on this machine. */
+  /** `connect-host`: an SSH host no Orca server serves yet; never planned on this machine. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
 
 export type BundledSkillUnsupportedReason = 'update-server' | 'connect-host'
@@ -98,7 +98,7 @@ export async function executeBundledSkillsOnTarget(
   }
   const pairing = captureRuntimeTargetPairing(target)
   if (!(await supportsSelectedNames(target.environmentId, request.names))) {
-    throw new Error('Update OrcaVIP on the server to install renamed OrcaVIP skills.')
+    throw new Error('Update Orca on the server to install renamed Orca skills.')
   }
   return callRuntimeRpc(
     pairing.target,

@@ -1,5 +1,5 @@
-import { MAIL_EXAMPLE_NOTE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
-import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
+import { MAIL_EXAMPLE_NOTE } from '#shared/orchestration/mailbox/agent-status-rule'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
@@ -150,7 +150,7 @@ function terminalBusyError(
   const followUp = claim.followUpOf ? `, the follow-up of Dispatch ${claim.followUpOf}` : ''
   return new OrchestrationError(
     'terminal_busy',
-    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your OrcaVIP CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject '<topic>' --body '<message>'\` ${MAIL_EXAMPLE_NOTE}; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
+    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your Orca CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject '<topic>' --body '<message>'\` ${MAIL_EXAMPLE_NOTE}; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
     data
   )
 }

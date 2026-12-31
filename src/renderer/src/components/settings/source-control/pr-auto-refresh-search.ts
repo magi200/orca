@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { PRAutoRefreshCadence } from '../../../../../shared/source-control/hosted-review/review-refresh-policy'
+import type { PRAutoRefreshCadence } from '#shared/source-control/hosted-review/review-refresh-policy'
 import { matchesSettingsSearch } from '../search/settings-search'
 
 export const PR_AUTO_REFRESH_KEYWORDS = [
@@ -22,7 +22,7 @@ export function getPRAutoRefreshTitle(t: Translate = translate): string {
 export function getPRAutoRefreshDescription(t: Translate = translate): string {
   return t(
     'auto.components.settings.GitPane.prAutoRefreshDescription',
-    'How often OrcaVIP checks GitHub for pull request and CI changes.'
+    'How often Orca checks GitHub for pull request and CI changes.'
   )
 }
 

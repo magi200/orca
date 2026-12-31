@@ -11,7 +11,7 @@ import {
   type HistorySwipeDirection,
   type HistorySwipeIndicatorState,
   type HistorySwipeUpdate
-} from '../../../../shared/history-swipe/history-swipe-gesture'
+} from '#shared/history-swipe/history-swipe-gesture'
 import { onMacTrackpadPhase } from './macos-trackpad-lift'
 
 const appHistoryAvailability = new WeakMap<Electron.WebContents, HistorySwipeAvailability>()
@@ -127,7 +127,7 @@ export function routeHistorySwipe(
     return
   }
   let indicator: HistorySwipeIndicatorState | null = null
-  // Why: when the page has no history in this direction, fall through to OrcaVIP's app history (browserPageId: null).
+  // Why: when the page has no history in this direction, fall through to Orca's app history (browserPageId: null).
   if (update.kind === 'progress') {
     const browserPageId =
       page && canPageGo(page.guest, update.direction) ? page.browserPageId : null

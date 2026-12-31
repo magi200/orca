@@ -118,7 +118,7 @@ describe('daemon runtime from an AppImage', () => {
     // The provider relay opens no terminals, so a missing host must not change its runtime.
     expect(spawnedRuntime('daemon-relay-entry.js')).toBe(BUN_RUNTIME)
 
-    setExecPath('/opt/OrcaVIP/orca-ide')
+    setExecPath('/opt/Orca/orca-ide')
     expect(spawnedRuntime('daemon-entry.js')).toBe(BUN_RUNTIME)
   })
 

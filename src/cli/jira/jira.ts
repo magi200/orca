@@ -1,5 +1,5 @@
-import type { JiraIssueFilter } from '../../shared/jira/jira-types'
-import { isResolvedJiraIssueMatch } from '../../shared/jira/jira-issue-url'
+import type { JiraIssueFilter } from '#shared/jira/jira-types'
+import { isResolvedJiraIssueMatch } from '#shared/jira/jira-issue-url'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {
   getOptionalPositiveIntegerFlag,
@@ -53,7 +53,7 @@ export const JIRA_HANDLERS: Record<string, CommandHandler> = {
             `${site.id}\t${site.siteUrl}${status.selectedSiteId === site.id ? '\t(selected)' : ''}`
         ),
         ...(status.credentialError ? [status.credentialError] : []),
-        'Saved OrcaVIP Jira connections; this does not verify access or agent MCP authentication.'
+        'Saved Orca Jira connections; this does not verify access or agent MCP authentication.'
       ].join('\n')
     )
   },

@@ -11,7 +11,7 @@ import {
   parseClaudeCliVersion
 } from '../cli-capabilities/claude-hook-event-versions'
 
-export const CLAUDE_EVENTS = [
+const CLAUDE_EVENTS = [
   // SessionStart creates sidebar rows for resumed or idle sessions before the first prompt.
   {
     eventName: 'SessionStart',
@@ -99,18 +99,18 @@ export const CLAUDE_MANAGED_EVENTS = [
   CLAUDE_POST_TOOL_BATCH_EVENT
 ] as const
 
-export type ManagedHookEvent = {
+type ManagedHookEvent = {
   eventName: string
   definition: Omit<HookDefinition, 'hooks'>
 }
 
 export type ClaudeManagedHookPlan = {
   install: readonly ManagedHookEvent[]
-  /** Retire only OrcaVIP entries, preserving user hooks. */
+  /** Retire only Orca entries, preserving user hooks. */
   retire: readonly ManagedHookEvent[]
-  /** Retire removes only OrcaVIP's entry; leave preserves the entire slot. */
+  /** Retire removes only Orca's entry; leave preserves the entire slot. */
   statusLine: 'install' | 'retire' | 'leave'
-  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies OrcaVIP). */
+  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies Orca). */
   asyncByEvent?: Readonly<Record<string, boolean>>
 }
 

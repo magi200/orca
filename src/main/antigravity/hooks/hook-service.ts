@@ -3,7 +3,7 @@ import type { SFTPWrapper } from 'ssh2'
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus
-} from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
+} from '#shared/agent-hook-listener/configuration/agent-hook-types'
 import { getSharedManagedScriptPath } from '../../agent-hooks/installation/scripts/managed-hook-script-path'
 import {
   hooksJsonErrorStatus,
@@ -135,8 +135,8 @@ export class AntigravityHookService {
         if (availableEvents.has(event)) {
           return getAntigravityManagedCommand(getAntigravityManagedScriptPath(), event)
         }
-        // Upgrade orphaned unguarded or ReadToEnd-hanging OrcaVIP Windows entries in place even after
-        // ~/.orcavip/orcavip-hooks removal, without touching user-owned paths.
+        // Upgrade orphaned unguarded or ReadToEnd-hanging Orca Windows entries in place even after
+        // ~/.orca/agent-hooks removal, without touching user-owned paths.
         if (
           process.platform === 'win32' &&
           shouldRepairOrphanedWindowsHookCommand(existingCommand)

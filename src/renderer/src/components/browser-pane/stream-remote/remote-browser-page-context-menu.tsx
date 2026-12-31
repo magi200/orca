@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { redactKagiSessionToken } from '../../../../../shared/browser/navigation/browser-url'
+import { redactKagiSessionToken } from '#shared/browser/navigation/browser-url'
 import type { BrowserPageContextMenuState } from '../describe-page/browser-page-types'
 import {
   BrowserPageContextMenuItems,
@@ -45,7 +45,7 @@ export function useRemoteBrowserPageContextMenu({
   setPaneNotice
 }: {
   busy: boolean
-  /** The forwarded right press is the page tool's; OrcaVIP's menu would cover what it picks. */
+  /** The forwarded right press is the page tool's; Orca's menu would cover what it picks. */
   pagePointerOwned: boolean
   hostContextMenus: RemoteBrowserHostContextMenus
   browserTabUrl: string

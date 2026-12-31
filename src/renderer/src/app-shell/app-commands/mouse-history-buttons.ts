@@ -6,7 +6,7 @@ import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-r
 import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useAppStore } from '@/store/index'
 
-export type MouseHistoryDirection = 'back' | 'forward'
+type MouseHistoryDirection = 'back' | 'forward'
 
 const BROWSER_PAGE_SURFACE_SELECTOR = [
   'webview',
@@ -16,7 +16,7 @@ const BROWSER_PAGE_SURFACE_SELECTOR = [
   `[${BROWSER_ANNOTATE_SURFACE_ATTRIBUTE}]`
 ].join(', ')
 
-export function mouseHistoryDirectionForButton(button: number): MouseHistoryDirection | null {
+function mouseHistoryDirectionForButton(button: number): MouseHistoryDirection | null {
   return button === 3 ? 'back' : button === 4 ? 'forward' : null
 }
 
@@ -30,7 +30,7 @@ function hasAnyModifier(event: MouseEvent): boolean {
 
 /**
  * Steps worktree history on mouse Back/Forward side buttons (DOM buttons 3/4) when the press
- * starts and ends on an OrcaVIP surface, yielding to embedded browser pages and preventing the host
+ * starts and ends on an Orca surface, yielding to embedded browser pages and preventing the host
  * document from navigating away.
  */
 export function installMouseHistoryButtons(

@@ -17,7 +17,7 @@ import type { WorkspaceSessionPartitionId } from '#shared/workspace-session/team
 import type { PtyPane } from '../surface/pty-pane-query'
 import type { RuntimeTerminalResolvePane } from '#shared/terminal/runtime/runtime-terminal-contracts'
 
-export type PtyExitFactsHost = {
+type PtyExitFactsHost = {
   getStore(): RuntimeStore | null
   resolveTerminalPane(paneKey: string): RuntimeTerminalResolvePane
   paneOf(pty: RuntimePtyWorktreeRecord): PtyPane
@@ -57,7 +57,7 @@ export class PtyExitFacts {
     }
   }
 
-  /** OrcaVIP's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
+  /** Orca's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
   stoppedUnasked(
     stops: readonly TerminalIntentionalStopKind[],
     pty: RuntimePtyWorktreeRecord | undefined
@@ -69,7 +69,7 @@ export class PtyExitFacts {
     )
   }
 
-  /** Why a worker's process ended, for its Dispatch: a stop OrcaVIP made unasked reads as what the host
+  /** Why a worker's process ended, for its Dispatch: a stop Orca made unasked reads as what the host
    *  saw, or as the end its exit code proves. */
   workerExitCause(
     pty: RuntimePtyWorktreeRecord | undefined,

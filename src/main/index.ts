@@ -28,7 +28,8 @@ import {
   runMainCompileCacheGenerationPreflight,
   scheduleMacMainCompileCachePrune
 } from './startup/main-compile-cache'
-import { scheduleMainCompileCacheRelease } from './startup/main-compile-cache-release'
+import { runAfterFirstWindowShown } from './startup/main-window/first-window-deferral'
+import { scheduleCompileCacheRelease } from './startup/compile-cache-release'
 import { enableLinearRegexpFallback } from './startup/chromium-policy/linear-regexp-fallback'
 import { ensureWindowsRendererRuntimeFiles } from './startup/windows-startup/windows-renderer-runtime-files'
 import { registerMainProcessIpcHandlers } from './startup/main-process-ipc-bootstrap'
@@ -189,9 +190,9 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: () => requestDesktopActivation([], 'activate')
 })
 
-// Early, while the process that launched OrcaVIP may still run.
+// Early, while the process that launched Orca may still run.
 holdWindowsParentProcess()
-// Before anything spawns: no child may inherit OrcaVIP's std handles.
+// Before anything spawns: no child may inherit Orca's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // A relaunch or installer inherits the parent's published WSL gate state; this process recomputes.
@@ -212,7 +213,9 @@ const preflightReady =
 if (preflightReady) {
   enableLinearRegexpFallback()
   scheduleMacMainCompileCachePrune()
-  scheduleMainCompileCacheRelease()
+  scheduleCompileCacheRelease({
+    afterStartup: (schedule) => runAfterFirstWindowShown(schedule, 30_000)
+  })
   void leaseAppImageGenerationForCurrentProcess()
   // Worker-row writers and exit proofs read the boot id synchronously; read it before they run.
   void import('./system/system-boot').then(({ readSystemBootId }) => readSystemBootId())
@@ -273,7 +276,7 @@ if (preflightReady) {
     } catch (error) {
       const detail = errorMessage(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `OrcaVIP could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       if (failureClass !== undefined) {
         recordDurableCrashBreadcrumb(
@@ -338,7 +341,7 @@ if (preflightReady) {
               formatProfileStateStartupFailure(error, translateMain) ??
               translateMain(
                 'startupFailure.finishFailed',
-                'OrcaVIP could not finish starting: {{detail}}',
+                'Orca could not finish starting: {{detail}}',
                 { detail }
               ),
             ...(failureClass === 'recovery-required' || failureClass === 'ambiguous-authority'

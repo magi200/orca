@@ -1,6 +1,6 @@
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
 import type { ProviderRelayInfo } from '../daemon/protocol/daemon-provider-relay-protocol'
-import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { ProviderRelayChannel } from './provider-relay-channel'
 import { isNewerDaemonRelayClient } from '../daemon/providers/routing/daemon-newer-protocol-relay-clients'
 import { serveKeptToolGrants } from '../bots/tool-relay/kept-tool-grants'
@@ -125,7 +125,7 @@ export function keptProviderRelaySpawnToken(chatKey: string): string | null {
 }
 
 async function listOne(client: DaemonClient): Promise<boolean> {
-  // A newer OrcaVIP's daemon is asked only by the chats whose run names it, connecting it then.
+  // A newer Orca's daemon is asked only by the chats whose run names it, connecting it then.
   if (isNewerDaemonRelayClient(client) && !client.isConnected()) {
     return true
   }

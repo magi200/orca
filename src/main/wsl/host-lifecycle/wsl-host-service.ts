@@ -9,13 +9,13 @@ import { connectWslHostsAtLaunch, isFinalLaunchFailure } from './wsl-host-launch
 import { ensureWslHostForRuntimeCall } from './wsl-host-runtime-call'
 import { forgetWslHostSwitchOffStateRead, wslHostFocusRefused } from './wsl-host-switch-off-gate'
 import { closeWslHostsOnSwitchOff } from './wsl-host-switch-off-disconnect'
-import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
+import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type {
   WslHostAddResult,
   WslHostDistro,
   WslHostServerStop,
   WslHostStatus
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { WslHostRequestedReconnects } from './wsl-host-requested-reconnect'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
@@ -268,7 +268,7 @@ export class WslHostService {
     }
     this.parked.delete(record.environmentId)
     // The focused workspace's work is visible even before the window re-reports it.
-    // Switching to it wakes a host OrcaVIP stopped idle (#46567); a workspace OrcaVIP opened itself never does.
+    // Switching to it wakes a host Orca stopped idle (#46567); a workspace Orca opened itself never does.
     // Refused (stopped, settling, unconfirmed): the published status tells the panes.
     this.ensureForRuntimeCall(record.environmentId, () => true, !automatic).catch(() => {})
   }

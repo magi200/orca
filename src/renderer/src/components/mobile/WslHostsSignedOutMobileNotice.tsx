@@ -3,11 +3,11 @@ import { useShallow } from '@/store/shallow'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   isWslHostRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOrcaAccount, useBotHostOrcaAccounts } from '@/lib/bot-host-orca-account'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -123,7 +123,7 @@ function ActiveMobileNotice(): React.JSX.Element | null {
   return readyDistros.length > 0 ? <ReadyDistrosNotice distros={readyDistros} /> : null
 }
 
-/** Settings → Mobile warning for ready managed WSL hosts that are signed out of OrcaVIP Relay. */
+/** Settings → Mobile warning for ready managed WSL hosts that are signed out of Orca Relay. */
 export function WslHostsSignedOutMobileNotice({
   visible
 }: {

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
+import { withoutPastedWindowsPathWrapping } from '#shared/file-access/typed-wsl-host-path'
 
 export type WorktreeVisibilitySourceAddResult =
   | 'added'
@@ -43,7 +44,8 @@ export function WorktreeVisibilitySourceAddForm({
       )
       return
     }
-    const result = await onAdd(rootPath)
+    // Explorer's "Copy as path" adds quotes, and a quoted path is not an absolute one.
+    const result = await onAdd(withoutPastedWindowsPathWrapping(rootPath))
     if (result === 'added') {
       setRootPath('')
       onDraftChange?.(false)
@@ -202,7 +204,7 @@ export function WorktreeVisibilitySourceAddForm({
         {inputError ??
           t(
             'auto.components.sidebar.WorktreeVisibilitySourceList.rootHelp',
-            'OrcaVIP will recognize worktrees beneath this folder.'
+            'Orca will recognize worktrees beneath this folder.'
           )}
       </p>
     </form>

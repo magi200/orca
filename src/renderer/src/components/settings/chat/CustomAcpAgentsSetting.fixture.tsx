@@ -123,7 +123,7 @@ export const configured = defineFixture({
               id: 'mistral-vibe-acp',
               name: 'Mistral Vibe',
               command:
-                '/Users/demo/Library/Application Support/OrcaVIP/agent-runtimes/custom-acp/mistral-vibe/3.1.4/vibe-acp',
+                '/Users/demo/Library/Application Support/Orca/agent-runtimes/custom-acp/mistral-vibe/3.1.4/vibe-acp',
               args: [],
               iconUrl: SAMPLE_VIBE_ICON,
               iconMonochrome: true,
@@ -242,6 +242,7 @@ export const customCliHttpStatus = defineFixture({
         hookPreset: 'http-status'
       }}
       existingIds={['loop-cli']}
+      target={{ kind: 'local' }}
       onSave={async () => {}}
     />
   )

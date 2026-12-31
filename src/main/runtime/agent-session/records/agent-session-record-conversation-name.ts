@@ -2,9 +2,9 @@ import {
   isAgentSessionProviderConversationTitle,
   normalizeAgentSessionConversationName,
   type AgentSessionProviderConversationTitle
-} from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+} from '#shared/agent-session/conversation-naming/agent-session-conversation-name'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionProviderHandleChainHead } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
 /** Names are durable metadata, not ownership; normalize without contending on the writer fence. */
 export function setAgentSessionRecordConversationName(
@@ -26,7 +26,7 @@ export function setAgentSessionRecordConversationName(
 }
 
 /** How a user's name write lands: `rename` always wins; `legacy-alias` (a window's tab rename
- *  from before names were saved here) only replaces a name OrcaVIP chose, so a late or replayed
+ *  from before names were saved here) only replaces a name Orca chose, so a late or replayed
  *  upload never overwrites a rename the user made since. `release` drops a user name the chat
  *  still bears as `name`, handing it back to automatic naming. */
 export type AgentSessionUserNameWrite = 'rename' | 'legacy-alias' | 'release'

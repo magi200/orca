@@ -1,4 +1,4 @@
-// A Google setup card in a bot's chat. OrcaVIP writes it when the bot asks for one; the card itself
+// A Google setup card in a bot's chat. Orca writes it when the bot asks for one; the card itself
 // draws from the bot's setup run, so it locks and updates on every client. Older clients paint its
 // `text` as a plain line.
 import * as z from 'zod'
@@ -9,7 +9,7 @@ import type {
 import { GOOGLE_SETUP_STEPS } from './google-setup-run'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-export const GOOGLE_SETUP_CARD_PRESENTATION = 'google-setup'
+const GOOGLE_SETUP_CARD_PRESENTATION = 'google-setup'
 
 /**
  * - `path`, `account`, `services`: a choice the owner answers once.
@@ -18,7 +18,7 @@ export const GOOGLE_SETUP_CARD_PRESENTATION = 'google-setup'
  * - `connect`: the owner's own sign-in with the new app.
  * - `connected`: what the bot can now use.
  */
-export const GOOGLE_SETUP_CARD_KINDS = [
+const GOOGLE_SETUP_CARD_KINDS = [
   'path',
   'account',
   'services',
@@ -27,9 +27,9 @@ export const GOOGLE_SETUP_CARD_KINDS = [
   'connect',
   'connected'
 ] as const
-export type GoogleSetupCardKind = (typeof GOOGLE_SETUP_CARD_KINDS)[number]
+type GoogleSetupCardKind = (typeof GOOGLE_SETUP_CARD_KINDS)[number]
 
-export const GoogleSetupCardRefSchema = lazyZodSchema(() =>
+const GoogleSetupCardRefSchema = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1).max(200),
     /** The run it belongs to; a card from an earlier run says it ended rather than showing this one. */
@@ -37,7 +37,7 @@ export const GoogleSetupCardRefSchema = lazyZodSchema(() =>
     card: z.enum(GOOGLE_SETUP_CARD_KINDS),
     /** The step a `step` card is about. */
     step: z.enum(GOOGLE_SETUP_STEPS).optional(),
-    /** Which copy this is, when OrcaVIP writes the card more than once; the run names the newest. */
+    /** Which copy this is, when Orca writes the card more than once; the run names the newest. */
     copy: z.number().int().nonnegative().optional()
   })
 )
@@ -57,12 +57,12 @@ export function isNewestGoogleSetupCard(
 }
 
 const FALLBACK: Record<GoogleSetupCardKind, string> = {
-  path: 'Google setup: choose how to set it up in OrcaVIP on your computer.',
-  account: 'Google setup: choose the Google account in OrcaVIP on your computer.',
-  services: 'Google setup: choose the Google services in OrcaVIP on your computer.',
-  progress: 'Google setup is in progress. Follow it in OrcaVIP on your computer.',
-  step: 'Google setup needs you. Continue in OrcaVIP on your computer.',
-  connect: 'Google setup: sign in to connect in OrcaVIP on your computer.',
+  path: 'Google setup: choose how to set it up in Orca on your computer.',
+  account: 'Google setup: choose the Google account in Orca on your computer.',
+  services: 'Google setup: choose the Google services in Orca on your computer.',
+  progress: 'Google setup is in progress. Follow it in Orca on your computer.',
+  step: 'Google setup needs you. Continue in Orca on your computer.',
+  connect: 'Google setup: sign in to connect in Orca on your computer.',
   connected: 'Google is connected.'
 }
 

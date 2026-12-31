@@ -3,12 +3,12 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   ANTIGRAVITY_VERIFICATION_REQUIRED,
   antigravityVerificationTarget
-} from '../../../../../shared/agent-accounts/antigravity/antigravity-account-verification'
-import { agentSessionSetupFor } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
-import { agentSessionFailureDetailText } from '../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
-import { readWholeAgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
-import type { NativeChatTextBlock } from '../../../../../shared/native-chat/native-chat-types'
-import { nativeChatNoticeLook } from '../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+} from '#shared/agent-accounts/antigravity/antigravity-account-verification'
+import { agentSessionSetupFor } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { agentSessionFailureDetailText } from '#shared/agent-session/failures/agent-session-failure-quoted-detail'
+import { readWholeAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
+import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
+import { nativeChatNoticeLook } from '#shared/native-chat/transcript/notices/native-chat-notice'
 import {
   useNativeChatOrcaStopView,
   type NativeChatOrcaStopView
@@ -150,7 +150,7 @@ export type NativeChatAuthRecovery = {
   actions: React.ReactNode
 }
 
-/** A transcript notice's way around a sign-in failure: OrcaVIP's own stop rows never offer one. */
+/** A transcript notice's way around a sign-in failure: Orca's own stop rows never offer one. */
 export function useNativeChatNoticeAuthRecovery({
   block,
   agentName,

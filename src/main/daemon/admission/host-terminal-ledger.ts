@@ -2,7 +2,7 @@ import { hash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
-import { renameFileWithWindowsRetry } from '../../../shared/file-write/windows-retry-file-operations'
+import { renameFileWithWindowsRetry } from '#shared/file-write/windows-retry-file-operations'
 import { isProcessAlive } from '../endpoint/identity/daemon-process-inspection'
 import {
   ensureOwnedPrivateDir,
@@ -18,8 +18,8 @@ import {
   NO_OTHER_AUTOMATIC_WORK,
   recentAutomaticAdmits,
   type OtherAutomaticWork
-} from '../../../shared/terminal/pty/admission/host-automatic-work-budget'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/terminal/pty/admission/host-automatic-work-budget'
+import { errorMessage } from '#shared/errors/error-message'
 
 // Leave roughly half the default macOS PTY limit for other terminals and agent-owned PTYs.
 export const DEFAULT_MAX_HOST_TERMINALS = 256
@@ -45,7 +45,7 @@ export function defaultHostTerminalLedgerDir(
   uid: number | undefined = process.getuid?.()
 ): string | null {
   if (platform === 'win32') {
-    return join(tmpdir(), 'orcavip-daemon-host-terminals')
+    return join(tmpdir(), 'orca-daemon-host-terminals')
   }
   // Network-mounted home directories can span hosts; the ledger must stay machine-local.
   return uid === undefined

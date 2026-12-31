@@ -1,14 +1,14 @@
 // What a member's room turn sends: the room since its last reply, the post it serves, and where
 // that post's words came from, so memory never reads an event's or an item's text as the owner's.
-import type { BotGroupMessage } from '../../../shared/bots/groups/bot-group'
-import { cleanBotMemoryLabel } from '../../../shared/bots/turns/bot-memory-source'
+import type { BotGroupMessage } from '#shared/bots/groups/bot-group'
+import { cleanBotMemoryLabel } from '#shared/bots/turns/bot-memory-source'
 import { botMessageBody, type BotRunFields } from '../runs/bot-run-message-body'
 import { botGroupPostLabel } from './bot-group-post-label'
 import { BOT_ORCA_CLI } from '../turns/bot-orca-cli-command'
-import { joinQuotedParts } from '../../../shared/quoted-text-fence'
+import { joinQuotedParts } from '#shared/quoted-text-fence'
 import { automationRunMemoryLabel } from '../turns/bot-turn-source'
 
-export type BotGroupTurnBodyInput = {
+type BotGroupTurnBodyInput = {
   /** The line the turn is on. */
   message: BotGroupMessage
   /** The post it serves: the line itself, or the person's post a hand-off continues. */
@@ -23,13 +23,13 @@ export type BotGroupTurnBodyInput = {
   context: string
   /** The live automation run this post is; absent on hand-offs and on a replay after a crash. */
   run?: BotRunFields
-  /** The session's OrcaVIP CLI command; the shared default when absent. */
+  /** The session's Orca CLI command; the shared default when absent. */
   cliCommand?: string
 }
 
 /** Where a post's words came from when they are not the owner's: an automation's run, an item
  *  update, a worker report after a Stop, or a member's request from another of its chats. */
-export function botGroupPostSource(
+function botGroupPostSource(
   original: BotGroupMessage,
   roomName: string
 ): Pick<BotRunFields, 'memorySource' | 'triggeredBy'> {

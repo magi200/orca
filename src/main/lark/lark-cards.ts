@@ -58,6 +58,7 @@ const LARK_ESCAPED_CARD_MAX_BYTES = 29 * 1024
 
 const SETTLED_STATUS_ICONS: Record<LarkSettledStatusKind, { token: string; color: string }> = {
   done: { token: 'yes_outlined', color: 'green' },
+  background: { token: 'time_outlined', color: 'blue' },
   failed: { token: 'warning_outlined', color: 'red' },
   stopped: { token: 'stop_outlined', color: 'grey' }
 }
@@ -128,7 +129,7 @@ export function buildPromptCard(input: {
   kind: 'approval' | 'question'
   title: string | LarkCardText
   body: string
-  /** OrcaVIP's own line under the body. */
+  /** Orca's own line under the body. */
   note?: LarkCardText
   options: readonly LarkCardButtonOption[]
 }): LarkCard2 {

@@ -178,7 +178,7 @@ function ghReads(args: readonly string[]): boolean {
   return group === 'search' || (sub !== undefined && GH_READS.has(sub))
 }
 
-/** OrcaVIP's own commands that only read, by their leading words. */
+/** Orca's own commands that only read, by their leading words. */
 const ORCA_READS: readonly (readonly string[])[] = [
   ['slack', 'find'],
   ['slack', 'read'],
@@ -247,7 +247,7 @@ function unwrapShell(command: string): string {
 }
 
 /** Whether every command in a shell line only reads. Anything this can't read plainly acts. */
-export function shellCommandOnlyReads(command: string, allowChatOpenClose = false): boolean {
+function shellCommandOnlyReads(command: string, allowChatOpenClose = false): boolean {
   const line = unwrapShell(command)
     .replaceAll(ORCA_CLI_SHELL_LAUNCHER, 'orca')
     .replace(/\s2>&1(?=\s|$)/g, ' ')

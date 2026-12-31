@@ -20,7 +20,7 @@ import type {
   HistorySwipeAvailability,
   HistorySwipeDirection,
   HistorySwipeIndicatorState
-} from '../../../../shared/history-swipe/history-swipe-gesture'
+} from '#shared/history-swipe/history-swipe-gesture'
 
 const HIDE_MS = 180
 const isMacDesktop = isMac && !isPairedWebClientWindow()
@@ -61,6 +61,8 @@ function didAvailabilityInputsChange(
     next.pendingWorktreeCreations !== prev.pendingWorktreeCreations ||
     next.worktreeNavHistory !== prev.worktreeNavHistory ||
     next.worktreeNavHistoryIndex !== prev.worktreeNavHistoryIndex ||
+    next.repos !== prev.repos ||
+    next.projectGroups !== prev.projectGroups ||
     selectWorktreesByRepo(next) !== selectWorktreesByRepo(prev) ||
     selectFolderWorkspaces(next) !== selectFolderWorkspaces(prev)
   )
@@ -113,7 +115,7 @@ function MacHistorySwipeIndicator(): React.JSX.Element | null {
       }
     })
     const unsubscribe = window.api.ui.onHistorySwipe((indicator) => {
-      // Why: main checks page history; OrcaVIP's own history lives here, so an arrow never promises a no-op.
+      // Why: main checks page history; Orca's own history lives here, so an arrow never promises a no-op.
       if (
         !indicator ||
         (indicator.browserPageId === null && !getAppHistoryAvailability()[indicator.direction])

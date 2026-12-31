@@ -8,7 +8,7 @@ import { capturePluginPanelPng, withPaintingWhileHidden } from './plugin-view-ca
 import { requestPluginViewFromRenderer } from './plugin-view-renderer-relay'
 import { pluginShotReplayRefusal } from './plugin-shot-policy'
 
-export type PluginShotReplayDeps = {
+type PluginShotReplayDeps = {
   /** The main window's renderer, never a plugin guest. */
   contents: WebContents
   windowShown: boolean
@@ -33,7 +33,7 @@ export async function shootPluginReplay(
       `The scenario's tree is invalid: ${parsed.error}`,
       {
         reason: 'invalid_tree',
-        nextSteps: ['`orca plugin check` shows what the panel draws and why OrcaVIP refuses it.']
+        nextSteps: ['`orca plugin check` shows what the panel draws and why Orca refuses it.']
       }
     )
   }
@@ -67,7 +67,7 @@ export async function shootPluginReplay(
         })
       }
       if (!reply.panel) {
-        throw new Error('OrcaVIP did not report where the preview is drawn.')
+        throw new Error('Orca did not report where the preview is drawn.')
       }
       const drawn = reply.panel
       const image = await capturePluginPanelPng(contents, drawn.rect)

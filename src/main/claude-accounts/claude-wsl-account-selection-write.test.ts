@@ -15,9 +15,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import type { ClaudeManagedAccount } from '../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import { createEmptyRateLimitState } from '#shared/agent-usage/rate-limits/rate-limit-state-factory'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { noteLocalWslTerminalSpawn } from '../ipc/pty/spawn/spawn-wsl-distro-notes'
 import type * as DistroCatalog from '../wsl/discovery/distro-catalog'
 import { listRunningWslDistrosAsync } from '../wsl/discovery/distro-catalog'
@@ -83,7 +83,7 @@ let selected: string
 let distros = 0
 let service: ClaudeRuntimeAuthService
 
-const profilesDir = () => join(wsl.home, '.local/share/orcavip/claude-profiles')
+const profilesDir = () => join(wsl.home, '.local/share/orca/claude-profiles')
 const pointer = () => {
   const file = join(profilesDir(), 'selected-wsl-made-up-data')
   return existsSync(file) ? readFileSync(file, 'utf8') : null
@@ -103,7 +103,7 @@ const startService = () =>
       activeClaudeManagedAccountIdsByRuntime: { host: null, wsl: { [wsl.distro]: selected } }
     })
   })
-/** As OrcaVIP notes it, before any list names the distro that the terminal is starting. */
+/** As Orca notes it, before any list names the distro that the terminal is starting. */
 const openTerminal = (spawnStartedAt = performance.now()) =>
   noteLocalWslTerminalSpawn({
     ptyId: 'made-up-pty',
@@ -263,9 +263,9 @@ describe.skipIf(platform === 'win32')('a Claude account selected for a WSL distr
   it.each([
     ['is stopped', []],
     ['can not be listed', null]
-  ])('outlives an OrcaVIP restart while the distro %s', async (_, list) => {
+  ])('outlives an Orca restart while the distro %s', async (_, list) => {
     wsl.run.mockClear()
-    // Saved, then OrcaVIP quit: its waiting write is gone.
+    // Saved, then Orca quit: its waiting write is gone.
     selected = 'b'
     wsl.running = list
     await startService().publishAll()

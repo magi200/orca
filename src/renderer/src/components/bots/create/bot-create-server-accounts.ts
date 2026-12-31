@@ -1,14 +1,14 @@
-// Facts New bot's Computer list reads about each paired server: its OrcaVIP account (the bot runs as
+// Facts New bot's Computer list reads about each paired server: its Orca account (the bot runs as
 // it), and whether the server-update dialog can update it.
 import { useEffect, useRef, useState } from 'react'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useRemoteServerUpdates } from '@/runtime/hosts/updates/use-remote-server-updates'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 
 const NO_ACCOUNTS: ReadonlyMap<string, string | null> = new Map()
 
-/** Each paired server's OrcaVIP account by environment id, read once per open; null when signed out or it can't say. */
+/** Each paired server's Orca account by environment id, read once per open; null when signed out or it can't say. */
 export function useServerAccounts(
   environmentIds: readonly string[],
   open: boolean

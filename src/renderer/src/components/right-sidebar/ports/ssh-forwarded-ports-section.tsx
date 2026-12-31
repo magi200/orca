@@ -4,11 +4,8 @@ import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
-import type {
-  PortForwardEntry,
-  UnrestoredPortForward
-} from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
+import type { PortForwardEntry, UnrestoredPortForward } from '#shared/remote-runtime/ssh/ssh-types'
+import type { WorkspacePort } from '#shared/workspace/ports/workspace-ports'
 import { useTranslate } from '@/i18n/use-translate'
 import { SshForwardedPortRow } from './ssh-forwarded-port-row'
 import { SshUnrestoredPortRow } from './ssh-unrestored-port-row'
@@ -93,7 +90,7 @@ export function SshForwardedPortsSection({
                 owner={owner}
                 entry={entry}
                 onEdit={() => onOpenDialog({ mode: 'edit', owner, entry })}
-                // Use the system browser: this forward listens locally, while OrcaVIP’s browser may run on another host.
+                // Use the system browser: this forward listens locally, while Orca’s browser may run on another host.
                 onOpenInBrowser={() =>
                   void openForwardedUrlInSystemBrowser(
                     browserUrlForPortForwardEntry(entry, pairedPorts),

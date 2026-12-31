@@ -4,12 +4,9 @@ import {
   KEYBINDING_REASON_COPY as REASON_EN,
   type KeybindingDiagnosticCode,
   type KeybindingReasonCode
-} from '../../../../../shared/keybindings/keybinding-diagnostic-copy'
-import type { KeybindingFileDiagnostic } from '../../../../../shared/keybindings/types'
-import {
-  getKeybindingDefinition,
-  isKeybindingActionId
-} from '../../../../../shared/keybindings/definitions'
+} from '#shared/keybindings/keybinding-diagnostic-copy'
+import type { KeybindingFileDiagnostic } from '#shared/keybindings/types'
+import { getKeybindingDefinition, isKeybindingActionId } from '#shared/keybindings/definitions'
 import { localizedKeybindingTitle } from './keybinding-title-copy'
 
 const REASON_COPY: Record<KeybindingReasonCode, () => string> = {
@@ -35,7 +32,7 @@ function isReasonCode(code: unknown): code is KeybindingReasonCode {
   return typeof code === 'string' && Object.hasOwn(REASON_COPY, code)
 }
 
-/** Translates a coded OrcaVIP sentence; anything else (verbatim or unknown) stays as given. */
+/** Translates a coded Orca sentence; anything else (verbatim or unknown) stays as given. */
 function keybindingReasonText(code: unknown, english: string): string {
   return isReasonCode(code) ? REASON_COPY[code]() : english
 }

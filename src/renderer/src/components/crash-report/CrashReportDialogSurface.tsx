@@ -19,9 +19,9 @@ import {
   formatCrashReportText,
   MAX_USER_NOTES_LENGTH,
   type CrashReportRecord
-} from '../../../../shared/crash-reporting/crash-reporting'
-import type { CrashReportDiagnosticBundle } from '../../../../shared/crash-reporting/crash-reporting-diagnostic-bundle'
-import type { GitHubViewer } from '../../../../shared/github/pull-requests/pull-request-types'
+} from '#shared/crash-reporting/crash-reporting'
+import type { CrashReportDiagnosticBundle } from '#shared/crash-reporting/crash-reporting-diagnostic-bundle'
+import type { GitHubViewer } from '#shared/github/pull-requests/pull-request-types'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
   CRASH_REPORT_SUBMIT_FAILURE_TOAST_ID,
@@ -274,7 +274,7 @@ export function CrashReportDialogSurface({
                   : report.createdAt
               ).toLocaleString(intlLocale)}{' '}
               · {report.platform} {report.arch} ·{' '}
-              {t('auto.components.crash.report.CrashReportDialog.835037edc9', 'OrcaVIP')}{' '}
+              {t('auto.components.crash.report.CrashReportDialog.835037edc9', 'Orca')}{' '}
               {report.appVersion}
             </div>
             <pre className="mt-1.5 whitespace-pre-wrap [overflow-wrap:anywhere]">

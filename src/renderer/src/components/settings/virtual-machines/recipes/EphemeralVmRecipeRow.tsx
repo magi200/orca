@@ -1,7 +1,7 @@
 import { KeyRound, Play } from 'lucide-react'
 import type React from 'react'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
-import { isRecipeEnvNamePassed } from '../../../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
+import type { OrcaHooks } from '#shared/workspace-setup/orca-yaml-hook-types'
+import { isRecipeEnvNamePassed } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
 import { Button } from '../../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
@@ -21,7 +21,7 @@ export function EphemeralVmRecipeRow({
 }: {
   entry: RecipeCatalogEntry
   recipe: Recipe
-  /** Credential-like names in OrcaVIP's environment; null until loaded or when unavailable. */
+  /** Credential-like names in Orca's environment; null until loaded or when unavailable. */
   credentialEnvNames: readonly string[] | null
   onUse: () => void
 }): React.JSX.Element {

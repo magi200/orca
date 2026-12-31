@@ -1,6 +1,6 @@
 import type { OrchestrationSendResult } from '#shared/orchestration/mailbox/orchestration-send-result'
 import type { z } from 'zod'
-import { parseBotAddress } from '../../../../../../shared/bot-roster'
+import { parseBotAddress } from '#shared/bot-roster'
 import {
   BOT_REQUEST_UNREAD_NOTE_PAIRED,
   sentRequestAwaitsWord
@@ -33,7 +33,7 @@ import {
 import {
   type ClientAskPayload,
   PeerMailMessageType
-} from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+} from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { recordReceiptBeforeNudge } from './mutation-replay-nudge'
 import type { SendParams } from './send-params'
 import type { SendRecipientWarning } from './recipient-routing'
@@ -80,7 +80,7 @@ export async function sendClientAsk(args: {
   if (params.payload !== undefined || params.chat !== undefined || params.item !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on-client carries a subject and body; --chat, --item and payload fields name work on this OrcaVIP only. Nothing was sent.',
+      '--on-client carries a subject and body; --chat, --item and payload fields name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -180,7 +180,7 @@ export async function sendClientAsk(args: {
         {
           code: 'files_not_sent',
           recipient: to,
-          message: `${client.name} can't receive files from this OrcaVIP, so the message went without them.`
+          message: `${client.name} can't receive files from this Orca, so the message went without them.`
         }
       ]
     : []

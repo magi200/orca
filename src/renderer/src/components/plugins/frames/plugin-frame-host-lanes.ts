@@ -16,7 +16,7 @@ import {
   pluginHostApiMinorFor
 } from '../../../../../shared/plugins/workers/plugin-host-api'
 import { PLUGIN_HOST_API_MAJOR } from '../../../../../shared/plugins/workers/plugin-host-api-major'
-import { getIntlLocale } from '@/i18n/i18n'
+import { getUiIntlLocale } from '@/i18n/i18n'
 import { currentPluginFrameTheme } from './plugin-panel-design-token-css'
 
 /** Which channel a message came over; only a guest's activation stamp is trustworthy. */
@@ -79,16 +79,16 @@ export function pluginFrameHello(
     api: { major: PLUGIN_HOST_API_MAJOR, minor: pluginHostApiMinorFor(methods) },
     methods,
     theme: currentPluginFrameTheme(),
-    locale: getIntlLocale()
+    locale: getUiIntlLocale()
   }
 }
 
 /**
  * Whether a user-gesture method may run. A srcdoc iframe shares the host window, whose activation
- * any keystroke in OrcaVIP sets, so only a guest's isolated-world gesture serial counts, and each
+ * any keystroke in Orca sets, so only a guest's isolated-world gesture serial counts, and each
  * serial admits one call: activation lasts seconds, a gesture is one click or key press. A
  * components panel's hidden guest has no gestures of its own: `consumeHostActivation` is the
- * one-shot grant from a settled press on OrcaVIP's own controls, and the only thing that counts there.
+ * one-shot grant from a settled press on Orca's own controls, and the only thing that counts there.
  */
 export function createPluginFrameGestureGate(
   consumeHostActivation?: () => boolean

@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { openTerminalManageSessions } from '../terminal/session-management/open-terminal-manage-sessions'
 
 /** Updates delete the daemon’s responsible app binary, silently severing macOS TCC grants for terminals (osascript -25211); surface recovery beside affected permissions (STA-3491). */
-export function useMacTccAttributionSevered(refreshRevision = 0): boolean {
+function useMacTccAttributionSevered(refreshRevision = 0): boolean {
   const [severed, setSevered] = useState(false)
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -60,7 +60,7 @@ export function TerminalTccAttributionNotice(props: {
           <p className="text-xs leading-snug">
             {t(
               'auto.components.settings.TerminalTccAttributionNotice.body',
-              'The terminal daemon was started by an OrcaVIP install that no longer exists, so macOS can’t attribute its commands to OrcaVIP — Accessibility and Automation grants are silently ignored (osascript fails with error -25211). Restarting the daemon fixes this; running terminal sessions will close.'
+              'The terminal daemon was started by an Orca install that no longer exists, so macOS can’t attribute its commands to Orca — Accessibility and Automation grants are silently ignored (osascript fails with error -25211). Restarting the daemon fixes this; running terminal sessions will close.'
             )}
           </p>
         </div>

@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { AgentSessionMcpServer } from '../../../../../shared/agent-session/options/protocol/agent-session-mcp'
-import type { AgentSessionMcpPanelState } from '../../../../../shared/agent-session/view/use-agent-session-mcp-panel'
+import type { AgentSessionMcpServer } from '#shared/agent-session/options/protocol/agent-session-mcp'
+import type { AgentSessionMcpPanelState } from '#shared/agent-session/view/use-agent-session-mcp-panel'
 import { NativeChatThreadGoalBanner } from '../session/goals/NativeChatThreadGoalBanner'
 import { NativeChatMcpTrayView } from './NativeChatMcpTray'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
@@ -248,7 +248,7 @@ export const failedLongRussian360 = fixture(
 
 export const underGoal = fixture({ servers: SIGN_IN_SERVERS }, { underGoal: true })
 
-// A host with MCP servers on: OrcaVIP's group first, and the link to its settings.
+// A host with MCP servers on: Orca's group first, and the link to its settings.
 export const orcaServers = fixture(
   {
     servers: [

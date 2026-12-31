@@ -6,9 +6,9 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
 import { cn } from '@/lib/class-names'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import type { MobileRelayStatus } from '../../../../../shared/remote-runtime/relay/mobile-relay-status'
-import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
+import type { MobileRelayStatus } from '#shared/remote-runtime/relay/mobile-relay-status'
+import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import { MobilePairingPathOption } from './MobilePairingPathOption'
 import { MobileRelaySignInPanel } from './MobileRelaySignInPanel'
 import { relayClockSkewMessage } from '../relay-clock-skew-message'
@@ -91,11 +91,11 @@ export function MobilePairingConnectionOptions({
 
   const relayCell = relayStatus.cellUrl ? relayCellLabel(relayStatus.cellUrl) : null
   const relayDescription = relayBlocked
-    ? t('settings.mobile.teamDisabledRelay', 'OrcaVIP Relay is turned off by your team. Use LAN.')
+    ? t('settings.mobile.teamDisabledRelay', 'Orca Relay is turned off by your team. Use LAN.')
     : relayUnavailable
       ? t(
           'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
-          'OrcaVIP Relay isn’t available in this build. Use LAN.'
+          'Orca Relay isn’t available in this build. Use LAN.'
         )
       : t(
           'auto.components.settings.MobilePairingConnectionOptions.anywhereDescription',
@@ -127,7 +127,7 @@ export function MobilePairingConnectionOptions({
           onSelect={() => onChange('automatic')}
           title={t(
             'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-            'OrcaVIP Relay'
+            'Orca Relay'
           )}
           description={relayDescription}
           trailing={

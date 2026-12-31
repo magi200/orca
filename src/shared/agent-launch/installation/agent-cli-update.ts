@@ -33,11 +33,14 @@ export type AgentCliUpdateAgent = (typeof AGENT_CLI_UPDATE_AGENTS)[number]
 /** What a check without `agents` answers, so clients that predate the list never see an agent they can't name. */
 export const LEGACY_AGENT_CLI_UPDATE_AGENTS: readonly AgentCliUpdateAgent[] = ['claude', 'codex']
 
+/** The CLIs whose models can need a newer version. */
+export const AGENT_CLI_MODEL_REQUIREMENT_AGENTS = ['claude', 'codex'] as const
+
 export function isAgentCliUpdateAgent(agent: string): agent is AgentCliUpdateAgent {
   return AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
 }
 
-/** A model on OrcaVIP's list that the installed CLI is too old to offer. */
+/** A model on Orca's list that the installed CLI is too old to offer. */
 export type AgentCliModelRequirement = {
   /** As the CLI lists it once supported. */
   id: string
@@ -45,7 +48,7 @@ export type AgentCliModelRequirement = {
   minVersion: string
 }
 
-/** The user's own CLI on a host, with a newer release out; OrcaVIP's own copies never appear here. */
+/** The user's own CLI on a host, with a newer release out; Orca's own copies never appear here. */
 export type AgentCliUpdate = {
   agent: AgentCliUpdateAgent
   installedVersion: string
@@ -57,11 +60,11 @@ export type AgentCliUpdate = {
   runnable: boolean
   /** Newest first, each brought by the latest release; absent from hosts that predate it. */
   models?: AgentCliModelRequirement[]
-  /** Auto-update is on without being chosen, and choosing it would let OrcaVIP install this; absent from older hosts. */
+  /** Auto-update is on without being chosen, and choosing it would let Orca install this; absent from older hosts. */
   automaticOnceChosen?: true
 }
 
-/** What the user does for an update OrcaVIP can't run: run a command, open a page, or read why neither applies. */
+/** What the user does for an update Orca can't run: run a command, open a page, or read why neither applies. */
 export type AgentCliManualUpdate = { command: string } | { url: string } | { message: string }
 
 export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpdate | null {
@@ -79,7 +82,7 @@ export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpda
 export type AgentCliUpdateRunResult =
   /** `version` is the one installed after it; absent when unread or the host predates it. */
   | { ok: true; version?: string }
-  /** `command` is set once OrcaVIP ran one; absent when nothing ran or the host predates it. */
+  /** `command` is set once Orca ran one; absent when nothing ran or the host predates it. */
   | {
       ok: false
       output: string
@@ -88,7 +91,7 @@ export type AgentCliUpdateRunResult =
       latestVersion?: string
     }
 
-/** Models on OrcaVIP's list that even the newest release on this install channel does not yet bring. */
+/** Models on Orca's list that even the newest release on this install channel does not yet bring. */
 export type AgentCliChannelLag = {
   agent: AgentCliUpdateAgent
   installedVersion: string

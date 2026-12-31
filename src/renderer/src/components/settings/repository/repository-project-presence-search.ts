@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { searchKeywords } from '../search/settings-search-keywords'
 
@@ -13,7 +13,7 @@ export function getRepositoryPresenceSearchEntries(
     title: t('auto.components.settings.repository.search.bbbe994528', 'Remove project'),
     description: t(
       'auto.components.settings.repository.search.c86478c3d8',
-      'Remove this project from OrcaVIP.'
+      'Remove this project from Orca.'
     ),
     keywords: searchKeywords(
       [
@@ -29,7 +29,7 @@ export function getRepositoryPresenceSearchEntries(
     title: t('sidebar.hiddenProjects.settingsTitle', 'Hide from sidebar'),
     description: t(
       'sidebar.hiddenProjects.settingsDescription',
-      "Hides this host's copy of the project from the sidebar, project pickers and the workspace switcher. Its terminals, agents and automations keep running. On a paired OrcaVIP server, this hides it for everyone connected to that server."
+      "Hides this host's copy of the project from the sidebar, project pickers and the workspace switcher. Its terminals, agents and automations keep running. On a paired Orca server, this hides it for everyone connected to that server."
     ),
     keywords: searchKeywords(
       [

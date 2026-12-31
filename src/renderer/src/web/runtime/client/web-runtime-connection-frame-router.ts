@@ -38,7 +38,7 @@ type WebRuntimeConnectionFrameContext = {
   authRejected: (reply: Extract<PairedE2EEAuthReply, { kind: 'rejected' }>) => void
 }
 
-export function sealWebRuntimeAuth(
+function sealWebRuntimeAuth(
   handshake: PairedE2EEClientHandshake,
   deviceToken: string
 ): Promise<string> {
@@ -81,7 +81,7 @@ export async function routeWebRuntimeConnectionFrame(
     }
     if (readyVerdict === 'host_key_mismatch') {
       console.warn(
-        '[web-runtime] Remote OrcaVIP runtime identity does not match the pinned host key; closing socket'
+        '[web-runtime] Remote Orca runtime identity does not match the pinned host key; closing socket'
       )
       ;(sourceWs ?? context.getSocket())?.close()
       return

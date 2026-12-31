@@ -1,9 +1,9 @@
 import type { ClaudeStreamJsonConnection } from '../../claude-stream-json-connection'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import {
   agentSessionFailureFact,
   providerDiagnosticOf
-} from '../../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import {
   providerExitObserved,
   providerStartupFailureFact,
@@ -49,6 +49,18 @@ export type ClaudeExitLifecycle = {
   deps: Pick<ClaudeStructuredSessionAdapterDeps, 'persistHandle' | 'now' | 'onEvent' | 'logger'>
   trackBackgroundWrite?: (write: Promise<void>) => void
   emit: (session: ClaudeSession, event: ClaudeStructuredSessionEvent) => void
+}
+
+export function recordClaudeExitEnding(
+  { sessions, endings }: Pick<ClaudeExitLifecycle, 'sessions' | 'endings'>,
+  sessionId: string,
+  attempt: ClaudeAcquisitionAttempt,
+  error: Error
+): void {
+  const session = sessions.get(sessionId)
+  if (session?.connection === attempt.connection) {
+    endings.record(sessionId, session.acquisitionGeneration, claudeExitEnding(error))
+  }
 }
 
 export function observeClaudeSessionExit(
@@ -123,7 +135,7 @@ export function observeClaudeSessionExit(
   }
 }
 
-/** Exited before the host-awaited open returned and before any turn; turns can settle without an OrcaVIP dispatch. */
+/** Exited before the host-awaited open returned and before any turn; turns can settle without an Orca dispatch. */
 function claudeStartDied(session: ClaudeSession): boolean {
   // Initialize can answer while a resume open still waits on transcript catch-up.
   return !session.initialization.startup.opened() && !claudeSessionHasTurnWork(session)

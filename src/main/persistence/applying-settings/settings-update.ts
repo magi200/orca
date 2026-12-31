@@ -69,6 +69,8 @@ export function updateSettings(
   if (
     Object.keys(updates).length === 1 &&
     (('providerAccountOrder' in updates && sanitizedUpdates.providerAccountOrder === undefined) ||
+      ('automaticAccountSwitchingByProvider' in updates &&
+        sanitizedUpdates.automaticAccountSwitchingByProvider === undefined) ||
       ('pausedAccounts' in updates && sanitizedUpdates.pausedAccounts === undefined))
   ) {
     return operations.state.settings
@@ -81,7 +83,7 @@ export function updateSettings(
   }
   const windowMaterial = updates.windowMaterial
   if (windowMaterial === 'off' || windowMaterial === 'translucent' || windowMaterial === 'blur') {
-    // Every writer (settings, Ghostty import) mirrors the legacy switch an older OrcaVIP reads after rollback.
+    // Every writer (settings, Ghostty import) mirrors the legacy switch an older Orca reads after rollback.
     sanitizedUpdates.windowBackgroundBlur = windowMaterial !== 'off'
   }
   // Normalize at the store boundary so every writer rejects truthy non-booleans.

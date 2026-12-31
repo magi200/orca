@@ -2,7 +2,7 @@ import { markerName } from '../../../claude/agent-view/agent-view-binding-plan'
 import { randomUUID } from 'node:crypto'
 import { readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { updateClaudeGlobalConfig } from '../../../claude/configuration/claude-folder-trust-file'
 import { resolveClaudeGlobalConfigFileAsync } from '../../../claude/configuration/claude-folder-trust-file-async'
 import { publishFileWithoutOverwrite } from '../../../filesystem/atomic-file-publication'
@@ -283,15 +283,15 @@ export async function provisionClaudeProfile(args: {
       }
       const record: ClaudeProfileCopyRecord = {
         path: join(dirname(args.profileHome), `${name}.copied`),
-        // OrcaVIP only ever wrote the import line, so any other memory is the user's.
+        // Orca only ever wrote the import line, so any other memory is the user's.
         missing: memoryImport ? 'edited' : args.firstSetup ? 'copy' : 'compare-times'
       }
       if (name.toLowerCase() === 'keybindings.json') {
-        // Adding and removing OrcaVIP's shortcut can leave other whitespace behind.
+        // Adding and removing Orca's shortcut can leave other whitespace behind.
         record.userText = (raw, home) =>
           withoutShortcut(raw, home).toString('utf8').replace(/\s/g, '')
       }
-      // The marker is OrcaVIP's own state, so it holds no edits to keep.
+      // The marker is Orca's own state, so it holds no edits to keep.
       return copyClaudeProfileFile(source, target, render, name === markerName ? undefined : record)
     })
   }

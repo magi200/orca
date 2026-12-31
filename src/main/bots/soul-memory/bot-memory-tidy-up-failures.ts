@@ -10,7 +10,7 @@ import {
 import type { BotTidyUpState } from './bot-memory-tidy-up'
 
 /** Its runs since the owner last turned it on: a streak of failures from before never counts. */
-export function tidyUpRunsSinceOn(state: BotTidyUpState, bot: Pick<Bot, 'tidyUp'>): BotTidyUpState {
+function tidyUpRunsSinceOn(state: BotTidyUpState, bot: Pick<Bot, 'tidyUp'>): BotTidyUpState {
   const since = botTidyUp(bot).since ?? 0
   return { ...state, runs: state.runs.filter((run) => run.startedAt >= since) }
 }
@@ -23,7 +23,7 @@ export function tidyUpFailureLimitReached(
   return failedLooksInARow(tidyUpRunsSinceOn(state, bot)) >= LOOK_FAILURES_TO_TURN_OFF
 }
 
-/** Whether OrcaVIP, not the owner, turned it off: the error it stopped on, else null. */
+/** Whether Orca, not the owner, turned it off: the error it stopped on, else null. */
 export function tidyUpTurnedOff(state: BotTidyUpState, bot: Pick<Bot, 'tidyUp'>): string | null {
   return !botTidyUp(bot).on && tidyUpFailureLimitReached(state, bot)
     ? (state.runs.at(-1)?.error ?? null)

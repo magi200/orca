@@ -9,7 +9,7 @@ import { searchKeywords } from '../../search/settings-search-keywords'
 import { SettingsGroupSubsection } from '../../section-layout/SettingsGroup'
 import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 type TerminalCursorAppearanceSectionProps = {
   settings: GlobalSettings
@@ -29,7 +29,7 @@ export function TerminalCursorAppearanceSection({
         title={t('auto.components.settings.TerminalAppearanceSection.4adb9364f4', 'Cursor shape')}
         description={t(
           'auto.components.settings.TerminalAppearanceSection.d455f2ef4f',
-          'Default cursor appearance for OrcaVIP terminal panes.'
+          'Default cursor appearance for Orca terminal panes.'
         )}
         keywords={searchKeywords(
           [

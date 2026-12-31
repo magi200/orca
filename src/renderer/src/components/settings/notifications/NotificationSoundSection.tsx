@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { usesCustomNotificationSound } from '../../../../../shared/notifications/notification-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { usesCustomNotificationSound } from '#shared/notifications/notification-settings-types'
 import { Label } from '../../ui/label'
 import { Slider } from '../../ui/slider'
 import {
@@ -110,7 +110,7 @@ export function NotificationSoundSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.NotificationsPane.2a2033c388',
-            'Choose the alert OrcaVIP plays when a desktop notification is delivered.'
+            'Choose the alert Orca plays when a desktop notification is delivered.'
           )}
         </p>
       </div>

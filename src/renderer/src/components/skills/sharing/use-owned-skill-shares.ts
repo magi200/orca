@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import type { SkillCloudOwnedShare } from '../../../../../shared/skills/sharing/skill-cloud-contract'
+import type { SkillCloudOwnedShare } from '#shared/skills/sharing/skill-cloud-contract'
 import { translate } from '@/i18n/i18n'
 
 function reconnectError(): string {
@@ -124,7 +124,7 @@ export function useOwnedSkillShares(): OwnedSkillShares {
       reportError(
         translate(
           'auto.components.settings.shareSkills.revokeFailed',
-          'OrcaVIP could not revoke this link.'
+          'Orca could not revoke this link.'
         ),
         false
       )

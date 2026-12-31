@@ -67,7 +67,7 @@ export type BotToolSignInAttempt = {
   completeFromCallback(query: URLSearchParams): Promise<void>
 }
 
-/** What OrcaVIP registers as: a public native client (RFC 8252) for one exact redirect. */
+/** What Orca registers as: a public native client (RFC 8252) for one exact redirect. */
 function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetadata) {
   const methods = metadata.token_endpoint_auth_methods_supported
   const method = methods?.includes('none')
@@ -76,7 +76,7 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
       ? 'client_secret_post'
       : undefined
   return {
-    client_name: 'OrcaVIP',
+    client_name: 'Orca',
     redirect_uris: [redirectUri],
     response_types: ['code'],
     ...(method ? { token_endpoint_auth_method: method } : {})
@@ -93,13 +93,15 @@ function requestedScope(server: BotToolAuthServer): string | undefined {
 }
 
 /**
- * Registers OrcaVIP for `scope`. After an OAuth error (e.g. `invalid_client_metadata`) it asks again
- * without `refresh_token`, where the server's list omits it, then without a scope.
+ * Registers Orca for `scope`. After an OAuth error (e.g. `invalid_client_metadata`) it asks again
+ * without `refresh_token`, where the server's list omits it, then without a scope. A server that
+ * `declaresNone` is asked without a scope first, and for `scope` only after it refuses that.
  */
 async function registerOrcaClient(
   server: BotToolAuthServer,
   redirectUri: string,
   scope: string | undefined,
+  declaresNone: boolean,
   fetchFn: OAuthFetch
 ): Promise<OAuthClientInformationMixed> {
   const [{ registerClient }, { OAuthError }] = await Promise.all([
@@ -112,7 +114,8 @@ async function registerOrcaClient(
   if (server.metadata.grant_types_supported?.includes('refresh_token') === false) {
     grantSets.push(['authorization_code'])
   }
-  for (const registeredScope of scope ? [scope, undefined] : [undefined]) {
+  const scopes = declaresNone ? [undefined, scope] : [scope, undefined]
+  for (const registeredScope of scope ? scopes : [undefined]) {
     for (const grantTypes of grantSets) {
       try {
         const registered = await registerClient(server.issuer, {
@@ -168,7 +171,7 @@ export async function beginBotToolSignIn(
   const stored = entry.record
   const wanted = requestedScope(need)
   const declaresNone = declaresNoScope(need.metadata)
-  // OrcaVIP's document where it signs in with one, else a registration: reused only for the issuer and
+  // Orca's document where it signs in with one, else a registration: reused only for the issuer and
   // exact redirect it was made for, and only if it holds every scope now wanted.
   const client: OAuthClientInformationMixed =
     (await documentClient(need.metadata, signal)) ??
@@ -179,7 +182,7 @@ export async function beginBotToolSignIn(
     stored.redirectUri === redirectUri &&
     registrationCovers(stored.client, wanted, declaresNone)
       ? stored.client
-      : await registerOrcaClient(need, redirectUri, declaresNone ? undefined : wanted, fetchFn))
+      : await registerOrcaClient(need, redirectUri, wanted, declaresNone, fetchFn))
   const { startAuthorization } = await import('@modelcontextprotocol/sdk/client/auth.js')
   const scope = authorizableScope(client, wanted)
   const state = randomBytes(32).toString('base64url')

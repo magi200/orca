@@ -13,7 +13,7 @@ import {
 export const AI_VAULT_SESSION_DRAG_TYPE = 'application/x-orca-ai-vault-session'
 export const AI_VAULT_SESSION_DRAG_START_EVENT = 'orca-ai-vault-session-drag-start'
 export const AI_VAULT_SESSION_DRAG_END_EVENT = 'orca-ai-vault-session-drag-end'
-export const AI_VAULT_SESSION_DRAG_PAYLOAD_MAX_BYTES = 16 * 1024
+const AI_VAULT_SESSION_DRAG_PAYLOAD_MAX_BYTES = 16 * 1024
 
 export type AiVaultSessionDragPayload = {
   agent: AiVaultAgent
@@ -163,7 +163,7 @@ export function writeAiVaultSessionDragData(
   }
   activeAiVaultSessionDragPayload = { ...effectivePayload }
   dataTransfer.effectAllowed = 'copy'
-  // Avoid text/plain so native terminal drops cannot paste the resume command before OrcaVIP handles it.
+  // Avoid text/plain so native terminal drops cannot paste the resume command before Orca handles it.
   dataTransfer.setData(AI_VAULT_SESSION_DRAG_TYPE, serialized)
 }
 

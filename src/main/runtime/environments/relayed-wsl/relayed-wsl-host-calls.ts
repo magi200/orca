@@ -65,7 +65,8 @@ export function relayedWslHostRefusal(
       message: translate(
         'relayedWsl.errors.computerDisconnected',
         'The computer this WSL host runs on is disconnected.'
-      )
+      ),
+      data: { requestSent: false }
     }
   }
   const snapshot = getRuntimeEnvironmentStatusSnapshot(pairedEnvironmentId)
@@ -85,7 +86,7 @@ export function relayedWslHostRefusal(
     message: verified
       ? translate(
           'relayedWsl.errors.computerNeedsUpdate',
-          'The computer this WSL host runs on needs an OrcaVIP update to open it from here.'
+          'The computer this WSL host runs on needs an Orca update to open it from here.'
         )
       : translate(
           'relayedWsl.errors.computerNotConnected',
@@ -165,7 +166,7 @@ export async function callRelayedWslHost<TResult = unknown>(
         code: 'forbidden',
         message: translate(
           'relayedWsl.errors.updateFromHostComputer',
-          'Update this WSL host from OrcaVIP on the computer it runs on.'
+          'Update this WSL host from Orca on the computer it runs on.'
         )
       }
     }
@@ -267,7 +268,7 @@ function machineRefusalForThisClient<TResult>(
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const message = translate(
     'relayedWsl.errors.machineCantReach',
-    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in OrcaVIP on {{machine}}, then try again.',
+    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again.',
     { machine: machine.name }
   )
   return { ...response, error: { ...response.error, message } }

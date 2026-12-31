@@ -1,17 +1,17 @@
 import { StringDecoder } from 'node:string_decoder'
 import { isMissingProviderExecutable } from '../../provider-process/provider-executable-missing'
-import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
-import type { CommandTemplateBackslash } from '../../../shared/source-control/ai/generation/commit-message-prompt'
+import { mergeCommandEnvironment } from '#shared/shell/launch/command-environment'
+import type { CommandTemplateBackslash } from '#shared/source-control/ai/generation/commit-message-prompt'
 import {
   getAgentModelProbeSpec,
   type AgentModelProbeSpec
-} from '../../../shared/agent-session/options/model-catalog/agent-model-probe-spec'
-import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
+} from '#shared/agent-session/options/model-catalog/agent-model-probe-spec'
+import type { CommitMessagePlan } from '#shared/source-control/ai/generation/commit-message-plan'
 import {
   runClaudeBackgroundAttempts,
   type ClaudeBackgroundFailedExit
-} from '../../../shared/text-generation/launch/claude-background-run-isolation'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+} from '#shared/text-generation/launch/claude-background-run-isolation'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { resolveCodexHomeProcessLockKeyForSpawnEnv } from '../../codex-cli/codex-home-process-lock'
 import {
   finalizeModelDiscoveryOutput,
@@ -76,7 +76,7 @@ export async function discoverModelsLocal(
   if (!planned.ok) {
     return { success: false, error: planned.error }
   }
-  // Chats and text tasks run OrcaVIP's copy of an agent the user hasn't installed (#53831); listing its models must too.
+  // Chats and text tasks run Orca's copy of an agent the user hasn't installed (#53831); listing its models must too.
   const resolved = await resolveGenerationBinary({
     agentId: input.agentId,
     agentCommandOverride: input.agentCommandOverride,

@@ -6,14 +6,14 @@ import {
   type BotTools,
   type ListedBotOwnTool
 } from '#shared/bot-tools'
-import { isBotAppTool } from '../../../../../shared/bots/connectors/bot-connector-entries'
+import { isBotAppTool } from '#shared/bots/connectors/bot-connector-entries'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   botChangeConcerns,
   type BotChangeKind,
   type BotChangeScope
-} from '../../../../../shared/bots/core/bot-change-scope'
+} from '#shared/bots/core/bot-change-scope'
 import {
   nextToolsRevision,
   notifyToolReaders,
@@ -212,7 +212,7 @@ function stopUnfinishedChecks(read: BotToolReads): void {
   checksChanged()
 }
 
-/** The tools whose state only the scope's check tells; a sign-in OrcaVIP holds or a missing key is known. */
+/** The tools whose state only the scope's check tells; a sign-in Orca holds or a missing key is known. */
 export const toolsToCheck = (
   own: readonly ListedBotOwnTool[],
   scope: CheckScope

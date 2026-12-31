@@ -6,17 +6,17 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { stampBotHost } from '@/lib/bot-catalog-snapshot'
 import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
-import { botPackageName } from '../../../../../shared/bots/sharing/bot-share-status'
+import { botPackageName } from '#shared/bots/sharing/bot-share-status'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
 import { subscribeThroughCall } from '../../../component-fixtures/fixture-runtime-subscribe'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { Project } from '../../../../../shared/project/project-types'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Bot } from '#shared/bot-types'
+import type { Project } from '#shared/project/project-types'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   type BotSettingsHost,
   type BotSettingsPage,
@@ -56,7 +56,7 @@ const repo = (id: string): Repo => ({
   addedAt: 1
 })
 
-const SOUL = '# Bot builder\n\nBuilds and maintains OrcaVIP bots for the team.\n\n- Short answers.\n'
+const SOUL = '# Bot builder\n\nBuilds and maintains Orca bots for the team.\n\n- Short answers.\n'
 const MEMORY =
   '# Memory\n\n- 2026-11-06 Releases go out on Tuesdays\n- 2026-11-01 Times in Eastern\n'
 const TOPICS = ['archive', 'bots', 'cloud', 'deploys', 'people', 'releases', 'slack'].map(
@@ -121,12 +121,12 @@ function stub(bot: Bot = builder): void {
       ...(params.botId
         ? {
             own: {
-              skillsDir: '/Users/owner/.orcavip/bots/release-notes/skills',
+              skillsDir: '/Users/owner/.orca/bots/release-notes/skills',
               skills: [
                 {
                   name: 'release-notes-style',
                   description: 'House style for release notes',
-                  folder: '/Users/owner/.orcavip/bots/release-notes/skills/release-notes-style',
+                  folder: '/Users/owner/.orca/bots/release-notes/skills/release-notes-style',
                   loadedBy: ['claude', 'agents']
                 }
               ],
@@ -193,7 +193,7 @@ const store = {
     makeFolderWorkspace({
       id: 'fw-builder',
       name: 'Bot builder',
-      folderPath: '/Users/owner/.orcavip/bots/bot-builder'
+      folderPath: '/Users/owner/.orca/bots/bot-builder'
     })
   ]
 }
@@ -277,7 +277,7 @@ export const skills = at('panel', 'skills')
 export const sharing = at('panel', 'sharing')
 export const sharingNarrow = at('panel', 'sharing', 260)
 
-/** The bot's live link, as OrcaVIP Cloud lists it. */
+/** The bot's live link, as Orca Cloud lists it. */
 function sharedLink(): void {
   const runtime = window.api.runtime
   Reflect.set(window.api, 'runtime', {

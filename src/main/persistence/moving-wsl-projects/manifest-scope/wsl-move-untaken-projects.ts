@@ -26,7 +26,7 @@ import {
 
 const COMMITTED_FROM = WSL_MOVE_CUTOVER_PHASES.indexOf('destination-committed')
 
-export type WslMoveUntakenProjects = {
+type WslMoveUntakenProjects = {
   /** The distro's newest move, finished or not. */
   head: Readonly<WslMoveCutover> | undefined
   /** Newest move per row: what the host holds for it now. */
@@ -80,7 +80,7 @@ export function readWslMoveUntakenProjects(
   }
 }
 
-/** Its own folder is on a Windows drive: no move ever takes it, and OrcaVIP's own reports nothing for it. */
+/** Its own folder is on a Windows drive: no move ever takes it, and Orca's own reports nothing for it. */
 function isDriveProject(
   state: WslMoveScopeState,
   { kind, id, reason }: WslMoveScope['refused'][number],

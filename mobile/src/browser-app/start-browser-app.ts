@@ -24,7 +24,7 @@ import {
   getMobilePalette,
   subscribeMobileColorScheme
 } from '../theme/mobile-theme'
-import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/i18n/ui-language'
+import { UI_LANGUAGE_SYSTEM } from '#shared/i18n/ui-language'
 import { enterApp } from './app-session'
 import { browserKeyboard, startBrowserKeyboard } from './browser-keyboard'
 import { syncComputers } from './computer-list'

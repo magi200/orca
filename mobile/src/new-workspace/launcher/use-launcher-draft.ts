@@ -1,16 +1,22 @@
 import { translate } from '../../i18n/mobile-i18n'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppLeavesForeground } from '../../mobile-web-shell/session/use-app-leaves-foreground'
 import { onPageAppInactive } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import {
   persistDurableDraftFields,
   loadDurableDraftFields,
+  readDurableDraftFields,
   useDurableDraftField
 } from '../../drafts/durable-draft-fields'
 import { bareDraftRowKey } from '../../drafts/draft-row-key'
 import { flushPendingDraftRow } from '../../drafts/durable-draft-rows'
 import type { ComposerSourceState } from '../source-selection/use-composer-source-state'
-import { recoverCutOffSends, sendLauncherDraft, type LauncherSend } from './launcher-sent-drafts'
+import {
+  hasDraftContent,
+  recoverCutOffSends,
+  sendLauncherDraft,
+  type LauncherSend
+} from './launcher-sent-drafts'
 import { recordTerminalInputHistory } from '../../terminal/history/terminal-input-history'
 
 /** The typed task's row, which words dictated after the launcher closed also go to. */
@@ -18,6 +24,23 @@ export const launcherDraftField = (hostId: string | undefined, scope: string) =>
   key: bareDraftRowKey('workspaceCreate', scope, hostId ?? ''),
   field: 'prompt'
 })
+
+/** Whether something typed for this computer is still unsent. */
+export async function hasLauncherText(hostId: string): Promise<boolean> {
+  const { key } = launcherDraftField(hostId, '')
+  if (await loadDurableDraftFields(key, hostId)) {
+    recoverCutOffSends({ key, hostId })
+  }
+  return hasDraftContent(readDurableDraftFields(key))
+}
+
+export function useHasLauncherText(hostId: string): boolean {
+  const { key, field } = launcherDraftField(hostId, '')
+  const [prompt] = useDurableDraftField(key, field, hostId)
+  const [note] = useDurableDraftField(key, 'note', hostId)
+  const [attachments] = useDurableDraftField(key, 'attachments', hostId)
+  return hasDraftContent({ prompt, note, attachments })
+}
 
 /** Again whenever a send still running may have been cut off since. */
 function keepRecoveringSends(row: Parameters<typeof recoverCutOffSends>[0]): () => void {
@@ -45,6 +68,9 @@ export function useLauncherDraft(hostId: string | undefined, visible: boolean, s
   const [runHost, setRunHost] = useDurableDraftField(key, 'runHost', hostId)
   // Unsent text keeps the project it was written for.
   const [project, setProject] = useDurableDraftField(key, 'project', hostId)
+  // And the workspace.
+  const [place, setPlace] = useDurableDraftField(key, 'place', hostId)
+  const shownPlace = useRef('')
   // Set while the last pick was to have no project.
   const [noProject, setNoProject] = useDurableDraftField(key, 'noProject', hostId)
   // How a create ended after the launcher closed.
@@ -98,6 +124,10 @@ export function useLauncherDraft(hostId: string | undefined, visible: boolean, s
     setRunHost,
     project,
     setProject,
+    place,
+    setPlace,
+    /** The one shown now, for what is typed or sent there. */
+    shownPlace,
     noProject,
     setNoProject,
     notice,
@@ -122,7 +152,8 @@ export function useLauncherDraft(hostId: string | undefined, visible: boolean, s
               attachments: withPrompt ? attachments : ''
             },
             checkout,
-            source
+            source,
+            shownPlace.current
           )
         : undefined,
     note,
@@ -150,6 +181,7 @@ export function useLauncherDraft(hostId: string | undefined, visible: boolean, s
           'botChoice',
           'runHost',
           'project',
+          'place',
           'noProject',
           'notice',
           'sending'

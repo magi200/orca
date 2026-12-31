@@ -7,19 +7,19 @@ import {
   runCoordinatorKey,
   type OrchestrationCoordinatorKey
 } from '../../addressing/orchestration-caller-identity'
-import { ORCHESTRATION_RUN_PAGE_LIMIT } from '../../../../../shared/orchestration/orchestration-run-pagination'
+import { ORCHESTRATION_RUN_PAGE_LIMIT } from '#shared/orchestration/orchestration-run-pagination'
 import {
   isEquivalentPaneKey,
   RUN_PANE_KEY_MATCH_SUFFIX_SQL,
   paneKeyMatchSuffix
 } from '../pane-key-match'
 import { generateId } from '../generated-id'
-import type { OrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { exposeRunTimestamps } from '../utc-timestamp'
 import { encodeRunListCursor, decodeRunListCursor } from '../run-list-cursor'
 import type { RunListPage } from '../run-list-page'
 import { RUN_COLUMN_LIST } from '../row-column-lists'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { workerSeatGrabSql } from './run-coordinator-mail-routing'
 
 export type LegacyAdoptedMailboxOwner = {
@@ -67,7 +67,7 @@ type RunCoordinatorParams = {
   objective: string
   coordinatorHandle: string | null
   coordinatorPaneKey: string | null
-  /** The coordinator's bare OrcaVIP session id when it is a structured session; see orca-session-address. */
+  /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
   coordinatorOrcaSessionId?: OrcaSessionId | null
 }
 
@@ -266,7 +266,7 @@ export class RunStore extends OrchestrationStore {
     return run ? exposeRunTimestamps(run) : undefined
   }
 
-  /** Runs bound to this caller by pane or by OrcaVIP session id, newest (current) first; a caller without one matches as before. */
+  /** Runs bound to this caller by pane or by Orca session id, newest (current) first; a caller without one matches as before. */
   runsBoundToCoordinator(caller: OrchestrationCoordinatorKey): RunRow[] {
     if (caller.orcaSessionId === null) {
       return caller.paneKey === null ? [] : this.runsBoundToPane(caller.paneKey)

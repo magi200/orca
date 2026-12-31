@@ -29,6 +29,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { MobileBotTextButton } from '../core/MobileBotTextButton'
 import type { PhoneWebhook } from './mobile-webhook-operations'
 import { createListenerSet } from '../../../../src/shared/collections/listener-set'
+import { failToast } from '../../components/feedback/fail-toast'
 
 // A made secret is copied, never shown.
 const SECRET_MASK = '••••••••'
@@ -48,7 +49,11 @@ export function MobileBotWebhookRotate(props: {
     <>
       <SheetHeader
         title={t('bots.webhooks.rotate.confirm', 'Rotate key')}
-        leading={{ label: t('bots.webhooks.cancel', 'Cancel'), onPress: props.onCancel }}
+        leading={{
+          label: t('bots.webhooks.cancel', 'Cancel'),
+          symbol: 'close',
+          onPress: props.onCancel
+        }}
         trailing={{
           label: t('bots.webhooks.rotate.action', 'Rotate'),
           onPress: () => props.onRotate(stopNow),
@@ -121,7 +126,7 @@ export function useWaitingWebhookSecret(hooks: readonly PhoneWebhook[]): string 
   )
 }
 
-/** Add or change the signing secret: pick the sender, then paste its secret or have OrcaVIP make one. */
+/** Add or change the signing secret: pick the sender, then paste its secret or have Orca make one. */
 export function MobileBotWebhookSecret(props: {
   hook: PhoneWebhook
   busy: boolean
@@ -147,7 +152,7 @@ export function MobileBotWebhookSecret(props: {
       return true
     } catch {
       if (attempt === copyAttempt.current) {
-        props.showToast(t('bots.webhooks.copyFailed', 'Couldn’t copy. Try again.'))
+        failToast(props.showToast, t('bots.webhooks.copyFailed', 'Couldn’t copy. Try again.'))
       }
       return false
     }
@@ -186,7 +191,11 @@ export function MobileBotWebhookSecret(props: {
         {copyAnnouncement}
         <SheetHeader
           title={t('bots.webhooks.secret.generatedTitle', 'Signing secret ready')}
-          trailing={{ label: t('bots.webhooks.secret.done', 'Done'), onPress: finish }}
+          trailing={{
+            label: t('bots.webhooks.secret.done', 'Done'),
+            symbol: 'check',
+            onPress: finish
+          }}
         />
         <SettingsSection
           first
@@ -251,6 +260,7 @@ export function MobileBotWebhookSecret(props: {
         }
         leading={{
           label: t('bots.webhooks.cancel', 'Cancel'),
+          symbol: 'close',
           onPress: props.onDone,
           disabled: busy
         }}
@@ -258,6 +268,7 @@ export function MobileBotWebhookSecret(props: {
           label: generates
             ? t('bots.webhooks.secret.create', 'Create')
             : t('bots.webhooks.secret.save', 'Save'),
+          symbol: 'check',
           onPress: () => void save(),
           disabled: props.disabled || (!generates && secret.trim().length === 0),
           busy
@@ -269,7 +280,7 @@ export function MobileBotWebhookSecret(props: {
           generates && !choosesMode
             ? t(
                 'bots.webhooks.secret.generateNote',
-                'OrcaVIP makes this secret. You copy it into {{sender}} next.',
+                'Orca makes this secret. You copy it into {{sender}} next.',
                 { sender }
               )
             : undefined
@@ -285,7 +296,7 @@ export function MobileBotWebhookSecret(props: {
       {choosesMode ? (
         <MobileSegmentedControl
           segments={[
-            { value: 'generate', label: t('bots.webhooks.secret.modeGenerate', 'OrcaVIP makes one') },
+            { value: 'generate', label: t('bots.webhooks.secret.modeGenerate', 'Orca makes one') },
             { value: 'paste', label: t('bots.webhooks.secret.modePaste', 'Paste the sender’s') }
           ]}
           selected={mode}
@@ -300,7 +311,7 @@ export function MobileBotWebhookSecret(props: {
           <SettingsNote>
             {t(
               'bots.webhooks.secret.generateNote',
-              'OrcaVIP makes this secret. You copy it into {{sender}} next.',
+              'Orca makes this secret. You copy it into {{sender}} next.',
               { sender }
             )}
           </SettingsNote>

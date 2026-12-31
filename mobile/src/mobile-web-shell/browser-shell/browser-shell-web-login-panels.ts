@@ -1,4 +1,4 @@
-import type { WebLoginErrorCode } from '../../../../src/shared/web-login/web-login-contract'
+import type { WebLoginErrorCode } from '#shared/web-login/web-login-contract'
 import { button, openPanel, text, type Panel } from './browser-shell-panel'
 import { webLoginCopy } from './browser-shell-web-login-copy'
 

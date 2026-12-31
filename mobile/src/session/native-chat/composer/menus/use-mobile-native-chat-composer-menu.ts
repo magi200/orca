@@ -58,6 +58,7 @@ export function useMobileNativeChatComposerMenu(input: {
   /** Outside a room, `@` lists the chat's host's bots above the files. */
   mentionBots?: MentionBots
   onNeedFiles?: (query: string) => void
+  focused?: boolean
   /** How a picked file is written when the chat runs in a workspace sub-folder. */
   fileReference?: (path: string) => string | undefined
   skillDiscovery?: NativeChatSkillDiscoverySnapshot
@@ -67,7 +68,7 @@ export function useMobileNativeChatComposerMenu(input: {
   onSlashMenuDemand?: (open: boolean) => void
   /** A picked skill; a send carries its file while its token stays, and treats a leading one as chat. */
   onPickSkill?: (skill: Extract<ComposerMenuRow, { kind: 'skill' }>, atCommand: boolean) => void
-  /** An OrcaVIP command row was picked; it outranks an earlier skill pick of the same token. */
+  /** An Orca command row was picked; it outranks an earlier skill pick of the same token. */
   onPickOrcaCommand?: (token: string) => void
   editing?: boolean
   interactionModeSupported?: boolean
@@ -88,7 +89,7 @@ export function useMobileNativeChatComposerMenu(input: {
   const { cursor, place: placeCaret } = field
   const [menuKind, setMenuKind] = useState<MenuKind | null>(null)
 
-  const { catalog, commandAvailable } = useMobileNativeChatComposerCatalog({
+  const { catalog, acceptsCommandText } = useMobileNativeChatComposerCatalog({
     agent,
     structuredCatalog,
     skillDiscovery,
@@ -138,10 +139,17 @@ export function useMobileNativeChatComposerMenu(input: {
         catalog.discovery,
         null,
         catalog.sessionSkills,
-        commandAvailable,
+        acceptsCommandText,
         fileOnlyActive ? undefined : botMenu.nameMatches
       ),
-    [beforeCaret, catalog, commandAvailable, input.skillsOnly, fileOnlyActive, botMenu.nameMatches]
+    [
+      beforeCaret,
+      catalog,
+      acceptsCommandText,
+      input.skillsOnly,
+      fileOnlyActive,
+      botMenu.nameMatches
+    ]
   )
   const mention = autocomplete.mode === 'mention' ? autocomplete : null
   const isFileOnlyMention = botMenu.isFileOnlyMention(mention)
@@ -184,6 +192,9 @@ export function useMobileNativeChatComposerMenu(input: {
     () => void (mentionQuery !== null && onNeedFiles?.(mentionQuery)),
     [onNeedFiles, mentionQuery]
   )
+  // Asked for ahead of the `@`, which then lists files on the same key.
+  const readiesFiles = input.focused === true && mentionQuery === null && !roomMentions
+  useEffect(() => void (readiesFiles && onNeedFiles?.('')), [onNeedFiles, readiesFiles])
   const slashOpen = autocomplete.mode === 'slash'
   useEffect(() => void (slashOpen && onSlashMenuOpen?.()), [onSlashMenuOpen, slashOpen])
 

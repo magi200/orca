@@ -35,7 +35,8 @@ export function stampedPerson(
     role: asker.app ? null : asker.role,
     placeKind: asker.place.kind,
     // Nor is it anyone's linked login.
-    ...(asker.viaAccount && !asker.app ? { viaAccount: asker.viaAccount } : {})
+    ...(asker.viaAccount && !asker.app ? { viaAccount: asker.viaAccount } : {}),
+    ...(asker.via ? { relayed: true as const } : {})
   }
 }
 
@@ -53,7 +54,7 @@ export function carriedAskersOf(
 
 /** Whom a connector conversation's new chat acts for, from the delivery that opens it, as its first
  *  message will say (`firstMessageActsFor`): the cloud's asker; a memory source's turn, the owner;
- *  else someone OrcaVIP can't name. */
+ *  else someone Orca can't name. */
 export function connectorOpenerActsFor(opener: ConversationOpener): BotRequestAsker[] {
   const { key, asker, memorySource } = opener
   const stored = asker ? storedConnectorAsker(key.source, asker) : undefined

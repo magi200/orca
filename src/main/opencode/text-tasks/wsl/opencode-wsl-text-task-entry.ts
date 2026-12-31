@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { SearchSubprocessLineAccumulator } from '../../../../shared/process-streams/search-subprocess-lines'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { SearchSubprocessLineAccumulator } from '#shared/process-streams/search-subprocess-lines'
 import { killSourceControlAgentProcess } from '../../../text-generation/execution/source-control-agent-termination'
 import { spawnSupervisedAgent } from '../../../text-generation/execution/source-control-supervised-agent-spawn'
 import {
@@ -39,7 +39,7 @@ const request = lazyZodSchema(() =>
 // The launcher unset NODE_OPTIONS for this Node; OpenCode's own login shell sets it up again.
 const env: NodeJS.ProcessEnv = { ...process.env }
 
-// The launcher's stdin EOF, including OrcaVIP's death, cancels the task.
+// The launcher's stdin EOF, including Orca's death, cancels the task.
 const launcher = new AbortController()
 let started = false
 const lines = new SearchSubprocessLineAccumulator(OPENCODE_WSL_TEXT_TASK_REQUEST_MAX_BYTES)

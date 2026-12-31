@@ -1,7 +1,7 @@
 import type { z } from 'zod'
-import { CONNECT_ACCOUNT_CHANGED } from '../../shared/connectors/connector-cloud-contract'
-import { RemoteRuntimeClientError } from '../../shared/remote-runtime/remote-runtime-client-error'
-import type { RuntimeRequestGuard } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { CONNECT_ACCOUNT_CHANGED } from '#shared/connectors/connector-cloud-contract'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
+import type { RuntimeRequestGuard } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { getActiveOrcaSessionAccount } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
@@ -16,6 +16,9 @@ import {
 // Renew early so a token cannot lapse between the check and the request.
 const TOKEN_RENEWAL_MARGIN_MS = 60_000
 
+// On an answer whose call moved a bot to this computer from one that is away.
+const BOT_MOVED_HEADER = 'x-orca-bot-moved'
+
 export type ConnectorToken = {
   connectorToken: string
   expiresAt: number
@@ -23,11 +26,11 @@ export type ConnectorToken = {
   wakeToken?: { token: string; expiresAt: number } | undefined
 }
 
-/** Asks OrcaVIP's auth service for a short-lived connector token as this machine's signed-in account. */
+/** Asks Orca's auth service for a short-lived connector token as this machine's signed-in account. */
 /** A wake token; `none` when the auth service issues none, `failed` when no mint succeeded just now. */
 export type ConnectorWakeTokenResult = { token: string } | 'none' | 'failed'
 
-export type ConnectorTokenMintOptions = { background?: boolean }
+type ConnectorTokenMintOptions = { background?: boolean }
 
 export type ConnectorTokenMint = (
   options?: ConnectorTokenMintOptions
@@ -51,6 +54,8 @@ export type ConnectorCallOptions = Pick<ConnectorRequest, 'method' | 'timeoutMs'
   requests?: ConnectorCallObserver | undefined
   /** The caller's authority to send, checked again after each token wait. */
   beforeSend?: () => ConnectorFailure | undefined
+  /** This call moved a bot to this computer. A hello never listens, so it can't bring on another. */
+  onBotMoved?: (() => void) | undefined
   /** Proactive background poll/hello calls defer token renewal while the system is suspended. */
   background?: boolean
 }
@@ -74,7 +79,7 @@ export function guardPairedSlackSetupDispatch(
     if (!connectorSessionMatches(expectedAccountId, readDesktopConnectorAccount())) {
       throw new RemoteRuntimeClientError(
         CONNECT_ACCOUNT_CHANGED,
-        'The desktop OrcaVIP account changed before Slack setup was sent.'
+        'The desktop Orca account changed before Slack setup was sent.'
       )
     }
   }
@@ -142,7 +147,7 @@ export class ConnectorAccountTransport {
     path: string,
     body: unknown,
     schema: TSchema,
-    { requests, beforeSend, ...options }: ConnectorCallOptions,
+    { requests, beforeSend, onBotMoved, ...options }: ConnectorCallOptions,
     renewal: boolean
   ): Promise<ConnectorResult<z.infer<TSchema>>> {
     const revoked = options.signal?.aborted ? UNREADABLE_ANSWER : beforeSend?.()
@@ -153,11 +158,15 @@ export class ConnectorAccountTransport {
     // Counted here: requestConnector makes exactly one fetch.
     requests?.requestStarted(renewal)
     let settled: number | 'network' | 'aborted' = 'network'
-    const fetchImpl: typeof globalThis.fetch = requests
+    const watched = requests ?? onBotMoved
+    const fetchImpl: typeof globalThis.fetch = watched
       ? async (input, init) => {
           try {
             const response = await this.fetchImpl(input, init)
             settled = response.status
+            if (response.headers.get(BOT_MOVED_HEADER) === '1') {
+              onBotMoved?.()
+            }
             return response
           } catch (error) {
             settled = init?.signal?.aborted ? 'aborted' : 'network'

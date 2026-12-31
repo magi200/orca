@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { resolveAiVaultSearchSettings } from '../../../../../../shared/ai-vault/search/ai-vault-search-settings'
-import type { AiVaultSearchHostOutcome } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
-import { canonicalExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { resolveAiVaultSearchSettings } from '#shared/ai-vault/search/ai-vault-search-settings'
+import type { AiVaultSearchHostOutcome } from '#shared/ai-vault/search/ai-vault-search-types'
+import { canonicalExecutionHostId } from '#shared/execution-host/execution-host'
 import { getTranslatedExecutionHostLabel } from '../../../../runtime/hosts/display/execution-host-label'
 import { aiVaultHostScopeLabel, type AiVaultHostScopeOption } from '../scope/ai-vault-host-scope'
 import type { useAiVaultPanelSearch } from './use-ai-vault-search'
@@ -139,12 +139,12 @@ export function AiVaultPanelSearch({
   } else if (unavailable === 'no-service') {
     message = t(
       'sessionSearch.panel.noService',
-      'Search is unavailable on this computer. It may need an OrcaVIP update or a runtime with search support.'
+      'Search is unavailable on this computer. It may need an Orca update or a runtime with search support.'
     )
   } else if (unavailable === 'unsupported-agent') {
     message = t(
       'sessionSearch.panel.unsupportedAgent',
-      'This computer does not support history search for the selected agent. Update OrcaVIP on that computer or select another agent.'
+      'This computer does not support history search for the selected agent. Update Orca on that computer or select another agent.'
     )
   } else if (unavailable === 'scope-unknown') {
     message = t(

@@ -2,7 +2,7 @@ import { URL } from 'node:url'
 import {
   FetchResponseBodyTooLargeError,
   readFetchResponseTextWithinLimit
-} from '../../shared/network/fetch-response-body'
+} from '#shared/network/fetch-response-body'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import { mainSessionFetch } from '../network/main-session-fetch'
 
@@ -58,7 +58,7 @@ async function postRaw(
 
   let response: Response
   try {
-    // Route through OrcaVIP's proxy-aware main HTTP stack and never follow redirects with upload tokens.
+    // Route through Orca's proxy-aware main HTTP stack and never follow redirects with upload tokens.
     response = await mainSessionFetch(parsed.href, {
       method: 'POST',
       headers,

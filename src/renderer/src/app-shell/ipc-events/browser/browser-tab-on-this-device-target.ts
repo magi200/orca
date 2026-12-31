@@ -26,7 +26,7 @@ import { isBrowserWorkspaceOwnedByPairedServer } from './browser-request-workspa
 import { translate } from '@/i18n/i18n'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 
-export type ThisDeviceTarget = { worktreeId: string; executionHostId?: ExecutionHostId }
+type ThisDeviceTarget = { worktreeId: string; executionHostId?: ExecutionHostId }
 
 /** A paired host's row calls that host `local` in its own key; the second key names the host. */
 function identityKeys(row: Worktree, hostId: ExecutionHostId): string[] {
@@ -100,7 +100,7 @@ function wslHostNotRunningError(): Error {
   return new Error(
     translate(
       'browser.request.wslHostNotRunning',
-      "This workspace's WSL host is not running. Open the workspace in OrcaVIP to start it."
+      "This workspace's WSL host is not running. Open the workspace in Orca to start it."
     )
   )
 }
@@ -163,7 +163,7 @@ export function thisDeviceTargetForWslFolder(
     throw new Error('selector_ambiguous')
   }
   const [match] = matches.values()
-  // A host that has not connected since OrcaVIP started can have workspaces not listed yet.
+  // A host that has not connected since Orca started can have workspaces not listed yet.
   if (!match && !hostsReady) {
     throw wslHostNotRunningError()
   }
@@ -171,7 +171,7 @@ export function thisDeviceTargetForWslFolder(
     throw new Error(
       translate(
         'browser.request.noWorkspaceForWslFolder',
-        'OrcaVIP lists no workspace that contains {{folder}}. Pass --worktree to name one.',
+        'Orca lists no workspace that contains {{folder}}. Pass --worktree to name one.',
         { folder: wslFolder }
       )
     )
@@ -210,7 +210,7 @@ export function assertThisDeviceTarget(
   const isWslHost = state.runtimeEnvironments.some(
     (entry) => entry.id === environmentId && isWslHostRuntimeEnvironment(entry)
   )
-  // No status yet means it has not connected since OrcaVIP started.
+  // No status yet means it has not connected since Orca started.
   if (isWslHost && state.wslHostStatuses[environmentId]?.state !== 'ready') {
     throw wslHostNotRunningError()
   }

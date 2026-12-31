@@ -1,6 +1,6 @@
-import type { AgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
-import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
-import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
+import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
+import type { ConnectorPrompt } from '#shared/connectors/connector-cloud-contract'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
 import { chatPaneKey, liveLinkAgent, type ChatNews } from './external-conversation-chat'
 import { PromptTurns } from './external-conversation-prompt-turns'
 import type { LinkedConversation } from './external-conversation-links'
@@ -114,9 +114,15 @@ export class ChatTurns {
   private readonly asked = (link: ExternalConversationLink): boolean =>
     opensRequest(link, this.deps.turnOpener(link.sessionId))
 
+  /** Whether the chat only runs a `/compact`: its end is never told, so it is no turn here. */
+  private runsCommand(paneKey: string): boolean {
+    const sessionId = this.deps.linkedFor(paneKey)?.link.sessionId
+    return sessionId !== undefined && this.deps.runsCommand?.(sessionId) === true
+  }
+
   /** A watch's snapshot tells of a turn begun before it, which is that turn from then on. */
   adopt(paneKey: string): number | null {
-    const at = this.turnOf(paneKey)
+    const at = this.runsCommand(paneKey) ? null : this.turnOf(paneKey)
     if (at !== null) {
       this.remember(paneKey, at)
       // A turn adopted for its prompt stays adopted: its end tells no words.
@@ -176,6 +182,9 @@ export class ChatTurns {
       void (previous === 'working' && !this.turnBusy(paneKey) && this.notifySettled(linked.link))
       return
     }
+    if (this.runsCommand(paneKey)) {
+      return
+    }
     if (
       // Resumed from an answered prompt: the same turn.
       (open !== undefined && (previous === 'blocked' || previous === 'waiting')) ||
@@ -213,13 +222,16 @@ export class ChatTurns {
       return
     }
     this.leadState.set(paneKey, lead.state)
+    if (this.runsCommand(paneKey)) {
+      return
+    }
     this.startedAt.set(paneKey, lead.stateStartedAt)
     this.dates.started(paneKey, lead.stateStartedAt, this.openerOf(paneKey) ?? null)
     this.tell(paneKey, linked, lead.stateStartedAt)
     this.news({ kind: 'prompt', sessionId })
   }
 
-  /** A delivery an already linked chat took joins the turn begun in OrcaVIP it runs, which is the
+  /** A delivery an already linked chat took joins the turn begun in Orca it runs, which is the
    *  conversation's from then. An ended turn is never told again. */
   delivered(paneKey: string, sessionId: string): void {
     const at = this.startedAt.get(paneKey)
@@ -292,6 +304,7 @@ export class ChatTurns {
       }
       const end: ChatTurnEnd = {
         ended,
+        slackNotice: this.deps.slackNotice,
         news,
         agent: liveLinkAgent(this.deps.agentOf, linked.link),
         emit: this.deps.emit,
@@ -302,7 +315,7 @@ export class ChatTurns {
       }
       // Capture confirmed shown async question ids before readTurn() so a new turn cannot clear them.
       const shownAsyncIds = this.deps.shownAsyncPromptIds?.(paneKey)
-      // A synced OrcaVIP-typed turn the thread didn't hear posts its reply too.
+      // A synced Orca-typed turn the thread didn't hear posts its reply too.
       if (mirrored && !heard) {
         return settle.track(endMirroredTurn(end, mirrored, linked.link, shownAsyncIds))
       }
@@ -312,7 +325,7 @@ export class ChatTurns {
         end.leave.settle()
         return settle.track(endAdoptedTurn(end, this.deps.promptsAudience))
       }
-      // A turn begun in OrcaVIP never reached the conversation, so its end doesn't either.
+      // A turn begun in Orca never reached the conversation, so its end doesn't either.
       if (shared && !told && !heard && !persistedAdopted) {
         end.leave.settle()
         return settle.finish()

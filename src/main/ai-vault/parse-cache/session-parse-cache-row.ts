@@ -3,14 +3,14 @@ import {
   claudeProjectBuckets,
   claudeTranscriptBucketName
 } from '../scanners/claude/claude-project-dir-encoding'
-import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import { parsePersistedSidecar } from './session-sidecar-stat'
 import {
   mergeSkippedTranscriptRecords,
   type SkippedTranscriptRecord
 } from '../transcripts/session-transcript-record-budget'
 import type { PersistedSessionParseCacheEntry } from './session-parse-cache-store'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 // Keep dependency metadata in the existing sidecar JSON. Older readers see no sidecar for revision-only rows.
 export function serializeSessionDependencies(
@@ -67,7 +67,7 @@ export function parsePersistedSessionParseCacheRow(
       })
     }
   }
-  // A previous OrcaVIP build may have replaced a repaired row with its original working directory.
+  // A previous Orca build may have replaced a repaired row with its original working directory.
   if (
     session?.agent === 'claude' &&
     contentRevision !== CLAUDE_PROJECT_CWD_REVISION &&

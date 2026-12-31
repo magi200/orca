@@ -7,9 +7,9 @@ import {
   resolveTerminalWorktreeRoute,
   type TerminalWorktreeRoute
 } from '@/lib/workspace/ownership/terminal-worktree-route'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import { isEphemeralSetupTerminalWorktreeId } from '../../../../../shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
-import { isLocalExecutionHost } from '../../../../../shared/execution-host/execution-host'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
+import { isEphemeralSetupTerminalWorktreeId } from '#shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
+import { isLocalExecutionHost } from '#shared/execution-host/execution-host'
 import { isTerminalWritePipelineCertifiedDead } from '@/lib/pane-manager/terminal-output/terminal-write-pipeline-health'
 import { settleTerminalPaneRecovery } from '../render-health/recovery/terminal-pane-recovery'
 import type { ConnectPanePtySession } from './connect-pane-pty-session'
@@ -77,10 +77,10 @@ export function initializePaneConnectionContext(
     session.workspaceEnv.ORCA_PROJECT_GROUP_ID = session.folderWorkspace.projectGroupId
     session.workspaceEnv.ORCA_WORKSPACE_ROOT = session.folderWorkspace.folderPath
   }
-  // Inject opaque ORCAVIP_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
+  // Inject opaque ORCA_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
   session.paneIdentityEnv = {
     ...session.workspaceEnv,
-    ORCAVIP_PANE_KEY: session.cacheKey,
+    ORCA_PANE_KEY: session.cacheKey,
     ORCA_TAB_ID: session.deps.tabId,
     ORCA_WORKTREE_ID: session.deps.worktreeId,
     ...(session.launchToken ? { ORCA_AGENT_LAUNCH_TOKEN: session.launchToken } : {})

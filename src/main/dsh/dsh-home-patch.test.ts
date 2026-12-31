@@ -5,7 +5,7 @@ import {
   removeManagedDshPatch
 } from './dsh-home-patch'
 
-const HOOKS_PATH = '/home/dev/.orcavip/orcavip-hooks/dsh-hooks.json'
+const HOOKS_PATH = '/home/dev/.orca/agent-hooks/dsh-hooks.json'
 
 function applyOrFail(text: string, hooksPath = HOOKS_PATH): string {
   const next = applyManagedDshPatch(text, hooksPath)
@@ -18,13 +18,28 @@ function applyOrFail(text: string, hooksPath = HOOKS_PATH): string {
 const USER_ROWS = ['- id: llm-deepseek', '  config:', "    apiKeyEnv: 'MY_KEY'", ''].join('\n')
 
 describe('applyManagedDshPatch', () => {
-  it.each(['[{ id: llm-deepseek }]\n', '[\n  { id: a },\n  { id: b }\n]\n'])(
-    'refuses to append after the non-empty flow sequence %j',
-    (text) => {
-      // YAML forbids appending block entries after a flow sequence.
-      expect(applyManagedDshPatch(text, HOOKS_PATH)).toBeNull()
+  it.each([
+    '[{ id: llm-deepseek }]\n',
+    '[\n  { id: a },\n  { id: b }\n]\n',
+    '---\n[{ id: llm-deepseek }]\n',
+    '--- []\n',
+    '--- [{ id: a }]\n'
+  ])('refuses to append after the non-empty flow sequence %j', (text) => {
+    // YAML forbids appending block entries after a flow sequence.
+    expect(applyManagedDshPatch(text, HOOKS_PATH)).toBeNull()
+  })
+})
+
+describe('YAML document headers', () => {
+  it('handles an empty patch file with a document header', () => {
+    for (const original of ['--- # user header\n# note\n[]\n', '---\n[]\n']) {
+      const installed = applyOrFail(original)
+      expect(installed.startsWith(original.replace('[]\n', ''))).toBe(true)
+      expect(installed).toContain('# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>')
+      expect(installed).not.toContain('[]')
+      expect(removeManagedDshPatch(installed)).toEqual({ changed: true, text: original })
     }
-  )
+  })
 })
 
 describe('removeManagedDshPatch', () => {
@@ -36,7 +51,7 @@ describe('removeManagedDshPatch', () => {
 })
 
 describe('findManagedDshPatchRegion', () => {
-  const ORPHAN_START = '# >>> orcavip-managed-dsh-hooks (managed by OrcaVIP; do not edit) >>>'
+  const ORPHAN_START = '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
 
   it('fails closed on a truncated region rather than guessing its extent', () => {
     // Guessing a missing end marker could delete subsequent user rows.

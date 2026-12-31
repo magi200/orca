@@ -37,7 +37,7 @@ final class AgentPeerCommandPolicyTests: XCTestCase {
     func testElectronSidecarMatchesItsScript() {
         XCTAssertTrue(
             AgentPeerCommandPolicy.isElectronSidecar(
-                command: "/Applications/Orca.app/Contents/MacOS/OrcaVIP --max-semi-space-size=4 "
+                command: "/Applications/Orca.app/Contents/MacOS/Orca --max-semi-space-size=4 "
                     + "/Applications/Orca.app/Contents/Resources/app.asar.unpacked/out/main/computer-sidecar.js"
             )
         )

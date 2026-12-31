@@ -18,17 +18,14 @@ import { wslDistroNotInstalled } from '@/components/wsl-move/wsl-bridge-offline'
 import { wslUncPathSubject } from '#shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  toSshExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
+import { toSshExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WorktreeRemovalTarget } from '#shared/worktree/removal/removal'
 import type { SshWorkspaceForgetResolution } from './ssh-workspace-forget-resolution'
 import { useRemovalUnsavedFiles } from './use-removal-unsaved-files'
 import { unsavedFilesLine } from './removal-unsaved-files'
 import { useRemovalLostTextLines } from './use-removal-lost-texts'
-import type { SshConnectionStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import {
@@ -151,7 +148,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     }
   }
 
-  // Forget only OrcaVIP’s records; remote files, worktrees and branches survive.
+  // Forget only Orca’s records; remote files, worktrees and branches survive.
   const handleForget = async (): Promise<void> => {
     if (!isSelectedWorkspaceCurrent()) {
       refuseReplacedSelection()
@@ -190,7 +187,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <DialogTitle>
             {t(
               'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
-              'Remove {{name}} from OrcaVIP?',
+              'Remove {{name}} from Orca?',
               { name: displayName }
             )}
           </DialogTitle>
@@ -198,13 +195,13 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
             {goneDistro
               ? t(
                   'wslMove.offline.removeNotInstalled',
-                  'This only removes {{name}} from OrcaVIP. Its files were in {{distro}}, which WSL no longer lists as installed.',
+                  'This only removes {{name}} from Orca. Its files were in {{distro}}, which WSL no longer lists as installed.',
                   { name: displayName, distro: goneDistro }
                 )
               : resolution.kind === 'wsl-offline'
                 ? t(
                     'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
-                    '{{name}} has files in {{distro}}, which OrcaVIP no longer opens from Windows. OrcaVIP stops its terminals and forgets it, leaving every file where it is.',
+                    '{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is.',
                     { name: displayName, distro: resolution.distro }
                   )
                 : resolution.kind !== 'saved'
@@ -242,7 +239,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <Button size="sm" onClick={() => void handleForget()} disabled={busy}>
             {busy
               ? t('components.sidebar.ForgetSshWorkspaceDialog.removing', 'Removing…')
-              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from OrcaVIP')}
+              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,20 +1,16 @@
 // Waiting for Slack's page on the phone: the reads that follow it, and when its link ends.
 import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
-import type {
-  SlackAddingStep,
-  SlackAdminStep,
-  SlackOrcaStep
-} from '../../../../src/shared/bots/slack-orca-setup'
-import type { ConnectorBotSlackAppResponse } from '../../../../src/shared/connector-bot-slack-contract'
+import type { SlackAddingStep, SlackAdminStep, SlackOrcaStep } from '#shared/bots/slack-orca-setup'
+import type { ConnectorBotSlackAppResponse } from '#shared/connector-bot-slack-contract'
 
-export type InstallLink = { authorizeUrl: string; expiresAt: number | null }
+type InstallLink = { authorizeUrl: string; expiresAt: number | null }
 
 export type PhoneSlackSetupStep =
   | { kind: 'checking' }
   /** Workspaces the host's other bots are in, beside Connect another workspace, as the desktop asks. */
   | { kind: 'pick'; teamIds: readonly string[] }
-  /** `ownApproval`: OrcaVIP is allowed there, yet Slack wants this bot approved by itself. */
+  /** `ownApproval`: Orca is allowed there, yet Slack wants this bot approved by itself. */
   | { kind: 'prepare'; teamId: string; update: boolean; ownApproval?: true }
   /** `teamId`: the workspace whose token lapsed. `unsure`: Slack refused, yet this bot's app was never
    *  made there, so no token may ever have been saved. */

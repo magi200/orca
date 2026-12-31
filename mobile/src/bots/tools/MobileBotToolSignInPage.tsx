@@ -1,4 +1,4 @@
-// Signing a tool in from the phone, set up before OrcaVIP opens the browser, so the page that won't
+// Signing a tool in from the phone, set up before Orca opens the browser, so the page that won't
 // load at the end isn't a surprise; the address it lands on is pasted back here.
 import { useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
@@ -21,7 +21,7 @@ export function StepNumber({ n, done = false }: { n: number; done?: boolean }) {
   return (
     <View style={[styles.number, done && styles.numberDone]}>
       {done ? (
-        <Check size={14} color={colors.bgBase} strokeWidth={3} />
+        <Check size={14} color={colors.onAccent} strokeWidth={3} />
       ) : (
         <Text style={styles.numberText}>{n}</Text>
       )}
@@ -69,7 +69,7 @@ export function MobileBotToolSignInPage(props: {
     },
     {
       title: t('bots.tools.signIn.step3', 'Paste it here'),
-      detail: t('bots.tools.signIn.step3Detail', 'OrcaVIP finishes the sign-in on {{host}}.', {
+      detail: t('bots.tools.signIn.step3Detail', 'Orca finishes the sign-in on {{host}}.', {
         host: props.hostName
       })
     }
@@ -78,9 +78,10 @@ export function MobileBotToolSignInPage(props: {
     <>
       <SheetHeader
         title={t('bots.tools.signIn.title', 'Sign in to {{app}}', { app: props.app })}
-        leading={{ label: t('common.cancel', 'Cancel'), onPress: props.onClose }}
+        leading={{ label: t('common.cancel', 'Cancel'), symbol: 'close', onPress: props.onClose }}
         trailing={{
           label: t('bots.tools.signIn.finish', 'Finish'),
+          symbol: 'check',
           onPress: finish,
           disabled: props.disabled || !attempt || !pasted,
           busy: attempt?.finishing
@@ -172,7 +173,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  numberDone: { backgroundColor: colors.textPrimary },
+  numberDone: { backgroundColor: colors.accentBlue },
   numberText: { fontSize: 13, fontWeight: '600', color: colors.textPrimary },
   paste: { marginTop: spacing.lg }
 }))

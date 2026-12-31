@@ -3,7 +3,7 @@ import { TERMINAL_HOST_CAP_HINT } from './terminal-spawn-error-copy'
 export const TERMINAL_HOST_CAP_CODE = 'terminal_host_cap'
 
 /** The host refused a new terminal at its cap. Counts are absent from hosts that predate them. */
-export type TerminalHostCapRefusal = {
+type TerminalHostCapRefusal = {
   code: typeof TERMINAL_HOST_CAP_CODE
   inUse?: number
   limit?: number
@@ -74,5 +74,5 @@ export function describeTerminalHostCapRefusal(
     refusal.inUse !== undefined && refusal.limit !== undefined
       ? ` (${refusal.inUse} of ${refusal.limit} terminals in use)`
       : ''
-  return `OrcaVIP refused ${subject} ${DESCRIBED_CAP}${counts}. Free terminals, then try again: release finished workers (list them with your OrcaVIP CLI's \`orchestration worker-list --terminal-state reclaimable\`, release each with \`orchestration worker-release --dispatch <dispatch_id>\`), or close terminals you no longer need.`
+  return `Orca refused ${subject} ${DESCRIBED_CAP}${counts}. Free terminals, then try again: release finished workers (list them with your Orca CLI's \`orchestration worker-list --terminal-state reclaimable\`, release each with \`orchestration worker-release --dispatch <dispatch_id>\`), or close terminals you no longer need.`
 }

@@ -5,7 +5,8 @@ import type { AppState } from '@/store/types'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type { SkillUpdateRun } from '../../skills/freshness/skill-update-run-store'
 import { updatedSkillsLabel } from '@/lib/skills/presentation/skill-plan-op-copy'
-import type { AgentCliUpdateHostRow } from '../../../../../shared/agent-launch/installation/agent-cli-update-runs'
+import type { AgentCliUpdateHostRow } from '#shared/agent-launch/installation/agent-cli-update-runs'
+import type { OutdatedServer } from '@/runtime/hosts/updates/use-outdated-servers'
 import type { AttentionUpdateFact } from './attention-summary'
 
 export type AttentionUpdateId = 'app' | 'servers' | 'outdated-servers' | 'wsl-runtime' | 'skills'
@@ -36,7 +37,7 @@ export function appUpdateNotice(
   if (status.state === 'error' && status.messageCode === 'releaseNotReady') {
     return null
   }
-  const name = t('statusBar.attention.orca', 'OrcaVIP')
+  const name = t('statusBar.attention.orca', 'Orca')
   if (status.state === 'downloading') {
     const pct = Math.max(0, Math.min(100, Math.round(status.percent)))
     return {
@@ -46,7 +47,7 @@ export function appUpdateNotice(
       status: `${pct}%`,
       tooltip: t(
         'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
-        'OrcaVIP v{{value0}} downloading… {{value1}}%',
+        'Orca v{{value0}} downloading… {{value1}}%',
         { value0: status.version, value1: pct }
       ),
       attention: false,
@@ -76,7 +77,7 @@ export function appUpdateNotice(
       status: t('updates.installBlock.preparingLabel', 'Preparing update'),
       tooltip: t(
         'updates.installBlock.preparingSummary',
-        'Checking running OrcaVIP instances before restarting.'
+        'Checking running Orca instances before restarting.'
       ),
       attention: false,
       count: 1
@@ -96,7 +97,7 @@ export function appUpdateNotice(
       status: t('auto.components.status.bar.UpdateStatusSegment.57a29c3b0e', 'Update ready'),
       tooltip: t(
         'auto.components.status.bar.UpdateStatusSegment.9d13213a56',
-        'OrcaVIP v{{value0}} ready to install',
+        'Orca v{{value0}} ready to install',
         { value0: readyVersion }
       ),
       attention: false,
@@ -149,7 +150,7 @@ export function serverUpdatesNotice(
       ),
       tooltip: t(
         'auto.components.status.bar.RemoteServerUpdateStatusSegment.updatingTooltip',
-        'Remote OrcaVIP Server updates are in progress'
+        'Remote Orca Server updates are in progress'
       ),
       attention: false,
       count: 1
@@ -167,7 +168,7 @@ export function serverUpdatesNotice(
       ),
       tooltip: t(
         'auto.components.status.bar.RemoteServerUpdateStatusSegment.failedTooltip',
-        'Open Remote OrcaVIP Server updates to review and retry'
+        'Open Remote Orca Server updates to review and retry'
       ),
       attention: true,
       count: 1
@@ -184,7 +185,7 @@ export function serverUpdatesNotice(
     ),
     tooltip: t(
       'auto.components.status.bar.RemoteServerUpdateStatusSegment.updatedTooltip',
-      'Remote OrcaVIP Server updates completed'
+      'Remote Orca Server updates completed'
     ),
     attention: false,
     count: 1
@@ -192,7 +193,7 @@ export function serverUpdatesNotice(
 }
 
 export function outdatedServersNotice(
-  outdated: readonly (readonly [id: string, name: string])[],
+  outdated: readonly OutdatedServer[],
   t: Translate
 ): AttentionUpdateNotice | null {
   if (outdated.length === 0) {
@@ -204,7 +205,7 @@ export function outdatedServersNotice(
     name: host,
     icon: <AlertCircle className={`${ICON} text-status-warning-text`} />,
     status: t('runtime.health.update', 'Update needed'),
-    tooltip: t('bots.toolApp.updateHostShort', 'Update OrcaVIP on {{host}}', { host }),
+    tooltip: t('bots.toolApp.updateHostShort', 'Update Orca on {{host}}', { host }),
     attention: true,
     count: outdated.length
   }

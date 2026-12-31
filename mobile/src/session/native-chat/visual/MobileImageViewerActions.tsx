@@ -14,6 +14,7 @@ import { ImageActionRefusedError } from '../../../platform/image-actions/image-a
 import { feedback } from '../../../theme/mobile-theme'
 import type { ImageViewerActionsProps } from '../../../files/media/presentation/MobileImageViewer'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
+import { failToast } from '../../../components/feedback/fail-toast'
 
 type OperationCopy = {
   icon: LucideIcon
@@ -52,7 +53,7 @@ function operationCopy(t: Translate): Record<BridgeImageOperation, OperationCopy
 
 function refusalMessage(t: Translate, error: ImageActionRefusedError): string {
   return error.reason === 'photos-access-denied'
-    ? t('chat.nativeChatImageViewer.photosAccessDenied', 'Allow OrcaVIP to add photos in Settings')
+    ? t('chat.nativeChatImageViewer.photosAccessDenied', 'Allow Orca to add photos in Settings')
     : t('chat.nativeChatImageViewer.imageTooLarge', 'This image is too large')
 }
 
@@ -77,7 +78,10 @@ export function MobileImageViewerActions({
     act(operation).then(
       () => done && showToast(done),
       (error: unknown) =>
-        showToast(error instanceof ImageActionRefusedError ? refusalMessage(t, error) : failed)
+        failToast(
+          showToast,
+          error instanceof ImageActionRefusedError ? refusalMessage(t, error) : failed
+        )
     )
   }
   return (

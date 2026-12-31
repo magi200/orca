@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { ORCHESTRATION_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   botChat,
   DANA_ASKER,
@@ -43,7 +43,7 @@ const CHAT_ON_B = 'orca_session_id:22222222-2222-4222-8222-222222222222'
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired OrcaVIP servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -69,7 +69,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new OrcaRuntimeRpcServer({
@@ -320,11 +320,11 @@ describe('agent mail between paired OrcaVIP servers', () => {
     }
   )
 
-  it('keeps an answer in OrcaVIP when it comes from a computer that was not asked', async () => {
+  it('keeps an answer in Orca when it comes from a computer that was not asked', async () => {
     askingTurn(true)
     await botAsksAcross(DANA_OPENER)
     const asked = mailFor(b, CHAT_ON_B)[0]!.id
-    // The same ask to a bot of this OrcaVIP.
+    // The same ask to a bot of this Orca.
     const local = JSON.parse(a.db.botRequests.getBotRequest(asked)!.record)
     delete local.peerConversation
     a.db.botRequests.reserveBotRequest({
@@ -359,7 +359,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
   })
 
   it.each(['question', 'status'] as const)(
-    "keeps the answer to an OrcaVIP-only %s in OrcaVIP when it shares the thread ask's mail thread",
+    "keeps the answer to an Orca-only %s in Orca when it shares the thread ask's mail thread",
     async (followUp) => {
       const turn = askingTurn(true)
       await botAsksAcross(DANA_OPENER)
@@ -541,7 +541,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     ).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another OrcaVIP coordinates', async () => {
+  it('refuses mail to a worker another Orca coordinates', async () => {
     vi.spyOn(b.db.remoteStops, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined

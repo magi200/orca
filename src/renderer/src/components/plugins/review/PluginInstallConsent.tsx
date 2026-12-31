@@ -2,7 +2,7 @@ import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindin
 import {
   inactiveFloatingWorkspaceActionIds,
   isFloatingWorkspaceInSettings
-} from '../../../../../shared/settings/floating-workspace-cohort'
+} from '#shared/settings/floating-workspace-cohort'
 import { isPluginReplacedActionDisclosed } from '@/lib/plugins/commands/plugin-command-floating-workspace'
 import { useId, useState } from 'react'
 import {
@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   type LucideIcon
 } from 'lucide-react'
-import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 import { getIntlLocaleForCopy } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
@@ -25,7 +25,7 @@ import {
   pluginCapabilityDescription,
   shownPluginCapabilities
 } from '../presentation/plugin-capability-presentation'
-import { formatKeybindingList } from '../../../../../shared/keybindings/formatting'
+import { formatKeybindingList } from '#shared/keybindings/formatting'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { PluginTrust } from '@/store/plugins/installation/plugin-access-profile'
@@ -53,7 +53,7 @@ type PluginInstallConsentProps = {
   capabilities: readonly { kind: string; description: string }[] | null
   /** Shortcuts it binds; any that replace one of yours are named before consent. */
   shortcuts: readonly PluginPageShortcut[] | null
-  /** Commands that run in place of OrcaVIP's own actions. */
+  /** Commands that run in place of Orca's own actions. */
   replacements?: readonly PluginPageReplacement[] | null
   /** Dotted file suffixes its custom editors open and edit. */
   editorFileTypes?: readonly string[] | null
@@ -161,7 +161,7 @@ export function PluginInstallConsent({
       ? [
           t(
             'auto.components.settings.PluginInstallConsent.fullAccessSummary',
-            'Runs its own code. It can read your files, use your saved logins, SSH keys and the network, run other programs, and control OrcaVIP, including your terminals and agents. Updates can change its code.'
+            'Runs its own code. It can read your files, use your saved logins, SSH keys and the network, run other programs, and control Orca, including your terminals and agents. Updates can change its code.'
           ),
           ...warnings.slice(1)
         ]
@@ -296,7 +296,7 @@ export function PluginInstallConsent({
                   <PermissionRow icon={PLUGIN_EDITOR_ICON}>
                     {t(
                       'auto.components.settings.PluginInstallConsent.editsFileTypes',
-                      'Opens and edits {{value0}} files in OrcaVIP. It can read the files it opens.',
+                      'Opens and edits {{value0}} files in Orca. It can read the files it opens.',
                       { value0: formatFileTypeList(fileTypes) }
                     )}
                   </PermissionRow>
@@ -393,7 +393,7 @@ function ConsentNotices({
             <span>
               {t(
                 'auto.components.settings.PluginInstallConsent.replacesAction',
-                '{{value0}} runs instead of OrcaVIP’s {{value1}}. You can switch it back in its plugin page.',
+                '{{value0}} runs instead of Orca’s {{value1}}. You can switch it back in its plugin page.',
                 { value0: replacement.command, value1: builtInActionTitle(replacement.action) }
               )}
             </span>

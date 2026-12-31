@@ -10,13 +10,13 @@ export const WslDistroNameSchema = lazyZodSchema(() =>
 )
 
 /** Lowercase unbraced Lxss registration GUID. Distro names can be reused; unregister/import changes this identity. */
-export const WslDistroIdSchema = lazyZodSchema(() =>
+const WslDistroIdSchema = lazyZodSchema(() =>
   z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
 )
 
 const PortSchema = lazyZodSchema(() => z.number().int().min(1).max(65_535))
 
-/** A managed orcad OrcaVIP deployed into a WSL distro and reaches through a `wsl.exe` stdio bridge. */
+/** A managed orcad Orca deployed into a WSL distro and reaches through a `wsl.exe` stdio bridge. */
 export const OrcadWslDeploymentLinkSchema = lazyZodSchema(() =>
   z.object({
     kind: z.literal('wsl'),

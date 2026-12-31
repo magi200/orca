@@ -1,6 +1,6 @@
 import { linearError } from './context/linear-access-errors'
 
-export const ISSUE_LIST_CURSOR_PREFIX = 'orca.linear.v1.'
+const ISSUE_LIST_CURSOR_PREFIX = 'orca.linear.v1.'
 
 export function encodeIssueListCursor(workspaceId: string, providerCursor: string): string {
   return (
@@ -11,9 +11,7 @@ export function encodeIssueListCursor(workspaceId: string, providerCursor: strin
   )
 }
 
-export function decodeIssueListCursor(
-  value: string
-): { workspaceId: string; cursor: string } | null {
+function decodeIssueListCursor(value: string): { workspaceId: string; cursor: string } | null {
   if (!value.startsWith(ISSUE_LIST_CURSOR_PREFIX)) {
     return null
   }
@@ -67,7 +65,7 @@ export function resolveIssueListCursor(request: {
   }
   if (cursor.startsWith(ISSUE_LIST_CURSOR_PREFIX)) {
     throw cursorWorkspaceError(
-      'Cursor was issued by OrcaVIP but is malformed or truncated.',
+      'Cursor was issued by Orca but is malformed or truncated.',
       'Re-run list-issues without --cursor, then page with the nextCursor it returns.'
     )
   }

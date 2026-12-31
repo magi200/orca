@@ -1,12 +1,12 @@
 import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import React, { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { sparsePresetCacheKey } from '@/store/slices/worktrees/create/sparse-presets'
-import type { Worktree } from '../../../../../shared/worktree/types'
-import type { SparsePreset } from '../../../../../shared/worktree/create-types'
-import type { SetupConfig } from '../../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
-import type { SetupAgentStartupPolicy } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { Worktree } from '#shared/worktree/types'
+import type { SparsePreset } from '#shared/worktree/create-types'
+import type { SetupConfig } from '#shared/workspace-setup/hooks/orca-hook-setup-config'
+import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
 import NewWorkspaceComposerCard from './NewWorkspaceComposerCard'
 import type { ComposerSetupFailure } from './new-workspace-composer-card-props'
 import {
@@ -265,7 +265,7 @@ export const longErrorPathsNarrow = defineFixture({
     <ComposerDialogHarness
       repo={LONG_REPO}
       presets={LONG_PRESETS_32}
-      projectError="Folder not found. OrcaVIP cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
+      projectError="Folder not found. Orca cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
       createError={formatWorkspaceCreateError(
         new Error(
           "ENOENT: no such file or directory, mkdir '/src/platform_monorepo_workspace_orchestration_service/worktrees/feature_very_long_directory_name_without_break_points'"

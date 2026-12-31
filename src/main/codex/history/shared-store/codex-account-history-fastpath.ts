@@ -1,8 +1,8 @@
 import type { Dirent } from 'node:fs'
 import { realpath, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { renameFileWithWindowsRetryAsync } from '../../../../shared/file-write/windows-retry-file-operations'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import {
   LINKED_MANAGED_HOME_MARKER,
   MANAGED_HOME_MARKER
@@ -32,7 +32,7 @@ export const STORE_DIRECTORIES = ['sessions', 'archived_sessions', 'rollout-migr
 
 // Local logs and scratch; per-home process endpoints (a linked daemon socket would attach an
 // account to the ~/.codex login's daemon); state keyed to the home's own path (encrypted secrets
-// whose keyring passphrase is named from CODEX_HOME, the Windows sandbox setup); resources OrcaVIP
+// whose keyring passphrase is named from CODEX_HOME, the Windows sandbox setup); resources Orca
 // links or copies itself, including the home's own bundled marketplaces inside `.tmp`.
 const PRIVATE_DIRECTORIES = new Set([
   'log',
@@ -64,7 +64,7 @@ export function isSharedDirectoryName(name: string): boolean {
   return (
     !PRIVATE_DIRECTORIES.has(name) &&
     !isMemoryDirectoryName(name) &&
-    !name.startsWith('.orcavip') &&
+    !name.startsWith('.orca') &&
     !name.endsWith(MERGE_PENDING_SUFFIX)
   )
 }
@@ -127,7 +127,7 @@ export async function markHomeLinked(accountHome: string): Promise<boolean> {
   return (await lstatIfPresent(join(accountHome, LINKED_MANAGED_HOME_MARKER)))?.isFile() ?? false
 }
 
-export type CodexHistoryFastPathArgs = {
+type CodexHistoryFastPathArgs = {
   accountHome: string
   storeHome: string
   sqliteHome: string | null

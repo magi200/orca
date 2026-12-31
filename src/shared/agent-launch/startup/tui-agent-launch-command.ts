@@ -36,7 +36,7 @@ import {
 import { applyAntigravityAgentViewSuppression } from './antigravity-agent-view-args'
 
 // Why not win32: Codex there reads console input records and needs its burst for pastes (windowsInputRecordPasteNewline).
-// Elsewhere OrcaVIP's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
+// Elsewhere Orca's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
 function agentTerminalInputArgs(
   agent: TuiAgent,
   platform: NodeJS.Platform | null
@@ -72,6 +72,9 @@ export function withAgentTerminalInputArgs(
     ? `${command} ${inputArgs.map((arg) => quoteStartupArg(arg, shell)).join(' ')}`
     : command
 }
+
+export const AGENT_COMMAND_OVERRIDE_CONFLICT =
+  'Agent command override conflicts with the requested launch preferences. Remove model, effort or permission flags from the command override.'
 
 export type ResolvedAgentLaunchCommand =
   | {
@@ -161,11 +164,7 @@ export function resolveAgentLaunchCommand(
         ([key, value]) => commandOverrideOptions.appliedValues[key] !== value
       )
     ) {
-      return {
-        ok: false,
-        error:
-          'Agent command override conflicts with the requested launch preferences. Remove model, effort or permission flags from the command override.'
-      }
+      return { ok: false, error: AGENT_COMMAND_OVERRIDE_CONFLICT }
     }
   }
   const rawTokens = trailingTokens.tokens

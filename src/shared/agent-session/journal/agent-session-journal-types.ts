@@ -78,12 +78,12 @@ export type AgentJournalMessageItem = {
   sentAs?: AgentJournalMessageSendMode
   /** Present on a conversation command the user sent, such as `/compact`. The text is what the
    *  user typed; this names the command and its instructions so no reader parses it. Open like
-   *  `sentAs`. `idle`: OrcaVIP sent it itself to compact an idle chat. */
+   *  `sentAs`. `idle`: Orca sent it itself to compact an idle chat. */
   command?: { name: string; instructions?: string; idle?: true }
   /** The skills the user picked from the menu for this message, by the file the agent selects
    *  each by. The text still carries each `$name`; agents that select by name ignore this. */
   skills?: AgentJournalSkillRef[]
-  /** Present on a message another agent sent through OrcaVIP; absent, the person's. Host-written,
+  /** Present on a message another agent sent through Orca; absent, the person's. Host-written,
    *  outside every fingerprint, never sent to the provider. */
   from?: AgentMessageSource
   /** Where a sent message was typed, from its transport; host-written like `from`. */
@@ -98,6 +98,18 @@ export type AgentJournalMessageItem = {
   /** Host-observed message/turn/stream end; absent for history or crash recovery without a live end, so no duration is claimed. */
   completedAt?: number
 } & AgentJournalBotMessageFields
+
+/** A message on its way to the agent, never stored. `beside`: the same message with its worker mail
+ *  as one line each in `blocks`, for an agent that takes the mail apart from the words. `text` is
+ *  the workers' words, `orca` what Orca wrote around them. */
+export type OutgoingAgentMessage = AgentJournalMessageItem & {
+  /** Changed standing instructions, and `blocks` without them and with the mail as lines. */
+  standing?: { text: string; blocks: NativeChatBlock[] }
+  beside?: {
+    blocks: NativeChatBlock[]
+    mail: { id: string; text: string; orca: string }
+  }
+}
 
 export type AgentJournalToolCallState = 'running' | 'completed' | 'failed'
 
@@ -164,14 +176,14 @@ export type AgentJournalResolution = {
   resolvedAt: number | null
   /** Why a cancelled prompt went unanswered. Absent on rows written before hosts recorded it. */
   cancelCause?: AgentJournalPromptCancelCause
-  /** OrcaVIP handed a question's answer to the agent's input. Absent while that is unknown: before the
+  /** Orca handed a question's answer to the agent's input. Absent while that is unknown: before the
    *  handoff, when it failed, and on rows written before hosts recorded it. A write that fails after
    *  the handoff, in a relay or a later broken pipe, does not clear it. */
   delivered?: true
 }
 
 /** dismissed: the person cancelled the card. aborted: the agent's side ended the request, and
- *  OrcaVIP cannot tell whether the agent withdrew it, a Stop ended its turn, or the agent ended.
+ *  Orca cannot tell whether the agent withdrew it, a Stop ended its turn, or the agent ended.
  *  turnEnded / agentEnded: the asking turn or agent run ended first. restarted: a relaunch
  *  swept it from the previous run. superseded: newer prompts pushed it past the pending cap. */
 export type AgentJournalPromptCancelCause =
@@ -251,6 +263,8 @@ export type AgentJournalApprovalItem = {
   personOnly?: true
   /** Its decline (the `reject_once` option) also carries the person's words to the agent. */
   declineFeedback?: true
+  /** The provider asked about a command and did not say which: `detail` is at most its reason. */
+  withoutCommand?: true
   detail: string | null
   options: AgentJournalPromptOption[]
   resolution: AgentJournalResolution
@@ -387,7 +401,7 @@ export type AgentJournalRenderItem = AgentJournalProducerLinkage & {
 // ─── Submissions ────────────────────────────────────────────────────────────
 
 /** The turn a send was answered into: its record's item id, and how the send joined it. `start`:
- *  the provider answered the send's start request with that turn; `steer`: OrcaVIP steered it into
+ *  the provider answered the send's start request with that turn; `steer`: Orca steered it into
  *  that running turn. Known limit: a start the provider silently folds into a running turn reads
  *  as `start`, including into a turn no user entry opened. A newer host may name another way,
  *  which a reader leaves unclaimed. */
@@ -453,6 +467,8 @@ export type AgentJournalSubmission = {
   queuedMessageId?: string
   /** Who asked for this turn. A snapshot may omit it, so never infer a host retry from the ID. */
   origin?: 'client' | 'host'
+  /** The usage-limited turn this automatic send goes on with. */
+  continuesTurnItemId?: string
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
   /** Who it is from: the kind of its `AgentSessionMessageSource` ('user' or 'agent'), so a restart
    *  or a close keeps only a person's unsent send as a card. Only the kind: the senders stay on the

@@ -1,12 +1,9 @@
 // Windows-only daily usage; gather registry/WSL state only while transmission is enabled. Reuse confirmed running distros, otherwise share one probe when user distros exist.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../shared/execution-host/execution-host'
-import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
-import { isWslHostRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveLocalWorkspaceRuntime } from '../workspaces/execution-host/local-project-runtime-resolution'
 import { getCachedWslAvailability } from '../wsl/discovery/wsl-availability'
 import { noWslForMappedDrives } from '../wsl/filesystem/wsl-mapped-drive-verification'
@@ -121,7 +118,7 @@ async function readWslHostDistros(userDataPath: string): Promise<Map<string, str
 
 /**
  * Reuse a confirmed running list; otherwise one shared probe, and none when no user distro exists
- * or no OrcaVIP project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
+ * or no Orca project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
  */
 export async function listRunningDistrosForSnapshot(
   registrations: readonly { distro: string }[] | null,

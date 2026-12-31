@@ -16,7 +16,7 @@ import {
   pruneAppImageExtractedRoots,
   trackAppImageExtraction
 } from './appimage-extraction-pruning'
-import type { AppImageDescriptor } from '../../updater/linux-package/appimage-descriptor'
+import type { AppImageDescriptor } from './appimage-descriptor'
 import {
   isAppImageStableLauncherReady,
   publishAppImageLauncherEndpoint,
@@ -43,7 +43,7 @@ export {
   type AppImageExtractRunner
 }
 
-const CACHE_DIR_SEGMENTS = ['orcavip', 'appimage'] as const
+const CACHE_DIR_SEGMENTS = ['orca', 'appimage'] as const
 const EXTRACT_OUTPUT_DIR = 'squashfs-root'
 const MAX_GENERATION_ATTEMPTS = 2
 const EXTRACTION_STAGING_PREFIX = '.extract-'

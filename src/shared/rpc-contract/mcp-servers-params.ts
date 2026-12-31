@@ -6,6 +6,7 @@ import {
   MCP_SERVER_AGENT_PATTERN,
   McpServerWorkspacesSchema
 } from '../mcp-servers/mcp-servers'
+import { ClientWriteId } from './rpc-param-primitives'
 
 const ServerId = lazyZodSchema(() =>
   z.string().regex(/^[A-Za-z0-9_-]{8,64}$/, 'Name a server by its id')
@@ -26,13 +27,16 @@ const PasteSource = lazyZodSchema(() =>
 
 // `workspaces`: where it's on from the start, in the same write (a repo's "Add a server for this
 // repo"); all workspaces without it.
-const addedWorkspaces = () => ({ workspaces: McpServerWorkspacesSchema.optional() })
+const addOptions = () => ({
+  workspaces: McpServerWorkspacesSchema.optional(),
+  clientWriteId: ClientWriteId.optional()
+})
 
 export const McpServerAdd = lazyZodSchema(() =>
   z.union([
     // `name` renames a paste that names one server; a paste naming several adds each.
-    z.strictObject({ source: PasteSource, name: ServerName.optional(), ...addedWorkspaces() }),
-    z.strictObject({ config: BotToolInputSchema, ...addedWorkspaces() })
+    z.strictObject({ source: PasteSource, name: ServerName.optional(), ...addOptions() }),
+    z.strictObject({ config: BotToolInputSchema, ...addOptions() })
   ])
 )
 
@@ -64,7 +68,7 @@ export const McpServerProblemsCancel = lazyZodSchema(() =>
   z.object({ requestId: ProblemsRequestId.optional() })
 )
 
-// OrcaVIP's own sign-in, run on the host for the calling device. `routed`: the host's listener takes the
+// Orca's own sign-in, run on the host for the calling device. `routed`: the host's listener takes the
 // browser's return (the desktop on this computer, or a page routed to it); `paste`: the device sends
 // back the query of the address its browser ended on (or catches it on `callerLoopbackPort`).
 export const McpServerSignInStart = lazyZodSchema(() =>
@@ -105,7 +109,7 @@ export const McpServerMove = lazyZodSchema(() =>
   })
 )
 
-// The agents whose own MCP file OrcaVIP keeps its servers in, with the user's consent.
+// The agents whose own MCP file Orca keeps its servers in, with the user's consent.
 export const McpServerAgentFilesAllow = lazyZodSchema(() =>
   z.object({
     agent: z.enum(MCP_FILE_AGENTS),
@@ -149,7 +153,7 @@ export const McpServerSetSharedProcess = lazyZodSchema(() =>
   z.object({ id: ServerId, enabled: z.boolean() })
 )
 
-// Sessions still on an older list: how many, and how many OrcaVIP can restart in place.
+// Sessions still on an older list: how many, and how many Orca can restart in place.
 export const McpServerSessions = lazyZodSchema(() => z.object({}))
 
 export type McpServerAddParams = z.infer<typeof McpServerAdd>

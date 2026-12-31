@@ -1,4 +1,4 @@
-import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
+import type { AgentSessionAccountKind } from '#shared/agent-session/failures/agent-session-availability'
 import { CLAUDE_DEFAULT_SETTING_SOURCES } from '../launch/claude-discovery-options'
 import type { ClaudeSession } from '../claude-structured-session-state'
 import type { ClaudeAuthDiagnostic } from '../lifecycle/claude-structured-session-event'
@@ -8,7 +8,7 @@ import {
   type AgentSessionStartReplayKey
 } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure'
 import { providerStartupFailureFact } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-failure-text'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type ClaudeInitObservation = {
   providerSessionId: string
@@ -76,7 +76,7 @@ export function readClaudeReportedPermissionMode(
   return readClaudePermissionMode(message.permissionMode)
 }
 
-/** Claude's wire name for a permission mode, in OrcaVIP's names; null for one OrcaVIP doesn't know. */
+/** Claude's wire name for a permission mode, in Orca's names; null for one Orca doesn't know. */
 export function readClaudePermissionMode(mode: unknown): string | null {
   switch (mode) {
     case 'default':
@@ -107,7 +107,7 @@ export function observeClaudeReportedPermissionMode(
   return true
 }
 
-/** Initialize answers before OrcaVIP's first message can switch the mode; older CLIs omit it. */
+/** Initialize answers before Orca's first message can switch the mode; older CLIs omit it. */
 export function readClaudeOpenedPermissionMode(initialization: unknown): string | null {
   return isPlainRecord(initialization)
     ? readClaudeFrameString(initialization, 'current_permission_mode')

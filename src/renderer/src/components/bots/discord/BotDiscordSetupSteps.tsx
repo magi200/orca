@@ -7,13 +7,16 @@ import { DialogFooter } from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { DiscordAwait } from '@/lib/bot-discord-state'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
-import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
-import type { Bot } from '../../../../../shared/bot-types'
+import {
+  connectorBrowserChoices,
+  type ConnectorBrowser
+} from '@/lib/bots/connectors/connector-page-browser-policy'
+import type { Bot } from '#shared/bot-types'
 import type {
   ConnectorDiscordGuild,
   ConnectorDiscordGuildListEntry,
   ConnectorDiscordInstallResponse
-} from '../../../../../shared/connector-bot-discord-contract'
+} from '#shared/connector-bot-discord-contract'
 import { ConnectWaiting, StepCard } from '../connectors/connector-connect-parts'
 import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
 import { botDiscordErrorMessage } from './bot-discord-copy'
@@ -68,7 +71,7 @@ function InviteUrlRow({
       <p className="text-xs text-muted-foreground">
         {t(
           'bots.discord.setup.inviteNoteUntil',
-          'Works once, until {{time}}. OrcaVIP leaves any unrecognized server automatically.',
+          'Works once, until {{time}}. Orca leaves any unrecognized server automatically.',
           { time }
         )}
       </p>
@@ -154,7 +157,7 @@ export function DiscordTwoStepView({
     const label =
       discordAwait === 'unchanged'
         ? t('bots.discord.setup.stillWaiting', 'Still waiting for Discord install…')
-        : t('bots.discord.setup.waitingInstall', 'Finish adding OrcaVIP to your server in Discord…')
+        : t('bots.discord.setup.waitingInstall', 'Finish adding Orca to your server in Discord…')
     return (
       <div className="space-y-4">
         <ConnectWaiting
@@ -188,7 +191,7 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step1Desc',
-                'Sign in with Discord in your own browser so OrcaVIP knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
+                'Sign in with Discord in your own browser so Orca knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
                 { name: bot.name }
               )}
             </p>
@@ -203,7 +206,7 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step2Desc',
-                'Install the OrcaVIP app into a server, or share a one-time invite with a server admin.'
+                'Install the Orca app into a server, or share a one-time invite with a server admin.'
               )}
             </p>
           ) : (
@@ -227,7 +230,7 @@ export function DiscordTwoStepView({
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {t(
                       'bots.discord.setup.step2InviteHint',
-                      'Installs the OrcaVIP app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
+                      'Installs the Orca app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
                     )}
                   </p>
                   {ui.minting ? (

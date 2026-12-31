@@ -24,7 +24,7 @@ export type DetectedBrowser = {
   profileFolders?: ReadonlyMap<string, string>
   // Chromium only: the install root chosen at detection, reused by every category of one import.
   rootPath?: string
-  /** macOS lets OrcaVIP see that this browser is installed, but not read its files or its profile list. */
+  /** macOS lets Orca see that this browser is installed, but not read its files or its profile list. */
   privacyDenied?: true
 }
 
@@ -181,7 +181,7 @@ export function isSafeBrowserProfileDirectory(directory: string): boolean {
   )
 }
 
-export type DiscoveredChromiumProfiles = {
+type DiscoveredChromiumProfiles = {
   profiles: BrowserProfile[]
   preferredDirectories: string[]
   privacyDenied?: true

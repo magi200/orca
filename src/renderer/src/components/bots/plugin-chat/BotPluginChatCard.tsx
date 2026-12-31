@@ -17,7 +17,8 @@ import {
   pluginCardFace,
   pluginLoginsUnreadable,
   pluginNotRunning,
-  pluginSays
+  pluginSays,
+  pluginUnreachable
 } from './bot-plugin-card-face'
 import { PLUGIN_BRAND, pluginSetup } from './plugin-setup-request'
 import { usePluginWhoCanAsk } from './use-plugin-who-can-ask'
@@ -73,7 +74,7 @@ export function BotPluginChatCard({
     void runCardAction(setBusy, async () => {
       const claim = await calls.claimState(ref)
       if (app && claim.ok && claim.value?.status === 'pending') {
-        pluginSetup.open(bot, { app, claim: claim.value })
+        pluginSetup.open(bot, { app, accountId: id, claim: claim.value })
       } else {
         void refreshBotPlugins(bot.hostId)
       }
@@ -83,6 +84,7 @@ export function BotPluginChatCard({
       await calls.retry(ref)
       void refreshBotPlugins(bot.hostId)
     })
+  const tryAgain = { label: t('bots.telegram.card.retry', 'Retry'), onAction: retry }
   const signIn = (label: string) =>
     app ? { label, onAction: () => void pluginSetup.open(bot, { app, accountId: id }) } : undefined
   const reconnect = signIn(t('bots.telegram.card.reconnect', 'Reconnect'))
@@ -114,9 +116,10 @@ export function BotPluginChatCard({
         app: appName,
         name: name ?? bot.name
       }),
-      action: { label: t('bots.telegram.card.retry', 'Retry'), onAction: retry },
+      action: tryAgain,
       said: true
     },
+    waiting: { text: pluginUnreachable(appName, t), action: tryAgain, said: true },
     unclaimed: {
       text: t('bots.telegram.card.waitingForPairCode', 'Waiting for the pair code'),
       action: {
@@ -127,7 +130,7 @@ export function BotPluginChatCard({
     'host-start-failed': {
       text: t(
         'bots.lark.connection.hostStartFailedDetail',
-        'Couldn’t start {{service}} on {{host}}. Check file permissions or restart OrcaVIP.',
+        'Couldn’t start {{service}} on {{host}}. Check file permissions or restart Orca.',
         { service: appName, host }
       )
     },

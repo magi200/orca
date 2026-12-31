@@ -1,6 +1,6 @@
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import { isProjectGroupHookTrustKey } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import type { Repo } from '#shared/repository/repo-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { isProjectGroupHookTrustKey } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SettingsSearchEntry } from '../../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -165,7 +165,7 @@ export function getRepositoryGitHooksSearchParts(
           ['auto.components.settings.commit.message.ai.search.3766941527', 'agent'],
           ['auto.components.settings.repository.search.9dc60d7f6d', 'github'],
           ['auto.components.settings.repository.search.603c68b68c', 'orca.yaml'],
-          ['auto.components.settings.repository.search.bc7e504b8e', '.orcavip/issue-command']
+          ['auto.components.settings.repository.search.bc7e504b8e', '.orca/issue-command']
         ],
         t
       )

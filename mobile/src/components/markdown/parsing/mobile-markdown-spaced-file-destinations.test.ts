@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { routeNativeChatHref } from '../../../../../src/shared/native-chat/file-access/native-chat-href-routing'
+import { routeNativeChatHref } from '#shared/native-chat/file-access/native-chat-href-routing'
 import { mobileMarkdownImageSources } from '../blocks/mobile-markdown-image-placement'
 import { parseMobileMarkdownTree } from './mobile-markdown-tree'
 
@@ -11,8 +11,8 @@ function imagePaths(markdown: string, chat = true): unknown[] {
 
 it.each([
   ['/Users/ann/Application Support/shot (1).png'],
-  ['C:\\Users\\Ann Lee\\.orcavip\\my shot.png'],
-  ['C:\\one two three four five six\\.orcavip\\shot.png']
+  ['C:\\Users\\Ann Lee\\.orca\\my shot.png'],
+  ['C:\\one two three four five six\\.orca\\shot.png']
 ])('reads the spaced file path %s in chat only', (path) => {
   expect(imagePaths(`![a](${path})`)).toMatchObject([{ kind: 'file', pathText: path }])
   expect(imagePaths(`![a](${path})`, false)).toEqual([])

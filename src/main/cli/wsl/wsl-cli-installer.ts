@@ -46,6 +46,8 @@ type WslCliInstallerOptions = {
   wslRunner?: WslCliRun
   /** For background work: asked before each wsl.exe; the user's own Install and Remove may start the distro. */
   canStart?: () => Promise<boolean>
+  /** Fires right before install/remove writes to the guest distro. */
+  onMutationStart?: () => void
 }
 
 type ManagedWslCliRepairResult = {
@@ -59,11 +61,13 @@ export class WslCliInstaller {
   private readonly distro: string | null
   private readonly hostInstaller: Pick<CliInstaller, 'getStatus'>
   private readonly wslRunner: WslCliRun
+  private readonly onMutationStart?: () => void
 
   constructor(options: WslCliInstallerOptions = {}) {
     this.platform = options.platform ?? process.platform
     this.distro = options.distro === undefined ? getDefaultWslDistro() : options.distro
     this.hostInstaller = options.hostInstaller ?? new CliInstaller()
+    this.onMutationStart = options.onMutationStart
     const { canStart } = options
     this.wslRunner =
       options.wslRunner ??
@@ -90,7 +94,7 @@ export class WslCliInstaller {
         state: 'not_installed',
         currentTarget: null,
         pathConfigured: ready.pathConfigured,
-        detail: `Register ${ready.commandPath} to use OrcaVIP from WSL.`
+        detail: `Register ${ready.commandPath} to use Orca from WSL.`
       })
     }
 
@@ -102,7 +106,7 @@ export class WslCliInstaller {
         state: 'conflict',
         currentTarget: null,
         pathConfigured: ready.pathConfigured,
-        detail: `${ready.commandPath} exists but is not an OrcaVIP launcher script.`
+        detail: `${ready.commandPath} exists but is not an Orca launcher script.`
       })
     }
 
@@ -139,7 +143,7 @@ export class WslCliInstaller {
         detail:
           bridgeContent === null || bridgeManaged
             ? `${ready.commandPath} is missing its PowerShell bridge.`
-            : `${ready.bridgePath} exists but is not managed by OrcaVIP.`
+            : `${ready.bridgePath} exists but is not managed by Orca.`
       })
     }
 
@@ -153,12 +157,12 @@ export class WslCliInstaller {
       currentTarget,
       pathConfigured: ready.pathConfigured,
       detail: !managed
-        ? `${ready.commandPath} exists but is not managed by OrcaVIP.`
+        ? `${ready.commandPath} exists but is not managed by Orca.`
         : bridgeConflict
-          ? `${ready.bridgePath} exists but is not managed by OrcaVIP.`
+          ? `${ready.bridgePath} exists but is not managed by Orca.`
           : currentTarget === ready.launcherPath
-            ? `${ready.commandPath} needs an update to work with this version of OrcaVIP.`
-            : `${ready.commandPath} points to a different OrcaVIP launcher.`
+            ? `${ready.commandPath} needs an update to work with this version of Orca.`
+            : `${ready.commandPath} points to a different Orca launcher.`
     })
   }
 
@@ -218,10 +222,11 @@ export class WslCliInstaller {
     }
     if (status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
+    this.onMutationStart?.()
     await this.run(
       this.distro as string,
       buildWslCliInstallCommand({
@@ -241,6 +246,7 @@ export class WslCliInstaller {
     const legacyCommandPath = `${getPosixDirname(status.commandPath)}/${LEGACY_WSL_COMMAND_NAME}`
     if (status.state === 'not_installed') {
       // A leftover managed legacy command would let startup reconciliation undo removal.
+      this.onMutationStart?.()
       await this.run(
         this.distro as string,
         [
@@ -251,9 +257,10 @@ export class WslCliInstaller {
       return status
     }
     if (status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${status.commandPath}.`)
     }
 
+    this.onMutationStart?.()
     await this.run(
       this.distro as string,
       buildSafeRemoveCommand(status.commandPath, legacyCommandPath)

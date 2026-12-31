@@ -1,6 +1,6 @@
-import type { AutomationRunMessage } from '../../../../../../shared/automations/automation-run-message'
+import type { AutomationRunMessage } from '#shared/automations/automation-run-message'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
-import { botShareAskerOf } from '../../../../../../shared/bots/chats/bot-home-of'
+import { botShareAskerOf } from '#shared/bots/chats/bot-home-of'
 import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
 import { readBotConversationActsFor } from '../../../../../bots/access/bot-conversation-acts-for'
 import {
@@ -10,17 +10,14 @@ import {
   type BotRequestConversation
 } from '../../../../../bots/access/bot-request-asker'
 import { readNewestBotActingTurn } from '../../../../../bots/turns/bot-acting-turn-read'
-import type {
-  AutomationTriggeredBy,
-  BotRequestAsker
-} from '../../../../../../shared/bots/access/bot-acts-for'
+import type { AutomationTriggeredBy, BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import {
   stampedActsFor,
   workspaceOfConversation
 } from '../../../../../bots/access/bot-stamped-askers'
-import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -58,7 +55,7 @@ export async function readBotTurn(
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before OrcaVIP recorded this, and ones a person opened: their first message
+    // Conversations from before Orca recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(
       db,

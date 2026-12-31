@@ -18,7 +18,7 @@ const WORKTREE_ID = 'repo-1::/work/probe'
 /** Runs `worktree rm` from a terminal inside the target against a host advertising `capabilities`. */
 async function runRmFromOwnTerminal(selector: string, capabilities: string[]) {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', 'term_self')
-  vi.stubEnv('ORCAVIP_PANE_KEY', '')
+  vi.stubEnv('ORCA_PANE_KEY', '')
   vi.stubEnv('ORCA_AGENT_SESSION_ID', '')
   // Any of these makes the client remote, and a remote client never looks for its caller.
   vi.stubEnv('ORCA_ENVIRONMENT', '')
@@ -41,6 +41,8 @@ async function runRmFromOwnTerminal(selector: string, capabilities: string[]) {
         }
       } else if (method === 'status.get') {
         result = { capabilities }
+      } else if (method === 'git.atRiskLocalFiles') {
+        result = { count: 0, samplePaths: [], paths: [], complete: true }
       } else if (method === 'worktree.rm') {
         // The transport asks for params once the host status arrives; a refusal stops the send.
         const selected = options?.requestSelection?.paramsForStatus({ capabilities }) ?? params

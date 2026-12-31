@@ -1,4 +1,4 @@
-import type { PluginLockfile } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import type { PluginLockfile } from '#shared/plugins/installation/plugin-install-lockfile'
 import type { Store } from '../../persistence/loading-store/store'
 import { isBundledPluginKey } from '../bootstrap/plugin-bundled-bootstrap'
 import { getPluginsDataDir, getUserPluginsDir } from '../discovery/plugin-discovery'
@@ -47,7 +47,7 @@ export async function uninstallInstalledPlugin(input: {
   if (!canRemoveInstalledPlugin(pluginService, pluginKey, lock)) {
     return false
   }
-  // Why: OrcaVIP republishes a copy it ships on the next launch; it must come back off, not on.
+  // Why: Orca republishes a copy it ships on the next launch; it must come back off, not on.
   const { bundledPluginRoot } = pluginService.options
   const shipped =
     bundledPluginRoot !== undefined && (await isBundledPluginKey(bundledPluginRoot, pluginKey))

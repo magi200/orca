@@ -3,7 +3,7 @@ import { buildEditorActiveResult } from '../tabs/editor-open-target-group'
 import type { EditorSlice } from '../types/editor-slice'
 import { joinGitFilePath } from '@/lib/path'
 import type { OpenFile } from '../types/open-file'
-import type { ConflictReviewState } from '../../../../../../shared/editor/views/editor-tab-view-types'
+import type { ConflictReviewState } from '#shared/editor/views/editor-tab-view-types'
 import { toOpenConflictMetadata } from './git-status-reconciliation'
 import { openWorkspaceEditorItem } from '../tabs/workspace-editor-item'
 import { noteUserFilePick } from '@/lib/workspace/activation/workspace-switch-user-act'
@@ -55,7 +55,7 @@ export function createOpenConflictReview(
               }
             : s.trackedConflictPathsByWorktree[worktreeId]
 
-        // Why: a file resolved and staged outside OrcaVIP has no conflict metadata but is still a review row.
+        // Why: a file resolved and staged outside Orca has no conflict metadata but is still a review row.
         if (
           !conflict &&
           (entry.status === 'deleted' ||

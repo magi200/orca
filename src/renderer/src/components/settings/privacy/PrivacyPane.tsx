@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { TelemetryConsentState } from '../../../../../shared/telemetry/telemetry-consent-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { TelemetryConsentState } from '#shared/telemetry/telemetry-consent-types'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
 import {
@@ -18,8 +18,8 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { appStoreActions } from '@/store/actions'
 import { SettingScopeLabel, usePickedSettingsHostName } from '../host-scope/setting-scope-label'
 
-export type EnvBlockedReason = 'do_not_track' | 'orca_disabled' | 'ci'
-export type BlockedReason = { kind: 'env'; reason: EnvBlockedReason }
+type EnvBlockedReason = 'do_not_track' | 'orca_disabled' | 'ci'
+type BlockedReason = { kind: 'env'; reason: EnvBlockedReason }
 
 type PrivacyPaneProps = {
   settings: GlobalSettings
@@ -27,7 +27,7 @@ type PrivacyPaneProps = {
 
 const PRIVACY_PANE_BLOCKED_HELPER_ID = 'privacy-pane-blocked-helper'
 
-export function isEnvBlocked(consent: TelemetryConsentState | null): consent is {
+function isEnvBlocked(consent: TelemetryConsentState | null): consent is {
   effective: 'disabled'
   reason: EnvBlockedReason
 } {
@@ -39,7 +39,7 @@ export function isEnvBlocked(consent: TelemetryConsentState | null): consent is 
   )
 }
 
-export function envVarNameForReason(reason: EnvBlockedReason): string {
+function envVarNameForReason(reason: EnvBlockedReason): string {
   if (reason === 'do_not_track') {
     return 'DO_NOT_TRACK'
   }
@@ -49,7 +49,7 @@ export function envVarNameForReason(reason: EnvBlockedReason): string {
   return 'CI'
 }
 
-export function computeBlockedReason(consent: TelemetryConsentState | null): BlockedReason | null {
+function computeBlockedReason(consent: TelemetryConsentState | null): BlockedReason | null {
   if (isEnvBlocked(consent)) {
     return { kind: 'env', reason: consent.reason }
   }
@@ -112,7 +112,7 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Send anonymous feature usage and error counts to help improve OrcaVIP.'
+              'Send anonymous feature usage and error counts to help improve Orca.'
             )}{' '}
             <button
               type="button"
@@ -126,7 +126,7 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
             <p className="text-xs text-muted-foreground">
               {t(
                 'components.settings.hostScope.usageDataThisComputer',
-                'This switch covers only this computer. Servers OrcaVIP sets up over WSL or SSH don’t send anonymous usage data themselves. Another computer running the OrcaVIP app has its own switch.'
+                'This switch covers only this computer. Servers Orca sets up over WSL or SSH don’t send anonymous usage data themselves. Another computer running the Orca app has its own switch.'
               )}
             </p>
           )}

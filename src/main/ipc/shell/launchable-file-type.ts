@@ -1,10 +1,10 @@
 import { posix, win32 } from 'node:path'
 import { PLUGIN_SAVE_AS_BLOCKED_EXTENSIONS } from '#shared/plugins/frames/plugin-save-as-extensions'
 
-/** What a link click may do with a local file: hand it to the OS, show it as text in OrcaVIP, or reveal it. */
+/** What a link click may do with a local file: hand it to the OS, show it as text in Orca, or reveal it. */
 export type LinkedFileAction = 'open' | 'view-as-text' | 'reveal'
 
-export type LinkedFileFacts = {
+type LinkedFileFacts = {
   /** The link's own path, each symlink hop, and the final target: the OS opens by the target's type. */
   names: readonly string[]
   isFile: boolean
@@ -138,7 +138,7 @@ function isTextContent(head: Uint8Array): boolean {
 }
 
 /**
- * Decide what a link click does. Opening in OrcaVIP's editor never runs anything, so a launchable
+ * Decide what a link click does. Opening in Orca's editor never runs anything, so a launchable
  * file that is readable text is shown there; launchable binaries, bundles and archives are revealed.
  */
 export function classifyLinkedFile(

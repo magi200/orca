@@ -56,7 +56,7 @@ const REFUSE_ONCE_LABELS = new Set([
   'no, reject this change'
 ])
 
-export type AntigravityPermissionOption = {
+type AntigravityPermissionOption = {
   /** Single digit key ('1'..'9') that selects and submits this option in agy. */
   key: string
   /** Visible option label without cursor or number prefix. */
@@ -228,7 +228,7 @@ export function parseAntigravityPermissionPrompt(
     questionIndex,
     rowMeta
   )
-  // Allowing a request OrcaVIP cannot show whole is a person's call, in the worker's terminal.
+  // Allowing a request Orca cannot show whole is a person's call, in the worker's terminal.
   const allow =
     startUnsure || ELEVATION_QUESTION_RE.test(title)
       ? null

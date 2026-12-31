@@ -55,7 +55,7 @@ export function PluginUpdateReview({
   const floatingWorkspaceInSettings = useAppStoreKey('settings', (settings) =>
     isFloatingWorkspaceInSettings(settings)
   )
-  const { lines, compared } = pluginUpdateAdditions(
+  const { lines, compared, note } = pluginUpdateAdditions(
     preview,
     installedManifest,
     t,
@@ -94,10 +94,11 @@ export function PluginUpdateReview({
         <p className="text-sm text-muted-foreground">
           {t(
             'auto.components.settings.PluginUpdateReview.uncompared',
-            'OrcaVIP couldn’t compare this version with the one you approved. Check what it can access before you update.'
+            'Orca couldn’t compare this version with the one you approved. Check what it can access before you update.'
           )}
         </p>
       )}
+      {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
       {lines.length > 0 ? (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">

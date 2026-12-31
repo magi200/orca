@@ -1,12 +1,12 @@
-// Who may make a bot leave a thread, as OrcaVIP marks each delivery: a person who can ask the
+// Who may make a bot leave a thread, as Orca marks each delivery: a person who can ask the
 // bot, writing in that very thread.
-import { DISCORD_WORKSPACE } from '../../shared/connector-bot-discord-contract'
+import { DISCORD_WORKSPACE } from '#shared/connector-bot-discord-contract'
 import {
   isSlackChannelThread,
   slackPlaceOfRef,
   slackThreadKeyOf,
   type SlackConversationLike
-} from '../../shared/connectors/slack-mirror-state'
+} from '#shared/connectors/slack-mirror-state'
 import {
   parseLarkConversationExternalId,
   parseLarkOwnerOpenIdContainer
@@ -90,7 +90,7 @@ export const isTeamsChannelPlace = (place: { kind: string } | undefined): boolea
 type Asker = Parameters<typeof askedInThread>[0]
 
 /** Whether a person who can ask the bot wrote it, in the thread `conversation` names:
- *  never another app, nor an OrcaVIP bot writing for someone, nor a DM. */
+ *  never another app, nor an Orca bot writing for someone, nor a DM. */
 export function askedInThread(
   asker: {
     role: string
@@ -121,12 +121,13 @@ export function askedInThread(
   }
   return (
     isLocalGroupThread(conversation) &&
-    asker.place?.kind === (conversation.source === 'lark' ? 'channel' : 'group_message')
+    (asker.place?.kind === 'group_message' ||
+      (conversation.source === 'lark' && asker.place?.kind === 'channel'))
   )
 }
 
 /** A delivery's mark that its turn may leave the bot's thread: only when a person who can ask
- *  the bot there wrote every message of its batch, as OrcaVIP found when it delivered it. */
+ *  the bot there wrote every message of its batch, as Orca found when it delivered it. */
 export function leaveEligibleBatch(
   link: LeaveThreadConversation & { bot?: unknown },
   head: Asker | undefined,

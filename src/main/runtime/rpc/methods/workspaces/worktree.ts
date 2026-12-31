@@ -1,4 +1,4 @@
-import { notPendingMessage } from '../../../../../shared/git/branches/preserved-branch-force-delete-refusal'
+import { notPendingMessage } from '#shared/git/branches/preserved-branch-force-delete-refusal'
 import { readCallerStoreInstallationId } from '../../../hosts/platform-probe/host-descriptor'
 import { getCanonicalUserDataPath } from '../../../../persistence/loading-store/user-data-path'
 import {
@@ -8,7 +8,7 @@ import {
   resolveClientAutomationWorkspaceProvenance
 } from '../../../../automations/ownership/workspace-provenance'
 import { getLocalWorktreeCatalogVersion } from '../../../../workspaces/catalog/local-worktree-scan-generation'
-import { buildCliWorkspaceProvenance } from '../../../../../shared/worktree/creation/cli-workspace-provenance'
+import { buildCliWorkspaceProvenance } from '#shared/worktree/creation/cli-workspace-provenance'
 import { createWorktreeWithStartupAgent } from '../../../../agent-launch/startup-agent-worktree-create'
 import { notShared, defineMethod } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
@@ -25,7 +25,7 @@ import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-cr
 import {
   WorktreeCreate,
   WorktreePrefetchCreateBase
-} from '../../../../../shared/rpc-contract/workspaces/worktree-create-params'
+} from '#shared/rpc-contract/workspaces/worktree-create-params'
 import {
   WorktreeForceDeleteBranch,
   WorktreeRemoveRequest,
@@ -36,7 +36,7 @@ import {
   WorktreeSortOrder,
   WorktreeTeardownMissingTerminalsParams,
   WorktreeResolveCallerParent
-} from '../../../../../shared/rpc-contract/workspaces/worktree-params'
+} from '#shared/rpc-contract/workspaces/worktree-params'
 import { WORKTREE_CATALOG_METHODS, worktreeRemovalReply } from './worktree-catalog-methods'
 import { WORKTREE_PROVISIONED_ROOT_METHOD } from './worktree-provisioned-root-method'
 import { waitsForWorktreeRemoval } from '../../workspace-client-views/worktree-removal-marker-projection'
@@ -267,7 +267,7 @@ export const WORKTREE_METHODS = [
         ...request,
         worktree: selector,
         keepCompanionChanges:
-          request.force && (context.clientKind === 'mobile' || request.keepCompanionChanges)
+          context.clientKind === 'mobile' || (request.force && request.keepCompanionChanges)
       }
       assertCanAnswerCallerFirst(params)
       if (runtime.parts.workspaces.ownsRecipeWorkspaceRemoval(params)) {

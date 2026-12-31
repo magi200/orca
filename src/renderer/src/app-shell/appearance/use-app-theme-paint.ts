@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useShallow } from '@/store/shallow'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { MATCH_TERMINAL_APP_THEME } from '../../../../shared/plugins/appearance/plugin-theme-settings'
-import type { PluginThemeRegistration } from '../../../../shared/plugins/artifacts/plugin-theme-artifact'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { MATCH_TERMINAL_APP_THEME } from '#shared/plugins/appearance/plugin-theme-settings'
+import type { PluginThemeRegistration } from '#shared/plugins/artifacts/plugin-theme-artifact'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginThemeStore, usePluginThemes } from '../../store/plugins/appearance/plugin-themes'
 import { useDocumentDarkTheme, useSettingsDarkTheme } from '@/hooks/theme/use-document-dark-theme'
@@ -54,7 +54,7 @@ function useTerminalAppTheme(selected: boolean, requestedDark: boolean): Termina
   )
 }
 
-export type AppThemePaintState = {
+type AppThemePaintState = {
   theme: GlobalSettings['theme'] | undefined
   dark: boolean
   requestedDark: boolean
@@ -68,7 +68,7 @@ export type AppThemePaintState = {
 }
 
 /** Paints the document in the selected app theme (a plugin's or Match Terminal's) and its mode.
- *  Every OrcaVIP window runs this, so pop-outs follow the main window's theme. */
+ *  Every Orca window runs this, so pop-outs follow the main window's theme. */
 export function useAppThemePaint(): AppThemePaintState {
   const theme = useAppStoreKey('settings', (settings) => settings?.theme)
   const requestedDark = useSettingsDarkTheme()

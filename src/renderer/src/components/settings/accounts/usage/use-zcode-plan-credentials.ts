@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { displayIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import type { ZcodePlanCredentialsStatus } from '../../../../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ZcodePlanCredentialsStatus } from '#shared/agent-accounts/usage-credentials/zcode-plan-sites'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   callZcodePlanCredentials,
   UsageCredentialsHostOutdatedError
@@ -95,7 +95,7 @@ export function useZcodePlanCredentials(
         showUpdateFailed(
           t(
             'auto.components.settings.ZcodePlanAccountsSection.hostOnly',
-            'Change the plan site and API key in the desktop app on the computer running OrcaVIP.'
+            'Change the plan site and API key in the desktop app on the computer running Orca.'
           )
         )
         return

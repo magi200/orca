@@ -3,8 +3,8 @@ import {
   FEATURE_WALL_SETUP_STEP_IDS,
   getFirstIncompleteFeatureWallSetupStepId,
   getFeatureWallSetupSteps
-} from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
-import type { FeatureWallSetupStepId } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
+} from '#shared/feature-education/explore/feature-wall-setup-steps'
+import type { FeatureWallSetupStepId } from '#shared/feature-education/explore/feature-wall-setup-steps'
 import {
   Dialog,
   DialogContent,
@@ -140,7 +140,7 @@ function SetupGuideModalContent({
           <DialogDescription className="text-sm text-muted-foreground">
             {t(
               'auto.components.setup.guide.SetupGuideModal.3598a3ca0c',
-              'Finish the core workflows that make OrcaVIP useful for parallel agent work.'
+              'Finish the core workflows that make Orca useful for parallel agent work.'
             )}
           </DialogDescription>
         </DialogHeader>

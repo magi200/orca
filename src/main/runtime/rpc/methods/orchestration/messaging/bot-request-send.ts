@@ -1,10 +1,10 @@
-/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import type {
   OrchestrationSendResult,
   OrchestrationUnsentResult
 } from '#shared/orchestration/mailbox/orchestration-send-result'
-import { isBotGroupMemberSession } from '../../../../../../shared/bots/groups/bot-group'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import { loadGroupMember } from '../../../../../bots/groups/bot-group-runtime-registry'
 import { randomUUID } from 'node:crypto'
 import { runtimeBotChats } from '../../../../../bots/chats/bot-chat-session'
@@ -17,7 +17,7 @@ import { admitInNewChat, sessionAddress } from './bot-request-conversation'
 import { ownerChatCard } from './bot-request-owner-card'
 import { botRequestPayload } from '../../../../../bots/requests/bot-request-view'
 import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-view'
-import { peopleTurnIsFor } from '../../../../../bots/turns/bot-turn-for'
+import { turnsWorkIsFor } from '../../../../../bots/turns/bot-turn-for'
 import { requestAskedBy, requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
 import type { BotRequestAdmission } from '../../../../orchestration/db/bot-requests/bot-request-store'
 import {
@@ -188,7 +188,7 @@ async function admitBotRequestMail(
     depth: chain.depth,
     askers: requestAskersOf(acting.turn),
     askedBy: requestAskedBy(acting.turn),
-    isFor: peopleTurnIsFor(acting.turn),
+    isFor: turnsWorkIsFor(acting.turn),
     request: groupScope?.originalHumanInstruction ?? acting.turn.request,
     conversation: acting.conversation,
     ...(acting.triggeredBy ? { triggeredBy: acting.triggeredBy } : {}),
@@ -203,7 +203,9 @@ async function admitBotRequestMail(
     rootKey: chain.rootKey ?? `send:${randomUUID()}`,
     // A send is keyed by the chat it lands in: only this same send to that chat again is a duplicate;
     // a new request to a bot the chain reached is delivered.
-    ...(sendTurn ? { sendKey: botRequestSendKey(sendTurn, target, landsIn, purpose, params) } : {}),
+    ...(sendTurn
+      ? { sendKey: botRequestSendKey(sendTurn, target, landsIn, purpose, params, item?.uid) }
+      : {}),
     toBotId: target.id,
     purpose
   }
@@ -218,7 +220,7 @@ async function admitBotRequestMail(
         duplicate: true,
         next: earlier
           ? `${target.name} already has this request, so no second message was sent.`
-          : `OrcaVIP cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
+          : `Orca cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
       }
     }
   }

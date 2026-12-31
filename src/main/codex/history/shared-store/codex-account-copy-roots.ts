@@ -21,7 +21,7 @@ const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst)?$/
 
 function realDirectory(path: string): boolean {
   const stats = lstatOrNull(path)
-  // Never a link: a junction or symlink here is not OrcaVIP's copy.
+  // Never a link: a junction or symlink here is not Orca's copy.
   return stats !== null && stats.isDirectory() && !stats.isSymbolicLink()
 }
 
@@ -31,7 +31,7 @@ export type CopyRoot = { root: string; storeFolder: string }
  * Where sharing left the home's own copies of rollouts that ~/.codex already had. A folder that
  * can't be looked at is reported through `onUnreadable` and left out.
  */
-export function listCopyRoots(
+function listCopyRoots(
   accountHome: string,
   storeHome: string,
   onUnreadable: (folder: string) => void
@@ -61,7 +61,7 @@ export function copyRootFor(accountHome: string, storeHome: string, name: string
   return match ? { root: join(accountHome, top), storeFolder: join(storeHome, match[1]) } : null
 }
 
-export type WalkedCopy = { root: CopyRoot; copy: string }
+type WalkedCopy = { root: CopyRoot; copy: string }
 /** `failed`: folders that couldn't be listed and were skipped. `cut`: stopped before the end. */
 export type WalkStop = { failed: number; cut: boolean }
 

@@ -9,8 +9,8 @@ import { readWslMappedDriveShare } from '@/components/wsl-move/wsl-mapped-drive-
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../../../../shared/execution-host/execution-host'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+} from '#shared/execution-host/execution-host'
+import type { Worktree } from '#shared/worktree/types'
 import { toWorktreeDeleteIdentities, type WorktreeDeleteIdentity } from './worktree-delete-request'
 
 /**
@@ -43,7 +43,7 @@ export function wslOfflineWorkspaceDistro(
   )
 }
 
-/** Offers Remove from OrcaVIP: an offline workspace's files can't be reached, so OrcaVIP only forgets it. */
+/** Offers Remove from Orca: an offline workspace's files can't be reached, so Orca only forgets it. */
 export function openWslOfflineWorkspaceForget(
   state: Pick<AppState, 'openModal'>,
   target: WorktreeDeleteIdentity & Pick<Worktree, 'displayName'>,

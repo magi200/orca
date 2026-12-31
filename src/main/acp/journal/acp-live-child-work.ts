@@ -1,7 +1,7 @@
 import type {
   AgentChildWorkEvidence,
   AgentChildWorkLiveEvidence
-} from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
+} from '#shared/agent-status/child-work/agent-status-child-work-evidence'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import type { AcpChildStops } from '../acp-dialects/acp-dialect'
 import {
@@ -30,7 +30,7 @@ export class AcpLiveChildWork {
 
   constructor(
     private readonly stops: () => AcpChildStops | undefined,
-    /** Tasks OrcaVIP inferred and cannot stop. */
+    /** Tasks Orca inferred and cannot stop. */
     private readonly inferred: (taskId: string) => boolean
   ) {}
 

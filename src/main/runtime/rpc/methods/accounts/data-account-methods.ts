@@ -2,8 +2,8 @@ import {
   AddDataAccountParams,
   RemoveDataAccountParams,
   SelectDataAccountParams
-} from '../../../../../shared/rpc-contract/accounts/accounts-params'
-import { dismissAutomaticAccountSwitchCuts } from '../../../../../shared/settings/host-owned-settings'
+} from '#shared/rpc-contract/accounts/accounts-params'
+import { dismissAutomaticAccountSwitchCuts } from '#shared/settings/host-owned-settings'
 import { ensurePersistedStructuredAgentSessionHostUnlessRefused } from '../../../agent-session/installation/structured-agent-session-host-refusal'
 import { defineMethod, notShared } from '../../core'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
@@ -28,7 +28,7 @@ export const DATA_ACCOUNT_METHODS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.addDataFromHome']> => {
       if (clientKind !== undefined) {
-        throw new Error('Adding accounts is only available on the OrcaVIP host runtime.')
+        throw new Error('Adding accounts is only available on the Orca host runtime.')
       }
       const { provider, sourceDataHome, sourceConfigHome, label } = params
       const state = await runtime.parts.host.accounts.addDataFromHome(

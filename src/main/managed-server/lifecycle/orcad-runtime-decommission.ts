@@ -3,15 +3,15 @@ import type {
   OrcadManagedCancelStopResult,
   OrcadManagedForgetResult,
   OrcadManagedStopResult
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import type { OrcadDaemonRetirementVerdict } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
-import { removeManagedOrcadEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { findManagedSshTwin } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadDaemonRetirementVerdict } from '#shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
+import { removeManagedOrcadEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-orcad-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { findManagedSshTwin } from '#shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
 import type {
   KnownRuntimeEnvironment,
   OrcadSshDeploymentLink
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { recoverInterruptedOrcadActivation } from '../activation/orcad-activation-recovery'
 import { withStaleOrcadActivationRecoveryLock } from '../activation/orcad-activation-lock'
 import { readOrcadActivationTransaction } from '../activation/orcad-activation-transaction-store'
@@ -55,7 +55,7 @@ export async function stopManagedOrcadEnvironment(
       return refuse(
         'live',
         'orcad_stop_active_environment',
-        'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before stopping it.'
+        'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before stopping it.'
       )
     }
     const stopped = await stopRemote(userDataPath, environment, deployment, args.signal)
@@ -116,7 +116,7 @@ async function forgetLinkedEnvironment(
     return refuse(
       'live',
       'orcad_forget_active_environment',
-      'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before forgetting it.'
+      'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before forgetting it.'
     )
   }
   await unlinkEnvironmentLocally(userDataPath, environment, deployment, policy)

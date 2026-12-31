@@ -1,16 +1,13 @@
-import {
-  getRepoIdFromWorktreeId,
-  splitWorktreeIdForFilesystem
-} from '../../../../src/shared/worktree/id'
-import { normalizeRuntimePathForComparison } from '../../../../src/shared/file-access/cross-platform-path'
+import { getRepoIdFromWorktreeId, splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import {
   PREFLIGHT_OTHER_RUNTIME_REFUSAL_RUNTIME_CAPABILITY,
   WORKSPACE_ON_OTHER_RUNTIME
-} from '../../../../src/shared/remote-runtime/protocol/preflight-runtime-capabilities'
+} from '#shared/remote-runtime/protocol/preflight-runtime-capabilities'
 import {
   findFolderWorkspaceCandidateRepos,
   resolveFolderWorkspaceHost
-} from '../../../../src/shared/folder-workspaces/folder-workspace-execution-host'
+} from '#shared/folder-workspaces/folder-workspace-execution-host'
 import {
   newTabFolderWorkspaceListRead,
   newTabFolderProjectGroupListRead,
@@ -20,7 +17,7 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../src/shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   newTabSettingsRead,
   requestServerAgentPolicy,
@@ -43,7 +40,7 @@ import {
 } from './mobile-new-tab-agent-options'
 
 const WORKSPACE_ON_OTHER_RUNTIME_MESSAGE =
-  'This workspace runs on another OrcaVIP server. Pair that server directly to see its agents.'
+  'This workspace runs on another Orca server. Pair that server directly to see its agents.'
 
 export class MobileWorkspaceOnOtherRuntimeError extends Error {
   constructor() {

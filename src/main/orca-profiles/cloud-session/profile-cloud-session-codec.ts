@@ -34,7 +34,7 @@ export type PersistedPlaintextSession = {
   session: OrcaCloudSession
 }
 
-function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
+export function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
   if (
     !isPlainRecord(value) ||
     !isPlainRecord(value.capabilities) ||
@@ -155,11 +155,11 @@ function decodeStoredOrcaCloudSessionWith<
           parsed.format === 'orcad-host-key-v1'
             ? translate(
                 'orcaProfiles.session.errors.savedByHeadlessServer',
-                "This OrcaVIP account sign-in was saved by OrcaVIP's headless server. Sign in again here."
+                "This Orca account sign-in was saved by Orca's headless server. Sign in again here."
               )
             : translate(
                 'orcaProfiles.session.errors.savedByDesktopApp',
-                'This OrcaVIP account sign-in was saved by the OrcaVIP app. Sign in again on this server.'
+                'This Orca account sign-in was saved by the Orca app. Sign in again on this server.'
               )
       }
     }
@@ -168,14 +168,13 @@ function decodeStoredOrcaCloudSessionWith<
         ? 'electron-sync'
         : undefined
     if (!secrets.isEncryptionAvailable(format)) {
-      return {
-        status: format ? 'unreadable' : 'decrypt-failed',
-        persistence: 'none',
-        error: translate(
-          'orcaProfiles.session.errors.osEncryptionUnavailable',
-          'OS-backed encryption is unavailable.'
-        )
-      }
+      const error = translate(
+        'orcaProfiles.session.errors.osEncryptionUnavailable',
+        'OS-backed encryption is unavailable.'
+      )
+      return format
+        ? { status: 'unreadable', persistence: 'none', error, encryptionUnavailable: true }
+        : { status: 'decrypt-failed', persistence: 'none', error }
     }
     if (typeof parsed.ciphertext !== 'string') {
       return {

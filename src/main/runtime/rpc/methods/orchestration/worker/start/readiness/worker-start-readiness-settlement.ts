@@ -1,16 +1,16 @@
 import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
-import { workerSelection } from '../../../../../../../../shared/orchestration/workers/worker-settings'
+import { workerSelection } from '#shared/orchestration/workers/worker-settings'
 import {
   AGENT_PROMPT_EFFECT_TIMEOUT_MS,
   ORCHESTRATION_WORKER_START_CLIENT_GRACE_MS
-} from '../../../../../../../../shared/orchestration/orchestration-timing-budgets'
+} from '#shared/orchestration/orchestration-timing-budgets'
 import { agentSessionSendSubmission } from '#shared/agent-session/agent-session-wire'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { AgentPromptExpectedBinding } from '../../../../../../terminal/input/agent-prompt-write-options'
 import type { RunRow, TaskRow } from '../../../../../../orchestration/db/orchestration-records'
-import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { RuntimeTerminalPromptDelivery } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
+import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '#shared/agent-launch/contracts/agent-launch-intent'
+import type { RuntimeTerminalPromptDelivery } from '#shared/terminal/runtime/runtime-terminal-send-contract'
 import {
   agentStartCeilingText,
   deliverWorkerDispatchPreamble
@@ -38,8 +38,8 @@ import {
   type WorkerEffect,
   type WorkerSetupReceipt
 } from '../placement/worker-placement-topology'
-import { agentChatPermissionModeCopy } from '../../../../../../../../shared/agent-session/options/permissions/structured-agent-session-permission-option'
-import { tuiAgentDisplayName } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { agentChatPermissionModeCopy } from '#shared/agent-session/options/permissions/structured-agent-session-permission-option'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import { STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS } from '../../../../../../../native-chat/agent-session-wire/startup/structured-agent-session-startup-attempt-contract'
 import { firstStartFellBackToAsk } from '../../../../../../../native-chat/agent-session-wire/startup/structured-agent-session-refused-auto-fallback'
 
@@ -157,7 +157,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   // A worker report can settle the dispatch while turn observation is outstanding.
   const currentWorker = db.workerDispatches.getWorkerDispatch(args.dispatchId)
   const alreadySettled = currentWorker && currentWorker.state !== 'starting'
-  // Only OrcaVIP's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
+  // Only Orca's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
   const queuedOnOwnWorker =
     turnStart.queued === true &&
     db.workerTerminals.getWorkerTerminalResourceByOwner(args.dispatchId)?.ownership_state ===
@@ -191,7 +191,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       effects,
       residualResources: [],
       nextCommands: [`orca orchestration worker-show --dispatch ${args.dispatchId} --json`],
-      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. OrcaVIP holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, OrcaVIP sends you an error report. Sending the task again would run it twice once the agent is up.`,
+      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Orca holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Orca sends you an error report. Sending the task again would run it twice once the agent is up.`,
       ...(warning ? { warning } : {})
     }
   }

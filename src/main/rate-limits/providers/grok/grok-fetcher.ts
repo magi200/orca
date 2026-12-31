@@ -1,8 +1,8 @@
-import { getMainHttpClient } from '../../../network/http-client'
+import { getRateLimitHttpClient } from '../../rate-limit-http-client'
 import type {
   ProviderRateLimits,
   RateLimitWindow
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+} from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import {
@@ -182,7 +182,7 @@ async function fetchBillingData(
   session: GrokAuthSession,
   signal?: AbortSignal
 ): Promise<GrokBillingFetchOutcome> {
-  const res = await getMainHttpClient().fetch(url, {
+  const res = await getRateLimitHttpClient().fetch(url, {
     headers: grokRequestHeaders(session),
     signal: abortSignalWithTimeout(signal, API_TIMEOUT_MS)
   })
@@ -224,7 +224,7 @@ async function fetchMonthlyUsageFallback(
   return { kind: 'window', window: mapMonthlyUsage(config), config }
 }
 
-// Grok CLI owns login/refresh; OrcaVIP only reads its session file.
+// Grok CLI owns login/refresh; Orca only reads its session file.
 export async function fetchGrokRateLimits(
   options: GrokCliCommandOptions & {
     authReadResult?: GrokAuthReadResult
@@ -240,6 +240,7 @@ export async function fetchGrokRateLimits(
   }
   let session = readResult.session
   let loginSession = session
+  let planRefused = false
   const cursorSession = readResult.cursorIssued ? readResult.session : readResult.freshCursorSession
   if (cursorSession) {
     const cliUsage = await fetchGrokCliUsage(cursorSession, options)
@@ -249,13 +250,14 @@ export async function fetchGrokRateLimits(
     if (cliUsage.kind === 'error') {
       return result('error', cliUsage.message, { source: 'cli' })
     }
+    planRefused = cliUsage.reason === 'plan'
     if (readResult.cursorIssued) {
       return result('unavailable', 'Grok usage is not available yet for Grok Build 2.0 sign-ins', {
         unsupportedUsage: true
       })
     }
   }
-  if (!isGrokAccessTokenFresh(session)) {
+  if (!planRefused && !isGrokAccessTokenFresh(session)) {
     // Ask Grok CLI to silently refresh its expired xAI token once before surfacing delegated-refresh guidance (#36679).
     const refreshedCli = await refreshGrokCliSession(session, options)
     if (options.signal?.aborted) {
@@ -282,11 +284,12 @@ export async function fetchGrokRateLimits(
     // Missing auth returned earlier; this stored session refreshes on next Grok use, so do not request login (#8497).
     return result(
       'error',
-      'Grok sign-in expired — run grok on the computer running OrcaVIP; sign in if prompted. No chat message is needed.',
+      'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.',
       {
         failureKind: 'delegated-refresh-required',
         source: 'oauth',
-        loginIdentity: grokLoginIdentity(loginSession)
+        loginIdentity: grokLoginIdentity(loginSession),
+        ...(planRefused && { grokPlanRefused: true })
       }
     )
   }

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { providerTimelineSink } from '../../../../native-chat/agent-session-timeline/provider-timeline-plan'
@@ -291,7 +291,7 @@ it('hands the handoff over once when an ordinary pass overlaps the launch redriv
 it.each([
   { limit: 'names no reset', resetsAt: null, ends: 10 },
   { limit: 'names a reset', resetsAt: NOW + 5 * MINUTE, ends: 5 },
-  { limit: 'ended while OrcaVIP was closed', resetsAt: NOW + 5 * MINUTE, ends: 600 }
+  { limit: 'ended while Orca was closed', resetsAt: NOW + 5 * MINUTE, ends: 600 }
 ])('hands the handoff over once after a limit that $limit', async ({ resetsAt, ends }) => {
   const chat = await botChatHoldingMail('idle', { resetsAt })
   allowThisChat()

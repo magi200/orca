@@ -1,7 +1,7 @@
 // The connector reads a bot's surfaces share (Connectors, Needs you, Who can ask), by host: one cell
 // each, so a fix on one shows on the others at once, as the desktop's one read per bot does.
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 
 /** A read's last answer and whatever its reader keeps beside it to order its reads. */
 export type ConnectorReadCell<T> = { value: T }
@@ -38,7 +38,7 @@ export const connectorReadKey = (hostKey: string, read: string, botId = ''): str
 
 const READ_EVERY_MS = 60_000
 
-/** The route's read count, moved on at most once a minute: each read is an OrcaVIP Cloud call on the
+/** The route's read count, moved on at most once a minute: each read is an Orca Cloud call on the
  *  host, and the route reads on every change of the bot's work. */
 export function useReadsAtMostEveryMinute(reads: number): number {
   const [passed, setPassed] = useState({ reads, at: 0 })

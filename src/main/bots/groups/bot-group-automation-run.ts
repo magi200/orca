@@ -13,7 +13,7 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotRunSend } from '../runs/bot-run-turn-watch'
 
-export function botLeftGroupRoom(botName: string): string {
+function botLeftGroupRoom(botName: string): string {
   return `${botName} is no longer a member of that group room, so the automation can't run there. Edit it to run somewhere else.`
 }
 
@@ -86,7 +86,7 @@ export async function sendBotGroupAutomationRun(
   const fingerprint = turn ? await deliverTurn(groups, message, turn, run) : undefined
   if (!turn || fingerprint === undefined) {
     if (isHostShuttingDown() || groups.db.isClosed) {
-      throw new Error('OrcaVIP stopped before this run could launch.')
+      throw new Error('Orca stopped before this run could launch.')
     }
     throw new Error(turnError(groups, message) ?? botLeftGroupRoom(bot.name))
   }

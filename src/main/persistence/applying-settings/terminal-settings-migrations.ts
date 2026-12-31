@@ -1,25 +1,29 @@
 import { homedir } from 'node:os'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { getDefaultWorkspaceDir } from '../../../shared/orca-profiles/constants'
-import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { getDefaultWorkspaceDir } from '#shared/orca-profiles/constants'
+import type { OrcaWorkspaceLayout } from '#shared/worktree/paths/orca-workspace-layout'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import {
   getOfficialOrcaWorkspaceDir,
   isSeparateFromOfficialOrca
 } from '#shared/orca-profiles/official-orca'
-import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
+import { parseAgentCommand } from '#shared/agent-launch/startup/agent-command-plan'
 import {
   legacyTerminalScrollbackBytesToRows,
   normalizeDesktopTerminalScrollbackRows
-} from '../../../shared/terminal/replay/terminal-scrollback-policy'
+} from '#shared/terminal/replay/terminal-scrollback-policy'
 import {
   DEFAULT_TUI_AGENT_ARGS,
   DEFAULT_TUI_AGENT_ENV,
   normalizeTuiAgentArgsRecord,
   normalizeTuiAgentEnvRecord
-} from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+} from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { expandLeadingHomePath } from '../../filesystem/home-path-expansion'
-import { normalizeWorkspaceDirInput } from '../../../shared/worktree/paths/workspace-dir-input'
+import { normalizeWorkspaceDirInput } from '#shared/worktree/paths/workspace-dir-input'
+import {
+  isActualPlainObject,
+  sanitizeStringRecord
+} from '#shared/settings/desktop-settings-value-checks'
 import type { RetiredGlobalSettings } from './retired-global-settings'
 
 /** A blank, raw ~ or padded absolute path resolves inside each repo (#23896, #34944, STA-14308); normalize at the store boundary. */
@@ -109,10 +113,10 @@ export function readLegacyTerminalScrollbackSettings(
     : {}
 }
 
-// OrcaVIP's own agy and its retired ACP server lived here; users install agy themselves now.
+// Orca's own agy and its retired ACP server lived here; users install agy themselves now.
 const RETIRED_AGY_COPY = /[\\/]agent-runtimes[\\/](?:agy|antigravity)[\\/]/i
 
-/** Whether the program `command` runs (never an argument) is in OrcaVIP's retired agy folders. */
+/** Whether the program `command` runs (never an argument) is in Orca's retired agy folders. */
 function runsRetiredAgyCopy(command: string): boolean {
   // PowerShell needs `&` before a quoted path; the path after it is the program.
   const input = command.trim().replace(/^&\s*/, '')
@@ -121,15 +125,18 @@ function runsRetiredAgyCopy(command: string): boolean {
   return parsed.ok && RETIRED_AGY_COPY.test(parsed.binary)
 }
 
-/** An Antigravity Command naming OrcaVIP's deleted copy would leave terminals launching nothing. */
+/** An Antigravity Command naming Orca's deleted copy would leave terminals launching nothing. */
 function withoutRetiredAgyCommand(
   overrides: GlobalSettings['agentCmdOverrides'] | undefined
 ): GlobalSettings['agentCmdOverrides'] | undefined {
-  const command = overrides?.antigravity
+  if (!isActualPlainObject(overrides)) {
+    return overrides
+  }
+  const command = overrides.antigravity
   if (typeof command !== 'string' || !runsRetiredAgyCopy(command)) {
     return overrides
   }
-  const { antigravity: _retiredCopy, ...rest } = overrides ?? {}
+  const { antigravity: _retiredCopy, ...rest } = overrides
   void _retiredCopy
   return rest
 }
@@ -312,13 +319,13 @@ export function migrateAgentYoloDefaults(
     }
   }
 
-  const commandOverrides = settings?.agentCmdOverrides ?? {}
+  const commandOverrides = sanitizeStringRecord(settings?.agentCmdOverrides)
   const migratedArgs = { ...existingArgs }
   for (const [agent, args] of Object.entries(DEFAULT_TUI_AGENT_ARGS)) {
-    if (agent in migratedArgs) {
+    if (Object.hasOwn(migratedArgs, agent)) {
       continue
     }
-    if (agent in commandOverrides) {
+    if (Object.hasOwn(commandOverrides, agent)) {
       migratedArgs[agent] = ''
       continue
     }
@@ -327,10 +334,10 @@ export function migrateAgentYoloDefaults(
 
   const migratedEnv = { ...existingEnv }
   for (const [agent, env] of Object.entries(DEFAULT_TUI_AGENT_ENV)) {
-    if (agent in migratedEnv) {
+    if (Object.hasOwn(migratedEnv, agent)) {
       continue
     }
-    if (agent in commandOverrides) {
+    if (Object.hasOwn(commandOverrides, agent)) {
       migratedEnv[agent] = {}
       continue
     }

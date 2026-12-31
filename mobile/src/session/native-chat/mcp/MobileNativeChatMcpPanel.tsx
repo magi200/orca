@@ -1,17 +1,17 @@
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { ChevronRight, X } from 'lucide-react-native'
 import type {
   AgentSessionMcpOperation,
   AgentSessionMcpServer
-} from '../../../../../src/shared/agent-session/options/protocol/agent-session-mcp'
-import type { AgentSessionMcpPanelState } from '../../../../../src/shared/agent-session/view/use-agent-session-mcp-panel'
+} from '#shared/agent-session/options/protocol/agent-session-mcp'
+import type { AgentSessionMcpPanelState } from '#shared/agent-session/view/use-agent-session-mcp-panel'
 import {
   agentSessionMcpRowFailure,
   agentSessionMcpShownStatus,
   agentSessionMcpServerDisplayName,
   groupAgentSessionMcpServers,
   ORCA_MCP_SOURCE
-} from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
+} from '#shared/agent-session/view/agent-session-mcp-server-presentation'
 import { MobileSwitch } from '../../../components/controls/MobileSwitch'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -32,10 +32,11 @@ import { MobileNativeChatMcpPasteBox } from './MobileNativeChatMcpPasteBox'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useSignInLinkCopy } from '../../../bots/tools/use-sign-in-link-copy'
 import { useHostUpdateNoticeTarget } from '../../../host-update-notice/HostUpdateNotice'
+import { WaitSpinner } from '../../../components/feedback/WaitSpinner'
 
 type McpAction = Exclude<AgentSessionMcpOperation, { action: 'status' }>
 
-export type MobileNativeChatMcpPanelProps = AgentSessionMcpPanelState & {
+type MobileNativeChatMcpPanelProps = AgentSessionMcpPanelState & {
   run: (operation: McpAction) => void
   retry: () => void
   dismissSignIn: () => void
@@ -45,7 +46,7 @@ export type MobileNativeChatMcpPanelProps = AgentSessionMcpPanelState & {
   onManage?: (() => void) | null
   /** The chat's agent, as the header names it. */
   agentLabel: string
-  /** Opens OrcaVIP's own sign-in to a server it signs in to itself. */
+  /** Opens Orca's own sign-in to a server it signs in to itself. */
   signInWithOrca?: (server: AgentSessionMcpServer) => void
   /** The server list's cap, so the tray and composer stay on screen above the keyboard. */
   listMaxHeight: number
@@ -76,7 +77,7 @@ export function MobileNativeChatMcpPanel(props: MobileNativeChatMcpPanelProps): 
             </Text>
           ))}
         </Text>
-        {props.result === null ? <ActivityIndicator size="small" color={colors.textMuted} /> : null}
+        {props.result === null ? <WaitSpinner color={colors.textMuted} /> : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close', 'Close')}
@@ -155,7 +156,7 @@ function McpServerList(props: MobileNativeChatMcpPanelProps & { t: Translate }) 
     >
       {groups.map((group) => (
         <View key={group.source ?? ''}>
-          {/* Servers the agent reports no source for are its own; under OrcaVIP's, say whose. */}
+          {/* Servers the agent reports no source for are its own; under Orca's, say whose. */}
           {group.source === null && !withOrca ? null : (
             <Text style={[trayStripStyles.groupLabel, styles.groupLabel]}>
               {group.source === null ? props.agentLabel : mobileMcpSourceLabel(group.source, t)}
@@ -175,7 +176,7 @@ function McpHostUpdateNotice({ t }: { t: Translate }) {
   const target = useHostUpdateNoticeTarget()
   return (
     <Notice
-      text={t('chat.mcp.needsNewerOrca', 'Update OrcaVIP on {{host}} to manage MCP servers here.', {
+      text={t('chat.mcp.needsNewerOrca', 'Update Orca on {{host}} to manage MCP servers here.', {
         host: target.name
       })}
       action={

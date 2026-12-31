@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Info, Loader2, RotateCw } from 'lucide-react'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { isOrcaAccountSelfDeleteAvailable } from '#shared/orca-profiles/account-deletion'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
 import { useMountedRef } from '@/hooks/useMountedRef'
@@ -122,7 +122,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.AdvancedPane.87a2cb2ac8',
-                    'OrcaVIP applies this networking mode at startup.'
+                    'Orca applies this networking mode at startup.'
                   )}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
       {showAccountDeletion ? (
         <SettingsGroup
           id="advanced-orca-account"
-          title={t('settings.deleteAccount.groupTitle', 'OrcaVIP account')}
+          title={t('settings.deleteAccount.groupTitle', 'Orca account')}
           className={
             matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().deleteAccount])
               ? undefined

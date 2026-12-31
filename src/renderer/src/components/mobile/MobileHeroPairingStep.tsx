@@ -5,7 +5,7 @@ import { ChevronDown, CircleAlert, Check, Copy, RefreshCw } from 'lucide-react'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import { cn } from '../../lib/class-names'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
+import type { PairingNetworkInterface } from '#shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { NetworkInterfacePicker } from './NetworkInterfacePicker'
 import { MobilePairingConnectionOptions } from './pairing/MobilePairingConnectionOptions'
 import { MobileRelayBetaNotice } from './pairing/MobileRelayBetaNotice'
@@ -14,8 +14,8 @@ import { MobilePairingLocalPathSwitch } from './MobilePairingLocalPathSwitch'
 import { useMobilePairingRelayLocalPath } from './use-mobile-pairing-relay-local-path'
 import { MobileRelayMintFailureNotice } from './mobile-relay-mint-failure-notice'
 import { WindowsFirewallNotice } from './WindowsFirewallNotice'
-import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
+import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { MobileRelayMintFailure } from '#shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { i18n, translate } from '@/i18n/i18n'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -214,7 +214,7 @@ export function MobileHeroPairingStep({
             i18n={i18n}
             defaults={t(
               'auto.components.mobile.MobileHero.openAppAndScan',
-              'Open OrcaVIP Mobile, tap <strong>Pair Desktop</strong>, and scan the code.'
+              'Open Orca Mobile, tap <strong>Pair Desktop</strong>, and scan the code.'
             )}
             components={{ strong: <strong /> }}
           />
@@ -290,7 +290,7 @@ export function MobileHeroPairingStep({
             <span className="min-w-0">
               {t(
                 'auto.components.mobile.MobileHero.pairingQrError',
-                'This pairing code couldn’t be rendered as a QR code. Copy it into OrcaVIP Mobile instead.'
+                'This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.'
               )}
             </span>
           </p>

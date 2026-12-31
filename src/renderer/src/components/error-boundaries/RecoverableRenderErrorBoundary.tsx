@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { isLazyChunkLoadError } from '@/app-shell/startup/lazy-with-retry'
 import { reportReactErrorBoundaryCrash } from '@/diagnostics/crash-reporting/react-error-boundary-reporting'
-import type { ReactErrorBoundaryReportArgs } from '../../../../shared/crash-reporting/crash-reporting'
+import type { ReactErrorBoundaryReportArgs } from '#shared/crash-reporting/crash-reporting'
 import { translate } from '@/i18n/i18n'
 
 type BoundaryFallbackArgs = {
@@ -94,7 +94,7 @@ export class RecoverableRenderErrorBoundary extends React.Component<Props, State
             {this.props.title ??
               translate(
                 'auto.components.error.boundaries.RecoverableRenderErrorBoundary.ab855c11f4',
-                'This part of OrcaVIP hit an error.'
+                'This part of Orca hit an error.'
               )}
           </div>
           <div className="max-w-md text-xs">

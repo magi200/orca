@@ -3,9 +3,9 @@
 import type {
   AgentMessageSender,
   OrchestrationMailMessage
-} from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/items/bot-item-mail-sender'
-import { parseBotItemMailOwnerSourced } from '../../../../../shared/bots/items/bot-item-owner'
+} from '#shared/agent-session/journal/agent-session-message-source'
+import { BOT_ITEM_MAIL_SENDER } from '#shared/bots/items/bot-item-mail-sender'
+import { parseBotItemMailOwnerSourced } from '#shared/bots/items/bot-item-owner'
 import type { MessageRow, QuestionRow, RunRow } from '../../db/orchestration-records'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { agentMessageSender, type SenderSnapshotResolver } from '../senders/agent-message-sender'
@@ -33,7 +33,7 @@ export type ReportFact =
   | { kind: 'invalid' }
   | { kind: 'valid'; dispatchId: string }
 
-/** The Dispatch whose start outcome this is when OrcaVIP itself wrote it: only the runtime mints that
+/** The Dispatch whose start outcome this is when Orca itself wrote it: only the runtime mints that
  *  id, and the Dispatch is the one recorded when the mail was filed, not one the mail claims. */
 export function orcaStartOutcome(
   message: MailSourceMessage,
@@ -88,7 +88,7 @@ export function reportFact(message: MailSourceMessage): ReportFact {
   return { kind: 'invalid' }
 }
 
-/** One message entry on a mail notice, preserving OrcaVIP's host-authored owner-source stamp. */
+/** One message entry on a mail notice, preserving Orca's host-authored owner-source stamp. */
 export function mailNoticeMessage(message: MailSourceMessage): OrchestrationMailMessage {
   // As `urgentOnly` selects it.
   const urgent =

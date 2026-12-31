@@ -1,5 +1,5 @@
-// Sweeps OrcaVIP-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
-// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be OrcaVIP's and whose token
+// Sweeps Orca-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
+// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be Orca's and whose token
 // is no longer live or kept are removed; everything else in the agent home is untouched.
 
 import type { Dirent } from 'node:fs'
@@ -32,7 +32,7 @@ const MAX_CANDIDATES_PER_SWEEP = 200
 const MAX_FILES_INSPECTED_PER_SWEEP = 1000
 const YIELD_EVERY = 32
 
-export type AgentHomeSessionFileCleanupDeps = {
+type AgentHomeSessionFileCleanupDeps = {
   stateDirectory: string
   listRecords: () => readonly ChatFileCleanupRecord[] | null
   isTokenLive: (token: string) => boolean

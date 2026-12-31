@@ -1,10 +1,10 @@
-import type { Automation } from '../../shared/automations/automation-definition'
+import type { Automation } from '#shared/automations/automation-definition'
 import {
   getAutomationRunOccurrenceAt,
   isFinalAutomationRunStatus,
   type AutomationRun,
   type AutomationRunStarter
-} from '../../shared/automations/history/automation-run'
+} from '#shared/automations/history/automation-run'
 import type { Store } from '../persistence/loading-store/store'
 import { isSlashCommandPrompt } from './automation-event-prompt'
 import { latestAutomationEvent } from './automation-trigger-runs'
@@ -66,6 +66,6 @@ export function withAutomationRerunContext(
   return [
     text,
     '',
-    `[OrcaVIP: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
+    `[Orca: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
   ].join('\n')
 }

@@ -6,7 +6,7 @@ import {
 } from '#shared/browser/identity/browser-user-agent-mode'
 
 /** Read synchronously before Electron ready: worker identity uses a process-global default. */
-export const BROWSER_IDENTITY_MODE_FILE = 'browser-identity-mode.json'
+const BROWSER_IDENTITY_MODE_FILE = 'browser-identity-mode.json'
 export const BROWSER_IDENTITY_MODE_VERSION = 1
 
 export type BrowserIdentityModeRecord = {
@@ -67,7 +67,7 @@ function parseRecord(raw: string): BrowserIdentityModeReadResult {
   if (!isBrowserIdentityModeFileInput(parsed)) {
     return unhealthyResult('corrupt')
   }
-  // Ignore extra fields from older OrcaVIP versions so legacy records still load.
+  // Ignore extra fields from older Orca versions so legacy records still load.
   const { version, mode, explicitSelection } = parsed
   // Classify future versions before validating current-version fields.
   if (typeof version === 'number' && version > BROWSER_IDENTITY_MODE_VERSION) {

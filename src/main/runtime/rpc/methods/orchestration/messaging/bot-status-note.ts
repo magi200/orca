@@ -1,5 +1,5 @@
 // A bot's `send --type status` to another bot or its own other chat wakes no one: where its work
-// stands lives on an item, so OrcaVIP records it there and the other bot reads it when it needs it.
+// stands lives on an item, so Orca records it there and the other bot reads it when it needs it.
 import {
   BOT_ITEM_OPEN_STATUSES,
   isOpenBotItemStatus
@@ -15,7 +15,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { RpcContext } from '../../../core'
 import { assertNoWaitingAsk, itemUidOfRequest } from './bot-status-waiting-ask'
-import { resolveItem } from '../../bots/items/write-support'
+import { findItem, resolveItem } from '../../bots/items/write-support'
 import {
   creatorSession,
   refuse,
@@ -24,7 +24,7 @@ import {
   type ReceivingBot
 } from './bot-recipient'
 
-export type BotStatusNoteReceipt = {
+type BotStatusNoteReceipt = {
   recorded: { item: number; bot: string }
   /** Empty, so an older CLI that knows only sent mail prints this receipt's `next` too. */
   messages: []
@@ -53,7 +53,7 @@ function isRecordedStatus(
   )
 }
 
-/** The bot whose own status send this is, when OrcaVIP records it instead of sending it; null for any
+/** The bot whose own status send this is, when Orca records it instead of sending it; null for any
  *  other mail. Read before `--item` routing and `--file` claims, which a recorded status skips. */
 export async function recordedStatusSender(
   runtime: OrcaRuntimeService,
@@ -183,12 +183,11 @@ async function statusItem(
       limit
     })
   if (named !== undefined) {
-    const trimmed = named.trim()
-    const item = /^\d+$/.test(trimmed) ? await store.byNumber(Number(trimmed)) : undefined
+    const item = await findItem(store, named)
     if (!item) {
       throw new OrchestrationError(
         'not_found',
-        `No item ${trimmed} on this computer, so nothing was recorded. \`orca bot item list\` lists yours.`
+        `No item ${named.trim()} on this computer, so nothing was recorded. \`orca bot item list\` lists yours.`
       )
     }
     if (!isOpenBotItemStatus(item.status)) {

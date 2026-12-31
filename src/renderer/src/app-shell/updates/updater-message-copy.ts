@@ -1,12 +1,9 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { LinuxPackageCommandUnavailableReason } from '../../../../shared/updater/update-status-types'
-import { isReleaseChannel, type ReleaseChannel } from '../../../../shared/updater/release-channel'
-import { PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND } from '../../../../shared/updater/profile-state-build-compatibility'
-import {
-  UPDATER_FAILURE_COPY,
-  type UpdaterFailureCode
-} from '../../../../shared/updater/updater-failure-copy'
+import type { LinuxPackageCommandUnavailableReason } from '#shared/updater/update-status-types'
+import { isReleaseChannel, type ReleaseChannel } from '#shared/updater/release-channel'
+import { PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND } from '#shared/updater/profile-state-build-compatibility'
+import { UPDATER_FAILURE_COPY, type UpdaterFailureCode } from '#shared/updater/updater-failure-copy'
 
 const CHANNEL_LABELS: Record<ReleaseChannel, (t: Translate) => string> = {
   stable: (t) => t('auto.components.settings.ReleaseChannelSection.stableLabel', 'Stable'),
@@ -155,7 +152,7 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
       UPDATER_FAILURE_COPY.linuxPackageMetadataUnusable
     ),
   teamUpdatePolicy: () =>
-    translate('updates.failure.teamUpdatePolicy', 'Your team manages OrcaVIP updates.'),
+    translate('updates.failure.teamUpdatePolicy', 'Your team manages Orca updates.'),
   unknownReleaseChannel: (param) => {
     const channel = param('channel')
     return channel === null
@@ -239,7 +236,7 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
           {
             count: minutes,
             defaultValue_one:
-              "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so OrcaVIP can use your account's higher limit."
+              "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Orca can use your account's higher limit."
           }
         )
   }

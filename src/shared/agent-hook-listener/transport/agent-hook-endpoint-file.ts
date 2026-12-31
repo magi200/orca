@@ -1,4 +1,4 @@
-export type AgentHookEndpoint = {
+type AgentHookEndpoint = {
   port: string
   token: string
   env: string
@@ -18,17 +18,17 @@ export function parseAgentHookEndpointFile(contents: string): AgentHookEndpoint 
       })
   )
   if (
-    !values.ORCAVIP_AGENT_HOOK_PORT ||
-    !values.ORCAVIP_AGENT_HOOK_TOKEN ||
-    !values.ORCAVIP_AGENT_HOOK_ENV ||
-    !values.ORCAVIP_AGENT_HOOK_VERSION
+    !values.ORCA_AGENT_HOOK_PORT ||
+    !values.ORCA_AGENT_HOOK_TOKEN ||
+    !values.ORCA_AGENT_HOOK_ENV ||
+    !values.ORCA_AGENT_HOOK_VERSION
   ) {
     throw new Error('Agent hook endpoint file is missing required fields')
   }
   return {
-    port: values.ORCAVIP_AGENT_HOOK_PORT,
-    token: values.ORCAVIP_AGENT_HOOK_TOKEN,
-    env: values.ORCAVIP_AGENT_HOOK_ENV,
-    version: values.ORCAVIP_AGENT_HOOK_VERSION
+    port: values.ORCA_AGENT_HOOK_PORT,
+    token: values.ORCA_AGENT_HOOK_TOKEN,
+    env: values.ORCA_AGENT_HOOK_ENV,
+    version: values.ORCA_AGENT_HOOK_VERSION
   }
 }

@@ -1,4 +1,4 @@
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsHostScopePicker } from '../../host-scope/SettingsHostScopePicker'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
@@ -17,7 +17,7 @@ function environment(index: number): PublicKnownRuntimeEnvironment {
         id: `ws-${index}`,
         kind: 'websocket',
         label: 'WebSocket',
-        endpoint: 'ws://localhost:6868'
+        endpoint: 'ws://localhost:6768'
       }
     ],
     preferredEndpointId: `ws-${index}`

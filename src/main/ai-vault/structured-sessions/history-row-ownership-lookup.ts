@@ -1,14 +1,14 @@
 import { isValidCustomAcpAgentId } from '#shared/acp/custom-acp-agents'
 import type { ResumeInvocation } from './resume-invocations'
-import type { StructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
+import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import type { AgentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { isCursorAcpSessionStorePath } from '#shared/ai-vault/session-display/cursor-acp-session-path'
 import {
   isOrcaJournalSessionPath,
   splitOrcaJournalSessionPath
-} from '../../../shared/ai-vault/session-display/orca-journal-session-path'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+} from '#shared/ai-vault/session-display/orca-journal-session-path'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import {
   STRUCTURED_AGENT_RUNTIME_METADATA,
   structuredAgentRuntimeMetadata
@@ -81,7 +81,7 @@ export function historyRowOwnershipLookup():
     if (matched || row.filePath) {
       return matched
     }
-    // Redacted search rows without a filePath may carry an OrcaVIP sessionId when no provider handle exists yet.
+    // Redacted search rows without a filePath may carry an Orca sessionId when no provider handle exists yet.
     const direct = store.getConversation(row.sessionId)
     return direct &&
       direct.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
@@ -159,7 +159,7 @@ function journalConversationOwnership(
   }
 }
 
-/** Whether a deleted chat held the row's conversation: OrcaVIP never lists or resumes it again. */
+/** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
 export function historyRowOfDeletedChat():
   | ((row: { agent: string; sessionId: string }) => boolean)
   | null {

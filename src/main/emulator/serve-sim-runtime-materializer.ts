@@ -12,7 +12,7 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-export type ServeSimRuntimeMaterializerOptions = {
+type ServeSimRuntimeMaterializerOptions = {
   bundledPackageDir: string
   targetRootDir: string
   version: string
@@ -76,7 +76,7 @@ function isMaterializedRuntimeCurrent(bundledPackageDir: string, versionDir: str
     return false
   }
   try {
-    // Keyed by OrcaVIP's version, so a build bundling another serve-sim under the same version must recopy.
+    // Keyed by Orca's version, so a build bundling another serve-sim under the same version must recopy.
     const bundledManifest = readFileSync(join(bundledPackageDir, 'package.json'), 'utf8')
     if (
       bundledManifest !== readFileSync(join(nodeModulesDir, 'serve-sim', 'package.json'), 'utf8')

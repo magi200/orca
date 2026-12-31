@@ -3,11 +3,11 @@ import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/cra
 import { translate } from '@/i18n/i18n'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useAppStore } from '@/store'
-import type { Bot } from '../../../shared/bot-types'
-import type { BotLinkResolution } from '../../../shared/bots/links/bot-link-resolution'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { Bot } from '#shared/bot-types'
+import type { BotLinkResolution } from '#shared/bots/links/bot-link-resolution'
+import type { CrashReportBreadcrumbData } from '#shared/crash-reporting/crash-reporting'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type BotDeepLinkOutcomeLog = 'opened' | 'routed' | 'missing' | 'cancelled' | 'failed'
 
@@ -71,7 +71,7 @@ export function sayNotOpened(
       return
     case 'update-needed':
       toast.info(
-        translate('bots.deepLink.updateNeeded', 'Update OrcaVIP on {{hosts}} to open this bot here.', {
+        translate('bots.deepLink.updateNeeded', 'Update Orca on {{hosts}} to open this bot here.', {
           hosts: hostNames(resolution.hostIds)
         })
       )

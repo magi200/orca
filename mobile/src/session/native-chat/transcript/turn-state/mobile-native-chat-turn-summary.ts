@@ -6,34 +6,34 @@ import {
   type NativeChatBlock,
   type NativeChatMessage,
   type NativeChatToolCallBlock
-} from '../../../../../../src/shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 import {
   nativeChatToolRunClauses,
   type NativeChatToolRunClause
-} from '../../../../../../src/shared/native-chat/tools/native-chat-tool-run-sentence'
+} from '#shared/native-chat/tools/native-chat-tool-run-sentence'
 import {
   companionDiffCallId,
   withoutCompanionDiffs
-} from '../../../../../../src/shared/native-chat/tools/native-chat-companion-diff'
-import { buildEditSummaries } from '../../../../../../src/shared/native-chat/tools/native-chat-edit-cards'
-import { pairToolBlocks } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-pairs'
-import { nativeChatToolRunOutcome } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-run-outcome'
-import { agentJournalToolCallLifecycle } from '../../../../../../src/shared/agent-session/journal/agent-journal-tool-call-lifecycle'
-import { normalizeBackgroundTaskState } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-background-task-row'
-import { normalizeSubagentState } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
-import { isNativeChatOrcaCard } from '../../../../../../src/shared/native-chat/native-chat-orca-card'
-import { isStoppedBeforeStartBlock } from '../../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
+} from '#shared/native-chat/tools/native-chat-companion-diff'
+import { buildEditSummaries } from '#shared/native-chat/tools/native-chat-edit-cards'
+import { pairToolBlocks } from '#shared/native-chat/tools/native-chat-tool-pairs'
+import { nativeChatToolRunOutcome } from '#shared/native-chat/tools/native-chat-tool-run-outcome'
+import { agentJournalToolCallLifecycle } from '#shared/agent-session/journal/agent-journal-tool-call-lifecycle'
+import { normalizeBackgroundTaskState } from '#shared/native-chat/input/task-lists/native-chat-background-task-row'
+import { normalizeSubagentState } from '#shared/native-chat/transcript/subagents/native-chat-subagent-summary'
+import { isNativeChatOrcaCard } from '#shared/native-chat/native-chat-orca-card'
+import { isStoppedBeforeStartBlock } from '#shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
 import {
   nativeChatToolCategory,
   type NativeChatToolCategory
-} from '../../../../../../src/shared/native-chat/tools/native-chat-tool-icon'
+} from '#shared/native-chat/tools/native-chat-tool-icon'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 
 export type MobileNativeChatTurnSummary = {
   /** Kinds of step and their counts: edits first, then in the order the turn first used them. */
   clauses: readonly NativeChatToolRunClause[]
   failed: number
-  /** OrcaVIP workers the turn started; their start rows fold into the turn like its steps. */
+  /** Orca workers the turn started; their start rows fold into the turn like its steps. */
   workers: number
 }
 
@@ -53,7 +53,7 @@ function finishedFine(block: NativeChatBlock): boolean {
 }
 
 /** On a phone a finished or stopped background command or subagent folds with its turn; one still
- *  running or failed stays out of the fold, as OrcaVIP cards always do. */
+ *  running or failed stays out of the fold, as Orca cards always do. */
 export function mobileNativeChatOutlivesTurn(message: NativeChatMessage, shared: boolean): boolean {
   // A worker's start is a step of its turn: the live rail reaches it while it runs, its report after.
   if (!shared || message.agentStart) {
@@ -235,7 +235,7 @@ export function mobileNativeChatTurnSummaries(
     summaryByLastRow.set(lastRow, { rows: turnRows, summary })
     summaries.set(turnKey, summary)
   }
-  // OrcaVIP workers the turn started count beside its steps.
+  // Orca workers the turn started count beside its steps.
   for (const [turnKey, started] of workersByTurn) {
     const steps = summaries.get(turnKey) ?? { clauses: [], failed: 0, workers: 0 }
     summaries.set(turnKey, { ...steps, workers: started.size })

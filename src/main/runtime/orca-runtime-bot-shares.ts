@@ -10,7 +10,7 @@ export type BotShareClientSource = BotShareClient | (() => Promise<BotShareClien
 
 type ReadShareableInput = Parameters<typeof readBotShareable>[0]
 
-export type BotShareLoaderDeps = {
+type BotShareLoaderDeps = {
   listAutomations: () => ReadShareableInput['automations']
   listRepos: () => ReadShareableInput['repos']
 }
@@ -52,7 +52,7 @@ export class LazyBotShareServices {
   service(): Promise<BotShareService> {
     const config = this.botShareClient
     if (!config) {
-      return Promise.reject(new Error('Sharing a bot needs the OrcaVIP desktop app.'))
+      return Promise.reject(new Error('Sharing a bot needs the Orca desktop app.'))
     }
     if (!this.botShareService) {
       const loading = Promise.all([

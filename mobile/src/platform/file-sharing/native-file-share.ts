@@ -2,10 +2,7 @@ import { getMediaLibraryPermissionsAsync, PermissionStatus } from 'expo-image-pi
 import { useMemo } from 'react'
 import { Platform } from 'react-native'
 import { saveImageToPhotos, shareFile } from '../../../modules/orca-mobile-web-shell/src/index'
-import {
-  filePreviewExtension,
-  filePreviewForPath
-} from '../../../../src/shared/file-preview/file-preview-kind'
+import { filePreviewExtension, filePreviewForPath } from '#shared/file-preview/file-preview-kind'
 import { mobileFileMediaMime } from '../../files/media/mobile-file-media'
 import { fileShareParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import { videoSaveParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-video-save-verb'
@@ -80,7 +77,7 @@ export function createNativeFileSharer(
   }
 }
 
-// iOS asks for add-only access. From Android 10 the gallery takes a video without storage access, which OrcaVIP does not ask for.
+// iOS asks for add-only access. From Android 10 the gallery takes a video without storage access, which Orca does not ask for.
 function phoneSavesVideos(): boolean {
   return Platform.OS === 'ios' || (Platform.OS === 'android' && Number(Platform.Version) >= 29)
 }
@@ -91,7 +88,7 @@ async function refuseDeniedPhotosAccess(): Promise<void> {
   if (status === PermissionStatus.DENIED) {
     throw new BridgeNativeVerbRefusedError(
       'native_image_permission_denied',
-      'OrcaVIP is not allowed to add to Photos'
+      'Orca is not allowed to add to Photos'
     )
   }
 }

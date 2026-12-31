@@ -2,7 +2,7 @@ import type {
   RemovedWorkEntry,
   ResetRemovedWork,
   RunRemovedWork
-} from '../../../shared/orchestration/orchestration-removed-work'
+} from '#shared/orchestration/orchestration-removed-work'
 import { orchestrationCliName } from '../agent-view'
 
 const count = (n: number, noun: string, plural = `${noun}s`): string =>
@@ -73,7 +73,7 @@ export function formatRemovedWorkListing(
 ): string {
   if (!removed) {
     // Also shown when a host could not read its record; run-show omits the field either way.
-    return 'No record of removed work is available from this OrcaVIP host.'
+    return 'No record of removed work is available from this Orca host.'
   }
   const entries = removed.entries ?? []
   if (entries.length === 0) {

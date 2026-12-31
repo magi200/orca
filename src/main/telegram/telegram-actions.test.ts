@@ -4,12 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../shared/agent-session/agent-session-attachments'
+import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '#shared/agent-session/agent-session-attachments'
 import { withPatchPlaceRefs } from '../automations/bot-automation-place-refs'
 import { postToLocalResultPlace, resultPlaceLookup } from '../bots/runs/bot-result-place'
 import { ConnectorRefNotFoundError } from '../connector-cloud/connector-ref-resolution'
-import { BotSchema, type Bot, type BotMember } from '../../shared/bot-types'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import { BotSchema, type Bot, type BotMember } from '#shared/bot-types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { registerLocalChatActions } from '../local-connectors/chat-actions'
 import { AgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
@@ -479,7 +479,7 @@ describe('orca telegram actions via connector.act', () => {
     expect(await find(bot, undefined, 'launch', noSlack)).toEqual(place)
     expect(await find(bot, asks(SAM), ref, noSlack)).toEqual(place)
 
-    const refusal = "OrcaVIP can't tell that whoever asks for this is in that place in Telegram"
+    const refusal = "Orca can't tell that whoever asks for this is in that place in Telegram"
     await expect(find(bot, asks(UNSEEN_MEMBER), ref, noSlack)).rejects.toThrow(refusal)
     await expect(find(bot, [{ kind: 'unknown' }], ref, noSlack)).rejects.toThrow(refusal)
     await expect(find(bot, [...asks(SAM), { kind: 'unknown' }], ref, noSlack)).rejects.toThrow(
@@ -519,7 +519,7 @@ describe('orca telegram actions via connector.act', () => {
     const find = (written: string, inSlack: () => Promise<never>) =>
       lookup(bot, undefined, written, inSlack)
     const offline = async () => {
-      throw new Error('OrcaVIP Cloud is not connected')
+      throw new Error('Orca Cloud is not connected')
     }
     await expect(find('launch', offline)).rejects.toThrow(ref)
     expect(await find(ref, offline)).toEqual(place)
@@ -532,7 +532,7 @@ describe('orca telegram actions via connector.act', () => {
     await expect(find('launch', missing)).rejects.toThrow("Telegram didn't answer")
   })
 
-  it('says what OrcaVIP Cloud lacks for Discord, and asks Slack nothing for a bot that is not there', async () => {
+  it('says what Orca Cloud lacks for Discord, and asks Slack nothing for a bot that is not there', async () => {
     const ref = 'discord:7:8'
     const inDiscord: Bot = {
       ...bot,
@@ -590,7 +590,7 @@ describe('orca telegram actions via connector.act', () => {
     await expect(edit(SAM)).resolves.toBeUndefined()
     const relabelled = { bot: { ...target, resultsTo: { channel: ref, ref, label: 'Another' } } }
     for (const more of [{}, relabelled]) {
-      await expect(edit(UNSEEN_MEMBER, more)).rejects.toThrow("OrcaVIP can't tell that whoever asks")
+      await expect(edit(UNSEEN_MEMBER, more)).rejects.toThrow("Orca can't tell that whoever asks")
     }
     // The owner gives it to another bot, which must be in that group itself.
     const other = { ...bot, id: 'bot-relay', name: 'Relay' }

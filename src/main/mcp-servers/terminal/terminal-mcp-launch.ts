@@ -1,18 +1,18 @@
 // The host list's servers for an agent's terminal, added at spawn on the host that runs it. For a
 // launch that starts no agent of a known CLI afresh, nothing changes.
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { unwrapAgentCommandSlice } from '../../../shared/agent-launch/startup/agent-executable-args'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { unwrapAgentCommandSlice } from '#shared/agent-launch/startup/agent-executable-args'
 import {
   tokenizeStartupCommand,
   type AgentStartupShell
-} from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV
-} from '../../../shared/agent-accounts/claude/claude-profile-routing'
-import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
+} from '#shared/agent-accounts/claude/claude-profile-routing'
+import { MCP_TOKEN_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { mcpServerWorkspaceKeyOf } from '#shared/mcp-servers/mcp-servers'
+import { addWslEnvKeys } from '#shared/shell/wsl/wsl-env'
 import { botToolRelay, type BotToolRelay } from '../../bots/tool-relay/bot-tool-relay'
 import {
   terminalMcpFingerprint,
@@ -111,7 +111,7 @@ export async function currentTerminalMcpFingerprints<Pane extends FingerprintedP
     return answers
   }
   const hostFolder = deps.hostFolder ?? mcpHostListFolder()
-  // Fresh for each count: an edit made outside OrcaVIP moves no epoch, and a restart stops agents on it.
+  // Fresh for each count: an edit made outside Orca moves no epoch, and a restart stops agents on it.
   const snapshot = await readBotToolsSnapshot(hostFolder).catch(() => null)
   const bySettings = new Map<string, Promise<OfferedTerminalMcpTools | null>>()
   const fingerprintByGroup = new Map<string, string | null>()
@@ -209,7 +209,7 @@ export async function withTerminalMcpServers(
   if (offered.tools.servers.length === 0) {
     return { command: input.command, pane: pane(terminalMcpFingerprint(offered)) }
   }
-  // Clear OrcaVIP's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
+  // Clear Orca's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
   // the actual home/config dir this terminal launches with rather than falling back to defaults.
   const ownEnv: NodeJS.ProcessEnv = {
     ...effectiveLaunchEnv({
@@ -247,7 +247,7 @@ export async function withTerminalMcpServers(
   ])
   if (shadowed.length > 0) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s own settings already have ${shadowed.join(', ')}; this terminal uses those instead of OrcaVIP's`
+      `[mcp-servers] ${adapter.agent}'s own settings already have ${shadowed.join(', ')}; this terminal uses those instead of Orca's`
     )
   }
   if (tools.servers.length === 0) {
@@ -290,7 +290,7 @@ export async function withTerminalMcpServers(
   )
   if (!delivery.delivered) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s terminal starts without OrcaVIP's servers: ${delivery.reason}`
+      `[mcp-servers] ${adapter.agent}'s terminal starts without Orca's servers: ${delivery.reason}`
     )
     return { command: input.command, pane: pane(null) }
   }

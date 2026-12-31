@@ -2,8 +2,8 @@ import React, { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { BotOwnTool, BotToolProblem } from '../../../../../shared/bot-tools'
-import { pseudoLocalizeString } from '../../../../../shared/i18n/pseudo-localization'
+import type { BotOwnTool, BotToolProblem } from '#shared/bot-tools'
+import { pseudoLocalizeString } from '#shared/i18n/pseudo-localization'
 import { RIGHT_SIDEBAR_MIN_WIDTH } from '../../right-sidebar/layout/right-sidebar-width'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
@@ -21,7 +21,7 @@ const tool: BotOwnTool = {
 const lost: BotToolProblem = {
   kind: 'failed',
   reason: 'lost-login',
-  detail: 'OrcaVIP can’t find this tool’s saved sign-in or key on this computer.'
+  detail: 'Orca can’t find this tool’s saved sign-in or key on this computer.'
 }
 const hostText: BotToolProblem = {
   kind: 'failed',

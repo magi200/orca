@@ -8,9 +8,9 @@ const LENGTH_HEADER_BYTES = 5
 // The server's whole message buffer; a longer body means the stream is out of step.
 const MAX_MESSAGE_BYTES = 1 << 18
 
-// On Android 15 the server reports OrcaVIP's own clipboard writes back within about 60 ms, and one
+// On Android 15 the server reports Orca's own clipboard writes back within about 60 ms, and one
 // copy up to twice. The window is long enough for a slow device and too short to copy the same text by hand.
-export const SCRCPY_CLIPBOARD_ECHO_WINDOW_MS = 2000
+const SCRCPY_CLIPBOARD_ECHO_WINDOW_MS = 2000
 
 function nextMessageBytes(buffer: RelayFrameBuffer): number | null {
   const type = buffer.peek(1)[0]
@@ -33,7 +33,7 @@ function nextMessageBytes(buffer: RelayFrameBuffer): number | null {
 }
 
 /** Takes whole messages off `buffer` and returns their clipboard texts; a partial message stays queued. */
-export function takeScrcpyClipboardTexts(buffer: RelayFrameBuffer): string[] {
+function takeScrcpyClipboardTexts(buffer: RelayFrameBuffer): string[] {
   const texts: string[] = []
   while (buffer.length > 0) {
     const bytes = nextMessageBytes(buffer)
@@ -56,7 +56,7 @@ export class ScrcpyDeviceClipboard {
   private recent: { text: string; until: number }[] = []
   private desynced = false
 
-  /** Sees each outgoing control message: text OrcaVIP puts on the device clipboard comes back as a report, not a copy. */
+  /** Sees each outgoing control message: text Orca puts on the device clipboard comes back as a report, not a copy. */
   noteControlMessage(message: Buffer, now = Date.now()): void {
     const text = decodeSetClipboardText(message)
     if (text !== null) {
@@ -98,7 +98,7 @@ export class ScrcpyDeviceClipboard {
       const marker = this.remember(text, now)
       void written.then((ok) => {
         if (!ok) {
-          // Only this copy's marker: OrcaVIP may have written the same text to the device since.
+          // Only this copy's marker: Orca may have written the same text to the device since.
           this.recent = this.recent.filter((entry) => entry !== marker)
         }
       })

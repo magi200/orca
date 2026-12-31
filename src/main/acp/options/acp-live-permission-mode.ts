@@ -3,7 +3,7 @@ import {
   isAgentChatPermissionMode,
   type AgentChatPermissionChoice,
   type AgentChatPermissionMode
-} from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+} from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
   acpNonSelectorModeTakesLive,
   acpSharedLivePermissionModes,
@@ -89,7 +89,7 @@ export function syncDeferredAcpCommandPermission(
   }
 }
 
-export type AcpHandshakePermissionResult = {
+type AcpHandshakePermissionResult = {
   deferred?: AgentChatPermissionMode
   permissionFallback?: 'ask' | { from: AgentChatPermissionMode; to: AgentChatPermissionMode }
 }
@@ -186,8 +186,8 @@ export async function applyAcpHandshakePermissionMode(input: {
   return outcome()
 }
 
-/** The choice the agent runs under now: OrcaVIP's own for requests it answers, else the agent's
- *  reported session mode; null when that mode is none of OrcaVIP's. */
+/** The choice the agent runs under now: Orca's own for requests it answers, else the agent's
+ *  reported session mode; null when that mode is none of Orca's. */
 export function acpRunningPermission(
   session: Pick<LivePermissionSession, 'spec' | 'options' | 'permissionModes' | 'permission'>
 ): AgentChatPermissionChoice | null {

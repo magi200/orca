@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   DELEGATED_MOBILE_DEVICE_SYNC_METHOD,
   DELEGATED_MOBILE_DEVICE_SYNC_MAX_PHONES,
@@ -7,10 +7,10 @@ import {
   DELEGATED_MOBILE_DEVICES_RUNTIME_CAPABILITY,
   DELEGATED_RUNTIME_DEVICES_RUNTIME_CAPABILITY,
   type DelegatedPhone
-} from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+} from '#shared/remote-runtime/pairing/delegated-mobile-device-contract'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import type { MobileDesktopRelayHost, MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { pairedDesktopInstanceId } from '../environments/connections/paired-desktop-instance-id'
 import { relayedPhoneKey, unavailable, type RelayedPhone } from './mobile-desktop-relay-link'
 import { RelayedAccessRefusal } from './relayed-access-refusal'
@@ -83,7 +83,7 @@ export async function syncDelegatedPhoneGrants(
   if (!result.success) {
     throw new RemoteRuntimeClientError(
       'invalid_runtime_response',
-      'Remote OrcaVIP runtime returned an invalid delegated device sync.'
+      'Remote Orca runtime returned an invalid delegated device sync.'
     )
   }
   return {
@@ -110,8 +110,8 @@ export function relayedGrantOf(
   if (grants.kind === 'update-needed' || (runtimeClient && !grants.runtimeDevices)) {
     throw unavailable(
       runtimeClient
-        ? 'The WSL host needs an OrcaVIP update to open its workspaces from another computer.'
-        : 'The server needs an OrcaVIP update to open its workspaces from a phone.'
+        ? 'The WSL host needs an Orca update to open its workspaces from another computer.'
+        : 'The server needs an Orca update to open its workspaces from a phone.'
     )
   }
   const key = relayedPhoneKey(phone)

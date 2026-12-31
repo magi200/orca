@@ -4,7 +4,6 @@ import type {
   BrowserLoadError
 } from '../../../../shared/browser/workspaces/browser-workspace-types'
 import type { KeybindingOverrides } from '../../../../shared/keybindings/types'
-import '../../../../shared/orca-profiles/constants'
 import type { ManagedBrowserGuestContext } from '../../certificate-trust/browser-certificate-challenge'
 import { BrowserCertificateTrustController } from '../../certificate-trust/browser-certificate-trust-controller'
 import { setLoadedBrowserManager } from '../../loaded-browser-singletons'
@@ -59,7 +58,7 @@ export class BrowserManager {
     this.settingsResolver = resolver
   }
 
-  /** OrcaVIP's shortcut overrides; extension commands yield to every OrcaVIP shortcut. */
+  /** Orca's shortcut overrides; extension commands yield to every Orca shortcut. */
   getKeybindingOverrides(): KeybindingOverrides | undefined {
     return this.settingsResolver?.().keybindings
   }

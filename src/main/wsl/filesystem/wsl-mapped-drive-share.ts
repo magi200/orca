@@ -1,6 +1,6 @@
 /**
  * A drive letter mapped to a distro share (`net use W: \\wsl.localhost\Ubuntu`) names a WSL path
- * OrcaVIP only recognises in its UNC spelling. Windows resolves a mapped drive's root to its share.
+ * Orca only recognises in its UNC spelling. Windows resolves a mapped drive's root to its share.
  */
 import { realpath } from 'node:fs'
 import { win32 } from 'node:path'
@@ -8,8 +8,8 @@ import {
   isAbortSignalReason,
   waitForPromiseWithSignal
 } from '#shared/concurrency/abort-signal-reason'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import {
   isWslMappedDriveLastKnownInWsl,
   wslMappedDriveLastKnownWslShare,

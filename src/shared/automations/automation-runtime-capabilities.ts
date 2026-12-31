@@ -2,13 +2,13 @@
 export const AUTOMATION_LIST_HOST_SCOPE_RUNTIME_CAPABILITY =
   'automation.list-host-scope.v1' as const
 export const AUTOMATION_LIST_HOST_SCOPE_UPDATE_REQUIRED_MESSAGE =
-  'Filtering automations by host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Filtering automations by host requires a newer Orca server. Update the HUB and try again.'
 // Owner preconditions prevent mutations against a host the user never saw.
 export const AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY = 'automation.owner-fencing.v1' as const
 export const AUTOMATION_OWNER_FENCING_UPDATE_REQUIRED_MESSAGE =
-  'Editing automations on this host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Editing automations on this host requires a newer Orca server. Update the HUB and try again.'
 export const AUTOMATION_RERUN_UPDATE_REQUIRED_MESSAGE =
-  'Rerunning a past run on this host requires a newer OrcaVIP server. Update the HUB and try again.'
+  'Rerunning a past run on this host requires a newer Orca server. Update the HUB and try again.'
 export const AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY =
   'automation.create-idempotency.v1' as const
 // Older hosts strip extraAgentArgs and would run without the user's arguments.
@@ -26,6 +26,9 @@ export const AUTOMATION_RESULT_APPS_RUNTIME_CAPABILITY = 'automations.result-app
 // Host lists the channels a bot's results can go to (bots.resultPlaces); with an older one a place is typed.
 export const AUTOMATION_RESULT_PLACES_RUNTIME_CAPABILITY = 'automations.result-places.v1' as const
 
+// Someone a bot is shared with lists and changes the automations they made; older hosts refuse them all.
+export const AUTOMATION_TEAMMATE_OWN_RUNTIME_CAPABILITY = 'automations.teammate-own.v1' as const
+
 export const AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY = 'automations.launch-setup.v1' as const
 
 export const AUTOMATION_RUNTIME_CAPABILITIES = [
@@ -37,7 +40,8 @@ export const AUTOMATION_RUNTIME_CAPABILITIES = [
   AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY,
   AUTOMATION_SETUP_CHOICE_RUNTIME_CAPABILITY,
   AUTOMATION_RESULT_APPS_RUNTIME_CAPABILITY,
-  AUTOMATION_RESULT_PLACES_RUNTIME_CAPABILITY
+  AUTOMATION_RESULT_PLACES_RUNTIME_CAPABILITY,
+  AUTOMATION_TEAMMATE_OWN_RUNTIME_CAPABILITY
 ] as const
 
 export const AUTOMATION_RUNTIME_CLIENT_CAPABILITIES = [

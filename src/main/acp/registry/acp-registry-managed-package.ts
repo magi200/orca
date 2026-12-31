@@ -16,7 +16,7 @@ const SAFE_BIN_NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 
 const PACKAGE_INSTALL_TIMEOUT_MS = 10 * 60_000
 
-export type PinnedPackageSpec = {
+type PinnedPackageSpec = {
   name: string
   version: string
 }
@@ -140,7 +140,7 @@ function commandFailureTail(stderr: string, stdout: string): string {
   return raw.length > 600 ? `…${raw.slice(-600)}` : raw
 }
 
-/** Installs a pinned Official ACP Registry npm or uv package into an isolated OrcaVIP-managed folder. */
+/** Installs a pinned Official ACP Registry npm or uv package into an isolated Orca-managed folder. */
 export async function installManagedAcpRegistryPackage(input: {
   registryId: string
   version: string

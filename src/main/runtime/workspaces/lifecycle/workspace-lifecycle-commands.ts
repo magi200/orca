@@ -1,23 +1,23 @@
-import type { NestedWorktreeRemovalApproval } from '../../../../shared/worktree/removal/nested-removal'
+import type { NestedWorktreeRemovalApproval } from '#shared/worktree/removal/nested-removal'
 import type {
   RuntimeWorktreeTerminalCloseResult,
   RuntimeWorktreeTerminalSleepResult
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
+} from '#shared/execution-host/execution-host'
+import { splitWorktreeId } from '#shared/worktree/id'
 import {
   isProvenLivePtyRemovalError,
   isUnstoppedPtyRemovalError
-} from '../../../../shared/worktree/removal/removal'
+} from '#shared/worktree/removal/removal'
 import {
   readStructuredSessionTeardownRefusal,
   StructuredSessionTeardownRefusedError
-} from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
-import { RecipeWorkspaceRemovalError } from '../../../../shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
+} from '#shared/worktree/removal/structured-session-teardown-refusal'
+import { RecipeWorkspaceRemovalError } from '#shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
 import { LiveChildWorkerRemovalRefusalError } from '../removal/live-child-worker-refusal'
 import {
   getExplicitWorktreeIdSelector,
@@ -47,6 +47,7 @@ type RemovalFlag =
   | 'allowFailedArchiveHook'
   | 'requireMissingCheckout'
   | 'keepCompanionChanges'
+  | 'keepUncommittedChanges'
   | 'confirmedOtherApp'
 
 export function workspaceLifecycleKey(hostId: ExecutionHostId, worktreeId: string): string {
@@ -265,22 +266,25 @@ export function queueWorkspaceDelete<T>(
     Pick<RemoveManagedWorktreeOptions, 'deleteBranch'> & {
       approvedNestedWorktrees?: readonly NestedWorktreeRemovalApproval[]
       replyBeforeCallerStop?: boolean
+      approvedArchiveHash?: string
     },
   resolve: () => Promise<RuntimeWorktreeRemovalTarget>,
   run: (
     target: RuntimeWorktreeRemovalTarget,
     removal: Record<RemovalFlag, boolean> &
-      Pick<RemoveManagedWorktreeOptions, 'hostId' | 'deleteBranch'>
+      Pick<RemoveManagedWorktreeOptions, 'hostId' | 'deleteBranch' | 'approvedArchiveHash'>
   ) => Promise<T>
 ): Promise<T> {
   const removal = {
     ...(requested.deleteBranch !== undefined ? { deleteBranch: requested.deleteBranch } : {}),
+    approvedArchiveHash: requested.approvedArchiveHash,
     force: requested.force === true,
     runHooks: requested.runHooks === true,
     allowUnverifiedPtyStop: requested.allowUnverifiedPtyStop === true,
     allowFailedArchiveHook: requested.allowFailedArchiveHook === true,
     requireMissingCheckout: requested.requireMissingCheckout === true,
     keepCompanionChanges: requested.keepCompanionChanges === true,
+    keepUncommittedChanges: requested.keepUncommittedChanges === true,
     confirmedOtherApp: requested.confirmedOtherApp === true
   }
   const options: LifecycleDeleteOptions = {

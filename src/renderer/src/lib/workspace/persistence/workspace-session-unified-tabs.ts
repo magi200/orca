@@ -7,12 +7,13 @@ import {
   structuredLaunchSlotIds,
   structuredLaunchSlotSignatures
 } from '../../agent-session/launch/structured-agent-session-launch-persistence'
+import { pruneTabGroupLayout } from '#shared/workspace-layout/tab-groups/tab-group-moves'
 import type {
   Tab,
   TabGroup,
   TabGroupLayoutNode
-} from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/workspace-layout/tab-groups/tab-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import type { WorkspaceSessionSnapshot } from './workspace-session'
 
 export type PersistedUnifiedTabSessionData = Pick<
@@ -20,34 +21,13 @@ export type PersistedUnifiedTabSessionData = Pick<
   'activeGroupIdByWorktree' | 'tabGroupLayouts' | 'tabGroups' | 'unifiedTabs'
 >
 
-function prunePersistedLayoutForGroups(
-  root: TabGroupLayoutNode,
-  validGroupIds: Set<string>
-): TabGroupLayoutNode | null {
-  if (root.type === 'leaf') {
-    return validGroupIds.has(root.groupId) ? root : null
-  }
-
-  const first = prunePersistedLayoutForGroups(root.first, validGroupIds)
-  const second = prunePersistedLayoutForGroups(root.second, validGroupIds)
-
-  if (first === null) {
-    return second
-  }
-  if (second === null) {
-    return first
-  }
-
-  return { ...root, first, second }
-}
-
 function buildPersistedGroupsForWorktree(
   tabs: Tab[],
   groups: TabGroup[],
   worktreeId: string
 ): TabGroup[] {
   const validTabIds = new Set(tabs.map((tab) => tab.id))
-  // OrcaVIP Web restores places for tabs its host has not sent yet; a save before then must keep them.
+  // Orca Web restores places for tabs its host has not sent yet; a save before then must keep them.
   const isGroupTab = (tabId: string): boolean => validTabIds.has(tabId) || isWebClientLocation()
   const tabIdsByGroup = new Map<string, string[]>()
   for (const tab of tabs) {
@@ -137,7 +117,7 @@ function buildWorktreeTabSession(
   if (keptTabs.length === 0 && !hasSlots) {
     return null
   }
-  const prunedLayout = layout ? prunePersistedLayoutForGroups(layout, groupIds) : null
+  const prunedLayout = pruneTabGroupLayout(layout, groupIds)
   return {
     tabs: keptTabs,
     groups,

@@ -1,18 +1,18 @@
 import type { ITheme } from '@xterm/xterm'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   completePluginAppThemeTokens,
   type PluginThemeRegistration
-} from '../../../../shared/plugins/artifacts/plugin-theme-artifact'
-import type { PluginTerminalThemeRegistration } from '../../../../shared/plugins/artifacts/plugin-terminal-theme-artifact'
+} from '#shared/plugins/artifacts/plugin-theme-artifact'
+import type { PluginTerminalThemeRegistration } from '#shared/plugins/artifacts/plugin-terminal-theme-artifact'
 import {
   disambiguatedContentPluginNames,
   disambiguatedPluginContentLabels
 } from '@/lib/plugins/plugin-name-disambiguation'
-import { resolveTerminalPalette } from '../../../../shared/terminal-themes/terminal-theme-selection'
-import { TERMINAL_THEME_CATALOG } from '../../../../shared/terminal-themes/terminal-theme-catalog'
+import { resolveTerminalPalette } from '#shared/terminal-themes/terminal-theme-selection'
+import { TERMINAL_THEME_CATALOG } from '#shared/terminal-themes/terminal-theme-catalog'
 import type { Translate } from '../../i18n/use-translate'
-import { paintableThemeColorOr } from '../../../../shared/theme/theme-color-value-policy'
+import { paintableThemeColorOr } from '#shared/theme/theme-color-value-policy'
 import { pluginTerminalFor } from '../plugins/state/plugin-theme-apply'
 
 export type ThemeLookBase = 'light' | 'dark'
@@ -55,7 +55,7 @@ export type ThemeLook = {
   | { kind: 'terminal'; terminalThemeName: string }
 )
 
-// Popular community palettes OrcaVIP ships; Match Terminal turns each into a whole-app theme.
+// Popular community palettes Orca ships; Match Terminal turns each into a whole-app theme.
 const TERMINAL_LOOKS: Record<ThemeLookBase, readonly string[]> = {
   dark: [
     'Catppuccin Mocha',
@@ -187,7 +187,7 @@ const APP_PALETTE_FALLBACKS: AppPalette = {
   primary: 'var(--primary)'
 }
 
-/** A plugin theme's preview colors minus ones OrcaVIP won't paint, which show the live theme's. */
+/** A plugin theme's preview colors minus ones Orca won't paint, which show the live theme's. */
 function paintableAppPalette(palette: AppPalette): AppPalette {
   const or = (key: keyof AppPalette): string =>
     paintableThemeColorOr(palette[key], APP_PALETTE_FALLBACKS[key])
@@ -229,7 +229,7 @@ function terminalLook(name: string, base: ThemeLookBase, source: string): ThemeL
   }
 }
 
-/** Every look the theme step offers for one mode: OrcaVIP's own first, then installed plugin
+/** Every look the theme step offers for one mode: Orca's own first, then installed plugin
  *  themes, then popular terminal palettes painted through Match Terminal. */
 export function buildThemeLooks(
   options: {

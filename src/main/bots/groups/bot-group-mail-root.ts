@@ -32,7 +32,7 @@ export const rootOf = (message: {
 /** Mail that starts a request of its own: a change to the member's items, a worker's report or
  *  another computer's reply that lands after the request it served was stopped, which the bot's own
  *  chat reads too, or the same bot's request from one of its other chats. */
-export type OwnRequestMail = 'items' | 'reports' | 'chat'
+type OwnRequestMail = 'items' | 'reports' | 'chat'
 
 /** A mail's request, with the turn that sent it, asked for it or started its worker, when known. */
 type GroupMailRoot = BotGroupPeerScope & { operationId?: string }
@@ -178,7 +178,7 @@ export function mailRoot(
   return operationRoot(groups, groupId, member, mail.id, operationId)
 }
 
-/** The member session whose reply this mail is, or null for OrcaVIP's own notice about a request. */
+/** The member session whose reply this mail is, or null for Orca's own notice about a request. */
 export function mailAnswererSession(
   groups: BotGroupRuntime,
   mail: Pick<MessageRow, 'thread_id' | 'reply_to' | 'payload'>,

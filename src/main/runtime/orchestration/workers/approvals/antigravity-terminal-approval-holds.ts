@@ -28,7 +28,7 @@ import { antigravityApprovalPayload as holdPayload } from './worker-approval'
 const DIALOG_POLL_MS = 500
 const WORKER_ENDED: TerminalWorkerApprovalCloseHow = { by: 'worker-ended', decision: null }
 
-export type AntigravityRuledScreen = {
+type AntigravityRuledScreen = {
   lines: readonly string[]
   tailRows?: readonly RuntimeTerminalRowMetadata[]
 }
@@ -193,7 +193,7 @@ export class AntigravityTerminalApprovalHolds {
     }
     if (!before) {
       return refused(
-        `OrcaVIP could not read the worker's screen to check ${approvalId}, so it sent no answer. Try again.`
+        `Orca could not read the worker's screen to check ${approvalId}, so it sent no answer. Try again.`
       )
     }
     const liveOption = matchesHoldPrompt(hold, before)?.[decision]
@@ -220,7 +220,7 @@ export class AntigravityTerminalApprovalHolds {
         notOpen,
         written
           ? `The worker's terminal did not take the answer to ${approvalId}, so the prompt is still open. Try again.`
-          : `OrcaVIP could not send the answer to ${approvalId} in the worker's terminal. Try again.`
+          : `Orca could not send the answer to ${approvalId} in the worker's terminal. Try again.`
       )
     }
     hold.state = 'answered'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BotToolServer } from '../../shared/bot-tools'
+import type { BotToolServer } from '#shared/bot-tools'
 import { SessionMcpTools, withSessionMcpToolsEnv } from './session-mcp-tools'
 
 const relay = { grant: async () => ({ origin: 'http://127.0.0.1:1', token: 'token' }) }
@@ -10,7 +10,7 @@ const calendar: BotToolServer = {
   credential: 'calendar-credential'
 }
 
-describe('a launch bound to this run of OrcaVIP', () => {
+describe('a launch bound to this run of Orca', () => {
   it('holds only while a relay token reaches the agent, and strips token and NO_PROXY when shadowed', async () => {
     const host = { folder: '/tmp/host-list', servers: [calendar] }
     const codex = await SessionMcpTools.for(relay, { bot: null, agent: 'codex' }, { host })

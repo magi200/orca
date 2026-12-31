@@ -2,15 +2,15 @@ import {
   foldRepeatedEditorFiles,
   holdsUnsavedText,
   unsavedDraftFiles
-} from '../../../../../shared/workspace-session/repeated-editor-files'
+} from '#shared/workspace-session/repeated-editor-files'
 import type {
   PersistedOpenFile,
   WorkspaceSessionState
-} from '../../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/workspace-session/workspace-session-state-types'
 import { ownedEditorFileId } from '#shared/workspace-session/workspace-session-pane-ownership'
 import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
 
-/** Saved drafts no tab restored (workspace gone while OrcaVIP was closed, or another text for an open file), by owner key; saves carry them until recovered. */
+/** Saved drafts no tab restored (workspace gone while Orca was closed, or another text for an open file), by owner key; saves carry them until recovered. */
 export type StrandedEditorDrafts = Record<string, PersistedOpenFile[]>
 
 /** An editor tab names its file by the bare path or by an id whose last part is the path. */

@@ -1,4 +1,4 @@
-import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../../../src/shared/remote-runtime/host-catalog/remote-server-update'
+import { REMOTE_SERVER_UPDATE_CAPABILITY } from '#shared/remote-runtime/host-catalog/remote-server-update'
 import type { Translate } from '../i18n/mobile-i18n'
 import type { HostUpdateSupport } from '../transport/connection/host-status-gates'
 
@@ -35,5 +35,5 @@ export function hostManualUpdateSteps(
       "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here."
     )
   }
-  return t('host.edit.updateStepsServer', 'Update OrcaVIP on the server, then restart it.')
+  return t('host.edit.updateStepsServer', 'Update Orca on the server, then restart it.')
 }

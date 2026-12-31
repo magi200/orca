@@ -66,13 +66,14 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'orca_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported OrcaVIP config.',
+    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported Orca config.',
     ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to orca.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({
     repoPath,
     recipeId,
     recipes: hooks?.environmentRecipes ?? [],
+    diagnostics: hooks?.environmentRecipeDiagnostics,
     localExecutionSupported: true
   })
   return {

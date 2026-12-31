@@ -8,7 +8,7 @@ import { SNAPSHOT_DOM_FALLBACK_PROBE_SCRIPT } from './agent-browser-snapshot-dom
 import { ellipsizeCodeUnits } from '#shared/text/surrogate-safe-text-slice'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
-// Clear of Electron's 999, extension worlds, and 1207/1208/1998/1999 already used in OrcaVIP.
+// Clear of Electron's 999, extension worlds, and 1207/1208/1998/1999 already used in Orca.
 const SNAPSHOT_DOM_FALLBACK_WORLD_ID = 1_209
 const DOM_FALLBACK_TIMEOUT_MS = 500
 const MAX_FALLBACK_ITEMS = 50
@@ -19,13 +19,13 @@ const MAX_SELECTOR_SEGMENTS = 16
 const SAFE_SELECTOR_SEGMENT =
   /^(?:#[a-zA-Z][a-zA-Z0-9_-]{0,40}|[a-zA-Z][a-zA-Z0-9_-]{0,40}(?:\.[a-zA-Z][a-zA-Z0-9_-]{0,40}|:nth-of-type\(\d{1,6}\))?)$/
 
-export type SnapshotDomFallbackItem = {
+type SnapshotDomFallbackItem = {
   label: string
   selector: string
   kind?: 'anchor' | 'container'
 }
 
-export type SnapshotDomFallbackProbeResult = {
+type SnapshotDomFallbackProbeResult = {
   items: SnapshotDomFallbackItem[]
   overflowCount: number
 }
@@ -166,7 +166,7 @@ export async function enrichSnapshotWithDomInteractiveFallback(
 }
 
 // Keep `--delta` revision baselines identical to agent-browser's internal tree so subsequent diffs never drift.
-export function supportsDomFallback(
+function supportsDomFallback(
   snapshot: BrowserSnapshotResult['snapshot'],
   options: BrowserSnapshotOptions = {}
 ): boolean {
@@ -215,7 +215,7 @@ function sanitizeLabel(label: string): string {
   return ellipsizeCodeUnits(collapsed, MAX_LABEL_CHARS)
 }
 
-export function isSafeSuggestedSelector(selector: string): boolean {
+function isSafeSuggestedSelector(selector: string): boolean {
   if (!selector || selector.startsWith('--') || selector.length > MAX_SELECTOR_CHARS) {
     return false
   }

@@ -3,7 +3,7 @@ import { getGeneralWorkspaceSettingKeywords } from './general-search'
 import type { GeneralSubPage } from './general-sub-pages'
 import type React from 'react'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { OpenInMenuEditor, type useOpenInMenuDraft } from './OpenInMenuSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
@@ -105,7 +105,7 @@ export function GeneralWorkspaceSettingsSection({
             )}
             description={t(
               'auto.components.settings.GeneralWorkspaceSettingsSection.externalWorktreesDescription',
-              'Choose which worktrees created outside OrcaVIP appear on this host.'
+              'Choose which worktrees created outside Orca appear on this host.'
             )}
             className="py-3"
             keywords={getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.worktrees)}

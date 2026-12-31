@@ -32,7 +32,7 @@ import type {
 } from './agent-session-wire-refusals'
 import { isPlainRecord } from '../../validation/plain-record'
 
-export const AGENT_SESSION_REFUSAL_REASONS = {
+const AGENT_SESSION_REFUSAL_REASONS = {
   agent_session_operation_invalid: [
     // The request
     'requestMalformed',
@@ -64,6 +64,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'queueTooLarge',
     /** A queued message's Send, Send all or Resume before the chat's usage limit resets. */
     'usageLimitReached',
+    'botPaused',
     'rewindRefused',
     'rewindUnconfirmed',
     // A prompt card or an option
@@ -107,29 +108,29 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'codexSystemHomeMissing',
     /** Settings → Agents → Command names no program this host can run. */
     'agentCommandNotRunnable',
-    /** The runtime OrcaVIP installs for the agent is not installed on this host. */
+    /** The runtime Orca installs for the agent is not installed on this host. */
     'runtimeNotInstalled',
     /** AGY's permission list for this host or account omits the requested Auto mode. */
     'autoPermissionUnavailable',
     /** The agent refuses Full access while it runs as root. */
     'fullAccessAsRoot',
-    /** A bot's tools would run without its limits: OrcaVIP's plugin for the agent is off. */
+    /** A bot's tools would run without its limits: Orca's plugin for the agent is off. */
     'botToolsNeedStatusHooks',
     /** A bot's tools would run without its limits: the agent's shared process kept an older plugin. */
     'botToolsGatewayOutdated',
-    /** OrcaVIP's launch preparation on the host failed before any agent process was spawned. */
+    /** Orca's launch preparation on the host failed before any agent process was spawned. */
     'launchPreparationFailed',
     /** A terminal may still be writing the chat's conversation, so its agent did not start. */
     'conversationOpenInTerminal',
     'conversationOpenElsewhere',
     'conversationHeldByOrcaServer',
-    /** The agent started, then OrcaVIP could not open the chat's conversation for it. */
+    /** The agent started, then Orca could not open the chat's conversation for it. */
     'attachFailed'
   ],
   agent_session_ownership_unknown: [
     'sessionNotAttached',
     'noLiveOwner',
-    /** OrcaVIP cannot prove an agent process it recorded or started has exited. */
+    /** Orca cannot prove an agent process it recorded or started has exited. */
     'ownerUnproven',
     'claimConflicted',
     'recordMissing',
@@ -155,7 +156,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
   execution_owner_reconciling: [
     'hostReconciling',
     'recordUnreadable',
-    /** A queued mail card whose mailbox OrcaVIP cannot yet confirm still owes it to this chat. */
+    /** A queued mail card whose mailbox Orca cannot yet confirm still owes it to this chat. */
     'mailOwnerUnconfirmed'
   ],
   agent_session_checkpoint_stale: ['fenceStale', 'leaseMoved', 'recordMissing'],
@@ -178,7 +179,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'journalUnavailable',
     /** The disk refused the chat's write; it opens once space is freed. */
     'journalStorageFull',
-    /** A newer OrcaVIP wrote the journal, or this chat's rows; only an update writes past it. */
+    /** A newer Orca wrote the journal, or this chat's rows; only an update writes past it. */
     'journalWrittenByNewerOrca'
   ],
   structured_agent_session_unsupported: [
@@ -283,7 +284,7 @@ function isNamedAgent(value: unknown): value is TuiAgent {
   return typeof value === 'string' && Object.hasOwn(TUI_AGENT_DISPLAY_NAMES, value)
 }
 
-export function isAgentSessionRefusalReason<C extends AgentSessionWireRefusalCode>(
+function isAgentSessionRefusalReason<C extends AgentSessionWireRefusalCode>(
   code: C,
   value: unknown
 ): value is AgentSessionRefusalReason<C> {

@@ -20,10 +20,10 @@ import {
   withServerSignInSteps
 } from './bots/hosts/host-orca-sign-in'
 
-// An older host's bots omit the connectors it doesn't have. webhooks: whether the OrcaVIP Cloud of the
+// An older host's bots omit the connectors it doesn't have. webhooks: whether the Orca Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
-// cloudSignedOut: the bot's host isn't signed in to OrcaVIP Cloud (orcaCloudNeedsSignIn), so nothing
-// reaches it through OrcaVIP Cloud.
+// cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
+// reaches it through Orca Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
   Partial<
     Pick<
@@ -33,22 +33,22 @@ export type BotConnectors = Pick<Bot, 'name'> &
   > & {
     webhooks?: boolean
     cloudSignedOut?: boolean
-    /** Its host is a headless OrcaVIP server by this name, whose signed-out copy names it; null on a
-     *  computer with OrcaVIP's window; absent from an older host, which didn't say. */
+    /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
+     *  computer with Orca's window; absent from an older host, which didn't say. */
     signInServer?: string | null
-    /** Its host's OrcaVIP Cloud sends GitHub's newer events and label= (`triggers.github2`). */
+    /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
     githubEvents2?: boolean
-    /** Its host's OrcaVIP Cloud sends github.workflow_finished (`triggers.workflows`). */
+    /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
     githubWorkflows?: boolean
-    /** Its host's OrcaVIP Cloud sends github.ci_finished (`triggers.ci_finished`). */
+    /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
     githubCiFinished?: boolean
-    /** Its host's OrcaVIP Cloud sends events of Teams (`triggers.teams`); absent where nobody asked. */
+    /** Its host's Orca Cloud sends events of Teams (`triggers.teams`); absent where nobody asked. */
     teamsEvents?: boolean
   }
 
 type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
 
-const WEBHOOKS_OFF = "OrcaVIP Cloud doesn't support webhooks yet"
+const WEBHOOKS_OFF = "Orca Cloud doesn't support webhooks yet"
 
 /** The sources whose events can start this bot's automations. */
 export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
@@ -96,7 +96,7 @@ function connectorNames(
     : (names[0] ?? '')
 }
 
-/** The rules whose events come through OrcaVIP Cloud: Slack, GitHub, Linear, Teams and webhooks. */
+/** The rules whose events come through Orca Cloud: Slack, GitHub, Linear, Teams and webhooks. */
 export function cloudEventRules<Rule extends EventRule>(triggers: readonly Rule[]): Rule[] {
   return triggers.filter(
     (rule) =>
@@ -119,7 +119,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
   const offer = rules[0].source === 'teams' ? 'webhook' : rules[0].source
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through OrcaVIP Cloud, so nothing was saved.`,
+      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Orca Cloud, so nothing was saved.`,
       `Run \`orca bot connectors --offer ${offer}\` to show your owner a Sign in line in this chat, then save it again once they say they're signed in.`,
       unknownHostSignInHint(bot.signInServer)
     ]
@@ -131,11 +131,11 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
   )
 }
 
-/** `trigger-options`' line for a bot whose host isn't signed in to OrcaVIP Cloud. */
+/** `trigger-options`' line for a bot whose host isn't signed in to Orca Cloud. */
 export function signedOutTriggerOptionsNote(bot: BotConnectors): string {
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and Slack, GitHub, Linear and webhook events reach ${bot.name} through OrcaVIP Cloud: before saving one, run \`orca bot connectors --offer <source>\` so your owner sees a Sign in line in this chat, and save it once they say they're signed in.`,
+      `${hostNotSignedIn(bot.signInServer)}, and Slack, GitHub, Linear and webhook events reach ${bot.name} through Orca Cloud: before saving one, run \`orca bot connectors --offer <source>\` so your owner sees a Sign in line in this chat, and save it once they say they're signed in.`,
       // An older host doesn't say whether it is a headless server: keep its terminal sign-in in view.
       unknownHostSignInHint(bot.signInServer)
     ]
@@ -193,7 +193,7 @@ export function botEventTriggerRefusal(
 export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[]): string | null {
   const cloud = bot.cloudSignedOut ? cloudEventRules(triggers) : []
   if (cloud.length > 0) {
-    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to OrcaVIP Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
+    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to Orca Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
   }
   // Only a host that says its cloud stopped taking webhooks; an older one doesn't say.
   const unheard = unheardEventTriggers({ ...bot, webhooks: bot.webhooks ?? true }, triggers)
@@ -220,7 +220,7 @@ export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[])
   return reasons.length > 0 ? `won't fire: ${reasons.join('; ')}` : null
 }
 
-/** A bot automation's event sources its bot has no connector for; null when it hears them all or
+/** A bot automation's event sources its bot has no connector for; null when an event can still start it or
  *  the bot is not listed (deleted, or another host's). `scheduled`: its schedule still runs it. */
 export function automationUnheardSources<B extends BotConnectors & Pick<Bot, 'id'>>(
   automation: Pick<Automation, 'dtstart'> & {
@@ -236,8 +236,10 @@ export function automationUnheardSources<B extends BotConnectors & Pick<Bot, 'id
   }
   // As in wontFireNote: a list that doesn't say whether the cloud takes webhooks lets them fire.
   const heard = { ...bot, webhooks: bot.webhooks ?? true }
-  const sources = [
-    ...new Set(unheardEventTriggers(heard, automation.on ?? []).map((t) => t.source))
-  ]
-  return sources.length > 0 ? { bot, sources, scheduled: hasAutomationSchedule(automation) } : null
+  const rules = automation.on ?? []
+  const unheard = unheardEventTriggers(heard, rules)
+  const sources = [...new Set(unheard.map((t) => t.source))]
+  return sources.length > 0 && unheard.length === rules.length
+    ? { bot, sources, scheduled: hasAutomationSchedule(automation) }
+    : null
 }

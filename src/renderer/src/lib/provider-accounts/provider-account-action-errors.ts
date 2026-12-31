@@ -3,11 +3,11 @@ import {
   CLAUDE_CLI_NOT_FOUND_MESSAGE,
   CLAUDE_SIGN_IN_CLOSED_EARLY_MESSAGE,
   CLAUDE_SIGN_IN_FAILED_MESSAGE
-} from '../../../../shared/agent-accounts/claude/claude-sign-in-link'
+} from '#shared/agent-accounts/claude/claude-sign-in-link'
 import {
   CODEX_LOGIN_CANCELLED_MESSAGE,
   CODEX_SIGN_IN_CLOSED_EARLY_MESSAGE
-} from '../../../../shared/agent-accounts/codex/codex-auth-errors'
+} from '#shared/agent-accounts/codex/codex-auth-errors'
 import { HOST_COPY } from '#shared/host-copy/host-copy'
 import { accountSignInMessageText } from '@/lib/host-copy/account-sign-in-host-copy-text'
 import { claudeHostCopyText } from '@/lib/host-copy/claude-host-copy-text'
@@ -99,7 +99,7 @@ function claudeSignInRefusalText(message: string): string | null {
   if (message === CLAUDE_CLI_NOT_FOUND_MESSAGE) {
     return translate(
       'auto.components.settings.accountsPaneActionErrors.claudeCliNotFound',
-      'Claude Code CLI not found. Install Claude Code and make sure `{{command}}` is on your {{pathVariable}} (restart OrcaVIP if you just installed it), then try again.',
+      'Claude Code CLI not found. Install Claude Code and make sure `{{command}}` is on your {{pathVariable}} (restart Orca if you just installed it), then try again.',
       { command: 'claude', pathVariable: 'PATH' }
     )
   }

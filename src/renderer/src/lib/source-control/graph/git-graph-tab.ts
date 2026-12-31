@@ -17,13 +17,13 @@ import { openWorkspaceEditorItem } from '@/store/slices/editor/tabs/workspace-ed
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { GIT_GRAPH_TAB_CAPABILITY } from '../../../../../shared/source-control/runtime/git-graph-capabilities'
+import { GIT_GRAPH_TAB_CAPABILITY } from '#shared/source-control/runtime/git-graph-capabilities'
 import { readCachedRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import {
   getSshTargetIdForExecutionHost,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 
 export function gitGraphScopeInputs(state: ReturnType<typeof useAppStore.getState>) {
   return {
@@ -112,7 +112,7 @@ export function gitGraphUpdateMessage(
     scope?.target.kind === 'environment'
       ? state.runtimeEnvironments?.find((entry) => entry.id === environmentId)
       : undefined
-  return t('gitGraph.updateHost', 'Update OrcaVIP on {{host}} to open the Git Graph', {
+  return t('gitGraph.updateHost', 'Update Orca on {{host}} to open the Git Graph', {
     host: environment?.name ?? scope?.route.executionHostId ?? ''
   })
 }

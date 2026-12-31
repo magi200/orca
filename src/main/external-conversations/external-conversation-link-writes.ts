@@ -192,7 +192,7 @@ export function markThreadSeen(
   return false
 }
 
-/** Cloud chats an older OrcaVIP linked, kept as the first account's that watches. */
+/** Cloud chats an older Orca linked, kept as the first account's that watches. */
 export function claimLinks(store: ExternalConversationLinkStore, account: string): void {
   for (const linked of allLinks(store)) {
     if (linked.link.account === undefined && !isLocalChatAppSource(linked.link.source)) {
@@ -250,6 +250,7 @@ export function writeChatLink(
   const named = appName ?? found?.link.appName
   const link: ExternalConversationLink = {
     ...base,
+    ...(kept?.compacting ? { compacting: kept.compacting } : {}),
     ...(named ? { appName: named } : {}),
     ...(slackPlace ? { slackPlace } : kept?.slackPlaceChecked ? { slackPlaceChecked: true } : {}),
     ...(found?.link.teamsChannel ? { teamsChannel: true } : {}),

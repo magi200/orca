@@ -5,10 +5,10 @@ import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absenc
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { DSH_ACP_DIALECT } from '../acp/acp-dialects/dsh-dialect'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
-import { isValidEnvironmentVariableName } from '../../shared/shell/launch/environment-overlay'
+import { isValidEnvironmentVariableName } from '#shared/shell/launch/environment-overlay'
 import type { AcpInstructionsDelivery } from '../acp/launch/acp-instructions'
-import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
-import { ACP_CHAT_COMMAND_IGNORING_TERMINAL } from '../../shared/agent-launch/catalog/acp-chat-command-display'
+import { agentSessionSetupFor } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { ACP_CHAT_COMMAND_IGNORING_TERMINAL } from '#shared/agent-launch/catalog/acp-chat-command-display'
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
@@ -106,7 +106,7 @@ export function apply(ctx) {
   ]
 }
 
-/** Keeps a listing or tool-free session's files in its own OrcaVIP run folder, out of user history. */
+/** Keeps a listing or tool-free session's files in its own Orca run folder, out of user history. */
 async function dshSessionFolderArgs(
   folder: string,
   args: string[],
@@ -180,7 +180,7 @@ export function apply(ctx) {
     const names = ['read-only', 'workspace-write', 'danger-full-access']
     const sandbox = (session) => ctx.sandboxPolicy.resolve({ session }).mode
     const refuseSwitch = (session, name) => {
-      if (name !== sandbox(session)) throw new Error('OrcaVIP sets the permission of this chat. Change it in OrcaVIP.')
+      if (name !== sandbox(session)) throw new Error('Orca sets the permission of this chat. Change it in Orca.')
     }
     ctx.provide('permissionPresets', {
       names,
@@ -223,7 +223,7 @@ export function apply(ctx) {
 
 const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE'
 
-// DSH reads this for its sandbox and approval policy; Chat permissions come from OrcaVIP.
+// DSH reads this for its sandbox and approval policy; Chat permissions come from Orca.
 export function scrubDshAcpEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,

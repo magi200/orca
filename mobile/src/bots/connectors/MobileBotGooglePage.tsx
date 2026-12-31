@@ -35,6 +35,7 @@ import {
 } from './phone-google-accounts'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
+import { failToast } from '../../components/feedback/fail-toast'
 
 /** What a new account asks for: what this one has, as the desktop's Add another Google account. */
 function accountChoices(account: GoogleAccount) {
@@ -91,7 +92,8 @@ export function MobileBotGooglePage(props: {
   })
   // Absent from a host too old to keep a default, where the accounts show as before.
   const defaultAccount = google.status?.defaultAccount
-  const failed = () => props.showToast(t('bots.errors.generic', 'Something went wrong. Try again.'))
+  const failed = () =>
+    failToast(props.showToast, t('bots.errors.generic', 'Something went wrong. Try again.'))
   const { makeDefault, shareSetup } = useGoogleAccountCalls(props.client, google, (message) =>
     message ? props.showToast(message) : failed()
   )
@@ -186,7 +188,7 @@ export function MobileBotGooglePage(props: {
       : t('bots.google.headline.endedOnHost', 'Google access ended. Sign in again on {{host}}.', {
           host: hostName
         })
-    // Google's own reason, when it gave one, follows OrcaVIP's sentence.
+    // Google's own reason, when it gave one, follows Orca's sentence.
     const endedText = (account: GoogleAccount) =>
       account.googleError ? `${ended}\n${account.googleError}` : ended
     // An ended sign-in's one fix, in the slot its services had.

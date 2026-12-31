@@ -11,8 +11,9 @@ import {
 import { storePeerReply } from '../../../../orchestration/federation/peer-mail/peer-reply-store'
 import { workspaceTeammateOf } from '../../../../../bots/team-share/agent-workspace-tracker'
 import { requireRuntimePairing } from './peer-mail-methods'
+import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
-/** A paired computer hands back the replies and notices its agents owe asks from this OrcaVIP's agents,
+/** A paired computer hands back the replies and notices its agents owe asks from this Orca's agents,
  *  in the pull's item shape; it acknowledges on its side exactly what this answers as taken. */
 export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
   name: 'orchestration.peerMailReturn',
@@ -30,7 +31,7 @@ export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
     let returned = false
     for (const item of params.items) {
       const conversation = db.peerMail.getPeerMailConversation(item.conversationId)
-      // Only this OrcaVIP's conversation with that computer, under the pairing it calls with now.
+      // Only this Orca's conversation with that computer, under the pairing it calls with now.
       if (
         conversation?.role !== 'home' ||
         !isClientEnvironment(conversation.environment_id) ||
@@ -39,7 +40,7 @@ export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
         gone.add(item.conversationId)
         continue
       }
-      const payload = PeerMailRelayPayload.safeParse(safeJson(item.payload))
+      const payload = PeerMailRelayPayload.safeParse(parseJsonOrNull(item.payload))
       if (payload.success) {
         const stripBotIdentity = workspaceTeammateOf(ctx) !== null
         const stored = storePeerReply(runtime, db, conversation, item.messageId, payload.data, {
@@ -75,11 +76,3 @@ export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
     }
   }
 })
-
-function safeJson(value: string): unknown {
-  try {
-    return JSON.parse(value)
-  } catch {
-    return null
-  }
-}

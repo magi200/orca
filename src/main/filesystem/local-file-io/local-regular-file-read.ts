@@ -7,8 +7,8 @@ import {
   IMAGE_SIGNATURE_BYTES,
   detectImageFileSignature,
   type ImageFileSignature
-} from '../../../shared/file-content/image-file-signature'
-import { formatFileSize } from '../../../shared/text/format-bytes'
+} from '#shared/file-content/image-file-signature'
+import { formatFileSize } from '#shared/text/format-bytes'
 
 export const NOT_A_REGULAR_FILE_MESSAGE = 'Not a regular file'
 
@@ -29,7 +29,7 @@ export async function openLocalRegularFile(
   filePath: string
 ): Promise<{ handle: FileHandle; stats: Stats }> {
   // A UNC drive-mount file opens only through its drive path. Reading a *.asar must not pin it
-  // open on Windows, or deleting it fails with EBUSY until OrcaVIP exits.
+  // open on Windows, or deleting it fails with EBUSY until Orca exits.
   const handle = await openWithoutArchiveLock(windowsFsPath(filePath), LOCAL_READ_OPEN_FLAGS)
   try {
     const stats = await handle.stat()

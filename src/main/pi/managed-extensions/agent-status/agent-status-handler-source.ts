@@ -2,7 +2,7 @@ import { getOmpModelCommandSourceLines } from './omp-model-command-source'
 import { getPiPrefillHandlerSourceLines } from '../prefill-extension-source'
 import { getAgentStatusInputRedactionSourceLines } from './agent-status-input-redaction-source'
 import { getPiAgentStatusToolHandlersSourceLines } from './agent-status-tool-handlers-source'
-import type { PiAgentKind } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
+import type { PiAgentKind } from '#shared/agent-launch/catalog/pi-agent-kind'
 import { getOmpSessionOwnerHandlerSourceLines } from './omp-session-status-owner-source'
 import { getOmpPlanReviewHandlerSourceLines } from './omp-plan-review-source'
 import { getPiAgentStatusUiPromptHandlerSourceLines } from './agent-status-ui-prompt-source'
@@ -168,12 +168,12 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     'export default function (pi): void {',
     ...(kind === 'pi'
       ? [
-          // Plain Pi exits at factory entry; OrcaVIP native chat has no pane key and still needs the child roster.
-          '  const rosterOnly = !process.env.ORCAVIP_PANE_KEY',
+          // Plain Pi exits at factory entry; Orca native chat has no pane key and still needs the child roster.
+          '  const rosterOnly = !process.env.ORCA_PANE_KEY',
           '  if (rosterOnly && !(process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime())) return',
           '  const post: typeof enqueueStatusPost = rosterOnly ? () => {} : enqueueStatusPost'
         ]
-      : ['  if (!process.env.ORCAVIP_PANE_KEY) return', '  const post = enqueueStatusPost']),
+      : ['  if (!process.env.ORCA_PANE_KEY) return', '  const post = enqueueStatusPost']),
     ...primeDaemonWorkerGuard,
     `  const ownerPid = process.env.${ownerEnv}`,
     '  const selfPid = String(process.pid)',

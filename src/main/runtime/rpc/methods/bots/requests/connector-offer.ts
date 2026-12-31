@@ -1,8 +1,8 @@
-// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks OrcaVIP to put a
+// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Orca to put a
 // Connect card in its chat, instead of telling its owner where to click.
 import { noWindowAnswersGoogleCards } from '../../../../../google/google-card-reach'
 import { randomUUID } from 'node:crypto'
-import type { Bot } from '../../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   connectorOfferBody,
   connectorOfferReply,
@@ -10,8 +10,8 @@ import {
   googleOfferReply,
   signInOfferReply,
   type ConnectorOffer
-} from '../../../../../../shared/bots/connectors/bot-connector-offer'
-import { BotConnectorOffer } from '../../../../../../shared/rpc-contract/bots-look-around-params'
+} from '#shared/bots/connectors/bot-connector-offer'
+import { BotConnectorOffer } from '#shared/rpc-contract/bots-look-around-params'
 import { hostGoogleBotState } from '../../../../../bots/connectors/bot-google-access'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
@@ -26,10 +26,10 @@ import { orcaSignInServer } from '../../../../../bots/hosts/orca-sign-in-server'
 import {
   connectorOfferThreadNote,
   type ConnectorOfferCardKind
-} from '../../../../../../shared/bots/connectors/bot-connector-offer-thread-note'
+} from '#shared/bots/connectors/bot-connector-offer-thread-note'
 import { findLinksForSession } from '../../../../../external-conversations/external-conversation-links'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
-import { CONNECTOR_OFFER_NO_DIRECTIONS } from '../../../../../../shared/bots/connectors/connector-offer-directions'
+import { CONNECTOR_OFFER_NO_DIRECTIONS } from '#shared/bots/connectors/connector-offer-directions'
 
 /** The bot whose own chat on this host asks; never one a paired device or a Look around names. */
 function offeringBot(
@@ -50,7 +50,7 @@ function offeringBot(
 }
 
 /** Puts the Connect card in the asking chat; false when the chat changed before it was written. */
-export async function postConnectorOffer(
+async function postConnectorOffer(
   callerSessionId: string,
   bot: Pick<Bot, 'name'>,
   offer: ConnectorOffer,
@@ -61,7 +61,7 @@ export async function postConnectorOffer(
   // Null for a session this host doesn't run.
   const destination = await host?.captureAgentStartDestination(callerSessionId)
   if (!host || !destination) {
-    throw new InvalidArgumentError('Run this from your chat in OrcaVIP.')
+    throw new InvalidArgumentError('Run this from your chat in Orca.')
   }
   return host.appendAgentStart(
     destination,
@@ -73,12 +73,12 @@ export async function postConnectorOffer(
   )
 }
 
-export const CONNECTOR_OFFER_NOT_SHOWN =
-  'No card was shown: this chat changed while OrcaVIP was adding it. Run the same command again.'
+const CONNECTOR_OFFER_NOT_SHOWN =
+  'No card was shown: this chat changed while Orca was adding it. Run the same command again.'
 
 /**
  * Posts the card and answers for it: when its chat answers a Slack, Linear or GitHub thread, the
- * answer says the card is only in OrcaVIP and gives the line that sends the owner to it.
+ * answer says the card is only in Orca and gives the line that sends the owner to it.
  */
 export async function offerConnectorCard(
   runtime: {
@@ -108,7 +108,7 @@ export async function offerConnectorCard(
   }
 }
 
-/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in OrcaVIP. */
+/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Orca. */
 function answeredThread(
   runtime: {
     parts: {

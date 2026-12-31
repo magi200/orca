@@ -1,5 +1,9 @@
 import type { ContextBridge, IpcRenderer } from 'electron'
 import {
+  BROWSER_EXTENSION_WEB_STORE_CHANNEL,
+  BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL
+} from '#shared/browser/extensions/browser-extension-channels'
+import {
   installChromeWebStoreApis,
   type ChromeWebStoreBridgeReply,
   type ChromeWebStoreMainWorldBridge
@@ -7,23 +11,14 @@ import {
 import { adaptChromeWebStoreWordingForOrca } from './browser-extension-web-store-wording'
 
 /**
- * Written out here (a test pins them to src/shared/browser/extensions/browser-extension-webstore.ts): this module is
- * bundled into a sandboxed preload that cannot load shared chunks.
- */
-/** Exact origin only: a prefix match would hand install rights to look-alike hosts. */
-export const CHROME_WEB_STORE_ORIGIN = 'https://chromewebstore.google.com'
-export const PRELOAD_WEB_STORE_CHANNEL = 'browserExtension:webStore'
-export const PRELOAD_WEB_STORE_EVENT_CHANNEL = 'browserExtension:webStoreEvent'
-
-/**
  * The store page's "Add to Chrome" bridge. Main re-checks the sender (exact origin, top frame,
- * OrcaVIP browser tab in a local profile) on every call; this side only relays.
+ * Orca browser tab in a local profile) on every call; this side only relays.
  */
 export function installChromeWebStoreBridge(): void {
   const electron: { contextBridge: ContextBridge; ipcRenderer: IpcRenderer } = require('electron')
   const { contextBridge, ipcRenderer } = electron
   let dispatch: ((event: string, args: unknown[]) => void) | null = null
-  ipcRenderer.on(PRELOAD_WEB_STORE_EVENT_CHANNEL, (_event, payload: unknown) => {
+  ipcRenderer.on(BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL, (_event, payload: unknown) => {
     if (payload && typeof payload === 'object' && 'event' in payload && 'args' in payload) {
       const { event, args } = payload
       if (typeof event === 'string' && Array.isArray(args)) {
@@ -35,12 +30,12 @@ export function installChromeWebStoreBridge(): void {
     call: async (method, args) => {
       try {
         const reply: ChromeWebStoreBridgeReply = await ipcRenderer.invoke(
-          PRELOAD_WEB_STORE_CHANNEL,
+          BROWSER_EXTENSION_WEB_STORE_CHANNEL,
           { method, args }
         )
         return reply
       } catch {
-        return { error: 'OrcaVIP could not handle this request' }
+        return { error: 'Orca could not handle this request' }
       }
     },
     onEvent: (handler) => {

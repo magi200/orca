@@ -111,6 +111,9 @@ export function startBrowserKeyboard(): void {
 
 export const browserKeyboard = {
   read: () => height,
+  // VisualViewport reports the inset without animation timing.
+  motionMs: () => undefined,
+  move: () => undefined,
   subscribe: (listener: (height: number) => void) => {
     listeners.add(listener)
     return () => {

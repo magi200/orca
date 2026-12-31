@@ -16,6 +16,7 @@ export type MobileWebShellGates = {
   readonly statusPending: boolean
   // Unreadable includes absent/undecodable replies; their empty capabilities must not masquerade as bundle-unavailable.
   readonly statusReadable: boolean
+  readonly statusRetrying?: boolean
   readonly reachability: MobileWebShellReachability
   // Unreachable, but still redialing within the attempts the UI calls connecting; absent reads as false.
   readonly retrying?: boolean
@@ -169,7 +170,7 @@ export type MobileWebShellSessionEvent =
   | {
       readonly type: 'shell-failed'
       readonly reason: MobileWebShellReportedFailure
-      // The OS took the renderer while OrcaVIP was off screen or for memory; the page is not at fault.
+      // The OS took the renderer while Orca was off screen or for memory; the page is not at fault.
       readonly reclaimed?: boolean
       // Short, path-masked diagnostic detail (for example a page fault error summary).
       readonly detail?: string

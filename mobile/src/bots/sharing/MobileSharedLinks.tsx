@@ -1,12 +1,9 @@
-// Shared links: every live bot link the computer's OrcaVIP account published, with each link's actions.
+// Shared links: every live bot link the computer's Orca account published, with each link's actions.
 // The desktop's Settings › Shared links (BotSharedLinksList).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { View, type HostInstance } from 'react-native'
 import { Copy, Ellipsis, Link2Off, RefreshCw } from 'lucide-react-native'
-import {
-  botPackageName,
-  type BotOwnedShare
-} from '../../../../src/shared/bots/sharing/bot-share-status'
+import { botPackageName, type BotOwnedShare } from '#shared/bots/sharing/bot-share-status'
 import { LoadingSpinner } from '../../components/feedback/LoadingSpinner'
 import { ListRow } from '../../components/list/ListGroup'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
@@ -23,6 +20,7 @@ import { MobileBotAvatar } from '../avatars/MobileBotAvatar'
 import { botShareDate, botShareErrorMessage } from './bot-share-copy'
 import { listPhoneBotShares, stopPhoneBotShare } from './bot-share-operations'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { failToast } from '../../components/feedback/fail-toast'
 
 /** A link's row opens its bot's Share bot; Update link opens it too, as on the desktop. */
 export type SharedLinkOpen = { bot: ListedBot; share: BotOwnedShare }
@@ -102,7 +100,7 @@ function SharedLinkRow(props: {
   )
 }
 
-/** The computer's bot links, from its OrcaVIP account; `bots` are the bots on that computer. */
+/** The computer's bot links, from its Orca account; `bots` are the bots on that computer. */
 export function MobileSharedLinks(props: {
   client: RpcClient | null
   bots: readonly ListedBot[]
@@ -153,7 +151,7 @@ export function MobileSharedLinks(props: {
                 props.showToast(t('bots.share.stopped', 'Stopped sharing {{name}}', { name }))
                 load()
               },
-              (cause: unknown) => props.showToast(botShareErrorMessage(cause), 2400)
+              (cause: unknown) => failToast(props.showToast, botShareErrorMessage(cause), 2400)
             )
             .finally(() => setBusy(false))
         }}
@@ -191,7 +189,8 @@ export function MobileSharedLinks(props: {
               onCopy={() =>
                 void clipboard.writeText(share.url).then(
                   () => props.showToast(t('bots.share.linkCopied', 'Link copied')),
-                  () => props.showToast(t('bots.share.copyFailed', 'Couldn’t copy the link'))
+                  () =>
+                    failToast(props.showToast, t('bots.share.copyFailed', 'Couldn’t copy the link'))
                 )
               }
               onOpen={() => (bot ? props.onOpen({ bot, share }) : undefined)}

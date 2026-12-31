@@ -15,9 +15,9 @@ export type GitLabProjectRef = { host: string; path: string; subfolder?: string 
 // Retain GitLab-native opened state rather than ambiguously mapping to GitHub open.
 
 export type MRState = 'opened' | 'closed' | 'merged' | 'locked' | 'draft'
-export type GitLabIssueState = 'opened' | 'closed'
+type GitLabIssueState = 'opened' | 'closed'
 // Why: glab has no structured `mergeable`; we project `detailed_merge_status`/`has_conflicts` onto GitHub's three-value shape.
-export type MRMergeableState = 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN'
+type MRMergeableState = 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN'
 
 export type MRInfo = {
   number: number
@@ -44,7 +44,7 @@ export type MRInfo = {
 }
 
 // Why: GitLab emoji awards are open-ended, so we carry the raw award name and let the renderer decide.
-export type GitLabReaction = {
+type GitLabReaction = {
   name: string
   count: number
 }
@@ -118,7 +118,7 @@ export type GitLabAuthDiagnostic = {
   error: string | null
 }
 
-export type GitLabRateLimitBucket = {
+type GitLabRateLimitBucket = {
   limit: number
   remaining: number
   resetAt: number | null
@@ -142,7 +142,7 @@ export type GitLabAssignableUser = {
   state?: string | null
 }
 
-export type GitLabMRApprovalRule = {
+type GitLabMRApprovalRule = {
   id: number
   name: string
   approvalsRequired: number
@@ -216,8 +216,8 @@ export type GitLabProjectSettings = {
   recent: { host: string; path: string; lastOpenedAt: string }[]
 }
 
-// Why: only the four Todo target types OrcaVIP renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
-export type GitLabTodoTargetType = 'MergeRequest' | 'Issue' | 'Commit' | 'Note'
+// Why: only the four Todo target types Orca renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
+type GitLabTodoTargetType = 'MergeRequest' | 'Issue' | 'Commit' | 'Note'
 
 export type GitLabTodo = {
   id: number
@@ -254,7 +254,7 @@ export type GitLabPipelineJob = {
   webUrl: string
   /** Duration in seconds. null when the job hasn't finished. */
   duration: number | null
-  /** Provider ISO times; absent from older OrcaVIP servers and from jobs that haven't started. */
+  /** Provider ISO times; absent from older Orca servers and from jobs that haven't started. */
   startedAt?: string
   finishedAt?: string
 }
@@ -266,7 +266,7 @@ export type GitLabPipeline = {
   /** Pipeline-level verdict, settled by the MR status rule from the same reply. */
   checkStatus?: CheckStatus
   webUrl?: string | null
-  /** Commit and ref the pipeline ran on; absent from older OrcaVIP servers. */
+  /** Commit and ref the pipeline ran on; absent from older Orca servers. */
   sha?: string
   ref?: string
   startedAt?: string
@@ -275,7 +275,7 @@ export type GitLabPipeline = {
 
 // Flatten discussions into the work-item details comment list.
 export type GitLabWorkItemDetails = {
-  /** repoId is stamped by the renderer's caller — the main process doesn't know OrcaVIP's Repo.id. */
+  /** repoId is stamped by the renderer's caller — the main process doesn't know Orca's Repo.id. */
   item: Omit<GitLabWorkItem, 'repoId'>
   body: string
   comments: MRComment[]
@@ -316,6 +316,7 @@ export type GitLabMRUpdate = {
   addLabels?: string[]
   removeLabels?: string[]
   readyForReview?: true
+  draft?: true
 }
 
 export type GitLabMRUpdateResult =

@@ -5,8 +5,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   PluginDeclarativeProps,
   PluginDeclarativeTone
-} from '../../../../../shared/plugins/declarative/plugin-declarative-catalog'
-import type { PluginLinkClick } from '../../../../../shared/plugins/view/plugin-view-protocol'
+} from '#shared/plugins/declarative/plugin-declarative-catalog'
+import type { PluginLinkClick } from '#shared/plugins/view/plugin-view-protocol'
 
 /** Badge tone: success and warning have no badge colour, so they carry a status dot. */
 export function PluginDeclarativeBadge({
@@ -110,14 +110,14 @@ export function PluginDeclarativeLink({
   )
 }
 
-/** A component this OrcaVIP does not know: neutral, so the rest of the panel still works. */
+/** A component this Orca does not know: neutral, so the rest of the panel still works. */
 export function PluginDeclarativeUnsupported({ name }: { name: string }): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="rounded-md border border-dashed border-border px-2 py-1.5 text-xs text-muted-foreground">
       {t(
         'auto.components.plugins.declarative.PluginDeclarativeView.unsupported',
-        '{{value0}} is not available in this version of OrcaVIP',
+        '{{value0}} is not available in this version of Orca',
         { value0: name }
       )}
     </div>

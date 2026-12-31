@@ -23,7 +23,7 @@ import type { WslSpec } from './wsl-runner'
 const downloads = new Map<string, Promise<string>>()
 const DOWNLOAD_TIMEOUT_MS = 180_000
 /** Runs one command in the distro and returns its trimmed stdout; throws on failure. */
-export type WslRuntimeCommand = (spec: WslSpec, timeoutMs?: number) => Promise<string>
+type WslRuntimeCommand = (spec: WslSpec, timeoutMs?: number) => Promise<string>
 
 /** Use the shared guest-store pinned Node, installed from host archive cache on first use; never substitute user runtimes. */
 export async function ensureWslPinnedRuntime(
@@ -40,7 +40,7 @@ export async function ensureWslPinnedRuntime(
   if (glibc && isGlibcBelow(glibc, PINNED_NODE_GLIBC_FLOOR)) {
     throw new Error(
       `This WSL distro's glibc ${glibc.major}.${glibc.minor} is older than ` +
-        `${PINNED_NODE_GLIBC_FLOOR.major}.${PINNED_NODE_GLIBC_FLOOR.minor}, which OrcaVIP's Node runtime needs.`
+        `${PINNED_NODE_GLIBC_FLOOR.major}.${PINNED_NODE_GLIBC_FLOOR.minor}, which Orca's Node runtime needs.`
     )
   }
   const target = `linux-${arch === 'x86_64' ? 'x64' : 'arm64'}-${libc}` as const
@@ -49,7 +49,7 @@ export async function ensureWslPinnedRuntime(
     throw new Error('WSL did not provide an absolute home directory.')
   }
   const host = getRemoteHostPlatform(arch === 'x86_64' ? 'linux-x64' : 'linux-arm64')
-  const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orcavip`, target)
+  const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orca`, target)
   const executable = posixNodeRuntimeExecutable(host, runtimeDir)
   const probe = await run({
     script: probeRemoteNodeRuntimeCommand(host, runtimeDir, target),

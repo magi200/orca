@@ -14,7 +14,8 @@ import { acquire, release } from '../../execution/github-operation-slots'
 import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
 import { resolveGitHubRepoExecution } from '../../repositories/github-api-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '#shared/github/repositories/repository-identity'
-import { mapCheckStatus, mapCheckConclusion } from '../../api/github-read-response'
+import { mapCheckConclusion } from '../../api/github-read-response'
+import { mapCheckStatus } from '#shared/github/checks/check-run-state-mapping'
 import { noteRepositoryRateLimitSpend } from '../../api/rate-limit'
 import { assertRateLimitBudget } from './../lookup/pr-lookup-rate-limit'
 import { prCheckRollupRows, readGraphQLPRCheckPages } from './pr-check-rollup'
@@ -111,7 +112,7 @@ async function readPRChecks(
       await acquire(undefined, options?.noCache ? 'work' : 'refresh')
       try {
         // No gh disk cache: its key ignores the PR head, so it served the previous head's checks after a push, and it never evicts.
-        // OrcaVIP's own head-keyed checks cache and read coalescing bound the request volume.
+        // Orca's own head-keyed checks cache and read coalescing bound the request volume.
         const pages = await readGraphQLPRCheckPages(ownerRepo, prNumber, ghOptions, {
           detailed: true
         })

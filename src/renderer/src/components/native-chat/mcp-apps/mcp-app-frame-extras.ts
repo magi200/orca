@@ -2,21 +2,21 @@
 
 import type { ConfirmationDialogOptions } from '@/lib/confirmation/confirmation-dialog-context'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import type { NativeChatMcpAppRef } from '../../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
+import type { NativeChatMcpAppRef } from '#shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { Translate } from '@/i18n/use-translate'
 import type { McpAppDisplayMode, McpAppDownload, McpAppHostExtras } from './mcp-app-host-extras'
 import type { NativeChatMcpAppChat } from './native-chat-mcp-app-chat'
 import { readMcpAppResource, setMcpAppModelContext, type McpAppRow } from './mcp-app-requests'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const MCP_APP_FULLSCREEN_SUPPORTED =
   typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype
 
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
-// Apps the person let send messages in one chat without asking, until OrcaVIP restarts.
+// Apps the person let send messages in one chat without asking, until Orca restarts.
 const trustedMessageApps = new Set<string>()
 
-export type McpAppFrameExtrasDeps = {
+type McpAppFrameExtrasDeps = {
   frame: HTMLIFrameElement
   row: McpAppRow
   app: () => NativeChatMcpAppRef

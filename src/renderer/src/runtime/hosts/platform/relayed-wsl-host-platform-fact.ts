@@ -1,13 +1,13 @@
 // A paired machine's own WSL host, reached through that machine: what the machine lists for it,
 // and whether the machine itself is connected, decide whether a launch or terminal can reach it.
-import { parseRelayedWslHostEnvironmentId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
-import { relayedWslHostsSnapshot } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
-import type { RelayedWslHostView } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-view'
+import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
+import { relayedWslHostsSnapshot } from '#shared/remote-runtime/relay/relayed-wsl-hosts'
+import type { RelayedWslHostView } from '#shared/remote-runtime/relay/relayed-wsl-host-view'
 import {
   runtimeHostContactForEntry,
   type RuntimeHostContactUnverifiableReason
-} from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
-import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/remote-runtime/host-status/runtime-host-contact'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { translate } from '@/i18n/i18n'
 import {
   runtimeHostStatusEntry,
@@ -52,7 +52,7 @@ export function relayedWslHostUnavailable(
       contact.verdict === 'unverifiable' && RELAYED_WSL_MACHINE_CONTACT_PENDING.has(contact.reason)
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostMachineOffline',
-      'OrcaVIP on {{machine}} isn’t connected. Reconnect to it, then try again.',
+      'Orca on {{machine}} isn’t connected. Reconnect to it, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer', pending)
@@ -60,7 +60,7 @@ export function relayedWslHostUnavailable(
   if (view?.needsUpdate) {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostNeedsUpdate',
-      'Update OrcaVIP in this WSL host on {{machine}} to launch agents on it from here.',
+      'Update Orca in this WSL host on {{machine}} to launch agents on it from here.',
       { machine }
     )
     return withheld(reason, 'updateServer')
@@ -68,7 +68,7 @@ export function relayedWslHostUnavailable(
   if (view?.stopped) {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostStopped',
-      'This WSL host is stopped. Start it in OrcaVIP on {{machine}}, then try again.',
+      'This WSL host is stopped. Start it in Orca on {{machine}}, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer')
@@ -84,7 +84,7 @@ export function relayedWslHostUnavailable(
   if (view && view.relay !== 'ready') {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostUnreachable',
-      '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in OrcaVIP on {{machine}}, then try again.',
+      '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer')
@@ -93,7 +93,7 @@ export function relayedWslHostUnavailable(
 }
 
 /** "<distro> on <machine> is asleep", for a relayed host its machine stopped idle. */
-export function relayedWslHostAsleepMessage(
+function relayedWslHostAsleepMessage(
   view: Pick<RelayedWslHostView, 'distro' | 'pairedName'>
 ): string {
   return translate(

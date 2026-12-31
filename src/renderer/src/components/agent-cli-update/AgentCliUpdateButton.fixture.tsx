@@ -3,7 +3,7 @@ import type { AgentCliUpdateRun } from '@/store/slices/runtime-host-updates/agen
 import type {
   AgentCliUpdate,
   AgentCliUpdateAgent
-} from '../../../../shared/agent-launch/installation/agent-cli-update'
+} from '#shared/agent-launch/installation/agent-cli-update'
 import { AgentCliUpdateButton } from './AgentCliUpdateButton'
 
 const claude = {
@@ -46,7 +46,7 @@ export const failed = button(claude, {
 })
 export const manualCommand = button(manual('devin', { command: 'brew upgrade devin' }))
 export const manualUrl = button(manual('hermes', { command: 'https://hermes.acme/update' }))
-const unwritableMessage = 'OrcaVIP cannot update DeepSeek Harness: it was installed outside Homebrew.'
+const unwritableMessage = 'Orca cannot update DeepSeek Harness: it was installed outside Homebrew.'
 export const manualMessage = button(
   manual('dsh', { command: unwritableMessage, message: unwritableMessage })
 )

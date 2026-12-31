@@ -1,4 +1,4 @@
-// The Google Cloud steps an admin clicks through to make the team's Google app. OrcaVIP links each page
+// The Google Cloud steps an admin clicks through to make the team's Google app. Orca links each page
 // already pointed at the project and reads only the page address to tick steps off; it never clicks.
 import {
   GOOGLE_CHOICE_SERVICES,
@@ -7,7 +7,7 @@ import {
   type GoogleServiceChoice
 } from './google-scopes'
 
-export const GOOGLE_CONSOLE_ORIGIN = 'https://console.cloud.google.com'
+const GOOGLE_CONSOLE_ORIGIN = 'https://console.cloud.google.com'
 
 /** `links`: Personal only; Google keeps Publish greyed until Branding has a home page, a privacy link and their domain. */
 export type GoogleConsoleStep = 'project' | 'apis' | 'branding' | 'links' | 'publish' | 'client'
@@ -20,7 +20,7 @@ export const GOOGLE_PERSONAL_APP_LINKS = {
 } as const
 
 /** The APIs to turn on for these choices; the People API (name lookup) always comes first. */
-export function googleConsoleApiIds(choices: readonly GoogleServiceChoice[]): string[] {
+function googleConsoleApiIds(choices: readonly GoogleServiceChoice[]): string[] {
   return [
     GOOGLE_SERVICE_INFO.contacts.api,
     ...googleChoices(choices).flatMap((choice) =>
@@ -39,8 +39,8 @@ function consoleUrl(path: string, params: Record<string, string | undefined>): s
   return url.toString()
 }
 
-/** Where a console link points: the project once OrcaVIP has read its id. */
-export type GoogleConsoleTarget = {
+/** Where a console link points: the project once Orca has read its id. */
+type GoogleConsoleTarget = {
   projectId?: string
 }
 
@@ -54,7 +54,7 @@ export function withGoogleAccount(url: string, account: string | undefined): str
   return withAccount.toString()
 }
 
-/** One link that turns on only these APIs, in the project when OrcaVIP knows it. */
+/** One link that turns on only these APIs, in the project when Orca knows it. */
 export function googleEnableApisUrl(
   choices: readonly GoogleServiceChoice[],
   target: GoogleConsoleTarget = {}
@@ -65,7 +65,7 @@ export function googleEnableApisUrl(
   })
 }
 
-/** The page each step opens, pointed at the project once OrcaVIP has read its id. */
+/** The page each step opens, pointed at the project once Orca has read its id. */
 export function googleConsoleStepUrl(
   step: GoogleConsoleStep,
   options: { choices: readonly GoogleServiceChoice[] } & GoogleConsoleTarget

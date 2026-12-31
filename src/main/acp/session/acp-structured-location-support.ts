@@ -1,11 +1,11 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import type { AgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { AgentSessionExecutionLocation } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { ManagedRuntime } from '../../node-runtime/managed-runtime-release'
 import { supportsSupervisedProviderChildLocation } from '../../provider-process/supervised-provider-child-location'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import { probeLocalPid, type AcpLocalPidProbe } from '../timeline/acp-local-pid-probe'
 
-export type AcpStructuredLocationSpec = {
+type AcpStructuredLocationSpec = {
   managedRuntime?: Pick<ManagedRuntime, 'pin'>
   hostBackend?: object
 }
@@ -17,7 +17,7 @@ export function supportsAcpStructuredLocation(
 ): boolean {
   return (
     supportsSupervisedProviderChildLocation(location, hasWindowsProcessStartTimeProof) &&
-    // Without a release OrcaVIP can install here, only the host's own program can serve the chat.
+    // Without a release Orca can install here, only the host's own program can serve the chat.
     (!spec.managedRuntime || spec.managedRuntime.pin() !== null || spec.hostBackend !== undefined)
   )
 }

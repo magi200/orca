@@ -8,14 +8,14 @@ import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useRowKeyboardPreview } from '@/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state'
-import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   clearBotsKeyboardCycleEntries,
   publishBotsKeyboardCycleEntries,
   type BotsKeyboardCycleEntry
 } from '@/components/sidebar/worktree-list/navigation/bots-keyboard-cycle-entries'
-import type { Bot } from '../../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import { botsListIsCyclable, planBotsCycleRows } from './bots-keyboard-cycle-rows'
 import { openBotFromSidebar } from '../rows/BotRow'
 import { botSidebarEntryKey } from '../../hosts/bot-sidebar-entry-keys'

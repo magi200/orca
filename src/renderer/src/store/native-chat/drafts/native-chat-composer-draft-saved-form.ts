@@ -1,7 +1,7 @@
 import { basename } from '@/lib/path'
 import { isNativeChatKeptPastePath } from './native-chat-image-paste'
-import { isNativeChatPastedImagePath } from '../../../../../shared/native-chat/attachments/native-chat-image-label'
-import { isAgentSessionAttachmentStorePath } from '../../../../../shared/agent-session/agent-session-attachments'
+import { isNativeChatPastedImagePath } from '#shared/native-chat/attachments/native-chat-image-label'
+import { isAgentSessionAttachmentStorePath } from '#shared/agent-session/agent-session-attachments'
 import type { DraftRecord } from './native-chat-composer-draft-memory'
 import type {
   NativeChatComposerDraftImage,
@@ -17,7 +17,7 @@ export function unavailableNativeChatComposerDraftImage(
     : image
 }
 
-/** A local paste in OrcaVIP's paste folder: it outlives the run, so a restore can show and send it. */
+/** A local paste in Orca's paste folder: it outlives the run, so a restore can show and send it. */
 export function isKeptLocalPaste(image: NativeChatComposerDraftImage): boolean {
   return !image.connectionId && isNativeChatKeptPastePath(image.path)
 }

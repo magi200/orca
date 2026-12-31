@@ -25,7 +25,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { PLUGIN_CHAT_APPS_ENABLED } from '#shared/plugins/contributions/plugin-chat-app-contribution'
 import { LOCAL_GROUP_CHAT_SOURCES } from '#shared/connectors/external-conversation-link'
-import { withGitHubMembersTagged } from '../../shared/bot-types'
+import { withGitHubMembersTagged } from '#shared/bot-types'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
 import { installRuntimeLocalItemCards } from '../bots/items/bot-item-local-cards-runtime'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
@@ -33,9 +33,9 @@ import { installLocalThreadMute } from '../local-connectors/admission'
 import { installTelegramHost } from '../telegram/telegram-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { localLinkThreadMute } from './connector-thread-mute-saves'
-import { splitBotsByOlderBuildSupport } from '../../shared/bots/sharing/bot-older-build-support'
+import { splitBotsByOlderBuildSupport } from '#shared/bots/sharing/bot-older-build-support'
 import { createPhoneAccountAccess } from '../phone-account-access/phone-account-access-install'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { onOrcaCloudSessionInvalidated } from '../orca-profiles/cloud-session/profile-cloud-session-invalidation'
 
@@ -64,7 +64,7 @@ export type ConnectorHost = {
 
 /**
  * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without OrcaVIP Cloud auth config, so a later sign-in needs no reinstall.
+ * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
  */
 export function installConnectorHost({
   runtime,
@@ -93,7 +93,7 @@ export function installConnectorHost({
   const botFolder = (botId: string): string | null => {
     const bot = store.getBots().find((entry) => entry.id === botId)
     const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orcavip/bots; a remote path is never written as a local one.
+    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
     return folder && !folder.connectionId ? folder.folderPath : null
   }
   const webhooks = new WebhookHostService({
@@ -145,7 +145,7 @@ export function installConnectorHost({
     })
   )
   const stops: (() => void)[] = []
-  // Only a host with OrcaVIP Cloud makes webhooks, as it alone hosts the connector.
+  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
   const connector = runtime.parts.bots.getConnectorCloud()
   const phoneAccess = createPhoneAccountAccess(runtime, kind, authConfig, userDataPath, account)
   runtime.parts.bots.phoneAccess = phoneAccess
@@ -204,7 +204,7 @@ export function installConnectorHost({
       }
     })
   )
-  // A team turning bots on or off, OrcaVIP Cloud answering again, or a sign-in: each is a real step for the
+  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
   stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {

@@ -4,14 +4,14 @@ import { secretServiceProcessEnvironment } from '../../../linux-secret-service/s
 // cursor-agent's Secret Service item: service "<domain>-credentials", account "<domain>-user", domain "cursor".
 const ITEM_ATTRIBUTES = ['service', 'cursor-credentials', 'account', 'cursor-user']
 
-export type CursorLinuxKeyringRead =
+type CursorLinuxKeyringRead =
   | { status: 'missing' }
   | { status: 'error'; error: string }
   | { status: 'ok'; secret: string }
 
 const READ_ERROR = 'Unable to read the Cursor login from the Linux keyring'
 const LOCKED_ERROR =
-  "OrcaVIP couldn't read the Cursor login from your Linux keyring (locked or access not granted)."
+  "Orca couldn't read the Cursor login from your Linux keyring (locked or access not granted)."
 
 /** Returns cursor-agent's stored credentials JSON without asking the keyring to unlock. */
 export async function readCursorLinuxKeyringSecret(): Promise<CursorLinuxKeyringRead> {

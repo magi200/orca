@@ -29,7 +29,7 @@ import {
   type WorkspaceOrigin
 } from './workspace-details-model'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import type { WorkspaceAttachmentLabelFormats } from '../../../../src/shared/workspace-attachments/workspace-attachments'
+import type { WorkspaceAttachmentLabelFormats } from '#shared/workspace-attachments/workspace-attachments'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
@@ -116,7 +116,7 @@ export function WorkspaceDetailsSheet(props: { row: Worktree; onOpenLink: (url: 
 
 function originLabel(origin: WorkspaceOrigin, t: Translate): string {
   if (origin.kind === 'cli') {
-    return t('hostScreen.workspaceDetailsSheet.createdFromCli', 'Created from OrcaVIP CLI')
+    return t('hostScreen.workspaceDetailsSheet.createdFromCli', 'Created from Orca CLI')
   }
   return origin.name
     ? t(

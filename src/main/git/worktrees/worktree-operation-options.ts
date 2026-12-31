@@ -1,12 +1,12 @@
 import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
-import { GIT_READ_TIMEOUT_MS } from '../../../shared/git/commands/git-command-timeout'
+import { GIT_READ_TIMEOUT_MS } from '#shared/git/commands/git-command-timeout'
 import type {
   LocalBaseRefRefreshResult,
   LocalBaseRefUpdateSuggestion
-} from '../../../shared/worktree/base-refs/base-ref-drift-types'
-import { readGitCommandFailureText } from '../../../shared/git/commands/git-command-failure-text'
-import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
+} from '#shared/worktree/base-refs/base-ref-drift-types'
+import { readGitCommandFailureText } from '#shared/git/commands/git-command-failure-text'
+import type { GitAdmissionTier } from '#shared/rpc-contract/source-control/git-admission-tier-params'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import type { WorktreeCheckoutProgressListener } from './creation/worktree-checkout-progress'
 
 export type AddWorktreeResult = {
@@ -38,6 +38,10 @@ export type GitWorktreeExecOptions = {
 export type WorktreeRemovalPreflightOptions = GitWorktreeExecOptions & {
   ignoredUntrackedPaths?: readonly string[]
   discardSubmoduleWork?: boolean
+  /** Refuse only over what the delete confirm counts: Git's submodule ignore settings apply. */
+  onlyShownChanges?: boolean
+  /** With `onlyShownChanges`: status rows that do not refuse. */
+  toleratedRows?: ReadonlySet<string>
 }
 
 /** Exact base ref and commit the create's availability probe verified for `baseBranch`. */
@@ -94,9 +98,9 @@ export type RemoveWorktreeOptions = GitWorktreeExecOptions & {
 }
 
 // Bound stalled checkouts; this default also sets the floor for ORCA_WORKTREE_ADD_TIMEOUT_MS.
-export const WORKTREE_ADD_TIMEOUT_MS = 180_000
+const WORKTREE_ADD_TIMEOUT_MS = 180_000
 // Allow slow content filters while bounding overrides to 30 minutes.
-export const WORKTREE_ADD_TIMEOUT_MAX_MS = 30 * 60_000
+const WORKTREE_ADD_TIMEOUT_MAX_MS = 30 * 60_000
 export const WORKTREE_REMOVAL_PREFLIGHT_TIMEOUT_MS = 30_000
 export const WORKTREE_REMOVAL_REGISTRATION_TIMEOUT_MS = 30_000
 // A wedged shared scan would otherwise stall every later listing.
@@ -141,11 +145,11 @@ export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env
 }
 
 export function worktreeAddTimeoutMessage(timeoutMs: number): string {
-  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so OrcaVIP stopped Git.`
+  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so Orca stopped Git.`
   if (timeoutMs >= WORKTREE_ADD_TIMEOUT_MAX_MS) {
     return stopped
   }
-  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts OrcaVIP on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart OrcaVIP there.`
+  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts Orca on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart Orca there.`
 }
 
 export type GitExecOptionsForWorktree = {

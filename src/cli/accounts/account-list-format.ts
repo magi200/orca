@@ -41,7 +41,7 @@ export function formatDataAccounts(label: string, state: ManagedDataAccountsStat
 
 export function formatAccountsBlock(label: string, block: AccountsBlock): string {
   const hostAccountId = block.activeAccountIdsByRuntime?.host ?? block.activeAccountId
-  const system = `  system  System default${hostAccountId === null ? ' (active)' : ''}`
+  const system = `  system  ${label} CLI login${hostAccountId === null ? ' (active)' : ''}`
   if (block.accounts.length === 0) {
     return `No managed ${label} accounts.\n${system}`
   }
@@ -62,9 +62,9 @@ export function formatAccountsBlock(label: string, block: AccountsBlock): string
         : account.mismatchedLogin.email
       : null
     const signInHint = mismatched
-      ? ` (signed in as ${mismatched} instead; sign in again in OrcaVIP Settings > AI Provider Accounts)`
+      ? ` (signed in as ${mismatched} instead; sign in again in Orca Settings > AI Provider Accounts)`
       : account.needsSignIn
-        ? ' (sign in again in OrcaVIP Settings > AI Provider Accounts)'
+        ? ' (sign in again in Orca Settings > AI Provider Accounts)'
         : ''
     return `  ${account.id}  ${getManagedAccountInlineLabel(account)}${
       organization ? `  ${organization}` : ''

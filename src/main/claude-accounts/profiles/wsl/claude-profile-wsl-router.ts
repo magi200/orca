@@ -1,4 +1,4 @@
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import {
   requireRunningForReads,
   requireRunningNow,
@@ -11,8 +11,8 @@ import {
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_PROFILE_SETUP_FAILED_MESSAGE
-} from '../../../../shared/agent-accounts/claude/claude-profile-routing'
-import { parseWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
+} from '#shared/agent-accounts/claude/claude-profile-routing'
+import { parseWslUncPath, toWindowsWslPath } from '#shared/file-access/wsl-paths'
 import { getWslHomeAsync, listRunningWslDistrosAsync } from '../../../wsl/discovery/distro-catalog'
 import { hasCachedWslHome } from '../../../wsl/discovery/wsl-home-cache'
 import { runWslProcess, type WslSpec } from '../../../wsl/execution/wsl-runner'
@@ -74,7 +74,7 @@ export class ClaudeWslProfileRouter {
   constructor(
     private readonly args: {
       getSettings: () => ClaudeProfileRouterSettings
-      /** The host's data folder; it names the guest pointer per OrcaVIP build. */
+      /** The host's data folder; it names the guest pointer per Orca build. */
       dataRoot: string
     }
   ) {}

@@ -5,18 +5,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useBots } from '@/lib/bot-catalog'
 import { botSlackCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
-import { openConnectorPageByDefault } from '@/lib/connector-page-browser-open'
-import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
+import { openConnectorPageByDefault } from '@/lib/bots/connectors/connector-page-browser-open'
+import type { ConnectorBrowser } from '@/lib/bots/connectors/connector-page-browser-policy'
 import { readBotSlack, refreshBotSlack, slackReturnUrl } from '@/lib/bot-slack-state'
-import type { Bot } from '../../../../../shared/bot-types'
-import { CONNECT_ACCOUNT_CHANGED } from '../../../../../shared/connectors/connector-cloud-contract'
+import type { Bot } from '#shared/bot-types'
+import { CONNECT_ACCOUNT_CHANGED } from '#shared/connectors/connector-cloud-contract'
 import {
   onePressAtATime,
   settleSlackSetup,
   slackOrcaOpened,
   type SlackOrcaStep
-} from '../../../../../shared/bots/slack-orca-setup'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+} from '#shared/bots/slack-orca-setup'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { botSlackErrorMessage } from './bot-slack-copy'
 import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { slackSetupShownStep, useSlackApprovalOutcome } from './slack-setup-shown-step'
@@ -41,7 +41,7 @@ import { openedKey, openedSlackPages, type OpenedSlackPage } from './slack-opene
 export function useBotSlackSetup(
   bot: Bot,
   teamId: string | undefined,
-  /** Slack's page opened in OrcaVIP's browser, behind the dialog. */
+  /** Slack's page opened in Orca's browser, behind the dialog. */
   onStepAside?: () => void,
   returningToTokenForm = false
 ) {
@@ -129,7 +129,7 @@ export function useBotSlackSetup(
 
   const setUp = useCallback(
     // `mount` is the one the action began in.
-    // `only`: this bot's own approval, today's way. `unasked`: nobody pressed, so no page opens.
+    // `only`: this bot's own approval in Slack, not one through Orca. `unasked`: nobody pressed, so no page opens.
     async (
       teamId: string,
       mount: SetupMount | null,
@@ -288,7 +288,7 @@ export function useBotSlackSetup(
     step.kind === 'waiting' ? step.returnUrl : null,
     step.kind === 'orca' ? step : null
   )
-  // Only a wait for OrcaVIP's approval reads more of the state than the outcome.
+  // Only a wait for Orca's approval reads more of the state than the outcome.
   const slack = step.kind === 'orca' && view.status === 'ready' ? view.slack : null
   // One object per outcome: callers keep the shown step across renders (the outage hook's state).
   const shown = useMemo(

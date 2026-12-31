@@ -1,17 +1,17 @@
-import { keybindingMatchesAction } from '../../../../../../shared/keybindings/matching'
+import { keybindingMatchesAction } from '#shared/keybindings/matching'
 import type {
   KeybindingInput,
   KeybindingActionId,
   KeybindingMatchOptions,
   KeybindingOverrides
-} from '../../../../../../shared/keybindings/types'
+} from '#shared/keybindings/types'
 import {
   encodeModifyOtherKeysEnter,
   encodeTerminalCtrlEnter,
   encodeTerminalShiftEnter,
   TERMINAL_CTRL_BACKSPACE_INPUT,
   TERMINAL_WINDOWS_CMD_CTRL_BACKSPACE_INPUT
-} from '../../../../../../shared/terminal/protocol/input-modes/terminal-modified-enter-encoding'
+} from '#shared/terminal/protocol/input-modes/terminal-modified-enter-encoding'
 import { encodeCommandArrow } from './terminal-command-arrow'
 import { resolveTerminalOptionShortcutAction } from './terminal-option-shortcut-policy'
 import type { TerminalShortcutContext } from './terminal-shortcut-context'
@@ -99,7 +99,7 @@ const FIRST_PRESS_ACTION_BINDINGS: readonly ActionBinding[] = [
   ['terminal.splitDown', { type: 'splitActivePane', direction: 'horizontal' }]
 ]
 
-/** Resolve platform-aware OrcaVIP shortcuts and byte fallbacks before xterm encoding. */
+/** Resolve platform-aware Orca shortcuts and byte fallbacks before xterm encoding. */
 export function resolveTerminalShortcutAction(
   event: TerminalShortcutEvent,
   context: TerminalShortcutContext

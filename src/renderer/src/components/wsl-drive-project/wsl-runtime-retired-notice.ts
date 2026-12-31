@@ -3,10 +3,10 @@
 // and offers the WSL host folder when the default's distro has a WSL host taking new work.
 // Nothing runs until the user clicks.
 import { toast } from 'sonner'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { PublicKnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { isWslHostRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { windowsDrivePathToLinux } from '../../../../shared/file-access/wsl-paths'
+import type { Repo } from '#shared/repository/repo-types'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { windowsDrivePathToLinux } from '#shared/file-access/wsl-paths'
 import type { AddWslHostWindowsDriveFolderDeps } from '@/lib/workspace/creation/wsl-host-windows-drive-folder'
 import {
   addWslHostWindowsDriveFolder,
@@ -55,7 +55,7 @@ export function showWslRuntimeRetiredNotice(args: {
     // Describes the pin that just happened; the action's own trade-offs show where it is chosen.
     description: translate(
       'wslRuntimeRetired.pinnedBody',
-      "OrcaVIP doesn't run projects stored on Windows drives in WSL anymore, so this project's Git, terminals and agents run on Windows. To run agents in {{distro}} too, add the folder to {{distro}} as well.",
+      "Orca doesn't run projects stored on Windows drives in WSL anymore, so this project's Git, terminals and agents run on Windows. To run agents in {{distro}} too, add the folder to {{distro}} as well.",
       { distro: host.distro }
     ),
     duration: Number.POSITIVE_INFINITY,

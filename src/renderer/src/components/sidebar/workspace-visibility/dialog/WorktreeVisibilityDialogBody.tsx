@@ -8,15 +8,12 @@ import type {
   CustomWorktreeVisibilitySource,
   Repo,
   WorktreeVisibilityDefaults
-} from '../../../../../../shared/repository/repo-types'
-import type {
-  DetectedWorktree,
-  DetectedWorktreeListResult
-} from '../../../../../../shared/worktree/types'
+} from '#shared/repository/repo-types'
+import type { DetectedWorktree, DetectedWorktreeListResult } from '#shared/worktree/types'
 import {
   getHiddenImportableExternalWorktrees,
   getVisibleNonOrcaWorktrees
-} from '../../../../../../shared/worktree/visibility/external-worktree-inbox'
+} from '#shared/worktree/visibility/external-worktree-inbox'
 import type { WorktreeVisibilitySourceRow } from '../sources/worktree-visibility-source-rows'
 import {
   WorktreeVisibilitySourceAddForm,
@@ -103,7 +100,7 @@ export function WorktreeVisibilityDialogBody({
     <>
       <div className="flex min-w-0 items-baseline gap-2 px-5 pt-4 pr-12">
         <DialogTitle className="shrink-0">
-          {t('auto.components.sidebar.WorktreeVisibilityDialog.83a5ba8dd1', 'Non-OrcaVIP worktrees')}
+          {t('auto.components.sidebar.WorktreeVisibilityDialog.83a5ba8dd1', 'Non-Orca worktrees')}
         </DialogTitle>
         <DialogDescription className="min-w-0">
           <span className="block truncate">
@@ -179,7 +176,7 @@ export function WorktreeVisibilityDialogBody({
                 )
               : t(
                   'auto.components.sidebar.WorktreeVisibilityDialog.noneFound',
-                  'No non-OrcaVIP worktrees found'
+                  'No non-Orca worktrees found'
                 )}
           </p>
         ) : null}

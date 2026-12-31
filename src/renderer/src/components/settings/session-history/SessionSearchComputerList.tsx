@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { visibleWithOverflow } from '../../../../../shared/list-overflow'
+import { visibleWithOverflow } from '#shared/list-overflow'
 
 const VISIBLE_COMPUTER_LIMIT = 6
 
-export type SessionSearchServerRowEntry = { id: string; node: React.ReactNode }
+type SessionSearchServerRowEntry = { id: string; node: React.ReactNode }
 
 export function SessionSearchComputerList({
   local,
@@ -31,7 +31,7 @@ export function SessionSearchComputerList({
       {local}
       {showSubheads ? (
         <p className="pt-4 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-          {t('sessionHistory.settings.remoteServers', 'OrcaVIP remote servers')}
+          {t('sessionHistory.settings.remoteServers', 'Orca remote servers')}
         </p>
       ) : null}
       {shownServers.map((server) => (

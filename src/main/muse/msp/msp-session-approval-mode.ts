@@ -1,4 +1,4 @@
-// Owns the approval mode one live Muse session runs: what Muse reports, and what OrcaVIP sets.
+// Owns the approval mode one live Muse session runs: what Muse reports, and what Orca sets.
 
 import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
@@ -16,7 +16,7 @@ import {
 import { applyMuseMspApprovalMode, setMuseMspApprovalWireMode } from './msp-options'
 import { parseMspApprovalMode, type MspApprovalMode } from './msp-protocol'
 
-export type MuseApprovalTurnReadiness = 'ready' | 'settle' | 'apply' | 'acquire'
+type MuseApprovalTurnReadiness = 'ready' | 'settle' | 'apply' | 'acquire'
 
 export class MuseMspSessionApprovalMode {
   private confirmedChoice: AgentChatPermissionChoice | undefined

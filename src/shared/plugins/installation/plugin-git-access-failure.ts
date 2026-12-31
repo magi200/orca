@@ -4,7 +4,7 @@ import { parseGitRepositoryIdentity } from '../catalog/plugin-marketplace'
 
 export const GIT_AUTH_FAILED_CODE = 'git_auth_failed'
 
-export type PluginGitAccessFailure = {
+type PluginGitAccessFailure = {
   url: string
   transport: 'https' | 'ssh'
   /** The Git server, e.g. github.com. */
@@ -15,7 +15,7 @@ export type PluginGitAccessFailure = {
   nextSteps: string[]
 }
 
-export function pluginGitTransport(url: string): 'https' | 'ssh' {
+function pluginGitTransport(url: string): 'https' | 'ssh' {
   return url.startsWith('https://') ? 'https' : 'ssh'
 }
 
@@ -62,7 +62,7 @@ export function classifyPluginGitAccessFailure(input: {
         ]
   nextSteps.push(
     `Check with \`git ls-remote ${input.url}\` on ${on}; it must work without asking for a password.`,
-    'Never put a token or password in the URL; OrcaVIP refuses URLs that carry credentials.'
+    'Never put a token or password in the URL; Orca refuses URLs that carry credentials.'
   )
   return { url: input.url, transport, gitHost, executionHost: on, detail, nextSteps }
 }

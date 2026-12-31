@@ -6,7 +6,7 @@ import {
 } from '../../../git/command-runner/git-environment/git-process-env'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 
-export const CHECKPOINT_REFS_PREFIX = 'refs/orcavip/checkpoints'
+export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const CHECKPOINT_INDEX_CONFIG = [
   '-c',
   'core.fsmonitor=false',
@@ -65,7 +65,7 @@ export function isGitIndexLockedError(error: unknown): boolean {
   )
 }
 
-/** Run Git through OrcaVIP's command runner so admission, WSL routing, and timeouts apply uniformly. */
+/** Run Git through Orca's command runner so admission, WSL routing, and timeouts apply uniformly. */
 export async function runCheckpointGit(
   target: CheckpointGitTarget,
   args: readonly string[],
@@ -75,6 +75,7 @@ export async function runCheckpointGit(
     allowNonZeroExit?: boolean
     maxBuffer?: number
     terminationBarrier?: boolean
+    terminationGraceMs?: number
   } = {}
 ): Promise<CheckpointGitResult> {
   const wslDistro = checkpointWslDistro(target.cwd, target.wslDistro)
@@ -92,6 +93,9 @@ export async function runCheckpointGit(
       ...(options.maxBuffer !== undefined ? { maxBuffer: options.maxBuffer } : {}),
       ...(options.terminationBarrier
         ? { terminationBarrier: process.platform === 'win32' ? true : 'wait-for-posix-group' }
+        : {}),
+      ...(options.terminationGraceMs !== undefined
+        ? { terminationGraceMs: options.terminationGraceMs }
         : {}),
       // Observed rather than passed on as a barrier, which would start Git on the main thread.
       ...(target.terminationBarrier

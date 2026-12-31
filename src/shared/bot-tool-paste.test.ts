@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { parseBotToolPaste, parseMcpServersPaste } from './bot-tool-paste'
+import { botToolDraftError, draftFromServer } from './bots/tools/bot-tool-draft'
+import { englishTranslate } from './i18n/english-translate'
+import { botToolDetail } from './bot-tools'
+import { botToolSubtitle } from './bots/tools/bot-tool-labels'
 
 const paste = (text: string) => parseMcpServersPaste(text, 'darwin')
 
@@ -106,7 +110,31 @@ describe('parseMcpServersPaste', () => {
     ])
   })
 
-  it('refuses what OrcaVIP cannot carry instead of guessing', () => {
+  it('drops "Copy as path" quotes from a Windows executable and keeps other quotes', () => {
+    const typed = [
+      '"C:\\Program Files\\Server\\server.exe"',
+      '"\\\\host\\share\\server.exe"',
+      '"C:\\Server\\server.exe "',
+      '"npx"',
+      '"C:\\Server\\server.exe" --dir "C:\\work"',
+      '"/usr/local/bin/server"'
+    ]
+    const mcpServers = Object.fromEntries(
+      typed.map((command, index) => [`server-${index}`, { command }])
+    )
+    const servers = paste(JSON.stringify({ mcpServers }))
+
+    expect(servers.map((server) => 'command' in server && server.command)).toEqual([
+      'C:\\Program Files\\Server\\server.exe',
+      '\\\\host\\share\\server.exe',
+      'C:\\Server\\server.exe',
+      '"npx"',
+      '"C:\\Server\\server.exe" --dir "C:\\work"',
+      '"/usr/local/bin/server"'
+    ])
+  })
+
+  it('refuses what Orca cannot carry instead of guessing', () => {
     expect(() => paste('claude mcp add --transport sse linear https://mcp.linear.app/sse')).toThrow(
       /SSE/
     )
@@ -234,5 +262,57 @@ describe('parseBotToolPaste', () => {
     expect(() =>
       parseBotToolPaste('claude mcp add a node x\rclaude mcp add b node y', 'darwin')
     ).toThrow('balanced quotes')
+  })
+
+  it('names a launched image or package without showing a flag value', () => {
+    const rows = [
+      ['docker run -i --rm -e KEY=fake-secret mcp/postgres', 'postgres'],
+      ['docker run -i -e=KEY=fake-secret --env=B=fake-secret mcp/postgres', 'postgres'],
+      ['docker run -i --rm -e KEY ghcr.io/acme/metrics:1.2 stdio', 'metrics'],
+      ['docker run -e "KEY=Bearer fake-secret" mcp/postgres stdio', 'postgres'],
+      ['docker run -e "KEY=Bearer fake-secret"', 'docker'],
+      ['docker run -e KEY=Bearer fake-secret', 'docker'],
+      ['docker run --env=KEY=Bearer fake-secret', 'docker'],
+      ['docker run -i --rm weather-mcp:1.2', 'weather'],
+      ['docker run --env-file "/srv/fake-secret fake-secret/env" mcp/postgres stdio', 'postgres'],
+      ['docker run --unknown-flag mcp/postgres fake-secret', 'docker'],
+      ['uv run --index-url https://u:fake-secret@example.com weather.py', 'uv'],
+      ['uv run weather.py', 'weather'],
+      ['uv run server.py', 'uv'],
+      ['pnpm dlx weather-mcp', 'weather'],
+      ['cmd /c npx -y @acme/weather-mcp', 'weather'],
+      ['npx -y @acme/weather-mcp', 'weather']
+    ]
+    for (const [line, name] of rows) {
+      const tool = parseBotToolPaste(line, 'darwin')
+      expect(tool).toMatchObject({ name })
+      const detail = botToolDetail(tool)
+      expect(detail).toBe(line.replaceAll('"', ''))
+      expect(botToolSubtitle({ detail, remote: false })).not.toContain('fake-secret')
+    }
+  })
+})
+
+describe('botToolDraftError', () => {
+  it('keeps a saved value when the Executable differs only by "Copy as path" quotes', () => {
+    const edit = (saved: string, typed: string) => {
+      const server = {
+        name: 'files',
+        command: saved,
+        args: [],
+        env: [{ key: 'TOKEN', configured: true }]
+      }
+      return botToolDraftError(
+        { ...draftFromServer(server), command: typed },
+        'win32',
+        englishTranslate,
+        { version: '1', server }
+      )
+    }
+
+    expect(edit('C:\\Server\\server.exe', '"C:\\Server\\server.exe"')).toBeNull()
+    // An older host returns the quotes it saved.
+    expect(edit('"C:\\Server\\server.exe"', '"C:\\Server\\server.exe"')).toBeNull()
+    expect(edit('C:\\Server\\server.exe', '"C:\\Other\\server.exe"')).toMatch(/destination changed/)
   })
 })

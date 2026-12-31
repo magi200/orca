@@ -50,7 +50,7 @@ describe('portable settings', () => {
     expect(unsafe.filter((key) => portable.includes(key))).toEqual([])
   })
 
-  it('accepts every default, so a file OrcaVIP writes is one it can read', () => {
+  it('accepts every default, so a file Orca writes is one it can read', () => {
     const defaults = getDefaultSettings('/home/u')
     expect(
       PORTABLE_SETTING_KEYS.filter(
@@ -109,6 +109,7 @@ describe('portable settings', () => {
   it('translates values that the file says differently', () => {
     const translated = [
       ['skipDeleteWorktreeConfirm', true, false],
+      ['skipDeleteThreadConfirm', true, false],
       ['skipDeleteAutomationConfirm', true, false],
       ['skipDeleteArtifactConfirm', true, false],
       ['skipDeleteChatConfirm', true, false],

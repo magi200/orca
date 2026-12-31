@@ -3,7 +3,7 @@ import type { RpcMethod, RpcRequest, RpcStreamingMethod } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { isGeneratedId } from '../../../orchestration/db/generated-id'
-import { RemoteOwnedPeerRun } from '../../../../../shared/orchestration/remote-owned-wire'
+import { RemoteOwnedPeerRun } from '#shared/orchestration/remote-owned-wire'
 import {
   peerCoordinatorCaller,
   type OrchestrationPeerCaller
@@ -12,7 +12,7 @@ import {
 const NO_EFFECTS = { effectsApplied: false } as const
 
 /**
- * A call a paired OrcaVIP makes as the coordinator of one of its Runs here. Admitted from the
+ * A call a paired Orca makes as the coordinator of one of its Runs here. Admitted from the
  * authenticated runtime pairing, never from a param, and synchronously: its Run is written in the
  * frame's first turn, so a later frame of the same conversation (a cancel) always finds it.
  * The declared caller field then names the peer, as a session's names the session.

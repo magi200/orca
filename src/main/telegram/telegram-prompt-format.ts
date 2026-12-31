@@ -1,10 +1,13 @@
 // Inline keyboard builders, posting, and retirement for Telegram prompt cards.
 import { randomBytes } from 'node:crypto'
-import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import type { ConnectorPrompt } from '#shared/connectors/connector-cloud-contract'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { BotItemChatCard } from '../bots/items/bot-item-local-cards'
 import {
+  answerLine,
+  approvalLook,
   connectorPromptText,
+  promptCardEnd,
   type ConnectorPromptCards,
   type PromptCardRetirement
 } from '../external-conversations/connector-prompt-cards'
@@ -41,14 +44,8 @@ export function buildPromptKeyboard(
   for (let i = 0; i < options.length; i += 2) {
     rows.push(
       options.slice(i, i + 2).map((opt, off) => {
-        const key = `${opt.id} ${opt.label}`
-        const style = !isApproval
-          ? undefined
-          : /deny|reject|decline|cancel/i.test(key)
-            ? 'danger'
-            : /approve|allow|yes|accept/i.test(key)
-              ? 'success'
-              : undefined
+        const look = isApproval ? approvalLook(opt) : undefined
+        const style = look && (look === 'bad' ? 'danger' : 'success')
         return {
           text: sliceAtCodeUnitLimit(opt.label, 64),
           callback_data: `p:${token}:${i + off}`.slice(0, 64),
@@ -111,10 +108,6 @@ export async function postTelegramPrompt(
   }
 }
 
-/** The choice and where it was made, apart as on a Lark card, so neither reads as part of the other. */
-const answerLine = (where: string, label?: string): string =>
-  label ? `✓ ${label} · ${where}` : `✓ ${where}`
-
 /** Message ids are only unique within their chat. */
 export const telegramItemCardRef = (chatId: number, messageId: number): string =>
   `${chatId}/${messageId}`
@@ -135,11 +128,11 @@ export async function putTelegramItemCard(
   const asked = `${title}\n\n${body}`
   const status = {
     answeredHere: answerLine('Answered here', closed?.label),
-    answeredInOrca: answerLine('Answered in OrcaVIP', closed?.label),
+    answeredInOrca: answerLine('Answered in Orca', closed?.label),
     answered: answerLine('Answered'),
     noLongerWaiting: 'No longer waiting for an answer.',
-    answerInOrca: 'Answer in OrcaVIP to continue.',
-    answerHereOrInOrca: 'Answer here or in OrcaVIP.',
+    answerInOrca: 'Answer in Orca to continue.',
+    answerHereOrInOrca: 'Answer here or in Orca.',
     open: null
   }[closed?.how ?? (options.length > 0 ? 'open' : 'answerHereOrInOrca')]
   const message = {
@@ -207,24 +200,18 @@ export async function putTelegramItemCard(
   })
 }
 
-/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireTelegramPrompts(
   client: TelegramBotApiClient,
   prompts: readonly PendingTelegramPrompt[],
   why: PromptCardRetirement
 ): Promise<void> {
   for (const entry of prompts) {
-    const how =
-      why.kind === 'closed'
-        ? 'This prompt is no longer pending.'
-        : why.kind === 'answered_here'
-          ? answerLine('Answered here')
-          : answerLine('Answered in OrcaVIP', why.answeredWith)
     await client
       .editMessageText({
         chatId: entry.chatId,
         messageId: entry.messageId,
-        text: promptWithStatus(entry.promptText, how),
+        text: promptWithStatus(entry.promptText, promptCardEnd(why)),
         parseMode: 'HTML'
       })
       .catch(() => undefined)

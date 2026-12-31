@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../../desktop/electron-fixtures/orca-app'
-import { parseRemoteRuntimePtyId } from '../../../../src/shared/remote-runtime/remote-runtime-pty-id'
+import { parseRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import { focusActiveTerminalInput, waitForActivePanePtyId } from '../../terminal/input/terminal'
 import {
   getTerminalContent,
@@ -98,7 +98,7 @@ test('a host terminal answers each query once while a paired desktop views it', 
   orcaPage,
   testRepoPath
 }, testInfo) => {
-  // ConPTY answers DA1 itself, so the count would not show which OrcaVIP client replied.
+  // ConPTY answers DA1 itself, so the count would not show which Orca client replied.
   test.skip(process.platform === 'win32', 'ConPTY answers DA1 on Windows')
   // Two app launches, each allowed a cold start, plus five probes.
   test.setTimeout(300_000)

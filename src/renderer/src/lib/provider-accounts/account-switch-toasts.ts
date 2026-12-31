@@ -1,10 +1,10 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { joinSentences } from '../../../../shared/text/sentence-joining'
+import { joinSentences } from '#shared/text/sentence-joining'
 import { INLINE_ACTION_CLASS_NAMES } from '@/components/ui/sonner'
-import type { ClaudeHostRunningSessionsMove } from '../../../../shared/agent-accounts/managed-account-types'
-import type { AgentHeldForUnsentTextEvent } from '../../../../shared/agent-accounts/usage-limited-switch'
-import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import type { ClaudeHostRunningSessionsMove } from '#shared/agent-accounts/managed-account-types'
+import type { AgentHeldForUnsentTextEvent } from '#shared/agent-accounts/usage-limited-switch'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import { useAppStore } from '@/store/index'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
@@ -109,7 +109,7 @@ export function announceAccountRestart(
   account: string,
   others: number,
   review?: () => void,
-  /** Of `count`, those starting a new conversation because OrcaVIP doesn't know theirs. */
+  /** Of `count`, those starting a new conversation because Orca doesn't know theirs. */
   fresh = 0,
   switchNote?: string
 ): void {
@@ -148,7 +148,7 @@ function reviewAction(review: () => void) {
   }
 }
 
-/** Why a toast: nothing else moved, so no dialog lists the sessions OrcaVIP couldn't restart. */
+/** Why a toast: nothing else moved, so no dialog lists the sessions Orca couldn't restart. */
 export function warnStrandedAccountSessions(
   copy: AccountSwitchCopy,
   count: number,

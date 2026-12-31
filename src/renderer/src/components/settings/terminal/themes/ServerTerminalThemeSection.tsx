@@ -1,16 +1,13 @@
 import type { HostSettingsReply } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { useMemo, useState } from 'react'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import {
-  readHostOwnedSetting,
-  type HostOwnedSettings
-} from '../../../../../../shared/settings/host-owned-settings'
-import type { TerminalThemeSlot } from '../../../../../../shared/terminal-themes/terminal-color-overrides'
-import { TERMINAL_THEME_CATALOG } from '../../../../../../shared/terminal-themes/terminal-theme-catalog'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { readHostOwnedSetting, type HostOwnedSettings } from '#shared/settings/host-owned-settings'
+import type { TerminalThemeSlot } from '#shared/terminal-themes/terminal-color-overrides'
+import { TERMINAL_THEME_CATALOG } from '#shared/terminal-themes/terminal-theme-catalog'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
   DEFAULT_TERMINAL_THEME_LIGHT
-} from '../../../../../../shared/terminal-themes/terminal-theme-defaults'
+} from '#shared/terminal-themes/terminal-theme-defaults'
 import { getAvailableTerminalThemeOptions } from '@/lib/terminal/appearance/terminal-theme'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -150,7 +147,7 @@ export function ServerTerminalThemeSection({
   const pickerDescription = isLightTarget
     ? t(
         'auto.components.settings.TerminalThemeSections.d56af60e6f',
-        'Choose the theme used when OrcaVIP is in light mode.'
+        'Choose the theme used when Orca is in light mode.'
       )
     : t(
         'auto.components.settings.TerminalThemeSections.7add204bd5',

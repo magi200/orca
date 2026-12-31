@@ -1,14 +1,14 @@
 import type {
   AgentHookRelayEnvelope,
   AgentHookUnavailableEnvelope
-} from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import type { TmuxManagedPty } from '../../../shared/agent-hook-listener/presence/tmux-agent-hook-contract'
-import type { HookRootEvidenceReader } from '../../../shared/agent-hook-listener/presence/hook-process-root-evidence'
+} from '#shared/agent-hook-listener/transport/agent-hook-relay'
+import type { TmuxManagedPty } from '#shared/agent-hook-listener/presence/tmux-agent-hook-contract'
+import type { HookRootEvidenceReader } from '#shared/agent-hook-listener/presence/hook-process-root-evidence'
 
 export type RelayHookForward = (envelope: AgentHookRelayEnvelope) => void
 
 export type RelayHookServerOptions = {
-  /** Where to put endpoint.env / endpoint.cmd. Defaults to `$HOME/.orcavip-relay/agent-hooks`. */
+  /** Where to put endpoint.env / endpoint.cmd. Defaults to `$HOME/.orca-relay/agent-hooks`. */
   endpointDir?: string
   // Default remote tag avoids main’s dev/prod mismatch warnings.
   env?: string

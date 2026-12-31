@@ -4,10 +4,10 @@ import * as path from 'node:path'
 import {
   OPERATION_RUN_CHANGED_ERROR,
   type GitConflictOperation
-} from '../../../../shared/git/status/git-status-types'
+} from '#shared/git/status/git-status-types'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { resolveGitDir } from '../resolve-git-dir'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 
 /**
  * The first rebase dir that exists. With `missingOnly`, only a dir that is missing lets the next
@@ -126,7 +126,7 @@ export async function readOperationRunIdentity(
 type MarkerStat = Pick<BigIntStats, 'ino' | 'birthtimeNs' | 'ctimeNs' | 'mtimeNs'>
 
 /** The identity of one marker file reading, or null when the reading is too weak to use. */
-export function markerIdentity(marker: string, info: MarkerStat): string | null {
+function markerIdentity(marker: string, info: MarkerStat): string | null {
   if (isWeakReading(info.birthtimeNs, info.mtimeNs, info.ctimeNs)) {
     return null
   }
@@ -137,7 +137,7 @@ export function markerIdentity(marker: string, info: MarkerStat): string | null 
  * Refuses an abort the user confirmed for an earlier run: the confirmation was bound to the
  * identity Source Control showed, and a different (or unreadable) one means the run changed.
  * A request without one (an older client) isn't checked.
- * Residual: OrcaVIP's locks serialize OrcaVIP's own Git work only, so a process outside OrcaVIP can still
+ * Residual: Orca's locks serialize Orca's own Git work only, so a process outside Orca can still
  * swap runs between this check and Git starting the abort. That interval is usually short but
  * not bounded: routing, environment setup and subprocess admission can queue before Git starts.
  */

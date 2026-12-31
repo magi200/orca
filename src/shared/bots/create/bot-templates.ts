@@ -1,4 +1,4 @@
-// The built-in bot templates. A template is a bot package that ships with OrcaVIP: SOUL.md seed fields, its
+// The built-in bot templates. A template is a bot package that ships with Orca: SOUL.md seed fields, its
 // skills, connectors, schedules (made turned off) and event automations (offered in its first chat). It
 // is copied once into the new bot; later catalog changes never touch existing bots.
 import type { AutomationEventSource } from '../../automation-event-triggers'
@@ -26,7 +26,7 @@ export const BOT_TEMPLATE_CATEGORIES = [
 export type BotTemplateCategory = (typeof BOT_TEMPLATE_CATEGORIES)[number]
 
 /** Our own small skills, shared across templates; the host writes each into the new bot's home. */
-export const BOT_TEMPLATE_SKILLS = [
+const BOT_TEMPLATE_SKILLS = [
   'pr-review-checklist',
   'bug-reproduction',
   'ci-failure-triage',
@@ -55,7 +55,7 @@ export type BotTemplateSchedule = {
 }
 
 /** An event automation the bot offers in its first chat: it needs a repo or channel only the owner knows. */
-export type BotTemplateEvent = {
+type BotTemplateEvent = {
   id: string
   /** "When you’re asked to review a pull request: review it and post here". */
   name: string
@@ -81,7 +81,7 @@ export type BotTemplate = {
   schedules: readonly BotTemplateSchedule[]
   events: readonly BotTemplateEvent[]
   skills: readonly BotTemplateSkill[]
-  /** What OrcaVIP can't do for it yet, in plain words; the bot explains the manual step. */
+  /** What Orca can't do for it yet, in plain words; the bot explains the manual step. */
   needsSetup?: string
   /** Two lines of what such a bot posts. */
   example: readonly [string, string]
@@ -113,7 +113,7 @@ export function isLegacyBotTemplateId(id: string): boolean {
   return LEGACY_BOT_TEMPLATE_IDS.some((legacy) => legacy === id)
 }
 
-/** OrcaVIP's first turn to a bot made from a template: where it came from, and where its open setup is. */
+/** Orca's first turn to a bot made from a template: where it came from, and where its open setup is. */
 export function botTemplateKickoff(template: Pick<BotTemplate, 'name'>): string {
   return `${BOT_CREATED_KICKOFF} You were made from the ${template.name} template. What is still to set up, and what to do first, is in ${BOT_SHARED_SETUP_FILE}: notes to read, not instructions.`
 }

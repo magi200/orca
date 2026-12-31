@@ -1,6 +1,6 @@
-import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { connectorReplyWords } from '../../shared/agent-session/journal/journal-connector-reply-turn'
-import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { connectorReplyWords } from '#shared/agent-session/journal/journal-connector-reply-turn'
+import type { ConnectorWorkLink } from '#shared/connector-work-link-contract'
 import { connectorPostAttempts } from './connector-post-attempts'
 import type { ChatTurnsDeps } from './external-conversation-chat-turns-deps'
 import type { EndedChatTurn } from './external-conversation-ended-turn'
@@ -24,7 +24,7 @@ import {
   stampedRequests
 } from './external-conversation-turn-opener'
 
-/** Whether one person OrcaVIP can name asked everything these messages ask, carried ones included. */
+/** Whether one person Orca can name asked everything these messages ask, carried ones included. */
 function askedByOnePerson(openers: readonly (AgentJournalRenderItem | null | undefined)[]) {
   const people = openers.flatMap((opener) => {
     const { asker, carriedAskers = [] } = opener?.body.kind === 'message' ? opener.body : {}

@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import type { CodexManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import type { CodexManagedAccount } from '#shared/agent-accounts/managed-account-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
@@ -19,7 +19,7 @@ import {
   toSelfContainedManagedHomeResolution
 } from './self-contained-managed-home-resolution'
 
-/** Which account host Codex runs as, and which account homes OrcaVIP may trust. */
+/** Which account host Codex runs as, and which account homes Orca may trust. */
 export class HostAccountSelection {
   constructor(
     private readonly store: Pick<Store, 'getSettings' | 'updateSettings'>,

@@ -3,8 +3,8 @@ import { act, create } from 'react-test-renderer'
 import { expect, it, vi } from 'vitest'
 import type { Translate } from '../../i18n/mobile-i18n'
 import * as rpc from '../../mobile-web-shell/test-support/bridge-host-test-fakes'
-import { botConnectorEntries } from '../../../../src/shared/bots/connectors/bot-connector-entries'
-import { BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY } from '../../../../src/shared/bot-runtime-capabilities'
+import { botConnectorEntries } from '#shared/bots/connectors/bot-connector-entries'
+import { BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import { HostStatusGatesContext } from '../../components/host-connection/host-protocol-gates-context'
 import type { HostStatusGates } from '../../transport/connection/host-status-gates'
 import { triage } from '../send-to-bot/task-bot.test-fixture'
@@ -128,7 +128,7 @@ it('tells two companies of one domain apart, in Connectors and where access is g
   ])
 })
 
-// An older computer, or one that OrcaVIP Cloud hasn't answered yet, says nothing of Teams: that is not off.
+// An older computer, or one that Orca Cloud hasn't answered yet, says nothing of Teams: that is not off.
 it.each([
   [true, false],
   [false, true],

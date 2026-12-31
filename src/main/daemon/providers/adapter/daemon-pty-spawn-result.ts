@@ -2,7 +2,7 @@ import {
   coldRestorePayloadFromInfo,
   coldRestoreWithShellPosition
 } from '../../history/restoration/cold-restore-payload-cache'
-import { isAgentSessionClaimedSpawnResult } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import { isAgentSessionClaimedSpawnResult } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   daemonReattachSnapshotFields,
   daemonSpawnResultIdentity
@@ -153,8 +153,8 @@ export class DaemonPtySpawnResult {
     if (exitedResult) {
       return exitedResult
     }
-    if (wslDistro && opts.env?.ORCAVIP_PANE_KEY) {
-      sessions.wslPaneKeys.set(sessionId, opts.env.ORCAVIP_PANE_KEY)
+    if (wslDistro && opts.env?.ORCA_PANE_KEY) {
+      sessions.wslPaneKeys.set(sessionId, opts.env.ORCA_PANE_KEY)
     }
 
     if (effectiveCwd) {
@@ -207,6 +207,9 @@ export class DaemonPtySpawnResult {
       if (result.isNew && effectiveCwd && !historyRecovery.identityChanged) {
         historyManager?.recordRestoredStart(sessionId, effectiveCwd)
       }
+    }
+    if (result.isNew) {
+      needs.otherShellFiles.add(sessionId)
     }
     if (cachedRestore?.kind === 'cold') {
       recordRestoredStart()
@@ -305,7 +308,11 @@ export class DaemonPtySpawnResult {
           ? { quarantineUnreadableRecovery: true }
           : {})
       })
-      if (seededFromMemory) {
+      needs.otherShellFiles.delete(sessionId)
+      if (!seededFromMemory) {
+        needs.savedRows.set(sessionId, 0)
+      } else {
+        needs.savedRows.delete(sessionId)
         markMemorySeededForCheckpoint(sessionId, needs.full, needs.lastFullAt, (id) =>
           this.parts.markSessionDirty(id)
         )

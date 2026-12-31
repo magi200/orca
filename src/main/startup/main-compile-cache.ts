@@ -93,7 +93,7 @@ export async function pruneStaleMacMainCompileCaches(
       }
       await rm(target, { recursive: true, force: true })
     } catch {
-      // Another OrcaVIP instance may hold or have already removed the stale entry.
+      // Another Orca instance may hold or have already removed the stale entry.
     }
   }
 }
@@ -172,6 +172,13 @@ export async function generateMainCompileCache(options: {
   for (const name of lazyChunks) {
     loadChunk(join(chunksDir, name))
   }
+  const coreRuntime = entries.find(
+    (name) => name.startsWith('packed-backend-runtime-') && name.endsWith('.js')
+  )
+  if (!coreRuntime) {
+    throw new Error('Missing desktop core runtime chunk')
+  }
+  loadChunk(join(chunksDir, coreRuntime))
   if (typeof api.flushCompileCache !== 'function') {
     throw new Error('node:module.flushCompileCache is unavailable')
   }

@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   REMOTE_SERVER_UPDATE_CAPABILITY,
   type RemoteServerUpdateSupport
-} from '../../../../../shared/remote-runtime/host-catalog/remote-server-update'
+} from '#shared/remote-runtime/host-catalog/remote-server-update'
 import { publicRuntimeEnvironment } from '@/runtime/rpc/testing/paired-runtime-environment-test-fixture'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
 import { classifyRemoteServerUpdateErrorReason } from '@/diagnostics/telemetry/remote-outcome-telemetry'
@@ -241,7 +241,7 @@ it('classifies releaseNotReady and requested-version-unavailable errors with sch
       ok: false,
       error: {
         code: 'remote_update_requested_version_unavailable',
-        message: 'The requested OrcaVIP version is not available for this server.'
+        message: 'The requested Orca version is not available for this server.'
       }
     }),
     'checking-update',

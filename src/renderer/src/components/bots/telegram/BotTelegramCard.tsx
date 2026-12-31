@@ -7,8 +7,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { botTelegramCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotTelegram, useBotTelegram } from '@/lib/bot-telegram-state'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import type { Bot, BotTelegramLink } from '../../../../../shared/bot-types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import type { Bot, BotTelegramLink } from '#shared/bot-types'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { BotConnectorRow } from '../connectors/BotConnectorRow'
 import { BotConnectorSection } from '../connectors/bot-connector-people'
 import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
@@ -142,7 +142,7 @@ export function BotTelegramCard({
       >
         {t(
           'bots.telegram.card.credentialsUnreadableDetail',
-          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of OrcaVIP. Setting it up again replaces saved Telegram bots for all agents here.',
+          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved Telegram bots for all agents here.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>
@@ -150,7 +150,7 @@ export function BotTelegramCard({
       <BotConnectorNotice>
         {t(
           'bots.telegram.card.hostStartFailedDetail',
-          'Couldn’t start Telegram on {{host}}. Check file permissions or restart OrcaVIP.',
+          'Couldn’t start Telegram on {{host}}. Check file permissions or restart Orca.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>

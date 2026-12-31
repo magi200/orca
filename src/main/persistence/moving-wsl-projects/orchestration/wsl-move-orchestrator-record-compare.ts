@@ -18,7 +18,7 @@ const IN_FLIGHT = new Set<WslMoveOrchestratorState['kind']>([
 /**
  * Any end or choice settles the ask (a later move is the orchestrator's own) and the re-take's
  * wait: its automations are no longer held for a move that is not on the way. A park the ask
- * reached stays the user's: marked told, no later step tells of it as OrcaVIP's own.
+ * reached stays the user's: marked told, no later step tells of it as Orca's own.
  */
 export function withUserAskSettled(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRecord {
   if (isWslMoveInFlight(record)) {
@@ -53,6 +53,8 @@ export function sameWslMoveOrchestratorRecord(
   return (
     a !== undefined &&
     a.attempts === b.attempts &&
+    a.oneMoreTryUsed === b.oneMoreTryUsed &&
+    a.lostMove === b.lostMove &&
     a.appVersion === b.appVersion &&
     JSON.stringify(a.failing) === JSON.stringify(b.failing) &&
     a.userAsked === b.userAsked &&

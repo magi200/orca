@@ -1,7 +1,11 @@
 import type { ConnectConfig } from 'ssh2'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { SshResolvedConfig } from '../config/ssh-g-config-resolution'
-import { readHeldBackUnencryptedKeys, type SkippedIdentityFiles } from './ssh-auth-resolution'
+import {
+  LOCKED_IDENTITY_FILE_PROBLEM,
+  readHeldBackUnencryptedKeys,
+  type SkippedIdentityFiles
+} from './ssh-auth-resolution'
 import type { SshCredentialKind } from '../connection/ssh-connection-callbacks'
 import { buildConnectConfig } from '../connection/ssh-connect-config'
 import type { resolveEffectiveProxy } from '../system-transport/ssh-proxy-command'
@@ -57,12 +61,13 @@ export type Ssh2CredentialFallbackHost = {
   /** The host refused the cached password, so its next password question goes to the user. */
   markCachedPasswordRefused: () => void
   isKeyboardInteractiveCancelled: () => boolean
+  isLastQuestionDeclined: () => boolean
   isCurrentAttempt: () => boolean
   connect: (config: ConnectConfig) => Promise<void>
   respawnProxy: (config: ConnectConfig, proxy: EffectiveProxy) => void
   killProxyIfCurrent: () => void
   probeSystemSsh: (resolved: SshResolvedConfig | null, gssapiOnly?: boolean) => Promise<void>
-  /** System OpenSSH ignores OrcaVIP's store, so a host pinned only there must stay on ssh2. */
+  /** System OpenSSH ignores Orca's store, so a host pinned only there must stay on ssh2. */
   isPinnedByOrcaHostKeyStore: () => boolean
   resetSystemTransportIfCurrent: () => void
   requestCredential: (kind: SshCredentialKind, detail: string) => Promise<string | null | undefined>
@@ -360,7 +365,7 @@ export async function recoverFailedSsh2Attempt(
   if (isSystemSshFallbackError(err)) {
     host.killProxyIfCurrent()
     try {
-      // Why: on macOS, per-app network policy can block OrcaVIP's direct TCP socket while the system OpenSSH binary is still allowed.
+      // Why: on macOS, per-app network policy can block Orca's direct TCP socket while the system OpenSSH binary is still allowed.
       await host.probeSystemSsh(resolved)
       return
     } catch {
@@ -369,7 +374,7 @@ export async function recoverFailedSsh2Attempt(
     }
   }
 
-  // A pinned host that suddenly shares no algorithm could be an impostor steering OrcaVIP away from its pin.
+  // A pinned host that suddenly shares no algorithm could be an impostor steering Orca away from its pin.
   if (isSsh2AlgorithmNegotiationError(err) && !host.isPinnedByOrcaHostKeyStore()) {
     host.killProxyIfCurrent()
     try {
@@ -467,7 +472,7 @@ export async function recoverFailedSsh2Attempt(
     )
   if (isPassphraseError(authError)) {
     if (passphraseKeyPath) {
-      skippedIdentityFiles?.set(passphraseKeyPath, 'it could not be unlocked')
+      skippedIdentityFiles?.set(passphraseKeyPath, LOCKED_IDENTITY_FILE_PROBLEM)
     }
     passwordConfig = buildKeylessConfig(host, resolved)
     // The locked key failed before ssh2 dialled, or an unavailable agent aborted before the host's
@@ -483,8 +488,11 @@ export async function recoverFailedSsh2Attempt(
       if (!keylessError) {
         return
       }
-      // The host's challenge asked for the password and refused it, so that is the failure to report.
-      if (host.cachedPassword()) {
+      // Report a refused password, or why the host could not be reached after a declined passphrase.
+      if (
+        host.cachedPassword() ||
+        (host.isLastQuestionDeclined() && !isAgentFallbackError(keylessError))
+      ) {
         authError = keylessError
       }
     }

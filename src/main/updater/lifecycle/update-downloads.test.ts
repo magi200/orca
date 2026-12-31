@@ -39,6 +39,9 @@ vi.mock('../mac-install/macos-shipit-scheduling', () => ({
 }))
 vi.mock('./electron-updater-proxy-session')
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => jsUpdater }))
+vi.mock('../releases/updater-latest-stable-release', () => ({
+  fetchLatestStableReleaseTag: async () => ({ tag: null })
+}))
 vi.mock('../releases/updater-prerelease-feed', async (importOriginal) => ({
   ...(await importOriginal<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async (
@@ -91,7 +94,7 @@ const releaseUrl = (version: string): string =>
 
 // electron-updater's own text for a missing file; it carries no error code.
 const missingFile = (version: string): string =>
-  `Cannot download "${releaseUrl(version)}/OrcaVIP-arm64-mac.zip", status 404: `
+  `Cannot download "${releaseUrl(version)}/Orca-arm64-mac.zip", status 404: `
 
 async function failDownload(message: string): Promise<void> {
   nextDownloadFailure = new Error(message)

@@ -1,7 +1,7 @@
 import type { AppStoreGet, AppStoreSet } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
-import type { GitHubProjectRow } from '../../../../../shared/github/projects/project-types'
-import type { GitHubProjectMutationResult } from '../../../../../shared/github/projects/project-result-types'
+import type { GitHubProjectRow } from '#shared/github/projects/project-types'
+import type { GitHubProjectMutationResult } from '#shared/github/projects/project-result-types'
 import { translate } from '@/i18n/i18n'
 import { gitHubSlugApiForTarget } from '../../../runtime/repository-github/github-slug-owner-api'
 import { runtimeTargetForProjectRowOwner } from './github-project-row-owner'
@@ -141,7 +141,7 @@ export const createProjectRowActions = (
     const optimisticRow: GitHubProjectRow = { ...previousRow, content: nextContent }
     applyRowPatch(set, cacheKey, rowId, optimisticRow)
 
-    // Why: slug-only Project rows have no registered OrcaVIP repo, so fall back to the view source in the cache key, not the focused host.
+    // Why: slug-only Project rows have no registered Orca repo, so fall back to the view source in the cache key, not the focused host.
     const target = runtimeTargetForProjectRowOwner(
       get(),
       owner,

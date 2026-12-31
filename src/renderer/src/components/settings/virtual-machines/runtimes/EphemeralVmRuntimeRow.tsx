@@ -1,7 +1,7 @@
 import { useCopyConfirmation } from '@/hooks/clipboard/use-copy-confirmation'
 import { AlertTriangle, Check, Copy, Loader2, Square, Trash2, X } from 'lucide-react'
-import type { EphemeralVmRuntimeRecord } from '../../../../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { getEphemeralVmRecipeResultProjectRoot } from '../../../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
+import type { EphemeralVmRuntimeRecord } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { getEphemeralVmRecipeResultProjectRoot } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import { useTranslate } from '@/i18n/use-translate'
 import { ephemeralVmCleanupErrorText } from '@/runtime/ephemeral-vm/ephemeral-vm-error-copy'
 import { cn } from '@/lib/class-names'
@@ -71,7 +71,7 @@ export function EphemeralVmRuntimeRow({
           <p className="mt-0.5 text-xs text-muted-foreground">
             {t(
               'auto.components.settings.EphemeralVmRuntimesSection.untrackedRuntimeHint',
-              'OrcaVIP never received this VM’s details. Cleanup runs destroy with only instance ID {{instanceId}}; if it fails, delete the VM in your provider, then remove it from this list.',
+              'Orca never received this VM’s details. Cleanup runs destroy with only instance ID {{instanceId}}; if it fails, delete the VM in your provider, then remove it from this list.',
               { instanceId: runtime.id }
             )}
           </p>

@@ -14,7 +14,7 @@ import type {
 } from '../site-settings/browser-site-permission'
 
 /** Every prompt a page in the built-in browser can raise: what it shows, and an answer. */
-export type BrowserPagePromptKinds = {
+type BrowserPagePromptKinds = {
   'cookie-import': {
     details: BrowserCookieImportPrompt
     answer: BrowserCookieImportPromptDecision
@@ -53,5 +53,5 @@ export type BrowserPagePromptResponse = {
   answer: unknown
 }
 
-/** `failed`: the user said yes but OrcaVIP could not carry it out, e.g. no app opens the link. */
+/** `failed`: the user said yes but Orca could not carry it out, e.g. no app opens the link. */
 export type BrowserPagePromptResult = 'rejected' | 'answered' | 'failed'

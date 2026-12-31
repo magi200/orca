@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { AgentPaneChange } from '../agent-hooks/observations/agent-transition-detector'
-import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionExecutionLocation } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionExecutionLocation } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   newestOpenStructuredAgentSessionAsyncQuestion,
   structuredAgentSessionAwaitsAnswer
-} from '../../shared/agent-session/view/structured-agent-session-async-questions'
-import { CODEX_ASYNC_QUESTION_TOOL } from '../../shared/native-chat/input/questions/codex-async-question-input'
+} from '#shared/agent-session/view/structured-agent-session-async-questions'
+import { CODEX_ASYNC_QUESTION_TOOL } from '#shared/native-chat/input/questions/codex-async-question-input'
 import { deliverLarkTopicTurn } from '../lark/lark-topic-turn'
 import type { TelegramRoutedMessage } from '../telegram/telegram-addressing'
 import { buildTelegramStartInput } from '../telegram/telegram-media'
@@ -616,7 +616,7 @@ describe('non-blocking async question state rule', () => {
       'answered_here'
     ])
     expect(await closedAs(lark, viaLark('Blue'))).toEqual(['answered_here'])
-    // OrcaVIP couldn't read what the bundle holds.
+    // Orca couldn't read what the bundle holds.
     expect(await closedAs(lark, viaLark('Merged and Forwarded Message', 'merge_forward'))).toEqual([
       'closed'
     ])
@@ -696,7 +696,7 @@ describe('non-blocking async question state rule', () => {
     ],
     ['Skip', 'slack', (r) => r.skip('ask-1')],
     ['/clear', 'slack', (r) => r.clearChat()],
-    ['any message in OrcaVIP', 'slack', (r) => r.deliverHumanMessage('Blue')]
+    ['any message in Orca', 'slack', (r) => r.deliverHumanMessage('Blue')]
   ])('tells the cloud that %s closed the question', async (_, source, close) => {
     const conversation = { ...THREAD, source }
     const r = (active = createRig({ conversation }))

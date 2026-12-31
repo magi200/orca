@@ -1,13 +1,9 @@
-import type { ExecutionHostRegistryEntry } from '../../../../../shared/execution-host/execution-host-registry-entry'
-import {
-  PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-  PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
-  WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY
-} from '../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import type { ExecutionHostRegistryEntry } from '#shared/execution-host/execution-host-registry-entry'
+import { PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type {
   ExecutionHostHealth,
   ExecutionHostVmState
-} from '../../../../../shared/execution-host/execution-host-health'
+} from '#shared/execution-host/execution-host-health'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -66,7 +62,7 @@ export function getHostSetupUnavailableDetail(
   if (host.health === 'blocked') {
     return t(
       'auto.components.settings.RepositoryPane.hostSetupBlockedVersion',
-      'OrcaVIP server version is incompatible'
+      'Orca server version is incompatible'
     )
   }
   if (host.kind !== 'runtime') {
@@ -78,14 +74,10 @@ export function getHostSetupUnavailableDetail(
       'Checking host capabilities'
     )
   }
-  if (
-    !host.capabilities.includes(PROJECT_HOST_SETUP_RUNTIME_CAPABILITY) ||
-    !host.capabilities.includes(WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY) ||
-    (folderLink && !host.capabilities.includes(PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY))
-  ) {
+  if (folderLink && !host.capabilities.includes(PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY)) {
     return t(
       'auto.components.settings.RepositoryPane.hostSetupMissingCapability',
-      'Update OrcaVIP on this host to set up projects'
+      'Update Orca on this host to set up projects'
     )
   }
   return null

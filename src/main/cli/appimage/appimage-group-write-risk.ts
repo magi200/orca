@@ -82,7 +82,7 @@ async function hasUnlistedAccounts(sssdRunning: boolean): Promise<boolean> {
 }
 
 /** Whether `uid` is the only account that holds `gid`, given `getent passwd` and `getent group`. */
-export function isPrivateGroup(uid: number, gid: number, passwd: string, group: string): boolean {
+function isPrivateGroup(uid: number, gid: number, passwd: string, group: string): boolean {
   const accounts = passwd.split('\n').map((line) => line.split(':'))
   const own = accounts.filter((fields) => fields[2] === String(uid))
   const ownNames = new Set(own.map(([name]) => name))
@@ -153,7 +153,7 @@ export async function findGroupWriteRisk(paths: string[]): Promise<Risk> {
   return risk && `${paths.join(', ')}: ${risk}`
 }
 
-/** Makes OrcaVIP's own cache directory private, unless another user may already have changed it. */
+/** Makes Orca's own cache directory private, unless another user may already have changed it. */
 export async function tightenGroupWritableCache(
   cachePath: string,
   groupWritableParents: string[] = []

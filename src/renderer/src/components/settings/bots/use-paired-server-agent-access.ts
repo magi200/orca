@@ -7,12 +7,12 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   PairedServerServersResult,
   type PairedServerListItem
-} from '../../../../../shared/rpc-contract/paired-server-asks-params'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/rpc-contract/paired-server-asks-params'
+import { errorMessage } from '#shared/errors/error-message'
 
 const NO_SERVERS: ReadonlyMap<string, PairedServerListItem> = new Map()
 
@@ -51,7 +51,7 @@ export function usePairedServerAgentAccess(environmentIds: readonly string[]): {
         setServers(new Map(parsed.map((server) => [server.environmentId, server])))
       })
       .catch((error: unknown) => {
-        // An older OrcaVIP keeps no switch.
+        // An older Orca keeps no switch.
         if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_291)) {
           console.error('Failed to read paired server access:', error)
         }

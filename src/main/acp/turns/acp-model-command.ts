@@ -5,7 +5,7 @@ import {
   agentSessionFailureFact,
   providerDiagnostic,
   type SubmissionRejectionFact
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import { acpPromptErrorDetail } from './acp-prompt-failure'
 import type { AcpAgentError } from '../transport/acp-errors'
 import { acpAgentName } from '../session/acp-structured-agent-definitions'
@@ -76,7 +76,7 @@ async function applyAcpModelCommand(
 }
 
 /** Option writes and the model command share one deadline; only an unanswered command, a hidden
- *  prompt OrcaVIP cannot cancel, retires the child. */
+ *  prompt Orca cannot cancel, retires the child. */
 export function acpOptionWriteBound(
   deps: Pick<AcpStructuredSessionAdapterDeps, 'optionWriteTimeoutMs'>,
   session: Pick<AcpStructuredSession, 'spec'>,

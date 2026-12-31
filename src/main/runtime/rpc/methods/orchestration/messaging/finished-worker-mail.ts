@@ -1,5 +1,5 @@
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
+import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '#shared/orchestration/mailbox/orchestration-party-identity'
 import type { DispatchContextRow } from '../../../../orchestration/db/orchestration-records'
 import { dispatchReportMailbox } from '../../../../orchestration/workers/reports/dispatch-report-mailbox'
 import { reportCorrectsUnobservedPrompt } from '../../../../orchestration/workers/reports/worker-report-admission'
@@ -9,7 +9,7 @@ import {
   openDispatchForResend,
   workerDoneResendCommand
 } from '../../../../orchestration/workers/lifecycle/worker-done-resend'
-import { isDispatchMutationMessageType } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
+import { isDispatchMutationMessageType } from '#shared/rpc-contract/orchestration/orchestration-params'
 import type { MessageRouting } from '../routing'
 
 /** A terminal also proves its process, so a new process in the same pane is not taken for the old worker;
@@ -104,7 +104,7 @@ function refuseStaleWorkerDone(
   }
   throw new OrchestrationError(
     'dispatch_inactive',
-    `Dispatch ${finished.id} (task ${finished.task_id}) is already ${finished.status}. Your open Dispatch is ${open.id} (task ${open.task_id}). Nothing was sent. If this report is for task ${open.task_id}, resend with your OrcaVIP CLI's ${workerDoneResendCommand(sender.address, open)}. If it is about task ${finished.task_id}, send it with \`--type status\` instead.`,
+    `Dispatch ${finished.id} (task ${finished.task_id}) is already ${finished.status}. Your open Dispatch is ${open.id} (task ${open.task_id}). Nothing was sent. If this report is for task ${open.task_id}, resend with your Orca CLI's ${workerDoneResendCommand(sender.address, open)}. If it is about task ${finished.task_id}, send it with \`--type status\` instead.`,
     { effectsApplied: false, taskId: open.task_id, dispatchId: open.id }
   )
 }

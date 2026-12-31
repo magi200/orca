@@ -1,7 +1,7 @@
 import { createHash, type Hash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import { mainSessionFetch } from '../network/main-session-fetch'
+import { cloudSessionFetch } from '../network/main-session-fetch'
 
 export type BunAotDownloadErrorCode =
   | 'aborted'
@@ -121,7 +121,7 @@ export async function streamBinaryWithRetries(options: {
         downloadedBytes > 0 ? { Range: `bytes=${String(downloadedBytes)}-` } : {}
       let response: Response
       try {
-        response = await mainSessionFetch(url, {
+        response = await cloudSessionFetch(url, {
           signal: attemptController.signal,
           redirect: 'follow',
           headers
@@ -137,7 +137,7 @@ export async function streamBinaryWithRetries(options: {
         throw new BunAotDownloadError(
           'http_error',
           response.status === 404
-            ? 'Bun AOT runtime binary is not available for this OrcaVIP release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
+            ? 'Bun AOT runtime binary is not available for this Orca release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
             : `HTTP ${String(response.status)} downloading Bun AOT runtime.`,
           response.status
         )

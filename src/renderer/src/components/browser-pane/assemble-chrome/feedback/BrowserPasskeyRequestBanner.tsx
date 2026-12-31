@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   formatBrowserPasskeyOriginLabel,
   resolveBrowserPasskeyExternalUrl
-} from '../../../../../../shared/browser/prompts/browser-passkey-request'
+} from '#shared/browser/prompts/browser-passkey-request'
 import {
   clearBrowserPasskeyRequest,
   useBrowserPasskeyRequest
@@ -38,11 +38,11 @@ export function BrowserPasskeyRequestBanner({
   const detail = isMac
     ? t(
         'browser.passkey.notice.macosDetail',
-        "Touch ID and iCloud Keychain aren't available in OrcaVIP's browser."
+        "Touch ID and iCloud Keychain aren't available in Orca's browser."
       )
     : t(
         'browser.passkey.notice.systemDetail',
-        "System passkeys aren't available in OrcaVIP's browser."
+        "System passkeys aren't available in Orca's browser."
       )
 
   const singleRowAlign = onOpenExternal ? '@[660px]:items-center' : '@[500px]:items-center'

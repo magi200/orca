@@ -6,8 +6,8 @@ import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
   FolderWorkspacePathStatus,
   FolderWorkspacePathStatusReason
-} from '../../../../../shared/folder-workspaces/folder-workspace-path-status'
-import { isHandledWireDiscriminant } from '../../../../../shared/rpc-contract/handled-wire-discriminant'
+} from '#shared/folder-workspaces/folder-workspace-path-status'
+import { isHandledWireDiscriminant } from '#shared/rpc-contract/handled-wire-discriminant'
 
 // Guard unknown RPC reasons at runtime; union-keyed records make newly known reasons fail typecheck here and in both switches.
 const HANDLED_PATH_STATUS_REASONS: Record<FolderWorkspacePathStatusReason, true> = {
@@ -59,7 +59,7 @@ export function getFolderWorkspacePathStatusDescription(
   if (!isHandledPathStatusReason(status.reason)) {
     return t(
       'auto.lib.folderWorkspacePathStatus.description.unrecognized',
-      'OrcaVIP cannot use {{path}}, and this version does not recognize the reason. Update OrcaVIP to see the details.',
+      'Orca cannot use {{path}}, and this version does not recognize the reason. Update Orca to see the details.',
       { path: status.path }
     )
   }
@@ -67,7 +67,7 @@ export function getFolderWorkspacePathStatusDescription(
     case 'missing':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.missing',
-        'OrcaVIP cannot find {{path}}. Remove and re-import this folder workspace.',
+        'Orca cannot find {{path}}. Remove and re-import this folder workspace.',
         { path: status.path }
       )
     case 'not-directory':
@@ -79,13 +79,13 @@ export function getFolderWorkspacePathStatusDescription(
     case 'ambiguous-connection':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.ambiguousConnection',
-        'OrcaVIP cannot tell which SSH connection owns this folder scope.'
+        'Orca cannot tell which SSH connection owns this folder scope.'
       )
     case undefined:
     case 'unavailable':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.unavailable',
-        'OrcaVIP cannot verify this folder right now. Check the runtime or SSH connection and try again.'
+        'Orca cannot verify this folder right now. Check the runtime or SSH connection and try again.'
       )
   }
 }
@@ -99,7 +99,7 @@ export function isFolderWorkspacePathError(message: string): boolean {
 }
 
 /** Maps a main-process folder path error code to user-facing copy, or null for anything else. */
-export function getFolderWorkspacePathErrorCopy(message: string): {
+function getFolderWorkspacePathErrorCopy(message: string): {
   title: string
   description: string
 } | null {
@@ -117,7 +117,7 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.missing',
-          'OrcaVIP cannot find {{path}}. Remove and re-import the folder.',
+          'Orca cannot find {{path}}. Remove and re-import the folder.',
           { path }
         )
       }
@@ -141,7 +141,7 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.ambiguousConnection',
-          'OrcaVIP cannot tell which SSH connection owns this folder scope.'
+          'Orca cannot tell which SSH connection owns this folder scope.'
         )
       }
     default:
@@ -152,13 +152,13 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.unavailable',
-          'OrcaVIP cannot verify this folder right now. Check the runtime or SSH connection and try again.'
+          'Orca cannot verify this folder right now. Check the runtime or SSH connection and try again.'
         )
       }
   }
 }
 
-export function humanizeFolderWorkspacePathError(message: string): string {
+function humanizeFolderWorkspacePathError(message: string): string {
   const copy = getFolderWorkspacePathErrorCopy(message)
   return copy
     ? message.replace(FOLDER_WORKSPACE_PATH_ERROR_PATTERN, (_match, prefix: string) =>

@@ -1,10 +1,10 @@
-// The bot's Slack as its host's OrcaVIP Cloud answers it, like the desktop's bot-slack-state: read again on the
+// The bot's Slack as its host's Orca Cloud answers it, like the desktop's bot-slack-state: read again on the
 // route's reads and on refresh, one answer for every surface; a failed re-read keeps the last unless signed out.
 import { useCallback, useEffect, useRef } from 'react'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
   type ConnectorBotSlackStateResponse
-} from '../../../../src/shared/connector-bot-slack-contract'
+} from '#shared/connector-bot-slack-contract'
 import { isHostNotConnectedError } from '../../query/host-query-errors'
 import { hostReadClient } from '../../query/host-read-client'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'

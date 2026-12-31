@@ -1,5 +1,5 @@
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { GIT_COMMIT_ACTIONS_CAPABILITY } from '../../../../../shared/source-control/runtime/git-graph-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { GIT_COMMIT_ACTIONS_CAPABILITY } from '#shared/source-control/runtime/git-graph-capabilities'
 import { useStructuredAgentSessionHostCapabilityState } from '../../native-chat/host-capabilities/structured-agent-session-host-capability'
 import {
   ensureLocalRuntimeCapabilities,
@@ -29,7 +29,7 @@ export function useGitCommitActionsSupport(target: RuntimeClientTarget | null, h
     supported: state === 'supported',
     reason:
       state === 'unsupported'
-        ? t('gitGraph.updateActionsHost', 'Update OrcaVIP on {{host}} to act on commits', {
+        ? t('gitGraph.updateActionsHost', 'Update Orca on {{host}} to act on commits', {
             host:
               environmentName ??
               (hostName === 'local' ? undefined : hostName) ??

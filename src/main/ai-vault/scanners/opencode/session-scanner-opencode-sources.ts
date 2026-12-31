@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path'
-import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultScanIssue } from '#shared/ai-vault/contracts/ai-vault-types'
 import type { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import { resolveOpenCodeStorageDirectory } from '../../../opencode/accounts/opencode-data-directory'
 import {
@@ -77,7 +77,7 @@ function opencodeSources(
         : listOpenCodeDatabases(onRefusal, undefined, options.signal)
     }
   }
-  // OrcaVIP-managed accounts relocate XDG_DATA_HOME, so their stores are invisible to the default lookup.
+  // Orca-managed accounts relocate XDG_DATA_HOME, so their stores are invisible to the default lookup.
   const accountDataDirs = (options.opencodeAccountDataDirs ?? []).filter(
     (dataDirectory) => dataDirectory !== dirname(storageDir)
   )

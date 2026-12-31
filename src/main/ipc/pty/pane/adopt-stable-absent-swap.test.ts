@@ -17,8 +17,8 @@ import { shutdownDaemon } from '../../../daemon/providers/lifecycle/daemon-provi
 import { createRecordingMockSubprocess } from '../../../daemon/providers/testing/daemon-pty-adapter-harness.test-fixture'
 import { DaemonServer } from '../../../daemon/server/daemon-server'
 import { DaemonClient } from '../../../daemon/transport/client/daemon-client'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { SessionNotFoundError } from '../../../daemon/protocol/daemon-errors'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import type { Store } from '../../../persistence/loading-store/store'
@@ -146,7 +146,7 @@ describe('a pane whose terminal the host no longer has', () => {
       writeFileSync(join(getDaemonRuntimeDirPath(), 'daemon-v55.pid'), JSON.stringify({ pid }))
     }
 
-    // #37909: an older daemon OrcaVIP never reconnected still runs the agent; a fresh start duplicates it.
+    // #37909: an older daemon Orca never reconnected still runs the agent; a fresh start duplicates it.
     it('holds the pane while that daemon may still run', async () => {
       const { store, retired } = deadBindingStore()
       hostWithoutTheTerminal()

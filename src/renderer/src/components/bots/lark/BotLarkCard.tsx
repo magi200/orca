@@ -11,9 +11,9 @@ import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { refreshBotHost } from '@/lib/bot-catalog'
 import { botLarkCalls } from '@/lib/bot-lark-calls'
 import { refreshBotLark, useBotLark } from '@/lib/bot-lark-state'
-import type { Bot, BotLarkApp } from '../../../../../shared/bot-types'
+import type { Bot, BotLarkApp } from '#shared/bot-types'
 import { larkEndpoints } from '#shared/connector-bot-lark-contract'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { AttentionDot } from '../needs-you/AttentionDot'
 import { copyConnectorDiagnostics } from '../connectors/bot-connector-diagnostics-copy'
 import { BotConnectorSection } from '../connectors/bot-connector-people'
@@ -179,7 +179,7 @@ export function BotLarkCard(p: {
       )
     : t(
         'bots.lark.connection.howToAsk',
-        'Send a direct message to <code>{{name}}</code>, or mention <code>@{{name}}</code> in a group to start a thread. Reply inside the thread to continue.',
+        'Send a direct message to <code>{{name}}</code>, or mention <code>@{{name}}</code> in a group. Reply to its messages to continue.',
         { name: appName, ...HOW_TO_ASK_ESCAPED }
       )
 
@@ -208,7 +208,7 @@ export function BotLarkCard(p: {
         title={t('bots.connector.credentialsUnreadable', 'Couldn’t read credentials')}
         detail={t(
           'bots.lark.connection.credentialsUnreadableDetail',
-          'Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of OrcaVIP. Setting it up again replaces saved {{service}} apps for all agents here.',
+          'Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved {{service}} apps for all agents here.',
           { service, host: hostLabel }
         )}
         action={updateCredsBtn}
@@ -218,7 +218,7 @@ export function BotLarkCard(p: {
         title={t('bots.connector.failedToStart', 'Failed to start')}
         detail={t(
           'bots.lark.connection.hostStartFailedDetail',
-          'Couldn’t start {{service}} on {{host}}. Check file permissions or restart OrcaVIP.',
+          'Couldn’t start {{service}} on {{host}}. Check file permissions or restart Orca.',
           { service, host: hostLabel }
         )}
       />
@@ -303,7 +303,7 @@ export function BotLarkCard(p: {
         spaced
         detail={t(
           'bots.lark.manual.pairingPrompt',
-          'Send this message in a direct message to {{name}} in {{service}} so OrcaVIP knows you own the app.',
+          'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
           { name: appName, service }
         )}
         action={

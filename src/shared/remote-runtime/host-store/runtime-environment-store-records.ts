@@ -42,7 +42,7 @@ export class RuntimeEnvironmentStoreError extends Error {
 /** Another process replaced the registry after this command read it, so it was not written. */
 export class EnvironmentStoreConflictError extends RuntimeEnvironmentStoreError {
   constructor() {
-    super('runtime_error', 'Another OrcaVIP process is changing the saved servers. Try again.')
+    super('runtime_error', 'Another Orca process is changing the saved servers. Try again.')
   }
 }
 
@@ -71,7 +71,7 @@ const StoreEnvelopeSchema = lazyZodSchema(() =>
 )
 
 /** A record this build cannot read; it is rewritten verbatim so a newer build still finds it. */
-export type UnreadableEnvironmentRecord = { id: string | undefined; raw: unknown }
+type UnreadableEnvironmentRecord = { id: string | undefined; raw: unknown }
 
 export type EnvironmentStoreRecords = {
   environments: PersistedRuntimeEnvironment[]
@@ -134,7 +134,7 @@ export function readEnvironmentStoreRecords(
 function invalidEnvironmentStoreError(path: string): RuntimeEnvironmentStoreError {
   return new RuntimeEnvironmentStoreError(
     'runtime_error',
-    `Could not read OrcaVIP environments at ${path}; the file is invalid.`
+    `Could not read Orca environments at ${path}; the file is invalid.`
   )
 }
 

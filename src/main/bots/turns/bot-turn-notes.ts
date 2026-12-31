@@ -1,4 +1,4 @@
-// The notes OrcaVIP adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
+// The notes Orca adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
 // turn lists only its own person's items, the owner's other chats, workers and questions go only
 // where the owner may hear them, and a teammate's turn is told who is asking.
 import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
@@ -23,7 +23,7 @@ import { BOT_WORK_NOTE_TIMEOUT_MS } from '../work/bot-work-record'
 import { botSessionCliCommand } from '../chats/bot-session-cli-command'
 import { botNeedsYouInChatNote, botUnansweredQuestionNote } from './bot-unanswered-question-note'
 
-export type BotTurnNoteSources = {
+type BotTurnNoteSources = {
   audience: (sessionId: string) => BotTurnAudience
   /** The agent the chat runs on, which quotes others' words its own way; undefined when unknown. */
   agent: (botId: string, sessionId: string) => BotAgent | undefined

@@ -2,9 +2,9 @@ import type {
   AgentSessionFailureCopyId,
   AgentSessionFailureCopyValues,
   AgentSessionFailureSay
-} from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
+} from '#shared/agent-session/failures/agent-session-failure-copy'
 import { translate, type Translate } from '../../../i18n/mobile-i18n'
-import { AGENT_SESSION_FAILURE_COPY } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
+import { AGENT_SESSION_FAILURE_COPY } from '#shared/agent-session/failures/agent-session-failure-copy'
 import { startFailureCopy } from './agent-session-start-failure-copy'
 import { sendFailureCopy } from './agent-session-send-failure-copy'
 
@@ -147,13 +147,13 @@ export function mobileAgentSessionFailureSay(t: Translate): AgentSessionFailureS
       hostFault: (values) =>
         t(
           'session.failure.hostFault',
-          "OrcaVIP ran into a problem, so this didn't go through.",
+          "Orca ran into a problem, so this didn't go through.",
           values
         ),
       hostFaultTryAgain: (values) =>
         t(
           'session.failure.hostFaultTryAgain',
-          "OrcaVIP ran into a problem, so this didn't go through. Try again.",
+          "Orca ran into a problem, so this didn't go through. Try again.",
           values
         ),
       hostDiskFull: (values) =>
@@ -167,7 +167,7 @@ export function mobileAgentSessionFailureSay(t: Translate): AgentSessionFailureS
       hostStopped: (values) =>
         t(
           'session.failure.hostStopped',
-          '{{agent}} never finished starting, so OrcaVIP stopped it.',
+          '{{agent}} never finished starting, so Orca stopped it.',
           values
         ),
       providerRateLimited: (values) =>

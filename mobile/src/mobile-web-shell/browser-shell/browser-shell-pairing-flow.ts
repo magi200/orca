@@ -1,4 +1,4 @@
-import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { browserShellCopy } from './browser-shell-copy'
 import {
   browserHostIdOf,

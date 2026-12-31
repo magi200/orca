@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Store } from '../../persistence/loading-store/store'
-import type { AutomationUsageClient } from '../../../shared/backend/backend-service-contract'
-import type { AutomationRunUsage } from '../../../shared/automations/history/automation-run'
+import type { AutomationUsageClient } from '#shared/backend/backend-service-contract'
+import type { AutomationRunUsage } from '#shared/automations/history/automation-run'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { createUsageService } from '../../backend/usage-service'
 import { claudeProfileTranscriptDirs } from '../../claude-usage/transcript-file-discovery'
@@ -23,7 +23,7 @@ export function installOrcadUsageService(
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   telemetry?: UsageTelemetryHost
 ): OrcadUsageClients {
-  // Built now so worktrees removed before the first usage read stay in the OrcaVIP scope.
+  // Built now so worktrees removed before the first usage read stay in the Orca scope.
   const worktrees = new UsageWorktreeHistory(
     store,
     join(userDataPath, 'orca-usage-worktree-history.json')
@@ -33,7 +33,7 @@ export function installOrcadUsageService(
   const start = (): Promise<ReturnType<typeof createUsageService>> => {
     if (abort.signal.aborted) {
       return Promise.reject(
-        new Error('Usage service is stopping. Try again after OrcaVIP reconnects.')
+        new Error('Usage service is stopping. Try again after Orca reconnects.')
       )
     }
     if (service) {

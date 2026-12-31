@@ -1,12 +1,12 @@
 /**
- * Reports where a focused credential field sits so OrcaVIP can anchor its dropdown, and hides the
+ * Reports where a focused credential field sits so Orca can anchor its dropdown, and hides the
  * dropdown the moment that position could be stale (blur, scroll, resize).
  */
 import type {
   BrowserPasswordFieldRole,
   BrowserPasswordGuestFieldBlurred,
   BrowserPasswordGuestFieldFocused
-} from '../../../shared/browser/passwords/browser-passwords-types'
+} from '#shared/browser/passwords/browser-passwords-types'
 import { PRELOAD_BROWSER_PASSWORDS_GUEST_CHANNELS } from './browser-password-guest-channels'
 import type { BrowserPasswordGuestPort } from './browser-password-guest-port'
 import {
@@ -15,7 +15,7 @@ import {
   type BrowserPasswordFormScanner
 } from './browser-password-form-scan'
 
-export type BrowserPasswordFocusTracker = {
+type BrowserPasswordFocusTracker = {
   onFocusIn: (event: Event) => void
   onFocusOut: (event: Event) => void
   /** Hides the dropdown, e.g. after a fill moved focus while focus reports were muted. */
@@ -68,7 +68,7 @@ export function createBrowserPasswordFocusTracker(
       ...(reason ? { reason } : {})
     }
     if (reason === 'focusout') {
-      // Keep viewport invalidation for OrcaVIP's picker, but never republish this blurred field.
+      // Keep viewport invalidation for Orca's picker, but never republish this blurred field.
       focused.focusedAt = Number.NEGATIVE_INFINITY
     } else {
       focused = null

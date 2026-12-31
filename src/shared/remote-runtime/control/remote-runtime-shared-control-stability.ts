@@ -13,7 +13,7 @@ import type {
  * Well above the host's 10s pre-auth reaper and one 15s caller wait, so a slow older host is not cut off. */
 const SHARED_CONTROL_READY_DEADLINE_MS = 30_000
 
-export function scheduleSharedControlStableReset(args: {
+function scheduleSharedControlStableReset(args: {
   delayMs: number
   getState: () => SharedControlConnectionState
   isOpen: () => boolean
@@ -72,7 +72,7 @@ export class SharedControlReadinessTimer {
             onUnresponsive: (generation) =>
               args.retire(
                 remoteRuntimeUnavailableError(
-                  'Remote OrcaVIP runtime stopped answering requests; resetting the control connection.'
+                  'Remote Orca runtime stopped answering requests; resetting the control connection.'
                 ),
                 generation,
                 'runtime_unresponsive'
@@ -106,7 +106,7 @@ export class SharedControlReadinessTimer {
       this.timer = null
       this.args.retire(
         remoteRuntimeUnavailableError(
-          'Remote OrcaVIP runtime did not finish connecting; resetting the control connection.'
+          'Remote Orca runtime did not finish connecting; resetting the control connection.'
         ),
         generation,
         'ready_timeout'

@@ -5,8 +5,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/orca-profiles/orca-cloud-capabilities'
+import { createDefaultLocalOrcaProfile } from '#shared/orca-profiles/orca-profiles'
+import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '#shared/orca-profiles/orca-cloud-capabilities'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -14,7 +14,7 @@ import {
 import { newSharedBotHostEntry, SharedBotHostStore } from '../shared-with-me/shared-bot-host-store'
 import { teamSharingOn } from './team-sharing-switch'
 import { keptSharedHostRegistry } from '../shared-with-me/shared-bot-host-key'
-import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
 
 const handlers = new Map<string, (...args: unknown[]) => unknown>()
 vi.mock('electron', () => ({
@@ -34,7 +34,7 @@ const identity = {
 }
 const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
 
-/** The signed-in session as OrcaVIP Cloud last gave it, with the sharing flag `on`. */
+/** The signed-in session as Orca Cloud last gave it, with the sharing flag `on`. */
 function session(on: boolean) {
   return {
     accessToken: 'access',

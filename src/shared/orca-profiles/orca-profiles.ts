@@ -1,4 +1,3 @@
-import './constants'
 import { ORCA_BROWSER_PARTITION } from '../browser/browser-session-partition'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostCopyCode } from '../host-copy/host-copy'
@@ -6,6 +5,7 @@ import type { OrcaCloudCapabilities } from './orca-cloud-capabilities'
 import type { OrcaManagedAuthGateState } from './orca-managed-policy'
 
 export const ORCA_PROFILE_INDEX_SCHEMA_VERSION = 1
+export const MAX_MEMORY_CLOUD_SESSIONS = 64
 export const DEFAULT_LOCAL_ORCA_PROFILE_ID = 'local-default'
 export const DEFAULT_LOCAL_ORCA_PROFILE_NAME = 'Personal'
 export {
@@ -55,7 +55,7 @@ export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'rec
 export type OrcaProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
-  /** Configured OrcaVIP Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
+  /** Configured Orca Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
   state: OrcaProfileAuthState
   persistence: OrcaCloudSessionPersistence
@@ -111,7 +111,7 @@ export type SwitchOrcaProfileArgs = {
   profileId: string
 }
 
-/** A committed switch or move always quits; relaunch-failed means the user must reopen OrcaVIP. */
+/** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
 export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
 
 export type SwitchOrcaProfileResult = {

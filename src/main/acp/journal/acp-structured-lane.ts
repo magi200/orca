@@ -3,7 +3,7 @@
 import {
   agentJournalItemKey,
   parseAgentJournalItemKey
-} from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+} from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   createProviderTimelineAssembler,
   type ProviderTimelineAssembler
@@ -21,7 +21,7 @@ import type { AcpLocalPidProbe } from '../timeline/acp-background-task-timeline'
 import { AcpTimelineTranslator } from '../timeline/acp-timeline-translator'
 import { isAcpBackgroundTaskChildWorkEvent } from '../timeline/acp-background-task-child-work'
 import { AcpLiveChildWork, acpChildWorkEntries } from './acp-live-child-work'
-import type { AgentChildWorkEvidence } from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
+import type { AgentChildWorkEvidence } from '#shared/agent-status/child-work/agent-status-child-work-evidence'
 import {
   neverThrowingStructuredAgentSessionLogger,
   type StructuredAgentSessionLogger
@@ -47,7 +47,7 @@ export type AcpStructuredLaneDeps = {
   providerSessionId: string
   dialect: AcpDialect
   logger: StructuredAgentSessionLogger
-  /** First provider event confirms receipt of an OrcaVIP send. */
+  /** First provider event confirms receipt of an Orca send. */
   onInputAccepted: (clientMessageId: string) => void
   /** Permanent sink refusal prevents further journaling. */
   onFailed: (reason: string) => void

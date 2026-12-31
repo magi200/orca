@@ -3,7 +3,7 @@
 import type { BrowserDomNavDirection } from './browser-dom-navigation'
 
 /** Page-level metadata captured at selection time. */
-export type BrowserGrabPageContext = {
+type BrowserGrabPageContext = {
   sanitizedUrl: string
   title: string
   viewportWidth: number
@@ -16,7 +16,7 @@ export type BrowserGrabPageContext = {
 }
 
 /** Accessibility metadata for the selected element. */
-export type BrowserGrabAccessibility = {
+type BrowserGrabAccessibility = {
   role: string | null
   accessibleName: string | null
   ariaLabel: string | null
@@ -52,7 +52,7 @@ export type BrowserGrabRect = {
 }
 
 /** The selected element's extracted data. */
-export type BrowserGrabTarget = {
+type BrowserGrabTarget = {
   tagName: string
   selector: string
   elementPath?: string
@@ -103,13 +103,13 @@ export type BrowserGrabActionKey = 'c' | 's'
 export type BrowserAnnotateToolKey = 'a' | 'g' | 'd'
 
 /** Bare keys a focused page forwards to the renderer while a grab op runs. */
-export type BrowserGuestToolKey = BrowserGrabActionKey | BrowserAnnotateToolKey
+type BrowserGuestToolKey = BrowserGrabActionKey | BrowserAnnotateToolKey
 
 /** Alt held over a focused page fades the palette so the element under it can be picked. */
-export type BrowserGuestSeeThroughKey = 'alt-down' | 'alt-up'
+type BrowserGuestSeeThroughKey = 'alt-down' | 'alt-up'
 
 /** Clipboard cut shortcut forwarded from a focused guest while the picker is armed. */
-export type BrowserGuestClipboardKey = 'cut'
+type BrowserGuestClipboardKey = 'cut'
 
 /** Payload of the guest → renderer tool-key forward. */
 export type BrowserGrabActionShortcutArgs = {
@@ -161,7 +161,7 @@ export type BrowserSetGrabModeResult =
   | { ok: false; reason: BrowserGrabRejectReason }
 
 /**
- * Where OrcaVIP's annotate palette and its hint cover a page, in OrcaVIP's pixels relative to the page frame's top-left,
+ * Where Orca's annotate palette and its hint cover a page, in Orca's pixels relative to the page frame's top-left,
  * with the frame's size so the page can convert to its own (zoomed) pixels. The picker keeps its label clear of it.
  */
 export type BrowserGrabLabelAvoidArea = {

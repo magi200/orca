@@ -1,16 +1,16 @@
-import type { RuntimeMetadata } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import { isSameUserDataPath } from '../../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
+import type { RuntimeMetadata } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { isSameUserDataPath } from '#shared/remote-runtime/serve-supervisor/serve-user-data-path'
 import {
   readRuntimeSourceStamp,
   type RuntimeSourceStamp
-} from '../../../shared/remote-runtime/host-catalog/runtime-source-env'
+} from '#shared/remote-runtime/host-catalog/runtime-source-env'
 import type {
   ExpectedRuntimeSource,
   RuntimeRpcResponse
-} from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { getDefaultUserDataPath, getPlatformUserDataPath } from '../profile/metadata'
-import { isWindowsAbsolutePathLike } from '../../../shared/file-access/cross-platform-path'
+import { isWindowsAbsolutePathLike } from '#shared/file-access/cross-platform-path'
 import { sendRequest } from './transport'
 import { RuntimeClientError } from './types'
 
@@ -25,7 +25,7 @@ export function resolveFencedRuntimeSource(
   platformDefaultPath: string | null,
   platform: NodeJS.Platform = process.platform
 ): RuntimeSourceStamp | null {
-  // A Windows-stamped pane's WSL child cannot reach that runtime from a guest CLI; its own OrcaVIP is another one.
+  // A Windows-stamped pane's WSL child cannot reach that runtime from a guest CLI; its own Orca is another one.
   if (stamp?.profilePath && platform !== 'win32' && isWindowsAbsolutePathLike(stamp.profilePath)) {
     return null
   }
@@ -68,20 +68,20 @@ export class RuntimeSourceFence {
     if (response.ok === false) {
       throw new RuntimeClientError(
         'runtime_source_unverifiable',
-        `Could not confirm that the running OrcaVIP is the one that launched this terminal: ${response.error.message}`
+        `Could not confirm that the running Orca is the one that launched this terminal: ${response.error.message}`
       )
     }
     const sourceId = response.result.hostDescriptor?.installationId
     if (!sourceId) {
       throw new RuntimeClientError(
         'runtime_source_unverifiable',
-        'The running OrcaVIP does not report which profile it serves, so this terminal cannot confirm it is the OrcaVIP that launched it. Nothing was sent. Open a new terminal from the OrcaVIP you want to control.'
+        'The running Orca does not report which profile it serves, so this terminal cannot confirm it is the Orca that launched it. Nothing was sent. Open a new terminal from the Orca you want to control.'
       )
     }
     if (sourceId !== this.expected.sourceId) {
       throw new RuntimeClientError(
         'runtime_source_mismatch',
-        'The running OrcaVIP is not the one that launched this terminal (another profile or instance took over its runtime record). Nothing was sent. Open a new terminal from the OrcaVIP you want to control.'
+        'The running Orca is not the one that launched this terminal (another profile or instance took over its runtime record). Nothing was sent. Open a new terminal from the Orca you want to control.'
       )
     }
     this.verifiedRuntimeIds.add(metadata.runtimeId)

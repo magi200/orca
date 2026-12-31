@@ -1,12 +1,13 @@
+import type { BotRequestAsker } from './bots/access/bot-acts-for'
 import type { BotAgentSetup } from './bots/settings/bot-agent-setup'
 
 /** 'new': a new conversation in the bot's folder each run; 'chat': continue the bot's Chat, or the
  *  chat the target names. */
 export type AutomationBotRunsIn = 'new' | 'chat'
 /**
- * A channel goes through the bot's Slack app; a Linear issue through OrcaVIP's Linear app. channel and
+ * A channel goes through the bot's Slack app; a Linear issue through Orca's Linear app. channel and
  * linearIssue keep the id or key (C0123ABCD, ENG-123) older clients read and save back; where the
- * host's OrcaVIP Cloud takes refs, ref (slack:T1:C1, linear:<org>:<issueId>) is where it posts, and label
+ * host's Orca Cloud takes refs, ref (slack:T1:C1, linear:<org>:<issueId>) is where it posts, and label
  * what people see. 'thread' answers in the Slack thread, pull request or issue the event happened on.
  * 'owner' posts to the bot's paired owner DM on Feishu/Lark, Telegram or iMessage.
  */
@@ -35,7 +36,7 @@ export type AutomationBotTarget = {
   runsIn: AutomationBotRunsIn
   /** With runsIn 'chat': the one of the bot's chats runs continue instead of its Home Chat, and its
    *  title when saved. A run whose chat is gone fails rather than going to the Home Chat, unless
-   *  homeIfGone: set when OrcaVIP chose the chat (a wait runs in the chat that made it), not a person.
+   *  homeIfGone: set when Orca chose the chat (a wait runs in the chat that made it), not a person.
    *  toConversation: that wait was made by a turn its chat's thread owns, so its run answers there. */
   chat?: { sessionId: string; title?: string; homeIfGone?: true; toConversation?: true }
   resultsTo: AutomationBotResultsTo
@@ -48,4 +49,7 @@ export type AutomationBotTarget = {
   /** Whose Home Chat its "chat" runs and results use, and whom its runs act for: a teammate's account
    *  id; absent is the owner. Host-set only. Older hosts drop it. */
   home?: string
+  /** Whom its runs read and start work for, when a turn for someone who may only ask made it; its posts
+   *  and results stay the owner's. Host-set only. Older hosts drop it. */
+  isFor?: BotRequestAsker
 }

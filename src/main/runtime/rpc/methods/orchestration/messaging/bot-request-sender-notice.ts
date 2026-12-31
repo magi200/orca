@@ -1,5 +1,5 @@
 /** Telling a bot request's sender how it ended: the outcome and its notice commit together, by the
- *  route the request came on, and only to a sender OrcaVIP can verify. */
+ *  route the request came on, and only to a sender Orca can verify. */
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -39,14 +39,14 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { lookupOrcaAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifecycle-write-transaction-runner'
-import { replySubject } from '../../../../../../shared/orchestration/mailbox/reply-subject'
+import { replySubject } from '#shared/orchestration/mailbox/reply-subject'
 
 // Session senders resolve against the session records, which a restart leaves uninstalled until asked.
 export async function ensureSenderRecords(
@@ -121,14 +121,17 @@ export function tellSenderNotStarted(
 export function tellSenderHeld(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
-  request: MessageRow
+  request: MessageRow,
+  resetReason?: string
 ): 'told' | 'skipped' | 'unverified' | null {
   const record = openRecord(db, request.id)
   if (!record) {
     return null
   }
   return deliverNotice(runtime, db, request, {
-    body: botRequestHeldText(record, request),
+    body: resetReason
+      ? botRequestUnansweredText(record, 'failed-continues', resetReason)
+      : botRequestHeldText(record, request),
     settled: () => {},
     claim: () => claimBotRequestHeldNotice(db, request.id),
     ends: false
@@ -158,7 +161,7 @@ type Notice = {
 }
 
 /** Sends a notice by the route the request came on: over its paired conversation, from the bot's
- *  own address, or to its local sender once OrcaVIP can verify it. The claim and the mail commit
+ *  own address, or to its local sender once Orca can verify it. The claim and the mail commit
  *  together. */
 function deliverNotice(
   runtime: OrcaRuntimeService,
@@ -222,6 +225,7 @@ function deliverNotice(
       ...(notice.ends
         ? { threadId, replyTo: request.id, payload: botRequestNoticePayload(request.id) }
         : {}),
+      aboutRequest: request.id,
       runId: sender.runId
     })
   })

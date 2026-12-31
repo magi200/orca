@@ -1,19 +1,20 @@
+import { chatMoveNotice } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { createHash } from 'node:crypto'
 import {
   AGENT_CONVERSATION_REFUSAL_CODES as CODES,
   type AgentSendReceipt,
   type AgentSendResult
-} from '../../../shared/agent-conversations/agent-conversation-contracts'
+} from '#shared/agent-conversations/agent-conversation-contracts'
 import {
   agentSendCheckpointSchema,
   type AgentSendCheckpoint
-} from '../../../shared/agent-conversations/agent-send-receipt-schema'
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentSessionSendBodyFingerprint } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+} from '#shared/agent-conversations/agent-send-receipt-schema'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
   isBareStructuredAgentSessionClearCommand,
   isBareStructuredAgentSessionCompactCommand
-} from '../../../shared/agent-session/view/structured-agent-session-composer'
+} from '#shared/agent-session/view/structured-agent-session-composer'
 import { structuredAgentSessionCompactBody } from '../../native-chat/agent-session-wire/operations/structured-agent-session-command-turn'
 import { agentTriggeredStartRefusal } from '../agent-session/records/agent-triggered-start-refusal'
 import type { RpcContext } from '../rpc/core'
@@ -25,12 +26,12 @@ import { resolveLineageRunningSession } from '../orchestration/addressing/sessio
 import { mintAgentSessionOperationId } from '../orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { sendAgentTurn } from '../orchestration/turn-delivery/send-agent-turn'
 import { OrchestrationError } from '../orchestration/orchestration-error'
-import { resolveAgentConversation } from './agent-conversation-address'
+import { resolveAgentConversation, terminalAgentSendRefusal } from './agent-conversation-address'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
-/** `orca agent send`: one message into the chat an OrcaVIP session ID names, on this host, answered
+/** `orca agent send`: one message into the chat an Orca session ID names, on this host, answered
  *  at admission with a receipt `agent wait` judges. Terminals are refused before any wake or write. */
 export async function sendToAgentConversation(
   ctx: RpcContext,
@@ -43,7 +44,7 @@ export async function sendToAgentConversation(
     // Without a request ID there is no receipt to wait on and no safe retry.
     throw new AgentConversationRefusal(
       CODES.sendUnkeyed,
-      'This client sent `agent send` without a request ID, so OrcaVIP did not send it. Use the OrcaVIP CLI. Nothing was sent.'
+      'This client sent `agent send` without a request ID, so Orca did not send it. Use the Orca CLI. Nothing was sent.'
     )
   }
   // A restart's pending send resumes its saved operation, so the chat replays it, never takes it twice.
@@ -76,7 +77,7 @@ export async function sendToAgentConversation(
       expectedRuntimeFence: target.chat.fence,
       expectedEpoch: target.chat.epoch,
       delivery: request.now ? 'now' : 'queue',
-      ...(request.now ? { steerWithRunningTurnOptions: true } : {}),
+      ...(request.now ? { steerWithRunningTurnOptions: true } : { queueBehindFailure: true }),
       personsMessage: true
     }
   })
@@ -152,10 +153,7 @@ async function admitTarget(
 ): Promise<{ target: AgentSendCheckpoint; body: AgentJournalMessageItem }> {
   const resolved = await resolveAgentConversation(ctx.runtime.parts.host, request.id)
   if (resolved.kind === 'terminal') {
-    throw new AgentConversationRefusal(
-      CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This OrcaVIP host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
-    )
+    throw terminalAgentSendRefusal(resolved.orcaSessionId)
   }
   const { record, store, orcaSessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
@@ -170,7 +168,13 @@ async function admitTarget(
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `OrcaVIP can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in OrcaVIP and try again. Nothing was sent.`
+      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. Nothing was sent.`
+    )
+  }
+  if (running.record.chatMove) {
+    throw new AgentConversationRefusal(
+      CODES.unavailable,
+      `${chatMoveNotice(running.record.chatMove)} No message was sent.`
     )
   }
   const { sessionId } = running
@@ -178,7 +182,7 @@ async function admitTarget(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. The CLI can't send to bot group conversations. Open the group's conversation in OrcaVIP to send a message instead. Nothing was sent.`
+      `Agent ${orcaSessionId} belongs to a bot group. The CLI can't send to bot group conversations. Open the group's conversation in Orca to send a message instead. Nothing was sent.`
     )
   }
   const host = await requireInstalledStructuredHost(ctx, sessionId)
@@ -187,7 +191,7 @@ async function admitTarget(
     const command = request.text.trimEnd().toLowerCase()
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in OrcaVIP instead. Nothing was sent.`
+      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Orca instead. Nothing was sent.`
     )
   }
   // Only a chat's agent names its session; a person at a terminal may start the distro.

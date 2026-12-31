@@ -8,9 +8,9 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import type {
   WslMoveProgressEvent,
   WslMoveProgressStep
-} from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { joinSentences } from '../../../../shared/text/sentence-joining'
-import { formatBytes } from '../../../../shared/text/format-bytes'
+} from '#shared/wsl-move/wsl-move-driver-types'
+import { joinSentences } from '#shared/text/sentence-joining'
+import { formatBytes } from '#shared/text/format-bytes'
 import { wslMoveStepLabel } from './wsl-move-copy'
 
 // 'finishing' is the tail of the switch on this desktop; the stepper shows it under Switching.
@@ -27,7 +27,7 @@ function stepIndex(step: WslMoveProgressStep): number {
 }
 
 /** Main honours a cancel only until it asks the host to commit, which follows copying. */
-export function wslMoveCancellable(progress: WslMoveProgressEvent | null): boolean {
+function wslMoveCancellable(progress: WslMoveProgressEvent | null): boolean {
   return progress === null || stepIndex(progress.step) < STEPS.indexOf('switching')
 }
 
@@ -89,12 +89,12 @@ export function WslMoveProgressBody({
           cancel === 'too-late'
             ? t(
                 'wslMove.progress.tooLate',
-                'Too late to cancel: the host is already switching over. Keep OrcaVIP open until it finishes.'
+                'Too late to cancel: the host is already switching over. Keep Orca open until it finishes.'
               )
             : !cancellable
               ? t(
                   'wslMove.progress.switching',
-                  'The switch cannot be cancelled. Keep OrcaVIP open until it finishes.'
+                  'The switch cannot be cancelled. Keep Orca open until it finishes.'
                 )
               : current > 0
                 ? t(

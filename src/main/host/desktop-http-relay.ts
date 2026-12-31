@@ -4,14 +4,14 @@ import {
   DesktopTelemetryHttpFetchParamsSchema,
   isTextualContentType,
   type DesktopHttpFetchResult
-} from '../../shared/backend/desktop-http-contract'
+} from '#shared/backend/desktop-http-contract'
 import {
   abortSignalReason,
   waitForPromiseWithSignal
 } from '#shared/concurrency/abort-signal-reason'
-import { readFetchResponseBytesWithinLimit } from '../../shared/network/fetch-response-body'
+import { readFetchResponseBytesWithinLimit } from '#shared/network/fetch-response-body'
 import { getMainHttpClient } from '../network/http-client'
-import type { NetworkProxySettings } from '../../shared/network/network-proxy'
+import type { NetworkProxySettings } from '#shared/network/network-proxy'
 import {
   applyElectronProxySettings,
   ensureElectronProxyFromEnvironment
@@ -81,7 +81,7 @@ async function waitForSavedProxyAppliedForRun(signal: AbortSignal): Promise<void
       return
     }
     if (wasRetry || didWaitOnRetry || !savedProxySettingsForRun) {
-      throw new Error('OrcaVIP could not apply the saved network proxy.')
+      throw new Error('Orca could not apply the saved network proxy.')
     }
     // One shared retry per failed apply so transient proxy errors recover without a backend restart.
     didWaitOnRetry = true
@@ -125,7 +125,7 @@ export async function relayDesktopHttpFetch(
     void applySavedProxySettings(savedProxySettingsForRun)
   }
   if (!(await savedProxyApplied)) {
-    throw new Error('OrcaVIP could not apply the saved network proxy. Try again after it reconnects.')
+    throw new Error('Orca could not apply the saved network proxy. Try again after it reconnects.')
   }
   const httpClient = getMainHttpClient()
   const proxySession = httpClient.proxySession()

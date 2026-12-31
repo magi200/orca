@@ -51,7 +51,6 @@ function host(bot: Bot, trip: Trip = 'waiting', slack: ConnectorBotSlackState = 
   Reflect.set(window.api, 'botSlack', {
     members: async () => ({ ok: false, error: 'fixture' }),
     state: async () => ({ ok: true, value: slack }),
-    ownerSignInOffered: async () => ({ ok: true }),
     connect: () =>
       trip === 'waiting'
         ? new Promise(() => {})
@@ -155,7 +154,7 @@ export const slackSignInDone = signIn('slack', 'linked')
 export const slackSignInFailed = signIn('slack', 'failed')
 export const teamsSignIn = signIn('teams')
 
-/** On a paired computer, its own OrcaVIP account is named before anything starts. */
+/** On a paired computer, its own Orca account is named before anything starts. */
 export const pairedSignIn = defineFixture({
   width: 700,
   setup: () => {

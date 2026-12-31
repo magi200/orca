@@ -1,5 +1,5 @@
-import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import { getManagedOrcadClaimEnvironmentIds } from '../../../../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { getManagedOrcadClaimEnvironmentIds } from '#shared/remote-runtime/ssh/managed-orcad-ssh-owner'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -65,7 +65,7 @@ export function SshManagedHostRemoveDialog({
           <DialogDescription className="break-words">
             {t(
               'auto.components.settings.sshManagedHostRemove.descriptionServerHost',
-              'OrcaVIP runs on {{label}}. In Remote OrcaVIP Servers, open the ⋯ menu on {{label}} and choose Stop… to remove OrcaVIP from the host, or Forget… if the host is gone. Then you can remove this SSH host.',
+              'Orca runs on {{label}}. In Remote Orca Servers, open the ⋯ menu on {{label}} and choose Stop… to remove Orca from the host, or Forget… if the host is gone. Then you can remove this SSH host.',
               { label: label ?? '' }
             )}
           </DialogDescription>

@@ -67,7 +67,7 @@ function windowsHomeParts(home: string): { HOMEDRIVE: string; HOMEPATH: string }
   return { HOMEDRIVE: root.replace(/[\\/]+$/, ''), HOMEPATH: home.slice(root.length - 1) }
 }
 
-export type PluginChildEnv = {
+type PluginChildEnv = {
   /** The parent's environment, with every home and temp folder pointed at a throwaway folder. */
   env: NodeJS.ProcessEnv
   /** Removes the throwaway folder; call after the child exits. Never rejects. */
@@ -116,7 +116,7 @@ export async function createPluginChildEnv(
   const env: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(base)) {
     const name = envKey(key)
-    // OrcaVIP's own state and hook tokens stay out; callers set the few variables the child needs.
+    // Orca's own state and hook tokens stay out; callers set the few variables the child needs.
     if (value === undefined || replaced.has(name) || hidden.has(name) || name.startsWith('ORCA_')) {
       continue
     }

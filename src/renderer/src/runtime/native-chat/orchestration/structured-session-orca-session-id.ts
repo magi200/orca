@@ -2,13 +2,13 @@ import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-befo
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /**
- * A chat's OrcaVIP session ID: its `/clear` root's, which the host derives from the session records.
- * Null for an id that is not an OrcaVIP session id.
+ * A chat's Orca session ID: its `/clear` root's, which the host derives from the session records.
+ * Null for an id that is not an Orca session id.
  */
 export async function resolveStructuredSessionOrcaSessionId(
   target: RuntimeClientTarget,

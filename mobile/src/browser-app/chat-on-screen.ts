@@ -1,4 +1,4 @@
-import { WEB_VIEWING_RENEWAL_MS } from '../../../src/shared/web-login/web-login-contract'
+import { WEB_VIEWING_RENEWAL_MS } from '#shared/web-login/web-login-contract'
 import { tellViewing } from '../mobile-web-shell/browser-shell/browser-shell-web-login'
 import { appSession } from './app-session'
 

@@ -10,13 +10,14 @@ import {
 import {
   ensureBoundTerminalSliceAsync,
   OOM_CONTINUE_PROPERTY,
+  PROVIDER_SCOPE_ARGS,
   resolveTerminalScopes,
   sanitizeTerminalScopeId,
   terminalSliceName,
   type TerminalScopeAsyncRunner,
   type TerminalScopeRuntime
 } from './terminal-scopes'
-import type { PtyProcessCeilingState } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import type { PtyProcessCeilingState } from '#shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export {
   initializeAppProviderOwnerScope,
@@ -127,7 +128,7 @@ export async function setTerminalScopeHost(
   })
 }
 
-/** Match OrcaVIP’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
+/** Match Orca’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
 export function isTerminalScopeWrapper(processName: string): boolean {
   return (
     active !== null &&
@@ -252,8 +253,8 @@ export function wrapPtySpawnInTerminalScope(
 }
 
 /**
- * Moves a native provider owner (and its agent) out of the OrcaVIP app's or daemon's cgroup on Linux,
- * so a heavy agent cannot starve OrcaVIP. The daemon reuses its terminal slice (its relayed agents end
+ * Moves a native provider owner (and its agent) out of the Orca app's or daemon's cgroup on Linux,
+ * so a heavy agent cannot starve Orca. The daemon reuses its terminal slice (its relayed agents end
  * with it anyway); the app uses an unbound slice, only once the daemon's terminal slice proves this
  * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied; an accepted
  * OOMPolicy is, so one OOM-killed tool does not stop its agent.
@@ -296,7 +297,7 @@ export function wrapProviderOwnerInTerminalScope(
     scopes,
     [
       `--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`,
-      ...(scopes.oomContinue ? [`--property=${OOM_CONTINUE_PROPERTY}`] : [])
+      ...(scopes.oomContinue ? PROVIDER_SCOPE_ARGS : [])
     ],
     file,
     args,

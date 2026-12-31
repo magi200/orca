@@ -29,14 +29,14 @@ const DISCONNECTED: MobileJiraConnection = {
   unavailableReason: null
 }
 
-export function extractJiraConnection(result: unknown): MobileJiraConnection {
+function extractJiraConnection(result: unknown): MobileJiraConnection {
   const decoded = jiraConnectionStatusSchema.safeParse(result)
   if (!decoded.success) {
     return {
       ...DISCONNECTED,
       unavailableReason: translate(
         'tasks.jiraConnect.updateHost',
-        'Update OrcaVIP on this host to browse Jira on mobile.'
+        'Update Orca on this host to browse Jira on mobile.'
       )
     }
   }

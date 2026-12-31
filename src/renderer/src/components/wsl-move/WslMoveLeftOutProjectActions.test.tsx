@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RemoveFolderDialog from '@/components/sidebar/workspace-actions/deletion/RemoveFolderDialog'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { Repo } from '#shared/repository/repo-types'
 import { WslMoveLeftOutProjectActions } from './WslMoveLeftOutProjectActions'
 
 const initial = useAppStore.getInitialState()
@@ -137,7 +137,7 @@ describe('a project a move leaves on this computer', () => {
     )
   })
 
-  it('starts a distro stopped outside OrcaVIP before the add, only once confirmed', async () => {
+  it('starts a distro stopped outside Orca before the add, only once confirmed', async () => {
     const calls: string[] = []
     connect.mockImplementation(async () => {
       calls.push('start')

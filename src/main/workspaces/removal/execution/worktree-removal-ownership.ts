@@ -4,14 +4,11 @@ import { getLocalPtyProvider } from '../../../providers/pty/registry'
 import { clearProviderPtyState } from '../../../ipc/pty/provider/state-cleanup'
 import { killAllProcessesForWorktree } from '../../../runtime/workspaces/removal/lazy-worktree-teardown'
 import type { Store } from '../../../persistence/loading-store/store'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { hasWorktreeRemovalRepoOwnerOnOtherHost } from '../worktree-removal-repo-owner'
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { removeWorktreeMetaRow } from '../../../persistence/host-qualified-worktree-meta'
 import { pruneWorktreePRRefreshAliases } from '../../../github/pull-requests/refresh/pr-refresh-coordinator'
@@ -115,7 +112,7 @@ export function removeWorktreeMetadataAndTransientState(
   return pretrustDrop ?? Promise.resolve()
 }
 
-/** The purge for removals that deleted the checkout; also drops the workspace trust OrcaVIP wrote for it. */
+/** The purge for removals that deleted the checkout; also drops the workspace trust Orca wrote for it. */
 export function removeDeletedCheckoutMetadataAndTransientState(
   context: Parameters<typeof removeWorktreeMetadataAndTransientState>[0],
   worktreeId: string,

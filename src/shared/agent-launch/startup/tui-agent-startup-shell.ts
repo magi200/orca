@@ -41,7 +41,7 @@ export function resolveStartupShell(
 }
 
 /** Fish single quotes interpret backslashes/apostrophes unlike sh. Emit those characters in double-quoted fragments between literal runs so all Unix shells receive the same argument.
- * Verified with sh/bash/zsh/dash/fish 4.7.1 across paths, expansions, operators, controls and Unicode; see fish-startup-arg-quoting.live-fish.test.ts. */
+ * Verified with sh/bash/zsh/dash/fish 4.7.1 across paths, expansions, operators, controls and Unicode. */
 function quotePortableUnixArg(value: string): string {
   if (!value) {
     return "''"
@@ -130,7 +130,7 @@ export function buildShellCommandFromArgv(
 
 const ENV_VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 
-/** Clear in the calling shell using self-contained fish/sh branches: copied commands may run without OrcaVIP wrappers. unset is absent in fish; sh set -e enables errexit.
+/** Clear in the calling shell using self-contained fish/sh branches: copied commands may run without Orca wrappers. unset is absent in fish; sh set -e enables errexit.
  * Guard branches independently (already-unset fish erase fails), bypass test aliases with command test, and finish with true for a clean prompt status.
  * Use --erase so a false fish_pid match cannot enable sh errexit; -g preserves user universal variables while revealing any value shadowed by injected globals.
  * Known limit: sh set -u aborts on unset fish_pid; nounset-safe expansion does not parse in fish. Avoid executable probes such as math: they can launch arbitrary PATH programs (measured 10.4s).

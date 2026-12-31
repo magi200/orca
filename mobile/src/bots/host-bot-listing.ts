@@ -60,7 +60,7 @@ export type ListedHostBots = {
   /** Each bot home's thread links, by folder workspace id, for its row's line. */
   links?: Readonly<Record<string, readonly BotRowLineLink[]>>
   /** The host's waiting access requests, every bot's, for each row's Needs you line; absent while
-   *  their read fails or the host is signed out of OrcaVIP. */
+   *  their read fails or the host is signed out of Orca. */
   accessRequests?: readonly ConnectorAccessRequest[]
   /** Each bot's own side chats, by bot id, for its row's line; absent from an older host. */
   ownChats?: Readonly<Record<string, readonly BotRowLineChat[]>>
@@ -77,7 +77,7 @@ export type ListedHostBots = {
 }
 
 /** Why an un-listed server cannot show bots right now. */
-export type HostBotUnreachableReason =
+type HostBotUnreachableReason =
   | 'waiting'
   | 'disconnected'
   | 'blocked'
@@ -127,7 +127,7 @@ export function serverHostDownWord(host: MobileRelayHost, t: Translate): string 
   const health = serverHostHealth(host)
   const word =
     serverHostHealthLabel(host, t) ??
-    (health === 'disconnected' ? undefined : getHostHealthBadgeLabel(health))
+    (health === 'disconnected' ? undefined : getHostHealthBadgeLabel(health, t))
   return (
     word ?? (host.relay === 'ready' && health !== 'disconnected' ? undefined : botsOfflineWord(t))
   )
@@ -160,7 +160,7 @@ export function hostBotUnreachableLine(
   }
 }
 
-export type ShownHostBotListingsOptions = {
+type ShownHostBotListingsOptions = {
   confirmedServerHosts?: readonly MobileRelayHost[] | null
   hydratedServerIds?: ReadonlySet<ExecutionHostId>
   failedHostIds?: ReadonlySet<ExecutionHostId>

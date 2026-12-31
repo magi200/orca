@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { ShellOpenExternalEditorResult } from '../../../../../../shared/shell/opening/shell-open-types'
+import type { ShellOpenExternalEditorResult } from '#shared/shell/opening/shell-open-types'
 
 export function showOpenFailureToast(
   result: Exclude<ShellOpenExternalEditorResult, { ok: true }>,
@@ -128,7 +128,7 @@ export function showOpenFailureToast(
       {
         description: translate(
           'auto.components.sidebar.WorktreeOpenInMenu.0bed8727db',
-          'It may have been moved or deleted. Refresh workspaces or remove it from OrcaVIP.'
+          'It may have been moved or deleted. Refresh workspaces or remove it from Orca.'
         )
       }
     )

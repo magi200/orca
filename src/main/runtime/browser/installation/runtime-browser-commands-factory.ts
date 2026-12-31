@@ -110,7 +110,7 @@ export function runtimeBrowserCommandsFactorySupportsClientHosting(): boolean {
 
 /** Desktop-hosted pages here take the Default profile only, so the host's Profile switcher cannot apply. */
 export function runtimeBrowserCommandsFactoryLimitsClientPagesToDefaultProfile(): boolean {
-  // Matches supportsClientHosting: an engine-less host declares hosting statically, a probe only gates engine-backed hosts.
+  // As in runtimeBrowserCommandsFactorySupportsClientHosting: an engine-less host declares hosting statically, a probe only gates engine-backed hosts.
   if (currentOptions.clientHostingWithoutEngine === true) {
     return currentOptions.limitsClientPagesToDefaultProfile === true
   }
@@ -309,7 +309,7 @@ export function getRuntimeBrowserExtensions(): NonNullable<
   ) {
     throw new BrowserError(
       'browser_unavailable',
-      'Browser extension management requires the OrcaVIP desktop on this host; it is unavailable in headless or remote browser providers.'
+      'Browser extension management requires the Orca desktop on this host; it is unavailable in headless or remote browser providers.'
     )
   }
   return currentOptions.extensions

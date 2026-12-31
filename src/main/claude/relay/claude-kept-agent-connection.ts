@@ -27,16 +27,18 @@ import {
 } from './claude-relay-kept-mode'
 import { createClaudeKeptLinePump } from './claude-kept-line-pump'
 import { relayWriteNeverReachedAgent } from './claude-relay-write-failure'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
-/** Present on a connection to an agent that kept running while OrcaVIP was closed. */
+/** Present on a connection to an agent that kept running while Orca was closed. */
 export type ClaudeKeptAgentRelay = {
   /** Lets the kept output through once the chat can route it. */
   releaseOutput: () => void
   /** Background tasks open when the last app let go, and those that ended since: this app never
    *  saw them start, so each is restated and the replayed end settles one that ended. */
   taskIds: readonly string[]
-  /** False when no app handed the daemon its open work (a crash): the saved rows are the record. */
+  /** Of those, the ones that ended since. */
+  endedTaskIds: readonly string[]
+  /** False when the last app handed the daemon no open work (a crash): the saved rows are the record. */
   workCarried: boolean
   /** Claude's last reported mode as the daemon kept it, when it kept one. */
   confirmedMode: string | null | undefined
@@ -70,7 +72,7 @@ export function noteClaudeAgentReplaced(session: {
     {
       kind: 'status',
       tone: 'neutral',
-      text: 'OrcaVIP restarted this chat\u2019s agent to send your message.'
+      text: 'Orca restarted this chat\u2019s agent to send your message.'
     },
     { turnScope: { kind: 'thread' } }
   )
@@ -99,7 +101,7 @@ function keptInitialization(line: string | null): unknown {
 }
 
 /**
- * Opens a chat's Claude connection: the agent kept running while OrcaVIP was closed, else a new one
+ * Opens a chat's Claude connection: the agent kept running while Orca was closed, else a new one
  * (under the terminal daemon where it can, so it outlives the next restart). A kept agent is always
  * reattached, so no launch starts a second agent beside it; one whose tools changed since is
  * replaced through the chat's own retirement.
@@ -136,7 +138,7 @@ export function claudeChatConnectionOpener(
 const TRANSPORT_TYPES = new Set(['keep_alive', 'transcript_mirror'])
 
 /**
- * The chat's Claude agent that kept running under the terminal daemon while OrcaVIP was closed,
+ * The chat's Claude agent that kept running under the terminal daemon while Orca was closed,
  * driven without the SDK but in its wire format: output since the last ack is replayed as
  * messages, held requests are answered by the chat's own handlers, and the chat's messages, Stop
  * and setting changes go to the agent exactly as the SDK would write them. Null when the chat has
@@ -297,8 +299,9 @@ export async function openKeptClaudeAgentConnection(
     ...createClaudeControlSurface(keptQuery),
     kept: {
       releaseOutput: () => child.releaseOutput(),
-      taskIds: claudeRelayAttachTaskIds(child.attachResult),
-      workCarried: child.attachResult?.openWork !== undefined,
+      ...claudeRelayAttachTaskIds(child.attachResult),
+      workCarried:
+        child.attachResult?.openWork !== undefined && child.attachResult.openWorkTracked === true,
       sparesTasks: claudeKeptLaunchSparesTasks(child),
       ...mode,
       launchOutgrown
@@ -312,7 +315,7 @@ export async function openKeptClaudeAgentConnection(
       return child.pid
     },
     get closed() {
-      // An agent that ended while OrcaVIP was closed stays open until its last output reaches the chat.
+      // An agent that ended while Orca was closed stays open until its last output reaches the chat.
       return closing || terminalError !== null
     },
     executableMissing: false,

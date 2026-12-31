@@ -28,7 +28,7 @@ import {
 } from './profile-state-access-identity'
 import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 
-export type ProfileStateAccessPaths = ReturnType<typeof profileStateAccessPaths>
+type ProfileStateAccessPaths = ReturnType<typeof profileStateAccessPaths>
 
 export function profileStateAccessPaths(userDataPath: string) {
   mkdirSync(userDataPath, { recursive: true, mode: 0o700 })
@@ -45,7 +45,7 @@ export function profileStateAccessPaths(userDataPath: string) {
   return paths
 }
 
-export const PROFILE_STATE_ACCESS_TOKEN = /^[a-f0-9-]{36}$/
+const PROFILE_STATE_ACCESS_TOKEN = /^[a-f0-9-]{36}$/
 
 type AccessOwner = {
   token: string
@@ -191,7 +191,7 @@ function ownerExited(owner: AccessOwner, path: string): boolean {
   )
 }
 
-export function removeOwnerEntry(path: string): void {
+function removeOwnerEntry(path: string): void {
   try {
     unlinkSync(path)
   } catch (error) {
@@ -236,7 +236,7 @@ export function reclaimExitedOwner(path: string): void {
     }
     if (owner.token !== token || !ownerExited(owner, join(path, entry))) {
       throw new ProfileStateAccessError(
-        `Profile state is in use or its owner is unverifiable: ${path}. Stop OrcaVIP and orcad on every host using this profile, then retry. If this remains, verify PID ${owner.pid} on ${owner.host} has exited before removing its owner entry ${join(path, entry)}.`
+        `Profile state is in use or its owner is unverifiable: ${path}. Stop Orca and orcad on every host using this profile, then retry. If this remains, verify PID ${owner.pid} on ${owner.host} has exited before removing its owner entry ${join(path, entry)}.`
       )
     }
     removeOwnerEntry(join(path, entry))

@@ -13,12 +13,12 @@ import {
 } from '../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
 import type { StructuredAgentSessionTurnContextPlan } from '../../native-chat/agent-session-wire/structured-agent-session-turn-context'
 
-/** `drive`: a Windows drive seen through WSL, which OrcaVIP can open at its drive path. */
+/** `drive`: a Windows drive seen through WSL, which Orca can open at its drive path. */
 export type OfflineSkillProject = { id: string; name: string; drive: boolean }
 
 type OfflineSkillsNote = { id: string; body: AgentJournalPlainStatusItem }
 
-export function offlineSkillsNote(
+function offlineSkillsNote(
   bot: string,
   projects: readonly OfflineSkillProject[]
 ): OfflineSkillsNote | null {

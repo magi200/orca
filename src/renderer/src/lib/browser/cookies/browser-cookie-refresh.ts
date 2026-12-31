@@ -15,20 +15,20 @@ import type {
 import { retainCookieImportExecutionHost } from '@/store/slices/browser/hosts/browser-host-state'
 import { clientHostCookieImportTarget } from '@/store/slices/browser/profiles/browser-page-cookie-import-route'
 import type { BrowserImportDestinationRoute } from '@/lib/browser/cookies/browser-data-import-model'
-import { BROWSER_FAMILY_LABELS } from '../../../../../shared/browser/browser-family-labels'
-import { browserCookieImportFailure } from '../../../../../shared/browser/cookies/browser-cookie-import-failure-copy'
+import { BROWSER_FAMILY_LABELS } from '#shared/browser/browser-family-labels'
+import { browserCookieImportFailure } from '#shared/browser/cookies/browser-cookie-import-failure-copy'
 import type {
   BrowserCookieRefreshSource,
   BrowserCookieRefreshTarget
-} from '../../../../../shared/browser/cookies/browser-cookie-refresh'
-import type { BrowserCookieImportResult } from '../../../../../shared/browser/workspaces/browser-workspace-types'
+} from '#shared/browser/cookies/browser-cookie-refresh'
+import type { BrowserCookieImportResult } from '#shared/browser/workspaces/browser-workspace-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/execution-host/execution-host'
+import { errorMessage } from '#shared/errors/error-message'
 import { notifyCookieRefreshSourcesChanged } from './browser-cookie-refresh-events'
 
 export type BrowserCookieRefreshRoute = {
@@ -192,7 +192,7 @@ export async function runBrowserCookieRefresh(
                 ok: false as const,
                 reason: translate(
                   'browser.cookieRefresh.errors.serverCantRefresh',
-                  'Update OrcaVIP on this server to refresh imported cookies.'
+                  'Update Orca on this server to refresh imported cookies.'
                 )
               }
             })

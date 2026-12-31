@@ -1,14 +1,14 @@
-import { automationTerminalLaunchInputs } from '../../../shared/automations/launch/automation-launch-setup'
-import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { automationTerminalLaunchInputs } from '#shared/automations/launch/automation-launch-setup'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 // Automations observe PTYs, so launch terminal agents regardless of the chat default.
 
 import type { AgentLaunchSurfaceExecution } from '../../agent-launch/agent-launch-execution'
 import { openAgentLaunch } from '../../agent-launch/agent-launch-executor'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
-import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import type { Automation } from '../../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import type { RuntimeTerminalCreate } from '#shared/terminal/runtime/runtime-terminal-create-contract'
+import type { Automation } from '#shared/automations/automation-definition'
+import type { AutomationRun } from '#shared/automations/history/automation-run'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
 import { requireWorkspaceId, resolveLocalExistingWorkspace } from './automation-existing-workspace'
@@ -201,7 +201,7 @@ export async function launchAutomationTerminalAgent(
             ? settled.reason.message
             : String(settled.reason)
           : settled.value.prompt?.outcome === 'not-delivered'
-            ? `${tuiAgentDisplayName(agent)} started, but OrcaVIP could not send this run's prompt.`
+            ? `${tuiAgentDisplayName(agent)} started, but Orca could not send this run's prompt.`
             : null
     }))
   }

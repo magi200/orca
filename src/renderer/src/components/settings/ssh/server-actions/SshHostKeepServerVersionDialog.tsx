@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -71,7 +71,7 @@ export function SshHostKeepServerVersionDialog({
           <DialogDescription>
             {t(
               'auto.components.settings.keepServer.description',
-              'This host keeps using its OrcaVIP server as it is. What the older version of OrcaVIP added or changed here is not moved; it stays only in this computer’s saved settings until they are cleaned up.'
+              'This host keeps using its Orca server as it is. What the older version of Orca added or changed here is not moved; it stays only in this computer’s saved settings until they are cleaned up.'
             )}
           </DialogDescription>
         </DialogHeader>

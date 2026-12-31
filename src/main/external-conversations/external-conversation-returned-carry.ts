@@ -3,20 +3,20 @@
 // asker can't see the chat's Retry, so the next message of the conversation carries them into its
 // turn, oldest first, each with its own images, as many as one message's image cap takes. The
 // admission settles them (journal-domain-carried-cards).
-import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
-import type { NativeChatBlock } from '../../shared/native-chat/native-chat-types'
-import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
+import type { NativeChatBlock } from '#shared/native-chat/native-chat-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentJournalCarriedCard,
   AgentJournalConnectorDelivery
-} from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
-import type { ConnectorMessageAsker } from '../../shared/connector-message-asker'
-import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../../shared/agent-session/agent-session-attachments'
-import { connectorSentLine } from '../../shared/connector-asker-prompt'
+} from '#shared/agent-session/journal/agent-journal-bot-message-fields'
+import type { ConnectorMessageAsker } from '#shared/connector-message-asker'
+import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '#shared/agent-session/agent-session-attachments'
+import { connectorSentLine } from '#shared/connector-asker-prompt'
 import {
   readAgentSessionFailureFact,
   type AgentSessionFailureKind
-} from '../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import type { JournalReturnedCard } from '../native-chat/agent-session-journal/queued-messages/journal-domain-queue-reads'
 import type { ConversationChat } from './external-conversation-chat'
 
@@ -45,7 +45,7 @@ export type CarriedMessages = {
   directedSlack?: AgentJournalConnectorDelivery['directedSlack']
   /** For the leave mark: each card's asker, only when its own batch could leave the thread. */
   askers: (ConnectorMessageAsker | undefined)[]
-  /** Everyone who asked a carried message, nested carries included; null for one OrcaVIP can't name. */
+  /** Everyone who asked a carried message, nested carries included; null for one Orca can't name. */
   askedBy: (ConnectorMessageAsker | null)[]
 }
 
@@ -87,7 +87,7 @@ export function carriedMessages(
   ownImages = 0
 ): CarriedMessages {
   // Oldest first: a failed start's card goes ahead of the queue, so queue order is newest first. A
-  // card whose send time is gone came from an earlier OrcaVIP, so it is the older.
+  // card whose send time is gone came from an earlier Orca, so it is the older.
   const sentAt = (each: JournalReturnedCard) => each.submittedAt ?? Number.NEGATIVE_INFINITY
   const eligible = returned
     .filter((each) => carriesReturnedCard(link, each))

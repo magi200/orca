@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { projectHostSetupProjectionFromRepos } from '../../../../../shared/project/host-setup/project-host-setup-projection'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import type { Repo } from '#shared/repository/repo-types'
 
 export type PreflightIssue = {
   id: string
@@ -13,12 +13,12 @@ export type PreflightIssue = {
   dismissible?: boolean
 }
 
-export type LandingPreflightStatus = {
+type LandingPreflightStatus = {
   git: { installed: boolean }
   gh: { installed: boolean; authenticated: boolean }
 }
 
-export type LandingPreflightIssueOptions = {
+type LandingPreflightIssueOptions = {
   hasGitHubBackedProject: boolean
 }
 
@@ -58,7 +58,7 @@ export function getLandingPreflightIssues(
       title: t('auto.components.Landing.5beaef5f9e', 'GitHub CLI is not installed'),
       description: t(
         'auto.components.Landing.73e1ad4282',
-        'OrcaVIP uses the GitHub CLI (gh) to show pull requests, issues, and checks.'
+        'Orca uses the GitHub CLI (gh) to show pull requests, issues, and checks.'
       ),
       fixLabel: t('auto.components.Landing.installGitHubCli', 'Install GitHub CLI'),
       fixUrl: 'https://cli.github.com',

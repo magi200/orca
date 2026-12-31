@@ -12,8 +12,8 @@ import {
 } from 'node:fs'
 import { readdir, readFile, realpath, stat, symlink } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { errnoCodeOrUnknown } from '#shared/errors/errno-code'
 import { digestFileContent } from '../../../filesystem/file-content-observation'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { lstatIfPresent, removeDirectoryLink } from '../../../filesystem/merged-directory-link'
@@ -147,7 +147,7 @@ export async function isFilledDirectory(path: string): Promise<boolean> {
   return Boolean((await lstatIfPresent(path))?.isDirectory()) && (await readdir(path)).length > 0
 }
 
-/** Names OrcaVIP never links; `synced` holds each claude.ai account's own skills. */
+/** Names Orca never links; `synced` holds each claude.ai account's own skills. */
 function isReservedSkillName(name: string): boolean {
   return name === 'synced' || name.startsWith('.')
 }
@@ -214,7 +214,7 @@ export type ClaudeProfileCopyRecord = {
   path: string
   /** How to take a differing file that has no record, as in profiles older than the record. */
   missing: 'edited' | 'copy' | 'compare-times'
-  /** Leaves out what OrcaVIP itself adds to the file in `home`. */
+  /** Leaves out what Orca itself adds to the file in `home`. */
   userText?: (contents: Buffer, home: string) => string
 }
 

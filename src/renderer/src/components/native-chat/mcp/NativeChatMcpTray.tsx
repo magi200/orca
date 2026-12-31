@@ -9,19 +9,19 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { onMcpServersChanged } from '@/lib/mcp-servers-changed-window-event'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   AgentSessionMcpOperation,
   AgentSessionMcpServer
-} from '../../../../../shared/agent-session/options/protocol/agent-session-mcp'
-import type { AgentSessionMcpPanelState } from '../../../../../shared/agent-session/view/use-agent-session-mcp-panel'
+} from '#shared/agent-session/options/protocol/agent-session-mcp'
+import type { AgentSessionMcpPanelState } from '#shared/agent-session/view/use-agent-session-mcp-panel'
 import {
   groupAgentSessionMcpServers,
   uncheckedOrcaMcpServerIds,
   ORCA_MCP_SOURCE,
   withOrcaMcpProblems
-} from '../../../../../shared/agent-session/view/agent-session-mcp-server-presentation'
-import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../../../shared/mcp-servers/mcp-servers'
+} from '#shared/agent-session/view/agent-session-mcp-server-presentation'
+import { MCP_SERVERS_RUNTIME_CAPABILITY } from '#shared/mcp-servers/mcp-servers'
 import { useStructuredAgentSessionHostCapability } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { openMcpServersSettings } from '@/components/settings/navigation/open-mcp-servers-settings'
 import {
@@ -106,7 +106,7 @@ export function NativeChatMcpTray({
     setRetries((count) => count + 1)
     void readAgain().finally(() => setRetrying(false))
   }, [readAgain])
-  // Before the agent starts, OrcaVIP checks its own servers and signs in to them itself.
+  // Before the agent starts, Orca checks its own servers and signs in to them itself.
   const { problems, checking } = useOrcaMcpProblems(
     host,
     agent,
@@ -160,7 +160,7 @@ type McpTrayViewProps = {
   runtime: 'local' | 'remote'
   /** The chat's host, as a command that won't start names it. */
   hostName?: string
-  /** Opens OrcaVIP's own sign-in to a server it signs in to itself. */
+  /** Opens Orca's own sign-in to a server it signs in to itself. */
   signInWithOrca?: (server: AgentSessionMcpServer) => void
   run: (operation: McpServerAction) => void
   retry: () => void
@@ -365,7 +365,7 @@ function McpTrayList({
   const pending = state.pending
   const atRest = isTrayAtRest(state)
   const groups = groupAgentSessionMcpServers(state.servers)
-  // OrcaVIP's group sits above the agent's own, so the list grows to keep them in view.
+  // Orca's group sits above the agent's own, so the list grows to keep them in view.
   const tall = groups.some((group) => group.source === ORCA_MCP_SOURCE)
   return (
     <div
@@ -375,7 +375,7 @@ function McpTrayList({
       )}
     >
       {groups.map((group) => {
-        // Servers the agent reports no source for are its own; under OrcaVIP's, say whose.
+        // Servers the agent reports no source for are its own; under Orca's, say whose.
         const label =
           group.source !== null ? mcpSourceLabel(group.source, t) : tall ? agentLabel : undefined
         return (

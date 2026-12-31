@@ -24,7 +24,7 @@ export type JournalLegacyFailure = {
   adoption?: true
 }
 
-/** Absorbed with its error: retried only when the older OrcaVIP writes this chat again. */
+/** Absorbed with its error: retried only when the older Orca writes this chat again. */
 export function recordJournalLegacyFailure(
   db: Database.Database,
   failure: JournalLegacyFailure
@@ -51,7 +51,7 @@ export function recordJournalLegacyFailure(
   }
 }
 
-export function failureMessage(error: unknown): string {
+function failureMessage(error: unknown): string {
   return errorMessage(error).slice(0, 500)
 }
 

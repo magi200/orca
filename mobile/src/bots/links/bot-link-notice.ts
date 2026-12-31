@@ -1,4 +1,4 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { BotLinkComputerAnswer } from './bot-link-host-reads'
 import { botLinkUnreachableLine, botLinkUpdateNeededLine, joinHostNames } from './bot-link-copy'
@@ -40,7 +40,7 @@ export function botLinkUpdateNoticeTitle(
 ): string {
   const known = names.filter((name) => name !== undefined)
   if (known.length > 0 && known.length === names.length) {
-    return t('host.updateNotice.title', 'Update OrcaVIP on {{host}}', {
+    return t('host.updateNotice.title', 'Update Orca on {{host}}', {
       host: joinHostNames(t, known, intlLocale)
     })
   }
@@ -63,7 +63,7 @@ export function botLinkUnreachableNoticeLine(
     ? botLinkUnreachableLine(t, [], intlLocale)
     : t(
         'bots.link.unreachableUnnamedMany',
-        'Couldn’t reach your computers. Make sure OrcaVIP is running on one, then try again.'
+        'Couldn’t reach your computers. Make sure Orca is running on one, then try again.'
       )
 }
 

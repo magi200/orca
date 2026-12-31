@@ -9,7 +9,7 @@ export type ClientEnvironmentInfo = {
 }
 
 const FOOTER_MARKER = '---'
-const ORCA_LINE_PREFIX = 'OrcaVIP:'
+const ORCA_LINE_PREFIX = 'Orca:'
 
 // Strip the whole prefilled footer including optional Shell while retaining user-authored text above and below it.
 const CLIENT_ENVIRONMENT_FOOTER_BLOCK =
@@ -19,7 +19,7 @@ function normalizeEnvironmentValue(value: string): string {
   return value.trim().replace(/[\r\n]+/g, ' ')
 }
 
-export function formatClientEnvironmentInfo(info: ClientEnvironmentInfo): string {
+function formatClientEnvironmentInfo(info: ClientEnvironmentInfo): string {
   const version = normalizeEnvironmentValue(info.appVersion) || 'unknown'
   const platform = normalizeEnvironmentValue(info.platform) || 'unknown'
   const osRelease = normalizeEnvironmentValue(info.osRelease)

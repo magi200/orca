@@ -1,7 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { OrcadDeltaMovePreview } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { OrcadDeltaMovePreview } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-orcad-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
@@ -95,7 +95,7 @@ export function SshHostDeltaMoveDialog({
           <DialogDescription>
             {t(
               'auto.components.settings.deltaMove.description',
-              'An older version of OrcaVIP changed this host after its projects moved to OrcaVIP on the host. This adds what it created to the server; it never merges over what the server already has.'
+              'An older version of Orca changed this host after its projects moved to Orca on the host. This adds what it created to the server; it never merges over what the server already has.'
             )}
           </DialogDescription>
         </DialogHeader>

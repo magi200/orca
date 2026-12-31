@@ -6,12 +6,12 @@ import {
 import type { AgentTrustPreset } from './agent-trust-presets'
 import { resolveLocalClaudeTrustConfigAsync } from '../../claude/configuration/claude-folder-trust-file-async'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import type { AgentWorkspaceTrustSpawnRequest } from '../../../shared/agent-launch/permissions/agent-workspace-trust-spawn-request'
-import { parseWslUncPath, toLinuxPath } from '../../../shared/file-access/wsl-paths'
+import type { AgentWorkspaceTrustSpawnRequest } from '#shared/agent-launch/permissions/agent-workspace-trust-spawn-request'
+import { parseWslUncPath, toLinuxPath } from '#shared/file-access/wsl-paths'
 import {
   overlayEnvironmentVariables,
   readEnvironmentVariable
-} from '../../../shared/shell/launch/environment-overlay'
+} from '#shared/shell/launch/environment-overlay'
 import { applyWorkspaceTrustOnThisHost, launchedAgentHome } from './execution-host-workspace-trust'
 import { getLocalCodexTrustConfigFiles } from '../../codex/configuration/homes/codex-home-paths'
 import { getCachedWslHome } from '../../wsl/discovery/wsl-home-cache'
@@ -26,7 +26,7 @@ export type AgentTrustLaunchContext = {
   wslDistro: string | null
   /** SSH connection that runs the agent; null means this machine. */
   connectionId: string | null
-  /** CODEX_HOME OrcaVIP injects after this step; the env does not carry it yet. */
+  /** CODEX_HOME Orca injects after this step; the env does not carry it yet. */
   codexHome?: string | null
 }
 

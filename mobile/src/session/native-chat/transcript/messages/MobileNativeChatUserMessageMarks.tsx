@@ -1,20 +1,20 @@
-// The desktop's marks on a person's message: for one OrcaVIP delivered from Slack, GitHub, Linear or
+// The desktop's marks on a person's message: for one Orca delivered from Slack, GitHub, Linear or
 // Discord, the "Sam Lee via Slack" caption and the folded lines from people without access; for one another
 // person typed on their paired computer, "Sam Lee · Sam's MacBook Pro"; "Sent as goal".
 import { MobileNativeChatMessageDelivery } from '../notices/MobileNativeChatDeliveryNotice'
 import { createContext, useContext, useState } from 'react'
 import { Pressable, Text, View, type StyleProp, type TextStyle } from 'react-native'
 import { ChevronRight, Goal } from 'lucide-react-native'
-import type { ConnectorMessageAsker } from '../../../../../../src/shared/connector-message-asker'
-import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
+import type { ConnectorMessageAsker } from '#shared/connector-message-asker'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   connectorAskerInitials,
   connectorAskerTagView,
   connectorNoAccessView
-} from '../../../../../../src/shared/connectors/connector-message-asker-view'
-import { CONNECTOR_SOURCE_NAMES } from '../../../../../../src/shared/connectors/external-conversation-link'
+} from '#shared/connectors/connector-message-asker-view'
+import { CONNECTOR_SOURCE_NAMES } from '#shared/connectors/external-conversation-link'
 import { MobileConnectorSourceIcon } from '../../../../bots/connectors/MobileConnectorSourceIcon'
-import { resolveBotItemOwnerName } from '../../../../../../src/shared/bots/items/bot-item-owner'
+import { resolveBotItemOwnerName } from '#shared/bots/items/bot-item-owner'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { openExternalLink } from '../../../../platform/external-links/external-link'
 import { pressedStyle, radii, spacing, type } from '../../../../theme/mobile-theme'
@@ -23,18 +23,18 @@ import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styl
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { MobileSlackMirrorPostLine } from '../../slack-mirror/MobileSlackMirrorPost'
 import { useMobileSlackMirrorContext } from '../../slack-mirror/use-mobile-slack-mirror'
-import { slackMirrorPostedAsker } from '../../../../../../src/shared/connectors/slack-mirror-state'
+import { slackMirrorPostedAsker } from '#shared/connectors/slack-mirror-state'
 import {
   otherPersonTypistWords,
   typistOtherThanViewer,
   type PersonTypist
-} from '../../../../../../src/shared/agent-session/journal/agent-journal-typed-by'
+} from '#shared/agent-session/journal/agent-journal-typed-by'
 
 const ICON_SIZE = 14
 const tagHeight = (fontScale: number) => ({ minHeight: 22 * fontScale })
 
 /** Whose this chat's view is: a shared agent's chat names the account it is shared with. Null for the
- *  phone's own computers (it has no OrcaVIP sign-in of its own), where the host's comparison decides. */
+ *  phone's own computers (it has no Orca sign-in of its own), where the host's comparison decides. */
 export const MobileChatViewerAccountContext = createContext<string | null>(null)
 
 /** The typist when someone other than the viewer, by the one rule the desktop uses. */
@@ -130,7 +130,7 @@ function MobileNativeChatTypedByTag({
   )
 }
 
-/** A person's own OrcaVIP-typed message: who typed it when another person did, and once it is in the
+/** A person's own Orca-typed message: who typed it when another person did, and once it is in the
  *  chat's Slack thread "You via Slack" (just "via Slack" beside another person's name). */
 function MobileTypedMessageTags({
   message,

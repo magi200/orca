@@ -1,7 +1,7 @@
 import { posix } from 'node:path'
-import type { ForkFallbackValue } from '../../../../shared/terminal/daemon/daemon-tcc-denial-capture'
+import type { ForkFallbackValue } from '#shared/terminal/daemon/daemon-tcc-denial-capture'
 import { DaemonStartError } from '../../launch/daemon-start-error'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type MacDaemonForkReason = Exclude<ForkFallbackValue, 'none' | 'unknown'>
 
@@ -57,7 +57,7 @@ export function macDaemonForkDowngradesLaunchd(
 
 /**
  * Fail-closed check: returns true unless the incumbent identity positively proves it was NOT
- * launched from the macOS stable-bundle (`OrcaVIP Agents.app`) launchd helper.
+ * launched from the macOS stable-bundle (`Orca Agents.app`) launchd helper.
  */
 export function isMacLaunchdIncumbentIdentity(
   identity: { providerSpawn?: boolean; spawnerExecPath?: string | null } | null | undefined,

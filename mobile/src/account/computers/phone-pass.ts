@@ -1,8 +1,5 @@
-import { withTimeout } from '../../../../src/shared/concurrency/promise-timeout-fallback'
-import {
-  RENEW_PHONE_PASS_METHOD,
-  RenewPhonePassResultSchema
-} from '../../../../src/shared/phone-pass-contract'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import { RENEW_PHONE_PASS_METHOD, RenewPhonePassResultSchema } from '#shared/phone-pass-contract'
 import { subscribeConnectionRevival } from '../../diagnostics/connection/connection-revival-signal'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -25,7 +22,7 @@ export function showPassOf({ openedBy }: HostProfile): ShowPass | undefined {
   return openedBy ? (send) => showNewestPass(openedBy, send) : undefined
 }
 
-// One timer for every computer, so they share one renewal while OrcaVIP can't be reached.
+// One timer for every computer, so they share one renewal while Orca can't be reached.
 const checks = new Set<() => Promise<void>>()
 let timer: ReturnType<typeof setInterval> | undefined
 

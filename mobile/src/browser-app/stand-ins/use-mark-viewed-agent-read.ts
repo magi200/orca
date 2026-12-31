@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useFocusEffect } from 'expo-router'
-import { sessionTabPaneKey } from '../../../../src/shared/remote-runtime/session-graph/session-tab-pane-key'
+import { sessionTabPaneKey } from '#shared/remote-runtime/session-graph/session-tab-pane-key'
 import { useMarkViewedAgentRead as useMarkRead } from '../../session/tabs/use-mark-viewed-agent-read'
 import { showChat } from '../chat-on-screen'
 

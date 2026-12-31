@@ -4,14 +4,14 @@ import { CircleAlert, ShieldAlert } from 'lucide-react-native'
 import type {
   BrowserCertificateFailure,
   BrowserLoadError
-} from '../../../../src/shared/browser/workspaces/browser-workspace-types'
-import { isChromiumCertificateErrorCode } from '../../../../src/shared/browser/certificate-trust/browser-certificate-errors'
+} from '#shared/browser/workspaces/browser-workspace-types'
+import { isChromiumCertificateErrorCode } from '#shared/browser/certificate-trust/browser-certificate-errors'
 import {
   browserCertificateFailureReason,
   browserCertificatePresentationLoadError,
   browserCertificateProceedFailureKind,
   matchBrowserCertificateFailure
-} from '../../../../src/shared/browser/certificate-trust/browser-certificate-failure-match'
+} from '#shared/browser/certificate-trust/browser-certificate-failure-match'
 import type { MobileCertificateProceedFailure } from '../certificate/mobile-browser-certificate-proceed'
 import {
   BROWSER_LOAD_FAILURE_COPY,
@@ -19,7 +19,7 @@ import {
   formatBrowserLoadFailureText,
   isBrowserNetworkLoadFailure,
   type BrowserLoadFailureCopyId
-} from '../../../../src/shared/browser/navigation/browser-load-failure'
+} from '#shared/browser/navigation/browser-load-failure'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
@@ -29,7 +29,7 @@ type CertificateProceedState =
   | { challengeId: string; state: 'submitting' }
   | { challengeId: string; state: 'failed'; reason: MobileCertificateProceedFailure }
 
-export type MobileBrowserLoadFailureState = {
+type MobileBrowserLoadFailureState = {
   title: string
   message: string | null
   errorName: string | null
@@ -38,8 +38,8 @@ export type MobileBrowserLoadFailureState = {
   connecting: boolean
   /** The certificate warning's way past; the pane offers it in ⋯, never beside Retry. */
   proceedUnsafe: (() => void) | null
-  /** Proceeding needs a newer OrcaVIP on the computer; said once as the shared update toast. */
-  /** The refused proceed that needs a newer OrcaVIP on the computer, said once as the shared update toast. */
+  /** Proceeding needs a newer Orca on the computer; said once as the shared update toast. */
+  /** The refused proceed that needs a newer Orca on the computer, said once as the shared update toast. */
   hostUpdateChallengeId: string | null
 }
 
@@ -151,7 +151,11 @@ export function MobileBrowserLoadFailure({
         bottomInset={0}
       />
       {failure.connecting ? (
-        <MobileStateView loading title={t('browser.loadFailure.connecting', 'Connecting…')} />
+        <MobileStateView
+          loading
+          onRetry={retryDisabled ? null : onRetry}
+          title={t('browser.loadFailure.connecting', 'Connecting…')}
+        />
       ) : (
         <MobileStateView
           icon={failure.certificate ? ShieldAlert : CircleAlert}
@@ -252,13 +256,13 @@ function certificateFailureDescription(t: Translate, code: number, host: string)
   if (reason === 'authority-invalid') {
     return t(
       'browser.loadFailure.certificateAuthorityInvalid',
-      "OrcaVIP doesn't trust the authority that issued the certificate for {{value0}}.",
+      "Orca doesn't trust the authority that issued the certificate for {{value0}}.",
       { value0: host }
     )
   }
   return t(
     'browser.loadFailure.certificateVerificationFailed',
-    "OrcaVIP couldn't verify the certificate for {{value0}}.",
+    "Orca couldn't verify the certificate for {{value0}}.",
     { value0: host }
   )
 }
@@ -283,7 +287,7 @@ function certificateProceedFailureText(
   if (kind === 'request-failed') {
     return t(
       'browser.loadFailure.certificateProceedFailed',
-      'OrcaVIP could not approve this certificate request. Retry the page and try again.'
+      'Orca could not approve this certificate request. Retry the page and try again.'
     )
   }
   return t(

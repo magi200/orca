@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { isCodexSharedServerWarningEnabled } from '../../../../../../shared/agent-launch/startup/codex-terminal-server-isolation'
-import type { CodexSharedServerStatus } from '../../../../../../shared/agent-launch/startup/codex-shared-server-command'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { isCodexSharedServerWarningEnabled } from '#shared/agent-launch/startup/codex-terminal-server-isolation'
+import type { CodexSharedServerStatus } from '#shared/agent-launch/startup/codex-shared-server-command'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { useModalReturnFocus } from '@/lib/pane-manager/pane-focus/useModalReturnFocus'
 import { OldTerminalDialog } from '../terminal-upgrade/OldTerminalDialog'
 import { CodexSharedServerFixDialog } from './CodexSharedServerFixDialog'
@@ -135,7 +135,7 @@ export function CodexSharedServerBanner({
             <>
               {t(
                 'terminal.codexSharedServerBanner.openedBeforeUpdateBody',
-                'This terminal was opened before OrcaVIP started giving each Codex its own server.'
+                'This terminal was opened before Orca started giving each Codex its own server.'
               )}{' '}
               <PaneBannerLearnMore onClick={() => showDialog('oldTerminal')} />
             </>

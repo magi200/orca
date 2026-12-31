@@ -1,5 +1,5 @@
 // A shown prompt's standing from authoritative journal and generation evidence: an empty actionable
-// list or an owner OrcaVIP can't verify right now is never proof that it ended.
+// list or an owner Orca can't verify right now is never proof that it ended.
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
@@ -17,13 +17,13 @@ export type PromptStandingRead = {
   items: Record<string, StructuredAgentSessionPromptStanding>
 }
 
-export type PromptStandingJournal = {
+type PromptStandingJournal = {
   item(id: string): AgentJournalRenderItem | null
   itemFence(id: string): number | undefined
   hasRecordedItem?(id: string): boolean
 }
 
-export type PromptStandingEvidence = {
+type PromptStandingEvidence = {
   readonly liveFence: number | null
   readonly ownerUnverifiable: boolean
   readonly ended?: StructuredAgentSessionSeenEnd | undefined

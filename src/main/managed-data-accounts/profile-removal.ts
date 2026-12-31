@@ -7,8 +7,8 @@ import { removeHostTree } from '../filesystem/host-tree-removal'
 import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
-} from '../../shared/agent-accounts/managed-account-types'
-import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+} from '#shared/agent-accounts/managed-account-types'
+import { writeSecureFile } from '#shared/secure-storage/secure-file'
 
 export const OPEN_CODE_FILES_IN_USE =
   "Another program is still using this account's files. Close it, then try again."
@@ -169,7 +169,7 @@ export class ManagedDataAccountProfileRemoval {
     } catch {
       if (reportFailure) {
         throw new Error(
-          'OpenCode account removed. Some files could not be deleted yet. OrcaVIP will try again the next time it starts.'
+          'OpenCode account removed. Some files could not be deleted yet. Orca will try again the next time it starts.'
         )
       }
       console.warn(

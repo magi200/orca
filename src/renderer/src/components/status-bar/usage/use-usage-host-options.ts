@@ -6,7 +6,7 @@ import {
   selectExecutionHostDisplayLabel
 } from '@/runtime/hosts/display/execution-host-display-label'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
-import { getHostSettingOverride } from '../../../../../shared/execution-host/host-setting-overrides'
+import { getHostSettingOverride } from '#shared/execution-host/host-setting-overrides'
 import type { AppState } from '@/store/types'
 import {
   isDisconnectedRuntimeHostState,
@@ -21,7 +21,7 @@ import {
   isUnresolvedOwnerHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 
 /** Which machine's usage the status bar shows. */
 export type UsageMachineView = {
@@ -32,11 +32,11 @@ export type UsageMachineView = {
   followLabel: string | null
   shownHostId: ExecutionHostId | null
   shownLabel: string | null
-  /** True when OrcaVIP knows a machine besides this computer, so a pick is possible. */
+  /** True when Orca knows a machine besides this computer, so a pick is possible. */
   hasOtherMachines: boolean
 }
 
-export type UsageMachineOption = {
+type UsageMachineOption = {
   hostId: ExecutionHostId
   label: string
   unreachable: boolean
@@ -179,7 +179,7 @@ export type MachineLabel = {
   label: string
 }
 
-/** This computer, then every OrcaVIP server whether or not it answers. */
+/** This computer, then every Orca server whether or not it answers. */
 export function useMachineLabels(): MachineLabel[] {
   const environmentIds = useAppStoreFields(
     ['runtimeEnvironments'],
@@ -211,7 +211,7 @@ export function useMachineLabels(): MachineLabel[] {
   )
 }
 
-/** Local machine first, then each OrcaVIP server; unreachable remotes stay listed if pinned or active. */
+/** Local machine first, then each Orca server; unreachable remotes stay listed if pinned or active. */
 export function useUsageMachineOptions(
   pickedHostId: ExecutionHostId | null,
   followHostId: ExecutionHostId | null = null

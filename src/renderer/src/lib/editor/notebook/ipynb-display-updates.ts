@@ -1,6 +1,6 @@
-import type { KernelOutputType } from '../../../../../shared/editor/notebooks/notebook-kernel-types'
-import { createStringListFingerprinter } from '../../../../../shared/text/string-fingerprint'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
+import type { KernelOutputType } from '#shared/editor/notebooks/notebook-kernel-types'
+import { createStringListFingerprinter } from '#shared/text/string-fingerprint'
+import { isPlainRecord } from '#shared/validation/plain-record'
 import { parseIpynbOutput, type IpynbCell, type IpynbOutput } from './ipynb-parse'
 import { outputSize, remainingOutputChars } from './ipynb-kernel-output-budget'
 import { applyKernelOutput, toStoredOutputs, type NotebookOutput } from './ipynb-kernel-outputs'
@@ -174,7 +174,7 @@ export function applyNotebookOutput(
   return next
 }
 
-/** Replaces only displays the document still holds as OrcaVIP wrote them, never edited or cleared ones. */
+/** Replaces only displays the document still holds as Orca wrote them, never edited or cleared ones. */
 function replaceDisplays<T>(
   cell: IpynbCell,
   run: CellRun,

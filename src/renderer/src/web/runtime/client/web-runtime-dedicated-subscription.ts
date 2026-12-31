@@ -1,7 +1,7 @@
 import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
-} from '../../../../../shared/concurrency/abort-signal-reason'
+} from '#shared/concurrency/abort-signal-reason'
 
 import type { WebRuntimeClient } from './web-runtime-client'
 import type {
@@ -120,7 +120,7 @@ export async function enrollWebRuntimeSubscription({
     })
   ) {
     subscriptions.delete(id)
-    throw new Error('Remote OrcaVIP runtime is not connected.')
+    throw new Error('Remote Orca runtime is not connected.')
   }
   return {
     unsubscribe: () => {

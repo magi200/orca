@@ -9,7 +9,7 @@ import { AGENT_LAUNCH_PANE_REFUSED_CODE } from '#shared/agent-launch/contracts/a
 
 type CallerBounds = { signal?: AbortSignal; timeoutMs?: number }
 
-export type RestoredHandlePanesHost = {
+type RestoredHandlePanesHost = {
   /** Resume an Agent-slept pane in place; null when the handle names no slept agent. */
   wakeSleptAgentHandle(handle: string, bounds: CallerBounds): Promise<string> | null
   ensurePaneStarted(pane: RestoredPane): Promise<{ id: string } | null>
@@ -76,7 +76,7 @@ export class RestoredHandlePanes {
 function describeLaunchPaneRefusal(error: unknown): unknown {
   return error instanceof Error && error.message === AGENT_LAUNCH_PANE_REFUSED_CODE
     ? new Error(
-        "This pane's agent launch failed, so it has no terminal. Restart the pane in OrcaVIP to start it."
+        "This pane's agent launch failed, so it has no terminal. Restart the pane in Orca to start it."
       )
     : error
 }

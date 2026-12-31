@@ -9,11 +9,11 @@ import type {
   SshTargetUpdateInput
 } from '#shared/remote-runtime/ssh/ssh-types'
 
-/** Keep runtime SSH access free of Electron imports from ipc/ssh.ts. Resolve callbacks on each call because handler registration may replace the manager. */
+/** Keep runtime SSH access free of Electron imports from ipc/ssh/ssh.ts. Resolve callbacks on each call because handler registration may replace the manager. */
 
 /** orcad has no SSH stack yet still advertises ssh.target-management.v1, so clients show this. */
 export const SSH_TARGET_MANAGEMENT_UNSERVED_MESSAGE =
-  "This OrcaVIP server runs without the desktop app, so it can't manage SSH hosts yet."
+  "This Orca server runs without the desktop app, so it can't manage SSH hosts yet."
 
 export class SshTargetManagementUnservedError extends Error {
   constructor() {

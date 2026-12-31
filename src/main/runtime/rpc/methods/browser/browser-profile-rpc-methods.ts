@@ -5,8 +5,8 @@ import { isBrowserEngineSidecarLaunch } from '../../callers/browser-engine-sidec
 import {
   MAX_AGENT_COOKIE_IMPORT_SITES,
   parseCookieImportSites
-} from '../../../../../shared/browser/cookies/cookie-import-sites'
-import { ProfileCreate } from '../../../../../shared/rpc-contract/browser/browser-identity-params'
+} from '#shared/browser/cookies/cookie-import-sites'
+import { ProfileCreate } from '#shared/rpc-contract/browser/browser-identity-params'
 import {
   ProfileDelete,
   ProfileSetDefault,
@@ -20,14 +20,14 @@ import {
   TabProfileClone,
   TabSetProfile,
   TabShow
-} from '../../../../../shared/rpc-contract/browser/browser-params'
+} from '#shared/rpc-contract/browser/browser-params'
 
 /** Clearing a profile's cookies signs the person out everywhere; only their own click in Settings may. */
-export function refuseAgentCookieClear(context: Pick<RpcContext, 'caller'>): void {
+function refuseAgentCookieClear(context: Pick<RpcContext, 'caller'>): void {
   // An orcad's browser engine hears only from that orcad, which refused agents before forwarding.
   if (isAgentRpcCaller(context.caller) && !isBrowserEngineSidecarLaunch()) {
     throw new InvalidArgumentError(
-      "Agents can't clear a browser profile's cookies. Clear them from Settings › Browser in OrcaVIP."
+      "Agents can't clear a browser profile's cookies. Clear them from Settings › Browser in Orca."
     )
   }
 }

@@ -3,10 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  _resetSecretStoreForTests,
-  setSecretStore
-} from '../../../shared/secure-storage/secret-store'
+import { _resetSecretStoreForTests, setSecretStore } from '#shared/secure-storage/secret-store'
 import {
   botToolCredentialsFingerprint,
   botToolCredentialsPath,
@@ -31,7 +28,7 @@ import {
 import { settleBotToolRevocations, signOutBotTool } from './bot-tool-oauth-revoke'
 import { discoverBotToolAuth } from './bot-tool-oauth-discovery'
 import { OAuthFetchRefused, secureOAuthFetch } from './secure-oauth-fetch'
-import { FakeApp, form } from './bot-tool-oauth-fake-app.test-support'
+import { FakeApp, form, registration } from './bot-tool-oauth-fake-app.test-support'
 
 const dirs: string[] = []
 const tempDir = (prefix: string): string => {
@@ -80,12 +77,12 @@ async function signIn(): Promise<void> {
 
 const stored = () => readBotToolOAuth(key.folder, key.credentialId)
 
-describe('OrcaVIP signing in to a bot’s app', () => {
-  it('registers as OrcaVIP and signs in with PKCE, the exact resource and offline access', async () => {
+describe('Orca signing in to a bot’s app', () => {
+  it('registers as Orca and signs in with PKCE, the exact resource and offline access', async () => {
     const attempt = await beginBotToolSignIn(key, { redirectUri: REDIRECT })
 
     expect(app.hitsTo('/register')[0]!.body).toMatchObject({
-      client_name: 'OrcaVIP',
+      client_name: 'Orca',
       redirect_uris: [REDIRECT],
       grant_types: ['authorization_code', 'refresh_token'],
       scope: 'read offline_access',
@@ -111,6 +108,24 @@ describe('OrcaVIP signing in to a bot’s app', () => {
     expect(await botToolAccessToken(key)).toEqual({ token: 'access-1', grant: 1 })
     // The sealed file never holds a token in the clear.
     expect(readFileSync(botToolCredentialsPath(key.folder), 'utf8')).not.toContain('"access-1"')
+  })
+
+  it('names its scopes to a server that takes client documents only after a refusal', async () => {
+    app.metadata.client_id_metadata_document_supported = true
+    const registeredScopes = () =>
+      app.hitsTo('/register').map((hit) => registration(hit.body).scope)
+
+    await signIn()
+    expect(registeredScopes()).toEqual([undefined])
+
+    app.hits = []
+    app.registrationScope = 'require'
+    app.bindScopes = true
+    await createBotToolSignIn({ ...key, credentialId: 'cred-0002' }, app.url)
+    key = { ...key, credentialId: 'cred-0002' }
+    await signIn()
+    expect(registeredScopes()).toEqual([undefined, 'read offline_access'])
+    expect(botToolSignInState(key)).toEqual({ state: 'signed-in', limited: false })
   })
 
   it('refuses a return from another issuer, a second use and an expired attempt', async () => {
@@ -407,7 +422,7 @@ describe('the session an address check opens', () => {
       { protocolVersion: '2025-11-25', capabilities: {}, serverInfo: { name: 'a', version: '1' } },
       'none'
     ],
-    ['an answer OrcaVIP cannot use', {}, 'unavailable']
+    ['an answer Orca cannot use', {}, 'unavailable']
   ] as const
 
   it.each(answers)('is ended on the server: %s', async (_name, result, kind) => {
@@ -434,7 +449,7 @@ describe('the session an address check opens', () => {
   })
 
   it('is left alone when the server gives every client the same id', async () => {
-    // A bot has used the server since before OrcaVIP first checks its address.
+    // A bot has used the server since before Orca first checks its address.
     const open = new Set(['shared'])
     const methods: string[] = []
     const fetch = async (url: string | URL, init?: RequestInit) => {

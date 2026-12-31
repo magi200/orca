@@ -1,4 +1,4 @@
-// When OrcaVIP brings its own copy of a pinned runtime up to date without a click, and how often it
+// When Orca brings its own copy of a pinned runtime up to date without a click, and how often it
 // tries. The record outlives the host process: a host that restarts often (orcad idle-exits) must
 // not download a release again on every start after it failed or was cancelled.
 
@@ -14,7 +14,7 @@ import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retr
 import { runtimeReleaseId, type ManagedRuntimePin } from './managed-runtime-release'
 
 /** Automatic attempts per release; after that only Update fetches it. */
-export const MAX_AUTOMATIC_ATTEMPTS = 3
+const MAX_AUTOMATIC_ATTEMPTS = 3
 const RETRY_MS = 60 * 60_000
 const RECORD_MAX_BYTES = 4 * 1024
 
@@ -48,7 +48,7 @@ export function autoUpdateRecordFile(root: string): string {
 
 /** The pinned release, when it is newer than the whole copy launches run; never a first install,
  *  a downgrade, or a damaged or republished copy of the same version, which Update repairs. */
-export function pinnedReleaseAhead(
+function pinnedReleaseAhead(
   pin: ManagedRuntimePin | null,
   { installedVersion, installedCurrent }: InstalledRelease
 ): string | null {
@@ -64,7 +64,7 @@ export function pinnedReleaseAhead(
 
 /** At most three automatic attempts per pinned release, an hour then two apart, kept on disk across
  *  starts; a failure that will recur ends them at once, and a Cancel of any install of that release
- *  declines it until OrcaVIP pins another. */
+ *  declines it until Orca pins another. */
 export class PinnedRuntimeAutoUpdate {
   /** undefined until read; then the record in memory, which disk follows. */
   private record: AutoUpdateRecord | null | undefined = undefined

@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
 import { Toaster } from '@/components/ui/sonner'
-import type { UiLanguage } from '../../../../../shared/i18n/ui-language'
+import type { UiLanguage } from '#shared/i18n/ui-language'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { showChatOpenUnavailable } from './chat-open-failure-toast'
 
@@ -97,7 +97,7 @@ function assertPlainReason(): void {
 
 function chatOpenToast(language: UiLanguage, kind: ToastKind, expanded = false) {
   return defineFixture({
-    // OrcaVIP's narrowest window; the toaster is min(26rem, 100vw - 2rem) wide.
+    // Orca's narrowest window; the toaster is min(26rem, 100vw - 2rem) wide.
     width: 600,
     setup: () => {
       useAppStore.setState((state) => ({

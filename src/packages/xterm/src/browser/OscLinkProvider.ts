@@ -32,7 +32,7 @@ export class OscLinkProvider implements ILinkProvider {
     const lineLength = line.getTrimmedLength();
     let currentLinkId = 0;
     let currentStart = 0;
-    // OrcaVIP: finish the last run even when a link starts in the final column.
+    // Orca: finish the last run even when a link starts in the final column.
     for (let x = 0; x <= lineLength; x++) {
       if (!currentLinkId && (x === lineLength || !line.hasContent(x))) {
         continue;
@@ -89,7 +89,7 @@ export class OscLinkProvider implements ILinkProvider {
     let finalEndX = endX;
 
     // Expand upward only when this segment starts at column 0 and the current line is wrapped.
-    while (finalStartX === 0) {
+    while (finalStartX === 0 && startY > 1) {
       const currentLine = this._bufferService.buffer.lines.get(startY - 1);
       if (!currentLine?.isWrapped) {
         break;
@@ -111,7 +111,7 @@ export class OscLinkProvider implements ILinkProvider {
     }
 
     // Expand downward only when this segment reaches trimmed EOL and the next line is wrapped.
-    while (true) {
+    while (endY < this._bufferService.buffer.lines.length) {
       const currentLine = this._bufferService.buffer.lines.get(endY - 1);
       if (!currentLine) {
         break;
@@ -149,7 +149,7 @@ export class OscLinkProvider implements ILinkProvider {
     };
   }
 
-  // OrcaVIP: rows an application wrapped itself, matched by URI and `id` because without an `id`
+  // Orca: rows an application wrapped itself, matched by URI and `id` because without an `id`
   // each OSC 8 sequence gets its own link id. Only visible rows are read.
   private _getSiblingRanges(range: IBufferRange, linkData: IOscLinkData): IBufferRange[] {
     const firstY = this._bufferService.buffer.ydisp + 1;

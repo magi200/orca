@@ -1,10 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type {
-  NativeChatMessage,
-  NativeChatTextBlock
-} from '../../../../../shared/native-chat/native-chat-types'
-import type { AgentSessionUsageLimitWindow } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
+import type { NativeChatMessage, NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
+import type { AgentSessionUsageLimitWindow } from '#shared/agent-session/failures/agent-session-usage-limit'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import {
   NativeChatOrcaStopContext,
@@ -23,7 +20,7 @@ export type UsageLimitFixtureState = {
   window?: AgentSessionUsageLimitWindow
   /** Minutes until the provider's reset; undefined for an unknown reset. */
   resetIn?: number
-  /** Minutes until OrcaVIP's own continue, when it differs from the reset. */
+  /** Minutes until Orca's own continue, when it differs from the reset. */
   autoSwitch?: boolean
   autoIn?: number
   auto?: 'off' | 'scheduled' | 'cancelled'
@@ -140,6 +137,7 @@ export function UsageLimitFixtureProviders({
     () => ({
       canAutoSwitch: state.autoSwitch,
       showAutoSwitchLabel: state.agent === 'Codex',
+      agent: state.agent.toLowerCase(),
       account:
         state.account === undefined ? null : (
           <ProviderAccountChatButton

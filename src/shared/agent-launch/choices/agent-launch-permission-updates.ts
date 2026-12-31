@@ -38,7 +38,7 @@ import type { TuiAgent } from '../catalog/tui-agent'
 // Agent launch settings writes against the stored permission, including the shapes older clients
 // send, which treat the permission flag as part of the Arguments text.
 
-/** Drops the flag OrcaVIP recognizes from the agents' Arguments, where it would win over their new choice. */
+/** Drops the flag Orca recognizes from the agents' Arguments, where it would win over their new choice. */
 function withoutStoredPermissionArgs(
   settings: AgentLaunchSettingsSource,
   agents: readonly TuiAgent[],
@@ -120,7 +120,7 @@ export function legacyPermissionsUpdates(
 
 /**
  * Arguments text from a client that sees the flag as part of it. Unchanged text changes nothing;
- * otherwise OrcaVIP's flag in it becomes the choice, and text without one means the agent's own.
+ * otherwise Orca's flag in it becomes the choice, and text without one means the agent's own.
  */
 export function legacyArgumentsUpdates(
   settings: AgentLaunchSettingsSource,

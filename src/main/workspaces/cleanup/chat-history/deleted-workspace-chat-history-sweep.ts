@@ -2,9 +2,9 @@ import type { RuntimeStore } from '../../../runtime/construction/runtime-store-c
 import {
   AI_VAULT_SCOPE_PATHS_MAX_COUNT,
   type AiVaultSession
-} from '../../../../shared/ai-vault/contracts/ai-vault-types'
+} from '#shared/ai-vault/contracts/ai-vault-types'
 import type { SweptSession } from './swept-transcript-eligibility'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { readListedFolders, readWorkspaceParents } from './deleted-workspace-folders'
 import {
   sweepGoneWorkspaceFolderGroups,
@@ -91,7 +91,7 @@ async function listInScope(
   return [...sessions.values()]
 }
 
-/** Deletes OrcaVIP chats and transcripts whose OrcaVIP workspace folder is gone. */
+/** Deletes Orca chats and transcripts whose Orca workspace folder is gone. */
 export async function sweepDeletedWorkspaceChatHistory(
   deps: ChatHistorySweepDeps
 ): Promise<ChatHistorySweepParts> {
@@ -124,7 +124,7 @@ export async function sweepDeletedWorkspaceChatHistory(
     }
   }
   const foldersMs = performance.now() - foldersStarted
-  // Run OrcaVIP chats first so a long transcript pass cannot starve them.
+  // Run Orca chats first so a long transcript pass cannot starve them.
   const nativePass = await sweepNativeChatsWithTelemetry({
     ...deps,
     listed,

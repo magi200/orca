@@ -4,14 +4,14 @@
 import type {
   ConnectorConversation,
   ConnectorDeliveryResult
-} from '../../shared/connectors/connector-cloud-contract'
+} from '#shared/connectors/connector-cloud-contract'
 import {
   isSlackChannelThread,
   parseSlackPlace,
   slackPlaceOfRef,
   type SlackConversationLike,
   type SlackPlace
-} from '../../shared/connectors/slack-mirror-state'
+} from '#shared/connectors/slack-mirror-state'
 import {
   isLeaveThreadCloudSource,
   type LeaveThreadCloudSource
@@ -35,7 +35,7 @@ type MuteFacts = Pick<RequestDelivery, 'bareMention' | 'mentioned' | 'choice'> &
   asker?: { app?: true; via?: unknown }
 }
 
-/** Whether a person wrote it: another Slack app's message, or an OrcaVIP bot's on someone's behalf,
+/** Whether a person wrote it: another Slack app's message, or an Orca bot's on someone's behalf,
  *  never unmutes a bot, so no agent relaying a mention moves it. */
 export function byPerson(delivery: Pick<MuteFacts, 'asker'>): boolean {
   return delivery.asker !== undefined && !delivery.asker.app && !delivery.asker.via

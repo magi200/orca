@@ -25,6 +25,7 @@ import {
   readBotItemsNeedingOwner,
   readBotWaits,
   readBotPairedServerAsk,
+  readBotTeamsEvents,
   readBotWebhooks,
   readBotWorkIntros,
   readBotWorkSaves,
@@ -32,6 +33,7 @@ import {
   readBotHostConnectorStatus,
   readConnectorNeedsSignIn,
   type BotHostConnectorStatus,
+  readBotsListedOrPending,
   readHasBot,
   readHasSyncedBot,
   readBotHostIds,
@@ -134,6 +136,15 @@ export function useHasSyncedConnectorBot(enabled: boolean): boolean {
 export function useHasListedBot(enabled: boolean): boolean {
   const read = enabled ? readHasAnyBot : readFalse
   return useSyncExternalStore(enabled ? subscribeToBotChanges : subscribeToNothing, read, read)
+}
+
+/** `readBotsListedOrPending`, kept current. Passive: starts no listing itself. */
+export function useBotsListedOrPending(): boolean {
+  return useSyncExternalStore(
+    subscribeToBotChanges,
+    readBotsListedOrPending,
+    readBotsListedOrPending
+  )
 }
 
 /** The bots' and groups' homes: the store's, and each away server's kept homes. Other folder
@@ -250,17 +261,24 @@ export function useListedBotItemsNeedingOwner(bot: BotRef | null): number | null
   return useCatalogRead((): number | null => (bot ? readBotItemsNeedingOwner(bot) : null))
 }
 
-/** Whether results can go to an event's thread: the host's OrcaVIP Cloud binds it; false for no host. */
+/** Whether results can go to an event's thread: the host's Orca Cloud binds it; false for no host. */
 export function useBotThreadReplies(hostId: ExecutionHostId | null): boolean {
   return useCatalogRead((): boolean => (hostId ? readBotThreadReplies(hostId) : false))
 }
 
-/** Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
+/** Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
 export function useBotWebhooks(hostId: ExecutionHostId | null): boolean | undefined {
   return useCatalogRead((): boolean | undefined => (hostId ? readBotWebhooks(hostId) : undefined))
 }
 
-/** Whether the host must sign in to OrcaVIP again before its bots hear anything; re-read on its bots change. */
+/** Whether the host's Orca Cloud sends events of Teams; undefined while that isn't known, or for no host. */
+export function useBotTeamsEvents(hostId: ExecutionHostId | null): boolean | undefined {
+  return useCatalogRead((): boolean | undefined =>
+    hostId ? readBotTeamsEvents(hostId) : undefined
+  )
+}
+
+/** Whether the host must sign in to Orca again before its bots hear anything; re-read on its bots change. */
 export function useConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
   return useCatalogRead((): boolean => readConnectorNeedsSignIn(hostId))
 }
@@ -273,7 +291,7 @@ export const useBotWorkIntros = (): ReturnType<typeof readBotWorkIntros> =>
 export const useBotWorkSaves = (): ReturnType<typeof readBotWorkSaves> =>
   useSyncExternalStore(subscribeToBotChanges, readBotWorkSaves)
 
-/** The host's link to OrcaVIP Cloud, from its last bots.list; undefined from an older host or without OrcaVIP Cloud. */
+/** The host's link to Orca Cloud, from its last bots.list; undefined from an older host or without Orca Cloud. */
 export function useBotHostConnectorStatus(
   hostId: ExecutionHostId
 ): BotHostConnectorStatus | undefined {
@@ -306,7 +324,7 @@ export async function createBot(
     params,
     options
   )
-  // Why: "this computer" in OrcaVIP Web is its one server, and that server lists the bot.
+  // Why: "this computer" in Orca Web is its one server, and that server lists the bot.
   const serverId =
     hostId === LOCAL_EXECUTION_HOST_ID
       ? getPairedWebClientEnvironmentId(useAppStore.getState())

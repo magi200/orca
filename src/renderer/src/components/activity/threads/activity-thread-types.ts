@@ -1,12 +1,12 @@
-import type { AgentListStatus as AgentDotState } from '../../../../../shared/agent-status/presentation/agent-list-status'
+import type { AgentListStatus as AgentDotState } from '#shared/agent-status/presentation/agent-list-status'
 import type {
   AgentStatusEntry,
   AgentStatusState,
   AgentType
-} from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
+} from '#shared/agent-status/contracts/agent-status-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
+import type { Worktree } from '#shared/worktree/types'
 import type { ActivityPortalReadinessStatus } from '../terminal-portal/activity-portal-readiness-oscillation'
 
 type ActivityEventState = AgentStatusState
@@ -20,7 +20,7 @@ export type ActivityEvent = {
   state: ActivityEventState
   /** The state's own start time; unread and "Clear completed" compare against it. */
   timestamp: number
-  /** When OrcaVIP saw the switch into this state; orders the timeline and keys the event. */
+  /** When Orca saw the switch into this state; orders the timeline and keys the event. */
   observedAt: number
   worktree: Worktree
   repo: Repo | null

@@ -1,5 +1,5 @@
-// Whether a computer's OrcaVIP account has Microsoft Teams, asked once for all of its bots, and then each
-// bot's companies as OrcaVIP Cloud reports them. `off`: it doesn't, so no surface asks more or offers it.
+// Whether a computer's Orca account has Microsoft Teams, asked once for all of its bots, and then each
+// bot's companies as Orca Cloud reports them. `off`: it doesn't, so no surface asks more or offers it.
 import { useEffect, useSyncExternalStore } from 'react'
 import {
   BOT_TEAMS_OFF,
@@ -26,7 +26,7 @@ export type BotTeamsView =
 
 /** `setUp`: this window may set a bot up there, which a teammate can't on every cloud.
  *  `failed`: nobody can say, which is not on. */
-export type TeamsOffer =
+type TeamsOffer =
   | { status: 'loading' }
   | { status: 'on'; setUp: boolean }
   | { status: 'off' }
@@ -34,7 +34,7 @@ export type TeamsOffer =
 
 const LOADING: BotTeamsView = { status: 'loading' }
 const OFF: BotTeamsView = { status: 'off' }
-// Making the app takes OrcaVIP minutes at most; an admin may answer hours later.
+// Making the app takes Orca minutes at most; an admin may answer hours later.
 const MAKING_MS = 10 * 60_000
 const WAIT_MS = 24 * 60 * 60_000
 const MISSED_LOOKS = 10

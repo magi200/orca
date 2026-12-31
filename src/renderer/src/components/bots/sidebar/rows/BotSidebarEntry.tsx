@@ -6,22 +6,23 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
-import { getLineageGroupKey } from '../../../../../../shared/sidebar-list/sections/group-keys'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import type { Bot } from '#shared/bot-types'
+import type { Worktree } from '#shared/worktree/types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import { getLineageGroupKey } from '#shared/sidebar-list/sections/group-keys'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   capBotWorkspaceLines,
-  countLiveBotWorkspaces
-} from '../../../../../../shared/bots/sidebar/bot-sidebar-workspaces'
+  countLiveBotWorkspaces,
+  type BotWorkspaceLiveCounts
+} from '#shared/bots/sidebar/bot-sidebar-workspaces'
 import { BotSidebarDragFrame } from '../ordering/BotSidebarDragFrame'
 import { BotRow } from './BotRow'
 import type { BotSidebarRowSelection } from './BotSidebarRow'
 import { BotSidebarChats } from './BotSidebarChats'
 import { ChatsReadNote } from '@/components/bots/chat-tree/BotChatRowControls'
-import { botListsUnderRow } from '../../../../../../shared/bots/sidebar/bot-sidebar-tree'
-import type { BotLineLive } from '../../../../../../shared/bots/sidebar/bot-sidebar-chat-groups'
+import { botListsUnderRow } from '#shared/bots/sidebar/bot-sidebar-tree'
+import type { BotLineLive } from '#shared/bots/sidebar/bot-sidebar-chat-groups'
 import { useBotOwnChatTree } from '../../chat-tree/use-bot-chat-tree'
 import { botSidebarEntryKey } from '../../hosts/bot-sidebar-entry-keys'
 import { useBotHostOffline } from '@/lib/bot-host-views'
@@ -64,6 +65,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
   onShortcutWorkersChange,
   selection,
   asks,
+  elsewhere,
   onReview
 }: {
   bot: Bot
@@ -80,6 +82,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
   onShortcutWorkersChange?: BotWindowEntryWorkersHandler
   selection?: BotSidebarRowSelection
   asks?: number
+  elsewhere?: BotWorkspaceLiveCounts
   onReview?: (bot: Bot) => void
 }): React.JSX.Element {
   // A disconnected server's row keeps its place in a drag but can't start one: nothing can save it.
@@ -111,7 +114,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
     })
   }, [entryKey, workspaces.length, offline, windowMarkerKey])
   const statuses = useLiveWorkspaceStatuses(workspaceIds)
-  const liveCounts = countLiveBotWorkspaces(statuses.values())
+  const liveCounts = countLiveBotWorkspaces(statuses.values(), elsewhere)
   const lineLive = useBotLineLive(statuses)
   const activeLineId = activeLine?.id ?? null
   // Its project lists the line too while Hide bot workspaces is off, so only unfold when the bot is its sole listing.
@@ -142,6 +145,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
         isActive={isActive}
         onOpen={onOpen}
         asks={asks}
+        elsewhere={elsewhere}
         onReview={onReview}
         windowMarkerKey={windowMarkerKey}
         windowMarkerCounts={liveCounts}

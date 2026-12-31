@@ -1,3 +1,4 @@
+import { waitRuns } from '#shared/automation-once'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Store } from '../../persistence/loading-store/store'
@@ -6,7 +7,7 @@ import { describeStrandedAutomationRun } from '../observation/run-completion-wat
 import { missedBeyondGrace } from './dispatch-refusal'
 
 /**
- * Per automation, its newest scheduled run when OrcaVIP stopped before claiming it. Its occurrence
+ * Per automation, its newest scheduled run when Orca stopped before claiming it. Its occurrence
  * already moved the schedule on, so only this row can still give it its one Grace run. A later
  * manual or event run (Run now while it was stuck) does not hide it.
  */
@@ -58,7 +59,7 @@ export function restartCatchUpDecision(input: {
     return 'strand'
   }
   if (automation.once) {
-    return 'launch'
+    return waitRuns(automation, [run]).length > 0 ? 'launch' : 'strand'
   }
   if (
     missedBeyondGrace({
@@ -120,7 +121,7 @@ export function holdRestartCatchUp(
   }
 }
 
-/** Grace gives a run OrcaVIP stopped before launching one more try, like an occurrence missed while off. */
+/** Grace gives a run Orca stopped before launching one more try, like an occurrence missed while off. */
 export async function settleRestartCatchUp(
   catchUp: RestartCatchUp | null,
   pass: {

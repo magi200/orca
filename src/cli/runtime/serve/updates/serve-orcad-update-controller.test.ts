@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -30,7 +31,8 @@ import {
   createProfile,
   FAKE_LAUNCHER,
   FAKE_SERVER,
-  HOST
+  HOST,
+  PROFILE_MEMBER
 } from './testing/supervised-orcad-profile-fixture'
 
 /**
@@ -49,19 +51,31 @@ process.on('message', (what) => {
 process.send('generation-ready');
 `
 
+const WRITTEN_AFTER_UPDATE = '{"state":"written-after-update"}\n'
+
 afterEach(() => resetSupervisedServeStop())
 
 /** The real service loop and the real cutover over a real profile; only the server processes are stand-ins. */
 async function superviseProfile(
-  candidate: 'healthy' | 'unhealthy',
+  candidate: 'healthy' | 'unhealthy' | 'changes-state',
   selectBoot?: typeof selectSupervisedOrcadBoot,
   /** Runs as a cutover returns, before the service loop sees the result. */
-  onSettled?: (kind: string) => void
+  onSettled?: (kind: string) => void,
+  /** ACTIVE is an update that replaced the candidate's build just now. */
+  updatedFromCandidate = false
 ) {
-  const profile = await createCandidateProfile()
+  const profile = { ...(await createCandidateProfile()), launcherHash: '' }
   const { userDataPath, appRoot } = profile
   await writeFile(join(profile.candidateDir, 'orcad-server.js'), FAKE_SERVER)
   await writeFile(join(profile.candidateDir, 'orcad.js'), FAKE_LAUNCHER)
+  if (updatedFromCandidate) {
+    profile.launcherHash = createHash('sha256').update(FAKE_LAUNCHER).digest('hex').slice(0, 16)
+    await profile.writeRecord({
+      previous: CANDIDATE,
+      activatedAt: '2099-01-01T00:00:00.000Z'
+    })
+    await writeFile(join(userDataPath, PROFILE_MEMBER), WRITTEN_AFTER_UPDATE)
+  }
   const script = join(userDataPath, 'generation.js')
   await writeFile(script, GENERATION)
   const served: string[] = []
@@ -78,8 +92,9 @@ async function superviseProfile(
   }
   const env = {
     ...process.env,
-    ORCAVIP_USER_DATA: userDataPath,
+    ORCA_USER_DATA: userDataPath,
     FAKE_CANDIDATE: candidate,
+    ...(profile.launcherHash ? { FAKE_BUILD_HASH: profile.launcherHash } : {}),
     FAKE_INTENT: profile.paths.intent
   }
   let stop = (): void => {}
@@ -193,6 +208,61 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
     expect(await run.stopped).toBe(0)
   })
 
+  it('goes back to the build an update replaced once that update keeps crashing, on the data it has now, and only once', async () => {
+    let brakeDuringSwitch = ''
+    const run = await superviseProfile(
+      'healthy',
+      undefined,
+      (kind) => {
+        if (kind === 'activated') {
+          brakeDuringSwitch = readFileSync(serveSupervisorBrakePath(run.userDataPath), 'utf8')
+        }
+      },
+      true
+    )
+    for (let crash = 1; crash <= 6; crash += 1) {
+      ;(await run.generation(crash)).send('crash')
+    }
+    await vi.waitFor(
+      () => {
+        expect(existsSync(join(run.userDataPath, 'record-when-serving'))).toBe(true)
+        // The build serves a moment before the switch reports back.
+        expect(brakeDuringSwitch).not.toBe('')
+      },
+      { timeout: 20_000 }
+    )
+    expect(await run.record()).toMatchObject({ active: CANDIDATE, activeAppVersion: '1.4.295' })
+    expect(await readFile(join(run.userDataPath, PROFILE_MEMBER), 'utf8')).toBe(
+      WRITTEN_AFTER_UPDATE
+    )
+    // A reboot during the switch must be able to start this server again.
+    expect(JSON.parse(brakeDuringSwitch)).toMatchObject({ failures: [], gaveUp: null })
+    // Names the version a self-updating server must not take again.
+    expect(await run.notice()).toMatchObject({ targetVersion: '1.4.300' })
+
+    // It must not bounce between two builds that both crash.
+    process.kill(children.at(-1)!.pid!, 'SIGKILL')
+    for (let crash = 7; crash <= 11; crash += 1) {
+      ;(await run.generation(crash)).send('crash')
+    }
+    expect(await run.stopped).toBe(0)
+    expect((await run.record()).active).toBe(CANDIDATE)
+  })
+
+  it('stops with everything as the update left it when the earlier build cannot serve that data', async () => {
+    const run = await superviseProfile('changes-state', undefined, undefined, true)
+    for (let crash = 1; crash <= 6; crash += 1) {
+      ;(await run.generation(crash)).send('crash')
+    }
+    expect(await run.stopped).toBe(0)
+    expect(run.log.join('\n')).toContain('Could not go back to 1.4.295')
+    expect((await run.record()).active).toBe(ACTIVE)
+    expect(await readFile(join(run.userDataPath, PROFILE_MEMBER), 'utf8')).toBe(
+      WRITTEN_AFTER_UPDATE
+    )
+    expect(existsSync(run.paths.fence)).toBe(false)
+  })
+
   it('stops and waits for a committed server when the stop lands before anything has taken it over', async () => {
     const stopNow: { run?: () => void } = {}
     const run = await superviseProfile('healthy', undefined, (kind) => {
@@ -260,7 +330,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
     }
     const env = {
       ...process.env,
-      ORCAVIP_USER_DATA: profile.userDataPath,
+      ORCA_USER_DATA: profile.userDataPath,
       FAKE_CANDIDATE: 'healthy',
       FAKE_INTENT: profile.paths.intent
     }
@@ -482,7 +552,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
   it('records Bun-to-Node fallback on paired Bun early crash in foreground serve without restarting or swallowing exit code', async () => {
     const profile = await createProfile()
     const bunVersion = '0.1.0+dddddddddddd'
-    const bunDir = join(profile.userDataPath, '.orcavip-remote', `orcad-${bunVersion}`)
+    const bunDir = join(profile.userDataPath, '.orca-remote', `orcad-${bunVersion}`)
     await mkdir(join(bunDir, 'out', 'cli'), { recursive: true })
     for (const artifact of ORCAD_STANDALONE_TARBALL_CORE_ARTIFACTS) {
       const target = join(bunDir, artifact)
@@ -494,7 +564,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
     }
     await writeFile(join(bunDir, '.install-complete'), '')
     await profile.writeRecord({ active: bunVersion, activeAppVersion: '1.4.300' })
-    const fallbackPath = join(profile.userDataPath, '.orcavip-remote', ORCAD_RUNTIME_FALLBACK_FILENAME)
+    const fallbackPath = join(profile.userDataPath, '.orca-remote', ORCAD_RUNTIME_FALLBACK_FILENAME)
     await writeFile(
       fallbackPath,
       JSON.stringify({
@@ -517,7 +587,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
       children.push(child)
       return child
     }
-    const env = { ...process.env, ORCAVIP_USER_DATA: profile.userDataPath }
+    const env = { ...process.env, ORCA_USER_DATA: profile.userDataPath }
     const makeController = () =>
       createSupervisedOrcadUpdate({
         appRoot: profile.appRoot,

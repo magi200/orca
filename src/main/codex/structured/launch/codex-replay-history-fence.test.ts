@@ -20,9 +20,9 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { codexProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import { agentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { codexProviderHandle } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { agentSessionRecordFixture } from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { composeStructuredLaunch } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import { isLaunchAccountFenced } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { prepareCodexConnectionLaunch as prepareLaunch } from '../acquisition/codex-structured-connection-opener'
@@ -46,7 +46,7 @@ it.each(['rules', 'reauth', 'named'])('fences replay before home writes: %s', as
     }
   }
   vi.stubEnv('CODEX_HOME', '')
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'orca'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'orca'))
   installFakeAppEnvironment({ getPath: () => join(root, 'orca') })
   const managed = (id: string) =>
     createManagedAuth(

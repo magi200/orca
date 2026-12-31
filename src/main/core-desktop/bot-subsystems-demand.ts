@@ -4,7 +4,7 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { connectorStateFolder } from '../bots/core/profile-state-root'
 import { googleTriggerStatePath } from '../google/google-trigger-state-path'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
@@ -104,7 +104,7 @@ function demandBotSubsystems(): void {
   })
 }
 
-/** An OrcaVIP sign-in brings the connector its conversations. */
+/** An Orca sign-in brings the connector its conversations. */
 export function demandBotSubsystemsIfSignedIn(): void {
   if (!loadedBotSubsystems() && signedInToOrcaCloud()) {
     demandBotSubsystems()

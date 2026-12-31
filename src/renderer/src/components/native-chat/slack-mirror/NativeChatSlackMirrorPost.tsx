@@ -1,15 +1,12 @@
-// An OrcaVIP-typed message's post to its chat's Slack thread: the "You · Slack" tag once posted (just
+// An Orca-typed message's post to its chat's Slack thread: the "You · Slack" tag once posted (just
 // "Slack" beside another person's sender tag), a muted line while posting, Retry or Dismiss on failure.
 import { AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SlackIcon } from '@/components/icons/SlackIcon'
 import { useTranslate } from '@/i18n/use-translate'
-import type { SlackMirrorPost } from '../../../../../shared/connectors/external-conversation-link'
-import {
-  slackMirrorPostedAsker,
-  slackMirrorView
-} from '../../../../../shared/connectors/slack-mirror-state'
-import { slackMirrorPostLine } from '../../../../../shared/connectors/slack-mirror-post-line'
+import type { SlackMirrorPost } from '#shared/connectors/external-conversation-link'
+import { slackMirrorPostedAsker, slackMirrorView } from '#shared/connectors/slack-mirror-state'
+import { slackMirrorPostLine } from '#shared/connectors/slack-mirror-post-line'
 import { NativeChatConnectorAskerTag } from '../NativeChatConnectorAskerTag'
 import { useNativeChatSlackMirrorContext } from './native-chat-slack-mirror'
 import { useSlackMirrorCopy } from './NativeChatSlackMirrorItem'

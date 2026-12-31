@@ -172,7 +172,7 @@ async function prepareForRoute(
   }
 }
 
-export type PreparedPointerInput = {
+type PreparedPointerInput = {
   /** Sends a press in the calling task. */
   deliver: () => Promise<unknown>
   /** Routes again after `deliver` failed because its frame's session ended. */
@@ -219,7 +219,7 @@ export async function prepareOffscreenPagePointerInput(
     invalidateWheelRouteCache(webContents)
   }
   const captured = capturingRoute(webContents, params)
-  // A desktop tab's clicks reached a briefly busy frame before OrcaVIP routed them, so wait it out too.
+  // A desktop tab's clicks reached a briefly busy frame before Orca routed them, so wait it out too.
   const wait: ProbeWait =
     webContents.isOffscreen?.() === false && type !== 'mouseWheel' ? 'long' : 'short'
   const send = endWithFrameSession(webContents, sendCommand)

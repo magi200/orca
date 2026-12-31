@@ -35,12 +35,12 @@ export type ExactWorkerProviderSession = {
   wslDistro?: string
   agent: AgentType
   providerSession: AgentProviderSessionMetadata
-  /** The recipe OrcaVIP launched this worker's agent with; a reopen replays it. */
+  /** The recipe Orca launched this worker's agent with; a reopen replays it. */
   launchConfig?: SleepingAgentLaunchConfig
   observedAt: number
 }
 
-export type OrchestrationWorkerTranscriptPage = {
+type OrchestrationWorkerTranscriptPage = {
   messages: NativeChatMessage[]
   nextCursor: string
   limited: boolean
@@ -70,7 +70,7 @@ export type OrchestrationWorkerReadTranscriptResult = {
   archived?: boolean
 }
 
-export type OrchestrationWorkerReadTerminalResult = {
+type OrchestrationWorkerReadTerminalResult = {
   dispatchId: string
   source: 'terminal'
   sourceIdentity: string

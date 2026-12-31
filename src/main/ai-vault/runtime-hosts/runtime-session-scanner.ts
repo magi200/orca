@@ -1,32 +1,32 @@
-import { aiVaultScanIssueText } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
-import { AiVaultChatForkSourceSchema } from '../../../shared/ai-vault/contracts/ai-vault-chat-fork-contract'
+import { aiVaultScanIssueText } from '#shared/ai-vault/scanning/ai-vault-scan-issue-copy'
+import { AiVaultChatForkSourceSchema } from '#shared/ai-vault/contracts/ai-vault-chat-fork-contract'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { AiVaultAgentSchema } from '../../../shared/ai-vault/contracts/ai-vault-agent-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { AiVaultAgentSchema } from '#shared/ai-vault/contracts/ai-vault-agent-schema'
 import {
   AI_VAULT_SCOPE_PATHS_MAX_COUNT,
   boundedAiVaultScopeArgs,
   type AiVaultListArgs,
   type AiVaultListResult,
   type AiVaultSession
-} from '../../../shared/ai-vault/contracts/ai-vault-types'
-import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
+} from '#shared/ai-vault/contracts/ai-vault-types'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   listEnvironments,
   resolveEnvironment
-} from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { pairingEnvironmentId } from '../../../shared/remote-runtime/relay/relayed-wsl-host-id'
+} from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { pairingEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import {
   AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
   runtimeAiVaultResumeParams,
   type AiVaultPrepareSessionResumeRequest,
   type AiVaultPrepareSessionResumeResult
-} from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
+} from '#shared/ai-vault/resume/ai-vault-resume-preparation'
 import type {
   AiVaultSessionTitlesArgs,
   AiVaultSessionTitlesResult
-} from '../../../shared/ai-vault/contracts/ai-vault-session-title'
+} from '#shared/ai-vault/contracts/ai-vault-session-title'
 import { parseAiVaultListResult } from '../listing/session-list-result-validation'
 import { throwIfAiVaultScanCancelled } from '../scan-lifecycle/ai-vault-scan-cancellation'
 import { parseAiVaultSessionTitlesResult } from '../session-titles/session-title-result-validation'
@@ -34,14 +34,13 @@ import { isGatedOffWslHost } from '../../wsl/host-lifecycle/wsl-host-gate'
 import type {
   AiVaultDeleteSessionArgs,
   AiVaultDeleteSessionResult
-} from '../../../shared/ai-vault/contracts/ai-vault-session-deletion'
+} from '#shared/ai-vault/contracts/ai-vault-session-deletion'
 import {
   readRuntimeAiVaultDeleteSessionResponse,
   runtimeAiVaultDeleteSessionParams
-} from '../../../shared/ai-vault/contracts/ai-vault-runtime-session-delete'
+} from '#shared/ai-vault/contracts/ai-vault-runtime-session-delete'
 import type { RuntimeAiVaultHostInfo, RuntimeAiVaultScanOptions } from './ai-vault-runtime-scan'
 import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
-import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 
 // Zod strips undeclared keys; keep the repinned home so resume uses the correct account.
 const aiVaultPrepareSessionResumeResultSchema = lazyZodSchema(() =>
@@ -106,7 +105,7 @@ export async function scanRuntimeAiVaultSessions(
       responseTimeoutMs: options.responseTimeoutMs,
       // An automatic refresh is a poll: an idle host is never woken or kept awake by it.
       ...(options.background === true ? { background: true } : {}),
-      // A person's own list (Refresh, a host pick) may start a host OrcaVIP stopped idle.
+      // A person's own list (Refresh, a host pick) may start a host Orca stopped idle.
       ...(options.background !== true && options.wake === true ? { wake: true } : {})
     }
   )
@@ -206,13 +205,6 @@ export async function prepareRuntimeAiVaultSessionResume(
     copying ? { observeOnly: true } : { wake: true, personAsked: true }
   )
   if (response.ok !== true) {
-    if (
-      isMethodMissing(response.error, HOSTS_BEFORE.v1_4_149) &&
-      response.error.message === 'Unknown method: aiVault.prepareSessionResume'
-    ) {
-      // Electron drops custom error fields; preserve this compatibility verdict in the message.
-      throw new Error('aiVault.prepareSessionResume: method_not_found')
-    }
     throw new Error(response.error.message)
   }
   const parsed = aiVaultPrepareSessionResumeResultSchema.safeParse(response.result)
@@ -238,7 +230,7 @@ export async function deleteRuntimeAiVaultSession(
     undefined,
     args.expectedEnvironmentPairingRevision,
     undefined,
-    // Only a person deletes a session, after confirming: it may start a host OrcaVIP stopped idle.
+    // Only a person deletes a session, after confirming: it may start a host Orca stopped idle.
     { wake: true, personAsked: true }
   )
   return readRuntimeAiVaultDeleteSessionResponse(response, args.agent)

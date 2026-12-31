@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { browserColorProbe } from '../../../../shared/color/browser-color-probe'
-import { rgbaToHex } from '../../../../shared/color/rgba-contrast'
-import { isTerminalBackgroundLight } from '../../../../shared/terminal-themes/terminal-title-contrast'
+import { browserColorProbe } from '#shared/color/browser-color-probe'
+import { rgbaToHex } from '#shared/color/rgba-contrast'
+import { isTerminalBackgroundLight } from '#shared/terminal-themes/terminal-title-contrast'
 import type { ForcedColorsPalette } from '@/lib/terminal/appearance/forced-colors-terminal-theme'
 
 const subscribers = new Set<() => void>()
@@ -21,7 +21,7 @@ function invalidate(): void {
 }
 
 // Why focus: a switch between two contrast themes of the same polarity flips no media query,
-// and changing it takes the user to the OS settings, so re-read when OrcaVIP gets focus back.
+// and changing it takes the user to the OS settings, so re-read when Orca gets focus back.
 function refreshOnFocus(): void {
   if (!forcedQuery?.matches) {
     return

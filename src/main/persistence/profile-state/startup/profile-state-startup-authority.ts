@@ -2,11 +2,10 @@ import { randomInt } from 'node:crypto'
 import {
   parseOnboardingAgentSurfaceCohort,
   type OnboardingAgentSurfaceCohort
-} from '../../../../shared/telemetry/telemetry-settings-types'
-import { isDesktopCoreOwnerBackend } from '../../../../shared/backend/desktop-core-owner-switch'
+} from '#shared/telemetry/telemetry-settings-types'
+import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
 import { getMainE2EConfig } from '../../../startup/testing/e2e-config'
 import type { AutomationStorageAuthority } from '../../scheduling-automations/automation-owner-projection'
-import '../database/profile-state-database'
 import { isSqliteAvailable as isProfileStateSqliteAvailable } from '../../../sqlite/sync-database'
 import type {
   ProfileStateStoreFactoryOptions,
@@ -89,7 +88,7 @@ export async function createProfileStateStoreForStartup(
       onFailure:
         options.onPersistenceFailure ??
         ((error) =>
-          console.error('[persistence] Saving has stopped. Restart OrcaVIP before continuing.', error))
+          console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error))
     }
   )
   // Before any window or client hydrates sessions, or a fresh tab under `C:/` strands the old ones

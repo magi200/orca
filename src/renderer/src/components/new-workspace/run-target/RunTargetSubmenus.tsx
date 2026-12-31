@@ -13,7 +13,7 @@ import {
   COMBOBOX_MENU_ROW,
   COMBOBOX_POPOVER_SURFACE
 } from '../type-ahead/type-ahead-combobox-styles'
-import type { WslHostDistro } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { WslHostDistro } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import {
   useWslHostsAcceptNewWork,
   useWslHostsPaused
@@ -278,11 +278,11 @@ export function AddHostSubmenuRow({
               icon={<Cloud className="size-3.5 shrink-0 text-muted-foreground" />}
               label={t(
                 'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServer',
-                'Add Remote OrcaVIP Server'
+                'Add Remote Orca Server'
               )}
               detail={t(
                 'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServerHint',
-                'OrcaVIP on another computer'
+                'Orca on another computer'
               )}
               armed={hoveredKey === 'remote'}
               current={false}

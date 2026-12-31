@@ -38,6 +38,10 @@ const {
   verifyMacTerminalHost
 } = require('./scripts/macos/terminal-host-bundle/macos-terminal-host-bundle.cjs')
 const {
+  notarizeHourlyWithMacDaemon,
+  pendingHourlyMacDaemon
+} = require('./scripts/macos/terminal-host-bundle/hourly-mac-daemon-notarization.cjs')
+const {
   assertPackagedNativeVariantsInstalled,
   assertProcessHostOutputBuilt,
   createPackagedRuntimeNodeModuleResources,
@@ -174,6 +178,8 @@ const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
 const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
+// Only hourly-mac-build.yml sets it, and only on main.
+const hourlyMacDaemon = isMacHourly ? pendingHourlyMacDaemon() : null
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
@@ -198,7 +204,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'io.github.magi200.orcavip'
+const appId = 'com.stablyai.orca'
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
   from: 'resources/skills',
@@ -279,7 +285,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside OrcaVIP's headless-host dependencies.
+// Electron's loader requirements alongside Orca's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -326,29 +332,29 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to automate local apps when you request it.',
+    'Orca allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSCalendarsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your calendars when you request it.',
+    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
   NSCalendarsFullAccessUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your calendars when you request it.',
+    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
   NSCameraUsageDescription: "Application requests access to the device's camera.",
   NSContactsUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your contacts when you request it.',
+    'Orca allows terminal-launched developer tools to access your contacts when you request it.',
   NSLocationUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access location when you request it.',
+    'Orca allows terminal-launched developer tools to access location when you request it.',
   NSLocalNetworkUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+    'Orca allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
   NSMicrophoneUsageDescription: "Application requests access to the device's microphone.",
   NSRemindersUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your reminders when you request it.',
+    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
   NSRemindersFullAccessUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to access your reminders when you request it.',
+    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
   NSAudioCaptureUsageDescription:
-    'OrcaVIP allows terminal-launched developer tools to capture desktop audio when you request it.',
+    'Orca allows terminal-launched developer tools to capture desktop audio when you request it.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
@@ -358,12 +364,12 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'OrcaVIP',
-  protocols: [{ name: 'OrcaVIP', schemes: ['orcavip'] }],
+  productName: 'Orca',
+  protocols: [{ name: 'Orca', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from OrcaVIP.exe
-  // so OrcaVIP.exe stays byte-identical across patch releases and hits the signed PE cache.
+  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
+  // so Orca.exe stays byte-identical across patch releases and hits the signed PE cache.
   // Re-enable once Windows signing moves to Azure Artifact Signing.
   // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
   ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
@@ -474,6 +480,7 @@ module.exports = {
     'out/main/grok/**',
     'out/main/hermes/**',
     'out/main/filesystem/asar-transparent-fs.js',
+    'out/main/filesystem/home-path-expansion.js',
     'out/main/filesystem/macos-tree-clone.js',
     'out/main/orca-profiles/profile-index-store.js',
     'out/main/persistence/profile-state/**',
@@ -540,7 +547,13 @@ module.exports = {
     ensureProviderExec = ensureBundledProviderExec
   ) => {
     // The template is the server every SSH host gets, so a dark test template must never ship.
-    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, orcadTemplateDir])
+    const outDir = join(__dirname, '..', 'out')
+    assertNotDarkBuild([
+      join(outDir, 'main'),
+      join(outDir, 'cli'),
+      mobileWebBundleDir,
+      orcadTemplateDir
+    ])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
     assertBundledBunAotRuntimeReady(
@@ -643,6 +656,9 @@ module.exports = {
       )
     ])
   },
+  ...(hourlyMacDaemon
+    ? { afterSign: (context) => notarizeHourlyApp(context, hourlyMacDaemon) }
+    : {}),
   afterPack: async (context) => {
     if (context.electronPlatformName === 'win32') {
       packageWindowsWerHelper(context.appOutDir, context.packager.appInfo.productFilename)
@@ -957,7 +973,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'OrcaVIP',
+    executableName: 'Orca',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -984,7 +1000,7 @@ module.exports = {
         to: 'bin/orca-administrator-restart.exe'
       },
       // Why resources/bin: SignPath signs every unsigned PE under win-unpacked, and the hook
-      // installer copies this signed file into ~/.orcavip/agent-hooks (#20913).
+      // installer copies this signed file into ~/.orca/agent-hooks (#20913).
       {
         from: 'native/windows-agent-hook/.build/orca-agent-hook.exe',
         to: 'bin/orca-agent-hook.exe'
@@ -1055,7 +1071,7 @@ module.exports = {
     // Local macOS builds need no release credentials; hardening/notarization stay on explicit release paths.
     hardenedRuntime: isMacRelease,
     // Dev notarization preserves TCC identifier/team identity across cdhash changes; unticketed hourly updates otherwise lose folder grants with EPERM and no prompt.
-    notarize: isMacRelease,
+    notarize: isMacRelease && !hourlyMacDaemon,
     extraResources: [
       ...commonExtraResources,
       { from: 'resources/build/Assets.car', to: 'Assets.car' },
@@ -1136,9 +1152,9 @@ module.exports = {
   },
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
-    // makes OrcaVIP the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
+    // makes Orca the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
     // The orca:// scheme still registers via `protocols`.
-    // Avoid GNOME OrcaVIP’s orca package and /usr/bin/orca names.
+    // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
     executableName: 'orca-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).
     syncDesktopName: true,
@@ -1146,7 +1162,7 @@ module.exports = {
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss OrcaVIP,
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Orca,
         // and the bare name collides with the GNOME screen reader.
         GenericName: 'IDE',
         Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'
@@ -1363,7 +1379,34 @@ async function packageMacTerminalHost(appPath, context) {
   })
 }
 
-async function signMacStandaloneHelper(helperPath, helperName, packager, entitlements, identifier) {
+async function notarizeHourlyApp(context, { runtimePath, outDir }) {
+  await notarizeHourlyWithMacDaemon({
+    appPath: join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`),
+    arch: macSliceArch(context.arch, 'macOS terminal daemon'),
+    runtimePath,
+    outDir,
+    entitlementsPath: resolve(__dirname, '../resources/build/entitlements.mac.plist'),
+    expectedTeamId: ORCA_MAC_TEAM_ID,
+    credentials: {
+      appleId: process.env.APPLE_ID,
+      appleIdPassword: process.env.APPLE_APP_SPECIFIC_PASSWORD,
+      teamId: process.env.APPLE_TEAM_ID
+    },
+    signCode: (path, { entitlements }) =>
+      signMacStandaloneHelper(path, 'terminal daemon', context.packager, entitlements, undefined, {
+        timeout: 60_000
+      })
+  })
+}
+
+async function signMacStandaloneHelper(
+  helperPath,
+  helperName,
+  packager,
+  entitlements,
+  identifier,
+  execOptions = {}
+) {
   if (!existsSync(helperPath)) {
     if (isMacRelease) {
       throw new Error(`Missing ${helperName} helper at ${helperPath}`)
@@ -1393,8 +1436,11 @@ async function signMacStandaloneHelper(helperPath, helperName, packager, entitle
     args.push('--identifier', identifier)
   }
   args.push(helperPath)
-  execFileSync('codesign', args, { stdio: 'inherit' })
-  execFileSync('codesign', ['--verify', '--strict', helperPath], { stdio: 'inherit' })
+  execFileSync('codesign', args, { stdio: 'inherit', ...execOptions })
+  execFileSync('codesign', ['--verify', '--strict', helperPath], {
+    stdio: 'inherit',
+    ...execOptions
+  })
 }
 
 function codesignArgs(identity, targetPath) {

@@ -19,13 +19,13 @@ import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifec
 import { clientEnvironmentParts } from '../../../../orchestration/federation/client-asks/client-ask-environment'
 import { clientReplyConversation } from '../../../../orchestration/federation/client-asks/client-reply-conversation'
 import { queueClientItem } from '../../../../orchestration/federation/client-asks/client-ask-queue'
-import type { ClientReplyPayload } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import type { ClientReplyPayload } from '#shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import type { z } from 'zod'
-import { replySubject } from '../../../../../../shared/orchestration/mailbox/reply-subject'
+import { replySubject } from '#shared/orchestration/mailbox/reply-subject'
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** A reply to mail that came from another OrcaVIP goes back over that mail's conversation. */
+/** A reply to mail that came from another Orca goes back over that mail's conversation. */
 export async function replyOverPeerMail(args: {
   runtime: OrcaRuntimeService
   original: MessageRow
@@ -41,7 +41,7 @@ export async function replyOverPeerMail(args: {
   if (!conversation) {
     throw new OrchestrationError(
       'request_mismatch',
-      `The conversation ${original.id} came on is gone from this OrcaVIP. No reply was sent.`,
+      `The conversation ${original.id} came on is gone from this Orca. No reply was sent.`,
       NOTHING_SENT
     )
   }

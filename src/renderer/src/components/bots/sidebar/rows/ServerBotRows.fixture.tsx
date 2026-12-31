@@ -6,20 +6,20 @@ import { useBots } from '@/lib/bot-catalog'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
 import WorktreeCard from '@/components/sidebar/workspace-card/surface/WorktreeCard'
-import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { mascotAvatar, type BotMascotId } from '../../../../../../shared/bot-avatar'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeEnvironmentStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import { mascotAvatar, type BotMascotId } from '#shared/bot-avatar'
+import type { Bot } from '#shared/bot-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../../dismiss/confirmation/confirmation-dialog'
 import { BotRow } from './BotRow'
 import { BOT_WORKSPACE_LINE_INDENT } from './BotSidebarEntry'
-import { botListsUnderRow } from '../../../../../../shared/bots/sidebar/bot-sidebar-tree'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { botListsUnderRow } from '#shared/bots/sidebar/bot-sidebar-tree'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 
 // The mock's list: two bots here, two on Work Mac, one on linux 1, in the owner's order.
 const now = Date.now()
@@ -321,7 +321,7 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
   )
 }
 
-/** `linuxOld`: linux 1 runs an OrcaVIP without bot listing, so its bots aren't read. */
+/** `linuxOld`: linux 1 runs an Orca without bot listing, so its bots aren't read. */
 function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean } = {}) {
   const { m4Down = false, linuxOld = false } = options
   return defineFixture({
@@ -431,5 +431,5 @@ export const expanded = scene([
   { width: 220, expanded: ['triage', 'release'], active: 'triage' }
 ])
 
-/** 5 · linux 1 runs an older OrcaVIP: its bots aren't listed; New bot's computer picker asks for the update. */
+/** 5 · linux 1 runs an older Orca: its bots aren't listed; New bot's computer picker asks for the update. */
 export const olderServer = scene([{ width: 280 }, { width: 220 }], { linuxOld: true })

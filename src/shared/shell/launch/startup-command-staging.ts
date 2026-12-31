@@ -14,10 +14,10 @@ import { errorMessage } from '../../errors/error-message'
 export const STAGED_STARTUP_COMMAND_PREFIX = 'orca-launch-'
 
 /** Which delivery ran for a spawn's typed startup line, decided by the host that owns the PTY. */
-export type StartupLineDelivery = 'typed' | 'staged' | 'typed-after-stage-failed'
+type StartupLineDelivery = 'typed' | 'staged' | 'typed-after-stage-failed'
 
 /** Age past which a staged script is a crash leftover rather than another host's in-flight launch. */
-export const STAGED_STARTUP_COMMAND_STALE_MS = 60 * 60 * 1000
+const STAGED_STARTUP_COMMAND_STALE_MS = 60 * 60 * 1000
 
 export type StartupCommandStaging = {
   /** Typed command or short staged-script invocation. */
@@ -29,7 +29,7 @@ export type StartupCommandStaging = {
   failure?: string
 }
 
-// Only these shells preserve OrcaVIP’s portable quoting directly. Other shells use /bin/sh for nonplain OrcaVIP-built lines;
+// Only these shells preserve Orca’s portable quoting directly. Other shells use /bin/sh for nonplain Orca-built lines;
 // user-authored commands retain their target shell’s syntax.
 const STAGING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish', 'ksh', 'mksh'])
 
@@ -51,7 +51,7 @@ export function shouldStageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   platform: NodeJS.Platform
-  /** An agent launch line OrcaVIP built with POSIX quoting, which sh can run in any shell. */
+  /** An agent launch line Orca built with POSIX quoting, which sh can run in any shell. */
   orcaBuiltLine?: boolean
 }): boolean {
   if (args.platform === 'win32') {

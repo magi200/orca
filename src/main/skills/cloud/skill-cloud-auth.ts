@@ -1,7 +1,7 @@
 import type {
   SkillCloudOperation,
   SkillCloudOptions
-} from '../../../shared/skills/sharing/skill-cloud-contract'
+} from '#shared/skills/sharing/skill-cloud-contract'
 import { ensureActiveOrcaProfile } from '../../orca-profiles/profile-index-store'
 import { getOrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import { runWithFreshOrcaCloudSession } from '../../orca-profiles/cloud-session/profile-cloud-session-refresh'
@@ -31,7 +31,7 @@ export async function runSkillCloudOperation<T>(input: {
       current.profile.cloud?.cloudProfileId !== stamp.cloudProfileId ||
       (current.profile.cloud?.activeOrgId ?? '') !== stamp.organizationId
     ) {
-      throw new Error('The signed-in OrcaVIP account changed during the skill request.')
+      throw new Error('The signed-in Orca account changed during the skill request.')
     }
   }
   const override = input.options.authToken?.trim() || process.env.ORCA_CLOUD_AUTH_TOKEN?.trim()

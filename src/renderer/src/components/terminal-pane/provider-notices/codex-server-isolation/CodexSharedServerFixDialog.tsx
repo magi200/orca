@@ -20,7 +20,7 @@ import {
   CODEX_DISABLE_AUTO_START_COMMAND,
   CODEX_ENABLE_AUTO_START_COMMAND,
   CODEX_STOP_SHARED_SERVER_COMMAND
-} from '../../../../../../shared/agent-launch/startup/codex-shared-server-command'
+} from '#shared/agent-launch/startup/codex-shared-server-command'
 
 type FixPhase = 'idle' | 'disabling' | 'stopping'
 type FixFailure = 'disable' | 'stop' | null
@@ -192,7 +192,7 @@ export function CodexSharedServerFixDialog({
                 )
               : t(
                   'terminal.codexSharedServerBanner.dialogSummary',
-                  'Turns off Codex server sharing, also outside OrcaVIP.'
+                  'Turns off Codex server sharing, also outside Orca.'
                 )}
           </DialogDescription>
         </DialogHeader>
@@ -208,7 +208,7 @@ export function CodexSharedServerFixDialog({
             <Label htmlFor={checkboxId} variant="dialog">
               {t(
                 'terminal.codexSharedServerBanner.alsoStop',
-                'Also stop the running server (closes all Codex sessions using it, including outside OrcaVIP)'
+                'Also stop the running server (closes all Codex sessions using it, including outside Orca)'
               )}
             </Label>
           </div>

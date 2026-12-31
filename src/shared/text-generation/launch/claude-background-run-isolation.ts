@@ -1,6 +1,6 @@
 const ENTERPRISE_REFUSAL =
   'You cannot use --strict-mcp-config when an enterprise MCP config is present'
-// Commander's refusal on every CLI that runs OrcaVIP's other flags but predates `dontAsk` (1.0.69-2.0.42).
+// Commander's refusal on every CLI that runs Orca's other flags but predates `dontAsk` (1.0.69-2.0.42).
 const TOOL_POLICY_REFUSAL = "argument 'dontAsk' is invalid"
 // Commander's refusal on CLIs before 2.1.38, which have no `--effort`.
 const EFFORT_REFUSAL = "unknown option '--effort'"
@@ -8,7 +8,7 @@ const EFFORT_REFUSAL = "unknown option '--effort'"
 const SESSION_PERSISTENCE_REFUSAL = "unknown option '--no-session-persistence'"
 
 /** Built-in tools text generation may call: prompts carry their context, but saved templates may name repo files to read. */
-export const CLAUDE_TEXT_GENERATION_TOOLS: readonly string[] = ['Read', 'Grep', 'Glob']
+const CLAUDE_TEXT_GENERATION_TOOLS: readonly string[] = ['Read', 'Grep', 'Glob']
 
 // Every built-in tool name in CLIs 1.0.69-2.0.42, which need the legacy syntax; fixed, since they no longer change.
 const LEGACY_CLAUDE_BUILTIN_TOOLS = [
@@ -125,7 +125,7 @@ export async function runClaudeBackgroundAttempts<T>(input: {
   return input.run(false)
 }
 
-export type ClaudeGenerationAttempt = {
+type ClaudeGenerationAttempt = {
   strictMcp: boolean
   legacyToolPolicy: boolean
   omitEffort: boolean
@@ -135,7 +135,7 @@ export type ClaudeGenerationAttempt = {
 /** Text generation also steps down once each to legacy tool syntax, to no `--effort` and to no `--no-session-persistence`; every step is one-way, so each survives the others. */
 export async function runClaudeGenerationAttempts<T>(input: {
   agentId: string
-  /** OrcaVIP sent its own `--effort`; otherwise the retry would repeat the same argv. */
+  /** Orca sent its own `--effort`; otherwise the retry would repeat the same argv. */
   canOmitEffort: boolean
   run: (attempt: ClaudeGenerationAttempt) => Promise<T>
   failedExit: (result: T) => ClaudeBackgroundFailedExit | undefined

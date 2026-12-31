@@ -61,7 +61,7 @@ export class AntigravityLoginReader {
     private readonly resolveLogin: AntigravityLoginResolver,
     private readonly accountSwitchingEnabled = () => false,
     private readonly withVaultWrite = <T>(operation: () => Promise<T>) => operation(),
-    // While OrcaVIP's sign-in runs, agy may rewrite its login in place under the same `cdat`.
+    // While Orca's sign-in runs, agy may rewrite its login in place under the same `cdat`.
     private readonly signInHoldsLogin = () => false
   ) {}
 
@@ -181,24 +181,29 @@ export class AntigravityLoginReader {
   /** Persists reconciled vault changes and syncs or clears `verifiedLogin` on disk. */
   async syncReconciled(
     vault: AntigravityAccountVault,
-    snapshotChanged: boolean,
+    refreshSnapshot: ((vault: AntigravityAccountVault) => boolean) | null,
     hasVerified: boolean,
     syncCache: boolean,
     rewritesBefore: number,
     recoveredSelection: string | null
-  ): Promise<void> {
+  ): Promise<AntigravityAccountVault> {
     const pending = vault.pendingManualSelection
-    if (!syncCache || (!vault.accounts.length && !vault.verifiedLogin)) {
-      if (snapshotChanged) {
-        await this.withVaultWrite(() => this.store.write(vault))
-      }
-      return
+    const syncVerified = syncCache && Boolean(vault.accounts.length || vault.verifiedLogin)
+    if (!refreshSnapshot && !syncVerified) {
+      return vault
     }
     const write = this.withVaultWrite(async () => {
-      if (!snapshotChanged && this.rewrites !== rewritesBefore) {
-        return
+      if (!refreshSnapshot && this.rewrites !== rewritesBefore) {
+        return vault
       }
-      const target = snapshotChanged ? vault : await this.store.read()
+      const target = await this.store.read()
+      const snapshotChanged = refreshSnapshot?.(target)
+      if (!syncVerified) {
+        if (snapshotChanged) {
+          await this.store.write(target)
+        }
+        return target
+      }
       const applied =
         hasVerified && this.rewrites === rewritesBefore ? this.applyVerified(target) : null
       let changed = applied?.changed ?? false
@@ -214,20 +219,10 @@ export class AntigravityLoginReader {
       if (snapshotChanged || changed) {
         await this.store.write(target)
       }
-      if (target !== vault) {
-        if (pending) {
-          vault.selectedAccountId = target.selectedAccountId
-          delete vault.pendingManualSelection
-        }
-        if (target.verifiedLogin) {
-          vault.verifiedLogin = target.verifiedLogin
-        } else {
-          delete vault.verifiedLogin
-        }
-      }
       applied?.finish()
+      return target
     })
-    await (snapshotChanged ? write : write.catch(() => undefined))
+    return refreshSnapshot ? write : write.catch(() => vault)
   }
 
   /** Persists the last verified read into the vault so refreshes and restarts can attribute it. */

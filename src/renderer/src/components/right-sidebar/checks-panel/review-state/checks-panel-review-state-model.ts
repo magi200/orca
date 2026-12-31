@@ -1,14 +1,14 @@
-import type { HostedReviewCreationBlockedReason } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewCreationBlockedReason } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import type {
   GitHubPRRefreshSkippedReason,
   PRRefreshErrorType
-} from '../../../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
-import type { HostedReviewLookupAuthority as ChecksPanelReviewLookup } from '../../../../../../shared/source-control/hosted-review/hosted-review-create-confirmation'
+} from '#shared/github/pull-requests/refresh/pull-request-refresh-types'
+import type { HostedReviewLookupAuthority as ChecksPanelReviewLookup } from '#shared/source-control/hosted-review/hosted-review-create-confirmation'
 
 /** Refresh failures may preserve a confirmed composer but must never open a new one. */
-export type ChecksPanelComposerMode = 'hidden' | 'confirmed_open' | 'needs_push_open'
+type ChecksPanelComposerMode = 'hidden' | 'confirmed_open' | 'needs_push_open'
 
-export type ChecksPanelWorkflowAction =
+type ChecksPanelWorkflowAction =
   | 'create'
   | 'push_and_create'
   | 'publish_branch'
@@ -32,7 +32,7 @@ export type ChecksPanelReviewState = {
   workflowAction: ChecksPanelWorkflowAction
   recovery: ChecksPanelRecoveryAction[]
   openReviewUrl?: string | null
-  /** Drives "OrcaVIP will retry at {time}"; only when a future auto-retry exists. */
+  /** Drives "Orca will retry at {time}"; only when a future auto-retry exists. */
   autoRetryAt?: number
   /** Retry button stays disabled while now < retryDisabledUntil. */
   retryDisabledUntil?: number
@@ -67,7 +67,7 @@ export type ChecksPanelReviewStateInput = {
   hasUpstream: boolean | undefined
   hasCurrentBranch: boolean
   requiresForcePushWithLease?: boolean
-  /** Upstream holds another version of a local commit; force_push only after OrcaVIP's own rebase. */
+  /** Upstream holds another version of a local commit; force_push only after Orca's own rebase. */
   divergedTwins?: { action: 'pull' | 'force_push'; upstream: string }
 }
 

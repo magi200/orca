@@ -1,5 +1,6 @@
 // A launch the slot guard refused spawned nothing and changed nothing; name which check refused.
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
+import { noteQuotedError } from './orcad-quoted-error'
 import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
 import { ORCAD_LAUNCH_BLOCKED_FOLDER_KEY } from '../install/orcad-loopback-owner-gone-script'
 import {
@@ -42,8 +43,8 @@ export function leftoverFilesAdvice(reason: string, cause: unknown, os?: string)
   ]
   return !data || !slot
     ? ' If a restart does not help, connect again in 5 minutes; if the lock is still unused, this message then says how to clear it.'
-    : ' If a restart does not help, OrcaVIP cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
-        'Check all of them, also paused ones. Only if none runs OrcaVIP on this folder, run this on the host and connect again: ' +
+    : ' If a restart does not help, Orca cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
+        'Check all of them, also paused ones. Only if none runs Orca on this folder, run this on the host and connect again: ' +
         `rm -f ${files.map(quotePosixShellUnlessPlain).join(' ')}`
 }
 
@@ -55,7 +56,7 @@ const CHECKS: Record<string, string> = {
   P1: 'a process named in the server PID file could not be identified',
   P2: 'another user’s process is named in the server PID file',
   S1: 'the running processes could not all be checked for this server version',
-  S2: 'an OrcaVIP server for this version runs as another user (started with sudo or su?)',
+  S2: 'an Orca server for this version runs as another user (started with sudo or su?)',
   U1: 'the server readiness file belongs to another data folder',
   U2: 'the server readiness file is too large to check'
 }
@@ -98,24 +99,24 @@ export function describeOrcadLaunchCheck(reason: string): string {
   }
   const which = probe[1] === 'F' ? 'an earlier server instance' : 'this server version'
   return probe[2] === 'BUSY'
-    ? `another OrcaVIP server still answers on the server data folder (${which})`
-    : `OrcaVIP could not prove that no earlier server still owns the server data folder (${which}, probe ${probe[2]})`
+    ? `another Orca server still answers on the server data folder (${which})`
+    : `Orca could not prove that no earlier server still owns the server data folder (${which}, probe ${probe[2]})`
 }
 
 /** Self-clearing refusals on one host, since its last settled launch or recovery, before they are surfaced as lasting. */
-export const ORCAD_LAUNCH_BLOCK_RETRY_LIMIT = 3
+const ORCAD_LAUNCH_BLOCK_RETRY_LIMIT = 3
 /**
  * ...and how long they must have kept refusing since the first: past the guard's 30 s old-lock
  * pass (BAD_META), so a reconnect ladder gives a self-clearing check about as long as before.
  */
-export const ORCAD_LAUNCH_BLOCK_RETRY_FLOOR_MS = 35_000
+const ORCAD_LAUNCH_BLOCK_RETRY_FLOOR_MS = 35_000
 /**
  * A quiet gap longer than this since a host's last refusal starts a new streak (say, after the
  * advised wsl --shutdown, or a sleep the monotonic clock ran on through). The WSL reconnect
  * ladder's longest pause is 30 s plus up to 20% jitter (36 s), and the next deploy runs before
  * its launch refuses, so twice the floor keeps one ladder in one streak.
  */
-export const ORCAD_LAUNCH_BLOCK_STREAK_LAPSE_MS = 2 * ORCAD_LAUNCH_BLOCK_RETRY_FLOOR_MS
+const ORCAD_LAUNCH_BLOCK_STREAK_LAPSE_MS = 2 * ORCAD_LAUNCH_BLOCK_RETRY_FLOOR_MS
 
 const RESTART_WSL =
   'for WSL, run wsl --shutdown, which also stops every other distro and Docker Desktop'
@@ -191,14 +192,15 @@ export function endOrcadLaunchBlockStreaksOn(
 export function orcadRecoveryRefusalError(refusal: {
   reason: string
   launchBlocked?: OrcadLaunchBlockedError
+  quotedError?: Error
 }): Error {
-  return refusal.launchBlocked ?? new Error(refusal.reason)
+  return refusal.launchBlocked ?? noteQuotedError(new Error(refusal.reason), refusal.quotedError)
 }
 
 /** Where the refused launch ran: inside an interrupted activation's recovery, or any other start. */
-export type OrcadLaunchBlockedContext = 'recovery' | 'launch'
+type OrcadLaunchBlockedContext = 'recovery' | 'launch'
 
-export function describeOrcadLaunchBlocked(
+function describeOrcadLaunchBlocked(
   reason: string,
   retried = true,
   context: OrcadLaunchBlockedContext = 'recovery',
@@ -211,7 +213,7 @@ export function describeOrcadLaunchBlocked(
     : ''
   const then =
     context === 'recovery'
-      ? 'then connect again; OrcaVIP then finishes the interrupted activation.'
+      ? 'then connect again; Orca then finishes the interrupted activation.'
       : 'then connect again.'
   const advice =
     transient && retried
@@ -221,7 +223,7 @@ export function describeOrcadLaunchBlocked(
   const lead =
     context === 'recovery'
       ? 'The interrupted activation could not be finished: the server did not start because'
-      : 'OrcaVIP’s server did not start because'
+      : 'Orca’s server did not start because'
   return `${lead} ${describeOrcadLaunchCheck(reason)} (launch check ${reason}). Nothing was started or changed. ${advice}`
 }
 
@@ -275,7 +277,7 @@ export function orcadLaunchBlockedCause(error: unknown): OrcadLaunchBlockedError
 }
 
 /** Counts a refused launch on its host's streak; null when `error` is no guard refusal. */
-export function toOrcadLaunchBlockedError(
+function toOrcadLaunchBlockedError(
   error: unknown,
   hostKey: string,
   os?: string

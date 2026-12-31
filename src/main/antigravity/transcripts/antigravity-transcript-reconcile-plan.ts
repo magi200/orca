@@ -35,7 +35,7 @@ export type AntigravityReconcilePlanInput = {
   check: () => void
 }
 
-export type PlanAntigravityReconcileResult =
+type PlanAntigravityReconcileResult =
   | { kind: 'plans'; plans: HistoryCatchUpPlan[] }
   | {
       kind: 'cooldown'
@@ -46,7 +46,7 @@ export type PlanAntigravityReconcileResult =
         | 'unconfirmed-rewind'
     }
 
-/** The first added row follows OrcaVIP's own conversation, so a divider says it came from outside. */
+/** The first added row follows Orca's own conversation, so a divider says it came from outside. */
 function needsContinuedOutsideDivider({
   baseline,
   matchedPrefix

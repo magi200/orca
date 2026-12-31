@@ -4,7 +4,7 @@ import { AcpAgentError } from '../transport/acp-errors'
 
 export const ACP_AUTH_REQUIRED_CODE = -32000
 
-export type AcpAuthErrorContext = {
+type AcpAuthErrorContext = {
   args: readonly string[]
   cwd: string
   env: Readonly<Record<string, string>>
@@ -14,7 +14,7 @@ export type AcpAuthErrorContext = {
 }
 
 /** Reclassifies an agent `-32000` auth error (for example a transient OAuth refresh network
- *  failure logged by the agent) before OrcaVIP treats it as signed out. */
+ *  failure logged by the agent) before Orca treats it as signed out. */
 export type AcpAuthErrorClassifier = (
   error: AcpAgentError,
   context: AcpAuthErrorContext

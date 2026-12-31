@@ -14,7 +14,7 @@ import { createMailSenderLookup, mailSenderKey } from './mail-message-sender'
 import { agentMessageSavedKind } from './agent-message-presentation'
 import { mailPayloadDisplayText } from './mail-payload-display-text'
 
-export const FOLDED_MAIL_ICON_LIMIT = 5
+const FOLDED_MAIL_ICON_LIMIT = 5
 
 const SUBJECT_PREFIX = 'Subject: '
 const BANNER_TYPE_RE = /\(([a-z_]+)\) ────$/
@@ -49,7 +49,7 @@ export type FoldedMailCardModel = Readonly<{
 }>
 
 /** A self-named script sender (e.g. `qa-gate`) has no agent/bot/session identity and uses a plain
- *  address rather than an OrcaVIP-minted handle. */
+ *  address rather than an Orca-minted handle. */
 export function isSelfNamedScriptSender(sender: AgentMessageSender | undefined): boolean {
   if (!sender || sender.bot || sender.host || agentMessageSavedKind(sender)) {
     return false

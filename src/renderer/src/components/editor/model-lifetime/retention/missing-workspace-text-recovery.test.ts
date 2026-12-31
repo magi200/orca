@@ -9,9 +9,9 @@ import { registerPendingEditorFlush } from '@/store/slices/editor/buffers/editor
 import { mergeFetchedWorktrees } from '@/store/slices/worktrees/listing/fetched-worktree-merge'
 import { applyRemoveWorktreeSuccessState } from '@/store/slices/worktrees/teardown/remove-worktree-store-cleanup'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import { persistedOpenFileSchema } from '../../../../../../shared/workspace-session/workspace-session-editor-schema'
-import { getDefaultWorkspaceSession } from '../../../../../../shared/orca-profiles/constants'
-import type { DetectedWorktreeListResult } from '../../../../../../shared/worktree/types'
+import { persistedOpenFileSchema } from '#shared/workspace-session/workspace-session-editor-schema'
+import { getDefaultWorkspaceSession } from '#shared/orca-profiles/constants'
+import type { DetectedWorktreeListResult } from '#shared/worktree/types'
 import { showClosedUnsavedFilesToast } from '@/lib/editor/unsaved-files/closed-unsaved-files-toast'
 import { recoverStrandedEditorDrafts } from './stranded-editor-draft-recovery'
 
@@ -182,7 +182,7 @@ it.each([
   ['still away', [main], main.id],
   ['back', [main, away], away.id]
 ] as const)(
-  'opens the text once after the notice was dismissed and OrcaVIP restarted with the workspace %s',
+  'opens the text once after the notice was dismissed and Orca restarted with the workspace %s',
   async (_name, worktrees, expected) => {
     open('typed')
     scan([main])

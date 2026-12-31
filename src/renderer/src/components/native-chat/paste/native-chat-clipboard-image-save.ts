@@ -5,7 +5,7 @@ import { setNativeChatPasteFailure } from '../composer/controls/native-chat-comp
 import { nativeChatLocalAttachmentUnsupportedNotice } from '../attachments/intake/native-chat-attachment-notices'
 import { prepareNativeChatSessionAttachmentUpload } from '@/store/native-chat/attachments/native-chat-session-attachment-upload'
 import type { NativeChatAttachmentOwner } from '@/store/native-chat/attachments/native-chat-attachment-owner'
-import { assertClipboardImageByteLengthWithinLimit } from '../../../../../shared/clipboard/clipboard-image'
+import { assertClipboardImageByteLengthWithinLimit } from '#shared/clipboard/clipboard-image'
 
 type ClipboardImageOwner =
   | Extract<NativeChatAttachmentOwner, { kind: 'local' | 'runtime-session' }>
@@ -72,13 +72,13 @@ async function eventImageBytes(image: Blob): Promise<Uint8Array> {
 }
 
 /** `serverTooOld`: the chat's paired server keeps no attachments, so it could never take one. */
-export type NativeChatClipboardImageFailureCause = 'serverTooOld' | 'failed'
+type NativeChatClipboardImageFailureCause = 'serverTooOld' | 'failed'
 
 /** Save the clipboard image where the owner's agent can read it. Every failure is reported. */
 export async function saveNativeChatClipboardImage(
   owner: NativeChatAttachmentOwner,
   report: {
-    /** `errorText`: the failure's own words, kept apart from OrcaVIP's notice. */
+    /** `errorText`: the failure's own words, kept apart from Orca's notice. */
     setNotice: (
       notice: string,
       cause: NativeChatClipboardImageFailureCause,
@@ -88,7 +88,7 @@ export async function saveNativeChatClipboardImage(
     ready?: () => void
     /** The paste event's picture; saved instead of re-reading the clipboard. */
     eventImage?: Blob
-    /** Bytes OrcaVIP drew (a notes image), saved in place of any clipboard picture. */
+    /** Bytes Orca drew (a notes image), saved in place of any clipboard picture. */
     png?: Uint8Array
     /** The name those bytes are saved under, where the message box's store keeps names. */
     fileName?: string

@@ -10,12 +10,12 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
     vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv(
       'ORCA_CLI_COMMAND',
-      'C:\\Users\\alice\\AppData\\Local\\Programs\\orcavip\\resources\\bin\\orca.exe'
+      'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
     )
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
   })
 
-  it('still refuses anything that is not the OrcaVIP launcher', () => {
+  it('still refuses anything that is not the Orca launcher', () => {
     vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
     expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(

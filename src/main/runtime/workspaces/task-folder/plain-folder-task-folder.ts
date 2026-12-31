@@ -4,8 +4,8 @@ import path from 'node:path'
 import type {
   TaskFolderMemberCheckout,
   TaskFolderRecord
-} from '../../../../shared/project/task-folder/task-folder-types'
-import { englishTranslate } from '../../../../shared/i18n/english-translate'
+} from '#shared/project/task-folder/task-folder-types'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { copyCompanionIncludedFiles } from './task-folder-include-copy'
 import { addTaskFolderGitMember, runTaskFolderGit } from './task-folder-git'
@@ -212,11 +212,11 @@ export async function materializePlainFolderTaskFolder(args: {
         failure === 'cross-device'
           ? translate(
               'newWorkspace.looseFilesAcrossDrives',
-              'OrcaVIP couldn’t link some files outside Git across drives. Open them in the project folder or create a workspace on the same drive as the project.'
+              'Orca couldn’t link some files outside Git across drives. Open them in the project folder or create a workspace on the same drive as the project.'
             )
           : translate(
               'newWorkspace.looseFilesUnavailable',
-              'OrcaVIP couldn’t link some files outside Git to this workspace. Open them in the project folder.'
+              'Orca couldn’t link some files outside Git to this workspace. Open them in the project folder.'
             )
       )
     }

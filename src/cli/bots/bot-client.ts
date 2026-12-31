@@ -1,6 +1,6 @@
-import type { Bot } from '../../shared/bot-types'
-import type { BotConnectors } from '../../shared/bot-event-sources'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/hosts/host-orca-sign-in'
+import type { Bot } from '#shared/bot-types'
+import type { BotConnectors } from '#shared/bot-event-sources'
+import { orcaCloudNeedsSignIn } from '#shared/bots/hosts/host-orca-sign-in'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
@@ -27,8 +27,8 @@ export function callBots<Method extends BotMethod>(
     : client.call<RpcResultByMethod[Method]>(method, params)
 }
 
-/** The bot, with what its host's OrcaVIP Cloud takes. */
-export type HostBot = Bot &
+/** The bot, with what its host's Orca Cloud takes. */
+type HostBot = Bot &
   Pick<
     BotConnectors,
     | 'webhooks'
@@ -42,7 +42,7 @@ export type HostBot = Bot &
     threadReplies: boolean | undefined
   }
 
-/** The bot named by id or name (any case), with what its host's OrcaVIP Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string

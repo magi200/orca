@@ -1,12 +1,12 @@
-import { SETUP_WAIT_GATE_MAX_MS } from '../../../../../../../../shared/agent-launch/startup/setup-wait-output-gate'
+import { SETUP_WAIT_GATE_MAX_MS } from '#shared/agent-launch/startup/setup-wait-output-gate'
 import {
   readTerminalStartFailure,
   terminalExitError
-} from '../../../../../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
+} from '#shared/terminal/pty/lifecycle/terminal-start-failure'
 import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitBlockedReason
-} from '../../../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { TerminalRecordsPart } from '../../../../../../terminal/records/terminal-records-part'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
@@ -304,7 +304,7 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
   const failed = db.workerDispatches.failWorkerStart(
     dispatchId,
     'agent_readiness',
-    `Its agent wasn't ready within ${deadlineText()}, so OrcaVIP never typed its brief.`
+    `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.`
   )
   reportNeverReadyWorkerStart(db, failed, screen, (handle, type) =>
     runtime.parts.mail.notifyMessageArrived(handle, type)

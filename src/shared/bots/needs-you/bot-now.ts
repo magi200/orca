@@ -41,7 +41,7 @@ export type BotNow<Connector = never, Request = never> = {
   working: number
 }
 
-export type BotNowInput<Connector, Request> = {
+type BotNowInput<Connector, Request> = {
   /** `automations` lists every automation, so a failed run never scrolls out like a capped feed row. */
   activity: Pick<BotActivity, 'workers' | 'inProgress' | 'automations'>
   /** The Home chat's own status; Activity lists only the work around it. */
@@ -85,7 +85,7 @@ export function botActivityRowWaitsOnOwner(dot: AgentDotState | null): boolean {
 
 const CHAT_KEY = 'chat'
 
-export function botNow<Connector = never, Request = never>({
+function botNow<Connector = never, Request = never>({
   activity,
   chatState,
   connectors = [],
@@ -157,7 +157,7 @@ export function botNowForReader<Connector = never, Request = never>(
 
 /**
  * The one Needs you count: the Items tab badge, the panel toggle, the bot line's count and the phone
- * tab read it unfiltered; the group heading reads it for the rows a filter shows. OrcaVIP's asks (never
+ * tab read it unfiltered; the group heading reads it for the rows a filter shows. Orca's asks (never
  * runs a sign-in stopped, which are listed beside them as context) plus Needs you items that aren't stale.
  */
 export function botNeedsYouCount(asks: number, items: number): number {

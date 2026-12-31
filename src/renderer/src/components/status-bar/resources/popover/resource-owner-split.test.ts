@@ -1,8 +1,8 @@
 // A teammate's usage on this machine adds its own Teammates segment and leaves everything the owner
-// saw before exactly as it was: the rows, the OrcaVIP / Agents / Other terminals split, and no segment
+// saw before exactly as it was: the rows, the Orca / Agents / Other terminals split, and no segment
 // at all when nothing is shared.
 import { expect, it } from 'vitest'
-import type { TeammateMemory } from '../../../../../../shared/diagnostics/process-stats-types'
+import type { TeammateMemory } from '#shared/diagnostics/process-stats-types'
 import type { Translate } from '@/i18n/use-translate'
 import { teammateResourceRows } from '../workspace-attribution/resource-teammate-rows'
 import { requiresKillConfirmation } from '../session-actions/resource-session-kill-confirmation'

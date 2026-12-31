@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
-import { BROWSER_SIDECAR_OWNER_ENV } from '../../shared/browser/runtime/browser-sidecar-lifetime'
+import { BROWSER_SIDECAR_OWNER_ENV } from '#shared/browser/runtime/browser-sidecar-lifetime'
 import { app } from 'electron'
 import { quitProcess } from '../startup/quit/process-quit-request'
 import { markBrowserEngineSidecarLaunch } from '../runtime/rpc/callers/browser-engine-sidecar-launch'
@@ -11,8 +11,8 @@ import {
   parseServeUpdateHandoffState,
   type ServeSupervisorMessage,
   type ServeUpdateHandoffState
-} from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
-import { isSameUserDataPath } from '../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
+} from '#shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import { isSameUserDataPath } from '#shared/remote-runtime/serve-supervisor/serve-user-data-path'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
 function getConfiguredHandoffPath(): string | null {
@@ -43,7 +43,7 @@ export function hasServeUpdateSupervisor(): boolean {
   )
 }
 
-// electron-updater runs a just-installed AppImage once with this flag; that run must not launch OrcaVIP.
+// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Orca.
 export function exitIfAppImagePostInstall(): boolean {
   if (process.platform === 'linux' && process.env.APPIMAGE_EXIT_AFTER_INSTALL === 'true') {
     app.exit(0)

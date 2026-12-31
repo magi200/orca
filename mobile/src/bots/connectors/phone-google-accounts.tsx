@@ -2,8 +2,8 @@
 // AccountList do with them (Set as default, Share setup, and Disconnect's confirm).
 import { useCallback, useEffect } from 'react'
 import { Share } from 'react-native'
-import { googleAppExportFileName } from '../../../../src/shared/google/google-console-setup'
-import { joinSentences } from '../../../../src/shared/text/sentence-joining'
+import { googleAppExportFileName } from '#shared/google/google-console-setup'
+import { joinSentences } from '#shared/text/sentence-joining'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useClipboardWriter } from '../../platform/clipboard/clipboard'
@@ -130,7 +130,7 @@ export function GoogleDisconnectConfirm(props: {
   client: RpcClient | null
   google: PhoneGoogle
   email: string
-  /** Google also cancels OrcaVIP's access. */
+  /** Google also cancels Orca's access. */
   revoke: boolean
   onClose: () => void
   /** Disconnect was confirmed, not cancelled. */
@@ -155,7 +155,7 @@ export function GoogleDisconnectConfirm(props: {
         revoke
           ? t(
               'bots.google.disconnect.revokeNote',
-              'Bots stop using this account here, and Google cancels OrcaVIP’s access everywhere it was allowed.'
+              'Bots stop using this account here, and Google cancels Orca’s access everywhere it was allowed.'
             )
           : accounts.length > 1
             ? t('bots.google.disconnect.removeOneNote', 'Bots stop using this account here.')

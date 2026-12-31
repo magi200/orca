@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { UsageCredentialsHostOutdatedError } from '@/runtime/provider-accounts/usage/runtime-usage-credentials-client'
 
 /** Save keys on the host whose usage poller reads them. */
@@ -46,7 +46,7 @@ export function usageCredentialAccessNotice(
   if (access === 'outdated') {
     return t(
       'auto.components.settings.usageCredentialHost.outdated',
-      'Update OrcaVIP on {{host}} to save this key there.',
+      'Update Orca on {{host}} to save this key there.',
       { host: host.label }
     )
   }
@@ -70,7 +70,7 @@ function unnamedHostAccessNotice(access: UsageCredentialAccess, t: Translate): s
   if (access === 'outdated') {
     return t(
       'auto.components.settings.usageCredentialHost.outdatedNoName',
-      'Update OrcaVIP on the remote server to save this key there.'
+      'Update Orca on the remote server to save this key there.'
     )
   }
   if (access === 'unreachable') {
@@ -82,7 +82,7 @@ function unnamedHostAccessNotice(access: UsageCredentialAccess, t: Translate): s
   return null
 }
 
-/** A remote host's saved key it cannot use: sealed by its other OrcaVIP app, or just unreadable. */
+/** A remote host's saved key it cannot use: sealed by its other Orca app, or just unreadable. */
 export function usageCredentialUnreadableNotice(
   host: UsageCredentialHost,
   unreadable: 'sealed-elsewhere' | 'unreadable' | undefined,
@@ -96,22 +96,22 @@ export function usageCredentialUnreadableNotice(
     return unreadable === 'sealed-elsewhere'
       ? t(
           'auto.components.settings.usageCredentialHost.sealedElsewhereForgettableNoName',
-          'Saved by another OrcaVIP app on the remote server, which this one cannot read. Change it in that app, or forget it here.'
+          'Saved by another Orca app on the remote server, which this one cannot read. Change it in that app, or forget it here.'
         )
       : t(
           'auto.components.settings.usageCredentialHost.unreadableKeyNoName',
-          'OrcaVIP on the remote server cannot read the saved key. Replace it or forget it.'
+          'Orca on the remote server cannot read the saved key. Replace it or forget it.'
         )
   }
   return unreadable === 'sealed-elsewhere'
     ? t(
         'auto.components.settings.usageCredentialHost.sealedElsewhereForgettable',
-        'Saved by another OrcaVIP app on {{host}}, which this one cannot read. Change it in that app, or forget it here.',
+        'Saved by another Orca app on {{host}}, which this one cannot read. Change it in that app, or forget it here.',
         { host: host.label }
       )
     : t(
         'auto.components.settings.usageCredentialHost.unreadableKey',
-        'OrcaVIP on {{host}} cannot read the saved key. Replace it or forget it.',
+        'Orca on {{host}} cannot read the saved key. Replace it or forget it.',
         { host: host.label }
       )
 }

@@ -1,6 +1,6 @@
 import { chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { lock } from '../../shared/filesystem/file-lock'
+import { lock } from '#shared/filesystem/file-lock'
 import { ensureDirectory } from './ensure-directory'
 
 const LOCK_RETRIES = {
@@ -11,7 +11,7 @@ const LOCK_RETRIES = {
   randomize: true
 }
 
-/** Serialize whole-file transactions across OrcaVIP processes sharing one execution host. */
+/** Serialize whole-file transactions across Orca processes sharing one execution host. */
 export async function withFileTransactionLock<T>(
   filePath: string,
   apply: () => Promise<T>,

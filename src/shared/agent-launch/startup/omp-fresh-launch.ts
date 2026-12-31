@@ -1,8 +1,12 @@
 import { OMP_DRAFT_LAUNCH_PREFIX } from './omp-draft-launch'
-import { tokenizeStartupCommand, type AgentStartupShell } from './tui-agent-startup-shell'
+import {
+  quoteStartupArg,
+  tokenizeStartupCommand,
+  type AgentStartupShell
+} from './tui-agent-startup-shell'
 import { startupProgramTokenIndex, withPowerShellCallOperator } from './powershell-call-operator'
 
-export const ORCA_OMP_FRESH_CONFIG_ENV = 'ORCA_OMP_FRESH_CONFIG'
+const ORCA_OMP_FRESH_CONFIG_ENV = 'ORCA_OMP_FRESH_CONFIG'
 export const OMP_FRESH_CONFIG_FILENAME = 'fresh-session.yml'
 export const OMP_FRESH_CONFIG_SOURCE = 'autoResume: false\n'
 
@@ -85,6 +89,31 @@ const SWITCH_FLAGS = new Set([
 // `@` keeps an echo-on prompt from printing the substituted body.
 const CMD_FRESH_CONFIG_FOR = 'for %! in (.) do @'
 
+function freshConfigPath(shell: AgentStartupShell): string {
+  return shell === 'cmd'
+    ? `"%~$${ORCA_OMP_FRESH_CONFIG_ENV}:!"`
+    : shell === 'powershell'
+      ? `"$env:${ORCA_OMP_FRESH_CONFIG_ENV}"`
+      : `"$${ORCA_OMP_FRESH_CONFIG_ENV}"`
+}
+
+export function withFreshOmpExtension(
+  command: string,
+  shell: AgentStartupShell,
+  path: string
+): string {
+  const config =
+    shell === 'cmd' && (command.startsWith('( if exist ') || command.startsWith('if exist '))
+      ? `"%${ORCA_OMP_FRESH_CONFIG_ENV}%"`
+      : freshConfigPath(shell)
+  const arg = quoteStartupArg(path, shell)
+  // Both POSIX definitions are themselves single-quoted arguments to eval.
+  const extension = command.startsWith(OMP_DRAFT_LAUNCH_PREFIX)
+    ? `'${quoteStartupArg(arg, 'posix')}'`
+    : arg
+  return command.replaceAll(` --config ${config}`, (match) => `${match} --extension ${extension}`)
+}
+
 /** Apply fresh intent to one launch command, never the saved resume configuration. */
 export function withFreshOmpLaunch(command: string, shell: AgentStartupShell, suffix = ''): string {
   const parsed = tokenizeStartupCommand(command, shell)
@@ -109,16 +138,11 @@ export function withFreshOmpLaunch(command: string, shell: AgentStartupShell, su
       return command + suffix
     }
   }
-  const path =
-    shell === 'cmd'
-      ? `"%~$${ORCA_OMP_FRESH_CONFIG_ENV}:!"`
-      : shell === 'powershell'
-        ? `"$env:${ORCA_OMP_FRESH_CONFIG_ENV}"`
-        : `"$${ORCA_OMP_FRESH_CONFIG_ENV}"`
+  const path = freshConfigPath(shell)
   // The PowerShell guard below runs this inside a block, where the planner's line-start `&` cannot reach.
   const launch = `${withPowerShellCallOperator(command, shell)} --config ${path}${suffix}`
   const error =
-    'OrcaVIP: fresh OMP settings are unavailable on this host. Restart the terminal after updating OrcaVIP.'
+    'Orca: fresh OMP settings are unavailable on this host. Restart the terminal after updating Orca.'
   if (shell === 'powershell') {
     return `if (${path} -and (Test-Path -LiteralPath ${path} -PathType Leaf)) { ${launch} } else { $global:LASTEXITCODE = 1; Write-Error '${error}' }`
   }

@@ -20,7 +20,7 @@ type WindowsUserPathRegistryReaderOptions = {
 const DEFAULT_CACHE_TTL_MS = 1_000
 const USER_ENVIRONMENT_KEY = 'Environment'
 const USER_PATH_VALUE = 'Path'
-export class WindowsUserPathRegistryReader {
+class WindowsUserPathRegistryReader {
   private readonly platform: NodeJS.Platform
   private readonly registryLoader: () => Promise<WindowsNativeRegistryModule>
   private readonly now: () => number
@@ -99,7 +99,7 @@ export class WindowsUserPathRegistryReader {
           state: 'unknown',
           detail: translateMain(
             'settings.general.cli.windowsUserPathRegistry.readKeyFailed',
-            'OrcaVIP could not read the Windows user PATH registry key.'
+            'Orca could not read the Windows user PATH registry key.'
           )
         }
       }
@@ -132,7 +132,7 @@ export class WindowsUserPathRegistryReader {
         state: 'unknown',
         detail: translateMain(
           'settings.general.cli.windowsUserPathRegistry.readValueFailed',
-          'OrcaVIP could not read the Windows user PATH registry value.'
+          'Orca could not read the Windows user PATH registry value.'
         )
       }
     }

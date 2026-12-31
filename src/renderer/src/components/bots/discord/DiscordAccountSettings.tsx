@@ -12,18 +12,18 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { botDiscordCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotDiscord, useBotDiscord, type BotDiscordView } from '@/lib/bot-discord-state'
-import { botDiscordServers } from '../../../../../shared/bot-types'
+import { botDiscordServers } from '#shared/bot-types'
 import {
   BOT_DISCORD_GUILD_IN_USE,
   discordGlobalDefaultBot,
   discordGuildDefaultBot
-} from '../../../../../shared/connector-bot-discord-contract'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+} from '#shared/connector-bot-discord-contract'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { ConnectorDefaultBotPicker } from '../connectors/ConnectorDefaultBotPicker'
 import { notifyDiscordKeptOnOtherComputer } from './BotDiscordCard'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 
-export const shouldShowDiscordAccountSettings = (view: BotDiscordView, count: number): boolean =>
+const shouldShowDiscordAccountSettings = (view: BotDiscordView, count: number): boolean =>
   view.status === 'failed'
     ? count > 0
     : view.status === 'ready' &&
@@ -65,7 +65,7 @@ export function DiscordAccountSettings(p: {
       title: t('bots.discord.account.disconnectTitle', 'Disconnect {{server}}?', { server }),
       description: t(
         'bots.discord.account.disconnectNote',
-        'Disconnects {{server}} from your OrcaVIP account. Make sure no other computer on your account still uses it. OrcaVIP stays in Discord if another OrcaVIP account still uses it.',
+        'Disconnects {{server}} from your Orca account. Make sure no other computer on your account still uses it. Orca stays in Discord if another Orca account still uses it.',
         { server }
       ),
       confirmLabel: t('bots.discord.account.disconnect', 'Disconnect'),
@@ -184,12 +184,12 @@ export function DiscordAccountSettings(p: {
           {isPairedWebClientWindow()
             ? t(
                 'bots.discord.account.linkFromApp',
-                'Link Discord from OrcaVIP on a computer paired to {{host}}.',
+                'Link Discord from Orca on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(
                 'bots.discord.account.unlinked',
-                'Add Discord from Connectors or Settings › Accounts › Linked accounts to link your account.'
+                'Add Discord from Connectors or Settings › Orca Account › Linked accounts to link your account.'
               )}
         </p>
       )}

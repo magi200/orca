@@ -7,8 +7,8 @@ import type {
 import {
   providerDiagnostic,
   withProviderDiagnostic
-} from '../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/agent-session/failures/agent-session-failure'
+import { errorMessage } from '#shared/errors/error-message'
 import * as appControls from './claude-agent-sdk-mcp-app-controls'
 
 export class ClaudeControlRequestError extends Error {
@@ -101,7 +101,7 @@ export function claudeQuerySessionRenamer(
 
 export type ClaudeControlOptions = { timeoutMs?: number }
 
-// OrcaVIP owns the deadline; null disables it. Query closure remains a transport failure.
+// Orca owns the deadline; null disables it. Query closure remains a transport failure.
 export function runClaudeControl<T>(
   subtype: string,
   run: () => Promise<T>,

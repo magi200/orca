@@ -8,16 +8,16 @@ import {
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { PortForwardEntry } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
-import { isLoopbackBrowserUrl } from '../../../../shared/browser/navigation/loopback-browser-url'
+} from '#shared/execution-host/execution-host'
+import type { PortForwardEntry } from '#shared/remote-runtime/ssh/ssh-types'
+import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import { isLoopbackBrowserUrl } from '#shared/browser/navigation/loopback-browser-url'
 import {
   requireLoopbackPortForwardDialHost,
   sshLoopbackPortForwardHost
-} from '../../../../shared/workspace/ports/port-forward-loopback-host'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { RestoredPortForwardMove } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-port-forward-channel'
+} from '#shared/workspace/ports/port-forward-loopback-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RestoredPortForwardMove } from '#shared/remote-runtime/host-catalog/runtime-environment-port-forward-channel'
 import { forwardedTargetForRemoteUrl } from './workspace-port-urls'
 import { openForwardedUrlInSystemBrowser } from './forwarded-url-system-browser-open'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
@@ -29,7 +29,7 @@ import {
   workspaceRunsOnServer
 } from './server-port-forward-support'
 
-/** How a port's URL opens in the system browser; null when only OrcaVIP's browser on its host reaches it.
+/** How a port's URL opens in the system browser; null when only Orca's browser on its host reaches it.
  *  `worktreeId` names the workspace a workspace port belongs to; the server's own listeners have none. */
 export function portSystemBrowserOpener(
   url: string,
@@ -114,7 +114,7 @@ export async function openServerLoopbackInSystemBrowser(
       NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
     )
   } catch (error) {
-    // An unreachable server is not an old one: "Update OrcaVIP" would mislead.
+    // An unreachable server is not an old one: "Update Orca" would mislead.
     console.error(`Failed to check port forwarding capability for ${host}:`, error)
     showPortForwardFailure(port, host, readIpcErrorMessage(error))
     return
@@ -123,7 +123,7 @@ export async function openServerLoopbackInSystemBrowser(
     toast.error(
       translate(
         'auto.lib.workspace.ports.serverPortForward.updateServer',
-        "Couldn't forward port {{port}} from {{host}}. Update OrcaVIP on {{host}} and try again.",
+        "Couldn't forward port {{port}} from {{host}}. Update Orca on {{host}} and try again.",
         { port, host }
       )
     )

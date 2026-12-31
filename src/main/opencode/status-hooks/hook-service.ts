@@ -108,16 +108,21 @@ export class OpenCodeHookService {
 
   remember(id: string, source: string | undefined, home: string) {
     const path = source ? this.getSourceOverlayDir(source) : home
-    hooks.rememberPlugin(id, this === openCode2HookService ? 'opencode2' : 'opencode', path, () => {
+    const agent = this === openCode2HookService ? 'opencode2' : 'opencode'
+    hooks.rememberPlugin(id, agent, path, this.homeWriter(path, source))
+  }
+
+  homeWriter(path: string, source?: string) {
+    return () => {
+      if (!existsSync(source || path)) {
+        return 'missing' as const
+      }
       if (!source) {
         return this.writePlugin(path, 'canonical', true)
       }
-      if (!existsSync(source)) {
-        return 'missing'
-      }
       this.installIntoSourceOverlay(path, source, this, true)
       return undefined
-    })
+    }
   }
 
   buildPtyEnv(
@@ -245,7 +250,7 @@ export class OpenCodeHookService {
     return getOpenCodeLegacySharedConfigDir(data, this.config.legacyHooksDir)
   }
 
-  // Link config for live user edits; keep plugins real so OrcaVIP can install a sibling.
+  // Link config for live user edits; keep plugins real so Orca can install a sibling.
   private mirrorUserConfig(sourceDir: string, overlayDir: string): void {
     const previousManifest = readOpenCodeOverlayManifest(overlayDir)
     // Remove only mirrored paths; persistent overlays may contain OpenCode runtime directories.
@@ -282,7 +287,7 @@ export class OpenCodeHookService {
           const overlayPluginsDir = join(overlayDir, 'plugins')
           mkdirSync(overlayPluginsDir, { recursive: true })
           for (const pluginEntry of readdirSync(resolvedSource, { withFileTypes: true })) {
-            // Never mirror OrcaVIP’s filename: installation would overwrite the user’s target.
+            // Never mirror Orca’s filename: installation would overwrite the user’s target.
             if (
               pluginEntry.name === this.pluginFileName ||
               pluginEntry.name === this.config.tuiOnlyDirectory ||
@@ -321,14 +326,17 @@ export class OpenCodeHookService {
       getSource: () => this.config.pluginSource(),
       installsTuiPlugin: this.config.installsTuiPlugin === true,
       tuiOnlyDirectory: this.config.tuiOnlyDirectory,
-      managed: managed ? { read: this.readPlugin, marker: OPENCODE_MARKER } : undefined
+      managed:
+        managed || (ownership === 'canonical' && this.config.installsTuiPlugin)
+          ? { read: this.readPlugin, marker: OPENCODE_MARKER }
+          : undefined
     })
   }
 }
 
 export const openCodeHookService = new OpenCodeHookService()
 export const openCode2HookService = new OpenCodeHookService({
-  pluginFileName: 'orcavip-opencode2-status.js',
+  pluginFileName: 'orca-opencode2-status.js',
   legacyHooksDir: OPENCODE2_LEGACY_HOOKS_DIR,
   overlayDir: 'opencode2-config-overlays',
   pluginSource: getOpenCode2PluginSource,

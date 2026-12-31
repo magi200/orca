@@ -2,8 +2,8 @@ import { Copy } from 'lucide-react-native'
 import { Alert } from 'react-native'
 import { useClipboardWriter } from '../../../../platform/clipboard/clipboard'
 import { useContext, useMemo } from 'react'
-import { isBotGroupMemberSession } from '../../../../../../src/shared/bots/groups/bot-group'
-import { queuedMessageCardLine } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
+import { queuedMessageCardLine } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { MobileQueuedMessageCard } from './mobile-structured-queued-message-cards'
@@ -56,7 +56,7 @@ export function MobileNativeChatOfflineQueue({
         send.paused === 'failed'
           ? t('chat.offlineQueue.failed', "Couldn't send — tap Send to retry")
           : send.paused === 'closed'
-            ? t('chat.offlineQueue.closed', 'Not sent before OrcaVIP closed')
+            ? t('chat.offlineQueue.closed', 'Not sent before Orca closed')
             : send.paused
               ? t('chat.queuedMessages.pausedState', 'Paused')
               : behindPaused

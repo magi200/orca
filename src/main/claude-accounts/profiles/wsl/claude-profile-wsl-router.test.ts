@@ -35,7 +35,7 @@ const SAVED_ACCOUNT = {
   accountUuid: 'uuid-alice',
   organizationUuid: 'org-1',
   authMethod: 'subscription-oauth' as const,
-  managedAuthPath: '/home/alice/.orcavip/claude-profiles/acct-1',
+  managedAuthPath: '/home/alice/.orca/claude-profiles/acct-1',
   managedAuthRuntime: 'wsl' as const,
   wslDistro: 'Ubuntu',
   createdAt: 1,
@@ -150,7 +150,7 @@ it('uses guest System default without setup for unsaved, host, or other-distro W
   const legacyPrep = await legacyRouter.prepareLaunch('Ubuntu')
   expect(legacyPrep.provenance).toBe('profile:legacy-wsl:wsl:Ubuntu')
   expect(legacyPrep.envPatch.CLAUDE_CONFIG_DIR).toBe(
-    '/home/alice/.local/share/orcavip/claude-profiles/legacy-wsl/home'
+    '/home/alice/.local/share/orca/claude-profiles/legacy-wsl/home'
   )
 
   // Control: sign-in in progress still runs guest setup for a provisional ID.
@@ -200,7 +200,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
     id: 'acct-2',
     email: 'bob@example.com',
     accountUuid: 'uuid-bob',
-    managedAuthPath: '/home/alice/.orcavip/claude-profiles/acct-2'
+    managedAuthPath: '/home/alice/.orca/claude-profiles/acct-2'
   }
   let activeId = SAVED_ACCOUNT.id
   const router = new ClaudeWslProfileRouter({
@@ -236,7 +236,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
   activeId = secondAccount.id
   firstSetup.resolve()
 
-  const secondHome = '/home/alice/.local/share/orcavip/claude-profiles/acct-2/home'
+  const secondHome = '/home/alice/.local/share/orca/claude-profiles/acct-2/home'
   await expect(launch).resolves.toMatchObject({
     provenance: 'profile:acct-2:wsl:Ubuntu',
     envPatch: expect.objectContaining({ CLAUDE_CONFIG_DIR: secondHome }),
@@ -247,7 +247,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
 
 it('clears the pointer when the same account signs in to plain Claude during first setup or a ready-folder address check', async () => {
   const readyRouter = savedRouter()
-  const firstHome = '/home/alice/.local/share/orcavip/claude-profiles/acct-1/home'
+  const firstHome = '/home/alice/.local/share/orca/claude-profiles/acct-1/home'
   let pointer = firstHome
   readFile.mockImplementation(async () => pointer)
 
@@ -331,10 +331,10 @@ it('retries and returns the newly selected WSL account when selection switches d
     id: 'acct-2',
     email: 'bob@example.com',
     accountUuid: 'uuid-bob',
-    managedAuthPath: '/home/alice/.orcavip/claude-profiles/acct-2'
+    managedAuthPath: '/home/alice/.orca/claude-profiles/acct-2'
   }
-  const firstHome = '/home/alice/.local/share/orcavip/claude-profiles/acct-1/home'
-  const secondHome = '/home/alice/.local/share/orcavip/claude-profiles/acct-2/home'
+  const firstHome = '/home/alice/.local/share/orca/claude-profiles/acct-1/home'
+  const secondHome = '/home/alice/.local/share/orca/claude-profiles/acct-2/home'
   let activeId = SAVED_ACCOUNT.id
   let pointer = ''
   readFile.mockImplementation(async () => pointer)
@@ -407,7 +407,7 @@ it('keeps the new pointer if a push switches accounts during the running check a
   await expect(router.prepareLaunch('Ubuntu', 'push')).rejects.toMatchObject({
     reason: 'claudeAccountSetupFailed'
   })
-  expect(pointer).toBe('/home/alice/.local/share/orcavip/claude-profiles/acct-2/home')
+  expect(pointer).toBe('/home/alice/.local/share/orca/claude-profiles/acct-2/home')
 })
 
 it('never touches a distro that stopped during a usage read', async () => {

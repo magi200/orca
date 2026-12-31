@@ -7,12 +7,7 @@ import { readBots, setBotConnection, updateBot } from '@/lib/bot-catalog'
 import { useMaySetBotConnection } from '@/lib/bot-host-status'
 import { isSameBot } from '@/lib/bot-hosts'
 import { type BotLinearView, useBotLinear } from '@/lib/bot-linear-state'
-import {
-  botLinearWorkspaces,
-  botMemberSource,
-  type Bot,
-  type BotLinear
-} from '../../../../../shared/bot-types'
+import { botLinearWorkspaces, botMemberSource, type Bot, type BotLinear } from '#shared/bot-types'
 import { connectorAddAccessLabel } from '../connectors/bot-connectors'
 import { useConnectorSetup } from '../connectors/ConnectorSetupDialogs'
 import { BotConnectorRow } from '../connectors/BotConnectorRow'
@@ -66,7 +61,7 @@ export function BotLinearCard({
       }),
       description: t(
         'bots.linear.connection.removeNote',
-        'People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. OrcaVIP stays installed there.',
+        'People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.',
         { workspace: linearWorkspaceLabel(linear.workspaceName, linear.urlKey) }
       ),
       confirmLabel: t('bots.linear.connection.removeConfirm', 'Remove'),

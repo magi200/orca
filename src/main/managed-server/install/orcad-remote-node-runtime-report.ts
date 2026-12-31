@@ -21,7 +21,7 @@ export class RemoteNodeRuntimeSelfTestError extends RelayHostAnsweredError {
     const missing = parseMissingSharedLibrary(output)
     super(
       missing
-        ? `The host is missing ${missing}, which OrcaVIP's Node runtime needs. ` +
+        ? `The host is missing ${missing}, which Orca's Node runtime needs. ` +
             `${installHint(missing)} Then reconnect. (${exit}: ${output})`
         : `The pinned Node runtime did not run on the host (${exit}): ${output}`
     )
@@ -29,10 +29,10 @@ export class RemoteNodeRuntimeSelfTestError extends RelayHostAnsweredError {
   }
 }
 
-export class RemoteNodeRuntimeNoexecError extends RelayHostAnsweredError {
+class RemoteNodeRuntimeNoexecError extends RelayHostAnsweredError {
   constructor(
     readonly output: string,
-    storeDir = 'OrcaVIP’s runtime folder'
+    storeDir = 'Orca’s runtime folder'
   ) {
     super(`The host does not allow running programs from ${storeDir}: ${output}`)
     this.name = 'RemoteNodeRuntimeNoexecError'
@@ -52,19 +52,19 @@ export function assertRemoteNodeRuntimeStoreExecutable(probe: string, storeDir: 
   }
 }
 
-export class RemoteWindowsBuildUnsupportedError extends RelayHostAnsweredError {
+class RemoteWindowsBuildUnsupportedError extends RelayHostAnsweredError {
   constructor(readonly build: string) {
     super(
-      `The host runs Windows build ${build}, older than the Windows 10 / Server 2016 OrcaVIP's Node runtime needs.`
+      `The host runs Windows build ${build}, older than the Windows 10 / Server 2016 Orca's Node runtime needs.`
     )
     this.name = 'RemoteWindowsBuildUnsupportedError'
   }
 }
 
-export class RemoteNodeRuntimeNoExtractorError extends RelayHostAnsweredError {
+class RemoteNodeRuntimeNoExtractorError extends RelayHostAnsweredError {
   constructor() {
     super(
-      "The host has neither System32\\tar.exe nor PowerShell's Expand-Archive to unpack OrcaVIP's Node runtime."
+      "The host has neither System32\\tar.exe nor PowerShell's Expand-Archive to unpack Orca's Node runtime."
     )
     this.name = 'RemoteNodeRuntimeNoExtractorError'
   }
@@ -92,14 +92,14 @@ function installHint(library: string): string {
     : 'Install the package that provides it.'
 }
 
-export class RemoteNodeRuntimeSecurityModifiedError extends RelayHostAnsweredError {
+class RemoteNodeRuntimeSecurityModifiedError extends RelayHostAnsweredError {
   constructor(readonly detail: string) {
     super(`Security software on the host removed or modified the pinned Node runtime: ${detail}`)
     this.name = 'RemoteNodeRuntimeSecurityModifiedError'
   }
 }
 
-export function parseRemoteRuntimeExitReport(text: string): {
+function parseRemoteRuntimeExitReport(text: string): {
   exitStatus: number | null
   output: string
 } {

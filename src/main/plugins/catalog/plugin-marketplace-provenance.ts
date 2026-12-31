@@ -123,7 +123,7 @@ export async function cacheValidatedMarketplace(
   return { marketplaceCommit: fetched.marketplaceCommit, marketplace: fetched.marketplace }
 }
 
-export function validateMarketplaceProvenance(
+function validateMarketplaceProvenance(
   source: PluginMarketplaceRegisteredSource,
   fetched: PluginMarketplaceFetchResult
 ): void {
@@ -137,7 +137,7 @@ export function validateMarketplaceProvenance(
     }
     if (!official) {
       throw new Error(
-        `${entry.id} uses a name reserved for official OrcaVIP plugins; only OrcaVIP's official catalog may list it`
+        `${entry.id} uses a name reserved for official Orca plugins; only Orca's official catalog may list it`
       )
     }
     if (!isOfficialOrganizationGitSource(entry.source.url)) {

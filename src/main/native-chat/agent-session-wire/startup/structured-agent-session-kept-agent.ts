@@ -10,8 +10,8 @@ import {
   providerRelayRunLiveness,
   withProviderRelayRebind
 } from '../../../provider-relay/app-provider-relays'
-import { agentSessionRunPlacement } from '../../../../shared/agent-session/lifecycle/agent-session-run-placement'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionRunPlacement } from '#shared/agent-session/lifecycle/agent-session-run-placement'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
 import { readBackgroundStartHold } from '../../../runtime/agent-session/records/agent-session-background-start-hold'
 import { settleGoneStructuredAgentSessionGeneration } from '../host/structured-agent-session-conversation-open'
@@ -50,7 +50,7 @@ async function mustWaitForDistro(
   return (await readBackgroundStartHold(deps, sessionId, 'relay-rebind')) !== null
 }
 
-/** Reattaches the agent the terminal host kept running for this chat while OrcaVIP was closed. */
+/** Reattaches the agent the terminal host kept running for this chat while Orca was closed. */
 export async function rebindKeptStructuredAgentSessionAgent(
   open: (sessionId: string) => Promise<unknown>,
   context: StructuredAgentSessionAttachContext,

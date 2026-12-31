@@ -4,14 +4,14 @@ import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { DROP_STAGING_RELATIVE_DIR } from '../../../../../shared/file-import/drop-staging-ignore'
-import type { ImportSkipReason } from '../../../../../shared/file-import/filesystem-import-result'
+} from '#shared/execution-host/execution-host'
+import { DROP_STAGING_RELATIVE_DIR } from '#shared/file-import/drop-staging-ignore'
+import type { ImportSkipReason } from '#shared/file-import/filesystem-import-result'
 import { resolveExactWorktreeRoute } from '@/lib/workspace/ownership/worktree-owner-route'
-import { isTerminalDropWindowsPathLike } from '../../../../../shared/terminal/input/image-path-paste'
+import { isTerminalDropWindowsPathLike } from '#shared/terminal/input/image-path-paste'
 import { runtimeTargetForOwnerEnvironment } from '../../rpc/targets/runtime-client-target'
 import { importExternalPathsToRuntime } from './runtime-file-import-client'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 
 export function resolveAgentStagingWorktreePath(
   worktreeId: string,
@@ -44,7 +44,7 @@ export function resolveAgentStagingWorktreePath(
   return worktree?.path ?? (catalogHostId === 'local' ? fallbackCwd : null) ?? null
 }
 
-/** A worktree on a paired or managed server, where an agent can read `.orcavip/drops`. */
+/** A worktree on a paired or managed server, where an agent can read `.orca/drops`. */
 export type AgentFileStagingTarget = {
   runtimeEnvironmentId: string
   worktreeId: string
@@ -54,13 +54,13 @@ export type AgentFileStagingTarget = {
   expectedSshConnectionGeneration?: number
 }
 
-export type AgentFileStagingResult = {
+type AgentFileStagingResult = {
   staged: { sourcePath: string; hostPath: string }[]
   skipped: { sourcePath: string; reason: ImportSkipReason }[]
   failed: { sourcePath: string; reason: string }[]
 }
 
-/** Copy client files into the worktree's `.orcavip/drops` on the agent's host; returns paths that host can read. */
+/** Copy client files into the worktree's `.orca/drops` on the agent's host; returns paths that host can read. */
 export async function stageClientFilesForAgent(
   target: AgentFileStagingTarget,
   sourcePaths: string[],

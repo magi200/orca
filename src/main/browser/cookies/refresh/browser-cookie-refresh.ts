@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { session } from 'electron'
-import { browserCookieImportFailure } from '../../../../shared/browser/cookies/browser-cookie-import-failure-copy'
-import { cookieImportSite } from '../../../../shared/browser/cookies/cookie-import-sites'
-import type { BrowserCookieImportResult } from '../../../../shared/browser/workspaces/browser-workspace-types'
+import { browserCookieImportFailure } from '#shared/browser/cookies/browser-cookie-import-failure-copy'
+import { cookieImportSite } from '#shared/browser/cookies/cookie-import-sites'
+import type { BrowserCookieImportResult } from '#shared/browser/workspaces/browser-workspace-types'
 import type { CookieImportOptions } from '../imports/cookie-import-contracts'
 import type { DetectedBrowser } from '../sources/browser-cookie-source-profiles'
 import {
@@ -130,7 +130,7 @@ export async function recordBrowserCookieImport(
   })
 }
 
-/** Plans which recorded sites to refresh and which changed in OrcaVIP and should be kept. */
+/** Plans which recorded sites to refresh and which changed in Orca and should be kept. */
 export async function prepareCookieRefresh(
   browser: DetectedBrowser,
   partition: string,
@@ -168,7 +168,7 @@ export async function finishCookieRefresh(
   plan: CookieRefreshPlan,
   imported: BrowserCookieImportResult | null
 ): Promise<BrowserCookieImportResult> {
-  // A source that signed out or expired leaves OrcaVIP's jar alone rather than failing Refresh.
+  // A source that signed out or expired leaves Orca's jar alone rather than failing Refresh.
   if (
     imported &&
     !imported.ok &&

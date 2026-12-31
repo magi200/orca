@@ -1,27 +1,27 @@
-import { acpCommandName } from '../../../shared/agent-session/requests/acp-command-text'
+import { acpCommandName } from '#shared/agent-session/requests/acp-command-text'
 import { isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   agentSessionFailureFact,
   type AgentSessionAttachmentProblem,
   type SubmissionRejectionFact
-} from '../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/failures/agent-session-failure'
 import {
   agentSessionFailureWords,
   type AgentJournalDispatchRejection
-} from '../../../shared/agent-session/failures/agent-session-failure-words'
-import { formatNativeChatFileReference } from '../../../shared/native-chat/input/composer/agent-image-paste'
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/failures/agent-session-failure-words'
+import { formatNativeChatFileReference } from '#shared/native-chat/input/composer/agent-image-paste'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   agentInlineImageMimeType,
   isAgentInlineImageMimeType
-} from '../../../shared/native-chat/input/composer/agent-inline-image-types'
+} from '#shared/native-chat/input/composer/agent-inline-image-types'
 import { detectImageFileSignature } from '#shared/file-content/image-file-signature'
-import type { NativeChatImageRefBlock } from '../../../shared/native-chat/native-chat-types'
+import type { NativeChatImageRefBlock } from '#shared/native-chat/native-chat-types'
 import {
   NodeFileReadTooLargeError,
   readNodeFileWithinLimit
-} from '../../../shared/file-content/node-bounded-file-reader'
+} from '#shared/file-content/node-bounded-file-reader'
 import type { AgentSessionPrependedContext } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { isAcpWithheldCommand } from '../options/acp-session-slash-command'
@@ -42,7 +42,7 @@ const MAX_IMAGE_COUNT = 20
 const READ_TIMEOUT_MS = 15_000
 
 /** A local dispatch refusal, distinct from an agent rejection. */
-export class AcpPromptContentError extends Error {
+class AcpPromptContentError extends Error {
   constructor(readonly failure: SubmissionRejectionFact) {
     super(`ACP prompt refused: ${failure.kind}`)
     this.name = 'AcpPromptContentError'
@@ -50,7 +50,9 @@ export class AcpPromptContentError extends Error {
 }
 
 function attachmentProblem(attachment: AgentSessionAttachmentProblem): AcpPromptContentError {
-  return new AcpPromptContentError(agentSessionFailureFact('attachmentInvalid', { attachment }))
+  return new AcpPromptContentError(
+    agentSessionFailureFact('attachmentInvalid', { attachment, neverReachedAgent: true })
+  )
 }
 
 function hostImagePath(block: NativeChatImageRefBlock): string | null {
@@ -120,7 +122,10 @@ async function imageBlock(
     ) {
       return fallback
     }
-    throw error
+    console.warn('[acp-dispatch] attachment could not be read:', error)
+    throw new AcpPromptContentError(
+      agentSessionFailureFact('attachmentUnreadable', { neverReachedAgent: true })
+    )
   }
   if (data.byteLength === 0) {
     return fallback
@@ -129,7 +134,7 @@ async function imageBlock(
   return { block: { type: 'image', mimeType, data: data.toString('base64') }, bytes: data.length }
 }
 
-/** The person's own text, without the context OrcaVIP prepended ahead of it. */
+/** The person's own text, without the context Orca prepended ahead of it. */
 function ownMentionTexts(
   blocks: AgentJournalMessageItem['blocks'],
   prependedContext: AgentSessionPrependedContext | undefined
@@ -276,7 +281,7 @@ function withEscapedCommands(
   return { ...body, blocks }
 }
 
-/** Ends each text block that another follows: OrcaVIP's leading context blocks with a paragraph
+/** Ends each text block that another follows: Orca's leading context blocks with a paragraph
  *  break, as one merged block has it, and the rest with the line break the journal joins them by. */
 function separatedTextBlocks(blocks: ContentBlock[], contextBlocks: number): ContentBlock[] {
   const lastText = blocks.findLastIndex((block) => block.type === 'text')

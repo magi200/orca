@@ -3,7 +3,7 @@ import { withProviderSpawnAbsence } from '../../provider-process/provider-execut
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
 import { resolveProviderChildEnv } from '../../provider-process/provider-process-launch'
 import { providerStderrDetail } from '../../provider-process/provider-stderr-tail'
-import { processEnvWithoutAgentSession } from '../../../shared/agent-launch/startup/parent-agent-session-env'
+import { processEnvWithoutAgentSession } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { stderrIndicatesMissingAppServer } from './codex-app-server-capability-signal'
 import {
   CodexAppServerUnsupportedError,
@@ -16,7 +16,7 @@ export {
   isCodexAppServerUnsupportedError,
   isCodexMethodNotFoundError
 } from './codex-app-server-request-error'
-import { withCliRuntimeOnPath } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { withCliRuntimeOnPath } from '#shared/shell/command-resolution/node-cli-command-resolution'
 import {
   killCodexAppServerProcessTree,
   spawnCodexAppServerProcess,
@@ -68,7 +68,7 @@ export type CodexAppServerRpc = {
 
 const CODEX_APP_SERVER_KILL_SITE = 'codex-app-server-session'
 
-/** Runs a bounded JSONL session; the POSIX supervisor also stops its group if OrcaVIP dies. */
+/** Runs a bounded JSONL session; the POSIX supervisor also stops its group if Orca dies. */
 export async function runCodexAppServerSession<T>(
   invocation: CodexAppServerInvocation,
   body: (rpc: CodexAppServerRpc) => Promise<T>,
@@ -297,7 +297,7 @@ async function runCodexAppServerSessionOnce<T>(
   try {
     const session = async (): Promise<T> => {
       const initializeResult = await requestRpc('initialize', {
-        clientInfo: { name: 'orca_desktop', title: 'OrcaVIP', version: '0.0.0' },
+        clientInfo: { name: 'orca_desktop', title: 'Orca', version: '0.0.0' },
         ...(invocation.experimentalApi ? { capabilities: { experimentalApi: true } } : {})
       }).finally(() => {
         clearTimeout(pipeTimer)

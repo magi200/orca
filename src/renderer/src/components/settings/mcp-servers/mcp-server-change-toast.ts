@@ -2,8 +2,8 @@
 // terminal sessions that still have the old list.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '#shared/errors/error-message'
 import { emitMcpStaleSessionsRestartedEvent } from '@/lib/mcp-servers-changed-window-event'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import {
@@ -125,11 +125,11 @@ function staleTerminalsRestartLine(count: number, restartable: number, busy: num
   if (restartable === 0 && busy > 0) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsAllBusy',
-      '{{count}} running sessions are still working. Restart them when idle to reconnect OrcaVIP’s MCP servers.',
+      '{{count}} running sessions are still working. Restart them when idle to reconnect Orca’s MCP servers.',
       {
         count: busy,
         defaultValue_one:
-          '{{count}} running session is still working. Restart it when idle to reconnect OrcaVIP’s MCP servers.'
+          '{{count}} running session is still working. Restart it when idle to reconnect Orca’s MCP servers.'
       }
     )
   }
@@ -161,15 +161,15 @@ function staleTerminalsRestartLine(count: number, restartable: number, busy: num
   if (restartable >= count) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsRestart',
-      'Restart them to reconnect OrcaVIP’s MCP servers.',
-      { count, defaultValue_one: 'Restart it to reconnect OrcaVIP’s MCP servers.' }
+      'Restart them to reconnect Orca’s MCP servers.',
+      { count, defaultValue_one: 'Restart it to reconnect Orca’s MCP servers.' }
     )
   }
   if (restartable === 0) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsRestartManual',
-      'Restart them yourself to reconnect OrcaVIP’s MCP servers.',
-      { count, defaultValue_one: 'Restart it yourself to reconnect OrcaVIP’s MCP servers.' }
+      'Restart them yourself to reconnect Orca’s MCP servers.',
+      { count, defaultValue_one: 'Restart it yourself to reconnect Orca’s MCP servers.' }
     )
   }
   return translate(

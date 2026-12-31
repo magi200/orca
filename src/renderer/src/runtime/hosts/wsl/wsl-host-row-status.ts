@@ -1,7 +1,7 @@
-import type { ExecutionHostHealth } from '../../../../../shared/execution-host/execution-host-health'
-import { WSL_HOST_STATUS_DETAIL_COPY } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { WslHostStatus } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { ExecutionHostHealth } from '#shared/execution-host/execution-host-health'
+import { WSL_HOST_STATUS_DETAIL_COPY } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -93,7 +93,7 @@ export function getWslHostRowDetail(
 export function getWslHostsTurnedOffLabel(t: Translate = translate): string {
   return t(
     'auto.components.sidebar.wslHostRowStatus.turnedOffInServers',
-    'WSL hosts are turned off in Settings → Remote OrcaVIP servers'
+    'WSL hosts are turned off in Settings → Remote Orca servers'
   )
 }
 
@@ -104,7 +104,7 @@ export function getWslHostsTurnOnLabel(t: Translate = translate): string {
 export function getWslHostRowTurnedOffDetail(t: Translate = translate): string {
   return t(
     'auto.components.sidebar.wslHostRowStatus.turnedOffShortInServers',
-    'Turned off in Settings → Remote OrcaVIP servers'
+    'Turned off in Settings → Remote Orca servers'
   )
 }
 
@@ -126,7 +126,7 @@ export function getWslHostsPausedShortLabel(t: Translate = translate): string {
 export function getWslHostServerFilesMissingLabel(t: Translate = translate): string {
   return t(
     'auto.components.sidebar.wslHostRowStatus.serverFilesMissing',
-    'This build of OrcaVIP can’t run WSL hosts (server files missing).'
+    'This build of Orca can’t run WSL hosts (server files missing).'
   )
 }
 

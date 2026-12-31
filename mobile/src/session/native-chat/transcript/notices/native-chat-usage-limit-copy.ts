@@ -1,4 +1,4 @@
-import type { AgentSessionUsageLimit } from '../../../../../../src/shared/agent-session/failures/agent-session-usage-limit'
+import type { AgentSessionUsageLimit } from '#shared/agent-session/failures/agent-session-usage-limit'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { mobileUsageLimitClock } from '../../../../bots/core/mobile-usage-limit-copy'
 
@@ -47,7 +47,7 @@ export function nativeChatUsageLimitReached(
   }
 }
 
-/** The card's muted time: the reset OrcaVIP waits for, on the account the chat moved to when that
+/** The card's muted time: the reset Orca waits for, on the account the chat moved to when that
  *  one is out too, or "Reset" once it passed. Null when the host gave no time. */
 export function nativeChatUsageLimitMeta(
   status: { at: number | undefined; passed: boolean; limitedAccount: string | undefined },

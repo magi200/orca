@@ -1,4 +1,4 @@
-import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import type { SubmissionRejectionFact } from '#shared/agent-session/failures/agent-session-failure'
 import type { StructuredAgentSessionEndedEvent } from '../providers/structured-agent-session-adapter'
 
 export type StructuredAgentSessionChildExit = {
@@ -11,7 +11,7 @@ export type StructuredAgentSessionChildExit = {
   failure?: SubmissionRejectionFact
   observedAt?: number
   startupUnanswered?: true
-  /** OrcaVIP stopped the agent after its own failure; the exit stays unexpected for the turn. */
+  /** Orca stopped the agent after its own failure; the exit stays unexpected for the turn. */
   closedByOrca?: true
   endedBeforeAcquire?: true
 }

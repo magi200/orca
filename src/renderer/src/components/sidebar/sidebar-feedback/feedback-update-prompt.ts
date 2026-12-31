@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
-import { stripClientEnvironmentFooter } from '../../../../../shared/feedback/client-environment-info'
-import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import { stripClientEnvironmentFooter } from '#shared/feedback/client-environment-info'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 
 type KnownNewerUpdate = Extract<UpdateStatus, { state: 'available' | 'downloading' | 'downloaded' }>
 
-/** A newer release the updater already found on the user's channel that OrcaVIP can install itself. */
+/** A newer release the updater already found on the user's channel that Orca can install itself. */
 export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | null {
   // Local and dedicated-repo builds are not ordinary releases.
   if (status.source !== undefined) {

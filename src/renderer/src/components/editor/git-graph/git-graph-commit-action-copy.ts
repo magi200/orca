@@ -2,7 +2,7 @@ import { translate } from '@/i18n/i18n'
 import { displayIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import type { Translate } from '@/i18n/use-translate'
 import { HOST_COPY } from '#shared/host-copy/host-copy'
-import type { GitCommitActionResult } from '../../../../../shared/git/commands/git-commit-action'
+import type { GitCommitActionResult } from '#shared/git/commands/git-commit-action'
 
 export type GitGraphCommitAction =
   | 'checkout'
@@ -14,11 +14,11 @@ export function gitGraphActionMessage(result: GitCommitActionResult): string | u
   const message = result.message && displayIpcErrorMessage(result.message)
   if (
     message ===
-    "OrcaVIP couldn't create the branch. Check this repository in a terminal, then try again."
+    "Orca couldn't create the branch. Check this repository in a terminal, then try again."
   ) {
     return translate(
       'gitGraph.createBranchFailed',
-      "OrcaVIP couldn't create the branch. Check this repository in a terminal, then try again."
+      "Orca couldn't create the branch. Check this repository in a terminal, then try again."
     )
   }
   if (message === 'Commit or stash your changes, then try again.') {

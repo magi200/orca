@@ -24,6 +24,11 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '#shared/execution-host/execution-host'
+import { foldSearchText } from '#shared/locale-lowercase-index'
+import {
+  includesComposedSearchText,
+  toComposedSearchQuery
+} from '#shared/quick-open/quick-open-path-search'
 import {
   isResultsLink,
   isSavedPlace,
@@ -210,7 +215,7 @@ function choiceProblem(
           'automations.results.threadNeeds',
           'This works only when an event starts it, in a new conversation each time.'
         )
-      : t('automations.results.threadNeedsCloud', "OrcaVIP Cloud doesn't support this yet.")
+      : t('automations.results.threadNeedsCloud', "Orca Cloud doesn't support this yet.")
   }
   return null
 }
@@ -386,7 +391,10 @@ export function AutomationResultsPicker({
     pick,
     t
   })
-  const first = plain.filter(({ title }) => title.toLowerCase().includes(typed.toLowerCase()))
+  const searchQuery = toComposedSearchQuery(foldSearchText(typed))
+  const first = plain.filter(({ title }) =>
+    includesComposedSearchText(foldSearchText(title), searchQuery)
+  )
   const note = channelNote({
     places,
     typed,

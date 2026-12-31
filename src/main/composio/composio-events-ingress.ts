@@ -1,4 +1,4 @@
-// One OrcaVIP address per Composio project: the "Composio events" hook. Composio sends every bot's
+// One Orca address per Composio project: the "Composio events" hook. Composio sends every bot's
 // events there, and the host hands each call to the bot automation it's for, by the Composio user it
 // names (orca-bot-<id>) and that automation's own filter. Adding a bot never takes another's events.
 import { dirname, join } from 'node:path'
@@ -12,7 +12,7 @@ import { EXPIRED_EVENT } from './composio-api-answers'
 import { composioKeyEnvelopeFile } from './composio-key-store'
 import { ComposioSavedFile } from './composio-saved-file'
 
-export const COMPOSIO_USER_PATH = 'body.metadata.user_id'
+const COMPOSIO_USER_PATH = 'body.metadata.user_id'
 
 export type ComposioIngress = { automationId: string; hookId: string }
 const Saved = lazyZodSchema(() =>
@@ -89,7 +89,7 @@ export function composioTriggersOfRule(automation: Automation): string[] | null 
   return clause?.values ?? null
 }
 
-export type ComposioCallRoute =
+type ComposioCallRoute =
   | { kind: 'automation'; automationId: string }
   | { kind: 'expired'; accountId: string; app: string }
   | { kind: 'none' }
@@ -139,7 +139,7 @@ export function routeComposioCall(
   return target ? { kind: 'automation', automationId: target.id } : { kind: 'none' }
 }
 
-/** `<base>/hooks/<hook id>/<key>`: the hook id, when the address is one of OrcaVIP's hooks. */
+/** `<base>/hooks/<hook id>/<key>`: the hook id, when the address is one of Orca's hooks. */
 export function composioHookIdOf(url: string): string | null {
   const parts = url.split('/')
   return parts.at(-3) === 'hooks' ? (parts.at(-2) ?? null) : null

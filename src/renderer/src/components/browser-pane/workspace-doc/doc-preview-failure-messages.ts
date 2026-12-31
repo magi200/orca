@@ -1,7 +1,7 @@
 import type {
   DocPreviewFileFailure,
   DocPreviewFileFailureReason
-} from '../../../../../shared/document-preview/doc-preview-scheme'
+} from '#shared/document-preview/doc-preview-scheme'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -18,12 +18,12 @@ export function docPreviewFailureDetail(
   // Entry documents are served as text; unsupported formats fail only as subresources and belong in a notice.
   return t(
     'auto.components.editor.HtmlDocPreview.documentUnreadablePanel',
-    'OrcaVIP could not read this file from the workspace.'
+    'Orca could not read this file from the workspace.'
   )
 }
 
 /** Keep rendered documents visible when only an asset fails; reserve the failure panel for the entry document. */
-export function docPreviewAssetNotice(
+function docPreviewAssetNotice(
   failures: DocPreviewFileFailure[],
   t: Translate = translate
 ): string | null {
@@ -54,13 +54,13 @@ export function docPreviewAssetNotice(
   }
   return t(
     'auto.components.editor.HtmlDocPreview.assetUnreadableNotice',
-    'OrcaVIP could not read {{path}} from the workspace.',
+    'Orca could not read {{path}} from the workspace.',
     { path: first.relativePath }
   )
 }
 
 /** Use constant chrome text so document-controlled filenames and repeat counts cannot spam the refusal notice. */
-export function docPreviewDownloadBlockedNotice(t: Translate = translate): string {
+function docPreviewDownloadBlockedNotice(t: Translate = translate): string {
   return t(
     'auto.components.editor.HtmlDocPreview.downloadBlockedNotice',
     'Downloads are disabled in document previews.'

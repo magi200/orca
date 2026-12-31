@@ -28,11 +28,11 @@ export function troubleshootCommonIssues(
       } catch {
         // Unreadable legacy endpoints keep the default firewall advice.
       }
-      return '6868'
+      return '6768'
     })
   )
   if (ports.size === 0) {
-    ports.add('6868')
+    ports.add('6768')
   }
   return [
     {
@@ -40,16 +40,20 @@ export function troubleshootCommonIssues(
       title: t('diagnostics.troubleshootCommonIssues.wifiIssue', 'Not on the same Wi-Fi'),
       steps: [
         t(
-          'diagnostics.troubleshootCommonIssues.sameNetwork',
-          'Both devices must be on the same LAN (unless connected through Tailscale).'
+          'diagnostics.troubleshootCommonIssues.relayAnywhere',
+          'With Orca Relay you don’t need the same Wi-Fi. It connects from anywhere.'
         ),
         t(
-          'diagnostics.troubleshootCommonIssues.sameSubnet',
-          'Ethernet and WiFi must share the same subnet.'
+          'diagnostics.troubleshootCommonIssues.sameNetwork',
+          'Without Relay, your phone and computer must be on the same network, or both on Tailscale.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.reconnectWifi',
           'Try reconnecting WiFi on both devices.'
+        ),
+        t(
+          'diagnostics.troubleshootCommonIssues.getRelay',
+          'To use Relay, sign in to Orca on your computer and pair again.'
         )
       ]
     },
@@ -61,18 +65,18 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.macosFirewall',
-          'macOS: System Settings → Network → Firewall — allow OrcaVIP.'
+          'macOS: System Settings → Network → Firewall — allow Orca.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.windowsFirewall',
-          'Windows: Defender Firewall → Allow app — enable OrcaVIP for Private networks.'
+          'Windows: Defender Firewall → Allow app — enable Orca for Private networks.'
         ),
         t('diagnostics.troubleshootCommonIssues.linuxFirewall', 'Linux: sudo ufw allow {{port}}', {
           port
         }),
         t(
           'diagnostics.troubleshootCommonIssues.restrictedNetwork',
-          'Corporate/school networks may block P2P — try a personal hotspot.'
+          'Work and school networks may block direct connections. Try a personal hotspot.'
         )
       ]
     })),
@@ -80,16 +84,16 @@ export function troubleshootCommonIssues(
       id: 'desktop',
       title: t(
         'diagnostics.troubleshootCommonIssues.desktopIssue',
-        'OrcaVIP isn’t running on the computer'
+        'Orca isn’t running on the computer'
       ),
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.openDesktop',
-          'OrcaVIP must be open on your desktop to accept connections.'
+          'Orca must be open on your computer to accept connections.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.restartDesktop',
-          'Try restarting OrcaVIP — the companion server starts on launch.'
+          'Try restarting Orca — the companion server starts on launch.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.pairAfterUpdate',
@@ -107,7 +111,7 @@ export function troubleshootCommonIssues(
         ),
         t(
           'diagnostics.troubleshootCommonIssues.retryHost',
-          'Go back to the host list and tap your host to retry.'
+          'Go back to your computers and tap one to try again.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.restartBothApps',
@@ -121,7 +125,7 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.keepTailscaleOn',
-          'Host addresses like 100.x.x.x or *.ts.net connect through Tailscale — keep it ON.'
+          'Addresses like 100.x.x.x or *.ts.net connect through Tailscale. Keep it on.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.restartTailscale',
@@ -129,7 +133,7 @@ export function troubleshootCommonIssues(
         ),
         t(
           'diagnostics.troubleshootCommonIssues.checkTailnet',
-          'Check the desktop is awake and shows as connected in your tailnet.'
+          'Check that the computer is awake and shows as connected in your tailnet.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.updateTailscale',
@@ -160,7 +164,7 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.allowNotifications',
-          'Check that system settings allow OrcaVIP notifications and that Focus or Do Not Disturb is off.'
+          'Check that system settings allow Orca notifications and that Focus or Do Not Disturb is off.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.notificationNetwork',

@@ -23,7 +23,7 @@ import type { TerminalWorkerTurnStops } from '../../orchestration/workers/turn-s
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentStatusStoreView } from '../../sidebar-inputs/workspace-facts/workspace-activity-facts-producer'
 import { registerBoundPty } from '../layout/bind-first-pane.test-fixture'
-import { AGENT_SESSION_RESTART_CONTINUATION_MESSAGE } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
+import { AGENT_SESSION_RESTART_CONTINUATION_MESSAGE } from '#shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
 
 vi.mock('electron', () => ({
   app: { getPath: vi.fn(() => tmpdir()), isPackaged: false },
@@ -399,7 +399,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
     },
     { offline: 'only a command mark ends', hooks: ['prompt'], status: 'dispatched' }
   ])(
-    'leaves a worker $status after a restart when $offline while OrcaVIP is down',
+    'leaves a worker $status after a restart when $offline while Orca is down',
     async ({ hooks, status }) => {
       const db = new OrchestrationDb(':memory:')
       const userDataPath = mkdtempSync(join(tmpdir(), 'orca-unheard-exit-'))
@@ -423,7 +423,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
         source: 'claude',
         receivedAt: Date.now() - 60_000
       }))
-      const spool = join(userDataPath, 'orcavip-hooks', 'spool')
+      const spool = join(userDataPath, 'agent-hooks', 'spool')
       mkdirSync(spool, { recursive: true })
       writeFileSync(
         join(spool, 'pane.jsonl'),

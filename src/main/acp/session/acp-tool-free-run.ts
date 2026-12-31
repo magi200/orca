@@ -15,7 +15,7 @@ import { denyAcpTextTaskPermission } from '../text-task/acp-text-task-policy'
 import type { AcpStructuredChild } from './children/acp-structured-child'
 import { acpAgentName } from './acp-structured-agent-definitions'
 import type { StructuredAgentLaunchPartResolver } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
-import type { AgentChatPermissionChoice } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 
 type ToolFreeLaunch = { spec: AcpLaunchSpec; toolFree?: { cwd: string } }
@@ -114,7 +114,7 @@ export function stopAtToolWork(
   if (!launch.toolFree) {
     return
   }
-  const reason = `OrcaVIP stopped ${acpAgentName(launch.spec.agent)}: it tried to use a tool in a run that needs none`
+  const reason = `Orca stopped ${acpAgentName(launch.spec.agent)}: it tried to use a tool in a run that needs none`
   connection.subscribe((event) => {
     if (isAcpToolWork(event.kind === 'known' ? event.notification.update : event.raw.update)) {
       stop(reason)

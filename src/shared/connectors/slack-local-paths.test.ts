@@ -52,7 +52,7 @@ describe('redactLocalPaths', () => {
   it('reduces bare paths to the file name, in prose and code', () => {
     expect(
       redactLocalPaths(
-        'Saved to /Users/ada/.orcavip/reports/x/report.html, also `~/notes/plan.md`.\n```\ncat /tmp/run/out.log\n```'
+        'Saved to /Users/ada/.orca/reports/x/report.html, also `~/notes/plan.md`.\n```\ncat /tmp/run/out.log\n```'
       )
     ).toBe('Saved to report.html, also `plan.md`.\n```\ncat out.log\n```')
   })
@@ -75,6 +75,13 @@ describe('redactLocalPaths', () => {
     const text =
       'Run /usr/bin/env, edit src/main/Users/a.ts and docs/tmp/x.md, open https://x.dev/Users/ada/a.png or https://x.dev/?p=/Users/ada, and /etc/hosts.'
     expect(redactLocalPaths(text)).toBe(text)
+  })
+
+  it('keeps a web page at /home, but no folder in /home', () => {
+    const text = "`/home`, /home/, /home?tab=2. router.push('/home') 首页是 /home。 Open “/home”."
+    expect(redactLocalPaths(text)).toBe(text)
+    const folders = '/home/ada, /home/#ada, /home?next=/home/ada/x, file:///home'
+    expect(redactLocalPaths(folders)).toBe('~, ~, x, home')
   })
 
   it('is stable when applied again', () => {
@@ -208,8 +215,8 @@ describe('redactLocalPaths with spaced folders in bare prose', () => {
     ['see /Users/ada/My Docs/secret.txt now', 'see secret.txt now'],
     [String.raw`at C:\Users\Ada Lovelace\My Documents\report.pdf.`, 'at report.pdf.'],
     ['/Users/ada/My Docs/my file.pdf and next', 'my file.pdf and next'],
-    ['~/Library/Application Support/orcavip/x.log', 'x.log'],
-    [String.raw`C:\Program Files\OrcaVIP\a.exe`, 'a.exe'],
+    ['~/Library/Application Support/orca/x.log', 'x.log'],
+    [String.raw`C:\Program Files\Orca\a.exe`, 'a.exe'],
     ['cp /Users/ada/a.txt /Users/ada/b.txt', 'cp a.txt b.txt'],
     ['/Users/ada/repo origin/main is ahead', 'repo origin/main is ahead'],
     ['/tmp/a.txt src/x.ts', 'a.txt src/x.ts'],

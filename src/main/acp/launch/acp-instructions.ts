@@ -18,9 +18,9 @@ import {
   openCodeTakesConfigDirInstructions,
   writeOpenCodeInstructionsConfigDir
 } from '../../opencode/opencode-instructions-config-dir'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
-import type { AgentSessionHostStatusPresentation } from '../../../shared/agent-session/view/agent-session-host-status-rows'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
+import type { AgentSessionHostStatusPresentation } from '#shared/agent-session/view/agent-session-host-status-rows'
 
 /** What a launch adds so the agent's own system prompt carries the instructions. */
 export type AcpInstructionsLaunch = {
@@ -120,7 +120,7 @@ export function antigravityTakesSystemPrompt(initialized: InitializeResponse): b
 export const deliverAntigravityInstructions: AcpInstructionsDelivery = {
   ...keptWithSession(async ({ text, cwd }) => {
     // agy also reads the folder's GEMINI.md, where a bot that ran on Gemini CLI before moving to
-    // Antigravity left OrcaVIP's copy of these instructions.
+    // Antigravity left Orca's copy of these instructions.
     await removeFolderContextFile(cwd, 'GEMINI.md', 'Gemini').catch(() => undefined)
     return {
       sessionMeta: { antigravity: { systemPrompt: { append: text } } },

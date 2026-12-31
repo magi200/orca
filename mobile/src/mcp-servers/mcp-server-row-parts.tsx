@@ -1,19 +1,16 @@
 // Small pieces every MCP server screen draws: a server's mark, the tray's status dot, and a
 // label-over-value row for a command, its arguments and its secrets.
-import { Image, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Globe, Lock, SquareTerminal } from 'lucide-react-native'
 import type { BotToolDetails } from '../../../src/shared/bot-tools'
-import { composioLogoUrl } from '../../../src/shared/composio/composio-apps'
-import { MobileConnectorLogo } from '../bots/connectors/MobileConnectorSourceIcon'
+import { AppLogo } from '../components/icons/AppLogo'
 import { LIST_ROW_PADDING } from '../components/list/ListGroup'
 import type { Translate } from '../i18n/mobile-i18n'
-import { radii, spacing, typography } from '../theme/mobile-theme'
+import { spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { PhoneMcpServer } from './mcp-server-operations'
 import { mcpCatalogEntryOf } from './mcp-server-words'
-
-const LOGO = 20
 
 /** A catalog app's logo, as Add lists it; any other server by what it is. */
 export function McpServerMark({
@@ -24,19 +21,10 @@ export function McpServerMark({
   const colors = useMobileColors()
   const app = mcpCatalogEntryOf(server)
   if (app) {
-    return <McpAppLogo slug={app.id} />
+    return <AppLogo slug={app.id} />
   }
   const Icon = server.transport === 'command' ? SquareTerminal : Globe
   return <Icon size={18} color={colors.textSecondary} />
-}
-
-export function McpAppLogo({ slug }: { slug: string }) {
-  const styles = useThemedStyles(stylesSheet)
-  // OrcaVIP's own marks follow the theme; Composio's GitHub logo is black on the dark page.
-  if (slug === 'github' || slug === 'linear') {
-    return <MobileConnectorLogo source={slug} size={LOGO} />
-  }
-  return <Image source={{ uri: composioLogoUrl(slug) }} style={styles.logo} />
 }
 
 /** The tray's 7 pt status dot before a line: amber needs the user, red is a failure. */
@@ -54,7 +42,7 @@ export function McpStatusDot({ tone }: { tone: 'amber' | 'red' }) {
 }
 
 /** A detail as the mocks draw it: a small label, then the value in the code face. */
-export function McpDetailRow({
+function McpDetailRow({
   label,
   value,
   secret = false
@@ -81,7 +69,7 @@ export function McpDetailRow({
   )
 }
 
-/** How a server OrcaVIP doesn't sign in to runs: its command or address, with secrets as names only. */
+/** How a server Orca doesn't sign in to runs: its command or address, with secrets as names only. */
 export function mcpDetailRows(details: BotToolDetails, t: Translate) {
   const { server } = details
   if ('url' in server) {
@@ -114,7 +102,6 @@ export function mcpDetailRows(details: BotToolDetails, t: Translate) {
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  logo: { width: LOGO, height: LOGO, borderRadius: radii.mark },
   // On the subtitle's first line, not the middle of a wrapped one.
   dot: { width: 7, height: 7, borderRadius: 3.5, alignSelf: 'flex-start', marginTop: 4.5 },
   detail: {

@@ -1,11 +1,11 @@
 import { app } from 'electron'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
+import type { CrashReportBreadcrumbData } from '#shared/crash-reporting/crash-reporting'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { runWithLaunchPath } from '../../shell-environment/hydrate-shell-path'
 import { getWindowsAdministratorRelaunchOptions } from './windows-administrator-restart'
 import { relaunchWithoutNoNewPrivs } from './relaunch-without-no-new-privs'
-import { BACKGROUND_OPEN_ARG } from '../../../shared/app-lifecycle/launch/background-open-argv'
-import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '../../../shared/app-lifecycle/shutdown/quit-teardown-deadline'
+import { BACKGROUND_OPEN_ARG } from '#shared/app-lifecycle/launch/background-open-argv'
+import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '#shared/app-lifecycle/shutdown/quit-teardown-deadline'
 import { writeRuntimeRestartMarker } from '../../runtime/rpc/server/runtime-restart-marker-file'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { Store } from '../../persistence/loading-store/store'
@@ -13,14 +13,28 @@ import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/pr
 import { quitProcess } from './process-quit-request'
 import { stopSpeechBeforeExit } from './speech-quit-shutdown'
 
-let beforeRelaunchHook: (() => void | Promise<void>) | undefined
+type BeforeRelaunch = (reason?: 'windows-administrator') => void | Promise<void>
+let beforeRelaunchHook: BeforeRelaunch | undefined
 
-export function setBeforeRelaunchHook(hook: (() => void | Promise<void>) | undefined): void {
+export function setBeforeRelaunchHook(hook: BeforeRelaunch | undefined): void {
   beforeRelaunchHook = hook
 }
 
 /** Restart through normal quit so daemon terminals survive for reattachment; main-owned prompts share this with app:restart. */
-export async function restartApp(reason: AppRelaunchReason): Promise<void> {
+export async function restartApp(
+  reason: AppRelaunchReason,
+  options?: Electron.RelaunchOptions
+): Promise<void> {
+  if (reason === 'windows-administrator') {
+    // Once Electron registers the launcher, even a later unrelated quit would elevate.
+    if (!beforeRelaunchHook || !options) {
+      throw new Error('Administrator restart is unavailable.')
+    }
+    await beforeRelaunchHook(reason)
+    relaunchApp(reason, undefined, options)
+    await quitAfterRestartPreparation()
+    return
+  }
   relaunchApp(reason)
   await quitForRegisteredRelaunch()
 }
@@ -28,6 +42,10 @@ export async function restartApp(reason: AppRelaunchReason): Promise<void> {
 /** Second half of restartApp, for callers that registered their relaunch already. */
 export async function quitForRegisteredRelaunch(): Promise<void> {
   await runBeforeRelaunchCleanup(beforeRelaunchHook)
+  await quitAfterRestartPreparation()
+}
+
+async function quitAfterRestartPreparation(): Promise<void> {
   await announceRuntimeRelaunch()
   // Normal quit flushes daemon checkpoints and telemetry.
   setTimeout(quitProcess, 150)
@@ -60,7 +78,7 @@ export function relaunchApp(
   )
   try {
     if (!runWithLaunchPath(() => relaunchWithoutNoNewPrivs(options ?? defaultRelaunchOptions()))) {
-      throw new Error('OrcaVIP could not register the relaunch')
+      throw new Error('Orca could not register the relaunch')
     }
   } catch (error) {
     const cause = error instanceof Error ? error.name : typeof error
@@ -108,7 +126,7 @@ export function scheduleAppRelaunchExit(
   }, 150)
 }
 
-// The user restarted OrcaVIP, so the new window comes forward even when `orca open` started this one.
+// The user restarted Orca, so the new window comes forward even when `orca open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()
   if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG)) {
@@ -118,7 +136,7 @@ function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   return { ...administrator, args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG) }
 }
 
-/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening OrcaVIP. */
+/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Orca. */
 export async function announceRuntimeRelaunch(): Promise<void> {
   await writeRuntimeRestartMarker(getCanonicalUserDataPath(), 'relaunch')
 }

@@ -1,4 +1,4 @@
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   workingHookOwnsIdleTitleInterval,
   codexHookReportsRunningTurn,
@@ -8,10 +8,10 @@ import {
 import {
   AGENT_STATUS_STALE_AFTER_MS,
   agentStatusAuthorityObservedAt
-} from '../../../../shared/agent-status/contracts/agent-status-freshness'
+} from '#shared/agent-status/contracts/agent-status-freshness'
 import { isClaudeLeadAwaitingWatchedShell } from '#shared/agent-status/lifecycle/agent-lead-status-fold'
-import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
-import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import type { AgentProviderSessionMetadata } from '#shared/agent-session/lifecycle/agent-session-resume'
 import {
   classifyAgentTitle,
   terminalTitleBlocksExplicitAgentStatus
@@ -167,7 +167,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
   executionHost: 'shared' | undefined
-  /** The host's OrcaVIP id for that provider session's conversation (see `AgentStatusEntry`). */
+  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null

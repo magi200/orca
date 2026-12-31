@@ -1,8 +1,8 @@
-// What a look-around run may do: read. Enforced where tools are called and where OrcaVIP's own
+// What a look-around run may do: read. Enforced where tools are called and where Orca's own
 // commands are answered, never by asking the model. Anything not listed is refused.
-import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
-import { CLI_GLOBAL_VALUE_FLAGS, cliPositionalWords } from '../../shared/cli/cli-argument-boundary'
-import { CHAT_APPS } from '../../shared/connectors/chat-app-registry'
+import type { ConnectorActionArgs } from '#shared/connector-action-contract'
+import { CLI_GLOBAL_VALUE_FLAGS, cliPositionalWords } from '#shared/cli/cli-argument-boundary'
+import { CHAT_APPS } from '#shared/connectors/chat-app-registry'
 import {
   chainParts,
   characterRefusal,
@@ -21,7 +21,7 @@ export const LOOK_AROUND_REFUSAL =
   'Looking around can only read. Suggest this as a next step instead.'
 
 /** How a read-only session is held: a look reads through the allow-list below; a reply-only run
- *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or OrcaVIP commands at all. */
+ *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or Orca commands at all. */
 export type ReadOnlySessionMode = 'look-around' | 'reply-only'
 
 /** A reply-only run needs no tools at all, so every agent runs it tool-free: launches that can't
@@ -71,7 +71,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
-  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another OrcaVIP.
+  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
   orca: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
@@ -210,10 +210,7 @@ const SELECTOR_FLAG = new RegExp(`--(?:${CLI_GLOBAL_VALUE_FLAGS.join('|')})(?![A
 
 /** Why a shell command is not reads the run may make, or null when it is: each part of a chain is
  *  held to the same rules, and one refused part refuses the whole command. */
-export function lookAroundCommandRefusal(
-  command: string,
-  shell: LookAroundShell = 'bash'
-): string | null {
+function lookAroundCommandRefusal(command: string, shell: LookAroundShell = 'bash'): string | null {
   const unwrapped = shell === 'bash' ? unwrapShell(command) : trimBlanks(command)
   const characters = characterRefusal(unwrapped)
   if (characters !== null) {
@@ -226,7 +223,7 @@ export function lookAroundCommandRefusal(
       const selector = SELECTOR_FLAG.exec(part)?.[0]
       if (selector) {
         // Named by the flag alone: no refusal may echo the part, or the word a shell check quotes.
-        return notARead(`"${selector}" makes this more than a read of this OrcaVIP`)
+        return notARead(`"${selector}" makes this more than a read of this Orca`)
       }
       return parts.length > 1 ? `${refusal} Refused part: ${part || '(empty)'}` : refusal
     }
@@ -252,7 +249,7 @@ const READ_TOOLS: ReadonlySet<string> = new Set([
   'ToolSearch'
 ])
 
-/** OrcaVIP's own in-session server, whose one tool saves a suggestion without a shell. */
+/** Orca's own in-session server, whose one tool saves a suggestion without a shell. */
 export const LOOK_AROUND_SUGGEST_SERVER = 'orca-suggestions'
 export const LOOK_AROUND_SUGGEST_TOOL = `mcp__${LOOK_AROUND_SUGGEST_SERVER}__suggest`
 
@@ -262,7 +259,7 @@ const SHELL_TOOLS: ReadonlyMap<string, LookAroundShell> = new Map([
   ['PowerShell', 'powershell']
 ])
 
-export type LookAroundToolDecision = { decision: 'allow' } | { decision: 'deny'; reason: string }
+type LookAroundToolDecision = { decision: 'allow' } | { decision: 'deny'; reason: string }
 
 /** The shells a Codex command may run in here: on Windows that is PowerShell, or Bash under WSL
  *  or Git Bash, so a command must pass both. */

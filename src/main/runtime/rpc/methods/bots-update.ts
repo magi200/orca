@@ -9,6 +9,7 @@ import { createBotUpdateSwitchTracker } from '../../../telemetry/bot-outcomes'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
 import { changedBotAnswer } from '../../../bots/team-share/bot-share-scoped-view'
 import { dropUnreadBotRequests } from './orchestration/messaging/bot-request-outcome'
+import { stopPausedBot } from '../../../bots/chats/bot-pause-stop'
 import { releaseHeldBotMail } from '../../../bots/chats/bot-paused-mail'
 import { InvalidArgumentError, type RpcContext } from '../core'
 import { botShareScopeOf } from '../../../bots/team-share/bot-share-chats'
@@ -60,9 +61,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     u.projectSecretGrants !== undefined ||
     u.skillProjects !== undefined
   ) {
-    const refusal = 'Only your owner changes your Who can ask or permissions, in OrcaVIP.'
+    const refusal = 'Only your owner changes your Who can ask or permissions, in Orca.'
     ownerOnly(context, refusal)
-    // A teammate's OrcaVIP may rename the shared agent, not change who reaches it or its permission.
+    // A teammate's Orca may rename the shared agent, not change who reaches it or its permission.
     if (isTeammate) {
       throw new InvalidArgumentError(refusal)
     }
@@ -123,6 +124,11 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     return normalized
   })
   const bot = await updatePromise.catch(sw.onFail)
+  if (u.paused === true) {
+    // At once, so it comes ahead of work begun after a Resume. Not awaited: a bot pausing itself
+    // hears its answer, and a slow Stop shows in its own chat.
+    void stopPausedBot(context.runtime, bot)
+  }
   const agentChanged = prior.setup !== null && prior.setup.agent !== bot.agent
   const launchChanged =
     prior.setup !== null &&

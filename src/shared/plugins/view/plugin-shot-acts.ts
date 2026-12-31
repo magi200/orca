@@ -17,7 +17,7 @@ const PLUGIN_SHOT_MAX_ROW_KEYS = 200
 
 const queryText = lazyZodSchema(() => z.string().min(1).max(QUERY_TEXT_MAX))
 
-export const pluginShotQuerySchema = lazyZodSchema(() =>
+const pluginShotQuerySchema = lazyZodSchema(() =>
   z
     .strictObject({
       type: queryText.optional(),
@@ -73,7 +73,7 @@ const ACT_SCHEMAS = {
   )
 }
 
-export const pluginShotActSchema = lazyZodSchema(() =>
+const pluginShotActSchema = lazyZodSchema(() =>
   z.union([
     ACT_SCHEMAS.press,
     ACT_SCHEMAS.type,
@@ -138,7 +138,7 @@ function issueOf(index: number, value: unknown): string {
   return `${where} (${verb})${path}: ${first?.message ?? 'invalid'}`
 }
 
-/** `--act`'s JSON: a list (or one act) checked here, so a typo fails before OrcaVIP opens anything. */
+/** `--act`'s JSON: a list (or one act) checked here, so a typo fails before Orca opens anything. */
 export function parsePluginShotActs(
   json: string
 ): { ok: true; acts: PluginShotAct[] } | { ok: false; error: string } {

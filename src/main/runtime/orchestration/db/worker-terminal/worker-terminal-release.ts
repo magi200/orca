@@ -14,7 +14,7 @@ import type {
   WorkerTerminalRetainedReason
 } from '../../terminal-authority/release/worker-terminal-ownership'
 import { OrchestrationError } from '../../orchestration-error'
-import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
+import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
 import { parseWorkerTerminalPriorOwnerIds } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
 import { readWorkerTerminalReleaseAttempt } from './worker-terminal-release-attempt'
@@ -52,7 +52,7 @@ type ProvenExitedWorkerTerminalRelease = DeadWorkerTerminalRelease & {
   }
   /** Only an explicit release that proved the worktree removed may settle a user-kept row. */
   allowUserKept?: boolean
-  /** The terminal's own exit was observed: records the end of one OrcaVIP never owned, and closes nothing. */
+  /** The terminal's own exit was observed: records the end of one Orca never owned, and closes nothing. */
   allowExternal?: boolean
   /** Called only when the owner itself settles and has no archive yet. */
   output: (resource: WorkerTerminalResourceRow) => DeadWorkerTerminalOutput

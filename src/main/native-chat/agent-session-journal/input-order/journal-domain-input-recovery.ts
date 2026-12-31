@@ -41,7 +41,7 @@ export type JournalDomainInputRecoveryOperation = Extract<
   { kind: 'pending-unknown' | 'pending-reject' | 'queued-reject' | 'hold-unsent' }
 >
 
-export type JournalDomainInputRecoveryFacts = {
+type JournalDomainInputRecoveryFacts = {
   /** Physical admission boundary captured once before this opening's recovery writes. */
   openedThrough?: AgentJournalCursor
 }
@@ -192,7 +192,7 @@ function holdUnsent(
     agentSessionFailureWords(agentSessionFailureFact(hold.cause), {
       surface: 'rejection'
     })
-  // A send the person stopped before OrcaVIP quit stays stopped: no card brings it back.
+  // A send the person stopped before Orca quit stays stopped: no card brings it back.
   const stop = hold.cause === 'hostRestarted' ? readJournalDomainUserStopInForce(db, target) : null
   const failures: unknown[] = []
   for (const { submission, attemptSequence } of batch) {

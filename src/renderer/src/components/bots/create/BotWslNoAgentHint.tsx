@@ -8,7 +8,7 @@ import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-te
 import { useAppStore } from '@/store'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { getRuntimeAgentInventoryKey } from '@/store/slices/agent-inventory/runtime-agent-inventory-key'
-import { agentSessionInstallCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { agentSessionInstallCommand } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 
 function reprobeWslAgents(environmentId: string, userInitiated = false): void {
   void useAppStore
@@ -21,7 +21,7 @@ function reprobeWslAgents(environmentId: string, userInitiated = false): void {
     .catch(() => {})
 }
 
-/** Re-reads the host's agents when returning to OrcaVIP, so one installed in a terminal shows up. */
+/** Re-reads the host's agents when returning to Orca, so one installed in a terminal shows up. */
 function useWslAgentReprobeOnReturn(environmentId: string): void {
   useEffect(() => {
     const onFocus = (): void => {

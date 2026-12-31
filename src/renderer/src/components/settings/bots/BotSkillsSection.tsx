@@ -17,18 +17,15 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { namesLine } from '@/components/bots/settings-view/bot-settings-row-states'
 import { botAgentLabel } from '@/components/bots/core/bot-presentation'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { BOT_MAX_SKILL_PROJECTS, type Bot } from '../../../../../shared/bot-types'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { BOT_MAX_SKILL_PROJECTS, type Bot } from '#shared/bot-types'
 import {
   BOT_AGENTS_LISTING_LINKED_SKILLS,
   type BotOwnSkillsView,
   type BotSkillProjectView
-} from '../../../../../shared/bots/skills/bot-skill-projects'
-import type { BotAgentSkillsFolder } from '../../../../../shared/bots/sharing/bot-package'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/bots/skills/bot-skill-projects'
+import type { BotAgentSkillsFolder } from '#shared/bots/sharing/bot-package'
+import type { Repo } from '#shared/repository/repo-types'
 import { SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
 import { SettingsGroupScrollRows } from '../section-layout/SettingsGroup'
 import {
@@ -100,7 +97,7 @@ function ProjectRow(props: {
                   'On another host. {{bot}} can only load skills from projects on its own host.',
                   { bot: bot.name }
                 )
-              : t('settings.bots.skills.missing', 'This project is no longer in OrcaVIP.')
+              : t('settings.bots.skills.missing', 'This project is no longer in Orca.')
         }
         trailing={
           <>

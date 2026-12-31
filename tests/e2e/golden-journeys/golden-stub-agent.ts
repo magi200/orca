@@ -4,7 +4,7 @@ import { expect } from '@stablyai/playwright-test'
 import { focusActiveTerminalInput } from '../terminal/input/terminal'
 import { waitForTerminalOutput } from '../terminal/layout/terminal-pane-operations'
 import { openNewTabMenu } from '../terminal/layout/terminal-tab-menu'
-import type { BuiltInWindowsTerminalShell } from '../../../src/shared/shell/launch/windows-terminal-shell'
+import type { BuiltInWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
 
 export const GOLDEN_STUB_READY_MARKER = 'GOLDEN_STUB_AGENT_READY'
 export const GOLDEN_STUB_EXIT_MARKER = 'GOLDEN_STUB_AGENT_EXITED'
@@ -38,7 +38,7 @@ export async function configureGoldenStubAgent(
     async ({ agent, agentArgs, windowsShell }) => {
       const store = window.__store
       if (!store) {
-        throw new Error('OrcaVIP store is unavailable')
+        throw new Error('Orca store is unavailable')
       }
       await store.getState().updateSettings({
         defaultTuiAgent: agent,

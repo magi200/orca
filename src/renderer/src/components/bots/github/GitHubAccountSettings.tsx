@@ -11,17 +11,20 @@ import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { useHostBots } from '@/lib/bot-catalog'
 import { botGitHubCalls } from '@/lib/bot-connector-host-calls'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { startConnectorConnect, useConnectorConnect } from '@/lib/connector-connect-state'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  startConnectorConnect,
+  useConnectorConnect
+} from '@/lib/bots/connectors/connector-connect-state'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { awaitGitHubChange, refreshBotGitHub, useBotGitHub } from '@/lib/bot-github-state'
-import { GITHUB_INSTALL_FOLLOW } from '@/lib/bot-github-install-record'
+import { GITHUB_INSTALL_FOLLOW } from '@/lib/bots/connectors/bot-github-install-record'
 import { useBotHostPagesOpen } from '@/lib/bot-host-page'
-import { openConnectorPageByDefault } from '@/lib/connector-page-browser-open'
-import { connectorBrowserChoices } from '@/lib/connector-page-browser-policy'
+import { openConnectorPageByDefault } from '@/lib/bots/connectors/connector-page-browser-open'
+import { connectorBrowserChoices } from '@/lib/bots/connectors/connector-page-browser-policy'
 import {
   type ConnectorGitHubLinkedAccount,
   gitHubLinkedAccounts
-} from '../../../../../shared/connector-bot-github-contract'
+} from '#shared/connector-bot-github-contract'
 import { STATUS_DOT_CLASSES } from '../connectors/bot-connector-row-parts'
 import { ConnectorDefaultBotPicker } from '../connectors/ConnectorDefaultBotPicker'
 import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
@@ -75,7 +78,7 @@ function GitHubLoginRow({
   login: ConnectorGitHubLinkedAccount
   /** Sent to the cloud only when it links several users; an older one has just this one. */
   userId: string | undefined
-  /** Set when this user sees no installation of the OrcaVIP app. */
+  /** Set when this user sees no installation of the Orca app. */
   installUrl: string | null
 }): React.JSX.Element {
   const t = useTranslate()
@@ -107,15 +110,15 @@ function GitHubLoginRow({
         {installUrl ? (
           <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <span className={STATUS_DOT_CLASSES.attention} aria-hidden />
-            {t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')}
+            {t('settings.bots.githubStatus.notInstalled', 'Orca not installed')}
           </p>
         ) : (
           <p className="truncate text-xs text-muted-foreground">
             {hostName
-              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s OrcaVIP account', {
+              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Orca account', {
                   host: hostName
                 })
-              : t('bots.github.account.linked', 'Linked to this OrcaVIP account')}
+              : t('bots.github.account.linked', 'Linked to this Orca account')}
           </p>
         )}
       </div>
@@ -159,7 +162,7 @@ function GitHubLoginRow({
 }
 
 /**
- * Settings › GitHub: the GitHub users a host's OrcaVIP account is linked as, each with its default
+ * Settings › GitHub: the GitHub users a host's Orca account is linked as, each with its default
  * agent. `hostName` names a paired server; null is this computer.
  */
 export function GitHubAccountSettings({
@@ -247,7 +250,7 @@ export function GitHubAccountSettings({
           {isPairedWebClientWindow()
             ? t(
                 'bots.github.account.linkFromApp',
-                'Link GitHub from OrcaVIP on a computer paired to {{host}}.',
+                'Link GitHub from Orca on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(

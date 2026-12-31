@@ -11,8 +11,8 @@ import { loadCanonicalGuides, type BundledSkillGuide } from './bundled-skill-gui
 import {
   collapseHomePath,
   skillBackupDirectory
-} from '../../shared/skills/bundled/bundled-skill-locations'
-import { summarizeBundledSkillOutcomes } from '../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-locations'
+import { summarizeBundledSkillOutcomes } from '#shared/skills/bundled/bundled-skill-summary'
 import {
   describeOutcomeOpLines,
   describePlan,
@@ -22,15 +22,15 @@ import {
   isSkillInstallProviderId,
   SKILL_INSTALL_PROVIDERS,
   type SkillInstallProviderId
-} from '../../shared/skills/installation/skill-install-providers'
-import { SKILLS_CLI_AGENT_KEY_BY_TUI_AGENT } from '../../shared/skills/installation/skills-cli-agent-keys'
+} from '#shared/skills/installation/skill-install-providers'
+import { SKILLS_CLI_AGENT_KEY_BY_TUI_AGENT } from '#shared/skills/installation/skills-cli-agent-keys'
 import {
   installBundledSkills,
   previewBundledSkillInstall
 } from '../../main/skills/bundled-skill-install/bundled-skill-installation'
 import { localBundledSkillInput } from '../../main/skills/bundled-skill-install/bundled-skill-local-host'
 
-export type SkillMutationVerb = 'install' | 'update'
+type SkillMutationVerb = 'install' | 'update'
 
 const SHARED_FOLDER_ONLY = 'universal'
 
@@ -155,7 +155,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       throw new RuntimeClientError(
         'invalid_environment',
         `orca skills ${verb} writes to the machine that runs it, but this shell forwards ` +
-          `orca to the OrcaVIP host. Run the same orca skills ${verb} command on the machine ` +
+          `orca to the Orca host. Run the same orca skills ${verb} command on the machine ` +
           "you want it on, where it can detect that host's agents."
       )
     }
@@ -197,7 +197,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       ? [
           '',
           'Rerun with --force to replace skipped copies where possible. ' +
-            `OrcaVIP moves each copy it replaces, including any extra files, to ${backupFolder} first.`
+            `Orca moves each copy it replaces, including any extra files, to ${backupFolder} first.`
         ]
       : []
 
@@ -260,7 +260,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       )
     ])
     if (lines.length === 0 && notInstalledLines.length === 0) {
-      lines.push('No OrcaVIP skills are installed here, so there is nothing to update.')
+      lines.push('No Orca skills are installed here, so there is nothing to update.')
     }
     writeStdoutLine([...lines, ...notInstalledLines, ...forceHint].join('\n'))
   }

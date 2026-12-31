@@ -41,13 +41,13 @@ import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership
 import {
   type ExecutionHostId,
   parseRoutableExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   THREAD_HOME_GROUP_PREFIX,
   THREAD_HOME_REQUEST
-} from '../../../../../shared/folder-workspaces/thread-home'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+} from '#shared/folder-workspaces/thread-home'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { holdEmptyWorkspaceDefaultSurfaceForLaunch } from '@/lib/workspace/activation/initial-surface/empty-workspace-default-surface-claims'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { buildComposerHosts } from '@/lib/workspace/creation/new-workspace-composer-hosts'
@@ -160,7 +160,7 @@ export async function startThread(
   if (!pairing.matches) {
     throw new Error(
       pairing.pending
-        ? translate('threads.hostPending', 'Wait for OrcaVIP to verify this host, then try again.')
+        ? translate('threads.hostPending', 'Wait for Orca to verify this host, then try again.')
         : translate(
             'startPage.hostChanged',
             'This host changed. Choose a host again before sending.'

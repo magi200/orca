@@ -32,7 +32,7 @@ import { createListenerSet } from '../../../../../shared/collections/listener-se
 
 export type GoogleHostView =
   | { status: 'loading' }
-  /** A paired server on an OrcaVIP without Google. */
+  /** A paired server on an Orca without Google. */
   | { status: 'update-server' }
   | { status: 'failed'; error: string }
   | { status: 'ready'; google: GoogleStatusView }
@@ -162,11 +162,11 @@ export async function importGoogleApp(
   return reply.client
 }
 
-export const exportGoogleApp = async (target: RuntimeClientTarget): Promise<string> =>
+const exportGoogleApp = async (target: RuntimeClientTarget): Promise<string> =>
   (await callRuntimeRpc(target, 'google.client.export', {})).file
 
 /** Share with teammates: the team's app as a file, saved where the person picks. */
-export async function saveGoogleAppForTeammates(
+async function saveGoogleAppForTeammates(
   target: RuntimeClientTarget,
   projectId: string | undefined
 ): Promise<boolean> {

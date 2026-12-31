@@ -9,8 +9,8 @@ import {
   ORCA_APP_ID,
   parseLocalBuildCompatibility,
   type LocalBuildCompatibility
-} from '../../shared/remote-runtime/orcad-distribution/local-build-compatibility'
-import { isValidAppVersion } from '../../shared/app-lifecycle/identity/app-version'
+} from '#shared/remote-runtime/orcad-distribution/local-build-compatibility'
+import { isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
 
 const MAX_MANIFEST_BYTES = 256 * 1024
 const MAX_COMPATIBILITY_BYTES = 64 * 1024
@@ -251,7 +251,7 @@ export async function loadLocalBuildCandidate(
     .filter((entry) => entry.compatibility.architecture === architecture)
   if (matching.length !== 1) {
     await Promise.all(validated.map((entry) => entry.file.close()))
-    throw new Error(`The manifest must contain exactly one ${architecture} OrcaVIP ZIP.`)
+    throw new Error(`The manifest must contain exactly one ${architecture} Orca ZIP.`)
   }
   const target = matching[0]
   await Promise.all(

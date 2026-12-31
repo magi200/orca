@@ -1,4 +1,4 @@
-// Where the bot runs, read-only: its computer, the OrcaVIP account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Pressable } from 'react-native'
 import { Check, CircleUserRound, Copy, Folder, Laptop } from 'lucide-react-native'
@@ -12,6 +12,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { readOrcaAccount } from '../create/new-bot-host-reads'
+import { failToast } from '../../components/feedback/fail-toast'
 
 export function MobileBotComputerPage(props: {
   client: RpcClient | null
@@ -45,7 +46,7 @@ export function MobileBotComputerPage(props: {
       live = false
     }
   }, [client, online])
-  // The desktop's line for a server's account: nothing when OrcaVIP Cloud isn't set up or can't be read.
+  // The desktop's line for a server's account: nothing when Orca Cloud isn't set up or can't be read.
   const accountLine =
     account === undefined
       ? online
@@ -56,8 +57,8 @@ export function MobileBotComputerPage(props: {
         : account.state === 'signed-in'
           ? account.email
           : account.state === 'signed-out'
-            ? t('bots.settings.signedOut', 'Signed out of OrcaVIP')
-            : t('bots.settings.signInChanged', 'OrcaVIP sign-in changed')
+            ? t('bots.settings.signedOut', 'Signed out of Orca')
+            : t('bots.settings.signInChanged', 'Orca sign-in changed')
   const CopyIcon = copiedText === folderPath ? Check : Copy
   const icon = (Icon: typeof Laptop) => <Icon size={18} color={colors.textSecondary} />
   return (
@@ -85,7 +86,7 @@ export function MobileBotComputerPage(props: {
         />
         <ListRow
           leading={icon(CircleUserRound)}
-          title={t('bots.settings.orcaAccount', 'OrcaVIP account')}
+          title={t('bots.settings.orcaAccount', 'Orca account')}
           value={accountLine}
         />
         {folderPath ? (
@@ -103,7 +104,7 @@ export function MobileBotComputerPage(props: {
                 style={({ pressed }) => [styles.copy, pressed && styles.pressed]}
                 onPress={() =>
                   void copyText(folderPath, () =>
-                    props.showToast(t('bots.settings.copyFailed', 'Couldn’t copy'))
+                    failToast(props.showToast, t('bots.settings.copyFailed', 'Couldn’t copy'))
                   )
                 }
               >

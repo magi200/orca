@@ -6,7 +6,7 @@ import {
 } from '../installation/skill-install-providers'
 
 // Frozen per capability version: a client renders a value it does not know as "Needs attention".
-export const BUNDLED_SKILL_OP_KINDS = Object.freeze([
+const BUNDLED_SKILL_OP_KINDS = Object.freeze([
   'keep',
   'write',
   'update',
@@ -22,9 +22,9 @@ export function isBundledSkillOpKind(value: string): value is BundledSkillOpKind
   return BUNDLED_SKILL_OP_KINDS.some((kind) => kind === value)
 }
 
-export const BUNDLED_SKILL_LEAVE_REASONS = Object.freeze([
+const BUNDLED_SKILL_LEAVE_REASONS = Object.freeze([
   'edited',
-  /** A copy another OrcaVIP build (newer, or a dev build) installed; its bytes are unknown here. */
+  /** A copy another Orca build (newer, or a dev build) installed; its bytes are unknown here. */
   'other-build',
   'other',
   'unwritable',
@@ -38,13 +38,8 @@ export function isBundledSkillLeaveReason(value: string): value is BundledSkillL
   return BUNDLED_SKILL_LEAVE_REASONS.some((reason) => reason === value)
 }
 
-export const BUNDLED_SKILL_OP_STATUSES = Object.freeze([
-  'done',
-  'changed',
-  'skipped',
-  'failed'
-] as const)
-export type BundledSkillOpStatus = (typeof BUNDLED_SKILL_OP_STATUSES)[number]
+const BUNDLED_SKILL_OP_STATUSES = Object.freeze(['done', 'changed', 'skipped', 'failed'] as const)
+type BundledSkillOpStatus = (typeof BUNDLED_SKILL_OP_STATUSES)[number]
 
 /** What a path held when planned; execute refuses to act once it differs. */
 export type BundledSkillObserved =
@@ -62,10 +57,10 @@ export type BundledSkillObserved =
   | { kind: 'file'; mtimeMs: number | null; treeDigest?: string }
   | { kind: 'unreadable' }
 
-/** A leftover sibling of an interrupted OrcaVIP swap, handled before the target's op. */
+/** A leftover sibling of an interrupted Orca swap, handled before the target's op. */
 export type BundledSkillCleanup = {
   path: string
-  /** `delete` only ever applies to OrcaVIP's stage siblings and released old copies. */
+  /** `delete` only ever applies to Orca's stage siblings and released old copies. */
   action: 'delete' | 'backup'
   observed: BundledSkillObserved
 }
@@ -91,7 +86,7 @@ export type BundledSkillOp = {
     retain?: boolean
   }[]
   reason?: BundledSkillLeaveReason
-  /** Whether Replace / `--force` may back this up and put OrcaVIP's copy in its place. */
+  /** Whether Replace / `--force` may back this up and put Orca's copy in its place. */
   replaceable?: boolean
   /** Path of an earlier op that must succeed first. */
   requires?: string
@@ -185,7 +180,7 @@ export const BundledSkillExecuteRequestSchema = lazyZodSchema(() =>
     request: BundledSkillPlanRequestSchema
   })
 )
-/** Silently updates only hash-verified OrcaVIP copies of the named installed skills; never writes elsewhere. */
+/** Silently updates only hash-verified Orca copies of the named installed skills; never writes elsewhere. */
 export const BundledSkillAutoUpdateRequestSchema = lazyZodSchema(() =>
   z.strictObject({
     names: z

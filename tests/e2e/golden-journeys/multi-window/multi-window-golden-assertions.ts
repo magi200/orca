@@ -1,6 +1,6 @@
 import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
-import { workspaceIdentityOf } from '../../../../src/shared/window-ownership/window-claims'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { workspaceIdentityOf } from '#shared/window-ownership/window-claims'
 
 export type OwnershipSnapshot = {
   readonly claims: readonly {
@@ -258,7 +258,7 @@ export async function assertNothingShownTwice(
   await expect
     .poll(
       async () => {
-        // Playwright includes <webview> guest WebContents in app.windows(); inspect only OrcaVIP app windows.
+        // Playwright includes <webview> guest WebContents in app.windows(); inspect only Orca app windows.
         const openPages = app.windows().filter((page) => !page.isClosed())
         const isAppWindow = await Promise.all(
           openPages.map((page) =>

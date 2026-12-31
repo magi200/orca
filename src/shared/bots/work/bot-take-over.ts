@@ -1,4 +1,4 @@
-// The owner hands a workspace to a bot (Hand to bot…): what OrcaVIP tells the bot, and what its chat shows.
+// The owner hands a workspace to a bot (Hand to bot…): what Orca tells the bot, and what its chat shows.
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { TOOK_OVER_GOAL_HEADING, TOOK_OVER_TURN_PREFIX } from '../../native-chat/took-over-notice'
@@ -29,13 +29,13 @@ export const BotTakeOverSchema = lazyZodSchema(() =>
 export type BotTakeOver = z.infer<typeof BotTakeOverSchema>
 
 /** The bot's one-line answer when no goal came with the workspace. */
-export function botTakeOverAskLine(takeOver: Pick<BotTakeOver, 'workspace' | 'agents'>): string {
+function botTakeOverAskLine(takeOver: Pick<BotTakeOver, 'workspace' | 'agents'>): string {
   const count = takeOver.agents.length
   const agents = count === 0 ? '' : ` (${count} ${count === 1 ? 'agent' : 'agents'})`
   return `I've taken over ${takeOver.workspace.name}${agents}. What should I do with it?`
 }
 
-/** OrcaVIP's turn to the bot: the hand-over as context, then what to do now. The chat draws it as a
+/** Orca's turn to the bot: the hand-over as context, then what to do now. The chat draws it as a
  *  divider (and the goal as the owner's words), never as this text. */
 export function botTakeOverKickoff(takeOver: BotTakeOver): string {
   const { workspace, agents, goal } = takeOver
@@ -57,7 +57,7 @@ export function botTakeOverKickoff(takeOver: BotTakeOver): string {
       ? 'It has no agents open.'
       : `Its agents keep running and now work for you: ${agents.join(', ')}. \`orca worktree ps --json\` gives each one's handle.`
   const lines = [
-    `${TOOK_OVER_TURN_PREFIX}${workspace.name} (${where}). OrcaVIP already moved it under your home, so don't move it. ${filePaths} ${team}]`
+    `${TOOK_OVER_TURN_PREFIX}${workspace.name} (${where}). Orca already moved it under your home, so don't move it. ${filePaths} ${team}]`
   ]
   if (!goal) {
     lines.push(

@@ -14,6 +14,7 @@ vi.mock('../../../browser/guest-lifecycle/manager/browser-manager', async () => 
         guestIdByPageId: new Map([['page-1', 1]]),
         rendererIdByPageId: new Map(),
         forgetRenderer: () => {},
+        closeDownloadOnlyTab: () => null,
         emitPageEvent: () => {},
         rendererForPage: () => null
       })
@@ -76,7 +77,7 @@ function openViewer(pairedDeviceId: string, guestWebContentsId = 1) {
 }
 
 describe('screencast viewer download events', () => {
-  it('never offers a paired device a copy of a download a feature in OrcaVIP claimed', async () => {
+  it('never offers a paired device a copy of a download a feature in Orca claimed', async () => {
     const viewer = openViewer('desk-a')
     try {
       const finishPlain = await startDownload('plain')
@@ -87,11 +88,11 @@ describe('screencast viewer download events', () => {
       if (plain?.type === 'downloadFinished' && plain.copyId) {
         offers.releaseBrowserDownloadCopy('desk-a', { copyId: plain.copyId })
       }
-      const finishClaimed = await startDownload('claimed', 'Google setup in OrcaVIP')
+      const finishClaimed = await startDownload('claimed', 'Google setup in Orca')
       await finishClaimed()
       expect(viewer.events[3]).toMatchObject({
         type: 'downloadFinished',
-        download: { claimLabel: 'Google setup in OrcaVIP' }
+        download: { claimLabel: 'Google setup in Orca' }
       })
       expect(viewer.events[3]).not.toHaveProperty('copyId')
     } finally {

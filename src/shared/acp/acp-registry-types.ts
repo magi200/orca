@@ -29,7 +29,7 @@ export type AcpRegistryProbeResult = {
 
 export type AcpRegistryDistributionKind = 'binary' | 'npx' | 'uvx'
 
-export type AcpRegistryBinaryOption = {
+type AcpRegistryBinaryOption = {
   target: string
   archive: string
   cmd: string
@@ -38,7 +38,7 @@ export type AcpRegistryBinaryOption = {
   sha256?: string
 }
 
-export type AcpRegistryPackageOption = {
+type AcpRegistryPackageOption = {
   package: string
   args: readonly string[]
   env?: Readonly<Record<string, string>>
@@ -52,7 +52,7 @@ export type AcpRegistryCatalogEntry = {
   repository?: string
   website?: string
   icon?: string
-  /** Built-in OrcaVIP agent id when OrcaVIP already ships a first-class integration for this entry. */
+  /** Built-in Orca agent id when Orca already ships a first-class integration for this entry. */
   builtInAgent?: TuiAgent
   binary?: AcpRegistryBinaryOption
   npx?: AcpRegistryPackageOption
@@ -69,8 +69,8 @@ export type AcpRegistryInstallResult = {
   installedPath?: string
 }
 
-/** Official ACP Registry IDs that OrcaVIP already ships as first-class built-in ACP agents.
- *  `claude-acp` and `codex-acp` are intentionally installable alongside OrcaVIP's native Claude/Codex. */
+/** Official ACP Registry IDs that Orca already ships as first-class built-in ACP agents.
+ *  `claude-acp` and `codex-acp` are intentionally installable alongside Orca's native Claude/Codex. */
 export const BUILT_IN_ACP_REGISTRY_AGENTS: Readonly<Record<string, TuiAgent>> = {
   'antigravity-acp': 'antigravity',
   auggie: 'aug',

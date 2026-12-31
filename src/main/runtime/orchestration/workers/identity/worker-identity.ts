@@ -1,6 +1,6 @@
-import { buildOrchestrationTaskDisplayMetadata } from '../../../../../shared/orchestration/orchestration-task-display'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { buildOrchestrationTaskDisplayMetadata } from '#shared/orchestration/orchestration-task-display'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TaskRow } from '../../db/orchestration-records'
 import { getRemoteDispatch } from '../../db/remote-owned/remote-dispatch-records'
@@ -13,7 +13,7 @@ export type WorkerIdentity = Readonly<{
   taskId: string
   title: string | null
   agent: AgentType | null
-  /** The paired server's name; null for a worker on this OrcaVIP. */
+  /** The paired server's name; null for a worker on this Orca. */
   hostLabel: string | null
 }>
 
@@ -32,7 +32,7 @@ export function workerTaskTitle(
   return display.taskTitle || display.displayName || null
 }
 
-/** Local, server-owned and legacy relayed Dispatches all answer here; null when this OrcaVIP has none. */
+/** Local, server-owned and legacy relayed Dispatches all answer here; null when this Orca has none. */
 export function workerIdentity(db: OrchestrationDb, dispatchId: string): WorkerIdentity | null {
   const remote = getRemoteDispatch(db, dispatchId)
   if (remote) {

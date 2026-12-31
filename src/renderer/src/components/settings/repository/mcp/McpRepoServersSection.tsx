@@ -8,9 +8,9 @@ import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
 import { BotToolLogo } from '@/components/bots/apps/BotToolLogo'
 import { botToolErrorMessage } from '@/components/bots/tools/bot-tools-client'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Repo } from '#shared/repository/repo-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import {
   setMcpServerWorkspaces,
   type McpServerView
@@ -116,7 +116,7 @@ export function McpRepoServersSection({
   const fileServers = files.visibleConfigs.flatMap((config) =>
     config.status === 'valid' ? config.servers.map((server) => ({ server, config })) : []
   )
-  // Each file that gives servers gets its Open; one OrcaVIP can't read says why, as MCP configs does.
+  // Each file that gives servers gets its Open; one Orca can't read says why, as MCP configs does.
   const contributing = files.visibleConfigs.filter(
     (config) => config.status === 'valid' && config.servers.length > 0
   )

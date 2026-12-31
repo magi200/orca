@@ -9,7 +9,7 @@ import { signedOutConnectorFace } from '../connectors/orca-cloud-sign-in'
 import { botTeamsErrorMessage, teamsNeedsOwnerNote } from './bot-teams-copy'
 import { teamsOwnerCounts } from './teams-setup-step'
 
-export type TeamsCardFace = {
+type TeamsCardFace = {
   description: string
   status: BotConnectorStatus | null
   /** The row's own button. */
@@ -131,7 +131,7 @@ export function teamsCardFace(
         next: 'finish',
         problem: translate(
           'bots.teams.allowed.signInUnnamed',
-          'Your company allows OrcaVIP. Sign in once more to make {{name}}.',
+          'Your company allows Orca. Sign in once more to make {{name}}.',
           { name }
         )
       })
@@ -152,7 +152,7 @@ export function teamsCardFace(
       return face({ status: attention, problem: stopped })
     case 'unknown':
       return cannotCheck(
-        translate('bots.teams.unknown', 'OrcaVIP can’t check {{name}} in Teams.', { name })
+        translate('bots.teams.unknown', 'Orca can’t check {{name}} in Teams.', { name })
       )
   }
 }

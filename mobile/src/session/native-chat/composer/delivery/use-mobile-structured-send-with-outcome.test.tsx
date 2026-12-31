@@ -1,21 +1,21 @@
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, it, vi } from 'vitest'
-import { EMPTY_STRUCTURED_AGENT_SESSION } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
+import { EMPTY_STRUCTURED_AGENT_SESSION } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import {
   createStructuredAgentSessionOptionState,
   type StructuredAgentSessionOptionState
-} from '../../../../../../src/shared/agent-session/options/structured-agent-session-options'
+} from '#shared/agent-session/options/structured-agent-session-options'
 import {
   createStructuredSessionSelectionController,
   type SelectionOutcome
-} from '../../../../../../src/shared/agent-session/options/selection/structured-agent-session-selection-operations'
-import { createStructuredAgentSessionOptionsWriteOwner } from '../../../../../../src/shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'
+} from '#shared/agent-session/options/selection/structured-agent-session-selection-operations'
+import { createStructuredAgentSessionOptionsWriteOwner } from '#shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'
 import {
   structuredAgentSessionMessageSendControl,
   structuredAgentSessionOptionView
-} from '../../../../../../src/shared/agent-session/options/view/structured-agent-session-option-view'
-import { structuredAgentSessionOptionSnapshot } from '../../../../../../src/shared/agent-session/options/view/structured-agent-session-option-snapshot'
+} from '#shared/agent-session/options/view/structured-agent-session-option-view'
+import { structuredAgentSessionOptionSnapshot } from '#shared/agent-session/options/view/structured-agent-session-option-snapshot'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import { useMobileStructuredSendWithOutcome } from './use-mobile-structured-send-with-outcome'
 
@@ -140,7 +140,7 @@ it('aborts without sending when mode switch is refused, unknown, superseded, ove
     expect(sendMessage).not.toHaveBeenCalled()
     if (modeOutcome.kind === 'unknown') {
       expect(sender.onSendError).toHaveBeenCalledWith(
-        "OrcaVIP couldn't confirm what happened. Check the chat."
+        "Orca couldn't confirm what happened. Check the chat."
       )
     } else {
       expect(sender.onSendError).not.toHaveBeenCalled()

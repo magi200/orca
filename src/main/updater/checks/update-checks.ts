@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { withUpdaterSpan } from '../../observability/instrumentation'
-import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import type { UpdateCheckOptions } from '#shared/updater/update-status-types'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { InstallHandoff } from '../install/install-handoff'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
@@ -30,7 +30,7 @@ function optionsForVariant(variant: UpdateCheckVariant): UpdateCheckOptions {
   }
 }
 
-/** Starts the checks OrcaVIP runs by itself and the ones a person or paired client asks for. */
+/** Starts the checks Orca runs by itself and the ones a person or paired client asks for. */
 export class UpdateChecks {
   constructor(
     private readonly updater: {

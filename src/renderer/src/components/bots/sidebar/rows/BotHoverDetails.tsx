@@ -34,7 +34,7 @@ import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-
 export function useBotRowDetails(
   bot: Bot,
   home: FolderWorkspace,
-  options?: { readonly skipHostReads?: boolean; readonly asks?: number }
+  options?: Omit<NonNullable<Parameters<typeof useBotRowLine>[3]>, 'skipIdleTicks'>
 ) {
   const skipHostReads = options?.skipHostReads === true
   const workspaceId = folderWorkspaceKey(home.id)
@@ -187,7 +187,7 @@ function BotHoverHostIcon({
   const t = useTranslate()
   // A teammate's agent runs on its owner's computer.
   const shared = useSharedBotHostOf(hostId) !== null
-  // A paired browser's local runtime is the server running OrcaVIP.
+  // A paired browser's local runtime is the server running Orca.
   const paired = hostId === LOCAL_EXECUTION_HOST_ID && isPairedWebClientWindow()
   const Icon = shared || (hostId === LOCAL_EXECUTION_HOST_ID && !paired) ? Laptop : Server
   const label = useAppStore((state) => {

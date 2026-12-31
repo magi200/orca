@@ -14,14 +14,14 @@ import { readCursorAgentPasteDraft } from '#shared/terminal/input/cursor-agent-c
 import type { TerminalScreens } from '../output/terminal-screens'
 import type { AntigravityMailGuard } from '../wait/antigravity-mail-guard'
 
-export type HeldPromptDraftsHost = {
+type HeldPromptDraftsHost = {
   getPaneAgent(ptyId: string): TerminalAgent | null
   getPtyAgent(ptyId: string): TerminalAgent | null
   prefersProvider(ptyId: string): boolean
   readWaitScreen(ptyId: string): Promise<RuntimeVisibleTerminalState | null | undefined>
 }
 
-/** Reads whether an agent's composer still shows the text OrcaVIP pasted into it. */
+/** Reads whether an agent's composer still shows the text Orca pasted into it. */
 export class HeldPromptDrafts {
   constructor(
     private readonly host: HeldPromptDraftsHost,

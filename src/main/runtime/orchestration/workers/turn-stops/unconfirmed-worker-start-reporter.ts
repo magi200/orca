@@ -22,7 +22,7 @@ import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-termi
 import type { RuntimeTerminalPromptSubmitHold } from '#shared/terminal/runtime/runtime-terminal-send-contract'
 import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
 
-export type UnconfirmedWorkerStartReporterHost = {
+type UnconfirmedWorkerStartReporterHost = {
   reportDeps: WorkerTurnStopReportDeps
   getDb(): OrchestrationDb | null
   settleRestartCutStart(db: OrchestrationDb, dispatchId: string): WorkerDispatchRow | undefined
@@ -33,11 +33,11 @@ export type UnconfirmedWorkerStartReporterHost = {
   readPromptAftermath: AgentPromptReceipts['readAftermath']
 }
 
-/** Tells coordinators about a worker whose prompt OrcaVIP never saw begin a turn. */
+/** Tells coordinators about a worker whose prompt Orca never saw begin a turn. */
 export class UnconfirmedWorkerStartReporter {
   constructor(private readonly host: UnconfirmedWorkerStartReporterHost) {}
 
-  /** Tells the coordinator once about a start whose turn OrcaVIP never saw begin, live or after a
+  /** Tells the coordinator once about a start whose turn Orca never saw begin, live or after a
    *  restart; a terminal's screen shows whether its brief still waits in the prompt. */
   async report(dispatchId: string, delivery?: UnconfirmedStartDelivery): Promise<void> {
     const db = this.host.getDb()

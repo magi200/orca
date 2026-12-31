@@ -55,7 +55,7 @@ export type PluginWorktreeContext = {
 
 /** Desktop-only sinks for frame methods and host confirmations; absent in headless serve. */
 export type PluginDesktopFrameServices = {
-  /** Asks the person in the calling frame's window, else OrcaVIP's focused or first window. */
+  /** Asks the person in the calling frame's window, else Orca's focused or first window. */
   confirm(
     pluginId: string,
     subject: PluginConfirmationSubject,
@@ -74,9 +74,11 @@ export type PluginDesktopFrameServices = {
   ): Promise<boolean>
 }
 
+type MaybePromise<T> = T | Promise<T>
+
 export type PluginHostServices = {
   appearance?: PluginAppearanceService | null
-  /** This OrcaVIP's own editor settings; absent where no profile is loaded (relay conformance). */
+  /** This Orca's own editor settings; absent where no profile is loaded (relay conformance). */
   editorTypography?: PluginEditorTypographySource | null
   resolveActiveWorktreeContext(): Promise<PluginWorktreeContext | null>
   listWorktreeTerminals(worktreeId: string): Promise<PluginWorkspaceTerminal[]>
@@ -106,20 +108,26 @@ export type PluginHostServices = {
   secrets: {
     get(
       pluginId: string,
-      key: string
-    ): { ok: true; value: string | null } | { ok: false; error: string }
-    set(pluginId: string, key: string, value: string): { ok: true } | { ok: false; error: string }
-    delete(pluginId: string, key: string): void
+      key: string,
+      scope: PluginHostCallScope
+    ): MaybePromise<{ ok: true; value: string | null } | { ok: false; error: string }>
+    set(
+      pluginId: string,
+      key: string,
+      value: string,
+      scope: PluginHostCallScope
+    ): MaybePromise<{ ok: true } | { ok: false; error: string }>
+    delete(pluginId: string, key: string, scope: PluginHostCallScope): MaybePromise<void>
     protection(): 'os-keyring' | 'unavailable'
   }
   desktop?: PluginDesktopFrameServices | null
   /** The plugin's open panels and its worker; absent where no panel host runs. */
   panels?: PluginPanelBridgeServices | null
-  /** Absent where no OrcaVIP window draws a status bar. */
+  /** Absent where no Orca window draws a status bar. */
   statusBar?: PluginStatusBarServices | null
   /** The runtime methods the `orca` CLI calls, for workspace actions; absent without a runtime. */
   runtimeRpc?: PluginRuntimeRpc | null
-  /** OrcaVIP's window, for actions only it can take; absent in headless serve. */
+  /** Orca's window, for actions only it can take; absent in headless serve. */
   renderer?: PluginHostRendererActions | null
   /** This computer's WSL hosts, which `workspace.list` also reads; absent outside the desktop app. */
   wslHosts?: PluginWslHosts | null
@@ -236,18 +244,19 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
   'storage.keys': bind(api['storage.keys'], async (_params, { pluginId, services }) => ({
     keys: services.storage.keys(pluginId)
   })),
-  'secrets.get': bind(api['secrets.get'], async ({ key }, { pluginId, services }) => {
-    const result = services.secrets.get(pluginId, key)
+  'secrets.get': bind(api['secrets.get'], async ({ key }, { pluginId, services, scope }) => {
+    const result = await services.secrets.get(pluginId, key, scope)
+    scope.assertActive()
     if (!result.ok) {
       throw new Error(result.error)
     }
     return { value: result.value }
   }),
-  'secrets.set': bind(api['secrets.set'], async ({ key, value }, { pluginId, services }) =>
-    okOrThrow(services.secrets.set(pluginId, key, value))
+  'secrets.set': bind(api['secrets.set'], async ({ key, value }, { pluginId, services, scope }) =>
+    okOrThrow(await services.secrets.set(pluginId, key, value, scope))
   ),
-  'secrets.delete': bind(api['secrets.delete'], async ({ key }, { pluginId, services }) => {
-    services.secrets.delete(pluginId, key)
+  'secrets.delete': bind(api['secrets.delete'], async ({ key }, { pluginId, services, scope }) => {
+    await services.secrets.delete(pluginId, key, scope)
     return OK
   }),
   'secrets.protection': bind(api['secrets.protection'], async (_params, { services }) => ({
@@ -286,7 +295,7 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
 
 function requireDesktop(services: PluginHostServices): PluginDesktopFrameServices {
   if (!services.desktop) {
-    throw new Error('this method is only available in the OrcaVIP desktop app')
+    throw new Error('this method is only available in the Orca desktop app')
   }
   return services.desktop
 }

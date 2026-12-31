@@ -7,7 +7,7 @@ import type { WorkspaceLayouts } from '../../workspace-layout/workspace-layouts-
 import type { StructuredSessionLocations } from './structured-session-locations'
 import type { WorkspaceChatRecords } from './workspace-chat-records'
 
-export type InterruptedChatMovesHost = {
+type InterruptedChatMovesHost = {
   readonly locations: Pick<StructuredSessionLocations, 'resolve'>
   readonly records: Pick<WorkspaceChatRecords, 'moveChat' | 'workspaceOf'>
   /** Whether a tab could be moved there: an archived workspace takes none. */
@@ -96,7 +96,7 @@ async function rejoin(
   ) {
     return
   }
-  // An older OrcaVIP opened a second tab in the new workspace instead of moving this one.
+  // An older Orca opened a second tab in the new workspace instead of moving this one.
   const opened = host.savedTabs()[recordIn]?.some((tab) => savedSessionId(tab) === sessionId)
   // Closing here would leave the chat only where no tab can go.
   if (opened && !host.takesTabs(recordIn)) {

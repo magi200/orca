@@ -13,7 +13,7 @@ import { groupsWithBotTurn } from './mobile-bot-item-note-turns'
 /** `row`: the reply says all of it, so the row is gone. `items`: its questions stay, its other items go. */
 export type MobileNativeChatEffectPlace = 'row' | 'items'
 
-export type MobileNativeChatTurnEffects = {
+type MobileNativeChatTurnEffects = {
   places: ReadonlyMap<number, MobileNativeChatEffectPlace>
   hidden: ReadonlySet<number>
   /** What each reply says, by its row's id. */
@@ -94,7 +94,7 @@ export function mobileNativeChatTurnEffects(
       after = key !== undefined && replyOf.get(key) === index ? index : null
       return
     }
-    // OrcaVIP writes some of these just after the turn ends, outside it.
+    // Orca writes some of these just after the turn ends, outside it.
     const reply = key === undefined ? after : (replyOf.get(key) ?? null)
     if (reply === null) {
       places.delete(index)

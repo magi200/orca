@@ -1,11 +1,11 @@
-// Once WSL hosts take new work, OrcaVIP no longer offers WSL as a runtime for Windows projects: the
+// Once WSL hosts take new work, Orca no longer offers WSL as a runtime for Windows projects: the
 // bridge that served it is going away, and agents in WSL run on a WSL host instead. A project or
 // default already on WSL keeps showing it and keeps working; leaving it is one-way, so the pickers
 // confirm first. Stored values never change on their own. With hosts off, nothing here changes.
 import type {
   GlobalWindowsRuntimeDefault,
   LocalWindowsRuntimePreference
-} from '../../../../../../shared/execution-host/project-runtime-preference'
+} from '#shared/execution-host/project-runtime-preference'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 

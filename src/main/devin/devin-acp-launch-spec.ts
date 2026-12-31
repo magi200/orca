@@ -4,7 +4,7 @@ import { DEVIN_ACP_DIALECT } from '../acp/acp-dialects/devin-dialect'
 import { devinAcpAccountBinding } from './devin-acp-account-binding'
 import { noteProfileSignIn } from '../managed-data-accounts/profile-sign-in-marks'
 import { deliverDevinInstructions } from '../acp/launch/acp-instructions'
-import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { agentSessionSetupFor } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { windowsLocalAppDataBinDirectories } from '../acp/launch/acp-windows-install-directories'
 import {
   resumeInvocationFromOptions,
@@ -45,7 +45,7 @@ export const DEVIN_LAUNCH_SPEC: AcpLaunchSpec = {
   },
   // Session discovery deletes its listing session.
   modelDiscovery: { kind: 'session', listingNamesConfiguredModel: false },
-  botToolsOff: "Devin doesn't load the tools OrcaVIP passes to its chats",
+  botToolsOff: "Devin doesn't load the tools Orca passes to its chats",
   instructions: deliverDevinInstructions,
   instructionsInWorkspace: true,
   compaction: true,

@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TaskFolderMemberCheckout } from '../../../shared/project/task-folder/task-folder-types'
+import type { TaskFolderMemberCheckout } from '#shared/project/task-folder/task-folder-types'
 import {
   materializeCompanionMembersForWorktree,
   type ResolvedWorktreeMember
@@ -37,7 +37,7 @@ async function initRepo(repoPath: string): Promise<void> {
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
+  git(repoPath, 'config', 'user.name', 'Orca Test')
   git(repoPath, 'commit', '--allow-empty', '-m', 'init')
 }
 

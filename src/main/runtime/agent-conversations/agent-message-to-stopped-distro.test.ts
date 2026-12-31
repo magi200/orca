@@ -19,6 +19,7 @@ import {
 import type * as DistroCatalog from '../../wsl/discovery/distro-catalog'
 import type * as DriveLocality from '../../wsl/filesystem/wsl-drive-project-drive-locality'
 import type * as NewDriveDefault from '../../wsl/filesystem/wsl-drive-project-new-default'
+import type * as WorkingDirectoryValidation from '../../providers/working-directory/validation'
 import { resolveRunningWslDistros } from '../../wsl/discovery/wsl-running-distro-cache'
 import { AutomationService } from '../../automations/automation-service'
 import type { EventStartGate } from '../../automations/automation-trigger-runs'
@@ -47,6 +48,11 @@ vi.mock('../../wsl/discovery/distro-catalog', async (importOriginal) => ({
 const drive = vi.hoisted(() => ({
   hostsOn: vi.fn(() => false),
   lookUp: vi.fn(async (_letter: string) => 'unknown')
+}))
+// The workspaces on C: exist only in these tests.
+vi.mock('../../providers/working-directory/validation', async (importOriginal) => ({
+  ...(await importOriginal<typeof WorkingDirectoryValidation>()),
+  validateWorkingDirectoryAsync: async () => undefined
 }))
 vi.mock('../../wsl/filesystem/wsl-drive-project-new-default', async (importOriginal) => ({
   ...(await importOriginal<typeof NewDriveDefault>()),
@@ -120,7 +126,7 @@ it('refuses an agent’s send to a stopped distro, and the same request goes thr
   })
   expect(current.dispatch).not.toHaveBeenCalled()
 
-  // The user starts it, and nothing in OrcaVIP notices before the retry.
+  // The user starts it, and nothing in Orca notices before the retry.
   list.mockResolvedValue(['agent-send'])
   expect(await send()).toMatchObject({ ok: true, result: { status: 'accepted' } })
   await eventually(() => expect(current.dispatch).toHaveBeenCalledTimes(1))

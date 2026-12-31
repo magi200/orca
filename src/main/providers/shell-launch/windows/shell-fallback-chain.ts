@@ -1,17 +1,17 @@
 import { win32 as pathWin32 } from 'node:path'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   quoteStartupArg,
   tokenizeStartupCommand
-} from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   POWERSHELL_TYPOGRAPHIC_SINGLE_QUOTES,
   quotePowerShellLiteral
-} from '../../../../shared/shell/launch/powershell-native-argument'
-import { POWERSHELL_AGENT_WRAPPER_NAMES } from '../../../../shared/shell/launch/agents/powershell-agent-wrappers'
-import { POWERSHELL_PROGRAM_CALL_OPERATOR } from '../../../../shared/agent-launch/startup/powershell-call-operator'
-import { escapeWindowsPowerShellPrompt } from '../../../../shared/agent-launch/startup/windows-powershell-prompt-quotes'
-import { stripSubmitTerminator } from '../../../../shared/shell/launch/startup-command-staging'
+} from '#shared/shell/launch/powershell-native-argument'
+import { POWERSHELL_AGENT_WRAPPER_NAMES } from '#shared/shell/launch/agents/powershell-agent-wrappers'
+import { POWERSHELL_PROGRAM_CALL_OPERATOR } from '#shared/agent-launch/startup/powershell-call-operator'
+import { escapeWindowsPowerShellPrompt } from '#shared/agent-launch/startup/windows-powershell-prompt-quotes'
+import { stripSubmitTerminator } from '#shared/shell/launch/startup-command-staging'
 import { CMD_EXE_COMMAND_LINE_MAX_CHARS, resolveWindowsShellLaunchArgs } from './shell-args'
 import type { WindowsShellWslContext } from './shell-args'
 import {
@@ -128,7 +128,7 @@ export function buildWindowsPowerShellSpawnAttempts(args: {
   defaultCwd: string
   wslContext?: WindowsShellWslContext
   startupCommand?: string
-  /** Set when OrcaVIP built the line to launch this agent. */
+  /** Set when Orca built the line to launch this agent. */
   launchAgent?: TuiAgent
   resolveOptions?: WindowsPowerShellResolveOptions
 }): WindowsShellSpawnAttempt[] {

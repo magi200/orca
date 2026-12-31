@@ -1,14 +1,14 @@
 // Agent terminals that outlive their host's restart keep the relay address and token of its last
 // run, so every server reached through it stops working. Once each host has started and taken its
-// terminals back (OrcaVIP itself, or a new run of a remote host), offer the restart an edit offers.
+// terminals back (Orca itself, or a new run of a remote host), offer the restart an edit offers.
 import { useEffect } from 'react'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { toast } from 'sonner'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../../../shared/mcp-servers/mcp-servers'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { MCP_SERVERS_RUNTIME_CAPABILITY } from '#shared/mcp-servers/mcp-servers'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { ensureLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import {

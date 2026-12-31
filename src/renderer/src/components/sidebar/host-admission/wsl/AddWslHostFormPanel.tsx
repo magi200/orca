@@ -15,7 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   WslHostAddResult,
   WslHostDistro
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { getWslHostServerFilesMissingLabel } from '@/runtime/hosts/wsl/wsl-host-row-status'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useWslHostsAcceptNewWork } from '../../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
@@ -239,7 +239,7 @@ export function AddWslHostFormPanel({
             {addingDetail ??
               t(
                 'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-                'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
+                'Installing and starting the Orca server in the distro. The first time can take a minute.'
               )}
           </p>
         ) : null}

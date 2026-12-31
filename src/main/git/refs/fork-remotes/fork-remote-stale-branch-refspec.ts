@@ -11,14 +11,14 @@ import {
 
 const MISSING_REMOTE_REF_PATTERN = /couldn't find remote ref (refs\/heads\/\S+)/
 
-export function parseMissingForkBranchRef(stderr: string): string | null {
+function parseMissingForkBranchRef(stderr: string): string | null {
   return MISSING_REMOTE_REF_PATTERN.exec(stderr)?.[1] ?? null
 }
 
 // Git reports one missing ref per fetch; bound the repair loop.
 const MAX_STALE_REFSPEC_REPAIR_ATTEMPTS = 20
 
-/** Retry without a literal refspec whose source Git reports missing; only OrcaVIP-created remotes are repaired in config. */
+/** Retry without a literal refspec whose source Git reports missing; only Orca-created remotes are repaired in config. */
 export async function fetchForkRemoteWithStaleRefspecRepair(
   execGit: GitExecFn,
   repoPath: string,

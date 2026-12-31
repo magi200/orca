@@ -9,6 +9,7 @@ import {
   resolveMobileAgentLaunchAvailability,
   type MobileAgentLaunchAvailability
 } from '../../../session/agent-launch/mobile-agent-launch-availability'
+import { offlineRefusal, useRefusalExpiry } from '../../../query/offline-refusal'
 
 export type PrAiTriageKey = 'fix-checks' | 'resolve-conflicts' | 'resolve-comments'
 
@@ -27,7 +28,7 @@ export type PrAiTriageLaunchNotice = {
   undeliveredPrompt: string | null
   /** The pane the launched agent runs in, for the notice's link to it. */
   opens: LaunchedAgentOpens | null
-  /** Nothing started: the computer's OrcaVIP is too old to start an agent from a phone. */
+  /** Nothing started: the computer's Orca is too old to start an agent from a phone. */
   hostUpdate?: boolean
 }
 
@@ -65,6 +66,20 @@ export function useMobilePrAiTriage(input: Input) {
   const [busyKey, setBusyKey] = useState<PrAiTriageKey | null>(null)
   // Scope feedback by button so launches cannot display another action’s prompt-copy state.
   const [notices, setNotices] = useState<Partial<Record<PrAiTriageKey, StoredLaunchNotice>>>({})
+  useRefusalExpiry(
+    Object.values(notices).some(
+      (notice) => 'kind' in notice && notice.kind === 'waitingForDesktop'
+    ),
+    connState === 'connected',
+    () =>
+      setNotices((current) =>
+        Object.fromEntries(
+          Object.entries(current).filter(
+            ([, notice]) => !('kind' in notice && notice.kind === 'waitingForDesktop')
+          )
+        )
+      )
+  )
   // Lock synchronously because async busy state cannot stop same-frame double-tap launches.
   const inFlightRef = useRef(false)
   const availability: MobileAgentLaunchAvailability = resolveMobileAgentLaunchAvailability({
@@ -141,7 +156,7 @@ export function useMobilePrAiTriage(input: Input) {
         ...NO_LAUNCH_NOTICE,
         error:
           notice.kind === 'waitingForDesktop'
-            ? t('common.waitingForHost', 'Waiting for host…')
+            ? offlineRefusal()
             : t('session.usePrAiTriage.launchFailed', 'Failed to launch agent')
       }
     },

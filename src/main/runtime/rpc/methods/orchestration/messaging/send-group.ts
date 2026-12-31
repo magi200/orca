@@ -31,7 +31,7 @@ import {
 } from './send-delivery-admission'
 
 import type { SendParams } from './send-params'
-import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
+import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '#shared/orchestration/mailbox/orchestration-party-identity'
 import type { z } from 'zod'
 
 type SendParamsInput = z.infer<typeof SendParams>
@@ -69,7 +69,7 @@ function listRunGroupCandidates(args: {
         warnings.push({
           code: 'recipient_unreachable',
           recipient: to,
-          message: `${to} runs on a remote OrcaVIP server; group fan-out does not relay there. Send --to ${to} instead.`
+          message: `${to} runs on a remote Orca server; group fan-out does not relay there. Send --to ${to} instead.`
         })
       }
       return []
@@ -278,7 +278,7 @@ export async function sendGroupMessage(args: {
     deliverableRecipients
   )
   if (uniqueRecipients.length === 0) {
-    // A member another OrcaVIP's Task holds names where its mail goes; say that instead of no recipient.
+    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
     const legacy = resolvedRecipients.flatMap((resolution) =>
       !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
     )

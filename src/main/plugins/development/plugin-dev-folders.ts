@@ -7,8 +7,8 @@ import {
   PLUGIN_SYSTEM_DISABLED_CODE,
   PluginApprovalRequiredError,
   PluginCliError
-} from '../../../shared/plugins/approval/plugin-cli-approval'
-import type { PluginConsentRequest } from '../../../shared/plugins/approval/plugin-consent-request'
+} from '#shared/plugins/approval/plugin-cli-approval'
+import type { PluginConsentRequest } from '#shared/plugins/approval/plugin-consent-request'
 import type { RpcCallerIdentity } from '../../runtime/rpc/callers/rpc-caller-identity'
 import { approvePluginFromCli, type PluginCliApprovalService } from '../cli/plugin-cli-approval'
 import { isInvalidDiscoveredPlugin, type DiscoveredPlugin } from '../discovery/plugin-discovery'
@@ -23,7 +23,7 @@ export type PluginDevFolderService = PluginCliApprovalService & {
   getDiscovered: () => readonly DiscoveredPlugin[]
 }
 
-export type PluginDevFolderWrites = {
+type PluginDevFolderWrites = {
   setDevPluginPaths: (paths: string[]) => void
   applyConsent: (request: PluginConsentRequest) => Promise<void>
 }
@@ -42,10 +42,10 @@ export function assertPluginSystemEnabled(service: {
   if (!service.options.isPluginSystemEnabled()) {
     throw new PluginCliError(
       PLUGIN_SYSTEM_DISABLED_CODE,
-      'Plugins are turned off on this OrcaVIP host.',
+      'Plugins are turned off on this Orca host.',
       {
         nextSteps: [
-          'Ask the user to click "Turn on plugins" in OrcaVIP Settings → Plugins (or, on a host with no window such as `orca serve`, to run `orca plugin system on` against it), then run the command again.'
+          'Ask the user to click "Turn on plugins" in Orca Settings → Plugins (or, on a host with no window such as `orca serve`, to run `orca plugin system on` against it), then run the command again.'
         ]
       }
     )
@@ -61,16 +61,16 @@ export async function resolveHostPluginFolder(path: string): Promise<string> {
   if (!isAbsolute(path)) {
     throw new PluginCliError(
       'invalid_argument',
-      `${path} is not an absolute path on the OrcaVIP host.`,
+      `${path} is not an absolute path on the Orca host.`,
       {
-        nextSteps: ['Pass the plugin folder as an absolute path on the machine that runs OrcaVIP.']
+        nextSteps: ['Pass the plugin folder as an absolute path on the machine that runs Orca.']
       }
     )
   }
   const real = await realpath(path).catch(() => null)
   if (!real || !(await stat(real)).isDirectory()) {
-    throw new PluginCliError('invalid_argument', `${path} is not a folder on the OrcaVIP host.`, {
-      nextSteps: ['Check the path; development folders must be on the machine that runs OrcaVIP.']
+    throw new PluginCliError('invalid_argument', `${path} is not a folder on the Orca host.`, {
+      nextSteps: ['Check the path; development folders must be on the machine that runs Orca.']
     })
   }
   return real

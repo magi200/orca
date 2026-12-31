@@ -1,4 +1,5 @@
 import type Database from '../../../../sqlite/sync-database'
+import type { BotRequestPerson } from '#shared/bots/access/bot-acts-for'
 import type { MessageRow } from '../orchestration-records'
 import type { MessageInsert } from '../messages/message-insert'
 import { OrchestrationError } from '../../orchestration-error'
@@ -20,7 +21,8 @@ const PEER_MAIL_MESSAGE_COLUMNS = everyColumnOf<PeerMailMessageRow>()([
   'message_id',
   'conversation_id',
   'sender_label',
-  'remote_party'
+  'remote_party',
+  'teammate_asker'
 ])
 
 export type PeerMailConversationRow = {
@@ -38,6 +40,7 @@ export type PeerMailMessageRow = {
   conversation_id: string
   sender_label: string
   remote_party: string | null
+  teammate_asker: string | null
 }
 
 // Every pull rereads this on each wake, and any write here is a wake. Nothing waiting is one seek of the
@@ -57,13 +60,16 @@ UNION ALL
 ${pendingReplyArm('to_worker', "c.role = 'home' AND c.environment_id = ?2")}
 ORDER BY conversation_id`
 
+const storedAsker = (asker: BotRequestPerson | undefined): string | null =>
+  asker ? JSON.stringify(asker) : null
+
 export class PeerMailStore {
   constructor(
     private readonly db: Database.Database,
     private readonly orchestration: OrchestrationDb
   ) {}
 
-  /** The conversation this OrcaVIP opened for one local agent with one paired server's current pairing; reused for every send. */
+  /** The conversation this Orca opened for one local agent with one paired server's current pairing; reused for every send. */
   openHomePeerMailConversation(params: {
     environmentId: string
     peerFingerprint: string
@@ -117,8 +123,8 @@ export class PeerMailStore {
     return rows.map((row) => row.environment_id)
   }
 
-  /** Conversations a paired OrcaVIP opened here that hold replies it has not acknowledged yet, and, for a
-   *  paired computer that takes asks (`clientEnvironmentId`), this OrcaVIP's conversations holding asks for it. */
+  /** Conversations a paired Orca opened here that hold replies it has not acknowledged yet, and, for a
+   *  paired computer that takes asks (`clientEnvironmentId`), this Orca's conversations holding asks for it. */
   listPeerConversationIdsWithPendingReplies(
     peerFingerprint: string,
     clientEnvironmentId: string | null = null
@@ -146,11 +152,11 @@ export class PeerMailStore {
     )
   }
 
-  /** The 'peer' conversation a paired OrcaVIP opened, created on its first mail; refused for another server's. */
+  /** The 'peer' conversation a paired Orca opened, created on its first mail; refused for another server's. */
   private openPeerConversation(
     conversationId: string,
     peerFingerprint: string,
-    // Set when the far side is a server this OrcaVIP dials: the server opened it for its agents' asks.
+    // Set when the far side is a server this Orca dials: the server opened it for its agents' asks.
     environmentId: string | null = null
   ): void {
     const conversation = this.getPeerMailConversation(conversationId)
@@ -203,24 +209,32 @@ export class PeerMailStore {
     messageId: string
     senderLabel: string
     environmentId?: string
+    teammateAsker?: BotRequestPerson
   }): void {
     this.openPeerConversation(params.conversationId, params.peerFingerprint, params.environmentId)
     this.db
       .prepare(
-        `INSERT OR IGNORE INTO peer_mail_messages (message_id, conversation_id, sender_label, remote_party)
-       VALUES (?, ?, ?, NULL)`
+        `INSERT OR IGNORE INTO peer_mail_messages (message_id, conversation_id, sender_label, remote_party, teammate_asker)
+       VALUES (?, ?, ?, NULL, ?)`
       )
-      .run(params.messageId, params.conversationId, params.senderLabel)
+      .run(
+        params.messageId,
+        params.conversationId,
+        params.senderLabel,
+        storedAsker(params.teammateAsker)
+      )
   }
 
-  /** Stores mail that crossed from a paired OrcaVIP once; a replayed id is a duplicate, even after a reset removed its row. */
+  /** Stores mail that crossed from a paired Orca once; a replayed id is a duplicate, even after a reset removed its row. */
   insertPeerMailMessage(params: {
     conversationId: string
-    /** Only a 'peer' conversation is created here, by the paired OrcaVIP that opened it. */
+    /** Only a 'peer' conversation is created here, by the paired Orca that opened it. */
     peerFingerprint?: string
-    /** With `peerFingerprint`: the server this OrcaVIP dials that opened it. */
+    /** With `peerFingerprint`: the server this Orca dials that opened it. */
     environmentId?: string
     remoteParty: string | null
+    /** The teammate whose share it came over, never as the mail itself says. */
+    teammateAsker?: BotRequestPerson
     message: MessageInsert & { id: string; from: string }
     /** Resolve the first delivery's payload inside the savepoint. A duplicate skips it. */
     onFirstStore?: () => Pick<MessageInsert, 'payload'> | undefined
@@ -257,10 +271,16 @@ export class PeerMailStore {
       })
       this.db
         .prepare(
-          `INSERT INTO peer_mail_messages (message_id, conversation_id, sender_label, remote_party)
-         VALUES (?, ?, ?, ?)`
+          `INSERT INTO peer_mail_messages (message_id, conversation_id, sender_label, remote_party, teammate_asker)
+         VALUES (?, ?, ?, ?, ?)`
         )
-        .run(message.id, params.conversationId, params.message.from, params.remoteParty)
+        .run(
+          message.id,
+          params.conversationId,
+          params.message.from,
+          params.remoteParty,
+          storedAsker(params.teammateAsker)
+        )
       this.db.exec('RELEASE peer_mail_insert')
       return { message, duplicate: false }
     } catch (error) {

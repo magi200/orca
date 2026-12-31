@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { AppState } from '@/store/types'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 type SelectParentArgs = {
   childWorktreeId: string | null
@@ -38,7 +38,7 @@ export function selectWorktreeParent({
   })
 }
 
-/** Cross-machine refusals (an older OrcaVIP on the child's machine, an unconfirmed parent) name what to do next. */
+/** Cross-machine refusals (an older Orca on the child's machine, an unconfirmed parent) name what to do next. */
 export function showCrossStoreParentError(error: unknown): void {
   toast.error(
     translate(

@@ -1,14 +1,14 @@
-// Each bot's Slack app as OrcaVIP Cloud reports it, read on demand and shared by every Slack surface.
+// Each bot's Slack app as Orca Cloud reports it, read on demand and shared by every Slack surface.
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
   slackTeamState,
   type ConnectorBotSlackState,
   type ConnectorBotSlackStateResponse
-} from '../../../shared/connector-bot-slack-contract'
-import { botSlackApps } from '../../../shared/bot-types'
-import { slackOrcaWorkspace } from '../../../shared/bots/slack-orca-setup'
-import { createListenerSet } from '../../../shared/collections/listener-set'
+} from '#shared/connector-bot-slack-contract'
+import { botSlackApps } from '#shared/bot-types'
+import { slackOrcaWorkspace } from '#shared/bots/slack-orca-setup'
+import { createListenerSet } from '#shared/collections/listener-set'
 import { hostConnectorAccount, useHostConnectorAccount } from './signed-in-orca-account'
 import { onBotsChanged } from './bots-changed-window-event'
 import { followProviderReturn } from './browser-return-watch'
@@ -72,7 +72,7 @@ const setupOf = (view: BotSlackView, bot: BotRef): ConnectionSetup => {
 
 const LOADING: BotSlackView = { status: 'loading' }
 // How often a shown bot whose app waits for its install asks whether Slack finished it, and for how
-// long; after that, and for every other shown bot, a return to OrcaVIP's window reads again at most
+// long; after that, and for every other shown bot, a return to Orca's window reads again at most
 // every ON_FOCUS_MS, once its answer is no longer kept.
 const INSTALL_POLL_MS = 3_000
 const INSTALL_POLL_FOR_MS = 10 * 60_000
@@ -246,7 +246,7 @@ function readOnFocus(bot: BotRef): void {
   }
 }
 
-/** The bot's Slack state, asked for when shown and on returns to OrcaVIP unless kept, and never
+/** The bot's Slack state, asked for when shown and on returns to Orca unless kept, and never
  *  followed: for names. */
 export function useBotSlackSnapshot(bot: BotRef | null): BotSlackView {
   return useShownBotSlack(useStableBotRefOrNull(bot))
@@ -283,7 +283,7 @@ function useStableBotRefOrNull(bot: BotRef | null): BotRef | null {
 }
 
 /**
- * The bot's Slack state, asked for when shown and on returns to OrcaVIP unless kept, and followed for
+ * The bot's Slack state, asked for when shown and on returns to Orca unless kept, and followed for
  * a while when its app waits for an install, or while the caller waits on one it started (a first
  * install or an update's reinstall), through failed reads too.
  */

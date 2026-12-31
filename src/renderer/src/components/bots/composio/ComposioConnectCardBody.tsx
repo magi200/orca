@@ -3,10 +3,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { BotRef } from '@/lib/bot-hosts'
-import {
-  COMPOSIO_PAGES,
-  type ComposioAppSignIn
-} from '../../../../../shared/composio/composio-apps'
+import { COMPOSIO_PAGES, type ComposioAppSignIn } from '#shared/composio/composio-apps'
 import { botToolErrorMessage } from '../tools/bot-tools-client'
 import { cancelComposioConnect, openComposioPage } from './composio-client'
 import { ComposioBrowserPicker } from './ComposioBrowserPicker'
@@ -44,12 +41,12 @@ export function ComposioConnectCardBody({
           : signIn === 'key'
             ? t(
                 'bots.composio.card.connectKeyNote',
-                'Opens Composio to enter your {{app}} API key. Composio keeps it, not OrcaVIP.',
+                'Opens Composio to enter your {{app}} API key. Composio keeps it, not Orca.',
                 { app: app.name }
               )
             : t(
                 'bots.composio.card.connectNote',
-                'Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not OrcaVIP.',
+                'Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Orca.',
                 { app: app.name }
               )}
       </p>

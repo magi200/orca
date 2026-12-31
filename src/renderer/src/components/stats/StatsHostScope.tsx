@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { usageHostKey } from '../../store/slices/usage/usage-host'
 import type { StatsHostUsageSupport } from '../../store/slices/process-stats/stats'
 import { subscribeRuntimeHostContactRegained } from '../../runtime/hosts/connections/runtime-host-contact-regained'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
 
 export type StatsHost = {
@@ -82,7 +82,7 @@ export function StatsHostTooOldNotice({ name }: { name: string }): React.JSX.Ele
       <p className="mt-1 text-xs text-muted-foreground">
         {t(
           'auto.components.stats.StatsHostScope.tooOldBody',
-          'It runs an older version of OrcaVIP. Update OrcaVIP on {{value0}} to see its token usage here.',
+          'It runs an older version of Orca. Update Orca on {{value0}} to see its token usage here.',
           { value0: name }
         )}
       </p>

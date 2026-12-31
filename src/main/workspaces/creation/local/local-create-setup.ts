@@ -2,8 +2,8 @@ import type {
   CreateWorktreeResult,
   SetupDecision,
   SetupTrustMismatch
-} from '../../../../shared/worktree/create-types'
-import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '#shared/worktree/create-types'
+import type { OrcaHooks } from '#shared/workspace-setup/orca-yaml-hook-types'
 import { getCommittedStoreTrustedOrcaHooks } from '../../../runtime/client/mutate-trusted-orca-hooks'
 import {
   buildChainedTaskFolderSetupScript,
@@ -66,7 +66,7 @@ export function prepareLocalCreateSetup(
       defaultTabs: resolveDefaultTabs(create, checkout, yamlHooks, setupDecision, isUnapproved),
       trustMismatch,
       approvalWarning: lacksApproval
-        ? 'orca.yaml setup skipped because it was not approved; approve it in OrcaVIP or pass --setup run to run it.'
+        ? 'orca.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
         : undefined,
       companionWarnings: []
     }

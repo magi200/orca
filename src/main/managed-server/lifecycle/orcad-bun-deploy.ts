@@ -1,11 +1,11 @@
 /** Deploys a Bun server over SSH only with its Node partner installed first, and settles on Node if Bun cannot serve. */
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   mayMoveOrcadToBun,
   orcadRuntimePairOf
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-runtime-fallback'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/remote-runtime/orcad-distribution/orcad-runtime-fallback'
+import { errorMessage } from '#shared/errors/error-message'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { OrcadHostTarget } from '../install/orcad-host-transport'
 import type { OrcadRemoteContext } from '../install/orcad-remote-context'
@@ -97,7 +97,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   }
   // An unanswered check says nothing about the build; the next connect asks again.
   if (!result.startCheckFailed || result.code === 'orcad_candidate_preflight_unanswered') {
-    // The same OrcaVIP version already serves on Node, so there is no update to hold back.
+    // The same Orca version already serves on Node, so there is no update to hold back.
     return active === nodeVersion ? node() : deployed
   }
   console.warn(
@@ -157,7 +157,7 @@ export async function installedFormOfOrcad(
   record: OrcadActivationRecord,
   bundled: string | null
 ): Promise<string | null> {
-  // Partners share an OrcaVIP version, so a host on another one needs no further read.
+  // Partners share an Orca version, so a host on another one needs no further read.
   if (
     !bundled ||
     !record.active ||

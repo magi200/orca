@@ -2,7 +2,7 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { ExternalLink } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ProviderRateLimits } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { AccountProvider } from '../account-provider'
 import { PrepaidBalanceDetails } from '../../../status-bar/usage/PrepaidBalanceDetails'
@@ -89,7 +89,7 @@ export function DeepSeekAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.DeepSeekAccountsSection.hostOnly',
-            'Change the DeepSeek API key in the desktop app on the computer running OrcaVIP.'
+            'Change the DeepSeek API key in the desktop app on the computer running Orca.'
           )}
         </p>
       ) : null}

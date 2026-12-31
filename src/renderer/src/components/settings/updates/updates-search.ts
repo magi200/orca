@@ -34,7 +34,7 @@ export const getCheckForUpdatesSearchEntry = createLocalizedCatalog((): Settings
   ),
   description: translate(
     'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-    'Check for app updates and install a newer OrcaVIP version.'
+    'Check for app updates and install a newer Orca version.'
   ),
   keywords: searchKeywords([
     ['settings.general.search.keywords.about', 'about'],
@@ -59,6 +59,20 @@ export const getAutomaticUpdatesSearchEntry = createLocalizedCatalog((): Setting
   ])
 }))
 
+/** The server row's own terms, so a match never opens the Updates card without that row. */
+export function getServerAutomaticUpdatesSearchEntry(host: string): SettingsSearchEntry {
+  return {
+    title: translate('settings.automaticUpdates.serverTitle', 'Update {{host}} automatically', {
+      host
+    }),
+    description: translate(
+      'settings.automaticUpdates.serverDescription',
+      'Orca installs new versions there and restarts only when nothing is running on it.'
+    ),
+    keywords: getAutomaticUpdatesSearchEntry().keywords
+  }
+}
+
 export const getUpdateDelaySearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
   title: getUpdateDelayTitle(),
   description: getUpdateDelayDescription(),
@@ -78,14 +92,15 @@ export const getRemoteServerUpdatesSearchEntry = createLocalizedCatalog(
   (): SettingsSearchEntry => ({
     title: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.fdd271abf0',
-      'Remote OrcaVIP servers'
+      'Remote Orca servers'
     ),
     description: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.description',
-      'Check and update paired OrcaVIP servers from this client.'
+      'Check and update paired Orca servers from this client.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.AccountsPane.accountScopeRemoteServerUnnamed', 'Remote server'],
+      ['settings.about.action.checkForUpdates', 'Check for updates'],
       ['settings.about.servers.updateAll', 'Update all'],
       ['auto.components.settings.mobile.pane.search.5e8fda4d7f', 'paired'],
       ['auto.components.settings.general.search.9e86ccd05c', 'version']

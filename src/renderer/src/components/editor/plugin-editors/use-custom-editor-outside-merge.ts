@@ -7,7 +7,7 @@ import { readEditorRuntimeFileContent } from '@/runtime/files/reads/runtime-file
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { getDiskBaselineSignature } from '../../../../../shared/file-write/disk-baseline-signature'
+import { getDiskBaselineSignature } from '#shared/file-write/disk-baseline-signature'
 import {
   editorModelSiblingTabs,
   setEditorDiskBaseline
@@ -20,7 +20,7 @@ import {
 
 /**
  * A write to the file on disk while a custom editor tab holds unsaved edits, merged by the editor
- * instead of OrcaVIP's banner. Deliberately narrow, the banner on any doubt: one mounted editor view
+ * instead of Orca's banner. Deliberately narrow, the banner on any doubt: one mounted editor view
  * of a local file with no other tab on its buffer, a session that merges, a known ancestor, and an
  * acknowledged merge. Only then is the disk snapshot that merge used stamped as the baseline.
  */
@@ -35,7 +35,7 @@ type OutsideMergeState = {
   ancestors: Record<string, { text: string; signature: string }>
 }
 
-export const useCustomEditorOutsideMergeStore = create<OutsideMergeState>()(() => ({
+const useCustomEditorOutsideMergeStore = create<OutsideMergeState>()(() => ({
   views: {},
   busy: {},
   ancestors: {}
@@ -62,11 +62,11 @@ export function countCustomEditorMergingView(fileId: string, delta: 1 | -1): voi
   patch('views', fileId, count > 0 ? count : undefined)
 }
 
-export function recordCustomEditorAncestor(fileId: string, text: string): void {
+function recordCustomEditorAncestor(fileId: string, text: string): void {
   patch('ancestors', fileId, { text, signature: getDiskBaselineSignature(text) })
 }
 
-/** True while the editor is taking a disk change itself, so OrcaVIP's banner stays hidden. */
+/** True while the editor is taking a disk change itself, so Orca's banner stays hidden. */
 export function useCustomEditorMerging(fileId: string): boolean {
   return useCustomEditorOutsideMergeStore((state) => state.busy[fileId] === true)
 }
@@ -119,7 +119,7 @@ const liveTab = (fileId: string): OpenFile | undefined =>
  * baseline and its text as the new ancestor; if the disk moved on meanwhile, marks the tab changed
  * again so the next round merges the newer write. Anything else leaves the conflict for the banner.
  */
-export async function mergeOutsideChangeIntoEditor(
+async function mergeOutsideChangeIntoEditor(
   fileId: string,
   host: Pick<CustomEditorHost, 'mergeOutsideChange'>,
   readDisk: (fileId: string) => Promise<string | null> = readDiskText

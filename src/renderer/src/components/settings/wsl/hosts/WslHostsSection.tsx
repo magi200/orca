@@ -3,13 +3,13 @@ import { Plus } from 'lucide-react'
 import type {
   WslHostConnectIntent,
   WslHostPastLiveTerminals
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { toast } from 'sonner'
 import {
   isWslHostRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
-} from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -37,7 +37,7 @@ import { WslHostRow } from './WslHostRow'
 import { useWslHostConnectOnLaunch } from './use-wsl-host-connect-on-launch'
 import { WslHostsEnabledSetting } from './WslHostsEnabledSetting'
 
-/** Settings → OrcaVIP servers: the WSL hosts switch and the distros added as hosts (Windows). */
+/** Settings → Orca servers: the WSL hosts switch and the distros added as hosts (Windows). */
 export function WslHostsSection({
   onChanged
 }: {
@@ -111,7 +111,7 @@ export function WslHostsSection({
                 ? getWslHostsPausedLabel(t)
                 : t(
                     'auto.components.settings.wslHosts.description',
-                    'Each distro runs its own OrcaVIP server. Click Start, open a terminal or connect here to start a stopped distro.'
+                    'Each distro runs its own Orca server. Click Start, open a terminal or connect here to start a stopped distro.'
                   ))}
           </p>
         </div>

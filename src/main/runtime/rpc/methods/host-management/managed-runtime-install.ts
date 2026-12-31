@@ -4,15 +4,15 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
-} from '../../../../../shared/rpc-contract/host-management/managed-runtime-install-params'
+} from '#shared/rpc-contract/host-management/managed-runtime-install-params'
 import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../agent-acp/acp-launch-registry'
 import type { AcpLaunchSpec, ManagedCopySettings } from '../../../../acp/launch/acp-launch-contract'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { findHostProgram, resolveAcpLaunchCommand } from '../../../../acp/launch/acp-launch-command'
 import { readWindowsDiscoveryPath } from '../../../../pty/environment/windows-app-path'
-import type { ManagedRuntimeProgram } from '../../../../../shared/agent-launch/installation/managed-runtime-install'
+import type { ManagedRuntimeProgram } from '#shared/agent-launch/installation/managed-runtime-install'
 import { ManagedRuntimeInstallation } from '../../../../node-runtime/managed-runtime-installation'
 import { onManagedServerUse } from '../../../../node-runtime/managed-runtime-release'
 import { installFailureKind } from '../../../../node-runtime/managed-runtime-release-install'
@@ -25,7 +25,7 @@ import {
   resolveHostStructuredAgentLaunchEnvironment,
   structuredAgentHostAlternativeReady
 } from '../../../agent-session/launch/structured-agent-launch-support'
-import { isPathInsideOrEqual } from '../../../../../shared/file-access/cross-platform-path'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { defineMethod, defineStreamingMethod, notShared } from '../../core'
 import { settledModelRequirements } from '../../../../agent-cli-update/agent-cli-model-requirements'
 import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
@@ -41,19 +41,19 @@ import {
   rememberManagedAgentRelease,
   type ManagedAgentCliId
 } from '../../../../managed-agent-cli/managed-agent-cli-registry'
-import { isCodexAppFallback } from '../../../../../shared/shell/command-resolution/codex-app-launcher'
+import { isCodexAppFallback } from '#shared/shell/command-resolution/codex-app-launcher'
 import { createRevisionClock, type RevisionClock } from '../../../events/revisioned-state'
 import { streamManagedRuntimeInstall } from './managed-runtime-install-stream'
 import { noteManagedReleasesRead, provideManagedAgentDetection } from './managed-copy-detection'
-import { hasExplicitTuiLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
-import { agentSessionInstallCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
-import { removeTree } from '../../../../../shared/file-write/windows-transient-lock-removal'
+import { hasExplicitTuiLaunchCommand } from '#shared/agent-launch/startup/tui-agent-launch-command-override'
+import { agentSessionInstallCommand } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
 
-/** What OrcaVIP keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
+/** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
   const cli = isManagedAgentCli(agent)
   const server = Boolean(acpLaunchSpecFor(agent)?.managedRuntime) || !cli
@@ -97,13 +97,13 @@ function selectedInstallation(
   return installationOf(agent, selected, runtime)
 }
 
-// An older client may still offer Install for agy, which OrcaVIP no longer downloads.
+// An older client may still offer Install for agy, which Orca no longer downloads.
 function noRuntimeError(agent: string): Error {
   const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
   return new Error(
     command
-      ? `OrcaVIP no longer installs agy. Install it with: ${command}`
-      : `OrcaVIP installs no runtime for ${agent}.`
+      ? `Orca no longer installs agy. Install it with: ${command}`
+      : `Orca installs no runtime for ${agent}.`
   )
 }
 
@@ -178,7 +178,7 @@ function acpInstallation(
   })
 }
 
-/** These chats run the user's own install when the host has one, so OrcaVIP's copy is the fallback. */
+/** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
   runtime: OrcaRuntimeService,
@@ -199,7 +199,7 @@ function agentCliInstallation(
     if (found === null || isPathInsideOrEqual(managedRuntime.root(dataDirectory), found)) {
       return false
     }
-    // Keep an existing OrcaVIP-managed Codex active ahead of the desktop-app fallback.
+    // Keep an existing Orca-managed Codex active ahead of the desktop-app fallback.
     return !(
       agent === 'codex' &&
       isCodexAppFallback(found, readWindowsDiscoveryPath(env) ?? env.PATH ?? env.Path) &&
@@ -239,11 +239,11 @@ export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeServic
   noteManagedReleasesRead()
 }
 
-/** OrcaVIP's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
+/** Orca's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
 function removeRetiredAgyCopies(dataDirectory: string): void {
   for (const name of ['agy', 'antigravity']) {
     void removeTree(join(dataDirectory, 'agent-runtimes', name)).catch((error: unknown) =>
-      console.warn(`[managed-runtime] OrcaVIP's old ${name} copy not removed yet:`, error)
+      console.warn(`[managed-runtime] Orca's old ${name} copy not removed yet:`, error)
     )
   }
 }
@@ -310,7 +310,7 @@ function checkForUpdate(key: string, trigger: UpdateTrigger = 'ordinary'): void 
     .catch((error: unknown) => console.warn(`[managed-runtime] ${key} update check failed:`, error))
 }
 
-/** Keep OrcaVIP's own copies current without a client ever prompting: once after launch, then as they're used.
+/** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
   if (autoUpdatesStarted) {

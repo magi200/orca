@@ -3,7 +3,7 @@ import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host
 /** The machine the usage popover is pinned to; null follows the focused workspace. */
 export type UsageMachine = ExecutionHostId | null
 
-/** Plain SSH hosts have no account services, so only this computer or an OrcaVIP server can be pinned. */
+/** Plain SSH hosts have no account services, so only this computer or an Orca server can be pinned. */
 export function normalizeUsageMachine(value: unknown): UsageMachine {
   if (typeof value !== 'string') {
     return null
@@ -12,7 +12,7 @@ export function normalizeUsageMachine(value: unknown): UsageMachine {
   return parsed && parsed.kind !== 'ssh' ? parsed.id : null
 }
 
-export type UsageAreaSurface = 'menu' | 'empty' | 'none'
+type UsageAreaSurface = 'menu' | 'empty' | 'none'
 
 /** What the status bar's usage area shows. A saved pick keeps the menu: it holds the only way back.
  *  An open menu, or a machine still answering, keeps it too, so a switch never closes it. */

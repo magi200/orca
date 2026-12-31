@@ -17,7 +17,7 @@ import { parseAgentSessionLaunchedAccountJson } from '#shared/agent-session/life
 import { boundedStoredJson, boundedStoredJsonSql } from '../output/journal-stored-json-bounds'
 import { readJournalDomainWaitingCardCount } from '../queued-messages/journal-domain-queue-revision'
 
-export type JournalDomainEntityRead = Extract<
+type JournalDomainEntityRead = Extract<
   JournalSqlPointRead['operation'],
   {
     kind:
@@ -80,8 +80,8 @@ export function readJournalDomainEntity(
             ...prefix,
             operation.namespace
           ) !== undefined
-      // A provider turn row whose opener is OrcaVIP's own send names no thread; fences only grow, so
-      // the newest one shows whether a turn ran since `sinceFence`. OrcaVIP's `/compact` command turns
+      // A provider turn row whose opener is Orca's own send names no thread; fences only grow, so
+      // the newest one shows whether a turn ran since `sinceFence`. Orca's `/compact` command turns
       // don't count; past a bounded run of them, nothing is proven unexchanged.
       const { sinceFence } = operation
       const newestTurns =

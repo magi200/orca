@@ -1,8 +1,8 @@
 import {
   agentSessionProviderHandleChainHead,
   agentSessionProviderHandlesEqual
-} from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { claudeProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+} from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import { claudeProviderHandle } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import type { ClaudeEnvDeps } from '../../../claude/structured/launch/claude-structured-child-env'
 import { ClaudeStructuredSessionAdapter } from '../../../claude/structured/claude-structured-session-adapter'
 import type { ClaudeStructuredSessionAdapterDeps } from '../../../claude/structured/claude-structured-session-state'
@@ -29,7 +29,7 @@ import {
   learnClaudeMcpServersDeliveryRefusal
 } from '../../../claude/structured/launch/claude-structured-launch-flags'
 
-export type StructuredClaudeRuntimeAdapterDeps = {
+type StructuredClaudeRuntimeAdapterDeps = {
   store: AgentSessionRecordStore
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
   resolveAccountHome?: ClaudeAtRestCommandsDeps['resolveAccountHome']
@@ -38,7 +38,7 @@ export type StructuredClaudeRuntimeAdapterDeps = {
   /** The binary and env the startup version prewarm asks, as a launch would. */
   resolveClaudeCommand?: ClaudeEnvDeps['resolveCommand']
   resolveClaudeLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
-  /** The env a Claude child inherits before auth stripping; absent inherits OrcaVIP's own. */
+  /** The env a Claude child inherits before auth stripping; absent inherits Orca's own. */
   resolveClaudeInheritedEnv?: () => Promise<Record<string, string>>
   /** Asks Claude for a chat's `/` menu while it isn't running; absent reads the folders. */
   atRestCommandProbe?: ClaudeCommandCatalogProbe
@@ -182,7 +182,7 @@ export function createStructuredClaudeRuntimeAdapter(
 }
 
 /** Watch flag-refusal exits so the next start omits the unsupported flag. */
-export function openClaudeConnectionOf(
+function openClaudeConnectionOf(
   deps: Pick<StructuredClaudeRuntimeAdapterDeps, 'openClaudeConnection' | 'claudeCliFlags'>
 ): Pick<ClaudeStructuredSessionAdapterDeps, 'openConnection'> {
   const support = deps.claudeCliFlags

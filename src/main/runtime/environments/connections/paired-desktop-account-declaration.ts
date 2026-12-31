@@ -1,4 +1,4 @@
-/** Tells a paired host which OrcaVIP account this desktop is signed in to and this computer's name, so
+/** Tells a paired host which Orca account this desktop is signed in to and this computer's name, so
  *  its typed messages name that person and computer. A plain claim; the host keeps it per socket. */
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { DECLARE_ORCA_ACCOUNT_METHOD } from '#shared/remote-runtime/pairing/paired-desktop-account-contract'
@@ -54,7 +54,7 @@ type DeclaredAccount = { id: string; name: string; computer?: string } | null
 /** An older host lacks the method and names this desktop's messages by the computer. One from
  *  before the computer name and installation id refuses the whole claim, keeping the last account;
  *  resend it without them. */
-export async function sendPairedDesktopAccount(
+async function sendPairedDesktopAccount(
   request: ControlRequest,
   account: DeclaredAccount,
   clientInstanceId: string

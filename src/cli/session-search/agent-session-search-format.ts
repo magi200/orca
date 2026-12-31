@@ -1,20 +1,17 @@
-import { aiVaultAgentLabel } from '../../shared/ai-vault/contracts/ai-vault-types'
+import { aiVaultAgentLabel } from '#shared/ai-vault/contracts/ai-vault-types'
 import type {
   AiVaultSearchHit,
   AiVaultSearchRequest,
   AiVaultSearchResponse,
   AiVaultSearchStatus
-} from '../../shared/ai-vault/search/ai-vault-search-types'
-import { terminalSafeLine } from '../../shared/terminal/output/terminal-safe-text'
+} from '#shared/ai-vault/search/ai-vault-search-types'
+import { terminalSafeLine } from '#shared/terminal/output/terminal-safe-text'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
 type SessionSearchResults = Extract<AiVaultSearchResponse, { kind: 'results' }>
 /** Malformed cursors are a caller mistake and leave through the CLI error channel. */
-export type PrintableSessionSearchResponse = Exclude<
-  AiVaultSearchResponse,
-  { kind: 'malformed-cursor' }
->
+type PrintableSessionSearchResponse = Exclude<AiVaultSearchResponse, { kind: 'malformed-cursor' }>
 
 function oneLine(value: string): string {
   return terminalSafeLine(value).trim()
@@ -77,7 +74,7 @@ function formatUnavailable(
     return 'Session search is off on this host.'
   }
   if (reason === 'unsupported-agent') {
-    return 'This host does not support history search for the selected agent. Update OrcaVIP on that host or select another agent.'
+    return 'This host does not support history search for the selected agent. Update Orca on that host or select another agent.'
   }
   // Only hand-built requests can select an unknown identity; the CLI scopes by path.
   if (reason === 'scope-unknown') {
@@ -88,7 +85,7 @@ function formatUnavailable(
   }
   return [
     'This host runs no session search service.',
-    'An OrcaVIP host older than session search answers the same way; update it and try again.'
+    'An Orca host older than session search answers the same way; update it and try again.'
   ].join('\n')
 }
 

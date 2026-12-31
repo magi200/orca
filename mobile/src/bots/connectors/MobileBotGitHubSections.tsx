@@ -2,7 +2,7 @@ import { ArrowUpRight, BookMarked } from 'lucide-react-native'
 import type {
   ConnectorGitHubInstallation,
   gitHubLinkedAccounts
-} from '../../../../src/shared/connector-bot-github-contract'
+} from '#shared/connector-bot-github-contract'
 import { ListRow, LIST_LEADING_INSET } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { SettingsSection } from '../../settings/settings-screen-frame'
@@ -40,7 +40,7 @@ export function GitHubAccountSection({
         title={t('bots.connect.linkedAs', 'Linked as')}
         subtitle={
           notInstalled
-            ? t('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed')
+            ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
             : undefined
         }
         value={`@${account.login}`}

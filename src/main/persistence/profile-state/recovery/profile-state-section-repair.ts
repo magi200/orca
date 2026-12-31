@@ -35,7 +35,7 @@ export type ProfileStateRepairSection = ProfileStateRecoveryRepairSection & {
   backupCreatedAtMs?: number
 }
 
-export type ProfileStateSectionRepairPlan = {
+type ProfileStateSectionRepairPlan = {
   profileId: string
   revision: number
   sections: readonly ProfileStateRepairSection[]
@@ -45,7 +45,7 @@ export type ProfileStateSectionRepairPlan = {
 
 type ProfileStateLocation = { databaseFile: string; profileId: string; userDataPath?: string }
 
-export type ProfileStateSectionRepairResult = {
+type ProfileStateSectionRepairResult = {
   revision: number
   quarantineDirectory: string
   sections: readonly ProfileStateRepairSection[]
@@ -70,7 +70,7 @@ export function repairProfileStateSections(options: {
   if (plan === undefined) {
     throw new ProfileStateRecoveryCommandError(
       'runtime_error',
-      `OrcaVIP can't repair this profile one section at a time (${reason}). Nothing was changed. Run \`orca profile state exports\` and restore a whole backup with \`orca profile state rollback --backup <id>\`.`
+      `Orca can't repair this profile one section at a time (${reason}). Nothing was changed. Run \`orca profile state exports\` and restore a whole backup with \`orca profile state rollback --backup <id>\`.`
     )
   }
   if (options.approved !== undefined && !sameSections(options.approved, plan.sections)) {
@@ -116,7 +116,7 @@ function assertProfileOpens(
   } catch (error) {
     throw new ProfileStateRecoveryCommandError(
       'runtime_error',
-      `OrcaVIP replaced the damaged sections, but the profile still can't be opened (${errorMessage(error)}). The profile as it was before the repair is kept in ${quarantineDirectory}.`
+      `Orca replaced the damaged sections, but the profile still can't be opened (${errorMessage(error)}). The profile as it was before the repair is kept in ${quarantineDirectory}.`
     )
   } finally {
     authority.close()

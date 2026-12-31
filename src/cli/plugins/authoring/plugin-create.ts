@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
-import { foldLatinAccents } from '../../../shared/text/latin-accent-folding'
+import { parsePluginManifest } from '#shared/plugins/manifest/plugin-manifest'
+import { foldLatinAccents } from '#shared/text/latin-accent-folding'
 import { pluginDisplayNameFromId } from './plugin-display-name'
 import type { PluginTemplateName } from './plugin-template-names'
 import { pluginTemplateKey } from './plugin-template-files'
@@ -14,7 +14,7 @@ type PluginCreateResult = {
   template: PluginTemplateName
   pluginKey: string
   files: string[]
-  /** Generated, gitignored typings (`.orcavip/types`), for templates written in TypeScript. */
+  /** Generated, gitignored typings (`.orca/types`), for templates written in TypeScript. */
   typeFiles: string[]
 }
 

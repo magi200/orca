@@ -1,8 +1,8 @@
-import type { BotRowStatus } from '../../../../src/shared/bots/sidebar/bot-row-status'
-import type { ConnectorCloudStatus } from '../../../../src/shared/bots/connectors/connector-cloud-status'
+import type { BotRowStatus } from '#shared/bots/sidebar/bot-row-status'
+import type { ConnectorCloudStatus } from '#shared/bots/connectors/connector-cloud-status'
 import type { PhoneBot } from './host-bots-operations'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
-import type { BotOthersWork } from '../../../../src/shared/bots/sharing/bot-others-work'
+import type { BotOthersWork } from '#shared/bots/sharing/bot-others-work'
 
 // Every screen reads a host's bots from here, so the list, a link and a bot's sheet show one answer.
 export type HostBotsEntry = {
@@ -16,11 +16,11 @@ export type HostBotsEntry = {
   statusByBotId: ReadonlyMap<string, BotRowStatus>
   /** Each bot's Needs you items that aren't stale, by bot id; empty from an older host. */
   needsYou: Readonly<Record<string, number>>
-  /** This host's OrcaVIP Cloud link. A list that omits it clears a status kept from an older read. */
+  /** This host's Orca Cloud link. A list that omits it clears a status kept from an older read. */
   connectorStatus?: ConnectorCloudStatus
-  /** Its OrcaVIP Cloud answers an event in that event's thread; false from an older host. */
+  /** Its Orca Cloud answers an event in that event's thread; false from an older host. */
   threadReplies: boolean
-  /** Whether its OrcaVIP account has Microsoft Teams; left out while that isn't known. */
+  /** Whether its Orca account has Microsoft Teams; left out while that isn't known. */
   teams?: boolean
   /** Each bot's work that is someone else's, as the list read it, which its panel's count leaves out. */
   othersWork?: Readonly<Record<string, BotOthersWork>>

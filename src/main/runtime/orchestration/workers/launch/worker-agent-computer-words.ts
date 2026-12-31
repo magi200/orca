@@ -1,9 +1,9 @@
-// What a worker's agent lacks on the computer that runs it, named as this OrcaVIP calls that computer:
-// a paired server's name for its workers, "this computer" for this OrcaVIP's own.
-import { TUI_AGENT_DISPLAY_NAMES } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { agentSessionSignInCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+// What a worker's agent lacks on the computer that runs it, named as this Orca calls that computer:
+// a paired server's name for its workers, "this computer" for this Orca's own.
+import { TUI_AGENT_DISPLAY_NAMES } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { agentSessionSignInCommand } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 
 export const THIS_COMPUTER = 'this computer'
 
@@ -16,8 +16,8 @@ export function workerAgentNotInstalledMessage(agent: TuiAgent, computer: string
   return `${name} isn't installed on ${computer}, so no worker was started there. Install ${name} on ${computer}, or start the worker with another --agent.`
 }
 
-/** Null for a value that names no agent OrcaVIP launches. */
-export function workerAgentSignInMessage(agent: unknown, computer: string): string | null {
+/** Null for a value that names no agent Orca launches. */
+function workerAgentSignInMessage(agent: unknown, computer: string): string | null {
   if (!isTuiAgent(agent)) {
     return null
   }

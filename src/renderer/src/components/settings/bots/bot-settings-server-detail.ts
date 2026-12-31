@@ -1,8 +1,8 @@
 // Why a server group in Settings › Bots can't show its bots. A paired machine's own WSL host is
 // reached through that machine: only that machine starts or updates it, so its line says so.
 import type { Translate } from '@/i18n/use-translate'
-import type { RelayedWslHostView } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-view'
-import { relayedWslHostOf } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
+import type { RelayedWslHostView } from '#shared/remote-runtime/relay/relayed-wsl-host-view'
+import { relayedWslHostOf } from '#shared/remote-runtime/relay/relayed-wsl-hosts'
 import type { BotSettingsComputer } from './bot-settings-computers'
 import { useAppStore } from '@/store'
 import { isRelayedWslMachineLive } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-statuses'
@@ -24,7 +24,7 @@ export function useBotSettingsServerDetail(
 
 /** Asleep, with a Wake that can work: only while its machine is in contact, as the sidebar shows it.
  *  Otherwise the listing may be a stale one, and a Wake could not reach the machine anyway. */
-export function relayedWslHostAwaitsWake(
+function relayedWslHostAwaitsWake(
   computer: BotSettingsComputer,
   relayed: RelayedWslHostView | null,
   machineConnected: boolean
@@ -34,7 +34,7 @@ export function relayedWslHostAwaitsWake(
   )
 }
 
-export function botSettingsServerDetail(
+function botSettingsServerDetail(
   computer: BotSettingsComputer,
   t: Translate,
   relayed: RelayedWslHostView | null = relayedWslHostOf(computer.hostId),
@@ -43,7 +43,7 @@ export function botSettingsServerDetail(
   const host = computer.name
   const machine = relayed?.pairedName
   if (relayedWslHostAwaitsWake(computer, relayed, machineConnected)) {
-    // OrcaVIP on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
+    // Orca on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
     // automatic does.
     return t(
       'settings.bots.group.relayedWslIdle',
@@ -55,7 +55,7 @@ export function botSettingsServerDetail(
     return relayed?.stopped
       ? t(
           'settings.bots.group.relayedWslStopped',
-          'This WSL host is stopped. Start it in OrcaVIP on {{machine}} to manage its bots here',
+          'This WSL host is stopped. Start it in Orca on {{machine}} to manage its bots here',
           { machine }
         )
       : t('settings.bots.group.offline', 'Can’t reach {{host}}', { host })
@@ -64,10 +64,10 @@ export function botSettingsServerDetail(
     return relayed
       ? t(
           'settings.bots.group.relayedWslUpdateNeeded',
-          'Update OrcaVIP in this WSL host on {{machine}} to manage its bots here',
+          'Update Orca in this WSL host on {{machine}} to manage its bots here',
           { machine }
         )
-      : t('settings.bots.group.updateNeeded', 'Update OrcaVIP on {{host}} to manage its bots here', {
+      : t('settings.bots.group.updateNeeded', 'Update Orca on {{host}} to manage its bots here', {
           host
         })
   }

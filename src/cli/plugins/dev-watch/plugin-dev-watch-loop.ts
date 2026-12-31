@@ -19,7 +19,7 @@ import {
   type PluginDevWatchShotHost
 } from './plugin-dev-watch-shot'
 
-/** What the loop asks of the OrcaVIP host; the handler binds it to RPC for one folder. */
+/** What the loop asks of the Orca host; the handler binds it to RPC for one folder. */
 export type PluginDevWatchHost = {
   refreshTypes(): Promise<string[]>
   /** `approvalFingerprint` overrides `--approve` once the person approved at the prompt. */
@@ -35,7 +35,7 @@ export type PluginDevWatchHost = {
   shot?: PluginDevWatchShotHost
 }
 
-export type PluginDevWatchDeps = {
+type PluginDevWatchDeps = {
   host: PluginDevWatchHost
   emit(event: PluginDevWatchEvent): void
   /** Resolves after `ms`, or as soon as `signal` aborts. */
@@ -50,7 +50,7 @@ export type PluginDevWatchDeps = {
 
 // Why these rates: logs feel live at 500 ms, and the plugin list (a projection of every plugin) is
 // heavier, so it is read once a second.
-export const PLUGIN_DEV_WATCH_POLL_MS = 500
+const PLUGIN_DEV_WATCH_POLL_MS = 500
 const LIST_EVERY_POLLS = 2
 const INTERRUPTED_EXIT_CODE = 130
 
@@ -89,7 +89,7 @@ function findEntry(
   return strays.length === 1 ? strays[0] : undefined
 }
 
-/** A check that renders still fails while OrcaVIP itself does not run the plugin. */
+/** A check that renders still fails while Orca itself does not run the plugin. */
 function checkEvent(
   pluginKey: string,
   result: PluginDevWatchCheckResult,

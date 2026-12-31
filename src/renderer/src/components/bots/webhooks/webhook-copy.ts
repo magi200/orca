@@ -2,22 +2,22 @@
 import type { IntegrationCardStatusTone } from '@/components/integrations/presentation/integration-card-shell'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { botResultsPlace } from '../../../../../shared/automation-bot-target'
+import { botResultsPlace } from '#shared/automation-bot-target'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
-import type { WebhookAdapterId } from '../../../../../shared/connector-webhook-contract'
-import type { AutomationBotResultsTo } from '../../../../../shared/automations/automation-definition'
-import type { WebhookSummary } from '../../../../../shared/rpc-contract/webhooks-params'
+import type { WebhookAdapterId } from '#shared/connector-webhook-contract'
+import type { AutomationBotResultsTo } from '#shared/automations/automation-definition'
+import type { WebhookSummary } from '#shared/rpc-contract/webhooks-params'
 import type { WebhookErrorCode } from './webhook-host-client'
 import { readOrcaCloudSignedOut } from '../connectors/orca-cloud-signed-out'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   webhookAdapterGeneratesSecret,
   webhookAdapterName,
   webhookHostReady,
   webhookStatusFact,
   type WebhookStatusFact
-} from '../../../../../shared/bots/connectors/webhook-card-view'
+} from '#shared/bots/connectors/webhook-card-view'
 
 /** "results to Chat": where the automation sends its results, never assumed. */
 export function webhookResultsTo(resultsTo: AutomationBotResultsTo): string {
@@ -92,7 +92,7 @@ function webhookStatusLabel(fact: WebhookStatusFact, now: number): string {
 }
 
 /** The plain line for a host that can't act on its hooks now, in the wording other connectors use. */
-export function webhookHostLine(
+function webhookHostLine(
   host: WebhookSummary['host'] | WebhookErrorCode,
   botName: string
 ): string | null {
@@ -104,7 +104,7 @@ export function webhookHostLine(
   if (host === 'host_needs_update') {
     return translate(
       'bots.webhooks.hostNeedsUpdate',
-      'Your OrcaVIP needs an update before {{bot}} can do this.',
+      'Your Orca needs an update before {{bot}} can do this.',
       { bot: botName }
     )
   }
@@ -143,12 +143,12 @@ export function webhookFallbackText(
   return names
     ? translate(
         'bots.webhooks.fallbackNamed',
-        'Webhook “{{automation}}” is live. Copy its URL from OrcaVIP on a computer: Settings › Bots › {{bot}} › Webhooks. To pause or delete it, ask {{bot}} here.',
+        'Webhook “{{automation}}” is live. Copy its URL from Orca on a computer: Settings › Bots › {{bot}} › Webhooks. To pause or delete it, ask {{bot}} here.',
         { automation: names.automationName, bot: names.botName }
       )
     : translate(
         'bots.webhooks.fallback',
-        'This webhook is live. Copy its URL from OrcaVIP on a computer, in the bot’s settings under Webhooks. To pause or delete it, ask the bot here.'
+        'This webhook is live. Copy its URL from Orca on a computer, in the bot’s settings under Webhooks. To pause or delete it, ask the bot here.'
       )
 }
 
@@ -170,7 +170,7 @@ export function webhookErrorMessage(
     case 'webhooks_unavailable':
       // Signed out, the cloud that takes the calls can't be reached; that is the reason, not support.
       return readOrcaCloudSignedOut(getRuntimeTargetHostId(target))
-        ? translate('bots.webhooks.errors.signedOut', 'Paused while signed out of OrcaVIP.')
+        ? translate('bots.webhooks.errors.signedOut', 'Paused while signed out of Orca.')
         : translate('bots.webhooks.errors.unavailable', 'Webhooks aren’t available right now.')
     case 'host_offline':
     case 'host_needs_update':

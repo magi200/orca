@@ -2,12 +2,12 @@ import {
   getActiveKeybindingsInContext,
   isKeybindingAllowedInTerminal,
   isKeybindingPotentialTerminalConflict
-} from '../../../../../shared/keybindings/effective'
+} from '#shared/keybindings/effective'
 import type {
   KeybindingDefinition,
   KeybindingOverrides,
   TerminalShortcutPolicy
-} from '../../../../../shared/keybindings/types'
+} from '#shared/keybindings/types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -61,7 +61,7 @@ export function getShortcutTerminalStatus(
     }).length > 0
   return activeInTerminal
     ? {
-        label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'OrcaVIP first'),
+        label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'Orca first'),
         description: t(
           'auto.components.settings.ShortcutsPane.dfa8ff612f',
           'Also runs while a terminal or TUI has keyboard focus.'

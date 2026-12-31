@@ -1,8 +1,8 @@
 export { unroutedProviderRelayRunLiveness } from './provider-relay-unrouted-run-liveness'
-import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import type { AgentSessionDeathEvidence } from '../../shared/agent-session/lifecycle/leases/agent-session-death-evidence'
-import type { AgentSessionProcessIdentity } from '../../shared/agent-session/lifecycle/agent-session-record'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { AgentSessionDeathEvidence } from '#shared/agent-session/lifecycle/leases/agent-session-death-evidence'
+import type { AgentSessionProcessIdentity } from '#shared/agent-session/lifecycle/agent-session-record'
 import { providerRelayChannel, providerRelayChannelBound } from './provider-relay-channel'
 import { hasAttachedProviderRelayId } from './provider-relay-attached-agents'
 import { retainProviderRelayObservation, settleProviderRelay } from './provider-relay-ownership'
@@ -272,7 +272,7 @@ async function decide(
     return concurrentlyGone
   }
   if (ask !== null && providerRelayRunAskCurrent(record.sessionId, ask)) {
-    // Its refusal says why: a newer OrcaVIP's daemon this app can't connect to needs an update.
+    // Its refusal says why: a newer Orca's daemon this app can't connect to needs an update.
     noteKeptProviderRelayUnderNewerOrca(
       record.sessionId,
       route.heldByNewerOrca?.(placement.daemon.instance) === true

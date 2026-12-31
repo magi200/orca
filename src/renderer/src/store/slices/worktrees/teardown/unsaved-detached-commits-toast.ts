@@ -1,7 +1,7 @@
 // @protected-copy
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { RemoveWorktreeResult } from '../../../../../../shared/worktree/create-types'
+import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
 
 /** The host deleted a detached checkout but could not park its commits on a branch: they are now
  *  held by no ref, so the recovery command stays on screen until the user closes it. */
@@ -21,7 +21,7 @@ export function warnIfDetachedCommitsNotSaved(
       id: `unsaved-detached-commits:${head}`,
       description: translate(
         'workspaceDeletion.detachedCommitsNotSavedDescription',
-        "OrcaVIP couldn't keep its unpushed commits on a branch. Recover them with: {{command}}",
+        "Orca couldn't keep its unpushed commits on a branch. Recover them with: {{command}}",
         { command: `git branch <name> ${head}` }
       ),
       duration: Infinity,

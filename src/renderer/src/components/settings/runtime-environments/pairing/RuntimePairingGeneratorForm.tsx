@@ -29,6 +29,7 @@ type RuntimePairingGeneratorFormProps = {
   generatedAddress: string | null
   generatedReach: RuntimePairingReach | null
   grantRemoved: boolean
+  linkUsedUp: boolean
   linkExpiry: RuntimePairingLinkExpiry
   onIntentChange: (intent: RuntimePairingIntent) => void
   onSelectedAddressChange: (address: string) => void
@@ -51,6 +52,7 @@ export function RuntimePairingGeneratorForm({
   generatedAddress,
   generatedReach,
   grantRemoved,
+  linkUsedUp,
   linkExpiry,
   onIntentChange,
   onSelectedAddressChange,
@@ -66,7 +68,8 @@ export function RuntimePairingGeneratorForm({
   // Why: while the chosen interface is disconnected, its alert already says what to do.
   const staleGeneratedLink =
     generatedAddress !== null && !generatedIsCurrent && !grantRemoved && !disconnectedInterface
-  const showLink = generatedIsCurrent && !grantRemoved && linkExpiry?.kind !== 'expired'
+  const showLink =
+    generatedIsCurrent && !grantRemoved && !linkUsedUp && linkExpiry?.kind !== 'expired'
   const customAddressResult =
     intent === 'custom' ? parseServerShareAddress(selectedAddress) : { ok: true as const }
   const customAddressInvalid = selectedAddress !== '' && !customAddressResult.ok
@@ -92,7 +95,7 @@ export function RuntimePairingGeneratorForm({
             <p className="mt-1 text-muted-foreground">
               {t(
                 'auto.components.settings.RuntimePairingUrlGenerator.localLinkHelp',
-                'This link only works in a browser or OrcaVIP client running on this computer.'
+                'This link only works in a browser or Orca client running on this computer.'
               )}
             </p>
             <div className="mt-2 font-mono">{loopbackAddress}</div>
@@ -158,7 +161,7 @@ export function RuntimePairingGeneratorForm({
           )}
           description={t(
             'auto.components.settings.RuntimePairingUrlGenerator.f7cafdc9f3',
-            'Browser link unavailable in this build. The pairing URL still works for OrcaVIP clients.'
+            'Browser link unavailable in this build. The pairing URL still works for Orca clients.'
           )}
         />
       ) : null}
@@ -171,7 +174,7 @@ export function RuntimePairingGeneratorForm({
           )}
           description={t(
             'auto.components.settings.RuntimePairingUrlGenerator.accessLinkHelp',
-            'Paste this into Add server on the other OrcaVIP.'
+            'Paste this into Add server on the other Orca.'
           )}
           value={runtimePairingUrl}
           copied={copiedTarget === 'pairing'}

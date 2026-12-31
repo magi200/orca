@@ -2,15 +2,15 @@ import { claudeProfileHistoryDirs } from '../../claude-accounts/profiles/routing
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { resolveAbsoluteDirOverride } from '../../../shared/file-access/absolute-dir-override'
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { resolveAbsoluteDirOverride } from '#shared/file-access/absolute-dir-override'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { WSL_CODEX_RUNTIME_HOME_SEGMENTS } from '../../pty/shell-startup/codex-home-wsl-env'
 import { ompProfileSessionsDirs, resolveOmpSessionsDir } from '../scanners/omp/omp-session-root'
 
 /** Where each transcript agent's session tree sits under a home dir (host or WSL guest). */
 export const AGENT_SESSION_HOME_SEGMENTS = {
   claude: [['.claude', 'projects']],
-  // OrcaVIP's retired WSL CODEX_HOME first: OrcaVIP-launched sessions were filed there.
+  // Orca's retired WSL CODEX_HOME first: Orca-launched sessions were filed there.
   codex: [
     [...WSL_CODEX_RUNTIME_HOME_SEGMENTS, 'sessions'],
     ['.codex', 'sessions']

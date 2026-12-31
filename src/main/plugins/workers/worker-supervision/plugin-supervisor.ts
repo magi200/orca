@@ -2,7 +2,7 @@
 
 export type PluginRunState = 'inactive' | 'running' | 'restarting' | 'errored'
 
-export type PluginExitInfo = {
+type PluginExitInfo = {
   crashed: boolean
   /** Never gives up: waits longer after each crash instead of marking errored. */
   alwaysRestart?: boolean
@@ -12,7 +12,7 @@ export type PluginRestartDecision =
   | { restart: true; delayMs: number; attempt: number }
   | { restart: false; state: PluginRunState }
 
-export type PluginSupervisionConfig = {
+type PluginSupervisionConfig = {
   /** Zero disables restarts; the first crash marks errored. */
   maxRestarts: number
   /** Reuse the final delay after exhausting this nonempty schedule. */
@@ -111,7 +111,7 @@ export class PluginSupervisor {
     return { restart: true, delayMs: ALWAYS_RESTART_BACKOFF_MS[step]!, attempt: restarts }
   }
 
-  /** OrcaVIP will not run it as it is: errored until a reset, with the reason. */
+  /** Orca will not run it as it is: errored until a reset, with the reason. */
   markRefused(id: string, refusal: string): void {
     this.entries.set(id, { state: 'errored', crashes: [], refusal })
   }

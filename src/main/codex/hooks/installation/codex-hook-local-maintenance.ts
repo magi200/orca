@@ -3,7 +3,7 @@ import { errorStatus } from '../../../agent-hooks/installation/managed-agent-hoo
 import { readEveryKnownCodexHookHashesAsync } from '../../trust/hooks/codex-hook-hash-lookup'
 import { runExclusivelyForRuntimeAndSystemTrustConfig } from '../../trust/hooks/codex-hook-trust-queue'
 import { readFile } from 'node:fs/promises'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import {
   createManagedCommandMatcher,
   stripManagedHookEntries,
@@ -15,7 +15,7 @@ import {
 } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import { getCodexManagedScriptFileName } from '../definitions/codex-hook-identity'
 import { existsSync } from 'node:fs'
-import type { AgentHookInstallStatus } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
+import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
 import { getConfigPath } from '../definitions/codex-hook-definition'
 import { stripCodexManagedHookEffects } from './codex-hook-managed-strip'
 import { cleanupLegacyManagedHookRepresentations } from '../reconciliation/codex-hook-legacy-cleanup'
@@ -45,7 +45,7 @@ export async function removeCodexHooksExclusively(
   const runtimeHomePath = getOrcaManagedCodexHomePath()
   const configPath = getConfigPath(runtimeHomePath)
   if (existsSync(configPath)) {
-    // Rebuild first to move user approvals back from slots shifted by OrcaVIP's group.
+    // Rebuild first to move user approvals back from slots shifted by Orca's group.
     await refreshCodexRuntimeUserHooksExclusively(runtimeHomePath, getStatus)
   }
   // Rebuild leaves runtime hooks untouched when system hooks are unreadable, so strip them here too.

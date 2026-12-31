@@ -1,4 +1,4 @@
-// What OrcaVIP continued on its own, and which cuts a person dismissed, kept beside the offers and
+// What Orca continued on its own, and which cuts a person dismissed, kept beside the offers and
 // written under the capsule's lock. A ledger, not journal counts: a continuation's send looks like
 // a person's, and a run can die before its note.
 
@@ -13,8 +13,8 @@ import type { RecoveryEntry } from './agent-session-recovery-capsule-entries'
 
 const LEDGER_FILE = 'agent-session-recovery-automatic.json'
 const MAX_LEDGER_BYTES = 1024 * 1024
-export const AUTOMATIC_CONTINUATION_LIMIT = 3
-export const AUTOMATIC_CONTINUATION_WINDOW_MS = 5 * 60_000
+const AUTOMATIC_CONTINUATION_LIMIT = 3
+const AUTOMATIC_CONTINUATION_WINDOW_MS = 5 * 60_000
 /** Long enough to remember a cut across a crash loop; a day-old cut is no longer automatic anyway. */
 const TAKEN_RETENTION_MS = 24 * 60 * 60_000
 const DISMISSED_LIMIT = 500
@@ -29,7 +29,7 @@ const ledgerSchema = lazyZodSchema(() =>
   })
 )
 
-export type AutomaticRestartLedger = z.infer<typeof ledgerSchema>
+type AutomaticRestartLedger = z.infer<typeof ledgerSchema>
 
 const EMPTY: AutomaticRestartLedger = { taken: {}, passed: [], dismissed: [] }
 
@@ -124,7 +124,7 @@ export function writeAutomaticRestartLedger(
   )
 }
 
-/** OrcaVIP continues on its own only a cut from the run that just ended, whose agent was proven to
+/** Orca continues on its own only a cut from the run that just ended, whose agent was proven to
  *  have exited, that is not only asking a person, that it has not continued before, and while it
  *  took fewer than three in five minutes. */
 export function automaticallyContinuable(
@@ -170,7 +170,7 @@ export function dismissedOffer(
 }
 
 /** Call under the capsule's lock. An unreadable ledger is left as it is: replacing it would forget
- *  what OrcaVIP already continued on its own. */
+ *  what Orca already continued on its own. */
 export async function recordDismissedOffers(
   capsulePath: string,
   markers: readonly AgentSessionResumeMarker[]

@@ -18,7 +18,11 @@ import {
   type AgentSessionRecordReader
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { readSessionParties } from '../../../../orchestration/addressing/session-party-reader'
-import { ensurePersistedStructuredAgentSessionHostUnlessRefused } from '../../../../agent-session/installation/structured-agent-session-host-refusal'
+import {
+  ensurePersistedStructuredAgentSessionHostUnlessRefused,
+  ensureStructuredAgentSessionHostForChatList,
+  hasOpenOrSavedChats
+} from '../../../../agent-session/installation/structured-agent-session-host-refusal'
 import {
   localSessionParty,
   createStructuredSessionReachContext
@@ -56,7 +60,7 @@ export function readBotChatsNow(
   return all ? rows : rows.filter((row) => !row.closed)
 }
 
-/** A bot's chats on this host; with `all`, its closed ones too. */
+/** A bot's chats on this host; with `all`, its closed ones too. Throws when saved chats can't be opened. */
 export async function readBotChats(
   runtime: BotChatReadRuntime,
   bot: Pick<Bot, 'folderWorkspaceId' | 'chatSessionId' | 'shares'>,
@@ -65,9 +69,11 @@ export async function readBotChats(
   view: 'chats' | 'sessions' = 'chats'
 ): Promise<BotChatRow[]> {
   // The records live in the chat host, which opens lazily only when a persisted store exists.
-  await ensurePersistedStructuredAgentSessionHostUnlessRefused(() =>
-    runtime.parts.chatHost.ensureStructuredAgentSessionHost()
-  ).catch(() => undefined)
+  if (await hasOpenOrSavedChats()) {
+    await ensureStructuredAgentSessionHostForChatList(() =>
+      runtime.parts.chatHost.ensureStructuredAgentSessionHost()
+    )
+  }
   return readBotChatsNow(runtime, bot, callerSessionId, all, view)
 }
 
@@ -120,7 +126,7 @@ export function botChatRecordEmpty(record: AgentSessionConversationView): boolea
 }
 
 /** A record's row as the bot's chat list shows it, listed by its lineage's root; null for a record
- *  that is not an OrcaVIP chat or was cleared into a successor. Whether it takes mail is the caller's. */
+ *  that is not an Orca chat or was cleared into a successor. Whether it takes mail is the caller's. */
 export function botChatRecordRow(
   record: AgentSessionConversationView,
   rootOf: (id: string) => string,

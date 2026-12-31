@@ -1,11 +1,11 @@
 // This computer's link to one shared agent's host: the host's paired control connection, reached over
 // its share's Relay link with the share's device key (shared-host-keys.ts). Its state follows that
 // connection's, as a paired server's status does.
-import { getPreferredPairedRuntimeConnection } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { sharedHostEnvironment } from '../../../shared/remote-runtime/pairing/shared-host-keys'
-import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
-import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { SharedHostLink } from '../../../shared/remote-runtime/relay/client/shared-host-relay-link'
+import { getPreferredPairedRuntimeConnection } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { sharedHostEnvironment } from '#shared/remote-runtime/pairing/shared-host-keys'
+import type { RemoteRuntimeSharedConnectionDiagnostics } from '#shared/remote-runtime/control/remote-runtime-shared-control-types'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { SharedHostLink } from '#shared/remote-runtime/relay/client/shared-host-relay-link'
 import {
   closeRemoteRuntimeRequestConnection,
   ensureRemoteRuntimeSharedControlConnection,
@@ -35,12 +35,14 @@ export type SharedBotHostLink = {
   connect: () => Promise<Settled>
   /** The user wants it now: a wait after Relay's refusal ends, 2 s after that refusal at the earliest. */
   dialHeldNow: () => void
-  /** OrcaVIP Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
+  /** Orca Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
    *  out as if the user asked. */
   noteHostOnline: (online: boolean) => void
   /** The dial in flight, or how the link stands now. */
   settled: () => Promise<Settled>
   request: (method: string, params: unknown) => Promise<RuntimeRpcResponse<unknown>>
+  /** Unsubscribes diagnostics, marks closed, and settles any pending dial without closing the transport yet. */
+  detach: () => void
   close: () => void
 }
 
@@ -211,6 +213,12 @@ export function sharedBotHostLink(deps: {
       }
     }
   }
+  const detach = (): void => {
+    stopListening()
+    setLink('unpaired')
+    closed = true
+    settleDial('unpaired')
+  }
   return {
     current: () => link,
     hostFull: () => hostFull && deps.hasCredential(),
@@ -244,11 +252,9 @@ export function sharedBotHostLink(deps: {
           )
         : Promise.reject(new Error('shared host not connected'))
     },
+    detach,
     close: () => {
-      stopListening()
-      setLink('unpaired')
-      closed = true
-      settleDial('unpaired')
+      detach()
       endSharedBotHostConnections(environmentId)
     }
   }

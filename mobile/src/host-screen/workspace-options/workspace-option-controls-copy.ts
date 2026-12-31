@@ -1,6 +1,6 @@
-import * as viewOptions from '../../../../src/shared/workspace-view/workspace-view-options'
-import type { WorkspaceViewChoice } from '../../../../src/shared/workspace-view/workspace-view-options'
-import type { WorktreeCardProperty } from '../../../../src/shared/ui-chrome/ui-chrome-types'
+import * as viewOptions from '#shared/workspace-view/workspace-view-options'
+import type { WorkspaceViewChoice } from '#shared/workspace-view/workspace-view-options'
+import type { WorktreeCardProperty } from '#shared/ui-chrome/ui-chrome-types'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { phoneCardPropertyChoices } from './phone-card-property-choices'
 import type { WorkspaceOptionsModel } from './workspace-options-model'
@@ -101,7 +101,7 @@ export function cardDisplayChoices(
       pr: t('hostScreen.workspaceOptionControls.prMrLink', 'PR/MR link'),
       comment: t('hostScreen.workspaceOptionControls.notes', 'Notes'),
       automation: t('hostScreen.workspaceOptionControls.automation', 'Automation'),
-      cli: 'OrcaVIP CLI',
+      cli: 'Orca CLI',
       ports: t('hostScreen.workspaceOptionControls.ports', 'Ports'),
       'inline-agents': t('hostScreen.workspaceOptionControls.agentStatuses', 'Agent statuses'),
       host: t('hostScreen.workspaceOptionControls.host', 'Host'),

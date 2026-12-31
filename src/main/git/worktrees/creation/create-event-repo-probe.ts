@@ -4,13 +4,13 @@ import { getErrorCode } from '../worktree-operation-options'
 import { parseWorktreePreparationOwnerPid } from '#shared/worktree/creation/create-preparation'
 
 /** Existence only: the hook's content is never read. */
-export type PostCheckoutHookPresence = 'present' | 'absent' | 'custom_hooks_path' | 'unknown'
+type PostCheckoutHookPresence = 'present' | 'absent' | 'custom_hooks_path' | 'unknown'
 
 export type CreateEventRepoFacts = {
   postCheckoutHook: PostCheckoutHookPresence
   /** Entries in the index header, i.e. tracked files; absent when the count is missing or unreliable. */
   indexEntryCount?: number
-  /** The main checkout plus registered linked worktrees, OrcaVIP's prepared checkouts excluded. */
+  /** The main checkout plus registered linked worktrees, Orca's prepared checkouts excluded. */
   worktreeCount?: number
 }
 

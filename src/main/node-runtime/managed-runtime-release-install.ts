@@ -7,11 +7,11 @@ import {
   excerptAgentFailureOutput,
   sanitizeAgentFailureDetail,
   stripAnsiControlSequences
-} from '../../shared/source-control/ai/generation/commit-message-agent-output'
-import type { ManagedRuntimeOperation } from '../../shared/agent-launch/installation/managed-runtime-install'
+} from '#shared/source-control/ai/generation/commit-message-agent-output'
+import type { ManagedRuntimeOperation } from '#shared/agent-launch/installation/managed-runtime-install'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
-import { formatFileSize } from '../../shared/text/format-bytes'
-import { errorMessage } from '../../shared/errors/error-message'
+import { formatFileSize } from '#shared/text/format-bytes'
+import { errorMessage } from '#shared/errors/error-message'
 import { storageCapacityErrorCode } from '#shared/errors/storage-capacity-error'
 import {
   ManagedRuntimeStartError,
@@ -39,7 +39,7 @@ const PROGRESS_INTERVAL_MS = 250
 const UNPACKED_RATIO = 3
 const EXTRACT_TIMEOUT_MS = 10 * 60_000
 
-export type RuntimeReleaseInstall = {
+type RuntimeReleaseInstall = {
   agent: string
   runtime: Pick<ManagedRuntime, 'label' | 'validate' | 'prepare'>
   root: string
@@ -226,13 +226,13 @@ function assertFreeSpace(
   }
   if (available === null) {
     throw new Error(
-      `OrcaVIP couldn't read this host's free disk space, so it didn't update ${label} by itself. Update installs it.`
+      `Orca couldn't read this host's free disk space, so it didn't update ${label} by itself. Update installs it.`
     )
   }
   const automatic = needed + automaticMargin
   if (available < automatic) {
     throw new Error(
-      `OrcaVIP updates ${label} by itself only with ${formatFileSize(automatic, 'up')} free, and this host has ${formatFileSize(available, 'down')}. Update needs ${formatFileSize(manual, 'up')}.`
+      `Orca updates ${label} by itself only with ${formatFileSize(automatic, 'up')} free, and this host has ${formatFileSize(available, 'down')}. Update needs ${formatFileSize(manual, 'up')}.`
     )
   }
 }

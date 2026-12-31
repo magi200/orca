@@ -1,5 +1,5 @@
 // Each step of one run of "Add <bot> to Slack", as the setup hook tracks it and the dialog draws it.
-import { botSlackApps, type Bot } from '../../../../../shared/bot-types'
+import { BOT_MAX_CONNECTOR_WORKSPACES, botSlackApps, type Bot } from '#shared/bot-types'
 import { readHostBots } from '@/lib/bot-catalog'
 import { readBotSlack } from '@/lib/bot-slack-state'
 import {
@@ -11,13 +11,14 @@ import {
   type SlackAdminPress,
   type SlackAdminStep,
   type SlackOrcaStep
-} from '../../../../../shared/bots/slack-orca-setup'
-import { otherSlackTeams } from '../../../../../shared/bots/connectors/bot-slack-setup-teams'
+} from '#shared/bots/slack-orca-setup'
+import { otherSlackTeams, slackRows } from '#shared/bots/connectors/bot-slack-setup-teams'
 import {
+  BOT_SLACK_WORKSPACE_LIMIT,
   slackTeamState,
   type BotSlackResult,
   type ConnectorBotSlackStateResponse
-} from '../../../../../shared/connector-bot-slack-contract'
+} from '#shared/connector-bot-slack-contract'
 import type { SlackInstallLink } from './slack-install-link'
 import { openedKey, openedSlackPages } from './slack-opened-pages'
 import { slackApprovalOutcome } from './slack-setup-shown-step'
@@ -31,11 +32,11 @@ export type BotSlackSetupStep =
       teamId: string
       update: boolean
       handOff?: boolean
-      /** OrcaVIP is allowed there, yet Slack wants this bot approved by itself. */
+      /** Orca is allowed there, yet Slack wants this bot approved by itself. */
       ownApproval?: true
     }
   /**
-   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own OrcaVIP
+   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own Orca
    * account's, from a hand-off; the new one is saved there and the hand-off runs again.
    * `unsure`: Slack refused, yet this account may never have saved a token there.
    */
@@ -49,7 +50,7 @@ export type BotSlackSetupStep =
       /** Connect only this bot was chosen. */
       only?: true
     }
-  /** `handOff`: this desktop's own OrcaVIP account creates the app. */
+  /** `handOff`: this desktop's own Orca account creates the app. */
   | { kind: 'setting-up'; handOff?: boolean }
   | SlackAddingStep
   | SlackOrcaStep
@@ -81,7 +82,7 @@ export type BotSlackSetupStep =
       teamId?: string
       handOff?: boolean
       detail?: string
-      /** OrcaVIP's own limit: connecting only this bot still works. */
+      /** Orca's own limit: connecting only this bot still works. */
       limit?: { teamId: string; sharedAccountId?: string }
     }
 
@@ -112,6 +113,10 @@ export async function initialSlackSetupStep(
 ): Promise<BotSlackSetupStep> {
   // Add a connector on a bot already in Slack means another workspace.
   if (resume === undefined && teamId === undefined && botSlackApps(bot).length > 0) {
+    // Said before a workspace is picked or a token pasted; the host refuses it too.
+    if (slackRows(bot).teamIds.length >= BOT_MAX_CONNECTOR_WORKSPACES) {
+      return { kind: 'failed', code: BOT_SLACK_WORKSPACE_LIMIT }
+    }
     const teamIds = slackSetupTeamIds(state, otherSlackTeams(readHostBots(bot.hostId), bot))
     return teamIds.length > 0
       ? { kind: 'pick', teamIds }

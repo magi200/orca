@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 
 const tailByTomlPath = new Map<string, Promise<void>>()
 // Preserve lane ownership across awaits so nested installer calls cannot deadlock.
 const heldKeys = new AsyncLocalStorage<ReadonlySet<string>>()
 
-/** Serialize OrcaVIP mutations per config file; Codex grant RPCs hold no lane. */
+/** Serialize Orca mutations per config file; Codex grant RPCs hold no lane. */
 export function runExclusivelyForCodexTrustConfig<T>(
   tomlPath: string,
   run: () => Promise<T>

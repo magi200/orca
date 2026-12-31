@@ -3,8 +3,8 @@ import {
   type WebLoginPublicState,
   type WebPushTestResult,
   type WebPushTarget
-} from '../../../../src/shared/web-login/web-login-contract'
-import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/web-login/web-login-contract'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { decodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import { getNotificationNavigationTarget } from '../../notifications/navigation/notification-routing'
 import { browserHostIdOf } from './browser-shell-pairing'

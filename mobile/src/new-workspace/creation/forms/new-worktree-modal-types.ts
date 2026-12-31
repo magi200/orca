@@ -52,7 +52,7 @@ export type NewWorktreeModalProps = {
   client: RpcClient | null
   /** The desktop's servers this phone can reach now; their repos are offered and created there. */
   serverClients?: ReadonlyMap<ExecutionHostId, RpcClient>
-  /** Which OrcaVIP each server is, so one the phone also pairs with isn't listed twice. */
+  /** Which Orca each server is, so one the phone also pairs with isn't listed twice. */
   installationByServer?: ReadonlyMap<ExecutionHostId, string>
   hostId?: string
   /** The paired computer's capabilities: whether it takes new projects from the phone, and relays them. */
@@ -61,6 +61,8 @@ export type NewWorktreeModalProps = {
   hostLabelById?: ReadonlyMap<ExecutionHostId, string>
   /** The computer's workspaces: paths and branches in use, and places a thread can start. */
   existingWorktrees?: readonly Worktree[]
+  /** Not all of them are in yet. */
+  existingWorktreesLoading?: boolean
   openExternalUrl: (url: string) => void
   /** `executionHost` names the server the workspace was created on; absent for the desktop's own. */
   onCreated: (

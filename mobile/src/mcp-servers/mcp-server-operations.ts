@@ -1,13 +1,13 @@
 // The RPCs the phone's MCP servers screens use, all on the phone's allowlist and run on the host the
 // screen names.
 import * as z from 'zod'
-import type { McpFileAgent } from '../../../src/shared/mcp-servers/mcp-servers'
+import type { McpFileAgent } from '#shared/mcp-servers/mcp-servers'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import {
   rpcResultVariant,
   type NamedRpcResultReader
 } from '../transport/rpc/rpc-operation-result-reader'
-import type { RpcMethodName } from '../../../src/shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { isMobileMethodUnavailableError } from '../transport/rpc/mobile-method-unavailable'
 import {
@@ -18,10 +18,10 @@ import {
   type PhoneOwnedSignInOps
 } from '../bots/tools/bot-tool-operations'
 
-// An entry OrcaVIP can't read is on nowhere, never everywhere, as the host reads it.
+// An entry Orca can't read is on nowhere, never everywhere, as the host reads it.
 const NOWHERE = { later: false, on: [], off: [] }
 
-export const McpServerSchema = z.looseObject({
+const McpServerSchema = z.looseObject({
   id: z.string(),
   name: z.string(),
   detail: z.string(),
@@ -41,7 +41,7 @@ export const McpServerSchema = z.looseObject({
 export type PhoneMcpServer = z.output<typeof McpServerSchema>
 export type PhoneMcpWorkspaces = PhoneMcpServer['workspaces']
 
-// Whether the user let OrcaVIP keep its servers in each file-based agent's own settings file.
+// Whether the user let Orca keep its servers in each file-based agent's own settings file.
 const AgentFilesSchema = z
   .looseObject({
     grok: z.boolean().catch(false),

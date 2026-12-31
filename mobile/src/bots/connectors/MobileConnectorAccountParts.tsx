@@ -3,8 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityIndicator, AppState } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
-import type { BotMember } from '../../../../src/shared/bot-types'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
+import type { BotMember } from '#shared/bot-types'
+import type { ConnectorAccessRequest } from '#shared/connector-bot-access-contract'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
@@ -153,7 +153,7 @@ export function useFollowHost(on: boolean, refresh: () => Promise<void>): void {
   }, [on, refresh])
 }
 
-/** Linear's or GitHub's sign-in, open in OrcaVIP's browser on the host: the phone waits until it ends. */
+/** Linear's or GitHub's sign-in, open in Orca's browser on the host: the phone waits until it ends. */
 export function ConnectorHandoff(props: {
   hostName: string
   /** What to do there, e.g. pick the workspace and choose Authorize. */

@@ -56,7 +56,7 @@ export type OrcadMigrationManifestExportOptions = {
   inlineAutomationRuns?: boolean
 }
 
-export type OrcadMigrationManifestExport = {
+type OrcadMigrationManifestExport = {
   manifest: OrcadMigrationManifest
   /** The bytes of every blob the manifest names. */
   blobs: OrcadMigrationExportedBlob[]
@@ -140,7 +140,7 @@ export function exportOrcadMigrationManifest(
 
 function runHistoryTooLarge(bytes: number, maxBytes: number): Error {
   return new Error(
-    `This SSH host's automation run history is too large to move to its OrcaVIP server ` +
+    `This SSH host's automation run history is too large to move to its Orca server ` +
       `(${formatFileSize(bytes, 'up')}, limit ${formatFileSize(maxBytes, 'down')}). ` +
       `Delete automations you no longer need from this host's projects; their run history goes ` +
       `with them. Then reconnect. ` +

@@ -6,7 +6,7 @@ import {
   formatBotRosterEntry,
   formatPairedClient,
   formatUnreachableBotServer
-} from '../../shared/bot-roster'
+} from '#shared/bot-roster'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,
@@ -19,7 +19,7 @@ import { callerChat } from '../automations/automation-caller-chat'
 import { formatBotChats, formatBotChatsClose } from './bot-chats-format'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { formatBotAsks } from './bot-asks-format'
-import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { readInjectedBotToken } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { callBots, findBot } from './bot-client'
 
 export { callBots, findBot }
@@ -84,7 +84,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       if (isMethodMissing(error, HOSTS_BEFORE.v1_4_321)) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP cannot close chats yet. Update OrcaVIP and try again.'
+          'This Orca cannot close chats yet. Update Orca and try again.'
         )
       }
       throw error
@@ -125,7 +125,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this OrcaVIP: a server's agents reach their bots with --on-client.
+      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

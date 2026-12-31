@@ -1,10 +1,10 @@
-import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
-} from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { errorMessage } from '#shared/errors/error-message'
 import { HostedReviewApiRequestError } from '../source-control/hosted-review-api-request'
 import { hostedReviewCreateErrorText } from '../source-control/hosted-review-create-error-text'
 import type { ForgeReviewCreationOptions } from '../source-control/forge-provider'
@@ -67,7 +67,7 @@ export function classifyCreateError(error: unknown): CreatePullRequestFailure {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart OrcaVIP. In Settings > Integrations, enter only your Gitea server URL (or set ORCA_GITEA_API_BASE_URL).',
+        'Create PR failed: Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart Orca. In Settings > Integrations, enter only your Gitea server URL (or set ORCA_GITEA_API_BASE_URL).',
       reason: 'auth_required'
     }
   }

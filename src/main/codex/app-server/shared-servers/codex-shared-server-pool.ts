@@ -33,7 +33,7 @@ import { cleanKept, preparePlacedRun, type KeptChat } from './codex-shared-serve
 import { reportCodexSharedServerProblem } from '../codex-server-launch-telemetry'
 import { codexSharedServerProblemFacts } from './codex-shared-server-problem-facts'
 import { openCodexSharedServer } from './codex-shared-server-open'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 
 /** A server with no chats waits this long for the next one before it stops. */
@@ -261,7 +261,7 @@ export class CodexSharedServerPool {
   }
 
   /** Goes back to its daemon with the work Codex reports, which stops it a minute after nothing
-   *  runs. Never stopped here: the read is a snapshot (a helper's start can reach OrcaVIP after its
+   *  runs. Never stopped here: the read is a snapshot (a helper's start can reach Orca after its
    *  parent's idle reply), and only the daemon counts every line after it (acks are held). */
   private async retireRelayed(server: CodexSharedServer): Promise<void> {
     const open = await server.keep.fencedOpenWork()

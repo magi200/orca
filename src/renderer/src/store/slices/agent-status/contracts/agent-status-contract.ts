@@ -8,16 +8,14 @@ import type {
 } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusObservation } from '../../../../../../shared/agent-status/contracts/agent-status-observation'
 import type { ProgramStatusFacet } from '../../../../../../shared/program-status/facet'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type {
   AgentProviderSessionMetadata,
   ResumableTuiAgent,
   SleepingAgentLaunchConfig
 } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 
-export type AgentStatusWorktreeShutdownReason =
-  | 'manual-sleep'
-  | 'remove-worktree'
-  | 'auto-hibernate-completed-agent'
+export type AgentStatusWorktreeShutdownReason = 'manual-sleep' | 'remove-worktree'
 
 export type AllAgentSessionCaptureMode = 'periodic' | 'quit'
 
@@ -90,6 +88,8 @@ export type AgentStatusRouting = {
   worktreeId?: string
   terminalHandle?: string
   connectionId?: string | null
+  /** The paired server this row's structured update came from; null clears the stamp. */
+  mirroredFromHostId?: ExecutionHostId | null
 }
 
 export type AgentStatusMetadata = {
@@ -98,7 +98,7 @@ export type AgentStatusMetadata = {
   structuredHostOwned?: true
   providerSession?: AgentProviderSessionMetadata
   orcaSessionId?: string | null
-  /** Null is a host statement that no OrcaVIP launch runs; absent says nothing. */
+  /** Null is a host statement that no Orca launch runs; absent says nothing. */
   launchConfig?: SleepingAgentLaunchConfig | null
   launchToken?: string
   terminalResumeEligible?: false

@@ -3,7 +3,7 @@ import { AlertCircle, Check } from 'lucide-react'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { isUsablePluginLanguagePack } from '../../../../shared/plugins/languages/plugin-language-pack-usability'
+import { isUsablePluginLanguagePack } from '#shared/plugins/languages/plugin-language-pack-usability'
 
 export type LanguageRowModel = {
   id: string
@@ -31,7 +31,7 @@ export type LanguageRowModel = {
   unavailable?: boolean
   /** The saved language whose catalog failed to load. */
   failed?: boolean
-  /** What OrcaVIP shows while the saved language failed: checked, but still selectable to keep it. */
+  /** What Orca shows while the saved language failed: checked, but still selectable to keep it. */
   effective?: boolean
   /** What the picker focuses when it opens. */
   autoFocusTarget?: boolean

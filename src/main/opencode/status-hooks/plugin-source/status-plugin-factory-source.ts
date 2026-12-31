@@ -10,7 +10,7 @@ export function getStatusPluginFactorySource(options: {
 }): string[] {
   const expectedAgent = options.expectedAgent ?? (options.emitNextEvents ? 'opencode2' : 'opencode')
   // Both variants share a config directory; duplicate plugin IDs would disable one.
-  const pluginID = expectedAgent === 'opencode2' ? 'orcavip-opencode2-status' : 'orcavip-opencode-status'
+  const pluginID = expectedAgent === 'opencode2' ? 'orca-opencode2-status' : 'orca-opencode-status'
   return [
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     'const managedShellEnvHook = async (_input, output) => {',
@@ -18,7 +18,7 @@ export function getStatusPluginFactorySource(options: {
     '};',
     '// OpenCode may call the factory without context; destructuring would crash startup.',
     'export const OrcaOpenCodeStatusPlugin = async (_ctx) => {',
-    '  const hasPane = Boolean(process.env.ORCAVIP_PANE_KEY);',
+    '  const hasPane = Boolean(process.env.ORCA_PANE_KEY);',
     '  if (!hasPane && !hasManagedDataAccountXdg()) return {};',
     `  if (process.env.ORCA_OPENCODE_AGENT && process.env.ORCA_OPENCODE_AGENT !== '${expectedAgent}') return {};`,
     '  if (!hasPane) return { "shell.env": managedShellEnvHook };',
@@ -76,14 +76,16 @@ export function getStatusPluginFactorySource(options: {
           '      return;',
           '    }',
           '    if (event.type === "session.next.text.ended") {',
+          '      const messageID = event.properties?.assistantMessageID;',
+          '      const bufferedText = typeof messageID === "string" ? nextTextByMessageID.get(messageID) : "";',
+          '      if (typeof messageID === "string") nextTextByMessageID.delete(messageID);',
           '      if (!sessionID) return;',
           '      if ((await isChildSession(client, sessionID)) !== false) return;',
-          '      const messageID = event.properties?.assistantMessageID;',
+          '      if (disposed || authorityRevision !== stateArrivalRevision || desiredStatus === "waiting") return;',
           '      const text = typeof event.properties?.text === "string"',
           '        ? event.properties.text',
-          '        : (typeof messageID === "string" ? nextTextByMessageID.get(messageID) : "");',
+          '        : bufferedText;',
           '      if (typeof messageID !== "string" || !text) return;',
-          '      nextTextByMessageID.delete(messageID);',
           '      queueAssistantPart({ role: "assistant", text, messageID, sessionID, authorityRevision, factoryID });',
           '      return;',
           '    }'

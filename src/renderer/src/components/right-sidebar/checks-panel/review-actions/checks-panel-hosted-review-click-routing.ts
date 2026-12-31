@@ -3,14 +3,14 @@ import type { OpenHttpLinkOptions } from '@/lib/browser/navigation/http-link-des
 
 type ChecksPanelHostedReviewClickEvent = Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey'>
 
-export function isChecksPanelHostedReviewSystemBrowserModifier(
+function isChecksPanelHostedReviewSystemBrowserModifier(
   event: ChecksPanelHostedReviewClickEvent,
   isMac: boolean
 ): boolean {
   return event.shiftKey && (isMac ? event.metaKey : event.ctrlKey)
 }
 
-export function resolveChecksPanelHostedReviewHttpOpenOptions(
+function resolveChecksPanelHostedReviewHttpOpenOptions(
   event: ChecksPanelHostedReviewClickEvent,
   isMac: boolean,
   worktreeId: string | null | undefined
@@ -25,7 +25,7 @@ export function resolveChecksPanelHostedReviewHttpOpenOptions(
 /** Where a Shift+modifier click lands, or null when it lands where a plain click already does. */
 export type ChecksPanelHostedReviewModifierDestination = 'system-browser' | 'orca' | null
 
-// Mirror routing inputs so inverted modifiers reaching OrcaVIP still get a discoverable hint.
+// Mirror routing inputs so inverted modifiers reaching Orca still get a discoverable hint.
 export function resolveChecksPanelHostedReviewModifierDestination(
   settings:
     | {

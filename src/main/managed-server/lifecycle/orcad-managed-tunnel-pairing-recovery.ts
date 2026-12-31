@@ -1,5 +1,5 @@
 // Only refusals sealed by the pinned key may trigger repair; foreign servers fail identity checks.
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { pairingRevisionOf, type ManagedOrcadPairingGate } from './orcad-managed-pairing-repair'
 import {
   OrcadManagedIdentityError,
@@ -39,7 +39,7 @@ export async function buildWithPairingRepair(
     if (!(error instanceof OrcadManagedPairingRejectedError)) {
       throw error
     }
-    console.warn('[managed-orcad] The OrcaVIP server refused this desktop; pairing again:', error)
+    console.warn('[managed-orcad] The Orca server refused this desktop; pairing again:', error)
   }
   // Revision matching joins already-completed repairs instead of repeating host work.
   const repaired = await recovery.repairs.repair(environmentId, pairingRevisionOf(refused))

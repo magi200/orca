@@ -1,4 +1,4 @@
-import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { translate } from '../../i18n/i18n'
 import type { Translate } from '../../i18n/use-translate'
 import {
@@ -7,10 +7,11 @@ import {
   OPENCODE_MODEL_TRANSPORT_REFUSAL,
   OPENCODE_MODEL_VERSION_REFUSAL,
   OPENCODE_MODEL_VERSION_UNREADABLE_REFUSAL
-} from '../../../../shared/agent-launch/choices/opencode-model-refusals'
+} from '#shared/agent-launch/choices/opencode-model-refusals'
+import { ARCHIVE_HOOK_CHANGED_REMOVAL_ERROR } from '#shared/worktree/removal/archive-hook-removal-gate'
 import { PARTIAL_WORKTREE_REMOVAL_WARNING } from '#shared/worktree/removal/removal'
 import { wslBridgeOfflineRefusalText } from './wsl-bridge-offline-refusal-text'
-import { wslBridgeOfflineRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
+import { wslBridgeOfflineRefusal } from '#shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 
 // Unanchored so caller-owned context around an Electron wrapper survives; strips bare class names from empty Error().
 const IPC_INVOKE_PREFIX =
@@ -36,7 +37,7 @@ export function localizeWorktreeRemovalWarning(error: string, t: Translate = tra
   }
   const warning = t(
     'auto.components.sidebar.delete.worktree.toast.partialRemoval',
-    'OrcaVIP moved this checkout aside and may already have deleted some files.'
+    'Orca moved this checkout aside and may already have deleted some files.'
   )
   return warning + error.slice(PARTIAL_WORKTREE_REMOVAL_WARNING.length)
 }
@@ -93,10 +94,10 @@ export function unwrapIpcErrorMessage(
         'projectSetup.sourceLinkUnconfirmed',
         'The destination was added, but the source link could not be confirmed. Reconnect the source and retry this setup.'
       )
-    case 'Update OrcaVIP on this host to link folder projects.':
+    case 'Update Orca on this host to link folder projects.':
       return t(
         'projectSetup.folderLinkUpdateRequired',
-        'Update OrcaVIP on this host to link folder projects.'
+        'Update Orca on this host to link folder projects.'
       )
     default: {
       const missingFolder = FOLDER_MISSING_REFUSAL.exec(unwrapped)
@@ -122,6 +123,14 @@ export function unwrapIpcErrorMessage(
           'Cannot access folder: {{path}}. Check its permissions and try again.',
           { path: inaccessible[1] }
         )
+      }
+      if (unwrapped.startsWith(ARCHIVE_HOOK_CHANGED_REMOVAL_ERROR)) {
+        const changed = t(
+          'worktree.archiveTrust.changedKept',
+          "Archive script didn't run: orca.yaml changed after you approved it. The workspace was kept. Delete it again to review the new script."
+        )
+        // The host can append branches that nested deletions kept.
+        return changed + unwrapped.slice(ARCHIVE_HOOK_CHANGED_REMOVAL_ERROR.length)
       }
       // Main's offline-bridge refusal is English text (the IPC contract); show the locale's copy.
       const offline = wslBridgeOfflineRefusal(unwrapped)

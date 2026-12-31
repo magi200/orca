@@ -13,7 +13,7 @@ export type ProfileStateStoreFactoryOptions = {
   storageAuthority?: AutomationStorageAuthority
 }
 
-export class ProfileStateStoreFactoryError extends Error {
+class ProfileStateStoreFactoryError extends Error {
   readonly code = 'profile-state-authority-required' as const
 
   constructor(message: string) {
@@ -54,7 +54,7 @@ type PreparedProfileStateStore = Omit<ProfileStateStoreFactoryResult, 'store'> &
   initialState: ProfileStateAuthorityInitialState<ProfileStateSqliteAuthority>
 }
 
-export type PrepareProfileStateStoreOptions = {
+type PrepareProfileStateStoreOptions = {
   verifyBootstrapReadIntegrity?: boolean
 }
 
@@ -71,7 +71,7 @@ export function prepareProfileStateStore(
   const authority = bootstrap.authority
   if (authority === undefined) {
     throw new ProfileStateStoreFactoryError(
-      'Writable profiles require SQLite database and backup support. Use OrcaVIP or its pinned Node runtime.'
+      'Writable profiles require SQLite database and backup support. Use Orca or its pinned Node runtime.'
     )
   }
 

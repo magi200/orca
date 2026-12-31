@@ -1,5 +1,5 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and OrcaVIP's request records by id, so a person's thread or a handed-over
+// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -49,7 +49,12 @@ async function readNewestTurn(
     ? db.botConversationActsFor.getBotConversationActsFor(chatId)?.actsFor
     : undefined
   const reads = await (await requireStructuredHost(runtime)).journalReads(sessionId)
-  const base = { latestTurns: 1, turnShape: true, anchorsOnly: true }
+  const base = {
+    caller: 'bot-turn-origin' as const,
+    latestTurns: 1,
+    turnShape: true,
+    anchorsOnly: true
+  }
   const retry = fallback === 'always' || (fallback === 'slack' && isCardSource(link?.source))
   const { snapshot } = await reads.operationWindow({ ...base, indexedOnly: true }).catch((err) => {
     if (retry && err instanceof Error && err.name === 'JournalWindowNotIndexed') {

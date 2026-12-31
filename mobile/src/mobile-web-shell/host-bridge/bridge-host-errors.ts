@@ -33,7 +33,7 @@ export class BridgeReplyUndeliverableError extends Error {
 }
 
 // Keep native refusal codes distinct from desktop forbidden; a leaked native request reaching the desktop must not look like an ordinary grant refusal.
-export const BRIDGE_NATIVE_REFUSAL_CODES = [
+const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_verb_unknown',
   'native_verb_ungranted',
   'native_verb_params',
@@ -60,7 +60,7 @@ export const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_pdf_host_outdated',
   // As native_pdf_host_outdated, for a file being shared.
   'native_file_host_outdated',
-  // The user refused OrcaVIP adding to their photo library; only Settings can undo that.
+  // The user refused Orca adding to their photo library; only Settings can undo that.
   'native_image_permission_denied'
 ] as const
 

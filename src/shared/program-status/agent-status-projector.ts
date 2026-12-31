@@ -14,6 +14,7 @@ import {
   heldTurnCountsAsFinished,
   isAgentStatusHeldOpenByChildWork
 } from '../agent-status/lifecycle/agent-lead-status-fold'
+import { claudeRefusalAsFailedTurn } from './claude-refused-report'
 import { createProgramStatusOscScanner } from './osc-scanner'
 import {
   programStatusDisplayText,
@@ -25,7 +26,7 @@ import { isTurnScopedProgramStatusKind } from './protocol'
 import { ProgramStatusRecordSet, type ProgramStatusRecord } from './records'
 import { sameProjectedPayload } from './program-status-payload-equality'
 
-/** OSC 7501 `app` ids whose OrcaVIP agent id differs. Other apps pass through verbatim. */
+/** OSC 7501 `app` ids whose Orca agent id differs. Other apps pass through verbatim. */
 const APP_TO_AGENT_TYPE: Readonly<Record<string, string>> = {
   'claude-code': 'claude',
   'dsh-tui': 'dsh',
@@ -61,7 +62,7 @@ function boundedChildId(id: string): string {
 }
 
 function blockedState(record: ProgramStatusRecord): 'waiting' | 'blocked' {
-  // Why: OrcaVIP's hooks report approvals and questions as `waiting`.
+  // Why: Orca's hooks report approvals and questions as `waiting`.
   return isTurnScopedProgramStatusKind(record.kind) ? 'waiting' : 'blocked'
 }
 
@@ -293,7 +294,7 @@ export function createProgramStatusProjector(now: () => number = Date.now): Prog
             // Answered by the terminal emulator that owns replies for this chunk.
             continue
           case 'report':
-            changed = records.apply(event.report)
+            changed = records.apply(claudeRefusalAsFailedTurn(event.report))
             reportedSinceEnd = true
             break
           case 'prompt-start':

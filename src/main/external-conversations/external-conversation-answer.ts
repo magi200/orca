@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { ConnectorAnswer } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAnswer } from '#shared/connectors/connector-cloud-contract'
 import { currentChat } from './external-conversation-chat'
 import { answerChatPrompt } from './external-conversation-chat-prompts'
 import type { ConversationEvents } from './external-conversation-events'
@@ -18,6 +18,8 @@ import {
 
 export type AnswerMeta = Pick<ConnectorMessage, 'asker' | 'reply' | 'sent'> & {
   deliveryId?: string
+  /** Asked once more when the answer's turn in its chat comes. */
+  mayStillAnswer?: () => boolean
 }
 
 export type AnswerSeam = Pick<ExternalConversationSeamDeps, 'store'> & {
@@ -41,8 +43,14 @@ export async function answerConversation(
   if (botRefusal) {
     return refused(botRefusal)
   }
+  const { asker, mayStillAnswer } = answer
   const deliverMessage = seam.send
     ? (text: string, questionId: string) => {
+        const prepare =
+          asker && mayStillAnswer
+            ? async () =>
+                mayStillAnswer() ? { ...asker, text } : refused('conversation_cancelled')
+            : undefined
         try {
           return seam.send!(
             host,
@@ -51,10 +59,11 @@ export async function answerConversation(
             {
               text,
               answerAsyncQuestionId: questionId,
-              ...(answer.asker ? { asker: { ...answer.asker, text } } : {}),
+              ...(asker ? { asker: { ...asker, text } } : {}),
               ...(answer.reply ? { reply: answer.reply } : {}),
               ...(answer.sent ? { sent: answer.sent } : {})
-            }
+            },
+            prepare
           ).catch(() => ({ outcome: 'unknown' as const, reason: 'writer_failed' as const }))
         } catch {
           // Pre-admission sync throw (e.g. receipt storage error): nothing started, safe to release claim.
@@ -62,10 +71,10 @@ export async function answerConversation(
         }
       }
     : undefined
-  // The cloud knows of its own answer, so it is never told as answered in OrcaVIP. Taken before the
+  // The cloud knows of its own answer, so it is never told as answered in Orca. Taken before the
   // agent hears it: the agent may work on before the answer settles.
   let keep: (() => void) | undefined
-  // Kept unless it surely landed: an unproven one at worst reads answered in OrcaVIP, as before.
+  // Kept unless it surely landed: an unproven one at worst reads answered in Orca, as before.
   let outcome: Delivery | null = null
   try {
     const chat = currentChat(host.chat) ?? (await host.chat?.ensure()) ?? null

@@ -1,11 +1,11 @@
 // Which screen Linear setup shows, from the cloud's state, the connect trip and the owner's choices.
 import type { BotLinearView } from '@/lib/bot-linear-state'
-import type { ConnectorConnectView } from '@/lib/connector-connect-state'
-import type { BotLinear } from '../../../../../shared/bot-types'
-import type { ConnectorLinearWorkspace } from '../../../../../shared/connector-bot-linear-contract'
+import type { ConnectorConnectView } from '@/lib/bots/connectors/connector-connect-state'
+import type { BotLinear } from '#shared/bot-types'
+import type { ConnectorLinearWorkspace } from '#shared/connector-bot-linear-contract'
 
 /** Each step follows from the cloud's state, the connect trip and the owner's choices. */
-export type BotLinearSetupStep =
+type BotLinearSetupStep =
   | { kind: 'checking' }
   | { kind: 'failed'; code: string }
   /** Not linked: one trip signs in and picks the workspace. */
@@ -13,7 +13,7 @@ export type BotLinearSetupStep =
   /** Linked in several workspaces the bot is not in: the owner picks one, or adds another. */
   | { kind: 'pick'; workspaces: ConnectorLinearWorkspace[] }
   | { kind: 'waiting' }
-  /** Linked, but no admin has installed OrcaVIP in the workspace yet. */
+  /** Linked, but no admin has installed Orca in the workspace yet. */
   | { kind: 'needs-admin'; workspace: ConnectorLinearWorkspace; installUrl: string }
   | { kind: 'turn-on'; workspace: ConnectorLinearWorkspace }
   | { kind: 'done' }

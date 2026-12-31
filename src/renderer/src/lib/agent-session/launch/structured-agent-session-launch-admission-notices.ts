@@ -1,7 +1,7 @@
 // The toasts a host-admitted launch shows when its host declines or can't be reached.
 
 import { toast } from 'sonner'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -56,7 +56,7 @@ export function notifyHostUnreachable(agent: string, executionHostId: ExecutionH
     {
       description: translate(
         'components.native-chat.structuredSessionHostUnreachableDescription',
-        'OrcaVIP did not open a {{value0}} chat. Check the connection to the server and try again.',
+        'Orca did not open a {{value0}} chat. Check the connection to the server and try again.',
         { value0: structuredAgentLabel(agent) }
       )
     }

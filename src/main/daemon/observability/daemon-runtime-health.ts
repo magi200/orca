@@ -1,8 +1,8 @@
 import type { ChildProcess } from 'node:child_process'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { DAEMON_JIT_RUNTIME_NAME } from '../../../shared/runtime/desktop-bun-aot-runtime'
-import { ORCA_INTERNAL_CHILD_FLAG } from '../../../shared/runtime/orcad-internal-child'
-import { classifyDaemonAppVersionMatch } from '../../../shared/telemetry/daemon-adoption-telemetry'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { DAEMON_JIT_RUNTIME_NAME } from '#shared/runtime/desktop-bun-aot-runtime'
+import { ORCA_INTERNAL_CHILD_FLAG } from '#shared/runtime/orcad-internal-child'
+import { classifyDaemonAppVersionMatch } from '#shared/telemetry/daemon-adoption-telemetry'
 import { getKnownLocalDaemonPid } from '../../memory/local-daemon-pid'
 import {
   bunAotDaemonKind,
@@ -88,7 +88,7 @@ export async function reportAdoptedDaemonRuntimes(
       // The macOS launchd helper is named after its bundle instead.
       const isJit =
         commandLine.includes(DAEMON_JIT_RUNTIME_NAME) ||
-        (isBun && commandLine.includes('OrcaVIP Agents.app/'))
+        (isBun && commandLine.includes('Orca Agents.app/'))
       const helper: BunAotHelper = {
         child_role: 'daemon',
         daemon_kind: 'terminal',

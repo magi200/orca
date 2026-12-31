@@ -6,7 +6,7 @@ import { filePreviewStylesSheet } from '../preview/mobile-file-preview-styles'
 import { useThemedStyles } from '../../theme/themed-styles'
 import type { MobileProgressiveMediaStream } from './mobile-progressive-media-source'
 
-export type MobileMediaPlaybackProps = {
+type MobileMediaPlaybackProps = {
   uri?: string
   stream?: MobileProgressiveMediaStream
   mimeType: string
@@ -56,7 +56,7 @@ export function MobileMediaPlayback({
         failWith(
           translate(
             'files.fileMediaPreview.updateRequired',
-            'Update OrcaVIP Mobile to play media in this workspace'
+            'Update Orca Mobile to play media in this workspace'
           )
         )
       }

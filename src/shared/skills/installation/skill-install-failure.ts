@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-export const SkillInstallFailureCategorySchema = lazyZodSchema(() =>
+const SkillInstallFailureCategorySchema = lazyZodSchema(() =>
   z.enum([
     'admission',
     'transport',
@@ -78,11 +78,7 @@ export function classifySkillInstallFailureCode(code: string): SkillInstallFailu
   ) {
     return { category: 'transport', code, retryable: retryableCode(code) }
   }
-  if (
-    code.includes('update-required') ||
-    code.includes('unsupported') ||
-    code.includes('remote-download-unavailable')
-  ) {
+  if (code.includes('unsupported')) {
     return { category: 'compatibility', code, retryable: false }
   }
   if (
@@ -91,7 +87,7 @@ export function classifySkillInstallFailureCode(code: string): SkillInstallFailu
     code.includes('environment') ||
     code.includes('home-') ||
     code.includes('ingress') ||
-    // No OrcaVIP version installs over plain SSH, so updating can't fix this refusal.
+    // No Orca version installs over plain SSH, so updating can't fix this refusal.
     code.includes('ssh-relay-unavailable') ||
     code.includes('name-invalid') ||
     code.includes('wsl-unavailable')

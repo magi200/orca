@@ -2,17 +2,17 @@ import { useCallback, useContext, type Dispatch, type RefObject, type SetStateAc
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import type { SlashCommandSuggestion } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
+import type { SlashCommandSuggestion } from '#shared/native-chat/input/commands/native-chat-slash-commands'
 import {
   NATIVE_CHAT_RESUME_COMMAND,
   withNativeChatOrcaCommands
-} from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+} from '#shared/native-chat/input/commands/native-chat-orca-commands'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import { isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
 import { selectAiVaultPanelWorkspace } from '@/components/right-sidebar/ai-vault/scope/ai-vault-panel-workspace'
 import { openAgentSessionHistoryModal } from '@/components/right-sidebar/ai-vault/panel/agent-session-history-modal'
 import { usePreloadAgentSessionHistoryDialog } from '@/components/right-sidebar/ai-vault/session-list/agent-session-history-dialog-preload'
-import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
+import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatPickerState } from '@/components/native-chat/composer/pickers/use-native-chat-picker-state'
 import { findNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identity/native-chat-tab-owner'
 import {
@@ -27,7 +27,7 @@ const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
 const FORK_DRAFT_MATCH = /^\s*\/fork(?:\s|$)/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 
-/** OrcaVIP’s /resume, /usage and /fork rows in this app’s words. */
+/** Orca’s /resume, /usage and /fork rows in this app’s words. */
 export function withNativeChatResumeCommand(
   commands: readonly SlashCommandSuggestion[],
   accountUsage = false,
@@ -57,7 +57,7 @@ export function withNativeChatResumeCommand(
 }
 
 /** Parse optional /resume search text using host command syntax; null for other drafts. */
-export function parseNativeChatResumeDraft(draft: string): string | null {
+function parseNativeChatResumeDraft(draft: string): string | null {
   const firstToken = draft.split(/\s/, 1)[0] ?? ''
   if (firstToken.toLowerCase() !== `/${NATIVE_CHAT_RESUME_COMMAND}`) {
     return null
@@ -67,9 +67,9 @@ export function parseNativeChatResumeDraft(draft: string): string | null {
 
 export type NativeChatResumeCommand = {
   matchesDraft: (draft: string) => boolean
-  /** Opens Session History for a `/resume` draft; false means the draft is not OrcaVIP's. */
+  /** Opens Session History for a `/resume` draft; false means the draft is not Orca's. */
   consume: (draft: string) => boolean
-  /** Choosing the draft-leading OrcaVIP row runs it; mid-prompt it stays an ordinary completion. */
+  /** Choosing the draft-leading Orca row runs it; mid-prompt it stays an ordinary completion. */
   interceptPick: <TItem extends NativeChatPickerItem>(
     pick: (item: TItem) => void
   ) => (item: TItem) => void
@@ -238,7 +238,7 @@ export function useNativeChatResumeCommand(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const leading = autocomplete.mode === 'slash' && autocomplete.dispatchable
-        // An explicit OrcaVIP command pick overrides an earlier same-named skill pick.
+        // An explicit Orca command pick overrides an earlier same-named skill pick.
         if (leading && item.kind === 'command' && item.orcaOwned) {
           if (
             item.name !== 'resume' &&

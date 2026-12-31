@@ -45,7 +45,7 @@ let liveHostIds: readonly ExecutionHostId[] = hostIds
 let flattened: readonly Bot[] = []
 let roster = flattened
 let hasSyncedBot: boolean | undefined
-// Paired servers whose OrcaVIP is too old to list bots, for the sidebar's update line.
+// Paired servers whose Orca is too old to list bots, for the sidebar's update line.
 let updateNeeded: readonly ExecutionHostId[] = []
 let listingHydrated = false
 
@@ -83,6 +83,7 @@ export function publishBots(
   answer?: {
     threadReplies: boolean
     webhooks: boolean | undefined
+    teamsEvents?: boolean
     waits?: BotListWaits
     pairedServerAskBotIds?: readonly string[]
     needsYou?: Readonly<Record<string, number>>
@@ -108,6 +109,7 @@ export function publishBots(
     entry.firstReadEnded = true
     entry.threadReplies = answer.threadReplies
     entry.webhooks = answer.webhooks
+    entry.teamsEvents = answer.teamsEvents
     entry.waits = reuseEqualJson(entry.waits, answer.waits ?? {})
     entry.pairedServerAskBotIds = reuseEqualJson(
       entry.pairedServerAskBotIds,
@@ -289,7 +291,7 @@ export function readBotHostState(hostId: ExecutionHostId): BotHostState | null {
   return entryOf(hostId)?.state ?? null
 }
 
-/** Paired servers whose OrcaVIP is too old to list bots. */
+/** Paired servers whose Orca is too old to list bots. */
 export function readUpdateNeededBotHosts(): readonly ExecutionHostId[] {
   return updateNeeded
 }
@@ -306,6 +308,11 @@ export function readHasBot(): boolean | null {
     pending ||= entry?.state === 'live' && entry.listed === 'pending'
   }
   return pending ? null : false
+}
+
+/** Whether any bot is listed, or one still may be: a connected host's first read hasn't ended. */
+export function readBotsListedOrPending(): boolean {
+  return flattened.length > 0 || liveHostIds.some((id) => !entryOf(id)?.firstReadEnded)
 }
 
 /**
@@ -359,6 +366,10 @@ export function readBotWorkIntros(): ReadonlyMap<ExecutionHostId, BotWorkIntro> 
 
 export function readBotWebhooks(hostId: ExecutionHostId): boolean | undefined {
   return entryOf(hostId)?.webhooks
+}
+
+export function readBotTeamsEvents(hostId: ExecutionHostId): boolean | undefined {
+  return entryOf(hostId)?.teamsEvents
 }
 
 /** The bot's waits still waiting, soonest deadline first. */

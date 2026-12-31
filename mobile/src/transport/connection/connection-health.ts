@@ -1,4 +1,4 @@
-import { isTailscaleEndpoint } from '../../../../src/shared/remote-runtime/remote-runtime-tailscale-hint'
+import { isTailscaleEndpoint } from '#shared/remote-runtime/remote-runtime-tailscale-hint'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import type { MobileConnectionPath } from './stable-logical-rpc-client'
@@ -40,7 +40,7 @@ function relayHostCopy(
         }),
       detail: t(
         'connection.connectionHealth.signInDetail',
-        'Sign in to OrcaVIP on your desktop to reconnect'
+        'Sign in to Orca on your desktop to reconnect'
       )
     },
     'host-offline': {
@@ -49,7 +49,7 @@ function relayHostCopy(
         t('connection.connectionHealth.hostOffline', '{{host}} is offline', { host }),
       detail: t(
         'connection.connectionHealth.hostOfflineDetail',
-        "Check it's awake, OrcaVIP is running, and you're signed in"
+        "Check it's awake, Orca is running, and you're signed in"
       )
     },
     // The computer is on, so this is a problem and not a computer that is only off.
@@ -58,7 +58,7 @@ function relayHostCopy(
       label: () => t('connection.connectionHealth.connectFailed', "Can't connect"),
       detail: t(
         'worktree.hostWorkspaceListStates.checkHost',
-        'Check that your computer is awake and OrcaVIP is running'
+        'Check that your computer is awake and Orca is running'
       )
     },
     // Relay refuses missing, expired and revoked credentials alike; one direct connection refreshes the first two.

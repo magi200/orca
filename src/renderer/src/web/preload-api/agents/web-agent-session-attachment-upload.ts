@@ -12,7 +12,7 @@ import {
   type AgentSessionAttachmentUploadCommitResult,
   type AgentSessionAttachmentUploadProgressEvent,
   type AgentSessionAttachmentUploadTarget
-} from '../../../../../shared/agent-session/agent-session-attachments'
+} from '#shared/agent-session/agent-session-attachments'
 import {
   AGENT_SESSION_ATTACHMENT_UPLOAD_FILE_CONCURRENCY,
   AGENT_SESSION_ATTACHMENT_UPLOAD_PIPELINE_WINDOW,
@@ -20,21 +20,21 @@ import {
   createAttachmentBatchSlotGate,
   createAttachmentChunkPipeline,
   type AttachmentBatchSlotGate
-} from '../../../../../shared/agent-session/agent-session-attachment-upload-pipeline'
-import { mapWithConcurrencyUntilFailure } from '../../../../../shared/concurrency/map-with-concurrency'
+} from '#shared/agent-session/agent-session-attachment-upload-pipeline'
+import { mapWithConcurrencyUntilFailure } from '#shared/concurrency/map-with-concurrency'
 import { encodeBase64Bytes } from '@/lib/base64-bytes'
-import { agentInlineImageMimeType } from '../../../../../shared/native-chat/input/composer/agent-inline-image-types'
+import { agentInlineImageMimeType } from '#shared/native-chat/input/composer/agent-inline-image-types'
 import { localImageBlobFits } from '@/components/editor/document-images/local-image-src-cache'
 import { seedCommittedAttachmentImageBlob } from '@/components/editor/document-images/local-image-src-seed'
 import { readBrowserAttachmentFile } from '@/lib/files/drop/browser-attachment-files'
 import { callEnvironmentEnvelope } from '../../runtime/client/web-runtime-calls'
 import { resolveEnvironment } from '../../runtime/client/web-runtime-session'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { errorMessage } from '#shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 
 const ATTACHMENT_CALL_TIMEOUT_MS = 30_000
-const SERVER_CHANGED = 'The paired OrcaVIP server changed while the request was in progress.'
+const SERVER_CHANGED = 'The paired Orca server changed while the request was in progress.'
 const activeWebUploads = new Map<string, AbortController>()
 const webProgressListeners = new Set<(event: AgentSessionAttachmentUploadProgressEvent) => void>()
 

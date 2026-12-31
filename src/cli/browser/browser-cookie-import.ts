@@ -57,7 +57,7 @@ async function resolveCookieProfileTarget(
   }
 }
 
-export function formatCookieSources(result: BrowserDetectProfilesResult): string {
+function formatCookieSources(result: BrowserDetectProfilesResult): string {
   if (result.browsers.length === 0) {
     return 'No browsers detected'
   }
@@ -81,7 +81,7 @@ function sourceLabel(browserFamily: string, profileName: string | undefined): st
   return profileName ? `${family} (${profileName})` : family
 }
 
-export function formatCookieRefreshOutput(
+function formatCookieRefreshOutput(
   result: Extract<BrowserProfileImportFromBrowserResult, { ok: true }>,
   source: Pick<BrowserCookieRefreshSource, 'browserFamily' | 'profileName'> | null
 ): string {
@@ -94,7 +94,7 @@ export function formatCookieRefreshOutput(
   }
   if (kept.length > 0) {
     lines.push(
-      `Kept ${kept.length} ${kept.length === 1 ? 'site' : 'sites'} that changed in OrcaVIP: ${kept.join(', ')}`
+      `Kept ${kept.length} ${kept.length === 1 ? 'site' : 'sites'} that changed in Orca: ${kept.join(', ')}`
     )
     lines.push('  (run with --include-changed to refresh them too)')
   }

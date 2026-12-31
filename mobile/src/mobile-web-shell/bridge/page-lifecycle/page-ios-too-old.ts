@@ -14,7 +14,7 @@ export function webKitRunsThePage(): boolean {
   }
 }
 
-export type IosTooOldCopy = { message: string; detail: string }
+type IosTooOldCopy = { message: string; detail: string }
 
 // iPhone and iPod WebViews name the version; an iPad's desktop-class one does not.
 function iosVersion(userAgent: string): { major: number; minor: number; text: string } | null {
@@ -34,12 +34,12 @@ export function iosTooOldCopy(userAgent: string): IosTooOldCopy {
     message: cannotUpdate
       ? translate(
           'webShell.iosTooOld.cannotUpdate',
-          'OrcaVIP needs iOS {{version}} or newer, which this device can’t install.',
+          'Orca needs iOS {{version}} or newer, which this device can’t install.',
           { version: IOS_MINIMUM }
         )
       : translate(
           'webShell.iosTooOld.update',
-          'OrcaVIP needs iOS {{version}} or newer. Update it in Settings > General > Software Update.',
+          'Orca needs iOS {{version}} or newer. Update it in Settings > General > Software Update.',
           { version: IOS_MINIMUM }
         ),
     detail: version
@@ -53,7 +53,7 @@ export function iosTooOldCopy(userAgent: string): IosTooOldCopy {
         )
       : translate(
           'webShell.iosTooOld.noUpdateOffered',
-          'If no update is offered, OrcaVIP can’t run on this device.'
+          'If no update is offered, Orca can’t run on this device.'
         )
   }
 }

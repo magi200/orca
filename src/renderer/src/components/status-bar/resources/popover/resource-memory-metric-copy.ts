@@ -1,8 +1,8 @@
-import type { ProcessMemoryMetric } from '../../../../../../shared/diagnostics/process-stats-types'
+import type { ProcessMemoryMetric } from '#shared/diagnostics/process-stats-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type ResourceMemoryMetricCopy = {
+type ResourceMemoryMetricCopy = {
   columnLabel: string
   summaryLabel: string
 }
@@ -29,7 +29,7 @@ export function getResourceMemoryMetricCopy(
   }
 }
 
-/** Tint OrcaVIP’s tracked commit share of physical RAM; missing host commit charge/limit prevents predicting system-wide paging. */
+/** Tint Orca’s tracked commit share of physical RAM; missing host commit charge/limit prevents predicting system-wide paging. */
 export function getCommitPressureToneClass(args: {
   privateMemory: number | undefined
   hostTotalMemory: number

@@ -69,7 +69,7 @@ export type PluginApprovalGrants = {
   executionDescription: string
   capabilities: { kind: string; description: string }[]
   contributions: PluginContributionSummaryItem[]
-  /** Commands that run in place of OrcaVIP's own actions; absent when there are none. */
+  /** Commands that run in place of Orca's own actions; absent when there are none. */
   replacements?: { command: string; action: string }[]
 }
 
@@ -111,16 +111,16 @@ type ApprovalSubject = {
 const EXECUTION_DESCRIPTIONS: Record<PluginExecutionProfile, string> = {
   data: 'Content only (themes, icons, syntaxes, translations); nothing runs.',
   declarative:
-    'Runs OrcaVIP actions you could run yourself through the commands, shortcuts or VM recipes it declares.',
+    'Runs Orca actions you could run yourself through the commands, shortcuts or VM recipes it declares.',
   'sandboxed-ui':
-    'Shows its own code in sandboxed panels or editors inside OrcaVIP; an editor reads every file it opens.',
+    'Shows its own code in sandboxed panels or editors inside Orca; an editor reads every file it opens.',
   'trusted-worker':
-    'Runs its own code in a separate Node.js process on the OrcaVIP host, with your user account’s access to that machine.'
+    'Runs its own code in a separate Node.js process on the Orca host, with your user account’s access to that machine.'
 }
 
 // Why it names files and logins: a person reads this before a plugin gets their chat account.
 const CHAT_APP_DESCRIPTION =
-  'It can read your files, use your saved logins, SSH keys and the network, run other programs, and control OrcaVIP, including your terminals and agents. Can read and write in your chat app as you, and give your bots orders and approvals in your name.'
+  'It can read your files, use your saved logins, SSH keys and the network, run other programs, and control Orca, including your terminals and agents. Can read and write in your chat app as you, and give your bots orders and approvals in your name.'
 
 /** Content-only plugins never need the flag; main decides this from the verified manifest. */
 export function pluginNeedsCliApproval(manifest: PluginManifest): boolean {
@@ -200,8 +200,10 @@ export function buildPluginApprovalRequest(
     isDev: subject.isDev,
     grants,
     why: pluginNeedsCliApproval(subject.manifest)
-      ? `It can run code or act in OrcaVIP, so OrcaVIP does not enable it without an explicit approval bound to exactly these files and this access.${devNote}`
-      : 'It now comes from a different repository or folder, so OrcaVIP does not keep it on without an explicit approval bound to exactly these files.',
+      ? `It can run code or act in Orca, so Orca does not enable it without an explicit approval bound to exactly these files and this access.${devNote}`
+      : context.update?.growth?.chatApp && !context.update.repositoryMoved
+        ? 'It replaces a plugin that connects a chat app, so Orca does not install it without an explicit approval bound to exactly these files.'
+        : 'It now comes from a different repository or folder, so Orca does not keep it on without an explicit approval bound to exactly these files.',
     approveFlag,
     nextSteps: [
       'Approving grants the access listed above. Confirm with your user first unless they already asked for exactly this plugin and access.',
@@ -225,6 +227,10 @@ function updateLines(update: PluginApprovalUpdateInfo, version: string): string[
       lines.push(
         `Updating ${update.fromVersion} → ${version} asks for more access: ${asks.join(', ')}.`
       )
+    } else if (growth.chatApp) {
+      lines.push(
+        `Updating ${update.fromVersion} → ${version} asks for nothing new. Orca asks before every update of a plugin that connects a chat app.`
+      )
     }
   }
   if (update.repositoryMoved) {
@@ -247,7 +253,7 @@ export function formatPluginApprovalMessage(request: PluginApprovalRequest, stal
     ...request.grants.capabilities.map((capability) => `- ${capability.description}`),
     ...(request.grants.replacements ?? []).map(
       (replacement) =>
-        `- Runs "${replacement.command}" instead of OrcaVIP's own ${replacement.action} (switch it back on the plugin's page)`
+        `- Runs "${replacement.command}" instead of Orca's own ${replacement.action} (switch it back on the plugin's page)`
     )
   ]
   if (request.grants.contributions.length > 0) {
@@ -285,12 +291,12 @@ export class PluginNotFoundError extends Error {
   readonly data: { pluginKey: string; nextSteps: string[] }
 
   constructor(pluginKey: string) {
-    super(`No valid plugin ${pluginKey} is loaded on this OrcaVIP host.`)
+    super(`No valid plugin ${pluginKey} is loaded on this Orca host.`)
     this.name = 'PluginNotFoundError'
     this.data = {
       pluginKey,
       nextSteps: [
-        'Check the plugin key, and that the plugin is installed or loaded on this OrcaVIP host.'
+        'Check the plugin key, and that the plugin is installed or loaded on this Orca host.'
       ]
     }
   }

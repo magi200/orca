@@ -4,16 +4,16 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import WorktreeCard from '@/components/sidebar/workspace-card/surface/WorktreeCard'
-import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import type { Bot } from '../../../../../../shared/bot-types'
-import type { ExternalConversationLink } from '../../../../../../shared/connectors/external-conversation-link'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import type { Bot } from '#shared/bot-types'
+import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../../dismiss/confirmation/confirmation-dialog'
 import { BotRow } from './BotRow'
 import { BOT_WORKSPACE_LINE_INDENT } from './BotSidebarEntry'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 
 const now = Date.now()
 const MIN = 60_000
@@ -52,7 +52,7 @@ const builder = bot('builder', 'Builder bot 1')
 const paused = bot('paused', 'Disk Space', { paused: true })
 const docs = bot('docs', 'Docs bot')
 const linear = bot('linear', 'Triage bot')
-const replying = bot('replying', 'OrcaVIP bot')
+const replying = bot('replying', 'Orca bot')
 const cos = bot('cos', 'CoS')
 const quiet = bot('quiet', 'Quarterly planning and investor update assistant')
 
@@ -245,7 +245,7 @@ const CASES: [string, number, React.ReactNode][] = [
   ['Working in its Chat', 280, row(triage, { isActive: true })],
   ['3 threads, one unread', 280, releaseRow],
   [
-    'Slack thread, latest turn typed in OrcaVIP',
+    'Slack thread, latest turn typed in Orca',
     280,
     row(release, {
       home: home(release, {

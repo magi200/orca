@@ -1,4 +1,4 @@
-import type { AgentOutputFailureCode } from '../../../../src/shared/text-generation/output/agent-output-failure-copy'
+import type { AgentOutputFailureCode } from '#shared/text-generation/output/agent-output-failure-copy'
 import { translate } from '../../i18n/mobile-i18n'
 
 export const AGENT_OUTPUT_FAILURE_COPY: Record<
@@ -32,7 +32,7 @@ export const AGENT_OUTPUT_FAILURE_COPY: Record<
   kimiUnreadableOutput: (values) =>
     translate(
       'sourceControl.textGenerationFailure.kimiUnreadableOutput',
-      "Kimi returned output OrcaVIP couldn't read. Try again.",
+      "Kimi returned output Orca couldn't read. Try again.",
       values
     ),
   kimiSessionOccupied: (values) =>

@@ -1,11 +1,11 @@
-import type { PluginLanguagePackRegistration } from '../../../../shared/plugins/artifacts/plugin-language-pack-artifact'
+import type { PluginLanguagePackRegistration } from '#shared/plugins/artifacts/plugin-language-pack-artifact'
 import {
   languageNames,
   recommendedLanguagePack,
   type CatalogLanguagePack
 } from './language-pack-options'
 
-/** A community translation matching a device language OrcaVIP has no built-in translation for. */
+/** A community translation matching a device language Orca has no built-in translation for. */
 export type DeviceLanguageOffer = {
   locale: string
   /** Native name, e.g. "italiano"; render it with `lang={locale}`. */

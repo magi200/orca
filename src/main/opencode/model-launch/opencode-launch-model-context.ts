@@ -31,7 +31,7 @@ const agent = lazyZodSchema(() =>
 const location = lazyZodSchema(() => z.object({ directory: z.string() }))
 const agentResponse = lazyZodSchema(() => z.object({ location, data: z.unknown().array() }))
 
-export type OpenCodeLaunchModelContext = {
+type OpenCodeLaunchModelContext = {
   primaryAgent: string
 }
 
@@ -74,7 +74,7 @@ export async function probeOpenCodeLaunchModelContext(options: {
       OPENCODE_SERVER_PASSWORD: password
     },
     process.platform,
-    // opencode serve ignores stdin EOF; POSIX supervision must stop it with OrcaVIP.
+    // opencode serve ignores stdin EOF; POSIX supervision must stop it with Orca.
     { lifetime: 'one-shot' }
   )
   // Only Windows runs unsupervised. Do not detach: that drops the hidden console, so every

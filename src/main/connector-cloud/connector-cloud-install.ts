@@ -4,9 +4,9 @@ import type { ConnectorBotGoogle } from './connector-bot-google'
 import {
   CONNECTOR_REPLIES_STOP_COVERED_FEATURE,
   leaveThreadCloudFeature
-} from '../../shared/connector-cloud-features'
+} from '#shared/connector-cloud-features'
 import { installConnectorStopCoverage } from '../native-chat/agent-session-journal/connector-replies/journal-connector-stop-coverage'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
 import { takesSharePhones } from './connector-share-phones'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
@@ -56,7 +56,7 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its OrcaVIP account and install id, never another computer's. */
+  /** This host's own data folder: its Orca account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -70,7 +70,7 @@ export type ConnectorCloudHost = {
   onHelloAnswered?: () => void
 }
 
-/** The connector acts as this host's own signed-in OrcaVIP account; null without OrcaVIP Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -139,7 +139,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when OrcaVIP last quit go out when due.
+  // Batches held when Orca last quit go out when due.
   prWaker.resume()
   if (store.getBots().length > 0) {
     setImmediate(() => {

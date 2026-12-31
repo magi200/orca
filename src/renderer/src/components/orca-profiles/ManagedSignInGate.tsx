@@ -4,8 +4,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useTranslate } from '@/i18n/use-translate'
-import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
-import { isManagedAuthBlocked } from '../../../../shared/orca-profiles/orca-managed-auth-gate'
+import type { OrcaManagedAuthGateState } from '#shared/orca-profiles/orca-managed-policy'
+import { isManagedAuthBlocked } from '#shared/orca-profiles/orca-managed-auth-gate'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from './OrcaSignInProgress'
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 import { useManagedAuthStatus } from './managed-auth-status-request'
@@ -22,7 +22,7 @@ function gateHeading(
         title: t('auto.components.ManagedSignInGate.invalidTitle', 'Organization policy error'),
         description: t(
           'auto.components.ManagedSignInGate.invalidDescription',
-          'This device has an invalid OrcaVIP managed configuration. Contact your IT administrator to fix the policy.'
+          'This device has an invalid Orca managed configuration. Contact your IT administrator to fix the policy.'
         )
       }
     case 'org-switch-required':
@@ -55,13 +55,13 @@ function gateHeading(
         ),
         description: t(
           'auto.components.ManagedSignInGate.offlineExpiredDescription',
-          'OrcaVIP needs to confirm your organization session online. Connect to the internet and refresh or sign in again.'
+          'Orca needs to confirm your organization session online. Connect to the internet and refresh or sign in again.'
         )
       }
     case 'sign-in-required':
     case undefined:
       return {
-        title: t('auto.components.ManagedSignInGate.signInTitle', 'Sign in to use OrcaVIP'),
+        title: t('auto.components.ManagedSignInGate.signInTitle', 'Sign in to use Orca'),
         description: gate.ssoDomainHint
           ? t(
               'auto.components.ManagedSignInGate.signInDescriptionWithDomain',

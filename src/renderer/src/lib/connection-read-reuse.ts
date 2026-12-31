@@ -1,10 +1,10 @@
-// The one rule for when a bot's connection information, read from OrcaVIP Cloud, is shown again without
+// The one rule for when a bot's connection information, read from Orca Cloud, is shown again without
 // asking: for five minutes, unless a setup is unfinished or broken, was started lately, or something
 // changed since the answer was asked for.
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { onBotsChanged } from './bots-changed-window-event'
 import {
   CONNECTOR_SETUP_RECENT_MS,

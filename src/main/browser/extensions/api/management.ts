@@ -15,7 +15,7 @@ import {
 import { hasBrowserExtensionUserGesture } from '../permissions/browser-extension-user-gesture'
 
 /**
- * chrome.management for extensions that declare "management": OrcaVIP's installed list as the
+ * chrome.management for extensions that declare "management": Orca's installed list as the
  * caller's profile sees it. Electron's own getSelf/uninstallSelf stay native.
  */
 
@@ -48,7 +48,7 @@ function manifestIcons(
  * Chrome's ExtensionInfo. `loaded` is the extension as this profile's session runs it (present
  * only while enabled there); description and icons come from it.
  */
-export function describeManagedBrowserExtension(
+function describeManagedBrowserExtension(
   installed: InstalledBrowserExtension,
   enabled: boolean,
   loaded: Pick<Electron.Extension, 'manifest'> | null

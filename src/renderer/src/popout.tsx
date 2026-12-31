@@ -15,7 +15,7 @@ import { I18nProvider } from './i18n/I18nProvider'
 import { useTranslate } from './i18n/use-translate'
 import { useAppStore } from './store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root'
 import { setReactCommitCascadeRendererSurface } from './diagnostics/react-commits/react-commit-cascade-telemetry'
 import { installOsFileDropCancellationGuard } from './lib/files/drop/os-file-drop-cancellation-guard'
@@ -102,13 +102,13 @@ function PopoutSettingsSync(): null {
 function PopoutRoot(): React.JSX.Element {
   const t = useTranslate()
   useEffect(() => {
-    document.title = t('auto.main.window.dashboard.popout.window.title', 'OrcaVIP Agent Dashboard')
+    document.title = t('auto.main.window.dashboard.popout.window.title', 'Orca Agent Dashboard')
   }, [t])
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="dashboard-popout.root"
       surface="dashboard-popout"
-      title={t('dashboardPopout.recoverableError.title', 'OrcaVIP dashboard hit an error.')}
+      title={t('dashboardPopout.recoverableError.title', 'Orca dashboard hit an error.')}
       description={t(
         'dashboardPopout.recoverableError.description',
         'The dashboard could not finish rendering. Retry to remount it, or reopen it.'

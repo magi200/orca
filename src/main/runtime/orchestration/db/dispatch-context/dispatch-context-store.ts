@@ -1,8 +1,8 @@
 import { OrchestrationStore } from '../orchestration-store'
 import type { DispatchContextRow } from '../orchestration-records'
 import { OrchestrationError } from '../../orchestration-error'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import { ORCHESTRATION_CONTRACT_VERSION as CURRENT_CONTRACT_VERSION } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { ORCHESTRATION_CONTRACT_VERSION as CURRENT_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { generateId } from '../generated-id'
 import { paneKeyMatchSuffix } from '../pane-key-match'
 import { claimDispatchContextRow } from '../dispatch-row-writer'
@@ -184,7 +184,7 @@ export class DispatchStore extends OrchestrationStore {
     return row
   }
 
-  /** The newest Dispatches a chat created, by the OrcaVIP session id it is addressed by. */
+  /** The newest Dispatches a chat created, by the Orca session id it is addressed by. */
   listDispatchIdsCreatedBySession(orcaSessionId: string, limit: number): string[] {
     const rows = this.db
       .prepare(

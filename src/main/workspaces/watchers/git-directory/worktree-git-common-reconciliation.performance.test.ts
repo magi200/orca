@@ -4,7 +4,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { WorktreeBasePollEvent } from '../base-directory/worktree-base-directory-poller'
 import { createGitCommonWatchReconciliation } from './worktree-git-common-watch-reconciliation'
 import { notifyWorktreeActivity, onRepoActivity } from '../../catalog/worktree-activity-signal'
-import { installWorktreeStatWorker } from '../stat-worker/worktree-stat-client'
 
 // Perf contract (#48030): the watcher backstop stat'ed every worktree's git metadata every 30 s while the window was
 // visible (~200 stats/s at 1,900 worktrees) even though the native watcher already reports changes.
@@ -150,7 +149,6 @@ beforeEach(() => {
 
 afterEach(async () => {
   await Promise.all(started.splice(0).map((reconciliation) => reconciliation.unsubscribe()))
-  installWorktreeStatWorker()
   vi.useRealTimers()
 })
 
@@ -163,7 +161,7 @@ it('leaves the fleet alone between five-minute sweeps while the watcher is prima
   await stop()
 })
 
-it('still converges on worktrees added or removed outside OrcaVIP with no watcher event', async () => {
+it('still converges on worktrees added or removed outside Orca with no watcher event', async () => {
   const { unsubscribe: stop } = await startReconciliation()
   await vi.advanceTimersByTimeAsync(30_000)
   const added = addWorktreeEntry('outside-add')

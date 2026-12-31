@@ -1,10 +1,10 @@
-import type { GetProjectViewTableArgs } from '../../../shared/github/projects/project-request-types'
-import type { GetProjectViewTableResult } from '../../../shared/github/projects/project-result-types'
-import { githubProjectHost } from '../../../shared/github/projects/project-identity'
+import type { GetProjectViewTableArgs } from '#shared/github/projects/project-request-types'
+import type { GetProjectViewTableResult } from '#shared/github/projects/project-result-types'
+import { githubProjectHost } from '#shared/github/projects/project-identity'
 import {
   type GitHubProjectTable,
   isRenderableProjectViewLayout
-} from '../../../shared/github/projects/project-types'
+} from '#shared/github/projects/project-types'
 
 import { assertPositiveInt, assertSlug } from './project-argument-validation'
 import {
@@ -149,7 +149,7 @@ export async function getProjectViewTable(
       error: {
         type: 'unsupported_layout',
         // Unchecked runtime layout values can reach this branch despite the closed type union.
-        message: `OrcaVIP renders table, board, and roadmap views. This is a ${String(selectedView.layout).replace('_LAYOUT', '').toLowerCase()} view.`
+        message: `Orca renders table, board, and roadmap views. This is a ${String(selectedView.layout).replace('_LAYOUT', '').toLowerCase()} view.`
       },
       ...(typeof count === 'number' ? { totalCount: count } : {})
     }

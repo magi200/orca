@@ -2,7 +2,7 @@ import WebSocket from 'ws'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
 import { createWsOutboundBackpressureQueue } from '../../network/websocket/ws-outbound-backpressure-queue'
 
-export type RemoteRuntimeOutboundSocketMemory = {
+type RemoteRuntimeOutboundSocketMemory = {
   canSend: (bytes: number, alreadyRetained?: boolean) => boolean
   release: () => void
 }
@@ -100,7 +100,7 @@ export class RemoteRuntimeSubscriptionOutbound {
     this.options.fail(
       new RemoteRuntimeClientError(
         'remote_runtime_unavailable',
-        'Remote OrcaVIP runtime outbound memory admission failed; reconnecting.'
+        'Remote Orca runtime outbound memory admission failed; reconnecting.'
       )
     )
     return false
@@ -136,7 +136,7 @@ export class RemoteRuntimeSubscriptionOutbound {
           this.options.fail(
             new RemoteRuntimeClientError(
               'remote_runtime_unavailable',
-              'Remote OrcaVIP runtime send buffer overflow; reconnecting.'
+              'Remote Orca runtime send buffer overflow; reconnecting.'
             )
           ),
         ...this.options.binaryQueue,

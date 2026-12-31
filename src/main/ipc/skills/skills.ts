@@ -4,14 +4,14 @@ import {
   SkillDiscoveryTargetSchema,
   type SkillDiscoveryResult,
   type SkillDiscoveryTarget
-} from '../../../shared/skills/discovery/skills'
+} from '#shared/skills/discovery/skills'
 import {
   BundledSkillAutoUpdateRequestSchema,
   LocalBundledSkillExecuteRequestSchema,
   LocalBundledSkillPlanRequestSchema,
   type BundledSkillInstallResult,
   type BundledSkillPlan
-} from '../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import {
   discoverSkillsOnTarget,
   resolveSkillDiscoveryTarget
@@ -76,7 +76,7 @@ export function registerSkillsHandlers(store: Store, runtime?: OrcaRuntimeServic
     return
   }
 
-  // Local host only; paired hosts plan OrcaVIP's skills over RPC.
+  // Local host only; paired hosts plan Orca's skills over RPC.
   handleMainWindowSkillIpc(
     'skills:bundledPlan',
     async (_event, value: unknown): Promise<BundledSkillPlan> =>

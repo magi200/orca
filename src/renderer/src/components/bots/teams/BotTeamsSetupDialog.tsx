@@ -11,7 +11,7 @@ import {
   cancelConnectorConnect,
   startTeamsSetup,
   useConnectorConnect
-} from '@/lib/connector-connect-state'
+} from '@/lib/bots/connectors/connector-connect-state'
 import { useConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { signedOutHere } from '@/lib/host-copy/bot-host-copy'
 import { botTeamsCompanies, type Bot } from '#shared/bot-types'
@@ -49,14 +49,14 @@ function TeamsHowItLooks({ bot }: { bot: Bot }): React.JSX.Element {
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{bot.name}</p>
           <p className="text-xs text-muted-foreground">
-            {t('bots.teams.prepare.seen', 'This is how people see it in Teams.')}
+            {t('bots.teams.prepare.seen', 'In Teams, people see this name, not this picture.')}
           </p>
         </div>
       </div>
       <p className="text-sm">
         {t(
           'bots.teams.prepare.check',
-          'Check the name and picture first. Changing them later needs your Teams admin again.'
+          'Check the name first. Changing it later needs your Teams admin again.'
         )}
       </p>
     </>
@@ -196,7 +196,7 @@ function TeamsSetupFlow({
   const tryAgain = t('bots.teams.setup.retry', 'Try again')
   const workAccount = t(
     'bots.teams.problem.signInNext',
-    'Use your work account. If you did, your admin may have limited OrcaVIP to certain people: ask them to add you.'
+    'Use your work account. If you did, your admin may have limited Orca to certain people: ask them to add you.'
   )
 
   const saved = botTeamsCompanies(bot).find((entry) => entry.companyId === companyId)
@@ -361,7 +361,7 @@ export function BotTeamsSetupDialog({
   const aside = useSetupStepAside()
   const { hostId } = bot
   const waiting = useConnectorConnect(hostId, 'teams', TRIP).status === 'waiting'
-  // An "Open OrcaVIP" return lands here.
+  // An "Open Orca" return lands here.
   useConnectorSetupOpen('teams', true)
   // Closed or replaced by another assistant's, it stops listening for a sign-in still in the browser.
   useEffect(() => () => cancelConnectorConnect(hostId, 'teams', TRIP), [hostId])

@@ -1,11 +1,11 @@
 import type {
   BundledSkillPlan,
   BundledSkillPlanEntry
-} from '../../../../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
 import {
   holdsCurrentBundledSkillCopy,
   isBundledSkillAutoUpdateOp
-} from '../../../../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-summary'
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import {
   bundledSkillTargetKey,
@@ -54,7 +54,7 @@ function attemptKey(targetKey: string, entry: BundledSkillPlanEntry): string | n
 }
 
 /**
- * Silently updates each skill's hash-verified OrcaVIP copies, at most once per observed state.
+ * Silently updates each skill's hash-verified Orca copies, at most once per observed state.
  * Returns the skills a running update owns, so the nudge asks only about the rest.
  */
 export function autoUpdateUnmodifiedSkills(

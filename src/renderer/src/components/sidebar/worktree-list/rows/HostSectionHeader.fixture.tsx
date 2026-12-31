@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { HostHeaderRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
+import type { HostHeaderRow } from '#shared/sidebar-list/hosts/host-section-rows'
 import { HostSectionHeader } from './HostSectionHeader'
 
 const base: HostHeaderRow = {
@@ -8,7 +8,7 @@ const base: HostHeaderRow = {
   hostId: 'runtime:vm',
   kind: 'runtime',
   label: 'feature-login VM',
-  detail: 'OrcaVIP server',
+  detail: 'Orca server',
   health: 'available',
   collapsed: false,
   count: 1

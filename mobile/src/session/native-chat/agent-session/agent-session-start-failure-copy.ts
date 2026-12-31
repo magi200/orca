@@ -2,7 +2,7 @@ import {
   AGENT_SESSION_FAILURE_COPY as COPY,
   type AgentSessionFailureCopyId,
   type AgentSessionFailureCopyValues
-} from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
+} from '#shared/agent-session/failures/agent-session-failure-copy'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import {
   offlineWslDriveProjectText,
@@ -245,7 +245,7 @@ export function startFailureCopy(t: Translate) {
     runtimeNotInstalled: (values) =>
       t(
         'session.failure.runtimeNotInstalled',
-        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of OrcaVIP.",
+        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
         values
       ),
     autoPermissionUnavailable: (values) =>
@@ -263,7 +263,7 @@ export function startFailureCopy(t: Translate) {
     launchPreparationFailed: (values) =>
       t(
         'session.failure.launchPreparationFailed',
-        "OrcaVIP couldn't prepare {{agent}} to start on the computer running this chat.",
+        "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
         values
       ),
     wslOffline: ({ distro = '' }) => offlineWslProjectText(distro, t),

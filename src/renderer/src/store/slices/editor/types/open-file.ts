@@ -7,6 +7,9 @@ import type {
   GitCommitCompareSummary
 } from '../../../../../../shared/git/diff/git-diff-compare-types'
 import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
+import type { GitHubPRFile } from '#shared/github/pull-requests/pull-request-types'
+import type { GitHubRepositoryIdentity } from '#shared/github/repositories/repository-identity'
+import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import type {
   BranchCompareSnapshot,
   CombinedDiffAlternate,
@@ -15,7 +18,8 @@ import type {
   ConflictReviewState,
   DiffSource,
   OpenCheckRunDetailsState,
-  OpenConflictMetadata
+  OpenConflictMetadata,
+  PullRequestDiffSnapshot
 } from '../../../../../../shared/editor/views/editor-tab-view-types'
 
 export type BranchCompareLike = Pick<
@@ -29,6 +33,21 @@ export type CommitCompareLike = Pick<
 > & {
   subject?: string
   message?: string
+}
+
+export type PullRequestFileDiffEntry = Pick<GitHubPRFile, 'path' | 'oldPath' | 'status'> & {
+  isBinary?: boolean
+}
+
+export type PullRequestDiffContext = {
+  provider?: 'github'
+  repoId: string
+  repoPath: string
+  sourceContext?: TaskSourceContext | null
+  prNumber: number
+  prRepo?: GitHubRepositoryIdentity | null
+  baseSha: string
+  headSha: string
 }
 
 // Check mode before filePath: OpenFile is not a discriminated union and conflict-review paths name roots, not files.
@@ -57,6 +76,7 @@ export type OpenFile = {
   diffSource?: DiffSource
   branchCompare?: BranchCompareSnapshot
   commitCompare?: CommitCompareSnapshot
+  pullRequestDiff?: PullRequestDiffSnapshot
   branchOldPath?: string
   stagedInSubmodule?: boolean
   combinedAlternate?: CombinedDiffAlternate
@@ -77,7 +97,7 @@ export type OpenFile = {
   lastKnownDiskSignature?: string
   /** Blocks saves while a restored tab's filesystem authority is being replaced. */
   pendingOwnerMigration?: boolean
-  // Transient OrcaVIP move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
+  // Transient Orca move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
   pendingSelfMoveEcho?: { operationId: string; targetPath: string }
   /** Why: diff bodies are cached in EditorPanel; bump this on re-select so the panel refetches instead of reusing a stale snapshot. */
   diffContentReloadNonce?: number

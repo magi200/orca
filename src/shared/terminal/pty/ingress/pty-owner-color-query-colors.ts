@@ -8,8 +8,8 @@ import {
 } from '../../protocol/queries/terminal-view-attributes'
 import { resolveConfiguredTerminalColors } from '../../../terminal-themes/terminal-theme-selection'
 
-// Last resort before this process is told anything: OrcaVIP's default dark terminal theme.
-export const ORCA_DEFAULT_COLOR_QUERY_REPLY_COLORS: TerminalOscColorQueryReplyColors =
+// Last resort before this process is told anything: Orca's default dark terminal theme.
+const ORCA_DEFAULT_COLOR_QUERY_REPLY_COLORS: TerminalOscColorQueryReplyColors =
   resolveConfiguredTerminalColors(
     {
       theme: 'dark',

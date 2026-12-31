@@ -25,13 +25,13 @@ import {
   mergeWindowsPathSegments,
   resolvePathEnvKey
 } from '../../../pty/environment/windows-path-segment-merge'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
-import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { overlayEnvironmentVariables } from '#shared/shell/launch/environment-overlay'
+import { stripInheritedAgentSessionEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import {
   nativeChatShellEnvironmentPolicy,
   type NativeChatShellEnvironmentPolicy
-} from '../../../../shared/native-chat/settings/native-chat-shell-environment'
+} from '#shared/native-chat/settings/native-chat-shell-environment'
 
 // Even with shell inheritance off, preserve CLI lookup, locale and agent socket.
 const BASELINE_SHELL_VARIABLES = ['PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'SSH_AUTH_SOCK']
@@ -64,7 +64,7 @@ function pickShellVariables(
 
 /**
  * The env every structured chat child starts from, before its provider pins an account.
- * Inheriting everything is the login-shell snapshot as-is; otherwise OrcaVIP's own env plus
+ * Inheriting everything is the login-shell snapshot as-is; otherwise Orca's own env plus
  * the baseline and listed shell variables.
  */
 export function structuredAgentBaseEnvironment(input: {

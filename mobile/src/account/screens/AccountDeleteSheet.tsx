@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import {
-  trimTypedEmail,
-  typedEmailMatchesAccount
-} from '../../../../src/shared/orca-profiles/account-deletion'
+import { trimTypedEmail, typedEmailMatchesAccount } from '#shared/orca-profiles/account-deletion'
 import { KeyedBottomDrawer } from '../../components/bottom-drawer/keyed-bottom-drawer'
 import { TextField } from '../../components/composer-input/TextField'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
@@ -74,7 +71,7 @@ function DeletionQuestion({
   const label = t('account.delete.confirmEmail', 'Type your email to confirm')
   return (
     <ConfirmContent
-      title={t('account.delete.title', 'Delete your OrcaVIP account?')}
+      title={t('account.delete.title', 'Delete your Orca account?')}
       message={t(
         'account.delete.message',
         'This permanently deletes {{email}} and its cloud data. Projects and files on your computers stay.',

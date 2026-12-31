@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createdSetupNeedsNewerHostLine } from '../../host-new-worktree-session-route'
-import type { Repo } from '../../../../src/shared/repository/repo-types'
-import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { NewWorktreeModalController } from '../../new-workspace/creation/modal/NewWorktreeModalController'
 import type { MobileWorkspaceRepo } from '../../new-workspace/creation/forms/new-worktree-modal-types'
@@ -26,7 +26,7 @@ import {
 const NO_LABELS = new Map()
 
 /** What a create reads of a repository: its id, name and host. */
-export type FolderCreateRepo = Pick<Repo, 'id' | 'displayName' | 'connectionId' | 'executionHostId'>
+type FolderCreateRepo = Pick<Repo, 'id' | 'displayName' | 'connectionId' | 'executionHostId'>
 
 type SetupChoice = {
   /** The unconfirmed create it resends; once that is gone the dialog closes and sends nothing. */
@@ -262,7 +262,7 @@ export function useFolderCreateFlow(args: {
       title={t('sourceControl.folder.setupChoiceTitle', 'Retry without setup?')}
       message={t(
         'sourceControl.folder.setupChoiceMessage',
-        "OrcaVIP couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
+        "Orca couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
         { repo: choice?.repo.displayName ?? '' }
       )}
       confirmLabel={t('sourceControl.folder.setupChoiceSkip', 'Retry without setup')}

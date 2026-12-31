@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatEnvironment, formatEnvironmentList } from './environment-format'
 import { formatHostList, formatHostName, type HostNameResult } from './host-format'
@@ -6,19 +7,18 @@ import { parseHostFlag } from './execution-host-flag'
 import {
   fetchSshTargetSummaries,
   formatSavedEnvironmentSelector,
-  listSshTargets,
   LOCAL_HOST_LIST_NAME
 } from './host-selector-alternatives'
-import { normalizeTypedName } from '../../shared/text/typed-name-normalization'
+import { normalizeTypedName } from '#shared/text/typed-name-normalization'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { countServerUnsavedFiles, formatRemovedEnvironment } from './server-unsaved-file-count'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
-import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { redactRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   addEnvironmentFromPairingCode,
   addOrUpdateEnvironmentFromPairingCode,
@@ -28,7 +28,7 @@ import {
   type EnvironmentRemoveResult
 } from '../runtime/pairing/environments'
 import { refuseReservedEnvironmentName } from './local-environment-selector'
-import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 
 export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host name': async ({ client, flags, json }) => {
@@ -42,7 +42,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       if (current.result.machineName === undefined) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP runtime does not support machine names. Update OrcaVIP on that host and try again.'
+          'This Orca runtime does not support machine names. Update Orca on that host and try again.'
         )
       }
       await client.call('settings.update', { machineName: requestedName })
@@ -102,7 +102,14 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       '`orca host list`. It answers from this machine\u2019s own pairing store, so a routed answer would name servers paired with a different machine.',
       'Run `orca host list` on that machine to see the SSH targets registered there.'
     )
-    const sshTargets = (await listSshTargets(client)).map((target) => ({
+    const { targets } = await fetchSshTargetSummaries(client).catch((error: unknown) => {
+      // An older running Orca must say so instead of seeming to have no SSH hosts.
+      if (isMethodMissing(error, HOSTS_BEFORE.v1_4_153)) {
+        throw error
+      }
+      return { targets: [] }
+    })
+    const sshTargets = targets.map((target) => ({
       kind: 'ssh' as const,
       name: target.label,
       id: target.id,
@@ -145,7 +152,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host rm': async ({ client, flags, json }) => {
     rejectLocalPairingStoreRetargeting(
       flags,
-      '`orca host rm`. It removes an SSH target from this machine\u2019s own OrcaVIP runtime, the same one `orca host list` reads.',
+      '`orca host rm`. It removes an SSH target from this machine\u2019s own Orca runtime, the same one `orca host list` reads.',
       'Run `orca host rm` on that machine to remove an SSH target registered there.'
     )
     const targetId = requireSshHostFlag(flags)
@@ -155,7 +162,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
     if (!target) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Unknown SSH target in --host ssh:${targetId}: this OrcaVIP host has no SSH target with that id.`,
+        `Unknown SSH target in --host ssh:${targetId}: this Orca host has no SSH target with that id.`,
         {
           knownSshTargets: targets,
           nextSteps: ['Run `orca host list` to see each SSH target and its --host ssh:<id> flag.']
@@ -198,7 +205,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       userDataPath,
       getRequiredStringFlag(flags, 'environment')
     )
-    // Before the removal, after which the running OrcaVIP deletes them.
+    // Before the removal, after which the running Orca deletes them.
     const unsaved = await countServerUnsavedFiles(client, id)
     const removed = redactRuntimeEnvironment(await removeEnvironment(userDataPath, id))
     printResult(
@@ -283,7 +290,7 @@ function requireSshHostFlag(flags: Map<string, string | boolean>): string {
   const named = host.kind === 'alias' ? host.alias : host.id
   const nextStep =
     host.kind === 'runtime'
-      ? 'A paired OrcaVIP server is removed with `orca environment rm --environment <name>`.'
+      ? 'A paired Orca server is removed with `orca environment rm --environment <name>`.'
       : host.kind === 'local' || normalizeTypedName(named) === LOCAL_HOST_LIST_NAME
         ? 'This machine is always listed and cannot be removed.'
         : 'Pass the SSH target id as --host ssh:<target-id>; `orca host list` prints it.'

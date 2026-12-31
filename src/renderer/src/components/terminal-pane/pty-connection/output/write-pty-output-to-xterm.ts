@@ -1,4 +1,4 @@
-import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { isRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import { streamDeliveryOf } from '../../pty-transport/delivery/terminal-stream-position'
 import { takeCurrentTerminalDeliveryCredit } from '@/lib/pane-manager/terminal-output/terminal-delivery-credit'
 import { nativeWindowsRewriteNeedsFollowupRenderRefresh } from '@/lib/pane-manager/terminal-rendering/terminal-complex-script'
@@ -7,9 +7,9 @@ import { forceFullViewportPresent } from '@/lib/pane-manager/terminal-rendering/
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 
 import { FOREGROUND_SYNCHRONIZED_FRAME_INTERACTIVE_WINDOW_MS } from './foreground-output-budgets'
-import { scanSynchronizedOutput } from '../../../../../../shared/terminal/protocol/escape/terminal-synchronized-output-scan'
+import { scanSynchronizedOutput } from '#shared/terminal/protocol/escape/terminal-synchronized-output-scan'
 import { shouldWritePtyOutputForeground } from './foreground-output-visibility'
-import { containsCursorRestore } from '../../../../../../shared/terminal/protocol/escape/terminal-cursor-restore'
+import { containsCursorRestore } from '#shared/terminal/protocol/escape/terminal-cursor-restore'
 import { containsHiddenStartupRendererQuery } from './hidden-startup-renderer-query'
 import { collectDiscardedBacklogQueries } from './hidden-startup-renderer-query-write'
 import {
@@ -266,7 +266,7 @@ export function bindWritePtyOutputToXterm(session: WritePtyOutputToXtermSession)
     return null
   }
 
-  // OrcaVIP-composed bytes (the drop sentinel's salvaged queries and mode releases) are not stream
+  // Orca-composed bytes (the drop sentinel's salvaged queries and mode releases) are not stream
   // bytes: they write as-is and leave xterm's parser somewhere the stream never was.
   session.admitRecoveryBytes = (data) => {
     if (data) {

@@ -4,15 +4,15 @@ import {
   ORCAD_UPDATE_LEGACY_CHATS_CODE,
   isOrcadUncountedTerminalsDeferral,
   isOrcadUpdateChatsDeferral
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/host-runtime-capabilities'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { printResult } from '../output/command-result-output'
 import { isReplyLost } from '../runtime/connection/client-error-recovery'
 import { RuntimeClientError } from '../runtime/connection/types'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { formatManagedServerStatus } from './managed-server-format'
 import { reportAfterClosedConnection } from './managed-server-reconnect'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
@@ -21,7 +21,7 @@ import type { TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
 import { environmentFlag } from './remote-server-selection'
 
 const UNSUPPORTED_MESSAGE =
-  'This OrcaVIP runtime cannot manage servers over SSH. Run this on the computer whose OrcaVIP desktop app deployed the server, after updating OrcaVIP there.'
+  'This Orca runtime cannot manage servers over SSH. Run this on the computer whose Orca desktop app deployed the server, after updating Orca there.'
 
 // Windows promotion and readiness waits can take ten minutes; allow headroom on slow hosts.
 export const MANAGED_SERVER_ACTION_TIMEOUT_MS = 20 * 60_000
@@ -97,7 +97,7 @@ function report<TResult extends Outcome, TSettled extends TResult['outcome']>(
 ): void {
   const result = response.result
   if (!isSettled(result, settled)) {
-    const reason = result.reason ?? `The managed OrcaVIP server action was ${result.outcome}.`
+    const reason = result.reason ?? `The managed Orca server action was ${result.outcome}.`
     const step = nextStep?.(result)
     throw new RuntimeClientError(
       `managed_server_${result.outcome}`,

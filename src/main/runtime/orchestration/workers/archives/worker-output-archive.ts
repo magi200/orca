@@ -1,13 +1,13 @@
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { WorkerStructuredJournalArchive } from './structured-worker-journal-archive'
 import { canReadWorkerTranscript } from '../transcripts/worker-transcript-capability'
 import {
   ORCHESTRATION_WORKER_READ_FALLBACK_REASONS,
   type ExactWorkerProviderSession,
   type OrchestrationWorkerReadFallbackReason
-} from '../../../../../shared/orchestration/workers/orchestration-worker-output'
-import { isWslHookRelayConnectionId } from '../../../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+} from '#shared/orchestration/workers/orchestration-worker-output'
+import { isWslHookRelayConnectionId } from '#shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 import type { AgentWorkersPart } from '../agent-workers-part'
 import type {
   WorkerTerminalArchiveKind,
@@ -21,8 +21,8 @@ import {
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredWorkerIdentity } from '../../terminal-authority/structured-sessions/structured-worker-identity'
 import { readWorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
-import { parseWorkerTerminalHostScope } from '../../../../../shared/orchestration/workers/worker-terminal-host-scope'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { parseWorkerTerminalHostScope } from '#shared/orchestration/workers/worker-terminal-host-scope'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { needsWslHostResolution } from '../../../../native-chat/transcript-discovery/host-readable-transcript-path'
 
 /** Where a released worker's output still lives; readers open the original, never a saved copy. */
@@ -69,10 +69,7 @@ export function isWorkerOutputReference(
   return archive.content.startsWith('{"version":3,') || archive.content === '{"version":3}'
 }
 
-export type WorkerOutputArchiveStatus = Extract<
-  WorkerTerminalArchiveStatus,
-  'captured' | 'unavailable'
->
+type WorkerOutputArchiveStatus = Extract<WorkerTerminalArchiveStatus, 'captured' | 'unavailable'>
 
 export type WorkerOutputArchiveCapture = {
   kind: WorkerTerminalArchiveKind
@@ -126,7 +123,7 @@ export function captureWorkerOutputReference(args: {
   }
 }
 
-/** Where a worker whose process is gone left its output, from what OrcaVIP saved while it ran. */
+/** Where a worker whose process is gone left its output, from what Orca saved while it ran. */
 export function deriveWorkerOutputReferenceFromSavedState(args: {
   resource: Pick<WorkerTerminalResourceRow, 'resume_session' | 'host_scope'>
   structuredWorker?: StructuredWorkerIdentity | null
@@ -314,9 +311,9 @@ export function releaseCommitFieldsForCapturedArchive(captured: WorkerOutputArch
 }
 
 const OLDER_READER_NOTE =
-  'This version of OrcaVIP reads released output from the saved copy only. Read it with a newer OrcaVIP, or see its report (worker_done) or task result.'
+  'This version of Orca reads released output from the saved copy only. Read it with a newer Orca, or see its report (worker_done) or task result.'
 
-/** Empty copy fields, so a downgraded OrcaVIP shows a note instead of failing on a reference row. */
+/** Empty copy fields, so a downgraded Orca shows a note instead of failing on a reference row. */
 function olderReaderFields(kind: WorkerTerminalArchiveKind) {
   return kind === 'terminal_tail'
     ? { lines: [], truncated: false, terminalStatus: 'exited', warnings: [OLDER_READER_NOTE] }

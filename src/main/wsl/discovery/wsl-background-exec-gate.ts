@@ -9,7 +9,11 @@ import {
 } from '../filesystem/wsl-unc-access-gate'
 import { wasWslDistroWokenSince } from './wsl-background-distro-gate'
 import { peekConfirmedRunningWslDistrosObservation } from './wsl-running-distro-cache'
-import { isWslUserActFor, runAsWslUserAct as runScopedWslUserAct } from './wsl-user-act-scope'
+import {
+  isWslUserActFor,
+  runAsWslUserAct as runScopedWslUserAct,
+  UNRESOLVED_WSL_DEFAULT_ACT_DISTRO
+} from './wsl-user-act-scope'
 import {
   resolveWslDefaultDistro,
   runWithWslDefaultDistro,
@@ -18,8 +22,6 @@ import {
 } from './wsl-default-distro'
 import { noteWslDefaultDistroWoken } from './wsl-default-distro-woken'
 
-// A user act for a default distro OrcaVIP couldn't name; its gated runs pass, nothing else's do.
-const UNRESOLVED_DEFAULT_DISTRO = '\u0000unresolved-default'
 const DEFAULT_DISTRO_LABEL = 'the default distro'
 
 /** The distro a run in `distro` (null: the default) lands in. */
@@ -42,7 +44,7 @@ export async function blockedWslDistroForExec(
   const target = await resolveWslExecDistro(distro)
   if (target === UNRESOLVED_WSL_DEFAULT) {
     // Fails closed: a no-`-d` run boots whatever the default is.
-    return isWslUserActFor(UNRESOLVED_DEFAULT_DISTRO)
+    return isWslUserActFor(UNRESOLVED_WSL_DEFAULT_ACT_DISTRO)
       ? null
       : { distro: DEFAULT_DISTRO_LABEL, state: 'unverifiable' }
   }
@@ -58,7 +60,7 @@ export async function assertWslDistroRunningForExec(
 ): Promise<void> {
   const target = await resolveWslExecDistro(distro)
   if (target === UNRESOLVED_WSL_DEFAULT) {
-    if (!isWslUserActFor(UNRESOLVED_DEFAULT_DISTRO)) {
+    if (!isWslUserActFor(UNRESOLVED_WSL_DEFAULT_ACT_DISTRO)) {
       throw new WslDistroUnverifiableError(DEFAULT_DISTRO_LABEL)
     }
     return
@@ -68,7 +70,7 @@ export async function assertWslDistroRunningForExec(
   }
 }
 
-/** The last list that worked omits `distro` and OrcaVIP has not started it since. */
+/** The last list that worked omits `distro` and Orca has not started it since. */
 function wasLastListedStopped(distro: string): boolean {
   const last = peekConfirmedRunningWslDistrosObservation()
   return (
@@ -82,7 +84,7 @@ function wasLastListedStopped(distro: string): boolean {
 
 /**
  * For someone looking at the answer: "stopped" from an earlier list is asked again, since only WSL
- * knows of a start outside OrcaVIP. A list never starts a distro; one that fails keeps "stopped".
+ * knows of a start outside Orca. A list never starts a distro; one that fails keeps "stopped".
  */
 export async function assertWslDistroRunningNow(distro: string | null | undefined): Promise<void> {
   const askedAt = performance.now()
@@ -119,16 +121,28 @@ export function runAsWslLaunchUserAct<T>(
 /** Runs `act` as a user act on `distro` (null: the default), so its `wsl.exe` runs may start it. */
 export async function runAsWslExecUserAct<T>(
   distro: string | null | undefined,
-  act: () => Promise<T>
+  act: () => Promise<T>,
+  options: { requireLaunch?: boolean } = {}
 ): Promise<T> {
   const target = await resolveWslExecDistro(distro)
+  const defaultDistro = distro?.trim()
+    ? undefined
+    : target === UNRESOLVED_WSL_DEFAULT
+      ? UNRESOLVED_WSL_DEFAULT_ACT_DISTRO
+      : (target ?? undefined)
   const run = (): Promise<T> =>
     target === UNRESOLVED_WSL_DEFAULT
-      ? // A held "stopped" for the default's own name must end once the act may have started it.
-        runScopedWslUserAct(UNRESOLVED_DEFAULT_DISTRO, act).finally(
-          () => void noteWslDefaultDistroWoken().catch(() => {})
-        )
-      : runAsWslUserAct(target, act)
+      ? runScopedWslUserAct(UNRESOLVED_WSL_DEFAULT_ACT_DISTRO, act, {
+          defaultDistro: UNRESOLVED_WSL_DEFAULT_ACT_DISTRO,
+          requireLaunch: options.requireLaunch,
+          skipLaunchSignal: true,
+          // A held "stopped" for the default's own name must end once the act may have started it.
+          onSettled: () => void noteWslDefaultDistroWoken().catch(() => {})
+        })
+      : runAsWslUserAct(target, act, {
+          defaultDistro,
+          requireLaunch: options.requireLaunch
+        })
   // An unnamed act pins its default, so gates and the hook relay inside it name the same distro.
   return distro?.trim() ? run() : runWithWslDefaultDistro(target, run)
 }

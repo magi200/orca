@@ -1,4 +1,4 @@
-// A bot's items in groups: Needs you (led by OrcaVIP's asks) and In progress open; Planned, Snoozed, Stale
+// A bot's items in groups: Needs you (led by Orca's asks) and In progress open; Planned, Snoozed, Stale
 // and Closed folded. Each shows five rows, then Show N more or, open, Show fewer. Checked rows get the
 // floating pill; Stale's header cancels them all. Asks have no checkbox, so selection and ranges never reach them.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -7,13 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
 import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
-import type { Bot } from '../../../../../../shared/bot-types'
-import {
-  formatBotItemNumber,
-  type BotItem,
-  type BotItemStatus
-} from '../../../../../../shared/bots/items/bot-items'
-import type { BotItemSearchMatch } from '../../../../../../shared/bots/items/bot-items-search'
+import type { Bot } from '#shared/bot-types'
+import { formatBotItemNumber, type BotItem, type BotItemStatus } from '#shared/bots/items/bot-items'
+import type { BotItemSearchMatch } from '#shared/bots/items/bot-items-search'
 import {
   BOT_ITEM_GROUP_IDS,
   BOT_ITEM_GROUP_ROWS,
@@ -21,17 +17,17 @@ import {
   isBotItemUnseen,
   type BotItemGroupId,
   type BotItemGroups
-} from '../../../../../../shared/bots/bot-item-groups'
+} from '#shared/bots/bot-item-groups'
 import { botErrorMessage } from '../../core/bot-presentation'
 import { BotPanelSectionHeader } from '../../panel/BotPanelSection'
 import { useBotPanelFold, type BotPanelFoldId } from '@/lib/bots/panel/use-bot-panel-fold'
 import { BotNeedsYouSection, type BotNeedsYouAsks } from '../../needs-you/BotNeedsYouSection'
-import { botNeedsYouCount } from '../../../../../../shared/bots/needs-you/bot-now'
-import { shownRowCount } from '../../../../../../shared/list-overflow'
+import { botNeedsYouCount } from '#shared/bots/needs-you/bot-now'
+import { shownRowCount } from '#shared/list-overflow'
 import { BotItemRow, type BotItemRowAction } from './BotItemRow'
 import { useBotItemStatusNotes } from '../status/BotItemStatusNoteDialog'
 import { BotItemSelectionPill } from './BotItemSelectionPill'
-import { botItemGroupName } from '../../../../../../shared/bots/items/bot-item-status-name'
+import { botItemGroupName } from '#shared/bots/items/bot-item-status-name'
 import { botItemsByBot, setBotItemsStatus } from './use-bot-items'
 import { useBotItemSnoozing, type BotItemSnoozing } from '../status/BotItemSnooze'
 import { BotItemRowsWindow } from './BotItemRowsWindow'
@@ -66,7 +62,7 @@ type BotItemsListProps = {
   /** The row to focus as the list shows (Back from its item): unfolded, shown and scrolled to. */
   focusUid?: string | null
   onOpen: (item: BotItem) => void
-  /** OrcaVIP's asks, leading Needs you; they show whatever the item read says. */
+  /** Orca's asks, leading Needs you; they show whatever the item read says. */
   asks?: BotNeedsYouAsks
   /** The host is offline: Needs you shows every row, its footer being off with the panel. */
   offline?: boolean

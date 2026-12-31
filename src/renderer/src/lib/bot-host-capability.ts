@@ -1,18 +1,18 @@
-// What a bot host's OrcaVIP can do, read from the host statuses alone so store slices can ask too.
+// What a bot host's Orca can do, read from the host statuses alone so store slices can ask too.
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-subscriptions'
 import {
   parseRoutableExecutionHostId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus
-} from '../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   BOTS_HOME_PIN_RUNTIME_CAPABILITY,
   BOTS_HOME_PIN_SIDE_CHATS_RUNTIME_CAPABILITY
-} from '../../../shared/bot-runtime-capabilities'
+} from '#shared/bot-runtime-capabilities'
 
 /** A paired server's last verified status; null for this app's own runtime, before it is known, or once revoked. */
 export function pairedBotHostStatus(
@@ -27,7 +27,7 @@ export function pairedBotHostStatus(
   return isRuntimeHostContactRevoked(entry) ? null : (lastVerifiedRuntimeStatus(entry) ?? null)
 }
 
-/** Whether the host's OrcaVIP has `capability`; this app's own runtime is this build, so it does. */
+/** Whether the host's Orca has `capability`; this app's own runtime is this build, so it does. */
 export function botHostHasCapability(
   hostId: ExecutionHostId,
   capability: string,

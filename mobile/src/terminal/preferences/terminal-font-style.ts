@@ -2,11 +2,11 @@ import { TERMINAL_BUNDLED_FONTS } from '../fonts/terminal-font-face-css.mjs'
 
 // Storage-free so the terminal document can validate what the app sends it.
 
-export type TerminalBundledFontId = keyof typeof TERMINAL_BUNDLED_FONTS
+type TerminalBundledFontId = keyof typeof TERMINAL_BUNDLED_FONTS
 /** `system` is SF Mono on iOS and the system mono stack on Android. */
 export type TerminalFontId = 'system' | 'menlo' | 'courier-new' | TerminalBundledFontId
 
-export const TERMINAL_FONT_IDS: readonly TerminalFontId[] = [
+const TERMINAL_FONT_IDS: readonly TerminalFontId[] = [
   'system',
   'menlo',
   'courier-new',
@@ -72,13 +72,13 @@ export function sameTerminalFontStyle(a: TerminalFontStyle, b: TerminalFontStyle
 
 // iOS WebKit may resolve "SF Mono" to a proportional face, so it leads with ui-monospace.
 const MONO_FALLBACKS =
-  '"Menlo", "Monaco", "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "OrcaVIP Nerd Font Symbols", "Symbols Nerd Font Mono", monospace'
+  '"Menlo", "Monaco", "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Orca Nerd Font Symbols", "Symbols Nerd Font Mono", monospace'
 
 function systemMonoStack(ios: boolean): string {
   // iOS already draws ⏴⏵⏶⏷ from system fonts; Android has none.
   return ios
     ? `ui-monospace, ${MONO_FALLBACKS}`
-    : `"SF Mono", ${MONO_FALLBACKS}, "OrcaVIP Terminal Symbols"`
+    : `"SF Mono", ${MONO_FALLBACKS}, "Orca Terminal Symbols"`
 }
 
 /** The CSS face a bundled font must load before it can be measured, or null for system fonts. */

@@ -1,9 +1,9 @@
-import type { PluginJsonValue } from '../../../shared/plugins/workers/plugin-host-api-storage-schemas'
-import { pluginSettingValueIssue } from '../../../shared/plugins/contributions/plugin-settings-contribution'
+import type { PluginJsonValue } from '#shared/plugins/workers/plugin-host-api-storage-schemas'
+import { pluginSettingValueIssue } from '#shared/plugins/contributions/plugin-settings-contribution'
 import {
   pluginSettingDefaults,
   type PluginDeclaredSettingsSnapshot
-} from '../../../shared/plugins/contributions/plugin-settings-values'
+} from '#shared/plugins/contributions/plugin-settings-values'
 import { getPluginsDataDir, type ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import { PluginKvStore } from './plugin-storage-store'
 
@@ -18,7 +18,7 @@ function store(host: SettingsHost, pluginKey: string): PluginKvStore {
   return new PluginKvStore(getPluginsDataDir(host.userDataPath), pluginKey, 'settings.json')
 }
 
-/** What OrcaVIP's Settings shows under a plugin; null when it declares none. */
+/** What Orca's Settings shows under a plugin; null when it declares none. */
 export function readPluginDeclaredSettings(
   host: SettingsHost,
   pluginKey: string

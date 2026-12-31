@@ -106,7 +106,7 @@ export class NoWslMoveProjectExportsError extends Error {
 
 const RETIRED_NAMES_OVER_LIMIT = 'orcad_migration_dormant_retired_names_over_limit'
 const RETIRED_NAMES_REASON =
-  'OrcaVIP keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
+  'Orca keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
 
 function userFacingReasons(error: unknown): string[] {
   if (error instanceof CrossStoreLinkedWorkspaceMoveError) {
@@ -133,11 +133,11 @@ function isWholeMoveFailure(error: unknown): boolean {
 }
 
 /** Checked before the pause: no terminal is put to sleep only to find the move too large. */
-function assertFitsOncePaused({ manifest }: WslMoveManifestExport): void {
-  assertWslMoveManifestFits(manifest, wslMovePauseGrowthBytes(manifest))
+function assertFitsOncePaused({ manifest }: WslMoveManifestExport, spareBytes = 0): void {
+  assertWslMoveManifestFits(manifest, wslMovePauseGrowthBytes(manifest) + spareBytes)
 }
 
-const nextTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
+export const nextTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
 
 export async function exportPlannedWslMove(
   deps: Pick<WslMoveDriverDeps, 'exportManifest' | 'crossProjectRows' | 'readCatalog'>,
@@ -148,6 +148,8 @@ export async function exportPlannedWslMove(
     migrationId: string
     startedAt: Date
     request: WslMoveRequest
+    /** Kept free beside what the pause usually adds. */
+    spareBytes?: number
   }
 ): Promise<{ plan: WslMovePlan; exported: WslMoveManifestExport } | WslMoveRefusal> {
   const { host, migrationId, startedAt, request } = args
@@ -174,7 +176,7 @@ export async function exportPlannedWslMove(
   try {
     const whole = check(args.plan)
     if ('exported' in whole) {
-      assertFitsOncePaused(whole.exported)
+      assertFitsOncePaused(whole.exported, args.spareBytes)
       return { plan: args.plan, exported: whole.exported }
     }
     const picked = Boolean(request.repoIds || request.folderWorkspaceIds)
@@ -196,7 +198,7 @@ export async function exportPlannedWslMove(
         ...(picked ? {} : { refused: plan.refused })
       })
     }
-    assertFitsOncePaused(exported)
+    assertFitsOncePaused(exported, args.spareBytes)
     return { plan, exported }
   } catch (error) {
     if (error instanceof WholeWslMoveBlockedError) {
@@ -213,6 +215,31 @@ export async function exportPlannedWslMove(
       return refusal('wsl_move_scope_changed')
     }
     throw error
+  }
+}
+
+export function wslMovePlanRefs(plan: WslMovePlan): WslMoveRowRef[] {
+  return [
+    ...plan.repoIds.map((id) => ({ kind: 'repo' as const, id })),
+    ...plan.folderWorkspaceIds.map((id) => ({ kind: 'folder' as const, id }))
+  ]
+}
+
+/** `plan` for only these of its projects. */
+export function wslMovePlanOfProjects(
+  { plan, driveWorkspaces }: { plan: WslMovePlan; driveWorkspaces: WslMoveDriveWorkspaces },
+  refs: readonly WslMoveRowRef[]
+): WslMovePlan {
+  const ids = (kind: WslMoveRowRef['kind'], planned: readonly string[]): string[] => {
+    const wanted = new Set(refs.flatMap((ref) => (ref.kind === kind ? [ref.id] : [])))
+    return planned.filter((id) => wanted.has(id))
+  }
+  const repoIds = ids('repo', plan.repoIds)
+  return {
+    ...plan,
+    repoIds,
+    folderWorkspaceIds: ids('folder', plan.folderWorkspaceIds),
+    ...wslMovePlannedDriveWorkspaces(driveWorkspaces, repoIds)
   }
 }
 
@@ -253,7 +280,7 @@ function namedReasons(
     const why =
       reason === 'saved-state-clash'
         ? ['its saved data clashes with another project in this move']
-        : (details ?? ["OrcaVIP can't move some of its saved data yet"])
+        : (details ?? ["Orca can't move some of its saved data yet"])
     return why.map(
       (detail) => `${projectOf({ kind: kind === 'repo' ? 'repo' : 'folder', id }).name}: ${detail}`
     )
@@ -271,26 +298,9 @@ async function withoutBlockedProjects(
   left: WslMoveScope['refused']
 }> {
   const rows = deps.crossProjectRows()
-  const groups = wslMoveProjectsMovingTogether(
-    [
-      ...plan.repoIds.map((id) => ({ kind: 'repo' as const, id })),
-      ...plan.folderWorkspaceIds.map((id) => ({ kind: 'folder' as const, id }))
-    ],
-    rows
-  )
-  const only = (refs: readonly { kind: 'repo' | 'folder'; id: string }[]): WslMovePlan => {
-    const ids = (kind: 'repo' | 'folder', planned: readonly string[]): string[] => {
-      const wanted = new Set(refs.flatMap((ref) => (ref.kind === kind ? [ref.id] : [])))
-      return planned.filter((id) => wanted.has(id))
-    }
-    const repoIds = ids('repo', plan.repoIds)
-    return {
-      ...plan,
-      repoIds,
-      folderWorkspaceIds: ids('folder', plan.folderWorkspaceIds),
-      ...wslMovePlannedDriveWorkspaces(driveWorkspaces, repoIds)
-    }
-  }
+  const groups = wslMoveProjectsMovingTogether(wslMovePlanRefs(plan), rows)
+  const only = (refs: readonly WslMoveRowRef[]): WslMovePlan =>
+    wslMovePlanOfProjects({ plan, driveWorkspaces }, refs)
   const { moving, exported, left } = await leaveOutBlockedWslMoveProjects(
     groups,
     whole,

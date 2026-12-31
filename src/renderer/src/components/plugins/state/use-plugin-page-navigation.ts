@@ -1,4 +1,4 @@
-import { pluginHostVersion } from '../../../../../shared/plugins/installation/plugin-host-version'
+import { pluginHostVersion } from '#shared/plugins/installation/plugin-host-version'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 function isBackShortcut(event: KeyboardEvent): boolean {
@@ -179,7 +179,7 @@ export function readOrcaVersion(): Promise<string> {
   return versionRequest
 }
 
-/** The version plugins are gated against, for "Needs OrcaVIP X" checks; null until known. Why not
+/** The version plugins are gated against, for "Needs Orca X" checks; null until known. Why not
  *  the raw app version: main gates on pluginHostVersion, and a development build's package version
  *  lags the fields it already reads, so the two must agree. */
 export function useOrcaVersion(): string | null {

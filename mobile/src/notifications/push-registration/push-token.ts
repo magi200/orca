@@ -2,9 +2,9 @@ import * as Notifications from 'expo-notifications'
 import type {
   MobilePushApnsEnvironment,
   MobilePushPlatform
-} from '../../../../src/shared/notifications/mobile-push-contract'
+} from '#shared/notifications/mobile-push-contract'
 
-// Use raw APNs/FCM tokens because OrcaVIP’s gateway talks directly to providers, not Expo’s push service.
+// Use raw APNs/FCM tokens because Orca’s gateway talks directly to providers, not Expo’s push service.
 
 export type MobilePushToken = {
   readonly platform: MobilePushPlatform

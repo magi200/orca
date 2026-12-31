@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { SecretAtRestProtection } from '../../../../shared/secure-storage/secret-at-rest-protection'
+import type { SecretAtRestProtection } from '#shared/secure-storage/secret-at-rest-protection'
 
 /** Warn visibly about stored plaintext (#21827); current keyring capability cannot protect bytes saved before a keyring existed without resaving. */
 export function UnsealedCredentialNotice({
@@ -25,7 +25,7 @@ export function UnsealedCredentialNotice({
       <p className="min-w-0 text-xs leading-snug">
         {t(
           'auto.components.settings.UnsealedCredentialNotice.body',
-          '{{credential}} is stored unencrypted — this system has no OS keyring OrcaVIP can use. Anyone who can read your disk or a backup of it can read the credential. Install and unlock gnome-keyring or kwallet, then save it again to seal it.',
+          '{{credential}} is stored unencrypted — this system has no OS keyring Orca can use. Anyone who can read your disk or a backup of it can read the credential. Install and unlock gnome-keyring or kwallet, then save it again to seal it.',
           { credential: credentialName }
         )}
       </p>

@@ -1,4 +1,4 @@
-import { MOBILE_WEB_BROWSER_PATH } from '../../../src/shared/mobile-web-bundle/mobile-web-browser-path'
+import { MOBILE_WEB_BROWSER_PATH } from '#shared/mobile-web-bundle/mobile-web-browser-path'
 
 // The server answers only /mobile-web and /h/…, so every other screen rides in a query of the first.
 const SCREEN_PARAM = 'at'

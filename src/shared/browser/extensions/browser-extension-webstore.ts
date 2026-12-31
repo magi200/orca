@@ -1,14 +1,8 @@
+import { CHROME_WEB_STORE_ORIGIN } from './browser-extension-channels'
 import { isChromeExtensionId } from './browser-extension-url'
 import type { BrowserExtensionFailure } from './browser-extension-types'
 
-/** Exact origin only: a prefix match would hand install rights to look-alike hosts. */
-export const CHROME_WEB_STORE_ORIGIN = 'https://chromewebstore.google.com'
 export const CHROME_WEB_STORE_HOME_URL = `${CHROME_WEB_STORE_ORIGIN}/`
-
-/** Store page → main. Payload: { method, args }; reply: ChromeWebStoreReply. */
-export const BROWSER_EXTENSION_WEB_STORE_CHANNEL = 'browserExtension:webStore'
-/** Main → store page top frame. Payload: { event, args } for management.onInstalled/onUninstalled. */
-export const BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL = 'browserExtension:webStoreEvent'
 
 /** `value` reaches the page callback; `error` becomes chrome.runtime.lastError around it. */
 export type ChromeWebStoreReply = { value?: unknown; error?: string }
@@ -52,13 +46,13 @@ export function parseChromeWebStoreExtensionInput(input: string): string | null 
   )
 }
 
-/** Main → trusted renderer: show / close OrcaVIP's install confirmation. */
+/** Main → trusted renderer: show / close Orca's install confirmation. */
 export const BROWSER_EXTENSION_INSTALL_PROMPT_REQUESTED_CHANNEL =
   'browserExtensions:installPromptRequested'
 export const BROWSER_EXTENSION_INSTALL_PROMPT_CLOSED_CHANNEL =
   'browserExtensions:installPromptClosed'
 
-/** OrcaVIP's own install/uninstall confirmation, shown by the trusted renderer. */
+/** Orca's own install/uninstall confirmation, shown by the trusted renderer. */
 export type BrowserExtensionInstallPromptRequest = {
   requestId: string
   /** `permissions`: an installed extension's permissions.request for optional access. */

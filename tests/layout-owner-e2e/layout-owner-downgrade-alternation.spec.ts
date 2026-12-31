@@ -8,25 +8,25 @@ import {
   type ElectronApplication,
   type Page
 } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './electron-app/orca-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
-import { closeElectronAppForE2E } from './helpers/electron-process-shutdown'
+import { attachRepoAndOpenTerminal, createRestartSession } from './electron-app/orca-restart'
+import { closeElectronAppForE2E } from './electron-app/electron-process-shutdown'
 import { createElectronHomeIsolation } from '../e2e/desktop/electron-fixtures/electron-home-isolation'
 import {
   cleanPackagedInheritedEnv,
   packagedExecutable,
   packagedExecutableMissing
-} from './helpers/packaged-old-orca'
+} from './released-orca/packaged-old-orca'
 import {
   countVisibleTerminalPanes,
   splitActiveTerminalPane,
   waitForActiveTerminalManager,
   waitForPaneCount
-} from './helpers/terminal'
+} from './terminals/terminal'
 import { waitForActiveWorktree, waitForSessionReady } from '../e2e/desktop/renderer-probes/store'
 import { getElectronIsolatedKeychainArgs } from '../e2e/desktop/electron-fixtures/electron-launch-args'
-import { structuredAgentSessionCreateParams } from '../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { structuredAgentSessionCreateParams } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -102,7 +102,7 @@ test('a switch-on profile opens in the last release, and survives alternating bu
 {}, testInfo) => {
   test.skip(
     packagedExecutableMissing,
-    'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released OrcaVIP'
+    'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released Orca'
   )
   test.setTimeout(600_000)
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()

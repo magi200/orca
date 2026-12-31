@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { SshBulkRemovePlan } from './ssh-target-list-model'
 
-export type SshBulkRemoveSummary = {
+type SshBulkRemoveSummary = {
   tone: 'success' | 'neutral' | 'error'
   title: string
   description?: string
@@ -39,7 +39,7 @@ export function summarizeSshBulkRemove(args: {
       reason === 'managed-server'
         ? translate(
             'auto.components.settings.sshBulkRemove.skippedManaged',
-            '{{label}} has an OrcaVIP server.',
+            '{{label}} has an Orca server.',
             { label: target.label }
           )
         : translate(

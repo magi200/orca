@@ -9,11 +9,11 @@ const SINCE = PLUGIN_FONTS_SINCE
 // Why these caps: a family is regular/bold/italic/bold-italic, or one or two variable files; a
 // Latin WOFF2 face is 20-300 KB and a symbol-patched monospace face about 1.2 MB.
 export const PLUGIN_FONT_LIMIT = 8
-export const PLUGIN_FONT_FACE_LIMIT = 8
+const PLUGIN_FONT_FACE_LIMIT = 8
 export const PLUGIN_FONT_FILE_MAX_BYTES = 2 * 1024 * 1024
 export const PLUGIN_FONTS_TOTAL_MAX_BYTES = 8 * 1024 * 1024
 
-export type PluginFontFormat = 'woff' | 'woff2'
+type PluginFontFormat = 'woff' | 'woff2'
 
 export const PLUGIN_FONT_MIME: Record<PluginFontFormat, string> = {
   woff: 'font/woff',
@@ -101,7 +101,7 @@ export const pluginFontContributionSchema = z
       )
       .meta(
         pluginFieldDoc(
-          'Family name shown in the font pickers. OrcaVIP adds the plugin id, so a plugin font never replaces an installed or built-in font of the same name.',
+          'Family name shown in the font pickers. Orca adds the plugin id, so a plugin font never replaces an installed or built-in font of the same name.',
           SINCE,
           ['Geist']
         )
@@ -133,7 +133,7 @@ export function isPluginFontWeight(weight: string): boolean {
   return FONT_WEIGHT_RE.test(weight)
 }
 
-/** The CSS family OrcaVIP registers: the plugin key keeps it from matching any other font. */
+/** The CSS family Orca registers: the plugin key keeps it from matching any other font. */
 export function pluginFontFamilyName(pluginKey: string, family: string): string {
   return `${family} (${pluginKey})`
 }

@@ -13,7 +13,7 @@ import '../../db/attempt-outcome-projection'
 import { noteQuestionEdge, type QuestionEdge } from '../../db/messages/question-edges'
 import { stampQuestionTakes, type MailTaker } from '../../db/messages/mail-taker'
 import { linkWorkerToQuestion } from '../../../rpc/methods/orchestration/worker/start/worker-question-link'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 import { QuestionReconciler } from './question-reconciler'
 import type { QuestionKind } from './question-reconcile'
 import { dropReaderlessRunQuestions } from '../../db/questions/readerless-run-questions'
@@ -53,7 +53,7 @@ const EDGE_KINDS: Record<string, QuestionEdge['kind'] | undefined> = {
   E12: 'mail'
 }
 const STOPPED: readonly PartyState[] = ['closed', 'paused', 'deleted']
-/** The receivers' chats, by OrcaVIP session id. */
+/** The receivers' chats, by Orca session id. */
 const SESSIONS = Array.from(
   { length: RECEIVERS },
   (_, i) => `00000000-0000-4000-8000-00000000000${i}`

@@ -1,13 +1,13 @@
 const withFolders = new WeakMap<readonly string[], readonly string[]>()
 
 // Every folder is one more candidate per keystroke. Real listings hold about one folder per eight files
-// (13% in OrcaVIP's repo, 3% in node_modules), so a deep, sparse listing is held to that share.
+// (13% in Orca's repo, 3% in node_modules), so a deep, sparse listing is held to that share.
 const FILES_PER_FOLDER = 8
 const MIN_FOLDER_LIMIT = 256
 // Past this many, walking every folder is itself the cost to avoid.
 const FULL_WALK_FACTOR = 4
 
-export function folderPathLimit(fileCount: number): number {
+function folderPathLimit(fileCount: number): number {
   return Math.max(MIN_FOLDER_LIMIT, Math.ceil(fileCount / FILES_PER_FOLDER))
 }
 

@@ -59,14 +59,20 @@ async function readInstallManifest(
   rootDir: string,
   hostVersion: string
 ): Promise<{ ok: true; manifest: PluginManifest } | { ok: false; error: string }> {
-  let raw: unknown
+  let rawText: string
   try {
-    raw = JSON.parse(await readPluginManifestText(rootDir))
+    rawText = await readPluginManifestText(rootDir)
   } catch (error) {
     return {
       ok: false,
       error: `unreadable ${PLUGIN_MANIFEST_FILENAME}: ${errorMessage(error)}`
     }
+  }
+  let raw: unknown
+  try {
+    raw = JSON.parse(rawText)
+  } catch (error) {
+    return { ok: false, error: `invalid manifest: ${errorMessage(error)}` }
   }
   const parsed = parseHostPluginManifest(raw)
   if (!parsed.ok) {
@@ -76,7 +82,7 @@ async function readInstallManifest(
   if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.orca)) {
     return {
       ok: false,
-      error: `plugin requires OrcaVIP ${parsed.manifest.engines.orca} (this is ${hostVersion})`
+      error: `plugin requires Orca ${parsed.manifest.engines.orca} (this is ${hostVersion})`
     }
   }
   return { ok: true, manifest: parsed.manifest }
@@ -194,7 +200,7 @@ export async function installStagedPluginTree(input: {
   }
   const blockedReason = input.blockedPluginReason?.(sourceInspection.pluginKey)
   if (blockedReason) {
-    return { ok: false, error: `plugin is blocked by OrcaVIP's safety list: ${blockedReason}` }
+    return { ok: false, error: `plugin is blocked by Orca's safety list: ${blockedReason}` }
   }
   const manifestError = input.manifestError?.(sourceInspection.manifest)
   if (manifestError) {

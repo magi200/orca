@@ -1,7 +1,10 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { isPlainRecord } from '../../shared/validation/plain-record'
+import { SentPostSchema } from '../external-conversations/external-conversation-types'
 import { noteMovedGroup, readMovedGroups, type MovedGroups } from '../local-connectors/moved-groups'
 
-// Serialization/validation helpers for ~/.orcavip/telegram/state.json.
+// Serialization/validation helpers for ~/.orca/telegram/state.json.
 export const TELEGRAM_SEEN_MESSAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export const MAX_SEEN_MESSAGES_PER_BOT = 5_000
 export const MAX_SENT_ANSWERS_PER_BOT = 500
@@ -46,6 +49,11 @@ export type TelegramTrackedThread = {
   openedByRun?: true
 }
 
+const OwnPost = lazyZodSchema(() => SentPostSchema.extend({ messageId: z.number() }))
+export type TelegramOwnPost = z.infer<typeof OwnPost>
+/** By private chat: what the bot sent outside its topics since the person's last message there. */
+const OwnPosts = lazyZodSchema(() => z.record(z.string(), z.array(OwnPost)))
+
 export type TelegramBotRuntimeState = {
   updateOffset: number
   threads: Record<string, TelegramTrackedThread>
@@ -55,6 +63,7 @@ export type TelegramBotRuntimeState = {
   movedGroups: MovedGroups
   sentAnswers: Record<string, TelegramSentAnswerProgress>
   pendingStatusMessages?: TelegramPendingStatusMessage[]
+  ownPosts?: z.infer<typeof OwnPosts>
 }
 
 export type PersistedTelegramState = {
@@ -112,7 +121,8 @@ export function parsePersistedTelegramState(raw: string): ParsedTelegramStateRes
         : [],
       movedGroups: readMovedGroups(entry.movedGroups, isGroupId),
       sentAnswers: parseSentAnswers(entry.sentAnswers),
-      ...(pendingStatusMessages.length > 0 ? { pendingStatusMessages } : {})
+      ...(pendingStatusMessages.length > 0 ? { pendingStatusMessages } : {}),
+      ownPosts: OwnPosts.safeParse(entry.ownPosts).data
     }
   }
   return { ok: true, state: { version: 1, bots } }

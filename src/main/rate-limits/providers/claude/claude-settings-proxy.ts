@@ -27,7 +27,7 @@ const CLAUDE_PROXY_ENV_KEYS = new Set<string>([...CLAUDE_PROXY_KEYS, 'no_proxy',
 
 type Env = Record<string, string | undefined>
 
-export type ClaudeSettingsFile = { env: Record<string, string>; apiKeyHelper?: unknown }
+type ClaudeSettingsFile = { env: Record<string, string>; apiKeyHelper?: unknown }
 
 export type ClaudeUsageProxySettings = NetworkProxySettings & {
   agentDefaultEnv?: GlobalSettings['agentDefaultEnv']
@@ -96,7 +96,7 @@ export async function readClaudeSettingsProxy(
   if (!hasProxyKey(settingsEnv) && !agentSetsProxy) {
     return null
   }
-  // Claude applies settings env over the env OrcaVIP launches it with, managed settings last.
+  // Claude applies settings env over the env Orca launches it with, managed settings last.
   // Read only the proxy names: spreading process.env costs O(n^2) getenv scans.
   const inheritedEnv = Object.fromEntries(
     [...CLAUDE_PROXY_ENV_KEYS].flatMap((key) =>

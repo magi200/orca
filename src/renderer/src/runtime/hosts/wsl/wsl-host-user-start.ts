@@ -3,8 +3,8 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { selectStoppedWslDistro } from './wsl-host-stopped-status'
 import { selectWslHostAwaitingUserConnect } from './wsl-host-awaiting-user-connect'
-import { relayedWslHostOf } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { relayedWslHostOf } from '#shared/remote-runtime/relay/relayed-wsl-hosts'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 
 /** "<distro> is stopped", the same words the chat and terminal Start offers use. */
 export function stoppedWslHostMessage(environmentId: string | null | undefined): string {
@@ -18,7 +18,7 @@ export function stoppedWslHostMessage(environmentId: string | null | undefined):
 export function wslHostStartFailedMessage(environmentId: string): string {
   return translate(
     'components.native-chat.hostOutage.startFailed',
-    'Couldn’t start {{distro}}. Check it in Settings → Remote OrcaVIP Servers.',
+    'Couldn’t start {{distro}}. Check it in Settings → Remote Orca Servers.',
     { distro: useAppStore.getState().wslHostStatuses[environmentId]?.distro ?? environmentId }
   )
 }

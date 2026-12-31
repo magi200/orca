@@ -1,7 +1,8 @@
 import {
   DICTATION_SESSION_LOST_MESSAGE,
   hostDictationErrorMessage
-} from '../../../src/shared/speech/dictation/host-dictation-error-messages'
+} from '#shared/speech/dictation/host-dictation-error-messages'
+import { loadErrorLine } from '../components/feedback/load-error-description'
 import { translate, type Translate } from '../i18n/mobile-i18n'
 import { MOBILE_DICTATION_CONNECTION_SLOW_ERROR_MESSAGE } from './recording/mobile-dictation-pending-audio-budget'
 import type { UnvalidatedRpcRequestPort } from '../transport/rpc/unvalidated-rpc-request-port'
@@ -41,7 +42,7 @@ function isLegacyDesktopSpeechSetupReply(reply: RpcResponse): boolean {
 function speechlessServerMessage(t: Translate): string {
   return t(
     'dictation.setup.serverUpdateRequired',
-    'Update OrcaVIP on this server to use voice dictation.'
+    'Update Orca on this server to use voice dictation.'
   )
 }
 
@@ -49,16 +50,16 @@ export function isSpeechlessServerError(message: string): boolean {
   return message.startsWith('speech_unavailable')
 }
 
-/** A dictation refusal only a newer OrcaVIP on the computer, or the server it reaches, fixes. */
+/** A dictation refusal only a newer Orca on the computer, or the server it reaches, fixes. */
 export function isDictationHostUpdateRefusal(message: string): boolean {
   return isSpeechlessServerError(message) || message === 'dictation_already_active'
 }
 
-/** A setup read only a newer OrcaVIP on the computer, or on the server it reaches, can answer. Its
+/** A setup read only a newer Orca on the computer, or on the server it reaches, can answer. Its
  *  message is the old sentence, for a screen that doesn't show the shared update notice. */
 export class DictationHostUpdateError extends Error {}
 
-/** Translates host speech catalog error tokens into localized guidance; other messages pass through. */
+/** Translates host speech catalog error tokens into localized guidance; other messages lose their log text. */
 export function dictationSetupErrorMessage(message: string, t: Translate): string {
   switch (message) {
     case 'voice_model_in_use':
@@ -77,13 +78,13 @@ export function dictationSetupErrorMessage(message: string, t: Translate): strin
     case 'voice_dictation_unavailable':
       return t('dictation.setup.dictationUnavailable', 'Voice dictation is unavailable right now.')
     default:
-      return hostDictationErrorMessage(message) ?? message
+      return hostDictationErrorMessage(message) ?? loadErrorLine(message, t)
   }
 }
 
 /**
  * Why dictation failed, in words. `hostUpdate` is the shared update line for the computer or server
- * this screen is on ("Needs a newer OrcaVIP on …"); refusals an update fixes say it, or their old
+ * this screen is on ("Needs a newer Orca on …"); refusals an update fixes say it, or their old
  * sentence where the caller can't name it.
  */
 export function dictationFailureMessage(
@@ -195,7 +196,7 @@ export async function fetchDictationSetup(
     throw new DictationHostUpdateError(
       translate(
         'dictation.setup.desktopUpdateRequired',
-        'Update the paired desktop OrcaVIP app to use mobile voice settings.'
+        'Update Orca on your computer to change voice settings from this phone.'
       )
     )
   }

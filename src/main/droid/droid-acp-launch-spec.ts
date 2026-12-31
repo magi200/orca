@@ -3,7 +3,7 @@ import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { DROID_ACP_DIALECT } from '../acp/acp-dialects/droid-dialect'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import { deliverDroidInstructions } from '../acp/launch/acp-instructions'
-import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { agentSessionSetupFor } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
@@ -35,7 +35,7 @@ export const DROID_LAUNCH_SPEC: AcpLaunchSpec = {
   account: directoryAccountBinding('FACTORY_HOME_OVERRIDE', (homePath) => homePath),
   // The install script's default prefix.
   installDirectories: ({ homePath }) => [join(homePath, '.local', 'bin')],
-  // 0.236.0 first reports its autonomy level as a config option OrcaVIP can set and confirm.
+  // 0.236.0 first reports its autonomy level as a config option Orca can set and confirm.
   minimumVersions: ['0.236.0'],
   // Droid enforces its autonomy levels and starts on its own default (Auto (Medium)) until one is set.
   permissionModeConfig: {

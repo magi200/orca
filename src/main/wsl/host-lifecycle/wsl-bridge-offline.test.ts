@@ -158,7 +158,7 @@ describe('the offline end state for leftover bridge projects', () => {
           git(folder, 'commit', '-q', '--allow-empty', '-m', 'initial')
         }
         const checkpointsIn = (folder: string) =>
-          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orcavip').trim()
+          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orca').trim()
         writeFileSync(join(root, windowsSystem32Binary('wsl.exe')), FAKE_WSL)
         chmodSync(join(root, windowsSystem32Binary('wsl.exe')), 0o755)
         vi.stubEnv('PATH', `${root}:${process.env.PATH}`)
@@ -256,7 +256,7 @@ describe('the offline end state for leftover bridge projects', () => {
       isDaemonSessionProvenLive.mockResolvedValue(true)
       await expect(
         Promise.resolve(assertWorkspaceAcceptsNewPty(undefined, `r1::${REPO}`, 'live', REPO))
-      ).resolves.toBe('live-session')
+      ).resolves.toEqual({ elseRefuse: expect.any(WslBridgeOfflineError) })
     })
 
     it('lets the move read the project it is moving, and only inside the move', async () => {

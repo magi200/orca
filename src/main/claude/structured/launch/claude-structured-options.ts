@@ -13,7 +13,7 @@ import {
 import type { ClaudeSession } from '../claude-structured-session-state'
 import type { ClaudeStructuredSessionEvent } from '../lifecycle/claude-structured-session-event'
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
-import { decodeStructuredAgentSessionOptionValue } from '../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
+import { decodeStructuredAgentSessionOptionValue } from '#shared/agent-session/options/selection/structured-agent-session-option-codec'
 
 import { beginClaudeOptionMutation } from '../turns/claude-structured-execution-observations'
 import {
@@ -65,7 +65,7 @@ function ultracodeBesideEffort(
 const OPTION_ORDER = ['model', 'effort', 'ultracode', 'fastMode'] as const
 
 /** A fallback approval mode is dropped only by reopening for a newly picked model (only an approved plan
- *  changes the live mode). Compares with what OrcaVIP itself launched, so the reopened child never matches again. */
+ *  changes the live mode). Compares with what Orca itself launched, so the reopened child never matches again. */
 export function claudeModelTransitionRestart(
   sessions: ReadonlyMap<string, ClaudeSession>
 ): NonNullable<StructuredAgentSessionAdapter['requiresModelTransitionRestart']> {
@@ -139,6 +139,15 @@ export function noteClaudeModelPick(
   emit: (session: ClaudeSession, event: ClaudeStructuredSessionEvent) => void
 ): void {
   const session = sessions.get(sessionId)
+  if (session?.fence === fence) {
+    session.modelPicks = (session.modelPicks ?? 0) + 1
+  }
+  if (session?.fence === fence && (session.modelCommand || session.commandedModel)) {
+    // The pick is written even if unchanged: the command moved Claude off the last written model.
+    delete session.modelCommand
+    delete session.commandedModel
+    session.appliedInputOptions.delete('model')
+  }
   if (session?.fence !== fence || !session.modelFallback || session.modelFallback.picked) {
     return
   }
@@ -231,6 +240,10 @@ export async function setClaudeStructuredOption(
     if (input.key === 'model') {
       session.translator?.modelWritten(input.value)
       delete session.modelFallback
+      delete session.modelCommand
+      if (session.commandedModel?.model !== input.value) {
+        delete session.commandedModel
+      }
     }
   } catch (error) {
     if (error instanceof ClaudeControlRequestError) {

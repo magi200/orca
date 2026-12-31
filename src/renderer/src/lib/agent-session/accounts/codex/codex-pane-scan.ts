@@ -2,22 +2,22 @@ import {
   confirmRuntimeTerminalForegroundProcess,
   inspectRuntimeTerminalProcess
 } from '@/runtime/hosted-terminals/inspection/runtime-terminal-process-inspection'
-import { isShellProcess } from '../../../../../../shared/agent-status/process/shell-process-detection'
+import { isShellProcess } from '#shared/agent-status/process/shell-process-detection'
 import {
   isCodexForegroundProcess,
   isCodexRestartEligiblePane
 } from './codex-pane-restart-eligibility'
-import { isClientOnlyUnverifiableInspection } from '../../../../../../shared/terminal/pty/lifecycle/terminal-process-inspection'
+import { isClientOnlyUnverifiableInspection } from '#shared/terminal/pty/lifecycle/terminal-process-inspection'
 import type {
   TerminalCodexAccount,
   TerminalProcessInspection as RuntimeTerminalProcessInspection
-} from '../../../../../../shared/terminal/pty/lifecycle/terminal-process-inspection'
+} from '#shared/terminal/pty/lifecycle/terminal-process-inspection'
 import {
   isForeignMachineCodexPtyId,
   resolveCodexPaneSelectionLane
 } from '../codex-pane-selection-lane'
 import type { AppState } from '@/store/types'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 
 export type CodexPaneScanResult = {
@@ -26,7 +26,7 @@ export type CodexPaneScanResult = {
   eligible: boolean
   /** Inspection failed or the handle was stale, so a later read may answer differently. */
   inconclusive: boolean
-  /** OrcaVIP launched Codex in this tab, so a shell foreground can still be reattach settle. */
+  /** Orca launched Codex in this tab, so a shell foreground can still be reattach settle. */
   launchedCodex: boolean
   notified: boolean
   laneKey: string
@@ -52,7 +52,7 @@ async function readRecordedCodexPaneLanes(
   return await listRecordedPaneLanes({ ptyIds: localPtyIds }).catch(() => ({}))
 }
 
-/** Fresh-scan shell readings only for OrcaVIP-launched Codex panes (#11064); cached shell flaps can lose the one-time notice. Only affirmative Codex evidence reverses ineligibility, not null or confirmed shell. */
+/** Fresh-scan shell readings only for Orca-launched Codex panes (#11064); cached shell flaps can lose the one-time notice. Only affirmative Codex evidence reverses ineligibility, not null or confirmed shell. */
 async function isConfirmedCodexForegroundDespiteShellReading(
   ptyId: string,
   launchAgent: TuiAgent | undefined,

@@ -1,7 +1,7 @@
-import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
-import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
+import type { SessionOptionValue } from '#shared/native-chat/input/native-chat-session-options'
+import type { RuntimeTerminalCreate } from '#shared/terminal/runtime/runtime-terminal-create-contract'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { CreateWorktreeArgs } from '#shared/worktree/create-types'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
@@ -11,17 +11,14 @@ import type {
   WorkspaceLinkedItem,
   WorkspaceAttachment,
   Worktree
-} from '../../../../shared/worktree/types'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../shared/workspace/creation/workspace-source'
-import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
-import type {
-  CrossStoreInferredSource,
-  CrossStoreParentRef
-} from '../../../../shared/worktree/lineage-types'
-import type { TaskSourceContext } from '../../../../shared/work-items/task-source-context'
+} from '#shared/worktree/types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '#shared/workspace/creation/workspace-source'
+import type { WorktreeStartupLaunch } from '#shared/worktree/creation/launch-types'
+import type { CrossStoreInferredSource, CrossStoreParentRef } from '#shared/worktree/lineage-types'
+import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import type { WorktreeStartupDraftPaste } from '../startup/runtime-worktree-agent-startup'
-import type { RuntimeNavigationTarget } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
+import type { RuntimeNavigationTarget } from '#shared/remote-runtime/session-graph/runtime-navigation'
 import type { RuntimeRepoSelector } from '../catalog/runtime-repo-selector'
 
 export type RuntimeManagedWorktreeCreateArgs = {
@@ -102,7 +99,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   startupAgentArgs?: string | null
   /** Main-internal: an automation's saved extras, merged over the startup agent's arguments. */
   startupExtraAgentArgs?: string
-  /** Main-internal: OrcaVIP, not a user, types into the startup agent once it starts. */
+  /** Main-internal: Orca, not a user, types into the startup agent once it starts. */
   startupSuppressUpdatePrompt?: boolean
   /** Main-internal: the startup terminal's tab title, such as an automation run's. */
   startupTitle?: string
@@ -139,7 +136,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
     cwdParentAmbiguous?: true
     noParent?: boolean
     callerTerminalHandle?: string
-    /** The creating agent session's OrcaVIP id; only the host that runs it can resolve it. */
+    /** The creating agent session's Orca id; only the host that runs it can resolve it. */
     callerAgentSessionId?: string
     comment?: string
     orchestrationContext?: {

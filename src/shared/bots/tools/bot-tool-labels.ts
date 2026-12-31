@@ -1,4 +1,5 @@
 import type { BotOwnTool } from '../../bot-tools'
+import { botToolLauncher } from './bot-tool-launch-target'
 
 /** notion → Notion, globex-metrics → Globex metrics. */
 export function botToolTitle(name: string): string {
@@ -6,7 +7,7 @@ export function botToolTitle(name: string): string {
   return words ? `${words[0]!.toUpperCase()}${words.slice(1)}` : name
 }
 
-/** A URL server: one with saved values or OrcaVIP's own sign-in isn't `remote`, but still has an address. */
+/** A URL server: one with saved values or Orca's own sign-in isn't `remote`, but still has an address. */
 export function isBotUrlTool(tool: Pick<BotOwnTool, 'detail' | 'remote'>): boolean {
   return tool.remote || /^https?:\/\//i.test(tool.detail)
 }
@@ -21,6 +22,11 @@ export function botToolSubtitle(tool: Pick<BotOwnTool, 'detail' | 'remote'>): st
     }
   }
   const [program = '', ...args] = tool.detail.split(/\s+/)
+  // Why: this text has lost its quotes, so what follows may be part of a secret.
+  const launcher = botToolLauncher([program, ...args])
+  if (launcher) {
+    return launcher
+  }
   const runs = args.find((arg) => !arg.startsWith('-')) ?? program
   const base = runs.split(/[\\/]/).filter(Boolean)
   // A script names its folder: node ~/tools/metrics-mcp/index.js → metrics-mcp.

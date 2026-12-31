@@ -61,7 +61,7 @@ function isReadableNonEmptyFile(path: string): boolean {
 }
 
 /** First renderer runtime file beside the exe that is missing, empty, or locked, as an unfinished update leaves it. */
-export function findUnusableRendererRuntimeFile(execPath: string): string | null {
+function findUnusableRendererRuntimeFile(execPath: string): string | null {
   const exeDir = dirname(execPath)
   return RENDERER_RUNTIME_FILES.find((name) => !isReadableNonEmptyFile(join(exeDir, name))) ?? null
 }
@@ -76,9 +76,9 @@ export function ensureWindowsRendererRuntimeFiles(isServeMode: boolean): boolean
     return true
   }
   const message =
-    `OrcaVIP's installation is incomplete: ${fileName} is missing, empty, or in use. ` +
-    'If OrcaVIP is updating, wait for the installer to finish, then open OrcaVIP again. ' +
-    'Otherwise, reinstall OrcaVIP.'
+    `Orca's installation is incomplete: ${fileName} is missing, empty, or in use. ` +
+    'If Orca is updating, wait for the installer to finish, then open Orca again. ' +
+    'Otherwise, reinstall Orca.'
   console.error(`[startup] ${message}`)
   handleMainProcessPreflightFailure(new Error(message))
   return false

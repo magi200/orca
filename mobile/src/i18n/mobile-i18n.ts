@@ -1,15 +1,12 @@
 import i18next, { type i18n, type TOptions } from 'i18next'
-import {
-  resolvePluralFamilyKey,
-  withEnglishPluralDefault
-} from '../../../src/shared/i18n/i18n-plural-family'
-import { installKoreanParticles } from '../../../src/shared/i18n/korean-particles'
-import { pseudoLocalizeString } from '../../../src/shared/i18n/pseudo-localization'
-import { DEFAULT_UI_LOCALE } from '../../../src/shared/i18n/ui-locale'
+import { resolvePluralFamilyKey, withEnglishPluralDefault } from '#shared/i18n/i18n-plural-family'
+import { installKoreanParticles } from '#shared/i18n/korean-particles'
+import { pseudoLocalizeString } from '#shared/i18n/pseudo-localization'
+import { DEFAULT_UI_LOCALE } from '#shared/i18n/ui-locale'
 import type { MobileUiLocale } from './mobile-ui-locales'
 import enRuntimeRequired from './en-runtime-required.json'
 import { importLocaleCatalog, onLocaleCatalogArrival } from './locale-catalog-imports'
-import { createListenerSet } from '../../../src/shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 
 export type Translate = (key: string, fallback: string, options?: TOptions) => string
 

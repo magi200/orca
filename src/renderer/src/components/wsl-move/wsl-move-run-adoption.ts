@@ -3,7 +3,7 @@
  * its progress reaches this window. The dialog follows it, and a run that reaches `done` committed,
  * so it gets the same reload prompt as one started here.
  */
-import type { WslMoveProgressEvent } from '../../../../shared/wsl-move/wsl-move-driver-types'
+import type { WslMoveProgressEvent } from '#shared/wsl-move/wsl-move-driver-types'
 import {
   getWslMoveDialog,
   refreshWslMoveUnfinished,
@@ -12,7 +12,7 @@ import {
 } from './wsl-move-dialog-store'
 
 export function adoptWslMoveProgress(progress: WslMoveProgressEvent): void {
-  // OrcaVIP's own move never opens a dialog over the user's work; its status line tells them.
+  // Orca's own move never opens a dialog over the user's work; its status line tells them.
   if (progress.initiator === 'auto') {
     return
   }

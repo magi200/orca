@@ -4,13 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { BotOwnTool } from '../../../../../shared/bot-tools'
-import {
-  botMcpAppUrlPlace,
-  type BotMcpAppUrlVariable
-} from '../../../../../shared/bots/connectors/bot-mcp-apps'
+import type { ConnectorBrowser } from '@/lib/bots/connectors/connector-page-browser-policy'
+import type { Bot } from '#shared/bot-types'
+import type { BotOwnTool } from '#shared/bot-tools'
+import { botMcpAppUrlPlace, type BotMcpAppUrlVariable } from '#shared/bots/connectors/bot-mcp-apps'
 import { LoadedEditor } from '../tools/AddBotToolDialog'
 import {
   addBotTool,
@@ -33,7 +30,7 @@ export type CustomPhase =
   /** Another site or host of the app is on the bot already; one tool per name. */
   /** `place`: the site or host it is at, when the app's template makes its URL. */
   | { kind: 'elsewhere'; app: string; place: string | null }
-  /** owned: OrcaVIP signs in (pasted back only when its host runs it); else the tool's agent CLI does. */
+  /** owned: Orca signs in (pasted back only when its host runs it); else the tool's agent CLI does. */
   | {
       kind: 'signing'
       name: string
@@ -118,7 +115,7 @@ export function CustomAppStep({
     },
     [hostId, botId]
   )
-  // A new address that needs a sign-in is one OrcaVIP signs in to; any other is ready as added.
+  // A new address that needs a sign-in is one Orca signs in to; any other is ready as added.
   const added = useCallback(
     (tool: BotOwnTool) =>
       tool.signIn ? signIn(tool.name, true) : setPhase({ kind: 'done', name: tool.name }),

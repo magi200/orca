@@ -22,7 +22,7 @@ export const MAX_WSL_HOST_DEPLOYMENTS_FILE_BYTES = 256 * 1024
 
 /** A managed orcad in a WSL distro. The environment's name is its label; runtime state lives elsewhere. */
 /** A Remove that could not prove the host's server stopped; the host stays until one does. */
-export const WslHostPendingStopSchema = lazyZodSchema(() =>
+const WslHostPendingStopSchema = lazyZodSchema(() =>
   z.object({
     since: z.number().finite(),
     reason: z.string().max(4_096),
@@ -36,7 +36,7 @@ export const WslHostPendingStopSchema = lazyZodSchema(() =>
 export type WslHostPendingStop = z.infer<typeof WslHostPendingStopSchema>
 
 // Never a leading `-`, so wsl.exe can't read it as a flag.
-export const WslLinuxUserNameSchema = lazyZodSchema(() =>
+const WslLinuxUserNameSchema = lazyZodSchema(() =>
   z
     .string()
     .max(64)
@@ -49,7 +49,7 @@ export function pinnableWslLinuxUser(name: string | null | undefined): string | 
   return parsed.success ? parsed.data : undefined
 }
 
-export const WslHostDeploymentRecordSchema = lazyZodSchema(() =>
+const WslHostDeploymentRecordSchema = lazyZodSchema(() =>
   OrcadWslDeploymentLinkSchema.extend({
     environmentId: z.string().min(1),
     createdAt: z.number().finite(),
@@ -99,8 +99,8 @@ export class WslHostDeploymentStoreInvalidError extends Error {
   constructor(path: string, environmentId?: string) {
     super(
       environmentId === undefined
-        ? `Could not read OrcaVIP WSL host deployments at ${path}; the file is invalid.`
-        : `Could not read the OrcaVIP WSL host deployment for ${environmentId} at ${path}; it may need a newer version of OrcaVIP.`
+        ? `Could not read Orca WSL host deployments at ${path}; the file is invalid.`
+        : `Could not read the Orca WSL host deployment for ${environmentId} at ${path}; it may need a newer version of Orca.`
     )
     this.name = 'WslHostDeploymentStoreInvalidError'
   }
@@ -240,7 +240,7 @@ export function overlayWslHostDeployments(
   const hiddenIds = new Set(hidden.map((environment) => environment.id))
   if (hidden.length > 0) {
     warnUnreadableEnvironmentState(
-      `Hiding ${hidden.length} server(s) whose WSL deployment cannot be read (ids: ${hidden.map((environment) => environment.id).join(', ')}); they may need a newer version of OrcaVIP.`
+      `Hiding ${hidden.length} server(s) whose WSL deployment cannot be read (ids: ${hidden.map((environment) => environment.id).join(', ')}); they may need a newer version of Orca.`
     )
   }
   return environments

@@ -1,13 +1,13 @@
 // Which screen Teams setup shows, from the cloud's state, Microsoft's sign-in and the company it is for.
 import type { BotTeamsView } from '@/lib/bot-teams-state'
-import type { ConnectorConnectView } from '@/lib/connector-connect-state'
+import type { ConnectorConnectView } from '@/lib/bots/connectors/connector-connect-state'
 import type { Bot } from '#shared/bot-types'
 import type { ConnectorBotTeamsCompany } from '#shared/connector-bot-teams-contract'
 
-export type TeamsSetupStep =
+type TeamsSetupStep =
   | { kind: 'checking' }
   | { kind: 'failed'; code: string }
-  /** Nothing begun: the name and picture, then Microsoft's sign-in. */
+  /** Nothing begun: the name, then Microsoft's sign-in. */
   | { kind: 'prepare' }
   | { kind: 'sign-in'; allowUrl?: string }
   | { kind: 'sign-in-failed'; code: string }
@@ -48,7 +48,7 @@ export const teamsOwnerCounts = (
   ['installed', 'review', 'upload', 'published'].includes(state) ||
   (state === 'consent' && shareViewer !== undefined)
 
-/** Who ends the state, so an open setup keeps looking: OrcaVIP itself, somebody at the company, or
+/** Who ends the state, so an open setup keeps looking: Orca itself, somebody at the company, or
  *  the bot's owner. */
 export const teamsStateMoves = ({
   state,

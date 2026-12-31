@@ -34,7 +34,7 @@ describe('branch cleanup with real Git', () => {
     remote = join(root, 'remote')
     await mkdir(remote)
     await git(remote, ['init', '-q'])
-    await git(remote, ['config', 'user.name', 'OrcaVIP Test'])
+    await git(remote, ['config', 'user.name', 'Orca Test'])
     await git(remote, ['config', 'user.email', 'orca@example.invalid'])
     await git(remote, ['config', 'gc.auto', '0'])
     await commit(remote, 'base')
@@ -556,5 +556,29 @@ describe('branch cleanup with real Git', () => {
       )
     ).resolves.toBe(true)
     expect(injectedReplace).toBe(true)
+  })
+
+  it('deletes a squash-merged branch with more than twelve merges of the target', async () => {
+    await commitLines(tenLines, 'base lines')
+    await git(remote, ['checkout', '-qb', 'feature'])
+    await commit(remote, 'feature')
+    for (let index = 0; index < 13; index += 1) {
+      await git(remote, ['checkout', '-q', 'main'])
+      await commitLines(edit({ 1: `main ${index}` }), `main edit ${index}`)
+      await git(remote, ['checkout', '-q', 'feature'])
+      await git(remote, ['merge', '-q', '--no-edit', 'main'])
+    }
+    await git(remote, ['checkout', '-q', 'main'])
+    await git(remote, ['merge', '-q', '--squash', 'feature'])
+    await git(remote, ['commit', '-qm', 'squash feature'])
+
+    await expect(
+      branchHasNoUnmergedChangesOnAnyTarget(
+        runGit,
+        'feature',
+        ['refs/heads/main'],
+        new GitCapabilityCache()
+      )
+    ).resolves.toBe(true)
   })
 })

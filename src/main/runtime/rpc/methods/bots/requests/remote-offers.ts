@@ -1,11 +1,11 @@
-import type { Bot } from '../../../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   BotOfferKey,
   BotRemoteOfferReceipt,
   BotRemoteOfferReservation,
   BotRemoteOfferReserve,
   BotRemoteOfferSubmit
-} from '../../../../../../shared/rpc-contract/bot-remote-offer-params'
+} from '#shared/rpc-contract/bot-remote-offer-params'
 import {
   botOfferCreateDigest,
   readBotOfferSource,
@@ -20,7 +20,7 @@ import { sendOfferKickoff } from '../chats/bots-kickoff'
 import { botShareCreateDeps } from '../sharing/share-create-deps'
 
 async function offerHost(context: RpcContext, expected?: string) {
-  const refusal = 'Only your owner accepts bot offers, in OrcaVIP.'
+  const refusal = 'Only your owner accepts bot offers, in Orca.'
   if (!context.caller || context.plugin) {
     throw new InvalidArgumentError(refusal)
   }
@@ -30,7 +30,7 @@ async function offerHost(context: RpcContext, expected?: string) {
     getPublishedHostDescriptor(runtime.parts.host.getRuntimeId())?.installationId ??
     (await runtime.parts.host.readStoreInstallationId())
   if (!id || (expected !== undefined && id !== expected)) {
-    throw new InvalidArgumentError('This offer request names a different OrcaVIP installation.')
+    throw new InvalidArgumentError('This offer request names a different Orca installation.')
   }
   return id
 }

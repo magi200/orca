@@ -11,14 +11,14 @@ import {
   agentCliManualUpdate,
   type AgentCliManualUpdate,
   type AgentCliUpdate
-} from '../../../../shared/agent-launch/installation/agent-cli-update'
+} from '#shared/agent-launch/installation/agent-cli-update'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { copyAgentCliUpdateCommand } from '../status-bar/updates/AgentCliUpdateList'
 import { useAgentCliUpdate } from './use-agent-cli-update'
 import { AgentCliUpdateFailedChip } from './AgentCliUpdateFailedChip'
 import { appStoreActions } from '@/store/actions'
 
-// WSL distros and direct SSH hosts aren't checked; OrcaVIP's own server there would run the update.
+// WSL distros and direct SSH hosts aren't checked; Orca's own server there would run the update.
 function updateHostKey(target: AgentDetectionTarget): string | null {
   return target.kind === 'runtime'
     ? target.environmentId
@@ -83,7 +83,7 @@ export function AgentCliUpdateButton({
   )
 }
 
-/** An update OrcaVIP can't run: copies its command, opens its update page, or says why neither applies. */
+/** An update Orca can't run: copies its command, opens its update page, or says why neither applies. */
 function AgentCliManualUpdateHint({
   update,
   manual

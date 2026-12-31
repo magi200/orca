@@ -14,11 +14,11 @@ import type { RemovedTwinEntityIds } from '@/store/repos/removed-twin-entity-ids
 export type RemovedProject = { repoId: string; hostId: ExecutionHostId | null }
 
 /** What a removal deletes besides the unsaved text of open files. */
-export type RemovalLostTexts = {
+type RemovalLostTexts = {
   chatDrafts: number
-  /** Terminals not open now whose saved text OrcaVIP still holds. */
+  /** Terminals not open now whose saved text Orca still holds. */
   savedTerminals: number
-  /** Files whose text OrcaVIP kept when their workspace went missing. */
+  /** Files whose text Orca kept when their workspace went missing. */
   keptFiles: readonly string[]
 }
 

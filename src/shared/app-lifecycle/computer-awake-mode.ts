@@ -1,4 +1,4 @@
-export const COMPUTER_AWAKE_MODES = ['on', 'off', 'auto'] as const
+const COMPUTER_AWAKE_MODES = ['on', 'off', 'auto'] as const
 
 export type ComputerAwakeMode = (typeof COMPUTER_AWAKE_MODES)[number]
 
@@ -30,7 +30,7 @@ export function computerAwakeSettingsForMode(mode: ComputerAwakeMode): {
 } {
   return {
     computerAwakeMode: mode,
-    // Older OrcaVIP versions approximate On with their supported Auto behavior.
+    // Older Orca versions approximate On with their supported Auto behavior.
     keepComputerAwakeWhileAgentsRun: mode !== 'off'
   }
 }

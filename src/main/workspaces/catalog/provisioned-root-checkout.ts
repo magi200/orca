@@ -1,17 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import type { Store } from '../../persistence/loading-store/store'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { CreateWorktreeArgs } from '../../../shared/worktree/create-types'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type {
-  CrossStoreInferredSource,
-  CrossStoreParentRef
-} from '../../../shared/worktree/lineage-types'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import type { AutomationWorkspaceProvenance, GitWorktreeInfo } from '../../../shared/worktree/types'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import { getProjectHostSetupWorktreeMeta } from '../../../shared/project/host-setup/project-host-setup-lookup'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import type { Repo } from '#shared/repository/repo-types'
+import type { CreateWorktreeArgs } from '#shared/worktree/create-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { CrossStoreInferredSource, CrossStoreParentRef } from '#shared/worktree/lineage-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import type { AutomationWorkspaceProvenance, GitWorktreeInfo } from '#shared/worktree/types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { getProjectHostSetupWorktreeMeta } from '#shared/project/host-setup/project-host-setup-lookup'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { getWorktreeCreationLayout } from '../paths/worktree-logic'
 import {
   resolveWorktreeCreateDisplayNameMeta,
@@ -89,13 +86,13 @@ export function verifyProvisionedRootCheckout(args: {
   }
   const requestedBranch = request.branchNameOverride ?? request.name
   if (gitWorktree.branch !== `refs/heads/${requestedBranch}`) {
-    throw new Error("The recipe projectRoot is not checked out on OrcaVIP's requested branch.")
+    throw new Error("The recipe projectRoot is not checked out on Orca's requested branch.")
   }
   if (request.baseBranch && !request.expectedRefHead) {
     throw new Error('The requested provisioned-root ref identity is missing.')
   }
   if (request.expectedRefHead && gitWorktree.head !== request.expectedRefHead) {
-    throw new Error("The recipe projectRoot was not created from OrcaVIP's requested ref.")
+    throw new Error("The recipe projectRoot was not created from Orca's requested ref.")
   }
   return gitWorktree
 }

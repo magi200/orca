@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 /** IPC for a host an older build changed after conversion: move its newer projects, or keep the server's. */
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
@@ -25,7 +24,7 @@ import { runTargetLifecycle } from '../../../ssh/targets/ssh-target-lifecycle-qu
 
 export function registerOrcadDeltaMoveHandlers(
   getUserDataPath: () => string,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   ipc.handle(
     'runtimeEnvironments:previewOrcadDeltaMove',
@@ -45,7 +44,7 @@ export function registerOrcadDeltaMoveHandlers(
         (entry) => entry.id === target.orcadFence?.environmentId
       )
       if (!environment) {
-        throw new Error('This host’s OrcaVIP server is no longer registered.')
+        throw new Error('This host’s Orca server is no longer registered.')
       }
       const result = await runOrcadDeltaMove({
         userDataPath,
@@ -96,7 +95,7 @@ function requireChangedHost(args: { sshTargetId: string } | undefined) {
   const store = targetStore.getOrcadMigrationSource()
   const target = store.getSshTarget(sshTargetId)
   if (!target?.orcadFence?.sourceChangedAt) {
-    throw new Error('This SSH host has no changes from an older OrcaVIP to resolve.')
+    throw new Error('This SSH host has no changes from an older Orca to resolve.')
   }
   return { store, claims, target, environmentId: target.orcadFence.environmentId }
 }

@@ -1,10 +1,10 @@
 import { lstat, mkdir, mkdtemp, readdir, rmdir } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { Repo } from '#shared/repository/repo-types'
 import { defaultProjectsDirectory } from '../../../runtime/repositories/default-create-project-parent'
 import { createLocalProjectRecord } from '../../../workspaces/catalog/local-project-record'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
+import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 
 async function createDirectory(path: string): Promise<boolean> {
   try {
@@ -84,8 +84,8 @@ async function createHomeFolder(): Promise<HomeReservation> {
     await assertUntouched(reservation)
     return reservation
   } catch (error) {
-    console.warn('[startup] Default projects directory unavailable, trying ~/OrcaVIP Home:', error)
-    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'OrcaVIP Home')]
+    console.warn('[startup] Default projects directory unavailable, trying ~/Orca Home:', error)
+    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'Orca Home')]
     await assertUntouched(reservation)
     return reservation
   }

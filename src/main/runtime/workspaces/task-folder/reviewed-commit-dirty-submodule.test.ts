@@ -7,13 +7,17 @@ import { commitCompanionMember } from './project-worktree-companion-actions'
 import type * as TaskFolderGit from './task-folder-git'
 import { companionStore, git } from './project-worktree-companion.test-fixture'
 
-// Runs right after OrcaVIP's `git add`, as another program staging at the same moment would.
+// Run right around Orca's `git add`, as another program working at the same moment would.
+const beforeAdd = vi.hoisted((): { run: (() => Promise<void>) | null } => ({ run: null }))
 const afterAdd = vi.hoisted((): { run: (() => Promise<void>) | null } => ({ run: null }))
 vi.mock('./task-folder-git', async (importOriginal) => {
   const actual = await importOriginal<typeof TaskFolderGit>()
   return {
     ...actual,
     runTaskFolderGit: async (cwd: string, args: readonly string[]) => {
+      if (args[0] === 'add') {
+        await beforeAdd.run?.()
+      }
       const stdout = await actual.runTaskFolderGit(cwd, args)
       if (args[0] === 'add') {
         await afterAdd.run?.()
@@ -26,6 +30,7 @@ vi.mock('./task-folder-git', async (importOriginal) => {
 const tempDirs: string[] = []
 
 afterEach(async () => {
+  beforeAdd.run = null
   afterAdd.run = null
   for (const dir of tempDirs.splice(0)) {
     await fs.rm(dir, { recursive: true, force: true }).catch(() => undefined)
@@ -43,7 +48,7 @@ async function memberWithSubmodule(): Promise<{ root: string; lib: string }> {
   git(lib, 'init', '-q', '-b', 'main')
   git(lib, 'commit', '--allow-empty', '-qm', 'lib')
   git(root, 'init', '-q', '-b', 'main')
-  // OrcaVIP's own commit runs without the fixture's -c identity; CI runners have none globally.
+  // Orca's own commit runs without the fixture's -c identity; CI runners have none globally.
   git(root, 'config', 'user.name', 'Test')
   git(root, 'config', 'user.email', 'test@example.invalid')
   await fs.writeFile(path.join(root, 'app.ts'), 'one\n')
@@ -73,7 +78,7 @@ async function commitAllListed(root: string) {
   }
 }
 
-it('still refuses when another program stages a file while OrcaVIP stages the review', async () => {
+it('still refuses when another program stages a file while Orca stages the review', async () => {
   const { root, lib } = await memberWithSubmodule()
   await fs.writeFile(path.join(root, 'app.ts'), 'two\n')
   await fs.writeFile(path.join(lib, 'build.log'), 'out\n')
@@ -81,6 +86,20 @@ it('still refuses when another program stages a file while OrcaVIP stages the re
   afterAdd.run = async () => {
     await fs.writeFile(path.join(root, 'other.ts'), 'unreviewed\n')
     git(root, 'add', 'other.ts')
+  }
+
+  await expect(review.commit()).rejects.toThrow('The index changed')
+  expect(git(root, 'log', '--format=%s')).toBe('init\n')
+})
+
+it('refuses to commit the deletion of a reviewed edit whose file became a directory', async () => {
+  const { root } = await memberWithSubmodule()
+  await fs.writeFile(path.join(root, 'app.ts'), 'two\n')
+  const review = await commitAllListed(root)
+  beforeAdd.run = async () => {
+    await fs.rm(path.join(root, 'app.ts'))
+    await fs.mkdir(path.join(root, 'app.ts'))
+    await fs.writeFile(path.join(root, 'app.ts', 'index.ts'), 'unreviewed\n')
   }
 
   await expect(review.commit()).rejects.toThrow('The index changed')

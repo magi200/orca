@@ -6,7 +6,7 @@ import type {
 } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import type { WslMoveNewHostOffer } from './wsl-move-orchestrator-queued-wakes'
 
-export type WslMoveUserActionReading = {
+type WslMoveUserActionReading = {
   ignored: boolean
   startsMove: boolean
   newHost: WslMoveNewHostOffer
@@ -25,7 +25,7 @@ export function readWslMoveUserAction(
     return { ignored, startsMove: false, newHost: null }
   }
   const isOffered = state.kind === 'distro-replaced'
-  // OrcaVIP's own check can't start the distro, so a Retry during it takes over from it.
+  // Orca's own check can't start the distro, so a Retry during it takes over from it.
   const isUnderWay = busyWith === 'user' || (busyWith !== undefined && state.kind === 'moving')
   return {
     ignored: isUnderWay || (action === 'move-to-new-host' && !isOffered),

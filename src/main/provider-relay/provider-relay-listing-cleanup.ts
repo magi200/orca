@@ -34,16 +34,16 @@ async function closeUnsupportedRelay(
 
 /**
  * A relay someone else is attached to belongs to another running app. One this build can't
- * reattach (left by a newer build on this build's daemon) is ended, so its chat recovers as today
- * and never gets a second agent beside the kept one. A newer OrcaVIP's own daemon keeps it instead:
- * its chat's run gate finds it kept and refuses with the update message.
+ * reattach (left by a newer build on this build's daemon) is asked to end, so its chat is not
+ * stuck with it. A newer Orca's own daemon keeps it instead: its chat's run gate finds
+ * it kept and refuses with the update message.
  */
 export async function keepListedProviderRelays(
   channel: ProviderRelayChannel,
   instance: string,
   relays: readonly ProviderRelayInfo[]
 ): Promise<void> {
-  // A newer OrcaVIP's daemon keeps its own integrations' agents for that OrcaVIP, not for this build to end.
+  // A newer Orca's daemon keeps its own integrations' agents for that Orca, not for this build to end.
   const newer = isNewerDaemonRelayClient(channel.client)
   for (const info of relays) {
     // A daemon from before agents were named lists none (undefined): its relays stay listed.

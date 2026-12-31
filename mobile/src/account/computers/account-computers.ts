@@ -1,7 +1,4 @@
-import type {
-  ComputersAnswer,
-  ListedComputer
-} from '../../../../src/shared/connector-computer-contract'
+import type { ComputersAnswer, ListedComputer } from '#shared/connector-computer-contract'
 import { isLeftover } from '../../host-catalog/host-metadata-store'
 import { isConfirmed, type ComputerKeys } from './computer-keys'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
@@ -135,7 +132,7 @@ export function isOneHeldBack(shown: Shown, { list, known }: Checked): boolean {
   )
 }
 
-/** That one runs an OrcaVIP too old to be listed. Both services have to say so. */
+/** That one runs an Orca too old to be listed. Both services have to say so. */
 export function needsUpdate(shown: Shown, read: Checked): boolean {
   return read.known?.olderComputers === true && isOneHeldBack(shown, read)
 }

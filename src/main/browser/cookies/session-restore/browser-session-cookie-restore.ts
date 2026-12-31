@@ -1,15 +1,15 @@
 /**
  * Electron never writes session cookies (no expiry) to a partition's cookie database, so sites
  * that sign in with one sign out on every restart. Chrome keeps them when it restores the last
- * session, and OrcaVIP always restores its tabs, so OrcaVIP saves them itself and puts them back.
+ * session, and Orca always restores its tabs, so Orca saves them itself and puts them back.
  */
 import { session, type Session } from 'electron'
-import type { BrowserSessionProfile } from '../../../../shared/browser/workspaces/browser-workspace-types'
+import type { BrowserSessionProfile } from '#shared/browser/workspaces/browser-workspace-types'
 import type { CdpCookie } from '../browser-cdp-cookie'
 import { cdpCookieScopeKey } from '../browser-cookie-clear-store'
 import { drainActiveNativeRestoreWrites } from './browser-session-cookie-unpartitioned-restore'
 import { runRestoreSnapshotTargets } from './browser-session-cookie-restore-run'
-import { PrioritySemaphore } from '../../../../shared/concurrency/priority-semaphore'
+import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
 import {
   groupByScope,
   sameSavedCookies,

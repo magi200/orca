@@ -5,7 +5,7 @@ import {
   filterUserWslDistros,
   parseWslDistros
 } from '../../../../src/main/wsl/discovery/wsl-distro-list-output'
-import { buildWslExecArgs } from '../../../../src/shared/shell/wsl/wsl-login-shell-command'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 
 /** A WSL-only path makes the stub marker proof that the pane ran in the distro. */
 const WSL_STUB_PATH = '/usr/local/bin/golden-stub-agent'
@@ -110,7 +110,7 @@ function runInWslAsRoot(distro: string, script: string, timeout = WSL_ANSWER_TIM
   }
 }
 
-/** The distro OrcaVIP will list first, read without OrcaVIP; none on a computer without WSL. */
+/** The distro Orca will list first, read without Orca; none on a computer without WSL. */
 function readFirstWslDistro(): string | undefined {
   try {
     const list = execFileSync('wsl.exe', ['--list', '--quiet'], {
@@ -226,7 +226,7 @@ export async function useWslRuntimeForActiveProject(page: Page, distro: string):
   await page.evaluate(async (wslDistro) => {
     const store = window.__store
     if (!store) {
-      throw new Error('OrcaVIP store is unavailable')
+      throw new Error('Orca store is unavailable')
     }
     const state = store.getState()
     const worktreeId = state.activeWorktreeId

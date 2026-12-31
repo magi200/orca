@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import { readRecordChanges } from '@/store/record-transitions/keyed-record-change-reads'
 import { getTerminalTabOwnerWorktreeId } from '@/store/terminals/ownership/terminal-tab-owner-index'
 
@@ -125,7 +125,7 @@ function hasForegroundAgentTerminal(
   return false
 }
 
-// Why three sources: OrcaVIP-launched tabs, hook-reported agents (SSH too), and an agent typed in a local pane.
+// Why three sources: Orca-launched tabs, hook-reported agents (SSH too), and an agent typed in a local pane.
 function hasAgentTerminal(state: AppState, agent: NoticeAgent, previous?: AppState): boolean {
   const tabChanges = previous
     ? readRecordChanges(state.tabsByWorktree, previous.tabsByWorktree)

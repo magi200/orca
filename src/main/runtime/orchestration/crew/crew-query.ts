@@ -13,7 +13,7 @@ import {
 import { readApprovalReport } from '../workers/approvals/worker-approval-report'
 
 const nullable = lazyZodSchema(() => z.string().nullable())
-export const CrewAssignment = lazyZodSchema(() =>
+const CrewAssignment = lazyZodSchema(() =>
   z.object({
     ordinal: z.number(),
     id: z.string(),
@@ -134,9 +134,9 @@ const Traffic = lazyZodSchema(() =>
     created_at: z.string()
   })
 )
-export type CrewTraffic = z.infer<typeof Traffic>
+type CrewTraffic = z.infer<typeof Traffic>
 
-// Only an agent's own words can be a row's latest line: OrcaVIP's failure notices (escalations), empty setup
+// Only an agent's own words can be a row's latest line: Orca's failure notices (escalations), empty setup
 // receipts and rejected lifecycle rewrites carry IDs or nothing. Heartbeat stays its own term so the
 // partial message indexes still match; octet_length avoids reading long bodies.
 const ADMITTED_TRAFFIC = `type <> 'heartbeat'
@@ -225,7 +225,7 @@ const OWN_APPROVAL_REPORTS = `mail AS MATERIALIZED (
       AND ${APPROVAL_REPORT})`
 
 /** Each worker approval's newest report to this party, oldest first: receipts are the chat's
- *  history, so they stay. Only OrcaVIP's own stop reports count, never a payload a worker sent itself. */
+ *  history, so they stay. Only Orca's own stop reports count, never a payload a worker sent itself. */
 export function readCrewApprovals(
   db: OrchestrationDb,
   aliases: string[]

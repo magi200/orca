@@ -44,13 +44,20 @@ export class AcpAgentTurns {
   }
 
   /** Commit a newly opened wake turn; unconfirmed wake-pinned tasks settle when it ends. */
-  commitWake(turn: string | undefined, opened: boolean): void {
+  commitWake(turn: string | undefined, events: ProviderTimelineEvent[]): void {
     const candidate = this.candidate
     this.candidate = undefined
-    if (!opened || candidate === undefined || turn !== candidate) {
+    if (!events.length || candidate === undefined || turn !== candidate) {
       return
     }
     this.open = candidate
+    const calls = this.tools.backgrounded.reportCallIds()
+    if (calls.length) {
+      const opener = events.find((event) => event.type === 'turn.open')
+      if (opener) {
+        opener.originCallIds = calls
+      }
+    }
     if (this.dialect.wakeSettlesBackgroundTasks) {
       this.settlingWakeTurn = candidate
     }
@@ -85,7 +92,7 @@ export class AcpAgentTurns {
       : { running: this.tools.running(open), ids: () => this.tools.runningIds(open) }
   }
 
-  /** A normal end with calls still running means the agent backgrounded them; after OrcaVIP's own
+  /** A normal end with calls still running means the agent backgrounded them; after Orca's own
    *  cancel they were stopped, not backgrounded. Non-cancel failures settle in-turn tasks to
    *  unverifiable and preserve remaining open calls as unverifiable so idle eviction does not kill
    *  work still running in the agent; concurrent steers transfer live-dock ownership. */
@@ -124,7 +131,8 @@ export class AcpAgentTurns {
       const { events, tasks } = this.tools.background(turn, join, {
         at: ending.at,
         unverifiable: true,
-        include: filter
+        include: (call) =>
+          filter(call) || (this.dialect.inTurnBackgroundExecute === true && call.execute === true)
       })
       return [
         ...wakeSettled,

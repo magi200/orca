@@ -1,20 +1,20 @@
 import type { KittyPlaceholderImages } from '../output/kitty-placeholder-images'
 import { tabListOfPty } from '../../session-tabs/person/person-workspace-target'
-import { worktreeIdsEqual } from '../../../../shared/worktree/id'
-import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
-import type { AgentStatusState } from '../../../../shared/agent-status/contracts/agent-status-types'
+import { worktreeIdsEqual } from '#shared/worktree/id'
+import type { AgentStatus } from '#shared/agent-status/title/agent-title-core'
+import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
 import type {
   TerminalLaunchResult,
   SleepingAgentLaunchConfig
-} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
-import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { RuntimeTerminalProjection } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
-import type { TerminalSideEffectFact } from '../../../../shared/terminal/output/terminal-side-effect-facts'
-import type { TerminalTitleTracker } from '../../../../shared/terminal/output/terminal-output-side-effects'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
+} from '#shared/agent-session/lifecycle/agent-session-resume'
+import type { PtyIncarnationId } from '#shared/terminal/pty/lifecycle/pty-incarnation'
+import type { RuntimeSyncedLeaf } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeTerminalProjection } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { TerminalOscLinkRange } from '#shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalSideEffectFact } from '#shared/terminal/output/terminal-side-effect-facts'
+import type { TerminalTitleTracker } from '#shared/terminal/output/terminal-output-side-effects'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { TerminalAgent } from '#shared/agent-status/identity/terminal-agent'
 import type { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 import type { PtyProviderBufferSnapshot } from '../../../providers/pty/provider-contract'
 import type { RetainedTailRedrawCursor } from '../output/tail/terminal-tail-redraw-buffer'
@@ -24,8 +24,8 @@ import type { TerminalTailWaitState } from '../wait/terminal-wait-tail-state'
 import type { TerminalCommandPaint } from '../input/terminal-command-paint'
 import type { PtyShellOwnershipMirror } from '../query/pty-shell-ownership-mirror'
 import type { LaunchEvidence } from '../launch/launch-evidence'
-import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
-import type { AgentSessionOwnerBinding } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { TerminalExitCause } from '#shared/terminal/pty/lifecycle/terminal-exit-cause'
+import type { AgentSessionOwnerBinding } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   teammateTabListKey,
   type TeammateTabListKey
@@ -33,8 +33,8 @@ import {
 import {
   parsePersonWorkspaceKey,
   physicalWorkspaceOf
-} from '../../../../shared/workspace/identity/person-workspace-key'
-import type { HostTerminalUsage } from '../../../../shared/terminal/runtime-policy/terminal-limit-policy'
+} from '#shared/workspace/identity/person-workspace-key'
+import type { HostTerminalUsage } from '#shared/terminal/runtime-policy/terminal-limit-policy'
 
 type RuntimeTerminalTailState = {
   tailBuffer: TerminalLineRing
@@ -84,7 +84,7 @@ export type RuntimeLeafRecord = Readonly<RuntimeSyncedLeaf> &
     paneTitleUpdatedAt: number | null
   }
 
-export type AdoptedRootProcess = { incarnationId: string | null; pid: number }
+type AdoptedRootProcess = { incarnationId: string | null; pid: number }
 
 /** Whose tab list a terminal is in: the host's, or the teammate's own list that opened it. */
 export type PtyList = 'host' | TeammateTabListKey
@@ -148,7 +148,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   }
   /** Terminals on its host as its own spawn left them; absent for reattaches, older and remote hosts. */
   spawnHostTerminalUsage?: HostTerminalUsage
-  /** The ORCAVIP_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
+  /** The ORCA_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
   spawnPaneKey?: string | null
   /** The line count its released transcript reached, where a slept agent's cursors continue from. */
   releasedLinesTotal?: number
@@ -160,7 +160,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchToken: string | null
   launchIncarnationId: PtyIncarnationId | null
   launchAgent: TuiAgent | null
-  /** Whether the process still runs an OrcaVIP launch; missing when main can't tell. */
+  /** Whether the process still runs an Orca launch; missing when main can't tell. */
   launchEvidence?: LaunchEvidence
   /** Identify flagged unmanaged --command panes before foreground reads; null for adopted/restored panes. */
   launchCommandAgent: TuiAgent | null
@@ -172,7 +172,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   disconnectedAt: number | null
   lastExitCode: number | null
   lastExitCause: TerminalExitCause | null
-  /** OrcaVIP ended that process unasked, so its `operator_close` is no close someone asked for. */
+  /** Orca ended that process unasked, so its `operator_close` is no close someone asked for. */
   lastExitUnasked?: boolean
   /** What the last command printed before the incarnation's PTY exited. */
   lastExitOutput?: { incarnationId: PtyIncarnationId | null; text: string }

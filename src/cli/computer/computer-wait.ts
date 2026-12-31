@@ -25,11 +25,11 @@ export type ComputerWaitCondition =
 
 type ComputerTreeWaitCondition = Exclude<ComputerWaitCondition, { kind: 'window-title' }>
 
-export type ComputerWaitSummary = ComputerWaitCondition & { elapsedMs: number }
+type ComputerWaitSummary = ComputerWaitCondition & { elapsedMs: number }
 
-export type ComputerWaitSnapshotResult = ComputerSnapshotResult & { wait: ComputerWaitSummary }
+type ComputerWaitSnapshotResult = ComputerSnapshotResult & { wait: ComputerWaitSummary }
 
-export type ComputerWaitWindowsResult = ComputerListWindowsResult & { wait: ComputerWaitSummary }
+type ComputerWaitWindowsResult = ComputerListWindowsResult & { wait: ComputerWaitSummary }
 
 const POLL_INTERVAL_MS = 250
 // Why: a read started near the deadline still gets long enough to answer for a large window.
@@ -166,7 +166,7 @@ async function assertDisabledStateSupported(
     // Why: without the trait every element reads as enabled, so the wait would pass at once.
     throw new RuntimeClientError(
       'unsupported_capability',
-      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update OrcaVIP on that host, or wait with --text instead.`
+      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update Orca on that host, or wait with --text instead.`
     )
   }
 }

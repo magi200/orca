@@ -1,20 +1,21 @@
 import type { StructuredAgentResolutionOperation } from '../agent-launch/structured-agent-command-resolution'
 import { resolveHiddenProbeCwdAsync } from '../../lib/hidden-probe-cwd'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { isNativeLocalLocation } from '../../../shared/execution-host/execution-host'
+import type { AgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { isNativeLocalLocation } from '#shared/execution-host/execution-host'
 import type {
   AgentModelCatalogService,
   AgentModelCatalogServiceDeps
 } from './agent-model-catalog-service-contract'
 import { agentModelCatalogScopeFingerprint } from './agent-model-catalog-fingerprint'
-import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import { independentAgentModelCatalog } from '#shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import {
   PendingCatalogEnvironment,
   type AgentModelCatalogLookup,
-  type AgentModelCatalogResolvedProbe
+  type AgentModelCatalogResolvedProbe,
+  type AgentModelCatalogStampScope
 } from './agent-model-catalog-discovery'
 import { sessionWorkspacePath, type AgentModelCatalogRecord } from './agent-model-catalog-workspace'
-import type { AgentSessionUnavailable } from '../../../shared/agent-session/failures/agent-session-availability'
+import type { AgentSessionUnavailable } from '#shared/agent-session/failures/agent-session-availability'
 import { agentModelCatalogCommandRefusal } from './agent-model-catalog-failures'
 
 type ScopeParams = Omit<Parameters<AgentModelCatalogService['read']>[0], 'relist'> & {
@@ -27,7 +28,11 @@ type ScopeParams = Omit<Parameters<AgentModelCatalogService['read']>[0], 'relist
 
 type OrderedScopeParams = ScopeParams & {
   advanceLookup: () => void
-  observe: (fingerprint: string, stamp: string | undefined, alternate?: string) => boolean
+  observe: (
+    fingerprint: string,
+    stamp: string | undefined,
+    scope?: AgentModelCatalogStampScope
+  ) => boolean
 }
 
 type ProbeLookup = (
@@ -45,7 +50,7 @@ async function probeListingInputs(
 ): Promise<{ resolved: AgentModelCatalogResolvedProbe | null | undefined } | null> {
   const observe = (resolved: AgentModelCatalogResolvedProbe | null | undefined): boolean =>
     (params.savedOnly && resolved?.inputStamp === undefined) ||
-    params.observe(fingerprint, resolved?.inputStamp, resolved?.alternateInputStamp)
+    params.observe(fingerprint, resolved?.inputStamp, resolved ?? undefined)
   let pending = false
   let resolved = await lookUp(params.savedOnly ? 'saved' : 'snapshot')?.catch((error: unknown) => {
     pending = error instanceof PendingCatalogEnvironment
@@ -93,9 +98,9 @@ export async function resolveAgentModelCatalogScope(
   try {
     const ordered: OrderedScopeParams = {
       ...params,
-      observe: (key, stamp, alternate) => {
+      observe: (key, stamp, scope) => {
         observed = key
-        return inputs.observe(key, stamp, alternate)
+        return inputs.observe(key, stamp, scope)
       },
       advanceLookup: inputs.recover
     }
@@ -168,7 +173,7 @@ async function resolveScope(
     return probed && listedAs(base, fingerprint, probed.resolved)
   }
   // The list belongs to the account and the CLI a chat here would launch, not to this folder:
-  // resolve the executable where the chat runs, but list from an empty OrcaVIP-owned folder so the
+  // resolve the executable where the chat runs, but list from an empty Orca-owned folder so the
   // listing reads only account settings (a home folder can hold another account's settings as
   // project settings) and every workspace sharing that invocation shares one listing. A command
   // line that may name files in the chat's folder lists there instead (`catalogListingDirectory`).
@@ -179,7 +184,7 @@ async function resolveScope(
     return { base, fingerprint: base, exact: false }
   }
   // A workspace this host can't inspect lists as the account does (its default stays unknown),
-  // never from wherever OrcaVIP itself runs.
+  // never from wherever Orca itself runs.
   const cwd =
     params.workspacePath === null
       ? listIn

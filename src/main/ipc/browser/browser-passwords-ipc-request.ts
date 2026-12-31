@@ -5,7 +5,7 @@ import type { BrowserPasswordStore } from '../../browser-passwords/browser-passw
 import { browserPasswordVaultFor } from '../../browser-passwords/browser-password-vault-access'
 import { isTrustedBrowserRenderer } from './browser-renderer-trust'
 
-export type BrowserPasswordsVaultRequest = {
+type BrowserPasswordsVaultRequest = {
   args: Record<string, unknown>
   browserProfileId: string
   vault: BrowserPasswordStore
@@ -15,7 +15,7 @@ export function readBrowserPasswordsArgs(value: unknown): Record<string, unknown
   return typeof value === 'object' && value !== null ? { ...value } : {}
 }
 
-/** Only OrcaVIP's own renderer may reach a vault, and only one of a known browser profile. */
+/** Only Orca's own renderer may reach a vault, and only one of a known browser profile. */
 export function readBrowserPasswordsVaultRequest(
   event: IpcMainInvokeEvent,
   raw: unknown

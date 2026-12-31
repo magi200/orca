@@ -1,7 +1,7 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { AgentSessionContinuationRequest } from '../../../../shared/agent-session/conversation-context/agent-session-continuation'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../shared/worktree/types'
+import type { AgentSessionContinuationRequest } from '#shared/agent-session/conversation-context/agent-session-continuation'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 import { AgentSessionContinuationDialog } from './AgentSessionContinuationDialog'
 
 const repo: Repo = {
@@ -13,9 +13,9 @@ const repo: Repo = {
 }
 
 const worktree: Worktree = {
-  id: 'orca::/Users/me/orcavip/workspaces/fix-login',
+  id: 'orca::/Users/me/orca/workspaces/fix-login',
   repoId: repo.id,
-  path: '/Users/me/orcavip/workspaces/fix-login',
+  path: '/Users/me/orca/workspaces/fix-login',
   displayName: 'fix-login',
   branch: 'fix-login',
   head: 'abc123',

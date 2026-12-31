@@ -4,7 +4,7 @@ import type { PluginMarketplaceHostInstallPreview } from '../../../../../preload
 import {
   satisfiesOrcaEngineRange,
   type PluginManifest
-} from '../../../../../shared/plugins/manifest/plugin-manifest'
+} from '#shared/plugins/manifest/plugin-manifest'
 import { translate } from '@/i18n/i18n'
 
 /** An update as the review and the toast show it: the preview and the installed manifest its
@@ -27,7 +27,7 @@ export async function loadUpdate(pluginKey: string): Promise<LoadedUpdate> {
   return { preview, installedManifest }
 }
 
-/** The update's minimum OrcaVIP when this OrcaVIP can't run it; null when it can or either is unknown. */
+/** The update's minimum Orca when this Orca can't run it; null when it can or either is unknown. */
 export function requiredNewerOrca(
   preview: PluginMarketplaceHostInstallPreview,
   orcaVersion: string | null | undefined

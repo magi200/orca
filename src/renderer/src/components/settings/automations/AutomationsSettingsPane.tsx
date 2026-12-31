@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarClock } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { Button } from '@/components/ui/button'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -65,7 +65,7 @@ export function AutomationsSettingsPane({
               </span>
               <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="text-sm font-medium">
-                  {t('auto.components.settings.automations.runStepTitle', 'OrcaVIP starts each run')}
+                  {t('auto.components.settings.automations.runStepTitle', 'Orca starts each run')}
                 </p>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {t(

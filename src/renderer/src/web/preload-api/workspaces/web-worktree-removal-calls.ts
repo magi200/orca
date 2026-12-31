@@ -1,5 +1,5 @@
 import type { PreloadApi } from '../../../../../preload/api-types'
-import { worktreeRemovalReplyTimeoutMs } from '../../../../../shared/worktree/removal/archive-hook-removal-gate'
+import { worktreeRemovalReplyTimeoutMs } from '#shared/worktree/removal/archive-hook-removal-gate'
 import { toRuntimeWorktreeSelector } from '../../../runtime/rpc/targets/runtime-worktree-selector'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { invalidateRuntimeWorktreeCaches } from '../../runtime/client/web-runtime-session'
@@ -24,6 +24,7 @@ export function createWebWorktreeRemovalCalls(): Pick<
       allowUnverifiedPtyStop,
       allowFailedArchiveHook,
       skipArchive,
+      approvedArchiveHash,
       requireMissingCheckout,
       confirmedOtherApp
     }) => {
@@ -40,6 +41,7 @@ export function createWebWorktreeRemovalCalls(): Pick<
           allowUnverifiedPtyStop,
           ...(allowFailedArchiveHook === true ? { allowFailedArchiveHook: true } : {}),
           ...(requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
+          ...(approvedArchiveHash === undefined ? {} : { approvedArchiveHash }),
           ...(confirmedOtherApp === true ? { confirmedOtherApp: true } : {}),
           runHooks: skipArchive !== true
         },

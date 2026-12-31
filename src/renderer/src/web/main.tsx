@@ -7,6 +7,7 @@ import ReactDOM from 'react-dom/client'
 import WebConnect from './pairing/WebConnect'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import {
+  readPairingLinkProblem,
   clearPairingInputFromAddressBar,
   decideWebPairingStartup,
   readPairingInputFromLocation
@@ -62,7 +63,7 @@ function WebRoot({ keylessPairingRevision }: WebRootProps): React.JSX.Element {
     if (decision.kind === 'auto-save-runtime-offer' && !canUseSavedServer) {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
-          name: 'OrcaVIP Server',
+          name: 'Orca Server',
           offer: decision.offer,
           previousEnvironment: stored
         })
@@ -74,6 +75,7 @@ function WebRoot({ keylessPairingRevision }: WebRootProps): React.JSX.Element {
     }
     return {
       initialPairingInput: hasPairingInput ? initialPairingInput : null,
+      pairingLinkProblem: hasPairingInput ? null : readPairingLinkProblem(window.location),
       confirmReplacingSavedServer: decision.kind === 'confirm-replace-saved-server',
       canKeepSavedServer: canUseSavedServer
     }
@@ -100,7 +102,7 @@ function WebRootBoundary(props: WebRootProps): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="web.root"
       surface="web-root"
-      title={t('app.recoverableError.webTitle', 'OrcaVIP web hit a renderer error.')}
+      title={t('app.recoverableError.webTitle', 'Orca web hit a renderer error.')}
       description={t(
         'app.recoverableError.webDescription',
         'Retry the web client or reconnect to the paired runtime.'

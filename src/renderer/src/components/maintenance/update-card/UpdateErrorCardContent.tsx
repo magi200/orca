@@ -10,12 +10,12 @@ import {
   ShieldAlert,
   X
 } from 'lucide-react'
-import type { UpdateInstallBlocker } from '../../../../../shared/updater/update-status-types'
+import type { UpdateInstallBlocker } from '#shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { Collapse } from '../../ui/collapse'
 import { useTranslate } from '@/i18n/use-translate'
 
-export type UpdateErrorCardAction = {
+type UpdateErrorCardAction = {
   label: string
   pendingLabel?: string
   isPending?: boolean
@@ -144,7 +144,7 @@ export function UpdateErrorCardContent({
 
       {blockers && blockers.length > 0 && (
         <ul
-          aria-label={t('updates.installBlock.instancesLabel', 'Instances using OrcaVIP')}
+          aria-label={t('updates.installBlock.instancesLabel', 'Instances using Orca')}
           className="space-y-2"
         >
           {blockers.map(({ pid, kind }) => (
@@ -155,8 +155,8 @@ export function UpdateErrorCardContent({
                   : kind === 'server'
                     ? t('updates.installBlock.serverLabel', 'Background server')
                     : kind === 'window'
-                      ? t('updates.installBlock.windowLabel', 'Other OrcaVIP window')
-                      : t('updates.installBlock.instanceLabel', 'Other OrcaVIP instance')}
+                      ? t('updates.installBlock.windowLabel', 'Other Orca window')
+                      : t('updates.installBlock.instanceLabel', 'Other Orca instance')}
               </span>
               <span className="font-mono text-muted-foreground">
                 {t('updates.installBlock.processId', 'PID {{pid}}', { pid })}

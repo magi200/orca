@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-group'
 import {
   removeEnvironment,
   resolveEnvironment
@@ -29,12 +29,11 @@ export function closeLegacySelectorTransport(selector: string, environmentId: st
 }
 
 /** Removing a server pairing: through the service that owns it, or from the store. */
-export function registerRuntimeEnvironmentRemoveHandler({
-  store,
-  getUserDataPath,
-  invalidateTransport
-}: ConnectivityHandlerOptions): void {
-  ipcMain.handle(
+export function registerRuntimeEnvironmentRemoveHandler(
+  { store, getUserDataPath, invalidateTransport }: ConnectivityHandlerOptions,
+  ipc: IpcHandleRegistrar
+): void {
+  ipc.handle(
     'runtimeEnvironments:remove',
     async (
       _event,
@@ -43,7 +42,7 @@ export function registerRuntimeEnvironmentRemoveHandler({
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       if (store.getSettings().activeRuntimeEnvironmentId === environment.id) {
         throw new Error(
-          'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before removing it.'
+          'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before removing it.'
         )
       }
       // A closed gate leaves persisted WSL hosts untouched on disk.

@@ -16,8 +16,8 @@ import { readImageFileSignature } from '../../../filesystem/local-file-io/local-
 import type {
   StagedRuntimeUploadEntry as StagedExternalImportEntry,
   StagedRuntimeUploadSource as StagedExternalImportSource
-} from '../../../../shared/file-import/runtime-upload-staging-contract'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/file-import/runtime-upload-staging-contract'
+import { errorMessage } from '#shared/errors/error-message'
 
 class RuntimeUploadSymlinkError extends Error {}
 
@@ -33,7 +33,7 @@ export function stagedRuntimeUploadByteLength(source: StagedExternalImportSource
 }
 
 /** @param totalBytesBefore Earlier staged bytes in this drop; the ceiling spans all sources.
- * @param options.nameExtensionlessImages Append a sniffed image suffix only in OrcaVIP-owned destinations. */
+ * @param options.nameExtensionlessImages Append a sniffed image suffix only in Orca-owned destinations. */
 export async function stageOneSourceForRuntimeUpload(
   sourcePath: string,
   totalBytesBefore = 0,

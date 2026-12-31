@@ -1,19 +1,16 @@
 // Composio setup in a bot's chat. The owner starts it from Add connector; the bot explains and asks
-// OrcaVIP for the card it needs; the owner's clicks reach the bot as hidden card answers, never bubbles.
+// Orca for the card it needs; the owner's clicks reach the bot as hidden card answers, never bubbles.
 import type { BotHomeOf } from '#shared/bots/chats/bot-home-of'
 import {
   composioUserOfBot,
   type ComposioAppSignIn,
   type ComposioConnection
-} from '../../shared/composio/composio-apps'
-import type {
-  ComposioSetupApp,
-  ComposioSetupCardRef
-} from '../../shared/composio/composio-setup-card'
-import type { COMPOSIO_SETUP_STARTED_FROM } from '../../shared/rpc-contract/bots-composio-params'
+} from '#shared/composio/composio-apps'
+import type { ComposioSetupApp, ComposioSetupCardRef } from '#shared/composio/composio-setup-card'
+import type { COMPOSIO_SETUP_STARTED_FROM } from '#shared/rpc-contract/bots-composio-params'
 import type { ComposioBots } from './composio-bots'
 
-export type ComposioSetupStartedFrom = (typeof COMPOSIO_SETUP_STARTED_FROM)[number]
+type ComposioSetupStartedFrom = (typeof COMPOSIO_SETUP_STARTED_FROM)[number]
 
 const FROM_LABEL: Record<ComposioSetupStartedFrom, string> = {
   'add-connector': 'Add connector',
@@ -28,7 +25,7 @@ export type ComposioSetupChat = {
   chatOf: (botId: string) => string | undefined
   /** The two above for one person's Home. */
   in: (home: BotHomeOf) => Pick<ComposioSetupChat, 'tellBot' | 'chatOf'>
-  /** An OrcaVIP status line, or a setup card, in a chat. */
+  /** An Orca status line, or a setup card, in a chat. */
   write: (sessionId: string | undefined, item: ComposioSetupCardRef | string) => void
 }
 
@@ -52,7 +49,7 @@ const ownSetUpNote = (app: ComposioSetupApp) =>
 const appLabel = (app: ComposioSetupApp) => `${app.name} (${app.slug})`
 
 /** The line the bot reads when its owner starts a setup. */
-export function composioSetupStartLine(
+function composioSetupStartLine(
   from: ComposioSetupStartedFrom,
   app: ComposioSetupApp | undefined
 ): string {
@@ -63,7 +60,7 @@ export function composioSetupStartLine(
   return `Composio setup started by your owner from ${FROM_LABEL[from]}, ${what}. ${next}`
 }
 
-export function composioSetupAnswerLine(card: string, answer: string): string {
+function composioSetupAnswerLine(card: string, answer: string): string {
   return `Card composio-setup/${card} answered: ${answer}`
 }
 
@@ -177,7 +174,7 @@ export class ComposioSetup {
       botId,
       composioSetupAnswerLine(
         'key',
-        `added; OrcaVIP shows the ${next.card?.card ?? 'connect'} ${app.slug} card. ${next.message}`
+        `added; Orca shows the ${next.card?.card ?? 'connect'} ${app.slug} card. ${next.message}`
       )
     )
   }
@@ -214,7 +211,7 @@ export class ComposioSetup {
               ? `${slug} still connected; the new sign-in didn't finish, so nothing changed`
               : kept === null
                 ? `${slug} not connected; the sign-in didn't finish`
-                : `${slug} sign-in didn't finish; OrcaVIP couldn't check whether an earlier one still works`
+                : `${slug} sign-in didn't finish; Orca couldn't check whether an earlier one still works`
           )
         )
       }
@@ -236,11 +233,11 @@ export class ComposioSetup {
     botId: string,
     hookId: string,
     trigger: SetupTrigger,
-    /** The where= OrcaVIP just added to the hook's automation, so it takes only this bot's events. */
+    /** The where= Orca just added to the hook's automation, so it takes only this bot's events. */
     addedFilter?: string
   ): { message: string } {
     const added = addedFilter
-      ? ` OrcaVIP added ${addedFilter} to the automation's filter, so it takes only your events, not your owner's other bots'.`
+      ? ` Orca added ${addedFilter} to the automation's filter, so it takes only your events, not your owner's other bots'.`
       : ''
     const shown = this.writeCard(this.chat.chatOf(botId), {
       botId,

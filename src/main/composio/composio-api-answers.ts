@@ -1,4 +1,4 @@
-// Composio's answers as OrcaVIP reads them: the shapes it checks, and how each becomes OrcaVIP's own type.
+// Composio's answers as Orca reads them: the shapes it checks, and how each becomes Orca's own type.
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type {
@@ -9,9 +9,9 @@ import type {
 } from '#shared/composio/composio-apps'
 import { composioAppLine } from '#shared/composio/composio-curated-apps'
 
-export const TRIGGER_EVENT = 'composio.trigger.message'
+const TRIGGER_EVENT = 'composio.trigger.message'
 export const EXPIRED_EVENT = 'composio.connected_account.expired'
-/** What the project sends OrcaVIP: trigger events, and sign-ins that expired so the bot's owner can
+/** What the project sends Orca: trigger events, and sign-ins that expired so the bot's owner can
  *  reconnect them. */
 export const COMPOSIO_EVENTS = [TRIGGER_EVENT, EXPIRED_EVENT]
 
@@ -115,9 +115,9 @@ export const AccountPage = lazyZodSchema(() =>
 )
 
 // Sign-in kinds with no OAuth app behind them: Composio's own page asks for the key or password.
-export const FORM_SCHEMES = new Set(['API_KEY', 'BEARER_TOKEN', 'BASIC', 'BASIC_WITH_JWT'])
+const FORM_SCHEMES = new Set(['API_KEY', 'BEARER_TOKEN', 'BASIC', 'BASIC_WITH_JWT'])
 
-export function appSignIn(toolkit: z.infer<typeof Toolkit>): ComposioAppSignIn {
+function appSignIn(toolkit: z.infer<typeof Toolkit>): ComposioAppSignIn {
   // Lists spell a kind in capitals, one app's page in lower case; an empty list says nothing.
   const listed = toolkit.auth_schemes?.length
     ? toolkit.auth_schemes

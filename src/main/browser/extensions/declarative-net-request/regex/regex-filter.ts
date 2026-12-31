@@ -1,16 +1,16 @@
 import { MAX_PROGRAM_SIZE } from './regex-piece'
 import { translateRe2 } from './regex-translation'
 
-// regexFilter support. Chromium compiles these with RE2 under a 2KB program limit; OrcaVIP runs a
+// regexFilter support. Chromium compiles these with RE2 under a 2KB program limit; Orca runs a
 // JS RegExp translated from the same pattern and caps size with an estimate of RE2's program.
 // Matching runs synchronously on every request, so it must stay linear-time like RE2.
 
 // The translation emits only syntax V8's linear-time engine runs, which main startup turns on
 // for runaway backtracking (enableLinearRegexpFallback).
 
-export type DnrRegexOptions = { caseSensitive: boolean; requireCapturing: boolean }
+type DnrRegexOptions = { caseSensitive: boolean; requireCapturing: boolean }
 
-export type DnrRegexTranslation =
+type DnrRegexTranslation =
   | {
       ok: true
       regex: RegExp

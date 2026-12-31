@@ -1,9 +1,9 @@
 import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
-} from '../../../shared/network/cloud-service-url'
+} from '#shared/network/cloud-service-url'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
-import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
 export type OrcaCloudAuthConfig = {
@@ -60,7 +60,7 @@ export function getOrcaCloudAuthConfig(
   if (!apiBaseUrl || !clientId) {
     return {
       configured: false,
-      setupMessage: 'OrcaVIP Cloud sign-in is not configured for this build.'
+      setupMessage: 'Orca Cloud sign-in is not configured for this build.'
     }
   }
 
