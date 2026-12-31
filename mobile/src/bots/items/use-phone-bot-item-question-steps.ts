@@ -15,7 +15,15 @@ import {
 import { readDurableDraftFields, useDurableDraftField } from '../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
 
-const heldRow = (scopeKey: string): string => durableDraftRowKey('itemAnswers', '', scopeKey)
+import { itemDraftHostId } from './bot-item-ask-card-drafts'
+
+const heldRow = (scopeKey: string): string =>
+  durableDraftRowKey(
+    itemDraftHostId(scopeKey.slice(scopeKey.indexOf(':') + 1)),
+    'itemAnswers',
+    '',
+    scopeKey
+  )
 
 /** An ask's held answers on the item `itemScope` names, as stored. */
 export function readPhoneBotItemHeldAnswers(itemScope: string, askId: string): string {
