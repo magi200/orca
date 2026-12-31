@@ -125,7 +125,13 @@ if (mode === 'chosen') {
     return Boolean(entry)
   })()`), 60)
   const dialog = `[...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].find((found) => [...found.querySelectorAll('button')].some((button) => button.textContent.trim().startsWith('Delete')))`
-  const question = await until('the question', () => app(`${dialog}?.textContent || null`), 20)
+  // Confirm only after the change scan shows both files a person is about to lose.
+  const question = await until('the question with both files and an enabled Delete button', () => app(`(() => {
+    const prompt = ${dialog}
+    const text = prompt?.textContent
+    const ready = prompt && [...prompt.querySelectorAll('button')].some((button) => !button.disabled && button.textContent.trim().startsWith('Delete'))
+    return ready && text.includes('uncommitted.txt') && text.includes('secret.env') && text
+  })()`), 20)
   check(question.includes('OrcaVIP did not make this workspace. Official Orca may still be using it.'), `The question says whose it may be (${question.slice(0, 220)})`)
   check(existsSync(path.join(own, 'secret.env')), 'Nothing is deleted while it asks')
   await app(`([...${dialog}.querySelectorAll('button')].find((button) => button.textContent.trim().startsWith('Delete')).click(), true)`)
