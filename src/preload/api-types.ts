@@ -42,7 +42,6 @@ import type { BitbucketApi, HostedReviewApi } from './api/hosted-review/hosted-r
 import type { JiraApi } from './api/work-items/jira-api'
 import type { LinearApi } from './api/work-items/linear-api'
 import type { MobileApi } from './api/mobile/mobile-api'
-import type { WebLoginApi } from './api/mobile/web-login-bridge'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
 import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
 import type { OrcaProfileApi } from './api/profiles/orca-profile-api'
@@ -83,6 +82,7 @@ import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
 import type { UiWindowApi } from './api/window-ui/ui-window-api'
 import type { WindowOwnershipApi } from './api/window-ui/ownership-api'
+import type { OrcaAwayApi } from './api/window-ui/orca-away-api'
 import type { BotLinkEventApi } from './api/bot-link-event-api'
 import type { UpdaterApi } from './api/updater/updater-api'
 import type { WorkspaceCleanupApi, WorkspaceSpaceApi } from './api/workspaces/workspace-cleanup-api'
@@ -209,6 +209,8 @@ export type PreloadApi = {
   backgroundWorker?: BackgroundWorkerApi
   /** Desktop only: multi-window workspace ownership snapshot and cross-window selection. */
   ownership?: WindowOwnershipApi
+  /** Desktop backend mode only: since when Orca's backend is gone. */
+  orcaAway?: OrcaAwayApi
   automations: AutomationsApi
   wsl: RuntimeApi['wsl']
   wslMove: WslMoveApi
@@ -217,8 +219,6 @@ export type PreloadApi = {
   plugins: PluginsApi
   agentStatus: AgentStatusApi
   mobile: MobileApi
-  /** Absent in the web client: only the PC itself sets up its sign-in. */
-  webLogin?: WebLoginApi
   speech: SpeechApi
 }
 
