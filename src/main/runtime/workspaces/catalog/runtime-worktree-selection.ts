@@ -55,6 +55,8 @@ export type RemoveManagedWorktreeOptions = {
   archive?: { markArchived: (worktree: GitWorktreeInfo) => Promise<void> }
   /** Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. */
   requireMissingCheckout?: boolean
+  /** A person was told that this app did not make the workspace, and confirmed deleting it. */
+  confirmedOtherApp?: boolean
   /** Verified merged review head from automatic cleanup; branch deleted only if live ref matches. */
   verifiedMergedBranch?: VerifiedMergedBranchHead
   /** Cleanup can veto before PTY teardown, pruning a missing checkout or recording a retry. */
@@ -91,6 +93,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'deleteBranch'
     | 'archive'
     | 'requireMissingCheckout'
+    | 'confirmedOtherApp'
     | 'verifiedMergedBranch'
     | 'beforePtyStop'
     | 'beforeCallerStop'
@@ -110,6 +113,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   // A forced delete must not inherit a phone's refusal over another repository's changes.
   const companionKey = options.keepCompanionChanges ? ':keep-companion-changes' : ''
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
+  const otherAppKey = options.confirmedOtherApp ? ':other-app' : ''
   const mergedKey = options.verifiedMergedBranch
     ? `:merged=${options.verifiedMergedBranch.branchName}@${options.verifiedMergedBranch.headOid}`
     : ''
@@ -117,7 +121,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const vetoKey = options.beforePtyStop ? ':idle-veto' : ''
   // A removal that answers its caller early must not share a reply that never does, nor the reverse.
   const callerKey = options.beforeCallerStop ? ':reply-before-caller-stop' : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${mergedKey}${vetoKey}${callerKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${otherAppKey}${mergedKey}${vetoKey}${callerKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }
