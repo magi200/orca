@@ -138,7 +138,7 @@ export function isDocumentPushChannel(channel: string): boolean {
 
 const unavailableMessages = new Set([
   ...Object.values(backendRoleMessages('runtime')),
-  'Orca disconnected. Try again after it reconnects.'
+  'OrcaVIP disconnected. Try again after it reconnects.'
 ])
 
 export function isForwardedCoreDisconnect(message: string): boolean {

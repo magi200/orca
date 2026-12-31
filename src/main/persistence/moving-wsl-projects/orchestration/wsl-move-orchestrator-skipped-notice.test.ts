@@ -1,4 +1,4 @@
-// Orca's own move tells the user which projects it left on this computer for a path conflict:
+// OrcaVIP's own move tells the user which projects it left on this computer for a path conflict:
 // with no dialog, nothing else would say that they still open through the bridge.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

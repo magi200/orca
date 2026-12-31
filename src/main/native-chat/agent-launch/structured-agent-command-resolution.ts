@@ -153,7 +153,7 @@ function finalizeOverride(
     throw plan
       ? withProviderDiagnostic(
           refusal,
-          providerDiagnostic(`'${plan.program}' isn't a program Orca can find`, 'person')
+          providerDiagnostic(`'${plan.program}' isn't a program OrcaVIP can find`, 'person')
         )
       : refusal
   }
@@ -170,7 +170,7 @@ function finalizeStockCommand(
   resolved: string | null,
   options: CommandOptions
 ): StructuredAgentCommand {
-  // The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks).
+  // The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks).
   const managed =
     isTuiAgent(agent) &&
     (resolved === null ||

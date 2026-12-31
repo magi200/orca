@@ -348,7 +348,7 @@ function BrowserDataImportDialogOpen(props: BrowserDataImportDialogProps) {
               disabled={busy}
               choose={chooseBrowser}
               error={error}
-              destination={t('browser.import.into', 'Into your {{destination}} profile in Orca', {
+              destination={t('browser.import.into', 'Into your {{destination}} profile in OrcaVIP', {
                 destination
               })}
               locate={() => {

@@ -24,7 +24,7 @@ type RunBindingRequest = {
   runId: string
   coordinatorHandle: string | null
   coordinatorPaneKey: string | null
-  /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
+  /** The coordinator's bare OrcaVIP session id when it is a structured session; see orca-session-address. */
   coordinatorOrcaSessionId?: OrcaSessionId | null
   takeoverLegacy?: boolean
   legacyCoordinatorAuthority?: LegacyCoordinatorAuthority
@@ -84,7 +84,7 @@ export class RunBindingStore extends OrchestrationStore {
     const takeoverLegacy = params.takeoverLegacy === true
     const peerRun = this.orchestration.peerRuns.getPeerRun(run.id)
     if (peerRun && !sameBinding) {
-      // A paired Orca's Run has that Orca as its only consumer; it never binds anything here.
+      // A paired OrcaVIP's Run has that OrcaVIP as its only consumer; it never binds anything here.
       throw new OrchestrationError(
         'consumer_fenced',
         `Run ${run.id} is coordinated from ${peerRun.home_label}, which stays its only coordinator. No effects were applied.`,

@@ -60,7 +60,7 @@ export async function loadToken(
   return workspaceTokenFileCache.read(workspaceId, options.force === true)
 }
 
-// How Orca calls Linear for a workspace: its API key, else the login Connect Linear saved.
+// How OrcaVIP calls Linear for a workspace: its API key, else the login Connect Linear saved.
 // A login also carries how to swap in a fresh token when Linear refuses the one it holds.
 // onAuthResult keeps whether Linear accepts it, since a refusal never deletes the saved credential.
 export type LinearCredential = { onAuthResult: (accepted: boolean) => Promise<void> } & (

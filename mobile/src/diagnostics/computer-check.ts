@@ -130,7 +130,7 @@ function explainFailure(
   }
   const checkAwake = t(
     'worktree.hostWorkspaceListStates.checkHost',
-    'Check that your computer is awake and Orca is running'
+    'Check that your computer is awake and OrcaVIP is running'
   )
   if (host.relay) {
     return {
@@ -146,7 +146,7 @@ function explainFailure(
           checkAwake,
           t(
             'home.screen.sameNetworkOnly',
-            'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.'
+            'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to OrcaVIP on your computer and pair again.'
           )
         ].join('\n')
   }

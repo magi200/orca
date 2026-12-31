@@ -1,10 +1,10 @@
 /** Why the host dropped a call of a WSL move. Telemetry sends these as they are. */
 export const WSL_MOVE_HOST_DROP_VALUES = [
-  // Orca's own bridge into the distro.
+  // OrcaVIP's own bridge into the distro.
   'closed_by_orca',
   'distro_stopped',
   'distro_unverified',
-  // Orca was still making sure that the distro runs when the connect gave up.
+  // OrcaVIP was still making sure that the distro runs when the connect gave up.
   'running_check_slow',
   'bridge_start_failed',
   'bridge_killed',

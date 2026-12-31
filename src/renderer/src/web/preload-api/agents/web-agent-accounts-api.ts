@@ -36,7 +36,7 @@ export function createZcodePlanCredentialsApi(): PreloadApi['zcodePlanCredential
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'GLM Coding Plan keys can only be changed in the desktop app on the computer running Orca.'
+        'GLM Coding Plan keys can only be changed in the desktop app on the computer running OrcaVIP.'
       )
     )
   return {
@@ -56,7 +56,7 @@ export function createDeepSeekCredentialsApi(): PreloadApi['deepseekCredentials'
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
+        'DeepSeek API keys can only be changed in the desktop app on the computer running OrcaVIP.'
       )
     )
   return {
@@ -79,7 +79,7 @@ export function createCursorAccountsApi(): NonNullable<Partial<PreloadApi>['curs
         tokenFresh: false,
         error: translate(
           'auto.components.web.preloadApi.cursorAccounts.hostOnly',
-          'Cursor sign-in details are only readable on the computer running Orca.'
+          'Cursor sign-in details are only readable on the computer running OrcaVIP.'
         )
       })
   }
@@ -98,7 +98,7 @@ export function createCopilotAccountsApi(): NonNullable<Partial<PreloadApi>['cop
         mismatchLogin: null,
         error: translate(
           'auto.components.web.preloadApi.copilotAccounts.hostOnly',
-          'Copilot CLI sign-in details are only readable on the computer running Orca.'
+          'Copilot CLI sign-in details are only readable on the computer running OrcaVIP.'
         )
       })
   }
@@ -135,7 +135,7 @@ function rejectHostOnlySignIn(): Promise<never> {
     new Error(
       translate(
         'auto.components.web.preloadApi.accounts.signInHostOnly',
-        'Adding or re-signing an account is only available in the desktop app on the computer running Orca.'
+        'Adding or re-signing an account is only available in the desktop app on the computer running OrcaVIP.'
       )
     )
   )

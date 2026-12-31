@@ -15,13 +15,13 @@ import type { IpcHandleListener } from './lazy-ipc-group'
 import { registerCliHandlers } from './cli'
 type Run = { code: number | null; stdout: string; stderr: string }
 type ForgetOpts = { keepOwnership?: boolean; pendingVerification?: boolean }
-const [LAUNCHER, MISS] = ['C:\\Program Files\\Orca\\orca-ide.cmd', '__ORCA_MISSING__']
+const [LAUNCHER, MISS] = ['C:\\Program Files\\OrcaVIP\\orca-ide.cmd', '__ORCA_MISSING__']
 const ok = (stdout = ''): Run => ({ code: 0, stdout, stderr: '' })
 const state = vi.hoisted(() => ({
   listed: Array<string>(),
   lists: 0,
   started: Array<string>(),
-  launcher: ((): string | null => 'C:\\Program Files\\Orca\\orca-ide.cmd')(),
+  launcher: ((): string | null => 'C:\\Program Files\\OrcaVIP\\orca-ide.cmd')(),
   answer: ((): ((s: string) => Run) => () => ({ code: 0, stdout: '', stderr: '' }))(),
   writes: Array<string>(),
   forgot: Array<ForgetOpts | undefined>(),
@@ -54,7 +54,7 @@ vi.mock('../cli/cli-installer', () => ({
   CliInstaller: class {
     async getStatus() {
       const p = state.launcher
-      const detail = p ? 'Installed' : 'The Windows Orca CLI launcher is missing.'
+      const detail = p ? 'Installed' : 'The Windows OrcaVIP CLI launcher is missing.'
       const [st, unsupportedReason] = p ? ['installed', null] : ['unsupported', 'launcher_missing']
       return { supported: Boolean(p), launcherPath: p, state: st, unsupportedReason, detail }
     }

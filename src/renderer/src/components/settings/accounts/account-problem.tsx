@@ -71,7 +71,7 @@ export function SignInAgainButton({
   )
 }
 
-/** The same button for a login Orca can't renew itself: it opens what to do. */
+/** The same button for a login OrcaVIP can't renew itself: it opens what to do. */
 export function SignInStepsButton({ identity, problem }: SignInAgain): React.JSX.Element {
   const label = useTranslate()('accounts.codex.signInAgain', 'Sign in again')
   const trackAction = useTrackAccountAction()

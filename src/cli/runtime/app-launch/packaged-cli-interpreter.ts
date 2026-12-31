@@ -33,7 +33,7 @@ export function reenterPackagedElectron(): void {
   if (!process.execve) {
     throw new RuntimeClientError(
       'unsupported_runtime',
-      'The installed Orca runtime is unavailable. Reinstall Orca and try again.'
+      'The installed OrcaVIP runtime is unavailable. Reinstall OrcaVIP and try again.'
     )
   }
   const entryScript =
@@ -46,7 +46,7 @@ export function reenterPackagedElectron(): void {
   } catch {
     throw new RuntimeClientError(
       'app_not_found',
-      'The installed Orca app is unavailable. Reinstall Orca and try again.'
+      'The installed OrcaVIP app is unavailable. Reinstall OrcaVIP and try again.'
     )
   }
   process.execve(packagedElectron, [packagedElectron, entryScript, ...process.argv.slice(2)], {

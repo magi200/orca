@@ -53,7 +53,7 @@ function formatRemoteWorktreeArg(worktreeId: string | null | undefined): string 
   return ''
 }
 
-/** One line, at most 120 characters; nothing in it reads as Orca's own brackets, quotes or code. */
+/** One line, at most 120 characters; nothing in it reads as OrcaVIP's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
   const safe = toSafeDisplayLine(stripAnsiEscapeSequences(text))
   return sliceAtCodeUnitLimit(safe.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
@@ -69,9 +69,9 @@ export function botWorkTurnNote(
     `\`${cliCommand} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {
     if (!SAFE_DISPATCH_ID_RE.test(row.dispatchId)) {
-      return "[Orca: this conversation's worker state can't be read now.]"
+      return "[OrcaVIP: this conversation's worker state can't be read now.]"
     }
-    return `[Orca: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. ${codeWork.unreadableWorker(send(row.dispatchId))}]`
+    return `[OrcaVIP: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. ${codeWork.unreadableWorker(send(row.dispatchId))}]`
   }
   const where = workspace ? ` in ${cleanBotWorkText(workspace.name)}` : ''
   const on = worker.hostName ? ` on ${cleanBotWorkText(worker.hostName)}` : ''
@@ -87,14 +87,14 @@ export function botWorkTurnNote(
           ? worker.host
           : null
     if (!hostSelector) {
-      return `[Orca: this conversation's worker was ${who}. Its server takes no follow-ups for it.]`
+      return `[OrcaVIP: this conversation's worker was ${who}. Its server takes no follow-ups for it.]`
     }
     const worktree = formatRemoteWorktreeArg(worker.worktreeId)
     const start = `\`${cliCommand} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(hostSelector)}${worktree} --spec '...'\``
-    return `[Orca: this conversation's worker was ${who}. Its server takes no follow-ups for it. ${codeWork.finishedPairedWorker(start)}]`
+    return `[OrcaVIP: this conversation's worker was ${who}. Its server takes no follow-ups for it. ${codeWork.finishedPairedWorker(start)}]`
   }
   if (!SAFE_DISPATCH_ID_RE.test(worker.dispatchId)) {
-    return `[Orca: this conversation's worker is ${who}.]`
+    return `[OrcaVIP: this conversation's worker is ${who}.]`
   }
-  return `[Orca: this conversation's worker is ${who}. ${codeWork.knownWorker(send(worker.dispatchId), running)}]`
+  return `[OrcaVIP: this conversation's worker is ${who}. ${codeWork.knownWorker(send(worker.dispatchId), running)}]`
 }

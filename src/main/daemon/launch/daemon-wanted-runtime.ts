@@ -44,7 +44,7 @@ export async function mayChangeDaemonRuntime(
     return true
   }
   console.warn(
-    `[daemon] Staying on ${runtime} until no terminals are open or Orca updates: switching would cost them Local Network access`
+    `[daemon] Staying on ${runtime} until no terminals are open or OrcaVIP updates: switching would cost them Local Network access`
   )
   return false
 }

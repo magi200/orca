@@ -122,7 +122,7 @@ export async function showWorkspaceForFile(
   if (!found) {
     const state = useAppStore.getState()
     let created = false
-    // Why local: plugin open resolves paths on the Orca that runs it, which is this one.
+    // Why local: plugin open resolves paths on the OrcaVIP that runs it, which is this one.
     const repo = await state.addRepoPath(fallbackFolder, 'folder', {
       runtimeEnvironmentId: null,
       onProjectCreated: () => {
