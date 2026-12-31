@@ -217,7 +217,7 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
       getModifierState: (key: string) => e.getModifierState(key)
     }
     const action = resolveShortcutEvent(shortcutEvent)
-    // Orca already acted on a prevented key, so its text is not typed as well.
+    // OrcaVIP already acted on a prevented key, so its text is not typed as well.
     if (!action || (action.type === 'sendInput' && e.defaultPrevented)) {
       return
     }

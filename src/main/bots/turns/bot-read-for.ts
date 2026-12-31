@@ -1,4 +1,4 @@
-// Whether a bot's read is for someone who may only ask, as Orca tells the cloud. The owner's turn says
+// Whether a bot's read is for someone who may only ask, as OrcaVIP tells the cloud. The owner's turn says
 // owner (`botTurnFor`), and a teammate with full access gets what the owner gets.
 import {
   actsForOwner,
@@ -85,7 +85,7 @@ const NOT_THE_OWNER = { kind: 'unknown', notOwner: true } as const
 
 /** Whom a read is for. `turnFor`: as the cloud hears it, absent for a teammate with full access and
  *  where nobody is named. `person`: whom the cloud reads as, only when they alone wrote the turn, as
- *  the chat Orca verified the read came from (`verifiedSessionId`) says; `notAlone`: them, when they
+ *  the chat OrcaVIP verified the read came from (`verifiedSessionId`) says; `notAlone`: them, when they
  *  didn't. */
 export async function whomReadIsFor(
   runtime: OrcaRuntimeService,
@@ -118,7 +118,7 @@ export async function whomReadIsFor(
       const named = wroteAlone(turn, whom) ? { person: whom } : { notAlone: whom }
       return { ...another, whom, ...(verified ? named : {}) }
     }
-    // Only a chat from before Orca kept whom it acts for can't say: the turn's askers count its people.
+    // Only a chat from before OrcaVIP kept whom it acts for can't say: the turn's askers count its people.
     return isAnother(whom) ||
       (verifiedSessionId === undefined && turn.askers.some((asker) => asker.kind !== 'unknown'))
       ? another
@@ -130,7 +130,7 @@ export async function whomReadIsFor(
 }
 
 /** The person a read is for, as the cloud takes them: by their login in the app they asked in, or by
- *  their Orca account, whose linked login it looks up where the read is. */
+ *  their OrcaVIP account, whose linked login it looks up where the read is. */
 export function turnPersonOf(whom?: BotRequestPerson): ConnectorTurnPerson | undefined {
   if (whom?.role !== 'member') {
     return undefined

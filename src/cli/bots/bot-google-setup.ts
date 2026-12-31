@@ -1,4 +1,4 @@
-// `orca bot google-setup …`: the bot moves its Google setup run; Orca draws the cards from it.
+// `orca bot google-setup …`: the bot moves its Google setup run; OrcaVIP draws the cards from it.
 import {
   readInjectedAgentSessionId,
   readInjectedBotToken
@@ -92,7 +92,7 @@ export function formatGoogleSetupRun({
     ...(answers.length ? ['Answers:', ...answers] : []),
     ...(run.lastError ? [`Last error: ${run.lastError}`] : []),
     ...(keyMissing
-      ? ["Key: Orca doesn't have the app's key yet. Client is done only once it does."]
+      ? ["Key: OrcaVIP doesn't have the app's key yet. Client is done only once it does."]
       : []),
     // The owner's buttons, in the card's own words, so the bot never names one that isn't there.
     ...ownerLines(run, blocker)

@@ -155,11 +155,11 @@ function decodeStoredOrcaCloudSessionWith<
           parsed.format === 'orcad-host-key-v1'
             ? translate(
                 'orcaProfiles.session.errors.savedByHeadlessServer',
-                "This Orca account sign-in was saved by Orca's headless server. Sign in again here."
+                "This OrcaVIP account sign-in was saved by OrcaVIP's headless server. Sign in again here."
               )
             : translate(
                 'orcaProfiles.session.errors.savedByDesktopApp',
-                'This Orca account sign-in was saved by the Orca app. Sign in again on this server.'
+                'This OrcaVIP account sign-in was saved by the OrcaVIP app. Sign in again on this server.'
               )
       }
     }

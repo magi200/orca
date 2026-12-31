@@ -50,9 +50,9 @@ function sendLabel(t: Translate, state: DiagnosticsSubmissionState | 'idle'): st
     case 'sending':
       return t('diagnostics.connectionDiagnosticsView.sending', 'Sending…')
     case 'sent':
-      return t('diagnostics.connectionDiagnosticsView.sent', 'Report sent to Orca')
+      return t('diagnostics.connectionDiagnosticsView.sent', 'Report sent to OrcaVIP')
     case 'idle':
-      return t('diagnostics.connectionDiagnosticsView.sendReport', 'Send report to Orca')
+      return t('diagnostics.connectionDiagnosticsView.sendReport', 'Send report to OrcaVIP')
   }
 }
 

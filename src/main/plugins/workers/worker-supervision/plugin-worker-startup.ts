@@ -20,7 +20,7 @@ export type PluginWorkerSpawnSpec = {
   grantedCapabilities: readonly PluginCapabilityKind[]
   /** A development plugin: `host.has` also answers for proposed methods. */
   allowProposed?: true
-  /** Not reaped when idle: Orca waits on it (hooks), so a cold start must not be on that path. */
+  /** Not reaped when idle: OrcaVIP waits on it (hooks), so a cold start must not be on that path. */
   keepWarm?: true
   /** Keeps a chat app connected: always restarted, never beside its predecessor, closed gently. */
   holdsConnection?: true
@@ -31,7 +31,7 @@ export type PluginWorkerAdmission = {
   spec: PluginWorkerSpawnSpec
   assertApproved: () => void
   verifyBeforeSpawn?: () => Promise<void>
-  /** Runs before a connection holder counts as running; throws when Orca refuses it. */
+  /** Runs before a connection holder counts as running; throws when OrcaVIP refuses it. */
   checkReady?: (handle: PluginWorkerHandle) => void
 }
 

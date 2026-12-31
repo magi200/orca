@@ -589,7 +589,7 @@ it('opens only Microsoft’s own page for Teams, and no foreign link ends the si
   await act(() => redeemTeamsLink('o'.repeat(43)))
   expect(result.current).toEqual({ status: 'linked', link: teamsLink })
 
-  // "Link Orca account" in Teams says it is connected only after a sign-in of its own, and closing it ends no other.
+  // "Link OrcaVIP account" in Teams says it is connected only after a sign-in of its own, and closing it ends no other.
   const itsMe = renderHook(() => useConnectorConnect('local', 'teams', 'its-me'))
   expect(itsMe.result.current).toEqual({ status: 'idle' })
   act(() => cancelConnectorConnect('local', 'teams', 'its-me'))
@@ -658,7 +658,7 @@ it('opens a Slack sign-in held to one person only where its address says so, and
   const slackLink = { slackPerson: { teamId: 'T1' } }
   const start = (hostId: 'local' | 'runtime:server') =>
     startConnectorConnect(hostId, 'slack', { destination: 'regular', slackLink })
-  // An older cloud, or an older Orca on a paired computer, would link whoever signs in.
+  // An older cloud, or an older OrcaVIP on a paired computer, would link whoever signs in.
   for (const hostId of ['local', bot.hostId] as const) {
     const { result } = renderHook(() => useConnectorConnect(hostId, 'slack'))
     await act(() => start(hostId))

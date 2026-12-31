@@ -22,7 +22,7 @@ beforeEach(() => readTerminalPsMock.mockReset())
 describe('isCodexManagedDaemonCommand', () => {
   it.each([
     'codex app-server --listen unix:// --managed-daemon',
-    '/Users/a b/Library/Application Support/orca/home/packages/app-server-daemon/releases/1/bin/codex app-server --listen unix:// --analytics-default-enabled -c features.x=false --managed-daemon',
+    '/Users/a b/Library/Application Support/orcavip/home/packages/app-server-daemon/releases/1/bin/codex app-server --listen unix:// --analytics-default-enabled -c features.x=false --managed-daemon',
     '/opt/codex app-server daemon pid-update-loop --restore-release 0.179.0'
   ])('spares %s', (command) => {
     expect(isCodexManagedDaemonCommand(command)).toBe(true)

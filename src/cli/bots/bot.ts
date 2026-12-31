@@ -84,7 +84,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       if (isMethodMissing(error, HOSTS_BEFORE.v1_4_321)) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Orca cannot close chats yet. Update Orca and try again.'
+          'This OrcaVIP cannot close chats yet. Update OrcaVIP and try again.'
         )
       }
       throw error
@@ -125,7 +125,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
+      // Computers paired to this OrcaVIP: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

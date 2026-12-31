@@ -13,7 +13,7 @@ describe('getUpdateStatusRowModel', () => {
   it('maps a downloaded Linux package recovery payload to ready instead of check failed', () => {
     const debManual: UpdateStatus = {
       state: 'error',
-      message: 'Quit Orca before running the system package install command.',
+      message: 'Quit OrcaVIP before running the system package install command.',
       messageCode: 'linuxPackageManualInstall',
       recovery: {
         kind: 'linux-package-install',

@@ -134,7 +134,7 @@ class SkewedRelay {
     return encodePairingOffer(
       {
         v: 2,
-        endpoint: 'ws://192.0.2.1:6768',
+        endpoint: 'ws://192.0.2.1:6868',
         deviceToken: 'device-token',
         publicKeyB64: Buffer.from(this.keys.publicKey).toString('base64'),
         scope: 'mobile',

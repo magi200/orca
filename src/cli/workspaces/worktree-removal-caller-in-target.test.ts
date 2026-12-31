@@ -134,23 +134,23 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_folder' })
   })
 
-  it('recovers via ORCA_PANE_KEY when ORCA_TERMINAL_HANDLE is stale after a restart', async () => {
+  it('recovers via ORCAVIP_PANE_KEY when ORCA_TERMINAL_HANDLE is stale after a restart', async () => {
     await expect(
       find(host, target, {
         ORCA_TERMINAL_HANDLE: 'term_stale_after_restart',
-        ORCA_PANE_KEY: 'tab-1:leaf-1'
+        ORCAVIP_PANE_KEY: 'tab-1:leaf-1'
       })
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_reminted' })
     await expect(
-      find(host, target, { ORCA_PANE_KEY: 'tab-dead:leaf-dead' })
+      find(host, target, { ORCAVIP_PANE_KEY: 'tab-dead:leaf-dead' })
     ).resolves.toBeUndefined()
   })
 
-  it("recovers via the ORCA_AGENT_PANE alias over a Hermes gateway's stale ORCA_PANE_KEY", async () => {
+  it("recovers via the ORCA_AGENT_PANE alias over a Hermes gateway's stale ORCAVIP_PANE_KEY", async () => {
     await expect(
       find(host, target, {
         ORCA_TERMINAL_HANDLE: 'term_stale_after_restart',
-        ORCA_PANE_KEY: 'tab-gateway:leaf-gateway',
+        ORCAVIP_PANE_KEY: 'tab-gateway:leaf-gateway',
         ORCA_AGENT_PANE: 'tab-1:leaf-1'
       })
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_reminted' })
@@ -176,7 +176,7 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toBeUndefined()
   })
 
-  it('finds no caller for another host, another Orca profile, remote targets, or no caller env', async () => {
+  it('finds no caller for another host, another OrcaVIP profile, remote targets, or no caller env', async () => {
     await expect(find(host, target, { ORCA_TERMINAL_HANDLE: 'term_twin' })).resolves.toBeUndefined()
     await expect(find(host, target, {})).resolves.toBeUndefined()
     await expect(
@@ -184,7 +184,7 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toBeUndefined()
     await expect(
       find(host, target, {
-        ORCA_PANE_KEY: 'tab-1:leaf-1',
+        ORCAVIP_PANE_KEY: 'tab-1:leaf-1',
         ORCA_AGENT_SESSION_ID: 'sess-self',
         [RUNTIME_SOURCE_ID_ENV]: 'other-install',
         [RUNTIME_SOURCE_INCARNATION_ENV]: 'inc-1',
@@ -199,7 +199,7 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toBeUndefined()
     for (const env of [
       { ORCA_TERMINAL_HANDLE: 'term_unreachable' },
-      { ORCA_PANE_KEY: 'pane-unreachable' },
+      { ORCAVIP_PANE_KEY: 'pane-unreachable' },
       { ORCA_AGENT_SESSION_ID: 'sess-unreachable' }
     ]) {
       await expect(find(host, target, env)).rejects.toMatchObject({ code: 'runtime_unavailable' })

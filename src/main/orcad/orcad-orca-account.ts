@@ -17,7 +17,7 @@ import { orcadServedProfileId } from './orcad-served-profile'
 import type * as OrcadConnector from './orcad-connector'
 import { scheduleTeamPolicyRefresh } from '../orca-profiles/cloud-auth/team-policy-refresh'
 
-/** The daemon's relay host and its Orca account, which signs the relay in and out. */
+/** The daemon's relay host and its OrcaVIP account, which signs the relay in and out. */
 export async function installOrcadRelayAndAccount(
   runtime: Parameters<typeof installOrcadOrcaAccount>[0],
   registerCleanup: (cleanup: BackendServiceCleanup) => void,

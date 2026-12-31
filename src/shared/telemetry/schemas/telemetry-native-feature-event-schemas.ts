@@ -83,11 +83,11 @@ const nativeChatSwitchOutcomeSchema = lazyZodSchema(() =>
     })
     .strict()
 )
-/** A Claude older than the first to list a model on Orca's list refused it; at most once a day on a fixed 5% of installs. */
+/** A Claude older than the first to list a model on OrcaVIP's list refused it; at most once a day on a fixed 5% of installs. */
 const claudeAddedModelRefusedSchema = lazyZodSchema(() =>
   z.object({ sample_rate: z.literal(0.05) }).strict()
 )
-/** How a silent update of Orca's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
+/** How a silent update of OrcaVIP's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
 const managedAgentUpdateSchema = lazyZodSchema(() =>
   z
     .object({

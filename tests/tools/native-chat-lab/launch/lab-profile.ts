@@ -21,10 +21,10 @@ export function writeLabProfile({ userDataPath, commands, theme }: LabLaunch): v
           floatingTerminalEnabled: false,
           rightSidebarOpenByDefault: false,
           theme,
-          // Orca shows the computer's own name otherwise, which would end up in screenshots.
+          // OrcaVIP shows the computer's own name otherwise, which would end up in screenshots.
           hostSettingOverrides: { [LOCAL_EXECUTION_HOST_ID]: { displayLabel: 'Lab computer' } },
           agentDefaultSurface: 'chat',
-          // Orca would otherwise start the real agents it finds, to list their models.
+          // OrcaVIP would otherwise start the real agents it finds, to list their models.
           disabledTuiAgents: ALL_TUI_AGENTS.filter((id) => !(id in commands)),
           nativeChatProviders: Object.fromEntries(Object.keys(commands).map((id) => [id, true])),
           agentCmdOverrides: Object.fromEntries(

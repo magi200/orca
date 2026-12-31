@@ -22,7 +22,7 @@ function linkModeOptions(
     },
     {
       value: 'orca-browser',
-      label: t('settings.browserSettingsScreen.desktopBrowser', 'Orca browser on your computer'),
+      label: t('settings.browserSettingsScreen.desktopBrowser', 'OrcaVIP browser on your computer'),
       subtitle: t('settings.browserSettingsScreen.desktopHint', 'Streamed from your computer')
     },
     {

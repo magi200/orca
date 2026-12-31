@@ -40,7 +40,7 @@ import type { ClaudePromptTurns } from './providers/claude/lifecycle/claude-prom
 import type { ClaudeClearSessionState } from './providers/claude/lifecycle/claude-clear-session'
 import type { DshPaneState } from './providers/dsh/dsh-events'
 
-/** Per-listener-instance caches needing per-PTY teardown; Orca's main process and the relay each get their own, never shared. */
+/** Per-listener-instance caches needing per-PTY teardown; OrcaVIP's main process and the relay each get their own, never shared. */
 export type HookListenerState = {
   warnedVersions: Set<string>
   warnedEnvs: Set<string>

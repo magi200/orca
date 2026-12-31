@@ -141,7 +141,7 @@ export function showWindowsCodexRestartRefusal(ptyId: string): true {
 export function windowsCodexRestartRefusalText(t = translate): string {
   return t(
     'terminal.codexRestart.sharedWindowsHistory',
-    'Orca can’t safely restart Codex on the selected account. Try Restart again, or open a new Codex pane.'
+    'OrcaVIP can’t safely restart Codex on the selected account. Try Restart again, or open a new Codex pane.'
   )
 }
 

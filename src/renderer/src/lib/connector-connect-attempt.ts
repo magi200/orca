@@ -6,7 +6,7 @@ import type { ConnectorLoopbackHandle } from './connector-loopback-relay'
 const OVER = Symbol('connector attempt over')
 
 /**
- * One go at a connector trip. A newer go, a cancel or (on this computer's own host) another Orca
+ * One go at a connector trip. A newer go, a cancel or (on this computer's own host) another OrcaVIP
  * account replaces it, and from then on it may no longer open or show anything.
  */
 export type ConnectorAttempt = ReturnType<typeof beginConnectorAttempt>

@@ -119,7 +119,7 @@ it.each<[string, Partial<RpcContext>, boolean]>([
   ['their own window', { caller: { kind: 'desktop' } }, true],
   ['their own device', { caller: { kind: 'paired-device', deviceId: 'own' } }, true],
   ['any device paired in full', { caller: { kind: 'paired-device', deviceId: 'other' } }, true],
-  ['their shell outside Orca', { caller: { kind: 'local-cli' } }, true],
+  ['their shell outside OrcaVIP', { caller: { kind: 'local-cli' } }, true],
   [
     'the terminal an agent runs in',
     { caller: { kind: 'local-cli' }, orchestrationCompatibilityEvidence: { terminalHandle: 't' } },
@@ -136,7 +136,7 @@ it.each<[string, Partial<RpcContext>, boolean]>([
     false
   ],
   ['a plugin', { caller: { kind: 'desktop' }, plugin: PLUGIN }, false],
-  ['nobody Orca knows', {}, false]
+  ['nobody OrcaVIP knows', {}, false]
 ])('takes new instructions from %s as the owner’s only when they are', async (_, from, owners) => {
   whomCallerWorksFor.mockResolvedValue(undefined)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an edit from no chat reads only who sent it.
@@ -182,7 +182,7 @@ it.each<[string, Partial<RpcContext>, boolean]>([
     : expect(save).resolves.toEqual([bot, {}]))
 })
 
-it('believes the chat Orca verified over the one a call names', async () => {
+it('believes the chat OrcaVIP verified over the one a call names', async () => {
   whomCallerWorksFor.mockResolvedValue({ kind: 'owner' })
   const verified = '66666666-6666-4666-8666-666666666666'
   const lookAround = { botOfLook: (id: string) => (id === verified ? 'ranger' : null) }
