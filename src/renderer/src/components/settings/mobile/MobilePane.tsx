@@ -1,20 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import {
-  getPairedMobileDevicesSnapshot,
-  usePairedMobileDevices
-} from '../../mobile/paired-mobile-devices'
-import { useMobilePairingDevicePolling } from '../../mobile/pairing/mobile-pairing-device-polling'
+import { usePairedMobileDevices } from '@/components/mobile/paired-mobile-devices'
+import { useUsedPairingCodeReplacement } from '@/components/mobile/pairing/use-used-pairing-code-replacement'
 import { useMobilePairedDeviceRevocation } from './pairing/use-mobile-paired-device-revocation'
-import type { PairingNetworkInterface } from '../../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
+import type { PairingNetworkInterface } from '#shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { MachineNameField } from '../../machine-identity/MachineNameField'
 import { MobilePairingQrSection } from './pairing/MobilePairingQrSection'
 import { MobilePairedDevicesSection } from './pairing/MobilePairedDevicesSection'
 import { MobileAutoRestoreFitSection } from './MobileAutoRestoreFitSection'
-import { WebLoginSection } from './web-login/WebLoginSection'
 import { MobilePairingConnectionOptions } from '../../mobile/pairing/MobilePairingConnectionOptions'
 import { MobilePairingSetupSection } from './pairing/MobilePairingSetupSection'
 import { MobileRelayMintFailureNotice } from '../../mobile/mobile-relay-mint-failure-notice'
@@ -25,11 +21,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   canMintMobilePairingOffer,
   type MobilePairingConnectionMode
-} from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
+} from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { MobileRelayMintFailure } from '#shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { useMobilePairingConnectionMode } from '../../mobile/use-mobile-pairing-connection-mode'
 import { useMobilePairingAddressPreference } from '../../mobile/use-mobile-pairing-address-preference'
-import { usePairingOfferExpiry } from '../../mobile/use-pairing-offer-expiry'
 import { useMobileRelayMintRecovery } from '../../mobile/use-mobile-relay-status'
 import { useMobilePairingRelayLocalPath } from '../../mobile/use-mobile-pairing-relay-local-path'
 import { MOBILE_SETTING_ANCHORS, shouldOpenMobilePairingAddress } from './mobile-pane-search'
@@ -57,7 +52,7 @@ export function MobilePane(): React.JSX.Element {
   const [networkInterfaces, setNetworkInterfaces] = useState<PairingNetworkInterface[]>([])
   const [refreshingNetworkInterfaces, setRefreshingNetworkInterfaces] = useState(false)
   const [codeCopied, setCodeCopied] = useState(false)
-  const [deviceCountAtQr, setDeviceCountAtQr] = useState<number | null>(null)
+  const [qrDeviceId, setQrDeviceId] = useState<string | null>(null)
   const signedIn = useAppStoreFields(
     ['orcaProfileAuthStatus'],
     (state) => state.orcaProfileAuthStatus?.state === 'connected'
@@ -90,6 +85,7 @@ export function MobilePane(): React.JSX.Element {
     setQrSize(null)
     setPairingUrl(null)
     setQrExpiresAt(null)
+    setQrDeviceId(null)
     setQrError(false)
     setEndpoint(null)
   }, [])
@@ -204,7 +200,7 @@ export function MobilePane(): React.JSX.Element {
             setQrError(result.qrDataUrl === null)
             setRelayMintFailure(null)
             setEndpoint(result.endpoint)
-            setDeviceCountAtQr(getPairedMobileDevicesSnapshot().length)
+            setQrDeviceId(result.deviceId)
             clearCodeCopiedResetTimer()
             setCodeCopied(false)
             setRotateNextQr(false)
@@ -326,14 +322,24 @@ export function MobilePane(): React.JSX.Element {
     onRecover: () => void generateQR({ rotate: true })
   })
 
-  // Refresh ahead of expiry; the old code stays valid for a phone mid-scan.
-  usePairingOfferExpiry(pairingUrl != null ? qrExpiresAt : null, () => void generateQR())
-
-  useMobilePairingDevicePolling({
-    deviceCountAtQr,
-    currentDeviceCount: devices.length,
-    loadDevices
+  const qrUsed = useUsedPairingCodeReplacement({
+    deviceId: qrDeviceId,
+    expiresAt: qrExpiresAt,
+    devices: devicesLoaded ? devices : null,
+    loading,
+    loadDevices,
+    refresh: () => generateQR()
   })
+
+  // A restarted core no longer honors the old code.
+  const replaceCodeAfterRestart = useEffectEvent((): void => {
+    if (pairingUrl === null && !loading) {
+      return
+    }
+    invalidatePairing({ armRotate: false })
+    void generateQR()
+  })
+  useEffect(() => window.api.agentStatus?.onBackendReady?.(() => replaceCodeAfterRestart()), [])
 
   const canGenerate = canMintMobilePairingOffer({ connectionMode, signedIn })
   useAutoGenerateMobileQr('local', canGenerate, () => {
@@ -388,16 +394,16 @@ export function MobilePane(): React.JSX.Element {
         ) : null}
 
         <span className="sr-only" role="status" aria-live="polite">
-          {pairingUrl != null && !loading
+          {!qrUsed && pairingUrl != null && !loading
             ? t('auto.components.settings.MobilePane.pairingCodeReady', 'Pairing code ready')
             : ''}
         </span>
 
         <MobilePairingQrSection
-          qrDataUrl={qrDataUrl}
+          qrDataUrl={qrUsed ? null : qrDataUrl}
           qrSize={qrSize}
           qrError={qrError}
-          pairingUrl={pairingUrl}
+          pairingUrl={qrUsed ? null : pairingUrl}
           endpoint={endpoint}
           refreshesAutomatically={qrExpiresAt != null}
           qrEnlarged={qrEnlarged}
@@ -423,8 +429,6 @@ export function MobilePane(): React.JSX.Element {
           onRevokeDevice={(deviceId) => void revokeDevice(deviceId)}
         />
       </div>
-
-      {window.api.webLogin ? <WebLoginSection api={window.api.webLogin} /> : null}
 
       <div data-settings-row="" className="py-4">
         <MobileAutoRestoreFitSection

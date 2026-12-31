@@ -2,8 +2,8 @@ import type { SidebarInputsPart } from '../../sidebar-inputs/sidebar-inputs-part
 import type { AgentWorkersPart } from '../../orchestration/workers/agent-workers-part'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
-import type { DelegatedPhone } from '../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
+import type { DelegatedPhone } from '#shared/remote-runtime/pairing/delegated-mobile-device-contract'
+import { getHostDisplayLabelOverrides } from '#shared/execution-host/host-setting-overrides'
 import {
   pendingVmCheckouts,
   publishPendingVmCheckoutRepoChanges
@@ -23,14 +23,12 @@ import type { RuntimeEventsPart } from '../../events/runtime-events-part'
 import { allocateTerminalSubscriptionStreamId } from '../methods/terminal/terminal-subscription-stream-id'
 import type { HostPairingIdentity } from './pairing/host-pairing-identity'
 import { relayedPhoneRoster } from './relayed-device-roster'
-import type { WebLoginServerAccess } from './web-login-server-access'
 import { watchProjectWindowRows } from '../../window-ownership/project-window-rows'
 
 type PairedServerRelayHost = {
   userDataPath: string
   identity: Pick<HostPairingIdentity, 'deviceRegistry'>
   nativeChatDefault: (agent: string) => boolean
-  webLoginServers: Pick<WebLoginServerAccess, 'phonesFor'>
   savedSessionOf: (hostId: ExecutionHostId) => WorkspaceSessionState | null
   events: Pick<
     RuntimeEventsPart,
@@ -176,8 +174,7 @@ export class PairedServerRelay {
 
   // Phones first, so the sync cap never drops a phone for a relayed desktop/web client.
   private listDevicesFor(environmentId: string): DelegatedPhone[] | null {
-    const paired = this.listPhones()
-    const phones = paired && this.host.webLoginServers.phonesFor(environmentId, paired)
+    const phones = this.listPhones()
     const devices = this.host.identity.deviceRegistry?.listDevices() ?? []
     const name = this.host.runtime.parts.host.readMachineName()
     return phones && [...phones, ...this.runtimeClients.listFor(environmentId, devices, name)]
