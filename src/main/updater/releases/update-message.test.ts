@@ -35,8 +35,10 @@ vi.mock('#shared/updater/app-release-repo', () => ({ APP_RELEASE_REPO: 'magi200/
 vi.mock('electron', () => ({
   app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.4.327-vip.1' }),
   autoUpdater: new EventEmitter(),
-  powerMonitor: new EventEmitter(),
-  net: {
+  powerMonitor: new EventEmitter()
+}))
+vi.mock('../../network/http-client', () => ({
+  getMainHttpClient: () => ({
     request: ({ url }: { url: string }) => {
       const request = Object.assign(new EventEmitter(), {
         abort: () => {},
@@ -54,11 +56,7 @@ vi.mock('electron', () => ({
         }
       })
       return request
-    }
-  }
-}))
-vi.mock('../../network/http-client', () => ({
-  getMainHttpClient: () => ({
+    },
     proxySession: () => null,
     fetch: async (url: string) => {
       if (url === `${releases}.atom`) {
