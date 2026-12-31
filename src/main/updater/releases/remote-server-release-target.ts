@@ -1,4 +1,4 @@
-import { releaseTagForVersion } from '../../../shared/app-lifecycle/identity/private-revision'
+import { releaseTagForVersion } from '#shared/app-lifecycle/identity/private-revision'
 import {
   normalizeTagToVersion,
   publishesServerBuild
