@@ -200,8 +200,8 @@ export class WebLoginService {
       offComputer: true,
       hasUpgradeOrigin: true
     }))
-    const detachAlerts = this.options.runtime.onNotificationDispatched((event) =>
-      notifier.local(withNotificationPlace(this.options.runtime, event))
+    const detachAlerts = this.options.runtime.parts.events.mobileNotifications.onDispatched(
+      (event) => notifier.local(withNotificationPlace(this.options.runtime, event))
     )
     this.running = {
       listener,
