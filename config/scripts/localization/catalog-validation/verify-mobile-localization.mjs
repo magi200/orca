@@ -4,8 +4,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-// TypeScript 7 is a native CLI; AST consumers still need the legacy JavaScript API.
-import ts from 'typescript-api'
+import { getTypeScript } from '../../tool-invocation/typescript-api.mjs'
 
 import { analysisSignature } from '../../static-analysis/clone-result-cache/analysis-signature.mjs'
 import { openCloneResultCache } from '../../static-analysis/clone-result-cache/clone-result-cache.mjs'
@@ -30,19 +29,22 @@ const PLURAL_POLYFILL_PATH = path.join('mobile', 'src', 'i18n', 'plural-rules-po
 // The runtime owns the subscription that every other caller must go through.
 const I18N_RUNTIME_DIR = 'mobile/src/i18n/'
 const UI_LOCALE_SOURCE_PATH = path.join('src', 'shared', 'i18n', 'ui-locale.ts')
-const MOBILE_LOCALE_SOURCE_PATH = path.join('mobile', 'src', 'i18n', 'mobile-ui-locales.ts')
 // Apple lproj and Android locale_config name these by script/region; the rest match the UI locale id.
 const NATIVE_LOCALE_TAGS = { zh: 'zh-Hans', pt: 'pt-BR' }
 const PLURAL_SUFFIX_RE = /^(.*)_(zero|one|two|few|many|other)$/
-const FUNCTION_LIKE_KINDS = new Set([
-  ts.SyntaxKind.FunctionDeclaration,
-  ts.SyntaxKind.FunctionExpression,
-  ts.SyntaxKind.ArrowFunction,
-  ts.SyntaxKind.MethodDeclaration,
-  ts.SyntaxKind.Constructor,
-  ts.SyntaxKind.GetAccessor,
-  ts.SyntaxKind.SetAccessor
-])
+let functionLikeKinds
+
+function getFunctionLikeKinds(ts) {
+  return (functionLikeKinds ??= new Set([
+    ts.SyntaxKind.FunctionDeclaration,
+    ts.SyntaxKind.FunctionExpression,
+    ts.SyntaxKind.ArrowFunction,
+    ts.SyntaxKind.MethodDeclaration,
+    ts.SyntaxKind.Constructor,
+    ts.SyntaxKind.GetAccessor,
+    ts.SyntaxKind.SetAccessor
+  ]))
+}
 
 function normalizePath(root, filePath) {
   return path.relative(root, filePath).split(path.sep).join('/')
@@ -83,11 +85,7 @@ async function readJson(root, relativePath) {
 async function readSupportedUiLocales(root) {
   const source = await fs.readFile(path.join(root, UI_LOCALE_SOURCE_PATH), 'utf8')
   const list = /SUPPORTED_UI_LOCALES = \[([^\]]*)\]/.exec(source)?.[1] ?? ''
-  // The phone may add languages of its own after the shared list.
-  const mobile = await fs.readFile(path.join(root, MOBILE_LOCALE_SOURCE_PATH), 'utf8')
-  const extra =
-    /MOBILE_UI_LOCALES = \[\.\.\.SUPPORTED_UI_LOCALES,([^\]]*)\]/.exec(mobile)?.[1] ?? ''
-  return [...`${list},${extra}`.matchAll(/'([^']+)'/g)].map((match) => match[1])
+  return [...list.matchAll(/'([^']+)'/g)].map((match) => match[1])
 }
 
 function report(problems, heading, lines) {
@@ -139,9 +137,7 @@ function pluralFamilies(entries) {
 
 // A locale that translates a plural family must supply each of its CLDR categories, or counts fall back to English.
 export function collectIncompletePluralFamilies(englishEntries, localeEntries, locale) {
-  // Bun reports a one form for Vietnamese. CLDR has only other.
-  const categories =
-    locale === 'vi' ? ['other'] : new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+  const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories
   const supplied = pluralFamilies(localeEntries)
   const incomplete = []
   for (const family of pluralFamilies(englishEntries)) {
@@ -156,7 +152,7 @@ export function collectIncompletePluralFamilies(englishEntries, localeEntries, l
   return incomplete
 }
 
-function functionName(node) {
+function functionName(ts, node) {
   if (node.name && ts.isIdentifier(node.name)) {
     return node.name.text
   }
@@ -196,7 +192,7 @@ const DEFERRED_CALLEES = new Set([
 ])
 
 // Handlers, effects and async continuations run after render, reading the language current then.
-function runsAfterRender(fn) {
+function runsAfterRender(ts, fn) {
   if (fn.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword)) {
     return true
   }
@@ -227,12 +223,12 @@ function runsAfterRender(fn) {
 
 // Render-time code inside a component or hook: walk out through nested callbacks (map, memo) until
 // a handler/effect boundary or the component itself.
-function rendersInComponentOrHook(functions, isTsx) {
+function rendersInComponentOrHook(ts, functions, isTsx) {
   for (const fn of functions) {
-    if (isComponentOrHook(functionName(fn), isTsx)) {
+    if (isComponentOrHook(functionName(ts, fn), isTsx)) {
       return true
     }
-    if (runsAfterRender(fn)) {
+    if (runsAfterRender(ts, fn)) {
       return false
     }
   }
@@ -253,6 +249,8 @@ export function collectLiveSwitchViolations(filePath, sourceText, passes) {
   if (passes?.get(key)) {
     return []
   }
+  const ts = getTypeScript()
+  const kinds = getFunctionLikeKinds(ts)
   const isTsx = filePath.endsWith('.tsx')
   const sourceFile = ts.createSourceFile(
     filePath,
@@ -269,7 +267,7 @@ export function collectLiveSwitchViolations(filePath, sourceText, passes) {
       if (callee === 'translate' || callee === 't') {
         const functions = []
         for (let current = node.parent; current; current = current.parent) {
-          if (FUNCTION_LIKE_KINDS.has(current.kind)) {
+          if (kinds.has(current.kind)) {
             functions.push(current)
           }
         }
@@ -282,7 +280,7 @@ export function collectLiveSwitchViolations(filePath, sourceText, passes) {
         } else if (
           callee === 'translate' &&
           !filePath.startsWith(I18N_RUNTIME_DIR) &&
-          rendersInComponentOrHook(functions, isTsx)
+          rendersInComponentOrHook(ts, functions, isTsx)
         ) {
           violations.push(
             `${location} calls translate() in a component or hook; use \`const t = useMobileTranslation()\``

@@ -1,8 +1,8 @@
-import type { MobileUiLocale } from './mobile-ui-locales'
+import type { SupportedUiLocale } from '../../../src/shared/i18n/ui-locale'
 import { getMobileUiLocale } from './mobile-i18n'
 
 // Explicit script/region: Hermes passes tags to the platform formatter, which reads bare `zh` and `pt` differently by OS.
-const INTL_LOCALE: Record<MobileUiLocale, string> = {
+const INTL_LOCALE: Record<SupportedUiLocale, string> = {
   en: 'en',
   de: 'de',
   es: 'es',
@@ -12,12 +12,11 @@ const INTL_LOCALE: Record<MobileUiLocale, string> = {
   pt: 'pt-BR',
   ru: 'ru',
   tr: 'tr',
-  vi: 'vi',
   zh: 'zh-Hans',
   'zh-Hant': 'zh-Hant'
 }
 
-export function intlLocaleFor(locale: MobileUiLocale): string {
+export function intlLocaleFor(locale: SupportedUiLocale): string {
   return INTL_LOCALE[locale]
 }
 
