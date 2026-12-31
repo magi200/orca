@@ -171,3 +171,14 @@ it('refuses a file edit once when another tab changed it, then saves the next ed
   expect(storedFile()).toMatchObject({ content: 'from B, later' })
   expect(await b.mayReload()).toBe(true)
 })
+
+it('restores an unsent chat from the 1.4.324 browser row and preserves it across a second chat save', async () => {
+  rows.set(
+    '["draft","web-spare","draft:chat:ws:"]',
+    'H4sIAAAAAAAEA6tWSs5ILHEpSkwrKVayqlbKz0sFUSWpFSVKVkqhecWpeSUKSalp+UWpCoZ6JnrGRqZKOkrF2Zk5OUD10bE6Spm5iempUHZaZg6MmZnnlpOZngE0JTq2trYWAAf9FFhoAAAA'
+  )
+  const page = await openTab()
+  expect(page.shows('one')).toBe('Unsent before 1.4.325')
+  await page.type('two', 'another draft')
+  expect(storedChats()).toEqual({ one: 'Unsent before 1.4.325', two: 'another draft' })
+})
