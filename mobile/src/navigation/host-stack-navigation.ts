@@ -90,7 +90,7 @@ export type PendingHostStackNavigation = Readonly<{
 
 export const HOST_SESSION_ROUTE = '[hostId]/session/[worktreeId]'
 export const HOST_GROUP_ROUTE = '[hostId]/group/[groupId]'
-const HOST_INDEX_ROUTE = '[hostId]/index'
+export const HOST_INDEX_ROUTE = '[hostId]/index'
 
 // A bot session opened only to show one of its items (Activity's rows), and that item's page: the page shows at
 // once over the session, and its Back leaves the bot too.
@@ -149,11 +149,6 @@ function overItsOpener(
     ...target,
     params: overHost ? params : { ...params, [STANDALONE_SESSION_PARAM]: '1' }
   }
-}
-
-// A session or group room keeps its host's list beneath it so Back lands there, unless the session is standalone.
-export function opensOverHostList(target: HostStackRouteTarget): boolean {
-  return opensInHostStack(target) && target.params[STANDALONE_SESSION_PARAM] !== '1'
 }
 
 const SETTLED_NAVIGATION: HostStackNavigationController = {
