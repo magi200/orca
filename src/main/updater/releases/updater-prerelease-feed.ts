@@ -1,3 +1,4 @@
+import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { compareVersions, isPrereleaseVersion } from './updater-fallback'
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'
@@ -20,10 +21,6 @@ const MAX_MANIFEST_PROBE_CANDIDATES = 6
 const ABANDONED_RELEASE_AGE_MS = 24 * 60 * 60 * 1000
 // Remote-server checks answer a phone's relayed call, which times out at 30 s.
 export const REMOTE_SERVER_FEED_WAIT_MS = 15_000
-
-export function normalizeTagToVersion(tag: string): string {
-  return tag.replace(/^v/i, '')
-}
 
 type ReleaseFeedTag = DatedReleaseTag
 
