@@ -192,7 +192,7 @@ export function taskProjectRowReadMountAdapters(
           Parameters<typeof useLoading>[1] &
           Parameters<typeof useLoading>[2]
       ) => {
-        const editors = useProjectRowEditorState(null)
+        const editors = useProjectRowEditorState(PROJECT_HOST, null)
         useCommittedOwnerProjection(context, {
           projectTitleDraft: editors.projectTitleDraft,
           projectBodyDraft: editors.projectBodyDraft,
