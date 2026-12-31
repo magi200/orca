@@ -1,4 +1,4 @@
-import type { WebPushMessage } from '../../../shared/web-login/web-login-contract'
+import type { WebPushMessage } from '#shared/web-login/web-login-contract'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import type { WebLoginPushSubscription } from '../web-login-store'
 import { encryptWebPush, vapidAuthorization, type VapidKeys } from './web-push-encryption'

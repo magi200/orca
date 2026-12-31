@@ -1,4 +1,4 @@
-import type { WebLoginSessionSummary } from '../../../../../../shared/web-login/web-login-contract'
+import type { WebLoginSessionSummary } from '#shared/web-login/web-login-contract'
 import { Button } from '../../../ui/button'
 import { SettingsGroupScrollRows } from '../../section-layout/SettingsGroup'
 import type { WebLoginText } from './web-login-copy'
