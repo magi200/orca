@@ -1,9 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { runtimeEnvironmentPairingId } from '@/runtime/hosts/teammate-views/teammate-view-environment'
-import { captureRuntimeEnvironmentMachine } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import { readIpcErrorDetailOrName } from '@/runtime/errors/ipc-error'
 import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
 import {
@@ -15,10 +12,6 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { DialogCancel } from '@/components/ui/dialog-parts'
-import {
-  isCurrentRefreshFailure,
-  watchWorktreeScans
-} from '@/store/slices/worktrees/listing/worktree-refresh-result'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
@@ -30,21 +23,11 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import type { GitWorktreeInfo } from '../../../../../../shared/worktree/types'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
-import { appStoreActions } from '@/store/actions'
-import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
 import { cn } from '@/lib/class-names'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { resolveQualifiedIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
-import { resolveExactWorktreeRoute } from '@/lib/workspace/ownership/worktree-owner-route'
-import {
-  canonicalExecutionHostId,
-  getRepoSshConnectionId,
-  parseExecutionHostId,
-  getSshTargetIdForExecutionHost,
-  LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
 
 export function DeleteNestedWorktreesDialog({
   target,
@@ -63,11 +46,11 @@ export function DeleteNestedWorktreesDialog({
   const [error, setError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const request = useRef(0)
-  const listed = useAppStoreKeyWhen(open, 'worktreesByRepo', getIndexedAllWorktrees, null)
+  const worktreesByRepo = useAppStore((s) => (open ? selectWorktreesByRepo(s) : null))
   // Nested worktrees must share the parent’s host and lie inside its folder.
   const unsavedTargets = useMemo(() => {
     const hostId = target.executionHostId ?? undefined
-    const rows = listed ?? []
+    const rows = worktreesByRepo ? getIndexedAllWorktrees(worktreesByRepo) : []
     const parent = rows.find((row) => row.id === target.id && (!hostId || row.hostId === hostId))
     return parent
       ? rows
@@ -77,7 +60,7 @@ export function DeleteNestedWorktreesDialog({
           )
           .map((row) => ({ id: row.id, hostId: row.hostId }))
       : [{ id: target.id, hostId }]
-  }, [target, listed])
+  }, [target, worktreesByRepo])
 
   const review = async (): Promise<void> => {
     const generation = ++request.current
@@ -97,7 +80,7 @@ export function DeleteNestedWorktreesDialog({
       }
     } catch (failure) {
       if (generation === request.current) {
-        setError(readIpcErrorDetailOrName(failure))
+        setError(errorMessage(failure))
       }
     }
   }
@@ -112,45 +95,20 @@ export function DeleteNestedWorktreesDialog({
     setError(null)
     const state = useAppStore.getState()
     const repoId = getRepoIdFromWorktreeId(target.id)
-    // A paired browser still lists its server's local repo under the local host.
-    const hostId = target.executionHostId ?? undefined
-    const owner = getWorktreeOnHostFromState(state, target.id, hostId) ?? {
-      id: target.id,
-      repoId,
-      hostId
-    }
-    const route = resolveExactWorktreeRoute(state, owner)
-    const via = route.kind === 'resolved' && route.route.runtimeEnvironmentId
-    const listingHost = via
-      ? toRuntimeExecutionHostId(via)
-      : canonicalExecutionHostId(owner.hostId ?? LOCAL_EXECUTION_HOST_ID)
-    const host = parseExecutionHostId(listingHost)
-    const pairingId = host?.kind === 'runtime' && runtimeEnvironmentPairingId(host.environmentId)
-    const machine = pairingId ? captureRuntimeEnvironmentMachine(pairingId) : null
-    const serverRepo =
-      listingHost && resolveQualifiedIndexedRepoOwnerForHost(state.repos, repoId, listingHost)
-    const connectionId =
-      getSshTargetIdForExecutionHost(owner.hostId) ??
-      (serverRepo?.kind === 'resolved' ? getRepoSshConnectionId(serverRepo.owner) : null)
     const nestedRows = plan.slice(0, -1).flatMap((item) => {
-      const row = getWorktreeOnHostFromState(state, `${repoId}::${item.path}`, hostId)
+      const row = getWorktreeOnHostFromState(
+        state,
+        `${repoId}::${item.path}`,
+        target.executionHostId ?? undefined
+      )
       return row ? [row] : []
     })
-    appStoreActions.markWorktreesDeleting(nestedRows)
+    state.markWorktreesDeleting(nestedRows)
     let refreshAfterRemoval = true
-    let removalError: string | undefined
-    const failed = (description: string): void => {
-      removalError = description
-      setPlan(null)
-      toast.error(
-        t('auto.components.sidebar.delete.worktree.flow.ae57cbf6e4', 'Failed to delete workspace'),
-        { description }
-      )
-    }
     await runWithFinally(
       async () => {
         try {
-          const removal = appStoreActions.removeWorktree(target, true, {
+          const removal = state.removeWorktree(target, true, {
             approvedNestedWorktrees: plan,
             confirmedDiscards
           })
@@ -161,7 +119,16 @@ export function DeleteNestedWorktreesDialog({
           ])
           const result = await removal
           if (!result.ok) {
-            failed(result.error)
+            setPlan(null)
+            toast.error(
+              t(
+                'auto.components.sidebar.delete.worktree.flow.ae57cbf6e4',
+                'Failed to delete workspace'
+              ),
+              {
+                description: result.error
+              }
+            )
             return
           }
           dismissToast()
@@ -171,46 +138,33 @@ export function DeleteNestedWorktreesDialog({
           }
           onDeleted?.()
         } catch (failure) {
-          failed(readIpcErrorDetailOrName(failure))
+          setPlan(null)
+          toast.error(
+            t(
+              'auto.components.sidebar.delete.worktree.flow.ae57cbf6e4',
+              'Failed to delete workspace'
+            ),
+            {
+              description: errorMessage(failure)
+            }
+          )
         }
       },
       async () => {
         if (refreshAfterRemoval) {
-          const stopWatching = watchWorktreeScans(repoId, listingHost)
-          await runWithFinally(async () => {
-            let description: string | undefined
-            try {
-              const listings = await appStoreActions.fetchAllWorktrees()
-              const failure = listings.find(
-                (entry) =>
-                  entry.repoId === repoId &&
-                  canonicalExecutionHostId(entry.hostId) === listingHost &&
-                  entry.failure?.connectionId === connectionId
-              )?.failure
-              if (failure && isCurrentRefreshFailure(useAppStore.getState(), failure)) {
-                description = readIpcErrorDetailOrName(failure.error)
+          try {
+            await useAppStore.getState().fetchAllWorktrees()
+          } catch (failure) {
+            toast.error(
+              t('worktree.nestedRemoval.refreshFailed', 'Could not refresh the workspace list'),
+              {
+                description: errorMessage(failure)
               }
-            } catch (failure) {
-              description = readIpcErrorDetailOrName(failure)
-            }
-            if (description && description !== removalError && (!machine || machine.isCurrent())) {
-              toast.error(
-                host?.kind === 'runtime'
-                  ? t(
-                      'worktree.nestedRemoval.pairedRefreshFailed',
-                      'Could not refresh a workspace list on this host'
-                    )
-                  : t(
-                      'worktree.nestedRemoval.refreshFailed',
-                      'Could not refresh the workspace list'
-                    ),
-                { description }
-              )
-            }
-          }, stopWatching)
+            )
+          }
         }
         for (const row of nestedRows) {
-          appStoreActions.clearWorktreeDeleteState(row.id, row.hostId)
+          useAppStore.getState().clearWorktreeDeleteState(row.id, row.hostId)
         }
         setDeleting(false)
       }
