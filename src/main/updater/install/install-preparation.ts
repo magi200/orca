@@ -79,14 +79,23 @@ export class InstallPreparation {
     }
 
     const wslHold = wslMoveInstallHold()
-    if (!wslHold && !(automatic && shouldWaitForQuiet(hasAutomaticInstallBlockingWork))) {
+    if (
+      !wslHold &&
+      !(
+        (automatic || trigger === 'team-policy') &&
+        shouldWaitForQuiet(hasAutomaticInstallBlockingWork)
+      )
+    ) {
       return true
     }
 
     handoff.reset()
     status.notifyWindow('updater:quitAndInstallAborted')
     if (!wslHold) {
-      // Live sessions deliberately hold the restart; the update stays ready and a later check retries.
+      if (trigger === 'team-policy') {
+        requiredRestart.waitForQuiet(version)
+        return false
+      }
       status.send({ state: 'downloaded', version, automaticInstallHeld: true }, { force: true })
       return false
     }
