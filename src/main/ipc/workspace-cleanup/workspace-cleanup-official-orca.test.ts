@@ -126,7 +126,15 @@ it.each([undefined, new Set([ours, theirs])])(
   'keeps foreign workspaces out of disconnected SSH cleanup: %s',
   (targets) => {
     const sshRepo = { ...repo, connectionId: 'box' }
-    const rows = synthesizeDisconnectedSshCleanupCandidates(store, sshRepo, 2, 1, targets, true)
+    const remote: Record<string, WorktreeMeta> = {
+      [ours]: { ...metas[ours]!, hostId: 'ssh:box' },
+      [theirs]: { ...metas[theirs]!, hostId: 'ssh:box' }
+    }
+    const sshStore = partialRuntimeStore({
+      getWorktreeMeta: (id) => remote[id],
+      getAllWorktreeMeta: () => remote
+    })
+    const rows = synthesizeDisconnectedSshCleanupCandidates(sshStore, sshRepo, 2, 1, targets, true)
     expect(rows.map((row) => row.worktreeId)).toEqual([ours])
   }
 )
