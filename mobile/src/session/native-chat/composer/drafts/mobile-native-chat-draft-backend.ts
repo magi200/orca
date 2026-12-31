@@ -222,7 +222,9 @@ export function mobileNativeChatDraftBackend(
         const readAtSeq = workspace.tracker.writeSeq()
         const live = await row.read()
         if (!live.ok) {
-          if (readAtSeq === workspace.tracker.writeSeq()) status.failed(true)
+          if (readAtSeq === workspace.tracker.writeSeq()) {
+            status.failed(true)
+          }
           return false
         }
         workspace.tracker.reconcile(readAtSeq, parseSavedDrafts(live.value))
@@ -245,7 +247,9 @@ export function mobileNativeChatDraftBackend(
         }
       } else {
         workspace.tracker.markAmbiguous(seq)
-        if (seq === workspace.tracker.writeSeq()) status.failed(hadUnconfirmedWrite)
+        if (seq === workspace.tracker.writeSeq()) {
+          status.failed(hadUnconfirmedWrite)
+        }
       }
       return ok
     }
