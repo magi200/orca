@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { noteClientInput, observeUpdateWork, shouldWaitForQuiet } from './activity'
+import { createQuietActivity } from './activity'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -7,6 +7,7 @@ afterEach(() => {
 
 it('uses local hours across skipped and repeated hours, failing closed until every source is quiet', () => {
   vi.useFakeTimers()
+  const { noteClientInput, observeUpdateWork, shouldWaitForQuiet } = createQuietActivity()
   const idle = () => false
   const wait = () => shouldWaitForQuiet(idle)
   vi.setSystemTime(new Date(2026, 2, 8, 3))
