@@ -214,6 +214,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         sessionScannerIds: reachableFor(SESSION_SCANNER_WORKER_ENTRY_NAMES),
         zodFreeWorkerIds: reachableFor(ZOD_FREE_WORKER_ENTRY_NAMES),
         zodLightWorkerIds: reachableFor(ZOD_LIGHT_WORKER_ENTRY_NAMES),
+        entryStaticIds: collectReachableModules([...entryIdByName.values()], getModuleInfo, false),
         zodIsolatedWorkerIds: reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES),
         zodIsolatedStaticIds: collectReachableModules(
           idsFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES),

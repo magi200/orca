@@ -21,7 +21,7 @@ import { isResourceSessionActivationKey } from '../session-actions/resource-sess
 import { ChatRows } from './resource-usage-chat-row'
 import { firstRuntimePaneTitle } from '../workspace-attribution/resource-session-labels'
 import { useAppStore } from '@/store/index'
-import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
+import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { readLiveRuntimePaneTitles } from '@/store/keyed-subscriptions/live-tab-title-store'
