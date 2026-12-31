@@ -32,11 +32,35 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: ${{ inputs.mode || 'sync' }}
+  MODE: build-only
   STACK_REF: ${{ inputs.stack_ref }}
   ORCA_BACKGROUND_LAUNCH: '1'
 
 jobs:
+  verify-current-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: scheduled
+        run: node scripts/plan.mjs
+        env:
+          MODE: sync
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: schedule
+          UPSTREAM_TAG: v1.4.328
+      - run: test "$DECISION" = up-to-date && test "$LATEST" = v1.4.328
+        env:
+          DECISION: ${{ steps.scheduled.outputs.decision }}
+          LATEST: ${{ steps.scheduled.outputs.latest }}
+
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -252,6 +276,9 @@ jobs:
           persist-native-cache: 'false'
       - uses: ./.github/actions/install-mobile-dependencies
       - uses: ./.github/actions/build-bun-aot-runtime-asset
+      - name: Measure Warp before its standard check
+        shell: bash
+        run: node "$RUNNER_TEMP/automation/scripts/measure-worker.mjs"
       - name: Build app
         run: pnpm build:release
         env:

@@ -27,7 +27,7 @@ git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.c
 git('config', 'gc.auto', '0')
 git('remote', 'add', 'upstream', `https://github.com/${config.upstream}.git`)
 git('remote', 'add', 'fork', `https://github.com/${fork}.git`)
-git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${onMain ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
+git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${onMain ? '912043fc29f2c5c0a0cb36b64b2e1d80f3a82aa7' : `refs/tags/${tag}`}:refs/base`)
 const base = git('rev-parse', 'refs/base^{commit}')
 
 const STACK_DEPTH = 300
