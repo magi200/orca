@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { Worktree } from '#shared/worktree/types'
 import { runWorktreeBatchDelete, runWorktreeDelete } from './delete-worktree-flow'
 
 const removed = vi.hoisted(() => vi.fn(async () => []))
 vi.mock('./worktree-delete-execution', () => ({ runWorktreeDeletesInParallel: removed }))
-vi.mock('../../../../../../shared/orca-profiles/official-orca', async (original) => ({
+vi.mock('#shared/orca-profiles/official-orca', async (original) => ({
   ...(await original<object>()),
   isSeparateFromOfficialOrca: () => true
 }))

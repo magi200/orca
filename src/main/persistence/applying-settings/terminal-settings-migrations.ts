@@ -6,7 +6,7 @@ import { normalizeRuntimePathForComparison } from '../../../shared/file-access/c
 import {
   getOfficialOrcaWorkspaceDir,
   isSeparateFromOfficialOrca
-} from '../../../shared/orca-profiles/official-orca'
+} from '#shared/orca-profiles/official-orca'
 import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
 import {
   legacyTerminalScrollbackBytesToRows,

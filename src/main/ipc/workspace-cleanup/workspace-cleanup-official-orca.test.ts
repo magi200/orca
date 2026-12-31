@@ -1,8 +1,8 @@
 // One project open in both apps, with workspaces of both in the folder they used to share.
 import { expect, it, vi } from 'vitest'
-import { getOfficialOrcaWorkspaceDir } from '../../../shared/orca-profiles/official-orca'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import { getOfficialOrcaWorkspaceDir } from '#shared/orca-profiles/official-orca'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import { worktreeMeta } from '../../persistence/__fixtures__/wsl-mover/wsl-mover-profile-rows'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { assertMayDeleteRemovalTarget } from '../../runtime/workspaces/removal/runtime-worktree-removal-target'
@@ -11,7 +11,7 @@ import type { WorktreeIpcContext } from '../worktrees/worktree-ipc-context'
 import { discoverWorkspaceCleanupRepo } from '../../workspaces/cleanup/scan/workspace-cleanup-worktree-listing'
 import { synthesizeDisconnectedSshCleanupCandidates } from '../../workspaces/cleanup/scan/workspace-cleanup-disconnected-ssh'
 
-vi.mock('../../../shared/orca-profiles/official-orca', async (original) => ({
+vi.mock('#shared/orca-profiles/official-orca', async (original) => ({
   ...(await original<object>()),
   isSeparateFromOfficialOrca: () => true
 }))
