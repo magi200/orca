@@ -86,7 +86,13 @@ export const RULES = [
     to: `${slug}-`,
     min: 56
   },
-  { name: 'SSH sockets', files: CODE, find: /(?<=\/tmp\/)orca-ssh-/g, to: `${slug}-ssh-`, min: 4 },
+  {
+    name: 'SSH sockets',
+    files: CODE,
+    find: /(?<=\/tmp\/|\\\/tmp\\\/)orca-ssh-/g,
+    to: `${slug}-ssh-`,
+    min: 4
+  },
   {
     name: 'status plugin',
     files: /^(src|tests)\//,
