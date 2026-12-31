@@ -4,6 +4,7 @@ import {
   isPrereleaseAppVersion,
   isValidAppVersion
 } from '../../app-lifecycle/identity/app-version'
+import { releaseTagForVersion } from '../../app-lifecycle/identity/private-revision'
 import type {
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot
@@ -111,7 +112,7 @@ export async function downloadRemoteServerUpdate(
         from?.pinnedVersionSupported &&
         entry.targetVersion !== null &&
         isValidAppVersion(entry.targetVersion)
-          ? `v${entry.targetVersion.replace(/^v/i, '')}`
+          ? releaseTagForVersion(entry.targetVersion)
           : undefined
       const inferredCheckOptions = {
         includePrerelease:
