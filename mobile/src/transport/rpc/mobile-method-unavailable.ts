@@ -19,6 +19,6 @@ export function missingMethodText(error: unknown, t: Translate): string | null {
   return isMethodUnknown(error) ||
     isMobileMethodDenied(words) ||
     /^Unknown method: \S+$/.test(words)
-    ? t('common.loadError.needsUpdate', 'Update Orca on your computer to use this.')
+    ? t('common.loadError.needsUpdate', 'Update OrcaVIP on your computer to use this.')
     : null
 }

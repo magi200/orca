@@ -107,7 +107,7 @@ export function nativeChatToolFullPayload(
 export const NATIVE_CHAT_CUT_OUTPUT = /\n… \(\d+ bytes\)$/
 
 // Why: imported CLI sessions cut long output with the journal's own marker, not the one above.
-const IMPORTED_CUT_OUTPUT = /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+const IMPORTED_CUT_OUTPUT = /\n\[OrcaVIP: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 
 /** What a command's closed-up output shows: its end, or its start where only that is here. */
 export function nativeChatCommandOutputPreview(output: string): { text: string; atEnd: boolean } {

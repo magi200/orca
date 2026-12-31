@@ -48,7 +48,7 @@ export function TerminalPaneMobileDriverPortals({
                 `orca-away-${pane.id}`
               )
             : null
-        // Before the phone's banner too: nothing on it can work until Orca is back.
+        // Before the phone's banner too: nothing on it can work until OrcaVIP is back.
         if (!ptyId || orcaAwayLabel) {
           return orcaAwayLabel
         }

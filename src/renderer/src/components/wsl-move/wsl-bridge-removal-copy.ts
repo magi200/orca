@@ -5,7 +5,7 @@ export function wslBridgeRemovalWhy(bridgeOffline: boolean, t: Translate): strin
   return bridgeOffline
     ? t(
         'wslMove.offline.noLongerOpens',
-        'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
+        'OrcaVIP no longer opens WSL projects from Windows. Your files stay where they are.'
       )
     : t(
         'wslMove.removalNotice.why',
@@ -20,12 +20,12 @@ export function wslBridgeRemovalMoveStep(
   return projects === 1
     ? t(
         'wslMove.removalNotice.moveOne',
-        'Move the project to the {{distro}} host to keep using it in Orca.',
+        'Move the project to the {{distro}} host to keep using it in OrcaVIP.',
         { distro }
       )
     : t(
         'wslMove.removalNotice.moveMany',
-        'Move the projects to the {{distro}} host to keep using them in Orca.',
+        'Move the projects to the {{distro}} host to keep using them in OrcaVIP.',
         { distro }
       )
 }

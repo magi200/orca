@@ -50,7 +50,7 @@ vi.mock('../messaging/recipient-routing', async (importOriginal) =>
 )
 
 const OWNER: BotRequestAsker = { kind: 'owner' }
-// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture's asker as Orca records one.
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture's asker as OrcaVIP records one.
 const DANA = DANA_ASKER as BotRequestAsker
 const typed = {
   kind: 'message',

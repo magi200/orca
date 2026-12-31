@@ -10,7 +10,7 @@ import {
   type SkillInstallProviderId
 } from '#shared/skills/installation/skill-install-providers'
 
-/** `exact` judges by the folders the agent loads, even when Orca cannot install to them. */
+/** `exact` judges by the folders the agent loads, even when OrcaVIP cannot install to them. */
 export function agentReadsSkill(
   agent: TuiAgent,
   skill: DiscoveredSkill,
@@ -19,7 +19,7 @@ export function agentReadsSkill(
 ): boolean {
   const owner = optionCatalogAgent(agent)
   const profile = getNativeChatAgentProfile(owner)
-  // Otherwise only agents Orca can install to own-folder roots should fail shared-root coverage checks.
+  // Otherwise only agents OrcaVIP can install to own-folder roots should fail shared-root coverage checks.
   const reader =
     profile &&
     (options.exact || !profile.skipsSharedSkillFolders || isSkillInstallProviderId(owner))
@@ -36,7 +36,7 @@ export function agentReadsSkill(
   )
 }
 
-/** The provider whose folders an install for `agent` targets; undefined when Orca installs none for it. */
+/** The provider whose folders an install for `agent` targets; undefined when OrcaVIP installs none for it. */
 export function skillInstallProviderForAgent(agent: TuiAgent): SkillInstallProviderId | undefined {
   const owner = optionCatalogAgent(agent)
   return isSkillInstallProviderId(owner) ? owner : undefined

@@ -141,7 +141,7 @@ export function DesktopPairingNotificationCard({
     ) : viaAccount ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.accountPhoneBody',
-        '{{deviceName}} connected using your Orca account.',
+        '{{deviceName}} connected using your OrcaVIP account.',
         { deviceName }
       )
     ) : notification.source === 'loopback' ? (
@@ -159,7 +159,7 @@ export function DesktopPairingNotificationCard({
     ) : notification.source === 'relay' ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.pairedRelayBody',
-        '{{deviceName}} connected via Orca Relay.',
+        '{{deviceName}} connected via OrcaVIP Relay.',
         { deviceName }
       )
     ) : notification.source === 'tailnet' ? (

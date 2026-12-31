@@ -41,7 +41,7 @@ export async function runPluginDevTool(
     assertActive()
     if (action.method === 'shotReplay') {
       if (!window) {
-        throw new Error('Orca has no open window to show the plugin in; open one, then try again.')
+        throw new Error('OrcaVIP has no open window to show the plugin in; open one, then try again.')
       }
       return shootPluginReplay(
         { contents: window.webContents, windowShown: isPluginShotWindowShown(window) },

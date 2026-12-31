@@ -163,7 +163,7 @@ export function BrowserSitePermissionsSetting(): React.JSX.Element {
           toast.error(
             t(
               'settings.browser.sitePermissions.unsaved',
-              "This change applies now but couldn't be saved. It may be lost when you quit Orca."
+              "This change applies now but couldn't be saved. It may be lost when you quit OrcaVIP."
             )
           )
         }

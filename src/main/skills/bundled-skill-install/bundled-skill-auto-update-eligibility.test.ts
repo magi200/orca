@@ -57,7 +57,7 @@ function lateWriterFilesystem(home: SkillHome): BundledSkillFilesystem {
   }
 }
 
-describe('per-skill silent update of unedited Orca copies', () => {
+describe('per-skill silent update of unedited OrcaVIP copies', () => {
   it('keeps the edited location of a skill while updating its unedited one', async () => {
     const home = await makeSkillHome()
     await writeCopy(skillPath(home, 'shared', 'alpha'), text('alpha', 'old'))

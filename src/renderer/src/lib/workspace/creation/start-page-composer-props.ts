@@ -128,7 +128,7 @@ export type StartPageComposerProps = {
     onUploadingChange: (uploading: boolean) => void
     onUploadFailed?: () => void
   }
-  /** The picked machine's Orca is too old for what this would start. */
+  /** The picked machine's OrcaVIP is too old for what this would start. */
   hostUpdate?: StartPageHostUpdate | null
   botMentionBlocked?: boolean
   /** The chat's model pill; undefined where no chat would open. */

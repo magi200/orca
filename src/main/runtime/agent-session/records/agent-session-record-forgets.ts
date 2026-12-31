@@ -48,7 +48,7 @@ export class AgentSessionRecordForgets {
     }
   }
 
-  /** Told when a chat an older Orca saved has been copied in, so a skipped deletion can retry. */
+  /** Told when a chat an older OrcaVIP saved has been copied in, so a skipped deletion can retry. */
   onChatCopied = (listener: (sessionId: string) => void): (() => void) =>
     this.journalDatabase.conversions.onCopied(listener)
 
@@ -61,7 +61,7 @@ export class AgentSessionRecordForgets {
     stillWanted: () => Promise<boolean>,
     commitStarting?: () => void
   ): Promise<boolean | 'uncopied'> => {
-    // Cleanup never copies a chat an older Orca saved: it waits until idle conversion has copied it,
+    // Cleanup never copies a chat an older OrcaVIP saved: it waits until idle conversion has copied it,
     // so nothing here waits for idle, holds a lane meanwhile, or writes during a low-disk backoff.
     // A chat never opened in this store has nothing to copy and is deleted as before.
     const copy = await this.journalDatabase.readers.database({

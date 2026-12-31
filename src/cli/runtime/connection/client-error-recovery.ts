@@ -37,7 +37,7 @@ export function localRefusal(response: RuntimeRpcFailure): RuntimeRpcFailureErro
           error: {
             ...response.error,
             message:
-              'The running Orca is older than this command. The command works once Orca has been restarted or updated.'
+              'The running OrcaVIP is older than this command. The command works once OrcaVIP has been restarted or updated.'
           }
         }
       : response

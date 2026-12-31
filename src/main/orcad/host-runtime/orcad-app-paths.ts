@@ -15,12 +15,12 @@ function env(name: string): string | null {
 }
 
 export function resolveUserDataPath(): string {
-  const explicit = env('ORCA_USER_DATA')
+  const explicit = env('ORCAVIP_USER_DATA')
   if (explicit) {
     return explicit
   }
   const xdg = env('XDG_DATA_HOME')
-  return xdg ? join(xdg, 'Orca') : join(homedir(), '.orca')
+  return xdg ? join(xdg, 'OrcaVIP') : join(homedir(), '.orcavip')
 }
 
 function resolveAppDataPath(): string {

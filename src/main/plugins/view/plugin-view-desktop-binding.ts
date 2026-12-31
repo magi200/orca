@@ -18,7 +18,7 @@ import { requestPluginViewFromRenderer } from './plugin-view-renderer-relay'
 export function pluginWindowContents(key: string = MAIN_WINDOW_KEY, reveal = false) {
   const entry = appWindowByKey(key)
   if (!entry || entry.trust !== 'full' || isAppWindowRendererCrashed(entry)) {
-    throw new Error('Orca cannot reach the owning window.')
+    throw new Error('OrcaVIP cannot reach the owning window.')
   }
   if (reveal && key !== MAIN_WINDOW_KEY) {
     safelyRevealWindow(entry.window)

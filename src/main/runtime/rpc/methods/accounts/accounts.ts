@@ -131,7 +131,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: HostAccountLaunchEnvParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind === 'mobile') {
-        throw new Error('Only the Orca desktop that owns this host can set its accounts.')
+        throw new Error('Only the OrcaVIP desktop that owns this host can set its accounts.')
       }
       runtime.parts.host.accounts.setHostLaunchEnv(params)
       return {}
@@ -148,7 +148,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.beginClaudeSignIn']> => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       return runtime.parts.host.accounts.beginClaudeSignIn(params)
     }
@@ -163,7 +163,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.finishClaudeSignIn']> => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       return runtime.parts.host.accounts.finishClaudeSignIn(params)
     }
@@ -178,7 +178,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.cancelClaudeSignIn']> => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
+        throw new Error('Sign in on the OrcaVIP execution host.')
       }
       await runtime.parts.host.accounts.cancelClaudeSignIn(params)
       return {}
@@ -281,7 +281,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddClaudeFromConfigDirParams,
     handler: async () => {
       throw new Error(
-        'Update the Orca CLI to add accounts. Importing Claude logins is no longer supported.'
+        'Update the OrcaVIP CLI to add accounts. Importing Claude logins is no longer supported.'
       )
     }
   }),
@@ -295,7 +295,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       { runtime, clientKind }
     ): Promise<RpcResultByMethod['accounts.addCodexFromHome']> => {
       if (clientKind !== undefined) {
-        throw new Error('Adding Codex accounts is only available on the Orca host runtime.')
+        throw new Error('Adding Codex accounts is only available on the OrcaVIP host runtime.')
       }
       return runtime.parts.host.accounts.addCodexFromHome(params.sourceHome, {
         runtime: params.runtime,

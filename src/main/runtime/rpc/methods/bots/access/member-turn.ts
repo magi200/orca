@@ -1,4 +1,4 @@
-// The second net under what a bot is told in a team Member's turn (`bot-writer-line.ts`): its own Orca
+// The second net under what a bot is told in a team Member's turn (`bot-writer-line.ts`): its own OrcaVIP
 // commands that change it are refused, only when it is certain that Members alone wrote the turn.
 // Anything less certain passes, so nobody who may change the bot is ever refused.
 import type { Automation } from '#shared/automations/automation-definition'
@@ -73,7 +73,7 @@ async function onlyMembersOfHelper(
 }
 
 const SEVERAL_MEMBERS =
-  'Several Members wrote in this turn, so Orca can’t tell whose automation this is. Ask whoever wants it to send that again on its own.'
+  'Several Members wrote in this turn, so OrcaVIP can’t tell whose automation this is. Ask whoever wants it to send that again on its own.'
 
 /** Whom the mail that opened a turn is for comes before the earlier turn's writers it reads back to. */
 function membersWithPart(runtime: OrcaRuntimeService, botId: string, turn: WriteTurn): string[] {

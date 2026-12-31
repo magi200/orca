@@ -2,7 +2,7 @@ import type { SshMutationExpectation } from '#shared/remote-runtime/ssh/ssh-type
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { assertSshMutationExpectation } from '../../../ssh/connection/authority/ssh-connection-generation'
 
-/** Refuses a file change meant for another host, or for an SSH host, which only that host's Orca server may change. */
+/** Refuses a file change meant for another host, or for an SSH host, which only that host's OrcaVIP server may change. */
 export function assertLocalFileMutationHost(
   args: { connectionId?: string } & SshMutationExpectation
 ): void {

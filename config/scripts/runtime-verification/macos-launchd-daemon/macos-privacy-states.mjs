@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'io.github.magi200.orcavip'
 const LSREGISTER =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 const SYSTEM_DB = '/Library/Application Support/com.apple.TCC/TCC.db'

@@ -12,7 +12,7 @@ import { linkAntigravityFolder } from '../chat/antigravity-chat-user-skills'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { hasErrorCode } from '#shared/errors/errno-code'
 
-// Each folder's place in Orca's data while agy has no app data folder of its own.
+// Each folder's place in OrcaVIP's data while agy has no app data folder of its own.
 const ORCA_FALLBACK_DIRS = { bin: 'agy-bin', plugin_bin: 'agy-plugin-bin' } as const
 type AntigravityBinDir = keyof typeof ORCA_FALLBACK_DIRS
 export const ANTIGRAVITY_BIN_DIRS = ['bin', 'plugin_bin'] as const satisfies AntigravityBinDir[]
@@ -31,7 +31,7 @@ function targetIsOutsideSlot(slotReal: string, targetReal: string, plat: NodeJS.
   return rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || isAbsolute(rel)
 }
 
-/** Every shared folder a slot's `name` may be linked to: host canonical, Orca-owned homes, fallback. */
+/** Every shared folder a slot's `name` may be linked to: host canonical, OrcaVIP-owned homes, fallback. */
 function sharedFolderPaths(
   slotDir: string,
   name: AntigravityBinDir,
@@ -79,7 +79,7 @@ export async function isCanonicalPluginBinAliasedInSlot(
   }
 }
 
-/** Shares canonical `name` (or an Orca-owned fallback outside `agy-sessions` when canonical
+/** Shares canonical `name` (or an OrcaVIP-owned fallback outside `agy-sessions` when canonical
  *  is absent) without creating a missing canonical home; swaps legacy slot copies atomically. */
 export async function linkAntigravitySlotPluginBin(input: {
   name: AntigravityBinDir
@@ -115,7 +115,7 @@ export async function linkAntigravitySlotPluginBin(input: {
         statSafe(fs.realpath(path))
       )
     )
-    // Already shared, or a link Orca did not make.
+    // Already shared, or a link OrcaVIP did not make.
     if (real && (real === targetReal || !shared.includes(real))) {
       return
     }

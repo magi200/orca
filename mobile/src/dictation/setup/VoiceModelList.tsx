@@ -68,7 +68,7 @@ function modelSubtitle(
     needsKey
       ? t(
           'components.voiceModelList.needsKey',
-          'Needs an OpenAI key. Add it in Orca on your computer.'
+          'Needs an OpenAI key. Add it in OrcaVIP on your computer.'
         )
       : modelMeta(model, t, intlLocale)
   ]
