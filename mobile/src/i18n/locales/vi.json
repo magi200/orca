@@ -3959,8 +3959,7 @@
       "stopWorking": "{{title}} vẫn đang làm việc. Đóng tab sẽ dừng nó.",
       "stopConfirm": "Dừng và đóng",
       "olderCount": "{{count}} cũ hơn",
-      "closeFinished_one": "Đóng {{count}} tab đã xong",
-      "closeFinished_other": "Đóng {{count}} tab đã xong",
+      "closeFinished": "Đóng các tab đã xong",
       "closeFinishedTitle_one": "Đóng {{count}} tab đã xong?",
       "closeFinishedTitle_other": "Đóng {{count}} tab đã xong?"
     },
