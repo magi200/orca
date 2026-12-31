@@ -298,9 +298,9 @@
             !insertmacro ORCA_WRITE_UPDATE_BLOCKED_MARKER $7 $8
           ${EndIf}
           !insertmacro ORCA_RELEASE_OWNED_INSTALL_LOCK
-          ; Relaunch only when a successful install would, and with rights only the app itself had.
+          ; Relaunch only when a successful install would, unelevated even from a per-machine installer.
           ${If} ${isForceRun}
-            !insertmacro ORCA_START_APP "$INSTDIR\${APP_EXECUTABLE_FILENAME}" ""
+            ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" ""
           ${EndIf}
           Quit
         ${EndIf}
@@ -356,4 +356,9 @@
   Pop $2
   Pop $1
   Pop $0
+!ifndef BUILD_UNINSTALLER
+  ; Redefines electron-builder's uninstallOldVersion macro, which is inserted next. NSIS allows that from
+  ; inside a macro only if the other one was defined later, as here.
+  !include "${ORCA_OLD_VERSION_REMOVAL}"
+!endif
 !macroend
