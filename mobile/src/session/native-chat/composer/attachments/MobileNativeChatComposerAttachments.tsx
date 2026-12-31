@@ -12,8 +12,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
-  type HostInstance
+  View
 } from 'react-native'
 import { FileText, Image as ImageIcon, X } from 'lucide-react-native'
 import {
@@ -30,7 +29,7 @@ import type { PendingNativeChatImage } from './mobile-native-chat-image-attachme
 import type { PendingNativeChatFile } from './mobile-native-chat-file-attachment'
 import { useMobileNativeChatOpenFile } from '../../links/mobile-native-chat-open-file-context'
 import { MobileNativeChatRowOverlaysContext } from '../../transcript/message-actions/mobile-native-chat-row-overlays'
-import { useContext, useRef, useState } from 'react'
+import { useContext, useState } from 'react'
 import { MobileImageViewer } from '../../../../files/media/presentation/MobileImageViewer'
 import { MobileImageViewerActions } from '../../visual/MobileImageViewerActions'
 import { chatTextAttachmentName } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
@@ -69,7 +68,7 @@ function ComposerImageThumb({
   index: number
   numbered: boolean
   imageSource: MobileNativeChatImageSource | undefined
-  onOpen: (uri: string, label: string, thumbnail: () => unknown) => void
+  onOpen: (uri: string, label: string) => void
   onRemove?: (id: string) => void
 }): React.JSX.Element {
   const colors = useMobileColors()
@@ -77,7 +76,6 @@ function ComposerImageThumb({
   const t = useMobileTranslation()
   const { uri, loading, onError } = useMobileComposerImagePreview(image, imageSource)
   const [containedUri, setContainedUri] = useState<string | null>(null)
-  const thumb = useRef<HostInstance>(null)
   const label = imageLabel(image.path, t)
   const fit = containedUri === uri ? 'contain' : 'cover'
   const onSize = (width: number, height: number) =>
@@ -87,12 +85,11 @@ function ComposerImageThumb({
     <View style={styles.thumb}>
       {uri ? (
         <Pressable
-          ref={thumb}
           style={({ pressed }) => [styles.thumbButton, pressed && pressedStyle]}
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityHint={t('chat.nativeChatProse.openImageHint', 'Opens the image full size')}
-          onPress={() => onOpen(uri, label, () => thumb.current)}
+          onPress={() => onOpen(uri, label)}
         >
           {Platform.OS === 'web' ? (
             // React Native Web forwards the load event after decode, when its target can be null.
@@ -178,7 +175,6 @@ export function MobileNativeChatComposerAttachments({
     readonly id: string
     readonly uri: string
     readonly label: string
-    readonly thumbnail: () => unknown
   } | null>(null)
   const activeLocalPreview =
     !openImage && localPreview !== null && images.some((image) => image.id === localPreview.id)
@@ -190,11 +186,11 @@ export function MobileNativeChatComposerAttachments({
   if (images.length === 0 && files.length === 0) {
     return null
   }
-  const openPreview = (id: string, uri: string, label: string, thumbnail: () => unknown): void => {
+  const openPreview = (id: string, uri: string, label: string): void => {
     if (openImage) {
-      openImage({ uri, label, thumbnail })
+      openImage({ uri, label })
     } else {
-      setLocalPreview({ id, uri, label, thumbnail })
+      setLocalPreview({ id, uri, label })
     }
   }
   const pastedText = t('chat.textAttachmentPreview.pastedText', 'Pasted text')
@@ -214,7 +210,7 @@ export function MobileNativeChatComposerAttachments({
             index={index}
             numbered={numbered}
             imageSource={resolvedImageSource}
-            onOpen={(...picture) => openPreview(image.id, ...picture)}
+            onOpen={(uri, label) => openPreview(image.id, uri, label)}
             onRemove={onRemoveImage}
           />
         ))}
@@ -224,7 +220,7 @@ export function MobileNativeChatComposerAttachments({
               <FileText size={17} color={colors.textSecondary} strokeWidth={2} />
             </View>
             <Pressable
-              style={({ pressed }) => [styles.fileText, pressed && pressedStyle]}
+              style={styles.fileText}
               disabled={!file.path || !onOpenFile}
               accessibilityRole="button"
               onPress={() => file.path && onOpenFile?.(file.path)}
@@ -263,7 +259,6 @@ export function MobileNativeChatComposerAttachments({
         <MobileImageViewer
           uri={activeLocalPreview.uri}
           label={activeLocalPreview.label}
-          thumbnail={activeLocalPreview.thumbnail}
           actions={MobileImageViewerActions}
           onClose={() => setLocalPreview(null)}
         />

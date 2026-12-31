@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { GitMerge } from 'lucide-react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../i18n/mobile-i18n'
-import type { GitHubPRMergeMethod, PRInfo } from '#shared/github/pull-requests/pull-request-types'
-import { projectPRCheckOwner } from '#shared/github/checks/complete-pr-check-owner'
-import { resolveGitHubPRMergeMethods } from '#shared/github/pull-requests/merge/pull-request-merge-methods'
+import type { GitHubPRMergeMethod } from '../../../../../src/shared/github/pull-requests/pull-request-types'
+import { resolveGitHubPRMergeMethods } from '../../../../../src/shared/github/pull-requests/merge/pull-request-merge-methods'
 import { KeyedBottomDrawer } from '../../../components/bottom-drawer/keyed-bottom-drawer'
 import { SheetHeader } from '../../../components/nav-bar/SheetHeader'
 import { SheetPrimaryButton } from '../../../components/sheets/SheetPrimaryButton'
@@ -17,7 +15,6 @@ import { PrCreateSheet } from './sheets/PrCreateSheet'
 import { PrReviewersSheet } from './sheets/PrReviewersSheet'
 import { MobileLinkPrForm } from './sheets/MobileLinkPrForm'
 import { livePrDetails, readyPrData, type MobilePrTab } from './use-mobile-pr-tab'
-import { patchPrSummary, prQueryKeys } from './mobile-pr-queries'
 import type { PrTabSheetRequest } from './pr-tab-requests'
 import { prSheetStylesSheet } from './pr-tab-styles'
 import { FieldTextInput } from '../../../components/composer-input/FieldTextInput'
@@ -125,59 +122,27 @@ function PrMergeSheet({ tab, request }: { tab: MobilePrTab; request: PrTabSheetR
   // Merge the head the sheet opened on; a push read while it is up must not be merged unseen.
   const [reviewedHeadSha] = useState(data?.pr.headSha ?? null)
   const [submitted, setSubmitted] = useState(false)
-  // While it merges and as it closes, the sheet keeps the PR as it was tapped, so success never reads as "already merged".
-  const [merging, setMerging] = useState<PRInfo | null>(null)
-  const queryClient = useQueryClient()
-  // Its reply was lost, and the pull request read since says it went through.
-  const landed = submitted && merging === null && data?.pr.state === 'merged'
-  const { actions, closeSheetIf } = tab
-  const { clearError } = actions
-  useEffect(() => {
-    if (landed) {
-      clearError()
-      closeSheetIf(request)
-    }
-  }, [clearError, closeSheetIf, landed, request])
   if (!data) {
     return null
   }
-  const pr = merging ?? data.pr
+  const pr = data.pr
   const provider = data.provider ?? 'github'
-  // Shown only: the GitHub PR schema drops its base, so no ref is picked from it; details still name it.
-  const base = pr.stack?.baseRefName || pr.baseRefName || data.details?.item.baseRefName || 'main'
+  const base = pr.baseRefName ?? 'main'
   const merge = presentPrMerge(
     { ...pr, state: tab.actions.resolveState(pr.state) },
     method,
     t,
     provider
   )
-  const busy = merging !== null || tab.actions.isBusy({ kind: 'merge' })
+  const busy = tab.actions.isBusy({ kind: 'merge' })
   const run = async () => {
     // A click from an outgoing presentation sends nothing.
     if (!tab.ownsSheet(request)) {
       return
     }
     setSubmitted(true)
-    setMerging(pr)
-    const { summaryKey } = prQueryKeys(tab.queries)
-    const onDone = (queued: boolean) => {
-      // A merge queue and GitLab can say yes before the merge lands, so there the reread says when.
-      if (queued || provider !== 'github' || pr.mergeQueueRequired === true) {
-        return
-      }
-      if (summaryKey) {
-        patchPrSummary(queryClient, summaryKey, (current) =>
-          current.number === pr.number
-            ? projectPRCheckOwner(current, { ...current, state: 'merged' })
-            : current
-        )
-      }
+    if (await tab.actions.merge(method, reviewedHeadSha)) {
       tab.closeSheetIf(request)
-    }
-    if (await tab.actions.merge(method, reviewedHeadSha, onDone)) {
-      tab.closeSheetIf(request)
-    } else {
-      setMerging(null)
     }
   }
   return (
@@ -189,7 +154,7 @@ function PrMergeSheet({ tab, request }: { tab: MobilePrTab; request: PrTabSheetR
             : t('pullRequest.mergeSheet.title', 'Merge #{{number}}', { number: pr.number })
         }
         subtitle={t('pullRequest.mergeSheet.subtitle', 'Into {{base}}', { base })}
-        trailing={{ label: t('common.cancel', 'Cancel'), symbol: 'close', onPress: tab.closeSheet }}
+        trailing={{ label: t('common.cancel', 'Cancel'), onPress: tab.closeSheet }}
       />
       <View style={sheetStyles.body}>
         <ListGroup>
@@ -270,7 +235,7 @@ function PrEditTextSheet({
       return
     }
     const sent = draft
-    if (await textAction.save(field, sent, current, base)) {
+    if (await textAction.save(field, sent, current)) {
       // Only the saved edit; one typed since in a reopened sheet stays.
       let saved = false
       setKeptText((text) => {
@@ -296,10 +261,9 @@ function PrEditTextSheet({
             : t('pullRequest.editSheet.description', 'Edit description')
         }
         subtitle={data ? formatReviewNumber(data.provider ?? 'github', data.pr.number) : undefined}
-        leading={{ label: t('common.cancel', 'Cancel'), symbol: 'close', onPress: cancel }}
+        leading={{ label: t('common.cancel', 'Cancel'), onPress: cancel }}
         trailing={{
           label: t('common.save', 'Save'),
-          symbol: 'check',
           onPress: () => void save(),
           busy: textAction.saving,
           disabled: field === 'title' && draft.trim().length === 0

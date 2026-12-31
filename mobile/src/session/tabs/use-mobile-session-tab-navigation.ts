@@ -13,7 +13,6 @@ export function useMobileSessionTabNavigation(
     | 'tabState'
     | 'terminalState'
     | 'documents'
-    | 'creation'
     | 'panes'
     | 'streams'
     | 'selection'
@@ -31,7 +30,6 @@ export function useMobileSessionTabNavigation(
     tabState,
     terminalState,
     documents,
-    creation,
     panes,
     streams,
     selection,
@@ -47,7 +45,6 @@ export function useMobileSessionTabNavigation(
     connection,
     tabState,
     documents,
-    creation,
     panes,
     streams,
     selection,

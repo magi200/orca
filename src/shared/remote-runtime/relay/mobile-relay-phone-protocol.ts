@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { isCanonicalHttpsOrigin } from './canonical-https-origin'
 
 const EpochMsSchema = lazyZodSchema(() =>
   z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
@@ -57,7 +56,14 @@ export const RelayMovedSchema = lazyZodSchema(() =>
     .object({
       type: z.literal('relay-moved'),
       v: z.literal(1),
-      cellUrl: z.string().refine(isCanonicalHttpsOrigin),
+      cellUrl: z.string().refine((value) => {
+        try {
+          const parsed = new URL(value)
+          return parsed.protocol === 'https:' && parsed.origin === value
+        } catch {
+          return false
+        }
+      }),
       assignmentEpoch: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
     })
     .strict()

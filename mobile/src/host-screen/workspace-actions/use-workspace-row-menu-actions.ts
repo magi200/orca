@@ -51,8 +51,7 @@ export function useWorkspaceRowMenuActions(args: {
   const { mutes, setMuted } = useWorkspaceNotificationMutes({
     client,
     connState,
-    menuOpen: row !== null,
-    setMuteError: state.setMuteError
+    menuOpen: row !== null
   })
   const ownPairingRequest = useServerOwnPairingRequest(row?.worktreeId ?? null)
   if (!row) {

@@ -33,7 +33,7 @@ export class BridgeReplyUndeliverableError extends Error {
 }
 
 // Keep native refusal codes distinct from desktop forbidden; a leaked native request reaching the desktop must not look like an ordinary grant refusal.
-const BRIDGE_NATIVE_REFUSAL_CODES = [
+export const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_verb_unknown',
   'native_verb_ungranted',
   'native_verb_params',

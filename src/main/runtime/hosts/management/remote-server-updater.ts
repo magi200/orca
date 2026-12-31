@@ -9,16 +9,6 @@ import type { UpdateCheckOptions } from '#shared/updater/update-status-types'
 
 type MaybePromise<T> = T | Promise<T>
 
-/** What a server that updates itself asks about its settings and its work. */
-export type RemoteServerUpdateScheduleHost = {
-  checksEnabled: () => boolean
-  installsEnabled: () => boolean
-  delayDays: () => number
-  /** Memory only, so an install can ask again in the moment it commits. */
-  hasWork: () => boolean
-  isQuiet: () => Promise<boolean>
-}
-
 type RemoteServerUpdaterAdapter = {
   getSnapshot: (runtimeId: string) => MaybePromise<RemoteServerUpdaterSnapshot>
   check: (
@@ -30,8 +20,6 @@ type RemoteServerUpdaterAdapter = {
     runtimeId: string,
     options?: RemoteServerUpdateInstallOptions
   ) => MaybePromise<RemoteServerUpdateInstallResult>
-  /** Only a host with no update schedule of its own. */
-  startSchedule?: (host: RemoteServerUpdateScheduleHost) => void
   /** Stops admitting operations, cancels the one in flight and resolves once its work has settled. */
   close?: () => Promise<void>
 }
@@ -96,11 +84,6 @@ export function configureRemoteServerUpdater(
   adapter = next
   configuredInstallMode = installMode
   configured = advertisesCapability
-}
-
-/** A server with no window finds new releases by itself, so a client that only reads its status is offered them. */
-export function startRemoteServerUpdateSchedule(host: RemoteServerUpdateScheduleHost): void {
-  adapter.startSchedule?.(host)
 }
 
 /** Host shutdown joins the updater's in-flight work here; a host whose updater owns none resolves at once. */

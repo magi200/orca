@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Alert, Linking, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useNavigationContainerRef, useRouter } from 'expo-router'
@@ -18,12 +18,10 @@ import type { MobileWebShellUpdateNotice } from './session/mobile-web-shell-sess
 import { useMobileWebShellDroppedFrames } from './diagnostics/mobile-web-shell-dev-facts'
 import { ShellDevFacts } from './presentation/ShellDevFacts'
 import { cancelledShellNavigationTarget } from './routing/cancelled-navigation-target'
-import { notePageTap } from './routing/note-page-tap'
 import { playPageHaptic } from './native-capabilities/page-haptics'
 import { useMobileWebShellBridge } from './page-document/use-mobile-web-shell-bridge'
 import type { MobileWebShellRuntime } from './session/mobile-web-shell-runtime'
 import { useKeyboardOcclusion } from '../platform/keyboard/keyboard-occlusion'
-import { usePublishKeyboardInset } from './page-geometry/use-publish-keyboard-inset'
 import { useNativeDeviceVerbs } from '../platform/use-native-device-verbs'
 import { useNativeHostFileVerbs } from '../platform/host-file-handoff/use-native-host-file-verbs'
 import { useSupportedVideoSave } from '../platform/file-sharing/native-file-share'
@@ -32,7 +30,6 @@ import { processDeviceStore } from '../device-store/device-store'
 import { serveDeviceStoreVerb } from './native-capabilities/device-store-verb-server'
 import { keepPairConfirmServerName } from '../pairing/pair-confirm-server-name'
 import { BRIDGE_STORE_VERB } from './bridge/native-capabilities/bridge-store-verb'
-import { BRIDGE_BACK_SWIPE_PROGRESS_GRANT } from './bridge/native-capabilities/bridge-back-swipe'
 import { useShellPageBack } from './routing/use-shell-page-back'
 import { useShellConnectorReturnOwner } from './session/shell-connector-returns'
 import { useShellStackPop } from './routing/use-shell-stack-pop'
@@ -50,10 +47,7 @@ import {
 } from './diagnostics/shell-page-fault-record'
 import { usePeerBoundPageRoute } from './routing/use-peer-bound-page-route'
 import { isStandaloneSessionHref } from '../navigation/host-stack-navigation'
-import { repeatsLastPush } from '../navigation/repeated-push'
 import { nativeSessionReturn, nativeStackReturn } from './routing/native-stack-return'
-import { newWorkspaceOverlayHref } from '../new-workspace/new-workspace-overlay-route'
-import { overlayPageRouteHostId } from '../new-workspace/overlay-page-route'
 import { useResponsiveLayout } from '../layout/responsive-layout'
 import {
   isBridgeHostFileVerb,
@@ -61,7 +55,6 @@ import {
   type BridgeNativeVerb
 } from './bridge/native-capabilities/bridge-native-verbs'
 import { ShellPageCover, shellOpeningLabel } from './presentation/ShellWaitingFrame'
-import type { BridgeNavigateBackOutcome } from './host-bridge/bridge-host-contract'
 import { ShellStateScreen } from './presentation/ShellStateScreen'
 import {
   useReportedShellOverlayLoad,
@@ -72,7 +65,6 @@ import {
   usePublishedSafeAreaInsets
 } from './page-geometry/page-safe-area-insets'
 import { usePageFoldDivision, usePublishedFoldDivision } from './page-geometry/page-fold-division'
-import { usePageFontScale } from './page-geometry/page-font-scale'
 import { usePublishedShellKeyRail, useShellKeyRail } from './terminal-controls/use-shell-key-rail'
 import { hostProfileUnreadableLine, pageFaultSummary } from './diagnostics/shell-lifecycle-log'
 import { recordShellLifecycleLine } from './diagnostics/shell-lifecycle-line-recorder'
@@ -83,7 +75,7 @@ const UPDATE_NOTICE_MESSAGE: Record<MobileWebShellUpdateNotice, string> = {
     "Couldn't download the latest app from this host. Showing the last version that worked."
 }
 
-type MobileWebShellScreenProps = {
+export type MobileWebShellScreenProps = {
   hostId: string
   // Overlay callers draw waiting/exits; stay transparent until the page paints its drawer.
   onOverlayLoad?: (load: ShellOverlayLoad) => void
@@ -95,8 +87,6 @@ type MobileWebShellScreenProps = {
   // Where the page has navigated inside its own document; without it the location is only held for a fold.
   onPageLocation?: (href: string) => void
   runtime?: MobileWebShellRuntime
-  // Floats over the page while it has nothing of its own open.
-  floating?: ReactNode
   // A native line above the page for what the page itself may be too old to say.
   notice?: string
 }
@@ -110,13 +100,11 @@ export function MobileWebShellScreen({
   onPageLocation,
   onOverlayLoad,
   runtime,
-  floating,
   notice
 }: MobileWebShellScreenProps) {
   const styles = useThemedStyles(stylesSheet)
   const colorScheme = useMobileColorScheme()
   const t = useMobileTranslation()
-  const fontScale = usePageFontScale()
   const uiLocale = useMobileUiLocale()
   const insets = useSafeAreaInsets()
   const overlay = onOverlayLoad !== undefined
@@ -161,7 +149,7 @@ export function MobileWebShellScreen({
   const noticeShown = banner !== null
   // Edge-to-edge disables adjustResize and zeroes WebView IME insets, so visualViewport never shrinks; publish native keyboard height to the page.
   const keyboardInset = Math.max(0, useKeyboardOcclusion())
-  const pageFold = usePageFoldDivision(routeGrants)
+  const pageFold = usePageFoldDivision()
   const pageInsets = pageSafeAreaInsets({
     insets: pageFold.safeAreaInsets,
     topCovered: noticeShown
@@ -209,14 +197,6 @@ export function MobileWebShellScreen({
     if (overlay) {
       return void router.replace(href)
     }
-    const launcherHostId = overlayPageRouteHostId(href)
-    if (launcherHostId !== null) {
-      // Unlike a screen already on the stack, below, a second launcher would open over the first.
-      if (!repeatsLastPush(href)) {
-        router.push(newWorkspaceOverlayHref([launcherHostId], { overHost: true }))
-      }
-      return
-    }
     // Return to an existing screen rather than pushing a duplicate over the live one.
     const rootState = navigationContainer.getRootState()
     // A pane request goes to the session's existing entry, whose spent paneKey no longer equals the href's.
@@ -257,15 +237,6 @@ export function MobileWebShellScreen({
       ? router.replace(href)
       : router.push(href))
   }
-  // A cold link or a first pairing can leave this screen with nothing beneath it.
-  const backOrHome = (): BridgeNavigateBackOutcome => {
-    const outcome = popShellStack()
-    if (outcome !== 'nothing-to-pop') {
-      return outcome
-    }
-    openPageRoute('/', true)
-    return 'popped'
-  }
   useOfferPageCrashOnFailure(state)
   const openTarget = usePageOpenTarget({
     route,
@@ -292,7 +263,6 @@ export function MobileWebShellScreen({
     foldDivision: pageFold.division,
     terminalKeyRail: keyRail.keys,
     colorScheme,
-    fontScale,
     uiLocale,
     pageRoutes,
     ...useSupportedVideoSave({ routeGrants, pageRouteGrants }),
@@ -306,10 +276,8 @@ export function MobileWebShellScreen({
     // Never throw from the page error boundary/native frame callback.
     onPageFault: (error, stacks) => {
       recordShellPageFault(hostId, error, stacks, state, pageRoutes, pageRoute.pathname)
-      if (!stacks.contained) {
-        openTarget.pageLost(false)
-        reportShellFailure('page-fault', false, pageFaultSummary(error))
-      }
+      openTarget.pageLost(false)
+      reportShellFailure('page-fault', false, pageFaultSummary(error))
     },
     // init already sees app writes in the map; refresh from persisted storage afterward on every ready, including document reloads.
     onPageReady: () => {
@@ -345,17 +313,13 @@ export function MobileWebShellScreen({
         documentFailed: (detail) => reportShellFailure('document-load-failed', false, detail)
       })
     },
-    onNavigate: (href, replace) => {
-      notePageTap()
-      openPageRoute(keepPairConfirmServerName(href), replace)
-    },
+    onNavigate: (href, replace) => openPageRoute(keepPairConfirmServerName(href), replace),
     serveNativeVerb,
     onExternalLink: openUrlForPage,
     // Reuse the app’s platform haptics mapping; device failures are already swallowed there.
     onHaptic: playPageHaptic,
     // The page has one history entry; only the native stack can handle Back.
-    // A page under another screen may still be finishing something; only the one in front goes back.
-    onNavigateBack: () => (navigation.isFocused() ? backOrHome() : 'nothing-to-pop'),
+    onNavigateBack: popShellStack,
     // The stream survives dropped frames; keep a count because diagnostics print only once per host.
     onBinaryFramesDropped: reportDroppedBinaryFrames
   })
@@ -365,7 +329,8 @@ export function MobileWebShellScreen({
   useEffect(() => bridge.publishRoute(pageRoute), [bridge.publishRoute, pageRoute])
 
   usePublishedSafeAreaInsets(bridge.publishSafeAreaInsets, pageInsets)
-  usePublishKeyboardInset(bridge.publishKeyboardInset)
+  const publishKeyboardInset = bridge.publishKeyboardInset
+  useEffect(() => publishKeyboardInset(keyboardInset), [publishKeyboardInset, keyboardInset])
   usePublishedFoldDivision(bridge.publishFoldDivision, pageFold.division)
   usePublishedShellKeyRail(keyRail.keys, bridge, keyRail.inputOwner, keyRail.toolbar)
 
@@ -413,7 +378,10 @@ export function MobileWebShellScreen({
           retry()
         }}
         onDiagnostics={() => router.push({ pathname: '/connection-log', params: { hostId } })}
-        onBackToHosts={backOrHome}
+        // Pop one level when possible; fall back to Home on cold deep-link entry.
+        onBackToHosts={() =>
+          void (popShellStack() === 'nothing-to-pop' && openPageRoute('/', true))
+        }
         downloadProgress={downloadProgress}
         host={snapshot?.host ?? null}
       />
@@ -445,7 +413,6 @@ export function MobileWebShellScreen({
         {...bridge.viewProps}
         backEdgeSwipe={backClaimed}
         onBackEdgeSwipe={bridge.sendBack}
-        backSwipeProgress={routeGrants.includes(BRIDGE_BACK_SWIPE_PROGRESS_GRANT)}
         onExternalNavigation={(event) => {
           // Drop schemes outside the three allowed ones; shell-document URLs are already refused before this callback.
           const target = cancelledShellNavigationTarget(event.nativeEvent.url)
@@ -468,8 +435,6 @@ export function MobileWebShellScreen({
         }}
       />
       {overlay ? null : <ShellPageCover label={openingLabel} visible={pageFrame === 'unpainted'} />}
-      {/* A wide window's sidebar, when it is drawn here, has its own. */}
-      {pageFrame === 'painted' && !backClaimed && (!isWideLayout || ownsHostArea) ? floating : null}
       <ShellDevFacts state={state} droppedBinaryFrames={droppedBinaryFrames} />
     </View>
   )

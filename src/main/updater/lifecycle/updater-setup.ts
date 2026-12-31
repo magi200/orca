@@ -83,20 +83,18 @@ export class UpdaterSetup {
     if (!settings.areBackgroundChecksEnabled()) {
       schedule.clear()
       results.cancelBackgroundCheck()
-      downloads.revealSuppressedOffer()
       return
     }
     if (this.isInitialized) {
       monitors.arm()
     }
     if (!settings.isAutomaticDownloadAndInstallEnabled()) {
-      downloads.revealSuppressedOffer()
       return
     }
     if (status.current.state === 'downloaded' && !status.current.installing) {
       downloads.publishProgress(status.current)
     } else {
-      downloads.downloadOfferAutomatically({ recheckMetered: true })
+      downloads.downloadOfferAutomatically()
     }
   }
 
@@ -116,7 +114,7 @@ export class UpdaterSetup {
   }
 
   applyTeamPolicyBeforeQuit(): void {
-    this.updater.quitTimeInstall.prepareForQuit()
+    this.updater.quitTimeInstall.applyTeamPolicy()
   }
 
   recordInstallOnQuit(): Promise<void> {

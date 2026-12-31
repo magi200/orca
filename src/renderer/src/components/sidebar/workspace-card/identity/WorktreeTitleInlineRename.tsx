@@ -10,7 +10,7 @@ const WorktreeTitleInlineRenameEditor = lazy(() =>
   }))
 )
 
-type WorktreeTitleRenameCommit = { kind: 'cancel' } | { kind: 'save'; displayName: string }
+export type WorktreeTitleRenameCommit = { kind: 'cancel' } | { kind: 'save'; displayName: string }
 
 export function getWorktreeTitleRenameCommit(
   currentDisplayName: string,
@@ -23,7 +23,7 @@ export function getWorktreeTitleRenameCommit(
   return { kind: 'save', displayName: trimmed }
 }
 
-function isWorktreeTitleTruncated(
+export function isWorktreeTitleTruncated(
   element: Pick<HTMLElement, 'clientWidth' | 'scrollWidth'>
 ): boolean {
   return element.scrollWidth > element.clientWidth

@@ -68,7 +68,7 @@ export type MarkdownDraftLocation = Omit<MarkdownDraftIndexEntry, 'refreshedAt'>
 export type PersistedMarkdownDraft = MarkdownDraftIndexEntry & DocumentEditDraft
 
 // Coalesce repeated index refreshes during active typing bursts while keeping index TTL close to its drafts.
-const MARKDOWN_DRAFT_INDEX_REFRESH_MS = 60 * 1000
+export const MARKDOWN_DRAFT_INDEX_REFRESH_MS = 60 * 1000
 
 export const sameWorkspaceDraftScope = (a: WorkspaceDraftScope, b: WorkspaceDraftScope): boolean =>
   a.hostId === b.hostId && a.worktreeId === b.worktreeId && a.executionHost === b.executionHost
@@ -109,7 +109,7 @@ const withWorkspaceIndex = <T>(
 ): Promise<T> => serializeByKey(pendingByWorkspace, key, () => op(pageDraftRowBackend(key)))
 
 /** Returns the index entry's stored `refreshedAt` on success, or `null` if the read/write failed. */
-function registerMarkdownDraftLocation(
+export function registerMarkdownDraftLocation(
   location: MarkdownDraftLocation,
   options?: { refresh?: boolean }
 ): Promise<number | null> {
