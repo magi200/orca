@@ -24,7 +24,6 @@ export {
 export { cleanupUnusedWorktreePushTargetRemote } from '../../../git/remotes/worktree-push-target-reconciliation'
 export { archiveMarkStep } from '../archive/workspace-archive-checkout'
 export {
-  assertMayDeleteRemovalTarget,
   assertRuntimeWorktreeRemovalRepoUnchanged,
   assertRuntimeWorktreeRemovalTargetUnchanged
 } from './runtime-worktree-removal-target'
