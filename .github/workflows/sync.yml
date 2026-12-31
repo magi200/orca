@@ -32,7 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: ${{ inputs.mode || 'sync' }}
+  MODE: build-only
   STACK_REF: ${{ inputs.stack_ref }}
   ORCA_BACKGROUND_LAUNCH: '1'
 
@@ -122,6 +122,13 @@ jobs:
           bun-version-file: config/.bun-version
           no-cache: true
       - uses: ./.github/actions/install-mobile-dependencies
+      - name: Check recurring schedules and quiet deferrals in the composed release
+        run: |
+          test "$(git rev-parse HEAD:src/main/updater/lifecycle/track-update-work.ts)" = 499ac62df9ccd0cfad2c8595726b32001d30f107
+          test "$(git rev-parse HEAD:src/main/updater/lifecycle/track-update-work.test.ts)" = 2a99be8d989f0adb648949bff9643d308a5b3348
+          test "$(git rev-parse HEAD:src/main/update-quiet/activity.ts)" = 4a8f2eeea4f271637bc223535098028d654de4d2
+          test "$(git rev-parse HEAD:src/main/update-quiet/activity.test.ts)" = 6969428313f500aca760234997ba0f49944ef002
+          pnpm test src/main/updater/lifecycle/track-update-work.test.ts src/main/update-quiet/activity.test.ts --maxWorkers=2 --reporter=verbose
       - name: Upstream's own gate over everything the patches change
         run: pnpm check:changed --base=refs/upstream-base --maxWorkers=4
 
@@ -252,6 +259,9 @@ jobs:
           persist-native-cache: 'false'
       - uses: ./.github/actions/install-mobile-dependencies
       - uses: ./.github/actions/build-bun-aot-runtime-asset
+      - name: Measure Warp before its standard check
+        shell: bash
+        run: node "$RUNNER_TEMP/automation/scripts/measure-worker.mjs"
       - name: Build app
         run: pnpm build:release
         env:

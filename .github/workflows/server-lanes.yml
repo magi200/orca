@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   lanes:
-    uses: stablyai/orca/.github/workflows/node-server-tests.yml@main
+    uses: stablyai/orca/.github/workflows/node-server-tests.yml@5295be1d143c49f3fa2756b27820b05b69a9fdff
     with:
       ref: ${{ inputs.source }}
       build_template: true
