@@ -1,4 +1,7 @@
-import type { WebLoginPublicState } from '../../../src/shared/web-login/web-login-contract'
+import {
+  WEB_LOGIN_SERVICE_WORKER_PATH,
+  type WebLoginPublicState
+} from '../../../src/shared/web-login/web-login-contract'
 import type { PairingOffer } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import {
   browserHostIdOf,
@@ -52,6 +55,7 @@ async function readStateUntilReached(): Promise<WebLoginPublicState | null> {
       return await readWebLoginState()
     } catch {
       await new Promise<void>((resolve) => {
+        setTimeout(resolve, 3000)
         showChoicePanel(webLoginCopy('unreachable'), [
           { label: webLoginCopy('retry'), press: resolve }
         ])
@@ -108,6 +112,9 @@ export async function enterApp(): Promise<AppSession> {
     current = { home: await obtainPairing(), login: null }
     return current
   }
+  void navigator.serviceWorker
+    ?.register(WEB_LOGIN_SERVICE_WORKER_PATH, { scope: '/', updateViaCache: 'none' })
+    .catch(() => {})
   let login = state.session
   let home = readBrowserShellPairing()
   if (login === null || home === null || home.publicKeyB64 !== state.publicKeyB64) {
