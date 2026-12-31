@@ -1,11 +1,11 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import {
   MobileRelayEndpointSchema,
   type MobileRelayEndpoint
-} from '#shared/remote-runtime/relay/mobile-relay-credential-contract'
+} from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import { NODE_PLATFORM_NAMES } from '../transport/connection/mobile-runtime-host-platform'
-import { salvagedOptional } from '#shared/validation/zod-salvage'
-import type { HostMachine } from '#shared/execution-host/host-machine-line'
+import { salvagedOptional } from '../../../src/shared/validation/zod-salvage'
+import type { HostMachine } from '../../../src/shared/execution-host/host-machine-line'
 import { HostMachineSchema } from '../transport/hosts/host-status-reply-schema'
 
 export type HostProfile = {

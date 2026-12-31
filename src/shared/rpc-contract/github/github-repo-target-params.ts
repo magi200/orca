@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
 import { OptionalBoolean, OptionalString, requiredString } from '../rpc-param-primitives'
