@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import type { BotGroup, BotGroupMessage } from '../../../src/shared/bots/groups/bot-group'
 import type { BotGroupTranscriptAction } from '../../../src/shared/bots/groups/bot-group-transcript'
-import { draftTextHash } from '../drafts/durable-draft-rows'
+import { draftTextHash } from '../drafts/draft-row-key'
 import { randomV4Uuid } from '../platform/random-v4-uuid'
 import { unconfirmedSendRestoredMessage } from '../session/native-chat/composer/delivery/use-mobile-native-chat-unconfirmed-sends'
 import {
