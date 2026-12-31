@@ -1,13 +1,13 @@
 import type {
   DelegatedPhoneServerOfferParams,
   DelegatedPhoneServerOfferResult
-} from '../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
-import type { PairedDesktopMobileOffersRpcContext } from '../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { DeclareOrcaAccountParams } from '../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
+} from '#shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
+import type { PairedDesktopMobileOffersRpcContext } from '#shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
+import type { DeclareOrcaAccountParams } from '#shared/remote-runtime/pairing/paired-desktop-account-contract'
 import type { RuntimeClientCapabilities } from './callers/runtime-client-capabilities'
 import type { ZodType } from 'zod'
-import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { TerminalStreamFrame } from '../../../shared/terminal/stream/terminal-stream-protocol'
+import type { AgentLaunchResult } from '#shared/agent-launch/contracts/agent-launch-intent'
+import type { TerminalStreamFrame } from '#shared/terminal/stream/terminal-stream-protocol'
 import type { OrcaRuntimeService } from '../orca-runtime'
 import type { RelayPhoneReader } from '../mobile-desktop-relay/mobile-relay-host-rows-announcer'
 import type { OrchestrationCompatibilityCallerAuthority } from '../orchestration/terminal-authority/orchestration-compatibility-authority'
@@ -17,27 +17,27 @@ import type {
   PairingGetEndpointsParams,
   PairingGetEndpointsResult,
   PairingProvisionRelayParams
-} from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
-import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
-import type { PairedServerCatalog } from '../../../shared/sidebar-list/catalog/sidebar-project-catalog'
+} from '#shared/remote-runtime/relay/mobile-relay-credential-contract'
+import type { RuntimeCapability } from '#shared/remote-runtime/protocol/protocol-version'
+import type { PairedServerCatalog } from '#shared/sidebar-list/catalog/sidebar-project-catalog'
 import type {
   MobileRelayHostsListResult,
   MobileRelayHostWorktreesResult,
   RelayHostWorktreesOptions
-} from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
+} from '#shared/remote-runtime/relay/mobile-relay-hosts-contract'
 import type {
   DelegatedPhone,
   DelegatedMobileDeviceSyncResult
-} from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
+} from '#shared/remote-runtime/pairing/delegated-mobile-device-contract'
+import type { OrchestrationCompatibilityEvidence } from '#shared/orchestration/orchestration-compatibility-evidence'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcCallerIdentity } from './callers/rpc-caller-identity'
-import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
+import type { OrcadPeerDesktopsResult } from '#shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
 import type { RpcMethodCallers } from './callers/rpc-method-callers'
-import type { RpcMethodShare } from '../../../shared/bots/sharing/bot-share-rpc-methods'
+import type { RpcMethodShare } from '#shared/bots/sharing/bot-share-rpc-methods'
 import type { OrcadFeatureRequirement } from './startup/orcad-readiness'
 import {
   runsOrchestrationAccessCheck,
@@ -46,20 +46,20 @@ import {
 import type {
   RegisterDeviceKeyParams,
   RegisterDeviceKeyResult
-} from '../../../shared/remote-runtime/pairing/device-key-registration-contract'
+} from '#shared/remote-runtime/pairing/device-key-registration-contract'
 import type {
   PairingCreateOfferParams,
   PairingCreateOfferResult
-} from '../../../shared/remote-runtime/pairing/pairing-create-offer-contract'
+} from '#shared/remote-runtime/pairing/pairing-create-offer-contract'
 import type {
   PairingListDevicesResult,
   PairingRevokeDeviceResult
-} from '../../../shared/remote-runtime/pairing/pairing-device-admin-contract'
-import type { RenewPhonePassResult } from '../../../shared/phone-pass-contract'
+} from '#shared/remote-runtime/pairing/pairing-device-admin-contract'
+import type { RenewPhonePassResult } from '#shared/phone-pass-contract'
 import type {
   ExchangePairingTicketParams,
   ExchangePairingTicketResult
-} from '../../../shared/remote-runtime/pairing/ticket-exchange-contract'
+} from '#shared/remote-runtime/pairing/ticket-exchange-contract'
 
 // Bind key rotation to the authenticated socket so callers can re-key only themselves.
 export type DeviceSelfRpcContext = {
@@ -170,6 +170,7 @@ export type RpcContext = {
   pairedDeviceHeldByOneClient?: boolean
   // When that device was first paired, in epoch ms.
   pairedDeviceSince?: () => number
+  manualUpdateOnly?: boolean
   // Delegated phones use their parent desktop's workspaces.
   pairedDeviceParentId?: string
   // Host-assigned transport identity; absent means the caller could not be established.
