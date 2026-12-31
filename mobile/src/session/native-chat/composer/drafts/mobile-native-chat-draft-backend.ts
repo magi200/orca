@@ -72,7 +72,16 @@ function pruneUnmigratedLegacy(
   return workspace.legacyPruneChain
 }
 
-function legacyBackend(key: string, workspace: DraftStorage): DurableDraftRowBackend {
+type DraftSaveStatus = {
+  committed: (omitted: Set<string>, unsaved: Set<string>) => void
+  failed: (unconfirmed: boolean) => void
+}
+
+function legacyBackend(
+  key: string,
+  workspace: DraftStorage,
+  status: DraftSaveStatus
+): DurableDraftRowBackend {
   return {
     read: async () => {
       try {
@@ -90,15 +99,18 @@ function legacyBackend(key: string, workspace: DraftStorage): DurableDraftRowBac
         try {
           workspace.tracker.reconcile(readAtSeq, await readLegacySlot(key))
         } catch {
+          if (readAtSeq === workspace.tracker.writeSeq()) {
+            status.failed(true)
+          }
           return false
         }
       }
+      const hadUnconfirmedWrite = workspace.tracker.hasUnconfirmedWrite()
       const seq = workspace.tracker.beginWrite()
-      const { encoded, kept } = fitSavedDrafts(
+      const { encoded, kept, omittedText, unsavedTabs } = fitSavedDrafts(
         value,
         encodeLegacySlot,
         (candidate) => (candidate?.length ?? 0) <= PAGE_STORAGE_MAX_VALUE_CHARS,
-        workspace.omittedText,
         {
           persisted: workspace.tracker.current(),
           clearedText: workspace.tracker.clearedTabsFor(clearedText)
@@ -110,9 +122,14 @@ function legacyBackend(key: string, workspace: DraftStorage): DurableDraftRowBac
         () => false
       )
       if (ok) {
-        workspace.tracker.commit(seq, kept, clearedText.seq)
+        if (workspace.tracker.commit(seq, kept, clearedText.seq)) {
+          status.committed(omittedText, unsavedTabs)
+        }
       } else {
         workspace.tracker.markAmbiguous(seq)
+        if (seq === workspace.tracker.writeSeq()) {
+          status.failed(hadUnconfirmedWrite)
+        }
       }
       return ok
     }
@@ -122,28 +139,31 @@ function legacyBackend(key: string, workspace: DraftStorage): DurableDraftRowBac
 // Each load imports the legacy slot (a document on an older build can write it again), store tabs winning, then deletes it.
 export function mobileNativeChatDraftBackend(
   workspace: DraftStorage,
-  legacyKey: string
+  legacyKey: string,
+  status: DraftSaveStatus
 ): DurableDraftRowBackend {
   const store = readPageDeviceStore()
   if (!store?.available()) {
-    return legacyBackend(legacyKey, workspace)
+    return legacyBackend(legacyKey, workspace, status)
   }
   const fit = (
     value: unknown,
     persisted: ReadonlyMap<string, MobileNativeChatSavedDraft>,
     clearedText: ClearedTextSnapshot
   ) =>
-    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
+    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, {
       persisted,
       unmigratedLegacy: workspace.unmigratedLegacy
         ? workspace.tracker.rekey(workspace.unmigratedLegacy)
         : undefined,
       clearedText: workspace.tracker.clearedTabsFor(clearedText, workspace.unmigratedLegacy)
     })
+  let mergedFit: ReturnType<typeof fit>
   const merge = store.compareDrafts
-    ? mobileNativeChatDraftMerge(
-        (value, stored) => fit(value, stored, workspace.tracker.snapshotClearedText()).encoded
-      )
+    ? mobileNativeChatDraftMerge((value, stored) => {
+        mergedFit = fit(value, stored, workspace.tracker.snapshotClearedText())
+        return mergedFit.encoded
+      })
     : null
   const row = deviceStoreDraftBackend(
     store,
@@ -202,10 +222,12 @@ export function mobileNativeChatDraftBackend(
         const readAtSeq = workspace.tracker.writeSeq()
         const live = await row.read()
         if (!live.ok) {
+          if (readAtSeq === workspace.tracker.writeSeq()) status.failed(true)
           return false
         }
         workspace.tracker.reconcile(readAtSeq, parseSavedDrafts(live.value))
       }
+      const hadUnconfirmedWrite = workspace.tracker.hasUnconfirmedWrite()
       const seq = workspace.tracker.beginWrite()
       const save = merge
         ? { encoded: merge.compose(value), landed: merge.landed }
@@ -217,10 +239,13 @@ export function mobileNativeChatDraftBackend(
       if (ok) {
         const kept = 'landed' in save ? save.landed() : save.kept
         if (workspace.tracker.commit(seq, kept, clearedText.seq, workspace.unmigratedLegacy)) {
+          const result = 'landed' in save ? mergedFit : save
+          status.committed(result.omittedText, result.unsavedTabs)
           await pruneUnmigratedLegacy(workspace, legacyKey, seq, value, kept, clearedText)
         }
       } else {
         workspace.tracker.markAmbiguous(seq)
+        if (seq === workspace.tracker.writeSeq()) status.failed(hadUnconfirmedWrite)
       }
       return ok
     }
