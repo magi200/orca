@@ -40,7 +40,7 @@ export function GeneralUpdateSettingsSection({
   const updateStatus = useAppStoreKey('updateStatus')
   // Why: searching the card's name (or its old About name) means the whole card, not rows that also match.
   const searchQuery = useAppStoreKey('settingsSearchQuery')
-  // Orca web has only server rows, so any match shows them instead of a heading over nothing.
+  // OrcaVIP web has only server rows, so any match shows them instead of a heading over nothing.
   const showAllRows =
     isWebClientLocation() ||
     matchesSettingsSearch(searchQuery, getGeneralUpdatesTitleSearchEntries())
@@ -180,7 +180,7 @@ export function GeneralUpdateSettingsSection({
             )}
             description={t(
               'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-              'Check for app updates and install a newer Orca version.'
+              'Check for app updates and install a newer OrcaVIP version.'
             )}
             keywords={getCheckForUpdatesSearchEntry().keywords}
             forceVisible={showAllRows}

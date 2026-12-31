@@ -15,7 +15,7 @@ export function registerPluginEditorSaveHookHandler(ipc: IpcHandleRegistrar): vo
       const schema = PLUGIN_HOOK_SPECS['editor.save.before'].payload
       const parsed = schema.safeParse(payload)
       if (!parsed.success) {
-        // Why pass: a buffer the hook cannot carry (say, too large) saves as Orca would without it.
+        // Why pass: a buffer the hook cannot carry (say, too large) saves as OrcaVIP would without it.
         return { kind: 'continue', text: null }
       }
       try {

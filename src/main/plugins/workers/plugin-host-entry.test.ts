@@ -84,7 +84,7 @@ export default function activate() {
 }
 `
 
-// Its work ends before it can notice that Orca is gone.
+// Its work ends before it can notice that OrcaVIP is gone.
 const CLOSES_WHILE_ORCA_DIES = `
 }
 export function deactivate() {
@@ -232,7 +232,7 @@ describe('plugin host entry after its parent dies', () => {
     ['a stuck', 'setTimeout(() => { for (;;) {} })'],
     ['a healthy', ''],
     ['a closing', CLOSES_WHILE_ORCA_DIES]
-  ])('ends %s chat app plugin and its children after Orca died', async (_name, then) => {
+  ])('ends %s chat app plugin and its children after OrcaVIP died', async (_name, then) => {
     const { intermediate, markers } = await startReadyWorker(childOf(then), {
       holdsConnection: true
     })

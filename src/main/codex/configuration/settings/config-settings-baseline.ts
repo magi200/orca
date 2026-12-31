@@ -53,7 +53,7 @@ export type CodexSettingsBaseline = {
   mcpServerRoot: boolean
   /** Folder refusals the last mirror copied from ~/.codex; any other refusal is the runtime's own. */
   mirroredRefusals: ReadonlySet<string>
-  /** False for baselines from before Orca recorded which plugin tables it mirrored. */
+  /** False for baselines from before OrcaVIP recorded which plugin tables it mirrored. */
   tracksRegistrations?: boolean
   /** Read-only: kept values a one-way WSL build left; the next two-way pass promotes them and drops this. */
   guestCarryForward?: CodexGuestCarryForward

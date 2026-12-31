@@ -52,7 +52,7 @@ export function skippedWslHookInstallStatus(runtimeHomePath: string): AgentHookI
     state: 'not_installed',
     configPath: pathWin32.join(runtimeHomePath, 'hooks.json'),
     managedHooksPresent: false,
-    detail: 'The WSL distro is not running; Orca installs these hooks once it runs.'
+    detail: 'The WSL distro is not running; OrcaVIP installs these hooks once it runs.'
   }
 }
 
@@ -87,7 +87,7 @@ async function installManagedHooksIntoWslRuntimeExclusively(
 
   if (!isAddableHooksFile(config)) {
     console.warn(
-      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so Orca shows no Codex status in ${plan.wslDistro} until they are removed`
+      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so OrcaVIP shows no Codex status in ${plan.wslDistro} until they are removed`
     )
   }
 
@@ -147,11 +147,11 @@ async function installManagedHooksIntoWslRuntimeExclusively(
         configPath: plan.configPath,
         managedHooksPresent: true,
         detail:
-          'Hooks installed but trust is pending: the WSL distro stopped before Orca could write it. Orca writes it once the distro runs.'
+          'Hooks installed but trust is pending: the WSL distro stopped before OrcaVIP could write it. OrcaVIP writes it once the distro runs.'
       }
     }
     if (grant.lane === 'fallback') {
-      // Upsert only Orca's entries to preserve user approvals not rebuilt here.
+      // Upsert only OrcaVIP's entries to preserve user approvals not rebuilt here.
       upsertHookTrustEntries(plan.tomlPath, trustEntries)
     }
   } catch (error) {

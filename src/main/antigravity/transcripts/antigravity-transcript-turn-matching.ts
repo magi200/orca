@@ -29,7 +29,7 @@ export type DecodedAntigravityStep = {
   rawBoundedText?: string
   /** Bounded text without leading indentation, matching >16 KiB rows imported before indentation was kept. */
   trimmedBoundedText?: string
-  /** True when leading Orca context blocks were stripped from this user step. */
+  /** True when leading OrcaVIP context blocks were stripped from this user step. */
   contextStripped?: true
   altFullText?: string
   observedAt?: number
@@ -69,7 +69,7 @@ export type AntigravityJournalTurn = {
   userItemId: string | null
   userTextDigest: string | null
   userTextLength: number
-  /** The prompt as agy records its leading slash commands, when that differs from what Orca sent. */
+  /** The prompt as agy records its leading slash commands, when that differs from what OrcaVIP sent. */
   agyRecordedPrompt: { digest: string; length: number } | null
   userTextEmpty: boolean
   hasNonText: boolean
@@ -107,7 +107,7 @@ export function antigravityUserPromptsMatch(
     return false
   }
   if (journalTurn.hasNonText && journalTurn.userTextEmpty) {
-    // Attachment-only prompt in Orca; avoid false-positive rewind.
+    // Attachment-only prompt in OrcaVIP; avoid false-positive rewind.
     return true
   }
   if (journalTurn.userTextDigest === null) {

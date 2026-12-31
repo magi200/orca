@@ -129,7 +129,7 @@ export function wslMoveExportReasonProps(refusal: WslMoveRefusal): Pick<Props, '
     : {}
 }
 
-/** Why Orca could not prepare a move, from the refusal's code; `none` when it carries none. */
+/** Why OrcaVIP could not prepare a move, from the refusal's code; `none` when it carries none. */
 export function wslMoveRefusalReason(refusal: WslMoveRefusal): Props['reset_reason'] {
   return refusal.errorCode ? wslMoveResetReason(refusal.errorCode, refusal.errorCode) : 'none'
 }
@@ -270,7 +270,7 @@ export async function runTrackedWslMove(
       observed.step = event.step
       observed.distro = event.distro
       observed.bytesTotal = event.bytesTotal ?? observed.bytesTotal
-      // The window keeps Orca's own move out of the move dialog.
+      // The window keeps OrcaVIP's own move out of the move dialog.
       deps.progress({ ...event, initiator })
     }
   }

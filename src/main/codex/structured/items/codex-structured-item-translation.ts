@@ -54,7 +54,7 @@ export function codexMessageBlocks(item: CodexThreadItem): NativeChatBlock[] {
     }
     const record = part as Record<string, unknown>
     if (record.type === 'image') {
-      // Codex can name an image only by a file ID, which Orca cannot load; keep a bare marker.
+      // Codex can name an image only by a file ID, which OrcaVIP cannot load; keep a bare marker.
       blocks.push(
         typeof record.url === 'string' && record.url.trim()
           ? { type: 'image-ref', url: record.url }

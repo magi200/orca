@@ -37,7 +37,7 @@ it('keeps retryable failures that only look like refusals', () => {
   expect(classify('error: insufficient_scope').kind).toBe('permission')
 })
 
-it('shows Orca copy for coded failures without repeating it under Details', () => {
+it('shows OrcaVIP copy for coded failures without repeating it under Details', () => {
   const gitlab = { reviewLabel: 'merge request', hostName: 'GitLab' }
   expect(classify('edit this issue', 'gitlab.issuePermissionDenied', gitlab)).toEqual({
     kind: 'permission',

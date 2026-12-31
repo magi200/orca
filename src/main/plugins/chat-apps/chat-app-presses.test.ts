@@ -166,7 +166,7 @@ it.each([
   expect(await press({ id: 'k9', sender: { id: 'maya' } })).toHaveProperty('post')
 })
 
-it('never shows a yes before Orca has it, and closes the post later when that takes long', async () => {
+it('never shows a yes before OrcaVIP has it, and closes the post later when that takes long', async () => {
   const { answer, press, edit } = await ask()
   const taken = Promise.withResolvers<object>()
   answer.mockReturnValue(taken.promise)
@@ -181,16 +181,16 @@ it('never shows a yes before Orca has it, and closes the post later when that ta
   expect(edit.mock.calls[0]![1]).toMatchObject({ text: expect.stringContaining('Coffee') })
 })
 
-it('keeps the buttons when Orca could not take the answer', async () => {
+it('keeps the buttons when OrcaVIP could not take the answer', async () => {
   const { answer, press } = await ask()
   answer.mockResolvedValueOnce({ outcome: 'unknown', reason: 'writer_failed' })
-  expect(await press()).toEqual({ note: expect.stringContaining('Check in Orca') })
+  expect(await press()).toEqual({ note: expect.stringContaining('Check in OrcaVIP') })
   answer.mockRejectedValueOnce(new Error('disk is full'))
   expect(await press({ id: 'k2' })).toEqual({ note: expect.stringContaining('Check') })
   expect(await press({ id: 'k3' })).toHaveProperty('post')
 })
 
-it('takes a press on a post that Orca does not know to have arrived', async () => {
+it('takes a press on a post that OrcaVIP does not know to have arrived', async () => {
   const sent = Promise.withResolvers<ChatSendResult>()
   const { press, seam } = await ask(() => sent.promise)
   const early = press()
@@ -199,13 +199,13 @@ it('takes a press on a post that Orca does not know to have arrived', async () =
   expect(seam.promptShown).not.toHaveBeenCalled()
 })
 
-it('takes the buttons away when the question is answered in Orca', async () => {
+it('takes the buttons away when the question is answered in OrcaVIP', async () => {
   const { news, edit, press, answer, say } = await ask()
   news({ answered: true, answeredWith: 'Tea' })
   await vi.advanceTimersByTimeAsync(0)
   expect(edit.mock.calls[0]).toEqual([
     { chat: 'room', message: 'post-1', thread: 't1' },
-    { text: 'Tea or coffee?\n\n✓ Tea · Answered in Orca', buttons: [] }
+    { text: 'Tea or coffee?\n\n✓ Tea · Answered in OrcaVIP', buttons: [] }
   ])
   expect(say).toHaveBeenCalledOnce()
   expect(await press()).toMatchObject({ note: expect.stringContaining('no longer') })
@@ -236,7 +236,7 @@ it('shows all of what is to be allowed, and takes the press only of who may', as
   expect(answer.mock.calls[0]!.slice(2, 4)).toEqual(['p1', { optionId: 'no' }])
 })
 
-it('names on the post what a button may cut, and leaves it to Orca without room for the buttons', async () => {
+it('names on the post what a button may cut, and leaves it to OrcaVIP without room for the buttons', async () => {
   const cut = `Always allow ${'x'.repeat(40)}`
   for (const [option, line] of [
     [{ label: cut }, cut],
@@ -247,7 +247,7 @@ it('names on the post what a button may cut, and leaves it to Orca without room 
     expect(say.mock.calls[0]![2]).toContain(`\n\n• ${line}\n\`\`\``)
   }
   const { say } = await ask(undefined, { prompt: APPROVAL, most: 1 })
-  expect(say.mock.calls[0]![2]).toMatch(/\n```\n\nAnswer in Orca/)
+  expect(say.mock.calls[0]![2]).toMatch(/\n```\n\nAnswer in OrcaVIP/)
   expect(say.mock.calls[0]![3].buttons).toBeUndefined()
 })
 
@@ -262,23 +262,23 @@ it.each([
   ['has a hidden sign', { summary: 'rm \u202etxt.a' }],
   ['has a sign that only joins letters', { summary: './deploy\u200d.sh' }],
   ['has a hidden sign on a button', { options: [{ id: 'y', label: 'A\u202ellow' }] }],
-  ['has a sign that Orca itself uses', { tool: 'rm \ufdd0' }]
-])('leaves an approval to Orca that %s, and says so in one line', async (_what, more) => {
+  ['has a sign that OrcaVIP itself uses', { tool: 'rm \ufdd0' }]
+])('leaves an approval to OrcaVIP that %s, and says so in one line', async (_what, more) => {
   const { say } = await ask(undefined, { prompt: { ...APPROVAL, ...more }, longest: 200 })
   expect(say.mock.calls).toEqual([
     [
       ACCOUNT,
       PLACE,
-      expect.stringMatching(/^This needs your approval.*\n\nAnswer in Orca/),
+      expect.stringMatching(/^This needs your approval.*\n\nAnswer in OrcaVIP/),
       expect.objectContaining({ asksIn: undefined, joins: true })
     ]
   ])
 })
 
-it('hides what Orca itself asks from a group, buttons too', async () => {
+it('hides what OrcaVIP itself asks from a group, buttons too', async () => {
   const prompt = { ...DRINK, raisedBy: 'orca' }
   const { say } = await ask(undefined, { prompt })
-  expect(say.mock.calls[0]!.slice(2)).toEqual(['Needs attention in Orca.', expect.anything()])
+  expect(say.mock.calls[0]!.slice(2)).toEqual(['Needs attention in OrcaVIP.', expect.anything()])
   expect(say.mock.calls[0]![3].buttons).toBeUndefined()
   const direct = await ask(undefined, { prompt, place: `${ACCOUNT}:room:direct` })
   expect(direct.say.mock.calls[0]![3].buttons).toHaveLength(2)
@@ -292,7 +292,7 @@ it('takes only a button that it sent, and none after the app refused them', asyn
   for (const button of [`${token}-`, `${id}-1`, `${token}-2`]) {
     expect(await press({ button, id: button })).toEqual({ note: expect.any(String) })
   }
-  // Of one of before a restart Orca knows no words, so it leaves the post alone.
+  // Of one of before a restart OrcaVIP knows no words, so it leaves the post alone.
   expect(await press({ button: 'abc-1', id: 'old' })).toEqual({ note: expect.any(String) })
   expect(answer).not.toHaveBeenCalled()
   const refuses = await ask((buttons) =>
@@ -451,5 +451,5 @@ it('allows and denies in an app without buttons only by a reply to that very que
   expect(nameless.questions.typed(PLACE, lone)).toBeNull()
   // Too long for one post: nobody decides on a part.
   const long = await ask(undefined, { prompt: APPROVAL, most: 0, longest: 120 })
-  expect(long.say.mock.calls[0]![2]).toContain('Answer in Orca')
+  expect(long.say.mock.calls[0]![2]).toContain('Answer in OrcaVIP')
 })

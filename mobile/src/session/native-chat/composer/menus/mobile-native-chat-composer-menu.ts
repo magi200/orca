@@ -45,7 +45,7 @@ export type MobileComposerStructuredCatalog = {
   compactInstructions?: boolean
   /** `/mcp` opens the chat's MCP tray. */
   mcpPanel?: boolean
-  /** `/fork` forks the chat, and `/side` and `/btw` are Orca's, as on desktop. */
+  /** `/fork` forks the chat, and `/side` and `/btw` are OrcaVIP's, as on desktop. */
   fork?: boolean
   /** `/usage` opens the chat's account usage. */
   accountUsage?: boolean
@@ -110,7 +110,7 @@ export function mobileComposerCatalog({
   }
 }
 
-/** Desktop's Orca rows: `/fork` and `/usage` run here; `/resume`, `/side` and `/btw` say they are desktop-only. */
+/** Desktop's OrcaVIP rows: `/fork` and `/usage` run here; `/resume`, `/side` and `/btw` say they are desktop-only. */
 function withMobileOrcaCommands(
   commands: readonly SlashCommandSuggestion[],
   structured: MobileComposerStructuredCatalog,
@@ -154,7 +154,7 @@ export function mobileDesktopOnlyCommandNotice(t: Translate): string {
   return t('session.orcaCommands.desktopOnly', 'Available in the desktop app')
 }
 
-/** Orca commands the phone lists but leaves to the desktop app, never sending them as text. */
+/** OrcaVIP commands the phone lists but leaves to the desktop app, never sending them as text. */
 export function isMobileDesktopOnlyCommand(
   name: string,
   structured: MobileComposerStructuredCatalog | undefined

@@ -262,7 +262,7 @@ describe('RewindCheckpointService restore concurrency fence (STA-23198)', () => 
        VALUES (?, ?, ?, ?, NULL, NULL, 'ready', ?)`
     )
     for (let i = 0; i < ADMISSION_CAP_ROWS_PER_SESSION; i++) {
-      insertRow.run('sess-capped', `orca:send:c-${i}`, `refs/orca/checkpoints/c/${i}`, repo, clock)
+      insertRow.run('sess-capped', `orca:send:c-${i}`, `refs/orcavip/checkpoints/c/${i}`, repo, clock)
     }
 
     vi.useFakeTimers()

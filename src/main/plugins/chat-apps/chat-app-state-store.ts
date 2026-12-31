@@ -96,9 +96,9 @@ const stateSchema = lazyZodSchema(() =>
 )
 type Person = ChatIncoming['sender']
 
-/** What Orca knows of one account. The key of a message is its chat and its id. */
+/** What OrcaVIP knows of one account. The key of a message is its chat and its id. */
 class AccountState {
-  /** Messages of the last 7 days, and when Orca took them. */
+  /** Messages of the last 7 days, and when OrcaVIP took them. */
   readonly seen: Map<string, number>
   /** Messages of a chain of replies, and its conversation. Kept for longer: people answer old posts. */
   readonly chained: Map<string, string>
@@ -118,9 +118,9 @@ class AccountState {
   readonly moved: MovedGroups
   /** Whether the app says when a post was sent. */
   datesPosts: boolean | undefined
-  /** When the first message that Orca took was written, by the clock of the app. */
+  /** When the first message that OrcaVIP took was written, by the clock of the app. */
   since: number | undefined
-  /** The newest message that Orca took in each chat. */
+  /** The newest message that OrcaVIP took in each chat. */
   readonly last: Map<string, ChatSeen['chats'][string]>
 
   constructor(saved?: z.infer<typeof accountSchema>) {
@@ -184,7 +184,7 @@ export function keep<T>(map: Map<string, T>, key: string, value: T, max: number)
   }
 }
 
-/** What Orca remembers of the chats of plugin accounts: ids and names, and what it still has to send
+/** What OrcaVIP remembers of the chats of plugin accounts: ids and names, and what it still has to send
  *  there. Never a text that somebody wrote. */
 export class ChatAppStateStore {
   private readonly file: ConnectorStateFile
@@ -216,7 +216,7 @@ export class ChatAppStateStore {
   /** Resolves once everything so far is on the disk. */
   async saved(): Promise<void> {
     if (this.closed) {
-      throw new Error('Orca is quitting')
+      throw new Error('OrcaVIP is quitting')
     }
     await this.file.flush({ throwOnError: true })
   }
@@ -273,7 +273,7 @@ export class ChatAppStateStore {
     name: this.accounts.get(account)?.chatNames.get(id)
   })
 
-  /** The groups that Orca had a message from, the newest first, under the ids of now. */
+  /** The groups that OrcaVIP had a message from, the newest first, under the ids of now. */
   groupsOf(account: string): ChatIncoming['chat'][] {
     const { groups } = this.accounts.get(account) ?? {}
     return [...(groups ?? [])]
@@ -311,13 +311,13 @@ export class ChatAppStateStore {
 
   movedGroups = (account: string): MovedGroups => this.accounts.get(account)?.moved ?? []
 
-  /** The first id of a chat. What Orca knows of it stays under that one; only its messages have the
+  /** The first id of a chat. What OrcaVIP knows of it stays under that one; only its messages have the
    *  id that the app uses now. */
   homeOf = (account: string, chat: string): string => firstGroupId(this.movedGroups(account), chat)
 
   chatNow = (account: string, home: string): string => groupIdNow(this.movedGroups(account), home)
 
-  /** False when it changes nothing. Only from a group that Orca knows to an id that it never saw:
+  /** False when it changes nothing. Only from a group that OrcaVIP knows to an id that it never saw:
    *  so nobody gets into another chat, and no chat of two becomes a group. */
   moved(account: string, from: string, to: string): boolean {
     const { moved, groups, directs, closed, last, chatNames } = this.of(account)

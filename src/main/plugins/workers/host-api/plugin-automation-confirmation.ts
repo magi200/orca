@@ -27,7 +27,7 @@ const folderShowAnswer = lazyZodSchema(() =>
 
 type PluginAutomationRefusal = { reason: 'cancelled' | 'consent-unavailable' | 'changed' }
 
-/** What a question asks; Orca adds which automation it is about. */
+/** What a question asks; OrcaVIP adds which automation it is about. */
 type PluginAutomationQuestion = DistributiveOmit<PluginConfirmationSubject, 'automation'>
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 

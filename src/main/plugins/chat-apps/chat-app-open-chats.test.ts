@@ -53,7 +53,7 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true })
 })
 
-/** Orca with one chat of two. Somebody joins it at the step `growsAt`: each call to the app, to the
+/** OrcaVIP with one chat of two. Somebody joins it at the step `growsAt`: each call to the app, to the
  *  chat of the assistant or to the disk is one, and grows while it is under way. */
 async function startOrca(growsAt: number, buttons: number) {
   quit()
@@ -232,9 +232,9 @@ async function startOrca(growsAt: number, buttons: number) {
       )
   }
 }
-type Orca = Awaited<ReturnType<typeof startOrca>>
+type OrcaVIP = Awaited<ReturnType<typeof startOrca>>
 
-const answer = async ({ saved, outbox }: Orca, prose: string) => {
+const answer = async ({ saved, outbox }: OrcaVIP, prose: string) => {
   const fill = {
     outcome: 'answered' as const,
     answerDeliveryId: 'dm/q1',
@@ -251,7 +251,7 @@ const answer = async ({ saved, outbox }: Orca, prose: string) => {
   }
   outbox.repliesFilled()
 }
-const begin = ({ saved, working }: Orca) => {
+const begin = ({ saved, working }: OrcaVIP) => {
   const at = { account: `plugin:${ID}`, deliveryId: 'dm/q1', messageId: 'q1' }
   const conversation = { source: 'plugin' as const, externalId: DM }
   saved.rows.push({ ...at, conversation, sessionId: 's1', epoch: 'e1', queued: false })
@@ -259,7 +259,7 @@ const begin = ({ saved, working }: Orca) => {
 }
 
 /** Every way in which something of a chat of two gets to the app. */
-const WAYS: Record<string, { buttons?: number; writes: number; run: (orca: Orca) => unknown }> = {
+const WAYS: Record<string, { buttons?: number; writes: number; run: (orca: OrcaVIP) => unknown }> = {
   'a long answer': { writes: 2, run: (orca) => answer(orca, `${'private plan. '.repeat(35)}`) },
   files: {
     writes: 2,
@@ -269,7 +269,7 @@ const WAYS: Record<string, { buttons?: number; writes: number; run: (orca: Orca)
     }
   },
   'a short word': { writes: 1, run: ({ outbox }) => outbox.say(ID, DM, 'private plan') },
-  'a question that is closed in Orca': {
+  'a question that is closed in OrcaVIP': {
     buttons: 5,
     writes: 2,
     run: async ({ news, settled }) => {
@@ -344,7 +344,7 @@ it.each(Object.entries(WAYS))(
       await settled()
       expect(late, `joined at step ${growsAt}`).toEqual([])
       expect(state.directWith(ID, 'noor')).toBeUndefined()
-      // Once, and nothing about what stayed in Orca.
+      // Once, and nothing about what stayed in OrcaVIP.
       expect(told).toEqual([['chatClosed', true]])
     }
     expect(growsAt).toBeGreaterThanOrEqual(writes)
@@ -393,7 +393,7 @@ it('keeps such a chat closed after a restart, whatever closed it', async () => {
   expect(first.told).toHaveLength(3)
   expect(state.moved(ID, 'room', 'room:2')).toBe(true)
   expect(await outbox.closes(ID, { id: 'open', kind: 'direct' })).toBe(false)
-  // Also one that begins when Orca remembers no more groups.
+  // Also one that begins when OrcaVIP remembers no more groups.
   for (let group = 0; group < 10_000; group += 1) {
     state.isGroup(ID, { id: `g${group}`, kind: 'group' })
   }

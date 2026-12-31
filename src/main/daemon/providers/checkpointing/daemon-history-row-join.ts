@@ -11,7 +11,7 @@ import { historyDepthRows, isDeepHistory } from '../../history/restoration/termi
 import type { TerminalSnapshot } from '../../protocol/terminal-snapshot'
 
 const MIN_DIFFERENT_ROWS = 3
-const MISSING_OUTPUT_NOTE = '[Orca: some output may be missing here]'
+const MISSING_OUTPUT_NOTE = '[OrcaVIP: some output may be missing here]'
 
 /**
  * The rows of `old` that `live` repeats, as [start, end); null without one clear place for them.

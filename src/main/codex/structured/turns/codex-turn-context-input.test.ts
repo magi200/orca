@@ -22,7 +22,7 @@ import { CodexAppServerRequestError } from '../../app-server/codex-app-server-re
 
 const CLOSE = '\u2500'.repeat(60)
 
-/** Mail as Orca formats it, in a chat whose answers go to a channel. */
+/** Mail as OrcaVIP formats it, in a chat whose answers go to a channel. */
 function mail(fields: Partial<MessageRow>, ownerSourced?: true): AgentJournalMessageItem {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: formatting reads only these fields.
   const row = {
@@ -70,13 +70,13 @@ function mail(fields: Partial<MessageRow>, ownerSourced?: true): AgentJournalMes
   return { kind: 'message', role: 'user', blocks: blocks!, from }
 }
 
-const PLACE = '[Orca: this mail did not come from #news, so your final message stays in Orca.]'
+const PLACE = '[OrcaVIP: this mail did not come from #news, so your final message stays in OrcaVIP.]'
 const PLAN = {
   text: 'SOUL AND MEMORY',
   given: () => {}
 } satisfies StructuredAgentSessionTurnContextPlan
 
-/** What Orca sends for `body`, through the ride-along and the Codex turn. */
+/** What OrcaVIP sends for `body`, through the ride-along and the Codex turn. */
 async function sent(
   host: CodexTurnHost,
   body: AgentJournalMessageItem,
@@ -145,7 +145,7 @@ it('sends an older Codex, and any other agent, the whole message as before', asy
   expect(await sent(codex('0.175.0'), body, 'claude')).toEqual(whole)
 })
 
-it("takes only a worker's mail out of the message, and never sends Orca's words as the worker's", async () => {
+it("takes only a worker's mail out of the message, and never sends OrcaVIP's words as the worker's", async () => {
   const report = await sent(codex('0.175.0'), mail({}))
   const [notes, line] = words(report)
   expect(notes).toBe('SOUL AND MEMORY')

@@ -1,5 +1,5 @@
 // Buttoned prompt cards of desktop connectors (Feishu/Lark, Telegram): one card per prompt, closed
-// when the prompt is answered in Orca, superseded, or its turn ends. The card is recorded before it
+// when the prompt is answered in OrcaVIP, superseded, or its turn ends. The card is recorded before it
 // is posted, so one whose prompt settles mid-post is closed as soon as the post returns.
 import type { ConnectorPrompt } from '#shared/connectors/connector-cloud-contract'
 import { isAsyncQuestionPrompt } from './external-conversation-chat-prompts'
@@ -20,7 +20,7 @@ export function promptCardEnd(why: PromptCardRetirement): string {
     return 'This prompt is no longer pending.'
   }
   return why.kind === 'answered'
-    ? answerLine('Answered in Orca', why.answeredWith)
+    ? answerLine('Answered in OrcaVIP', why.answeredWith)
     : answerLine('Answered here')
 }
 
@@ -47,7 +47,7 @@ export type PromptCardOps<C> = {
   onShown?: (promptId: string) => void
 }
 
-/** A prompt in words. `masked`: raised in Orca, so that a group reads neither its text nor its
+/** A prompt in words. `masked`: raised in OrcaVIP, so that a group reads neither its text nor its
  *  options. `how`: where a prompt without buttons is answered. */
 export function connectorPromptText(
   prompt: ConnectorPrompt,
@@ -55,24 +55,24 @@ export function connectorPromptText(
 ): { masked: boolean; text: string; how: string } {
   const masked = prompt.raisedBy === 'orca' && !isDirect
   const text = masked
-    ? 'Needs attention in Orca.'
+    ? 'Needs attention in OrcaVIP.'
     : prompt.kind === 'approval'
       ? prompt.summary
         ? `${prompt.tool}\n\n${prompt.summary}`
         : `Approve ${prompt.tool}?`
       : prompt.kind === 'unsupported'
-        ? (prompt.text ?? 'Needs attention in Orca.')
+        ? (prompt.text ?? 'Needs attention in OrcaVIP.')
         : prompt.header
           ? `${prompt.header}\n\n${prompt.question}`
           : prompt.question
   // In a group a message that is no reply may never reach the assistant.
   const typed = isDirect ? 'Type your answer here.' : 'Reply to this message to answer.'
   const how =
-    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in Orca to continue.'
+    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in OrcaVIP to continue.'
   return { masked, text, how }
 }
 
-/** Not an approval, nor what Orca itself asks: those are decided where one sees who decides. */
+/** Not an approval, nor what OrcaVIP itself asks: those are decided where one sees who decides. */
 export const takesTypedChoice = (
   prompt: ConnectorPrompt
 ): prompt is Extract<ConnectorPrompt, { kind: 'question' }> =>

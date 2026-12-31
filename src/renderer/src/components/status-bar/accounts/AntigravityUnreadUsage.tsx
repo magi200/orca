@@ -34,7 +34,7 @@ export function antigravityUnreadReason(
     unavailableReason(status, t) ??
     (status === 'reading'
       ? t('accounts.usageRead.reading', 'Reading usage…')
-      : t('accounts.usageRead.failed', "Orca couldn't read this account's usage"))
+      : t('accounts.usageRead.failed', "OrcaVIP couldn't read this account's usage"))
   )
 }
 

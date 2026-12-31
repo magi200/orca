@@ -139,7 +139,7 @@ export type ClaudeSession = ClaudeHeldSendState & {
   confirmedOptions: Set<string>
   /** Inputs carried by launch or accepted controls, independent of provider reports. */
   appliedInputOptions: Map<string, string>
-  /** What Orca put on this process's command line, and the mode it opened in; this process only. */
+  /** What OrcaVIP put on this process's command line, and the mode it opened in; this process only. */
   launchIntent?: { permissionMode?: string; model?: string }
   /** The chat was saved in Plan when this process was acquired. */
   savedPlan?: boolean
@@ -391,7 +391,7 @@ export type ClaudeAcquireCallbacks = {
   /** Records why this child ended, before its last output has drained. */
   recordExitEnding: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
   handleExit: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
-  /** The root exited during a close Orca began: finishes that close for this exact child. */
+  /** The root exited during a close OrcaVIP began: finishes that close for this exact child. */
   finishClose: (sessionId: string, attempt: ClaudeAcquisitionAttempt) => void
   trackBackgroundWrite?: (write: Promise<void>) => void
   settleExit: (sessionId: string, exit: ClaudeSessionExit) => Promise<void>

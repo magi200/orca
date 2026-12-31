@@ -63,9 +63,9 @@ let displayMetricsListener: (() => void) | null = null
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'Orca'
+    return 'OrcaVIP'
   }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  return devIndicator.label ? `OrcaVIP DEV (${devIndicator.label})` : 'OrcaVIP DEV'
 }
 
 // Windows shows only the 1x image, in a slot of 16px times the primary display's scale.
@@ -106,7 +106,7 @@ function applyTrayImage(): void {
         tray.setToolTip(
           devIndicator
             ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'Orca - activity waiting')
+            : translateMain('tray.activityWaiting', 'OrcaVIP - activity waiting')
         )
         return
       } catch (error) {

@@ -37,7 +37,7 @@ export function localizeWorktreeRemovalWarning(error: string, t: Translate = tra
   }
   const warning = t(
     'auto.components.sidebar.delete.worktree.toast.partialRemoval',
-    'Orca moved this checkout aside and may already have deleted some files.'
+    'OrcaVIP moved this checkout aside and may already have deleted some files.'
   )
   return warning + error.slice(PARTIAL_WORKTREE_REMOVAL_WARNING.length)
 }
@@ -94,10 +94,10 @@ export function unwrapIpcErrorMessage(
         'projectSetup.sourceLinkUnconfirmed',
         'The destination was added, but the source link could not be confirmed. Reconnect the source and retry this setup.'
       )
-    case 'Update Orca on this host to link folder projects.':
+    case 'Update OrcaVIP on this host to link folder projects.':
       return t(
         'projectSetup.folderLinkUpdateRequired',
-        'Update Orca on this host to link folder projects.'
+        'Update OrcaVIP on this host to link folder projects.'
       )
     default: {
       const missingFolder = FOLDER_MISSING_REFUSAL.exec(unwrapped)

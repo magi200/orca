@@ -135,7 +135,7 @@ it.skipIf(process.platform === 'win32')(
 )
 
 it.skipIf(process.platform === 'win32')(
-  "never takes Orca's copy behind a PATH link, or a version manager's shim, for the user's own",
+  "never takes OrcaVIP's copy behind a PATH link, or a version manager's shim, for the user's own",
   async () => {
     const home = await realpath(await mkdtemp(join(tmpdir(), 'agent-cli-owner-')))
     const orca = join(tmpdir(), 'orca-profile', 'agent-runtimes', `owner-test-${process.pid}`)
