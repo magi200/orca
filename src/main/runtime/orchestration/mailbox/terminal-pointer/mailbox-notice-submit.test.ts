@@ -46,7 +46,7 @@ async function deliverToCodex(options: {
   vi.useFakeTimers()
   const db = createDatabase('orca-notice-submit-')
   const { runtime, write } = await createRuntime(db)
-  // OrcaVIP started this process, so its own typed notice is not a person's draft.
+  // Orca started this process, so its own typed notice is not a person's draft.
   runtime.parts.records.terminalRunFacts.recordSpawnCommit({
     id: PTY_ID,
     incarnationId: 'mailbox-incarnation'

@@ -19,10 +19,10 @@ const MAX_MESSAGE_CHARS = 8_000
 const MAX_TOOL_INPUT_CHARS = 1_000
 const MAX_TOOL_OUTPUT_CHARS = 2_000
 const MIN_ENTRY_CHARS = 256
-const JOURNAL_MARKER = '[OrcaVIP: saved history was shortened during retrieval]'
-const MESSAGE_MARKER = '[OrcaVIP: some saved chat messages shortened or omitted]'
-const TOOL_MARKER = '[OrcaVIP: some tool details shortened or omitted]'
-const SHORTENING_MARKER = '\n[OrcaVIP: middle omitted]\n'
+const JOURNAL_MARKER = '[Orca: saved history was shortened during retrieval]'
+const MESSAGE_MARKER = '[Orca: some saved chat messages shortened or omitted]'
+const TOOL_MARKER = '[Orca: some tool details shortened or omitted]'
+const SHORTENING_MARKER = '\n[Orca: middle omitted]\n'
 
 type ToolEvidencePart = { block: NativeChatToolCallBlock | NativeChatToolResultBlock; text: string }
 type ContextEntry = { messageIndex: number; blockIndex: number; text: string }

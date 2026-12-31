@@ -71,7 +71,7 @@ export function forwardLaunchEnvToWsl(
       ) {
         return false
       }
-      // OrcaVIP's updater override would also stop Claude plugin updates in WSL; forward only the user's own value.
+      // Orca's updater override would also stop Claude plugin updates in WSL; forward only the user's own value.
       if (claudeAgentEnv && upper === 'DISABLE_AUTOUPDATER') {
         return readEnvironmentVariable(claudeAgentEnv, key) === env[key]
       }

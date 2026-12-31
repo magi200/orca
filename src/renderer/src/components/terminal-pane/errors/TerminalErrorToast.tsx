@@ -246,7 +246,7 @@ export function TerminalErrorToast({
               : retryResult === 'held' && isPaneOwnerUnaskedDaemonError(error)
                 ? t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryStillHeld',
-                    'Still held. Quit and reopen OrcaVIP.'
+                    'Still held. Quit and reopen Orca.'
                   )
                 : t(
                     'auto.components.terminal.pane.TerminalErrorToast.retryUnavailable',

@@ -83,11 +83,11 @@ export function createSkillsApi(): NonNullable<Partial<PreloadApi>['skills']> {
         >('skills.discover', target, 15_000)
       ),
     // Why: browser clients have no local skill homes; remote hosts plan their own (not here).
-    bundledPlan: () => Promise.reject(new Error('Updating OrcaVIP skills requires the desktop app.')),
+    bundledPlan: () => Promise.reject(new Error('Updating Orca skills requires the desktop app.')),
     bundledExecute: () =>
-      Promise.reject(new Error('Updating OrcaVIP skills requires the desktop app.')),
+      Promise.reject(new Error('Updating Orca skills requires the desktop app.')),
     bundledAutoUpdate: () =>
-      Promise.reject(new Error('Updating OrcaVIP skills requires the desktop app.')),
+      Promise.reject(new Error('Updating Orca skills requires the desktop app.')),
     prepareShare: () => Promise.reject(new Error('Skill publishing requires the desktop app.')),
     publishShare: () => Promise.reject(new Error('Skill publishing requires the desktop app.')),
     cancelShare: () => Promise.resolve(),

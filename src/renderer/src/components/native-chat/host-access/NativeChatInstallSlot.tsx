@@ -139,7 +139,7 @@ export function useNativeChatInstallSlot(
   }
 }
 
-/** An agent OrcaVIP downloads needs an install until the host reports one. */
+/** An agent Orca downloads needs an install until the host reports one. */
 export function nativeChatInstallSlotState(
   observation: ManagedRuntimeInstallObservation,
   layout: ManagedRuntimeInstallLayout
@@ -192,7 +192,7 @@ export function NativeChatInstallSlot(props: {
   inCard?: boolean
 }): React.JSX.Element | null {
   const { slot, signIn, agentLabel } = props.install
-  // A bot's setup card offers only the agents OrcaVIP downloads.
+  // A bot's setup card offers only the agents Orca downloads.
   const active: ActiveInstallStrip | null =
     props.inCard && slot.kind !== 'terminalInstall'
       ? null

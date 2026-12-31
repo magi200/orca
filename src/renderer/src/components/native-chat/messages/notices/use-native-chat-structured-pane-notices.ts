@@ -88,7 +88,7 @@ export function useNativeChatStructuredPaneNotices({
   const { demandModelCatalog } = controller.optionSurface
   const installing = nativeChatInstallShown(install.slot)
   const installsInTerminal = install.slot.kind === 'terminalInstall'
-  // A listing read before OrcaVIP installed the agent said it was missing; read again once installed.
+  // A listing read before Orca installed the agent said it was missing; read again once installed.
   const wasInstalling = useRef(installing)
   useEffect(() => {
     if (wasInstalling.current && !installing) {

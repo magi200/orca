@@ -341,7 +341,7 @@ describe('backend core IPC forwarding and host', () => {
 
     await expect(killHandler(event, { pid: process.pid, port: 9222 })).resolves.toEqual({
       ok: false,
-      reason: 'OrcaVIP cannot stop its own process.',
+      reason: 'Orca cannot stop its own process.',
       reasonCode: 'workspacePortCannotStopSelf'
     })
     expect(callRuntimeControl).not.toHaveBeenCalled()
@@ -353,7 +353,7 @@ describe('backend core IPC forwarding and host', () => {
     forwarder.dispose()
   })
 
-  it('restricts account, key and rate-limit calls and pending login URL pushes to full-trust OrcaVIP windows', async () => {
+  it('restricts account, key and rate-limit calls and pending login URL pushes to full-trust Orca windows', async () => {
     const callRuntimeControl = vi.fn(async () => ({ accounts: [], activeAccountId: null }))
     const forwarder = createBackendCoreIpcForwarder(
       { callRuntimeControl, readRuntimeControl: callRuntimeControl },
@@ -382,20 +382,20 @@ describe('backend core IPC forwarding and host', () => {
         sender: companionSender,
         senderFrame: companionSender.mainFrame
       })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     await expect(
       ipcHandles.get('app:bunAotRuntime:remove')!({
         sender: companionSender,
         senderFrame: companionSender.mainFrame
       })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     const keyHandler = ipcHandles.get('deepseekCredentials:saveApiKey')!
     await expect(
       accountHandler({ sender: companionSender, senderFrame: companionSender.mainFrame })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     await expect(
       keyHandler({ sender: companionSender, senderFrame: companionSender.mainFrame }, 'secret')
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     expect(callRuntimeControl).not.toHaveBeenCalled()
 
     await expect(

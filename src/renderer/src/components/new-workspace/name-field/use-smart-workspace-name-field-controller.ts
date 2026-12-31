@@ -184,7 +184,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
       search.mode !== 'text'
   }
 }
-/** The machine whose OrcaVIP connects Jira for a source on a relayed WSL host; null for any other. */
+/** The machine whose Orca connects Jira for a source on a relayed WSL host; null for any other. */
 function useJiraRelayedWslMachine(
   context: SmartWorkspaceNameFieldProps['jiraSourceContext']
 ): string | null {

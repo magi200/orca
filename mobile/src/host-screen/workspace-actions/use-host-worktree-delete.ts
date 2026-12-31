@@ -7,7 +7,7 @@ export function removeHostErrorMessage(unavailable: boolean): string {
   return unavailable
     ? translate(
         'host.removalRefusal.useAppHostList',
-        'Remove this host from the host list in the OrcaVIP app.'
+        'Remove this host from the host list in the Orca app.'
       )
     : translate(
         'hostScreen.worktreeActions.removeHostFailed',

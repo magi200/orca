@@ -95,7 +95,7 @@ function splitAt(sidebarBotsHeight: number | null, { folded = false } = {}) {
           id: owner.folderWorkspaceId,
           projectGroupId: 'bots',
           name: owner.name,
-          folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+          folderPath: `/home/me/.orca/bots/${owner.folder}`
         })
       )
     },
@@ -137,7 +137,7 @@ export const overflowWithWorkspaces = defineFixture({
         id: owner.folderWorkspaceId,
         projectGroupId: 'bots',
         name: owner.name,
-        folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+        folderPath: `/home/me/.orca/bots/${owner.folder}`
       })
     ),
     worktreesByRepo: { 'repo-1': BUILDER_WORKSPACES },

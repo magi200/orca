@@ -19,10 +19,10 @@ export async function emulatorHostTarget(
     const host = emulatorServerLabel(worktreeId)
     throw new Error(
       host
-        ? translate('emulator.control.updateServer', 'Update OrcaVIP on {{host}} to use this.', {
+        ? translate('emulator.control.updateServer', 'Update Orca on {{host}} to use this.', {
             host
           })
-        : translate('emulator.control.updateOrca', 'Restart OrcaVIP to use this.')
+        : translate('emulator.control.updateOrca', 'Restart Orca to use this.')
     )
   }
   return target

@@ -27,7 +27,7 @@ describe('a pasted access link', () => {
   it('reads the same through line breaks and quotes, but is never picked out of a message', () => {
     const link = encodePairingOffer({
       v: 2,
-      endpoint: 'ws://192.168.1.20:6868',
+      endpoint: 'ws://192.168.1.20:6768',
       deviceToken: 'device-token',
       publicKeyB64: 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc='
     })
@@ -42,7 +42,7 @@ describe('a pasted access link', () => {
     ]) {
       expect(parseHostAccessLink(cleanPastedPairingCode(pasted))).toMatchObject({
         ok: true,
-        value: { displayEndpoint: '192.168.1.20:6868' }
+        value: { displayEndpoint: '192.168.1.20:6768' }
       })
     }
     for (const message of [`Use this: ${link}`, `${link} #do not connect`]) {

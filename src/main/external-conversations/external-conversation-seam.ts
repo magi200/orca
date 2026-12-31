@@ -320,7 +320,7 @@ export class ExternalConversationSeam {
       this.events?.linked(linked, this.deps.actsForOf(chat.sessionId))
       this.deps.onLinked()
     } else if (kept) {
-      // One an automation began, or an older OrcaVIP, may learn only now that it is in a Teams channel.
+      // One an automation began, or an older Orca, may learn only now that it is in a Teams channel.
       const known = (asker && this.deps.slackMirror()?.opened(kept, asker, false)) || kept
       this.events?.delivered(known.link)
     }
@@ -403,7 +403,7 @@ export class ExternalConversationSeam {
     return delivered
   }
 
-  /** OrcaVIP's own answer to a command that runs no turn. */
+  /** Orca's own answer to a command that runs no turn. */
   private async say(
     key: ConversationKey,
     sessionId: string,

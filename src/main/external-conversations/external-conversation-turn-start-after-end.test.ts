@@ -360,7 +360,7 @@ it('keeps turnBusy across async settling, clear(), close, reset(), throws, idle 
   expect(order).toEqual(['leave', 'emit'])
 })
 
-describe('a `/compact` typed in OrcaVIP', () => {
+describe('a `/compact` typed in Orca', () => {
   // The chat as its host publishes it, with the real delivery marks and the real reading of a command.
   const setup = () => {
     const events: ConversationEvent[] = []

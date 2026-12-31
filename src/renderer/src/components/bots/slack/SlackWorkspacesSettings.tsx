@@ -162,7 +162,7 @@ function ReconnectForm({
       setError(
         t(
           'bots.slack.workspaces.otherTeam',
-          'That token is for another workspace. OrcaVIP keeps it for that workspace.'
+          'That token is for another workspace. Orca keeps it for that workspace.'
         )
       )
       return
@@ -218,7 +218,7 @@ function ReconnectDialog({
 
 /**
  * Settings › Bots › Slack workspaces: the host account's grant per workspace, renewed or forgotten
- * here. `account` names the OrcaVIP account the grants belong to; `hostIds` are every computer on it,
+ * here. `account` names the Orca account the grants belong to; `hostIds` are every computer on it,
  * whose bots share its grants and any of which can answer for it.
  */
 export function SlackWorkspacesSettings({
@@ -260,12 +260,12 @@ export function SlackWorkspacesSettings({
           account
             ? t(
                 'bots.slack.workspaces.descriptionFor',
-                'OrcaVIP Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
+                'Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
                 { account }
               )
             : t(
                 'bots.slack.workspaces.description',
-                'For Slack, OrcaVIP Cloud keeps one encrypted token per workspace to create each bot’s app.'
+                'For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.'
               )
         }
       />

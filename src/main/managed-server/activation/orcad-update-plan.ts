@@ -56,7 +56,7 @@ export function refuseIncompleteRecount(
     return {
       action: 'defer',
       code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
-      reason: 'OrcaVIP could not verify chat safety immediately before restart. Nothing was stopped.'
+      reason: 'Orca could not verify chat safety immediately before restart. Nothing was stopped.'
     }
   }
   return typeof first.inProcessSessions === 'number' &&
@@ -66,7 +66,7 @@ export function refuseIncompleteRecount(
         code: 'orcad_update_terminal_census_unavailable',
         reason:
           'The server could not count the terminals it runs itself right before the stop, so ' +
-          'nothing was stopped. OrcaVIP will try the update again.'
+          'nothing was stopped. Orca will try the update again.'
       }
     : null
 }
@@ -185,7 +185,7 @@ function chatDeferral(
       action: 'defer',
       code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
       reason:
-        'OrcaVIP could not verify that chats would survive this restart. Try again when the host is idle.'
+        'Orca could not verify that chats would survive this restart. Try again when the host is idle.'
     }
   }
   return null

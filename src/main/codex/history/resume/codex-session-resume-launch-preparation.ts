@@ -56,7 +56,7 @@ import {
   type CodexResumeBlockedSelectionInput
 } from './codex-resume-account-eligibility'
 
-/** `codex resume` refuses an archived thread, and OrcaVIP archives finished workers' threads. */
+/** `codex resume` refuses an archived thread, and Orca archives finished workers' threads. */
 async function restoreArchivedResumeSource(
   threadId: string,
   source: VerifiedCodexResumeSource

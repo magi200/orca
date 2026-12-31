@@ -167,7 +167,7 @@ cleanup() {
   local status=$?
   trap - EXIT
   if [[ -n "$terminal_handle" && -x "$bundled_cli" ]]; then
-    ORCAVIP_USER_DATA_PATH="$profile" timeout 15s "$bundled_cli" terminal close \
+    ORCA_USER_DATA_PATH="$profile" timeout 15s "$bundled_cli" terminal close \
       --terminal "$terminal_handle" --json >/dev/null 2>&1 || true
   fi
   if identity_alive "$launcher_pid" "$launcher_start_ticks"; then
@@ -207,7 +207,7 @@ export ORCA_E2E_USER_DATA_DIR="$profile"
 export ORCA_BACKGROUND_LAUNCH=1
 export ORCA_DISABLE_MACOS_LOGIN_SHELL=1
 # The desktop must produce these values itself for its packaged PTY.
-unset ORCA_CLI_COMMAND ORCAVIP_USER_DATA_PATH
+unset ORCA_CLI_COMMAND ORCA_USER_DATA_PATH
 export XDG_CONFIG_HOME="$state_dir/config"
 export XDG_CACHE_HOME="$state_dir/cache"
 export XDG_RUNTIME_DIR="$state_dir/runtime"
@@ -277,7 +277,7 @@ while ((SECONDS < deadline)); do
   if read -r runtime_pid runtime_id < <(jq -er '[.pid, .runtimeId] | @tsv' \
       "$profile/orca-runtime.json" 2>/dev/null) &&
     [[ "$runtime_pid" =~ ^[1-9][0-9]*$ && -n "$runtime_id" ]] &&
-    ORCAVIP_USER_DATA_PATH="$profile" timeout --kill-after=1s 2s "$bundled_cli" status --json \
+    ORCA_USER_DATA_PATH="$profile" timeout --kill-after=1s 2s "$bundled_cli" status --json \
       > "$state_dir/readiness-status.json" 2> "$state_dir/readiness-status.stderr" &&
     jq -e --arg id "$runtime_id" \
       '.ok == true and .result.runtime.reachable == true and .result.runtime.runtimeId == $id' \
@@ -306,7 +306,7 @@ if ! timeout --kill-after=5s 10s "${namespace_command[@]}" true 2> "$state_dir/p
   fi
   namespace_command=("$bwrap_path" --unshare-pid --bind / / --proc /proc --die-with-parent --)
 fi
-ORCAVIP_USER_DATA_PATH="$profile" timeout --kill-after=5s 30s "${namespace_command[@]}" \
+ORCA_USER_DATA_PATH="$profile" timeout --kill-after=5s 30s "${namespace_command[@]}" \
   bash -euc '
     [[ $(readlink /proc/self/ns/pid) != "$4" ]]
     [[ ! -e "/proc/$1" ]]
@@ -326,13 +326,13 @@ git init --quiet "$repo"
 git -C "$repo" -c user.name=DesktopOracle -c user.email=desktop-oracle@example.invalid \
   commit --quiet --allow-empty -m 'Initialize scratch repository'
 cli() {
-  ORCAVIP_USER_DATA_PATH="$profile" timeout 30s "$bundled_cli" "$@" --json
+  ORCA_USER_DATA_PATH="$profile" timeout 30s "$bundled_cli" "$@" --json
 }
 cli repo add --path "$repo" > "$state_dir/repo-add.json"
 # Only the real terminal shell expands the two public path variables; no inherited override.
 cat > "$HOME/desktop-oracle-env.sh" <<'TERMINAL_SCRIPT'
 #!/usr/bin/env bash
-printf '%s\n' "$ORCA_CLI_COMMAND" "$ORCAVIP_USER_DATA_PATH" > "$HOME/desktop-oracle-env.txt"
+printf '%s\n' "$ORCA_CLI_COMMAND" "$ORCA_USER_DATA_PATH" > "$HOME/desktop-oracle-env.txt"
 exec bash --noprofile --norc
 TERMINAL_SCRIPT
 if ! cli terminal create --worktree "path:$repo" \
@@ -361,7 +361,7 @@ if [[ ${#terminal_env[@]} != 2 || ${terminal_env[0]} != "$shim" || ${terminal_en
 fi
 jq -cn --slurpfile created "$state_dir/terminal-create.json" \
   --arg command "${terminal_env[0]}" --arg profile "${terminal_env[1]}" \
-  '{assertion:"packaged-terminal-owning-cli", terminal:$created[0].result.terminal.handle, ptyId:$created[0].result.terminal.ptyId, ORCA_CLI_COMMAND:$command, ORCAVIP_USER_DATA_PATH:$profile}'
+  '{assertion:"packaged-terminal-owning-cli", terminal:$created[0].result.terminal.handle, ptyId:$created[0].result.terminal.ptyId, ORCA_CLI_COMMAND:$command, ORCA_USER_DATA_PATH:$profile}'
 
 collect_process_tree
 xvfb_pids=()

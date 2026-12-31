@@ -58,7 +58,7 @@ import { teammateHomeFirst } from '../../../bots/team-share/teammate-home-first'
 const HOST_WINDOW_REFUSAL =
   "A teammate's pages and navigation stay on their own computer, never on the host's window."
 
-// Reported once per method and app run: a teammate's OrcaVIP repeats some calls while it is connected.
+// Reported once per method and app run: a teammate's Orca repeats some calls while it is connected.
 const refusedMethods = new AgentShareFailureStreaks()
 
 type RpcRequestAdmissionDeps = {

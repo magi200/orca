@@ -70,7 +70,7 @@ async function connectAccount(
   if (!replaceUnreadable) {
     return { status: 'refused', reason: 'not-saved' }
   }
-  // Another copy of OrcaVIP may still read the old logins, so a wrong one must not cost them.
+  // Another copy of Orca may still read the old logins, so a wrong one must not cost them.
   const refused = await ctx.runtime.parts.bots.chatAppHostLifecycle!.checkLogin(input, accountId)
   if (refused) {
     return refused

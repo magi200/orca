@@ -21,7 +21,7 @@ export function isPiRowRestatement(source: unknown, eventName: unknown): boolean
   )
 }
 
-/** What OrcaVIP's Pi extension read from Pi's input box; absent from older extensions. */
+/** What Orca's Pi extension read from Pi's input box; absent from older extensions. */
 export function readPiComposerDraftReport(
   hookPayload: Record<string, unknown>
 ): boolean | undefined {

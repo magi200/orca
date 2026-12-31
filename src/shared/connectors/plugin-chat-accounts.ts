@@ -1,6 +1,6 @@
 import { PLUGIN_CHAT_APPS_ENABLED } from '../plugins/contributions/plugin-chat-app-contribution'
 
-// OrcaVIP never reads inside an id. It only writes the separators differently, and `:`, which ends the
+// Orca never reads inside an id. It only writes the separators differently, and `:`, which ends the
 // account in the id of a conversation.
 export const pluginIdPart = (id: string): string => id.replace(/[%/:]/g, encodeURIComponent)
 

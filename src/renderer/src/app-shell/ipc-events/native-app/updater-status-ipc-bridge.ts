@@ -11,12 +11,12 @@ function applyUpdaterStatus(status: UpdateStatus): void {
   if (status.automaticDownload && status.state === 'downloaded' && status.installing) {
     if (!previous.automaticDownload || previous.state !== 'downloaded' || !previous.installing) {
       toast.loading(
-        translate('updates.automatic.installing', 'Installing OrcaVIP {{version}}…', {
+        translate('updates.automatic.installing', 'Installing Orca {{version}}…', {
           version: status.version
         }),
         {
           id: AUTOMATIC_UPDATE_TOAST_ID,
-          description: translate('updates.automatic.restarting', 'OrcaVIP will restart automatically.')
+          description: translate('updates.automatic.restarting', 'Orca will restart automatically.')
         }
       )
     }

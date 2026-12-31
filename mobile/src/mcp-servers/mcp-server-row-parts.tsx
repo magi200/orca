@@ -69,7 +69,7 @@ function McpDetailRow({
   )
 }
 
-/** How a server OrcaVIP doesn't sign in to runs: its command or address, with secrets as names only. */
+/** How a server Orca doesn't sign in to runs: its command or address, with secrets as names only. */
 export function mcpDetailRows(details: BotToolDetails, t: Translate) {
   const { server } = details
   if ('url' in server) {

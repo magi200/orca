@@ -250,7 +250,7 @@ describe('a card’s answer', () => {
     expect(await whom(RANGER_THREAD)).toMatchObject({ userId: 'acct-sol' })
   })
 
-  it('goes by the question it answers, and as before when OrcaVIP kept nobody', async () => {
+  it('goes by the question it answers, and as before when Orca kept nobody', async () => {
     turns(RANGER_THREAD, fromDana)
     await asks()
     turns(RANGER_THREAD, typed)

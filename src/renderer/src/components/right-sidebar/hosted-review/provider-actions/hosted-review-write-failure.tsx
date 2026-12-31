@@ -24,7 +24,7 @@ export function classifyHostedReviewWriteFailure(
 ): HostedReviewWriteFailure {
   const raw = failure.message?.trim() || null
   const code = failure.errorCode ?? ''
-  // A coded failure's text is OrcaVIP's own sentence, not the provider's, so it is never the Details.
+  // A coded failure's text is Orca's own sentence, not the provider's, so it is never the Details.
   const details = code ? null : raw
   if (
     code.endsWith('PermissionDenied') ||

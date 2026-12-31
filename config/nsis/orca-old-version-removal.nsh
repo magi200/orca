@@ -1,7 +1,7 @@
 ; electron-builder's uninstallOldVersion with one difference: the old version counts as removed once its
 ; registry entry is gone, which its uninstaller deletes last. electron-builder goes by the exit code, but
-; an uninstaller built without orca-command-line-flags.nsh can remove OrcaVIP and still exit with a crash
-; code. Setup then retried, said "cannot be closed" and stopped, with OrcaVIP gone.
+; an uninstaller built without orca-command-line-flags.nsh can remove Orca and still exit with a crash
+; code. Setup then retried, said "cannot be closed" and stopped, with Orca gone.
 ; The arguments, the five tries and the message are electron-builder's.
 
 !macroundef uninstallOldVersion

@@ -23,7 +23,7 @@ function expandLeadingTilde(value: string | undefined): string | undefined {
   return trimmed
 }
 
-/** A custom CLI's environment is typed as in a shell (OrcaVIP's own presets say `~/.claude-work`), but no
+/** A custom CLI's environment is typed as in a shell (Orca's own presets say `~/.claude-work`), but no
  *  shell reads it, so its `~/` becomes the home folder of the computer that runs the CLI. */
 export function expandCustomCliHomeEnv(baseEnv: Record<string, string>, isWsl?: boolean): void {
   const typed = getCustomCliAgentConfig(baseEnv[CUSTOM_CLI_AGENT_ID_ENV] ?? '')?.env
@@ -35,7 +35,7 @@ export function expandCustomCliHomeEnv(baseEnv: Record<string, string>, isWsl?: 
   }
 }
 
-/** Wires OrcaVIP hook presets (`claude-hooks`, `pi-extension`) into PTY env for custom CLI agents. */
+/** Wires Orca hook presets (`claude-hooks`, `pi-extension`) into PTY env for custom CLI agents. */
 export function applyCustomCliHookPresetEnv(
   ptyId: string,
   baseEnv: Record<string, string>,

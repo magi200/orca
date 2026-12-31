@@ -33,7 +33,7 @@ export function EmptyAccountLimit({
   )
 }
 
-/** The limits of an account OrcaVIP has no reading for: "…" while it reads, "—" when there is none.
+/** The limits of an account Orca has no reading for: "…" while it reads, "—" when there is none.
  *  `reason` says why on hover; the account's details say it to keyboard and touch. */
 export function EmptyAccountUsage({
   provider,

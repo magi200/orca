@@ -49,7 +49,7 @@ function PairedServerAgentAccessSwitch({
   platform?: string | null
   checked: boolean
   onCheckedChange: (allowed: boolean) => void
-  /** The server's OrcaVIP can't send these messages: the switch can't turn on until its update, but a
+  /** The server's Orca can't send these messages: the switch can't turn on until its update, but a
    *  saved allowance still shows on and can be turned off. */
   unsupported?: boolean
   canReview?: boolean
@@ -59,7 +59,7 @@ function PairedServerAgentAccessSwitch({
   const t = useTranslate()
   const server = serverName.trim() || t('settings.pairedServerAccess.thisServer', 'this server')
   const text = unsupported
-    ? t('settings.pairedServerAccess.updateServer', 'Update OrcaVIP on {{server}}', { server })
+    ? t('settings.pairedServerAccess.updateServer', 'Update Orca on {{server}}', { server })
     : null
   const update = text && canReview ? <ServerUpdateLink>{text}</ServerUpdateLink> : text
   const Icon = platform && DESKTOP_PLATFORMS.has(platform) ? Laptop : Server

@@ -3,7 +3,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { MobilePairingPathOption } from '@/components/mobile/pairing/MobilePairingPathOption'
 import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 
-/** Whether the phone reaches the host through OrcaVIP Relay or its own network. */
+/** Whether the phone reaches the host through Orca Relay or its own network. */
 export function PairingConnectionChoice({
   host,
   mode,
@@ -59,11 +59,11 @@ export function PairingConnectionChoice({
           onSelect={() => onChange('automatic')}
           title={t(
             'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-            'OrcaVIP Relay'
+            'Orca Relay'
           )}
           description={t(
             'components.settings.mobile.remote.relayDescription',
-            'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s OrcaVIP account.',
+            'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
             { host }
           )}
         />

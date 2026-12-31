@@ -72,16 +72,16 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms).u
 const HOUR_MS = 60 * 60_000
 const NOT_SHOWN = 'This needs your approval, and it cannot be shown here in full.'
 const OWN_WORDS =
-  'Only your own words can answer that question. Reply without files or forwarded messages, or answer in OrcaVIP.'
+  'Only your own words can answer that question. Reply without files or forwarded messages, or answer in Orca.'
 const CLOSED = 'This can no longer be answered here.'
-export const UNSURE = "Couldn't confirm your answer. Check in OrcaVIP."
+export const UNSURE = "Couldn't confirm your answer. Check in Orca."
 
 /** Says only what `answered` takes in that place. */
 function howToAnswer(isDirect: boolean, datesAll: boolean, isChoice: boolean): string {
   const what = isChoice ? 'the number or the words of your choice' : 'your answer'
   if (!datesAll) {
     // Not every app has replies either.
-    return `Reply to this message with ${what}, or answer in OrcaVIP.`
+    return `Reply to this message with ${what}, or answer in Orca.`
   }
   return isDirect ? `Type ${what} here.` : `Reply to this message and mention me with ${what}.`
 }
@@ -117,7 +117,7 @@ function inReply(
     return undefined
   }
   const list = options.map(({ label }, index) => `${index + 1}. ${escapePostText(label)}`)
-  const how = `Reply to this message${isDirect ? '' : ' and mention me'} with the number or the words of your choice, or answer in OrcaVIP.`
+  const how = `Reply to this message${isDirect ? '' : ' and mention me'} with the number or the words of your choice, or answer in Orca.`
   const said = [whole, list.join('\n'), how].join('\n\n')
   return cutPosts(said, limits.text).length === 1
     ? { said, card: { text: whole, buttons } }
@@ -134,7 +134,7 @@ function arrived(result: Awaited<ReturnType<ChatAppOutbox['say']>>, chat: string
 /** Shows the questions of an assistant in the chat app, and reads what people type as the answer. */
 export class ChatAppQuestions {
   private readonly cards = new ConnectorPromptCards<Card>(({ token }) => token, true)
-  /** Questions on their way to the chat app: somebody may press before OrcaVIP hears that it arrived. */
+  /** Questions on their way to the chat app: somebody may press before Orca hears that it arrived. */
   private readonly onTheWay = new Map<string, Promise<Card | null>>()
   /** Cards that are being answered. */
   private readonly answering = new Map<Card, Promise<void>>()
@@ -150,7 +150,7 @@ export class ChatAppQuestions {
     }
   ) {}
 
-  /** Also what makes OrcaVIP note how the turns of these chats end. `replay`: an account just connected,
+  /** Also what makes Orca note how the turns of these chats end. `replay`: an account just connected,
    *  and what was asked meanwhile has to be shown there. */
   watch(replay = false): void {
     const seam = this.unwatch && !replay ? null : this.deps.seam()
@@ -307,7 +307,7 @@ export class ChatAppQuestions {
     const card = this.cards.find(token) ?? (await this.onTheWay.get(token))
     if (!card || this.cards.isSettled(token)) {
       // Such as one of before a restart.
-      // OrcaVIP keeps no texts, and a post without one could be emptied: it stays as it is.
+      // Orca keeps no texts, and a post without one could be emptied: it stays as it is.
       return { note: CLOSED }
     }
     const place = parsePluginConversation(card.externalId)
@@ -378,7 +378,7 @@ export class ChatAppQuestions {
       }
     }
     if (why.kind === 'answered') {
-      await this.say(externalId, '✓ Answered in OrcaVIP')
+      await this.say(externalId, '✓ Answered in Orca')
     }
   }
 
@@ -442,7 +442,7 @@ export class ChatAppQuestions {
     }
     const limits = outbox.connectionOf(account)?.limits
     const isApproval = prompt.kind === 'approval'
-    // An approval, or something that OrcaVIP itself asks.
+    // An approval, or something that Orca itself asks.
     const decides = !masked && prompt.kind !== 'unsupported' && !choices ? prompt : undefined
     const whole = decides && limits ? await approvalInOnePost(decides, text, limits.text) : null
     const options = choices ?? (whole ? decides?.options : undefined) ?? []

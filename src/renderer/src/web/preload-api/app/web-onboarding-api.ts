@@ -14,7 +14,7 @@ function getStoredOnboarding(): OnboardingState {
     return stored.checklist.dismissed ? stored : closeWebOnboarding(stored)
   }
   const closed = closeWebOnboarding(getDefaultOnboardingState())
-  // Why: paired clients already have an OrcaVIP server; skip desktop first-run onboarding that would probe browser-local tools.
+  // Why: paired clients already have an Orca server; skip desktop first-run onboarding that would probe browser-local tools.
   writeJson(ONBOARDING_STORAGE_KEY, closed)
   return closed
 }

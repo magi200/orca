@@ -246,7 +246,7 @@ describe('Telegram outbound files (RPC -> shared owner -> Telegram Bot API)', ()
       const cancel = new AbortController()
       let connected = true
       if (stopWith) {
-        // Telegram answers the first upload, then the run stops before OrcaVIP reads on.
+        // Telegram answers the first upload, then the run stops before Orca reads on.
         const sendPhoto = client.sendPhoto.bind(client)
         client.sendPhoto = (params) =>
           sendPhoto(params).finally(() => {

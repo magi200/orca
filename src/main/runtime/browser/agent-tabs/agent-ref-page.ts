@@ -5,7 +5,7 @@ import { isSnapshotRef } from '../../../browser/agent-browser/session-routing/sn
 import { isPlainRecord } from '#shared/validation/plain-record'
 import { parseShellArgs } from '#shared/shell-args'
 
-/** A snapshot taken where OrcaVIP could not tell which page it reached. */
+/** A snapshot taken where Orca could not tell which page it reached. */
 export const UNKNOWN_REFS_PAGE = ''
 
 /** A snapshot, or an action that reported the page lines it changed, gave the agent new refs. */
@@ -18,7 +18,7 @@ export function handsOutRefs(result: unknown): boolean {
 
 /**
  * Refs are numbered per page, so one from another tab would match an unrelated element here. Checked
- * where OrcaVIP fills in the page: past this point it looks like the agent named that page itself.
+ * where Orca fills in the page: past this point it looks like the agent named that page itself.
  */
 export function assertRefsFromPage(
   params: Record<string, unknown>,

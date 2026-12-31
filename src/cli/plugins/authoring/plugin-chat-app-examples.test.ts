@@ -23,7 +23,7 @@ async function typeErrors(example: string): Promise<string[]> {
   await mkdir(folder)
   await writePluginTypeFiles(folder)
   if (example === 'guide') {
-    const guide = await readFile(join(folder, '.orcavip/types/orca-chat/README.md'), 'utf8')
+    const guide = await readFile(join(folder, '.orca/types/orca-chat/README.md'), 'utf8')
     await writeFile(join(folder, 'main.ts'), /```ts\n([^]*?)```/.exec(guide)![1]!)
   }
   for (const file of example === 'guide' ? [] : await readdir(join(EXAMPLES, example))) {
@@ -31,7 +31,7 @@ async function typeErrors(example: string): Promise<string[]> {
     await writeFile(join(folder, file.replace(/\.txt$/, '')), text)
   }
   const config = ts.parseJsonConfigFileContent(
-    { extends: './.orcavip/types/tsconfig.json', include: ['*.ts'] },
+    { extends: './.orca/types/tsconfig.json', include: ['*.ts'] },
     ts.sys,
     folder
   )

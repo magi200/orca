@@ -40,7 +40,7 @@ export const WSL_HOST_FAILED_STEP_VALUES = [
   'prepare',
   'host_facts',
   'recovery',
-  // The check in `recovery` that kept OrcaVIP from using a server it has no record of.
+  // The check in `recovery` that kept Orca from using a server it has no record of.
   'adopt_version',
   'adopt_no_readiness',
   'adopt_too_old',
@@ -63,7 +63,7 @@ export type WslHostFailedStep = (typeof WSL_HOST_FAILED_STEP_VALUES)[number]
 /** Where the command that got no answer ran: a shared shell, a wsl.exe of its own, or first one, then the other. */
 export const WSL_HOST_HANG_WHERE_VALUES = ['reused_shell', 'own_process', 'both'] as const
 
-/** How late its time limit fired. Anything but `on_time` means the PC slept or OrcaVIP was frozen. */
+/** How late its time limit fired. Anything but `on_time` means the PC slept or Orca was frozen. */
 export const WSL_HOST_HANG_TIMER_VALUES = [
   'on_time',
   '5_60s_late',

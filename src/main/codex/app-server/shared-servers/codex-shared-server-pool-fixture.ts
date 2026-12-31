@@ -20,9 +20,9 @@ export type FakeServer = {
   requests: { method: string; params?: Record<string, unknown> }[]
   /** Background terminals per thread, as Codex lists them. */
   terminals: Map<string, Set<string>>
-  /** Whether OrcaVIP stopped reading this server's output. */
+  /** Whether Orca stopped reading this server's output. */
   readingPaused: boolean
-  /** Server requests OrcaVIP answered with an error. */
+  /** Server requests Orca answered with an error. */
   refused: (number | string)[]
   hasWriter: (threadId: string) => boolean
   /** Answers the thread/start held by `holdOpen`. */

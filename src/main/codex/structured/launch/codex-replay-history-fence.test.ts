@@ -46,7 +46,7 @@ it.each(['rules', 'reauth', 'named'])('fences replay before home writes: %s', as
     }
   }
   vi.stubEnv('CODEX_HOME', '')
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'orca'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'orca'))
   installFakeAppEnvironment({ getPath: () => join(root, 'orca') })
   const managed = (id: string) =>
     createManagedAuth(

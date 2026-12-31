@@ -67,7 +67,7 @@ function mutationOwner(
   return context.runtime.parts.commands.automations.ownerPrecondition(id) ?? undefined
 }
 
-/** The chat OrcaVIP verified the call came from, else the one it names. A session id names a chat only on
+/** The chat Orca verified the call came from, else the one it names. A session id names a chat only on
  *  its own host, so a paired client's claim names none. */
 function chatOfCaller(
   callerSessionId: string | undefined,

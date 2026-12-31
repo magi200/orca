@@ -42,7 +42,7 @@ export type NativeChatTerminalInstall = {
   onAct: () => void
 }
 
-/** Setup for an agent the chat's computer says is missing and OrcaVIP can't download; null otherwise, an unknown answer included. */
+/** Setup for an agent the chat's computer says is missing and Orca can't download; null otherwise, an unknown answer included. */
 export function useNativeChatTerminalInstall(input: {
   target: RuntimeClientTarget
   agent: string
@@ -50,7 +50,7 @@ export function useNativeChatTerminalInstall(input: {
   worktreeId: string | null
   groupId?: string
   isVisible: boolean
-  /** The chat's program runs, or OrcaVIP's own install covers this agent. */
+  /** The chat's program runs, or Orca's own install covers this agent. */
   covered: boolean
   /** This chat's own start found no program, which the host's last answer may not know yet. */
   startFoundNone: boolean
@@ -58,7 +58,7 @@ export function useNativeChatTerminalInstall(input: {
 }): { agentFound: boolean; install: NativeChatTerminalInstall | null } {
   const t = useTranslate()
   const { target, agent, worktreeId, isVisible } = input
-  // Claude and Codex keep their own words where OrcaVIP can't install them.
+  // Claude and Codex keep their own words where Orca can't install them.
   const applies =
     !input.covered &&
     worktreeId !== null &&

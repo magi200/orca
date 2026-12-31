@@ -140,7 +140,7 @@ function answerAskedIn(owed: BotItemMail): string | null {
 }
 
 /** Whom the work this write wakes is for: whom an answered question was asked for, else the teammate who
- *  wrote unasked, else whom the item was made for. Undefined where OrcaVIP kept nobody. */
+ *  wrote unasked, else whom the item was made for. Undefined where Orca kept nobody. */
 function mailIsFor({ changes }: BotItemMail): BotRequestAsker[] | undefined {
   const teammates = changes.flatMap(({ event: { actor } }): BotRequestAsker[] => {
     const { accountId: userId, name } = (actor.kind === 'owner' && actor.person) || {}
@@ -348,7 +348,7 @@ async function mailBotItemChanges(
       type: 'status',
       subject: mail.subject,
       body: expired.size
-        ? `${delivered.body}\n\n[OrcaVIP: Some of the owner's attachments expired before delivery.]`
+        ? `${delivered.body}\n\n[Orca: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
       orcaAuthored: 'item-mail'
@@ -357,7 +357,7 @@ async function mailBotItemChanges(
     runtime.parts.mail.notifyMessageArrived(to, 'status')
   }
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and
-  // OrcaVIP's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
+  // Orca's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
   const actor = leadActor(bot.id, owed.changes)
   const by = actor?.kind === 'orca' ? null : noteBy(runtime, bot, actor)
   if (

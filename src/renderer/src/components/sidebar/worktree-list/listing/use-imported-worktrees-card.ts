@@ -21,7 +21,7 @@ import { buildImportedWorktreesCardCandidates } from './imported-worktrees-card-
 const EMPTY_IMPORTED_ACTION_STATE = new Map<string, ImportedWorktreeCardActionState>()
 const EMPTY_FORCE_VISIBLE_REPO_IDS = new Set<string>()
 
-/** Worktrees made outside OrcaVIP before the project was added: show them or keep them hidden. */
+/** Worktrees made outside Orca before the project was added: show them or keep them hidden. */
 export function useImportedWorktreesCard({
   repos,
   visibleReposForRows,

@@ -22,7 +22,7 @@ import {
 
 /** `orca-away`: this computer's own backend is gone, so no chat answers, whatever its host. */
 export type NativeChatHostOutage = HostOutage | { kind: 'orca-away'; hostLabel: string }
-export const ORCA_AWAY_OUTAGE: NativeChatHostOutage = { kind: 'orca-away', hostLabel: 'OrcaVIP' }
+export const ORCA_AWAY_OUTAGE: NativeChatHostOutage = { kind: 'orca-away', hostLabel: 'Orca' }
 
 /** Use host connection state; the chat stream cannot establish host availability. */
 export function useNativeChatHostOutage(

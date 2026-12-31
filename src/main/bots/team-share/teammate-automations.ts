@@ -8,7 +8,7 @@ import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-s
 import { teammateOf } from '../turns/bot-turn-audience'
 import { actingShareScopeOf } from './teammate-view-caller'
 
-/** Whether an automation was made for this person, by their login or their OrcaVIP account. */
+/** Whether an automation was made for this person, by their login or their Orca account. */
 export function isTheirs({ home, isFor }: AutomationBotTarget, person: BotRequestPerson): boolean {
   const idsOf = (one: BotRequestPerson) => [
     `${one.source}:${one.workspaceId}:${one.userId}`,
@@ -18,7 +18,7 @@ export function isTheirs({ home, isFor }: AutomationBotTarget, person: BotReques
   return idsOf(person).some((id) => id !== undefined && theirs.includes(id))
 }
 
-/** `isTheirs`, by their OrcaVIP account: the app and a chat's commands ask the same. */
+/** `isTheirs`, by their Orca account: the app and a chat's commands ask the same. */
 export const isOfAccount = (target: AutomationBotTarget, accountId: string): boolean =>
   isTheirs(target, {
     kind: 'person',

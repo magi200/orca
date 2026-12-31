@@ -28,7 +28,7 @@ function systemErrorMessage(code: string | undefined, t: Translate): string | nu
   switch (code) {
     case 'EACCES':
     case 'EPERM':
-      return t('common.loadError.denied', 'Your computer didn’t give OrcaVIP permission for this.')
+      return t('common.loadError.denied', 'Your computer didn’t give Orca permission for this.')
     case 'EEXIST':
       return t('common.loadError.exists', 'Something with this name already exists.')
     case 'ENOENT':

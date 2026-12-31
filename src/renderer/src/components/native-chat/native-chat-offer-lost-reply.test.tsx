@@ -82,7 +82,7 @@ vi.mock('@/lib/bot-hosts', () => ({
       throw new RuntimeRpcCallError(
         runtimeHostStatusFailure(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime to respond.'
+          'Timed out waiting for the remote Orca runtime to respond.'
         )
       )
     }

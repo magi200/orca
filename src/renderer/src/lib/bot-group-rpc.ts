@@ -48,7 +48,7 @@ function returnWaitingDrafts(): void {
   journalUnconfirmed()
 }
 
-/** Posts to a room. If OrcaVIP stops before answering, the message's id gets the answer once it is back:
+/** Posts to a room. If Orca stops before answering, the message's id gets the answer once it is back:
  *  the room returns the post it already holds, or takes it then. A window that leaves before that
  *  puts `sent` back in its box, and only the person sends it again. */
 export async function sendBotGroupMessage(

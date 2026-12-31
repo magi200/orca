@@ -10,7 +10,7 @@ type TabRow = Record<string, unknown>
 type AgentTabCall = {
   method: string
   params: unknown
-  /** Null when OrcaVIP can't tell which agent called; its commands then follow the workspace's tab. */
+  /** Null when Orca can't tell which agent called; its commands then follow the workspace's tab. */
   agent: string | null
   invoke(params: unknown): Promise<unknown>
   showTab(params: { page: string; worktree?: string }): Promise<TabRow>
@@ -193,7 +193,7 @@ class OwnTab {
       tab.closed = true
       throw new BrowserError(
         'browser_tab_not_found',
-        `The browser tab you were using (page ${tab.page}) was closed, and OrcaVIP did not move you to another one. Open your own with \`orca browser tab create --url <url>\`, or pick one from \`orca browser tab list\` with \`orca browser tab switch --page <browserPageId>\`.`
+        `The browser tab you were using (page ${tab.page}) was closed, and Orca did not move you to another one. Open your own with \`orca browser tab create --url <url>\`, or pick one from \`orca browser tab list\` with \`orca browser tab switch --page <browserPageId>\`.`
       )
     }
   }

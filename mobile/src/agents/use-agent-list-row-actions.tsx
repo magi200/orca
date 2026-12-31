@@ -75,7 +75,7 @@ export function useAgentListRowActions(
         failToast(
           showToast,
           failure.needsDesktopWindow && desktop
-            ? t('agents.activity.needsWindow', 'Couldn’t update. Open OrcaVIP on {{desktop}}.', {
+            ? t('agents.activity.needsWindow', 'Couldn’t update. Open Orca on {{desktop}}.', {
                 desktop
               })
             : t('agents.activity.failed', 'Couldn’t update the agent list.')

@@ -28,7 +28,7 @@ export type WslBridgeOfflineProject = {
   only: () => WslMoveRowRef | readonly WslMoveRowRef[]
   /** The move would refuse it as it is. */
   cannotMove?: boolean
-  /** A Windows drive seen through WSL; `drivePath` null when it has none OrcaVIP can open. */
+  /** A Windows drive seen through WSL; `drivePath` null when it has none Orca can open. */
   drive?: { drivePath: string | null; onConvert: () => void } | null
   onRemove: () => void
 }
@@ -182,50 +182,50 @@ function projectWhy(
   return step === 'drivePath'
     ? t(
         'wslMove.offline.driveWhy',
-        'OrcaVIP no longer opens Windows-drive projects through WSL. Open this project at {{drivePath}} to keep using it, or remove it from OrcaVIP. Your files stay where they are.',
+        'Orca no longer opens Windows-drive projects through WSL. Open this project at {{drivePath}} to keep using it, or remove it from Orca. Your files stay where they are.',
         { drivePath: drivePath ?? '' }
       )
     : step === 'noDrivePath'
       ? t(
           'wslMove.offline.driveNoPathWhy',
-          'OrcaVIP no longer opens Windows-drive projects through WSL, and this one has no Windows drive path OrcaVIP can open. You can remove it from OrcaVIP. Your files stay where they are.'
+          'Orca no longer opens Windows-drive projects through WSL, and this one has no Windows drive path Orca can open. You can remove it from Orca. Your files stay where they are.'
         )
       : drive && step === 'none'
         ? t(
             'wslMove.offline.drivePausedWhy',
-            'OrcaVIP no longer opens Windows-drive projects through WSL, and opening them at their drive path is paused for now. You can remove this project from OrcaVIP. Your files stay where they are.'
+            'Orca no longer opens Windows-drive projects through WSL, and opening them at their drive path is paused for now. You can remove this project from Orca. Your files stay where they are.'
           )
         : step === 'convert'
           ? cannotMove
             ? t(
                 'wslMove.offline.wsl1CannotMove',
-                '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then open this menu again to see how to use this project on its host, or remove it from OrcaVIP.',
+                '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then open this menu again to see how to use this project on its host, or remove it from Orca.',
                 { distro, command: wslSetVersion2Command(distro) }
               )
             : t(
                 'wslMove.offline.wsl1',
-                '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move this project to its host, or remove it from OrcaVIP.',
+                '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move this project to its host, or remove it from Orca.',
                 { distro, command: wslSetVersion2Command(distro) }
               )
           : step === 'restart'
             ? t(
                 'wslMove.offline.restartWhy',
-                'WSL hosts are off. Restart OrcaVIP to open this project from Windows again, or remove it from OrcaVIP. Your files stay where they are.'
+                'WSL hosts are off. Restart Orca to open this project from Windows again, or remove it from Orca. Your files stay where they are.'
               )
             : step === 'none'
               ? t(
                   'wslMove.offline.pausedWhy',
-                  'OrcaVIP no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from OrcaVIP. Your files stay where they are.'
+                  'Orca no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Orca. Your files stay where they are.'
                 )
               : step === 'cannotMove'
                 ? t(
                     'wslMove.offline.cannotMoveWhy',
-                    'OrcaVIP no longer opens WSL projects from Windows, and this one can’t move to the {{distro}} host as it is. See why and what you can do, or remove it from OrcaVIP. Your files stay where they are.',
+                    'Orca no longer opens WSL projects from Windows, and this one can’t move to the {{distro}} host as it is. See why and what you can do, or remove it from Orca. Your files stay where they are.',
                     { distro }
                   )
                 : t(
                     'wslMove.offline.why',
-                    'OrcaVIP no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from OrcaVIP. Your files stay where they are.',
+                    'Orca no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Orca. Your files stay where they are.',
                     { distro }
                   )
 }

@@ -44,7 +44,7 @@ export type ConnectorActionVerb =
   | 'places'
 
 // A file the CLI uploads itself: its name and exact size, which the source's upload slot is cut for.
-// No OrcaVIP cap; the source's own limits apply.
+// No Orca cap; the source's own limits apply.
 const ConnectorUpload = lazyZodSchema(() =>
   z
     .object({
@@ -93,7 +93,7 @@ export const ConnectorActionArgs = lazyZodSchema(() =>
       before: z.string().min(1).max(2048).optional(),
       text: z.string().min(1).max(40_000).optional(),
       join: z.literal(true).optional(),
-      // post (Feishu / Lark): notify the whole group, with a tag OrcaVIP puts in front of the text.
+      // post (Feishu / Lark): notify the whole group, with a tag Orca puts in front of the text.
       everyone: z.literal(true).optional(),
       // Minted once by the CLI, so the host's retries post at most once.
       postId: z.string().min(1).max(128).optional(),

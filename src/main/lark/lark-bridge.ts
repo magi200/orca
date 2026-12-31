@@ -229,7 +229,7 @@ export class LarkBridge {
             replyToMessageId
           )
       )
-    // OrcaVIP answers `!new` itself: no turn, so no card.
+    // Orca answers `!new` itself: no turn, so no card.
     const command = directCommandOf(
       { source: 'lark', externalId },
       {

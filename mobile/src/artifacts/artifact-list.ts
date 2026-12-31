@@ -9,7 +9,7 @@ export function foldArtifactSearchText(text: string): string {
 }
 
 export const ARTIFACT_URL =
-  /^https:\/\/(?:share\.onorca\.dev|share\.orcavip\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
+  /^https:\/\/(?:share\.onorca\.dev|share\.orca\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
 
 const item = z
   .object({

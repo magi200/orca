@@ -84,8 +84,8 @@ async function waitForPairingRuntime({ child, userData, pairingAddress, logSucce
     process: child,
     env: {
       ...process.env,
-      ORCAVIP_USER_DATA_PATH: userData,
-      // orca-dev ignores ORCAVIP_USER_DATA_PATH; override derived profile so CLI addresses disposable runtime. Plain orca ignores this.
+      ORCA_USER_DATA_PATH: userData,
+      // orca-dev ignores ORCA_USER_DATA_PATH; override derived profile so CLI addresses disposable runtime. Plain orca ignores this.
       ORCA_DEV_USER_DATA_PATH: userData
     },
     stop

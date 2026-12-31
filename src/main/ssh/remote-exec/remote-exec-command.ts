@@ -50,7 +50,7 @@ export function isSshExecTimeout(error: unknown): boolean {
 
 export type ExecHang = {
   where: 'reused_shell' | 'own_process' | 'both'
-  /** How long after its limit the timer fired: large only when the PC slept or OrcaVIP was frozen. */
+  /** How long after its limit the timer fired: large only when the PC slept or Orca was frozen. */
   lateMs: number
 }
 

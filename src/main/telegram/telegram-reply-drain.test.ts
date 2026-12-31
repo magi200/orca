@@ -286,7 +286,7 @@ describe('Telegram reply drain', () => {
     expect(noted()).toHaveLength(2)
   })
 
-  it('writes a line of OrcaVIP’s own in italics, and the bot’s words as they are', async () => {
+  it('writes a line of Orca’s own in italics, and the bot’s words as they are', async () => {
     const h = await harness()
     const note = row('d-1', 'a-1', 'Context cleared')
     const said = row('d-2', 'a-2', 'Context cleared')
