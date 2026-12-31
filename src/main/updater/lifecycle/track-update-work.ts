@@ -17,7 +17,7 @@ export function trackUpdateWork(
   }
 ): void {
   observeUpdateWork((until) => {
-    const agents = runtime.getAgentStatusSnapshotFn?.()
+    const agents = runtime.parts.host.getAgentStatusSnapshotFn?.()
     return (
       !agents ||
       hasWorkingUpdateAgents(agents) ||
