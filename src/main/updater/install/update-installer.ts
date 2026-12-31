@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import { runWithLaunchPath } from '../../shell-environment/hydrate-shell-path'
-import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { AppUpdateOutcome } from '#shared/telemetry/schemas/telemetry-app-event-schemas'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import {
@@ -16,7 +16,6 @@ import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher
 import * as installerSessionRelease from '../lifecycle/updater-installer-session-release'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import {
-  isLocalWindowInstall,
   MAC_DEFERRED_STAGING_TIMEOUT_MS,
   recordUpdaterOutcome,
   type UpdateInstallTrigger
@@ -150,10 +149,7 @@ export class UpdateInstaller {
         await preparation.runBeforeQuitCleanup()
         preparingProfile = false
         span.addEvent('pre_quit_cleanup_done')
-        if (
-          !isLocalWindowInstall(trigger) &&
-          !(await preparation.prepareRenderer(pendingVersion))
-        ) {
+        if (trigger !== 'manual' && !(await preparation.prepareRenderer(pendingVersion))) {
           this.recordOutcome('failed', 'prepare_failed')
           return
         }
@@ -223,7 +219,7 @@ export class UpdateInstaller {
         installerSessionRelease.freezeWindowListForInstaller()
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
         const supervisorOwnsRelaunch = settings.installMode === 'supervised-headless-serve'
-        const silent = !isLocalWindowInstall(trigger) || supervisorOwnsRelaunch
+        const silent = trigger !== 'manual' || supervisorOwnsRelaunch
         runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
         span.addEvent('native_quit_and_install_invoked')
 

@@ -14,7 +14,7 @@ import {
   type ClosedBotGroupThreadsRecord
 } from './closed-bot-group-threads-codec'
 
-type ClosedBotGroupThreadsReadResult =
+export type ClosedBotGroupThreadsReadResult =
   | {
       readonly ok: true
       readonly record: ClosedBotGroupThreadsRecord

@@ -1,5 +1,4 @@
 import type { TeamUpdateRestart } from '#shared/updater/update-status-types'
-import { chatMoveInstallHeld } from './chat-move-install-hold'
 import {
   sameTeamUpdateRestartScope,
   TeamUpdateRestartRecordStore,
@@ -102,10 +101,6 @@ export class TeamUpdateRestartController {
     if (automatic && (update.record.installAttempts >= MAX_ATTEMPTS || this.attempted.has(key))) {
       return false
     }
-    if (automatic && chatMoveInstallHeld()) {
-      await this.refresh(update)
-      return false
-    }
     this.attempted.add(key)
     clearTimeout(this.timer)
     if (update.record.installAttempts < MAX_ATTEMPTS) {
@@ -193,10 +188,9 @@ export class TeamUpdateRestartController {
       return
     }
     const agentCutoff = deadlineAt + AGENT_DEFERRAL_MS
-    const moving = chatMoveInstallHeld()
-    if (moving || (now < agentCutoff && this.ports.hasWorkingAgents())) {
+    if (now < agentCutoff && this.ports.hasWorkingAgents()) {
       publish('waiting-for-agents')
-      this.wakeAt(update, Math.min(now + AGENT_RECHECK_MS, moving ? Infinity : agentCutoff))
+      this.wakeAt(update, Math.min(now + AGENT_RECHECK_MS, agentCutoff))
       return
     }
     this.ports.install(() => this.isCurrent(update))
