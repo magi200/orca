@@ -32,7 +32,6 @@ export {
 export { interpolateColor } from 'react-native-reanimated/lib/module/interpolateColor'
 export { interpolate } from 'react-native-reanimated/lib/module/interpolation'
 export { isSharedValue } from 'react-native-reanimated/lib/module/isSharedValue'
-export { FadeIn } from 'react-native-reanimated/lib/module/layoutReanimation/defaultAnimations/Fade'
 export {
   measure,
   scrollTo,
