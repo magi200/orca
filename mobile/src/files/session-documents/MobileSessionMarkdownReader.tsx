@@ -9,7 +9,7 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import type { Translate } from '../../i18n/mobile-i18n'
-import type { MobileUiLocale } from '../../i18n/mobile-ui-locales'
+import type { SupportedUiLocale } from '../../../../src/shared/i18n/ui-locale'
 import { stylesSheet } from '../../session/mobile-session-styles'
 import type { MarkdownDocState } from './session-document-state'
 import { MobileLoadErrorState, MobileStateView } from '../../components/feedback/MobileStateView'
@@ -36,7 +36,7 @@ import {
 import { triggerError } from '../../platform/haptics/haptics'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
 import type { MobileFilePreviewRpcSender } from '../preview/mobile-file-preview-operations'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { LoadedContent } from '../../components/motion/LoadedContent'
 
 type ReadyMarkdownDoc = Extract<MarkdownDocState, { status: 'ready' }>
@@ -97,7 +97,7 @@ export function MobileSessionMarkdownPane({
       orphanedDrafts={orphanedDrafts}
       onRefresh={() => void controller.documentReaders.readMarkdownTab(tab)}
       onChange={(content) => controller.markdownActions.updateMarkdownLocalContent(tab.id, content)}
-      onSave={() => void controller.markdownActions.saveMarkdownTab(tab)}
+      onSave={(overwrite) => void controller.markdownActions.saveMarkdownTab(tab, { overwrite })}
       onCopy={(text) => void controller.markdownActions.copyMarkdownText(text)}
       onDiscard={() => controller.markdownActions.discardMarkdownLocalContent(tab)}
       onDiscardOffer={() => controller.tabApplication.forgetIndexedMarkdownDraft(tab.id)}
@@ -155,7 +155,7 @@ export function MarkdownReader({
   orphanedDrafts?: readonly OrphanedMarkdownDraft[]
   onRefresh: () => void
   onChange: (content: string) => void
-  onSave: () => void
+  onSave: (overwrite: boolean) => void
   onCopy: (text: string) => void
   onDiscard: () => void
   onDiscardOffer?: () => void
@@ -253,7 +253,8 @@ export function MarkdownReader({
             content: externalDraft.content,
             baseHash: externalDraft.baseHash,
             savedAt: externalDraft.savedAt || fallbackSavedAt,
-            baseMatches: false
+            baseMatches: false,
+            closed: orphaned
           },
           t,
           intlLocale,
@@ -265,7 +266,7 @@ export function MarkdownReader({
           }
         )
       : editDraft.offer
-        ? offerBar(editDraft.offer, t, intlLocale, colors, {
+        ? offerBar({ ...editDraft.offer, closed: orphaned }, t, intlLocale, colors, {
             onDiscard: () => {
               // With an older draft behind the offer the tab stays, showing that one next.
               if (orphaned && !editDraft.offer?.older && onDiscardOrphanedDraft) {
@@ -293,7 +294,8 @@ export function MarkdownReader({
                 content: ready.localContent,
                 baseHash: slotDraft?.baseHash ?? '',
                 savedAt: slotDraft?.savedAt ?? fallbackSavedAt,
-                baseMatches: false
+                baseMatches: false,
+                closed: true
               },
               t,
               intlLocale,
@@ -309,6 +311,7 @@ export function MarkdownReader({
       <MobileRichMarkdownEditor
         key={documentId}
         content={orphanedSelfDraft ? orphanedSelfDraft.content : ready!.localContent}
+        savedFrom={ready?.savedFrom}
         editable={!orphaned && ready !== null && ready.editable && !ready.saving}
         onChange={onChange}
         onOpenLink={handleOpenLink}
@@ -326,13 +329,16 @@ export function MarkdownReader({
 function noteBar(
   doc: ReadyMarkdownDoc,
   t: Translate,
-  locale: MobileUiLocale,
+  locale: SupportedUiLocale,
   colors: MobilePalette,
-  actions: { onSave: () => void; onDiscard: () => void; onRefresh: () => void }
+  actions: { onSave: (overwrite: boolean) => void; onDiscard: () => void; onRefresh: () => void }
 ): MobileMarkdownNoteBarProps | null {
   const status = markdownReaderStatusText(doc, t, locale)
   const reason = status
-    ? { text: status, color: doc.saveError ? colors.statusRed : undefined }
+    ? {
+        text: status,
+        color: doc.saveError ? colors.statusRed : doc.conflict ? colors.statusAmberText : undefined
+      }
     : undefined
   if (doc.isDirty || doc.saving) {
     return {
@@ -343,10 +349,12 @@ function noteBar(
         onPress: actions.onDiscard
       },
       primary: {
-        label: t('common.save', 'Save'),
+        label: doc.conflict
+          ? t('files.filePreviewScreen.overwrite', 'Overwrite')
+          : t('common.save', 'Save'),
         pending: doc.saving,
         disabled: !doc.editable,
-        onPress: actions.onSave
+        onPress: () => actions.onSave(doc.conflict === true)
       }
     }
   }
@@ -354,7 +362,7 @@ function noteBar(
     return null
   }
   // Only a desktop change has a next step here; read-only and truncated notes just say so.
-  return doc.stale
+  return doc.stale || doc.conflict
     ? {
         reason,
         primary: {
@@ -367,7 +375,7 @@ function noteBar(
 }
 
 function offerBar(
-  offer: DocumentEditDraftOffer,
+  offer: DocumentEditDraftOffer & { closed?: boolean },
   t: Translate,
   intlLocale: string,
   colors: MobilePalette,
@@ -376,7 +384,7 @@ function offerBar(
   return {
     reason: {
       text: documentEditDraftOfferText(offer, t, intlLocale),
-      color: offer.baseMatches ? undefined : colors.statusAmber
+      color: offer.baseMatches ? undefined : colors.statusAmberText
     },
     quiet: { label: t('files.unsavedEditsOffer.discard', 'Discard'), onPress: actions.onDiscard },
     primary: offer.baseMatches
