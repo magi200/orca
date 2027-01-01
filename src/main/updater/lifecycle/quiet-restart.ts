@@ -12,7 +12,7 @@ type DownloadContext = {
   available: AvailableUpdate
   installs: Pick<InstallRequests, 'request'>
   status: UpdateStatusPublisher
-  handoff: Pick<InstallHandoff, 'isAdmitted'>
+  handoff: Pick<InstallHandoff, 'isAdmitted' | 'isRequested'>
 }
 
 export class QuietRestart {
@@ -26,6 +26,9 @@ export class QuietRestart {
     updater: DownloadContext,
     download: Extract<UpdateStatus, { state: 'downloaded' }>
   ): void {
+    if (updater.handoff.isRequested) {
+      return
+    }
     const { available, settings, installs, status, handoff } = updater
     if (!available.isAutomaticDownload(download.version)) {
       status.send(download)
