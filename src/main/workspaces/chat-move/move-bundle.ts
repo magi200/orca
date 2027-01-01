@@ -89,7 +89,7 @@ async function scratchRepository(git: MoveGit) {
 
 const ownTrials = randomUUID()
 
-/** One Orca owns the folder, so whatever isn't this one's was left by one that is gone. */
+/** One OrcaVIP owns the folder, so whatever isn't this one's was left by one that is gone. */
 export async function clearMoveTrials(folder: string) {
   await mkdir(folder, { recursive: true, mode: 0o700 })
   const left = (await readdir(folder)).filter((name) => !name.startsWith(ownTrials))

@@ -51,7 +51,7 @@ export function LarkErrorAlert(p: {
   const message = settingReason
     ? t(
         'bots.lark.error.invalidEndpointSetting',
-        '{{reason}} Correct or remove this environment variable on {{host}}, then restart Orca.',
+        '{{reason}} Correct or remove this environment variable on {{host}}, then restart OrcaVIP.',
         { reason: settingReason, host: p.hostLabel }
       )
     : duplicateWhere === 'local'

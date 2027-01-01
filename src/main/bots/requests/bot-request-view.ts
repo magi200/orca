@@ -1,4 +1,4 @@
-// What each side of a bot request reads, worked out from Orca's record of it: who sent it and for whom,
+// What each side of a bot request reads, worked out from OrcaVIP's record of it: who sent it and for whom,
 // how to answer and where the answer appears, and what the sender does when an answer comes back.
 import { CONNECTOR_SOURCE_NAMES } from '../../../shared/connectors/external-conversation-link'
 import { slackPlaceOfConversation } from '../../../shared/connectors/slack-place'
@@ -25,7 +25,7 @@ import {
   type BotRequestCommandOrigin
 } from './bot-request-origin'
 
-/** What Orca keeps beside the mail: never written from the sender's own fields. */
+/** What OrcaVIP keeps beside the mail: never written from the sender's own fields. */
 export type BotRequestRecord = BotRequestCommandOrigin & {
   group?: BotGroupPeerScope
   /** The uid of the item `send --item` named: an ask about it stops waiting once it is closed or gone. */
@@ -67,7 +67,7 @@ export type BotRequestRecord = BotRequestCommandOrigin & {
   /** The sending chat, when the turn that sent it was its conversation's: answers to it go there. */
   askedInConversation?: string
   /** Sent to a paired computer: the peer-mail conversation it went out on, the only one its answer
-   *  may come back on. Absent on a request to a bot of this Orca. */
+   *  may come back on. Absent on a request to a bot of this OrcaVIP. */
   peerConversation?: string
   /** The request from another chat the sending turn was answering: what comes back goes on there. */
   answersRequest?: string
@@ -95,7 +95,7 @@ export function botRequestAnswerRef(record: BotRequestRecord): string | null {
     : null
 }
 
-// A source a paired newer Orca named reads as it sent it.
+// A source a paired newer OrcaVIP named reads as it sent it.
 const SOURCE_NAMES: Partial<Record<string, string>> = CONNECTOR_SOURCE_NAMES
 
 export function botRequestAskerLabel(asker: BotRequestAsker): string {
@@ -104,7 +104,7 @@ export function botRequestAskerLabel(asker: BotRequestAsker): string {
   }
   return asker.kind === 'person'
     ? `${asker.name ?? 'someone'} on ${SOURCE_NAMES[asker.source] ?? asker.source}`
-    : 'someone Orca cannot name'
+    : 'someone OrcaVIP cannot name'
 }
 
 const askersOf = (record: BotRequestRecord): string =>
@@ -157,7 +157,7 @@ function originLine(record: BotRequestRecord): Record<string, string> {
   }
 }
 
-/** Asked in a chat read in Orca, not on a connector conversation's turn, so Orca shows the answer
+/** Asked in a chat read in OrcaVIP, not on a connector conversation's turn, so OrcaVIP shows the answer
  *  there on its own card, whoever asked. A worker's request has no card: its answer goes to the
  *  worker. */
 export function answeredOnCard(
@@ -247,7 +247,7 @@ export function botRequestView(
 
 // True wherever the asker is: a terminal and some chats have no card at all.
 const FOLDED_ANSWER =
-  'In an Orca chat, the answer shows as a folded line at most, until someone opens it.'
+  'In an OrcaVIP chat, the answer shows as a folded line at most, until someone opens it.'
 const ANSWER_NEXT = `${FOLDED_ANSWER} Keep your reply short and concise.`
 
 /** The sender's receipt line once the request is sent. */
@@ -338,7 +338,7 @@ export function botRequestUnansweredText(
     return `${bot} hit its usage limit before answering.${failure ? ` ${failure}` : ''}`
   }
   const failedTurn = `${bot}'s turn failed${failure ? `: ${failure}` : ' with an error.'}`
-  // Orca continues the turn itself after the reset: redoing it now would do the work twice.
+  // OrcaVIP continues the turn itself after the reset: redoing it now would do the work twice.
   if (why === 'failed-continues') {
     return `${failedTurn} Your ${record.purpose} hasn't been handled yet; ${bot} continues on its own, so don't redo it.`
   }
@@ -369,7 +369,7 @@ export function botRequestUnansweredText(
 
 /** A bot request's mail payload: its view, and any store images claimed for the receiving chat
  *  (`send --item --file`), delivered as that chat's image blocks. The sender's own `--payload` is
- *  nested, so neither Orca nor the receiving bot reads its fields as Orca's. */
+ *  nested, so neither OrcaVIP nor the receiving bot reads its fields as OrcaVIP's. */
 export function botRequestPayload(
   record: BotRequestRecord,
   messageId: string,

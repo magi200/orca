@@ -231,7 +231,7 @@ describe('UtilityWorkerHost slow startup', () => {
   const createTestHost = () => {
     const inProcess: { posted: unknown[] }[] = []
     const host = new UtilityWorkerHost(
-      'Orca chat reader',
+      'OrcaVIP chat reader',
       () => '/fake/utility-worker-host-entry.js',
       () => {
         const posted: unknown[] = []
@@ -357,7 +357,7 @@ describe('UtilityWorkerHost slow startup', () => {
       remote()
       vi.advanceTimersByTime(66_000)
       expect(failures).toHaveLength(2)
-      expect(remote).toThrow('Orca chat reader stopped')
+      expect(remote).toThrow('OrcaVIP chat reader stopped')
       host.spawn(reader).postMessage({ id: 1 })
       expect(inProcess[0]?.posted).toEqual([{ id: 1 }])
       expect(electronMock.children).toHaveLength(2)

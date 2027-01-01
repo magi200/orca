@@ -128,7 +128,7 @@ function readsWslTranscript(args: { transcriptPath?: string; wslDistro?: string 
   )
 }
 
-/** Orca archives a finished worker's thread, and a reference may hold only the thread's id. */
+/** OrcaVIP archives a finished worker's thread, and a reference may hold only the thread's id. */
 async function findArchivedCodexTranscript(threadId: string): Promise<string | null> {
   for (const sessionsDir of hostCodexSessionsDirs()) {
     const archived = await findCodexArchivedRollout(sessionsDir, threadId)

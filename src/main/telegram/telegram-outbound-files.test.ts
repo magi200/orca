@@ -47,7 +47,7 @@ describe('Telegram outbound files (RPC -> shared owner -> Telegram Bot API)', ()
   let stateStore: TelegramStateStore
   let bridge: TelegramBridge
   let journal: ConnectorReplyJournal
-  // Orca remembers each reply it tried, so no two tests share one.
+  // OrcaVIP remembers each reply it tried, so no two tests share one.
   let replySeq = 0
 
   beforeEach(async () => {
@@ -347,7 +347,7 @@ describe('Telegram outbound files (RPC -> shared owner -> Telegram Bot API)', ()
       const cancel = new AbortController()
       let connected = true
       if (stopWith) {
-        // Telegram answers the first upload, then the run stops before Orca reads on.
+        // Telegram answers the first upload, then the run stops before OrcaVIP reads on.
         const sendPhoto = client.sendPhoto.bind(client)
         client.sendPhoto = (params) =>
           sendPhoto(params).finally(() => {

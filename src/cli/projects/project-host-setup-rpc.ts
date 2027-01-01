@@ -57,7 +57,7 @@ export async function assertCliCanSetUpFolder(
   if (!ownSetup) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the Orca app.'
+      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the OrcaVIP app.'
     )
   }
   // These releases persist a cross-host source pin even for a folder’s own registration.
@@ -71,7 +71,7 @@ export async function assertCliCanSetUpFolder(
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Running setup again can disable automatic Git detection for this folder. Update the Orca server to 1.4.317 or later and try again.'
+        'Running setup again can disable automatic Git detection for this folder. Update the OrcaVIP server to 1.4.317 or later and try again.'
       )
     }
   }

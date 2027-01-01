@@ -179,7 +179,7 @@ it('refreshes and removes an untouched AGENTS.override.md copy but keeps an edit
   ])
 })
 
-it('keeps an AGENTS.override.md that appears while Orca copies or links', () => {
+it('keeps an AGENTS.override.md that appears while OrcaVIP copies or links', () => {
   const overrideCopy = join(root, 'managed', 'AGENTS.override.md')
   writeFileSync(join(root, 'system', 'AGENTS.override.md'), 'global override\n')
   fsHooks.onBeforeCopyFile = (dest) => writeFileSync(dest, 'appeared before copy\n')
@@ -211,7 +211,7 @@ it('still owns an AGENTS.override.md copy whose source changed while it was made
   expect(readFileSync(overrideCopy, 'utf-8')).toBe('override v2\n')
 })
 
-it('keeps AGENTS.override.md edits saved while Orca refreshes the copy', () => {
+it('keeps AGENTS.override.md edits saved while OrcaVIP refreshes the copy', () => {
   const managed = join(root, 'managed')
   const overrideSource = join(root, 'system', 'AGENTS.override.md')
   const overrideCopy = join(managed, 'AGENTS.override.md')

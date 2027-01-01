@@ -94,7 +94,7 @@ const RANGER_ASKS = `orca_session_id:${RANGER_THREAD}`
 const OTHER_AGENT = 'orca_session_id:55555555-5555-4555-8555-555555555555'
 // On Dana's computer: her own bot's Home.
 const DOCS_HOME = `orca_session_id:${DOCS_CHAT}`
-// Dana typed in her own bot's chat on her own computer, so her Orca carries her as its owner.
+// Dana typed in her own bot's chat on her own computer, so her OrcaVIP carries her as its owner.
 const DANA_TYPED = {
   kind: 'message',
   role: 'user',
@@ -115,7 +115,7 @@ function share(botId: string, deviceId: string, name: string) {
     devicePublicKeyB64: `${deviceId}-key`,
     pairedAt: 1
   }
-  // The share as Dana's Orca keeps it: the host's Relay reach and key, and her device there.
+  // The share as Dana's OrcaVIP keeps it: the host's Relay reach and key, and her device there.
   const host: SharedHost = {
     name,
     ownerName: 'Jinwoo',
@@ -175,7 +175,7 @@ describe("a teammate's bots and the agent shared with them", () => {
   let dir: string
   let owner: Side
   let dana: Side
-  // What the owner's Orca says it can do; an older build lacks the teammate capability.
+  // What the owner's OrcaVIP says it can do; an older build lacks the teammate capability.
   let ownerCapabilities: (capabilities: string[]) => string[]
   // Dana's kept shares: which are kept, and whether they are loaded yet (a restart reads them late).
   let kept: string[]
@@ -206,7 +206,7 @@ describe("a teammate's bots and the agent shared with them", () => {
     return { db, runtime }
   }
 
-  /** Every call from Dana's Orca, as the owner's computer admits its share's device. */
+  /** Every call from Dana's OrcaVIP, as the owner's computer admits its share's device. */
   async function callOwner(
     selector: string,
     method: string,
@@ -393,7 +393,7 @@ describe("a teammate's bots and the agent shared with them", () => {
     await vi.waitFor(() => expect(dana.db.inbox.getUnreadMessages(DOCS_HOME)).toHaveLength(1))
   })
 
-  /** Mail from Dana's Orca that says nothing of what it is, as a reply or a forged one does. */
+  /** Mail from Dana's OrcaVIP that says nothing of what it is, as a reply or a forged one does. */
   const deliver = (to: string, id: string, fields: Record<string, unknown> = {}) =>
     callOwner(SHARED_ENVIRONMENT, 'orchestration.peerMailDeliver', {
       conversationId: `peerconv_${'c'.repeat(12)}`,
@@ -453,7 +453,7 @@ describe("a teammate's bots and the agent shared with them", () => {
       threadId,
       replyTo: threadId
     })
-    // Named by the message it answers, or by an older Orca's thread.
+    // Named by the message it answers, or by an older OrcaVIP's thread.
     for (const [id, names] of [
       ['b', { replyTo: answer, threadId }],
       ['d', { threadId }]

@@ -120,7 +120,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
     const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? OrcadBundledRuntimeError : Error
-    throw new Failure(`The bundled Orca runtime failed readiness: ${result.stderr}`)
+    throw new Failure(`The bundled OrcaVIP runtime failed readiness: ${result.stderr}`)
   }
   try {
     parseOrcadProfilePreflight(
@@ -239,7 +239,7 @@ async function readInstalledVersion(directory: string): Promise<string> {
     )
   } catch (cause) {
     throw new OrcadBundledRuntimeError(
-      'The installed Orca artifact version is missing or invalid',
+      'The installed OrcaVIP artifact version is missing or invalid',
       {
         cause
       }

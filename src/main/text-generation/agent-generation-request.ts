@@ -74,7 +74,7 @@ export async function runGenerationRequest(input: {
     return { success: false, error: planned.error, ...textGenerationFailureCodeFields(planned) }
   }
   const codexDefaultModel = planCodexDefaultModel({ params, prompt, planned, target: input.target })
-  // Chats already run Orca's copy of an agent the user hasn't installed; its text tasks must too.
+  // Chats already run OrcaVIP's copy of an agent the user hasn't installed; its text tasks must too.
   // The lookup awaits before the agent registers its cancel token, so the lane token covers it.
   const local = input.target.kind === 'local' ? input.target : null
   const openCodeArgs = planned.plan.openCodeTask?.runArgs

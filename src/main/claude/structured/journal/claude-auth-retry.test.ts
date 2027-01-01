@@ -56,7 +56,7 @@ const retry = (status: number, attempt = 3) => ({
   error: 'authentication_failed'
 })
 
-// The result Claude ends a turn with once Orca interrupts it.
+// The result Claude ends a turn with once OrcaVIP interrupts it.
 const interrupted = {
   type: 'result',
   subtype: 'error_during_execution',
@@ -174,7 +174,7 @@ it('classifies HTTP 403, subagent 403, and transcript camelCase apiErrorStatus 4
   expect(turnOutcome(items)).toBe('failure')
 })
 
-it("never tells people to update Orca's own Claude, or for a refusal that is not about the version", () => {
+it("never tells people to update OrcaVIP's own Claude, or for a refusal that is not about the version", () => {
   // As Claude Code 2.1.278 answered for a model that needs 2.1.280.
   const tooOld = {
     error: 'invalid_request',

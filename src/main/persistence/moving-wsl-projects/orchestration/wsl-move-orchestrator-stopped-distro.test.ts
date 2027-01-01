@@ -1,4 +1,4 @@
-// Nothing tells Orca that a stopped distro was started from outside: its own move keeps checking.
+// Nothing tells OrcaVIP that a stopped distro was started from outside: its own move keeps checking.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { execTimeout } from '../../../ssh/remote-exec/exec-timeout.test-support'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'

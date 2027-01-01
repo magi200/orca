@@ -32,7 +32,7 @@ const SPEC = `# Codex 中文多行说明书派发复现
 
 ## 验收标准
 1. 如果你能够立即开始执行并创建 \`repro_ack.txt\`，说明本次派发成功提交；
-2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含任何隐私数据）提供给 Orca 维护者用于修复匹配逻辑。
+2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含任何隐私数据）提供给 OrcaVIP 维护者用于修复匹配逻辑。
 `
 
 // The composer rows as Codex painted them: its own wraps (one between `执行：` and `- 第一步` was
@@ -65,7 +65,7 @@ const COMPOSER_ROWS = [
   '## 验收标准',
   '1. 如果你能够立即开始执行并创建 `repro_ack.txt`，说明本次派发成功提交；',
   '2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含',
-  '任何隐私数据）提供给 Orca 维护者用于修复匹配逻辑。'
+  '任何隐私数据）提供给 OrcaVIP 维护者用于修复匹配逻辑。'
 ]
 const HEADER_ROWS = 3
 const SCROLL_INDICATOR_COLUMN = 97
@@ -101,7 +101,7 @@ async function paintScrolledComposer(
       : `\x1b[${row};3H${text}`
   })
   await emulator.write(
-    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1${rows.join('')}`
+    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\orcavip\\workspaces\\orca-codex-repro\\codex-zh-repro-1${rows.join('')}`
   )
   return emulator
 }
@@ -114,7 +114,7 @@ it.each([0, 5])(
 
     expect(screen.lines).toEqual([
       '  >_ OpenAI Codex (v0.172.0)',
-      '     ~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1',
+      '     ~\\orcavip\\workspaces\\orca-codex-repro\\codex-zh-repro-1',
       '›'
     ])
     expect(screen.draft?.startsWith(COMPOSER_ROWS[firstRow])).toBe(true)

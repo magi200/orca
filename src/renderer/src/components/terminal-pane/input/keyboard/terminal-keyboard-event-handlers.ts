@@ -217,7 +217,7 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
       getModifierState: (key: string) => e.getModifierState(key)
     }
     const action = resolveShortcutEvent(shortcutEvent)
-    // Orca already acted on a prevented key, so the terminal must not also type or scroll.
+    // OrcaVIP already acted on a prevented key, so the terminal must not also type or scroll.
     if (
       !action ||
       (e.defaultPrevented && (action.type === 'sendInput' || action.type === 'scrollViewport'))

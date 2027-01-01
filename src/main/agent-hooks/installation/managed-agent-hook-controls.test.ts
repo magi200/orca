@@ -138,7 +138,7 @@ describe('managed hook selection', () => {
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
     vi.stubEnv('XDG_CONFIG_HOME', join(testHome, '.config'))
     vi.stubEnv('APPDATA', join(testHome, 'AppData', 'Roaming'))
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
     const binDir = join(testHome, 'bin')
     mkdirSync(binDir, { recursive: true })
@@ -166,7 +166,7 @@ describe('managed hook selection', () => {
     mockedHome.current = ''
   })
   it('reports a failed removal even when the agent had no install result', async () => {
-    const file = join(testHome, '.pi', 'agent', 'extensions', 'orca-agent-status.ts')
+    const file = join(testHome, '.pi', 'agent', 'extensions', 'orcavip-agent-status.ts')
     mkdirSync(file, { recursive: true })
     const result = await applyAgentStatusHooksEnabled(
       true,
@@ -245,7 +245,7 @@ describe('managed hook selection', () => {
     const paths = ['.pi', '.omp', '.prime'].map((name) => {
       const dir = join(testHome, name, 'agent')
       mkdirSync(dir, { recursive: true })
-      return join(dir, 'extensions', 'orca-agent-status.ts')
+      return join(dir, 'extensions', 'orcavip-agent-status.ts')
     })
     const config = join(testHome, '.config', 'opencode')
     mkdirSync(config, { recursive: true })
@@ -256,7 +256,7 @@ describe('managed hook selection', () => {
     }
     await applyAgentStatusHooksEnabled(true, allSelected, { agents })
     expect(paths.filter(existsSync)).toEqual(paths)
-    const mine = join(testHome, '.pi', 'agent', 'extensions', 'orca-titlebar-spinner.ts')
+    const mine = join(testHome, '.pi', 'agent', 'extensions', 'orcavip-titlebar-spinner.ts')
     writeFileSync(mine, 'my own extension')
     await applyAgentStatusHooksEnabled(false, allSelected, { agents })
     expect(paths.filter(existsSync)).toEqual([])
@@ -269,10 +269,10 @@ describe('managed hook selection', () => {
   it('keeps OpenCode 2 when removing only OpenCode', async () => {
     const plugins = join(testHome, '.config', 'opencode', 'plugins')
     mkdirSync(plugins, { recursive: true })
-    const first = join(plugins, 'orca-opencode-status.js')
-    const second = join(plugins, 'orca-opencode2-status.js')
+    const first = join(plugins, 'orcavip-opencode-status.js')
+    const second = join(plugins, 'orcavip-opencode2-status.js')
     for (const file of [first, second]) {
-      writeFileSync(file, '// ORCA_AGENT_HOOK_PORT')
+      writeFileSync(file, '// ORCAVIP_AGENT_HOOK_PORT')
     }
     await applyAgentStatusHooksEnabled(false, allSelected, { agents: ['opencode'] })
     expect([first, second].filter(existsSync)).toEqual([second])
@@ -292,7 +292,7 @@ describe('managed hook selection', () => {
     await Promise.all([install, remove])
     const config = join(testHome, '.kimi-code', 'config.toml')
     const contents = existsSync(config) ? readFileSync(config, 'utf8') : ''
-    expect(contents).not.toContain('orca-managed-kimi-hooks')
+    expect(contents).not.toContain('orcavip-managed-kimi-hooks')
     await expect(
       installManagedAgentHooks(settings, {
         agents: ['kimi'],
@@ -314,7 +314,7 @@ describe('managed hook selection', () => {
       { ...admitted, agentCmdOverrides: overrides },
       { agents: ['kimi'] }
     )
-    expect(readFileSync(path, 'utf8')).toContain('orca-managed-kimi-hooks')
+    expect(readFileSync(path, 'utf8')).toContain('orcavip-managed-kimi-hooks')
     await applyAgentStatusHooksEnabled(
       true,
       {
@@ -328,7 +328,7 @@ describe('managed hook selection', () => {
 
   // Any PermissionRequest hook in Claude's settings turns the user's skip variable off.
   it.skipIf(process.platform === 'win32')(
-    "drops only Orca's approval hook while Claude's skip variable is on, and restores it after",
+    "drops only OrcaVIP's approval hook while Claude's skip variable is on, and restores it after",
     async () => {
       const name = 'CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS'
       vi.stubEnv(name, undefined)
@@ -402,7 +402,7 @@ describe('managed hook selection', () => {
     const runtimeHomePath = join(testHome, 'managed')
     mkdirSync(systemHomePath)
     mkdirSync(runtimeHomePath)
-    const retired = codexStopHook('/bin/sh "/old/agent-hooks/codex-hook.sh"')
+    const retired = codexStopHook('/bin/sh "/old/orcavip-hooks/codex-hook.sh"')
     const systemHooks = join(systemHomePath, 'hooks.json')
     const runtimeHooks = join(runtimeHomePath, 'hooks.json')
     writeFileSync(systemHooks, retired)
@@ -680,7 +680,7 @@ describe('managed hook selection', () => {
     )
   }
 
-  it('removes Orca hooks and keeps user hooks when the settings copy throws with hooks off', async () => {
+  it('removes OrcaVIP hooks and keeps user hooks when the settings copy throws with hooks off', async () => {
     const systemHomePath = join(testHome, '.codex')
     const runtimeHomePath = join(testHome, 'copy-throws-home')
     mkdirSync(systemHomePath, { recursive: true })

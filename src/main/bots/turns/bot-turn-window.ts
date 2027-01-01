@@ -1,4 +1,4 @@
-// How one turn's messages read: whom each acts for, by Orca's own records, and so whom the turn does.
+// How one turn's messages read: whom each acts for, by OrcaVIP's own records, and so whom the turn does.
 import type {
   AgentJournalItemBody,
   AgentJournalRenderItem
@@ -63,7 +63,7 @@ export const botRequestIdsOf = (
   requestIdsOf: BotActingTurnLookups['requestIdsOf']
 ): string[] => mailIdsOf(body).flatMap((messageId) => requestIdsOf(messageId))
 
-/** A chat app says who wrote: on a team, whoever can't be read there is somebody Orca doesn't know. */
+/** A chat app says who wrote: on a team, whoever can't be read there is somebody OrcaVIP doesn't know. */
 const unreadSender = ({ onTeam }: BotActingTurnLookups): BotRequestAsker =>
   onTeam ? { kind: 'unknown', notOwner: true } : { kind: 'unknown' }
 
@@ -86,7 +86,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
   const wokenAt = body.memorySource
     ? (lookups.automationPlace?.(body.automationRun) ?? null)
     : undefined
-  // A person's connector message whose asker didn't parse is someone Orca can't name, never the owner;
+  // A person's connector message whose asker didn't parse is someone OrcaVIP can't name, never the owner;
   // an event no one asked through acts for its conversation, like an automation's prompt.
   if (body.origin === 'connector' && !body.memorySource) {
     return { kind: 'asker', asker: unreadSender(lookups), ...(wokenAt ? { wokenAt } : {}) }
@@ -100,7 +100,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
     kind: 'conversation',
     ...(wokenAt !== undefined ? { wokenAt } : {}),
     ...(body.memorySource && body.triggeredBy ? { triggeredBy: body.triggeredBy } : {}),
-    // Only Orca writes a run's record on a message; no client can send one.
+    // Only OrcaVIP writes a run's record on a message; no client can send one.
     ...(body.automationRun ? { run: body.automationRun } : {})
   }
 }
@@ -185,7 +185,7 @@ function turnIsFor(
               ? [{ kind: 'unknown' }]
               : OWNER_ACTS_FOR
   const unnamed = (asker: BotRequestAsker) => asker.kind === 'unknown'
-  // A chat app's message without its sender, another account's device, or a request Orca can't read.
+  // A chat app's message without its sender, another account's device, or a request OrcaVIP can't read.
   const notOwner =
     carried.some(unnamed) ||
     (reading.kind === 'asker' && unnamed(reading.asker)) ||
@@ -203,7 +203,7 @@ function turnIsFor(
   }
 }
 
-/** `BotActingTurn.reportFor` of a turn agent mail alone opened, or that Orca can't tell whom any of it is
+/** `BotActingTurn.reportFor` of a turn agent mail alone opened, or that OrcaVIP can't tell whom any of it is
  *  for. */
 export function reportIsFor(
   window: readonly AgentJournalRenderItem[],
@@ -230,7 +230,7 @@ export function reportIsFor(
   return { reportFor: known.length < workers.length && others ? [...people, beside] : people }
 }
 
-/** Someone Orca can't name, when a card's mail that joined the turn isn't the owner's alone. */
+/** Someone OrcaVIP can't name, when a card's mail that joined the turn isn't the owner's alone. */
 function teammatesCard(
   item: AgentJournalRenderItem,
   lookups: BotActingTurnLookups
@@ -323,7 +323,7 @@ export function readTurnWindow(
   const isFor = turnIsFor(readings, lookups)
   const first = readings.find((entry) => entry.reading.kind === 'request')
   if (first) {
-    // The people each request was for, from Orca's records, never the sending bot's text; with the
+    // The people each request was for, from OrcaVIP's records, never the sending bot's text; with the
     // conversation's and anyone stamped in the same turn, so a mixed turn is held to the least trusted.
     const records = requestIds.map((messageId) => lookups.botRequestActsFor(messageId))
     const origin = records.find((record) => record?.origin)?.origin
@@ -403,7 +403,7 @@ export function readTurnWindow(
     // Only the newest turn: one a worker's report reads back to is not the turn now running.
     const typedByOwner = index === 0 && window.every((item) => typedInOrcaByOwner(item, sends))
     const typedByPerson = index === 0 && window.every(typedInOrcaAsStamped)
-    // An unstamped message is the owner's own; a paired device Orca can't place as the owner asked
+    // An unstamped message is the owner's own; a paired device OrcaVIP can't place as the owner asked
     // as someone it can't name.
     const askedBy = openers.flatMap((entry): readonly BotRequestAsker[] =>
       entry.reading.kind === 'asker'

@@ -48,7 +48,7 @@ import { setStructuredAgentSessionHost } from './host/structured-agent-session-r
 import type { AgentSessionHandoverContext } from './host/structured-agent-session-host-types'
 import { structuredAgentSessionRideAlong } from './structured-agent-session-ride-along'
 
-const FOLDER = '/home/me/.orca/bots/scout'
+const FOLDER = '/home/me/.orcavip/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const OLD = '- 2026-11-01 ships on Fridays\n'
 const ADDED = '- 2026-11-09 deploys freeze on Fridays'
@@ -390,7 +390,7 @@ async function chatOnDisk() {
   }
 }
 
-it('tells the bot its own first message once, also when Orca restarts around the answer', async () => {
+it('tells the bot its own first message once, also when OrcaVIP restarts around the answer', async () => {
   const bot = await chatOnDisk()
   await bot.note('Post 1?')
   await bot.restart()

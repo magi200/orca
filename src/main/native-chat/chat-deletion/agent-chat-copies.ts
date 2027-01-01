@@ -1,5 +1,5 @@
 // Claude Code and Codex keep files of their own for every chat, named by its conversation. A deleted
-// bot's go with it, from every home Orca knows, unless something Orca can see still needs one.
+// bot's go with it, from every home OrcaVIP knows, unless something OrcaVIP can see still needs one.
 import { readdir } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'

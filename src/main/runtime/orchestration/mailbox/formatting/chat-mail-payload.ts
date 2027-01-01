@@ -17,7 +17,7 @@ const REPORT_FIELDS: ReadonlySet<string> = new Set([
   'aboutRequest'
 ])
 
-/** A report's fields without `workerSettings`; null for one with a field or value Orca doesn't know,
+/** A report's fields without `workerSettings`; null for one with a field or value OrcaVIP doesn't know,
  *  which writing it out again could change. */
 function knownReport(payload: string): [string, unknown][] | null {
   let parsed: unknown
@@ -39,7 +39,7 @@ function knownReport(payload: string): [string, unknown][] | null {
     : null
 }
 
-/** The payload without what Orca writes for itself; null when nothing is left. `namedDispatch`: the
+/** The payload without what OrcaVIP writes for itself; null when nothing is left. `namedDispatch`: the
  *  Dispatch the mail's follow-up line names, so the payload need not. */
 export function chatMailPayload(message: PayloadMail, namedDispatch?: string): string | null {
   const { payload } = message

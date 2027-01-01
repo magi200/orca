@@ -18,13 +18,13 @@ describe('isOriginalFilePath', () => {
     `orca-browser-file:${ID}/demo.mov`,
     `/tmp/orca-paste-1798330061077-${ID}.txt`,
     `C:\\Users\\sam\\AppData\\Local\\Temp\\orca-paste-${ID}\\photo.heic`,
-    `/home/sam/.config/orca/native-chat-pastes/notes.txt`,
+    `/home/sam/.config/orcavip/native-chat-pastes/notes.txt`,
     '/var/folders/x/T/orca-drops-501/orca-drop-a1B2c3/Screen Recording.mov',
     'C:\\Users\\sam\\AppData\\Local\\Temp\\orca-drops\\orca-drop-a1B2c3\\demo.mov',
     '/var/folders/x/T/TemporaryItems/NSIRD_screencaptureui_a1/Screen Recording.mov',
-    '/home/sam/app/.orca/drops/demo.mov',
-    'C:\\app\\.orca\\drops\\demo.mov',
-    `/home/sam/.orca/agent-session-attachments/${ID}/demo.mov`
+    '/home/sam/app/.orcavip/drops/demo.mov',
+    'C:\\app\\.orcavip\\drops\\demo.mov',
+    `/home/sam/.orcavip/agent-session-attachments/${ID}/demo.mov`
   ])('rejects a copy: %s', (path) => {
     expect(isOriginalFilePath(path)).toBe(false)
   })

@@ -120,7 +120,7 @@ export function mobileManagedInstallFeed(client: RpcClient, agent: string): Mana
 
 const NOOP = (): void => {}
 
-/** Orca's own install of `agent` on the chat's host, followed while shown; null until the host says. */
+/** OrcaVIP's own install of `agent` on the chat's host, followed while shown; null until the host says. */
 export function useMobileManagedInstall(
   client: RpcClient | null,
   agent: string,

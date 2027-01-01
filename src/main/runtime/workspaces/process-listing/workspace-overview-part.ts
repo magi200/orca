@@ -71,7 +71,7 @@ function markIdleCompanionCheckouts(
   }
 }
 
-/** Threads without a project use Orca-managed folders, so closed ones would bury real workspaces. */
+/** Threads without a project use OrcaVIP-managed folders, so closed ones would bury real workspaces. */
 function dropClosedThreadFolders(
   store: WorkspaceOverviewDeps['host']['store'],
   tabs: WorkspaceOverviewDeps['tabs'],

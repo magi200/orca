@@ -22,7 +22,7 @@ import { callerBotChat } from '../bots/chats/chat-list'
 import { botHomeOfChat } from '../../../../bots/access/bot-conversation-acts-for'
 
 const GROUP_ROOM_SEAT_AUTOMATION_REFUSAL =
-  "Only the human owner or that seat's own bot can schedule or edit an automation that runs in a group room seat. Do it in the Orca app as the human owner, or from that bot's own chats."
+  "Only the human owner or that seat's own bot can schedule or edit an automation that runs in a group room seat. Do it in the OrcaVIP app as the human owner, or from that bot's own chats."
 
 /** Group room runs post as the owner, so only the human owner or that seat's own bot may schedule or
  *  edit them, and not in a turn somebody has a part in who may only use the bot. */
@@ -131,7 +131,7 @@ export async function whoAsks(
   return whomCallerWorksFor(runtime, sessionId, terminal, botId).catch((error) => {
     console.warn('[automations] could not read who asks for an automation', error)
     throw new InvalidArgumentError(
-      'Orca couldn’t read who asks for this, so it changed nothing. Run the same command again.'
+      'OrcaVIP couldn’t read who asks for this, so it changed nothing. Run the same command again.'
     )
   })
 }

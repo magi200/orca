@@ -33,7 +33,7 @@ export const TEAMS_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
         AS_BOT,
         `${CHANNEL}. The ref of a post reads its thread. Direct messages and group chats can't be read back.`,
         '--limit is 1 to 100 (default 20). When older messages remain, the output ends with the --before ref that reads them.',
-        'Pictures and files are saved with the command shown beside them, as it stands. Teams gives bots files only in direct messages, and Orca can open one for an hour. --out names the file; else it goes under its own name here (numbered when taken). Open the path it prints.'
+        'Pictures and files are saved with the command shown beside them, as it stands. Teams gives bots files only in direct messages, and OrcaVIP can open one for an hour. --out names the file; else it goes under its own name here (numbered when taken). Open the path it prints.'
       ]
     },
     post: {
@@ -56,7 +56,7 @@ export const TEAMS_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       notes: [
         "Run it from the bot's chat that the thread woke; messages anywhere else are refused.",
         'A message is a ref that `orca teams read` prints. For the message that woke you, `orca bot reply --react` needs no ref.',
-        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. Orca manages 👀 there.'
+        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. OrcaVIP manages 👀 there.'
       ]
     }
   }

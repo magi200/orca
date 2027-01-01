@@ -150,7 +150,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   }
   /** Terminals on its host as its own spawn left them; absent for reattaches, older and remote hosts. */
   spawnHostTerminalUsage?: HostTerminalUsage
-  /** The ORCA_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
+  /** The ORCAVIP_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
   spawnPaneKey?: string | null
   /** The line count its released transcript reached, where a slept agent's cursors continue from. */
   releasedLinesTotal?: number
@@ -164,7 +164,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchAgent: TuiAgent | null
   /** Live command's display identity, independent of hook authority. */
   customCliLaunch?: { id: string; sawProgram?: boolean }
-  /** Whether the process still runs an Orca launch; missing when main can't tell. */
+  /** Whether the process still runs an OrcaVIP launch; missing when main can't tell. */
   launchEvidence?: LaunchEvidence
   /** Identify flagged unmanaged --command panes before foreground reads; null for adopted/restored panes. */
   launchCommandAgent: TuiAgent | null
@@ -176,7 +176,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   disconnectedAt: number | null
   lastExitCode: number | null
   lastExitCause: TerminalExitCause | null
-  /** Orca ended that process unasked, so its `operator_close` is no close someone asked for. */
+  /** OrcaVIP ended that process unasked, so its `operator_close` is no close someone asked for. */
   lastExitUnasked?: boolean
   /** What the last command printed before the incarnation's PTY exited. */
   lastExitOutput?: { incarnationId: PtyIncarnationId | null; text: string }

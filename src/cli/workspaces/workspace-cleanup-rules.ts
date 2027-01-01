@@ -23,9 +23,9 @@ import { RuntimeClientError, type RuntimeCallOptions } from '../runtime/connecti
 const READ_TIMEOUT_MS = 15_000
 const APPLY_RPC_TIMEOUT_MS = WORKSPACE_CLEANUP_APPLY_TIMEOUT_MS + 5_000
 const UNSUPPORTED_MSG =
-  'This Orca host does not support automatic workspace cleanup rules. Update Orca on that host.'
+  'This OrcaVIP host does not support automatic workspace cleanup rules. Update OrcaVIP on that host.'
 const UNSUPPORTED_WRITE_MSG =
-  'This Orca host does not support updating automatic workspace cleanup rules from the CLI yet. Update Orca on that host.'
+  'This OrcaVIP host does not support updating automatic workspace cleanup rules from the CLI yet. Update OrcaVIP on that host.'
 const INDETERMINATE_CODE_RE =
   /^(runtime_(timeout|unavailable|disconnected|connection_failed)|remote_runtime_unavailable|invalid_runtime_response)$/
 const RULE_ENTRIES = [
@@ -40,7 +40,7 @@ const RULE_ENTRIES = [
 function formatRules(rules: WorkspaceCleanupRules, supportsBot: boolean): string {
   const rows = RULE_ENTRIES.map(([name, key]) => {
     if (key === 'botWorkspaces' && !supportsBot) {
-      return `${name}: unsupported (update Orca on this host)`
+      return `${name}: unsupported (update OrcaVIP on this host)`
     }
     const r = rules[key]
     const age = 'afterDays' in r ? `; after ${r.afterDays} day(s)` : ''
@@ -127,7 +127,7 @@ export const WORKSPACE_CLEANUP_RULE_HANDLERS: Record<string, CommandHandler> = {
     if (rule === 'bot-workspaces' && !parsed.supportsBotWorkspaces) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca host does not support the bot-workspaces cleanup rule yet. Update Orca on that host.'
+        'This OrcaVIP host does not support the bot-workspaces cleanup rule yet. Update OrcaVIP on that host.'
       )
     }
     const nextRules: WorkspaceCleanupRules = {

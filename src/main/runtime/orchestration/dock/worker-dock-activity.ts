@@ -236,7 +236,7 @@ function activityWithoutFreshStatus(
   kept: WorkerDockActivity | undefined,
   now: number
 ): WorkerDockActivity {
-  // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
+  // A session the host proved exited (e.g. OrcaVIP quit mid-turn) stopped; it is not unavailable.
   const exited = session?.status === 'exited' ? session : null
   const evictedIdle = exited?.evictedIdle === true
   const state = !exited ? 'unavailable' : evictedIdle ? 'idle' : 'unexpected'

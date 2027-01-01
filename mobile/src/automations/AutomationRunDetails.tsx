@@ -181,7 +181,7 @@ export function AutomationRunDetails(props: {
     { ...run, error: runError },
     t('automations.mobile.noOutput', 'No output content available.')
   )
-  // What the agent answered; a check command's output and Orca's own lines are not Markdown.
+  // What the agent answered; a check command's output and OrcaVIP's own lines are not Markdown.
   const reply = Boolean(run.outputSnapshot?.content.trim())
   // Open agent shows only when the run's pane can open; a gone pane reads as an error on tap.
   const canOpen = props.connected && Boolean(run.terminalPaneKey) && Boolean(run.workspaceId)

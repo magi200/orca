@@ -185,7 +185,7 @@ const DAY = 24 * 60 * 60_000
 it.each<[string, string[], Partial<WslMoveOrchestratorRecord>, string[]]>([
   ['all projects, after failed starts', ['r1', 'r2'], {}, []],
   [
-    'all projects, after Orca gave up',
+    'all projects, after OrcaVIP gave up',
     ['r1', 'r2'],
     { state: { kind: 'parked', reason: 'attempts-exhausted' }, failing: undefined },
     []
