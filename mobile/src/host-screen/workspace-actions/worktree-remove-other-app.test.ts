@@ -20,7 +20,7 @@ it.each([
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a delete only sends a request.
   const client = { sendRequest } as unknown as RpcClient
   const row = { worktreeId: 'web::/srv/work/fix', createdAt }
-  await requestWorktreeRemove(client, row, { runHooks: false })
+  await requestWorktreeRemove(client, row, { runHooks: false }, () => {})
   const params = sendRequest.mock.calls[0]?.[1]
   expect(params).toMatchObject({ worktree: 'id:web::/srv/work/fix', force: true })
   expect(JSON.stringify(params).includes('confirmedOtherApp')).toBe(confirmed)
