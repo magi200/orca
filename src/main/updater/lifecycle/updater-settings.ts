@@ -1,7 +1,7 @@
 import { app } from 'electron'
-import type { AutomaticUpdateMode } from '#shared/updater/automatic-update-mode'
-import type { ReleaseChannel } from '#shared/updater/release-channel'
-import type { UpdateCheckOptions } from '#shared/updater/update-status-types'
+import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import {
   isTeamUpdatesDisabled,
   requiredMinimumVersion,
@@ -111,15 +111,5 @@ export class UpdaterSettings {
       return 'notify'
     }
     return localMode
-  }
-}
-
-export function automaticInstallEnabled(
-  settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
-): boolean | undefined {
-  try {
-    return settings.isAutomaticDownloadAndInstallEnabled()
-  } catch {
-    return undefined
   }
 }
