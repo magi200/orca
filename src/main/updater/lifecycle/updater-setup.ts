@@ -1,8 +1,7 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
-import type { ReleaseBuild, ReleaseChannel } from '#shared/updater/release-channel'
-import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
-import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
@@ -15,13 +14,14 @@ import type {
   QuitAndInstallAdmission,
   UpdateCheckOptions,
   UpdateStatus
-} from '#shared/updater/update-status-types'
+} from '../../../shared/updater/update-status-types'
 import type {
   RemoteServerUpdateInstallOptions,
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
-} from '#shared/remote-runtime/host-catalog/remote-server-update'
+} from '../../../shared/remote-runtime/host-catalog/remote-server-update'
+import type { BackendInstallCheck } from '../install/install-preparation'
 import type { TeamRestartOptions } from '../install/required-team-restart'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
@@ -48,6 +48,7 @@ import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-d
 export type UpdaterSetupOptions = UpdateNudgeStore &
   UpdaterSettingsSource & {
     getMainWindow?: () => BrowserWindow | null
+    createBackendCheck?: () => BackendInstallCheck
     onBeforeQuit?: () => void | Promise<void>
     onBeforeQuitFailure?: PreQuitCleanupFailureMode
     onTeamUpdatePolicyChanged?: (listener: () => void) => void
@@ -260,7 +261,7 @@ export class UpdaterSetup {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (feed.source === 'release') {
-      feed.pointAt(`https://github.com/${APP_RELEASE_REPO}/releases/latest/download`)
+      feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
     }
     if (this.isInitialized) {
       return
