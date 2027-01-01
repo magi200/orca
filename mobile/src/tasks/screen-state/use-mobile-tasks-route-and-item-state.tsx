@@ -15,10 +15,7 @@ import { useHostConnectionInputs } from '../../transport/connection/client-conte
 import { useLocalSearchParams } from 'expo-router'
 import { useRouteHandoff as useRouter } from '../../navigation/route-handoff'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import {
-  type TaskProvider,
-  normalizeVisibleTaskProviders
-} from '../../../../src/shared/work-items/task-providers'
+import { type TaskProvider, normalizeVisibleTaskProviders } from '#shared/work-items/task-providers'
 import { useHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { useTaskHostRepos } from '../repositories/use-task-host-repos'
 import { DEFAULT_LINEAR_DISPLAY_PROPERTIES } from '../task-list/mobile-tasks-options'
@@ -51,7 +48,7 @@ import { useTaskItemFailures, type SideAction } from '../item-detail/use-task-it
 import { useTaskCreateDraft } from '../item-detail/task-draft-rows'
 import { bindTrackerAccount, type TrackerAccountBinding } from '../task-list/tracker-account-host'
 import { useMobileJiraConnectionState } from '../providers/jira/use-mobile-jira-connection-state'
-import { JIRA_MOBILE_CONNECT_RUNTIME_CAPABILITY } from '../../../../src/shared/work-items/task-source-runtime-capabilities'
+import { JIRA_MOBILE_CONNECT_RUNTIME_CAPABILITY } from '#shared/work-items/task-source-runtime-capabilities'
 
 export function useMobileTasksRouteAndItemState() {
   const { hostId } = useLocalSearchParams<{ hostId: string }>()
@@ -179,8 +176,10 @@ export function useMobileTasksRouteAndItemState() {
   const [showFilterSheet, setShowFilterSheet] = useState(false)
   const [showCreateTask, setShowCreateTask] = useState(false)
   const [showCreateTargetPicker, setShowCreateTargetPicker] = useState(false)
-  const { createTitle, setCreateTitle, createBody, setCreateBody } =
-    useTaskCreateDraft(showCreateTask)
+  const { createTitle, setCreateTitle, createBody, setCreateBody } = useTaskCreateDraft(
+    hostId,
+    showCreateTask
+  )
   const [createRepoId, setCreateRepoId] = useState<string | null>(null)
   const [createTeamId, setCreateTeamId] = useState<string | null>(null)
   const [creatingTask, setCreatingTask] = useState(false)

@@ -25,6 +25,8 @@ const NOT_GUARDED = [
   // Vite globs fixtures; Expo Router and Metro find routes and stubs by path.
   /\.fixture\.tsx?$|^mobile\/app\/|^mobile\/scripts\/expo-router-ctx\./,
   /lowlight-unused-all-stub\.js$/,
+  // The browser page swaps whole phone modules for these.
+  /^mobile\/src\/browser-app\/stand-ins\//,
   // Component libraries keep their whole documented API.
   /^src\/renderer\/src\/components\/ui\/|^mobile\/src\/ui\//,
   // Our fork of a published audio package: its exports are that package's API, whether the app calls them or not.
