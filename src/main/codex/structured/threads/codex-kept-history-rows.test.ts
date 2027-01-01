@@ -73,7 +73,7 @@ it.each([
     blocks: [{ type: 'text', text: 'look' }, UNAVAILABLE_IMAGE]
   },
   {
-    name: 'beside images Orca can load',
+    name: 'beside images OrcaVIP can load',
     content: [
       { ...FILE_IMAGE, url: 'https://example.com/a.png' },
       { type: 'localImage', path: '/tmp/b.png' },
@@ -100,14 +100,14 @@ it.each([
   { name: 'before its reply', items: [{ type: 'agentMessage', id: 'a-0', text: 'answer 0' }] },
   { name: 'without a reply', items: [] }
 ])(
-  'never adds an image-only prompt an older Orca skipped below what followed it: $name',
+  'never adds an image-only prompt an older OrcaVIP skipped below what followed it: $name',
   async ({ items }) => {
     const promptTurn = (content: Record<string, unknown>[], later: Record<string, unknown>[]) => ({
       ...turn(0),
       items: [{ type: 'userMessage', id: 'u-0', content }, ...items, ...later]
     })
     const c = await chat({ now: 1_700_000_000_000 })
-    // An older Orca saved the turn, but no row for its file-backed image.
+    // An older OrcaVIP saved the turn, but no row for its file-backed image.
     await c.open([promptTurn([], []), turn(1)])
     await c.reopen()
     const saved = await c.texts()

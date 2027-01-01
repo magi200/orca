@@ -1,4 +1,4 @@
-// One account connector's state per host as Orca Cloud reports it (GitHub's link and installs, Linear's
+// One account connector's state per host as OrcaVIP Cloud reports it (GitHub's link and installs, Linear's
 // workspaces): read on demand, shared by every surface for that host, and followed while the owner is
 // away on the provider's page. Each connector supplies only how to read it and what a change is.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -49,7 +49,7 @@ type Host<View> = {
   endRunningWait: (() => void) | null
 }
 
-// What each connector does when this window's Orca account or sign-in changes, behind one store subscription for all.
+// What each connector does when this window's OrcaVIP account or sign-in changes, behind one store subscription for all.
 // Starts on first use, not import: importers may mock the store.
 const accountListeners = new Set<() => void>()
 let watchedAccount: { shown: string } | null = null
@@ -85,7 +85,7 @@ export function createConnectorHostState<View>({
   connector,
   onUnused
 }: {
-  /** Before any answer, and after this window's Orca account or its sign-in changes. */
+  /** Before any answer, and after this window's OrcaVIP account or its sign-in changes. */
   loading: View
   /** One read of the host's state; never rejects. */
   ask: (hostId: ExecutionHostId) => Promise<View>
@@ -95,7 +95,7 @@ export function createConnectorHostState<View>({
   returnUrl: (view: View) => string | null
   /** Re-read when the host broadcasts a bot settings change while this returns true. */
   followBotsSettings?: (view: View) => boolean
-  /** What an answer from Orca Cloud says of the setup, which decides whether it is shown again
+  /** What an answer from OrcaVIP Cloud says of the setup, which decides whether it is shown again
    *  without asking (connection-read-reuse). Absent when the host answers by itself: every show asks. */
   setupOf?: (view: View, hostId: ExecutionHostId) => ConnectionSetup
   /** Whose setups make an answer worth asking for again. */
@@ -293,7 +293,7 @@ export function createConnectorHostState<View>({
     return started
   }
 
-  // Another Orca account's or sign-in's state must never show as this window's own host's: it reads as
+  // Another OrcaVIP account's or sign-in's state must never show as this window's own host's: it reads as
   // loading and is asked again, now or when next shown.
   function accountChanged(): void {
     const host = hosts.get(LOCAL_EXECUTION_HOST_ID)

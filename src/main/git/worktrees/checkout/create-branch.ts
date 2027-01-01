@@ -37,7 +37,7 @@ export async function createBranch(
       throw new Error(
         blocker
           ? `${branchBlockedReason(name, blocker)} Pick a different branch name.`
-          : "Orca couldn't create the branch. Check this repository in a terminal, then try again."
+          : "OrcaVIP couldn't create the branch. Check this repository in a terminal, then try again."
       )
     })
     return { outcome: 'landed', branch: name, commitId: startPoint.toLowerCase() }

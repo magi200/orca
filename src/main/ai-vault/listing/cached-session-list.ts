@@ -123,7 +123,7 @@ export async function listAiVaultSessions(
       const archivedCodexThreadIds = await readArchivedWorkerThreadIds().then(
         (ids) => [...ids],
         (error: unknown) => {
-          console.warn('[ai-vault] could not read the Codex workers Orca archived', error)
+          console.warn('[ai-vault] could not read the Codex workers OrcaVIP archived', error)
           return undefined
         }
       )

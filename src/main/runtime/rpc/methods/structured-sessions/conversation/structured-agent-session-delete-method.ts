@@ -16,7 +16,7 @@ export const STRUCTURED_AGENT_SESSION_DELETE_METHOD = defineLayoutWriteMethod({
   params: OptionsParams,
   handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.delete']> => {
     requireStructuredCapability(ctx)
-    ownerOnly(ctx, 'Only the owner deletes chats, in Orca.')
+    ownerOnly(ctx, 'Only the owner deletes chats, in OrcaVIP.')
     return deleteOrcaChat(ctx.runtime, params.sessionId)
   }
 })

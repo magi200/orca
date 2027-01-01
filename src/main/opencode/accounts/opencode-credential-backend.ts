@@ -58,7 +58,7 @@ export async function detectOpenCodeCredentialBackend(
   return backend && { backend, source: 'managed-copy' }
 }
 
-// Orca's copies serve hosts without one; only child launches get them on PATH. Install proved each
+// OrcaVIP's copies serve hosts without one; only child launches get them on PATH. Install proved each
 // release answers its folder's version, so nothing runs here.
 async function managedOpenCodeBackend(): Promise<OpenCodeCredentialBackend | null> {
   // Until launch reclaim records the releases, read the ones it will record instead of waiting.

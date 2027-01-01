@@ -55,7 +55,7 @@ export type DeleteWorktreeFailureToastOptions = {
   worktreeName: string
   nestedRemovalTarget?: WorktreeRemovalTarget
   onNestedDeleted?: () => void
-  /** The workspace is inside an offline distro: Orca can only forget it. */
+  /** The workspace is inside an offline distro: OrcaVIP can only forget it. */
   onRemoveFromOrca?: () => void
   /** A git worktree row: dismiss once the store no longer lists it. */
   dismissWhenRowRemoved?: boolean
@@ -253,7 +253,7 @@ function DeleteWorktreeFailureToastBody({
               onRemoveFromOrca()
             }}
           >
-            {t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
+            {t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from OrcaVIP')}
           </Button>
         ) : null}
         {canWaiveArchiveHook ? (

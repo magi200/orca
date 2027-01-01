@@ -106,7 +106,7 @@ export async function journalSleptWslMove(
     return refusal('wsl_move_export_incomplete', {
       exportReason: 'export_failed',
       errorCode: wslMoveErrorCode(error) ?? CODE_BEFORE_TEXT.exec(message)?.[0] ?? 'Error',
-      reasons: [`Orca could not prepare these projects' saved state (${message}).`]
+      reasons: [`OrcaVIP could not prepare these projects' saved state (${message}).`]
     })
   }
 }

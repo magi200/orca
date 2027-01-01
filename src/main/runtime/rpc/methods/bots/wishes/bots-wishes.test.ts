@@ -103,7 +103,7 @@ const runtime = (): RpcContext['runtime'] => {
   return { parts } as unknown as RpcContext['runtime']
 }
 
-/** Orca as it starts: nothing in memory, only its files. */
+/** OrcaVIP as it starts: nothing in memory, only its files. */
 function start(): void {
   store = new BotWishStore(() => file())
   wishes = opened()

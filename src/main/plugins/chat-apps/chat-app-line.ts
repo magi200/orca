@@ -24,14 +24,14 @@ import type { RunningChatApp } from './chat-app-plugin-slot'
 
 /** At once after the first loss, then longer and longer; the last pause repeats without end. */
 const PAUSES_MS = [0, ...ALWAYS_RESTART_BACKOFF_MS]
-/** After a connect that hung until Orca had to end the plugin, and with it its other accounts. */
+/** After a connect that hung until OrcaVIP had to end the plugin, and with it its other accounts. */
 const HANG_PAUSES_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000]
 
 export type ChatAppLineStatus = {
   state: ConnectorPluginAccountState
   /** For the owner: what the plugin said, or why it did not connect. */
   text?: string
-  /** Messages since Orca started that it could not read, and the last one of them. */
+  /** Messages since OrcaVIP started that it could not read, and the last one of them. */
   refused?: ChatRefusal & { count: number }
 }
 
@@ -41,7 +41,7 @@ export type ChatAppRefusal = {
   text?: string
 }
 
-/** For the owner. Only what the plugin said has a message; the rest is Orca's own and has its words
+/** For the owner. Only what the plugin said has a message; the rest is OrcaVIP's own and has its words
  *  where it is shown. */
 export function listedRefusal({ reason, text }: ChatAppRefusal): ConnectorPluginRefusal {
   const said = reason === 'signed-out' || reason === 'blocked' || reason === 'failed'
@@ -75,7 +75,7 @@ export type ChatAppLineDeps = {
   moved: (record: ChatAppAccount, from: string, to: string) => Promise<void>
   grew: (record: ChatAppAccount, chat: ChatIncoming['chat'], hasGrown: boolean) => Promise<void>
   pressed: (record: ChatAppAccount, press: ChatPress) => Promise<ChatPressed>
-  /** What Orca has of the account from before. */
+  /** What OrcaVIP has of the account from before. */
   seen: (record: ChatAppAccount) => Promise<ChatSeen | undefined>
   /** Everything kept for the account, except its login. */
   clearData: (record: ChatAppAccount) => Promise<void>
@@ -143,7 +143,7 @@ export class ChatAppLine {
     return promise
   }
 
-  /** The owner wants Orca to come back in, or not to wait for the next try. */
+  /** The owner wants OrcaVIP to come back in, or not to wait for the next try. */
   async retry(): Promise<void> {
     // From memory: the halt may still be on its way to the file.
     const { halted } = this
@@ -196,7 +196,7 @@ export class ChatAppLine {
     this.interrupt()
   }
 
-  /** Until the account is gone or Orca quits. */
+  /** Until the account is gone or OrcaVIP quits. */
   async run(): Promise<void> {
     while (!this.stopped && this.record) {
       this.turn = new AbortController()
@@ -312,7 +312,7 @@ export class ChatAppLine {
     if (end.state === 'disconnected') {
       this.show({ state: 'connecting' })
     } else if (!attempt || attempt !== this.attempt) {
-      // Before closing, which takes a while: Orca may quit meanwhile.
+      // Before closing, which takes a while: OrcaVIP may quit meanwhile.
       await this.halt(end)
     }
     if (connection && performance.now() - since >= ALWAYS_RESTART_HEALTHY_MS) {

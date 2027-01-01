@@ -1,4 +1,4 @@
-// The owner's Orca-typed message on the phone while its Slack post goes or once it failed: a quiet
+// The owner's OrcaVIP-typed message on the phone while its Slack post goes or once it failed: a quiet
 // caption under the bubble and, for a failed post, a red ! beside it that opens the reason and choices.
 import { useState, type ReactNode } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'

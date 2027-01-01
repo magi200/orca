@@ -43,7 +43,7 @@ export type FolderWorkspaceDeleteOptions = {
   executionHostId?: ExecutionHostId
   /** Retry after the Archive script failed, removing the folder anyway. */
   allowFailedArchiveHook?: boolean
-  /** Orca's own clean-up: nobody is there to delete again. */
+  /** OrcaVIP's own clean-up: nobody is there to delete again. */
   automatic?: true
   /** The group this delete is part of; its host refuses if any workspace of the group must stay. */
   deletingGroupId?: string

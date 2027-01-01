@@ -63,7 +63,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     botOpenId: 'ou_bot_scout',
     botName: 'Scout'
   }
-  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts Orca-typed turns', async () => {
+  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts OrcaVIP-typed turns', async () => {
     const bot = scoutBot([
       { id: 'ou_member_daniel', name: 'Daniel Cho', source: 'lark', workspaceId: LARK_APP_ID }
     ])
@@ -155,10 +155,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
     expect(countSent('oc_dm_maya', 'Teammate initial reply')).toBe(0)
 
-    // 2) Worker report after DM turn ended reaches the DM once; Orca-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches the DM once; OrcaVIP-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'local note in Orca', 'Private Orca answer')
+    h.runOrcaTypedTurn(ownerSession, 'local note in OrcaVIP', 'Private OrcaVIP answer')
     await server.pushEvent(LARK_APP_ID, 'im.message.receive_v1', {
       sender: { sender_id: { open_id: 'ou_owner_maya' }, sender_type: 'user' },
       message: {
@@ -181,7 +181,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker started')).toBe(1))
     h.runWorkerReportTurn(groupSession, 'Group worker report done')
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker report done')).toBe(1))
-    expect(server.ops.some((op) => op.content?.includes('Private Orca answer'))).toBe(false)
+    expect(server.ops.some((op) => op.content?.includes('Private OrcaVIP answer'))).toBe(false)
 
     // `!new` while the chat works is answered at once and leaves no Working card behind.
     await pushDm('ou_owner_maya', 'oc_dm_maya', 'om_maya_2', 'a long task')
@@ -201,7 +201,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       server.ops.slice(before).filter((op) => targetOf(op) === 'oc_dm_daniel' && op.content)
     ).toHaveLength(1)
 
-    // `!compact` shows its Working card until Orca's line takes its place.
+    // `!compact` shows its Working card until OrcaVIP's line takes its place.
     await pushDm('ou_owner_maya', 'oc_dm_maya', 'om_maya_4', '!compact')
     await vi.waitFor(() => expect(stateStore.listPendingStatusCards(LARK_APP_ID)).toHaveLength(1))
     await vi.waitFor(() => expect(h.textsIn(ownerSession).at(-1)).toBe('/compact'))
@@ -370,7 +370,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       expect(await send('d1')).toMatchObject({ cleared: true })
       expect(h.clears).toEqual([sessionId, sessionId])
       expect(await said()).toEqual(['Context cleared'])
-      // A plugin's inbox sends one that Orca quit in again under another id.
+      // A plugin's inbox sends one that OrcaVIP quit in again under another id.
       const plugin = { source: 'plugin' as const, externalId: 'chat:a1:c1:direct' }
       const message = { asker: ownerSays('!new'), reply: { account: 'plugin:a1' } }
       const target = { kind: 'bot' as const, botId: 'bot-scout' }
@@ -487,7 +487,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
 
     it.each([true, false])(
-      'keeps what runs in Orca out of the chat app when `!compact` comes meanwhile (refused: %s)',
+      'keeps what runs in OrcaVIP out of the chat app when `!compact` comes meanwhile (refused: %s)',
       async (isRefused) => {
         const { h, say, linkOf, said } = setup()
         await say('m1', 'hello')
@@ -497,7 +497,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
         const hear = (event: ConversationSnapshot | ConversationEvent) =>
           void (event.kind !== 'snapshot' && events.push(event))
         cleanups.push(h.seam.watch({ ...h.host, localBridge: true }, hear))
-        h.typeInOrca(chat, 'a note typed in Orca')
+        h.typeInOrca(chat, 'a note typed in OrcaVIP')
         const typed = h.runLatest(chat)
         const { lastTurn } = linkOf()
         const gate = Promise.withResolvers<void>()
@@ -506,7 +506,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
         await vi.waitFor(() => expect(h.sent).toHaveLength(2))
         typed.again()
         cleanups.push(h.seam.watch({ ...h.host, localBridge: true }, hear))
-        // A helper this turn starts reports to Orca.
+        // A helper this turn starts reports to OrcaVIP.
         expect(h.seam.conversationTurn(h.host.chat, chat)).toBe(false)
         if (isRefused) {
           h.refusals.push(
@@ -518,13 +518,13 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
         await sending
         typed.again()
         expect(h.seam.conversationTurn(h.host.chat, chat)).toBe(false)
-        typed.reply('Only for Orca')
+        typed.reply('Only for OrcaVIP')
         if (!isRefused) {
           h.runLatest(chat).end('success')
           await h.waitOwed('telegram:77', DONE)
         }
         expect(linkOf().lastTurn).toBe(lastTurn)
-        h.runOrcaTypedTurn(chat, 'another note', 'Also only for Orca')
+        h.runOrcaTypedTurn(chat, 'another note', 'Also only for OrcaVIP')
         // A worker's report is owed there, and comes after both.
         h.runWorkerReportTurn(chat, 'The worker is done')
         await h.waitOwed('telegram:77', 'The worker is done')
@@ -652,7 +652,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       expect(await said()).toEqual([DONE])
     })
 
-    it('compacts a chat not opened since Orca started, and says why when it cannot now', async () => {
+    it('compacts a chat not opened since OrcaVIP started, and says why when it cannot now', async () => {
       const { h, say, linkOf, said } = setup()
       h.setLoaded(false)
       await say('m1', '!compact')

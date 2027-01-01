@@ -73,7 +73,7 @@ export function documentParams(
     if (isBackendDocumentMethod(method)) {
       return params
     }
-    throw new Error('This operation is not available to Orca windows.')
+    throw new Error('This operation is not available to OrcaVIP windows.')
   }
   if (
     runtime &&
@@ -96,5 +96,5 @@ export function documentParams(
       senderWindow: { windowKey, kind, windowId }
     }
   }
-  throw new Error('This operation is not available to Orca windows.')
+  throw new Error('This operation is not available to OrcaVIP windows.')
 }

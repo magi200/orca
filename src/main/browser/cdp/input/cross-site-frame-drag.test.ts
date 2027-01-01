@@ -135,7 +135,7 @@ it('keeps a held drag in its cross-site frame when each event attaches the debug
   ])
 })
 
-// Left to Chromium, this drag goes to the OS, waits there for the user's mouse and keeps Orca from quitting.
+// Left to Chromium, this drag goes to the OS, waits there for the user's mouse and keeps OrcaVIP from quitting.
 it('delivers a drag that a client starts on the session of a cross-site frame', async () => {
   const { guest, mouseEvents } = desktopTabWithCrossSiteFrame({ hasDraggable: true })
   const lease = acquireElectronDebugger(guest)

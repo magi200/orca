@@ -28,7 +28,7 @@ export type TestChatMessage = {
   delivery: { account: string; deliveryId: string }
 }
 
-/** The chat takes a message as it does in Orca. */
+/** The chat takes a message as it does in OrcaVIP. */
 function saveInTestChat(
   chats: InstanceType<typeof Database>,
   { folder, workspaceId }: { folder: string; workspaceId: string },
@@ -72,7 +72,7 @@ function saveInTestChat(
   chats.exec('COMMIT')
 }
 
-/** The chats of a pretend Orca, and what opens them for an assistant. */
+/** The chats of a pretend OrcaVIP, and what opens them for an assistant. */
 export function testChats({
   database,
   folder,
@@ -172,7 +172,7 @@ export const testFolders = (read: () => TestFolder, write: (next: TestFolder) =>
   updateFolderWorkspace: (_id, patch) => write({ ...read(), ...patch })
 })
 
-/** What Orca still has to send. */
+/** What OrcaVIP still has to send. */
 export const testReplies = (
   chats: InstanceType<typeof Database>,
   read: () => JournalConnectorReplyRow[],

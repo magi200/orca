@@ -205,7 +205,7 @@ describe('a failed call the agent went silent after', () => {
     ['interrupted status row', [words, thought, failed('a'), interrupted], ['words']],
     ['no prose', [thought, failed('a')], []],
     [
-      'Orca stop row',
+      'OrcaVIP stop row',
       [words, thought, failed('a'), notice('stop', { presentation: 'orca-stop' })],
       ['words', 'a', 'stop']
     ],

@@ -48,9 +48,9 @@ export type SettingsNavigationBuildOptions = {
   /** Update delay row is shown in General › Updates. */
   showUpdateDelay?: boolean
   showSettingsFile?: boolean
-  /** General › Updates lists paired remote servers, or will once Orca web has checked them. */
+  /** General › Updates lists paired remote servers, or will once OrcaVIP web has checked them. */
   showRemoteServerUpdates?: boolean
-  /** General › Updates has rows to show; false on Orca web without a server. */
+  /** General › Updates has rows to show; false on OrcaVIP web without a server. */
   showUpdatesHeading?: boolean
   /** Name of the picked server, when it can restart itself onto an update. */
   selfUpdatingServerLabel?: string

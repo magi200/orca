@@ -15,7 +15,7 @@ import type { WriteSchedulingOperations } from '../profile-writing/write-schedul
 
 type CrossStoreLineageRuntime = Pick<StoreRuntimeState, 'state'>
 
-/** Parents saved in another Orca store, keyed and maintained by the child only. */
+/** Parents saved in another OrcaVIP store, keyed and maintained by the child only. */
 export class CrossStoreLineagePersistence {
   constructor(
     private readonly runtime: CrossStoreLineageRuntime,

@@ -29,7 +29,7 @@ export function classifyHostedReviewWriteFailure(
   if (code === BACKEND_OUTCOME_UNKNOWN_CODE) {
     return { kind: 'unconfirmed', cause: outcomeUnknownText(), details: null }
   }
-  // A coded failure's text is Orca's own sentence, not the provider's, so it is never the Details.
+  // A coded failure's text is OrcaVIP's own sentence, not the provider's, so it is never the Details.
   const details = code ? null : raw
   if (
     code.endsWith('PermissionDenied') ||

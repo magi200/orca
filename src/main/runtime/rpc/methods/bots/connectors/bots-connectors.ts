@@ -1,4 +1,4 @@
-// `orca bot connectors`: what a bot can use where, merged live from desktop connectors and Orca Cloud.
+// `orca bot connectors`: what a bot can use where, merged live from desktop connectors and OrcaVIP Cloud.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../shared/schema/lazy-zod-schema'
 import {
@@ -182,7 +182,7 @@ async function readLocalChatConnectors(
         name: appName,
         actsAs: 'bot',
         available,
-        ...(available ? {} : { unavailableReason: `Orca has no connection to ${appName} now.` }),
+        ...(available ? {} : { unavailableReason: `OrcaVIP has no connection to ${appName} now.` }),
         ...(connected.get(id)
           ? {
               tool: 'orca chat-app',
@@ -268,7 +268,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
               ? places.message
               : places && !places.ok
                 ? places.message
-                : 'Orca Cloud could not list them.'
+                : 'OrcaVIP Cloud could not list them.'
         }
     const googleConnect = await resolveGoogleConnect()
     const cloudHasTeams = listsTeams(runtime.parts.bots.getConnectorCloud()?.cloudFeatures())

@@ -363,7 +363,7 @@ export class ThreadsPart implements Threads {
   }
 
   sync(request: ThreadsSyncRequest): ThreadsSyncResult {
-    // Also clears the threads of chats that an older Orca deleted.
+    // Also clears the threads of chats that an older OrcaVIP deleted.
     this.dropDeletedChats()
     return syncWithDesktop(request, this.store, this.deps, (pane) => this.keepLook(pane))
   }

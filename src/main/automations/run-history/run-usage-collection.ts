@@ -130,7 +130,7 @@ export async function collectAutomationRunUsage({
         unavailable('codex', 'scan_failed', 'Codex usage was unavailable when this run finished.')
       )
   }
-  return unavailable(null, 'provider_unsupported', 'This agent does not report usage to Orca yet.')
+  return unavailable(null, 'provider_unsupported', 'This agent does not report usage to OrcaVIP yet.')
 }
 
 export async function writeAutomationRunUsage(input: {

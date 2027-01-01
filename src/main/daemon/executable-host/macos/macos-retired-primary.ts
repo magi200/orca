@@ -74,7 +74,7 @@ export async function hasMacPrimaryMovedAside(runtimeDir: string): Promise<boole
   return owner?.pid === aside.pid && owner.launchNonce === aside.launchNonce
 }
 
-/** Orca still reaches a daemon that gave its address to a successor and kept its chats, so Restart leaves it out. */
+/** OrcaVIP still reaches a daemon that gave its address to a successor and kept its chats, so Restart leaves it out. */
 async function hasMovedAside(
   runtimeDir: string,
   protocol: number,
