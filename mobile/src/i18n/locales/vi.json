@@ -1025,6 +1025,12 @@
       "activity": "Hoạt động",
       "sessions": "Phiên"
     },
+    "tabBar": {
+      "workspaces": "Workspace",
+      "activity": "Hoạt động",
+      "automations": "Tự động hóa",
+      "artifacts": "Artifact"
+    },
     "usage": {
       "refresh": "Làm mới mức dùng",
       "showUsageFor": "Hiện mức dùng cho",
