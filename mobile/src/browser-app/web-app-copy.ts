@@ -76,6 +76,11 @@ const COPY = {
   ],
   pasteLink: ['Paste the link', 'Dán liên kết'],
   checkAgain: ['Check again', 'Kiểm tra lại'],
+  disconnected: ['Connection lost. Reconnecting…', 'Mất kết nối. Đang thử kết nối lại…'],
+  updatingHost: [
+    'Updating this computer. Reconnecting automatically…',
+    'Máy tính đang cập nhật. Ứng dụng sẽ tự kết nối lại…'
+  ],
   newBuild: ['A new version is ready', 'Có bản mới'],
   update: ['Update', 'Cập nhật'],
   later: ['Later', 'Để sau'],
