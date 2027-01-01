@@ -6,7 +6,8 @@ import { AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY } from '#shared/agent-sess
 import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { decodeDeviceStoreValue } from '../../../../device-store/device-store-value-codec'
-import { deviceStoreDraftBackend, durableDraftRowKey } from '../../../../drafts/durable-draft-rows'
+import { bareDraftRowKey } from '../../../../drafts/draft-row-key'
+import { deviceStoreDraftBackend } from '../../../../drafts/durable-draft-rows'
 import type { PageDeviceStore } from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
 import { decodeHostStatusReply, readHostStatusReply } from '../../../../query/host-status-query'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
@@ -179,7 +180,7 @@ export async function sendLeftQueuedMessages(args: {
   mayTidy: () => boolean
 }): Promise<void> {
   const { sent, store, workspaces } = args
-  const keys = workspaces.map(({ worktreeId }) => durableDraftRowKey('chat', worktreeId, ''))
+  const keys = workspaces.map(({ worktreeId }) => bareDraftRowKey('chat', worktreeId, ''))
   const read = await store.read('draft', keys)
   if (read.status !== 'ok') {
     return

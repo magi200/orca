@@ -7,12 +7,12 @@ import {
   useRef,
   useState
 } from 'react'
-import type { BotGroup, BotGroupMessage } from '../../../src/shared/bots/groups/bot-group'
+import type { BotGroup, BotGroupMessage } from '#shared/bots/groups/bot-group'
 import {
   sameBotGroupAudience,
   type BotGroupTranscriptAction
-} from '../../../src/shared/bots/groups/bot-group-transcript'
-import { draftTextHash } from '../drafts/durable-draft-rows'
+} from '#shared/bots/groups/bot-group-transcript'
+import { draftTextHash } from '../drafts/draft-row-key'
 import { randomV4Uuid } from '../platform/random-v4-uuid'
 import {
   readMobileNativeChatDraftInputs,
