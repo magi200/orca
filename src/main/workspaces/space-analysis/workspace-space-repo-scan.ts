@@ -1,4 +1,5 @@
 import { composeWorktreeId } from '#shared/worktree/id'
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { platform } from 'node:process'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
@@ -258,6 +259,11 @@ export async function scanWorkspaceSpaceRepo(args: {
               )
             }
           })
+    // Apply ownership before totals, keeping removal policy out of the filesystem worker.
+    if (row.canDelete && !maySuggestRemoval(worktree)) {
+      row.canDelete = false
+      row.reclaimableBytes = 0
+    }
     reportProgress(
       progress,
       {
