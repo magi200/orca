@@ -1,10 +1,6 @@
 import { parse } from 'yaml'
-import { isPrivateRevision } from '#shared/app-lifecycle/identity/private-revision'
-import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
 import {
   getUpdateManifestNamesForPlatform,
-  MAIN_RELEASE_REPO,
-  normalizeTagToVersion,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL
 } from '#shared/updater/release-channel'
@@ -25,9 +21,7 @@ import { raceWithAbort } from './updater-release-delay'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = `https://github.com/${APP_RELEASE_REPO}/releases/download`
-// Paired servers run and download the official build of the same version, which a private revision does not have.
-const SERVER_RELEASES_DOWNLOAD_BASE = `https://github.com/${MAIN_RELEASE_REPO}/releases/download`
+const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -206,7 +200,7 @@ async function getReleaseAssetReadiness(
   const isGitHubReleaseAsset =
     forceManualRedirect ||
     isRelativeAsset ||
-    assetName.toLowerCase().startsWith(`${RELEASES_DOWNLOAD_BASE}/`.toLowerCase())
+    /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)
   const pathname = isRelativeAsset ? manifestAssetPathname(assetName) : assetName
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, pathname.split('/').findLast(Boolean) ?? pathname)
@@ -321,13 +315,8 @@ export async function probeRemoteServerTagReadiness(
   if (assetNames.length === 0) {
     return { readiness: 'ready', daemonProtocolVersion: null }
   }
-  const base = isPrivateRevision(normalizeTagToVersion(tag))
-    ? RELEASES_DOWNLOAD_BASE
-    : SERVER_RELEASES_DOWNLOAD_BASE
   const results = await Promise.all(
-    assetNames.map((assetName) =>
-      getReleaseAssetReadiness(tag, `${base}/${encodeURIComponent(tag)}/${assetName}`, true, signal)
-    )
+    assetNames.map((assetName) => getReleaseAssetReadiness(tag, assetName, true, signal))
   )
   const readiness: ReleaseReadiness = results.includes('ready')
     ? 'ready'
@@ -370,11 +359,7 @@ export async function getPlatformManifestStatus(
     } catch {
       return status('not-ready')
     }
-    const base = `${getReleaseDownloadUrl(tag)}/`
-    if (
-      assetNames.length === 0 ||
-      assetNames.some((name) => !new URL(name, base).href.startsWith(base))
-    ) {
+    if (assetNames.length === 0) {
       return status('not-ready')
     }
     if (process.platform === 'linux') {
