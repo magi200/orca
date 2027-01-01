@@ -82,7 +82,7 @@ export function durableDraftRowKey(
 
 export function splitDraftRowKey(key: string): { hostId: string; storeKey: string } {
   const at = key.indexOf('\0')
-  if (at < 0) {
+  if (at === -1) {
     const named = splitHostRowKey(key)
     return { hostId: named.hostId ?? '', storeKey: named.key }
   }
