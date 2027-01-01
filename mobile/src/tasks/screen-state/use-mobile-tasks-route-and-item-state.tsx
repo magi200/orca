@@ -1,4 +1,4 @@
-import { taskItemResultKey } from '../item-detail/github-task-identity'
+import { taskItemResultKey, useMobileTasksSelection } from '../item-detail/github-task-identity'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type {
   GitHubIssueSourceError,
@@ -49,7 +49,8 @@ import type {
   TaskItem
 } from '../mobile-tasks-project-workspace-types'
 import { useTaskItemFailures, type SideAction } from '../item-detail/use-task-item-failures'
-import { useTaskCreateDraft } from '../item-detail/task-draft-rows'
+import { useMobileTasksItemState } from '../item-detail/use-mobile-tasks-item-state'
+import { useTaskCommentDraft, useTaskCreateDraft } from '../item-detail/task-draft-rows'
 import { bindTrackerAccount, type TrackerAccountBinding } from '../task-list/tracker-account-host'
 import { useMobileJiraConnectionState } from '../providers/jira/use-mobile-jira-connection-state'
 import { JIRA_MOBILE_CONNECT_RUNTIME_CAPABILITY } from '../../../../src/shared/work-items/task-source-runtime-capabilities'
@@ -215,11 +216,9 @@ export function useMobileTasksRouteAndItemState() {
     },
     [clearItemFailure]
   )
-  const [copiedLinkKey, setCopiedLinkKey] = useState<string | null>(null)
-  const copiedLinkResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [expandedResolvedCommentGroups, setExpandedResolvedCommentGroups] = useState<Set<string>>(
-    () => new Set()
-  )
+  const itemState = useMobileTasksItemState()
+  const itemSelection = useMobileTasksSelection(hostId, client)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(itemSelection.actionItem)
   const [mergeMethodTaskItem, setMergeMethodTaskItem] = useState<HostedMergeStart | null>(null)
   const [mergeMethodProjectRow, setMergeMethodProjectRow] = useState<ProjectMergeStart | null>(null)
   const [pendingHostedMerge, setPendingHostedMerge] = useState<PendingHostedMerge | null>(null)
@@ -361,6 +360,7 @@ export function useMobileTasksRouteAndItemState() {
     clearErrors,
     itemFailures,
     clearItemFailure,
+    ...itemSelection,
     mergeMethodTaskItem,
     setMergeMethodTaskItem,
     mergeMethodProjectRow,
@@ -371,11 +371,9 @@ export function useMobileTasksRouteAndItemState() {
     setPendingProjectGitHubMerge,
     pendingHostedStateChange,
     setPendingHostedStateChange,
-    copiedLinkKey,
-    setCopiedLinkKey,
-    copiedLinkResetTimerRef,
-    expandedResolvedCommentGroups,
-    setExpandedResolvedCommentGroups
+    ...itemState,
+    itemCommentDraft,
+    setItemCommentDraft
   }
 }
 

@@ -1,7 +1,6 @@
 import { BRIDGE_MAX_ROUTE_PARAM_CHARS } from '../mobile-web-shell/bridge/protocol/bridge-caps'
 import { BRIDGE_OPEN_ROUTE_PARAM } from '../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { focusedIndex } from '../mobile-web-shell/routing/native-stack-return'
-import { STANDALONE_SESSION_PARAM } from '../session/session-pane-intent'
 import { hostParamMatches, inPlaceParams, isSameScreen } from './host-stack-route-match'
 
 export type HostStackNavigationState = Readonly<{
@@ -13,14 +12,7 @@ export type HostStackNavigationState = Readonly<{
 export type HostStackNavigationRoute = Readonly<{
   key?: string
   name: string
-  params?: Readonly<
-    Partial<
-      Record<
-        'hostId' | 'worktreeId' | 'groupId' | 'executionHost' | typeof BRIDGE_OPEN_ROUTE_PARAM,
-        unknown
-      >
-    >
-  >
+  params?: Readonly<Partial<Record<'hostId' | 'worktreeId' | 'groupId' | 'executionHost', unknown>>>
   state?: HostStackNavigationState
 }>
 
@@ -92,6 +84,8 @@ export const HOST_SESSION_ROUTE = '[hostId]/session/[worktreeId]'
 export const HOST_GROUP_ROUTE = '[hostId]/group/[groupId]'
 const HOST_INDEX_ROUTE = '[hostId]/index'
 
+// A session opened in its host list's place (Home's agent and bot rows), so Back leaves the host instead of showing the list.
+export const STANDALONE_SESSION_PARAM = 'standalone'
 // A bot session opened only to show one of its items (Activity's rows), and that item's page: the page shows at
 // once over the session, and its Back leaves the bot too.
 export const ITEM_ONLY_PARAM = 'itemOnly'
@@ -113,42 +107,9 @@ function opensInHostStack(target: HostStackRouteTarget): boolean {
   return isSessionRoute(target) || target.name === HOST_GROUP_ROUTE
 }
 
-function isStandaloneSession(target: HostStackRouteTarget): boolean {
-  return isSessionRoute(target) && target.params[STANDALONE_SESSION_PARAM] === '1'
-}
-
-// The host's page is still loading a session that takes its list's place, so nobody has seen that list.
-function awaitsStandaloneSession(route: HostStackNavigationRoute | undefined): boolean {
-  const open = route?.params?.[BRIDGE_OPEN_ROUTE_PARAM]
-  if (route?.name !== HOST_INDEX_ROUTE || typeof open !== 'string') {
-    return false
-  }
-  try {
-    return isStandaloneSessionHref(open.startsWith('/') ? open : decodeURIComponent(open))
-  } catch {
-    return false
-  }
-}
-
-// Back returns to the opener: over this host's own screen a session stacks, from anywhere else it takes the list's place.
-function overItsOpener(
-  navigation: HostStackRootNavigation,
-  hostId: string,
-  target: HostStackRouteTarget
-): HostStackRouteTarget {
-  if (!isSessionRoute(target)) {
-    return target
-  }
-  const { [STANDALONE_SESSION_PARAM]: _standalone, ...params } = target.params
-  const state = navigation.getState()
-  const hostState = state && focusedHostRoute(state)?.state
-  const focused = hostState && focusedRouteOf(hostState)
-  const overHost =
-    hostParamMatches(focused?.params?.hostId, hostId) && !awaitsStandaloneSession(focused)
-  return {
-    ...target,
-    params: overHost ? params : { ...params, [STANDALONE_SESSION_PARAM]: '1' }
-  }
+// A session or group room keeps its host's list beneath it so Back lands there, unless the session is standalone.
+function opensOverHostList(target: HostStackRouteTarget): boolean {
+  return opensInHostStack(target) && target.params[STANDALONE_SESSION_PARAM] !== '1'
 }
 
 const SETTLED_NAVIGATION: HostStackNavigationController = {
@@ -212,7 +173,7 @@ function mountedHostStack(
   return { key: hostState.key, routeKey: hostRoute.key }
 }
 
-// A group room or a screen that takes the host list's place opens in one push (mounting the list first flashed it); a session opens in its host's document.
+// A screen that takes the host list's place opens in one push (mounting the list first flashed it); a session mounts its host's list first, then opens over it.
 export function navigateToHostStackRoute(
   navigation: HostStackRootNavigation,
   router: HostStackRouter,
@@ -256,7 +217,7 @@ export function navigateToHostStackRoute(
   }
   // Already inside this host: pushing the host route again would stack a second list.
   if (opensInHostStack(target) && inThisHost) {
-    if (isStandaloneSession(target) && focused?.key && focused.name === HOST_INDEX_ROUTE) {
+    if (!opensOverHostList(target) && focused?.key && focused.name === HOST_INDEX_ROUTE) {
       navigation.dispatch({
         type: 'REPLACE',
         target: hostState.key,
@@ -269,8 +230,8 @@ export function navigateToHostStackRoute(
     return SETTLED_NAVIGATION
   }
   // Activity has no host list to return to. Start its document on the session itself.
-  const itemOnly = target.params[ITEM_ONLY_PARAM] === '1' && isStandaloneSession(target)
-  if (!isSessionRoute(target) || itemOnly) {
+  const itemOnly = target.params[ITEM_ONLY_PARAM] === '1' && !opensOverHostList(target)
+  if (!opensInHostStack(target) || itemOnly) {
     router.push(hostStackRouteHref(target))
     return SETTLED_NAVIGATION
   }
@@ -325,14 +286,13 @@ function openWhenHostStackCommits(
         dispose()
         if (latest) {
           const href = hostStackRouteHref(latest[0])
-          const overList = isSessionRoute(latest[0]) && !isStandaloneSession(latest[0])
-          return void (overList ? router.push(href) : router.replace(href))
+          return void (opensOverHostList(latest[0]) ? router.push(href) : router.replace(href))
         }
       }
       return
     }
     dispose()
-    if (latest && isSessionRoute(latest[0])) {
+    if (latest && opensInHostStack(latest[0])) {
       navigateToHostStackRoute(navigation, router, hostId, ...latest)
     } else if (latest) {
       navigation.dispatch({
@@ -367,12 +327,9 @@ export function coordinateHostStackNavigation(
   navigation: HostStackRootNavigation,
   router: HostStackRouter,
   hostId: string,
-  requested: HostStackRouteTarget,
-  openInHostDocument = false,
-  // A relaunch reopens a session over the list it was left on.
-  keepPlacement = false
+  target: HostStackRouteTarget,
+  openInHostDocument = false
 ): PendingHostStackNavigation {
-  const target = keepPlacement ? requested : overItsOpener(navigation, hostId, requested)
   if (current?.hostId === hostId && current.controller.isActive()) {
     current.controller.retarget(target, openInHostDocument)
     return current
