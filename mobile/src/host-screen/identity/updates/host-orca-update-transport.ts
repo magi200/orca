@@ -50,6 +50,12 @@ export function connectedClient(connections: RpcClientContextValue, key: string)
   return server ? scopeRpcClientToExecutionHost(client, server) : client
 }
 
+export function isUpdateTargetConnected(connections: RpcClientContextValue, key: string): boolean {
+  const { hostId } = hostOrcaUpdateTarget(key)
+  const entry = connections.getAllClients().find((one) => one.hostId === hostId)
+  return entry?.client.getState() === 'connected'
+}
+
 export async function readSnapshot(
   client: RpcClient,
   timeoutMs: number
@@ -67,16 +73,9 @@ export async function readSnapshot(
 export function stageTransport(
   connections: RpcClientContextValue,
   hostId: string,
-  alive: () => boolean,
-  onInstallRefused?: () => void
+  alive: () => boolean
 ): RemoteServerUpdateStageTransport {
-  const client = () => {
-    // Ownership can end during the final runtime read just before install.
-    if (!alive()) {
-      throw new Error('host_removed')
-    }
-    return connectedClient(connections, hostId)
-  }
+  const client = () => connectedClient(connections, hostId)
   let last: { snapshot: RemoteServerUpdaterSnapshot; at: number } | null = null
   return {
     getRuntimeStatus: async (_id, timeoutMs, options) => {
@@ -95,13 +94,8 @@ export function stageTransport(
         : readSnapshot(client(), timeoutMs ?? STATUS_READ_TIMEOUT_MS),
     check: (_id, options) => checkHostUpdater(client(), options),
     download: async () => updaterDownload.interpret(await updaterDownload.request(client())),
-    install: async (_id, options) => {
-      const result = await updaterInstall.request(client(), options ?? {})
-      if (result.ok === false) {
-        onInstallRefused?.()
-      }
-      return updaterInstall.interpret(result)
-    },
+    install: async (_id, options) =>
+      updaterInstall.interpret(await updaterInstall.request(client(), options ?? {})),
     // A removed computer ends the stage at its next tick instead of polling out its deadline.
     wait: (milliseconds) =>
       new Promise((resolve, reject) =>

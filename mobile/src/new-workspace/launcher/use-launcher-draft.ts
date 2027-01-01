@@ -8,8 +8,7 @@ import {
   readDurableDraftFields,
   useDurableDraftField
 } from '../../drafts/durable-draft-fields'
-import { bareDraftRowKey } from '../../drafts/draft-row-key'
-import { flushPendingDraftRow } from '../../drafts/durable-draft-rows'
+import { durableDraftRowKey, flushPendingDraftRow } from '../../drafts/durable-draft-rows'
 import type { ComposerSourceState } from '../source-selection/use-composer-source-state'
 import {
   hasDraftContent,
@@ -21,7 +20,7 @@ import { recordTerminalInputHistory } from '../../terminal/history/terminal-inpu
 
 /** The typed task's row, which words dictated after the launcher closed also go to. */
 export const launcherDraftField = (hostId: string | undefined, scope: string) => ({
-  key: bareDraftRowKey('workspaceCreate', scope, hostId ?? ''),
+  key: durableDraftRowKey(hostId ?? '', 'workspaceCreate', scope, hostId ?? ''),
   field: 'prompt'
 })
 
