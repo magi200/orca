@@ -1,5 +1,5 @@
 import { queuedEditTextForKeptImages } from '../../../../../../src/shared/native-chat/input/queued-messages/queued-message-edit'
-import { draftTextHash } from '../../../../drafts/durable-draft-rows'
+import { draftTextHash } from '../../../../drafts/draft-row-key'
 import {
   isPathCleared,
   rekeyMovedDrafts,
