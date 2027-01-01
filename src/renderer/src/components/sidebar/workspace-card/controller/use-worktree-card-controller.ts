@@ -6,7 +6,6 @@ import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/worksp
 import { isThreadHomeWorktree } from '#shared/folder-workspaces/thread-home-worktree'
 import { summarizeWorkspaceReviewChecks } from '../../../../../../shared/workspace-attachments/workspace-review-checks'
 import { canShowWorkspaceDeleteQuickAction } from '../../workspace-actions/deletion/workspace-delete-quick-action'
-import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { useWorktreeCardDetailsHoverControl } from '../details/worktree-card-details-hover-state'
 import type { ResolvedWorktreeCardProps } from './worktree-card-model'
 import { useWorktreeCardActivationActions } from './use-worktree-card-activation-actions'
@@ -147,7 +146,6 @@ export function useWorktreeCardController(
   const showDeleteQuickAction =
     !props.affiliateListMode &&
     (!isThreadHomeWorktree(worktree) || review.isThread) &&
-    !belongsToOfficialOrca(worktree.path, worktree) &&
     canShowWorkspaceDeleteQuickAction({
       deleteModifierPressed: linked.deleteModifierPressed,
       isDeleting: linked.isDeleting,

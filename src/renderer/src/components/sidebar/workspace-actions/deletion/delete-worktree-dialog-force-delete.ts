@@ -1,10 +1,10 @@
 import { useAppStore } from '@/store'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { toWorktreeRemovalTarget } from '@/lib/workspace/ownership/worktree-operation-route'
-import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { WorktreeRemovalTarget } from '#shared/worktree/removal/removal'
+import { errorMessage } from '#shared/errors/error-message'
 import type { RemoveWorktreeOptions } from '@/store/slices/worktrees/teardown/worktree-removal-options'
 import type { RendererRemoveWorktreeResult } from '@/store/slices/worktrees/teardown/renderer-remove-worktree-result'
 import { showWorkspaceListChangedToast } from '../../worktree-list/listing/stale-workspace-list-toast'
@@ -22,7 +22,6 @@ export function runDialogForceDelete(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
-  confirmedOtherApp?: boolean
 }): void {
   const { worktreeId, currentWorktrees, removeWorktree, closeModal, onDeleted } = args
   // Use the confirmed row’s host so same-path checkouts on other hosts cannot be force-deleted.
@@ -37,8 +36,7 @@ export function runDialogForceDelete(args: {
   const removalTarget = toWorktreeRemovalTarget(useAppStore.getState(), forceTarget)
   const deletePromise = removeWorktree(removalTarget, true, {
     allowUnverifiedPtyStop: true,
-    confirmedDiscards: args.confirmedDiscards,
-    ...(args.confirmedOtherApp ? { confirmedOtherApp: true } : {})
+    confirmedDiscards: args.confirmedDiscards
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])
   closeModal()

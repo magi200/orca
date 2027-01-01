@@ -4,13 +4,12 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
-import { keybindingMatchesAction } from '../../../../../../shared/keybindings/matching'
+import { keybindingMatchesAction } from '#shared/keybindings/matching'
 import {
   ModifierDoubleTapDetector,
   toModifierDoubleTapEvent
-} from '../../../../../../shared/keybindings/modifier-double-tap-detector'
-import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+} from '#shared/keybindings/modifier-double-tap-detector'
+import type { Worktree } from '#shared/worktree/types'
 
 function isImeCompositionEvent(event: KeyboardEvent): boolean {
   return isImeOwnedKeyboardEvent(event) || event.key === 'Process' || event.key === 'Dead'
@@ -18,12 +17,10 @@ function isImeCompositionEvent(event: KeyboardEvent): boolean {
 
 export function shouldShowWorktreeContextMenuDeleteShortcut(args: {
   isMultiContext: boolean
-  worktree: Pick<Worktree, 'isMainWorktree' | 'path' | 'createdAt' | 'createdWithAgent'>
+  worktree: Pick<Worktree, 'isMainWorktree'>
   batchDeleteCount: number
 }): boolean {
-  return args.isMultiContext
-    ? args.batchDeleteCount > 0
-    : !args.worktree.isMainWorktree && !belongsToOfficialOrca(args.worktree.path, args.worktree)
+  return args.isMultiContext ? args.batchDeleteCount > 0 : !args.worktree.isMainWorktree
 }
 
 export function useWorktreeContextMenuDeleteShortcut(args: {

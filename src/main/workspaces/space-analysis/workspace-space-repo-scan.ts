@@ -1,21 +1,20 @@
 import { composeWorktreeId } from '#shared/worktree/id'
-import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { platform } from 'node:process'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { GitWorktreeInfo, Worktree } from '../../../shared/worktree/types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
+import type { GitWorktreeInfo, Worktree } from '#shared/worktree/types'
 import type {
   WorkspaceSpaceRepoSummary,
   WorkspaceSpaceScanProgress,
   WorkspaceSpaceScanStatus,
   WorkspaceSpaceWorktree
-} from '../../../shared/workspace-disk-space/workspace-space-types'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+} from '#shared/workspace-disk-space/workspace-space-types'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { readWorktreeMetaForHost } from '../../persistence/host-qualified-worktree-meta'
 import { getRepoOwnedWorktreeMeta } from '../catalog/worktree-metadata-ownership'
 import {
@@ -31,7 +30,6 @@ import {
   throwIfWorkspaceSpaceScanAborted,
   type AsyncLimiter
 } from './workspace-space-scan-control'
-import { settleOwnCheckouts } from '../ownership/settle-own-checkouts'
 import { createUnavailableWorkspaceSpaceRow } from './workspace-space-worktree-row'
 import { scanLocalWorkspaceSpaceWorktreeViaWorker } from './workspace-space-scan-worker-client'
 import { heavyWorkersPauseMessage } from '../../utility-worker-host/heavy-worker-spawn'
@@ -53,7 +51,7 @@ export type WorkspaceSpaceScanLimiters = {
   localWorktree: AsyncLimiter
 }
 
-export type WorkspaceSpaceRepoScanResult = {
+type WorkspaceSpaceRepoScanResult = {
   summary: WorkspaceSpaceRepoSummary
   worktrees: WorkspaceSpaceWorktree[]
 }
@@ -111,10 +109,10 @@ async function listWorktreesForSpaceScan(
         error: `SSH connection "${route.connectionId}" is not connected.`
       }
     }
-    const gitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-    const worktrees = await listRepoWorktrees(repo, { ...gitOptions, signal })
-    const checkouts = worktrees.map(({ path }) => ({ id: composeWorktreeId(repo.id, path), path }))
-    await settleOwnCheckouts(store, repo, checkouts, gitOptions.wslDistro)
+    const worktrees = await listRepoWorktrees(repo, {
+      ...getLocalProjectWorktreeGitOptions(store, repo),
+      signal
+    })
     throwIfWorkspaceSpaceScanAborted(signal)
     return { ok: true, worktrees }
   } catch (error) {
@@ -227,7 +225,8 @@ export async function scanWorkspaceSpaceRepo(args: {
           )
         : await limiters.localWorktree(async () => {
             // A host paused mid-scan refuses every remaining worktree; don't `du` each one first.
-            const paused = heavyWorkersPauseMessage()
+            const state = heavyWorkersPauseMessage()
+            const paused = state instanceof Promise ? await state : state
             if (paused) {
               return createUnavailableWorkspaceSpaceRow(repo, worktree, scannedAt, 'error', paused)
             }
@@ -259,11 +258,6 @@ export async function scanWorkspaceSpaceRepo(args: {
               )
             }
           })
-    // Apply ownership before totals, keeping removal policy out of the filesystem worker.
-    if (row.canDelete && !maySuggestRemoval(worktree)) {
-      row.canDelete = false
-      row.reclaimableBytes = 0
-    }
     reportProgress(
       progress,
       {

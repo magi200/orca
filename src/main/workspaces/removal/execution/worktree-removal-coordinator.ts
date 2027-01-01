@@ -17,7 +17,6 @@ export function getWorktreeRemovalOptionsKey(
     | 'approvedNestedWorktrees'
     | 'expectedCheckout'
     | 'requireMissingCheckout'
-    | 'confirmedOtherApp'
   >
 ): string {
   const forceKey = args.force === true ? 'force' : 'normal'
@@ -28,12 +27,11 @@ export function getWorktreeRemovalOptionsKey(
   const archiveFailureKey =
     args.allowFailedArchiveHook === true ? 'allow-failed-archive' : 'require-archive'
   const missingKey = args.requireMissingCheckout === true ? ':require-missing' : ''
-  const otherAppKey = args.confirmedOtherApp === true ? ':other-app' : ''
   const checkoutKey =
     args.approvedNestedWorktrees || args.expectedCheckout
       ? `:${JSON.stringify([args.approvedNestedWorktrees, args.expectedCheckout])}`
       : ''
-  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}${missingKey}${otherAppKey}${checkoutKey}`
+  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}${missingKey}${checkoutKey}`
 }
 
 export function getWorktreeRemovalInFlightKey(
