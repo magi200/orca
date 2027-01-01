@@ -12,7 +12,6 @@ export function isJournalSqlSkippedRequestRow(
   state: JournalSqlStatusContext,
   item: JournalStatusItem['item'],
   commands: Pick<ReadonlySet<string>, 'has'>,
-  skipSend?: (send: AgentJournalSubmission) => boolean,
   skipReports: () => boolean = () => true,
   onRefused?: (send: AgentJournalSubmission) => void
 ): boolean {
@@ -23,7 +22,7 @@ export function isJournalSqlSkippedRequestRow(
     return isJournalSqlSkippedWakeTurn(state.scope, item, skipReports)
   }
   const send = state.inputForItem(item.itemId)
-  if (send && (refusedUsageLimitContinue(send) || skipSend?.(send))) {
+  if (send && refusedUsageLimitContinue(send)) {
     onRefused?.(send)
     return true
   }

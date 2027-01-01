@@ -2,11 +2,10 @@ import { keybindingMatchesAction } from '#shared/keybindings/matching'
 import type { KeybindingOverrides } from '#shared/keybindings/types'
 import {
   createDomTextSearchHighlights,
-  appendTextSearchRanges,
-  type DomTextSearchInstance
-} from '@/lib/text-search/dom-text-search-highlights'
-import { isTextSearchQueryTooLarge } from '#shared/text-search/text-match-ranges'
-import { collectMarkdownPreviewTextRuns } from './markdown-preview-text-runs'
+  findDomTextSearchRanges,
+  type DomTextSearchInstance,
+  type DomTextSearchScope
+} from '../../../../lib/text-search/dom-text-search-highlights'
 
 export function isMarkdownPreviewFindShortcut(
   event: Pick<KeyboardEvent, 'key' | 'code' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>,
@@ -33,8 +32,17 @@ const previewHighlights = createDomTextSearchHighlights({
 /** Per-preview identity for the highlight maps; only compared by reference. */
 export type MarkdownPreviewSearchInstance = DomTextSearchInstance
 
-const DOCUMENT_CONTROLS =
-  '.markdown-annotation-controls,[data-orca-export-hide],.code-block-copy-btn,.mermaid-block'
+const PREVIEW_SCOPE: DomTextSearchScope = {
+  matchOptions: { foldFinalSigma: true },
+  joinedTextSelector: 'code'
+}
+const DOCUMENT_ONLY_SCOPE: DomTextSearchScope = {
+  ...PREVIEW_SCOPE,
+  rejectElement: (element) =>
+    element.closest(
+      '.markdown-annotation-controls,[data-orca-export-hide],.code-block-copy-btn,.mermaid-block'
+    ) !== null
+}
 
 export function clearMarkdownPreviewSearchHighlights(
   instanceId: MarkdownPreviewSearchInstance
@@ -48,27 +56,11 @@ export function applyMarkdownPreviewSearchHighlights(
   query: string,
   options: { documentOnly?: boolean } = {}
 ): Range[] {
-  const ranges: Range[] = []
-  if (query && !isTextSearchQueryTooLarge(query)) {
-    collectMarkdownPreviewTextRuns<Node, Text>(
-      root,
-      (node) => {
-        if (node instanceof Text) {
-          return { text: node }
-        }
-        if (
-          !(node instanceof HTMLElement) ||
-          node.classList.contains('katex-mathml') ||
-          (options.documentOnly && node.matches(DOCUMENT_CONTROLS))
-        ) {
-          return null
-        }
-        return { tag: node.localName, children: node.childNodes }
-      },
-      (nodes) =>
-        appendTextSearchRanges(nodes, query, ranges, { matchOptions: { foldFinalSigma: true } })
-    )
-  }
+  const ranges = findDomTextSearchRanges(
+    root,
+    query,
+    options.documentOnly ? DOCUMENT_ONLY_SCOPE : PREVIEW_SCOPE
+  )
   previewHighlights.setMatches(instanceId, ranges)
   return ranges
 }
@@ -76,7 +68,13 @@ export function applyMarkdownPreviewSearchHighlights(
 export function setActiveMarkdownPreviewSearchMatch(
   instanceId: MarkdownPreviewSearchInstance,
   matches: readonly Range[],
-  activeIndex: number
+  activeIndex: number,
+  options: { scrollIntoView?: boolean } = {}
 ): void {
-  previewHighlights.setActive(instanceId, activeIndex >= 0 ? matches[activeIndex] : undefined)
+  const active = activeIndex >= 0 ? matches[activeIndex] : undefined
+  previewHighlights.setActive(instanceId, active)
+
+  if (active && options.scrollIntoView !== false) {
+    active.startContainer.parentElement?.scrollIntoView({ block: 'center', inline: 'nearest' })
+  }
 }

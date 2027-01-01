@@ -1,8 +1,6 @@
-import { ListFilter, X } from 'lucide-react-native'
+import { X } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { NavBarButton } from '../components/nav-bar/NavBarButton'
-import { NavRailSlot, useNavRail } from '../layout/nav-rail'
 import { useBottomBarSpace } from '../components/nav-bar/above-tab-bar'
 import { glassSurface } from '../components/glass/glass-surface'
 import { pressFeedbackStyle } from '../components/controls/press-feedback'
@@ -23,27 +21,14 @@ export function MobileActivityUnreadToggle(props: {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const reduceMotion = useReduceMotion()
-  const bottom = useBottomBarSpace() + spacing.lg
-  if (useNavRail()) {
-    return (
-      <NavRailSlot slot="tools">
-        <NavBarButton
-          icon={ListFilter}
-          accessibilityLabel={t('activity.filter.unread', 'Unread')}
-          active={props.on}
-          toggle
-          onPress={() => props.onChange(!props.on)}
-        />
-      </NavRailSlot>
-    )
-  }
   return (
-    <View style={[styles.anchor, { bottom }]} pointerEvents="box-none">
+    <View
+      style={[styles.anchor, { bottom: useBottomBarSpace() + spacing.lg }]}
+      pointerEvents="box-none"
+    >
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: props.on }}
-        // The page reads only the aria form.
-        aria-checked={props.on}
         accessibilityLabel={t('activity.filter.unread', 'Unread')}
         hitSlop={6}
         onPress={() => props.onChange(!props.on)}

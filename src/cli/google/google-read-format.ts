@@ -23,59 +23,42 @@ const SOURCE_NAMES: Record<ContactsFindView['people'][number]['source'], string>
   directory: 'company directory'
 }
 
-function parts(epochMs: number, timeZone: string | undefined, omitYear?: string) {
+function parts(epochMs: number, timeZone: string | undefined, withYear: boolean) {
   const shown = new Intl.DateTimeFormat('en-GB', {
     ...(timeZone ? { timeZone } : {}),
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    ...(withYear ? { year: 'numeric' } : {}),
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23'
   }).formatToParts(new Date(epochMs))
   const get = (type: string) => shown.find((part) => part.type === type)?.value ?? ''
-  const year = get('year')
-  const day = [get('weekday'), get('day'), get('month')]
-  if (year !== omitYear) {
-    day.push(year)
-  }
-  return { year, day: day.join(' '), time: `${get('hour')}:${get('minute')}` }
+  const day = [get('weekday'), get('day'), get('month'), ...(withYear ? [get('year')] : [])]
+  return { day: day.join(' '), time: `${get('hour')}:${get('minute')}` }
+}
+
+/** "Tue 3 Nov 14:05" in the zone. */
+export function formatWhen(epochMs: number, timeZone: string): string {
+  const { day, time } = parts(epochMs, timeZone, false)
+  return `${day} ${time}`
 }
 
 /** "Tue 3 Nov 2026 14:05" in the zone, or this computer's for answers with no Now: line. */
 export function formatWhenWithYear(epochMs: number, timeZone?: string): string {
-  const { day, time } = parts(epochMs, timeZone)
+  const { day, time } = parts(epochMs, timeZone, true)
   return `${day} ${time}`
 }
 
-/** Only dates in the year printed on the Now line can safely omit it. */
-export function calendarClock({ now, timeZone }: Pick<CalendarListView, 'now' | 'timeZone'>) {
-  const { year, day, time } = parts(now, timeZone)
-  const when = (value: string) => parts(Date.parse(value), timeZone, year)
-  const stamp = (value: string) => {
-    const at = when(value)
-    return `${at.day} ${at.time}`
-  }
-  return {
-    nowLine: `Now: ${day} ${time} ${timeZone}`,
-    date: (value: string) => parts(Date.parse(`${value}T12:00:00Z`), 'UTC', year).day,
-    window: (from: string, to: string) => `${stamp(from)} – ${stamp(to)}`,
-    range: (from: string, to: string) => {
-      const start = when(from)
-      const end = when(to)
-      return start.day === end.day
-        ? `${start.day} ${start.time}–${end.time}`
-        : `${start.day} ${start.time} – ${end.day} ${end.time}`
-    }
-  }
+/** Every calendar answer starts here, so a bot never guesses today or the zone. */
+export function formatNow(now: number, timeZone: string): string {
+  return `Now: ${formatWhenWithYear(now, timeZone)} ${timeZone}`
 }
 
-type CalendarClock = ReturnType<typeof calendarClock>
-
-function eventTime(event: CalendarEventSummary, clock: CalendarClock): string {
+function eventTime(event: CalendarEventSummary, timeZone: string): string {
   if (event.allDay) {
-    const day = clock.date
+    const day = (date: string) => parts(Date.parse(`${date}T12:00:00Z`), 'UTC', false).day
     // An all-day event's end date is the day after it ends.
     const last = new Date(Date.parse(`${event.end}T12:00:00Z`) - 86_400_000)
       .toISOString()
@@ -84,7 +67,11 @@ function eventTime(event: CalendarEventSummary, clock: CalendarClock): string {
       ? `${day(event.start)} – ${day(last)}, all day`
       : `${day(event.start)}, all day`
   }
-  return clock.range(event.start, event.end)
+  const start = parts(Date.parse(event.start), timeZone, false)
+  const end = parts(Date.parse(event.end), timeZone, false)
+  return start.day === end.day
+    ? `${start.day} ${start.time}–${end.time}`
+    : `${start.day} ${start.time} – ${end.day} ${end.time}`
 }
 
 function replies(event: CalendarEventSummary): string | null {
@@ -102,10 +89,10 @@ function replies(event: CalendarEventSummary): string | null {
   return `${event.attendees.length} invited: ${shown.join(', ')}`
 }
 
-export function eventLine(event: CalendarEventSummary, clock: CalendarClock): string {
+export function eventLine(event: CalendarEventSummary, timeZone: string): string {
   return [
     event.ref,
-    eventTime(event, clock),
+    eventTime(event, timeZone),
     inlineUntrusted(event.title),
     ...(event.recurring ? ['repeats'] : []),
     ...(replies(event) ? [replies(event)] : []),
@@ -246,10 +233,9 @@ export function formatGmailRead(view: GmailReadView, ref: string, serverFlag?: s
 }
 
 export function formatCalendarList(view: CalendarListView, serverFlag?: string): string {
-  const clock = calendarClock(view)
-  const window = clock.window(view.from, view.to)
+  const window = `${formatWhen(Date.parse(view.from), view.timeZone)} – ${formatWhen(Date.parse(view.to), view.timeZone)}`
   const head = [
-    clock.nowLine,
+    formatNow(view.now, view.timeZone),
     `Calendar ${view.calendar.id} for ${view.account}, ${window}`,
     untrustedContent('calendar name', inlineUntrusted(view.calendar.name))
   ]
@@ -260,7 +246,7 @@ export function formatCalendarList(view: CalendarListView, serverFlag?: string):
     ...head,
     cappedUntrusted(
       'titles and places as their organizers wrote them',
-      view.events.map((event) => eventLine(event, clock)).join('\n'),
+      view.events.map((event) => eventLine(event, view.timeZone)).join('\n'),
       'Pick a shorter window with --from/--to.'
     ),
     `\`${resolveInvokedCliCommand()} calendar get <ref>\` shows one in full.`,
@@ -274,19 +260,18 @@ export function formatCalendarList(view: CalendarListView, serverFlag?: string):
 
 export function formatCalendarEvent(view: CalendarEventView): string {
   const { event } = view
-  const clock = calendarClock(view)
   const people = event.attendees.map(
     (attendee) =>
       `  ${attendee.name ? `${inlineUntrusted(attendee.name, 80)} <${inlineUntrusted(attendee.email, 120)}>` : inlineUntrusted(attendee.email, 120)}: ${attendee.response === 'needsAction' ? 'waiting' : attendee.response}${attendee.organizer ? ' (organizer)' : ''}${attendee.self ? ' (you)' : ''}`
   )
   return [
-    clock.nowLine,
+    formatNow(view.now, view.timeZone),
     `${event.ref} on calendar ${view.calendar.id} for ${view.account}`,
     cappedUntrusted(
       'the event, its calendar and people as their owners wrote them',
       [
         event.title,
-        eventTime(event, clock) + (event.recurring ? ' (repeats)' : ''),
+        eventTime(event, view.timeZone) + (event.recurring ? ' (repeats)' : ''),
         `Calendar: ${view.calendar.name}`,
         ...(event.location ? [`Where: ${event.location}`] : []),
         ...(event.organizer ? [`Organizer: ${event.organizer}`] : []),
@@ -302,7 +287,7 @@ export function formatCalendarEvent(view: CalendarEventView): string {
 
 export function formatCalendars(view: CalendarsView): string {
   return [
-    calendarClock(view).nowLine,
+    formatNow(view.now, view.timeZone),
     cappedUntrusted(
       'calendar names as their owners wrote them',
       view.calendars

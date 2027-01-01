@@ -29,6 +29,7 @@ import {
 } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { getNativeChatAgentProfile } from '#shared/native-chat/input/commands/native-chat-agent-profiles'
 import type { SessionOptionsSurface } from '#shared/native-chat/input/native-chat-session-options'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { NativeChatLaunchToolbar } from '../native-chat/composer/native-chat-composer-types'
 import type { AgentPickerEntry } from '#shared/agent-launch/picker/agent-launch-picker'
 
@@ -87,7 +88,7 @@ export function LaunchPromptComposer({
   captureLaunch
 }: LaunchPromptProps & {
   scopeKey: string
-  agent: string
+  agent: TuiAgent
   /** Whose files and skills the prompt can name. */
   worktreeId: string | undefined
   /** Whose skills the prompt can name while there is no worktree. */

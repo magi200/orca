@@ -8,7 +8,6 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import type { Element, ElementContent, Root, Text } from 'hast'
-import { rehypeMarkdownPreviewColumnWidths } from './markdown-preview-table-layout'
 import { visitParents } from 'unist-util-visit-parents'
 import { remarkMarkdownDocLinks } from '../../markdown/documents/markdown-doc-links'
 import { MARKDOWN_FRONT_MATTER_FORMATS } from '../../markdown/source-scanning/markdown-frontmatter'
@@ -208,8 +207,7 @@ export const MARKDOWN_REHYPE_NORMALIZATION_PLUGINS: MarkdownPluginList = [
   rehypeNamedAnchorIds,
   [rehypeSanitize, markdownPreviewSanitizeSchema],
   rehypeNormalizePreBreaks,
-  rehypeSlug,
-  rehypeMarkdownPreviewColumnWidths
+  rehypeSlug
 ]
 function isHighlightedCodeElement(element: Element): boolean {
   if (element.tagName !== 'code' || element.children.length === 0) {

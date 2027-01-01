@@ -109,34 +109,26 @@ function createVirtualNativePort(
   }
 }
 
-type ChildTransport = {
-  readonly connected: boolean
-  send?(message: object): void
-  on(event: 'message', listener: (message: unknown) => void): void
-  on(event: 'disconnect', listener: () => void): void
-}
-
-export function createBackendChildIpcParent(
-  transport: ChildTransport = process
-): BackendParentChannel | undefined {
-  if (typeof transport.send !== 'function') {
+/** Child-side `process.parentPort` adapter over Node/Bun `child_process` IPC. */
+export function createBackendChildIpcParent(): BackendParentChannel | undefined {
+  if (typeof process.send !== 'function') {
     return undefined
   }
   const emitter = new EventEmitter()
   const ports = new Map<number, ReturnType<typeof createVirtualNativePort>>()
   const sendEnvelope = (envelope: BackendIpcEnvelope): void => {
-    if (transport.connected && typeof transport.send === 'function') {
+    if (process.connected && typeof process.send === 'function') {
       try {
-        transport.send(encodeEnvelope(envelope))
+        process.send(encodeEnvelope(envelope))
       } catch (error) {
-        if (transport.connected) {
+        if (process.connected) {
           console.warn('[backend-ipc-port] failed to send child IPC envelope:', errorMessage(error))
         }
       }
     }
   }
 
-  transport.on('message', (raw: unknown) => {
+  process.on('message', (raw: unknown) => {
     if (!isBackendIpcEnvelope(raw)) {
       return
     }
@@ -160,7 +152,7 @@ export function createBackendChildIpcParent(
     }
   })
 
-  transport.on('disconnect', () => {
+  process.on('disconnect', () => {
     for (const entry of ports.values()) {
       entry.closeRemote()
     }
@@ -176,25 +168,9 @@ export function createBackendChildIpcParent(
   }
 }
 
-type BackendIpcChild = Pick<
-  ChildProcess,
-  'pid' | 'exitCode' | 'signalCode' | 'stdout' | 'stderr' | 'connected'
-> &
-  Pick<EventEmitter, 'on' | 'once'> & {
-    readonly launchThread?: 'worker' | 'main'
-    readonly creationMs?: number
-    send(message: object): void
-    kill(): boolean
-  }
-
 /** Parent-side `UtilityProcess`-compatible bridge over a spawned `orca-runtime` IPC child. */
-export function createBackendParentIpcBridge(
-  child: BackendIpcChild,
-  creationMs?: number
-): {
+export function createBackendParentIpcBridge(child: ChildProcess): {
   readonly pid: number | undefined
-  readonly launchThread: 'worker' | 'main'
-  readonly creationMs: number | undefined
   readonly rawExitCode: number | null
   readonly rawExitSignal: NodeJS.Signals | null
   readonly stdout: ChildProcess['stdout']
@@ -264,12 +240,6 @@ export function createBackendParentIpcBridge(
   return {
     get pid() {
       return child.pid
-    },
-    get launchThread() {
-      return child.launchThread ?? 'main'
-    },
-    get creationMs() {
-      return child.creationMs ?? creationMs
     },
     get rawExitCode() {
       return child.exitCode

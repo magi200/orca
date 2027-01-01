@@ -3,7 +3,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
 export function skillInstallResultLabel(
-  result: Pick<SkillInstallResult, 'status'>,
+  result: SkillInstallResult,
   t: Translate = translate
 ): string {
   switch (result.status) {

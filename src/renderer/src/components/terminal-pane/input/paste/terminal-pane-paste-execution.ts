@@ -51,8 +51,7 @@ export function createTerminalPanePasteExecution(
   const isPanePasteTargetMounted = (
     pane: ManagedPane,
     transport: PtyTransport | undefined,
-    ptyId: string | null,
-    mayBeUnconnected?: boolean
+    ptyId: string | null
   ): boolean =>
     isTerminalPanePasteTargetCurrent({
       manager: managerRef.current,
@@ -60,7 +59,6 @@ export function createTerminalPanePasteExecution(
       paneId: pane.id,
       leafId: pane.leafId,
       transport,
-      mayBeUnconnected,
       ptyId
     })
 
@@ -75,12 +73,6 @@ export function createTerminalPanePasteExecution(
     const ptyId = transport?.getPtyId() ?? null
     const keyboardOwnedPaste =
       source === 'keyboard' || source === 'paste-event' || source === 'app-menu'
-    const isFocusCurrent = (): boolean =>
-      isTerminalPanePasteFocusCurrent({
-        requireSameFocusedElement: keyboardOwnedPaste,
-        activeElementAtDispatch,
-        paneContainer: pane.container
-      })
     const execution = await pasteTextIntoTerminalPane({
       pane,
       text,
@@ -94,8 +86,16 @@ export function createTerminalPanePasteExecution(
       }),
       transport,
       inputKind: 'driving',
-      isTargetCurrent: (mayBeUnconnected) =>
-        isPanePasteTargetMounted(pane, transport, ptyId, mayBeUnconnected) && isFocusCurrent(),
+      isTargetCurrent: () => {
+        if (!isPanePasteTargetMounted(pane, transport, ptyId)) {
+          return false
+        }
+        return isTerminalPanePasteFocusCurrent({
+          requireSameFocusedElement: keyboardOwnedPaste,
+          activeElementAtDispatch,
+          paneContainer: pane.container
+        })
+      },
       canContinue: () => isPanePasteTargetMounted(pane, transport, ptyId),
       planOptions: options
     })

@@ -55,8 +55,6 @@ export type StructuredAgentSessionChatStopRun = { outcome: ChatStopOutcome; ends
 export type ChatStopSurface = {
   /** Set only where a task strip can stop each background task; otherwise Stop ends them all. */
   sparesListedTasks?: boolean
-  /** Ends what runs when the Stop's turn in the chat comes; a chat at rest is left as it is. */
-  onlyRunning?: true
 }
 
 export function mutateWithChatStop<TValue>(
@@ -87,7 +85,6 @@ export function mutateWithChatStop<TValue>(
     | undefined
   let withdrawnCut: UsageLimitContinueIdentity | undefined
   let reached = params.stoppedPrePrompt === true
-  const endsContinue = turnId === undefined && !params.surface.onlyRunning
   const named = turnId !== undefined ? { turnId } : {}
   const logChildEnd = (error: unknown) =>
     context.deps.logger.warn('ending the agent process on Stop failed', {
@@ -203,17 +200,11 @@ export function mutateWithChatStop<TValue>(
   }
   const stop = async (ctx: AgentSessionTurnContext): Promise<ChatStopOutcome> => {
     // Capture once on the lane; the acceptance receipt owns the exact-cut withdrawal.
-    if (endsContinue) {
+    if (turnId === undefined) {
       withdrawnCut = usageLimitStopWithdrawal(await ctx.journal.reads.usageLimitSweepCut())
     }
     const operations = context.acquireAborts.captureOperations(sessionId)
     const flight = context.startFlights.get(sessionId)
-    if (params.surface.onlyRunning && !reached && operations.length === 0 && !flight) {
-      const work = await contextStructuredAgentSessionCurrentWork(ctx)
-      if (!work.working() && !work.hasActionablePrompt()) {
-        return { ok: true, value: { cancelled: false } }
-      }
-    }
     const endsSession = !(
       params.surface.sparesListedTasks && (await stopSparesBackgroundTasks(context, ctx))
     )
@@ -296,7 +287,7 @@ export function mutateWithChatStop<TValue>(
     envelope,
     {
       ...plan,
-      acceptanceRecord: { kind: 'stop-continue', enabled: endsContinue },
+      acceptanceRecord: { kind: 'stop-continue', enabled: turnId === undefined },
       run: (ctx) =>
         run(ctx, async () => ({ outcome: await stop(ctx), endsSession: windDown !== undefined }))
     },

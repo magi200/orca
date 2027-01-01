@@ -15,11 +15,7 @@ import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/ru
 import { isConnectedRuntimeHostState } from '#shared/remote-runtime/host-status/runtime-host-connection-state'
 import { getLocalExecutionHostLabel } from '#shared/execution-host/execution-host'
 import { errorMessage } from '#shared/errors/error-message'
-import {
-  HOST_SETTINGS_TIMEOUT_MS,
-  readHostSettings,
-  retryFailedHostSettingsRead
-} from './host-settings-read'
+import { HOST_SETTINGS_TIMEOUT_MS, readHostSettings } from './host-settings-read'
 import {
   hostAcceptsSettingWrite,
   readHostOwnedSetting,
@@ -159,14 +155,6 @@ export function useServerSettingValue<T>(args: {
   ])
 
   const selected = remote?.ownerKey === ownerKey ? remote : null
-  const retryKey = hostConnected && selected?.confirmed.state === 'error' ? ownerKey : null
-  useEffect(
-    () =>
-      retryKey
-        ? retryFailedHostSettingsRead(retryKey, () => setAttempt((count) => count + 1))
-        : undefined,
-    [retryKey]
-  )
   return {
     setting:
       selected?.optimistic !== undefined

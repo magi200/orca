@@ -15,19 +15,14 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca
 export type QuestionPartyReads = {
   /** The chat running this lineage root's conversation now. */
   liveSession(root: string): string
-  /** Its lead turn runs now or left background work that may bring the answer, or waits on a person;
-   *  false only once it is recorded as a success, null for any other end or when the chat isn't
-   *  loaded here. */
+  /** Its lead turn runs now, or waits on a person; null when the chat isn't loaded here. */
   chatRunning(sessionId: string): Promise<boolean | 'awaits-person' | null>
   /** The chat a structured delivery pass would send this mailbox's mail to now, if it can take it. */
   chatReceiving(mailbox: string): string | null
   chatHandingOver(mailbox: string): boolean
-  /** A bot's chat stopped at a usage limit, which no mail wakes. */
-  holdsMail?(sessionId: string): Promise<boolean>
   /** A live terminal agent: its pty, panes, whether typed input would answer a prompt, whether a
    *  person is being asked (its hook says so before the prompt is painted), whether delivery would
-   *  type into it now (an agent that exited to its shell would not), its hook phase, and
-   *  whether its last turn is recorded as a success. */
+   *  type into it now (an agent that exited to its shell would not), and its hook phase. */
   terminal(handle: string): {
     ptyId: string
     paneKeys: readonly string[]
@@ -35,7 +30,6 @@ export type QuestionPartyReads = {
     awaitsPerson: boolean
     takesInput: boolean
     working: boolean
-    succeeded: boolean
   } | null
   terminalHandingOver(ptyId: string): boolean
   /** False while the bot list isn't loaded. */
@@ -62,16 +56,12 @@ export async function readQuestionPartyFacts(
   const awaitingPerson = new Map<string, ReadonlySet<string>>()
   const mailboxes = new Map<string, readonly string[]>()
   const ptys = new Map<string, string>()
-  const resting = new Set<string>()
   for (const party of new Set(parties)) {
     if (party.startsWith('session:')) {
       const root = party.slice('session:'.length)
       const live = reads.liveSession(root)
       const turn = await reads.chatRunning(live)
       running.set(party, turn === true)
-      if (turn === false) {
-        resting.add(party)
-      }
       const ids = [...new Set([root, live])]
       // Mail can name a structured worker by its own handle, which reaches the same chat.
       const worker = resolveStructuredWorkerIdentityForRoot(root, db)
@@ -98,10 +88,9 @@ export async function readQuestionPartyFacts(
       if (turn === 'awaits-person') {
         awaitingPerson.set(party, all)
       }
-      const held = turn === null && (await reads.holdsMail?.(live))
       mailboxes.set(
         party,
-        held ? [] : [...all].filter((mailbox) => reads.chatReceiving(mailbox) === live)
+        [...all].filter((mailbox) => reads.chatReceiving(mailbox) === live)
       )
     } else if (party.startsWith('terminal:')) {
       const handle = party.slice('terminal:'.length)
@@ -120,9 +109,6 @@ export async function readQuestionPartyFacts(
         }
         if (takesMail) {
           ptys.set(party, terminal.ptyId)
-          if (terminal.succeeded) {
-            resting.add(party)
-          }
           mailboxes.set(party, [handle, ...ownedMailboxes])
         }
       }
@@ -132,8 +118,6 @@ export async function readQuestionPartyFacts(
     running: (party) => running.get(party) ?? false,
     awaitsPerson: (party, mailbox) => awaitingPerson.get(party)?.has(mailbox) === true,
     mailboxes: (party) => mailboxes.get(party) ?? [],
-    stillReads: (party, mailbox) =>
-      resting.has(party) && mailboxes.get(party)?.includes(mailbox) === true,
     handingOver: (party, mailbox) => {
       const ptyId = ptys.get(party)
       return ptyId ? reads.terminalHandingOver(ptyId) : reads.chatHandingOver(mailbox)

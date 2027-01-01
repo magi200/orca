@@ -2,15 +2,14 @@ import { automationOrphanIssueText } from './automation-orphan-issue-copy'
 import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import type { Translate } from '../i18n/mobile-i18n'
-import { PickedRowContext } from '../layout/list-beside'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { CalendarClock } from 'lucide-react-native'
-import { createContext, useContext, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { MobileSwitch } from '../components/controls/MobileSwitch'
 import { MobileNoMatchState, MobileStateView } from '../components/feedback/MobileStateView'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
-import { BottomSearchBar, type BottomSearchBarProps } from '../components/nav-bar/BottomSearchBar'
+import { BottomSearchBar } from '../components/nav-bar/BottomSearchBar'
 import { ListGroup, ListRow } from '../components/list/ListGroup'
 import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import { BoldMatches } from '../bots/MobileBotPreviewMatches'
@@ -18,9 +17,6 @@ import { buildAutomationSearchIndex, searchAutomations } from './automation-list
 import { automationScheduleText } from './automation-schedule-label'
 import { automationBotPausedLabel } from './automation-next-run-label'
 import type { MobileAutomationRow } from './automation-reply-schema'
-
-/** New automation, for the search bar of a list beside its page: up in that narrow bar it would cut the title. */
-export const NewInSearchBarContext = createContext<BottomSearchBarProps['primary']>(undefined)
 
 export function AutomationList(props: {
   /** Opened on one automation: no rows, just whether it's gone. */
@@ -39,7 +35,6 @@ export function AutomationList(props: {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
-  const picked = useContext(PickedRowContext)
   const { rows, projectName } = props
   const { query, setQuery } = props.search
   const index = useMemo(
@@ -102,7 +97,6 @@ export function AutomationList(props: {
           <ListRow
             emphasis="content"
             key={automation.id}
-            current={picked === automation.id}
             title={automation.name}
             titleContent={
               match.nameRanges.length > 0 ? (
@@ -165,7 +159,6 @@ export function AutomationListBar({
 }) {
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
-  const primary = useContext(NewInSearchBarContext)
   if (!search.shown) {
     return null
   }
@@ -179,7 +172,6 @@ export function AutomationListBar({
       aboveNavigationBar
       onCoveredHeightChange={search.setCoveredHeight}
       hidden={covered}
-      primary={primary}
     />
   )
 }

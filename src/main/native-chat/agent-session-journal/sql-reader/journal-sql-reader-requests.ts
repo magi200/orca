@@ -23,11 +23,9 @@ type RunningRequestSink = (reader: number, request: JournalReaderRunningRequest 
 
 /** The pool's reader limit; a closing reader frees its record before its replacement claims one. */
 export const JOURNAL_SQL_READERS = 4
-/** One more while a reader opens on a newer host. */
-const READER_RECORDS = JOURNAL_SQL_READERS + 1
-const owners: (ReaderSlot | undefined)[] = Array.from({ length: READER_RECORDS })
+const owners: (ReaderSlot | undefined)[] = Array.from({ length: JOURNAL_SQL_READERS })
 const running: (JournalReaderRunningRequest | null)[] = Array.from(
-  { length: READER_RECORDS },
+  { length: JOURNAL_SQL_READERS },
   () => null
 )
 let sink: RunningRequestSink | undefined

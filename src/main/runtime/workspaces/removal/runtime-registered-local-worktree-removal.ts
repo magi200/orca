@@ -4,22 +4,16 @@ import { nativeWindowsMarkerMissing } from '../../../git/worktrees/removal/windo
 import { isCheckoutMarkerAbsentForArchiveHook } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { clearFailedWorktreeRemovalRecord } from '../../../workspaces/removal/worktree-removal-table'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
-import {
-  WorktreeArchiveHookFailedError,
-  type ArchiveHookOverride,
-  type ArchiveHookSkipped
-} from '#shared/worktree/removal/archive-hook-removal-gate'
+import type {
+  ArchiveHookOverride,
+  ArchiveHookSkipped
+} from '../../../../shared/worktree/removal/archive-hook-removal-gate'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   getWorktreeSharedLinkPathsAsync,
   readWorktreeRemovalConfig
 } from '../../../git/worktrees/content-paths/worktree-shared-directories'
-import {
-  assertNoUnshownChanges,
-  forgetFailedScriptChanges,
-  rememberFailedScriptChanges
-} from '../../../workspaces/removal/unshown-worktree-changes'
 import {
   runRegisteredArchiveHook,
   prepareRegisteredLocalWorktreeRemoval
@@ -88,13 +82,10 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   hasLocalOptions: boolean
   force: boolean
   runHooks: boolean
-  /** Hash of the shared archive script the user approved; any other content is refused. */
-  approvedArchiveHash?: string
   /** Explicit waiver for a FAILED archive hook. Never implied by `force` — see #19334. */
   allowFailedArchiveHook: boolean
   allowUnverifiedPtyStop: boolean
   keepCompanionChanges?: boolean
-  keepUncommittedChanges?: boolean
   deleteBranch: boolean
   backgroundBranchProof?: boolean
   verifiedMergedBranch?: VerifiedMergedBranchHead
@@ -124,8 +115,6 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   const canonicalPath = registeredWorktree.path
   const {
     hooks,
-    assertArchiveApproved,
-    archiveUnreadable,
     linkedPaths: initialLinks,
     archiveOnlyInCheckout
   } = await readWorktreeRemovalConfig(repo, canonicalPath)
@@ -145,36 +134,22 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       args.allowUnverifiedPtyStop,
       args.keepCompanionChanges
     )
-  const isCheckoutMissing = async (): Promise<boolean> =>
-    (await nativeWindowsMarkerMissing(canonicalPath, localOptions)) ||
-    (await isCheckoutMarkerAbsentForArchiveHook(canonicalPath, localOptions))
-  const gitdir = args.target.checkoutGuard?.gitdir
-  const unshownCheck = {
-    path: canonicalPath,
-    linkedPaths: initialLinks,
-    options: localOptions,
-    checkoutKey: gitdir && [hostId, args.target.id, gitdir].join('\0')
-  }
-  // A phone's refusal must not come only after the archive script has run; what the script writes may go.
-  if (args.keepUncommittedChanges && !(await isCheckoutMissing())) {
-    await assertNoUnshownChanges(unshownCheck, args.allowFailedArchiveHook)
-  }
+  // A phone's refusal must not come only after the archive script has run.
   if (args.keepCompanionChanges && args.runHooks && hooks?.scripts.archive) {
     await assertCompanionsClean()
-  }
-  if (archiveUnreadable && args.runHooks && !(await isCheckoutMissing())) {
-    assertArchiveApproved(args.approvedArchiveHash)
   }
   if (hooks?.scripts.archive) {
     if (!args.runHooks) {
       warning = `orca.yaml archive hook skipped for ${canonicalPath}; pass --run-hooks to run it.`
       console.warn(`[hooks] ${warning}`)
       archiveHookSkipped = { reason: 'skipped' }
-    } else if (await isCheckoutMissing()) {
+    } else if (
+      (await nativeWindowsMarkerMissing(canonicalPath, localOptions)) ||
+      (await isCheckoutMarkerAbsentForArchiveHook(canonicalPath, localOptions))
+    ) {
       archiveHookSkipped = { reason: 'checkout-missing' }
     } else {
       assertRuntimeWorktreeRemovalInstanceUnchanged(args.store, args.target)
-      assertArchiveApproved(args.approvedArchiveHash)
       archiveHookOverride = await runRegisteredArchiveHook({
         registeredWorktree,
         repo,
@@ -186,11 +161,6 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
         verifyInstance: () =>
           assertRuntimeWorktreeRemovalInstanceUnchanged(args.store, args.target),
         allowFailure: args.allowFailedArchiveHook
-      }).catch(async (error: unknown) => {
-        if (args.keepUncommittedChanges && error instanceof WorktreeArchiveHookFailedError) {
-          await rememberFailedScriptChanges(unshownCheck)
-        }
-        throw error
       })
       archiveHookRan = !archiveHookOverride
     }
@@ -205,7 +175,6 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       : initialLinks
   const reuse =
     !args.isArchive &&
-    !args.keepUncommittedChanges &&
     !(hooks?.scripts.archive && args.runHooks) &&
     !registeredWorktree.locked &&
     args.target.checkoutGuard?.gitdir
@@ -279,7 +248,6 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       args.retirePreservedBranch?.()
       await removeLinkedPaths()
       accepted = true
-      forgetFailedScriptChanges(unshownCheck)
     } finally {
       if (!accepted) {
         await gate.finish(false)

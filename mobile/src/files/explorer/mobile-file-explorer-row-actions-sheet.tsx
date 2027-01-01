@@ -78,7 +78,6 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
   const scope = JSON.stringify([hostId, target])
   const [opened, setOpened] = useState<{ scope: string; view: SheetView } | null>(null)
   const view = opened?.scope === scope ? opened.view : null
-  const [nameUnsaved, setNameUnsaved] = useState(false)
   const sharing = useMobileFileExplorerShare(scope, target.worktree, showToast)
   const shownScope = useRef(scope)
   useLayoutEffect(() => {
@@ -200,7 +199,6 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
           rename={rename}
           pin={pin}
           onClose={close}
-          onUnsavedChange={setNameUnsaved}
         />
       </Suspense>
     )
@@ -275,7 +273,7 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
           }
         : null,
     rowActionsSheet: (
-      <BottomDrawer visible={view != null} dismissible={!nameUnsaved} onClose={close}>
+      <BottomDrawer visible={view != null} onClose={close}>
         {content}
       </BottomDrawer>
     )

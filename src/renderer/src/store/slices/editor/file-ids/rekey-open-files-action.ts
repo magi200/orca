@@ -73,11 +73,7 @@ export function rekeyOpenFilesPatch(
         ? { markdownPreviewSourceFileId: rekey.newMarkdownPreviewSourceFileId }
         : {}),
       ...(rekey.consumeUntitled
-        ? {
-            isUntitled: undefined,
-            deleteUntouchedOnClose: undefined,
-            newlyCreatedUntitled: undefined
-          }
+        ? { isUntitled: undefined, deleteUntouchedOnClose: undefined }
         : {}),
       ...(verifiesEcho
         ? {

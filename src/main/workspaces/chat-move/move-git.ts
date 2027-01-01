@@ -10,11 +10,11 @@ import {
   CHECKPOINT_IDENTITY_ENV,
   CHECKPOINT_INDEX_CONFIG,
   checkpointLongPathsArgs
-} from '../../native-chat/checkpoints/git/git-checkpoint-env'
+} from '../../native-chat/checkpoints/git-checkpoint-env'
 import {
   disableLfsFilterConfigArgs,
   isValidLfsFilterName
-} from '../../native-chat/checkpoints/git/git-checkpoint-lfs-filters'
+} from '../../native-chat/checkpoints/git-checkpoint-lfs-filters'
 
 /** `git fetch --no-write-fetch-head` and `--no-auto-maintenance` need 2.29. */
 const OLDEST_GIT = [2, 29] as const
@@ -26,9 +26,6 @@ type MoveFailure =
   | 'submodule'
   | 'changed'
   | 'size'
-  | 'disk'
-  | 'detached'
-  | 'files'
   | 'git-too-old'
   | 'invalid'
 
@@ -48,19 +45,14 @@ export function requireMove(ok: unknown, reason: MoveFailure = 'invalid'): asser
 }
 
 /** Refuses an old Git first, so an empty `run` is the check both computers make before packing. */
-export async function withMoveGit<T>(
-  cwd: string,
-  run: (git: MoveGit) => Promise<T>,
-  signal?: AbortSignal,
-  folder = join(tmpdir(), 'orca-move-')
-): Promise<T> {
+export async function withMoveGit<T>(cwd: string, run: (git: MoveGit) => Promise<T>): Promise<T> {
   try {
     requireMove(!hasRelocatingGitEnv())
-    const root = await mkdtemp(folder)
+    const root = await mkdtemp(join(tmpdir(), 'orca-move-'))
     try {
       const hooks = join(root, 'hooks')
       await mkdir(hooks)
-      const git = new MoveGit(cwd, root, hooks, signal)
+      const git = new MoveGit(cwd, root, hooks)
       requireMove(!gitVersionOlderThan(await git.run(['--version']), OLDEST_GIT), 'git-too-old')
       await git.disableFilters()
       return await run(git)
@@ -76,13 +68,10 @@ type MoveGitOptions = { index?: string; cwd?: string }
 
 export class MoveGit {
   readonly config: string[]
-  /** Where a trial writes objects instead of into the project. */
-  objects?: string
   constructor(
     readonly cwd: string,
     readonly root: string,
-    hooks: string,
-    private signal?: AbortSignal
+    hooks: string
   ) {
     const settings = [
       `core.hooksPath=${hooks}`,
@@ -102,12 +91,6 @@ export class MoveGit {
     this.config = [...CHECKPOINT_INDEX_CONFIG, ...checkpointLongPathsArgs(), ...settings]
   }
 
-  // Once the branch is published, complete registration even if the caller has gone.
-  beginArrival() {
-    this.signal?.throwIfAborted()
-    this.signal = undefined
-  }
-
   async disableFilters() {
     const keys = await this.run(['config', '--null', '--name-only', '--list'])
     const filters = new Set<string>()
@@ -125,12 +108,10 @@ export class MoveGit {
     return {
       cwd: options.cwd ?? this.cwd,
       optionalLocksDisabled: true,
-      signal: this.signal,
       env: {
         ...offlineGitEnv(),
         ...CHECKPOINT_IDENTITY_ENV,
         GIT_NO_REPLACE_OBJECTS: '1',
-        ...(this.objects ? { GIT_OBJECT_DIRECTORY: this.objects } : {}),
         ...(args.includes('fetch') ? { GIT_ALLOW_PROTOCOL: 'file' } : {}),
         ...(options.index ? { GIT_INDEX_FILE: options.index } : {})
       }

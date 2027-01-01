@@ -8,7 +8,6 @@ import {
   type AgentSessionStartReplayKey
 } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure'
 import { providerStartupFailureFact } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-failure-text'
-import { claudeCustomHeadersCarryCredential } from '#shared/agent-accounts/claude/claude-custom-headers'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type ClaudeInitObservation = {
@@ -158,6 +157,14 @@ export function claudeInitializationAuthError(
     : null
 }
 
+/** Claude sends ANTHROPIC_CUSTOM_HEADERS' Authorization or X-Api-Key line without a login. */
+export function claudeCustomHeadersCarryCredential(headers: unknown): boolean {
+  return (
+    typeof headers === 'string' &&
+    /^[ \t]*(?:authorization|x-api-key)[ \t]*:[ \t]*\S/im.test(headers)
+  )
+}
+
 /** Whether Claude sends a credential header without a login; its settings env outranks the
  *  launch env's verdict, taken once at launch so the session keeps no credential. */
 export function claudeSendsCustomAuthHeader(
@@ -203,8 +210,7 @@ export function isClaudeNoLoginStartFailure(error: unknown): error is AgentSessi
 export function claudeAuthDiagnostic(
   initialization: unknown,
   init: ClaudeInitObservation | null,
-  settings: unknown,
-  settingSources: readonly string[] = CLAUDE_DEFAULT_SETTING_SOURCES
+  settings: unknown
 ): ClaudeAuthDiagnostic {
   const env = isPlainRecord(settings) && isPlainRecord(settings.env) ? settings.env : {}
   const account =
@@ -222,7 +228,7 @@ export function claudeAuthDiagnostic(
     baseUrlConfigured: configured('ANTHROPIC_BASE_URL'),
     authTokenConfigured: configured('ANTHROPIC_AUTH_TOKEN'),
     apiKeyConfigured: configured('ANTHROPIC_API_KEY'),
-    settingSources
+    settingSources: CLAUDE_DEFAULT_SETTING_SOURCES
   }
 }
 

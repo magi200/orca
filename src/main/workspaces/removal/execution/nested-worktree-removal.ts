@@ -13,7 +13,6 @@ import {
   removeNestedWorktreePlanChildren,
   type NestedWorktreeChildrenRemovalResult
 } from '../nested-worktree-removal-plan'
-import { assertNoOtherProjectInsideWorktree } from '../other-project-inside-worktree'
 import type { RemoveWorktreeArgs, WorktreeRemovalContext } from './worktree-removal-request'
 import { assertLocalWorktreeRemovalServed } from '../local-worktree-removal-admission'
 
@@ -31,7 +30,6 @@ export async function previewNestedWorktreeRemoval(
     repo.path,
     getWorktreeRemovalGitOptions(context.store, repo, worktreePath)
   )
-  await assertNoOtherProjectInsideWorktree(context.store, repo.id, worktreePath)
   return getNestedWorktreeRemovalPlan({
     repoPath: repo.path,
     worktreePath,

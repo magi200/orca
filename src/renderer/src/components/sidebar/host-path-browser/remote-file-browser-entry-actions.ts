@@ -3,7 +3,6 @@ import { shouldHandleTextControlPaste as isRemoteFileBrowserPathResolveTextTooLa
 import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
 import type { FilesystemPathFlavor } from '#shared/file-access/filesystem-path-flavor'
 import { driveRootOf, isDrivePath, joinHostBrowsePath } from '#shared/file-access/host-browse-paths'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   matchComposedSearchText,
@@ -32,8 +31,8 @@ export function filterEntries(entries: DirEntry[], filter: string): DirEntry[] {
   if (!trimmedFilter) {
     return entries
   }
-  const query = toComposedSearchQuery(foldSearchText(trimmedFilter))
-  return entries.filter((e) => includesComposedSearchText(foldSearchText(e.name), query))
+  const query = toComposedSearchQuery(trimmedFilter)
+  return entries.filter((e) => includesComposedSearchText(e.name.toLowerCase(), query))
 }
 
 // Enter prefers a unique folder; otherwise a unique file shows a hint, and ambiguous matches do nothing.
@@ -86,18 +85,6 @@ export function shouldDeferRemoteFileBrowserPasteResolve(text: string): boolean 
   return isRemoteFileBrowserPathResolveTextTooLarge(text)
 }
 
-// Explorer's "Copy as path" adds quotes, which no Windows name can contain. The opening one is
-// dropped even alone: the preview is kept while the text before the last separator stays the same,
-// so the closing one must not decide which folder that is.
-function withoutCopyAsPathQuotes(raw: string): string {
-  const text = raw.trim()
-  const unquoted = text.slice(1)
-  if (!text.startsWith('"') || !isDrivePath(unquoted)) {
-    return raw
-  }
-  return unquoted.endsWith('"') ? unquoted.slice(0, -1) : unquoted
-}
-
 export function parsePathInput(
   raw: string,
   pathFlavor: FilesystemPathFlavor = 'posix'
@@ -118,7 +105,7 @@ export function parsePathInput(
   }
 
   // Windows hosts separate on either slash; POSIX hosts keep backslash as a filename character.
-  const path = pathFlavor === 'win32' ? withoutCopyAsPathQuotes(raw).replaceAll('\\', '/') : raw
+  const path = pathFlavor === 'win32' ? raw.replaceAll('\\', '/') : raw
   let base: 'root' | 'home' | 'cwd' | 'drive'
   let driveRoot: string | undefined
   let remainder: string
@@ -215,7 +202,7 @@ function entryNameMatches(
   query: ReturnType<typeof toComposedSearchQuery>,
   match: (text: string, query: string) => true | null
 ): boolean {
-  return matchComposedSearchText(foldSearchText(name), query, match) !== null
+  return matchComposedSearchText(name.toLowerCase(), query, match) !== null
 }
 
 export function resolveSegmentStep(
@@ -246,16 +233,10 @@ export function resolveSegmentStep(
     }
   }
   // When literal matching fails, align path resolution with the case-insensitive filter.
-  const typedQuery = toComposedSearchQuery(segment)
-  const query = toComposedSearchQuery(foldSearchText(segment))
+  const query = toComposedSearchQuery(segment)
   // Why: Linux can hold both Unicode spellings of a name; prefer the typed one, but never let a file hide a folder.
   const ciExact =
-    baseEntries.find((e) => e.isDirectory && e.name.toLowerCase() === typedQuery.lower) ??
-    baseEntries.find(
-      (e) =>
-        e.isDirectory &&
-        matchComposedSearchText(e.name.toLowerCase(), typedQuery, equalsOrNull) !== null
-    ) ??
+    baseEntries.find((e) => e.isDirectory && e.name.toLowerCase() === query.lower) ??
     baseEntries.find((e) => e.isDirectory && entryNameMatches(e.name, query, equalsOrNull)) ??
     baseEntries.find((e) => entryNameMatches(e.name, query, equalsOrNull))
   if (ciExact) {

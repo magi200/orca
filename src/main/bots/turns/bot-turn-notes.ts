@@ -1,10 +1,10 @@
 // The notes Orca adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
 // turn lists only its own person's items, the owner's other chats, workers and questions go only
 // where the owner may hear them, and a teammate's turn is told who is asking.
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
 import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import { type BotActiveWorkSection, NOTHING_LIVE_KEY } from '../chats/bot-active-work'
 import { botIdleItemsNote, type BotTurnNoteRead } from '../items/bot-idle-items-note'
-import type { ReadStoppedItem, readStoppedItem } from '../items/bot-stopped-item'
 import { lookAroundIdleItemFacts } from '../look-around/bot-look-around-prompt'
 import type { BotActiveWorkScope, BotActiveWorkTurn } from '../work/bot-active-work-read'
 import {
@@ -41,8 +41,14 @@ type BotTurnNoteSources = {
   bot: (botId: string) => Pick<Bot, 'shares'> | null
   /** How the bot works now, the host's default included. */
   choices: (botId: string) => BotWorkChoices
-  /** The chat's longest stopped item, for a turn Orca started (`readStoppedItem`). */
-  stoppedItem: (turn: Parameters<typeof readStoppedItem>[1]) => ReadStoppedItem
+  /** Routes idle items to the chat they belong to; undefined while the chat records can't say. */
+  routeIdleItems: (
+    botId: string,
+    sessionId: string,
+    items: NonNullable<BotActiveWorkSection['idle']>
+  ) => Parameters<typeof botIdleItemsNote>[3] | undefined
+  /** The items this turn's mail is about (`mailItemUids`). */
+  mailItemUids?: (from: AgentMessageSource) => readonly string[]
   /** Whether this turn is a registered Look-around opening message. */
   isLookOpening?: (botId: string, sessionId: string, clientMessageId: string) => boolean
 }
@@ -52,19 +58,14 @@ export type BotTurnNotes = {
    *  turn's person. */
   recentChats: (botId: string, sessionId: string) => Promise<BotTurnLists | null>
   /** Who is asking, when it isn't the owner; the every-fifth-turn note on questions the owner left
-   *  unanswered; and the notes on an owner chat's own Needs you items (once per chat until
-   *  they change) and, in a turn Orca started, on one item with nothing behind it. */
+   *  unanswered; and the notes on an owner chat's own Needs you items and on In progress items
+   *  nothing runs for (each once per chat until it changes). */
   turnNote: BotTurnNoteRead
 }
 
 /** Whose items a turn lists: only its own person's, the owner's turns included (his choice). */
 const turnItems = (audience: BotTurnAudience): BotItemAccess =>
   botItemsOfPeople(botItemPeopleOfAudience(audience))
-
-/** A report, a wait, mail or an automation opened the turn. A person's words on an item come as mail
- *  too, which `readStoppedItem` tells. */
-const startedByOrca = (message: Parameters<BotTurnNoteRead>[2]): boolean =>
-  Boolean(message?.from || message?.automationRun || message?.memorySource)
 
 export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
   // A slow or failed read keeps what the chat last got (undefined).
@@ -83,7 +84,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
       undefined
     )
   const personTurns = new Map<string, number>()
-  const idleSaid = new Map<string, readonly number[]>()
+  const idleSaid = new Map<string, Map<number, string>>()
   const needsYouSaid = new Map<string, string>()
   return {
     // A stalled read never holds a message back: past the bound, this turn goes without it.
@@ -141,25 +142,30 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
         botMessageTypist(sources.bot(botId), message?.typedBy),
         agent
       )
+      const items = work?.idle
       const lookItems = clientMessageId && work?.idleLookItems?.length ? work.idleLookItems : null
-      const idle = startedByOrca(message)
-        ? await withTimeout(
-            botIdleItemsNote(
-              idleSaid,
-              sessionId,
-              recorded?.idleItems,
-              sources.stoppedItem({
-                botId,
+      let idle: ReturnType<typeof botIdleItemsNote> = null
+      try {
+        if (work) {
+          // No idle items still routes, so the chat lineages drop what they watched.
+          // Mail on an item is what gets the chat to act on it, so this turn isn't one that forgot it.
+          const told = message?.from && items?.length ? sources.mailItemUids?.(message.from) : null
+          const candidates = (items ?? []).filter(({ uid }) => !told?.includes(uid))
+          const route = sources.routeIdleItems(botId, sessionId, candidates)
+          idle = route
+            ? botIdleItemsNote(
+                idleSaid,
                 sessionId,
-                access: turnItems(audience),
-                agent,
-                from: message?.from
-              })
-            ),
-            BOT_WORK_NOTE_TIMEOUT_MS,
-            null
-          ).catch(() => null)
-        : null
+                candidates,
+                route,
+                recorded?.idleItems,
+                questions.askOwner
+              )
+            : null
+        }
+      } catch {
+        idle = null
+      }
       const lookFacts =
         lookItems && clientMessageId && sources.isLookOpening?.(botId, sessionId, clientMessageId)
           ? lookAroundIdleItemFacts(lookItems, agent)
@@ -180,7 +186,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
         },
         unsay: () => {
           needsYou?.unsay?.()
-          return idle?.unsay?.()
+          idle?.unsay?.()
         }
       }
     }

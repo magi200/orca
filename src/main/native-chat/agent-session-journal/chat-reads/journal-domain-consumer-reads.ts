@@ -31,7 +31,6 @@ import {
   readJournalDomainPromptItem,
   readJournalDomainRunMentions,
   readJournalDomainSendFingerprints,
-  readJournalDomainTurnContinuation,
   readJournalDomainTurnRanSince
 } from './journal-domain-send-and-prompt-reads'
 import {
@@ -68,7 +67,6 @@ export type JournalConsumerRead =
   | { kind: 'accepted-send-of-row'; itemId: string | null }
   | { kind: 'first-submitted-prompt'; sinceMs: number }
   | { kind: 'usage-limited-workflows' }
-  | { kind: 'turn-continuation'; turnItemIds: readonly string[] }
 
 export type JournalConsumerReadResult =
   | { kind: 'naming-prompt'; prompt: string }
@@ -97,7 +95,6 @@ export type JournalConsumerReadResult =
   | { kind: 'operation-sent'; sent: boolean }
   | { kind: 'accepted-send-of-row'; submission: AgentJournalSubmission | null }
   | { kind: 'first-submitted-prompt'; first: JournalFirstSubmittedPrompt }
-  | { kind: 'turn-continuation'; submission: AgentJournalSubmission | null }
   | { kind: 'usage-limited-workflows'; runs: JournalUsageLimitedWorkflow[] }
 
 /** Consumer-specific populations never hydrate an unrelated conversation. */
@@ -170,11 +167,6 @@ export function readJournalDomainConsumer(
       return {
         kind: operation.kind,
         sent: readJournalDomainOperationSent(scope, operation.operationId)
-      }
-    case 'turn-continuation':
-      return {
-        kind: operation.kind,
-        submission: readJournalDomainTurnContinuation(scope, operation.turnItemIds)
       }
     case 'automation-run':
       break

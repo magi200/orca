@@ -94,7 +94,7 @@ export class BotItemsWrites {
       const item = this.tables.requireItem(uid)
       this.tables.requireOwnerWrite(item, actor)
       assertCheckedLinksUnchanged(item, this.tables.links(item.uid), options?.checkedLinks)
-      const advice = this.steps.writeStatus(uid, to, null, actor, now, closeNote)
+      this.steps.writeStatus(uid, to, null, actor, now, closeNote)
       const data = {
         from: item.status,
         to,
@@ -104,8 +104,7 @@ export class BotItemsWrites {
         ...(actsFor ? { actsFor } : {})
       }
       const mail = mailsItemChat(item, actor)
-      const eventId = this.transactions.appendEvent(uid, 'status', actor, data, mail, now)
-      return { uid, eventId, ...(advice ? { advice } : {}) }
+      return { uid, eventId: this.transactions.appendEvent(uid, 'status', actor, data, mail, now) }
     })
   }
 

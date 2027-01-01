@@ -193,8 +193,6 @@ export function buildMobileSourceControlPrimaryAction(
 }
 
 type MobileBranchRemoteAction = {
-  /** What a press does, whatever its label says. */
-  id: string
   label: string
   /** Sync both ways or send up (push, publish). */
   direction: 'up' | 'both'
@@ -223,7 +221,6 @@ export function buildMobileBranchRemoteAction(
     decision.requiresForceWithLease === true &&
     getMobileForcePushBlockedReason(args.review, t) !== undefined
   return {
-    id: decision.requiresForceWithLease ? 'force_push' : decision.kind,
     label: getMobilePrimaryActionLabel(decision, 0, t),
     direction: decision.kind === 'sync' ? 'both' : 'up',
     disabled: decision.disabled || ioBusy || forcePushBlocked,

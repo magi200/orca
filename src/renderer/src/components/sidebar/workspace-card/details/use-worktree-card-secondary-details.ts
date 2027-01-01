@@ -5,7 +5,6 @@ import type { WorkspaceAttachment } from '../../../../../../shared/worktree/type
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { buildWorkspaceAttachmentEdits } from '@/lib/workspace/references/worktree-attachment-editing'
-import { matchesWorkspaceReferenceUrl } from '@/lib/workspace/references/workspace-reference-details'
 import type { WorktreeCardPrDisplay } from '@/lib/workspace/references/worktree-card-pr-display'
 import {
   getReadonlyWorkspaceAttachments,
@@ -138,14 +137,13 @@ export function useWorktreeCardSecondaryDetails({
       if (!repo || !review?.url || review.provider !== 'github') {
         return
       }
-      const [url] = review.url.split('#')
       const item: GitHubWorkItem = {
-        id: url,
+        id: review.url,
         type: 'pr',
         number: review.number,
         title: review.title,
         state: review.state ?? 'open',
-        url,
+        url: review.url,
         labels: [],
         updatedAt: 'updatedAt' in review ? review.updatedAt : new Date().toISOString(),
         author: null,
@@ -187,7 +185,7 @@ export function useWorktreeCardSecondaryDetails({
           ...(item.provider === 'github' &&
           hoverReview?.provider === 'github' &&
           hoverReview.number === item.number &&
-          matchesWorkspaceReferenceUrl(item, hoverReview.url)
+          (!item.url || item.url === hoverReview.url)
             ? { suppressedGitHubPR: item.number }
             : {})
         }

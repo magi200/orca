@@ -25,7 +25,6 @@ import {
 } from '#shared/work-items/task-providers'
 
 import { translate } from '../../i18n/mobile-i18n'
-import { failedWithConnection } from '../../transport/rpc/lost-reply'
 import { EMPTY_GITHUB_PROJECT_SETTINGS } from '../task-list/mobile-tasks-options'
 
 export function useMobileTasksRuntimeHydration(
@@ -203,6 +202,7 @@ export function useMobileTasksRuntimeHydration(
       setTrustedOrcaHooks({})
       // The form and its other sheets stay open for the reconnect.
       closeOrcaYamlTrustPrompt()
+      setGithubProjectHiddenFieldIdsByView({})
       setTaskStateHydrated(false)
       setTasksSupportState({ kind: 'unknown', client: null })
       closeBoardPickers()
@@ -311,8 +311,8 @@ export function useMobileTasksRuntimeHydration(
       applyHydration(fresh)
     }
 
-    void hydrateTaskState().catch(async (err) => {
-      if ((await failedWithConnection(client)) || stale) {
+    void hydrateTaskState().catch((err) => {
+      if (stale) {
         return
       }
       setError(

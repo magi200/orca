@@ -1,4 +1,5 @@
 import type { StartPageComposerProps } from '@/lib/workspace/creation/start-page-composer-props'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   findCatalogModel,
   getAgentSessionOptionLaunchCatalog
@@ -64,7 +65,7 @@ function chosenWithoutControls(
 
 /** Names a model before its host's list arrives; undefined leaves the name made from its id. */
 export function unlistedModelName(
-  agent: string,
+  agent: TuiAgent,
   agentLabel: string,
   modelId: string,
   picked: string | undefined

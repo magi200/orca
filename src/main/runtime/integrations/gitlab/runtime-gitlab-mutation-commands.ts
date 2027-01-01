@@ -179,7 +179,7 @@ export class RuntimeGitLabMutationCommands {
     return mergeMR(
       repo.path,
       iid,
-      method,
+      method ?? 'merge',
       repo.issueSourcePreference,
       getRepoRoutingConnectionId(repo),
       projectRef,

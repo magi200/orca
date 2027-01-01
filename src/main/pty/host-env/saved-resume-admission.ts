@@ -6,7 +6,6 @@ import {
   type SleepingAgentSessionRecord
 } from '#shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { conversationAgentOf } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import type { RefusedPaneResume } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentResumePart } from '../../runtime/agent-session/lifecycle/agent-resume-part'
 import type { PaneAgentsPart } from '../../runtime/agent-session/status/pane-agents-part'
@@ -112,7 +111,7 @@ export async function admitColdRestoreReattach(
         !row.connectionId &&
         row.agentType &&
         row.providerSession
-          ? [{ agent: conversationAgentOf(row.agentType), providerSession: row.providerSession }]
+          ? [{ agent: row.agentType, providerSession: row.providerSession }]
           : []
       ),
     ...(saved && !saved.connectionId
@@ -296,7 +295,7 @@ export async function captureSavedResumeCleanup(
     .find(
       (entry) =>
         entry.paneKey === paneKey &&
-        conversationAgentOf(entry.agentType) === admission.refused.agent &&
+        entry.agentType === admission.refused.agent &&
         agentProviderSessionsEqual(
           entry.agentType,
           entry.providerSession,

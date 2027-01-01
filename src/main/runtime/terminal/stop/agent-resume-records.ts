@@ -17,7 +17,6 @@ import type {
 } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { sleepingRecordsEquivalentIgnoringCaptureTime } from '#shared/agent-session/lifecycle/resume/agent-resume-record-equivalence'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { conversationAgentOf } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { applyWindowLayoutCommand } from '../layout/runtime-layout-apply'
@@ -123,7 +122,7 @@ export class AgentResumeRecords {
       refused.expectedStatus &&
       previous.updatedAt <= refused.expectedStatus.receivedAt &&
       previous.stateStartedAt === refused.expectedStatus.stateStartedAt &&
-      conversationAgentOf(previous.agentType) === refused.agent &&
+      previous.agentType === refused.agent &&
       agentProviderSessionsEqual(refused.agent, previous.providerSession, refused.providerSession)
     ) {
       this.previousHookStatusByPaneKey.delete(paneKey)

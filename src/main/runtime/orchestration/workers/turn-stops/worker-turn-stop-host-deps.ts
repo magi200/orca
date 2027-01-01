@@ -19,26 +19,9 @@ export function hostWorkerTurnStopDeps(
   | 'backgroundStopRequestedSince'
   | 'usageLimitStall'
 > {
-  const background = backgroundWaitReportDeps()
-  const helperCommand = (id: string) =>
-    getStructuredAgentSessionHost()?.reads.helperBackgroundCommand(id)
   return {
-    ...background,
-    chatRunsInTurnBackgroundCommand: (id) =>
-      background.chatRunsInTurnBackgroundCommand?.(id) === true ||
-      helperCommand(id)?.running === true,
-    chatSleepingUntil: (id) => {
-      const sleep = getStructuredAgentSessionHost()?.reads.sleepingUntil(id)
-      const commandEnd =
-        background.chatRunsInTurnBackgroundCommand?.(id) === true
-          ? undefined
-          : helperCommand(id)?.endedAt
-      return sleep === undefined
-        ? commandEnd
-        : commandEnd === undefined
-          ? sleep
-          : Math.max(sleep, commandEnd)
-    },
+    ...backgroundWaitReportDeps(),
+    chatSleepingUntil: (id) => getStructuredAgentSessionHost()?.reads.sleepingUntil(id),
     usageLimitStall: usageLimitStallTimers(deps)
   }
 }

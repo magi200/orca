@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { DragEndEvent, DragMoveEvent, DragOverEvent } from '@dnd-kit/core'
 import type { TabDragItemData } from './tab-drag-data'
-import { collisionVisibleBounds } from './tab-drag-collision'
 
 // Keep tabs anchored and draw the insertion bar on the hovered tab’s before/after edge.
 export type HoveredTabInsertion = {
@@ -9,8 +8,6 @@ export type HoveredTabInsertion = {
   groupId: string
   visibleTabId: string
   side: 'left' | 'right'
-  /** Set when the target edge is scrolled out of the strip, where a tab's own bar can't be seen. */
-  clippedEdge?: 'left' | 'right'
 }
 
 type TabIndicatorEdge = {
@@ -38,12 +35,7 @@ export function resolveTabInsertion(
   if (!center) {
     return null
   }
-  const overId = event.over.id
-  const visible = collisionVisibleBounds(
-    event.collisions?.find((collision) => collision.id === overId)
-  )
-  const rect = visible?.rect ?? event.over.rect
-  const midpoint = rect.left + rect.width / 2
+  const midpoint = event.over.rect.left + event.over.rect.width / 2
   const side = center.x < midpoint && !overData.fixedFirst ? 'left' : 'right'
   const clamp = overData.fixedFirst
     ? !activeData.isPinned
@@ -52,14 +44,12 @@ export function resolveTabInsertion(
   if (edge?.unifiedTabId === activeData.unifiedTabId) {
     return null
   }
-  const clipped = side === 'left' ? visible?.clippedLeft : visible?.clippedRight
   return {
     groupId: overData.groupId,
     activeVisibleTabId: activeData.visibleTabId,
     visibleTabId: edge?.visibleTabId ?? overData.visibleTabId,
     unifiedTabId: edge?.unifiedTabId ?? overData.unifiedTabId,
-    side: edge?.side ?? side,
-    clippedEdge: !edge && clipped ? side : undefined
+    side: edge?.side ?? side
   }
 }
 
@@ -101,8 +91,7 @@ function equal(a: HoveredTabInsertion | null, b: HoveredTabInsertion | null): bo
     a.groupId === b.groupId &&
     a.activeVisibleTabId === b.activeVisibleTabId &&
     a.visibleTabId === b.visibleTabId &&
-    a.side === b.side &&
-    a.clippedEdge === b.clippedEdge
+    a.side === b.side
   )
 }
 

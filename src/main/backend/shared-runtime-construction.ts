@@ -158,25 +158,12 @@ export function bindSharedRuntimeAgentHooks(
   const recordResume = (enriched: Parameters<typeof toAgentStatusIpcPayload>[0]): void =>
     runtime.parts.resume.recordHookStatusResume(toAgentStatusIpcPayload(enriched))
   const unsubscribeEnriched = agentHookServer.subscribeEnrichedStatus(recordResume)
-  const { askedPrompts } = runtime.parts.agents
-  const unsubscribeAsked = agentHookServer.subscribeEnrichedStatus((row) =>
-    askedPrompts.follow(row.paneKey, row.payload, () => {
-      const list = runtime.parts.tabs.getStatusTabList(row)
-      if (list) {
-        runtime.parts.tabs.touchSessionTabList(list, { statusPaneKeys: [row.paneKey] })
-      }
-    })
-  )
-  const unsubscribeClear = agentHookServer.subscribePaneStatusClear((clear) => {
+  const unsubscribeClear = agentHookServer.subscribePaneStatusClear((clear) =>
     runtime.parts.resume.forgetHookStatusResume(clear)
-    if ('paneKey' in clear) {
-      askedPrompts.forget(clear.paneKey)
-    }
-  })
-  const unsubscribeDrop = agentHookServer.subscribeStatusDrop((paneKey) => {
+  )
+  const unsubscribeDrop = agentHookServer.subscribeStatusDrop((paneKey) =>
     runtime.parts.resume.forgetHookStatusResume({ paneKey })
-    askedPrompts.forget(paneKey)
-  })
+  )
   observedStatusCapture?.attach(runtime, recordResume, (clear) =>
     runtime.parts.resume.forgetHookStatusResume(clear)
   )
@@ -190,7 +177,6 @@ export function bindSharedRuntimeAgentHooks(
     stopAgentTurnActivity()
     stopWorktreeChangeCheck()
     unsubscribeEnriched()
-    unsubscribeAsked()
     unsubscribeClear()
     unsubscribeDrop()
   }

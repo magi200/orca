@@ -51,7 +51,7 @@ export function ProjectEnvVarAddRow({
           readOnly={isSaving}
           autoFocus
           {...keyField.props}
-          onChange={(e) => onKeyChange(e.target.value)}
+          onChange={(e) => onKeyChange(e.target.value.toUpperCase())}
           onPaste={(e) => {
             const pasted = e.clipboardData.getData('text')
             if (!isSaving && (pasted.includes('=') || pasted.includes('\n'))) {

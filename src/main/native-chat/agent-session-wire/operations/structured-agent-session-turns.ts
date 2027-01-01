@@ -39,8 +39,6 @@ import { CommandReceiptExistsError } from '../../agent-session-journal/writing/c
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 
 export type AgentSessionTurnContext = {
-  /** Asked inside the write of a send; throwing refuses it. */
-  admitting?: () => void
   forkInstall?: JournalForkInstall
   sessionId: string
   journal: AgentSessionJournal
@@ -182,7 +180,7 @@ export async function performSend(
             receipt: ctx.operationReceipt,
             forkInstall: ctx.forkInstall
           }))
-        : ctx.journal.appendSubmission(submission, undefined, ctx.operationReceipt, ctx.admitting))
+        : ctx.journal.appendSubmission(submission, undefined, ctx.operationReceipt))
     } finally {
       sending()
     }

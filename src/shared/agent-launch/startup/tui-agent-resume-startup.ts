@@ -9,8 +9,6 @@ import type {
   ResumableTuiAgent
 } from '../../agent-session/lifecycle/agent-session-resume'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
-import { withCustomAgentLaunch } from '../../agent-session/lifecycle/resume/custom-agent-resume'
-import type { CustomCliAgentConfig } from '../custom-cli-agents'
 import { buildSleepingAgentLaunchConfig } from '../../agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import { resolveAgentLaunchCommand, withAgentTerminalInputArgs } from './tui-agent-launch-command'
 import { startupUpdatePromptSuppression } from './agent-startup-update-prompt'
@@ -28,7 +26,6 @@ import {
   peelRecordedAgentCommand,
   resolveAntigravityLiveResumeBaseCommand
 } from './antigravity-live-resume-model'
-import { withLiveClaudeModel } from './claude-live-resume-model'
 import { withPowerShellCallOperator } from './powershell-call-operator'
 import { TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import type { TuiAgent } from '../catalog/tui-agent'
@@ -56,8 +53,6 @@ export function buildAgentResumeStartupPlan(requested: {
   agentArgs?: string | null
   agentEnv?: Record<string, string> | null
   agentCommand?: string | null
-  /** The launch host's custom agents; unset reads this process's own Settings. */
-  customCliAgents?: readonly CustomCliAgentConfig[]
   ompResumeFilePath?: string | null
   sessionOptions?: Record<string, SessionOptionValue>
   listedEfforts?: readonly string[]
@@ -83,11 +78,7 @@ export function buildAgentResumeStartupPlan(requested: {
   typedLineShell?: string
 }): AgentStartupPlan | null {
   const shell = resolveStartupShell(requested.platform, requested.shell)
-  const launch = withCustomAgentLaunch(requested, shell)
-  if (!launch) {
-    return null
-  }
-  const args = withoutBlockedFullAccess(launch, {
+  const args = withoutBlockedFullAccess(requested, {
     agent: requested.agent,
     platform: requested.platform,
     shell
@@ -128,9 +119,7 @@ export function buildAgentResumeStartupPlan(requested: {
   const recorded =
     args.agent === 'codex' && (explicitlyAsks || (!args.fork && !isAgentFullAccessBlocked()))
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
-      : args.agent === 'claude'
-        ? withLiveClaudeModel(args, args.providerSession.model, shell)
-        : args
+      : args
   const resolvedAgentCommand = recorded.agentCommand?.trim()
   const peeled =
     resolvedAgentCommand && overridesSession

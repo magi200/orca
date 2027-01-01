@@ -36,7 +36,6 @@ import { useTabCustomEditor } from '@/store/plugins/file-editors/plugin-custom-e
 import { EditorFileTabIcon, TabLeadingIcon, type TabLeadingIconSpec } from '../strip/TabLeadingIcon'
 import type { EditorFileTabProps } from './editor-file-tab-props'
 import { appStoreActions } from '@/store/actions'
-import { focusFrontPane } from '@/components/tab-group/front-pane-focus'
 
 export default function EditorFileTab({
   file,
@@ -104,56 +103,39 @@ export default function EditorFileTab({
   const [isRenaming, setIsRenaming] = useState(false)
   const renameInputRef = useRef<HTMLInputElement>(null)
   const renameFocusFrameRef = useRef<number | null>(null)
-  const restoreFocusFrameRef = useRef(0)
   const skipMenuFocusRestoreRef = useRef(false)
   // Escape unmounts the input and triggers focusout; suppress that trailing blur so cancel cannot commit.
   const renameCancelledRef = useRef(false)
   // Rename only concrete editable files; virtual/diff/conflict views and agent-owned read-only artifacts cannot safely move.
   const canRename = file.mode === 'edit' && !file.diffSource && !file.conflict && !file.readOnly
-  const restoreEditorFocus = async (rename?: Promise<void> | null): Promise<void> => {
-    const { activeWorktreeId } = useAppStore.getState()
-    cancelAnimationFrame(restoreFocusFrameRef.current)
-    // Typing into the old editor during a rename can be lost when it remounts.
-    await rename
-    // The focused rename input must unmount before focus counts as unclaimed.
-    restoreFocusFrameRef.current = requestAnimationFrame(() => {
-      if (useAppStore.getState().activeWorktreeId === activeWorktreeId) {
-        // A renamed file loads again under its new path.
-        focusFrontPane(dragData.worktreeId, null, { waitForContent: Boolean(rename) })
-      }
-    })
-  }
-  useEffect(() => () => cancelAnimationFrame(restoreFocusFrameRef.current), [])
 
   const openRenameInput = (): void => {
     if (!canRename) {
       return
     }
-    cancelAnimationFrame(restoreFocusFrameRef.current)
     renameCancelledRef.current = false
     setIsRenaming(true)
   }
 
-  /** Returns the rename it started, if any. */
-  const commitRename = (): Promise<void> | null => {
+  const commitRename = (): void => {
     if (renameCancelledRef.current) {
       setIsRenaming(false)
-      return null
+      return
     }
     const input = renameInputRef.current
     if (!input) {
       setIsRenaming(false)
-      return null
+      return
     }
     const newName = renamedFileName(input.value, basename(file.filePath))
     // Consume Enter’s trailing blur so one action cannot rename twice against the old path.
     renameCancelledRef.current = true
     setIsRenaming(false)
     if (!newName) {
-      return null
+      return
     }
     const worktreePath = getUntitledFileRoot(file, worktree?.path ?? null)
-    return renameFileOnDisk({
+    void renameFileOnDisk({
       oldPath: file.filePath,
       newName,
       worktreeId: file.worktreeId,
@@ -298,13 +280,12 @@ export default function EditorFileTab({
               if (e.key === 'Enter') {
                 e.preventDefault()
                 e.stopPropagation()
-                void restoreEditorFocus(commitRename())
+                commitRename()
               } else if (e.key === 'Escape') {
                 e.preventDefault()
                 e.stopPropagation()
                 renameCancelledRef.current = true
                 setIsRenaming(false)
-                void restoreEditorFocus()
               }
             }}
             onBlur={commitRename}

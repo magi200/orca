@@ -1,6 +1,5 @@
 import type { EditorSlice } from '../types/editor-slice'
 import { revealInWindowShowingFile } from '../opening/open-in-window-showing-file'
-import { createFrontEditorFocusRequest } from './editor-focus-reveal'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createEditorRevealFocusState(
@@ -12,7 +11,6 @@ export function createEditorRevealFocusState(
   | 'setPendingEditorReveal'
   | 'pendingEditorFocusRequest'
   | 'consumeEditorFocusRequest'
-  | 'requestFrontEditorFocus'
   | 'pendingMarkdownAnchor'
   | 'setPendingMarkdownAnchor'
   | 'consumePendingMarkdownAnchor'
@@ -30,10 +28,6 @@ export function createEditorRevealFocusState(
     consumePendingMarkdownAnchor: (pending) =>
       set((s) => (s.pendingMarkdownAnchor === pending ? { pendingMarkdownAnchor: null } : s)),
     pendingEditorFocusRequest: null,
-    requestFrontEditorFocus: (worktreeId, tab) =>
-      set((s) => ({
-        pendingEditorFocusRequest: createFrontEditorFocusRequest(s.openFiles, worktreeId, tab)
-      })),
     consumeEditorFocusRequest: (token) =>
       set((s) =>
         s.pendingEditorFocusRequest?.token === token ? { pendingEditorFocusRequest: null } : s

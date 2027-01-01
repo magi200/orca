@@ -4,10 +4,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import { tuiAgentArgsBypassPermissions } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { AgentStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { hookAuthority } from '../../agent-state-rules/agent-state-rules-engine'
-import {
-  selectFreshExplicitAgentStatusRow,
-  type HookRowSelectionOptions
-} from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
+import { selectFreshExplicitAgentStatusRow } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
 import { terminalHostConnectionMatches } from '../../orchestration/workers/transcripts/worker-provider-session'
 import {
   hookLeadTurnState,
@@ -50,7 +47,7 @@ export function retainedTailIncludes(
   return false
 }
 
-type TuiIdleHookTurnRead = HookRowSelectionOptions & {
+type TuiIdleHookTurnRead = {
   agent: TuiAgent
   handles: Iterable<string>
   paneKeys: Iterable<string>
@@ -100,7 +97,7 @@ export type HookTurnRowRead = Pick<
 
 function selectCurrentHookRow(
   read: HookTurnRowRead,
-  options: HookRowSelectionOptions = {}
+  options: { ignoreStaleness?: boolean } = {}
 ): AgentStatusIpcPayload | null {
   const row = selectFreshExplicitAgentStatusRow(read, options)
   if (
@@ -128,7 +125,7 @@ export function hasFreshHookPermissionState(read: HookTurnRowRead): boolean {
 
 /** Read the freshest pane/handle-joined hook row for this agent and process; unjoinable, stale or foreign rows leave other lanes to decide. */
 export function readTuiIdleHookTurn(read: TuiIdleHookTurnRead): TuiIdleHookTurn | null {
-  const row = selectCurrentHookRow(read, read) ?? readClaudeBackgroundHoldRow(read)
+  const row = selectCurrentHookRow(read) ?? readClaudeBackgroundHoldRow(read)
   if (!row || isAutoApprovedAntigravityPermissionRow(read.agent, row, read.launchArgs)) {
     return null
   }

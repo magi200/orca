@@ -117,8 +117,7 @@ export class RelayAuthCoordinator {
     this.options.onStatus(
       status,
       RelayStatus.relayStatusCellUrl(status, this.ownership?.broker?.endpoint?.cellUrl),
-      status === 'offline' || status === 'connecting' ? this.unavailable.clockOffsetMs : undefined,
-      status === 'offline' ? this.unavailable.reason : undefined
+      status === 'offline' || status === 'connecting' ? this.unavailable.clockOffsetMs : undefined
     )
   }
 

@@ -4,8 +4,9 @@ import { useEffect, type ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import { RefreshControl } from '../components/list/RefreshControl'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ChevronLeft } from 'lucide-react-native'
 import { NavBar } from '../components/nav-bar/NavBar'
-import { backButton } from '../components/nav-bar/NavBarButton'
+import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { settingsScreenStylesSheet } from '../settings/settings-screen-frame'
 import { spacing } from '../theme/mobile-theme'
@@ -15,8 +16,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 export function McpPageFrame(props: {
   title: string
   subtitle?: string
-  /** Null while the list stands beside this page. */
-  onBack: (() => void) | null
+  onBack: () => void
   trailing?: ReactNode
   /** An offline or reconnecting line pinned directly under the nav bar. */
   banner?: ReactNode
@@ -44,7 +44,13 @@ export function McpPageFrame(props: {
         <NavBar
           grouped
           style={styles.bar}
-          leading={backButton(props.onBack, t('common.back', 'Back'))}
+          leading={
+            <NavBarButton
+              icon={ChevronLeft}
+              accessibilityLabel={t('common.back', 'Back')}
+              onPress={props.onBack}
+            />
+          }
           title={props.title}
           subtitle={props.subtitle || undefined}
           trailing={props.trailing}
@@ -93,8 +99,8 @@ function Footer(props: { onHeight?: (height: number) => void; children: ReactNod
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  page: { flex: 1, backgroundColor: colors.panelPage },
-  bar: { backgroundColor: colors.panelPage },
+  page: { flex: 1, backgroundColor: colors.sheetSurface },
+  bar: { backgroundColor: colors.sheetSurface },
   footer: {
     position: 'absolute',
     left: 0,
@@ -102,6 +108,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     bottom: 0,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    backgroundColor: colors.panelPage
+    backgroundColor: colors.sheetSurface
   }
 }))

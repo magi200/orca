@@ -11,13 +11,10 @@ export type StructuredChatNameGeneration =
   | null
 
 export type StructuredChatNamingDeps = {
-  getStore: () =>
-    | (Pick<
-        AgentSessionRecordStore,
-        'getRecord' | 'compareAndSetConversationName' | 'setUserConversationName'
-      > &
-        Partial<Pick<AgentSessionRecordStore, 'userNameVersion'>>)
-    | null
+  getStore: () => Pick<
+    AgentSessionRecordStore,
+    'getRecord' | 'compareAndSetConversationName' | 'setUserConversationName'
+  > | null
   getSettings: () => Pick<
     GlobalSettings,
     'nativeChatAutoName' | 'sourceControlAi' | 'antigravityChatNaming'
@@ -33,8 +30,6 @@ export type StructuredChatNamingDeps = {
   isBotHomeChat?: (record: AgentSessionRecord) => boolean
   /** A Home name Orca gave in this chat's bot home, which a replaced Home's provider still reports. */
   isBotHomeName?: (record: AgentSessionRecord, name: string) => boolean
-  /** Synchronous preflight for whether explicit regeneration can run for this chat. */
-  canGenerate?: (record: AgentSessionRecord) => boolean
   generate: (
     record: AgentSessionRecord,
     firstPrompt: string,

@@ -5,7 +5,6 @@ import { buildFrameDrawnTabSelectionPatch } from '@/store/slices/tabs/frame-draw
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { insertUnifiedTabAfterAnchor } from '../../../lib/workspace/tabs/unified-tab-anchor-insertion'
 import { useAppStore } from '../../../store/index'
-import { notePaneStartedOnServer } from '../creation/pane-started-on-server'
 import { isServerFrameDrawnWorkspace } from '../../web-session-tabs-sync/frame-drawn/frame-drawn-server-workspace-set'
 import {
   forgetWebSessionTerminalPlacement,
@@ -30,10 +29,8 @@ export { captureTerminalCreateSelection, releaseTerminalCreateSelection }
 
 export function publishCreatedTerminalSelectionTabId(
   selection: TerminalCreateSelection | undefined,
-  createdTabId: string | undefined,
-  createdLeafId: string | undefined
+  createdTabId: string | undefined
 ): void {
-  notePaneStartedOnServer(createdLeafId)
   if (!createdTabId) {
     return
   }

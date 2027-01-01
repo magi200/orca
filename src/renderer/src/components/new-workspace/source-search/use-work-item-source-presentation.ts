@@ -13,7 +13,6 @@ import {
   buildSmartWorkspaceSourceRows,
   getVisibleBranchResults,
   getVisibleHeldProviderResults,
-  toGitHubSourceRow,
   isBlockingTaskUrlResolution
 } from '#shared/new-workspace/smart-workspace-source-results'
 import { isSmartWorkspaceSourceQueryWithinLimit } from '#shared/new-workspace/smart-workspace-source-query'
@@ -43,7 +42,6 @@ export function useWorkItemSourcePresentation(
     jiraSource,
     branches,
     mode,
-    githubNumberChoice,
     branchResultsSource,
     selectedRepo,
     value,
@@ -97,9 +95,6 @@ export function useWorkItemSourcePresentation(
     [mode, otherLinkOwnsInput, value]
   )
   const rows = useMemo<RowEntry[]>(() => {
-    if (githubNumberChoice) {
-      return githubNumberChoice.items.map(toGitHubSourceRow)
-    }
     if (jiraSource.intent && jiraSource.accountChoices.length > 0) {
       return jiraSource.accountChoices.map((site) => ({
         kind: 'jira-account' as const,
@@ -166,7 +161,6 @@ export function useWorkItemSourcePresentation(
     excludedBranchNames,
     githubItems,
     githubItemType,
-    githubNumberChoice,
     githubUrlIntent,
     gitlabSourceAvailable,
     gitlabItems,
@@ -197,11 +191,7 @@ export function useWorkItemSourcePresentation(
   const trimmedValue = valueWithinSourceLimit ? value.trim() : ''
   const trimmedDebouncedQuery = debouncedQueryWithinSourceLimit ? debouncedQuery.trim() : ''
   const isQueryStale =
-    !githubNumberChoice &&
-    !linearUrlIntentOwnsInput &&
-    trimmedValue.length > 0 &&
-    trimmedDebouncedQuery !== trimmedValue
-  const githubNumber = /^#\d+$/.test(trimmedValue) ? Number(trimmedValue.slice(1)) : null
+    !linearUrlIntentOwnsInput && trimmedValue.length > 0 && trimmedDebouncedQuery !== trimmedValue
   // Why: unambiguous refs highlight their source row instead of the typed-text fallback.
   const sourceIntent = useMemo<'github' | 'gitlab' | 'linear' | 'jira' | null>(() => {
     if (!isSmartWorkspaceSourceQueryWithinLimit(value)) {
@@ -214,7 +204,7 @@ export function useWorkItemSourcePresentation(
     if (jiraSource.intent) {
       return 'jira'
     }
-    if (githubNumber !== null || githubUrlIntent !== null) {
+    if (/^#\d+$/.test(trimmed) || githubUrlIntent !== null) {
       return 'github'
     }
     if (parseGitLabIssueOrMRLink(trimmed) !== null) {
@@ -233,7 +223,7 @@ export function useWorkItemSourcePresentation(
       }
     }
     return null
-  }, [githubNumber, githubUrlIntent, jiraSource.intent, linearAvailable, rows, value])
+  }, [githubUrlIntent, jiraSource.intent, linearAvailable, rows, value])
   // Why: a slow host status read must not let Enter accept a pasted Linear URL as plain text.
   const unresolvedLinearUrlIntent =
     linearUrlIntentOwnsInput &&
@@ -243,16 +233,14 @@ export function useWorkItemSourcePresentation(
   const blockingTaskUrlResolution = isBlockingTaskUrlResolution({
     sourceIntent: sourceIntent === 'github' || sourceIntent === 'gitlab' ? sourceIntent : null,
     isQueryStale,
-    githubLoading: githubLoading && !githubNumberChoice,
+    githubLoading,
     gitlabLoading
   })
   const resolvedCommandValue = resolveSmartWorkspaceCommandValue({
     currentValue: commandValue,
     rows,
     isQueryStale,
-    githubNumber,
-    // An intent pins the highlight to its first row; a question lets the arrow keys choose.
-    sourceIntent: githubNumberChoice ? null : sourceIntent
+    sourceIntent
   })
   // Why: ignored stale cmdk changes must not reappear after the query settles.
   useEffect(() => {

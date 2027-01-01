@@ -66,8 +66,7 @@ export function useLauncherThreadStart(args: {
       project: bot ? '' : args.project,
       executionHost: server,
       computer: server && args.hostLabelById?.get(server),
-      thread: true,
-      workspace: bot ? undefined : args.placeName
+      thread: true
     }
     setStarting(true)
     try {
@@ -78,7 +77,6 @@ export function useLauncherThreadStart(args: {
       } else if (retry.current?.target !== target || retry.current.text !== prompt) {
         retry.current = { target, text: prompt, id: structuredSessionOperationId() }
       }
-      const currentRetry = retry.current
       const result = bot
         ? desktopClient && hostId
           ? await startLauncherBotChat({
@@ -87,12 +85,7 @@ export function useLauncherThreadStart(args: {
               hostId,
               bot,
               text: prompt,
-              newChatId: currentRetry?.id,
-              onNewChatId: (id) => {
-                if (currentRetry && retry.current === currentRetry) {
-                  currentRetry.id = id
-                }
-              },
+              newChatId: retry.current?.id,
               photos: args.photos
             })
           : null
@@ -170,8 +163,6 @@ export function useLauncherThreadStart(args: {
       }
       // The text goes along, so it can't be sent a second time.
       left.current = send(true, null, unanswered.current, false)
-      // Unlike a new workspace's, its request goes out as good as at once.
-      void left.current.ask()
       return true
     }
   }

@@ -58,7 +58,7 @@ export function claimWorkerRestartResume(
   }
 }
 
-/** The claim a lost worker's restart takes, logged; null when there is none or the read failed. */
+/** The claim a lost worker's restart takes, logged; a failed read leaves today's outcome. */
 export function claimLostWorkerRestart(
   db: OrchestrationDb | null,
   dispatchId: string,

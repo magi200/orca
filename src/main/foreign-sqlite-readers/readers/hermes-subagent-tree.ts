@@ -20,7 +20,8 @@ const SESSION_QUERY_COLUMNS = [
   'input_tokens',
   'output_tokens',
   'cache_read_tokens',
-  'cache_write_tokens'
+  'cache_write_tokens',
+  'reasoning_tokens'
 ] as const
 
 export type SubagentSessionRow = {
@@ -37,6 +38,7 @@ export type SubagentSessionRow = {
   output_tokens: number | null
   cache_read_tokens: number | null
   cache_write_tokens: number | null
+  reasoning_tokens: number | null
 }
 
 type LogicalChild = {

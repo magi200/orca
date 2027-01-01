@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { cn } from '@/lib/class-names'
-import { isTeamShareId } from '#shared/bots/sharing/bot-share-role'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import type { BotTeamShareList } from '../team-share/use-bot-team-share-list'
 import {
@@ -76,7 +75,7 @@ export function WaitingPersonRow({
       status={{ label: teamShareWaitingStatus(person, t), tone: declined ? 'warning' : 'neutral' }}
       onOpen={null}
       muted
-      actions={[...(ask ? [ask] : []), ...(isTeamShareId(person.key) ? [] : [remove])]}
+      actions={ask ? [ask, remove] : [remove]}
     />
   )
 }

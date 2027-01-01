@@ -125,8 +125,6 @@ export function teammateOfPty(
 }
 
 export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
-  /** Output up to here comes live although a reply's copy holds it, so that copy is not stored. */
-  tailOwedThrough?: number
   readonly ptyId: string
   readonly incarnationId: PtyIncarnationId | null
   readonly worktreeId: string
@@ -162,8 +160,6 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchToken: string | null
   launchIncarnationId: PtyIncarnationId | null
   launchAgent: TuiAgent | null
-  /** Live command's display identity, independent of hook authority. */
-  customCliLaunch?: { id: string; sawProgram?: boolean }
   /** Whether the process still runs an Orca launch; missing when main can't tell. */
   launchEvidence?: LaunchEvidence
   /** Identify flagged unmanaged --command panes before foreground reads; null for adopted/restored panes. */
@@ -193,8 +189,8 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
     /** When OSC 7501 first reported blocked on sign-in: input would go to the login menu. */
     programSignInRequiredSince?: number
   } | null
-  /** The agent whose ready screen (Claude, Kimi: ended hook turn), not a live report, set lastAgentStatus idle: a shell it exits to can leave that standing. */
-  screenIdleAgent?: 'claude' | 'command-code' | 'kimi' | null
+  /** The agent whose ready screen (Kimi: ended hook turn), not a live report, set lastAgentStatus idle: a shell it exits to can leave that standing. */
+  screenIdleAgent?: 'command-code' | 'kimi' | null
   /** Fresh foreground reads since the last new mail that did not name `screenIdleAgent`. */
   screenIdleRefusals?: number
   /** The last fresh foreground read did not name `screenIdleAgent`. */
@@ -242,8 +238,6 @@ export type RuntimePtyTabCloseAuthority = {
 }
 
 export type RuntimePtyTitleTrackerEntry = {
-  /** A short command can finish before the provider returns its PTY id. */
-  lastCommandFinishSequence?: number
   tracker: TerminalTitleTracker
   applyingChunk: boolean
   lastMobileTitleGateKey: string | null
@@ -263,7 +257,6 @@ export type RuntimePtyTitleTrackerEntry = {
 }
 
 export type RuntimeHeadlessTerminal = {
-  attachedConnection?: number
   emulator: HeadlessEmulator
   placeholderImages: KittyPlaceholderImages
   outputSequence: number

@@ -3,7 +3,6 @@ import { returnFocusFromBody } from '@/components/languages/focus-return'
 import { requestBrowserFocus } from '@/lib/browser/navigation/browser-focus'
 import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import { useAppStore } from '@/store'
-import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import { focusTerminalTabSurface } from '@/lib/pane-manager/pane-focus/focus-terminal-tab-surface'
 
 const CODE_EDITOR_INPUT =
@@ -14,12 +13,7 @@ const EDITOR_SURFACE = `:is(${CODE_EDITOR_INPUT}, .rich-markdown-editor[contente
 const isFocusUnclaimed = (): boolean => document.activeElement === document.body
 
 /** Gives the keyboard to the workspace's front tab unless something has it. An editor prefers `opener`. */
-export function focusFrontPane(
-  worktreeId: string,
-  opener?: HTMLElement | null,
-  /** Also gives it to an editor whose content is still loading, once that shows. */
-  { waitForContent = false }: { waitForContent?: boolean } = {}
-): void {
+export function focusFrontPane(worktreeId: string, opener?: HTMLElement | null): void {
   const state = useAppStore.getState()
   const tab = state.getActiveTab(worktreeId)
   if (
@@ -58,10 +52,6 @@ export function focusFrontPane(
       document.querySelector<HTMLElement>(
         `${scope} :is([data-csv-owner], [data-pdf-viewport], [data-ipynb-viewport])`
       )
-    if (surface) {
-      surface.focus({ preventScroll: true })
-    } else if (waitForContent && isEditorTabContentType(tab.contentType)) {
-      state.requestFrontEditorFocus(worktreeId, tab)
-    }
+    surface?.focus({ preventScroll: true })
   }
 }

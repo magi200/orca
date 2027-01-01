@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import { ChevronRight, ExternalLink, GitMerge } from 'lucide-react'
 import type { CheckDetailsReadOptions } from '../../checks-panel/refresh/use-checks-list-state'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -19,19 +18,16 @@ import type { ParentPrChecksRow } from './parent-pr-checks-row-types'
 type FolderWorkspacePrChecksRowProps = {
   row: ParentPrChecksRow
   expanded: boolean
-  isReadingChecks: boolean
-  onToggle: (rowId: string) => void
+  onToggle: () => void
   onLoadCheckDetails: (
-    row: ParentPrChecksRow,
     check: PRCheckDetail,
     options?: CheckDetailsReadOptions
   ) => Promise<PRCheckRunDetails | null>
 }
 
-export const FolderWorkspacePrChecksRow = memo(function FolderWorkspacePrChecksRow({
+export function FolderWorkspacePrChecksRow({
   row,
   expanded,
-  isReadingChecks,
   onToggle,
   onLoadCheckDetails
 }: FolderWorkspacePrChecksRowProps): React.JSX.Element {
@@ -76,14 +72,14 @@ export const FolderWorkspacePrChecksRow = memo(function FolderWorkspacePrChecksR
           role="button"
           tabIndex={0}
           className="col-span-full row-start-1 grid min-w-0 grid-cols-subgrid items-start rounded-md px-2 py-2 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          onClick={() => onToggle(row.id)}
+          onClick={onToggle}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' && event.key !== ' ') {
               return
             }
             event.preventDefault()
             if (!event.repeat) {
-              onToggle(row.id)
+              onToggle()
             }
           }}
           aria-expanded={expanded}
@@ -142,10 +138,10 @@ export const FolderWorkspacePrChecksRow = memo(function FolderWorkspacePrChecksR
         <div className="border-t border-border empty:hidden">
           <ChecksList
             checks={row.checks}
-            checksLoading={row.isRefreshing || isReadingChecks}
+            checksLoading={row.isRefreshing}
             checksRead={row.checksRead}
-            checkDetailsContextKey={row.checkDetailsContextKey}
-            onLoadCheckDetails={(check, options) => onLoadCheckDetails(row, check, options)}
+            checkDetailsContextKey={row.refreshIdentity}
+            onLoadCheckDetails={onLoadCheckDetails}
             githubRepository={row.githubRepository ?? null}
             worktreeId={row.worktree.id}
             detailsStickySurface="card"
@@ -154,7 +150,7 @@ export const FolderWorkspacePrChecksRow = memo(function FolderWorkspacePrChecksR
       ) : null}
     </div>
   )
-})
+}
 
 function PrChecksRowHeader({ row }: { row: ParentPrChecksRow }): React.JSX.Element {
   return (

@@ -134,7 +134,7 @@ function projectTerminalTab(
       getHookRowsForPane
     )
   const { projectedTurnCompletedAt, ...framedStatus } = frameAgentStatus(
-    host.withShownQuestion?.(paneKey, agentStatus) ?? agentStatus,
+    agentStatus,
     snapshot.worktree,
     terminalPty,
     () => host.paneResumeRetired?.(paneKey) === true
@@ -170,7 +170,6 @@ function projectTerminalTab(
     ...(terminalPty?.incarnationId ? { incarnationId: terminalPty.incarnationId } : {}),
     ...(terminalTheme ? { terminalTheme } : {}),
     ...(tab.launchAgent ? { launchAgent: tab.launchAgent } : {}),
-    ...(terminalPty?.customCliLaunch ? { customCliAgentId: terminalPty.customCliLaunch.id } : {}),
     ...framedStatus,
     ...(Number.isFinite(turnCompletedAt) ? { turnCompletedAt } : {}),
     ...savedTerminalTabFields(tab),

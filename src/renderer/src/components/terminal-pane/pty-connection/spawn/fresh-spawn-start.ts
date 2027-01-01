@@ -1,4 +1,3 @@
-import { isDataAccountRefusal } from '#shared/agent-launch/environment/managed-data-account-resume'
 import { applyTerminalLaunchResult } from '../startup/terminal-launch-result-policy'
 import { armPaneOwnerRetry, isPaneOwnerRefusal } from '../host-ownership/pane-owner-recovery'
 import type { SpawnDeferralReason } from '#shared/terminal/pty/admission/spawn-admission-contract'
@@ -82,9 +81,6 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
         paneClosed ||= isClosedPaneRefusal(message)
         if (isClosedPaneRefusal(message) || options.onPassiveWslHold?.(message)) {
           return
-        }
-        if (sweptRecord && isDataAccountRefusal(message)) {
-          session.keepUnrunResumeHandle(startupOverride)
         }
         ownerRefused ||= isPaneOwnerRefusal(message)
         if (isPlainStartRefusedOffline(session, message, activeStartup)) {
@@ -231,9 +227,6 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
         if (!resolvedPtyId) {
           cleanupUnbound()
           return null
-        }
-        if (connectResult?.exitedBeforeAttach) {
-          session.deps.onPaneStartedRef?.current?.(session.pane.id)
         }
         // Not after a reattach above: it ran no launch command, so it proves no resume.
         if (sweptRecord && connectResult?.agentResumeRefused !== 'unverifiable') {

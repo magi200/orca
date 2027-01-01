@@ -1,15 +1,11 @@
 import type { RemoteInstallTransport } from './remote-install-transport'
 import { execHostCommand } from '../../ssh/remote-exec/remote-host-exec'
 import { REMOTE_INSTALL_TIMEOUT_MS } from './remote-deploy-timing'
-import {
-  isSshCommandExitError,
-  isUnconfirmedSshCommandTermination
-} from '../../ssh/remote-exec/remote-exec-command'
+import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { isRelayGcClaimed, waitForRelayGcClaimRelease } from './cleanup/remote-install-gc-claim'
 import {
   acquireInstallLockParentCommand,
   lockAgeSecondsCommand,
-  INSTALL_LOCK_UNWRITABLE_EXIT_CODE,
   tryCreateInstallLockCommand,
   type InstallLockOwnerFile
 } from './remote-install-lock-commands'
@@ -218,11 +214,7 @@ export async function acquireInstallLock(
       }
       sawHolder = true
     } catch (err) {
-      if (
-        isUnconfirmedSshCommandTermination(err) ||
-        isLocalInstallGateError(err) ||
-        (isSshCommandExitError(err) && err.exitCode === INSTALL_LOCK_UNWRITABLE_EXIT_CODE)
-      ) {
+      if (isUnconfirmedSshCommandTermination(err) || isLocalInstallGateError(err)) {
         throw err
       }
       options?.signal?.throwIfAborted()

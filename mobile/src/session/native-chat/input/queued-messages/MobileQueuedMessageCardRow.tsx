@@ -20,7 +20,6 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import type { MobileQueuedMessageCard } from './mobile-structured-queued-message-cards'
 import type { MobileQueuedMessageInlineEditor } from './mobile-queued-message-edit-draft'
 import type { ActionSheetAction } from '../../../../components/sheets/ActionSheetModal'
-import { ReadFirst } from '../../../../components/bottom-drawer/ReadFirst'
 import { ConfirmModal } from '../../../../components/sheets/ConfirmModal'
 import { MobileQueuedMessageComposer } from './MobileQueuedMessageComposer'
 import { MobileQueuedCardText } from './MobileQueuedCardText'
@@ -295,7 +294,7 @@ function QueuedMessageCardContents({
             )
           ) : null}
         </View>
-        <ReadFirst style={styles.iconColumns}>
+        <View style={styles.iconColumns}>
           {sendInMenuOnly || !queuedMessageCardOffersSend(card, agentWorking) ? null : (
             <MobilePendingButton
               label={
@@ -356,7 +355,7 @@ function QueuedMessageCardContents({
             disabled={busy}
             onPress={onMore}
           />
-        </ReadFirst>
+        </View>
       </View>
       {stopCommands ? (
         <MobilePendingButton

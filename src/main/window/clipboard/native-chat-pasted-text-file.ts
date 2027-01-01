@@ -18,7 +18,6 @@ export type SavePastedTextAsFileArgs = {
 
 export async function savePastedTextAsFile(
   args: SavePastedTextAsFileArgs,
-  fromWindow: boolean,
   localStore?: () => Promise<{
     storeFile(name: string, bytes: Buffer): Promise<string | null>
   } | null>
@@ -35,7 +34,6 @@ export async function savePastedTextAsFile(
       args.agentSessionAttachment,
       runtimeEnvironmentId,
       app.getPath('userData'),
-      fromWindow,
       buffer,
       name,
       translateMain

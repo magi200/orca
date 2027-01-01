@@ -26,12 +26,7 @@ import { RailPage, RailPageScroll } from '@/components/rail-page/RailPage'
 import { RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
 import { scannedSkillSourceCount, summarizeSkillSources } from './catalog/skill-source-inventory'
 import { useSkillDiscoveryHostLabel } from './catalog/use-skill-discovery-host-label'
-import {
-  activeSkillsFilters,
-  countSkillsBySource,
-  filterSkills,
-  type SkillsFilterState
-} from './catalog/skills-filter'
+import { countSkillsBySource, filterSkills, type SkillsFilterState } from './catalog/skills-filter'
 import { skillAgentByRootPath, skillAgentOptions } from './catalog/skill-agent-filter'
 import { SkillSharedLinksView } from './sharing/SkillSharedLinksView'
 import { useOwnedSkillShares } from './sharing/use-owned-skill-shares'
@@ -177,13 +172,13 @@ export default function SkillsPage(): React.JSX.Element {
   }, [clearPendingSkillsSharedView, exitSelection, pendingSkillsSharedView])
 
   useEffect(() => {
-    if (!pendingSkillShareId || installOpen) {
+    if (!pendingSkillShareId) {
       return
     }
     setInstallLink(`https://app.orca.dev/skills/share/${pendingSkillShareId}`)
     setInstallOpen(true)
     clearPendingSkillShare()
-  }, [clearPendingSkillShare, installOpen, pendingSkillShareId])
+  }, [clearPendingSkillShare, pendingSkillShareId])
 
   const deleteFlow = useSkillDeleteFlow(runtimeTarget, hostLabel, () => {
     exitSelection()
@@ -216,14 +211,10 @@ export default function SkillsPage(): React.JSX.Element {
   const local = runtimeTarget?.kind === 'local'
   const agentByRootPath = useMemo(() => skillAgentByRootPath(result), [result])
   const agentOptions = useMemo(() => skillAgentOptions(result), [result])
-  const activeFilters = useMemo(
-    () => activeSkillsFilters(filters, agentOptions),
-    [agentOptions, filters]
-  )
   const sourceLabels = useMemo(() => skillSourceLabelsByEnglish(result?.sources, t), [result, t])
   const visibleSkills = useMemo(
-    () => filterSkills(skills, activeFilters, agentByRootPath, sourceLabels),
-    [activeFilters, agentByRootPath, skills, sourceLabels]
+    () => filterSkills(skills, filters, agentByRootPath, sourceLabels),
+    [agentByRootPath, filters, skills, sourceLabels]
   )
   const sourceCounts = useMemo(() => countSkillsBySource(skills), [skills])
   const sourceEntries = useMemo(() => summarizeSkillSources(result), [result])
@@ -343,7 +334,7 @@ export default function SkillsPage(): React.JSX.Element {
       )}
       <SkillsFilterToolbar
         view={view}
-        filters={activeFilters}
+        filters={filters}
         agentOptions={agentOptions}
         sourceCounts={sourceCounts}
         totalCount={totalCount}
@@ -355,7 +346,7 @@ export default function SkillsPage(): React.JSX.Element {
           if (view === 'shared') {
             exitSharedLinks()
           }
-          setFilters((current) => ({ ...activeSkillsFilters(current, agentOptions), sourceKind }))
+          setFilters((current) => ({ ...current, sourceKind }))
         }}
         onFiltersChange={setFilters}
       />

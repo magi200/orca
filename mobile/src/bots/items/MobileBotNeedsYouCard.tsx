@@ -59,40 +59,6 @@ export function MobileBotNeedsYouCard({
   const styles = useThemedStyles(stylesSheet)
   const selecting = checked !== undefined && checked !== null
   const answers = children !== undefined && children !== null
-  const opens = Boolean(onPress) || selecting || unreachable
-  const text = (
-    <>
-      {leading ? <View style={styles.leading}>{leading}</View> : null}
-      <View style={styles.text}>
-        <View style={styles.line}>
-          <View style={styles.about}>
-            {owner}
-            {context ? <Text style={styles.context}>{context}</Text> : null}
-          </View>
-          {trailing}
-        </View>
-        {lead || media ? (
-          <View style={styles.line}>
-            <Text style={styles.lead} numberOfLines={leadLines}>
-              {lead}
-            </Text>
-            {media}
-            {!answers && !selecting && !unreachable ? (
-              <ChevronRight size={16} color={colors.textMuted} style={styles.chevron} />
-            ) : null}
-          </View>
-        ) : null}
-      </View>
-    </>
-  )
-  if (!opens) {
-    return (
-      <View style={disabled && styles.dimmed}>
-        <View style={[styles.head, !lead && answers && styles.headOverContext]}>{text}</View>
-        {children}
-      </View>
-    )
-  }
   return (
     <View style={(unreachable || disabled) && styles.dimmed}>
       <Pressable
@@ -121,7 +87,27 @@ export function MobileBotNeedsYouCard({
           pressed && styles.pressed
         ]}
       >
-        {text}
+        {leading ? <View style={styles.leading}>{leading}</View> : null}
+        <View style={styles.text}>
+          <View style={styles.line}>
+            <View style={styles.about}>
+              {owner}
+              {context ? <Text style={styles.context}>{context}</Text> : null}
+            </View>
+            {trailing}
+          </View>
+          {lead || media ? (
+            <View style={styles.line}>
+              <Text style={styles.lead} numberOfLines={leadLines}>
+                {lead}
+              </Text>
+              {media}
+              {!answers && !selecting && !unreachable ? (
+                <ChevronRight size={16} color={colors.textMuted} style={styles.chevron} />
+              ) : null}
+            </View>
+          ) : null}
+        </View>
       </Pressable>
       {children}
     </View>

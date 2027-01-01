@@ -4,16 +4,12 @@ import type { TabBarItemProjection } from '../model/use-tab-bar-item-projection'
 import { pinnedHomeDropIndicators } from '../model/pinned-home-tab'
 import type { ClientHostedBrowserRow } from '#shared/browser/client-hosting/client-hosted-browser-rows'
 
-const NO_TAB_INDICATORS = new Map<string, DropIndicator>()
-
 export type RenderedTabStrip = {
   /** Rendered items: a pinned Home first, then the strip's tabs. */
   orderedItems: TabBarItem[]
   /** The strip's sortable ids; the pinned Home has its own context. */
   sortableIds: string[]
   dropIndicatorByVisibleId: Map<string, DropIndicator>
-  /** Draws the insertion bar on the strip's own edge, replacing a tab bar scrolled out of view. */
-  edgeDropIndicator: DropIndicator
   clientHostedBrowserRows: readonly ClientHostedBrowserRow[]
   /** A bot's Home, outside the strip's scroll. */
   pinnedSortableIds: string[]
@@ -28,32 +24,21 @@ export function resolveRenderedTabStrip({
   stripSortableIds,
   clientHostedBrowserRows
 }: {
-  itemProjection: Pick<
-    TabBarItemProjection,
-    'orderedItems' | 'dropIndicatorByVisibleId' | 'hoveredInsertion'
-  >
+  itemProjection: Pick<TabBarItemProjection, 'orderedItems' | 'dropIndicatorByVisibleId'>
   pinnedSortableIds: string[]
   stripSortableIds: string[]
   clientHostedBrowserRows: readonly ClientHostedBrowserRow[]
 }): RenderedTabStrip {
   const orderedItems = itemProjection.orderedItems
   const pinnedCount = pinnedSortableIds.length
-  const pinnedHomeId = pinnedSortableIds[0] ?? null
-  const tabIndicators = pinnedHomeDropIndicators(
-    itemProjection.dropIndicatorByVisibleId,
-    pinnedHomeId,
-    stripSortableIds[0]
-  )
-  // Home sits outside the scroller, so its bar stays visible.
-  const markedOnStripTab =
-    tabIndicators.size > 0 && (pinnedHomeId === null || !tabIndicators.has(pinnedHomeId))
-  const edgeDropIndicator =
-    (markedOnStripTab && itemProjection.hoveredInsertion?.clippedEdge) || null
   return {
     orderedItems,
     sortableIds: stripSortableIds,
-    dropIndicatorByVisibleId: edgeDropIndicator ? NO_TAB_INDICATORS : tabIndicators,
-    edgeDropIndicator,
+    dropIndicatorByVisibleId: pinnedHomeDropIndicators(
+      itemProjection.dropIndicatorByVisibleId,
+      pinnedSortableIds[0] ?? null,
+      stripSortableIds[0]
+    ),
     clientHostedBrowserRows,
     pinnedSortableIds,
     pinnedCount,

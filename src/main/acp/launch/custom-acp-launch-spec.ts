@@ -62,7 +62,6 @@ export function buildCustomAcpLaunchSpec(config: CustomAcpAgentConfig): AcpLaunc
       listsOnDemand: true
     },
     keepsEverySession: true,
-    absoluteMcpCommands: 'when-refused',
     instructions: deliverCustomAcpInstructions,
     instructionsInWorkspace: true,
     transcriptImport: null,

@@ -4,7 +4,6 @@ import { useCallback, useSyncExternalStore } from 'react'
 import {
   AGENT_SESSION_AVAILABILITY_METHOD,
   decodeAgentSessionAvailabilityFrame,
-  decodeAgentSessionAvailabilityRevision,
   type AgentSessionAgentAvailability
 } from '#shared/agent-session/agent-discovery/agent-session-agent-availability'
 import { isMobileMethodUnavailableError } from '../../../transport/rpc/mobile-method-unavailable'
@@ -12,11 +11,7 @@ import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 
 type MobileStructuredAgentAvailability =
   | { state: 'pending' | 'unavailable' }
-  | {
-      state: 'received'
-      byAgent: ReadonlyMap<string, AgentSessionAgentAvailability>
-      revision?: number
-    }
+  | { state: 'received'; byAgent: ReadonlyMap<string, AgentSessionAgentAvailability> }
 
 type MobileStructuredAgentAvailabilityFeed = {
   subscribe: (listener: () => void) => () => void
@@ -103,12 +98,7 @@ function createFeed(client: RpcClient): MobileStructuredAgentAvailabilityFeed {
     const byAgent = decodeAgentSessionAvailabilityFrame(raw)
     if (byAgent) {
       clearFirstFrameTimer()
-      const revision = decodeAgentSessionAvailabilityRevision(raw)
-      setSnapshot({
-        state: 'received',
-        byAgent,
-        ...(revision !== undefined ? { revision } : {})
-      })
+      setSnapshot({ state: 'received', byAgent })
       return
     }
     if (isStreamEnd(raw)) {

@@ -1,6 +1,5 @@
 import { getLinuxDisplayServer } from '../renderer/renderer-runtime'
 import { parseWindowMaterialArgument } from '#shared/app-lifecycle/windows/window-material'
-import { parseSystemHourCycleArgument } from '#shared/i18n/system-hour-cycle'
 import type { PreloadApi } from '../api-types'
 
 type PlatformInfo = ReturnType<PreloadApi['platform']['get']>
@@ -17,8 +16,7 @@ function resolvePlatformInfo(): PlatformInfo {
     arch: process.arch,
     shell: process.env.SHELL?.trim() || process.env.ComSpec?.trim() || '',
     displayServer: getLinuxDisplayServer(),
-    windowMaterial: parseWindowMaterialArgument(process.argv),
-    hourCycle: parseSystemHourCycleArgument(process.argv)
+    windowMaterial: parseWindowMaterialArgument(process.argv)
   })
 }
 

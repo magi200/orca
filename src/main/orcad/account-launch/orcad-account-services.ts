@@ -35,7 +35,6 @@ type StructuredLaunchInput = Parameters<
 
 type OrcadAccountServices = {
   services: RuntimeAccountServices
-  claudeRuntimeAuth: ReturnType<typeof createProviderAccountServices>['claudeRuntimeAuth']
   codexRuntimeHome: CodexRuntimeHomeService
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   prepareClaudeAuth: PrepareClaudeAuth
@@ -118,7 +117,6 @@ export function createOrcadAccountServices(args: {
   }
   return {
     services: accountServices,
-    claudeRuntimeAuth: services.claudeRuntimeAuth,
     codexRuntimeHome,
     prepareCodexHome,
     prepareClaudeAuth,

@@ -13,10 +13,6 @@ import {
   uniqueBotItemLinks,
   type BotItemLinkInput
 } from '../../../../../bots/items/bot-items-input'
-import {
-  failureHeldChat,
-  heldChatWaitsUntil
-} from '../../../../../bots/chats/bot-held-chat-request'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import type { RpcContext } from '../../../core'
@@ -30,8 +26,6 @@ import { botChatAddress } from '../../orchestration/messaging/bot-chat-address'
 import { sendToBot } from '../../orchestration/messaging/bot-request-send'
 import {
   botNamed,
-  linkedItemsAdvice,
-  itemLinkInBotFolder,
   parseItemLink,
   parseWritableItemLink,
   writeResult,
@@ -49,18 +43,13 @@ export async function addItem(
   // Before the first item is there, which would read as earlier use.
   await decideBotWorkIntro(runtime, runtime.parts.bots.records.list())
   const store = runtime.parts.bots.botItems.store()
-  const target = params.forBot
-    ? botNamed(params.forBot, writer.bot, runtime.parts.bots.records.list())
-    : writer.bot
-  const typed = await Promise.all(
-    (params.links ?? []).map((ref) =>
-      itemLinkInBotFolder(parseWritableItemLink(ref, '<n>'), target)
-    )
-  )
-  const closed = await linkedItemsAdvice(store, typed)
+  const typed = (params.links ?? []).map((ref) => parseWritableItemLink(ref, '<n>'))
   const { startedIn, actsFor, slackOrigin } = await turnStart(context, writer)
   const workIsFor = await startedWorkIsFor(runtime, writer.sessionId)
   const links = uniqueBotItemLinks(startedIn ? withOrigin(typed, startedIn) : typed)
+  const target = params.forBot
+    ? botNamed(params.forBot, writer.bot, runtime.parts.bots.records.list())
+    : writer.bot
   const fields = {
     title: params.title,
     ...(params.description !== undefined ? { description: params.description } : {}),
@@ -83,7 +72,7 @@ export async function addItem(
       },
       writer.actor
     )
-    return writeResult(context, { ...outcome, ...closed }, writer)
+    return writeResult(context, outcome, writer)
   }
   assertBotItemAddable(fields)
   const uid = randomUUID()
@@ -97,8 +86,6 @@ export async function addItem(
     ...botItemRequestMail({ uid, ...fields, doneMeans: params.doneMeans ?? null })
   })
   try {
-    const home = sent.landed === target.chatSessionId
-    const held = home ? await failureHeldChat(runtime, sent.landed, home) : null
     const chatId = runtime.parts.bots.botItems.chatRootOf(sent.landed)
     const title = runtime.parts.bots.botItems.chatTitleOf(chatId)
     const actsForAccounts = botItemPeopleOfChat(runtime, chatId)
@@ -119,9 +106,7 @@ export async function addItem(
       },
       writer.actor
     )
-    const result = await writeResult(context, { ...outcome, ...closed }, writer)
-    const waits = heldChatWaitsUntil(target.name, held)
-    return waits ? { ...result, waits } : result
+    return await writeResult(context, outcome, writer)
   } finally {
     sent.nudge()
   }

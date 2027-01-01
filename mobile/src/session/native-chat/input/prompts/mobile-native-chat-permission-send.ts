@@ -3,7 +3,6 @@ import { translate } from '../../../../i18n/mobile-i18n'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import {
   sendMobileNativeChatMessageWithOutcome,
-  type MobileNativeChatAnsweredPrompt,
   type MobileNativeChatSendOutcome
 } from '../../composer/delivery/mobile-native-chat-send'
 import {
@@ -16,7 +15,7 @@ function sendMobileNativeChatPermissionResponse(args: {
   terminal: string
   deviceToken: string | null
   text: string
-  answers?: MobileNativeChatAnsweredPrompt
+  requireStartupDialog?: string
 }): Promise<MobileNativeChatSendOutcome> {
   // Why: approval choices are already complete terminal control sequences;
   // appending Return changes both numbered choices and Escape denial.
@@ -26,7 +25,9 @@ function sendMobileNativeChatPermissionResponse(args: {
     text: args.text,
     enter: false,
     requireWriteSettlement: true,
-    answers: args.answers,
+    ...(args.requireStartupDialog !== undefined
+      ? { requireStartupDialog: args.requireStartupDialog }
+      : {}),
     ...(args.deviceToken ? { mobileClient: { id: args.deviceToken, type: 'mobile' as const } } : {})
   })
 }
@@ -37,9 +38,9 @@ export function useMobileNativeChatPermissionSend(args: {
   handleRef: MutableRefObject<string | null>
   deviceTokenRef: MutableRefObject<string | null>
   onSendError: (message: string) => void
-}): (text: string, answers?: MobileNativeChatAnsweredPrompt) => Promise<boolean> {
+}): (text: string, requireStartupDialog?: string) => Promise<boolean> {
   return useCallback(
-    async (text: string, answers?: MobileNativeChatAnsweredPrompt): Promise<boolean> => {
+    async (text: string, requireStartupDialog?: string): Promise<boolean> => {
       const terminal = args.handleRef.current
       if (!args.client || !terminal || !args.enabled) {
         args.onSendError(
@@ -64,7 +65,7 @@ export function useMobileNativeChatPermissionSend(args: {
           terminal,
           deviceToken: args.deviceTokenRef.current,
           text,
-          answers
+          ...(requireStartupDialog !== undefined ? { requireStartupDialog } : {})
         })
       } finally {
         releaseMobileNativeChatTerminalWrite(terminal)

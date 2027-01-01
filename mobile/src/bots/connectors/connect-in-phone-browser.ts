@@ -25,8 +25,7 @@ async function beginConnectHere(
   client: RpcClient,
   source: 'linear' | 'github',
   switchAccount: boolean,
-  current: () => boolean,
-  cancelled: () => boolean
+  current: () => boolean
 ): Promise<HostTripStart> {
   const started = await slackCall(
     () =>
@@ -40,12 +39,7 @@ async function beginConnectHere(
   if (!started.ok) {
     return started
   }
-  const { tripId, authorizeUrl } = started.value
-  const cancelOnHost = () => void connectCancel.request(client, { source, tripId }).catch(() => {})
   if (!current()) {
-    if (cancelled()) {
-      cancelOnHost()
-    }
     return { ok: false, error: CANCELLED }
   }
   let stopped = false
@@ -90,12 +84,12 @@ async function beginConnectHere(
   return {
     ok: true,
     trip: {
-      url: authorizeUrl,
+      url: started.value.authorizeUrl,
       // Opened in this phone's browser alone, so leaving or replacing the trip releases its listener and host fallback.
       own: true,
       cancel: () => {
         finish()
-        cancelOnHost()
+        void connectCancel.request(client, { source }).catch(() => {})
       },
       wait: async () => {
         // Keep the waiter (and shell claim + resume-swap protection) alive through redemption so a
@@ -146,8 +140,7 @@ export async function signInHere(
   client: RpcClient,
   ask: ConnectAsk,
   host: HostTrip,
-  current: () => boolean,
-  cancelled: () => boolean
+  current: () => boolean
 ): Promise<HostTripStart | null> {
   const capabilities = readConnectionStatusProbe(client)?.capabilities
   if (!capabilities?.includes(CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY)) {
@@ -161,7 +154,7 @@ export async function signInHere(
     return { ok: false, error: CONNECT_UPDATE_MOBILE }
   }
   // A new trip without the host's loopback, which replaces the one started for Orca's browser.
-  const started = await beginConnectHere(client, ask.source, ask.switchAccount, current, cancelled)
+  const started = await beginConnectHere(client, ask.source, ask.switchAccount, current)
   if (!started.ok) {
     return started
   }

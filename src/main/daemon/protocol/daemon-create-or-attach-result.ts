@@ -37,7 +37,7 @@ export type DaemonCreateOrAttachResult = {
 
 export function getDaemonSessionResultMetadata(session: {
   launchAgent: TuiAgent | null
-  launchNote: { readonly forAttach: DaemonLaunchNote | null }
+  launchNote: { current: DaemonLaunchNote | null }
   historySeeded: boolean | undefined
   historySeedShellPosition?: string | undefined
   wslDistro: string | null
@@ -50,7 +50,7 @@ export function getDaemonSessionResultMetadata(session: {
 } {
   return {
     ...(session.launchAgent ? { launchAgent: session.launchAgent } : {}),
-    launchNote: session.launchNote.forAttach,
+    launchNote: session.launchNote.current,
     ...(session.historySeeded !== undefined ? { historySeeded: session.historySeeded } : {}),
     ...(session.historySeedShellPosition
       ? { historySeedShellPosition: session.historySeedShellPosition }

@@ -21,10 +21,6 @@ import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
 import type { PullRequestPageProps } from '../page-types'
 import { GitHubWorkItemTargetContext } from '@/lib/work-items/github/github-work-item-target-context'
 import { useGitHubWorkItemDetails } from '@/components/github-item-dialog/load-item-details/use-github-work-item-details'
-import {
-  FailedDetailsRereadNotice,
-  useFailedDetailsReread
-} from '@/components/github-item-dialog/load-item-details/failed-details-reread'
 import { WorkItemDetailsErrorPane } from '@/components/github-item-dialog/load-item-details/work-item-details-error-pane'
 import { GHEditSection } from '../edit/section'
 import { useIsolatedStatusAnnouncement } from '@/hooks/use-status-announcement'
@@ -113,7 +109,6 @@ function PullRequestPageItem({
     onReviewRequestsChange
   })
 
-  const reread = useFailedDetailsReread(detailsCacheKey)
   const detailsState = details?.item.state
   // Sync lifted edit state during render so each refresh commits once instead of twice.
   const [syncedFrom, setSyncedFrom] = useState<{
@@ -253,7 +248,6 @@ function PullRequestPageItem({
   const stateActions = usePullRequestStateActions({
     item: statusItem,
     headSha: details?.headSha,
-    reread,
     verdictReady: detailsLoaded && !!details?.headSha && !filesUnavailable,
     repoPath,
     repoId: effectiveRepoId,
@@ -366,14 +360,6 @@ function PullRequestPageItem({
           />
         )}
       </div>
-
-      {showStatusStrip ? (
-        <FailedDetailsRereadNotice
-          reread={reread}
-          className="border-t px-6 py-1.5"
-          onRetry={retryStartingWsl}
-        />
-      ) : null}
     </div>
   )
 

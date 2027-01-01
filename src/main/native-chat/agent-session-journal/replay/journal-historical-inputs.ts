@@ -18,6 +18,7 @@ import {
 } from '../input-order/journal-input-source-schema'
 import {
   outcomeFormat1Stored,
+  outcomeFormat1Fields,
   outcomeFormat1EntryParsers
 } from '../outcomes/journal-outcome-format-1'
 import type { JournalReducerState } from '../projection/journal-reducer'
@@ -87,7 +88,7 @@ export function readHistoricalAdmissionSources(
     ) {
       continue
     }
-    const item = outcomeFormat1EntryParsers.items.parse(
+    const item = outcomeFormat1Fields.items.element.parse(
       JSON.parse(decodeJournalOutcome(itemRecord).json)
     )
     const [, fence] = outcomeFormat1Stored.itemFences.parse(

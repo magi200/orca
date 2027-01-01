@@ -11,13 +11,8 @@ import { getCommitMessageAgentCapability } from '#shared/source-control/ai/gener
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId,
-  type ExecutionHostId
+  toRuntimeExecutionHostId
 } from '#shared/execution-host/execution-host'
-import {
-  worktreeHostMatchOptions,
-  worktreeMatchesHost
-} from '@/store/slices/worktrees/listing/worktree-host-ownership'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getFolderWorkspaceExecutionHostIdForRows } from '#shared/sidebar-list/hosts/host-filtering'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
@@ -43,8 +38,7 @@ const NO_HIDDEN_MODELS: ReadonlySet<string> = new Set()
 function discoveryContext(
   hostKey: string,
   repoId: string | undefined,
-  remoteEnvironmentId: string | undefined,
-  repoHostId: ExecutionHostId | undefined
+  remoteEnvironmentId?: string
 ): RuntimeGitContext | null {
   const state = useAppStore.getState()
   if (remoteEnvironmentId) {
@@ -88,14 +82,7 @@ function discoveryContext(
     // repo card refreshes that catalog with the same native request as the global card.
     return { target: { kind: 'local' }, prefs: state.settings, worktreeId: null, worktreePath: '' }
   }
-  if (!repoId || !repoHostId) {
-    return null
-  }
-  // Another host can register the same repo id, so only this host's worktree may answer.
-  const match = worktreeHostMatchOptions(state, repoId, repoHostId)
-  const worktree = selectWorktreesByRepo(state)[repoId]?.find((candidate) =>
-    worktreeMatchesHost(candidate, repoHostId, match)
-  )
+  const worktree = repoId ? selectWorktreesByRepo(state)[repoId]?.[0] : undefined
   return worktree ? resolveWorktreeModelDiscoveryRuntime(state, worktree.id) : null
 }
 
@@ -147,8 +134,7 @@ export function useTextActionModelDiscovery(
   writeSourceControlAiSettings?: (patch: SourceControlAiSettingsPatch) => Promise<void>,
   remoteEnvironmentId?: string,
   sourceOverride?: SourceControlAiSettings,
-  catalog: 'this-device' | 'host' = 'this-device',
-  repoHostId?: ExecutionHostId
+  catalog: 'this-device' | 'host' = 'this-device'
 ): {
   listing: TuiAgent | null
   hiddenOmpModelIds: ReadonlySet<string>
@@ -191,7 +177,7 @@ export function useTextActionModelDiscovery(
       let run = pending.get(key)
       if (!run) {
         // A repository or remote host with no workspace has nothing to ask through, so it keeps its saved list.
-        const context = discoveryContext(hostKey, repoId, remoteEnvironmentId, repoHostId)
+        const context = discoveryContext(hostKey, repoId, remoteEnvironmentId)
         if (!context) {
           return
         }
@@ -214,15 +200,7 @@ export function useTextActionModelDiscovery(
         }
       })
     },
-    [
-      hostKey,
-      repoId,
-      repoHostId,
-      writeSourceControlAiSettings,
-      remoteEnvironmentId,
-      catalog,
-      usesOwnOmpScope
-    ]
+    [hostKey, repoId, writeSourceControlAiSettings, remoteEnvironmentId, catalog, usesOwnOmpScope]
   )
   return {
     listing,

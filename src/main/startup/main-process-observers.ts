@@ -5,7 +5,6 @@ import type { AutomationUsageClient } from '#shared/backend/backend-service-cont
 import { BackendSupervisor } from '../backend-desktop/backend-supervisor'
 import { provideHostUsageAnalytics } from '../usage/host-usage-analytics'
 import { BACKEND_PUBLIC_USAGE_METHOD } from '#shared/backend/backend-service-contract'
-import { onMacDriveMounted } from '../ipc/runtime-client/mac-drive-mounts'
 import { AgentAwakeService } from '../power/agent-awake-service'
 import { bindAgentAwakeToHookStatus } from '../power/agent-awake-hook-status-binding'
 import { normalizeComputerAwakeMode } from '#shared/app-lifecycle/computer-awake-mode'
@@ -37,18 +36,14 @@ export { registerCodexServerTelemetry }
 
 const TELEMETRY_CLIENT_START_FALLBACK_MS = 15_000
 
-function feedMacWakeAndMountSignals(): () => void {
+function feedWakeSignalClock(): () => void {
   const onResume = (): void => recordWakeSignal('resume')
   const onUnlock = (): void => recordWakeSignal('unlock-screen')
   powerMonitor.on('resume', onResume)
   powerMonitor.on('unlock-screen', onUnlock)
-  const stopMounts = onMacDriveMounted(() => {
-    void import('../filesystem/path-availability-watch').then((m) => m.lookForMissingPathsSoon())
-  })
   return () => {
     powerMonitor.off('resume', onResume)
     powerMonitor.off('unlock-screen', onUnlock)
-    stopMounts()
   }
 }
 
@@ -56,7 +51,7 @@ function feedMacWakeAndMountSignals(): () => void {
 export function initializeMainProcessObservers(store: Store): void {
   state.unsubscribeSystemResumeBroadcast = registerSystemResumeBroadcast()
   if (process.platform === 'darwin') {
-    state.unsubscribeWakeSignalClock = feedMacWakeAndMountSignals()
+    state.unsubscribeWakeSignalClock = feedWakeSignalClock()
   }
   // Bots' Tidy-up and Look around hold off idle sleep while they run; display sleep is fine where the OS allows it.
   installBackgroundRunAwakeHold(holdDesktopForBackgroundRun)

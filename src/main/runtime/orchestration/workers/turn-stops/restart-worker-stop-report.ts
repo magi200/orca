@@ -18,7 +18,6 @@ import {
   pairedChatWorker
 } from './interrupted-chat-worker'
 import { reportChatWorkerClosedByUser } from './chat-worker-provider-death'
-import { sameAssignee, settleLeftStop } from './left-chat-worker-stop'
 import { sessionIdFromStructuredWorkerIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-incarnation'
 import { chatWorkerDispatches } from './chat-worker-error-escalation'
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
@@ -417,13 +416,8 @@ export async function reportWorkerStopsAcrossRestart(
       })
       continue
     }
-    // A stop its coordinator asked for is no news; one an earlier run left undecided is settled here.
-    if (isWorkerStartOrStopUndecided(state)) {
-      visit(dispatchId, () => settleLeftStop(deps, dispatch))
-      continue
-    }
-    // Nor is a worker resuming after the restart.
-    if (deps.resuming?.(dispatchId)) {
+    // A stop its coordinator asked for is no news, nor is a worker resuming after the restart.
+    if (isWorkerStartOrStopUndecided(state) || deps.resuming?.(dispatchId)) {
       continue
     }
     const sessionId = dispatch.assignee_orca_session_id
@@ -447,7 +441,10 @@ export async function reportWorkerStopsAcrossRestart(
         const presence = readWorkerPresence(db, dispatchId)
         if (
           !current ||
-          !sameAssignee(current, dispatch) ||
+          current.assignee_handle !== dispatch.assignee_handle ||
+          current.assignee_pane_key !== paneKey ||
+          current.process_incarnation !== dispatch.process_incarnation ||
+          current.assignee_orca_session_id !== sessionId ||
           presence?.generation !== seen.get(dispatchId)?.generation ||
           presence?.presence === 'prompt' ||
           deps.resuming?.(dispatchId) ||

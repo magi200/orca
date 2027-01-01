@@ -13,7 +13,6 @@ export function getWorktreeRemovalOptionsKey(
     | 'force'
     | 'allowUnverifiedPtyStop'
     | 'skipArchive'
-    | 'approvedArchiveHash'
     | 'allowFailedArchiveHook'
     | 'approvedNestedWorktrees'
     | 'expectedCheckout'
@@ -21,8 +20,7 @@ export function getWorktreeRemovalOptionsKey(
   >
 ): string {
   const forceKey = args.force === true ? 'force' : 'normal'
-  const archiveKey =
-    args.skipArchive === true ? 'skip-archive' : `run-archive=${args.approvedArchiveHash ?? ''}`
+  const archiveKey = args.skipArchive === true ? 'skip-archive' : 'run-archive'
   // Explicit PTY-stop waivers must retry instead of joining the strict attempt that just refused.
   const ptyKey = args.allowUnverifiedPtyStop === true ? 'allow-unverified-pty' : 'require-pty-stop'
   // Failed-hook waivers likewise require a separate attempt from strict removal.

@@ -113,7 +113,7 @@ function releaseExitedStoppedOrAbandonedWorkerTerminal(
   }
 }
 
-export type WorkerEnd = Pick<
+type WorkerEnd = Pick<
   TerminalWorkerExit,
   'error' | 'options' | 'processExited' | 'processDeathCertified' | 'gone'
 > & {
@@ -143,8 +143,7 @@ export function observeWorkerEnd(
   if (claimsAnyExit || stopProven) {
     if (end.processExited || !stopInFlight) {
       // The certified exit releases an earlier stop's terminal itself, keeping the worker's output.
-      const processExited =
-        end.processExited && (claimsAnyExit || isStructuredWorkerHandle(end.from))
+      const processExited = claimsAnyExit && end.processExited
       const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatch.id)
       db.workerStops.settleWorkerStop(dispatch.id, { error: end.error, processExited })
       archiveFinishedCodexWorker(db, resource)

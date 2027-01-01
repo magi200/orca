@@ -24,8 +24,6 @@ export type PaneRestartSession = {
   alreadyAtRest?: boolean
   useSelectedAccount?: true
   pinDestination?: true
-  /** The window asked for an open prompt editor before it sent this restart. */
-  promptEditorChecked?: true
   claudeResumeFolder?: ClaudeResumeFolder
 }
 
@@ -51,7 +49,6 @@ export type AgentPaneRestartRefusal =
   | 'resume_save_failed'
   | 'resume_conflict'
   | 'account_preparation_failed'
-  | 'unsent_input'
   | 'busy'
   /** The saved layout gives the pane to another terminal or lacks its tab: the binding retire after
    *  the stop would refuse, leaving no replacement. */

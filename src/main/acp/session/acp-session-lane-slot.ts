@@ -75,9 +75,6 @@ export class AcpSessionLaneSlot {
     }
   }
 
-  helperBackgroundCommand = (): { running: boolean; endedAt?: number } | undefined =>
-    this.childObserver?.helperBackgroundCommand?.()
-
   open(input: {
     setActivity?: ProviderTimelineSink['setActivity']
     pid?: number

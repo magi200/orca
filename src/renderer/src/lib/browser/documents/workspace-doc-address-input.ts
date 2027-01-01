@@ -94,9 +94,7 @@ export function resolveTypedWorkspaceDocAddress(
   typed: string
 ): WorkspaceDocAddressTarget {
   // Explorer's "Copy as path" puts a Windows path in quotes.
-  const unwrapped = withoutPastedWindowsPathWrapping(typed.trim())
-  // Windows writes ./a/b as .\a\b
-  const address = unwrapped.startsWith('.\\') ? unwrapped.replaceAll('\\', '/') : unwrapped
+  const address = withoutPastedWindowsPathWrapping(typed.trim())
   return resolveWorkspaceDocAddressTarget(state, currentWorktreeId, stripDocFragment(address))
 }
 

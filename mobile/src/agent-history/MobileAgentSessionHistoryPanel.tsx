@@ -40,8 +40,6 @@ import {
   agentHistoryShowsEveryAgent
 } from './AgentHistoryBottomBar'
 import { useAgentHistoryRestartOffer } from './use-agent-history-restart-offer'
-import { failToast } from '../components/feedback/fail-toast'
-import { loadErrorLine } from '../components/feedback/load-error-description'
 import { TransientToast } from '../components/feedback/TransientToast'
 import { useMobileResumeOperationOwnership } from './use-mobile-resume-operation-ownership'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -156,18 +154,13 @@ function MobileAgentSessionHistoryPanelContent({
   const owner = { hostId, worktreeId, client, connState, worktrees }
   const resume = useAgentHistorySessionResume({ ...owner, origin, claimResumeOwnership })
   const { onResumeSession, resumingSessionId, resumeMessage, setResumeMessage } = resume
-  const { showResumeToast: showToast } = resume
-  const refresh = useCallback(
-    () => onRefresh().catch((failure: unknown) => failToast(showToast, loadErrorLine(failure, t))),
-    [onRefresh, showToast, t]
-  )
   const handoff = useAgentHistoryHandoff({
     ...owner,
     claimOwnership: claimResumeOwnership,
     isBusy: resume.isBusy,
     setBusySessionId: resume.setBusySessionId,
     showMessage: setResumeMessage,
-    showToast
+    showToast: resume.showResumeToast
   })
 
   // A failed scan explains the empty list, so it outranks every other notice.
@@ -198,7 +191,7 @@ function MobileAgentSessionHistoryPanelContent({
               icon={RefreshCw}
               onPress={() => {
                 triggerSelection()
-                void refresh()
+                void onRefresh()
               }}
               disabled={refreshing || connState !== 'connected'}
               accessibilityLabel={t('agentHistory.panel.refreshSessions', 'Refresh agent threads')}
@@ -279,7 +272,7 @@ function MobileAgentSessionHistoryPanelContent({
               onResume={pickingHandoff ? handoff.open : onResumeSession}
               primaryAction={pickingHandoff ? 'handoff' : 'resume'}
               onLongPress={pickingHandoff ? undefined : setActionSession}
-              onRefresh={refresh}
+              onRefresh={onRefresh}
               bottomPadding={searchBarHeight}
               list={list}
               onClearSearch={clearSearch}

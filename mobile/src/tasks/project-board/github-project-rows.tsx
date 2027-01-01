@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { SectionList, type SectionListRenderItemInfo } from 'react-native'
 import { CircleDashed, Lock } from 'lucide-react-native'
 import { EMPTY_PROJECT_GROUP_KEY } from '#shared/github/projects/project-group-sort'
@@ -7,13 +7,11 @@ import { RefreshControl } from '../../components/list/RefreshControl'
 import { FoldRow, useSectionFolds } from '../../components/list/section-fold'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
-import { PickedRowContext } from '../../layout/list-beside'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { dragDismissesKeyboard } from '../../platform/keyboard/drag-dismisses-keyboard'
 import { spacing } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { projectRowStatusLabel } from '../item-detail/mobile-tasks-item-mapping'
-import { carryProjectRowCommentDraft } from '../item-detail/task-draft-rows'
 import { readTaskDetailAhead } from '../item-detail/task-detail-read-ahead'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
 import type { GitHubProjectRow } from '../mobile-tasks-view-state-types'
@@ -46,7 +44,6 @@ export function GitHubProjectRows({
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   const colors = useMobileColors()
   const reduced = useReduceMotion()
-  const picked = useContext(PickedRowContext)
   const {
     activeGitHubProjectHost,
     client,
@@ -54,12 +51,12 @@ export function GitHubProjectRows({
     githubProjectGroupField: groupField,
     githubProjectSections,
     githubProjectSummaryFields,
-    hostId,
     insets,
     pullBoard,
     pullingBoard,
     setActionItem,
     setCollapsedGitHubProjectGroups,
+    taskUiReady,
     visibleGitHubProjectRows,
     workspaceFor
   } = model
@@ -83,15 +80,11 @@ export function GitHubProjectRows({
   )
   const openTask = useCallback(
     (task: TaskItem) => {
-      if (task.provider === 'github') {
+      if (taskUiReady && task.provider === 'github') {
         setActionItem(task)
-        const rowId = [...tasks].find(([, rowTask]) => rowTask === task)?.[0]
-        if (rowId) {
-          void carryProjectRowCommentDraft(hostId, rowId, task)
-        }
       }
     },
-    [hostId, setActionItem, tasks]
+    [setActionItem, taskUiReady]
   )
   const readTaskAhead = useCallback(
     (task: TaskItem) => client && readTaskDetailAhead(client, task),
@@ -119,7 +112,6 @@ export function GitHubProjectRows({
             />
           ) : (
             <TaskRow
-              lit={picked === row.id}
               glyph={{ icon: restricted ? Lock : CircleDashed, color: colors.textMuted }}
               title={row.content.title}
               spoken={[]}
@@ -132,19 +124,7 @@ export function GitHubProjectRows({
         </FoldRow>
       )
     },
-    [
-      colors,
-      fields,
-      openCard,
-      openTask,
-      picked,
-      readTaskAhead,
-      phaseOf,
-      reduced,
-      t,
-      tasks,
-      workspaceFor
-    ]
+    [colors, fields, openCard, openTask, readTaskAhead, phaseOf, reduced, t, tasks, workspaceFor]
   )
   const toggle = (key: string) => {
     begin(key)

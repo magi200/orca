@@ -3,11 +3,7 @@ import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent
 import { isQueuedAgentJournalSubmission } from '#shared/agent-session/requests/agent-session-queued-submission'
 import type { JournalLatestStop } from '../context-epochs/journal-stop-turn-end'
 import { compareQueuedRows } from '../input-order/journal-queued-row-index'
-import {
-  deriveQueuePauses,
-  type DerivedQueuePause,
-  type QueuePauseContext
-} from './queued-message-pause'
+import { deriveQueuePauses, type DerivedQueuePause } from './queued-message-pause'
 import { journalUserStopInForce, type JournalReopenFloor } from './queued-message-pause-marks'
 import type { QueuedMessageRow } from './queued-message-table'
 import {
@@ -132,13 +128,13 @@ export function journalDomainQueueAwaitsReopen(db: Database.Database, target: Ta
 }
 
 /** Clear and reopen membership are listed only for cards a pause can hold. */
-export function readJournalDomainQueuePauseState(
+export function readJournalDomainQueuePauses(
   db: Database.Database,
   target: Target,
   reopenFloor: JournalReopenFloor | null,
   rows = readJournalDomainLiveQueueRows(db, target),
   releasedMailTurn?: string
-): { context: QueuePauseContext; pauses: DerivedQueuePause[] } {
+): DerivedQueuePause[] {
   const cards = rows
     .map(({ card }) => card)
     .filter((card) => card.state === 'waiting' && card.holdReason === null)
@@ -150,7 +146,7 @@ export function readJournalDomainQueuePauseState(
     releasedMailTurn
   )
   const { cleared } = context.marks
-  const pauses = deriveQueuePauses({
+  return deriveQueuePauses({
     ...context,
     marks: {
       ...context.marks,
@@ -158,17 +154,6 @@ export function readJournalDomainQueuePauseState(
     },
     cards
   })
-  return { context, pauses }
-}
-
-export function readJournalDomainQueuePauses(
-  db: Database.Database,
-  target: Target,
-  reopenFloor: JournalReopenFloor | null,
-  rows = readJournalDomainLiveQueueRows(db, target),
-  releasedMailTurn?: string
-): DerivedQueuePause[] {
-  return readJournalDomainQueuePauseState(db, target, reopenFloor, rows, releasedMailTurn).pauses
 }
 
 export function readJournalDomainUserStopInForce(

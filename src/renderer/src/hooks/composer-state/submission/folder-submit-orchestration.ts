@@ -11,9 +11,9 @@ import { useAppStore } from '@/store/index'
 import type { QuickSubmitOptions } from './quick-creation-request'
 import type { ComposerGroups } from '../composer-groups'
 import { useCallback } from 'react'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { translate } from '@/i18n/i18n'
 import {
@@ -22,7 +22,6 @@ import {
 } from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
 import { canResolveFolderSmartGitHubSubmit } from '../composer-decisions'
-import { GitHubNumberChoiceNeeded } from '@/lib/work-items/github/group-github-number-lookup'
 
 // Setup trust and the folder create pipeline load on submit; a failed load reports like any create error.
 const loadWorkspaceSetupTrust = () =>
@@ -80,12 +79,12 @@ export function useFolderSubmitOrchestration(
   const { disabledTuiAgents, groupSetup } = groups
   const { stopForSetupChoice, lastAutoNameRef, setCreateError, setCreating } =
     groups.asyncComposerState
-  const { pickedNumberItem, resolvePendingSmartGitHubSubmit } = groups.githubSubmitResolution
+  const { resolvePendingSmartGitHubSubmit } = groups.githubSubmitResolution
   const { folderCreateDisabled } = groups.composerNavigationActions
 
   // oxlint-disable-next-line complexity -- the submit steps run in one order and share its cancellation.
   const submitFolderTarget = useCallback(
-    async (requestedAgent: string | null, options?: QuickSubmitOptions): Promise<void> => {
+    async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
       if (!selectedProjectGroup?.parentPath || folderCreateDisabled) {
         return
       }
@@ -108,11 +107,9 @@ export function useFolderSubmitOrchestration(
         const smartGitHubResolution = smartGitHubSettlement.value
         const smartGitHubMetadata =
           smartGitHubResolution.kind === 'none' ? null : smartGitHubResolution
-        const submitLinkedWorkItem =
-          smartGitHubMetadata?.linkedWorkItem ?? pickedNumberItem ?? linkedWorkItem
+        const submitLinkedWorkItem = smartGitHubMetadata?.linkedWorkItem ?? linkedWorkItem
         const agent =
-          requestedAgent &&
-          (!isTuiAgent(requestedAgent) || isTuiAgentEnabled(requestedAgent, disabledTuiAgents))
+          requestedAgent && isTuiAgentEnabled(requestedAgent, disabledTuiAgents)
             ? requestedAgent
             : null
         if (isSubmissionCancelled()) {
@@ -189,8 +186,7 @@ export function useFolderSubmitOrchestration(
           name: smartGitHubMetadata?.workspaceName ?? name,
           lastAutoName: lastAutoNameRef.current,
           linkedWorkItem: submitLinkedWorkItem,
-          // The selected repo need not be the one the picked number belongs to.
-          linkedTaskSourceContext: pickedNumberItem ? null : taskSourceContext,
+          linkedTaskSourceContext: taskSourceContext,
           ...folderPrompt(submitLinkedWorkItem, note, agentPrompt),
           promptImages: options?.promptImages,
           quickAgent: agent,
@@ -227,7 +223,7 @@ export function useFolderSubmitOrchestration(
           })
         }
       } catch (error) {
-        if (isSubmissionCancelled() || error instanceof GitHubNumberChoiceNeeded) {
+        if (isSubmissionCancelled()) {
           return
         }
         const formattedError = formatWorkspaceCreateError(error)
@@ -257,7 +253,6 @@ export function useFolderSubmitOrchestration(
       name,
       note,
       onCreated,
-      pickedNumberItem,
       resolvePendingSmartGitHubSubmit,
       selectedProjectGroup,
       settings,

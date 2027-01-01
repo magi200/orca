@@ -1,13 +1,8 @@
-import { desktopServerCalls } from '../../runtime/environments/requests/desktop-server-calls'
-import type { ServerPairing } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import type { DocPreviewGrant } from './doc-preview-grant-registry'
 
 /** `wake` for the preview's open; `background` after, so no later read can boot the host. */
-export type DocPreviewReadIntent = ({ wake: true } | { background: true }) & {
-  pairing?: ServerPairing
-  signal?: AbortSignal
-}
+export type DocPreviewReadIntent = { wake: true } | { background: true }
 
 /**
  * The intent of one preview read. On a relayed WSL host only the entry load of a grant a person
@@ -20,26 +15,14 @@ export type DocPreviewReadIntent = ({ wake: true } | { background: true }) & {
  */
 export function takeDocPreviewReadIntent(
   grant: DocPreviewGrant,
-  relativePath: string,
-  signal: AbortSignal
+  relativePath: string
 ): DocPreviewReadIntent {
-  const request = desktopServerCalls ? { signal, pairing: previewPairing(signal) } : {}
   if (!parseRelayedWslHostEnvironmentId(grant.owner.environmentId)) {
-    return { ...request, wake: true }
+    return { wake: true }
   }
   if (grant.openWakePending && relativePath === grant.entryRelativePath) {
     grant.openWakePending = false
-    return { ...request, wake: true }
+    return { wake: true }
   }
-  return { ...request, background: true }
-}
-
-const pairings = new WeakMap<AbortSignal, ServerPairing>()
-function previewPairing(signal: AbortSignal): ServerPairing {
-  let pairing = pairings.get(signal)
-  if (!pairing) {
-    pairing = {}
-    pairings.set(signal, pairing)
-  }
-  return pairing
+  return { background: true }
 }

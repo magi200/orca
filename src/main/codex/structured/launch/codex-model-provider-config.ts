@@ -20,31 +20,13 @@ export function codexModelProviderSkipsOpenAiAuth(config: string): boolean {
   if (BUILT_IN_PROVIDERS_WITHOUT_OPENAI_AUTH.has(provider)) {
     return true
   }
-  const table = readProviderTable(config, provider)
-  return table !== null && table.requires_openai_auth !== true
-}
-
-export function codexCustomProviderUsesOpenAiAuth(config: string, provider: string): boolean {
-  if (BUILT_IN_PROVIDERS_WITHOUT_OPENAI_AUTH.has(provider)) {
-    return false
-  }
-  const table = readProviderTable(config, provider)
-  return (
-    table?.requires_openai_auth === true &&
-    table.env_key === undefined &&
-    table.experimental_bearer_token === undefined &&
-    table.auth === undefined &&
-    table.aws === undefined
-  )
-}
-
-function readProviderTable(config: string, provider: string): Record<string, unknown> | null {
+  // Codex defaults requires_openai_auth to false for [model_providers.<id>] tables.
   try {
     const providers = parseToml(config).model_providers
     const table = isPlainRecord(providers) ? providers[provider] : undefined
-    return isPlainRecord(table) ? table : null
+    return isPlainRecord(table) && table.requires_openai_auth !== true
   } catch {
-    return null
+    return false
   }
 }
 

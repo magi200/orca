@@ -17,7 +17,6 @@ import { forkSourceTooltipText } from '../../native-chat/fork/fork-marked-name-t
 import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreFieldsWhen, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
-import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import {
   useLiveTabLabel,
   useLiveTerminalTabTitle
@@ -46,8 +45,6 @@ import { botGroupRenameErrorMessage } from '../../bots/core/bot-presentation'
 import { toast } from 'sonner'
 import { terminalTabHasUnreadActivity } from '../terminal-tabs/terminal-tab-activity-status'
 import { useTranslate } from '@/i18n/use-translate'
-import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 
 // Why only values and `actions`: anything a tab draws must be a compared prop, or a skipped render shows it stale.
 type TabBarItemRowProps = {
@@ -202,18 +199,6 @@ function TabBarItemRow({
     color: item.type === 'terminal' ? (item.data.color ?? null) : null,
     ...(isBotChat ? { fixedFirst: true as const } : {})
   }
-  const needsExecutionHostId =
-    effectiveItem.type === 'agent-session' || effectiveItem.type === 'terminal'
-  const executionHostId = useAppStoreFieldsWhen(
-    needsExecutionHostId,
-    workspaceOwnerKeys,
-    (state) =>
-      effectiveItem.type === 'agent-session'
-        ? (structuredAgentSessionOwnerForTab(state, effectiveItem.data) ??
-          getExecutionHostIdForWorktree(state, worktreeId))
-        : getExecutionHostIdForWorktree(state, worktreeId),
-    undefined
-  )
   const shared = {
     isActive,
     isPinned: item.isPinned,
@@ -227,7 +212,6 @@ function TabBarItemRow({
   }
   const sortableTabProps = {
     ...shared,
-    executionHostId,
     unifiedTabId: item.unifiedTabId,
     groupId,
     onClose: actions.close,
@@ -298,8 +282,8 @@ function TabBarItemRow({
         onToggleExpand={() => {}}
         canSplitTerminal={false}
         nativeChat={nativeChat}
-        // A legacy tab alias hides the host name, so hide its naming failure too; host renames clear failures on the host.
-        namingFailure={customLabel ? null : namingFailure}
+        // A tab the user named does not show the generated name, so neither does its failure.
+        namingFailure={customLabel || chatNaming.userNamed ? null : namingFailure}
         fork={fork}
         closable={!isBotChat}
         canPin={!ruledSideChat}

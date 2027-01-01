@@ -321,8 +321,7 @@ export class ZcodeTimelineTranslator {
                 used: {
                   kind: 'estimate',
                   usage: {
-                    // Like snapshots, ZCode's live input total already includes the cached prefix.
-                    inputTokens: Math.max(0, inputTokens - cacheRead - cacheWrite),
+                    inputTokens,
                     cacheCreationInputTokens: cacheWrite,
                     cacheReadInputTokens: cacheRead,
                     outputTokens

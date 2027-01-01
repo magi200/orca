@@ -158,13 +158,8 @@ export function applyJournalDomainQueueCommand(
       const { input } = operation
       const prior = current(input.messageId)
       const decision = queuedMessageUpdateDecision(prior?.card ?? null, target.sessionId, input)
-      // A retry can find its edit already saved. Holds on the new body belong to later editors.
-      if (
-        decision.status !== 'unchanged' ||
-        decision.fingerprint === input.expectedBodyFingerprint
-      ) {
-        retire = [input.messageId]
-      }
+      // Any answer ends the edit that held this card, as the edit-lease owner does today.
+      retire = [input.messageId]
       if (decision.status !== 'ready') {
         result = { kind: 'queue-update', update: decision }
         break

@@ -23,6 +23,7 @@ import type { TerminalDirectionPadPlacement } from '../../key-input/terminal-dir
 import {
   DIRECTION_PAD_HEIGHT,
   DIRECTION_PAD_WIDTH,
+  TOOLBAR_HEIGHT,
   terminalToolbarStylesSheet
 } from './terminal-toolbar-styles'
 
@@ -68,7 +69,6 @@ function clampDirectionPadPlacement(
 export function MobileTerminalDirectionPad({
   placement,
   anchorCenter,
-  above,
   width,
   maxBottom,
   pressProps,
@@ -77,8 +77,6 @@ export function MobileTerminalDirectionPad({
   placement: TerminalDirectionPadPlacement
   /** The D-pad toolbar button's centre, where an unmoved pad sits. */
   anchorCenter: number
-  /** The toolbar's height, which the pad stands clear of. */
-  above: number
   /** The dock's width. */
   width: number
   /** How far above the toolbar the pad may go: the terminal's height. */
@@ -128,7 +126,7 @@ export function MobileTerminalDirectionPad({
   return (
     <View
       ref={keepsKeyboard}
-      style={[styles.pad, { left, bottom: above + spacing.sm + bottom }]}
+      style={[styles.pad, { left, bottom: TOOLBAR_HEIGHT + spacing.sm + bottom }]}
       role="group"
       accessibilityLabel={t('session.terminalToolbar.directionPad', 'D-pad')}
     >

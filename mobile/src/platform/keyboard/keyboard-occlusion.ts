@@ -182,3 +182,8 @@ export function keyboardMotion(_riding?: KeyboardMotion): KeyboardMotion {
 export function keyboardMove(): KeyboardMove | undefined {
   return androidMove ?? undefined
 }
+
+/** The app hears its own keyboard close; the page's sibling moves ahead of the news. */
+export function dismissKeyboard(): void {
+  Keyboard.dismiss()
+}

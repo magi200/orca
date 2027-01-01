@@ -1,6 +1,5 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import { useCallback, useMemo, useState } from 'react'
-import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { cn } from '@/lib/class-names'
 import { useShallow } from '@/store/shallow'
 import type { UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
@@ -8,7 +7,6 @@ import { SnoozeWakeTime } from '../snooze/SnoozeWakeTime'
 import type { SidebarThread } from '../thread-record'
 import { OpenThreadMenuItems } from './OpenThreadMenuItems'
 import { RowHoverControls } from './RowHoverControls'
-import { useThreadChatNaming } from './use-thread-chat-naming'
 import { useThreadRunning } from './use-thread-running'
 import { placeholderTabId } from './thread-archive-rule'
 import { threadCornerMark, type ThreadMark } from './thread-mark'
@@ -111,8 +109,7 @@ export function UnifiedThreadRow({
     shown,
     archived,
     namesHomeHosts,
-    snoozed ? 'snoozed' : woke ? 'woke' : undefined,
-    useThreadChatNaming(thread)
+    snoozed ? 'snoozed' : woke ? 'woke' : undefined
   )
   const isThread = archived || pane !== undefined || thread.saved !== undefined
   const hasMenu = isThread || !!thread.waitingWorkers
@@ -154,7 +151,7 @@ export function UnifiedThreadRow({
         onOpen={() => actions.open(thread)}
       >
         <ThreadRowLines
-          title={facts.forked ? <ForkMarkedName name={facts.title} /> : facts.title}
+          title={facts.title}
           titleClassName={cn(
             // Colour alone: a change of weight would wrap the title anew; hover and focus match selection.
             receded &&

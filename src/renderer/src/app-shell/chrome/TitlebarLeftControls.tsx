@@ -25,7 +25,7 @@ import type { AppChromeLayout } from './use-app-chrome-layout'
 import {
   registerTitlebarSidebarToggle,
   unregisterTitlebarSidebarToggle
-} from '@/components/app-rail/titlebar-sidebar-toggle-ref'
+} from './titlebar-sidebar-toggle-ref'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import {
   isSecondaryAppWindow,

@@ -3,7 +3,6 @@ import { copyMarkdownReviewNotesForAgent } from '@/lib/editor/markdown/review-no
 import type { MarkdownReviewNote } from '@/lib/editor/markdown/review-notes/markdown-review-notes'
 import type { DiffComment } from '#shared/file-review/diff-comment-types'
 import type { MarkdownPreviewBlockRange } from '../render-tree/markdown-preview-types'
-import { hasNestedAnnotationAtLine } from './markdown-preview-block-model'
 import { useMarkdownPreviewMovedNotes } from './use-markdown-preview-moved-notes'
 import { requestMarkdownPreviewEditorRevealFrame } from '../links/markdown-preview-editor-reveal'
 import type { MarkdownPreviewFoundation } from '../surface/use-markdown-preview-foundation'
@@ -249,11 +248,7 @@ export function useMarkdownPreviewReviewActions({
     (range: MarkdownPreviewBlockRange): DiffComment[] =>
       markdownComments.filter(({ id, lineNumber }) => {
         const line = movedLines.get(id) ?? lineNumber
-        return (
-          range.startLine <= line &&
-          line <= range.endLine &&
-          !(range.nestedNodes && hasNestedAnnotationAtLine(range.nestedNodes, line))
-        )
+        return range.startLine <= line && line <= range.endLine
       }),
     [markdownComments, movedLines]
   )
@@ -270,8 +265,6 @@ export function useMarkdownPreviewReviewActions({
       if (!comment) {
         return
       }
-      // An enclosing quote would otherwise select its own note instead.
-      event.stopPropagation()
       scrollRenderedMarkdownReviewNoteIntoView(comment)
     },
     [activeReviewCommentId, getMarkdownCommentsForRange, scrollRenderedMarkdownReviewNoteIntoView]

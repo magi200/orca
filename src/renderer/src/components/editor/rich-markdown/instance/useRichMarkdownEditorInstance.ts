@@ -28,12 +28,11 @@ export function useRichMarkdownEditorInstance(params: EditorConfigParams): Edito
       createRichMarkdownExtensions({
         codec: params.codec,
         includePlaceholder: true,
-        pageTitleMode: params.pageTitleMode,
         hidesIndentation: true,
         htmlSuperscriptLinks: true,
         htmlSuperscriptLinkContext: params.htmlSuperscriptLinkContext
       }),
-    [params.codec, params.htmlSuperscriptLinkContext, params.pageTitleMode]
+    [params.codec, params.htmlSuperscriptLinkContext]
   )
   const {
     codec,

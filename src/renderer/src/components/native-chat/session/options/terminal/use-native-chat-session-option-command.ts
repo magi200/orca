@@ -210,11 +210,11 @@ async function sendNativeChatCommandAsMessage(
   ptyId: string,
   command: string,
   signal: AbortSignal,
-  readTerminalDraft: ReadTerminalDraft | undefined,
+  readTerminalDraft: (() => string | null) | undefined,
   owner?: RemotePtyOwner,
   onSubmit?: () => void
 ): Promise<boolean> {
-  const input = resolveNativeChatInputLineSend((options) => readTerminalDraft?.(options) ?? null)
+  const input = resolveNativeChatInputLineSend(() => readTerminalDraft?.() ?? null)
   if (signal.aborted) {
     return false
   }

@@ -50,8 +50,8 @@ export type OrcaCloudSessionReadResult =
   | { status: 'found'; session: OrcaCloudSession; persistence: OrcaCloudSessionPersistence }
   | { status: 'missing'; persistence: 'none' }
   | { status: 'decrypt-failed'; persistence: 'none'; error: string }
-  /** A locked keyring allows a session in memory. No unreadable file may be replaced. */
-  | { status: 'unreadable'; persistence: 'none'; error: string; encryptionUnavailable?: true }
+  /** Unlike decrypt-failed, unreadable proves nothing and must not authorize replacement. */
+  | { status: 'unreadable'; persistence: 'none'; error: string }
 
 const memorySessions = new Map<string, OrcaCloudSessionReadResult>()
 
@@ -495,11 +495,7 @@ export async function readStoredTeamPolicySession(
   }
 }
 
-export function clearMemoryCloudSession(
-  profileId: string,
-  userDataPath: string,
-  previous?: Extract<OrcaCloudSessionReadResult, { status: 'unreadable' }>
-): void {
+export function clearOrcaCloudSession(profileId: string, userDataPath: string): void {
   const key = orcaCloudSessionKey(profileId, userDataPath)
   loads.delete(key)
   unsavedRotations.delete(key)
@@ -507,13 +503,6 @@ export function clearMemoryCloudSession(
   if (hasSecretStore()) {
     getSecretStore().sessionMemory?.delete(key)
   }
-  if (previous) {
-    rememberMemorySession(key, previous)
-  }
-  observeActiveTeamSession(userDataPath, profileId, undefined, !!previous)
-}
-
-export function clearOrcaCloudSession(profileId: string, userDataPath: string): void {
-  clearMemoryCloudSession(profileId, userDataPath)
+  observeActiveTeamSession(userDataPath, profileId, undefined)
   rmSync(getOrcaCloudSessionPath(profileId, userDataPath), { force: true })
 }

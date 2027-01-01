@@ -13,7 +13,7 @@ import type { OwnedSkillShares } from './use-owned-skill-shares'
 
 export function SkillSharedLinksView({
   query,
-  shares: { shares, loading, error, busyShareIds, revoke, refresh, packageDeleted },
+  shares: { shares, loading, error, busyShareIds, revoke, refresh },
   bounded = false
 }: {
   query: string
@@ -95,7 +95,7 @@ export function SkillSharedLinksView({
             share={share}
             busy={busyShareIds.has(share.id)}
             onRevoke={() => void revoke(share)}
-            onDeleted={() => packageDeleted(share.packageId)}
+            onDeleted={refresh}
           />
         ))}
       </ul>

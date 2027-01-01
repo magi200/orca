@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { openExternalLink } from '../platform/external-links/external-link'
 import { workspaceRouteHref } from '../navigation/workspace-execution-host'
 import { useWorkspaceServer } from '../worktree/execution-hosts/workspace-server'
@@ -18,11 +18,9 @@ import { HostNewBotSheet } from './host-new-bot-sheet'
 import { WorkspaceDetailsSheet } from './workspace-actions/workspace-details-sheet'
 import { WorkspaceRenameSheet } from './workspace-actions/workspace-rename-sheet'
 import { WorkspaceStatusSheet } from './workspace-actions/workspace-status-sheet'
-import { WorkspaceDeleteFailureSheet } from './workspace-actions/workspace-delete-failure-sheet'
 import { WorkspaceDeleteConfirmSheet } from './workspace-actions/workspace-delete-confirm-sheet'
 import { useWorkspaceRowMenuActions } from './workspace-actions/use-workspace-row-menu-actions'
 import { useWorkspaceHandToBot } from './workspace-actions/use-workspace-hand-to-bot'
-import { useSheetTurn } from '../components/bottom-drawer/use-sheet-turn'
 import { useBottomDrawerFollowUp } from '../components/bottom-drawer/use-bottom-drawer-follow-up'
 import type { HostScreenController } from './use-host-screen-controller'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -44,27 +42,22 @@ export function HostScreenOverlays({
   controller,
   bottomBarHeight,
   computer,
-  failureComputer,
   confirmOnly = false
 }: {
   controller: HostScreenController
   bottomBarHeight: number
   /** Named by a list that mixes computers. */
   computer?: string
-  failureComputer?: string
   /** The confirm opened by itself, so Cancel has no menu to go back to. */
   confirmOnly?: boolean
 }) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   // A workspace on a server the computer reaches: its refusal names that server.
-  const { dismissDeleteFailure, hostUpdateFailure } = controller.actions
-  const deleteHostId = hostUpdateFailure?.item.hostId
-  // Stable: the notice counts its seconds from it.
-  const dismissHostUpdate = useCallback(
-    () => hostUpdateFailure && dismissDeleteFailure(hostUpdateFailure),
-    [dismissDeleteFailure, hostUpdateFailure]
-  )
+  const deleteHostId = controller.actions.deleteFailure?.item.hostId
+  const failedDeleteName =
+    controller.actions.deleteFailure?.item.displayName ||
+    controller.actions.deleteFailure?.item.repo
   const deleteServerName =
     deleteHostId && isRemoteExecutionHostId(deleteHostId)
       ? controller.state.hostLabelById.get(deleteHostId)
@@ -72,13 +65,9 @@ export function HostScreenOverlays({
   const { actions, catalog, client, connState, hostCapabilities, hostDisplay, hostId, state } =
     controller
   const actionTarget = state.actionTarget
-  const busy = actionTarget !== null || (!controller.hidden && actions.archiveTrustRequest !== null)
-  // Only a failure waits, so it never rises over the confirm's Delete.
-  const failure = useSheetTurn(controller.hidden ? null : actions.deleteFailure, busy)
   const repoLookById = useRepoLookById(controller.sectionsResult.repoById)
   // Tied to the menu's row, so a menu closed elsewhere never reopens on the rename sheet.
   const [renameTarget, setRenameTarget] = useState<Worktree | null>(null)
-  const [renameUnsaved, setRenameUnsaved] = useState(false)
   const [statusTarget, setStatusTarget] = useState<Worktree | null>(null)
   // Hand off's two choices, swapped into the drawer when both are offered.
   const [handOffChoices, setHandOffChoices] = useState<ActionSheetAction[] | null>(null)
@@ -135,7 +124,6 @@ export function HostScreenOverlays({
         <BottomDrawer
           visible={actionTarget != null}
           dismissible={
-            !renameUnsaved &&
             !(handToBot.busy && actionTarget != null && handToBot.target === actionTarget)
           }
           {...menuFollowUp.drawerProps}
@@ -152,9 +140,9 @@ export function HostScreenOverlays({
               routeHost={actionServer.routeHost ?? undefined}
               computer={computer}
               onCancel={confirmOnly ? closeActionSheet : () => state.setConfirmDelete(null)}
-              onDelete={(force) => {
+              onDelete={() => {
                 if (state.confirmDelete) {
-                  void actions.handleDeleteWorktree(state.confirmDelete, force)
+                  void actions.handleDeleteWorktree(state.confirmDelete)
                 }
                 state.setConfirmDelete(null)
                 state.setActionTarget(null)
@@ -168,7 +156,6 @@ export function HostScreenOverlays({
               rename={actions.renameWorktree}
               blockedOffline={actions.workspaceRenameWrite.blockedOffline}
               onClose={closeActionSheet}
-              onUnsavedChange={setRenameUnsaved}
             />
           ) : actionTarget && statusTarget === actionTarget ? (
             <WorkspaceStatusSheet
@@ -231,25 +218,44 @@ export function HostScreenOverlays({
           onDismissChange={(closing) => closing && actions.cancelArchiveTrustCheck()}
         />
 
-        <WorkspaceDeleteFailureSheet
-          failure={failure}
-          // Delete there overrides one workspace's script, so the path shows which one.
-          subjectOf={({ item, script }) =>
-            script && item.path
-              ? [failureComputer, item.path].filter(Boolean).join(' · ')
-              : workspaceSubjectLine({ ...item, branch: item.branch || item.path }, failureComputer)
+        <ConfirmModal
+          visible={!controller.hidden && actions.archiveHookFailure != null}
+          title={t('hostScreen.hostScreenOverlays.deleteFailed', 'Failed to delete "{{name}}"', {
+            name:
+              actions.archiveHookFailure?.item.displayName || actions.archiveHookFailure?.item.repo
+          })}
+          message={actions.archiveHookFailure?.message}
+          confirmLabel={t('common.delete', 'Delete')}
+          destructive
+          onConfirm={actions.deleteDespiteArchiveHookFailure}
+          onCancel={actions.dismissArchiveHookFailure}
+        />
+
+        <ConfirmModal
+          visible={
+            !controller.hidden && actions.deleteFailure != null && !actions.deleteFailure.hostUpdate
           }
-          onDismiss={actions.dismissDeleteFailure}
-          onDeleteAnyway={actions.deleteDespiteArchiveHookFailure}
+          title={
+            actions.deleteFailure?.kept
+              ? t('hostScreen.hostScreenOverlays.workspaceKept', 'Kept "{{name}}"', {
+                  name: failedDeleteName
+                })
+              : t('hostScreen.hostScreenOverlays.deleteFailed', 'Failed to delete "{{name}}"', {
+                  name: failedDeleteName
+                })
+          }
+          message={actions.deleteFailure?.message}
+          confirmLabel={t('common.ok', 'OK')}
+          cancelLabel={null}
+          onConfirm={actions.dismissDeleteFailure}
+          onCancel={actions.dismissDeleteFailure}
         />
       </BottomDrawerModalHost>
 
       <HostUpdateToast
-        key={hostUpdateFailure?.id}
-        // A sheet would cover it for all of its five seconds.
-        visible={!controller.hidden && !!hostUpdateFailure && !busy && !actions.deleteFailure}
+        visible={!controller.hidden && actions.deleteFailure?.hostUpdate === true}
         {...(deleteServerName ? { serverName: deleteServerName } : {})}
-        onDismiss={dismissHostUpdate}
+        onDismiss={actions.dismissDeleteFailure}
         bottomInset={bottomBarHeight}
         {...(hostId ? { hostId } : {})}
       />

@@ -37,6 +37,7 @@ export type TrackedAntigravityChild = {
   stepCursor: number
   dependents: AntigravityChildDependents
   subagentKilledStat?: SubagentKilledStat
+  killReadFailures?: number
   stopAllFenceOffset?: number
   error?: string
   reportedError?: string

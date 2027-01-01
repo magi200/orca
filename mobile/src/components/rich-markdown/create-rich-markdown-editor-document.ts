@@ -10,7 +10,6 @@ import { startEditorSurface } from './editing/editor-surface'
 import { startHostBridge } from './document/host-bridge'
 import { dismissKeyboard } from './editing/keyboard-dismiss'
 import { runCommand } from './editing/editor-commands'
-import { revealCaret } from './editing/editor-selection'
 import { startFormatState, stopFormatState } from './editing/editor-format-state'
 import type { RichMarkdownEditorScope } from './document/document-scope'
 import type {
@@ -37,9 +36,6 @@ export function createRichMarkdownEditorDocument(
       currentMarkdown: () => currentMarkdown(scope),
       dismissKeyboard: () => {
         dismissKeyboard(scope)
-      },
-      revealCaret: (behavior) => {
-        revealCaret(scope, behavior)
       }
     },
     stop: () => {

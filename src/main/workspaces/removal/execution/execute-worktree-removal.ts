@@ -1,16 +1,15 @@
-import type { Repo } from '#shared/repository/repo-types'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
-import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
 import {
   assertLocalWorktreeRemovalServed,
   assertWorktreeRemovalOnline
 } from '../local-worktree-removal-admission'
-import { isFolderRepo } from '#shared/repository/repo-kind'
+import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import type { LocalProjectWorktreeGitOptions } from '../../execution-host/project-runtime-git-options'
 import { getWorktreeRemovalGitOptions } from '../worktree-removal-git-options'
 import { listWorktreesStrict as listGitWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import { resolveWorktreeRemovalMetadata } from '../worktree-removal-repo-owner'
-import { shouldDeleteWorkspaceBranch } from '../should-delete-workspace-branch'
 import {
   authorizeUnregisteredWindowsRemoval,
   usesNativeWindowsRemoval
@@ -22,7 +21,6 @@ import {
 import { readCheckoutRootState } from '../worktree-removal-gitdir-identity'
 import { findRegisteredWorktreeReleasingDiedAddLock } from '../died-worktree-add-lock'
 import { assertNestedWorktreeRemovalApproval } from '../nested-worktree-removal-plan'
-import { assertNoOtherProjectInsideWorktree } from '../other-project-inside-worktree'
 import { resolveWorktreeRemovalHomeForHost } from '../worktree-removal-execution-host-route'
 import { readWorktreeRemovalConfig } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentation'
@@ -59,8 +57,10 @@ export async function executeWorktreeRemoval(
   const localWorktreeGitOptions = getWorktreeRemovalGitOptions(store, repo, worktreePath)
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
-  const { hooks, assertArchiveApproved, archiveUnreadable, linkedPaths, archiveOnlyInCheckout } =
-    await readWorktreeRemovalConfig(repo, worktreePath)
+  const { hooks, linkedPaths, archiveOnlyInCheckout } = await readWorktreeRemovalConfig(
+    repo,
+    worktreePath
+  )
   const registeredWorktrees = await listGitWorktreesStrict(
     repo.path,
     hasLocalWorktreeGitOptions ? localWorktreeGitOptions : undefined
@@ -73,7 +73,6 @@ export async function executeWorktreeRemoval(
     resolveWorktreeRemovalHomeForHost(removalHostId),
     localWorktreeGitOptions
   )
-  await assertNoOtherProjectInsideWorktree(store, repoId, worktreePath)
   if (args.expectedCheckout) {
     assertNestedWorktreeRemovalApproval(registeredWorktree ? [registeredWorktree] : [], [
       args.expectedCheckout
@@ -106,7 +105,7 @@ export async function executeWorktreeRemoval(
     Boolean(removedMeta)
   )
   if (!registeredWorktree) {
-    return removeUnregisteredWorktree({
+    return removeUnregisteredWorktree(
       context,
       args,
       repo,
@@ -116,9 +115,9 @@ export async function executeWorktreeRemoval(
       registeredWorktrees,
       removedMeta,
       localWorktreeGitOptions
-    })
+    )
   }
-  const deleteBranch = shouldDeleteWorkspaceBranch(removedMeta)
+  const deleteBranch = removedMeta?.preserveBranchOnDelete !== true
 
   assertPreflightUnlocked(registeredWorktree, args.force ?? false)
 
@@ -154,17 +153,9 @@ export async function executeWorktreeRemoval(
 
   // Archive failure must refuse before PTY teardown or checkout deletion (#19334).
   const willCheckOrRunArchiveHook = Boolean(hooks?.scripts.archive && !args.skipArchive)
-  if (
-    archiveUnreadable &&
-    !args.skipArchive &&
-    (await captureArchiveHookCheckoutGuard(registeredWorktree.path, localWorktreeGitOptions))
-  ) {
-    assertArchiveApproved(args.approvedArchiveHash)
-  }
   const archiveHookOutcome: ArchiveHookOutcome = hooks?.scripts.archive
     ? await runArchiveHookBeforeRemoval(
         { registeredWorktree, repo, hooks, projectStore: store },
-        assertArchiveApproved,
         args,
         localWorktreeGitOptions
       )
@@ -179,7 +170,7 @@ export async function executeWorktreeRemoval(
     !willCheckOrRunArchiveHook &&
     !removedMeta?.taskFolderMembers &&
     !args.expectedCheckout
-  return removeRegisteredLocalWorktree({
+  return removeRegisteredLocalWorktree(
     context,
     args,
     repo,
@@ -190,15 +181,14 @@ export async function executeWorktreeRemoval(
     localWorktreeGitOptions,
     hasLocalWorktreeGitOptions,
     deleteBranch,
-    prelistedWorktrees: canReusePrelisted ? registeredWorktrees : undefined,
+    canReusePrelisted ? registeredWorktrees : undefined,
     archiveHookOutcome,
-    preloadedLinkedPaths:
-      archiveHookOutcome.archiveHookRan || archiveHookOutcome.archiveHookOverride
-        ? undefined
-        : linkedPaths,
+    archiveHookOutcome.archiveHookRan || archiveHookOutcome.archiveHookOverride
+      ? undefined
+      : linkedPaths,
     // A hook may rewrite the marker, so only a removal without one keeps the earlier pin.
-    checkoutGuard: willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
-  })
+    willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
+  )
 }
 
 type ArchiveHookOutcome = Pick<
@@ -212,7 +202,6 @@ async function runArchiveHookBeforeRemoval(
     Parameters<typeof runRegisteredArchiveHook>[0],
     'registeredWorktree' | 'repo' | 'hooks' | 'projectStore'
   >,
-  assertApproved: (approvedArchiveHash: string | undefined) => void,
   args: RemoveWorktreeArgs,
   localOptions: LocalProjectWorktreeGitOptions
 ): Promise<ArchiveHookOutcome> {
@@ -226,7 +215,6 @@ async function runArchiveHookBeforeRemoval(
   if (!checkoutGuard) {
     return { archiveHookSkipped: { reason: 'checkout-missing' } }
   }
-  assertApproved(args.approvedArchiveHash)
   const archiveHookOverride = await withWorktreeRemoveStageSpan('archive_hook', 'local', () =>
     runRegisteredArchiveHook({
       ...hook,

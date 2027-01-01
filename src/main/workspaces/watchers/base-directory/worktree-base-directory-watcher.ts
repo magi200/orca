@@ -1,10 +1,6 @@
 import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { join } from 'node:path'
-import {
-  lookForMissingPathsSoon,
-  watchForPathAvailability
-} from '../../../filesystem/path-availability-watch'
-import { onMainWindowFocused } from '../../../window/visibility/main-window-visibility'
+import { watchForPathAvailability } from '../../../filesystem/path-availability-watch'
 import type { Store } from '../../../persistence/loading-store/store'
 import { readAllWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
@@ -273,8 +269,6 @@ async function syncWorktreeBaseDirectoryWatchers(
     }
   )
 }
-
-onMainWindowFocused(lookForMissingPathsSoon)
 
 export function setWorktreeBaseDirectoryWatcherSyncContext(
   store: Store,

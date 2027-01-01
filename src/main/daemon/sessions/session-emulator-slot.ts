@@ -1,5 +1,4 @@
 import type { HeadlessEmulator } from '../emulation/headless-emulator'
-import { noteEmulatorReleased } from '../emulation/quiet-output-memory-release'
 import { fitsReply, replyRoom, type ReplySnapshotOptions } from '../emulation/reply-sized-snapshot'
 import type { TerminalSnapshot } from '../protocol/terminal-snapshot'
 import {
@@ -145,7 +144,6 @@ export class SessionEmulatorSlot {
     this.state = { kind: 'suspended', checkpoint }
     this.deferredRetries = 0
     disposeEmulatorSafely(emulator)
-    noteEmulatorReleased()
     return true
   }
 
@@ -216,7 +214,7 @@ export class SessionEmulatorSlot {
   /** Undefined when that is not known. */
   isAlternateScreen(): boolean | undefined {
     if (this.state.kind === 'suspended') {
-      return this.state.checkpoint.visibleProjection.modes.alternateScreen
+      return tryDecompressSuspendedVisibleProjection(this.state.checkpoint)?.modes.alternateScreen
     }
     return this.state.kind === 'resident' && !this.state.emulator.hasWriteGap
       ? this.state.emulator.isAlternateScreen
@@ -283,7 +281,6 @@ export class SessionEmulatorSlot {
     if (this.state.kind === 'resident') {
       this.lastDisposedCwd = this.state.emulator.getCwd()
       this.state.emulator.dispose()
-      noteEmulatorReleased()
     } else if (this.state.kind === 'suspended') {
       this.lastDisposedCwd = this.state.checkpoint.cwd
     }

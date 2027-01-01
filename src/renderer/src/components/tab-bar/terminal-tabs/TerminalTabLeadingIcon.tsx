@@ -20,21 +20,18 @@ type TerminalTabLeadingIconProps = {
   progress?: number
   /** Shown in place of the agent's icon: a bot's tabs show the bot's picture. */
   identity?: React.ReactNode
-  executionHostId?: string
 }
 
 type TerminalTabAgentIdentityIconProps = {
   agent: string
   isActive: boolean
   className?: string
-  executionHostId?: string
 }
 
 function TerminalTabAgentIdentityIcon({
   agent,
   isActive,
-  className,
-  executionHostId
+  className
 }: TerminalTabAgentIdentityIconProps): React.JSX.Element {
   return (
     <span
@@ -42,7 +39,7 @@ function TerminalTabAgentIdentityIcon({
       data-agent-icon={agent}
       aria-hidden
     >
-      <AgentIcon agent={agent} size={12} executionHostId={executionHostId} />
+      <AgentIcon agent={agent} size={12} />
     </span>
   )
 }
@@ -54,8 +51,7 @@ export function TerminalTabLeadingIcon({
   showUnreadActivity,
   isActive,
   progress,
-  identity,
-  executionHostId
+  identity
 }: TerminalTabLeadingIconProps): React.JSX.Element {
   const t = useTranslate()
   const identityIcon = identity ? (
@@ -63,11 +59,7 @@ export function TerminalTabLeadingIcon({
       {identity}
     </span>
   ) : agent ? (
-    <TerminalTabAgentIdentityIcon
-      agent={agent}
-      isActive={isActive}
-      executionHostId={executionHostId}
-    />
+    <TerminalTabAgentIdentityIcon agent={agent} isActive={isActive} />
   ) : null
   if (showUnreadActivity) {
     return (
@@ -110,12 +102,7 @@ export function TerminalTabLeadingIcon({
 
   if (agent) {
     return (
-      <TerminalTabAgentIdentityIcon
-        agent={agent}
-        isActive={isActive}
-        executionHostId={executionHostId}
-        className="mr-1 shrink-0"
-      />
+      <TerminalTabAgentIdentityIcon agent={agent} isActive={isActive} className="mr-1 shrink-0" />
     )
   }
 

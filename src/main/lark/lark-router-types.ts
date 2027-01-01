@@ -2,7 +2,6 @@
 import type { PendingPromptOption } from '../../shared/agent-status/contracts/agent-pending-prompt'
 import type { LarkCardText } from './lark-card-words'
 import type { Bot } from '../../shared/bot-types'
-import type { AdmissionNoticeKind } from '../local-connectors/admission'
 import type { LarkAppCredential } from './lark-credential-store'
 import type { LarkUnaskedMessage } from './lark-message-triggers'
 import type { LarkStateStore } from './lark-state-store'
@@ -70,8 +69,7 @@ export type LarkRouterDeps = {
   sendNotice: (
     app: LarkAppCredential,
     event: LarkInboundMessageEvent,
-    text: string,
-    kind: AdmissionNoticeKind
+    text: string
   ) => Promise<boolean | void>
   sendNote?: (app: LarkAppCredential, event: LarkInboundMessageEvent, text: string) => Promise<void>
   onOwnerPaired?: (app: LarkAppCredential, ownerOpenId: string, chatId: string) => Promise<void>

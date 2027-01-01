@@ -94,7 +94,6 @@ function createTestContext(
         onMetadataRemoved()
       },
       getAllWorktreeMeta: () => ({}),
-      getFolderWorkspaces: () => [],
       getRepos: () => [repo],
       getRepo: () => repo,
       getSettings: () => ({}),

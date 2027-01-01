@@ -26,7 +26,7 @@ import {
   makeBrowserFrameCacheKey,
   peekCachedBrowserFrame
 } from './screencast/mobile-browser-frame-state'
-import { normalizeBrowserUrl } from './pane-view/browser-url'
+import { displayBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
 import { useMobileBrowserCertificateProceed } from './certificate/mobile-browser-certificate-proceed'
 import type { BrowserDialogState } from './screencast/mobile-browser-stream-events'
 import {
@@ -36,7 +36,7 @@ import {
   browserReload,
   browserStop
 } from './page-interaction/mobile-browser-command-operations'
-import { useMobileBrowserAddress } from './pane-view/use-mobile-browser-address'
+import { resolveMobileBrowserAddressSync } from './pane-view/mobile-browser-address-sync'
 import { MobileBrowserPaneView } from './pane-view/MobileBrowserPaneView'
 import { useMobileBrowserInteractions } from './page-interaction/use-mobile-browser-interactions'
 import type { BrowserPageCommandSend } from './page-interaction/use-mobile-browser-request'
@@ -103,7 +103,12 @@ export function MobileBrowserPane({
   )
   const cacheKey = makeBrowserFrameCacheKey(worktreeId, tab.browserPageId, browserViewMode)
   const cachedInitialFrame = peekCachedBrowserFrame(cacheKey)
-  const address = useMobileBrowserAddress(tab.url)
+  const [addressValue, setAddressValue] = useState(displayBrowserUrl(tab.url))
+  const [addressFocused, setAddressFocused] = useState(false)
+  const [addressSyncState, setAddressSyncState] = useState({
+    focused: false,
+    url: tab.url
+  })
   const [frameMetadata, setFrameMetadata] = useState<BrowserScreencastFrameMetadata | null>(
     cachedInitialFrame?.metadata ?? null
   )
@@ -124,6 +129,7 @@ export function MobileBrowserPane({
     cachedInitialFrame?.metadata ?? null
   )
   const busyRef = useRef(false)
+  const addressFocusedRef = useRef(false)
   const pageCoveredRef = useRef(false)
   const lastStreamCacheKeyRef = useRef<string | null>(cacheKey)
   const zoomRef = useRef<BrowserZoomState>(DEFAULT_ZOOM)
@@ -152,10 +158,23 @@ export function MobileBrowserPane({
     }
   }, [worktreeId])
 
+  const addressSync = resolveMobileBrowserAddressSync(addressSyncState, {
+    focused: addressFocused,
+    url: tab.url
+  })
+  if (addressSync.nextState !== addressSyncState) {
+    setAddressSyncState(addressSync.nextState)
+    if (addressSync.shouldSyncValue) {
+      // Preserve stream/goto updates without stale post-blur paint when tab URL is authoritative.
+      setAddressValue(displayBrowserUrl(tab.url))
+    }
+  }
+
   useLayoutEffect(() => {
     // Publish committed gesture/stream refs before passive effects without leaking uncommitted render values.
     frameMetadataRef.current = frameMetadata
     layoutRef.current = layout
+    addressFocusedRef.current = addressFocused
     const pageCovered = dialog !== null || pagePrompts.prompt !== null
     // A touch already down when a card opens must not land its tap or long-press right-click under it.
     if (pageCovered && !pageCoveredRef.current) {
@@ -163,7 +182,7 @@ export function MobileBrowserPane({
     }
     pageCoveredRef.current = pageCovered
     zoomRef.current = zoom
-  }, [dialog, frameMetadata, layout, pagePrompts.prompt, zoom])
+  }, [addressFocused, dialog, frameMetadata, layout, pagePrompts.prompt, zoom])
 
   useEffect(() => {
     lastZoomResetUrlRef.current = tab.url || 'about:blank'
@@ -182,7 +201,7 @@ export function MobileBrowserPane({
     sendBrowserRequest,
     streamStopped
   } = useMobileBrowserStream({
-    keepsTypedAddressRef: address.keepsTypedRef,
+    addressFocusedRef,
     binaryScreencastGranted,
     // A desktop relaying to a server must also forward the answers.
     pagePromptsSupported: hostSupport.pagePrompts && relaysPagePrompts,
@@ -205,7 +224,7 @@ export function MobileBrowserPane({
     settledViewport,
     resetBrowserZoomState,
     screencastSupported,
-    setAddressValue: address.setValue,
+    setAddressValue,
     setBusy,
     setDialog,
     setError,
@@ -217,7 +236,6 @@ export function MobileBrowserPane({
     zoomRef
   })
 
-  const { showPage: showPageAddress } = address
   // Navigations resolve true only once the host confirms them; its reply can be empty even then.
   const navigateTo = useCallback(
     async (url: string): Promise<boolean> => {
@@ -233,21 +251,22 @@ export function MobileBrowserPane({
         },
         { showBusy: true, timeoutMs: 30_000 }
       )
-      if (confirmed) {
-        showPageAddress(settled?.url)
-      }
       if (settled?.url !== undefined) {
+        // The user may already be editing the next address when the host replies.
+        if (!addressFocusedRef.current) {
+          setAddressValue(displayBrowserUrl(settled.url))
+        }
         lastZoomResetUrlRef.current = settled.url
         resetBrowserZoomState()
       }
       return confirmed
     },
-    [resetBrowserZoomState, sendBrowserRequest, showPageAddress]
+    [resetBrowserZoomState, sendBrowserRequest]
   )
 
   const navigateToAddress = useCallback(
-    async (typed: string): Promise<boolean> => {
-      const url = normalizeBrowserUrl(typed)
+    async (address: string): Promise<boolean> => {
+      const url = normalizeBrowserUrl(address)
       if (!url) {
         setError(translate('browser.pane.invalidUrl', 'Enter a valid URL.'))
         return false
@@ -375,8 +394,8 @@ export function MobileBrowserPane({
     <MobileBrowserPaneView
       bare={bare}
       pageOverlay={pageOverlay}
-      addressFocused={address.focused}
-      addressValue={address.value}
+      addressFocused={addressFocused}
+      addressValue={addressValue}
       bottomInset={bottomInset}
       browserViewMode={browserViewMode}
       busy={busy}
@@ -404,13 +423,13 @@ export function MobileBrowserPane({
       selectBrowserViewMode={selectBrowserViewMode}
       sendDialogCommand={sendDialogCommand}
       pageInput={pageInput}
-      navigateToAddress={(typed) => {
+      navigateToAddress={(address) => {
         // The submit event includes the final edit even before React renders it.
-        address.submit(pageInput.queue([{ run: () => navigateToAddress(typed) }]))
+        void pageInput.queue([{ run: () => navigateToAddress(address) }])
       }}
       onToast={onToast}
-      setAddressFocused={address.setFocused}
-      setAddressValue={address.setValue}
+      setAddressFocused={setAddressFocused}
+      setAddressValue={setAddressValue}
       setLayout={setLayout}
       setViewportSurfaceNode={setViewportSurfaceNode}
       tab={tab}

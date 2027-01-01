@@ -8,8 +8,6 @@ import { RouteOfflineBanner } from '../../components/host-connection/RouteOfflin
 import { MobileOfflineState } from '../../components/host-connection/MobileOfflineState'
 import { NavBar } from '../../components/nav-bar/NavBar'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
-import { RailMainAction } from '../../components/nav-bar/RailMainAction'
-import { useNavRail } from '../../layout/nav-rail'
 import { spacing, typography, pressedStyle } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -28,7 +26,6 @@ import { resolveMobileHistoryScreenView } from './mobile-history-screen-state'
 import type { MobileGitHistoryItem } from './git-history-reply-schema'
 import { BranchBaseRow, renderCommitRow } from './MobileCommitListRows'
 import { SectionHeader } from '../../components/list/ListGroup'
-import { usePressOnce } from '../../components/bottom-drawer/second-tap-guard'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
 import { SourceControlErrorText } from '../changes/SourceControlErrorText'
 import { MobileNextStepButtonBar } from '../panel/next-step-bar-frame'
@@ -55,7 +52,6 @@ export type MobileGitHistoryListProps = {
   busyAction?: string | null
   actionError?: string | null
   // The branch's remote step (Push, Force Push, Publish Branch or Sync) from the shared decision.
-  pushId?: string
   pushLabel?: string
   pushDirection?: 'up' | 'both'
   pushDisabled?: boolean
@@ -83,7 +79,6 @@ export const MobileGitHistoryList = memo(function MobileGitHistoryList({
   review = null,
   busyAction = null,
   actionError = null,
-  pushId,
   pushLabel,
   pushDirection = 'up',
   pushDisabled = false,
@@ -131,10 +126,6 @@ export const MobileGitHistoryList = memo(function MobileGitHistoryList({
     retryAction()
   }
 
-  // Force Push can take the place of Push, and another branch's the place of either.
-  const pushKey = `${branchName}:${pushId}`
-  const once = usePressOnce(pushKey)
-  const inRail = useNavRail()
   const runHere = useCallback(
     (action: () => Promise<unknown>) => {
       setRanHere(true)
@@ -202,14 +193,7 @@ export const MobileGitHistoryList = memo(function MobileGitHistoryList({
   // The branch's next step sits in the same bottom bar as on Changes, while there is something to push.
   const push =
     view.kind === 'rows' && onPush && pushLabel && hasUnpushedSection(items) ? onPush : null
-  const pushAction = push && {
-    label: pushLabel ?? '',
-    icon: pushDirection === 'both' ? ArrowDownUp : ArrowUp,
-    busy: pushBusy,
-    disabled: pushDisabled || !connected,
-    onPress: once(() => runHere(push))
-  }
-  const listBottom = push && !inRail ? pushBarHeight : bottomInset
+  const listBottom = push ? pushBarHeight : bottomInset
   let body
   if (view.kind === 'waiting') {
     body = <MobileOfflineState bottomInset={bottomInset} />
@@ -296,13 +280,17 @@ export const MobileGitHistoryList = memo(function MobileGitHistoryList({
         asOf={loaded?.readAt}
       />
       {body}
-      {!pushAction ? null : inRail ? (
-        <RailMainAction key={pushKey} {...pushAction} />
-      ) : (
+      {push ? (
         <MobileNextStepButtonBar bottomInset={bottomInset} onHeightChange={setPushBarHeight}>
-          <SheetPrimaryButton key={pushKey} {...pushAction} />
+          <SheetPrimaryButton
+            label={pushLabel ?? ''}
+            icon={pushDirection === 'both' ? ArrowDownUp : ArrowUp}
+            busy={pushBusy}
+            disabled={pushDisabled || !connected}
+            onPress={() => runHere(push)}
+          />
         </MobileNextStepButtonBar>
-      )}
+      ) : null}
     </View>
   )
 })

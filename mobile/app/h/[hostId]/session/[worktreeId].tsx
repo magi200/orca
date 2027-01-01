@@ -5,15 +5,17 @@ import {
   firstParam,
   readWorkspaceRouteExecutionHost
 } from '../../../../src/navigation/route-param-reader'
-import { ITEM_ONLY_PARAM } from '../../../../src/navigation/host-stack-navigation'
+import {
+  ITEM_ONLY_PARAM,
+  STANDALONE_SESSION_PARAM
+} from '../../../../src/navigation/host-stack-navigation'
 import {
   CREATED_HOST_WARNING_PARAM,
   CREATED_SETUP_UPDATE_PARAM
 } from '../../../../src/host-new-worktree-session-route'
 import {
   SESSION_REQUEST_PARAMS,
-  sessionScreenIdentity,
-  STANDALONE_SESSION_PARAM
+  sessionScreenIdentity
 } from '../../../../src/session/session-pane-intent'
 import { mobileSessionPathname } from '../../../../src/session/mobile-session-route'
 import {
@@ -46,6 +48,7 @@ function MobileSessionScreen() {
     botItem?: string | string[]
     openIntent?: string | string[]
     paneIntent?: string | string[]
+    standalone?: string | string[]
     itemOnly?: string | string[]
   }>()
   const hostId = firstParam(params.hostId)
@@ -110,21 +113,20 @@ function MobileSessionScreen() {
           CREATED_SETUP_UPDATE_PARAM,
           CREATED_HOST_WARNING_PARAM,
           ...SESSION_REQUEST_PARAMS,
+          STANDALONE_SESSION_PARAM,
           ITEM_ONLY_PARAM
         ] as const
       )
         .map((key) => [key, firstParam(params[key])] as const)
         .filter(([, value]) => value !== '')
     ),
-    ...workspaceRouteParams(executionHost),
-    // This entry's page starts on the session, so its Back must pop this entry, not open the host list.
-    [STANDALONE_SESSION_PARAM]: '1'
+    ...workspaceRouteParams(executionHost)
   }
   const route =
     hostId && worktreeId
       ? shellScreenRoute({
           pathname: mobileSessionPathname(hostId, worktreeId),
-          params: routeParams
+          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
         })
       : null
 

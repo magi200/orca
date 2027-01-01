@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { getWorktreeCardModeUpdates } from '../../../../src/shared/worktree/row-display/card-properties'
-import { toggleProjectFilter } from '../../../../src/shared/sidebar-list/sections/project-filter-entries'
 import { NO_WORKSPACE_ROW_FILTERS } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import {
   useSerializedStoredState,
@@ -90,11 +89,13 @@ export function useHomeWorkspaceView(): {
   const settings = useMemo<HomeWorkspaceSettings>(
     () => ({
       setFilter,
-      toggleProjectFilter: (repoIds) =>
+      toggleRepoFilter: (repoId) => {
+        const current = latest.current.view.filters.filterRepoIds
         setFilter(
           'filterRepoIds',
-          toggleProjectFilter(latest.current.view.filters.filterRepoIds, repoIds)
-        ),
+          current.includes(repoId) ? current.filter((id) => id !== repoId) : [...current, repoId]
+        )
+      },
       clearFilters: () =>
         update((current) => ({
           ...current,

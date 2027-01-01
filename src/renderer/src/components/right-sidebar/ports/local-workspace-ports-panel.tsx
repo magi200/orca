@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { RefreshCw, Server } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
-import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { cn } from '@/lib/class-names'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
@@ -66,6 +66,7 @@ export function LocalWorkspacePortsPanel({
   const createBrowserTab = appStoreActions.createBrowserTab
   const setRemoteBrowserPageHandle = appStoreActions.setRemoteBrowserPageHandle
   const scansByKey = useAppStoreKey('workspacePortScansByKey')
+  const refreshing = useAppStoreKey('workspacePortScanRefreshing')
   const replaceWorkspacePortScans = appStoreActions.replaceWorkspacePortScans
   const setWorkspacePortScanRefreshing = appStoreActions.setWorkspacePortScanRefreshing
   const [detailsPort, setDetailsPort] = useState<WorkspacePort | null>(null)
@@ -111,7 +112,6 @@ export function LocalWorkspacePortsPanel({
     runtimeTarget ? getRuntimeTargetHostId(runtimeTarget) : 'local'
   )
   const scanKey = runtimeTarget && !sharedHost ? workspacePortScanKeyForTarget(runtimeTarget) : null
-  const refreshing = useAppStoreEntry('workspacePortScanRefreshCountsByKey', scanKey) !== undefined
   const detailsScopeKey = `${activeWorktree?.id ?? ''}:${scanKey ?? ''}`
   const [detailsScope, setDetailsScope] = useState(detailsScopeKey)
   // Reset during render so returning to a workspace cannot reopen its old details.
@@ -124,7 +124,7 @@ export function LocalWorkspacePortsPanel({
     if (!activeRepoId || !runtimeTarget || !scanKey) {
       return
     }
-    setWorkspacePortScanRefreshing(scanKey, true)
+    setWorkspacePortScanRefreshing(true)
     void refreshWorkspacePortScanForTarget({
       runtimeTarget,
       fresh: true,
@@ -140,7 +140,7 @@ export function LocalWorkspacePortsPanel({
         )
       }
     }).finally(() => {
-      setWorkspacePortScanRefreshing(scanKey, false)
+      setWorkspacePortScanRefreshing(false)
     })
   }, [
     activeRepoId,

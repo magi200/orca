@@ -7,6 +7,7 @@ import {
   type RefObject,
   type SetStateAction
 } from 'react'
+import { KEYBOARD_RIDE_FIT } from '../../../../components/motion/keyboard-ride-laid'
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { MobileNativeChatScrollEventTarget } from './mobile-native-chat-scroll-gesture'
 import type { MobileNativeChatScrollNode } from './mobile-native-chat-reading-place'
@@ -102,8 +103,13 @@ export function useMobileNativeChatSendPin(
       }
       deps.current.notePlace(s)
     }
+    const fit = () => pin.fitRoom(s)
     INPUT.forEach((type) => s.addEventListener(type, stop, { passive: true }))
-    return () => INPUT.forEach((type) => s.removeEventListener(type, stop))
+    s.addEventListener(KEYBOARD_RIDE_FIT, fit)
+    return () => {
+      INPUT.forEach((type) => s.removeEventListener(type, stop))
+      s.removeEventListener(KEYBOARD_RIDE_FIT, fit)
+    }
   }, [pin, scroller])
   useEffect(() => () => pin.dispose(), [pin])
   return pin

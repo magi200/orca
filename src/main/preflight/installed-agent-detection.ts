@@ -16,11 +16,6 @@ import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { TuiAgentDetectionRuntime } from '#shared/agent-launch/catalog/tui-agent-config-types'
 import { extractExecutableToken } from '#shared/agent-launch/installation/managed-agent-command-token'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import {
-  customCliDetectCommand,
-  type CustomCliAgentConfig
-} from '#shared/agent-launch/custom-cli-agents'
-import type { InstalledCustomCliAgent } from '#shared/rpc-contract/preflight/preflight-rpc-results'
 import { readInstalledManagedAgents } from './managed-agent-detection'
 
 export type InstalledAgentDetectionOptions = {
@@ -104,24 +99,18 @@ function overrideProbeCommands(
   return probes
 }
 
-async function detectInstalledAgentsInternal(
-  context: PreflightRuntimeContext | undefined,
-  options: InstalledAgentDetectionOptions | undefined,
-  customCliEntries: readonly CustomCliAgentConfig[]
-): Promise<{ agents: TuiAgent[]; customCliAgents: InstalledCustomCliAgent[] }> {
+export async function detectInstalledAgents(
+  context?: PreflightRuntimeContext,
+  options?: InstalledAgentDetectionOptions
+): Promise<TuiAgent[]> {
   const runtime = getPreflightWslTarget(context) ? 'wsl' : process.platform
   const commands = activeDetectionCommands(options)
   // Why: a CLI outside PATH (e.g. agy in a custom install dir) is reachable only through its override.
   const overrides = overrideProbeCommands(commands, options?.agentCmdOverrides, runtime)
-  const customProbes = customCliEntries.flatMap((entry) => {
-    const command = customCliProbeCommand(entry, runtime)
-    return command ? [{ entry, command }] : []
-  })
   const probeCommands = [
     ...new Set([
       ...getTuiAgentDetectionProbeCommands(commands, runtime),
-      ...[...overrides.values()].map((probe) => probe.command),
-      ...customProbes.map((probe) => probe.command)
+      ...[...overrides.values()].map((probe) => probe.command)
     ])
   ]
   const found = await detectAgentCommandsOnHost(probeCommands, {
@@ -147,17 +136,7 @@ async function detectInstalledAgentsInternal(
       detected.push(id)
     }
   }
-  const customCliAgents = customProbes
-    .filter((probe) => found.has(probe.command))
-    .map(({ entry }) => ({ id: entry.id, name: entry.name }))
-  return { agents: detected, customCliAgents }
-}
-
-export async function detectInstalledAgents(
-  context?: PreflightRuntimeContext,
-  options?: InstalledAgentDetectionOptions
-): Promise<TuiAgent[]> {
-  return (await detectInstalledAgentsInternal(context, options, [])).agents
+  return detected
 }
 
 export async function detectInstalledAgentsWithShellPathHydration(
@@ -166,29 +145,4 @@ export async function detectInstalledAgentsWithShellPathHydration(
 ): Promise<TuiAgent[]> {
   await hydrateShellPathForAgentDetection(context)
   return detectInstalledAgents(context, options)
-}
-
-/** Hydrates PATH and probes built-in and saved custom CLI executables in a single batch. */
-export async function detectInstalledAgentsAndCustomCliWithShellPathHydration(
-  context: PreflightRuntimeContext | undefined,
-  options: InstalledAgentDetectionOptions | undefined,
-  customCliEntries: readonly CustomCliAgentConfig[]
-): Promise<{ agents: TuiAgent[]; customCliAgents: InstalledCustomCliAgent[] }> {
-  await hydrateShellPathForAgentDetection(context)
-  return detectInstalledAgentsInternal(context, options, customCliEntries)
-}
-
-function customCliProbeCommand(
-  entry: CustomCliAgentConfig,
-  runtime: TuiAgentDetectionRuntime
-): string | null {
-  const token = customCliDetectCommand(entry)
-  if (!token || /[\0\r\n]/.test(token)) {
-    return null
-  }
-  const platform = runtime === 'wsl' ? 'linux' : process.platform
-  return runtime !== 'wsl' &&
-    (token.startsWith('~/') || (platform === 'win32' && token.startsWith('~\\')))
-    ? path.join(homedir(), token.slice(2))
-    : token
 }

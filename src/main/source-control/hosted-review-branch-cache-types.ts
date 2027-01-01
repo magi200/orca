@@ -1,6 +1,5 @@
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
-import type { GhAccountBinding } from '#shared/github/accounts/account-binding'
 
 export type CacheEntry = {
   review: HostedReviewInfo | null
@@ -21,11 +20,7 @@ export type HostedReviewBranchCacheIdentity = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
-  localGitExecOptions?: {
-    wslDistro?: string
-    ghAccount?: GhAccountBinding
-    admissionTier?: unknown
-  }
+  localGitExecOptions?: unknown
 }
 
 export type HostedReviewBranchCacheOptions = {

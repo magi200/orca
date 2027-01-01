@@ -28,10 +28,8 @@ import { useBotForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import { useBotOwnChatTree } from '../chat-tree/use-bot-chat-tree'
 import { BotTeamShareDialogHost } from '../team-share/BotTeamShareDialogHost'
 import { useBotPanelSharing } from '../team-share/use-bot-panel-sharing'
-import { isTeamShareId } from '#shared/bots/sharing/bot-share-role'
 import { useBotTeamShareList, type BotTeamShareList } from '../team-share/use-bot-team-share-list'
 import {
-  teamAccessLabel,
   teamSharePersonName,
   teamSharePersonWaiting,
   type TeamSharePerson
@@ -122,7 +120,7 @@ function OwnersPeople({ bot }: { bot: Bot }): React.JSX.Element {
       }),
     [bot, lastActive]
   )
-  const list = useBotTeamShareList(bot, { readsTeam: false })
+  const list = useBotTeamShareList(bot)
   const account = useBotHostOrcaAccount(bot.hostId)
   const ownName = account?.state === 'signed-in' ? (botAccountDisplayName(account) ?? '') : ''
   return (
@@ -242,7 +240,6 @@ function PeopleList({
       ? ownerKey
       : teammates.find((person) => person.key === activeWorktreeId)?.key
   const waiting = manage?.waiting ?? []
-  const everyone = manage?.list.everyone
   if (teammates.length === 0 && waiting.length === 0 && !owner) {
     return (
       <div className="@container/connectors-panel bg-sidebar px-2 py-3 text-sidebar-foreground">
@@ -339,14 +336,7 @@ function PeopleList({
               key={person.accountId}
               rowKey={person.accountId}
               name={person.name}
-              description={
-                [
-                  teamAccessLabel(person.shareId, everyone, t),
-                  person.name === person.email ? '' : person.email
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || null
-              }
+              description={!person.email || person.name === person.email ? null : person.email}
               selected={viewed === person.key}
               fresh={changes.fresh.has(person.key)}
               changedAt={changedAt(person)}
@@ -358,8 +348,7 @@ function PeopleList({
                   icon: <ArrowRight />,
                   onSelect: () => viewTeammateWorkspace(bot, person.accountId, 'row-menu')
                 },
-                // The team gives it to them: nothing to take away here.
-                ...(manage && person.shareId && !(everyone && isTeamShareId(person.shareId))
+                ...(manage && person.shareId
                   ? [
                       {
                         key: 'remove',

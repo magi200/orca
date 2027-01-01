@@ -15,7 +15,6 @@ import {
   includesComposedSearchText,
   toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   getRuntimePathBasename,
   relativePathInsideRoot
@@ -193,13 +192,13 @@ export function buildWorktreeVisibilityListItems({
   query: string
   frozenOrder: readonly string[] | null
 }): WorktreeVisibilityListItem[] {
-  const searchQuery = toComposedSearchQuery(foldSearchText(query.trim()))
+  const searchQuery = toComposedSearchQuery(query.trim())
   const bySource = new Map<string, DetectedWorktree[]>()
   for (const worktree of hidden) {
     if (
       searchQuery.lower &&
-      !includesComposedSearchText(foldSearchText(worktree.displayName), searchQuery) &&
-      !includesComposedSearchText(foldSearchText(worktree.path), searchQuery)
+      !includesComposedSearchText(worktree.displayName.toLowerCase(), searchQuery) &&
+      !includesComposedSearchText(worktree.path.toLowerCase(), searchQuery)
     ) {
       continue
     }

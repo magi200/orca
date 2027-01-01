@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-export const PendingRuntimeRepoRemovalSchema = lazyZodSchema(() =>
+const PendingRuntimeRepoRemovalSchema = lazyZodSchema(() =>
   z.object({
     environmentId: z.string().min(1),
     repoId: z.string().min(1),

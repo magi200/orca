@@ -35,7 +35,6 @@ const MONACO_TOKEN_SCOPES: Record<string, string> = {
   constant: 'constant',
   keyword: 'keyword',
   'keyword.flow': 'keyword.control',
-  'keyword.constant': 'constant',
   'keyword.json': 'constant.language',
   operator: 'keyword.operator',
   delimiter: 'punctuation',

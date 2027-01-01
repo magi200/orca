@@ -26,12 +26,6 @@ import {
   publishEditorView
 } from '../../../../../../shared/workspace-layout/published-layout/workspace-layout-published'
 
-/** Asked when main's answer draws the tab, by when the user may have moved on. */
-export type LateEditorTabDraw = {
-  isCurrentRequest?: () => boolean
-  staysBehindTyping: () => boolean
-}
-
 type EditorTabOpen = {
   fixedTabId?: string
   fileId: string
@@ -41,7 +35,7 @@ type EditorTabOpen = {
   /** The group the window resolved; a dead or missing one falls back as today's create does. */
   groupId: string | undefined
   selection: EditorTabSelection
-  lateDraw?: LateEditorTabDraw
+  isCurrentRequest?: () => boolean
   index?: number
   /** Today's draw, for a twin main may route to a paired server. */
   drawHere: (tabId: string) => Pick<Tab, 'id'> | undefined
@@ -129,8 +123,7 @@ export function openEditorTabThroughLayoutOwner(
     ...(open.isPreview ? { preview: true } : {}),
     ...(dirtyTabIds.length > 0 ? { dirtyTabIds } : {})
   }
-  const isCurrent = (): boolean => open.lateDraw?.isCurrentRequest?.() !== false
-  const willShow = (): boolean => open.selection !== 'none' && isCurrent()
+  const willShow = (): boolean => open.selection !== 'none' && open.isCurrentRequest?.() !== false
   const settle = beginPendingTab(tabId, worktreeId, fileId, { kind: 'open', groupId, willShow })
   const show = (shownId: string): void => {
     if (!isPendingTab(tabId)) {
@@ -138,7 +131,7 @@ export function openEditorTabThroughLayoutOwner(
     }
     // A throwing selection must not leave the tab pending: its waiters would never run.
     try {
-      if (isCurrent() && !open.lateDraw?.staysBehindTyping()) {
+      if (open.isCurrentRequest?.() !== false) {
         selectDrawnEditorTab(state, worktreeId, shownId, open.selection)
       }
     } finally {

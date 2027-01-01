@@ -6,7 +6,6 @@ import type {
   PRCheckDetail,
   PRCheckJob
 } from '#shared/github/checks/check-types'
-import { getWorkflowJobIdentity } from '#shared/source-control/checks/workflow-job-identity'
 
 export function getCheckStatusLabel(check: PRCheckDetail, t: Translate = translate): string {
   if (check.gitlabAllowedFailure === true && check.conclusion === 'neutral') {
@@ -54,13 +53,7 @@ export function isGitLabAllowedFailureJob(check: PRCheckDetail, job: PRCheckJob)
 }
 
 export function getCheckDetailsKey(check: PRCheckDetail): string {
-  if (check.checkRunId != null) {
-    return String(check.checkRunId)
-  }
-  if (check.workflowRunId != null) {
-    return getWorkflowJobIdentity(check)
-  }
-  return check.url ?? check.name
+  return String(check.checkRunId ?? check.workflowRunId ?? check.url ?? check.name)
 }
 
 // Why: check annotations carry no id, so identify them by the fields that make one distinct.

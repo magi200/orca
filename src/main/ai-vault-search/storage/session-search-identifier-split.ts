@@ -46,17 +46,7 @@ function emitTerm(part: string, seen: Set<string>, out: string[], limit: number)
   return out.length >= limit
 }
 
-function isTooLong(token: string, splitLongPaths: boolean): boolean {
-  // Without a slash, a run this long is encoded data (a JWT, base64url), not a path.
-  return token.length > MAX_TOKEN && !(splitLongPaths && token.includes('/'))
-}
-
-/** Only the index splits long paths: in a query, their many folder names would crowd out the rest. */
-export function identifierShadowTerms(
-  text: string,
-  limit = 4000,
-  splitLongPaths = false
-): string[] {
+export function identifierShadowTerms(text: string, limit = 4000): string[] {
   if (text.length < MIN_TOKEN || limit <= 0) {
     return []
   }
@@ -66,7 +56,7 @@ export function identifierShadowTerms(
   let rawMatch: RegExpExecArray | null
   while ((rawMatch = RAW_TOKEN.exec(text)) !== null) {
     const token = rawMatch[0]
-    if (token.length < MIN_TOKEN || isTooLong(token, splitLongPaths) || !INTERESTING.test(token)) {
+    if (token.length < MIN_TOKEN || token.length > MAX_TOKEN || !INTERESTING.test(token)) {
       continue
     }
     let start = 0
@@ -101,10 +91,9 @@ export function identifierShadowTerms(
   return out
 }
 
-/** The words stored beside a message in the index. */
 export function identifierShadowText(text: string, limit?: number): string {
   if (text.length < MIN_TOKEN || (limit !== undefined && limit <= 0)) {
     return ''
   }
-  return identifierShadowTerms(text, limit, true).join(' ')
+  return identifierShadowTerms(text, limit).join(' ')
 }

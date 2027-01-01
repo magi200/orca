@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import type { EnvironmentDoctorCheck } from '#shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseOrcaYamlFile } from '#shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '#shared/workspace-setup/orca-yaml'
 import { errorMessage } from '#shared/errors/error-message'
 import {
   check,
@@ -26,11 +26,7 @@ export async function checkSetup(
   }
 ): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile('orca.yaml')
-  const hooks = yaml ? parseOrcaYamlFile(yaml) : null
-  if (hooks === undefined) {
-    return [check('setup', 'setup.script', 'warn', 'orca.yaml could not be parsed.')]
-  }
-  const script = hooks?.scripts.setup?.trim()
+  const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
   if (!script) {
     return [
       context.impliesInstall

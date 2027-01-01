@@ -2,7 +2,7 @@ import { SquareTerminal } from 'lucide-react-native'
 import type { ReactElement } from 'react'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { MobileHomeTabEmpty, MobileHomeTabOffline } from './MobileHomeTabEmpty'
+import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 
 /** Why the Threads list has nothing to show. */
 export function MobileThreadsEmpty(props: {
@@ -37,7 +37,10 @@ export function MobileThreadsEmpty(props: {
     return props.awaiting ? (
       <MobileStateView loading title={t('homeSessions.loading', 'Loading threads…')} />
     ) : (
-      <MobileHomeTabOffline icon={SquareTerminal} />
+      <ThreadsEmpty
+        title={t('agents.list.noComputerTitle', 'No computer connected')}
+        message={t('homeSessions.noComputerBody', 'Threads show up here once a computer connects.')}
+      />
     )
   }
   if (props.filtered) {

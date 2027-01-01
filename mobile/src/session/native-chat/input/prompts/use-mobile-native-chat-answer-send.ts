@@ -11,8 +11,7 @@ import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import { NATIVE_CHAT_QUESTION_STEP_MS } from '#shared/native-chat/input/questions/native-chat-answer-stepping'
 import {
   openMobileNativeChatSendBudget,
-  sendMobileNativeChatMessageWithOutcome,
-  type MobileNativeChatPrecedingWrite
+  sendMobileNativeChatMessageWithOutcome
 } from '../../composer/delivery/mobile-native-chat-send'
 import { healMobileNativeChatStaleInput } from '../../composer/delivery/mobile-native-chat-stale-input'
 import {
@@ -35,8 +34,6 @@ export type MobileNativeChatAnswerSend = {
 export function useMobileNativeChatAnswerSend(args: {
   client: RpcClient | null
   enabled: boolean
-  /** The host paces the keys from one request, so leaving can't cut an answer in half. */
-  sendsWhole: boolean
   handleRef: MutableRefObject<string | null>
   deviceTokenRef: MutableRefObject<string | null>
   agentRef: MutableRefObject<string | null>
@@ -48,7 +45,6 @@ export function useMobileNativeChatAnswerSend(args: {
   const {
     client,
     enabled,
-    sendsWhole,
     handleRef,
     deviceTokenRef,
     agentRef,
@@ -140,11 +136,7 @@ export function useMobileNativeChatAnswerSend(args: {
         }
         // Budget transport once per answer; credit deliberate pacing so multi-question selectors retain the full write budget.
         let deadline = openMobileNativeChatSendBudget()
-        const sendTerminal = async (
-          body: string,
-          enter: boolean,
-          precedingWrites?: MobileNativeChatPrecedingWrite[]
-        ): Promise<boolean> => {
+        const sendTerminal = async (body: string, enter: boolean): Promise<boolean> => {
           const activeRoute = activeRouteRef.current
           if (
             !activeRoute.enabled ||
@@ -161,7 +153,6 @@ export function useMobileNativeChatAnswerSend(args: {
             terminal: handle,
             text: body,
             enter,
-            precedingWrites,
             requireWriteSettlement: true,
             deadline,
             ...(deviceTokenRef.current
@@ -238,22 +229,14 @@ export function useMobileNativeChatAnswerSend(args: {
             )) || fail()
           return sent && writeTurnsRef.current.get(handle) === turn
         }
-        const groups = buildAskAnswerKeysForAgent(agentRef.current, prompt, selections).map(
-          (group) => ('raw' in group ? group.raw : buildNativeChatPasteBytes(group.text))
-        )
-        const last = groups.at(-1)
-        if (sendsWhole && last !== undefined) {
-          const before = groups
-            .slice(0, -1)
-            .map((text) => ({ text, settleMs: NATIVE_CHAT_QUESTION_STEP_MS }))
-          const sent = (await sendTerminal(last, false, before)) || fail()
-          return sent && writeTurnsRef.current.get(handle) === turn
-        }
+        const groups = buildAskAnswerKeysForAgent(agentRef.current, prompt, selections)
         for (let index = 0; index < groups.length; index += 1) {
           if (generationRef.current !== generation) {
             return false
           }
-          if (!(await sendTerminal(groups[index]!, false))) {
+          const group = groups[index]!
+          const body = 'raw' in group ? group.raw : buildNativeChatPasteBytes(group.text)
+          if (!(await sendTerminal(body, false))) {
             return fail()
           }
           if (index < groups.length - 1) {
@@ -289,7 +272,6 @@ export function useMobileNativeChatAnswerSend(args: {
       deviceTokenRef,
       handleRef,
       onSendError,
-      sendsWhole,
       sessionId,
       streamIdentity
     ]

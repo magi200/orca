@@ -1,5 +1,3 @@
-import { isRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
-import { isOwnershipReleaseHeld } from '@/runtime/window-ownership/pty-ownership-release-hold'
 import { useAppStore } from '@/store/index'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { resolveProtectedMultilinePasteOptionsForPane } from './terminal-agent-paste-bracketing'
@@ -53,15 +51,11 @@ type PasteTextIntoTerminalPaneArgs = {
   transport:
     | Pick<
         PtyTransport,
-        | 'sendInput'
-        | 'sendInputAccepted'
-        | 'sendInputBatchAccepted'
-        | 'isHoldingInput'
-        | 'earlyPaste'
+        'sendInput' | 'sendInputAccepted' | 'sendInputBatchAccepted' | 'isHoldingInput'
       >
     | undefined
   inputKind: 'driving' | 'launch'
-  isTargetCurrent: (mayBeUnconnected?: boolean) => boolean
+  isTargetCurrent: () => boolean
   canContinue: () => boolean
   planOptions?: Pick<
     TerminalPasteTextOptions,
@@ -84,24 +78,14 @@ export async function pasteTextIntoTerminalPane({
   canContinue,
   planOptions
 }: PasteTextIntoTerminalPaneArgs): Promise<TerminalPasteExecutionResult> {
-  const hold = (): boolean =>
-    inputKind === 'driving' &&
-    isTargetCurrent(true) &&
-    // Its window is giving the terminal away, so the hand-over buffer must get the paste now.
-    !(ptyId && !isRemoteRuntimePtyId(ptyId) && isOwnershipReleaseHeld(ptyId)) &&
-    transport?.earlyPaste?.hold(text, {
-      opens: source !== 'programmatic',
-      forceMarkers:
-        planOptions?.forceBracketedPaste === true ||
-        (planOptions?.forceBracketedPasteForMultiline === true && /[\r\n]/.test(text))
-    }) === true
   const plan = await planTerminalPasteWithYield({
     text,
     source,
     target: { kind: 'terminal', paneId: pane.id, leafId: pane.leafId, ptyId, runtime },
     forceBracketedPaste: planOptions?.forceBracketedPaste,
     forceBracketedPasteForMultiline: planOptions?.forceBracketedPasteForMultiline,
-    windowsInputRecordNewline: planOptions?.windowsInputRecordNewline
+    windowsInputRecordNewline: planOptions?.windowsInputRecordNewline,
+    terminalBracketedPasteMode: pane.terminal.modes?.bracketedPasteMode === true
   })
   // Why: a held terminal takes a paste only as one entry, like a typed key; chunks need a bound, live PTY.
   const isHolding = (): boolean => transport?.isHoldingInput?.() === true
@@ -120,8 +104,6 @@ export async function pasteTextIntoTerminalPane({
         ? (chunks, signal) => writeTerminalPastePtyInputBatch(transport, chunks, inputKind, signal)
         : undefined,
     isTargetCurrent,
-    hold,
-    isPasteMode: () => pane.terminal.modes?.bracketedPasteMode === true,
     canContinue,
     isHoldingInput: isHolding
   })

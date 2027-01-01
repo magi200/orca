@@ -5,11 +5,11 @@ import {
   isHiddenPtyDeliveryGateEnabled,
   isHiddenRendererPty,
   shouldDropHiddenRendererPtyData
-} from '../../../pty/delivery/pty-hidden-delivery-gate'
+} from '../../../ipc/pty/delivery/pty-hidden-delivery-gate'
 import {
   visibleRendererPtys,
   visibleRendererPtySince
-} from '../../../pty/delivery/visibility-state'
+} from '../../../ipc/pty/delivery/visibility-state'
 
 // Longer than a viewer's reply round trip over a slow link.
 const HOST_PANE_REVEAL_GRACE_MS = 2_000

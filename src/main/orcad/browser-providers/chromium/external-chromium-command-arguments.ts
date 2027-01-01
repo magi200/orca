@@ -56,6 +56,8 @@ export function externalChromiumCommandArguments(
       return ['upload', text('element'), ...((params.files as string[] | undefined) ?? [])]
     case 'browserCheck':
       return [params.checked === false ? 'uncheck' : 'check', text('element')]
+    case 'browserFocus':
+      return ['focus', text('element')]
     case 'browserKeypress':
       return ['press', text('key')]
     case 'browserScrollIntoView':
@@ -178,6 +180,8 @@ export function normalizeExternalChromiumCommandResult(
       return { uploaded: Array.isArray(params.files) ? params.files.length : 0 }
     case 'browserCheck':
       return { checked: params.checked !== false }
+    case 'browserFocus':
+      return { focused: String(params.element) }
     case 'browserKeypress':
       return { pressed: String(params.key) }
     case 'browserSetViewport':

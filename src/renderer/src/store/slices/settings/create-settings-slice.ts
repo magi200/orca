@@ -157,7 +157,7 @@ async function persistSettingsUpdates(
   set: AppStoreSet,
   updates: Partial<GlobalSettings>,
   get: () => AppState,
-  shouldPublish: ownerHydration.SettingsPublicationFence,
+  shouldPublish: () => boolean,
   onAcknowledged?: (settings: GlobalSettings) => void
 ): Promise<void> {
   const state = get()
@@ -176,7 +176,8 @@ async function persistSettingsUpdates(
   if (updates.experimentalAppRail === true && updates.experimentalActivityCenter === true) {
     let published = false
     try {
-      published = await write
+      await write
+      published = shouldPublish()
     } finally {
       if (!published) {
         await refreshAppRailSettings(set, get)
@@ -184,8 +185,7 @@ async function persistSettingsUpdates(
     }
     return
   }
-  const done = write.then(() => undefined)
-  return appRailPreview ? trackAppRailSettingsWrite(set, appRailPreview, updates, done) : done
+  return appRailPreview ? trackAppRailSettingsWrite(set, appRailPreview, updates, write) : write
 }
 
 async function verifyRuntimeEnvironmentReachable(environmentId: string | null): Promise<void> {
@@ -291,7 +291,7 @@ export const createSettingsSlice: StateCreator<AppState, [], [], SettingsSlice> 
         : stored
 
     const { settings, worktreeVisibilityDefaultsByHost } = get()
-    if (!settings || !local || disposition() !== 'cleared' || !shouldPublish()) {
+    if (!settings || !local || !shouldPublish() || disposition() !== 'cleared') {
       return false
     }
     const defaults = local.worktreeVisibilityDefaults ?? { external: 'hide' }

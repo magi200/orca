@@ -157,26 +157,6 @@ function trimEdgeLineBreaks(text: string): string {
   return text.slice(start, end)
 }
 
-/** Types dictated words as one step that Undo takes back; setRangeText leaves Undo with positions in text
- *  that is gone. False where typing would drop words: past maxLength, or in a number field. */
-function typeIntoTextControl(
-  target: HTMLInputElement | HTMLTextAreaElement,
-  text: string,
-  start: number,
-  end: number
-): boolean {
-  if (
-    target.selectionStart === null ||
-    target.ownerDocument.activeElement !== target ||
-    clampToMaxLength(target, text, end - start) !== text
-  ) {
-    return false
-  }
-  // Even to the same place, this ends the step being typed, so Undo keeps the words before it.
-  target.setSelectionRange(start, end)
-  return target.ownerDocument.execCommand('insertText', false, text)
-}
-
 function defaultNow(): number {
   return globalThis.performance?.now?.() ?? Date.now()
 }
@@ -252,7 +232,6 @@ async function executeTextControlPaste(
       source === 'programmatic' ? controlText : clampToMaxLength(target, controlText, end - start)
 
     if (byteLength <= directMaxBytes) {
-      const storedText = toStoredLineBreaks(target, insertText)
       if (isEmailInput) {
         // Email inputs lack setRangeText support, but Chromium can edit their native selection.
         const { ownerDocument } = target
@@ -267,12 +246,9 @@ async function executeTextControlPaste(
             getDurationMs()
           )
         }
-      } else if (
-        inputType !== 'insertText' ||
-        !typeIntoTextControl(target, storedText, start, end)
-      ) {
+      } else {
         // setRangeText places the caret by the raw length, so convert line breaks first.
-        target.setRangeText(storedText, start, end, 'end')
+        target.setRangeText(toStoredLineBreaks(target, insertText), start, end, 'end')
         dispatchTextControlInputEvent(target, insertText, inputType)
       }
       return createTextControlPastedResult({

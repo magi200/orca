@@ -309,8 +309,9 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
     const session = this.children.sessions.get(sessionId)
     // The host keeps later messages until a held steer settles, unless the agent takes them now.
     return childState.isAcpReadySession(session) &&
-      (session.turns.takesPromptBetweenRounds ||
-        (session.turns.running && session.turns.steersMail && session.turns.takesSteerNow)) &&
+      session.turns.running &&
+      session.turns.steersMail &&
+      session.turns.takesSteerNow &&
       !this.dispatchGates.preparing(session)
       ? 'inject'
       : 'queue'
@@ -354,13 +355,6 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
 
   backgroundTaskStops = (sessionId: string) =>
     childStop.acpChildStopCapabilities(this.children.sessions.get(sessionId))
-
-  helperBackgroundCommand: SessionAdapter['helperBackgroundCommand'] = (sessionId) => {
-    const session = this.children.sessions.get(sessionId)
-    return session && !session.ended && session.spec.dialect.inTurnBackgroundExecute
-      ? session.helperBackgroundCommand?.()
-      : undefined
-  }
 
   // A released or closed session's start has no reader left for its ending.
   closeSession: NonNullable<SessionAdapter['closeSession']> = (sessionId, observe, options) => {

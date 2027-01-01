@@ -17,7 +17,6 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { createProjectIconRepoLookup } from '#shared/sidebar-list/sections/project-icon-repo'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 import {
   buildProjectGroupingIndex,
   getProjectGroupingForRepo,
@@ -216,9 +215,7 @@ export function buildNewWorkspaceProjectOptions(
       return directoryDetail ? { ...option, detail: directoryDetail } : option
     }),
     ...checkoutOptions
-  ].sort(
-    (a, b) => compareDisplayName(a.displayName, b.displayName) || a.detail.localeCompare(b.detail)
-  )
+  ].sort((a, b) => a.displayName.localeCompare(b.displayName) || a.detail.localeCompare(b.detail))
 }
 
 // Why: a remote host's checkouts can share a name and path with this Mac's, so name the host.
@@ -338,7 +335,7 @@ export function buildNewWorkspaceCreateTargetOptions({
 
   return [...projectOptions, ...groupOptions].sort(
     (a, b) =>
-      compareDisplayName(a.displayName, b.displayName) ||
+      a.displayName.localeCompare(b.displayName) ||
       a.detail.localeCompare(b.detail) ||
       a.id.localeCompare(b.id)
   )

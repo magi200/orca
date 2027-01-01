@@ -168,13 +168,14 @@ function decodeStoredOrcaCloudSessionWith<
         ? 'electron-sync'
         : undefined
     if (!secrets.isEncryptionAvailable(format)) {
-      const error = translate(
-        'orcaProfiles.session.errors.osEncryptionUnavailable',
-        'OS-backed encryption is unavailable.'
-      )
-      return format
-        ? { status: 'unreadable', persistence: 'none', error, encryptionUnavailable: true }
-        : { status: 'decrypt-failed', persistence: 'none', error }
+      return {
+        status: format ? 'unreadable' : 'decrypt-failed',
+        persistence: 'none',
+        error: translate(
+          'orcaProfiles.session.errors.osEncryptionUnavailable',
+          'OS-backed encryption is unavailable.'
+        )
+      }
     }
     if (typeof parsed.ciphertext !== 'string') {
       return {

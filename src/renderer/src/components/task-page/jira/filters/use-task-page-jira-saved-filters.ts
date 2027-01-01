@@ -1,6 +1,6 @@
 import type { TaskPageGroups } from '../../task-page-groups'
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   mutateJiraSavedFilters,
@@ -51,7 +51,6 @@ function useJiraSavedFilterLifetime(owner: JiraSavedFilterOwner) {
 
 export function useTaskPageJiraSavedFilters(
   groups: Pick<TaskPageGroups, 'sourceState' | 'sourceHosts' | 'resumeState'>,
-  jiraHasWorkspace: boolean,
   setQuery: (jql: string) => void
 ) {
   const t = useTranslate()
@@ -76,8 +75,6 @@ export function useTaskPageJiraSavedFilters(
   const lifetimeRef = useJiraSavedFilterLifetime(owner)
   const pending = pendingLifetime?.owner === owner
   const state = snapshot.owner === owner ? snapshot.state : EMPTY_SAVED_FILTER_STATE
-  const jiraActiveSavedFilterId = jiraHasWorkspace ? null : state.activeFilterId
-  const isWorkspaceView = useEffectEvent(() => jiraHasWorkspace)
   const ready = target !== null && snapshot.owner === owner
   useEffect(() => {
     const lifetime = lifetimeRef.current
@@ -89,7 +86,7 @@ export function useTaskPageJiraSavedFilters(
     const isCurrent = () => !cancelled && lifetimeRef.current === lifetime
     const changedHost = loadedOwnerRef.current !== null && loadedOwnerRef.current !== ownerKey
     lifetime.reading = true
-    if (changedHost && !lifetime.clearSelectionAfterRead && !isWorkspaceView()) {
+    if (changedHost && !lifetime.clearSelectionAfterRead) {
       setQuery('')
     }
     setLoading(true)
@@ -131,7 +128,7 @@ export function useTaskPageJiraSavedFilters(
           setSnapshot({ owner, state: cleared })
         } else {
           setSnapshot({ owner, state: next })
-          if (!lifetime.clearSelectionAfterRead && !isWorkspaceView()) {
+          if (!lifetime.clearSelectionAfterRead) {
             const active = next.filters.find((filter) => filter.id === next.activeFilterId)
             if (active) {
               setQuery(active.jql)
@@ -201,13 +198,9 @@ export function useTaskPageJiraSavedFilters(
           return false
         }
         lifetime.clearSelectionAfterRead = false
-      } else if (
-        mutation.kind === 'save' &&
-        !jiraHasWorkspace &&
-        activeFilterId === mutation.filter.id
-      ) {
+      } else if (mutation.kind === 'save' && activeFilterId === mutation.filter.id) {
         setQuery(mutation.filter.jql)
-      } else if (mutation.kind === 'delete' && jiraActiveSavedFilterId === mutation.id) {
+      } else if (mutation.kind === 'delete' && state.activeFilterId === mutation.id) {
         setQuery('')
       }
       return true
@@ -228,7 +221,7 @@ export function useTaskPageJiraSavedFilters(
   }
   return {
     jiraSavedFilters: state.filters,
-    jiraActiveSavedFilterId,
+    jiraActiveSavedFilterId: state.activeFilterId,
     jiraSavedFiltersReady: ready,
     jiraSavedFiltersLoading: loading,
     jiraSavedFiltersPending: pending,

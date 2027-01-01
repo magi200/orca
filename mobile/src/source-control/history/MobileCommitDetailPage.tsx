@@ -228,7 +228,6 @@ export function MobileCommitDetailPage({
                 key={file.path}
                 status={file.status ?? 'modified'}
                 path={file.path}
-                oldPath={file.oldPath}
                 added={file.added}
                 removed={file.removed}
                 disabled={!onOpenFile}

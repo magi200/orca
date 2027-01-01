@@ -5,7 +5,6 @@ import {
   areAllAntigravityReadSlotsAbandoned,
   isAntigravityTranscriptPathStalled
 } from '#shared/agent-hook-listener/providers/antigravity/antigravity-transcript-async-reads'
-import { reportsOnlyClaudeModel } from '#shared/agent-hook-listener/providers/claude/lifecycle/claude-model-switch'
 import { retainClaudeLeadModel } from '#shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
 import { claudeReplyModelChange } from '#shared/agent-hook-listener/providers/claude/transcripts/claude-transcript-reply-model'
 import { droidVerdictFields } from '#shared/agent-hook-listener/providers/droid/droid-turn-outcome'
@@ -73,10 +72,10 @@ export class StopReplyReads {
     body: unknown,
     rowBefore: AgentHookEventPayload | undefined,
     enriched: EnrichedAgentHookEventPayload,
-    { event, stopTranscriptPath, droidVerdictTranscriptPath }: NormalizedLocalHook
+    { stopTranscriptPath, droidVerdictTranscriptPath }: NormalizedLocalHook
   ): void {
     // A refused hook leaves the row it lost to: it neither ends that row's reads nor starts any.
-    if (enriched === rowBefore || (event && reportsOnlyClaudeModel(event))) {
+    if (enriched === rowBefore) {
       return
     }
     this.end(enriched.paneKey)

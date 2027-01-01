@@ -95,7 +95,6 @@ async function accept(
   await acceptBotShare(
     {
       bots: { list: () => [{ id: TEAMMATE.botId, ...SHARED }] },
-      accessOf: () => 'full',
       // The pass is checked in phone-stays-connected.test.ts; here it always counts.
       mintOffer: ({ signedInPhone, ...ask }) =>
         mintBotShareOffer(
@@ -248,7 +247,6 @@ it('saves the phone in a form older builds refuse, and a computer as before', as
   // As an extra field they would sign the phone in with a computer's rights.
   expect(saved[0]).toMatchObject({ deviceId: phone.deviceId, scope: 'signed-in-phone' })
   expect(Object.keys(saved[1]).toSorted()).toEqual([
-    'acceptedShareId',
     'accountId',
     'botId',
     'deviceId',

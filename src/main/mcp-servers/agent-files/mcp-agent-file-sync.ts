@@ -228,7 +228,6 @@ async function syncFileOnce(
             record?.entries ?? {},
             new Map(entryValues(wanted)),
             record?.addedTable ?? false,
-            deps.userDataPath,
             record ? undefined : deps.userDataPath
           )
   const created = base === null || (record?.created ?? false)

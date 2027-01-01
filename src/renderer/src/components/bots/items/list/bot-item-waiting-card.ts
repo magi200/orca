@@ -1,9 +1,6 @@
 // Derived hover-card copy for Waiting rows with an active linked wait/automation.
 import type { Translate } from '@/i18n/use-translate'
-import {
-  stripLeadingWaitPrefix,
-  type AutomationLabelTrigger
-} from '#shared/automations/automation-wait-label'
+import type { AutomationLabelTrigger } from '#shared/automations/automation-wait-label'
 import type { BotItem, BotItemLinkView } from '#shared/bots/items/bot-items'
 
 type BotItemAutomationLink = Extract<BotItemLinkView, { kind: 'automation' }>
@@ -114,12 +111,10 @@ export function botItemWaitingCard(
     return null
   }
   const firstTrigger = link.on?.[0]
-  const trimmedName = link.name?.trim()
   const what = firstTrigger
     ? waitingTriggerSubject(firstTrigger, t)
     : link.on === undefined && link.wakesAt === undefined
-      ? (trimmedName ? stripLeadingWaitPrefix(trimmedName) : '') ||
-        t('bots.items.row.waitingOn.automation', 'automation')
+      ? link.name?.trim() || t('bots.items.row.waitingOn.automation', 'automation')
       : null
   const base = what
     ? t('bots.items.row.waitingOnEvent', 'Waiting on {{what}}', { what })

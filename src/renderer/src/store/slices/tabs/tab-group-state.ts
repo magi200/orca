@@ -171,14 +171,13 @@ export function patchTab(
 export type TabLabelUpdate = {
   tabId: string
   label: string
-  agentSessionAgent?: Tab['agentSessionAgent']
   /** Optional workspace hint to avoid scanning all worktrees. */
   worktreeId?: string
 }
 
 function applyLabelsToWorkspaceTabs(
   tabs: Tab[],
-  updateByTabId: ReadonlyMap<string, TabLabelUpdate>,
+  labelByTabId: ReadonlyMap<string, string>,
   alreadyCloned: boolean,
   matchedTabIds: Set<string>
 ): Tab[] | null {
@@ -186,20 +185,14 @@ function applyLabelsToWorkspaceTabs(
   let changed = false
   for (let i = 0; i < tabs.length; i++) {
     const tab = tabs[i]
-    const update = updateByTabId.get(tab.id)
-    if (update === undefined) {
+    const nextLabel = labelByTabId.get(tab.id)
+    if (nextLabel === undefined) {
       continue
     }
     matchedTabIds.add(tab.id)
-    const nextAgent = update.agentSessionAgent
-    const agentChanged = nextAgent !== undefined && tab.agentSessionAgent !== nextAgent
-    if (tab.label !== update.label || agentChanged) {
+    if (tab.label !== nextLabel) {
       nextTabs ??= tabs.slice()
-      nextTabs[i] = {
-        ...tab,
-        label: update.label,
-        ...(agentChanged ? { agentSessionAgent: nextAgent } : {})
-      }
+      nextTabs[i] = { ...tab, label: nextLabel }
       changed = true
     }
   }
@@ -219,33 +212,32 @@ export function patchTabLabels(
   for (const update of updates) {
     finalByTabId.set(update.tabId, update)
   }
-  const hintedByWorktree = new Map<string, Map<string, TabLabelUpdate>>()
-  const unresolved = new Map<string, TabLabelUpdate>()
-  for (const update of finalByTabId.values()) {
-    const { tabId, worktreeId } = update
+  const hintedByWorktree = new Map<string, Map<string, string>>()
+  const unresolved = new Map<string, string>()
+  for (const { tabId, label, worktreeId } of finalByTabId.values()) {
     if (worktreeId !== undefined && Object.hasOwn(tabsByWorktree, worktreeId)) {
       let bucket = hintedByWorktree.get(worktreeId)
       if (!bucket) {
         bucket = new Map()
         hintedByWorktree.set(worktreeId, bucket)
       }
-      bucket.set(tabId, update)
+      bucket.set(tabId, label)
     } else {
-      unresolved.set(tabId, update)
+      unresolved.set(tabId, label)
     }
   }
   const replacements = new Map<string, Tab[]>()
-  for (const [worktreeId, updateByTabId] of hintedByWorktree) {
+  for (const [worktreeId, labelByTabId] of hintedByWorktree) {
     const tabs = tabsByWorktree[worktreeId] ?? []
     const matchedTabIds = new Set<string>()
-    const nextTabs = applyLabelsToWorkspaceTabs(tabs, updateByTabId, false, matchedTabIds)
+    const nextTabs = applyLabelsToWorkspaceTabs(tabs, labelByTabId, false, matchedTabIds)
     if (nextTabs) {
       replacements.set(worktreeId, nextTabs)
     }
-    if (matchedTabIds.size < updateByTabId.size) {
-      for (const [tabId, update] of updateByTabId) {
+    if (matchedTabIds.size < labelByTabId.size) {
+      for (const [tabId, label] of labelByTabId) {
         if (!matchedTabIds.has(tabId)) {
-          unresolved.set(tabId, update)
+          unresolved.set(tabId, label)
         }
       }
     }

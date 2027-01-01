@@ -162,8 +162,6 @@ function Page({
           runNow={noop}
           openEditDialog={noop}
           toggleAutomation={noop}
-          setAutomationsEnabled={noop}
-          deleteAutomations={noop}
           requestDeleteAutomation={noop}
           requestExternalAction={noop}
           openCreateDialog={noop}

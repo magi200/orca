@@ -25,7 +25,7 @@ import { useNextHomePage } from './use-next-home-page'
 import { useSentTrayInView } from '../new-workspace/sent/sent-workspaces'
 import { usePageHomeOnboarding } from './use-page-home-onboarding'
 
-// A launch onto another screen draws Home once that one is up, or as soon as it is asked for.
+// A launch that reopened another screen draws Home once that one is up, or as soon as it is asked for.
 const HOME_BEHIND_MS = 4_000
 
 // A quarter of the code a launch runs, for a screen the page usually draws instead.
@@ -51,15 +51,12 @@ export function HomeRoute() {
   const [home, setHome] = useState<Shown>(HOME_PAGE_ENABLED ? { by: 'deciding' } : { by: 'app' })
   const hostIds = useNextHomePage()
   const [homeWanted, wantHome] = useState(createHomeWanted)[0]
-  const focused = useIsFocused()
-  // A link's screen opens over Home at once; the last place reopens only after Home has mounted.
-  const [startsCovered] = useState(!focused)
   useFocusEffect(
     useCallback(() => {
-      if (startsCovered || launchPlaceReopened()) {
+      if (launchPlaceReopened()) {
         wantHome()
       }
-    }, [startsCovered, wantHome])
+    }, [wantHome])
   )
   useEffect(() => {
     if (!HOME_PAGE_ENABLED) {
@@ -68,7 +65,7 @@ export function HomeRoute() {
     let stale = false
     void homeLaunchPage().then(async (page) => {
       const tab = page === null ? null : await takeLaunchHomeTab()
-      if (page !== null && (startsCovered || launchPlaceReopened())) {
+      if (page !== null && launchPlaceReopened()) {
         await homeWanted
       }
       if (!stale) {
@@ -78,12 +75,12 @@ export function HomeRoute() {
     return () => {
       stale = true
     }
-  }, [homeWanted, startsCovered])
+  }, [])
 
   // Only the app's own Home knows how to start with no computer: signing in, scanning a code.
   const unpaired = home.by === 'page' && hostIds?.length === 0
   // iOS also starts the app in the background for a push, where nothing draws.
-  const inView = useAppInForeground(focused)
+  const inView = useAppInForeground(useIsFocused())
   // Before the first layout is reported, which is when the splash asks whether to wait for Home.
   useLayoutEffect(() => {
     if (HOME_PAGE_ENABLED) {

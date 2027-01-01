@@ -1,9 +1,5 @@
 import { app, powerMonitor } from 'electron'
-
-export type EventLoopPowerContext = {
-  systemIdleState?: string
-  onBatteryPower?: boolean
-}
+import type { EventLoopPowerContext } from '../diagnostics/event-loop-delay-probe'
 
 /** Reads idle and battery state only when a stall window is traced; returns null before app ready. */
 export function readMainPowerContext(): EventLoopPowerContext | null {

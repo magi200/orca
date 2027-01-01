@@ -27,6 +27,7 @@ import {
   orcadSlotDir,
   resolveOrcadSlotIdentity,
   slotLiveness,
+  type OrcadSlotIdentity,
   type OrcadSlotOptions
 } from '../activation/orcad-recovery-slot'
 
@@ -216,10 +217,9 @@ async function wakeAfterPrior(
       if (!mayLaunch()) {
         return { outcome: 'launch-refused' }
       }
-      return {
-        outcome: 'started',
-        readiness: await startRepairingOnce(options, active, onStarting)
-      }
+      const identity = await resolveOrcadSlotIdentity(options, active)
+      onStarting()
+      return { outcome: 'started', readiness: await startRepairingOnce(options, identity) }
     },
     (): OrcadManagedWake => ({ outcome: 'fenced' })
   )
@@ -228,23 +228,20 @@ async function wakeAfterPrior(
 /** Still under the fence, so no other desktop starts or changes this server meanwhile. */
 async function startRepairingOnce(
   options: OrcadSlotOptions,
-  version: string,
-  onStarting: () => void
+  identity: OrcadSlotIdentity
 ): Promise<ServeReadiness> {
-  const start = async (): Promise<ServeReadiness> => {
-    // The launcher itself may be the file a repair replaced, so its hash is read for each start.
-    const identity = await resolveOrcadSlotIdentity(options, version)
-    onStarting()
-    return ensureOrcadSlotServing(options, identity)
-  }
   try {
-    return await start()
+    return await ensureOrcadSlotServing(options, identity)
   } catch (failure) {
     const { repairAlteredOrcadSlot } = await import('./orcad-altered-slot-repair')
-    if (!(await repairAlteredOrcadSlot(options, version, failure))) {
+    if (!(await repairAlteredOrcadSlot(options, identity, failure))) {
       throw failure
     }
-    return start()
+    // The launcher itself may have been the altered file, so its hash is read again.
+    return ensureOrcadSlotServing(
+      options,
+      await resolveOrcadSlotIdentity(options, identity.version)
+    )
   }
 }
 

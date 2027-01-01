@@ -20,13 +20,9 @@ import {
 } from 'react-native'
 import { ChevronLeft, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { useNavRail } from '../../layout/nav-rail'
 import { pressedStyle, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { useLargeSystemText } from '../../theme/use-large-system-text'
-import { MobileEdgeFade } from '../list/MobileEdgeFade'
-import { usePageSurface } from '../bottom-drawer/use-page-surface'
 import { useDrawerPageBack } from '../bottom-drawer/bottom-drawer-modal-host-scope'
 import {
   NAV_BAR_BUTTON_SIZE,
@@ -34,8 +30,6 @@ import {
   NavBarButtonGroup,
   NavBarButtonOnSheetContext
 } from './NavBarButton'
-import { RailSheetHeader, SheetHeaderInRailContext } from './RailSheetHeader'
-import { SheetBarGround } from './SheetBarGround'
 import {
   HeaderAction,
   sheetHeaderActionStylesSheet,
@@ -45,7 +39,7 @@ import { SheetPageBarContext, useSheetPageTop } from './sheet-page-scroll'
 
 const SIDE_WIDTH = 84
 
-export type SheetHeaderProps = {
+type SheetHeaderProps = {
   /** Text, or Text-compatible nodes such as a fork's marked name. */
   title: ReactNode
   /** What a screen reader hears for a title that is not plain text. */
@@ -82,26 +76,24 @@ function oneButton(node: ReactNode): boolean {
 }
 
 // The one sheet header: a centred title, with a text action or a round button on either side.
-export function SheetHeader(props: SheetHeaderProps) {
-  const {
-    title,
-    titleLeading,
-    titleAccessibilityLabel,
-    subtitle,
-    subtitleAccessibilityLabel,
-    subtitleLeading,
-    onTitlePress,
-    leading,
-    onBack,
-    leadingButton,
-    trailing,
-    onClose,
-    trailingButtons,
-    titleAboveActions,
-    belowTitle
-  } = props
+export function SheetHeader({
+  title,
+  titleLeading,
+  titleAccessibilityLabel,
+  subtitle,
+  subtitleAccessibilityLabel,
+  subtitleLeading,
+  onTitlePress,
+  leading,
+  onBack,
+  leadingButton,
+  trailing,
+  onClose,
+  trailingButtons,
+  titleAboveActions,
+  belowTitle
+}: SheetHeaderProps) {
   const styles = useThemedStyles(stylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   useSheetPageTop(typeof title === 'string' ? title : (titleAccessibilityLabel ?? ''))
   const bar = useContext(SheetPageBarContext)
@@ -109,9 +101,6 @@ export function SheetHeader(props: SheetHeaderProps) {
   useDrawerPageBack(back ? () => !back.disabled && back.onPress() : null)
   const hasTextAction = [leading, trailing].some((action) => action && !action.symbol)
   const largeText = useLargeSystemText()
-  const ground = usePageSurface()
-  const wholePage = useContext(SheetHeaderInRailContext)
-  const inRail = useNavRail() && wholePage
   const { crowded, ruler } = useCrowdedActions({
     title,
     leading,
@@ -129,39 +118,17 @@ export function SheetHeader(props: SheetHeaderProps) {
     (trailingButtons === undefined || oneButton(trailingButtons))
   const side = [styles.side, narrow && styles.sideNarrow, hasTextAction && styles.textSide]
   const center = [styles.center, !hasTextAction && styles.centerFill]
-  const frame = bar && [
-    styles.bar,
-    !bar.onGlass && styles.barSolid,
-    PINNED,
-    { marginHorizontal: -bar.inset, paddingHorizontal: bar.inset }
-  ]
-  // A glass bar's ground brings its own fade (SheetBarGround).
-  const edge = bar ? (
-    <Animated.View
-      pointerEvents="none"
-      style={[bar.onGlass ? styles.divider : styles.fade, { opacity: bar.dividerOpacity }]}
-    >
-      {bar.onGlass ? null : (
-        <MobileEdgeFade
-          edge="top"
-          size={spacing.xl}
-          color={inRail ? ground : colors.sheetSurface}
-        />
-      )}
-    </Animated.View>
-  ) : null
-  if (inRail) {
-    return (
-      <View style={[frame, bar && { backgroundColor: ground }]}>
-        <RailSheetHeader {...props} />
-        {edge}
-      </View>
-    )
-  }
   return (
     <NavBarButtonOnSheetContext value>
-      <View style={frame}>
-        {bar?.onGlass ? <SheetBarGround /> : null}
+      <View
+        style={
+          bar && [
+            styles.bar,
+            PINNED,
+            { marginHorizontal: -bar.inset, paddingHorizontal: bar.inset }
+          ]
+        }
+      >
         {stacked ? (
           <View style={styles.heading}>
             <Text
@@ -268,7 +235,12 @@ export function SheetHeader(props: SheetHeaderProps) {
           </View>
         </View>
         {titleAboveActions && !stacked ? belowTitle : null}
-        {edge}
+        {bar ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.divider, { opacity: bar.dividerOpacity }]}
+          />
+        ) : null}
       </View>
     </NavBarButtonOnSheetContext>
   )
@@ -357,8 +329,7 @@ const PINNED: StyleProp<ViewStyle> = Platform.select({
 })
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  bar: { zIndex: 1 },
-  barSolid: { backgroundColor: colors.sheetSurface },
+  bar: { zIndex: 1, backgroundColor: colors.sheetSurface },
   divider: {
     position: 'absolute',
     left: 0,
@@ -367,7 +338,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle
   },
-  fade: { position: 'absolute', top: '100%', left: 0, right: 0, height: spacing.xl },
   heading: { alignItems: 'center', paddingTop: spacing.sm, paddingHorizontal: spacing.md },
   // The sheet's groupInset already sets the edge: its buttons line up with the groups below.
   header: {

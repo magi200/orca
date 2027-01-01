@@ -3,10 +3,7 @@ import {
   attachPRReviewReplyParent,
   canPostPRReviewThreadReply
 } from '@/components/right-sidebar/checks-panel/comments/pr-comments-ai-launch-ack'
-import {
-  buildPRCommentConversationReplyBody,
-  commentBodyKeepingBlockIndent
-} from '@/lib/source-control/review/comments/pr-comment-conversation-reply-body'
+import { buildPRCommentConversationReplyBody } from '@/components/right-sidebar/checks-panel/comments/pr-comment-conversation-reply-body'
 import {
   addIssueCommentForRepo,
   addPRReviewCommentReplyForRepo
@@ -47,7 +44,7 @@ export async function postConversationReply(args: {
         prNumber: args.item.number,
         prRepo: args.prRepo,
         commentId: args.comment.id,
-        body: commentBodyKeepingBlockIndent(args.replyBody),
+        body: args.replyBody.trim(),
         threadId: args.comment.threadId,
         path: args.comment.path,
         line: args.comment.line

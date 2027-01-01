@@ -2,7 +2,6 @@
 // without its archive script because the question about that script got no answer.
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '#shared/hashing/orca-hook-content-hash'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   createFakeRpcClient,
@@ -12,12 +11,9 @@ import {
 import { mountFixture } from '../../test-support/mount-fixture'
 import { markRpcDeliveryUnknown } from '../../transport/rpc/rpc-delivery-ambiguity'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { acceptedRowWrites } from '../../worktree/catalog/accepted-row-writes'
-import { markRowDelete, rowDeletes, withoutDeletedRows } from '../../worktree/catalog/row-deletes'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import type { HostScreenState } from '../use-host-screen-state'
 import { useHostWorktreeDelete } from './use-host-worktree-delete'
-import { deleteLossAllowsForce, type WorkspaceDeleteLoss } from './workspace-delete-loss'
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }))
 
@@ -34,6 +30,8 @@ const row = mountFixture<Worktree>({
 let connected: boolean
 let connectedAt: number
 let fake: FakeRpcClient
+let rows: Worktree[]
+let taken: (boolean | 'deleted')[]
 let deletes: ReturnType<typeof useHostWorktreeDelete>
 let renderer: ReactTestRenderer | undefined
 let replaceClient: () => void
@@ -42,6 +40,8 @@ let drawElsewhere: () => void
 beforeEach(() => {
   connected = true
   connectedAt = 1
+  rows = [row]
+  taken = []
   fake = createFakeRpcClient()
   const client: RpcClient = {
     ...fake,
@@ -53,19 +53,26 @@ beforeEach(() => {
       return fake.sendRequest(...args)
     }
   }
+  const setRows = (next: Worktree[] | ((list: Worktree[]) => Worktree[])) => {
+    rows = typeof next === 'function' ? next(rows) : next
+  }
   const state = mountFixture<HostScreenState>({
     clientRef: { current: client },
     desktopRepos: [{ id: 'repo-1' }],
     serverWorkspaces: { hosts: [], worktrees: [] },
-    setActionError: () => {}
+    setActionError: () => {},
+    setLastKnownWorktrees: () => {},
+    setWorktrees: setRows
   })
-  type Props = { client: RpcClient; listElsewhere: boolean }
+  type Props = {
+    client: RpcClient
+    onRowTaken?: (row: Worktree, isTaken: boolean | 'deleted') => void
+  }
   const Screen = (props: Props) => {
     deletes = useHostWorktreeDelete({
       ...props,
       clientForRow: () => client,
       fetchWorktrees: async () => {},
-      hostId: 'mac',
       state
     })
     return null
@@ -77,21 +84,17 @@ beforeEach(() => {
     replaceClient = () =>
       renderer?.update(createElement(Screen, { ...props, client: { ...client } }))
   }
-  mount({ client, listElsewhere: false })
+  mount({ client })
   drawElsewhere = () => {
     act(() => renderer?.unmount())
-    mount({ client, listElsewhere: true })
+    mount({ client, onRowTaken: (_row, isTaken) => taken.push(isTaken) })
   }
 })
 
 afterEach(() => {
   act(() => renderer?.unmount())
-  markRowDelete('mac', row, 'failed')
 })
 
-/** What the computer's list shows of the one row it still has. */
-const listed = (writesSeen?: number) =>
-  withoutDeletedRows([row], rowDeletes().get('mac'), writesSeen)
 const sent = () => fake.requests.map((request) => request.method)
 const settle = (step: () => void) =>
   act(async () => {
@@ -100,20 +103,11 @@ const settle = (step: () => void) =>
   })
 const reply = (index: number, result: unknown) =>
   settle(() => fake.requests[index].resolve(rpcSuccess(String(index), result)))
-const pressDelete = (item = row, force = true) =>
-  settle(() => void deletes.handleDeleteWorktree(item, force))
-const refuseForScript = (index: number) =>
-  settle(() =>
-    fake.requests[index].resolve({
-      id: String(index),
-      ok: false,
-      error: { code: 'worktree_archive_hook_failed', message: 'exited 1' }
-    })
-  )
+const pressDelete = () => settle(() => void deletes.handleDeleteWorktree(row))
 
 function expectNothingDeleted(): void {
   expect(sent()).not.toContain('worktree.rm')
-  expect(listed()).toEqual([row])
+  expect(rows).toEqual([row])
   expect(deletes.deleteFailure?.message).toBe(UNREACHABLE)
 }
 
@@ -173,93 +167,56 @@ it.each([
 it('does not delete when the connection was replaced during Delete Anyway', async () => {
   await pressDelete()
   await reply(0, { archiveTrust: null })
-  await reply(1, { ui: { trustedOrcaHooks: {} } })
   await settle(() =>
-    fake.requests[2].resolve({
-      id: '2',
+    fake.requests[1].resolve({
+      id: '1',
       ok: false,
       error: { code: 'worktree_archive_hook_failed', message: 'exited 1' }
     })
   )
-  const failure = deletes.deleteFailure
-  expect(failure?.message).toBe('exited 1')
-  await settle(() => {
-    if (failure) {
-      deletes.deleteDespiteArchiveHookFailure(failure)
-      // As the sheet's Delete does.
-      deletes.dismissDeleteFailure(failure)
-    }
-  })
+  expect(deletes.archiveHookFailure?.message).toBe('exited 1')
+  await settle(() => deletes.deleteDespiteArchiveHookFailure())
   connectedAt = 2
-  await reply(3, { archiveTrust: null })
-  await reply(4, { ui: { trustedOrcaHooks: {} } })
-  expect(sent()).toEqual(['repo.hooks', 'ui.get', 'worktree.rm', 'repo.hooks', 'ui.get'])
-  expect(listed()).toEqual([row])
+  await reply(2, { archiveTrust: null })
+  expect(sent()).toEqual(['repo.hooks', 'worktree.rm', 'repo.hooks'])
+  expect(rows).toEqual([row])
   expect(deletes.deleteFailure?.message).toBe(UNREACHABLE)
 })
 
-// Data loss: Delete on a message may not lose changes the confirm never named, nor reach another workspace.
-it('deletes despite its script only the workspace asked about, and still keeps unshown changes', async () => {
-  const other = { ...row, worktreeId: 'repo-1::/w/other' }
-  await pressDelete({ ...row, worktreeInstanceId: 'seen' }, false)
-  await reply(0, { archiveTrust: null })
-  await reply(1, { ui: { trustedOrcaHooks: {} } })
-  expect(fake.requests[2].args[1]).toMatchObject({ worktreeInstanceId: 'seen' })
-  await refuseForScript(2)
-  await pressDelete(other)
-  await reply(3, { archiveTrust: null })
-  await reply(4, { ui: { trustedOrcaHooks: {} } })
-  await refuseForScript(5)
-  const failure = deletes.deleteFailure
-  await settle(() => failure && deletes.dismissDeleteFailure(failure))
-  expect(deletes.deleteFailure?.item).toEqual(other)
-  await settle(() => failure && deletes.deleteDespiteArchiveHookFailure(failure))
-  await reply(6, { archiveTrust: null })
-  await reply(7, { ui: { trustedOrcaHooks: {} } })
-  expect(fake.requests[8].args[1]).toMatchObject({
-    worktree: `id:${row.worktreeId}`,
-    worktreeInstanceId: 'seen',
-    keepUncommittedChanges: true,
-    allowFailedArchiveHook: true
-  })
-})
-
-it('gives the row back when the computer refuses the delete', async () => {
+// Home hides the row by this alone, so a failure that says nothing would look like a finished delete.
+it('gives a taken row back when the computer refuses the delete', async () => {
+  drawElsewhere()
   await pressDelete()
   await reply(0, { archiveTrust: null })
-  await reply(1, { ui: { trustedOrcaHooks: {} } })
-  expect(listed(acceptedRowWrites())).toEqual([])
+  expect(taken.at(-1)).toBe(true)
   await settle(() =>
-    fake.requests[2].resolve({
-      id: '2',
+    fake.requests[1].resolve({
+      id: '1',
       ok: false,
       error: { code: 'worktree_busy', message: 'Git is busy' }
     })
   )
-  expect(listed()).toEqual([row])
+  expect(taken.at(-1)).toBe(false)
   expect(deletes.deleteFailure?.message).toBe('Git is busy')
 })
 
-it('hides an accepted delete until a list read after it, which may show that it failed', async () => {
+it('hands an accepted delete to the list, which may still show that it failed', async () => {
+  drawElsewhere()
   await pressDelete()
   await reply(0, { archiveTrust: null })
-  await reply(1, { ui: { trustedOrcaHooks: {} } })
-  const before = acceptedRowWrites()
-  await reply(2, { removed: false, removing: true })
-  expect(listed(before)).toEqual([])
-  expect(listed(acceptedRowWrites())).toEqual([row])
+  await reply(1, { removed: false, removing: true })
+  expect(taken.at(-1)).toBe('deleted')
 })
 
-it.each([
-  ['a replaced connection leaves its script prompt behind', () => replaceClient()],
-  ['its script prompt goes with the screen', () => renderer?.unmount()]
-])('gives the row back when %s', async (_case, leave) => {
+it('gives a taken row back when a replaced connection leaves its script prompt behind', async () => {
+  drawElsewhere()
   await pressDelete()
   await reply(0, SCRIPT)
   await reply(1, { ui: { trustedOrcaHooks: {} } })
-  expect(listed()).toEqual([])
-  await settle(leave)
-  expect(listed()).toEqual([row])
+  expect(taken.at(-1)).toBe(true)
+  await settle(replaceClient)
+  expect(taken.at(-1)).toBe(false)
+  expect(deletes.archiveTrustRequest).toBeNull()
   expect(sent()).not.toContain('worktree.rm')
 })
 
@@ -281,70 +238,15 @@ it('runs a script from a list elsewhere only once that script is approved', asyn
   ])
   await reply(3, { ui: { trustedOrcaHooks: {} } })
   expect(sent()).toHaveLength(5)
-  expect(fake.requests[4].args[1]).toMatchObject({ runHooks: true, approvedArchiveHash: 'hash-1' })
+  expect(fake.requests[4].args[1]).toMatchObject({ runHooks: true })
 })
 
-it.each([
-  ['a project-wide approval', { all: { approvedAt: 1 } }, undefined],
-  ['an approved version', { archive: { contentHash: 'hash-1', approvedAt: 1 } }, 'hash-1']
-])("keeps %s on the computer's own page", async (_case, saved, approvedArchiveHash) => {
+it("keeps a project-wide approval on the computer's own page", async () => {
   await pressDelete()
   await reply(0, SCRIPT)
-  await reply(1, { ui: { trustedOrcaHooks: { 'repo-1': saved } } })
+  await reply(1, { ui: { trustedOrcaHooks: { 'repo-1': { all: { approvedAt: 1 } } } } })
   expect(sent()).toEqual(['repo.hooks', 'ui.get', 'worktree.rm'])
-  expect(fake.requests[2].args[1]).toEqual({
-    worktree: 'id:repo-1::/w/feature',
-    force: true,
-    runHooks: true,
-    approvedArchiveHash
-  })
-})
-
-// Security: a script that appears after "no script" was read has not been approved.
-it.each([
-  ['names "no script" when there was none', {}, EMPTY_ORCA_HOOK_CONTENT_HASH],
-  ['names nothing once every version is trusted', { all: { approvedAt: 1 } }, undefined]
-])('%s', async (_case, saved, approvedArchiveHash) => {
-  await pressDelete()
-  await reply(0, { archiveTrust: null })
-  await reply(1, { ui: { trustedOrcaHooks: { 'repo-1': saved } } })
-  expect(fake.requests[2].args.slice(0, 2)).toEqual([
-    'worktree.rm',
-    { worktree: 'id:repo-1::/w/feature', force: true, runHooks: true, approvedArchiveHash }
-  ])
-})
-
-it('still deletes a workspace without a script when saved trust cannot be read', async () => {
-  await pressDelete()
-  await reply(0, { archiveTrust: null })
-  await settle(() => fake.requests[1].reject(new Error('timed out')))
-  expect(fake.requests[2].args[1]).toMatchObject({
-    runHooks: true,
-    approvedArchiveHash: EMPTY_ORCA_HOOK_CONTENT_HASH
-  })
-})
-
-// Security: the computer compares this hash with the script it is about to run.
-it.each([
-  ['the approved version', false, 'hash-1'],
-  ['no version once every later one is trusted', true, undefined]
-])('names %s in the delete', async (_case, alwaysTrust, approvedArchiveHash) => {
-  await pressDelete({ ...row, worktreeInstanceId: 'seen' })
-  await reply(0, SCRIPT)
-  await reply(1, { ui: { trustedOrcaHooks: {} } })
-  await settle(() => void deletes.approveArchiveTrust(alwaysTrust))
-  await reply(2, SCRIPT)
-  if (alwaysTrust) {
-    await reply(3, { ui: { trustedOrcaHooks: {} } })
-  }
-  expect(sent().at(-1)).toBe('worktree.rm')
-  expect(fake.requests.at(-1)?.args[1]).toEqual({
-    worktree: 'id:repo-1::/w/feature',
-    worktreeInstanceId: 'seen',
-    force: true,
-    runHooks: true,
-    approvedArchiveHash
-  })
+  expect(fake.requests[2].args[1]).toMatchObject({ runHooks: true })
 })
 
 // Security: only the script the user read may run, or be trusted from then on.
@@ -364,13 +266,7 @@ it('asks again instead of approving a script that changed while its prompt was o
 })
 
 it.each([
-  [
-    'is gone',
-    async () => {
-      await reply(2, { archiveTrust: null })
-      await reply(3, { ui: { trustedOrcaHooks: {} } })
-    }
-  ],
+  ['is gone', () => reply(2, { archiveTrust: null })],
   [
     'can no longer be read',
     () =>
@@ -390,8 +286,8 @@ it.each([
     await reply(1, { ui: { trustedOrcaHooks: {} } })
     await settle(() => void deletes.approveArchiveTrust(false))
     await answer()
-    expect(sent()).not.toContain('worktree.rm')
-    expect(listed()).toEqual([row])
+    expect(sent()).toEqual(['repo.hooks', 'ui.get', 'repo.hooks'])
+    expect(rows).toEqual([row])
     // The computer answered, so it was not out of reach.
     expect(deletes.deleteFailure?.message).toBe('Failed to trust archive script.')
   }
@@ -421,25 +317,3 @@ it("still runs the approved script when Don't run is pressed right after", async
   expect(sent()).toEqual(['repo.hooks', 'ui.get', 'repo.hooks', 'worktree.rm'])
   expect(fake.requests[3].args[1]).toMatchObject({ runHooks: true })
 })
-
-it.each<[string, WorkspaceDeleteLoss, boolean]>([
-  ['no changes', { kind: 'known', changeCount: 0, ignoredFiles: null }, false],
-  ['still checking', { kind: 'checking' }, false],
-  ['changes that will be lost', { kind: 'known', changeCount: 2, ignoredFiles: null }, true],
-  ['changes that could not be checked', { kind: 'unchecked' }, true]
-])(
-  'lets the computer check for changes unless the confirm answered: %s',
-  async (_said, loss, discards) => {
-    await settle(() => void deletes.handleDeleteWorktree(row, deleteLossAllowsForce(loss, row)))
-    await reply(0, SCRIPT)
-    await reply(1, { ui: { trustedOrcaHooks: {} } })
-    await settle(() => deletes.skipArchiveHook())
-    expect(sent().at(-1)).toBe('worktree.rm')
-    expect(fake.requests.at(-1)?.args[1]).toEqual({
-      worktree: `id:${row.worktreeId}`,
-      force: true,
-      ...(discards ? {} : { keepUncommittedChanges: true }),
-      runHooks: false
-    })
-  }
-)

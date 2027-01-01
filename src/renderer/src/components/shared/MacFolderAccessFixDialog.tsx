@@ -16,13 +16,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '../ui/dialog'
-import {
-  DaemonActionDialog,
-  adoptedRestartText,
-  useDaemonActions,
-  warnOlderServiceKept,
-  type DaemonActionsApi
-} from './useDaemonActions'
+import { DaemonActionDialog, useDaemonActions, type DaemonActionsApi } from './useDaemonActions'
 import { macFolderAccessFolderName } from './mac-folder-access-folder-name'
 
 const FILES_AND_FOLDERS_PANE = { id: 'files-and-folders' } as const
@@ -266,7 +260,6 @@ function FolderAccessFix({
   const retireNotice = useMacFolderAccessFixStore((s) => s.retireNotice)
   const [restartState, setRestartState] = useState<RestartState>('idle')
   const [adoptedNonce, setAdoptedNonce] = useState<string>()
-  const [olderServiceKept, setOlderServiceKept] = useState(false)
   const [resetState, setResetState] = useState<ResetState>('idle')
   const mountedRef = useMountedRef()
   const { cwdClass, daemonScope } = mismatch
@@ -303,10 +296,6 @@ function FolderAccessFix({
     setRestartState('busy')
     try {
       const result = await window.api.pty.management.restart(adoptedNonce)
-      // A cleared verdict can close this dialog at any time, so the warning can't live inside it.
-      if ((result.success || result.reason === 'relay-failed') && result.olderServiceKept) {
-        warnOlderServiceKept()
-      }
       if (!result.success && result.reason === 'relay-failed') {
         setPending({ adoptedNonce: result.relayNonce, relay: 'review' })
         retireNotice(daemonScope)
@@ -325,7 +314,6 @@ function FolderAccessFix({
       }
       if (!result.success && result.reason === 'confirmation-required') {
         setAdoptedNonce(result.adoptedNonce)
-        setOlderServiceKept(result.olderServiceKept === true)
         setRestartState('idle')
         return
       }
@@ -377,7 +365,10 @@ function FolderAccessFix({
           </DialogTitle>
           <DialogDescription>
             {adoptedNonce
-              ? adoptedRestartText(olderServiceKept, t)
+              ? t(
+                  'components.shared.useDaemonActions.adoptedDescription',
+                  'Orca connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
+                )
               : t(
                   'auto.components.shared.MacFolderAccessFixDialog.lead',
                   'macOS is blocking Orca’s terminal service from this folder.'

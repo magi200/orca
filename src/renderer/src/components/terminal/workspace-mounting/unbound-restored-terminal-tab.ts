@@ -59,10 +59,7 @@ export function shouldDeferHiddenRestoredTab(
   if (isUnboundRestoredTerminalTab(tab, state)) {
     return true
   }
-  const layout = state.terminalLayoutsByTabId[tab.id]
-  const root = layout?.root
-  const ptyId =
-    tab.ptyId ?? (root?.type === 'leaf' ? layout.ptyIdsByLeafId?.[root.leafId] : undefined)
+  const ptyId = tab.ptyId
   if (
     !ptyId ||
     !terminalProviderSessionProbePending(ptyId) ||
@@ -74,6 +71,8 @@ export function shouldDeferHiddenRestoredTab(
   ) {
     return false
   }
+  const layout = state.terminalLayoutsByTabId[tab.id]
+  const root = layout?.root
   return (
     root?.type === 'leaf' &&
     state.terminalPaneStartsByPaneKey[paneKeyOf(tab.id, root.leafId)]?.status === 'sleeping' &&

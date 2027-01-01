@@ -103,6 +103,7 @@ function ProjectBrowseRows(props: Props): React.JSX.Element {
                 key={key}
                 title={match?.title ?? `#${project.number}`}
                 subtitle={project.owner}
+                zombie={projectSettings.lastViewByProject[key]?.viewId == null}
                 onClick={() =>
                   props.onChooseProject({
                     owner: project.owner,

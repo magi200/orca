@@ -29,7 +29,6 @@ import type {
   LinearConnectionStatus,
   LinearViewer,
   LinearWorkspace,
-  LinearWorkspaceError,
   LinearWorkspaceSelection
 } from '#shared/linear/workspace-types'
 
@@ -43,8 +42,7 @@ const LINEAR_PUBLIC_FILE_URL_EXPIRY_SECONDS = 60 * 60
 
 export async function getClients(
   workspaceId?: LinearWorkspaceSelection | null,
-  signal?: AbortSignal,
-  skippedErrors?: LinearWorkspaceError[]
+  signal?: AbortSignal
 ): Promise<LinearClientForWorkspace[]> {
   const state = await getWorkspaceState()
   const isAllSelection = workspaceId === 'all'
@@ -61,12 +59,6 @@ export async function getClients(
     } catch (error) {
       // All-workspace reads skip recorded decrypt failures; explicit selections rethrow for immediate recovery.
       if (isAllSelection && error instanceof CredentialDecryptionError) {
-        skippedErrors?.push({
-          workspaceId: workspace.id,
-          workspaceName: workspace.organizationName,
-          type: 'unknown',
-          message: error.message
-        })
         continue
       }
       throw error

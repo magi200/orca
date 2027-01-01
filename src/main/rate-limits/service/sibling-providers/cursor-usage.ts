@@ -65,8 +65,7 @@ export class CursorUsage {
     })
 
     const authReadResult = await readCursorAuthSession({
-      retryLinuxKeyringError: options?.force === true,
-      asked: options?.force === true
+      retryLinuxKeyringError: options?.force === true
     })
     if (cancelled()) {
       return
@@ -80,8 +79,7 @@ export class CursorUsage {
       signal: cursorSignal,
       authReadResult,
       networkProxySettings: this.host.networkProxySettings(),
-      retryLinuxKeyringError: options?.force === true,
-      asked: options?.force === true
+      retryLinuxKeyringError: options?.force === true
     }).catch((err): ProviderRateLimits => ({
       provider: 'cursor',
       session: null,

@@ -29,7 +29,7 @@ import { assertWslMoveProjectGroupsDeletable } from '../moving-wsl-projects/quie
 import { migrateFolderWorkspaceToWorktreeMeta } from '../loading-store/profile-loading/folder-workspace-to-worktree-migration'
 
 export type ProjectGroupMutationOperations = {
-  runtime: { readonly state: PersistedState }
+  state: PersistedState
   scheduleSave: (domains: ProfileSaveDomains) => void
   removeWorkspaceLineageForRemovedFolder: (folderWorkspaceId: string) => void
   pruneMobileClientTabSelections: (matchesWorktreeId: (worktreeId: string) => boolean) => void
@@ -44,7 +44,7 @@ export class ProjectGroupPersistenceOperations {
   constructor(private readonly operations: ProjectGroupMutationOperations) {}
 
   private get state(): PersistedState {
-    return this.operations.runtime.state
+    return this.operations.state
   }
 
   private scheduleSave(domains: ProfileSaveDomains): void {

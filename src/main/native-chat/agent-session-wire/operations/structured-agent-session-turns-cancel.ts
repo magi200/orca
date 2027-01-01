@@ -129,50 +129,6 @@ type PerformCancelInput = {
   noteFence?: () => number
 }
 
-/** What a Stop aims at, fixed before the cancel, which can settle the turn it names. */
-type StopTarget = {
-  /** Keys the Stop's note. */
-  turnId: string | null
-  turnScope: AgentJournalTurnScope
-  namesTurnNotLive: boolean
-  /** Commands end only through provider or child exit; dead-generation settlement supplies their verdict. */
-  runningCommand: boolean
-  commandStoppedBefore: boolean
-}
-
-/** Reads only. An ended generation's turn is not live, even before its cleanup lands. */
-async function readStopTarget(
-  ctx: AgentSessionTurnContext,
-  input: PerformCancelInput
-): Promise<StopTarget> {
-  const live = await readContextStructuredAgentSessionTurn(ctx)
-  const turnScope =
-    input.acceptedStop?.turnScope ??
-    (input.turnId !== undefined
-      ? await structuredAgentSessionNamedTurnScope(ctx.journal, input.turnId)
-      : null) ??
-    live.turnScope
-  const liveTurnId = live.activeTurnId
-  const namesTurnNotLive = structuredAgentSessionStopNamesTurnNotLive(input.turnId, liveTurnId)
-  const runningCommand =
-    input.stopChild !== undefined &&
-    liveTurnId !== null &&
-    isStructuredAgentSessionCommandTurnId(liveTurnId) &&
-    !namesTurnNotLive
-  return {
-    turnId: input.acceptedStop
-      ? input.acceptedStop.turnId
-      : structuredAgentSessionStoppedTurnId({ activeTurnId: () => liveTurnId }, input.turnId),
-    turnScope,
-    namesTurnNotLive,
-    runningCommand,
-    commandStoppedBefore:
-      runningCommand &&
-      (input.acceptedStop?.previouslyStopped ??
-        (await structuredAgentSessionCommandWasStopped(ctx.journal, liveTurnId)))
-  }
-}
-
 async function cancelAndNote(
   ctx: AgentSessionTurnContext,
   input: PerformCancelInput,
@@ -184,15 +140,39 @@ async function cancelAndNote(
     kind: 'status',
     text: STOP_NOTE_CANCELLATION_REQUESTED
   }
-  const target = await readStopTarget(ctx, input)
+  // Target current work only; an ended generation’s turn remains ineligible before cleanup lands.
+  // Capture the note’s turn before cancel can settle it.
+  const live = await readContextStructuredAgentSessionTurn(ctx)
+  const turnScope =
+    input.acceptedStop?.turnScope ??
+    (input.turnId !== undefined
+      ? await structuredAgentSessionNamedTurnScope(ctx.journal, input.turnId)
+      : null) ??
+    live.turnScope
+  // Commands end only through provider or child exit; dead-generation settlement supplies their verdict.
+  const liveTurnId = live.activeTurnId
+  // Read with the live turn, before the cancel settles it: the note is keyed by this turn.
+  const stoppedTurnId = input.acceptedStop
+    ? input.acceptedStop.turnId
+    : structuredAgentSessionStoppedTurnId({ activeTurnId: () => liveTurnId }, input.turnId)
+  const namesTurnNotLive = structuredAgentSessionStopNamesTurnNotLive(input.turnId, liveTurnId)
+  const runningCommand =
+    input.stopChild !== undefined &&
+    liveTurnId !== null &&
+    isStructuredAgentSessionCommandTurnId(liveTurnId) &&
+    !namesTurnNotLive
+  const stoppedBefore =
+    runningCommand &&
+    (input.acceptedStop?.previouslyStopped ??
+      (await structuredAgentSessionCommandWasStopped(ctx.journal, liveTurnId)))
   // A chat's Stop ends its session, background work included, unless it came from a task strip and
   // the agent's interrupt spares the tasks listed there; the next send resumes the conversation.
   const endsSession = input.endSession !== undefined
   const stoppedAt = Date.now()
   const noteIdentity = structuredAgentSessionStopNoteIdentity(
-    target.turnId ?? input.clientOperationId
+    stoppedTurnId ?? input.clientOperationId
   )
-  let stoppedTurn: string | undefined = target.turnId ?? undefined
+  let stoppedTurn: string | undefined = stoppedTurnId ?? undefined
   let noteWritten = input.acceptedStop?.requestNoteWrite !== undefined
   const writeNote = (body: AgentJournalStatusItem): Promise<void> => {
     noteWritten = true
@@ -200,12 +180,12 @@ async function cancelAndNote(
     const fence = Math.max(ctx.fence, input.noteFence?.() ?? ctx.fence)
     return writeStructuredAgentSessionStopNote(
       { journal: ctx.journal, fence, logger: ctx.logger, sessionId: ctx.sessionId },
-      { identity: noteIdentity, body, stoppedTurn, fallbackScope: target.turnScope }
+      { identity: noteIdentity, body, stoppedTurn, fallbackScope: turnScope }
     )
   }
   const requestNoteWrite = input.acceptedStop
     ? input.acceptedStop.requestNoteWrite
-    : endsSession && !target.namesTurnNotLive
+    : endsSession && !namesTurnNotLive
       ? writeNote(note)
       : undefined
   // undefined means cancel threw and its effect is unknown.
@@ -215,7 +195,7 @@ async function cancelAndNote(
   let refusal: AgentSessionCancelOutcome['refusal']
   try {
     const dispatchStatus = await latestJournalDispatchObservation(ctx.journal, ctx.fence)
-    const outcome: AgentSessionCancelOutcome = target.commandStoppedBefore
+    const outcome: AgentSessionCancelOutcome = stoppedBefore
       ? { cancelled: false }
       : await ctx.adapter.cancelTurn({
           sessionId: ctx.sessionId,
@@ -255,7 +235,7 @@ async function cancelAndNote(
     }
   }
   // Accepted chat Stops retain runtime closure; other named cancellations keep their live-turn scope.
-  if (endsSession && (input.acceptedStop || !target.namesTurnNotLive || taken !== false)) {
+  if (endsSession && (input.acceptedStop || !namesTurnNotLive || taken !== false)) {
     // Accepted interrupts warrant wind-down even before their turn echo arrives.
     binding.closedByWindDown = true
     // Wind-down settles execution; provider control uncertainty survives in its outcome.
@@ -276,7 +256,7 @@ async function cancelAndNote(
     })
     cancelled = true
     note = ended
-  } else if (target.runningCommand && !cancelled) {
+  } else if (runningCommand && !cancelled) {
     const noteWrite =
       requestNoteWrite ?? writeNote({ kind: 'status', text: STOP_NOTE_CANCELLATION_REQUESTED })
     await input.stopChild?.()
@@ -287,7 +267,7 @@ async function cancelAndNote(
     !cancelled &&
     interruptFailed &&
     input.stopChild &&
-    (await stillRunsStoppedTurn(ctx, target.turnId))
+    (await stillRunsStoppedTurn(ctx, stoppedTurnId))
   ) {
     let ended: boolean
     const noteWrite =
@@ -311,7 +291,7 @@ async function cancelAndNote(
     note = null
   }
   if (cancelled) {
-    binding.turnId = stoppedTurn ?? target.turnId ?? undefined
+    binding.turnId = stoppedTurn ?? stoppedTurnId ?? undefined
   } else if (interruptFailed) {
     // Failed Stop keeps Stopping on the affected turn without owning that turn’s eventual end.
     binding.failedOn = structuredAgentSessionFailedStopMark(

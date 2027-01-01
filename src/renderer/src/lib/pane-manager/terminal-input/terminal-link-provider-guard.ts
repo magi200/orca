@@ -1,6 +1,5 @@
 import type { ILinkProvider, Terminal } from '@xterm/xterm'
 import '@/diagnostics/crash-reporting/crash-diagnostics'
-import { findProseUrlEnd } from '#shared/text/prose-url-boundary'
 import { recordRendererCrashBreadcrumb } from '../../../diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { errorMessage } from '#shared/errors/error-message'
 
@@ -11,10 +10,7 @@ function guardLinkProvider(provider: ILinkProvider, label: string): ILinkProvide
       let callbackInvoked = false
       const trackedCallback: typeof callback = (links) => {
         callbackInvoked = true
-        // Why: the web-links addon only takes a regex, so its URLs can run on into glued prose.
-        callback(
-          links?.filter(({ text }) => !/^https?:/i.test(text) || findProseUrlEnd(text) === -1)
-        )
+        callback(links)
       }
       try {
         provider.provideLinks(bufferLineNumber, trackedCallback)

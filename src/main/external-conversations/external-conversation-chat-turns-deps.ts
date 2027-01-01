@@ -6,10 +6,7 @@ import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent
 import type { ConnectorTurnOrigin } from '#shared/connectors/connector-cloud-contract'
 import type { ConnectorWorkLink } from '#shared/connector-work-link-contract'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
-import type {
-  ExternalConversationLinkStore,
-  LinkedConversation
-} from './external-conversation-links'
+import type { LinkedConversation } from './external-conversation-links'
 import type { ConversationWorkersDeps } from './external-conversation-workers'
 import type { LeaveLines } from './external-conversation-leave-lines'
 import type { ConversationEvent } from './external-conversation-events'
@@ -17,7 +14,6 @@ import type { ChatTurnReplies, SlackMirrorTurn } from './external-conversation-t
 
 export type ChatTurnsDeps = ConversationWorkersDeps &
   ChatTurnReplies & {
-    store?: Pick<ExternalConversationLinkStore, 'getAutomationRunsSnapshot'>
     /** Live provider of a linked session; absent falls back to `link.agent`. */
     agentOf?: (sessionId: string) => string | undefined
     readHookRow: (paneKey: string) => AgentStatusIpcPayload | null
@@ -35,7 +31,7 @@ export type ChatTurnsDeps = ConversationWorkersDeps &
     /** Read once per ended turn of a bot conversation. */
     workLinks: (link: ExternalConversationLink) => Promise<ConnectorWorkLink[]>
     /** The ended Orca-typed turn's owner posts to its Slack thread (taken once), else null. */
-    mirrorTurn?: (sessionId: string, continued?: string[]) => SlackMirrorTurn | null
+    mirrorTurn?: (sessionId: string) => SlackMirrorTurn | null
     /** Whom a chat's conversation acts for, as Orca recorded it (ConnectorActsFor). */
     actsForOf?: (sessionId: string) => string | undefined
     /** Whether the cloud routes or masks a prompt by who raised it (prompts.audience). Without

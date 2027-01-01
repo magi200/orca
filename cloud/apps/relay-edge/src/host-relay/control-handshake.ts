@@ -21,7 +21,6 @@ import { NO_DEADLINE, type ControlAttachment } from './control-attachment'
 import type { ControlSockets } from './control-sockets'
 import type { Conns, HostConnections } from './host-connections'
 import type { HostDatabase } from './host-database'
-import type { HostOwnership } from './host-ownership'
 import type { HostSession } from './host-session'
 import type { ObjectAlarm } from './object-alarm'
 
@@ -37,7 +36,6 @@ type HandshakeNeeds = {
     'attachment' | 'attach' | 'send' | 'close' | 'retire' | 'active' | 'otherActive'
   >
   database: Pick<HostDatabase, 'backend'>
-  ownership: Pick<HostOwnership, 'admits' | 'settle'>
   session: Pick<
     HostSession,
     'read' | 'save' | 'withinOrphanGrace' | 'lastControlClose' | 'forgetControlClose'
@@ -102,7 +100,7 @@ export class ControlHandshake {
     type: unknown,
     body: Record<string, unknown>
   ): Promise<void> {
-    const { sockets, ownership, session, connections, alarm } = this.needs
+    const { sockets, session, connections, alarm } = this.needs
     const ack = HostChallengeAckSchema.safeParse(body)
     if (
       type !== 'host-challenge-ack' ||
@@ -118,12 +116,6 @@ export class ControlHandshake {
     let seat: Seat
     let conns: Conns
     try {
-      // The proof is what makes a claiming account the host's owner; no seat without ownership.
-      const { userId, relayHostId } = a.claims
-      if (!(await ownership.settle(userId, relayHostId, a.hello?.assignmentEpoch))) {
-        sockets.close(ws, RELAY_CLOSE_CODE.WRONG_CELL, 'wrong assignment epoch')
-        return
-      }
       seat = await this.takeSeat(ws, a)
       conns = await connections.read()
     } catch (error) {
@@ -188,15 +180,16 @@ export class ControlHandshake {
     hello: ProvenHello,
     hostPublicKey: Uint8Array
   ): Promise<void> {
-    const { sockets, database, ownership, alarm } = this.needs
+    const { sockets, database, alarm } = this.needs
     // The director's assignment row must place this host on the edge at the epoch the desktop was
     // given, as a cell checks its own id. A database failure is transient (4429), never a 4409.
     let assignmentValid: boolean
     try {
-      const { userId, relayHostId } = a.claims
-      assignmentValid =
-        (await database.backend.verifyAssignment(userId, relayHostId, hello.assignmentEpoch)) ||
-        (await ownership.admits(userId, hello.assignmentEpoch))
+      assignmentValid = await database.backend.verifyAssignment(
+        a.claims.userId,
+        a.claims.relayHostId,
+        hello.assignmentEpoch
+      )
     } catch {
       sockets.close(ws, RELAY_CLOSE_CODE.LIMIT_EXCEEDED, 'relay temporarily unavailable')
       return
@@ -248,7 +241,6 @@ export class ControlHandshake {
     current.challengeId = challengeId
     current.expectedProof = b64(await hmacSha256(secret, buildHostProofMacInput(transcript)))
     current.hello = {
-      assignmentEpoch: hello.assignmentEpoch,
       previousGeneration: hello.previousGeneration,
       controlResumeSecret: hello.controlResumeSecret
     }

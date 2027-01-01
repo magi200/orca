@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { StyleSheet, View, type HostInstance } from 'react-native'
 import { takeOverPageMotion } from '../../components/motion/page-motion.web'
-import { SECOND_TAP_MS } from '../../components/motion/sheet-motion-values'
 import { runStackMotion, type StackDrag } from '../../navigation/host-stack-motion.web'
 import { readReduceMotion } from '../../platform/accessibility/use-reduced-motion.web'
-import { stretchDoubleTap } from '../../platform/repeat-tap.web'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { BeforeChange } from './BeforeChange'
 import { showSessionLook, takeSessionLook, type SessionLook } from './session-look.web'
@@ -85,7 +83,6 @@ export function SessionStepStage({ tabId, step, children }: SessionStepStageProp
       onSettled: end
     })
     running.current = { kind, end }
-    stretchDoubleTap(SECOND_TAP_MS)
   }
 
   return (

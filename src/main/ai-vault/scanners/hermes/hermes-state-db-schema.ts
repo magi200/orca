@@ -8,7 +8,6 @@ const SESSION_COLUMNS = [
   'parent_session_id',
   'started_at',
   'source',
-  'created_source',
   'session_key',
   'model',
   'model_config',
@@ -27,7 +26,6 @@ export type HermesSessionRow = {
   parent_session_id: string | null
   started_at: number
   source: string | null
-  created_source: string | null
   session_key: string | null
   model: string | null
   model_config: string | null

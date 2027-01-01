@@ -49,27 +49,22 @@ type Host<View> = {
   endRunningWait: (() => void) | null
 }
 
-// What each connector does when this window's Orca account or sign-in changes, behind one store subscription for all.
+// What each connector does when this window's Orca account changes, behind one store subscription for all.
 // Starts on first use, not import: importers may mock the store.
 const accountListeners = new Set<() => void>()
-let watchedAccount: { shown: string } | null = null
-
-// The state too: a lapsed sign-in keeps its account id.
-function signInShown(): string {
-  return `${useAppStore.getState().orcaProfileAuthStatus?.state}:${signedInOrcaAccount()}`
-}
+let watchedAccount: { shown: string | null } | null = null
 
 function watchSignedInAccount(onChanged: () => void): void {
   accountListeners.add(onChanged)
   if (watchedAccount) {
     return
   }
-  const watched = { shown: signInShown() }
+  const watched = { shown: signedInOrcaAccount() }
   watchedAccount = watched
   useAppStore.subscribe(() => {
-    const shown = signInShown()
-    if (shown !== watched.shown) {
-      watched.shown = shown
+    const account = signedInOrcaAccount()
+    if (account !== watched.shown) {
+      watched.shown = account
       accountListeners.forEach((listener) => listener())
     }
   })
@@ -85,7 +80,7 @@ export function createConnectorHostState<View>({
   connector,
   onUnused
 }: {
-  /** Before any answer, and after this window's Orca account or its sign-in changes. */
+  /** Before any answer, and after this window's Orca account changes. */
   loading: View
   /** One read of the host's state; never rejects. */
   ask: (hostId: ExecutionHostId) => Promise<View>
@@ -293,8 +288,8 @@ export function createConnectorHostState<View>({
     return started
   }
 
-  // Another Orca account's or sign-in's state must never show as this window's own host's: it reads as
-  // loading and is asked again, now or when next shown.
+  // Another Orca account's state must never show as this window's own host's: it reads as loading and
+  // is asked again at once.
   function accountChanged(): void {
     const host = hosts.get(LOCAL_EXECUTION_HOST_ID)
     if (!host) {
@@ -302,7 +297,6 @@ export function createConnectorHostState<View>({
     }
     host.latestRequest++
     host.inFlight = null
-    host.answer = null
     endWait(host)
     host.unchanged = false
     host.view = loading

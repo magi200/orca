@@ -30,16 +30,13 @@ import {
 } from '../items/use-bot-items-page-landing'
 import { useMobileSessionKeyboardLift } from '../../terminal/session/input-controls/use-mobile-session-keyboard-lift'
 import { layout, spacing } from '../../theme/mobile-theme'
-import { NavRailGround, useNavRail } from '../../layout/nav-rail'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { MobileGroupRoomTarget } from '../../session/native-chat/agent-session/mobile-group-member-room'
 import { BotHostConnectedContext } from './bot-host-connected'
 import { MobileBotChatsTab, homeChatAction } from './MobileBotChatsTab'
 import { MobileBotSettingsTab } from '../settings/MobileBotSettingsTab'
 import { useNavBarScrollDivider } from '../../components/nav-bar/NavBar'
-import { SheetHeaderInRailContext } from '../../components/nav-bar/RailSheetHeader'
 import { SheetPageScroll } from '../../components/nav-bar/sheet-page-scroll'
 import { MobileBotUpNext } from '../automations/MobileBotUpNext'
 import { botAgentLabel } from '../core/mobile-bot-sheet-copy'
@@ -115,8 +112,6 @@ export function MobileBotPanel(props: {
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const colors = useMobileColors()
-  const inRail = useNavRail()
   const insets = useSafeAreaInsets()
   const panelRef = useRef<HostInstance>(null)
   const keyboardLift = useMobileSessionKeyboardLift(insets.bottom, panelRef)
@@ -457,10 +452,7 @@ export function MobileBotPanel(props: {
           { paddingTop: props.docked ? 0 : insets.top, paddingBottom: insets.bottom + keyboardLift }
         ]}
       >
-        {inRail ? <NavRailGround color={colors.panelPage} /> : null}
-        <SheetHeaderInRailContext value>
-          {direct ? detail : <OptionPager pager={pager} main={main} page={detail} fill />}
-        </SheetHeaderInRailContext>
+        {direct ? detail : <OptionPager pager={pager} main={main} page={detail} fill />}
         <TransientToast
           message={message}
           action={action}
@@ -501,7 +493,7 @@ function KeptTab({ active, children }: { active: boolean; children: ReactNode })
 const stylesSheet = themedStyleSheet((colors) => ({
   root: { flex: 1 },
   // As the MCP servers page: the sheet's surface, so its pages keep the colours they were drawn on.
-  screen: { backgroundColor: colors.panelPage },
+  screen: { backgroundColor: colors.sheetSurface },
   // Groups and pages sit at Settings' inset, as they did in the sheet.
   inset: { flex: 1, paddingHorizontal: layout.groupInset },
   scroll: { flex: 1 },

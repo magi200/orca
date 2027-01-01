@@ -11,10 +11,8 @@ import {
 import {
   agentSessionSendCarriesStoppedHistory,
   agentSessionSendDeliversStoppedHistory,
-  isPromptCommand,
-  messageWords
+  isPromptCommand
 } from '../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
-import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { AgentJournalTurnScope } from '../../../shared/agent-session/journal/agent-session-journal-turn-scope'
 import type { AgentSessionHandoverContext } from './host/structured-agent-session-host-types'
 import { agentSessionInstructionsContext } from '../../runtime/agent-session/records/agent-session-instructions-receipt'
@@ -59,7 +57,6 @@ export function structuredAgentSessionRideAlong(
 ): StructuredAgentSessionRideAlong {
   // Every message that starts a turn names it, attachments or not; the plan rides only on some.
   const readPlan = (scope: AgentJournalTurnScope, personal: boolean) => {
-    const turn = [held, submission.clientMessageId, context ?? undefined] as const
     if (scope.kind === 'thread') {
       ctx.turnContext?.handedOver?.(ctx.sessionId, body)
     }
@@ -68,12 +65,13 @@ export function structuredAgentSessionRideAlong(
     }
     carried = sendCarriesRideAlong(scope, personal, body)
     if (carried) {
-      return ctx.turnContext.plan(ctx.sessionId, body, ...turn)
+      return ctx.turnContext.plan(ctx.sessionId, body, held, submission.clientMessageId)
     }
     // A command must open the prompt; the update waits for the next turn it can go ahead of.
     return isPromptCommand(body)
       ? Promise.resolve(null)
-      : (ctx.turnContext.launchUpdate?.(ctx.sessionId, body, ...turn) ?? Promise.resolve(null))
+      : (ctx.turnContext.launchUpdate?.(ctx.sessionId, body, held, submission.clientMessageId) ??
+          Promise.resolve(null))
   }
   // Whether the whole ride-along goes with this send; otherwise only the host's context update
   // (`launchUpdate`), kept apart from the message's own blocks.
@@ -82,7 +80,6 @@ export function structuredAgentSessionRideAlong(
   let results: AutomationResultNote[] = []
   let mentions: string | null = null
   let writer: { text: string; given: () => void } | null = null
-  let mailRule: { text: string; given: () => void } | null = null
   let limitedWorkflows: string[] = []
   /** The provider context the plan was read against; its receipt lands only in that one. */
   let context: string | null = null
@@ -101,7 +98,7 @@ export function structuredAgentSessionRideAlong(
         record &&
         link &&
         scope.kind === 'thread' &&
-        sendDeliversReplacementCatchUp(record, submission, body)
+        sendDeliversReplacementCatchUp(ctx.sessionId, submission, body)
       ) {
         replacementTarget = {
           linkId: link.linkId,
@@ -138,11 +135,6 @@ export function structuredAgentSessionRideAlong(
       plan = read
       mentions = named ?? null
       writer = written ?? null
-      mailRule =
-        ctx.turnContext?.mailRule?.(ctx.sessionId, body, {
-          agent: record?.provider,
-          context: context ?? ''
-        }) ?? null
       limitedWorkflows = limited
       results = await carriedAutomationResults(ctx.journal, scope, submission, personal, body)
       await markAutomationResultsRead(ctx.journal, results, submission.clientMessageId, fence)
@@ -186,7 +178,6 @@ export function structuredAgentSessionRideAlong(
         catchUp?.text,
         mentions,
         writer?.text,
-        mailRule?.text,
         ...limitedWorkflows,
         source && !isPromptCommand(body) ? source : null
       ].filter((part): part is string => !!part)
@@ -194,11 +185,17 @@ export function structuredAgentSessionRideAlong(
         words: AgentJournalMessageItem,
         text = plan?.text
       ): AgentJournalMessageItem => {
-        const parts = [...ahead, ...(text ? [text] : []), ...automationResultsRideAlong(results)]
-        return !carried && text
-          ? // One context block ahead of the words: merging them would glue it on with a single `\n`.
-            { ...words, blocks: [{ type: 'text', text: parts.join('\n\n') }, ...words.blocks] }
-          : prepend(words, parts)
+        if (!carried && text) {
+          // One context block ahead of the words: merging them would glue it on with a single `\n`.
+          return {
+            ...words,
+            blocks: [{ type: 'text', text: [...ahead, text].join('\n\n') }, ...words.blocks]
+          }
+        }
+        return prepend(
+          withRideAlong(words, [...(text ? [text] : []), ...automationResultsRideAlong(results)]),
+          ahead
+        )
       }
       // A plan may only vouch for what the launch gave, with nothing to say.
       const message = compose(sent)
@@ -210,15 +207,12 @@ export function structuredAgentSessionRideAlong(
       }
       return {
         ...message,
-        ...(line
-          ? { beside: { blocks: compose(line.words, standing?.rest).blocks, mail: line.mail } }
-          : {}),
+        ...(line ? { beside: { blocks: compose(line.words).blocks, mail: line.mail } } : {}),
         ...(standing
           ? {
               standing: {
                 text: standing.text,
-                rules: standing.rules,
-                blocks: compose(sent, standing.rest).blocks
+                blocks: compose(line?.words ?? sent, standing.rest).blocks
               }
             }
           : {})
@@ -250,7 +244,6 @@ export function structuredAgentSessionRideAlong(
         (ctx.turnContext?.compactionGeneration?.(ctx.sessionId) ?? 0) !== compactionGen
       if (!compacted) {
         writer?.given()
-        mailRule?.given()
       }
       if (!plan) {
         return
@@ -278,25 +271,12 @@ export function structuredAgentSessionRideAlong(
   }
 }
 
-/** agy runs a slash command anywhere in a prompt; a bare `/compact` has no words to answer. */
-function slashWordsTakeCatchUp(
-  { provider }: Pick<AgentSessionRecord, 'provider'>,
-  body: AgentJournalMessageItem
-): boolean {
-  return (
-    provider === 'antigravity' &&
-    body.command === undefined &&
-    body.sentAs === undefined &&
-    messageWords(body).trim() !== '/compact'
-  )
-}
-
 function sendDeliversReplacementCatchUp(
-  record: Pick<AgentSessionRecord, 'provider' | 'sessionId'>,
+  sessionId: string,
   submission: AgentJournalSubmission,
   body: AgentJournalMessageItem
 ): boolean {
-  if (isPromptCommand(body) && !slashWordsTakeCatchUp(record, body)) {
+  if (isPromptCommand(body)) {
     return false
   }
   return (
@@ -305,7 +285,7 @@ function sendDeliversReplacementCatchUp(
       submission.origin === 'host' ||
       (submission.origin === undefined &&
         submission.source === undefined &&
-        isBotGroupMemberSession(record.sessionId)) ||
+        isBotGroupMemberSession(sessionId)) ||
       submission.source?.kind === 'user' ||
       submission.queuedMessageId !== undefined)
   )

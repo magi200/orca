@@ -5,7 +5,6 @@ import {
   isWorkspaceSleepRecord
 } from '#shared/workspace/lifecycle/workspace-sleep'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { conversationAgentOf } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { getProviderSessionClaimKey } from '#shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
@@ -83,11 +82,11 @@ function getAgentStatusTabId(entry: {
   return separatorIndex === -1 ? null : entry.paneKey.slice(0, separatorIndex)
 }
 
-function resumeClaimDisposition(
+function activeOrQueuedResumeClaimsProviderSession(
   record: SleepingAgentSessionRecord,
   state: ReturnType<typeof useAppStore.getState>,
   samePaneOwnsRecovery: boolean
-): 'retain' | 'settle' | null {
+): boolean {
   const worktreeTabIds = new Set(
     (state.tabsByWorktree[record.worktreeId] ?? []).map((tab) => tab.id)
   )
@@ -99,7 +98,7 @@ function resumeClaimDisposition(
     const tabId = getAgentStatusTabId(entry)
     const pane = parsePaneKey(entry.paneKey)
     if (
-      conversationAgentOf(entry.agentType) !== record.agent ||
+      entry.agentType !== record.agent ||
       !agentProviderSessionsEqual(record.agent, entry.providerSession, record.providerSession)
     ) {
       continue
@@ -115,14 +114,14 @@ function resumeClaimDisposition(
         state.terminalLayoutsByTabId[pane.tabId]
       )
     ) {
-      return 'settle'
+      return true
     }
     if (
       entry.state !== 'done' &&
       worktreeTabIds.has(tabId ?? '') &&
       entry.worktreeId === record.worktreeId
     ) {
-      return 'settle'
+      return true
     }
   }
 
@@ -136,7 +135,7 @@ function resumeClaimDisposition(
         record.providerSession
       )
     ) {
-      return tabId === record.tabId ? 'retain' : 'settle'
+      return true
     }
   }
 
@@ -147,10 +146,10 @@ function resumeClaimDisposition(
       claim.launchAgent === record.agent &&
       agentProviderSessionsEqual(record.agent, claim.providerSession, record.providerSession)
     ) {
-      return tabId === record.tabId ? 'retain' : 'settle'
+      return true
     }
   }
-  return null
+  return false
 }
 
 function providerSessionOwnedElsewhere(
@@ -282,11 +281,8 @@ export function resumeSleepingAgentSessionsForWorktree(
       }
       continue
     }
-    const disposition = resumeClaimDisposition(record, currentState, isPaneOwned)
-    if (disposition === 'retain') {
-      continue
-    }
-    if (disposition === 'settle') {
+    if (activeOrQueuedResumeClaimsProviderSession(record, currentState, isPaneOwned)) {
+      // Clear stale main wake replays once this provider session is already queued in a fresh tab.
       settleSweptRecord(record)
       continue
     }

@@ -104,15 +104,10 @@ export function getWorkspaceReferenceRuntimeVersion(workspace: Worktree, repo?: 
   ])
 }
 
-export function matchesWorkspaceReferenceUrl(
-  item: WorkspaceAttachment,
-  url: string | null | undefined
-): boolean {
+export function matchesWorkspaceReferenceUrl(item: WorkspaceAttachment, url: string): boolean {
   return (
     !item.url ||
-    item.url === url ||
-    getWorkspaceAttachmentUrlScope(item) ===
-      getWorkspaceAttachmentUrlScope({ ...item, url: url ?? undefined })
+    getWorkspaceAttachmentUrlScope(item) === getWorkspaceAttachmentUrlScope({ ...item, url })
   )
 }
 

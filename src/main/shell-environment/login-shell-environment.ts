@@ -8,7 +8,6 @@ import {
   shellSelectionGeneration
 } from '../worker-thread-child-process/windows-discovery'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
-import { removeOrcaVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { resolveWindowsShellStartupFamily } from '#shared/shell/launch/windows-terminal-shell'
 import {
   PROBE_MARKER_ENV_VAR,
@@ -16,7 +15,6 @@ import {
   resolveProfileLoadingShell,
   withLaunchPath
 } from './hydrate-shell-path'
-import { SHELL_BOOKKEEPING_VARIABLES } from './shell-bookkeeping-variables'
 import { shellProbeDetached } from './shell-path-probe'
 import {
   keepOrcaPathEntries,
@@ -61,25 +59,12 @@ type CachedEnvironment = {
 
 const environmentCache = new Map<string, CachedEnvironment>()
 const MAX_CACHED_ENVIRONMENTS = 8
-/** Moves whenever a cached environment changes or is dropped. */
+/** Moves whenever a cached capture is replaced or dropped. */
 let cacheRevision = 0
 
 /** Lets a reader of the cached capture tell, synchronously, that what it read is still current. */
 export function loginShellEnvironmentRevision(): number {
   return cacheRevision
-}
-
-// fnm creates a folder per shell that can also appear in PATH copies saved by other tools.
-function comparableShellValue(env: NodeJS.ProcessEnv, key: string): string | undefined {
-  const folder = env.FNM_MULTISHELL_PATH
-  return folder ? env[key]?.replaceAll(folder, '\0') : env[key]
-}
-
-function sameShellEnvironment(previous: NodeJS.ProcessEnv, next: NodeJS.ProcessEnv): boolean {
-  const unchanged = (key: string) =>
-    SHELL_BOOKKEEPING_VARIABLES.has(key) ||
-    comparableShellValue(previous, key) === comparableShellValue(next, key)
-  return Object.keys(previous).every(unchanged) && Object.keys(next).every(unchanged)
 }
 
 function cachedEnvironment(key: string): CachedEnvironment {
@@ -101,11 +86,7 @@ function cachedEnvironment(key: string): CachedEnvironment {
 }
 
 function processEnvironment(env?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const snapshot = createWindowsAppPathSnapshot(env ?? process.env, env ? {} : process.env)
-  if (!env) {
-    removeOrcaVirtualDisplayEnv(snapshot)
-  }
-  return snapshot
+  return createWindowsAppPathSnapshot(env ?? process.env, env ? {} : process.env)
 }
 
 const POWERSHELL_ENVIRONMENT_DUMP =
@@ -400,11 +381,9 @@ export function captureLoginShellEnvironment(
           : undefined
       const rank = result.status !== 'captured' ? 0 : fromFallbackShell ? 1 : 2
       if (rank >= entry.lastRank) {
-        if (!entry.last || !sameShellEnvironment(entry.last.env, result.env)) {
-          cacheRevision++
-        }
         entry.last = result
         entry.lastRank = rank
+        cacheRevision++
       }
     })
     return capture

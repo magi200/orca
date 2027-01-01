@@ -37,7 +37,7 @@ export function BotItemQuickReplyOtherField({
   dictation: ReturnType<typeof useBotItemOtherDictation>
   sendDisabled: boolean
   onSend: () => void
-  onSendToBox: (() => void) | undefined
+  onSendToBox: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -73,14 +73,10 @@ export function BotItemQuickReplyOtherField({
         dir="auto"
         value={value}
         aria-label={t('bots.items.ask.otherLabel', 'Other answer')}
-        title={
-          onSendToBox
-            ? t(
-                'bots.items.ask.otherToBox',
-                'Shift+Enter answers in the comment box, to attach files'
-              )
-            : undefined
-        }
+        title={t(
+          'bots.items.ask.otherToBox',
+          'Shift+Enter answers in the comment box, to attach files'
+        )}
         placeholder={t('bots.items.ask.other', 'Other…')}
         className={cn(
           'scrollbar-sleek max-h-[6lh] min-h-[1lh] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent text-foreground outline-none [field-sizing:content]',
@@ -114,7 +110,7 @@ export function BotItemQuickReplyOtherField({
           event.preventDefault()
           if (event.shiftKey || event.altKey) {
             // The words go after the box's own draft, which stays.
-            onSendToBox?.()
+            onSendToBox()
           } else if (!event.repeat) {
             onSend()
           }

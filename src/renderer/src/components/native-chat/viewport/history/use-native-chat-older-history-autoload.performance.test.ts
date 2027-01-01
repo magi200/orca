@@ -133,8 +133,6 @@ function holdOlderReads(live: number): () => void {
   return () => reads.splice(0).forEach(({ read, resolve }) => resolve(beforePage(read, live)))
 }
 
-const SHOWN: { isVisible: boolean; fillsWhileWaiting?: boolean } = { isVisible: true }
-
 /** The transcript's own history hooks over a real read owner. */
 function showTranscript(owner: Owner) {
   const root = document.createElement('div')
@@ -143,7 +141,7 @@ function showTranscript(owner: Owner) {
   const sentinel = document.createElement('div')
   const work = { commits: 0 }
   const { result, rerender } = renderHook(
-    ({ isVisible, fillsWhileWaiting = false }) => {
+    ({ isVisible }) => {
       const scrollRef = useRef<HTMLElement | null>(root)
       const { state, ...snapshot } = useSyncExternalStore(owner.subscribe, owner.getSnapshot)
       const catchUp = nativeChatCatchUp({
@@ -162,7 +160,6 @@ function showTranscript(owner: Owner) {
       })
       const history = useNativeChatOlderHistoryAutoload({
         scrollRef,
-        fillsWhileWaiting,
         historyKey: `chat:${snapshot.olderHistoryGeneration}`,
         isVisible,
         hasMore: state.hasOlder,
@@ -188,7 +185,7 @@ function showTranscript(owner: Owner) {
       })
       return { history, jump, retention }
     },
-    { initialProps: SHOWN }
+    { initialProps: { isVisible: true } }
   )
   return { result, rerender, work }
 }
@@ -306,24 +303,6 @@ describe('older history on return to a chat', () => {
     } finally {
       io.restore()
     }
-  })
-
-  it('fills a short page while the newest rows are slow, with four reads at most', async () => {
-    const { owner, leave } = await keptChat(2_001, 2_300)
-    leave()
-    const answerOlderReads = holdOlderReads(2_301)
-    const { rerender } = showTranscript(owner)
-    owner.activate(EFFECTS)
-    await settle(400)
-    expect(host.history).not.toHaveBeenCalled()
-    rerender({ isVisible: true, fillsWhileWaiting: true })
-    for (let read = 0; read < 8; read++) {
-      await settle(100)
-      answerOlderReads()
-    }
-    await settle(5000)
-    expect(host.history).toHaveBeenCalledTimes(4)
-    expect(oldestRow(owner)).toBe(1_201)
   })
 
   it('offers a manual load only once catching up fails, and until it is current', async () => {

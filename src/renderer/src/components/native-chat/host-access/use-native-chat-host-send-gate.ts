@@ -53,12 +53,11 @@ export function useNativeChatHostOutageTexts(target: RuntimeClientTarget | null)
   }
 }
 
-/** What holds Send on the chat's host: its permission check, a host outage, or its bot's pause. */
+/** What holds Send on the chat's host: its permission check, or a host outage. */
 export function useNativeChatHostSendGate(
   target: RuntimeClientTarget,
   agent: AgentType,
-  outage: NativeChatHostOutage | null,
-  pausedReason: string | null
+  outage: NativeChatHostOutage | null
 ): NativeChatHostPermissionGate {
   const t = useTranslate()
   const permission = useNativeChatHostPermissionGate(
@@ -68,10 +67,12 @@ export function useNativeChatHostSendGate(
     outage !== null && outage.kind !== 'reconnecting'
   )
   const orcaAway = useOrcaAway()
-  const reason =
-    nativeChatHostOutageSendBlockedReason(orcaAway ? ORCA_AWAY_OUTAGE : outage, t) ?? pausedReason
-  if (permission.sendBlockedReason !== null || reason === null) {
+  const outageReason = nativeChatHostOutageSendBlockedReason(
+    orcaAway ? ORCA_AWAY_OUTAGE : outage,
+    t
+  )
+  if (permission.sendBlockedReason !== null || outageReason === null) {
     return permission
   }
-  return { ...permission, sendBlockedReason: reason }
+  return { ...permission, sendBlockedReason: outageReason }
 }

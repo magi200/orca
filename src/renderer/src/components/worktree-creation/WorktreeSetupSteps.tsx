@@ -57,11 +57,10 @@ export function WorktreeSetupSteps({
 }: {
   steps: readonly WorktreeSetupStep[]
   agentLabel: string
-  /** Set once creation failed; the card then says why. */
+  /** Set once creation failed; the card then says why and offers Retry. */
   error: string | null
   errorHelp?: string
-  /** Absent when the workspace may already exist. */
-  onRetry?: () => void
+  onRetry: () => void
   /** Set when the host refused this computer: Re-pair takes Retry's place. */
   onRepair?: () => void
   /** Set when the host refused for a missing Run/Skip. */
@@ -95,8 +94,8 @@ export function WorktreeSetupSteps({
                   </span>
                 ) : null}
                 {step.elapsedMs !== null ? (
-                  <span className="min-w-12 whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground">
-                    {formatElapsedTime(step.elapsedMs, t)}
+                  <span className="w-12 text-right text-xs tabular-nums text-muted-foreground">
+                    {formatElapsedTime(step.elapsedMs)}
                   </span>
                 ) : null}
               </div>
@@ -133,12 +132,12 @@ export function WorktreeSetupSteps({
                   <Link2 />
                   {t('auto.components.sidebar.HostSectionHeaderMenu.repair', 'Re-pair…')}
                 </Button>
-              ) : onRetry ? (
+              ) : (
                 <Button type="button" variant="outline" size="xs" onClick={onRetry}>
                   <RotateCcw />
                   {t('auto.components.worktree.creation.WorktreeCreationPanel.34dd5ee38b', 'Retry')}
                 </Button>
-              ) : null}
+              )}
               <Button type="button" variant="ghost" size="xs" onClick={onDismiss}>
                 {t('auto.components.worktree.creation.WorktreeCreationPanel.dabd226118', 'Dismiss')}
               </Button>

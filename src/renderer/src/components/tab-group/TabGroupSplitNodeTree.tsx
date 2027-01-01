@@ -112,7 +112,7 @@ function SplitNode({
         layoutKey={node.second}
         onResizeStart={() => recordFeatureInteraction('terminal-panes')}
         onRatioChange={(nextRatio) =>
-          setGroupRatioThroughLayoutOwner(worktreeId, node, nodePath, nextRatio)
+          setGroupRatioThroughLayoutOwner(worktreeId, nodePath, nextRatio)
         }
       />
       <div

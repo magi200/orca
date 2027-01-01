@@ -12,7 +12,6 @@ import type {
 } from '../metadata/worktree-card-meta-types'
 import type { WorktreeCardPrDisplay } from '@/lib/workspace/references/worktree-card-pr-display'
 import {
-  matchesWorkspaceReferenceUrl,
   matchWorkspaceReferenceReview,
   type WorkspaceReferenceDetails,
   type WorkspaceReferenceDetailsMap
@@ -69,13 +68,13 @@ export function getWorkspaceHoverAttachments(
     const sameReference =
       matches(item) &&
       live &&
-      matchesWorkspaceReferenceUrl(item, live.url) &&
+      (!item.url || item.url === live.url) &&
       items.filter(
         (candidate) =>
           candidate.provider === item.provider &&
           candidate.type === item.type &&
           matches(candidate) &&
-          matchesWorkspaceReferenceUrl(candidate, live.url)
+          (!candidate.url || candidate.url === live.url)
       ).length === 1
     liveMatched.push(Boolean(sameReference))
     return sameReference
@@ -96,9 +95,7 @@ export function getWorkspaceHoverAttachments(
           item.number === selected.number
       )
     : []
-  const sourceMatches = candidates.filter(
-    (item) => item.url && matchesWorkspaceReferenceUrl(item, details.review?.url)
-  )
+  const sourceMatches = candidates.filter((item) => item.url && item.url === details.review?.url)
   const active =
     candidates.length > 1 ? (sourceMatches.length === 1 ? sourceMatches[0] : undefined) : selected
   const activeIndex = active ? items.indexOf(active) : -1
@@ -149,7 +146,7 @@ export function getWorkspaceLinkedItemRows(
         (key === activeKey &&
         review?.provider === item.provider &&
         review.number === item.number &&
-        matchesWorkspaceReferenceUrl(item, review.url)
+        (!item.url || review.url === item.url)
           ? review
           : null)
       const liveTask = !liveMatched[index]

@@ -16,7 +16,6 @@ import { getTerminalTab } from '@/store/terminals/ownership/terminal-tab-owner-i
 // oxfmt-ignore
 import { readLiveRuntimePaneTitle, readLiveTerminalTabTitle } from '@/store/keyed-subscriptions/live-tab-title-store'
 import { recentStamp } from '#shared/sidebar-list/sorting/stamp-order'
-import { compareNumericLocaleText } from '#shared/i18n/locale-text-collators'
 import {
   selectActivityStampsFor,
   selectWorkspaceLastActivityAt,
@@ -124,11 +123,8 @@ export function buildResourcePtyRows(args: {
       )
       .map((workspace) => workspace.id)
   )
-  // Why: another host can hold the same workspace id; this computer's tabs must stay bound.
   const tabsByWorktree = Object.fromEntries(
-    Object.entries(args.bindings.tabsByWorktree).filter(
-      ([id]) => worktrees.has(id) || !remoteIds.has(id)
-    )
+    Object.entries(args.bindings.tabsByWorktree).filter(([id]) => !remoteIds.has(id))
   )
   const localTabIds = new Set(
     Object.values(tabsByWorktree).flatMap((tabs) => tabs.map((tab) => tab.id))
@@ -259,11 +255,11 @@ export function groupResourcePtyRows(rows: readonly ResourcePtyRow[]): ResourceP
     workspace.lastActivityAt = Math.max(workspace.lastActivityAt, row.lastActivityAt)
   }
   const byName = (a: ResourcePtyRow, b: ResourcePtyRow): number =>
-    compareNumericLocaleText(a.sortName, b.sortName) || a.session.id.localeCompare(b.session.id)
+    a.sortName.localeCompare(b.sortName) || a.session.id.localeCompare(b.session.id)
   const groups: ResourcePtyGroup[] = [...workspaces.values()].sort(
     (a, b) =>
       b.lastActivityAt - a.lastActivityAt ||
-      compareNumericLocaleText(a.sortName, b.sortName) ||
+      a.sortName.localeCompare(b.sortName) ||
       a.id.localeCompare(b.id)
   )
   for (const group of groups) {

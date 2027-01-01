@@ -9,7 +9,6 @@ import { commandTurnsByBody } from '../../../../shared/agent-session/requests/st
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   hostContinueRejectionCause,
-  unsentContinueTag,
   usageLimitContinueTag,
   USAGE_LIMIT_CONTINUE_CHAIN_LIMIT,
   type HostUsageLimitCut,
@@ -264,13 +263,7 @@ export function readJournalSqlSignedOutContinue(
       state.select({ kind: 'users', floor, before: beforePosition })[Symbol.iterator](),
       undefined,
       ({ item }) =>
-        openerKeys.has(item.itemId) ||
-        isJournalSqlSkippedRequestRow(
-          state,
-          item,
-          commands,
-          (send) => unsentContinueTag(send) === head.tag
-        )
+        openerKeys.has(item.itemId) || isJournalSqlSkippedRequestRow(state, item, commands)
     )
     if (scan.kind !== 'found') {
       return null

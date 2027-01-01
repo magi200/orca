@@ -45,7 +45,6 @@ import {
 
 export default function SortableTab({
   tab,
-  executionHostId,
   titleIsUserNamed = false,
   signalTitle,
   agent: tabAgent,
@@ -163,8 +162,7 @@ export default function SortableTab({
     shell: shellForIcon,
     showUnreadActivity,
     progress: programProgress,
-    identity: identityIcon,
-    executionHostId
+    identity: identityIcon
   }
   // Why: carry the tab's resolved leading icon into the drag overlay so dragged tabs match their resting avatar and status.
   const { attributes, listeners, setNodeRef } = useSortableTabDrag(tab.id, {
@@ -378,7 +376,6 @@ export default function SortableTab({
             sessionSwitchOpening={openingId}
             onSessionSwitchComplete={onComplete}
             tab={tab}
-            executionHostId={executionHostId}
             unifiedTabId={unifiedTabId}
             groupId={groupId}
             isActive={isActive}

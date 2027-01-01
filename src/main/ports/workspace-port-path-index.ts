@@ -217,7 +217,7 @@ export class WorkspacePortPathIndex {
         // `/work/demo copy` as one argument names another folder, not /work/demo.
         !(
           argumentPathStart + node.best.probe.normalizedPath.length === symbolCount &&
-          /^(?:\s|['"][\w.-])/.test(command.slice(i + 1, i + 3))
+          /\s/.test(command.charAt(i + 1))
         )
       ) {
         best = preferredProbe(best, node.best)

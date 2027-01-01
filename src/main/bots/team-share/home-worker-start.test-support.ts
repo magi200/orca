@@ -1,6 +1,5 @@
 // Starting a worker in a test rig the way worker-start places one: its Dispatch first, then its
 // chat, for the person that Run names.
-import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { randomUUID } from 'node:crypto'
 import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import {
@@ -55,28 +54,24 @@ function bindDispatch(r: Rig, dispatchId: string, handle: string, paneKey: strin
 
 /** A chat worker the way a dispatch places it: its Dispatch first, then its chat, for the person
  *  that Run names. */
-export async function placeWorker(
+export async function startWorker(
   r: Rig,
   creator: DispatchCreator,
   worktreeId = r.workspace,
-  launchPreferences?: AgentLaunchPreferences
+  scope?: RpcCallerScope
 ) {
-  const dispatch = stampedDispatch(r, creator)
+  const dispatch = stampedDispatch(r, creator, scope)
   const created = await createStructuredWorkerSessionForWorktree({
     runtime: r.runtime,
     worktreeId,
     agent: 'codex',
     dispatchId: dispatch.id,
     parentPermission: undefined,
-    launchPreferences,
     effects: [],
     person: workerTabPerson(r.runtime.parts.bots.records.list(), dispatch, worktreeId)
   })
-  const worker = created.identity
-  return {
-    worker,
-    bind: () => bindDispatch(r, dispatch.id, worker.handle, worker.paneKey)
-  }
+  bindDispatch(r, dispatch.id, created.identity.handle, created.identity.paneKey)
+  return created.identity
 }
 
 /** A terminal worker the way a dispatch places it: its Dispatch first, then its terminal, for the

@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useDialogFocusReturn } from '@/components/dismiss/use-dialog-focus-return'
 import { useTranslate } from '@/i18n/use-translate'
 
 export function ClearNotesDialog({
@@ -27,7 +26,6 @@ export function ClearNotesDialog({
   onConfirm: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const returnFocus = useDialogFocusReturn(open)
   return (
     <Dialog
       open={open}
@@ -37,7 +35,7 @@ export function ClearNotesDialog({
         }
       }}
     >
-      <DialogContent className="max-w-md" onCloseAutoFocus={returnFocus}>
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="text-sm">
             {t('auto.components.right.sidebar.SourceControl.574d2f4413', 'Clear Notes')}

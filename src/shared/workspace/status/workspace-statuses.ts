@@ -5,14 +5,12 @@ import {
   isLegacyDefaultWorkflowStatusPayload
 } from './workspace-status-default-migration'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
-import * as G from '../../validation/settings-object-guards'
 
 const WORKSPACE_STATUS_GROUP_PREFIX = 'workspace-status:'
 const MAX_STATUS_LABEL_LENGTH = 32
 type WorkspaceStatusNormalizationOptions = {
   migrateDefaultWorkflowStatuses?: boolean
   migrateLegacyDefaultStatusVisuals?: boolean
-  onRepair?: () => void
 }
 
 export const DEFAULT_WORKSPACE_STATUS_ID: WorkspaceStatus = 'in-progress'
@@ -65,7 +63,7 @@ function sanitizeWorkspaceStatusLabel(value: unknown, fallback: string): string 
     return fallback
   }
   const trimmed = value.trim().replace(/\s+/g, ' ')
-  return trimmed ? sliceAtCodeUnitLimit(trimmed, MAX_STATUS_LABEL_LENGTH).trim() : fallback
+  return trimmed ? sliceAtCodeUnitLimit(trimmed, MAX_STATUS_LABEL_LENGTH) : fallback
 }
 
 function slugWorkspaceStatusLabel(label: string): string {
@@ -163,22 +161,17 @@ function normalizeWorkspaceStatusesInternal(
   value: unknown,
   options: WorkspaceStatusNormalizationOptions
 ): WorkspaceStatusDefinition[] {
-  const repair = options.onRepair
   if (!Array.isArray(value)) {
-    if (value !== undefined) {
-      repair?.()
-    }
     return cloneDefaultWorkspaceStatuses()
   }
 
   const statuses: WorkspaceStatusDefinition[] = []
   const usedIds = new Set<string>()
-  for (let i = 0; i < value.length; i += 1) {
-    const raw: unknown = Object.hasOwn(value, i) ? value[i] : undefined
-    if (!G.isActualPlainObject(raw)) {
-      repair?.()
+  for (const rawStatus of value) {
+    if (!rawStatus || typeof rawStatus !== 'object' || Array.isArray(rawStatus)) {
       continue
     }
+    const raw = rawStatus as Record<string, unknown>
     const fallbackLabel = `Status ${statuses.length + 1}`
     const label = sanitizeWorkspaceStatusLabel(raw.label, fallbackLabel)
     let id = sanitizeWorkspaceStatusId(raw.id, label)
@@ -186,32 +179,12 @@ function normalizeWorkspaceStatusesInternal(
       id = makeWorkspaceStatusId(label, statuses)
     }
     usedIds.add(id)
-    const status: WorkspaceStatusDefinition = {
+    statuses.push({
       id,
       label,
       color: sanitizeWorkspaceStatusColor(raw.color, id, label, statuses.length, options),
       icon: sanitizeWorkspaceStatusIcon(raw.icon, id, label, options)
-    }
-    if (
-      raw.id !== id ||
-      raw.label !== label ||
-      (raw.color !== undefined && raw.color !== status.color) ||
-      (raw.icon !== undefined && raw.icon !== status.icon)
-    ) {
-      repair?.()
-    }
-    for (const [k, v] of Object.entries(raw)) {
-      if (k !== 'id' && k !== 'label' && k !== 'color' && k !== 'icon') {
-        const cleaned = G.isReservedPrototypeKey(k) ? G.DROP_RESERVED : G.stripReservedDeep(v)
-        if (cleaned !== v) {
-          repair?.()
-        }
-        if (cleaned !== G.DROP_RESERVED) {
-          Reflect.set(status, k, cleaned)
-        }
-      }
-    }
-    statuses.push(status)
+    })
   }
 
   if (statuses.length === 0) {
@@ -231,7 +204,6 @@ export function normalizePersistedWorkspaceStatuses(
     migrateDefaultWorkflowStatuses?: boolean
     repairReorderedDefaultStatuses?: boolean
     migrateLegacyDefaultStatusVisuals?: boolean
-    onRepair?: () => void
   } = {}
 ): WorkspaceStatusDefinition[] {
   if (
@@ -247,7 +219,9 @@ export function normalizePersistedWorkspaceStatuses(
   ) {
     return cloneDefaultWorkspaceStatuses()
   }
-  return normalizeWorkspaceStatusesInternal(value, options)
+  return normalizeWorkspaceStatusesInternal(value, {
+    migrateLegacyDefaultStatusVisuals: options.migrateLegacyDefaultStatusVisuals
+  })
 }
 
 export function clampWorkspaceBoardOpacity(value: unknown): number {

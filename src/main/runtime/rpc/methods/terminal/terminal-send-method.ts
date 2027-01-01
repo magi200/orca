@@ -26,7 +26,6 @@ import {
   ensureUnsupportedTerminalPromptReceipt,
   observeReplayedTerminalPrompt
 } from './terminal-prompt-receipt'
-import { answeredPromptAssertion, forgetTerminalAnswer } from './terminal-send-answered-prompt'
 import { observeQuestionAnswerSend } from './terminal-send-question-answered'
 import {
   TERMINAL_INPUT_SESSION_METHOD,
@@ -167,19 +166,31 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const assertPromptCurrent = answeredPromptAssertion(params, runtime)
+        const { requireStartupDialog } = params
+        // Checked right before the bytes go out: the card's keys are aimed from the screen it was read off.
+        const assertStartupDialogCurrent =
+          requireStartupDialog !== undefined
+            ? (ptyId?: string): void => {
+                if (
+                  !ptyId ||
+                  !runtime.parts.agents.claimStartupDialogChoice(ptyId, requireStartupDialog)
+                ) {
+                  throw new Error('terminal_guard_not_writable')
+                }
+              }
+            : undefined
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
         const beforeWrite =
           assertSequenceBinding ||
           assertSendPreconditions ||
-          assertPromptCurrent ||
+          assertStartupDialogCurrent ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
                 assertSequenceBinding?.(ptyId)
                 await assertSendPreconditions?.(ptyId)
-                await assertPromptCurrent?.(ptyId)
                 assertSequenceBinding?.(ptyId)
+                assertStartupDialogCurrent?.(ptyId)
                 if (orchestrationMutation && params.agentPrompt === true) {
                   markMutationEffectPossible?.()
                 }
@@ -197,9 +208,8 @@ export const TERMINAL_SEND_METHODS = [
           params.inputKind !== 'query-reply' && leaf?.ptyId && mobileFloorClientId
             ? (ptyId: string): void => {
                 const claim = runtime.parts.views.beginMobileInputFloor(ptyId, mobileFloorClientId)
-                // A send that names no client only borrowed the floor, and one asked for whole
-                // outlives its page, so both finish after that phone leaves.
-                if (!claim && canonicalClient && !params.clearInput && !params.precedingWrites) {
+                // A send that names no client only borrowed the floor, so it finishes after that phone leaves.
+                if (!claim && canonicalClient) {
                   throw new Error('mobile_input_floor_unavailable')
                 }
                 mobileFloorClaim.current = claim
@@ -280,9 +290,6 @@ export const TERMINAL_SEND_METHODS = [
         }
         if (result.accepted !== true) {
           mobileFloorClaim.current?.rollback()
-        }
-        if (leaf?.ptyId && result.writeSettlement?.outcome === 'refused') {
-          forgetTerminalAnswer(leaf.ptyId, params)
         }
         if (
           result.accepted === true &&

@@ -1,4 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 import {
   hasUnsentReviewText,
   savedReviewTextKey,
@@ -27,28 +34,6 @@ type InlineCommentDraft = {
 
 const inlineCommentDrafts = new KeyedEntityStore<InlineCommentDraft>()
 
-function createGitLabDialogOwner(
-  initialOwner: string | null,
-  mountedRef: { readonly current: boolean }
-) {
-  let session = { owner: initialOwner }
-  return {
-    commit(owner: string | null) {
-      if (session.owner !== owner) {
-        session = { owner }
-      }
-    },
-    claim() {
-      const claimed = session
-      // A reopened item can refresh from the host, but only the original session can apply a response.
-      return {
-        ownsSession: () => mountedRef.current && session === claimed,
-        stillOnSameItem: () => mountedRef.current && session.owner === claimed.owner
-      }
-    }
-  }
-}
-
 export function useGitLabItemDialogState(detailsOwner: string | null) {
   const [details, setDetails] = useState<GitLabWorkItemDetails | null>(null)
   const [shownOwner, setShownOwner] = useState(detailsOwner)
@@ -57,12 +42,11 @@ export function useGitLabItemDialogState(detailsOwner: string | null) {
     setShownOwner(detailsOwner)
     setDetails(null)
   }
-  const mountedRef = useMountedRef()
-  const [ownerTracker] = useState(() => createGitLabDialogOwner(detailsOwner, mountedRef))
-  // Discarded renders must not change which session owns pending writes.
+  // The committed owner: a render React discards must not let a late result claim a target never shown.
+  const detailsOwnerRef = useRef(detailsOwner)
   useLayoutEffect(() => {
-    ownerTracker.commit(detailsOwner)
-  }, [detailsOwner, ownerTracker])
+    detailsOwnerRef.current = detailsOwner
+  })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [refreshNonce, setRefreshNonce] = useState(0)
@@ -159,11 +143,17 @@ export function useGitLabItemDialogState(detailsOwner: string | null) {
   const [jobTraceById, setJobTraceById] = useState<Record<number, JobTraceState>>({})
   const [retryingJobId, setRetryingJobId] = useState<number | null>(null)
   const [actionInFlight, setActionInFlight] = useState<'close' | 'reopen' | 'merge' | null>(null)
+  const mountedRef = useMountedRef()
+  // A late provider result may set details/options only while the dialog still targets the owner it began for.
+  const claimDetailsOwner = useCallback((): (() => boolean) => {
+    const owner = detailsOwnerRef.current
+    return () => mountedRef.current && detailsOwnerRef.current === owner
+  }, [mountedRef])
 
   return {
     actionInFlight,
     bodyDraft,
-    claimDetailsOwner: ownerTracker.claim,
+    claimDetailsOwner,
     clearInlineCommentTarget,
     commentDraft: comment.body,
     commentSubmitting: comment.sending,

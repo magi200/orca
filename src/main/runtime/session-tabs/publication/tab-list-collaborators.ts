@@ -118,8 +118,7 @@ export function createTabListCollaborators(
     senderFrames,
     selections: tabs.clientSessionTabSelections,
     hostedPages,
-    clientTabLists,
-    readRuns: tabs.readRuns
+    clientTabLists
   })
   const ptyRecords = createSessionPtyRecordsRefresh(deps)
   const listing = new WorkspaceTabListing(deps, {

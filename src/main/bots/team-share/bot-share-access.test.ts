@@ -16,8 +16,6 @@ import { typedByOf } from '../../runtime/rpc/callers/rpc-caller-typed-by'
 import { ownerActor } from '../../runtime/rpc/methods/bots/items/owner-person'
 import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { botShareAsker } from './bot-share-chats'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { endBotShare } from './end-bot-share'
 import { botShareListedBots, removeBotShare, type BotShareDevices } from './bot-share-access'
 
 const alice: BotShare = {
@@ -74,8 +72,7 @@ describe('teammate access from the share list', () => {
         return saved
       },
       devices: { revokeBotShareDevices, mintBotShareOffer: vi.fn() },
-      automations: { list: () => [], pause: async () => {} },
-      onTeam: false
+      automations: { list: () => [], pause: async () => {} }
     }
     await removeBotShare(deps, 'bot-1', 'share-bob')
     expect(revokeBotShareDevices).not.toHaveBeenCalled()
@@ -84,10 +81,7 @@ describe('teammate access from the share list', () => {
     expect(saved.shares).toEqual([])
   })
 
-  it.each([
-    [false, ['alice-1', 'alice-from-slack']],
-    [true, ['alice-1', 'alice-from-slack', 'alice-from-github', 'alice-by-hand']]
-  ])('pauses only the removed teammate’s automations, on a team: %s', async (onTeam, paused) => {
+  it('pauses only the removed teammate’s automations on that bot, and keeps them', async () => {
     const bo: BotShare = { ...alice, shareId: 'share-bo', accountId: 'acct-bo', name: 'Bo' }
     let saved: Bot = makeTestBot({ id: 'bot-1', shares: [alice, bo] })
     const automation = (id: string, botId: string, home?: string, enabled = true) => ({
@@ -100,7 +94,7 @@ describe('teammate access from the share list', () => {
         ...(home ? { home } : {})
       }
     })
-    const aliceFromSlack = {
+    const aliceFromSlack: AutomationBotTarget = {
       botId: 'bot-1',
       runsIn: 'new',
       resultsTo: 'chat',
@@ -112,57 +106,30 @@ describe('teammate access from the share list', () => {
         viaAccount: 'acct-alice',
         role: 'member'
       }
-    } as const satisfies AutomationBotTarget
-    const { viaAccount, ...inSlack } = aliceFromSlack.isFor
+    }
     const automations = [
       automation('alice-1', 'bot-1', 'acct-alice'),
       { id: 'alice-from-slack', enabled: true, bot: aliceFromSlack },
-      {
-        id: 'alice-from-github',
-        enabled: true,
-        bot: { ...aliceFromSlack, isFor: { ...aliceFromSlack.isFor, source: 'github' as const } }
-      },
-      {
-        id: 'alice-by-hand',
-        enabled: true,
-        bot: { ...aliceFromSlack, isFor: { ...inSlack, sharedAccount: viaAccount } }
-      },
       automation('alice-paused', 'bot-1', 'acct-alice', false),
       automation('alice-other-bot', 'bot-2', 'acct-alice'),
       automation('bo-1', 'bot-1', 'acct-bo'),
       automation('owner-1', 'bot-1'),
       { id: 'old-project', enabled: true }
     ]
-    const pause = vi.fn<(ids: readonly string[]) => void>()
-    const update = async (_botId: string, edit: (bot: Bot) => Pick<Bot, 'shares'>) => {
-      saved = { ...saved, ...edit(saved) }
-      return saved
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the parts a removal uses.
-    const runtime = {
-      parts: {
-        bots: {
-          records: {
-            list: () => [saved],
-            update,
-            shareRoles: { teamOf: () => (onTeam ? {} : undefined), saveTeams: async () => {} }
-          }
+    const pause = vi.fn(async (_ids: readonly string[]) => {})
+    await removeBotShare(
+      {
+        update: async (_botId, edit) => {
+          saved = { ...saved, ...edit(saved) }
+          return saved
         },
-        host: { botShareDevices: null },
-        commands: {
-          automations: {
-            listForScope: () => ({ automations }),
-            updateMany: async (changes: readonly { id: string }[]) => {
-              pause(changes.map(({ id }) => id))
-              return []
-            }
-          }
-        },
-        workspaceRemoval: { teammateWorkspaceEnding: { endUnshared: async () => {} } }
-      }
-    } as unknown as OrcaRuntimeService
-    await endBotShare(runtime, 'bot-1', 'share-alice')
-    expect(pause).toHaveBeenCalledExactlyOnceWith(paused)
+        devices: null,
+        automations: { list: () => automations, pause }
+      },
+      'bot-1',
+      'share-alice'
+    )
+    expect(pause).toHaveBeenCalledExactlyOnceWith(['alice-1', 'alice-from-slack'])
     expect(saved.shares).toEqual([bo])
   })
 

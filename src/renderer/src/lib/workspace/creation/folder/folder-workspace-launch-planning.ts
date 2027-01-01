@@ -22,7 +22,6 @@ import {
 import { translate } from '@/i18n/i18n'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import type { SubmitFolderWorkspaceCreateParams } from './folder-workspace-composer-submit-input'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 
 type AgentStartupPlan = NonNullable<ReturnType<typeof buildAgentStartupPlan>>
 
@@ -126,19 +125,14 @@ async function buildTerminalStartupPlan(
   const { projectGroup, quickAgent, settings, linkedWorkItem, note, agentCmdOverrides, agentEnv } =
     params
   const preferences =
-    quickAgent && isTuiAgent(quickAgent) && settings
+    quickAgent && settings
       ? await ensureAgentLaunchPreferences(useAppStore.getState(), {
           kind: 'folder',
           runtimeEnvironmentId: params.runtimeEnvironmentId ?? null,
           executionHostId: getRepoExecutionHostId(projectGroup)
         })
       : undefined
-  if (
-    !quickAgent ||
-    !isTuiAgent(quickAgent) ||
-    launchHost.kind !== 'known' ||
-    !launchHost.platform
-  ) {
+  if (!quickAgent || launchHost.kind !== 'known' || !launchHost.platform) {
     return null
   }
   const target = {

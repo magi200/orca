@@ -69,8 +69,7 @@ export class ZcodeStructuredSessionAdapter implements StructuredAgentSessionAdap
     const copyDeps = {
       resolveWorkspacePath: deps.resolveWorkspacePath,
       resolveEnvironment: deps.resolveEnvironment,
-      resolveCommandSettings: deps.resolveCommandSettings,
-      openConnection: deps.openConnection
+      resolveCommandSettings: deps.resolveCommandSettings
     }
     this.copyConversation = createZcodeConversationCopier(copyDeps)
     this.forkForRewind = createZcodeForkForRewind(copyDeps)

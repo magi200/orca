@@ -60,8 +60,7 @@ export function sendBackendBootstrap(
   role: BackendSupervisorRole,
   options: BackendSupervisorOptions | undefined,
   onFailure: () => void,
-  windowRestoresTerminals: boolean,
-  coreReadyAt?: number
+  windowRestoresTerminals: boolean
 ): () => void {
   const restartElevatedTerminals =
     role === 'runtime' && !hasBootstrappedRuntime && hasPendingElevatedTerminalRestart()
@@ -107,9 +106,7 @@ export function sendBackendBootstrap(
                 terminalViewAttributes: options?.readTerminalViewAttributes?.(),
                 windowRestore: options?.readWindowRestore?.(),
                 windowRestoresTerminals,
-                coreReadyAt,
-                sshHolds: backendSshHolds,
-                pluginShortcuts: options?.readPluginShortcuts?.()
+                sshHolds: backendSshHolds
               }
             : {}),
           ...(role === 'runtime' && hasBootstrappedRuntime ? { backendRestarted: true } : {}),

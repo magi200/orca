@@ -20,10 +20,7 @@ import {
   claudeUnwrittenUserMessageError,
   createClaudeUserMessageQueue
 } from './sdk-transport/claude-agent-sdk-user-message-queue'
-import type {
-  ClaudeSpawnOverride,
-  ClaudeStructuredSdkOptions
-} from './structured/launch/claude-structured-launch-types'
+import type { ClaudeStructuredSdkOptions } from './structured/launch/claude-structured-launch-resolution'
 import { withProviderSpawnAbsence } from '../provider-process/provider-executable-missing'
 import { claudeStreamJsonExitError } from './sdk-transport/claude-stream-json-exit-error'
 import { withObservedProviderExit } from '../native-chat/agent-session-wire/startup/structured-agent-session-failure-text'
@@ -97,8 +94,8 @@ export type ClaudeStreamJsonLaunch = {
   env?: Record<string, string>
   /** Delete these keys after merging inherited and launch env. */
   envToDelete?: readonly string[]
-  /** Runs with the child's final cwd and env just before it spawns; what it returns replaces those options. */
-  beforeSpawn?: (cwd: string, env: Record<string, string>) => Promise<ClaudeSpawnOverride | void>
+  /** Runs with the child's final cwd and env just before it spawns. */
+  beforeSpawn?: (cwd: string, env: Record<string, string>) => Promise<void>
   /** The chat whose agent runs under the terminal daemon where it can, so it outlives a restart. */
   relayChatKey?: string
   directChat?: true
@@ -142,8 +139,6 @@ export type ClaudeStreamJsonConnection = ClaudeControlSurface & {
   /** What the ladder has observed so far; read after a `close()` that returned false. */
   readonly exitVerdict: ClaudeChildExitVerdict
   readonly executableMissing?: boolean
-  /** The settings scopes its agent was started with; absent for a kept agent. */
-  readonly settingSources?: ClaudeSpawnOverride['settingSources']
   /** Handed to the terminal host at quit, where the agent keeps running. */
   readonly handedOff?: boolean
   exited?: Promise<Error>
@@ -188,12 +183,12 @@ export async function openClaudeStreamJsonConnection(
   const env = await withoutRejectedClaudeApiKey(
     buildClaudeChildProcessEnv(launch.env, { inheritedEnv, envToDelete: launch.envToDelete })
   )
-  const options = { ...launch.options, ...(await launch.beforeSpawn?.(launch.cwd, env)) }
+  await launch.beforeSpawn?.(launch.cwd, env)
   const inbox = createClaudeUserMessageQueue()
   const session = startClaudeQuery(queryImpl ?? query, {
     prompt: inbox.messages,
     options: {
-      ...options,
+      ...launch.options,
       cwd: launch.cwd,
       env: withOrcaClaudeChatEntrypoint(env, process.platform),
       pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
@@ -420,7 +415,6 @@ export async function openClaudeStreamJsonConnection(
         ...(managed.processless ? { processless: true } : {})
       } as const
     },
-    settingSources: options.settingSources,
     pauseReading,
     resumeReading,
     send,

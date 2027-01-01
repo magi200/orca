@@ -4,7 +4,6 @@ import {
   observeWslOrcadBridgeChannel,
   type WslOrcadBridgeChannelEvents
 } from './wsl-orcad-bridge-activity'
-import { watchWslOrcadBridgeDial } from './wsl-orcad-bridge-dials'
 import {
   noteWslOrcadBridgeDrop,
   timeWslOrcadRunningCheck,
@@ -79,9 +78,7 @@ export async function listenWslOrcadStdioBridge(
         noteDrop('server_not_listening')
         onRefused?.(openedAt.get(channel) ?? performance.now())
       },
-      ...(events ? { watchDial: () => watchWslOrcadBridgeDial(distro) } : {}),
-      openChannel: async (conn, bridge, dial) => {
-        dial?.waitFor('running_check')
+      openChannel: async (conn, bridge) => {
         // Without a live bridge, an external stop can go unnoticed and the next spawn would boot WSL.
         const bridgeProvesRunning = (): boolean =>
           events?.proving() === true &&
@@ -104,7 +101,6 @@ export async function listenWslOrcadStdioBridge(
             throw error
           })
         }
-        dial?.waitFor('bridge_not_ready')
         const channel = noteWslOrcadBridgeKilledUnasked(
           await dependencies.openChannel(conn, bridge).catch((error: unknown) => {
             noteDrop('bridge_start_failed')

@@ -48,8 +48,7 @@ import {
   keepaliveCheck,
   keepaliveExpiredSilentCheck,
   keepaliveProbeCheck,
-  objectHealthCheck,
-  ownershipCheck
+  objectHealthCheck
 } from './mvp-object-hardening'
 import { replayCheck, rotationCheck } from './mvp-object-replay'
 
@@ -131,7 +130,6 @@ async function main(): Promise<void> {
       keepaliveProbeCheck(privateKey),
       keepaliveExpiredSilentCheck(privateKey),
       drainCheck(privateKey),
-      ownershipCheck(privateKey),
       replayCheck(),
       rotationCheck()
     ])
@@ -326,7 +324,7 @@ async function run(
   // Credentials survive a move away and back. The director exports (refused while the desktop
   // is connected; freezes the host), writes Postgres, places the host, then fences the edge.
   const leftover = await main.client.createInvite('device-b').catch((e: Error) => e)
-  const busyExport = await adminCall('export', { userId: USER, relayHostId: id })
+  const busyExport = await adminCall('export', { relayHostId: id })
   record(
     'P3 export refused 409 busy while the desktop is connected',
     busyExport.status === 409 && busyExport.json?.outcome === 'busy',
@@ -334,7 +332,7 @@ async function run(
   )
   main.client.closeNow()
   await sleep(800)
-  const exported = await adminCall('export', { userId: USER, relayHostId: id })
+  const exported = await adminCall('export', { relayHostId: id })
   const devices = (exported.json?.devices ?? []) as {
     relay_device_id: string
     current_hash: string
@@ -429,7 +427,7 @@ async function run(
     )
   }
   const erased = await adminCall('erase', { userId: USER, relayHostId: id }, eraser)
-  const afterErase = await adminCall('export', { userId: USER, relayHostId: id })
+  const afterErase = await adminCall('export', { relayHostId: id })
   const ghost = control(host, jwt, EPOCH + 2)
   const g = await ghost.client.connect().catch((e: Error) => e)
   await waitFor(() => ghost.events.closes.length > 0, 3000)

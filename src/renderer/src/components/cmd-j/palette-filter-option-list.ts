@@ -1,4 +1,3 @@
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -26,7 +25,7 @@ export type RankedPaletteFilterOptions = {
 }
 
 export function buildPaletteFilterOptionSearchText(label: string, detail: string): string {
-  return foldSearchText(detail ? `${label} ${detail}` : label)
+  return detail ? `${label} ${detail}`.toLowerCase() : label.toLowerCase()
 }
 
 function compareByPopularity(a: PaletteFilterOption, b: PaletteFilterOption): number {
@@ -50,7 +49,7 @@ export function rankPaletteFilterOptions({
   query: string
   rankMode: FilterOptionRankMode
 }): RankedPaletteFilterOptions {
-  const composedQuery = toComposedSearchQuery(foldSearchText(query))
+  const composedQuery = toComposedSearchQuery(query)
   const selected: PaletteFilterOption[] = []
   const unselected: PaletteFilterOption[] = []
   for (const option of options) {

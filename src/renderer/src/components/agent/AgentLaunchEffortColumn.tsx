@@ -40,12 +40,9 @@ const ROW =
 /** The picker's effort column: one radio row per level, then Fast and Ultracode as switches. */
 export function AgentLaunchEffortColumn({
   options,
-  unpicked = false,
   onSet
 }: {
   options: readonly SessionOptionDescriptor[]
-  /** The form holds another agent, so no level shows as chosen. */
-  unpicked?: boolean
   onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
 }): React.JSX.Element {
   const effort = options.find(isEffortLevels)
@@ -64,11 +61,7 @@ export function AgentLaunchEffortColumn({
         {say('effort')}
       </div>
       {effort ? (
-        <EffortLevels
-          descriptor={effort}
-          unpicked={unpicked}
-          onSet={(value) => onSet(effort, value)}
-        />
+        <EffortLevels descriptor={effort} onSet={(value) => onSet(effort, value)} />
       ) : (
         <p className="px-2 py-1 text-xs leading-5 text-muted-foreground">{say('noEffortLevels')}</p>
       )}
@@ -76,7 +69,7 @@ export function AgentLaunchEffortColumn({
         <SwitchRow
           icon={<Workflow className="size-3.5" />}
           label={say('ultracode')}
-          checked={ultracode.kind.currentValue && !unpicked}
+          checked={ultracode.kind.currentValue}
           disabled={!ultracode.settable}
           className="mt-1 border-t border-border pt-1"
           onChange={(on) => onSet(ultracode, on)}
@@ -112,11 +105,9 @@ export function AgentLaunchEffortColumn({
 
 function EffortLevels({
   descriptor,
-  unpicked,
   onSet
 }: {
   descriptor: SessionOptionDescriptor
-  unpicked: boolean
   onSet: (value: string) => void
 }): React.JSX.Element {
   const choices = descriptor.kind.type === 'select' ? descriptor.kind.choices : []
@@ -134,10 +125,9 @@ function EffortLevels({
     : (current ?? stops.find((stop) => stop.value === TEXT_ACTION_DEFAULT_MODEL)?.value)
   const reason = nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)
   // A value no row offers, e.g. effort set by Arguments, is named rather than left unchecked.
-  const unlisted =
-    ultracodeOn || unpicked
-      ? undefined
-      : choices.find((choice) => choice.value === current && !stops.includes(choice))
+  const unlisted = ultracodeOn
+    ? undefined
+    : choices.find((choice) => choice.value === current && !stops.includes(choice))
   return (
     <>
       {unlisted ? (
@@ -151,7 +141,7 @@ function EffortLevels({
       {stops.length ? (
         <div role="radiogroup" aria-label={say('effort')} className="flex flex-col gap-px">
           {stops.map((stop) => {
-            const checked = stop.value === level && !ultracodeOn && !unpicked
+            const checked = stop.value === level && !ultracodeOn
             return (
               <button
                 key={stop.value}
@@ -160,11 +150,7 @@ function EffortLevels({
                 aria-checked={checked}
                 disabled={off}
                 // Dimmed, not locked: picking a level also leaves Ultracode, as the slider did.
-                className={cn(
-                  ROW,
-                  checked && 'bg-foreground/8',
-                  ultracodeOn && !unpicked && 'opacity-60'
-                )}
+                className={cn(ROW, checked && 'bg-foreground/8', ultracodeOn && 'opacity-60')}
                 onClick={() => onSet(stop.value)}
               >
                 <span className="min-w-0 flex-1 truncate">
@@ -182,7 +168,7 @@ function EffortLevels({
         <SwitchRow
           icon={<Workflow className="size-3.5" />}
           label={nativeChatSessionChoiceLabel(ultracode, say, descriptor.id)}
-          checked={ultracodeOn && !unpicked}
+          checked={ultracodeOn}
           disabled={off}
           className="mt-1 border-t border-border pt-1"
           onChange={(on) => {

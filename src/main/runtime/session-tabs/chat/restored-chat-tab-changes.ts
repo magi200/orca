@@ -10,7 +10,6 @@ export function restoredChatTabChanges(
   savedTabsByWorktree: Parameters<typeof chatTabChangesMatchingIndex>[0],
   host: ReturnType<typeof getStructuredAgentSessionHost>,
   restored: readonly { workspaceId: string; sessionId: string; agent: ChatTabOpen['agent'] }[],
-  savedAtStart: ReadonlySet<string>,
   live: (id: string) => boolean = () => false
 ): Map<string, ChatTabChange[]> {
   return chatTabChangesMatchingIndex(
@@ -23,11 +22,9 @@ export function restoredChatTabChanges(
         tabId: chatTabId(session.sessionId)
       }
     })),
-    // A tab opened since the start may show a chat still being created, which has no record yet.
     // A chat a newer Orca wrote is only unreadable here, so it keeps its tab.
     (sessionId) =>
       !!host &&
-      savedAtStart.has(sessionId) &&
       structuredSessionTabRetired(host, sessionId) &&
       !live(sessionId) &&
       !host.deps?.store?.isSessionUnreadable?.(sessionId)

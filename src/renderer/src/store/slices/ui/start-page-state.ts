@@ -246,16 +246,15 @@ function isDraftForNewWorkspace(page: StartPageState): boolean {
   return resume.startsWorkspace === true || page.data.startsWorkspace === true
 }
 
-const isNewButton = (data: Record<string, unknown>): boolean =>
-  Object.entries(data).every(([key, value]) => value === undefined || NEW_BUTTON_KEYS.has(key))
-
 /** The latest draft New brings back; a project's own New brings back only that project's. */
 function findDraftToReopen(
   pages: StartPages,
   data: Record<string, unknown>,
   { pendingWorktreeCreations }: Pick<AppState, 'pendingWorktreeCreations'>
 ): StartPageState | undefined {
-  if (!isNewButton(data)) {
+  if (
+    Object.entries(data).some(([key, value]) => value !== undefined && !NEW_BUTTON_KEYS.has(key))
+  ) {
     return undefined
   }
   const { initialRepoId: repoId, initialProjectGroupId: groupId } = data
@@ -288,7 +287,7 @@ function isSidebarProjectStart(data: Record<string, unknown>): boolean {
     return false
   }
   return data.initialRepoId
-    ? data.startsWorkspace === true || isNewButton(data)
+    ? data.startsWorkspace === true
     : data.startsWorkspace === undefined && Boolean(data.initialProjectGroupId)
 }
 

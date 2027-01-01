@@ -44,13 +44,7 @@ beforeEach(() => {
   })
   records.set(MOVED, {
     ...botChat('Docs', MOVED).record,
-    chatMove: {
-      state: 'moved',
-      label: 'studio-server',
-      workspaceId: 'repo::/work',
-      installationId: 'studio',
-      sessionId: 'arrived'
-    }
+    chatMove: { state: 'moved', label: 'studio-server' }
   })
   const store = {
     getConversation: (id: string) => records.get(id) ?? null,

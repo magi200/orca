@@ -254,19 +254,18 @@ function NativeChatImageThumbnail({
         : undefined,
     [expectedEnvironmentPairingRevision, readEnvironmentId]
   )
-  // A paired server's terminal chat attaches only files on that server; a local one reads its pastes this way.
-  const onTerminalHost =
+  // A terminal paste lives in its host's temp directory, outside the structured chat store.
+  const terminalPaste =
     terminalHost !== undefined &&
     !attachment.connectionId &&
-    (terminalHost?.target.kind === 'environment' ||
-      attachment.previewUrl !== undefined ||
+    (attachment.previewUrl !== undefined ||
       isNativeChatPastedImagePath(attachment.path) ||
       NAMED_PASTE_FOLDER.test(basename(dirname(attachment.path))))
   const local = useLocalImageSrcResult(
     !isPending && (isNearViewport || isOpen) ? localImagePathToSrc(attachment.path) : undefined,
     attachment.path,
     attachment.connectionId,
-    onTerminalHost ? terminalHost : hostReadContext,
+    terminalPaste ? terminalHost : hostReadContext,
     // Why chat-image: a draft handed off from the host queue may carry paths a paired client chose.
     chatImageAccess()
   )

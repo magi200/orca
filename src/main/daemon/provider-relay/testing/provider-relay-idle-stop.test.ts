@@ -46,13 +46,6 @@ function rig() {
     pendingCount: () => state.pending,
     unacked: () => state.unacked?.map((line, i) => ({ seq: i + 1, line })) ?? null,
     detachedJobs: async () => state.jobs,
-    askingCount: () => 0,
-    awaitingStart: () => false,
-    startApprovals: () => {},
-    workRequests: () => {},
-    unread: () => false,
-    idleUnread: () => {},
-    log: () => {},
     stop
   })
   idle.configure(policy())

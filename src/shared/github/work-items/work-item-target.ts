@@ -42,11 +42,7 @@ export function matchesGitHubWorkItemTarget(
 }
 
 export class GitHubWorkItemTargetError extends Error {
-  constructor(
-    target: GitHubWorkItemTarget,
-    /** Nothing came back, which a host that cannot reach GitHub answers too. */
-    readonly emptyAnswer = false
-  ) {
+  constructor(target: GitHubWorkItemTarget) {
     const { owner, repo } = target.repository
     super(
       `Couldn't load ${owner}/${repo}#${target.number} from this server. Try again or open the ${target.type === 'pr' ? 'pull request' : 'issue'} on GitHub.`
@@ -59,7 +55,7 @@ export function requireGitHubWorkItemTargetDetails(
   target: GitHubWorkItemTarget
 ): GitHubWorkItemDetails {
   if (!details || !matchesGitHubWorkItemTarget(details.item, target)) {
-    throw new GitHubWorkItemTargetError(target, !details)
+    throw new GitHubWorkItemTargetError(target)
   }
   return details
 }

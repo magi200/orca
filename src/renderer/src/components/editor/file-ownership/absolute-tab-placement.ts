@@ -13,7 +13,6 @@ import {
 import { captureRuntimeEnvironmentRequestRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { chatScratchFileAddress } from '@/runtime/files/addressing/runtime-chat-scratch-file-address'
 import {
-  grantPagesTextInPlace,
   grantServesInPlace,
   hostOpensGrantedFilesInPlace,
   isSshWorkspaceGrantRefusal
@@ -31,10 +30,7 @@ type AbsoluteTabPlacementArgs = {
   state: AppState
   /** The workspace the load is for; a conflict review loads a nested workspace's tab. */
   worktreeId: string | null | undefined
-  tab: Pick<
-    OpenFile,
-    'worktreeId' | 'filePath' | 'terminalArtifactGrantId' | 'readOnly' | 'isDirty'
-  >
+  tab: Pick<OpenFile, 'worktreeId' | 'filePath' | 'terminalArtifactGrantId' | 'readOnly'>
   executionHostId: ExecutionHostId
   readTarget: RuntimeClientTarget
   runtimeEnvironmentId: string | undefined
@@ -44,7 +40,7 @@ type AbsoluteTabPlacementArgs = {
  * A tab stays in the workspace it was opened in, even when another workspace holds its file:
  * moving it switched the user's workspace. Anyone who can open a tab can already run anything on
  * the host, so the holding workspace is no boundary. This computer reads the path directly; a
- * server reads it through a grant, and moves the tab only where a grant cannot serve its viewer or draft.
+ * server reads it through a grant, and moves the tab only where the grant would lose editing.
  */
 export async function placeAbsoluteTab(
   args: AbsoluteTabPlacementArgs
@@ -70,10 +66,6 @@ export async function placeAbsoluteTab(
       try {
         const granted = await grantHere(args.readTarget, worktreeId, tab.filePath)
         if (grantServesInPlace(granted)) {
-          return granted
-        }
-        // Why: a draft may outgrow the grant's save limit, so its tab moves to where it can be saved.
-        if (!tab.isDirty && (await grantPagesTextInPlace(readTarget.environmentId, granted))) {
           return granted
         }
         if (await grantPreviewsInPlace(readTarget.environmentId, tab.filePath, tab)) {

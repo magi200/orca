@@ -11,7 +11,6 @@ import {
   type SleepingAgentLaunchConfig
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import { customAgentIdOfLaunch } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { buildAgentResumeStartupPlan } from '../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
 import { nameLocalTypedLineShell } from './agent-launch-typed-line-shell'
@@ -104,11 +103,7 @@ export class RuntimeMobileTerminalCommands {
       return null
     }
     const settings = store.getSettings()
-    // Turning off built-in Claude leaves custom agents on.
-    if (
-      !customAgentIdOfLaunch(record.launchConfig) &&
-      !isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)
-    ) {
+    if (!isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)) {
       return null
     }
     const sessionOptions = toAgentSessionOptions(record.launchPreferences)

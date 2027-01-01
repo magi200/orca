@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { listenForAppShortcuts } from '@/hooks/app-commands/keyboard-double-tap-reader'
-import type { KeybindingInput } from '#shared/keybindings/types'
+import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { requestScrollToCurrentWorkspaceReveal } from '@/lib/workspace/navigation/scroll-to-current-workspace-status'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
@@ -90,8 +89,8 @@ export function useThreadListShortcuts(args: ShortcutArgs): void {
   }, [threads])
   useLayoutEffect(() => () => setVisibleWorktreeShortcutTargets(null), [])
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent, input: KeybindingInput): void => {
-      const shortcut = readWorktreeListShortcut(event, input)
+    const onKeyDown = (event: KeyboardEvent): void => {
+      const shortcut = readWorktreeListShortcut(event)
       if (!shortcut) {
         return
       }
@@ -121,10 +120,10 @@ export function useThreadListShortcuts(args: ShortcutArgs): void {
       }
     }
     const unregister = registerWorktreeViewportKeyboardHandler()
-    const stopListening = listenForAppShortcuts(onKeyDown)
+    addAppKeyListener('keydown', onKeyDown)
     return () => {
       unregister()
-      stopListening()
+      removeAppKeyListener('keydown', onKeyDown)
     }
   }, [])
 }

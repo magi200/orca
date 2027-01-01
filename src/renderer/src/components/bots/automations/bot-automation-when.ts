@@ -131,7 +131,7 @@ export function eventLabel(trigger: AutomationEventKind): string {
 }
 
 /** "On a Slack message in a thread in #orca": an event and where, so two events read apart. */
-export function eventWithPlace(trigger: BotAutomationTrigger): string {
+function eventWithPlace(trigger: BotAutomationTrigger): string {
   const place = isConnectorTriggerFacts(trigger)
     ? (subjectPhrase(trigger) ?? placesPhrase(trigger))
     : null

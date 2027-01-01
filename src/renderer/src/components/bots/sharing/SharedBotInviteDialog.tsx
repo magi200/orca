@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { isTeamShareId } from '#shared/bots/sharing/bot-share-role'
 import type { SharedBotRequestView } from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
 import type { AgentCardService } from '../../../../../shared/bots/sharing/agent-card-contract'
 import {
@@ -111,18 +110,11 @@ export function SharedBotInviteDialog({
         ) : null}
         <ul className="rounded-lg border border-border py-1 text-sm dark:bg-foreground/[0.02]">
           <Fact icon={Laptop}>
-            {/* A team's Members get chats alone, and no role is known yet. */}
-            {isTeamShareId(request.shareId)
-              ? t(
-                  'bots.share.invite.ownChats',
-                  'You get your own chats on {{owner}}’s computer, using {{owner}}’s accounts.',
-                  { owner }
-                )
-              : t(
-                  'bots.share.invite.ownWorkspace',
-                  'You get your own chats, terminals and browser tabs on {{owner}}’s computer, using {{owner}}’s accounts.',
-                  { owner }
-                )}
+            {t(
+              'bots.share.invite.ownWorkspace',
+              'You get your own chats, terminals and browser tabs on {{owner}}’s computer, using {{owner}}’s accounts.',
+              { owner }
+            )}
           </Fact>
           <Fact icon={Eye}>
             {t(

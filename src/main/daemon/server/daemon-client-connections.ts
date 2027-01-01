@@ -66,12 +66,7 @@ export class DaemonClientConnections {
     this.launchPaths ??= { launchSocketPath, launchTokenPath }
   }
 
-  /** Changes when the daemon moves aside for its successor, or back. */
-  protocolVersion: number
-
-  constructor(private readonly options: DaemonClientConnectionOptions) {
-    this.protocolVersion = options.protocolVersion
-  }
+  constructor(private readonly options: DaemonClientConnectionOptions) {}
 
   accept(socket: Socket): void {
     this.options.onConnectionAccepted()
@@ -137,7 +132,7 @@ export class DaemonClientConnections {
       return
     }
     const hello = message
-    if (hello.version !== this.protocolVersion) {
+    if (hello.version !== this.options.protocolVersion) {
       this.options.log.log('client-hello-rejected', {
         reason: 'protocol-mismatch',
         clientVersion: hello.version
@@ -200,7 +195,6 @@ export class DaemonClientConnections {
                 ...(identity.toolRelayFront ? { toolRelayFront: true } : {}),
                 ...(windowsReleasableHostJob ? { windowsReleasableHostJob: true } : {}),
                 ...(this.options.isRetainedForChats?.() ? { retainedForChats: true } : {}),
-                runtime: 'bun' in process.versions ? 'bun' : 'node',
                 pid: process.pid,
                 startedAtMs: identity.startedAtMs,
                 launchNonce: identity.launchNonce,

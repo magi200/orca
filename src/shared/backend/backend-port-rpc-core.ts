@@ -46,8 +46,7 @@ export class BackendPortRpcCore {
       method: string,
       params: unknown,
       signal: AbortSignal,
-      connection: AbortSignal,
-      ports?: { close(): void }[]
+      connection: AbortSignal
     ) => Promise<unknown>,
     private readonly onDisconnect: () => void = () => {},
     /** A reply from any other backend incarnation means this port outlived its owner. */
@@ -70,15 +69,8 @@ export class BackendPortRpcCore {
       onReplySettled: () => this.stallWatch.reset(this.isInFlight)
     })
     this.detach = [
-      port.onMessage((message, ports) => {
-        const received = this.receive(message, ports).catch(() => this.close())
-        if (ports?.length) {
-          void received.finally(() => {
-            for (const port of ports) {
-              port.close()
-            }
-          })
-        }
+      port.onMessage((message) => {
+        void this.receive(message).catch(() => this.close())
       }),
       port.onClose(() => this.close())
     ]
@@ -157,7 +149,7 @@ export class BackendPortRpcCore {
     this.onDisconnect()
   }
 
-  private async receive(message: unknown, ports?: { close(): void }[]): Promise<void> {
+  private async receive(message: unknown): Promise<void> {
     if (this.closed) {
       return
     }
@@ -192,8 +184,7 @@ export class BackendPortRpcCore {
         request.method,
         request.params,
         AbortSignal.any([this.lifetime.signal, cancel.signal]),
-        this.lifetime.signal,
-        ports
+        this.lifetime.signal
       )
       reply = { id: request.id, ok: true, result, _meta: { runtimeId: this.incarnation } }
     } catch (error) {

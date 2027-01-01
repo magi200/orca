@@ -11,7 +11,11 @@ import {
   type NativeChatLeafRoute
 } from '@/lib/agent-session/tab-identity/native-chat-leaf-routing'
 import type { TerminalPaneGroups } from '../controller/terminal-pane-groups'
-import { readTerminalComposerDraft, type ReadTerminalDraft } from './terminal-composer-draft-read'
+import {
+  isTerminalComposerFrameEmpty,
+  readTerminalComposerDraft,
+  type ReadTerminalDraft
+} from './terminal-composer-draft-read'
 
 export function useTerminalPaneChatState({
   tabSurface,
@@ -227,7 +231,15 @@ export function useTerminalPaneChatState({
   const readNativeChatTerminalDraft = useCallback<ReadTerminalDraft>(
     (options) => {
       const pane = findNativeChatPane()
-      return pane ? readTerminalComposerDraft(pane.terminal, options) : null
+      if (!pane) {
+        return null
+      }
+      const draft = readTerminalComposerDraft(pane.terminal)
+      return draft === null &&
+        options?.detectEmptyFrame &&
+        isTerminalComposerFrameEmpty(pane.terminal)
+        ? ''
+        : draft
     },
     [findNativeChatPane]
   )

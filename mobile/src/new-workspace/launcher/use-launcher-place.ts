@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
-  HOST_LIST_POLL_MS,
   HOST_LIST_TARGET,
   hostServerWorkspacesInput,
   hostServerWorkspacesQuery
@@ -11,18 +10,9 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { LastVisitedWorktreeOnHost } from '../../worktree/row-presentation/host-list-highlight'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import type { MobileWorkspaceRepo } from '../creation/forms/new-worktree-modal-types'
-import { useLauncherFrame } from './launcher-frame'
 import { launcherPlaces } from './launcher-places'
 
 const NO_ROWS: readonly Worktree[] = []
-
-type PickedPlace = { projectKey: string; worktreeId: string }
-
-/** `shown`, read back: a project key is a computer and a repo. */
-function readPlace(shown: string): PickedPlace | null {
-  const end = shown.indexOf('\n', shown.indexOf('\n') + 1)
-  return end > 0 ? { projectKey: shown.slice(0, end), worktreeId: shown.slice(end + 1) } : null
-}
 
 /** A workspace choice belongs to one project on one computer. */
 export function useLauncherRows(args: {
@@ -39,20 +29,13 @@ export function useLauncherRows(args: {
 }) {
   const { enabled, desktopRows = NO_ROWS, repo, repoServer } = args
   const projectKey = repo ? `${getRepoExecutionHostId(repo)}\n${repo.id}` : ''
-  const last = useLauncherFrame()?.place.last
-  const [picked, setPicked] = useState(() => readPlace(last?.(args.hostId ?? '') ?? ''))
-  const isServerRow = (row: Worktree) => row.hostId === repoServer
+  const [picked, setPicked] = useState<{ projectKey: string; worktreeId: string } | null>(null)
   const servers = useHostQuery(
     hostServerWorkspacesQuery,
     { hostId: args.hostId ?? '', client: args.desktopClient },
     HOST_LIST_TARGET,
     hostServerWorkspacesInput(args.hostCapabilities ?? null),
-    {
-      enabled: enabled && !!args.hostId && !!repoServer,
-      // A server's failed read answers with no rows, which can't say that the picked one is gone.
-      refetchInterval: (data) =>
-        picked && !data?.worktrees.some(isServerRow) ? HOST_LIST_POLL_MS : false
-    }
+    { enabled: enabled && !!args.hostId && !!repoServer }
   )
   const rows = useMemo(
     () =>
@@ -62,7 +45,7 @@ export function useLauncherRows(args: {
     [desktopRows, repoServer, servers.data?.worktrees]
   )
   const places = useMemo(() => (enabled ? launcherPlaces(rows, repo) : []), [enabled, repo, rows])
-  const loading = repoServer ? rows.length === 0 : args.desktopLoading
+  const loading = repoServer ? servers.isPending : args.desktopLoading
   return { rows, loading, places, projectKey, picked, setPicked, enabled, repoServer }
 }
 

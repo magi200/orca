@@ -138,7 +138,6 @@ export function WorkspaceSpaceManagerTable({
                   scrollElement={scrollElement}
                   estimateRowHeightPx={33}
                   announceListPosition
-                  scrollResetKey={`${model.query.trim()}\n${model.onlyDeletable}`}
                   renderRow={(worktree) => {
                     const identity = getWorkspaceSpaceWorktreeIdentity(worktree)
                     const decisionDetails = decisionDetailsByWorktreeId.get(identity)

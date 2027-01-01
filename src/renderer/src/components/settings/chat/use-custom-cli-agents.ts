@@ -64,16 +64,12 @@ export function useCustomCliAgentsController({
     mutate: (current: CustomCliAgentConfig[]) => CustomCliAgentConfig[]
   ): Promise<boolean> => {
     const capturedOwnerKey = ownerKey
-    // Null until this host's list was read: saving replaces the whole list.
-    const capturedLoaded = setting.state === 'ready' ? setting.value : null
+    const capturedFallback = agents
     const capturedUpdate = update
     const capturedEnvironmentId = environmentId
     const previous = writeChainByOwnerRef.current.get(capturedOwnerKey) ?? Promise.resolve()
     const run = previous.then(async () => {
-      if (!capturedLoaded) {
-        return false
-      }
-      const current = agentsByOwnerRef.current.get(capturedOwnerKey) ?? capturedLoaded
+      const current = agentsByOwnerRef.current.get(capturedOwnerKey) ?? capturedFallback
       const next = mutate(current)
       const persisted = await capturedUpdate(next)
       if (!persisted) {

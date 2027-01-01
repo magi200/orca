@@ -3,7 +3,6 @@ import { useAppStore } from '../../../store/index'
 import { TOGGLE_TERMINAL_PANE_EXPAND_EVENT } from '@/constants/terminal'
 import { activateWebRuntimeSessionTab } from '@/runtime/web-session-tabs-sync/actions/web-runtime-session-tab-lifecycle'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
-import { resolveWebSessionVisibleTabId } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
 import { browserWorkspaceHasRemoteOwner } from '@/runtime/browser/ownership/remote-browser-tab-ownership'
 import { getActiveWorktreeRuntimeEnvironmentId } from '../workbench/terminal-workspace-model'
 import type { TerminalBulkCloseController } from './use-terminal-bulk-close-actions'
@@ -13,18 +12,15 @@ export function useTerminalActivationActions(controller: TerminalBulkCloseContro
   const handleActivateTab = useCallback(
     (tabId: string) => {
       const runtimeEnvironmentId = getActiveWorktreeRuntimeEnvironmentId(activeWorktreeId)
-      setActiveTab(tabId)
-      setActiveTabType('terminal', activeWorktreeId)
       if (activeWorktreeId && isWebRuntimeSessionActive(runtimeEnvironmentId)) {
-        const state = useAppStore.getState()
         void activateWebRuntimeSessionTab({
           worktreeId: activeWorktreeId,
           tabId,
-          environmentId: runtimeEnvironmentId,
-          expectedCurrentLocalTabId: resolveWebSessionVisibleTabId(state, activeWorktreeId),
-          leafId: state.terminalLayoutsByTabId[tabId]?.activeLeafId ?? null
+          environmentId: runtimeEnvironmentId
         })
       }
+      setActiveTab(tabId)
+      setActiveTabType('terminal', activeWorktreeId)
     },
     [activeWorktreeId, setActiveTab, setActiveTabType]
   )
@@ -45,23 +41,19 @@ export function useTerminalActivationActions(controller: TerminalBulkCloseContro
     (tabId: string) => {
       const state = useAppStore.getState()
       const runtimeEnvironmentId = getActiveWorktreeRuntimeEnvironmentId(activeWorktreeId)
-      const activatesRemoteOwner =
-        Boolean(activeWorktreeId) &&
+      if (
+        activeWorktreeId &&
         isWebRuntimeSessionActive(runtimeEnvironmentId) &&
         browserWorkspaceHasRemoteOwner(state, tabId, runtimeEnvironmentId)
-      setActiveBrowserTab(tabId)
-      setActiveTabType('browser', activeWorktreeId)
-      if (activatesRemoteOwner && activeWorktreeId) {
+      ) {
         void activateWebRuntimeSessionTab({
           worktreeId: activeWorktreeId,
           tabId,
-          environmentId: runtimeEnvironmentId,
-          expectedCurrentLocalTabId: resolveWebSessionVisibleTabId(
-            useAppStore.getState(),
-            activeWorktreeId
-          )
+          environmentId: runtimeEnvironmentId
         })
       }
+      setActiveBrowserTab(tabId)
+      setActiveTabType('browser', activeWorktreeId)
     },
     [activeWorktreeId, setActiveBrowserTab, setActiveTabType]
   )

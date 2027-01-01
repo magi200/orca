@@ -8,7 +8,6 @@ import {
   invokeConnectError,
   targetTlsOptions,
   unbracketHost,
-  WEBSOCKET_DIAL_OPTIONS,
   type ConnectRequestOptions
 } from './env-proxy-websocket-agent'
 import { toError } from '../../errors/to-error'
@@ -103,7 +102,7 @@ export class RoutedWebSocketAgent extends Agent {
     const openDirect = (): Duplex =>
       secure
         ? this.connectTls(options, host, port)
-        : netConnect({ host, port, lookup: this.lookup, ...WEBSOCKET_DIAL_OPTIONS })
+        : netConnect({ host, port, lookup: this.lookup })
     const direct = (): void => {
       let socket: Duplex
       try {
@@ -316,7 +315,6 @@ export class RoutedWebSocketAgent extends Agent {
       host,
       port,
       lookup: this.lookup,
-      ...WEBSOCKET_DIAL_OPTIONS,
       servername: isIP(servername) ? '' : servername,
       ...targetTlsOptions(options),
       ...(session ? { session } : {})

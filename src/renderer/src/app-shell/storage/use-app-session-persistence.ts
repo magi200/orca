@@ -43,7 +43,6 @@ import {
 import {
   ORCA_NATIVE_UNLOAD_FAILED_EVENT,
   ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
-  ORCA_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT,
   ORCA_RENDERER_UNLOAD_PREVENTED_EVENT
 } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
 
@@ -62,7 +61,6 @@ export function useAppSessionPersistence(): void {
     forgetWindowLayoutCopies()
 
     let flushPendingSessionWrite: () => Promise<void> = () => Promise.resolve()
-    let flushSessionWriteOrThrow: () => Promise<void> = () => Promise.resolve()
     let resumeAfterHold: () => void = () => {}
     let runHydration: (apply: () => void) => void = (apply) => apply()
     const moveInRehydrator = createWindowOwnershipMoveInRehydrator({
@@ -98,7 +96,6 @@ export function useAppSessionPersistence(): void {
       onPersistError: (error) => console.warn('[session] Session patch failed:', error),
       onReady: (controls) => {
         flushPendingSessionWrite = controls.flushNow
-        flushSessionWriteOrThrow = controls.flushNowOrThrow
         registerSessionWriteFlush(controls.flushNowOrThrow, controls.resendUnkept)
         resumeAfterHold = controls.resumeAfterHold
         runHydration = controls.runHydration
@@ -109,8 +106,7 @@ export function useAppSessionPersistence(): void {
       }
     })
     const unsubscribeRelease = installWindowOwnershipReleaseListener({
-      flushPendingSessionWrite: () => flushPendingSessionWrite(),
-      flushSessionWriteOrThrow: () => flushSessionWriteOrThrow()
+      flushPendingSessionWrite: () => flushPendingSessionWrite()
     })
     const stopDroppingDeparted = dropDepartedWslMovedFolderChats(useAppStore.getState)
     return () => {
@@ -172,7 +168,6 @@ export function useAppSessionPersistence(): void {
       ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
       shutdownCheckpoint.abortAfterCheckpointFailure
     )
-    window.addEventListener(ORCA_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT, shutdownCheckpoint.renew)
     window.addEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
     window.addEventListener(
       ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
@@ -185,10 +180,6 @@ export function useAppSessionPersistence(): void {
       window.removeEventListener(
         ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
         shutdownCheckpoint.abortAfterCheckpointFailure
-      )
-      window.removeEventListener(
-        ORCA_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT,
-        shutdownCheckpoint.renew
       )
       window.removeEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
       window.removeEventListener(

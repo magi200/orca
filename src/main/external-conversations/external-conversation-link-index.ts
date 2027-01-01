@@ -1,4 +1,3 @@
-import type { ReadonlyAutomationRun } from '#shared/automations/history/automation-run'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import {
   getRepoExecutionHostId,
@@ -43,7 +42,6 @@ export type ExternalConversationLinkStore = WorkspaceRecordStore<
   LinkRecord,
   { externalConversations: ExternalConversationLink[] }
 > & {
-  getAutomationRunsSnapshot?: () => readonly ReadonlyAutomationRun[]
   getAllWorktreeMeta: () => Record<string, LinkRecord & { hostId?: ExecutionHostId }>
   getAllWorktreeMetaForHost?: (
     hostId: ExecutionHostId

@@ -1,11 +1,11 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback } from 'react'
 import { translate } from '../../i18n/mobile-i18n'
 import type { GitPushTarget } from '#shared/worktree/types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { SendMobileGitRequest } from '../git/mobile-git-request'
 import { offlineRefusal } from '../../query/offline-refusal'
-import type { GitStep } from './use-force-push-confirm'
 
+type GitStep = { method: string; params?: Record<string, unknown> }
 type RunGitWorkflow = (actionId: string, runner: () => Promise<void>) => Promise<boolean>
 
 type Params = {
@@ -17,7 +17,6 @@ type Params = {
   commit: () => Promise<boolean>
   runCommitSequence: (actionId: string, afterCommit: GitStep[]) => Promise<boolean>
   runCommitSyncSequence: (pushTarget?: GitPushTarget) => Promise<boolean>
-  confirmForcePush: (steps: readonly GitStep[], commitsFirst: boolean) => Promise<boolean>
   setShowActionSheet: (next: boolean) => void
 }
 
@@ -31,15 +30,8 @@ export function useMobileSourceControlActionSheetRunners(params: Params) {
     commit,
     runCommitSequence,
     runCommitSyncSequence,
-    confirmForcePush,
     setShowActionSheet
   } = params
-
-  // An answer can come after a reconnect, so what runs then is this render's, not the tap's.
-  const latest = useRef({ runCommitSequence, runGitSequence })
-  useLayoutEffect(() => {
-    latest.current = { runCommitSequence, runGitSequence }
-  })
 
   const runActionSheetCommit = useCallback(async () => {
     await commit()
@@ -48,12 +40,10 @@ export function useMobileSourceControlActionSheetRunners(params: Params) {
 
   const runActionSheetCommitSequence = useCallback(
     async (actionId: string, afterCommit: GitStep[]) => {
-      if (await confirmForcePush(afterCommit, true)) {
-        await latest.current.runCommitSequence(actionId, afterCommit)
-      }
+      await runCommitSequence(actionId, afterCommit)
       setShowActionSheet(false)
     },
-    [confirmForcePush, setShowActionSheet]
+    [runCommitSequence, setShowActionSheet]
   )
 
   const runActionSheetCommitSync = useCallback(
@@ -66,12 +56,10 @@ export function useMobileSourceControlActionSheetRunners(params: Params) {
 
   const runActionSheetGitSequence = useCallback(
     async (actionId: string, steps: GitStep[]) => {
-      if (await confirmForcePush(steps, false)) {
-        await latest.current.runGitSequence(actionId, steps)
-      }
+      await runGitSequence(actionId, steps)
       setShowActionSheet(false)
     },
-    [confirmForcePush, setShowActionSheet]
+    [runGitSequence, setShowActionSheet]
   )
 
   const runActionSheetGitSync = useCallback(

@@ -222,8 +222,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
       merge: true,
       logLevel: 'silent',
       prettyErrors: false,
-      // isOrcaYamlConversionWithinLimit finds duplicates, in less time.
-      uniqueKeys: false
+      uniqueKeys: true
     })
     if (document.errors.length > 0 || !isOrcaYamlConversionWithinLimit(document)) {
       return undefined

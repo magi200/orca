@@ -138,7 +138,7 @@ export type DomTextSearchScope = {
   reuse?: Range[]
 }
 
-export function appendTextSearchRanges(
+function appendTextSearchRanges(
   nodes: Text[],
   query: string,
   ranges: Range[],

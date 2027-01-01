@@ -31,7 +31,6 @@ import { runtimeBotGroups } from '../groups/bot-group-runtime'
 import { automationHome } from '../access/bot-conversation-acts-for'
 import { closeSupersededLooks } from '../look-around/bot-superseded-look-close'
 import { isBotSessionThreadLinked } from '../chats/bot-chat-replacement'
-import { teammateOf } from '../turns/bot-turn-audience'
 import { botHomeRootOf } from '../workspaces/bot-home-chat-name'
 
 const MAX_TRACKED_AUTOMATIONS = 512
@@ -247,10 +246,9 @@ export function runtimeBotAutomationSessions(
 export function automationPersonRefusal(
   runtime: OrcaRuntimeService,
   bot: Pick<Bot, 'id' | 'shares'>,
-  target: Pick<AutomationBotTarget, 'home' | 'isFor'> | undefined
+  target: Pick<AutomationBotTarget, 'home'> | undefined
 ): string | null {
-  // A helper's names its person without their Home. Only whoever has the bot through a team is asked about.
-  const accountId = target?.home ?? (target?.isFor && teammateOf(target.isFor, true)?.accountId)
+  const accountId = target?.home
   const throughTeam = bot.shares?.some(
     (share) =>
       share.kind === 'account' && share.accountId === accountId && isTeamShareId(share.shareId)

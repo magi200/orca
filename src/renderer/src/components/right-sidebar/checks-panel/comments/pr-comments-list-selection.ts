@@ -20,7 +20,6 @@ type PRCommentsListSelection = {
 
 export type PRCommentsListSelectionClearRequest = {
   contextKey: string
-  launchedGroupIds: readonly string[]
   token: number
 }
 
@@ -85,21 +84,9 @@ function readSelectionState(contextKey: string | undefined): PRCommentsListSelec
   }
 }
 
-function selectionAfterLaunch(
-  { contextKey, launchedGroupIds }: PRCommentsListSelectionClearRequest,
-  selectedGroupIds: ReadonlySet<string>
-): PRCommentsListSelectionState {
-  const remaining = new Set(selectedGroupIds)
-  for (const groupId of launchedGroupIds) {
-    remaining.delete(groupId)
-  }
-  return { contextKey, isSelectingForAI: remaining.size > 0, selectedGroupIds: remaining }
-}
-
-export function clearPRCommentsListSelection(request: PRCommentsListSelectionClearRequest): void {
-  const persisted = persistedSelectionByContextKey.get(request.contextKey)
-  if (persisted) {
-    persistSelectionState(selectionAfterLaunch(request, persisted.selectedGroupIds))
+export function clearPRCommentsListSelection(contextKey: string | undefined): void {
+  if (contextKey) {
+    persistedSelectionByContextKey.delete(contextKey)
   }
 }
 
@@ -108,7 +95,7 @@ export function usePRCommentsListSelection(
   selectionContextKey: string | undefined,
   clearRequest?: PRCommentsListSelectionClearRequest | null
 ): PRCommentsListSelection {
-  const lastClearRequestTokenRef = useRef<number | null>(clearRequest?.token ?? null)
+  const lastClearRequestTokenRef = useRef<number | null>(null)
   const [renderedSelectionState, setRenderedSelectionState] =
     useState<PRCommentsListSelectionState>(() => readSelectionState(selectionContextKey))
   const selectionState =
@@ -124,6 +111,23 @@ export function usePRCommentsListSelection(
     // Update LRU only after commit; StrictMode/Suspense may abandon or replay render.
     refreshPersistedSelectionContext(selectionContextKey)
   }, [selectionContextKey])
+
+  useEffect(() => {
+    if (
+      !clearRequest ||
+      clearRequest.contextKey !== selectionContextKey ||
+      clearRequest.token === lastClearRequestTokenRef.current
+    ) {
+      return
+    }
+    lastClearRequestTokenRef.current = clearRequest.token
+    const next = {
+      contextKey: selectionContextKey,
+      isSelectingForAI: false,
+      selectedGroupIds: new Set<string>()
+    }
+    commitSelectionState(next)
+  }, [clearRequest, commitSelectionState, selectionContextKey])
 
   // Use unfiltered groups so audience changes cannot silently discard queued selections.
   const canonicalGroups = useMemo(() => groupPRComments(comments), [comments])
@@ -155,38 +159,29 @@ export function usePRCommentsListSelection(
     return pruned ? next : candidateSelectedGroupIds
   }, [candidateSelectedGroupIds, selectableGroupsById])
 
-  const selectionAfterPruning = comments.length === 0 ? candidateSelectedGroupIds : selectedGroupIds
   useEffect(() => {
-    if (!isCurrentSelectionContext || selectionAfterPruning === candidateSelectedGroupIds) {
+    if (
+      comments.length === 0 ||
+      !isCurrentSelectionContext ||
+      selectedGroupIds === candidateSelectedGroupIds
+    ) {
       return
     }
     const next = {
       contextKey: selectionContextKey,
       isSelectingForAI: selectionState.isSelectingForAI,
-      selectedGroupIds: new Set(selectionAfterPruning)
+      selectedGroupIds: new Set(selectedGroupIds)
     }
     commitSelectionState(next)
   }, [
     candidateSelectedGroupIds,
     commitSelectionState,
+    comments.length,
     isCurrentSelectionContext,
-    selectionAfterPruning,
+    selectedGroupIds,
     selectionContextKey,
     selectionState.isSelectingForAI
   ])
-
-  // Clear after pruning so a simultaneous refresh cannot restore sent threads.
-  useEffect(() => {
-    if (
-      !clearRequest ||
-      clearRequest.token === lastClearRequestTokenRef.current ||
-      clearRequest.contextKey !== selectionContextKey
-    ) {
-      return
-    }
-    lastClearRequestTokenRef.current = clearRequest.token
-    commitSelectionState(selectionAfterLaunch(clearRequest, selectionAfterPruning))
-  }, [clearRequest, commitSelectionState, selectionAfterPruning, selectionContextKey])
 
   const isSelectingForAI =
     isCurrentSelectionContext && selectionState.isSelectingForAI && selectableGroupsById.size > 0

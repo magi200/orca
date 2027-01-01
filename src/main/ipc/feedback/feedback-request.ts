@@ -5,7 +5,6 @@ import type {
   FeedbackRequestFailure
 } from '#shared/feedback/feedback-submit-contract'
 import { errorMessage } from '#shared/errors/error-message'
-import type { FeedbackDiagnosticBundleAttachment } from '../../crash-reporting/reports/crash-feedback-diagnostic-bundle'
 
 // Main-process HTTP avoids CORS preflights rejected by feedback when packaged renderers use file origins.
 export const FEEDBACK_API_URL = 'https://orca.dev/v1/feedback'
@@ -13,6 +12,13 @@ const FEEDBACK_REQUEST_TIMEOUT_MS = 10_000
 const DIAGNOSTIC_BUNDLE_CONTENT_TYPE = 'application/x-ndjson'
 
 export type FeedbackSubmissionType = 'feedback' | 'crash'
+
+export type FeedbackDiagnosticBundleAttachment = {
+  bundleSubmissionId: string
+  content: string
+  bytes: number
+  spanCount: number
+}
 
 export type FeedbackSubmitBody = {
   feedback: string

@@ -7,7 +7,7 @@ import { MotionView } from '../motion/css-transition'
 import { MOTION_ROLES } from '../motion/motion-roles'
 import { useMotionState } from '../motion/page-motion'
 import { EASE_OUT } from '../motion/sheet-motion-values'
-import { coverButton } from './menu-button-cover'
+import { setCoveredButton } from './menu-button-cover'
 import type { PullDownMenuPlacement } from './pull-down-menu-placement'
 
 const { menuOpen, menuClose } = MOTION_ROLES
@@ -19,7 +19,6 @@ export function PullDownMenuPanel({
   placement,
   align,
   anchorRef,
-  role = 'menu',
   children
 }: {
   nodeRef: RefObject<unknown>
@@ -27,8 +26,6 @@ export function PullDownMenuPanel({
   placement: PullDownMenuPlacement
   align: 'start' | 'center' | 'end' | undefined
   anchorRef: RefObject<HostInstance | null>
-  /** What it is to a screen reader; null for a card that is not a menu. */
-  role?: 'menu' | null
   children: ReactNode
 }) {
   const styles = useThemedStyles(stylesSheet)
@@ -42,7 +39,8 @@ export function PullDownMenuPanel({
     if (!covers || !open || !button) {
       return
     }
-    return coverButton(button)
+    setCoveredButton(button, true)
+    return () => setCoveredButton(button, false)
   }, [anchorRef, covers, open])
   const fade = useMotionState(
     { opacity: open ? 1 : 0 },
@@ -78,7 +76,7 @@ export function PullDownMenuPanel({
       <MotionView
         ref={fade.ref}
         style={[styles.menu, { maxHeight: placement.maxHeight }, fade.style]}
-        accessibilityRole={role ?? undefined}
+        accessibilityRole="menu"
       >
         {children}
       </MotionView>

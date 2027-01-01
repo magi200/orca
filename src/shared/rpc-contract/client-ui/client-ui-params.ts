@@ -202,7 +202,6 @@ export const UiUpdateFields = lazyZodSchema(() =>
       workspaceBoardOpacity: z.number().finite().optional(),
       workspaceBoardColumnWidth: z.number().finite().optional(),
       sidebarBotsHeight: z.number().finite().nullable().optional(),
-      sidebarBotsHeightIsExact: z.boolean().optional(),
       sidebarThreadsHeight: z.number().finite().nullable().optional(),
       sidebarThreadsSizedWithoutProjects: z.boolean().optional(),
       sidebarProjectsFirst: z.boolean().optional(),

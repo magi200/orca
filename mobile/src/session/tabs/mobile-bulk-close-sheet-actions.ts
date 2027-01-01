@@ -11,7 +11,6 @@ type BulkCloseSheetDeps = {
   sessionTabsRef: { readonly current: readonly MobileSessionTab[] }
   markdownDocsRef: { readonly current: ReadonlyMap<string, MarkdownDocState> }
   orphanedMarkdownTabIdsRef?: { readonly current: ReadonlySet<string> }
-  keepsMarkdownDraft?: (tabId: string) => boolean | undefined
   activeSessionTabIdRef: { readonly current: string | null }
   switchSessionTab: (tab: MobileSessionTab) => void
   closeSessionTab: (tab: MobileSessionTab) => Promise<unknown>
@@ -24,7 +23,7 @@ export function createBulkCloseSheetActions(deps: BulkCloseSheetDeps) {
     if (tab.type !== 'markdown') {
       return true
     }
-    if (deps.orphanedMarkdownTabIdsRef?.current.has(tab.id) || deps.keepsMarkdownDraft?.(tab.id)) {
+    if (deps.orphanedMarkdownTabIdsRef?.current.has(tab.id)) {
       return false
     }
     // A phone edit can precede the host's dirty flag.

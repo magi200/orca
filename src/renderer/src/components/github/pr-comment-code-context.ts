@@ -88,8 +88,7 @@ export function getPrCommentCodeContext({
 }
 
 function countPrCommentCodeContextLines(source: string): number {
-  // A final newline ends the last line; it does not start another one.
-  let lineCount = source.endsWith('\n') ? 0 : 1
+  let lineCount = 1
   for (let index = 0; index < source.length; index += 1) {
     if (source.charCodeAt(index) === LINE_FEED_CODE_UNIT) {
       lineCount += 1

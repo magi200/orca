@@ -74,7 +74,6 @@ export function useProjectBoardState(hostId: string) {
     setGithubProjectPartialFailures([])
     setGithubProjectViews([])
     setGithubProjectTable(null)
-    setGithubProjectHiddenFieldIdsByView({})
     setGithubProjectError('')
     setGithubProjectSearch('')
     setGithubProjectPickerSearch('')

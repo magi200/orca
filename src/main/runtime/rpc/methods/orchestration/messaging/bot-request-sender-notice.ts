@@ -121,17 +121,14 @@ export function tellSenderNotStarted(
 export function tellSenderHeld(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
-  request: MessageRow,
-  resetReason?: string
+  request: MessageRow
 ): 'told' | 'skipped' | 'unverified' | null {
   const record = openRecord(db, request.id)
   if (!record) {
     return null
   }
   return deliverNotice(runtime, db, request, {
-    body: resetReason
-      ? botRequestUnansweredText(record, 'failed-continues', resetReason)
-      : botRequestHeldText(record, request),
+    body: botRequestHeldText(record, request),
     settled: () => {},
     claim: () => claimBotRequestHeldNotice(db, request.id),
     ends: false

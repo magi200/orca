@@ -50,11 +50,7 @@ export function MobileSessionTabRenameModal({
   })
 
   return (
-    <BottomDrawer
-      visible={renameTarget != null}
-      dismissible={!sheet.dirty}
-      onClose={() => setRenameTarget(null)}
-    >
+    <BottomDrawer visible={renameTarget != null} onClose={() => setRenameTarget(null)}>
       <TextInputSheetContent
         title={
           chat

@@ -1,5 +1,4 @@
-import { parentPort, workerData } from 'node:worker_threads'
-import { serveRuntimeIpc } from './runtime-ipc-server'
+import { parentPort } from 'node:worker_threads'
 import {
   serveWorkerThreadChildProcesses,
   type WorkerThreadChildPort
@@ -39,8 +38,4 @@ function helperProcessPort(): WorkerThreadChildPort {
 if (parentPort) {
   installWorkerSendLedger('orca-child-process-spawner')
 }
-if (parentPort && workerData === 'runtime-ipc') {
-  void serveRuntimeIpc(parentPort)
-} else {
-  serveWorkerThreadChildProcesses(parentPort ?? helperProcessPort())
-}
+serveWorkerThreadChildProcesses(parentPort ?? helperProcessPort())

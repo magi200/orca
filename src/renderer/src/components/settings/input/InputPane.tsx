@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
@@ -15,7 +14,6 @@ type InputPaneProps = {
 
 export function InputPane({ settings, updateSettings }: InputPaneProps): React.JSX.Element {
   const t = useTranslate()
-  const switchId = useId()
   const enabled =
     settings.primarySelectionMiddleClickPaste ??
     isDefaultPrimarySelectionMiddleClickPasteUserAgent()
@@ -35,7 +33,7 @@ export function InputPane({ settings, updateSettings }: InputPaneProps): React.J
         className="flex items-center justify-between gap-4 py-2"
       >
         <div className="space-y-0.5">
-          <Label htmlFor={switchId}>
+          <Label>
             {t(
               'auto.components.settings.InputPane.dc26974909',
               'Middle-click paste from selection'
@@ -49,7 +47,6 @@ export function InputPane({ settings, updateSettings }: InputPaneProps): React.J
           </p>
         </div>
         <Switch
-          id={switchId}
           aria-label={t(
             'auto.components.settings.InputPane.dc26974909',
             'Middle-click paste from selection'

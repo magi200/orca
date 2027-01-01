@@ -1,4 +1,3 @@
-import { desktopServerCalls } from '../../runtime/environments/requests/desktop-server-calls'
 import { NATIVE_CHAT_VISUAL_MAX_BYTES } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import {
   isNativeChatVisualImagePage,
@@ -43,7 +42,7 @@ export async function nativeChatVisualPreviewResponse(
         return 'unreachable'
       }
       try {
-        const response = await (desktopServerCalls?.call ?? callRuntimeEnvironment)(
+        const response = await callRuntimeEnvironment(
           getRuntimeEnvironmentRegistryRoot(),
           environmentId,
           'agentSession.readVisualImage',
@@ -51,7 +50,7 @@ export async function nativeChatVisualPreviewResponse(
           15_000,
           undefined,
           undefined,
-          { ...takeDocPreviewReadIntent(grant, params.src, signal), signal }
+          { ...takeDocPreviewReadIntent(grant, params.src), signal }
         )
         if (!response.ok) {
           if (params.literalAmpersands && response.error.code === 'invalid_argument') {

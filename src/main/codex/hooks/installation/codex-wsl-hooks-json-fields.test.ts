@@ -2,7 +2,10 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { installManagedHooksIntoWslRuntime } from './codex-hook-wsl-runtime'
+import {
+  installManagedHooksIntoWslRuntime,
+  refreshWslRuntimeUserHooks
+} from './codex-hook-wsl-runtime'
 import type { CodexWslRuntimeHookInstallPlan } from './codex-wsl-hook-install-plan'
 
 // The grant asks the distro's own Codex.
@@ -34,14 +37,17 @@ afterEach(() => {
   rmSync(rootDir, { recursive: true, force: true })
 })
 
-it("install keeps the other fields of the user's hooks.json", async () => {
+it.each([
+  { pass: 'install', run: installManagedHooksIntoWslRuntime },
+  { pass: 'refresh', run: refreshWslRuntimeUserHooks }
+])("$pass keeps the other fields of the user's hooks.json", async ({ run }) => {
   const userHook = { hooks: [{ type: 'command', command: 'echo hi' }] }
   writeFileSync(
     plan.configPath,
     JSON.stringify({ description: 'mine', extra: { a: 1 }, hooks: { Stop: [userHook] } })
   )
 
-  await installManagedHooksIntoWslRuntime(plan)
+  await run(plan)
 
   const saved = JSON.parse(readFileSync(plan.configPath, 'utf-8'))
   expect(saved).toMatchObject({ description: 'mine', extra: { a: 1 } })

@@ -24,7 +24,6 @@ export type ClaudeCommandOptions = {
   onStdout?: (text: string) => void
   /** Requires `keepStdinOpen`. */
   onStdin?: (send: (text: string) => void) => void
-  configuredCommand?: string
   resolveBaseEnvironment?: () => Promise<Record<string, string>>
   networkProxySettings?: NetworkProxySettings
 }

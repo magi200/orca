@@ -25,8 +25,7 @@ export class StructuredConversationCommandController {
     private readonly context: () => StructuredAgentSessionMutationContext,
     private readonly host: Pick<StructuredAgentSessionHost, 'waitForSendSettlement'> & {
       reads: Pick<StructuredAgentSessionHost['reads'], 'sendAnswer'>
-    },
-    private readonly refreshHistory: (sessionId: string) => Promise<void>
+    }
   ) {}
   /** Refuse only first-run sends during clear; recorded IDs still replay their answers. */
   send = async (
@@ -47,9 +46,6 @@ export class StructuredConversationCommandController {
     }
     this.heldSends.set(key, (this.heldSends.get(key) ?? 0) + 1)
     try {
-      // A continuation is bound to the launch that a refresh would retire.
-      const refreshes =
-        !params.body.command && !params.continuation && !params.expectedContinuationLaunch
       return await watchChatSwitchSend(
         () => this.context().deps.store.getRecord(sessionId),
         caller,
@@ -57,8 +53,7 @@ export class StructuredConversationCommandController {
         (asked) =>
           sendStructuredAgentSessionTurn(this.context(), caller, params, {
             clearInFlight: this.pending.has(sessionId),
-            asked,
-            ...(refreshes ? { refreshHistory: () => this.refreshHistory(sessionId) } : {})
+            asked
           })
       )
     } finally {

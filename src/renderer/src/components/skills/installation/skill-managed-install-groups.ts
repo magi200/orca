@@ -11,15 +11,13 @@ export type SkillManagedInstallGroup = {
 }
 
 function groupKey(install: ManagedSkillInstall): string {
-  // Reinstall sends one provider set for the whole row, so differing sets must not share a row.
-  const providers = install.providers ? [...new Set(install.providers)].sort() : null
-  return JSON.stringify([
+  const identity = [
     install.destinationIdentity,
     install.packageId,
     install.versionId,
-    install.bundleDigest ?? install.name,
-    providers
-  ])
+    install.bundleDigest ?? install.name
+  ]
+  return identity.join(':')
 }
 
 export function groupManagedSkillInstalls(

@@ -14,7 +14,6 @@ import {
 } from './orcad-managed-crash-loop'
 import { getManagedOrcadStartListener } from './orcad-managed-start-listener'
 import { onForgetManagedOrcadAutomaticFailures } from './orcad-managed-loaded-state'
-import { onRuntimeEnvironmentRemoved } from '../../runtime/environments/catalog/runtime-environment-removal-hooks'
 
 export type OrcadManagedServing =
   | { state: 'serving' }
@@ -104,7 +103,6 @@ export function forgetManagedOrcadServingVerdict(environmentId: string): void {
 onForgetManagedOrcadAutomaticFailures((_userDataPath, environmentId) =>
   forgetManagedOrcadServingVerdict(environmentId)
 )
-onRuntimeEnvironmentRemoved(forgetManagedOrcadServingVerdict)
 
 async function checkAndStart(input: OrcadManagedServingInput): Promise<OrcadManagedServing> {
   if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {

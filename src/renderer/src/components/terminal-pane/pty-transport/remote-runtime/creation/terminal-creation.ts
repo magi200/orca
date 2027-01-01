@@ -1,4 +1,3 @@
-import { customAgentIdOfLaunch } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { createAgentSessionCreateOperation } from '@/runtime/hosted-terminals/creation/agent-launch/agent-session-create-operation'
 import { createAgentSessionTerminalOptions } from '@/runtime/hosted-terminals/creation/agent-launch/agent-session-terminal-options'
@@ -88,9 +87,8 @@ export class TerminalCreation {
       this.firstCreate = create
       return create(isCurrent)
     }
-    const { launchAgent, launchConfig, resumeProviderSession } = launch.asked
-    // The host's own launch names no custom agent, so it would start plain Claude on another login.
-    if (!launchAgent || customAgentIdOfLaunch(launchConfig)) {
+    const { launchAgent, resumeProviderSession } = launch.asked
+    if (!launchAgent) {
       return createFirst(launch.inShell)
     }
     if (this.replay.mustReplayAgentSession) {

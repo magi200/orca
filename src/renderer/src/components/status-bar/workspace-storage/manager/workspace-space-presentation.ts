@@ -12,7 +12,6 @@ import type { MigrationUnsupportedPtyEntry } from '#shared/agent-status/contract
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -149,6 +148,15 @@ export function countWorkspaceSpaceActiveAgents({
   return count
 }
 
+function getWorkspaceSpaceSearchText(
+  worktree: WorkspaceSpaceWorktree,
+  branch = worktree.branch
+): string {
+  return [worktree.displayName, worktree.repoDisplayName, worktree.path, branch, worktree.status]
+    .join(' ')
+    .toLowerCase()
+}
+
 export function getLargestWorkspaceSpaceItemSize(
   items: readonly Pick<WorkspaceSpaceItem, 'sizeBytes'>[]
 ): number {
@@ -173,7 +181,7 @@ function compareRows(
       return compareDisplayName(left.displayName, right.displayName)
     case 'repo':
       return (
-        compareDisplayName(left.repoDisplayName, right.repoDisplayName) ||
+        left.repoDisplayName.localeCompare(right.repoDisplayName) ||
         compareDisplayName(left.displayName, right.displayName)
       )
     case 'activity':
@@ -206,17 +214,17 @@ export function filterWorkspaceSpaceRows(
   if (isWorkspaceSpaceFilterQueryTooLarge(query)) {
     return []
   }
-  const composedQuery = toComposedSearchQuery(foldSearchText(query.trim()))
+  const trimmedQuery = query.trim()
+  const composedQuery = toComposedSearchQuery(trimmedQuery)
   return rows.filter((row) => {
-    if (onlyDeletable && (!row.canDelete || row.status !== 'ok')) {
+    if (onlyDeletable && !row.canDelete) {
       return false
     }
     if (!composedQuery.lower) {
       return true
     }
-    const branch = resolveBranch?.(row) ?? row.branch
-    const text = [row.displayName, row.repoDisplayName, row.path, branch, row.status].join(' ')
-    return includesComposedSearchText(foldSearchText(text), composedQuery)
+    const branch = resolveBranch?.(row)
+    return includesComposedSearchText(getWorkspaceSpaceSearchText(row, branch), composedQuery)
   })
 }
 

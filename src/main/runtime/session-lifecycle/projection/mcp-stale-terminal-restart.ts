@@ -328,7 +328,7 @@ export class McpStaleTerminals {
               now !== pane.fingerprint
             )
           },
-          // Checked again right before the stop: the pane can change during the awaits above.
+          // Sync guard after the final await (including liveElsewhere) right before stopAndWait.
           (current) =>
             current.launchEvidence?.kind !== 'gone' &&
             !this.panes.isAgentTeamsLead(current.ptyId) &&

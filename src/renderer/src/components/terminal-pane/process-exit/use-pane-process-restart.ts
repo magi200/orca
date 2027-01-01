@@ -48,8 +48,7 @@ export function usePaneProcessRestart({
   const { onAgentExitedRef } = chatOwner
   const { setTerminalError, setTerminalErrorsByPaneId } = errors
   const { clearPaneProcessExit, handlePaneProcessDied } = paneProcess
-  const { onPaneStartedRef, onPtyErrorClearedRef, onPtyErrorRef, onPtyRecoveryStateRef } =
-    ptyCallbacks
+  const { onPtyErrorClearedRef, onPtyErrorRef, onPtyRecoveryStateRef } = ptyCallbacks
   const {
     clearCodexRestartNotice,
     clearRuntimePaneTitle,
@@ -120,7 +119,6 @@ export function usePaneProcessRestart({
           onAgentExitedRef,
           onPtyErrorRef,
           onPtyErrorClearedRef,
-          onPaneStartedRef,
           onPaneProcessDied: handlePaneProcessDied,
           clearPaneProcessExit,
           onPtyRecoveryStateRef,
@@ -163,7 +161,6 @@ export function usePaneProcessRestart({
       managerRef,
       onAgentExitedRef,
       onPtyErrorClearedRef,
-      onPaneStartedRef,
       onPtyErrorRef,
       onPtyExitRef,
       onPtyRecoveryStateRef,

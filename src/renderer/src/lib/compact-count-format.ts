@@ -1,5 +1,3 @@
-import { formatOneDecimal } from '@/i18n/ui-intl-formatters'
-
 // Expects value >= 1000; callers format smaller values themselves.
 export function formatCompactThousandsAndUp(value: number, millionSuffix: 'm' | 'M'): string {
   // Why: pick the unit after rounding, so 999,500 reads 1.0m (not 1000k) and 999,500,000 reads 1.0B (not 1000M).
@@ -14,6 +12,6 @@ export function formatCompactThousandsAndUp(value: number, millionSuffix: 'm' | 
   }
 
   const tenths = Math.round(value / (unit / 10))
-  const amount = tenths >= 100 ? (value / unit).toFixed(0) : formatOneDecimal(tenths / 10)
+  const amount = tenths >= 100 ? (value / unit).toFixed(0) : (tenths / 10).toFixed(1)
   return `${amount}${suffix}`
 }

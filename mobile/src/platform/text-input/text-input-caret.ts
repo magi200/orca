@@ -20,8 +20,3 @@ export function readTextInputCaret(
 }
 
 export function useTextInputCaretInSight(_input: RefObject<TextInputInstance | null>): void {}
-
-export function useCaretAfterOpeningText(
-  _input: RefObject<TextInputInstance | null>,
-  _autoFocus: boolean | undefined
-): void {}

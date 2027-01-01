@@ -1,4 +1,3 @@
-import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -25,7 +24,13 @@ export function RepositorySetupScriptExample({
         <Button variant="outline" size="sm" onClick={onUse}>
           {t('settings.groupHooks.useExample', 'Use this example')}
         </Button>
-        <CopyTextButton showLabel size="sm" text={script} label={t('common.copy', 'Copy')} />
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => void window.api.ui.writeClipboardText(script)}
+        >
+          {t('common.copy', 'Copy')}
+        </Button>
       </div>
     </div>
   )

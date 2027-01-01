@@ -57,7 +57,6 @@ type CodexOpenContext = {
   acquisitions: sessionState.CodexAcquisitionRegistry
   attempt: sessionState.CodexAcquisitionAttempt
   connection: CodexAppServerConnection
-  sharedServer: boolean
   translator: CodexJournalTranslator | null
   dispatchEchoes: CodexDispatchEchoes
   subagentExecutions: CodexSubagentExecutions
@@ -216,8 +215,6 @@ export async function openCodexStructuredSession(
     connection,
     ...sessionState.codexSessionLifecycle(input.fence, generation, attempt.auth ?? { epoch: 0 }),
     threadId,
-    modelProvider: opened.modelProvider,
-    modelProviderDefaultEndpoint: opened.modelProviderDefaultEndpoint,
     historyMode: opened.historyMode,
     permissions: {
       acquiredMode: input.permissionMode ?? 'ask',
@@ -303,10 +300,6 @@ export async function openCodexStructuredSession(
       linkId: deps.mintLinkId?.(),
       observedAt: deps.now?.() ?? Date.now()
     }),
-    reportedOptions: codexSessionOptions.reportedCodexSessionOptions(session),
-    // A compaction restores this launch's instructions, but a thread already loaded keeps older ones.
-    ...(!resumed || !(keptRunning || rebuilt || start.sharedServer)
-      ? { promptAfterCompaction: 'opening-or-launch' as const }
-      : {})
+    reportedOptions: codexSessionOptions.reportedCodexSessionOptions(session)
   }
 }

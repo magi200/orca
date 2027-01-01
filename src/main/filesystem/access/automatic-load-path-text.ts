@@ -1,4 +1,3 @@
-import { isWindowsDeviceNamespacePath } from '#shared/file-access/unc-host'
 import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import { usesWindowsPaths } from '../windows-entry-name'
 
@@ -8,7 +7,7 @@ function toBackslashes(filePath: string): string {
 
 /** A Windows device-namespace path (`\\?\`, `\\.\`), which can name devices and shares alike. */
 export function isDeviceNamespacePath(filePath: string): boolean {
-  return usesWindowsPaths() && isWindowsDeviceNamespacePath(filePath)
+  return usesWindowsPaths() && /^\\\\[?.]\\/.test(toBackslashes(filePath))
 }
 
 /** WSL UNC paths stay on this machine and are excluded from network shares. */

@@ -21,7 +21,6 @@ import {
   sentPostContext,
   type AutomationResultNote
 } from '#shared/bots/automations/bot-automation-result-note'
-import { getNativeChatMessageTimeFormatter } from '#shared/native-chat/transcript/messages/native-chat-message-time'
 import type { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
 
 type AutomationResultsJournal = Pick<AgentSessionJournal, 'appendItem'> & {
@@ -46,8 +45,7 @@ export function sendCarriesRideAlong(
   )
 }
 
-/** Unread notes, those a refused send claimed, and those this send claimed (a fresh retry re-carries them).
- *  With attachments too: what is told of them is bounded, and the message may answer them. */
+/** Unread notes, those a refused send claimed, and those this send claimed (a fresh retry re-carries them). */
 export async function carriedAutomationResults(
   journal: AutomationResultsJournal,
   turnScope: AgentJournalTurnScope,
@@ -56,7 +54,7 @@ export async function carriedAutomationResults(
   body: AgentJournalMessageItem
 ): Promise<AutomationResultNote[]> {
   // Words that join a running turn may answer a post; a result waits for a turn of its own.
-  if (!agentSessionSendDeliversStoppedHistory(personal, body)) {
+  if (!sendCarriesRideAlong(AGENT_JOURNAL_THREAD_SCOPE, personal, body)) {
     return []
   }
   // Results from before a context clear belong to the conversation the agent no longer has.
@@ -101,9 +99,10 @@ export async function markAutomationResultsRead(
   }
 }
 
-/** What the agent is told of `notes`, an earlier day's by its date; nothing when there are none. */
+/** What the agent is told of `notes`; nothing when there are none. */
 export function automationResultsRideAlong(notes: readonly AutomationResultNote[]): string[] {
-  const time = (at: number) => getNativeChatMessageTimeFormatter().format(new Date(at))
+  const time = (at: number) =>
+    new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   const posts = toldPosts(notes)
   const results = notes.filter((note) => note.outcome !== 'sentHere')
   return [

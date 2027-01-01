@@ -26,7 +26,6 @@ export function ScreenFrame({
   onBack,
   backLabel,
   trailing,
-  create,
   children,
   footer
 }: {
@@ -35,7 +34,6 @@ export function ScreenFrame({
   onBack: () => void
   backLabel?: string
   trailing?: ReactNode
-  create?: ReactNode
   children: ReactNode
   footer?: ReactNode
 }) {
@@ -57,7 +55,6 @@ export function ScreenFrame({
           title={title}
           subtitle={subtitle}
           trailing={trailing}
-          create={create}
         />
       </SafeAreaView>
       <RouteOfflineBanner />
