@@ -25,15 +25,13 @@ const NOT_GUARDED = [
   // Vite globs fixtures; Expo Router and Metro find routes and stubs by path.
   /\.fixture\.tsx?$|^mobile\/app\/|^mobile\/scripts\/expo-router-ctx\./,
   /lowlight-unused-all-stub\.js$/,
-  // Component libraries keep their whole documented API.
+  // Component libraries keep every part of a primitive.
   /^src\/renderer\/src\/components\/ui\/|^mobile\/src\/ui\//,
-  // Our fork of a published audio package: its exports are that package's API, whether the app calls them or not.
-  /^mobile\/packages\/expo-two-way-audio\/src\//,
   // Plugins import these modules' built output; Node calls the loader hooks.
   /^src\/shared\/plugins\/declarative\/(?:runtime\/orca-module|testing\/orca-testing)\.ts$/,
   /\/plugin-test-hooks\.ts$/,
   // Never run: the compiler checks them.
-  /compile-fence\.ts$|\/test-support\/mount-fixture\.ts$/
+  /compile-fence\.ts$|\/recorder-fixture-shape\.ts$/
 ]
 
 // Metro and the mobile web build swap `foo.ts` for these, so they must offer the same exports.
