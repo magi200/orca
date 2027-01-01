@@ -1,32 +1,54 @@
 import { browserShellCopy } from './browser-shell-copy'
+import { getMobilePalette } from '../../theme/mobile-theme'
 import { copyInBrowser } from './browser-shell-clipboard'
 
+// The app's own colours (mobile-theme.ts), in the scheme it is set to.
+function palette(): string {
+  const colors = getMobilePalette()
+  return Object.entries({
+    '--bg': colors.groupedPage,
+    '--group': colors.sheetGroup,
+    '--line': colors.separator,
+    '--text': colors.textPrimary,
+    '--muted': colors.textMuted,
+    '--bad': colors.statusRed
+  })
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';')
+}
+
 const STYLE = `
-.orca-shell-panel{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#0a0a0a;color:#fafafa;
-font:16px/1.45 system-ui,-apple-system,sans-serif;display:flex;justify-content:center;
-padding:calc(env(safe-area-inset-top) + 32px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px)}
-.orca-shell-panel>div{width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px}
-.orca-shell-panel h1{font-size:22px;line-height:1.25;margin:0}
-.orca-shell-panel p{margin:0;color:#a1a1a1}
-.orca-shell-panel [role=alert]{color:#ff8080}
-.orca-shell-panel textarea,.orca-shell-panel button{font:inherit;border-radius:10px;padding:12px 14px;min-height:46px;width:100%;box-sizing:border-box}
-.orca-shell-panel textarea{background:#171717;color:#fafafa;border:1px solid #737373;resize:none;height:88px}
-.orca-shell-panel button{border:1px solid transparent;background:#262626;color:#fafafa;cursor:pointer}
-.orca-shell-panel button.primary{background:#fafafa;color:#0a0a0a;font-weight:600}
+.orca-shell-panel{position:fixed;inset:0;z-index:2147483647;overflow:auto;overscroll-behavior:none;background:var(--bg);color:var(--text);
+font:16px/22px -apple-system,system-ui,sans-serif;display:flex;justify-content:center;
+padding:calc(env(safe-area-inset-top) + 32px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px)}
+.orca-shell-panel>div{width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.orca-shell-panel>div>img{width:72px;height:72px;border-radius:16px;align-self:center}
+.orca-shell-panel h1{font-size:24px;line-height:30px;font-weight:700;text-align:center;margin:4px 0 12px}
+.orca-shell-panel p{margin:0;padding:0 16px;font-size:14px;line-height:20px;color:var(--muted)}
+.orca-shell-panel p:empty{display:none}
+.orca-shell-panel [role=alert]{color:var(--bad)}
+.orca-shell-panel form{display:flex;flex-direction:column;gap:12px;margin:0}
+.orca-shell-panel fieldset{margin:0;padding:0;border:0;min-width:0;border-radius:16px;overflow:hidden;background:var(--group)}
+.orca-shell-panel label{display:block;padding:9px 16px 0;font-size:12px;line-height:16px;color:var(--muted)}
+.orca-shell-panel label+label{box-shadow:inset 16px 0 var(--group),inset 0 1px var(--line)}
+.orca-shell-panel input,.orca-shell-panel textarea{font:inherit;font-size:16px;line-height:22px;color:var(--text);box-sizing:border-box;width:100%;border:0;border-radius:0;outline:none;background:none;-webkit-appearance:none}
+.orca-shell-panel input{display:block;padding:2px 0 10px}
+.orca-shell-panel textarea{background:var(--group);border-radius:16px;padding:12px 16px;resize:none;height:96px}
+.orca-shell-panel button,.orca-shell-panel a.button{font:inherit;font-weight:600;text-align:center;text-decoration:none;display:block;box-sizing:border-box;width:100%;min-height:50px;padding:14px 16px;border:0;border-radius:14px;background:var(--group);color:var(--text);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer}
+.orca-shell-panel button.primary,.orca-shell-panel a.button{background:var(--text);color:var(--bg)}
+.orca-shell-panel button:active{opacity:.7}
 .orca-shell-panel button:disabled{opacity:.5}
-.orca-shell-panel :focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
-@media (prefers-color-scheme:light){.orca-shell-panel{background:#fff;color:#0a0a0a}.orca-shell-panel p{color:#525252}
-.orca-shell-panel [role=alert]{color:#b91c1c}.orca-shell-panel textarea{background:#fff;color:#0a0a0a}
-.orca-shell-panel button{background:#f0f0f0;color:#0a0a0a}.orca-shell-panel button.primary{background:#171717;color:#fff}}
+.orca-shell-panel button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 `
 
-type Panel = { body: HTMLElement; close: () => void }
+export type Panel = { body: HTMLElement; close: () => void }
 
 // Plain DOM: these show before a connection exists, when React's page cannot mount.
-function openPanel(title: string): Panel {
+export function openPanel(title: string): Panel {
   document.querySelector('.orca-shell-panel')?.remove()
   const root = document.createElement('div')
   root.className = 'orca-shell-panel'
+  root.style.cssText = palette()
   root.setAttribute('role', 'dialog')
   root.setAttribute('aria-modal', 'true')
   root.setAttribute('aria-label', title)
@@ -35,20 +57,27 @@ function openPanel(title: string): Panel {
   const body = document.createElement('div')
   root.append(style, body)
   document.body.append(root)
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.href
+  if (icon) {
+    const picture = document.createElement('img')
+    picture.src = icon
+    picture.alt = ''
+    body.append(picture)
+  }
   const heading = document.createElement('h1')
   heading.textContent = title
   body.append(heading)
   return { body, close: () => root.remove() }
 }
 
-function text(panel: Panel, value: string): HTMLElement {
+export function text(panel: Panel, value: string): HTMLElement {
   const line = document.createElement('p')
   line.textContent = value
   panel.body.append(line)
   return line
 }
 
-function button(panel: Panel, label: string, primary: boolean, press: () => void) {
+export function button(panel: Panel, label: string, primary: boolean, press: () => void) {
   const element = document.createElement('button')
   element.type = 'button'
   element.textContent = label
@@ -103,15 +132,6 @@ export function showInstallPanel(link: string, useHere: () => void): void {
     panel.close()
     useHere()
   })
-}
-
-export function showSettingsPanel(forget: () => void): void {
-  const panel = openPanel(browserShellCopy('settingsTitle'))
-  text(panel, browserShellCopy('settingsBody'))
-  button(panel, browserShellCopy('reload'), true, () => window.location.reload())
-  button(panel, browserShellCopy('unpair'), false, forget)
-  text(panel, browserShellCopy('unpairBody'))
-  button(panel, browserShellCopy('close'), false, panel.close)
 }
 
 export function showStoppedPanel(reason: string): void {
