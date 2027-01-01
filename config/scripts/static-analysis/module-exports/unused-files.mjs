@@ -1,29 +1,7 @@
-import {
-  BROWSER_ROUTES,
-  NATIVE_PACKAGES,
-  STAND_IN_MODULES
-} from '../../build/mobile-web-app/browser-app-coverage.mjs'
-
-// The browser build plugin resolves these paths instead of importing them by name.
-const browserEntries = [
-  ...Object.values(BROWSER_ROUTES).map(({ module }) => module),
-  ...Object.values(STAND_IN_MODULES).map((name) => `stand-ins/${name}`),
-  ...Object.values(NATIVE_PACKAGES).flatMap(({ standIn }) =>
-    standIn ? [`stand-ins/${standIn}`] : []
-  ),
-  'app-history',
-  'stand-ins/RefreshControl',
-  'stand-ins/ModalPortal',
-  'stand-ins/react-native-as-phone'
-]
-
 const GUARDED = /^(?:src|mobile)\//
 
 // Started by a path this scan cannot see: an HTML page, a build script, Expo, Metro or a plugin.
 const ENTRIES = [
-  ...browserEntries.map(
-    (name) => new RegExp(`^mobile/src/browser-app/${RegExp.escape(name)}\\.tsx?$`)
-  ),
   /^mobile\/(?!src\/)/,
   /^mobile\/src\/terminal\/document\/native-document-entry\.ts$/,
   /\/lowlight-unused-all-stub\.js$/,

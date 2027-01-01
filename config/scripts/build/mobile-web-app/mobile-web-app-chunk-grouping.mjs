@@ -1,7 +1,6 @@
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isAppScreenKey } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
-import { browserAppFlavor } from './browser-app-flavor.mjs'
 
 const mobileDir = fileURLToPath(new URL('../../../../mobile', import.meta.url))
 
@@ -61,10 +60,6 @@ const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
 // ESM only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
 export function sharedModulesToMerge(metafile, entryOutputPath) {
-  const {
-    maxBytes = MERGED_SHARED_CHUNK_MAX_BYTES,
-    maxUnusedBytes = MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
-  } = browserAppFlavor?.chunkMerging ?? {}
   const { inputs, outputs } = metafile
   const boot = entryStaticClosure(metafile, entryOutputPath)
   const routeEntries = Object.entries(outputs).filter(([, output]) =>
@@ -78,8 +73,9 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
     }
   }
   const costsLittleMerged = (path, bytes) =>
-    bytes <= maxBytes ||
-    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <= maxUnusedBytes
+    bytes <= MERGED_SHARED_CHUNK_MAX_BYTES ||
+    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <=
+      MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
   const merged = new Set(
     Object.entries(outputs)
       .filter(
@@ -114,7 +110,8 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
 }
 
 // Small code left over because it imports a chunk too big to merge joins that chunk: every route loading it loads both anyway.
-const ABSORBED_CHUNK_MAX_BYTES = 8 * 1024
+// 10 KiB (was 8): the code the session's diff tab shares with the review outgrew 8 and became a file of its own.
+const ABSORBED_CHUNK_MAX_BYTES = 10 * 1024
 // Mean bytes per route that absorbing one chunk may add, for routes loading the host but not the chunk.
 const ABSORBED_UNUSED_MAX_BYTES = 1024
 
