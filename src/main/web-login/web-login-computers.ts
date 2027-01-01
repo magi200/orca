@@ -18,11 +18,11 @@ import type { WebLoginGrant } from '../../shared/web-login/web-login-contract'
 import {
   findRelayableEnvironment,
   listRelayableEnvironments
-} from '../ipc/runtime-environments/mobile-relay/relayable-runtime-environments'
+} from '../runtime/environments/mobile-relay/relayable-runtime-environments'
 import {
   callRuntimeEnvironment,
   subscribeRuntimeEnvironment
-} from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+} from '../runtime/environments/requests/runtime-environment-transport-routing'
 
 const CONNECT_TIMEOUT_MS = 10_000
 const MAX_QUEUED_BYTES = 4 * 1024 * 1024
