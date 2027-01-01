@@ -1,3 +1,5 @@
+import { getOfficialOrcaName } from '#shared/orca-profiles/official-orca'
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import { Text } from 'react-native'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
@@ -109,6 +111,13 @@ export function WorkspaceDeleteConfirmSheet(props: {
               { name, branch: shortBranchName(row.branch) }
             ),
         props.computer ?? '',
+        isFolder || maySuggestRemoval(row)
+          ? ''
+          : t(
+              'hostScreen.deleteConfirm.otherApp',
+              'Orca did not make this workspace. {{official}} may still be using it.',
+              { official: getOfficialOrcaName() }
+            ),
         row.recipeEnvironment
           ? row.recipeEnvironment.destroys === false
             ? t(
