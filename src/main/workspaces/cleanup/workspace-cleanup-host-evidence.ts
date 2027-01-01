@@ -5,7 +5,7 @@ import { summaryHostId } from './workspace-cleanup-folder-membership'
 import type { CleanupSessionEvidence } from './workspace-cleanup-session-evidence'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { maySuggestRemoval } from '../../../shared/worktree/visibility/own-creation-record'
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { AgentStatusState } from '../../../shared/agent-status/contracts/agent-status-types'
 import {
