@@ -25,6 +25,7 @@ import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-ses
 import { isMeteredNetwork, MeteredDownloadGate } from './metered-network'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
+import { QuietRestart } from './quiet-restart'
 import type { UpdaterSettings } from './updater-settings'
 import {
   classifyDownloadError,
@@ -42,6 +43,7 @@ import {
 /** Offers a found update, downloads it, and passes a finished download on to be installed. */
 export class UpdateDownloads {
   private checkingLinuxInstallabilityGeneration: number | null = null
+  private readonly quietRestart = new QuietRestart()
   private nextAttemptId = 0
   private failedAutomaticAttempt: { version: string; count: number } | null = null
   private offeredChangelog: { version: string; changelog: ChangelogData | null } | null = null
@@ -115,7 +117,7 @@ export class UpdateDownloads {
   }
 
   publishProgress(download: UpdateStatus, transferred?: number): void {
-    const { status, teamRules, requiredRestart, macStaging, handoff } = this.updater
+    const { status, teamRules, requiredRestart, macStaging } = this.updater
     if (download.state === 'downloading') {
       if (!this.acceptDownloadingUpdate(download, transferred)) {
         return
@@ -143,9 +145,7 @@ export class UpdateDownloads {
         requiredRestart.publishDownload(download)
         return
       }
-      if (!handoff.isRequested) {
-        status.send(download)
-      }
+      this.quietRestart.publish(this.updater, download)
       return
     }
     const { state } = download
@@ -187,6 +187,7 @@ export class UpdateDownloads {
   }
 
   dispose(): void {
+    this.quietRestart.dispose()
     this.invalidateActiveAttempt()
     this.checkingLinuxInstallabilityGeneration = null
     this.failedAutomaticAttempt = null
