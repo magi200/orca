@@ -1,19 +1,16 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex } from '@noble/hashes/utils'
-import { setBoundedScopeCacheEntry } from '../../../../../../src/shared/native-chat/input/composer/native-chat-scope-cache'
-import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
-import { encodeNativeChatTranscriptIdentity } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-transcript-retention'
-import type { StructuredAgentSessionState } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
+import { setBoundedScopeCacheEntry } from '#shared/native-chat/input/composer/native-chat-scope-cache'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { encodeNativeChatTranscriptIdentity } from '#shared/native-chat/transcript/messages/native-chat-transcript-retention'
+import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import { decodeDeviceStoreValue } from '../../../../device-store/device-store-value-codec'
-import {
-  hostRowKey,
-  readPageDeviceStore
-} from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
+import { readPageDeviceStore } from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
 import {
   resolveMobileNativeChat,
   type MobileNativeChatTab
 } from '../../conversation/mobile-native-chat-eligibility'
-import { isRecord } from '../../../../../../src/shared/validation/record'
+import { isRecord } from '#shared/validation/record'
 
 // Bump when a stored shape changes: other versions read as a miss.
 export const STORED_TRANSCRIPT_VERSION = 1
@@ -83,20 +80,7 @@ export function storedTabChatTranscriptIdentity(
 
 // Identities carry worktree paths and transcript paths, so the key is a hash; the store already fences hosts.
 export function chatTranscriptStoreKey(identity: string): string {
-  const key = `transcript:${bytesToHex(sha256(identity))}`
-  const hostId = hostOfTranscript(identity)
-  return hostId === null ? key : hostRowKey(hostId, key)
-}
-
-// An identity opens with its source, `[hostId, worktreeId]`, each encoded as JSON.
-export function hostOfTranscript(identity: string): string | null {
-  try {
-    const [source]: unknown[] = JSON.parse(identity)
-    const [hostId]: unknown[] = JSON.parse(String(source))
-    return typeof hostId === 'string' ? hostId : null
-  } catch {
-    return null
-  }
+  return `transcript:${bytesToHex(sha256(identity))}`
 }
 
 function readStoredValue(raw: string): StoredChatTranscript | null {
