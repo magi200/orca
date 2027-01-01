@@ -102,7 +102,7 @@ export function useAutomaticAccountSwitching({
   const enabled = owner
     ? setting.state === 'ready' && setting.value.enabled
     : settings.automaticAccountSwitching === true
-  // Undefined for a machine whose OrcaVIP is too old to keep a choice per provider.
+  // Undefined for a machine whose Orca is too old to keep a choice per provider.
   const byProvider = owner
     ? setting.state === 'ready'
       ? setting.value.byProvider

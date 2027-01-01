@@ -284,7 +284,7 @@ function retireDeletedChat(
     dropListedProviderRelay(record.sessionId)
     dropMcpAppModelContext(record.sessionId)
   }
-  // Remove OrcaVIP-owned per-chat files sequentially in the background to bound filesystem concurrency.
+  // Remove Orca-owned per-chat files sequentially in the background to bound filesystem concurrency.
   void (async () => {
     for (const record of records) {
       await forgetHostChatFiles(host, record).catch(() => {})
@@ -385,7 +385,7 @@ export async function deleteBotChats(
       throw new BotFailureError('deleteUnfinished')
     }
   }
-  // Before OrcaVIP's own chats, which say what to delete, also at the next start.
+  // Before Orca's own chats, which say what to delete, also at the next start.
   const copies = conversationsOf({ host, chats }).flatMap(({ provider, providerSessionId }) =>
     isCopyAgent(provider) ? { agent: provider, id: providerSessionId } : []
   )

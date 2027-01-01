@@ -1,7 +1,7 @@
 // An item waiting for another: a Waiting item's `item:<n>` link. The other's close is said on it once.
 // In any other status such a link only relates the two.
 
-/** Why OrcaVIP commented: an item this one waited for closed. */
+/** Why Orca commented: an item this one waited for closed. */
 export const BOT_ITEM_WAITED_FOR_CLOSED_WHY = 'waited_for_closed'
 
 const waitsFor = (statuses: string): string => `(items.status = 'waiting' AND EXISTS (

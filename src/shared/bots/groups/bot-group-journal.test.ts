@@ -353,7 +353,7 @@ it('resolves provider-anchored turns and keeps unanchored turnScope fallbacks in
   expect(botGroupCompletedText(unanchored('moved'))).toBe('Newer answer')
 })
 
-it("gives a cut answer the turns OrcaVIP's own continue carries it on in", () => {
+it("gives a cut answer the turns Orca's own continue carries it on in", () => {
   const chain = botGroupTurnChain(['room', 'continue-1', 'continue-2', 'next'])
   const continued = new Set(['continue-1', 'continue-2'])
   const submissions = chain.submissions.map((send) =>

@@ -1,4 +1,4 @@
-// Connector messages reworded in OrcaVIP while they waited: the turn one starts is no longer its asker's.
+// Connector messages reworded in Orca while they waited: the turn one starts is no longer its asker's.
 // Kept in memory: after a restart no turn is told by its delivery.
 import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 
@@ -18,7 +18,7 @@ export function noteRewordedDelivery(
   }
 }
 
-/** Whether a message is an app's request that was reworded in OrcaVIP, by its own record. */
+/** Whether a message is an app's request that was reworded in Orca, by its own record. */
 export const isRewordedMessage = (
   body: Pick<AgentJournalMessageItem, 'connectorDelivery' | 'typedBy'>
 ): boolean => body.connectorDelivery !== undefined && body.typedBy !== undefined

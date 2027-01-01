@@ -29,7 +29,7 @@ const MOST_TRIES = 5
 
 const STOP = 'stop-'
 export const isStop = ({ button }: ChatPress): boolean => button.startsWith(STOP)
-export const NOT_STOPPED: ChatPressed = { note: "Couldn't stop it. Stop it in OrcaVIP." }
+export const NOT_STOPPED: ChatPressed = { note: "Couldn't stop it. Stop it in Orca." }
 const stopButton = (): ChatButton => ({
   id: `${STOP}${randomBytes(6).toString('hex')}`,
   label: 'Stop',
@@ -64,7 +64,7 @@ const shownText = ({ isTyped }: Post, text: string) =>
  *  questions are still open, the shared outbox knows. */
 export class ChatAppWorkingPosts {
   private readonly posts = new Map<string, Post>()
-  /** The last turn of a conversation. OrcaVIP itself knows whether it still runs. */
+  /** The last turn of a conversation. Orca itself knows whether it still runs. */
   private readonly turns = new Map<string, number>()
   /** Questions on their way to the chat, so not in the outbox yet. */
   private readonly onTheWay = new Set<string>()

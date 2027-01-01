@@ -85,7 +85,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     return { execCalls, spawnAgent }
   }
 
-  it('omits OrcaVIP default --model and effort when CODEX_HOME/config.toml sets a non-OpenAI model_provider, while preserving explicit picks and recipes', async () => {
+  it('omits Orca default --model and effort when CODEX_HOME/config.toml sets a non-OpenAI model_provider, while preserving explicit picks and recipes', async () => {
     const customHome = makeCodexHome(
       'model_provider = "custom"\nmodel = "gpt-6.3-astra"\n\n[model_providers.custom]\nbase_url = "https://proxy.example/v1"\n'
     )
@@ -94,7 +94,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
       'profile = "gateway"\n\n[profiles.gateway]\nmodel_provider = "custom"\nmodel = "gpt-6-luna"\n'
     )
 
-    // 1. Default OrcaVIP model + custom provider -> omits --model and default reasoning effort
+    // 1. Default Orca model + custom provider -> omits --model and default reasoning effort
     const customRun = fakeLocalCodexSpawner()
     const customResult = await runGenerationRequest({
       params: {
@@ -133,7 +133,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     expect(effortRun.execCalls[0]).not.toContain('--model')
     expect(effortRun.execCalls[0]).toContain('model_reasoning_effort=medium')
 
-    // 2. Profile-scoped custom provider also omits OrcaVIP's hardcoded default
+    // 2. Profile-scoped custom provider also omits Orca's hardcoded default
     const profileRun = fakeLocalCodexSpawner()
     await runGenerationRequest({
       params: {
@@ -208,7 +208,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     expect(recipeRun.execCalls[0]).toContain('gpt-6-luna')
     expect(recipeRun.execCalls[0]).toContain('model_reasoning_effort=minimal')
 
-    // 5. Standard OpenAI provider keeps OrcaVIP's fast default --model
+    // 5. Standard OpenAI provider keeps Orca's fast default --model
     const openaiRun = fakeLocalCodexSpawner()
     await runGenerationRequest({
       params: {
@@ -228,7 +228,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     expect(openaiRun.execCalls[0]).toContain('gpt-5.6-terra')
   })
 
-  it('retries once without OrcaVIP default --model when a remote gateway answers with no available upstream candidate, without retrying explicit picks or generic 503s', async () => {
+  it('retries once without Orca default --model when a remote gateway answers with no available upstream candidate, without retrying explicit picks or generic 503s', async () => {
     const retryCalls: string[][] = []
     const retryTarget: CommitMessageGenerationTarget = {
       kind: 'remote',
@@ -296,7 +296,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     expect(explicitResult.success).toBe(false)
     expect(explicitCalls).toHaveLength(1)
 
-    // Generic 503 without model-routing signal does not retry even for OrcaVIP default model
+    // Generic 503 without model-routing signal does not retry even for Orca default model
     const genericCalls: string[][] = []
     const genericResult = await runGenerationRequest({
       params: {
@@ -329,7 +329,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
     expect(genericResult.success).toBe(false)
     expect(genericCalls).toHaveLength(1)
 
-    // CLI -c model_provider=custom omits OrcaVIP's default model upfront even on remote targets
+    // CLI -c model_provider=custom omits Orca's default model upfront even on remote targets
     const cliProviderCalls: string[][] = []
     const cliProviderResult = await runGenerationRequest({
       params: {
@@ -412,7 +412,7 @@ describe('runGenerationRequest for Codex with custom model providers', () => {
       '503 Service Unavailable: No available upstream candidate'
     ],
     [
-      'a recipe model with the same ID as the OrcaVIP default',
+      'a recipe model with the same ID as the Orca default',
       { model: 'gpt-5.6-terra', usesOrcaDefaultModel: true, agentArgs: '--model gpt-5.6-terra' },
       '503 Service Unavailable: No available upstream candidate'
     ],

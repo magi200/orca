@@ -483,7 +483,7 @@ async function sendFirstMessage(
         kind: 'unconfirmed',
         message: translate(
           'session.writeNotice.sendOutcomeLost',
-          "OrcaVIP couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
+          "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
         )
       }
     }

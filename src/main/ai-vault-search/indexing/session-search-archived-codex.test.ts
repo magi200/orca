@@ -55,7 +55,7 @@ it.each([
       await writeRollout(join(codexHome, 'archived_sessions', 'notes.jsonl'))
       expect(await searched()).toEqual([archived])
       expect((await scanAiVaultSessions(roots)).sessions).toEqual([])
-      // A finished worker's thread is archived by OrcaVIP, not the user, so its history must stay listed.
+      // A finished worker's thread is archived by Orca, not the user, so its history must stay listed.
       const listed = await scanAiVaultSessions({ ...roots, archivedCodexThreadIds: [ID] })
       expect(listed.sessions.map((session) => session.filePath)).toEqual([archived])
 

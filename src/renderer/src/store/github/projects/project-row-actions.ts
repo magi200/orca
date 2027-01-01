@@ -141,7 +141,7 @@ export const createProjectRowActions = (
     const optimisticRow: GitHubProjectRow = { ...previousRow, content: nextContent }
     applyRowPatch(set, cacheKey, rowId, optimisticRow)
 
-    // Why: slug-only Project rows have no registered OrcaVIP repo, so fall back to the view source in the cache key, not the focused host.
+    // Why: slug-only Project rows have no registered Orca repo, so fall back to the view source in the cache key, not the focused host.
     const target = runtimeTargetForProjectRowOwner(
       get(),
       owner,

@@ -13,9 +13,9 @@ vi.mock('../../../../telemetry/cohort-classifier', () => ({
 
 describe('saved agent status from an older build', () => {
   let userDataPath: string
-  const lastStatusPath = (): string => join(userDataPath, 'orcavip-hooks', 'last-status.json')
+  const lastStatusPath = (): string => join(userDataPath, 'agent-hooks', 'last-status.json')
   const writeLegacyFile = (prompt: string): void => {
-    mkdirSync(join(userDataPath, 'orcavip-hooks'), { recursive: true })
+    mkdirSync(join(userDataPath, 'agent-hooks'), { recursive: true })
     writeFileSync(
       lastStatusPath(),
       JSON.stringify({

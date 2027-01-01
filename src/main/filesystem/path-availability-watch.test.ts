@@ -92,7 +92,7 @@ it('looks less often only after two looks in a row that took 10 seconds', async 
   expect(pauses[3]).toBeGreaterThanOrEqual(60_000)
 })
 
-// An unplugged drive woke OrcaVIP every second for as long as it was away.
+// An unplugged drive woke Orca every second for as long as it was away.
 it('looks less often at paths that stay away, and at once after a newer one or a signal', async () => {
   vi.useFakeTimers({ now: 5_000_000 })
   const looksWithin = async (ms: number): Promise<number> => {
@@ -219,7 +219,7 @@ it('keeps waiting for a Git folder on a drive that is still away', async () => {
   expect(await seesGit(gitDir)).toBe(true)
 })
 
-// Node has 4 threads for files: four such reads stopped every file read and Git update in OrcaVIP for good.
+// Node has 4 threads for files: four such reads stopped every file read and Git update in Orca for good.
 it('keeps a thread free when many folders return whose Git folder is on a hung drive', async () => {
   vi.useFakeTimers({ now: 4_000_000 })
   const back = vi.fn()
@@ -258,7 +258,7 @@ it('scans a healthy project while another Git folder below it hangs', async () =
   expect(scannedWhileHanging).toBe(1)
 })
 
-// One more read on a hung drive took the last thread for files: OrcaVIP opened no file until it ended.
+// One more read on a hung drive took the last thread for files: Orca opened no file until it ended.
 it('does not read a Git folder that never went missing', async () => {
   vi.useFakeTimers({ now: 8_000_000 })
   await lookAtGit(join('/mnt/other', '.git'))

@@ -1,4 +1,4 @@
-// Who is on the owner's team, read from OrcaVIP Cloud's sign-in service as the bot's owner.
+// Who is on the owner's team, read from Orca Cloud's sign-in service as the bot's owner.
 import { z } from 'zod'
 import { TEAM_ROLES, type BotTeam } from '#shared/bots/sharing/bot-share-role'
 import { BotShareEmailSchema, normalizeShareEmail } from '#shared/bots/sharing/bot-team-shares'
@@ -15,7 +15,7 @@ const TeamMembers = lazyZodSchema(() =>
     teamPlan: z.boolean().optional(),
     members: z.array(
       z.object({
-        // Null until they first sign in to OrcaVIP.
+        // Null until they first sign in to Orca.
         userId: z.string().min(1).max(128).nullable(),
         // Someone with an email no share could hold keeps their role.
         email: z

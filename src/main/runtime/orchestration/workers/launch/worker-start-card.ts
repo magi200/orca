@@ -91,7 +91,7 @@ export async function prepareWorkerStartCard(
   runtime: OrcaRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): Promise<(args: WorkerStarted) => void> {
-  // A paired OrcaVIP has no chat here to show the card in, and is no bot here.
+  // A paired Orca has no chat here to show the card in, and is no bot here.
   const callerSession = sessionCallerOf(caller)
   const sessionId = callerSession?.sessionId
   const member = isBotGroupMemberSession(sessionId)

@@ -23,7 +23,7 @@ function startsFresh(record: BotSessionLaunch): boolean {
   return record.instructionsEachStart || record.providerHandleChain.length === 0
 }
 
-/** OrcaVIP's Tools and Rules reach the context only when its prompt is built now: a fork may carry on
+/** Orca's Tools and Rules reach the context only when its prompt is built now: a fork may carry on
  *  its source's thread, so only an agent that rebuilds its prompt or switched harness counts it as given. */
 function rulesDelivered(record: BotSessionLaunch): boolean {
   return (
@@ -49,7 +49,7 @@ type BotSessionLaunch = Pick<
   instructionsEachStart: boolean
   /** Connected iMessage bot id on this host, if paired. */
   imessageBotId?: string | null
-  /** Whether OrcaVIP Cloud lists Teams for this host's account. */
+  /** Whether Orca Cloud lists Teams for this host's account. */
   cloudHasTeams?: boolean
 }
 

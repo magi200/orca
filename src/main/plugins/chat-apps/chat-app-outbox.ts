@@ -84,7 +84,7 @@ export class ChatAppOutbox {
   private readonly answering = new Map<string, Promise<void>>()
   /** What became of the last answers, for the files that follow one. */
   private readonly ends = new Map<string, ChatAppAnswerEnd>()
-  /** So that a reply sent twice brings its files once; forgotten when OrcaVIP quits. */
+  /** So that a reply sent twice brings its files once; forgotten when Orca quits. */
   private readonly fileReplies = new Map<string, Promise<OutboundFileSendResult>>()
   private readonly pauses = new Map<string, ReturnType<typeof setTimeout>>()
   /** Chats that are closed, and the owner has not heard it yet. */
@@ -184,7 +184,7 @@ export class ChatAppOutbox {
       const send = () => sendInChat(this.sending, open!, externalId, next, { ...options, thread })
       let sent = await send()
       while (sent?.kind === 'later' && (await again?.(sent.afterMs))) {
-        // OrcaVIP may have connected again meanwhile.
+        // Orca may have connected again meanwhile.
         open = this.open.get(account)
         sent = open ? await send() : null
       }
@@ -409,7 +409,7 @@ export class ChatAppOutbox {
           if (now() - fill.filledAt > DAY_MS) {
             return false
           }
-          // If OrcaVIP quits now, nobody knows whether it arrived.
+          // If Orca quits now, nobody knows whether it arrived.
           post.tried = true
           state.setPlan(open.account.id, key, plan)
           try {

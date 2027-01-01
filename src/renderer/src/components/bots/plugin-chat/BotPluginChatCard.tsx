@@ -129,7 +129,7 @@ export function BotPluginChatCard({
     'host-start-failed': {
       text: t(
         'bots.lark.connection.hostStartFailedDetail',
-        'Couldn’t start {{service}} on {{host}}. Check file permissions or restart OrcaVIP.',
+        'Couldn’t start {{service}} on {{host}}. Check file permissions or restart Orca.',
         { service: appName, host }
       )
     },

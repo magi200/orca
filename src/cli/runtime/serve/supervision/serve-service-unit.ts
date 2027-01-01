@@ -68,11 +68,11 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   }
   const suffix = profileSuffix(input)
   // The manager’s environment may resolve a different default profile.
-  const env: Record<string, string> = { PATH: input.path, ORCAVIP_USER_DATA_PATH: input.userDataPath }
+  const env: Record<string, string> = { PATH: input.path, ORCA_USER_DATA_PATH: input.userDataPath }
   const argv = [input.command, ...serveServiceArgs(input)]
   if (manager === 'launchd') {
     const name = suffix ? `${SERVE_LAUNCHD_LABEL_PREFIX}.${suffix}` : SERVE_LAUNCHD_LABEL_PREFIX
-    const logPath = join(input.homeDir, 'Library', 'Logs', 'OrcaVIP', `${name}.log`)
+    const logPath = join(input.homeDir, 'Library', 'Logs', 'Orca', `${name}.log`)
     return {
       manager,
       name,
@@ -153,7 +153,7 @@ export function systemdQuote(value: string): string {
     : escaped
 }
 
-export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = '# Managed by OrcaVIP (orca-serve.service) sha256='
+export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = '# Managed by Orca (orca-serve.service) sha256='
 
 export type ExpectedStockSystemdUnit = {
   userDataPath: string
@@ -295,7 +295,7 @@ export function isStockOrcaSystemdUnit(
   content: string,
   expected: ExpectedStockSystemdUnit
 ): boolean {
-  const expectedUserDataLine = `Environment=${systemdQuote(`ORCAVIP_USER_DATA_PATH=${expected.userDataPath}`)}`
+  const expectedUserDataLine = `Environment=${systemdQuote(`ORCA_USER_DATA_PATH=${expected.userDataPath}`)}`
   const firstNewline = content.indexOf('\n')
   if (firstNewline !== -1 && content.startsWith(ORCA_SYSTEMD_UNIT_MARKER_PREFIX)) {
     const hash = content.slice(ORCA_SYSTEMD_UNIT_MARKER_PREFIX.length, firstNewline)
@@ -313,7 +313,7 @@ export function isStockOrcaSystemdUnit(
   const expect = (line: string): boolean => lines[i++] === line
   if (
     !expect('[Unit]') ||
-    !expect('Description=OrcaVIP server (orca serve --supervise)') ||
+    !expect('Description=Orca server (orca serve --supervise)') ||
     !expect('StartLimitIntervalSec=900') ||
     !expect('StartLimitBurst=5') ||
     !expect('') ||
@@ -354,7 +354,7 @@ function renderSystemdUnit(argv: string[], env: Record<string, string>): string 
     .join('\n')
   // Kill only the supervisor: it stops its server while the terminal daemon survives.
   const body = `[Unit]
-Description=OrcaVIP server (orca serve --supervise)
+Description=Orca server (orca serve --supervise)
 StartLimitIntervalSec=900
 StartLimitBurst=5
 

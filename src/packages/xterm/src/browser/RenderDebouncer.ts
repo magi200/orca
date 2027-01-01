@@ -53,7 +53,7 @@ export class RenderDebouncer implements IRenderDebouncerWithCallback {
   }
 
   /**
-   * OrcaVIP: renders all rows now if a refresh is queued, at most once per animation frame. The queued
+   * Orca: renders all rows now if a refresh is queued, at most once per animation frame. The queued
    * frame still runs to pick up later refreshes and allow the next flush.
    */
   public flush(): void {

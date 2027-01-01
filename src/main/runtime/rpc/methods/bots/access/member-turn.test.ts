@@ -238,11 +238,11 @@ it.each<[string, Record<string, unknown>[], refused: boolean, chat?: string]>([
   ['an Admin', [typed('ben')], false],
   ['someone it was shared with by hand', [typed('ana')], false],
   ...['slack', 'github', 'telegram'].map((source): [string, Record<string, unknown>[], boolean] => [
-    `someone OrcaVIP doesn’t know who may ask in ${source}`,
+    `someone Orca doesn’t know who may ask in ${source}`,
     [slack('U_DANA', undefined, { source })],
     true
   ]),
-  ['someone OrcaVIP doesn’t know, whom the owner joined', [slack('U_DANA'), typed()], false],
+  ['someone Orca doesn’t know, whom the owner joined', [slack('U_DANA'), typed()], false],
   ...linked.flatMap(({ how, by }): [string, Record<string, unknown>[], boolean][] => [
     [`a Member ${how}`, [by('lea')], true],
     [`an Admin ${how}`, [by('ben')], false],
@@ -258,7 +258,7 @@ it.each<[string, Record<string, unknown>[], refused: boolean, chat?: string]>([
     [{ typedBy: { by: 'device', deviceId: 'd-lea', own: false } }],
     false
   ],
-  ['a continue OrcaVIP sent for a Member', [{ origin: 'restart-continuation' }], false, RANGER_CHAT],
+  ['a continue Orca sent for a Member', [{ origin: 'restart-continuation' }], false, RANGER_CHAT],
   ['a Member’s own automation', [{ automationRun: { home: 'lea' }, memorySource: 'x' }], true],
   ['an Admin in a Member’s chat', [typed('ben')], false, RANGER_CHAT],
   ['the owner in a Member’s chat', [typed()], false, RANGER_CHAT]
@@ -326,7 +326,7 @@ it.each<[string, Record<string, unknown>[], asked: string[] | null]>([
     [`a Member ${how}`, [by('lea')], []],
     [`an Admin ${how}`, [by('ben')], null]
   ]),
-  ['someone without OrcaVIP who may ask in Slack', [slack('U_DANA')], []],
+  ['someone without Orca who may ask in Slack', [slack('U_DANA')], []],
   ['a report or another bot’s mail', [FROM_A_BOT], []],
   ['a report with the owner who joined', [FROM_A_BOT, typed()], []],
   ['a report with a Member who joined', [FROM_A_BOT, typed('lea')], ['Lea']],
@@ -433,7 +433,7 @@ it('lets nobody who lost the bot change it from a chat that still runs', async (
   shares = []
   expect(await refused()).toEqual([true, true, true])
   journals[RANGER_THREAD]!.push(message('m2', { origin: 'restart-continuation' }))
-  // An automation made as OrcaVIP goes on for them is no owner's.
+  // An automation made as Orca goes on for them is no owner's.
   expect((await withHome(RANGER_THREAD)).home).toBe('ben')
   journals[RANGER_THREAD]!.pop()
   const line = await lines.line(RANGER_THREAD, asMessage(message('m2', typed('ben')).body), false)
@@ -513,7 +513,7 @@ it('saves a Member’s automation as theirs in anyone’s chat, and leaves them 
   expect(await withHome(RANGER_THREAD)).toEqual(bot)
 })
 
-it('leaves someone OrcaVIP doesn’t know only the automations made for their own login', async () => {
+it('leaves someone Orca doesn’t know only the automations made for their own login', async () => {
   const bot = { botId: 'ranger', runsIn: 'new', resultsTo: 'chat' }
   const dana = slack('U_DANA', undefined, { source: 'github' })
   journals[RANGER_THREAD] = [message('m1', dana)]
@@ -584,8 +584,8 @@ it.each(linked)('saves and finds a Member’s automation as theirs $how', async 
 
 it.each<[string, Record<string, unknown>[], joined?: Record<string, unknown>]>([
   ['a Member joined the owner’s turn', [typed()], typed('lea')],
-  ['OrcaVIP continued a Member’s turn', [typed('lea'), { origin: 'restart-continuation' }]],
-  ['OrcaVIP continued it twice, and an Admin joined', [typed('lea'), {}, {}], typed('ben')]
+  ['Orca continued a Member’s turn', [typed('lea'), { origin: 'restart-continuation' }]],
+  ['Orca continued it twice, and an Admin joined', [typed('lea'), {}, {}], typed('ben')]
 ])('saves an automation as the Member’s when %s', async (_when, openers, joined) => {
   const turns = openers.flatMap((body, index) => [
     message(`u${index}`, body),
@@ -688,7 +688,7 @@ it('refuses two Members in one turn what it refuses one, and saves no automation
   expect((await withHome(RANGER_THREAD)).home).toBe('ben')
 })
 
-it('still asks who wants it after OrcaVIP continued a turn of somebody it can’t name twice', async () => {
+it('still asks who wants it after Orca continued a turn of somebody it can’t name twice', async () => {
   journals[RANGER_THREAD] = [
     message('m1', { typedBy: { by: 'device', deviceId: 'd-x', own: false } }),
     message('m2', { origin: 'restart-continuation' })
@@ -698,7 +698,7 @@ it('still asks who wants it after OrcaVIP continued a turn of somebody it can’
   expect(said?.text).toContain('first ask who wants it')
 })
 
-it('keeps a Member’s rule when an Admin joins the turn OrcaVIP continued', async () => {
+it('keeps a Member’s rule when an Admin joins the turn Orca continued', async () => {
   journals[RANGER_THREAD] = [message('m1', typed('lea'))]
   const goesOn = message('m2', { origin: 'restart-continuation' })
   const again = await lines.line(RANGER_THREAD, asMessage(goesOn.body), false)
@@ -730,7 +730,7 @@ it('tells the bot who writes once, holds a turn a Member joins to their rule, an
   expect(await says({ from: { agent: 'claude', orchestration: { message: 'other' } } })).toBeNull()
   expect(await says(typed())).toContain('from your owner')
   expect(await says(typed())).toBeNull()
-  // Outside OrcaVIP nobody but the writer is named.
+  // Outside Orca nobody but the writer is named.
   const outside = await says(slack('U_LEA', 'lea'))
   expect(outside).toContain('a Member writes here')
   expect(outside).not.toContain('Ben')
@@ -761,7 +761,7 @@ it('tells an old chat of full access given by hand, and takes it back with the s
   lines.forget(RANGER_THREAD)
   shares = byHand
   expect(await says(typed('lea'))).toContain('They have full access to you now')
-  // Somebody OrcaVIP can't name gets none of it.
+  // Somebody Orca can't name gets none of it.
   expect(await says(UNREAD)).toContain('may use you but not change you, as a Member')
   // Whoever has it no more is held to a Member's rule.
   expect(await says(typed('lea'))).toContain('They have full access to you now')

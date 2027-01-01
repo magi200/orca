@@ -100,7 +100,7 @@ it("deletes the Claude files when Codex's homes can't be read", async () => {
   expect(existsSync(first)).toBe(false)
 })
 
-/** OrcaVIP saw Claude Code use this folder. */
+/** Orca saw Claude Code use this folder. */
 const observe = (configDir: string) =>
   installClaudeObservedConfigDirs(
     new ClaudeObservedConfigDirs(join(home, 'observed.json'), () => ({

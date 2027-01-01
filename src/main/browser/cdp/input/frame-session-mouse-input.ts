@@ -17,7 +17,7 @@ const OFF_FRAME: FrameMapping = {
 }
 
 /**
- * Mouse input that a client sends straight to a cross-site frame's session. OrcaVIP delivers a drag
+ * Mouse input that a client sends straight to a cross-site frame's session. Orca delivers a drag
  * that starts there, as it does for page input: Chromium would hand it to the OS, where it hangs on
  * the user's own mouse.
  */

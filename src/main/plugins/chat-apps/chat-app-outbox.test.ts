@@ -57,7 +57,7 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true })
 })
 
-/** OrcaVIP starting on this folder, with the account connected. */
+/** Orca starting on this folder, with the account connected. */
 function startOrca(max = 4_000, shows: Partial<ChatConnected['limits']['text']> = {}) {
   quit()
   const state = new ChatAppStateStore(join(folder, 'state.json'))
@@ -157,7 +157,7 @@ function openQuestion() {
   return { questions: new ChatAppQuestions(deps), outbox }
 }
 
-// OrcaVIP connects again after such a post, and then shows what is still to be answered.
+// Orca connects again after such a post, and then shows what is still to be answered.
 it('asks a question once when nobody knows whether it arrived, and names it to the owner', async () => {
   app = () => ({ kind: 'unknown' })
   const { questions } = openQuestion()
@@ -171,7 +171,7 @@ it('asks a question once when nobody knows whether it arrived, and names it to t
   expect(told[0]!.detail).toContain('Which one?')
 })
 
-// The assistant waits for the answer, so nobody would see the question before OrcaVIP connects again.
+// The assistant waits for the answer, so nobody would see the question before Orca connects again.
 it('shows a question again that the app had no time for', async () => {
   app = () =>
     asked.length === 1 ? { kind: 'later', afterMs: 1_000 } : { kind: 'done', id: 'card' }
@@ -181,7 +181,7 @@ it('shows a question again that the app had no time for', async () => {
   expect(asked[1]!.id).toBe(asked[0]!.id)
 })
 
-it('shows such a question also when OrcaVIP connected again meanwhile', async () => {
+it('shows such a question also when Orca connected again meanwhile', async () => {
   app = () =>
     asked.length === 1 ? { kind: 'later', afterMs: 1_000 } : { kind: 'done', id: 'card' }
   const { questions, outbox } = openQuestion()
@@ -193,7 +193,7 @@ it('shows such a question also when OrcaVIP connected again meanwhile', async ()
   expect(asked[1]!.id).toBe(asked[0]!.id)
 })
 
-// OrcaVIP tried it anew at each start, and hung again.
+// Orca tried it anew at each start, and hung again.
 it.each([
   ['sends', 1, 'x'.repeat(60), []],
   ['gives up', 25, '', ['answerTooOld']]
@@ -216,7 +216,7 @@ it.each([
   }
 )
 
-// It ran without an end, and with it the whole of OrcaVIP.
+// It ran without an end, and with it the whole of Orca.
 it('ends with a line of a table right after a code block that does not fit', async () => {
   owe('~~~aaaaa\n|123456789')
   startOrca(8)
@@ -236,7 +236,7 @@ it('does not call a question sent whose last post, with the buttons, did not go'
   })
 })
 
-it('sends no part twice when OrcaVIP quits in the middle of a long answer', async () => {
+it('sends no part twice when Orca quits in the middle of a long answer', async () => {
   const hangs = Promise.withResolvers<ChatSendResult>()
   app = ({ text }) => (text === PARTS[1] ? hangs.promise : { kind: 'done' })
   owe(LONG)
@@ -251,7 +251,7 @@ it('sends no part twice when OrcaVIP quits in the middle of a long answer', asyn
   hangs.resolve({ kind: 'done' })
 })
 
-it('goes on with the next part when OrcaVIP quits during a pause between two', async () => {
+it('goes on with the next part when Orca quits during a pause between two', async () => {
   app = ({ text }) => (text === PARTS[1] ? { kind: 'later', afterMs: 60_000 } : { kind: 'done' })
   owe(LONG)
   const { state } = startOrca(12)

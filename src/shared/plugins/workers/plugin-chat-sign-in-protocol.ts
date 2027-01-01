@@ -13,7 +13,7 @@ export const CHAT_SIGN_IN_HOST_METHODS = {
 /** A person has to find the phone, and perhaps an administrator. */
 export const CHAT_SIGN_IN_TIMEOUT_MS = 15 * 60_000
 
-/** What a QR code of the size that OrcaVIP draws can hold. */
+/** What a QR code of the size that Orca draws can hold. */
 const QR_MAX_LENGTH = 1_000
 
 const loginSchema = lazyZodSchema(() => z.record(z.string(), z.string()))
@@ -63,7 +63,7 @@ const signedInSchema = lazyZodSchema(() =>
     owner: chatPersonSchema.optional()
   })
 )
-/** `owner`: who signed in, as the sender of messages to the bot. OrcaVIP takes no bot for one. */
+/** `owner`: who signed in, as the sender of messages to the bot. Orca takes no bot for one. */
 export type ChatSignedIn = z.infer<typeof signedInSchema>
 
 export function readChatSignedIn(answer: unknown): ChatSignedIn {

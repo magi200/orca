@@ -12,7 +12,7 @@ export function isAbortedNavigationError(error: unknown): boolean {
   return code === 'ERR_ABORTED' || errno === -3
 }
 
-/** True when the failed load of `url` in this guest became a download that OrcaVIP accepted. */
+/** True when the failed load of `url` in this guest became a download that Orca accepted. */
 export function failedLoadBecameDownload(
   wc: WebContents,
   url: string,

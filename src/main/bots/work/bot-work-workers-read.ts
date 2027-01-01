@@ -13,7 +13,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 /** Each Dispatch's worker as its lineage's newest Dispatch, read in one batch; a server-owned one from
- *  this OrcaVIP's record of it. Null when its records are gone; left out when it can't be read. */
+ *  this Orca's record of it. Null when its records are gone; left out when it can't be read. */
 export async function readWorkers(
   runtime: BotWorkRuntime,
   dispatchIds: readonly string[],

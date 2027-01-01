@@ -19,7 +19,7 @@ function hasOpenWindow(entry: RuntimeEnvironmentStatus | undefined): boolean {
   )
 }
 
-/** Other computers' bots join or leave a room only in its own OrcaVIP window, so that computer is named only
+/** Other computers' bots join or leave a room only in its own Orca window, so that computer is named only
  *  while it says it has one open. */
 export function BotGroupOtherComputersNote({
   id,
@@ -41,7 +41,7 @@ export function BotGroupOtherComputersNote({
       {named && openWindow
         ? t(
             'bots.groups.changeOnGroupComputer',
-            "To add or remove bots that aren't on {{host}}, open this group in OrcaVIP there.",
+            "To add or remove bots that aren't on {{host}}, open this group in Orca there.",
             { host }
           )
         : t(

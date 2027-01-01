@@ -111,7 +111,7 @@ export class PluginSupervisor {
     return { restart: true, delayMs: ALWAYS_RESTART_BACKOFF_MS[step]!, attempt: restarts }
   }
 
-  /** OrcaVIP will not run it as it is: errored until a reset, with the reason. */
+  /** Orca will not run it as it is: errored until a reset, with the reason. */
   markRefused(id: string, refusal: string): void {
     this.entries.set(id, { state: 'errored', crashes: [], refusal })
   }

@@ -47,7 +47,7 @@ export type BotItemWriteResult = {
   otherBotOwner?: BotItem['owner']
   /** A Needs you ask that may be hard to read, or one still open: why, and one tip for the bot. */
   advice?: BotItemWriteOutcome['advice']
-  /** Whether OrcaVIP posts the question in the Slack thread, or the assistant asks it there. */
+  /** Whether Orca posts the question in the Slack thread, or the assistant asks it there. */
   slackQuestion?: string
   /** Another bot's item whose chat is stopped at a usage limit: until when it waits. */
   waits?: string

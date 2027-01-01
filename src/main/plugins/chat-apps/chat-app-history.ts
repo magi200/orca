@@ -7,7 +7,7 @@ const HISTORY_MS = 2_000
 const MOST_MESSAGES = 20
 
 /** What was said right before a message, oldest first; undefined if the app cannot tell, null if it
- *  did not in time. `heard`: what OrcaVIP has of it itself, all of it new to the assistant. `since`: of
+ *  did not in time. `heard`: what Orca has of it itself, all of it new to the assistant. `since`: of
  *  the rest, only what came after the last post of this account there. */
 export async function readChatAppHistory<Heard extends Pick<ChatIncoming, 'id' | 'sentAt'>>(
   live: Pick<PluginChatConnection, 'can' | 'history'> | undefined,

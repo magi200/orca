@@ -96,7 +96,7 @@ export function PairingProgress({
   const waiting = useShownAfter(!succeeded, WAIT_SAID_AFTER_MS)
   const waitingLong = useShownAfter(!succeeded, LONG_WAIT_SAID_AFTER_MS)
   const wait = waitingLong
-    ? t('app.pairing.stillTrying', 'Still trying. Keep OrcaVIP open on your computer.')
+    ? t('app.pairing.stillTrying', 'Still trying. Keep Orca open on your computer.')
     : waiting
       ? t('app.pairing.looking', 'Looking for your computer…')
       : null

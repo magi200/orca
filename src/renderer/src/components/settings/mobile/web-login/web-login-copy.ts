@@ -3,8 +3,8 @@
 const COPY = {
   heading: ['Web app sign-in', 'Đăng nhập ứng dụng web'],
   intro: [
-    'Use OrcaVIP from any browser at your own https address, with a password and a code from an authenticator app.',
-    'Dùng OrcaVIP từ mọi trình duyệt qua địa chỉ https của riêng bạn, với mật khẩu và mã từ ứng dụng xác thực.'
+    'Use My Orca from any browser at your own https address, with a password and a code from an authenticator app.',
+    'Dùng My Orca từ mọi trình duyệt qua địa chỉ https của riêng bạn, với mật khẩu và mã từ ứng dụng xác thực.'
   ],
   enable: ['Allow sign-in from the web', 'Cho phép đăng nhập từ web'],
   enableHint: [
@@ -53,8 +53,8 @@ const COPY = {
   ],
   front: ['How visitors arrive', 'Khách truy cập đến bằng cách nào'],
   frontHint: [
-    'OrcaVIP reads a visitor’s address only from the one you choose, so tries are limited per visitor.',
-    'OrcaVIP chỉ đọc địa chỉ khách từ nguồn bạn chọn, để giới hạn số lần thử theo từng khách.'
+    'Orca reads a visitor’s address only from the one you choose, so tries are limited per visitor.',
+    'Orca chỉ đọc địa chỉ khách từ nguồn bạn chọn, để giới hạn số lần thử theo từng khách.'
   ],
   frontCloudflare: ['Cloudflare Tunnel', 'Cloudflare Tunnel'],
   frontProxy: ['A proxy that sends PROXY protocol', 'Proxy gửi PROXY protocol'],

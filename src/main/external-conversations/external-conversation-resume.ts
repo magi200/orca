@@ -14,7 +14,7 @@ import { conversationHeardTurn } from './external-conversation-restart-cuts'
 
 type JournalReads = Awaited<ReturnType<ConversationChat['conversation']>>['journal']['reads']
 
-/** The newest request, when OrcaVIP's own end or its agent's death cut it: its open turn, or the message
+/** The newest request, when Orca's own end or its agent's death cut it: its open turn, or the message
  *  when no turn opened. None once anything newer was asked, however that ended. */
 async function cutRequestItemId(reads: JournalReads): Promise<string | null> {
   const orcaCut = await reads.orcaStopCut()
@@ -48,7 +48,7 @@ async function lostSendItemId(reads: JournalReads): Promise<string | null> {
 /** Idle with its newest turn failed and not resumed: what a thread's Resume continues. As a person's
  *  message the continue lifts the queue's pause, so what waited there runs after it. An unreadable
  *  chat is taken as not. `conversation`: the thread pressing it, which only continues a
- *  cut request it heard (a shared chat's turn begun in OrcaVIP is not its to continue). */
+ *  cut request it heard (a shared chat's turn begun in Orca is not its to continue). */
 async function chatAwaitsResume(
   chat: ConversationChat | null,
   sessionId: string,

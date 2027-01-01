@@ -59,7 +59,7 @@ function saveLaunch(sessionId: string, lifecycle: 'failed' | 'visibility-unknown
   })
 }
 
-// A saved launch that a tab listing wipes leaves "OrcaVIP can't find this chat" in place of its Retry.
+// A saved launch that a tab listing wipes leaves "Orca can't find this chat" in place of its Retry.
 it('keeps a start with no chat behind it when the host lists its tab', async () => {
   saveLaunch('refused', 'failed')
   saveLaunch('uncertain', 'visibility-unknown')

@@ -136,7 +136,7 @@ describe('an agent stays off tabs the user opens', () => {
     expect(await send('a', 'browser.type', { worktree: 'w' })).toEqual(on('user-1'))
   })
 
-  it('refuses element refs from another tab on the tab OrcaVIP fills in', async () => {
+  it('refuses element refs from another tab on the tab Orca fills in', async () => {
     const { send } = browser({ own: 'w', 'user-1': 'w' }, { w: 'user-1' })
     await send('a', 'browser.tabCreate', { url: 'own', worktree: 'w' })
     await send('a', 'browser.snapshot', { page: 'user-1' })

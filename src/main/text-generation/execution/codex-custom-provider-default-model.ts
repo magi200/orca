@@ -134,7 +134,7 @@ function readCliProviderOverrides(args: readonly GenerationArgument[]): CliProvi
 }
 
 /**
- * Whether a Codex text-generation run targets a non-OpenAI `model_provider`, so OrcaVIP's hardcoded
+ * Whether a Codex text-generation run targets a non-OpenAI `model_provider`, so Orca's hardcoded
  * OpenAI fallback model should be omitted in favor of Codex's configured default.
  */
 async function codexUsesNonOpenAiProvider(input: {
@@ -195,7 +195,7 @@ async function codexUsesNonOpenAiProvider(input: {
 
 type GenerationPlan = Extract<ReturnType<typeof planCommitMessageGeneration>, { ok: true }>
 
-/** Lets Codex run its own configured model where OrcaVIP's default may not exist; a model the user or a recipe picked stays. */
+/** Lets Codex run its own configured model where Orca's default may not exist; a model the user or a recipe picked stays. */
 export function planCodexDefaultModel(input: {
   params: CommitMessagePlanInput & { usesOrcaDefaultModel?: boolean }
   prompt: string
@@ -215,7 +215,7 @@ export function planCodexDefaultModel(input: {
   }
   const sentModel = codexSentModel(planned.localArgs)
   const ownModelPlan = planCommitMessageGeneration({ ...params, omitDefaultModel: true }, prompt)
-  // The same model without OrcaVIP's default means a recipe names it.
+  // The same model without Orca's default means a recipe names it.
   if (!sentModel || !ownModelPlan.ok || codexSentModel(ownModelPlan.localArgs) === sentModel) {
     return unchanged
   }

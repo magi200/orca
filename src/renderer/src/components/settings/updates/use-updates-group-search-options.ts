@@ -5,7 +5,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useSettingsHostLabel } from '../host-scope/use-host-setting'
 import { useServerUpdatesItself } from './use-server-updates-itself'
 
-/** What the Updates group offers for `target`; OrcaVIP web has only server rows, so it needs a server. */
+/** What the Updates group offers for `target`; Orca web has only server rows, so it needs a server. */
 export function useUpdatesGroupSearchOptions(target: RuntimeClientTarget): {
   includeUpdatesHeading: boolean
   includeRemoteServerUpdates: boolean

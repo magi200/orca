@@ -162,7 +162,7 @@ export function NativeChatUserMessageRow({
   if (folded && !unfoldedForFind) {
     return <div ref={rowRef} hidden />
   }
-  // The quote a reply carries is for the agent; the user sees it as one compact line. OrcaVIP never
+  // The quote a reply carries is for the agent; the user sees it as one compact line. Orca never
   // writes one into a connector asker's words, so text shaped like it there shows as typed.
   // Copy and Reply keep the cleaned text. Draw the original image positions in the bubble.
   const original =

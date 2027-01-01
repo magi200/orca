@@ -604,7 +604,7 @@ describe('desktop secrets host channel and async Store hydration', () => {
       ])
       await expectThreeReadable(backend)
 
-      const foreignPath = join(dir, '.orcavip', 'foreign-key.enc')
+      const foreignPath = join(dir, '.orca', 'foreign-key.enc')
       await writeFile(
         foreignPath,
         `orca-foreign:v1:encrypted:${wrongAsyncAes.encrypt('other-app').toString('base64')}`,
@@ -642,7 +642,7 @@ describe('desktop secrets host channel and async Store hydration', () => {
         ...saveThreeOps(disconnected, 'should-not-write'),
         () => disconnected.agyStore.saveAntigravityChatApiKey('agy-should-not-write')
       ]) {
-        await expect(op()).rejects.toThrow(/OrcaVIP disconnected/)
+        await expect(op()).rejects.toThrow(/Orca disconnected/)
       }
       expect(
         await disconnected.readability.savedCredentialUnreadable(
@@ -658,19 +658,19 @@ describe('desktop secrets host channel and async Store hydration', () => {
       )
       staleMixedTrueFalse.close()
       for (const op of saveThreeOps(await loadStores(), 'stale-mixed')) {
-        await expect(op()).rejects.toThrow(/OrcaVIP disconnected/)
+        await expect(op()).rejects.toThrow(/Orca disconnected/)
       }
 
       const staleMixedFalseTrue = await connectWithCapabilities(false, true)
       staleMixedFalseTrue.close()
       for (const op of saveThreeOps(await loadStores(), 'stale-mixed-ft')) {
-        await expect(op()).rejects.toThrow(/OrcaVIP disconnected/)
+        await expect(op()).rejects.toThrow(/Orca disconnected/)
       }
 
       const staleBothFalse = await connectWithCapabilities(false, false)
       staleBothFalse.close()
       for (const op of saveThreeOps(await loadStores(), 'stale-none')) {
-        await expect(op()).rejects.toThrow(/OrcaVIP disconnected/)
+        await expect(op()).rejects.toThrow(/Orca disconnected/)
       }
       expect(await snapshotFiles()).toEqual(sealedBefore)
 
@@ -734,7 +734,7 @@ describe('desktop secrets host channel and async Store hydration', () => {
       )
       legacyPair.close()
       await expect((await loadStores()).miniMaxStore.readMiniMaxSessionCookie()).rejects.toThrow(
-        /OrcaVIP disconnected/
+        /Orca disconnected/
       )
 
       // 8. A clear landing while an async Antigravity save waits on the port keeps the key cleared.

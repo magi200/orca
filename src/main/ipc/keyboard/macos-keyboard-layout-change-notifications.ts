@@ -79,7 +79,7 @@ export function registerMacKeyboardLayoutChangeNotifications(): () => void {
     }
     sendToRenderer(sender, MAC_SHORTCUT_LAYOUT_CHANNEL, getMacShortcutLayout())
   }
-  // Input-source notifications are system-wide. Leave renderers invalidated until OrcaVIP needs the layout.
+  // Input-source notifications are system-wide. Leave renderers invalidated until Orca needs the layout.
   let pendingRefresh: number | null = null
   let awaitingPreviousRead = false
   const refreshOnFocus = (): void => {

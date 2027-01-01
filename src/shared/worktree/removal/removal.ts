@@ -17,18 +17,18 @@ export class CheckoutIdentityRefusal extends Error {}
 
 export function differentCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `A different checkout is now at ${worktreePath}; OrcaVIP left it in place. Delete it again to remove it.`
+    `A different checkout is now at ${worktreePath}; Orca left it in place. Delete it again to remove it.`
   )
 }
 
 export function unconfirmedCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `OrcaVIP cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
+    `Orca cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
   )
 }
 
 export const PARTIAL_WORKTREE_REMOVAL_WARNING =
-  'OrcaVIP moved this checkout aside and may already have deleted some files.'
+  'Orca moved this checkout aside and may already have deleted some files.'
 export const LOCKED_WORKTREE_REMOVAL_PREFIX = 'Worktree is locked by Git.'
 const GIT_WORKTREE_LOCK_MESSAGE = 'cannot remove a locked working tree'
 
@@ -48,7 +48,7 @@ export type WorktreeForceDeleteReason =
   | 'running-agent-session-live'
   | 'submodules'
 
-// Only text after this boundary is OrcaVIP’s verdict; the worktree ID is a user-chosen path.
+// Only text after this boundary is Orca’s verdict; the worktree ID is a user-chosen path.
 export const UNSTOPPED_PTY_DETAIL_SEPARATOR = ' — '
 
 // Keep proven-live and unverifiable stops distinct in delete toasts. Both PTY and structured-session sweeps re-observe after stopping.
@@ -59,7 +59,7 @@ export const WORKTREE_TEARDOWN_TIMEOUT_PREFIX = 'Timed out waiting for physical 
 
 // Removing a folder workspace purges its session, the only copy of its unsaved editor text.
 export const UNSAVED_DRAFTS_REMOVAL_REFUSAL =
-  'Unsaved editor changes. Save or close them in OrcaVIP, then delete again.'
+  'Unsaved editor changes. Save or close them in Orca, then delete again.'
 
 // Older clients classify this prefix; newer ones take the session reason only from the refusal's data.
 export const RUNNING_AGENT_SESSION_REMOVAL_PREFIX =
@@ -128,7 +128,7 @@ export const SUBMODULE_DIRTY_REMOVAL_DETAIL =
   'Worktree has uncommitted or untracked changes, and it contains submodules.'
 
 export const UNCHECKED_REMOVAL_PREFIX =
-  'OrcaVIP could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
+  'Orca could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
 
 // Quotes Git's submodule rule because older clients offer Force Delete only for that text.
 export const UNCHECKED_REMOVAL_REFUSAL = `${UNCHECKED_REMOVAL_PREFIX} Force deletes everything in its folder, including uncommitted changes and submodule work that was never pushed. If it has submodules, Git needs force too (working trees containing submodules cannot be moved or removed).`

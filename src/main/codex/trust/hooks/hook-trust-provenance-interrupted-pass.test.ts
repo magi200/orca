@@ -196,7 +196,7 @@ describe.each([
     expect(systemHookEnabled()).toBe(false)
   })
 
-  it('promotes an in-OrcaVIP approval again once a later pass completes its snapshot', () => {
+  it('promotes an in-Orca approval again once a later pass completes its snapshot', () => {
     setSystemHookEnabled(false)
     interruption.beforeSnapshot = true
     runPass(runtimeHome())
@@ -331,7 +331,7 @@ describe.each([
     }
   )
 
-  it('keeps the hash Codex stored for a hook with a field missing from the OrcaVIP hash', () => {
+  it('keeps the hash Codex stored for a hook with a field missing from the Orca hash', () => {
     const codexHash = 'sha256:codex-computed'
     const systemToml = join(systemHome(), 'config.toml')
     writeSystemSessionStart([
@@ -423,7 +423,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     await runPass()
 
     const provenancePath = getProvenancePath(runtimeHome())
-    // Were it readable, this empty provenance would make the in-OrcaVIP approval below promotable.
+    // Were it readable, this empty provenance would make the in-Orca approval below promotable.
     writeFileSync(provenancePath, JSON.stringify({ version: 2, entries: {} }))
     writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
     unreadable.path = provenancePath

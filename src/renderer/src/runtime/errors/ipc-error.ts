@@ -41,7 +41,7 @@ export function localizeWorktreeRemovalWarning(error: string, t: Translate = tra
   }
   const warning = t(
     'auto.components.sidebar.delete.worktree.toast.partialRemoval',
-    'OrcaVIP moved this checkout aside and may already have deleted some files.'
+    'Orca moved this checkout aside and may already have deleted some files.'
   )
   return warning + error.slice(PARTIAL_WORKTREE_REMOVAL_WARNING.length)
 }
@@ -49,7 +49,7 @@ export function localizeWorktreeRemovalWarning(error: string, t: Translate = tra
 export const outcomeUnknownText = (t: Translate = translate): string =>
   t(
     'components.toastFallbacks.orcaRestartedMayBeDone',
-    'OrcaVIP restarted before it could confirm this. It may have been done.'
+    'Orca restarted before it could confirm this. It may have been done.'
   )
 
 /** Toast words: a title saying it failed would contradict a lost answer, so that sentence is the title. */
@@ -62,7 +62,7 @@ export function failureToastText(
   return mayBeDone ? [outcomeUnknownText(), { description: subject }] : [title, { description }]
 }
 
-/** For calls that run no Git hook, where only OrcaVIP itself can have written the whole sentence. */
+/** For calls that run no Git hook, where only Orca itself can have written the whole sentence. */
 export const uncodedFailureToastText = (
   title: string,
   description: string | undefined,
@@ -130,10 +130,10 @@ export function unwrapIpcErrorMessage(
         'projectSetup.sourceLinkUnconfirmed',
         'The destination was added, but the source link could not be confirmed. Reconnect the source and retry this setup.'
       )
-    case 'Update OrcaVIP on this host to link folder projects.':
+    case 'Update Orca on this host to link folder projects.':
       return t(
         'projectSetup.folderLinkUpdateRequired',
-        'Update OrcaVIP on this host to link folder projects.'
+        'Update Orca on this host to link folder projects.'
       )
     default: {
       const missingFolder = FOLDER_MISSING_REFUSAL.exec(unwrapped)

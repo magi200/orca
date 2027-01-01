@@ -1,7 +1,7 @@
 import type { AutomationOwnerRef } from '#shared/automations/ownership/automation-owner-ref'
 import { callAuthority, ownerPrecondition } from './automation-scoped-list-client'
 
-/** Rules the host can't register with OrcaVIP Cloud; an older host doesn't say, so none. */
+/** Rules the host can't register with Orca Cloud; an older host doesn't say, so none. */
 export async function readOmittedRuleIds(
   owner: AutomationOwnerRef,
   automationId: string

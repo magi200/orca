@@ -12,6 +12,6 @@ it('keeps the places of a newer computer that also lists an app this phone does 
     saved: { gone: true }
   })
   expect(answer).toMatchObject({ places: [known], failed: ['lark'], saved: { gone: true } })
-  // An older OrcaVIP Cloud lists none at all, which is not an empty list.
+  // An older Orca Cloud lists none at all, which is not an empty list.
   expect(read({ places: null }).places).toBeNull()
 })

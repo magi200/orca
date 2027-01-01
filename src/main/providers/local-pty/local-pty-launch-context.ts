@@ -8,7 +8,7 @@ import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '#shared/remote-runtime/serve-super
 import { isLocalCounterPtyId } from '#shared/terminal/pty/lifecycle/pty-session-id-format'
 
 const PANE_IDENTITY_ENV_KEYS = [
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',
@@ -16,7 +16,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   'ORCA_CUSTOM_CLAUDE_OWN_LOGIN',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
-  // Per-viewer: an OrcaVIP started from a remote viewer's pane must not mark its own local panes.
+  // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS

@@ -71,7 +71,7 @@ export type JournalConnectorReplyFill = JournalConnectorReplyKey & {
   acknowledged?: true
 }
 
-/** `turnStartedAt` of a fixed line of OrcaVIP's own, before any turn: it ends none, and shows as a system note. */
+/** `turnStartedAt` of a fixed line of Orca's own, before any turn: it ends none, and shows as a system note. */
 export const SYSTEM_NOTE_TURN = 0
 
 export const isSystemNote = (fill: Pick<JournalConnectorReplyFill, 'turnStartedAt'>): boolean =>
@@ -84,7 +84,7 @@ export type JournalConnectorFilledReply = {
   conversation: { source: string; externalId: string }
   sessionId: string
   prose: string
-  /** How a command OrcaVIP ran for a chat app ended, where not well; its line is still the prose. */
+  /** How a command Orca ran for a chat app ended, where not well; its line is still the prose. */
   outcome?: 'failed' | 'cancelled'
   filledAt: number
   turnStartedAt?: number

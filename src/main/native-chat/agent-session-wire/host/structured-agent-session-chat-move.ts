@@ -51,7 +51,7 @@ type MoveStop =
   | {
       agent: 'gone'
       commands: 'ended' | 'unproven'
-      /** Null without `stopped` can also mean OrcaVIP no longer knows: a cut answered earlier stands. */
+      /** Null without `stopped` can also mean Orca no longer knows: a cut answered earlier stands. */
       cut: ChatMoveCut | null
       /** The person pressed Stop, so nothing may go on by itself. */
       stopped?: true
@@ -279,7 +279,7 @@ async function cutOf(
   }
 }
 
-/** Stops the chat's agent as OrcaVIP does when it closes. Asked again for the same move it answers the
+/** Stops the chat's agent as Orca does when it closes. Asked again for the same move it answers the
  *  same, or that the person pressed Stop since. The caller always ends with continueAfterMove. */
 export async function stopForMove(h: Context, id: string, moveId: string): Promise<MoveStop> {
   const { deps, sessions, runtimeState, lifetime } = h

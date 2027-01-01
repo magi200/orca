@@ -32,7 +32,7 @@ export function OnboardingBar({
     <View style={styles.bar}>
       <Animated.View style={[styles.brand, { opacity: brandOpacity }]}>
         <OrcaLogo size={22} />
-        <Text style={styles.brandName}>OrcaVIP</Text>
+        <Text style={styles.brandName}>Orca</Text>
       </Animated.View>
       {total > 1 ? <OnboardingProgressDots slide={slide} active={active} total={total} /> : null}
       <Animated.View

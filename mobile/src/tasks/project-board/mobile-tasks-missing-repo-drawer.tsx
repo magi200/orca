@@ -10,7 +10,7 @@ import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options
 import type { ProjectRowOwner } from './project-row-sheet-model'
 import type { MobileTasksAddProject } from './use-mobile-tasks-add-project'
 
-// "Repository not in OrcaVIP" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
+// "Repository not in Orca" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
 export function renderMobileTasksProjectMissingRepoDrawer(
   model: ConnectionPresentationModel,
   projectRow: Pick<ProjectRowOwner, 'projectRepoNotInOrca' | 'setProjectRepoNotInOrca'>,
@@ -43,7 +43,7 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           {addHere ? (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in OrcaVIP')}
+                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Orca')}
                 subtitle={`${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`}
               />
               <ListGroup separatorInset={LIST_LEADING_INSET}>
@@ -67,13 +67,13 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           ) : (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in OrcaVIP')}
+                title={t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Orca')}
                 onClose={close}
               />
               <Text style={styles.sheetNote}>
                 {t(
                   'tasks.projectDetailDrawer.addRepositoryFromDesktop',
-                  '{{repository}} is not added to OrcaVIP. Add this repository from the desktop app, then refresh mobile Tasks.',
+                  '{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.',
                   { repository: `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}` }
                 )}
               </Text>

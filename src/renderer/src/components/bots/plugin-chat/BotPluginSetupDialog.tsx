@@ -149,7 +149,7 @@ export function BotPluginSetupDialog(p: {
       setClaim(value)
     }
   }
-  // With nothing to type there is nothing to wait for, as when OrcaVIP's own setups show a code.
+  // With nothing to type there is nothing to wait for, as when Orca's own setups show a code.
   const canStart =
     !claim && view.status === 'ready' && app.fields.length === 0 && (!unreadable || replacing)
   const start = useEffectEvent(() => {
@@ -230,7 +230,7 @@ export function BotPluginSetupDialog(p: {
           title={p.title}
           lead={t(
             'bots.lark.manual.pairingPrompt',
-            'Send this message in a direct message to {{name}} in {{service}} so OrcaVIP knows you own the app.',
+            'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
             { name: claim.name ?? bot.name, service: app.name }
           )}
           code={claim.code}

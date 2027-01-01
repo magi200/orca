@@ -46,10 +46,10 @@ export type CreateSystemSshAskpassBridgeOptions = {
     echo: boolean,
     /** Aborts when the ssh that asked has gone, so nothing can use the answer. */
     abandoned: AbortSignal,
-    /** Set when the user's own helper must answer instead of OrcaVIP's dialog. */
+    /** Set when the user's own helper must answer instead of Orca's dialog. */
     userAskpass?: UserAskpassRequest
   ) => Promise<string | null | undefined>
-  /** The host refused the helper's answer after sign-in; OrcaVIP's dialog answers that prompt instead. */
+  /** The host refused the helper's answer after sign-in; Orca's dialog answers that prompt instead. */
   onUserAskpassRefused?: (prompt: string, answer: string) => void
   onInteractionStart?: () => void
   onInteractionComplete?: () => void
@@ -75,7 +75,7 @@ function writeJsonReply(
   socket.end(`${JSON.stringify(payload)}\n`)
 }
 
-/** Ephemeral loopback SSH_ASKPASS bridge so POSIX system OpenSSH can prompt through OrcaVIP's credential UI. */
+/** Ephemeral loopback SSH_ASKPASS bridge so POSIX system OpenSSH can prompt through Orca's credential UI. */
 export async function createSystemSshAskpassBridge(
   options: CreateSystemSshAskpassBridgeOptions
 ): Promise<SystemSshAskpassBridge | null> {

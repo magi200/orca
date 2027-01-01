@@ -142,7 +142,7 @@ export async function handleTelegramTurnEndReply(input: {
       externalId,
       target,
       markdown: ownedReply,
-      botName: bot?.name ?? 'OrcaVIP'
+      botName: bot?.name ?? 'Orca'
     }).then(
       () => true,
       () => false
@@ -250,7 +250,7 @@ async function drainAnswer(
     localItemCards()?.replySent(first.account, externalId)
   }
   try {
-    const botName = p.getBot()?.name ?? 'OrcaVIP'
+    const botName = p.getBot()?.name ?? 'Orca'
     const sentence =
       progress.posted || leaveLineOutdated({ source: 'telegram', externalId }, first)
         ? null

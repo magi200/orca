@@ -64,7 +64,7 @@ export type JournalOperationWindowAnchors = {
   afterSequence?: number
   /** Every row observed at or after this time, with the turns that hold them. */
   observedSince?: number
-  /** A send still unanswered from before the anchors (one OrcaVIP died handing over) neither widens
+  /** A send still unanswered from before the anchors (one Orca died handing over) neither widens
    *  the window nor comes along; later ones, and ones with no rows yet, still do. */
   anchorsOnly?: boolean
   /** Readers that walk backwards across turns need an unbroken history to the oldest unanswered send. */

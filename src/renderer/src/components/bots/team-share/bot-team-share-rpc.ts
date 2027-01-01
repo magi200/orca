@@ -9,7 +9,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 
 type TeamShareChange = 'bots.teamShares.add' | 'bots.teamShares.remove' | 'bots.teamShares.resend'
 
-/** "Everyone on the team" on the bot's host; null with no team, and on an older OrcaVIP. */
+/** "Everyone on the team" on the bot's host; null with no team, and on an older Orca. */
 export async function callBotTeamEveryone(
   target: BotRef,
   change: Omit<RpcSendParams<'bots.teamShares.everyone'>, 'botId'>
@@ -50,7 +50,7 @@ export function removeBotTeamShare(bot: BotRef, shareId: string): Promise<{ bot:
   return changeShares(bot, 'bots.teamShares.remove', { botId: bot.id, shareId })
 }
 
-/** emailed: false while the email still waits (its hourly limit, or an OrcaVIP Cloud without invites). */
+/** emailed: false while the email still waits (its hourly limit, or an Orca Cloud without invites). */
 export function resendBotTeamShare(
   bot: BotRef,
   shareId: string,

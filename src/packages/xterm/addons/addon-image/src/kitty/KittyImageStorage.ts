@@ -18,7 +18,7 @@ interface IPlaceholderCell {
   location: IPlaceholderLocation;
 }
 
-// OrcaVIP: the alternate screen must never touch the main screen's placements.
+// Orca: the alternate screen must never touch the main screen's placements.
 interface IScreenPlacements {
   // kitty image id -> storage id -> kitty placement id (0 when the client gave none)
   physical: Map<number, Map<number, number>>;
@@ -31,7 +31,7 @@ interface IScreenPlacements {
 // - tracks transmitted image payloads by kitty image id
 // - tracks kitty image id -> shared ImageStorage id mapping for displayed images
 // - tracks virtual placements that U+10EEEE cells display
-// - OrcaVIP: keeps placements per screen, as kitty does
+// - Orca: keeps placements per screen, as kitty does
 // - mirrors shared-storage evictions into kitty maps
 // - applies protocol-level undisplayed-image eviction policy
 export class KittyImageStorage implements IDisposable {
@@ -39,7 +39,7 @@ export class KittyImageStorage implements IDisposable {
 
   private _nextImageId = 1;
   private readonly _images: Map<number, IKittyImageData> = new Map();
-  // OrcaVIP: per screen; the storage id maps remember the screen, because an eviction can hit either.
+  // Orca: per screen; the storage id maps remember the screen, because an eviction can hit either.
   private readonly _screens: Record<'normal' | 'alternate', IScreenPlacements> = {
     normal: { physical: new Map(), virtual: new Map() },
     alternate: { physical: new Map(), virtual: new Map() }
@@ -162,7 +162,7 @@ export class KittyImageStorage implements IDisposable {
           if (retainedBytes + imageData.data.size <= byteLimit) break;
           if (evictionRank(oldestId) !== rank) continue;
           retainedBytes -= image.data.size;
-          // OrcaVIP: eviction covers both screens; deleteById only the active one.
+          // Orca: eviction covers both screens; deleteById only the active one.
           for (const storageId of this._storageIdsOf(oldestId)) this._storage.deleteImage(storageId);
           this._forgetImage(oldestId);
         }
@@ -204,7 +204,7 @@ export class KittyImageStorage implements IDisposable {
     this._images.delete(kittyId);
   }
 
-  /** OrcaVIP: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
+  /** Orca: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
   public keepBitmap(image: IKittyImageData, bitmap: ImageBitmap): void {
     image.bitmap = bitmap;
     let room = this._storage.getLimit() * 1000000 - bitmap.width * bitmap.height * 4;

@@ -2,7 +2,7 @@ import type { WebContents } from 'electron'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
-// OrcaVIP owns these frame-input sessions; hide their traffic from the agent's CDP client.
+// Orca owns these frame-input sessions; hide their traffic from the agent's CDP client.
 
 export type GuestSessionCdpSender = (
   method: string,
@@ -96,7 +96,7 @@ export async function settleWithin<T>(request: Promise<T>, fallback: T): Promise
   return settled.outcome === 'ok' ? settled.value : fallback
 }
 
-/** Hide OrcaVIP-owned session traffic that the agent's client did not request. */
+/** Hide Orca-owned session traffic that the agent's client did not request. */
 export function isOrcaFrameSessionTraffic(
   webContents: WebContents,
   method: string,

@@ -100,7 +100,7 @@ export async function settleBotRequestFailure(
       why: 'held',
       reason:
         notice === 'held'
-          ? 'OrcaVIP could not move this chat to another account yet. It is still trying.'
+          ? 'Orca could not move this chat to another account yet. It is still trying.'
           : undefined
     })
   }
@@ -117,12 +117,12 @@ export async function settleBotRequestFailure(
   const why = continues ? 'failed-continues' : 'failed'
   const text =
     typeof notice === 'number'
-      ? `Usage limit reached. OrcaVIP continues at ${formatUsageLimitResetClock(notice)}.`
+      ? `Usage limit reached. Orca continues at ${formatUsageLimitResetClock(notice)}.`
       : await failureNamingHostCap(db, failure, error)
   // The reason is mailed to other agents and paired computers, so redact it as worker escalations do.
   const reason = text ? redactFailure(text) : undefined
   noteBotQuestionFailure(failure.sessionId, { requestId: failure.id, why, reason })
-  // A send never handed to the agent never reached it: the request is still open, and OrcaVIP hands it
+  // A send never handed to the agent never reached it: the request is still open, and Orca hands it
   // over again on the chat's next turn that starts (or its Retry card does), so its sender hears
   // that, and is never told to take it over. The mail lane keeps a rejected send held and resends
   // it once a later send in that chat is accepted (settleStructuredMailAttempt's 'rejected' case).
@@ -140,7 +140,7 @@ export async function settleBotRequestFailure(
 }
 
 /** The open requests a send never handed to its agent carried each get their one notice. A sender
- *  OrcaVIP can't verify yet is not told now; the request stays open, so it still ends as it would. */
+ *  Orca can't verify yet is not told now; the request stays open, so it still ends as it would. */
 async function tellPendingNotStarted(
   runtime: OrcaRuntimeService,
   failure: StructuredAgentSessionRequestFailure,

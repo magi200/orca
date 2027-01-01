@@ -82,7 +82,7 @@ describe('SimulatorBootOwnership', () => {
     expect(simctl.commands).not.toContain('shutdown')
   })
 
-  it('keeps OrcaVIP as owner when a second attach arrives while OrcaVIP is booting the simulator', async () => {
+  it('keeps Orca as owner when a second attach arrives while Orca is booting the simulator', async () => {
     simctl.states = ['Shutdown', 'Booting', 'Booted']
     simctl.bootResults = [null, 'Unable to boot device in current state: Booting']
     const ownership = new SimulatorBootOwnership()

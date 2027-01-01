@@ -28,7 +28,7 @@ export function writeCodexRuntimeUserHookRefreshEffects(
   launchPromotion?: boolean
 ): CodexHookPassEffects {
   const configPath = getConfigPath(runtimeHomePath)
-  // Save in-OrcaVIP approvals before rewriting the runtime positions they are keyed against.
+  // Save in-Orca approvals before rewriting the runtime positions they are keyed against.
   let complete = launchPromotion ?? promoteCodexRuntimeHookApprovalsToSystem(runtimeHomePath)
   const { config, unparsable } = readHooksJsonWithRaw(configPath)
   if (!config) {

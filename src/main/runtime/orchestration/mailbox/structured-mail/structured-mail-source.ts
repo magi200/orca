@@ -49,7 +49,7 @@ export function structuredMailMessage(input: {
   followUp: ReportFollowUpAction | undefined
   /** The open item a finished worker was started for: guidance after the report, kept out of its content. */
   reportItem?: BotItemReportFact | null
-  /** Owning bot of OrcaVIP-authored item mail, read synchronously from persisted payload metadata. */
+  /** Owning bot of Orca-authored item mail, read synchronously from persisted payload metadata. */
   itemOwner?: BotItemOwner | null
   /** The chat reading it. */
   sessionId?: string
@@ -116,7 +116,7 @@ export function structuredMailMessage(input: {
 
 /** Mail says where the agent's answer lands: item mail names the item (and its files) if an answer
  *  is needed, plus where the final message goes on a bound chat; other mail in a bound chat goes
- *  there for its own workers' reports and other agents' answers to its asks, else OrcaVIP. */
+ *  there for its own workers' reports and other agents' answers to its asks, else Orca. */
 export function withConversationNote(
   text: string,
   from: ReturnType<typeof structuredMailSource>,
@@ -135,17 +135,17 @@ export function withConversationNote(
     ? 'this is about no item, so an answer goes in this chat.'
     : `if this needs an answer, give it on the item with \`${cliCommand} bot item comment <n> --text '...'\`, attaching any files with \`--file <path>\` on that comment.`
   const place = itemMail
-    ? `[OrcaVIP: ${itemAnswer}${
+    ? `[Orca: ${itemAnswer}${
         !bound
           ? ''
           : bound.answersThere
             ? ` Your final message goes to ${bound.place} with the outcome.`
-            : ` This mail did not come from ${bound.place}, so your final message stays in OrcaVIP.`
+            : ` This mail did not come from ${bound.place}, so your final message stays in Orca.`
       }]`
     : !bound
       ? null
       : bound.answersThere
-        ? `[OrcaVIP: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
-        : `[OrcaVIP: this mail did not come from ${bound.place}, so your final message stays in OrcaVIP.]`
+        ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
+        : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Orca.]`
   return [{ type: 'text', text: place ? `${text}\n\n${place}` : text }]
 }

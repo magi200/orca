@@ -21,13 +21,13 @@ import {
 import { roleMailboxesOf } from '../../../../orchestration/addressing/role-mailbox-reader'
 import { TaskUpdateParams } from './task-update-params'
 
-// Why: a mistyped Run or Dispatch, or one of another OrcaVIP, would read as "no mail". Handles may be long gone.
+// Why: a mistyped Run or Dispatch, or one of another Orca, would read as "no mail". Handles may be long gone.
 function assertRoleMailboxExists(db: OrchestrationDb, mailbox: string): void {
   const [role, id = ''] = mailbox.split(':')
   if (role === 'run' && !db.runs.getRunRaw(id)) {
     throw new OrchestrationError('run_not_found', `Run ${id} was not found.`)
   }
-  // A paired OrcaVIP's Run has a local row, but its Dispatch only an attachment.
+  // A paired Orca's Run has a local row, but its Dispatch only an attachment.
   if (
     role === 'dispatch' &&
     !db.dispatches.getDispatchContextById(id) &&

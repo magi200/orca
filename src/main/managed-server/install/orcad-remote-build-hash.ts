@@ -22,7 +22,7 @@ export class OrcadProgramMissingError extends Error {
   repairRuledOut: string | null = null
 
   constructor() {
-    super('The OrcaVIP server program on this host is missing or cannot be read.')
+    super('The Orca server program on this host is missing or cannot be read.')
     this.name = 'OrcadProgramMissingError'
   }
 }

@@ -38,7 +38,7 @@ export function workerMailLine(
   ) {
     return null
   }
-  // The content ranges, noted when the mail was put together, are the worker's; all else is OrcaVIP's.
+  // The content ranges, noted when the mail was put together, are the worker's; all else is Orca's.
   const { text } = block
   const lines: string[] = []
   const theirs: string[] = []
@@ -70,9 +70,9 @@ export function workerMailLine(
   }
   orca += text.slice(at)
   const read = `${chatOrcaCli(sessionId)} orchestration inbox --id <id> --full`
-  const first = `[OrcaVIP: mail from your workers, whole in orca_mail. If you have not handled one and its text is not there, you have not read it yet; read it with: ${read}]`
-  // Where the answer goes, OrcaVIP's last line, names a chat others can title: it stays in the message.
-  const place = /\n\[OrcaVIP: .*$/.exec(orca)?.[0] ?? ''
+  const first = `[Orca: mail from your workers, whole in orca_mail. If you have not handled one and its text is not there, you have not read it yet; read it with: ${read}]`
+  // Where the answer goes, Orca's last line, names a chat others can title: it stays in the message.
+  const place = /\n\[Orca: .*$/.exec(orca)?.[0] ?? ''
   return {
     words: {
       ...body,

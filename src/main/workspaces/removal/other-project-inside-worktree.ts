@@ -6,7 +6,7 @@ import { NESTED_WORKTREE_REMOVAL_PREFIX } from '#shared/worktree/removal/nested-
 import { isWorktreePathDescendant } from '../../git/worktrees/catalog/worktree-path-comparison'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 
-/** Git lists one repository's worktrees, so the nested-worktree guard misses OrcaVIP's other projects. */
+/** Git lists one repository's worktrees, so the nested-worktree guard misses Orca's other projects. */
 export async function assertNoOtherProjectInsideWorktree(
   store: Pick<RuntimeStore, 'getRepos' | 'getAllWorktreeMetaForHost' | 'getFolderWorkspaces'>,
   repoId: string,

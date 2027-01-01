@@ -5,7 +5,7 @@ export type AgentWorkspaceTrustSettings = {
   agentWorkspaceTrustExistingReposMigrated?: boolean
 }
 
-/** Per-repo answer to "should OrcaVIP pre-trust this repo for agents?"; worktrees share their repo's answer. */
+/** Per-repo answer to "should Orca pre-trust this repo for agents?"; worktrees share their repo's answer. */
 export const AGENT_WORKSPACE_TRUST_DECISIONS = ['pre-trust', 'agent-asks'] as const
 export type AgentWorkspaceTrustDecision = (typeof AGENT_WORKSPACE_TRUST_DECISIONS)[number]
 

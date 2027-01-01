@@ -110,7 +110,7 @@ export class InPlacePaneRestarts {
       if (rootPid && (await isPromptEditorOpen(rootPid))) {
         return attempt.refuse('unsent_input')
       }
-      // A conversation started outside OrcaVIP holds no claim; it may have appeared during that await.
+      // A conversation started outside Orca holds no claim; it may have appeared during that await.
       if (await attempt.isLiveElsewhere()) {
         noteHold(session, 'shared_session')
         return attempt.refuse(manual ? 'shared_session' : 'busy')

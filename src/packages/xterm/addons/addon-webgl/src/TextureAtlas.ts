@@ -33,9 +33,9 @@ const NULL_RASTERIZED_GLYPH: IRasterizedGlyph = {
 
 const TMP_CANVAS_GLYPH_PADDING = 2;
 
-/** Same blocks as OrcaVIP's RTL character joiner. The surrogates cover U+10800-10FFF and U+1E800-1EFFF. */
+/** Same blocks as Orca's RTL character joiner. The surrogates cover U+10800-10FFF and U+1E800-1EFFF. */
 const STARTS_WITH_RTL = /^[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\uD802\uD803\uD83A\uD83B]/;
-/** OrcaVIP: Devanagari to Sinhala. */
+/** Orca: Devanagari to Sinhala. */
 const STARTS_WITH_INDIC = /^[\u0900-\u0DFF]/;
 
 const enum Constants {
@@ -138,7 +138,7 @@ export class TextureAtlas implements ITextureAtlas {
     const queue = this._warmUpQueue = new IdleTaskQueue(this._logService);
     for (let i = 33; i < 126; i++) {
       queue.enqueue(() => {
-        // OrcaVIP: a canvas outside the document ignores the page's font smoothing and rasterizes
+        // Orca: a canvas outside the document ignores the page's font smoothing and rasterizes
         // heavier glyphs that stay cached, so leave them to on-demand drawing until connected.
         if (!domContainer?.isConnected) {
           return;
@@ -154,7 +154,7 @@ export class TextureAtlas implements ITextureAtlas {
   private _pageLayoutVersion = 0;
   public get pageLayoutVersion(): number { return this._pageLayoutVersion; }
 
-  // OrcaVIP diagnostics: read by terminal-render-desync-weight-probe.ts to tell a real
+  // Orca diagnostics: read by terminal-render-desync-weight-probe.ts to tell a real
   // bold-collapse from a repaint problem. Canvas silently keeps its previous font when an
   // assignment fails to parse, which rasterizes glyphs at a stale weight.
   public fontProbeMismatchCount = 0;
@@ -411,7 +411,7 @@ export class TextureAtlas implements ITextureAtlas {
     restrictToCellHeight: boolean,
     domContainer: HTMLElement | undefined
   ): IRasterizedGlyph {
-    // OrcaVIP: Kitty image cells can render before the image addon hides them, and one image has thousands of distinct ones.
+    // Orca: Kitty image cells can render before the image addon hides them, and one image has thousands of distinct ones.
     if (fg & FgFlags.INVISIBLE || (typeof key === 'string' ? key.codePointAt(0) : key) === KITTY_PLACEHOLDER) {
       // Preserve scratch width for later joined glyphs without saving canvas state or caching invisible colors.
       if (typeof key === 'string') {
@@ -564,7 +564,7 @@ export class TextureAtlas implements ITextureAtlas {
 
     const bgRgba = this._resolveBackgroundRgba(bgColorMode, bgColor, inverse);
     const fgRgba = this._resolveForegroundRgba(fgColorMode, fgColor, inverse, bold);
-    // OrcaVIP: a see-through default background isn't what's behind the text, so its side can't be trusted.
+    // Orca: a see-through default background isn't what's behind the text, so its side can't be trusted.
     const isBgOpaque = bgColorMode !== Attributes.CM_DEFAULT || (bgRgba & 0xFF) === 0xFF;
     const ratio = this._config.minimumContrastRatio;
     const result = dim && isBgOpaque
@@ -594,7 +594,7 @@ export class TextureAtlas implements ITextureAtlas {
   }
 
   /**
-   * OrcaVIP diagnostic. Canvas ignores a font assignment it cannot parse and silently keeps the
+   * Orca diagnostic. Canvas ignores a font assignment it cannot parse and silently keeps the
    * previous value, so a bad family or weight rasterizes every glyph at a stale weight. Record
    * the mismatch rather than correcting it: the goal is to tell that failure apart from a
    * repaint bug when a terminal renders bold-collapsed.
@@ -648,7 +648,7 @@ export class TextureAtlas implements ITextureAtlas {
       domContainer.append(this._tmpCanvas);
     }
 
-    // OrcaVIP: Indic letters are drawn at their natural width, which can be wider than their cells.
+    // Orca: Indic letters are drawn at their natural width, which can be wider than their cells.
     const isIndic = STARTS_WITH_INDIC.test(chars);
     let allowedWidth = this._ensureCanvasWidth(isIndic ? chars.length + 4 : chars.length);
     // Include line height when drawing glyphs
@@ -737,7 +737,7 @@ export class TextureAtlas implements ITextureAtlas {
     } else {
       chWidth = this._unicodeService.getStringCellWidth(codeOrChars);
     }
-    // OrcaVIP: GlyphRenderer.fitPhrase fits Indic text to their cells. Lines on the text follow its real width.
+    // Orca: GlyphRenderer.fitPhrase fits Indic text to their cells. Lines on the text follow its real width.
     let advance: number | undefined;
     if (isIndic) {
       const metrics = this._tmpCtx.measureText(chars);
@@ -840,7 +840,7 @@ export class TextureAtlas implements ITextureAtlas {
             wasFilled = true;
             break;
           case UnderlineStyle.DOTTED:
-            // OrcaVIP: the last cell of an Indic glyph can be narrower than one dot, so keep dots inside it.
+            // Orca: the last cell of an Indic glyph can be narrower than one dot, so keep dots inside it.
             const dottedClip = new Path2D();
             dottedClip.rect(xChLeft, yTopDefault - lineWidth, xChRight - xChLeft, lineWidth * 2);
             this._tmpCtx.clip(dottedClip);
@@ -985,7 +985,7 @@ export class TextureAtlas implements ITextureAtlas {
     const rasterizedGlyph = this._findGlyphBoundingBox(imageData, this._workBoundingBox, allowedWidth, restrictedPowerlineGlyph, customGlyph, padding);
     rasterizedGlyph.advance = advance;
 
-    // OrcaVIP: fitPhrase draws glyphs between pixels, which blends in the column on either side of the
+    // Orca: fitPhrase draws glyphs between pixels, which blends in the column on either side of the
     // glyph. Both stay empty, so neighbours and page edges don't show.
     const paddedWidth = rasterizedGlyph.size.x + 2;
 

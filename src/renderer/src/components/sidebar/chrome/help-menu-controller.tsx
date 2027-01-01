@@ -26,7 +26,7 @@ export type HelpMenuController = {
   handleMenuOpenChange: (open: boolean) => void
 }
 
-/** `app`: only the rows that act on OrcaVIP itself (the rail's account menu lists feedback and links on its own). */
+/** `app`: only the rows that act on Orca itself (the rail's account menu lists feedback and links on its own). */
 export type HelpMenuScope = 'all' | 'app'
 
 export function useHelpMenuController(

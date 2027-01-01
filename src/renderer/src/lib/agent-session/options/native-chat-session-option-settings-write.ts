@@ -78,7 +78,7 @@ export function enqueueSessionOptionSettingsWrite(
             )
           : translate(
               'settings.agents.choiceSaveUnconfirmed',
-              'OrcaVIP couldn’t confirm that your choice was saved.'
+              'Orca couldn’t confirm that your choice was saved.'
             ),
         { id: 'session-option-settings-write' }
       )

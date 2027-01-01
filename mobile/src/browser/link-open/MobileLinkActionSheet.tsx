@@ -7,12 +7,12 @@ import { triggerError } from '../../platform/haptics/haptics'
 import type { OpenUrlInOrca } from '../tab-navigation/use-open-url-in-orca'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
-// Choices for a tapped web link: OrcaVIP's browser on the host, the phone's browser, or the clipboard.
+// Choices for a tapped web link: Orca's browser on the host, the phone's browser, or the clipboard.
 export function MobileLinkActionSheet(props: {
   url: string
   // Called once the sheet has slid away; the URL stays on screen until then.
   onClose: () => void
-  // Absent where an OrcaVIP browser tab cannot open (a host without streaming, or an older one in the Floating Workspace).
+  // Absent where an Orca browser tab cannot open (a host without streaming, or an older one in the Floating Workspace).
   openInOrca?: OpenUrlInOrca
 }): React.JSX.Element {
   const { url, onClose, openInOrca } = props
@@ -59,7 +59,7 @@ export function MobileLinkActionSheet(props: {
   if (openInOrca) {
     actions.push({
       id: 'openInOrca',
-      label: t('session.linkActionSheet.openInOrca', 'Open in OrcaVIP browser'),
+      label: t('session.linkActionSheet.openInOrca', 'Open in Orca browser'),
       icon: Globe,
       loading: waiting,
       skipAutoClose: true,

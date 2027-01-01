@@ -24,7 +24,7 @@ export function restoredChatTabChanges(
       }
     })),
     // A tab opened since the start may show a chat still being created, which has no record yet.
-    // A chat a newer OrcaVIP wrote is only unreadable here, so it keeps its tab.
+    // A chat a newer Orca wrote is only unreadable here, so it keeps its tab.
     (sessionId) =>
       !!host &&
       savedAtStart.has(sessionId) &&

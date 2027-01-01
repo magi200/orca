@@ -56,7 +56,7 @@ export type PluginWorkerChat = {
   closeAll(): Promise<void>
 }
 
-/** The worker's half of `orca.chat`: the plugin's functions stay here, OrcaVIP names a connection. */
+/** The worker's half of `orca.chat`: the plugin's functions stay here, Orca names a connection. */
 export function createPluginWorkerChat(
   send: (message: PluginEnvelope) => void,
   hostCalls: Pick<PluginWorkerPendingHostCalls, 'call'>
@@ -85,7 +85,7 @@ export function createPluginWorkerChat(
         taken = go(ready)
       } else {
         waiting += 1
-        // In an object, as the line does not wait until OrcaVIP has it.
+        // In an object, as the line does not wait until Orca has it.
         const sent = Promise.all([ready, line]).then(([value]) => {
           waiting -= 1
           return { taken: go(value) }

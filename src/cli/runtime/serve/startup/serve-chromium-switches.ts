@@ -53,5 +53,5 @@ export function ignoredChromiumSwitchesNote(switches: readonly string[]): string
   const sandboxHint = names.includes('sandbox')
     ? ' For browser panes as root or in a container, set ELECTRON_DISABLE_SANDBOX=1.'
     : ''
-  return `[serve] Ignored unless OrcaVIP serves through Electron (ORCA_SERVE_RUNTIME=electron): ${names}.${proxyHint}${sandboxHint}\n`
+  return `[serve] Ignored unless Orca serves through Electron (ORCA_SERVE_RUNTIME=electron): ${names}.${proxyHint}${sandboxHint}\n`
 }

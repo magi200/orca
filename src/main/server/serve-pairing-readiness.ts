@@ -27,7 +27,7 @@ export async function buildServePairingReadiness(
   const advertised = boundEndpoint
     ? resolveAdvertisedPairingEndpoint(boundEndpoint, pairingAddress)
     : null
-  const cliName = process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : process.platform === 'win32' ? 'orcavip' : 'orca'
+  const cliName = process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'
   const offer = options.noPairing
     ? ({
         available: false,

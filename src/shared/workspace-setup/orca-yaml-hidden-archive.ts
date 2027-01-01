@@ -77,7 +77,7 @@ function documentMayHideArchive(document: Document): boolean {
   )
 }
 
-/** For an orca.yaml that gave no archive script: true when it may still hold one OrcaVIP can't use. */
+/** For an orca.yaml that gave no archive script: true when it may still hold one Orca can't use. */
 export function mayHideArchiveScript(content: string): boolean {
   if (content.includes('\0') || !content.trim()) {
     return true

@@ -52,7 +52,7 @@ type NoticeWords = {
   awaitsPerson?: boolean
 }
 
-/** OrcaVIP may go on at once with another account. Never in a paused chat, whose switch waits for Resume. */
+/** Orca may go on at once with another account. Never in a paused chat, whose switch waits for Resume. */
 async function switchesAccount(sessionId: string): Promise<boolean> {
   const host = getStructuredAgentSessionHost()
   const { journal } = (await host?.conversation(sessionId)) ?? {}
@@ -92,7 +92,7 @@ async function noticeWords(
     }
     const at = await heldChatContinuesAt(runtime, live)
     const ahead = at !== undefined && at > Date.now()
-    const reason = ahead ? `OrcaVIP continues it at ${formatUsageLimitResetClock(at)}.` : undefined
+    const reason = ahead ? `Orca continues it at ${formatUsageLimitResetClock(at)}.` : undefined
     return { why: 'usage-limit', reason, awaitsPerson }
   }
   // The failure report reads its words after the turn ends; until then the notice says it failed.

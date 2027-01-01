@@ -5,7 +5,7 @@ import { prepareClaudeLaunchAccount } from './claude-launch-account'
 import { claudeLaunchResumesTranscript } from './claude-structured-launch-home'
 
 describe('Claude chat resume on a desktop-managed WSL host', () => {
-  const savedHome = '/home/wsl/.local/share/orcavip/claude-profiles/previous/home'
+  const savedHome = '/home/wsl/.local/share/orca/claude-profiles/previous/home'
   const systemHome = join(homedir(), '.claude')
 
   it.each(['last-message', null])(

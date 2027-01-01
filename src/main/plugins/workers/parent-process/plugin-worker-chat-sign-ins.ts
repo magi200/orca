@@ -42,7 +42,7 @@ export type PluginChatSignInInput = {
 
 const refused = (error: string): PluginHostCallOutcome => ({ ok: false, code: 'cancelled', error })
 
-/** OrcaVIP's half of `signIn` for one worker process. */
+/** Orca's half of `signIn` for one worker process. */
 export function createPluginWorkerChatSignIns(channel: PluginWorkerRequestChannel) {
   const open = new Map<string, { input: PluginChatSignInInput; secrets: string[] }>()
 

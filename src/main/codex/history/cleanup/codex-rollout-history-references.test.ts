@@ -158,7 +158,7 @@ describe('codex-rollout-history-references edge cases', () => {
   ] as const)('checks for a late fork before unlinking an ancestor (%s)', async (child) => {
     vi.setSystemTime(LATE_FORK_SWEEP_TIME)
     root = mkdtempSync(join(tmpdir(), 'orca-codex-late-fork-'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
     const parent = write(join(home, ...DATED, NAMED(2701)), paginatedRollout('/gone'))
@@ -211,7 +211,7 @@ describe('codex-rollout-history-references edge cases', () => {
     ['also in a home that deletes it last', [2801, 2802, 2803]]
   ])('keeps the parent of a fork that is %s', async (_where, order) => {
     root = mkdtempSync(join(tmpdir(), 'orca-codex-import-fork-'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const [home, imported] = [join(root, 'codex'), join(root, 'import')]
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
     const parent = write(join(home, ...DATED, NAMED(2801)), paginatedRollout('/gone'))
@@ -236,7 +236,7 @@ describe('codex-rollout-history-references edge cases', () => {
 
   it('keeps the parent when its fork appears in the import folder during the sweep', async () => {
     root = mkdtempSync(join(tmpdir(), 'orca-codex-import-late-'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const [home, imported] = [join(root, 'codex'), join(root, 'import', 'archived_sessions')]
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
     mkdirSync(imported, { recursive: true })
@@ -260,7 +260,7 @@ describe('codex-rollout-history-references edge cases', () => {
     'marks the scan incomplete and keeps parents when a rollout header hits a read error',
     async () => {
       root = mkdtempSync(join(tmpdir(), 'orca-codex-read-err-'))
-      vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+      vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
 
@@ -293,7 +293,7 @@ describe('codex-rollout-history-references edge cases', () => {
 
   it('keeps the file and parent when an archived fork is restored after archived_sessions readdir and before header read', async () => {
     root = mkdtempSync(join(tmpdir(), 'orca-codex-restore-after-readdir-'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
 
@@ -357,7 +357,7 @@ describe('codex-rollout-history-references edge cases', () => {
     'keeps rollouts when pre-scan archived_sessions listing fails with a read error (never fails open)',
     async () => {
       root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-unreadable-'))
-      vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
+      vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
 

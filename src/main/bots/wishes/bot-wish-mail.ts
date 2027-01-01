@@ -53,7 +53,7 @@ function botWishMail(
       ? ['declined', "Don't save it another way.", "said no, so I didn't save it."]
       : [
           'approved',
-          "OrcaVIP has already saved it, so don't write it yourself.",
+          "Orca has already saved it, so don't write it yourself.",
           reworded ? 'approved it with a changed wording. I saved it.' : 'approved it. I saved it.'
         ]
   return {

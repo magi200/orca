@@ -13,7 +13,7 @@ function typingLineTop({ terminal }: Pick<ManagedPane, 'terminal'>): number | nu
   return screen && row < terminal.rows ? screen.top + (row * screen.height) / terminal.rows : null
 }
 
-// OrcaVIP's return rebuilds the terminal under the label, so the choice outlives the pane for one gap.
+// Orca's return rebuilds the terminal under the label, so the choice outlives the pane for one gap.
 const placement = { gap: 0, atBottomByLeaf: new Map<string, boolean>() }
 
 /** Floats over the terminal, so its rows and columns stay as they are. */

@@ -86,7 +86,7 @@ export function BotComposioProblemRow({
               )
             : t(
                 'bots.composio.signInsUnreadNote',
-                'OrcaVIP couldn’t ask Composio which apps {{bot}} uses.',
+                'Orca couldn’t ask Composio which apps {{bot}} uses.',
                 {
                   bot: bot.name
                 }

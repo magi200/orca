@@ -53,7 +53,7 @@ export class WorkerRecoveryPart implements WorkerRecovery {
   }
 
   /** Once per start, after restored terminal authority: tell coordinators about workers that
-   *  stopped while OrcaVIP was down, or that this start did not continue. */
+   *  stopped while Orca was down, or that this start did not continue. */
   reportWorkerStopsAcrossRestartOnce(): Promise<void> {
     return this.controls.stopReports.reportOnce()
   }

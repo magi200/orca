@@ -89,7 +89,7 @@ export function BotWishPage({
   const status = {
     open: t('bots.items.status.needsYou', 'Needs you'),
     told: t('bots.wish.working', '{{name}} is working on it', { name: bot.name }),
-    saving: t('bots.wish.saving', 'OrcaVIP can’t tell yet if this was saved'),
+    saving: t('bots.wish.saving', 'Orca can’t tell yet if this was saved'),
     approved: t('bots.wish.approvedBy', 'Approved by {{name}}', { name }),
     declined: t('bots.wish.declinedBy', 'Declined by {{name}}', { name })
   }[page.status]

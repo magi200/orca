@@ -99,7 +99,7 @@ export function JiraBoardMoveDialog({
           <p className="text-sm text-muted-foreground">
             {t(
               'jira.transitions.unsupported',
-              'Jira requires fields OrcaVIP cannot collect yet: {{fields}}.',
+              'Jira requires fields Orca cannot collect yet: {{fields}}.',
               { fields: requirement.fields.map((field) => field.name).join(', ') }
             )}
           </p>

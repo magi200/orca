@@ -107,7 +107,7 @@ export function readElectronAppMetrics(
 ): ElectronAppBuckets & { claimed: Set<number> } {
   const mainPid = desktop?.mainPid ?? process.pid
   const metrics = desktop?.metrics ?? env.getAppMetrics()
-  // OrcaVIP started from one of its own terminals is already counted as the app.
+  // Orca started from one of its own terminals is already counted as the app.
   const claimed = new Set([mainPid])
   if (desktop) {
     for (const metric of metrics) {

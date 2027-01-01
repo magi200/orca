@@ -1,6 +1,6 @@
 export function getLegacyOpenCodeTuiSource(): string[] {
   return String.raw`
-// OrcaVIP puts server.js here only where OpenCode 1.x would wait for npm; 1.x skips it, so this copy reports.
+// Orca puts server.js here only where OpenCode 1.x would wait for npm; 1.x skips it, so this copy reports.
 function replacesServerPlugin(existsSync) {
   const file = "orca-" + ORCA_STATUS_AGENT + "-status.js";
   const overlay = process.env.OPENCODE_CONFIG_DIR;
@@ -9,7 +9,7 @@ function replacesServerPlugin(existsSync) {
 
 async function setupLegacyOpenCodeTui(api) {
   const noop = async () => {};
-  if (!process.env.ORCAVIP_PANE_KEY) return noop;
+  if (!process.env.ORCA_PANE_KEY) return noop;
   if (!/^1\./.test(String(api?.app?.version || ""))) return noop;
   const session = api.state?.session;
   if (typeof session?.status !== "function" || typeof api.event?.on !== "function") return noop;
