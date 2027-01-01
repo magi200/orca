@@ -7,6 +7,7 @@ import {
   decrypt,
   deriveSharedKey,
   encrypt,
+  encryptBytes,
   generateKeyPair,
   publicKeyFromBase64,
   publicKeyToBase64
@@ -102,6 +103,8 @@ export function createVisitor(site: {
     )
     return { ...answer, open: () => sealed.open(answer) }
   }
+  /** What the owner's authenticator shows now. */
+  const code = () => totpCodeAt(site.totpSecret(), Math.floor(Date.now() / 30_000))
   const signIn = (
     change: { name?: string; password?: string; code?: string } = {},
     headers: OutgoingHttpHeaders = {}
@@ -111,7 +114,7 @@ export function createVisitor(site: {
       {
         name: 'owner',
         password: PASSWORD,
-        code: totpCodeAt(site.totpSecret(), Math.floor(Date.now() / 30_000)),
+        code: code(),
         deviceName: 'Test',
         ...change
       },
@@ -142,6 +145,39 @@ export function createVisitor(site: {
       socket.on('error', () => {})
       socket.on('close', () => resolve(reply))
     })
+  /** Writes these bytes as they are; answers everything that came back until the server closed. */
+  const bytes = (text: string) =>
+    new Promise<string>((resolve) => {
+      const socket = connect(port, '127.0.0.1', () => socket.write(text))
+      let reply = ''
+      socket.on('data', (chunk) => (reply += String(chunk)))
+      socket.on('error', () => {})
+      socket.on('close', () => resolve(reply))
+    })
+  /** One connection kept open: each `ask` waits for that request's own answer. */
+  const keepAlive = () => {
+    const socket = connect(port, '127.0.0.1')
+    socket.on('error', () => {})
+    const ask = (text: string) =>
+      new Promise<string>((resolve) => {
+        let reply = ''
+        const finish = () => {
+          socket.off('data', onData).off('close', finish)
+          resolve(reply)
+        }
+        const onData = (chunk: Buffer) => {
+          reply += String(chunk)
+          const head = reply.indexOf('\r\n\r\n')
+          const length = /^content-length: (\d+)/im.exec(reply)?.[1]
+          if (head !== -1 && length && reply.length >= head + 4 + Number(length)) {
+            finish()
+          }
+        }
+        socket.on('data', onData).on('close', finish)
+        socket.write(text)
+      })
+    return { ask, socket }
+  }
   /** A POST that names its length and never sends the rest. */
   const stall = (address: string) => {
     const socket = connect(port, '127.0.0.1', () =>
@@ -206,10 +242,17 @@ export function createVisitor(site: {
           ws.send(encrypt(JSON.stringify(message), shared))
         }
         socket.uncork()
+      },
+      binary: (...messages: Uint8Array[]) => {
+        socket.cork()
+        for (const message of messages) {
+          ws.send(encryptBytes(message, shared))
+        }
+        socket.uncork()
       }
     }
   }
-  return { port, send, post, signIn, upgrade, raw, stall, openPhone }
+  return { port, code, seal, send, post, signIn, upgrade, raw, bytes, keepAlive, stall, openPhone }
 }
 
 export const cookieOf = (answer: Answer): string =>
