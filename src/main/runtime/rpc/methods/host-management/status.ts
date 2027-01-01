@@ -87,7 +87,10 @@ export const STATUS_METHODS = [
         readHostMachineWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
         warmGitBashAvailabilityWithin(MACHINE_NAME_PUBLISH_WAIT_MS)
       ])
-      const snapshot = await getRemoteServerUpdaterSnapshot(runtime.parts.host.getRuntimeId())
+      const snapshot = await getRemoteServerUpdaterSnapshot(
+        runtime.parts.host.getRuntimeId(),
+        context.manualUpdateOnly
+      )
       // A cached miss can expire while other providers answer.
       await ensureBundledMobileWebBundleCheckedAsync()
       const hostDescriptor = getPublishedHostDescriptor(runtime.parts.host.getRuntimeId())
