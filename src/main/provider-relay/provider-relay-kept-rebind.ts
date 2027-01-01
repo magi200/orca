@@ -1,11 +1,10 @@
-import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
+import { providerDiagnostic } from '#shared/agent-session/failures/agent-session-failure'
+import { DaemonRequestTimeoutError } from '../daemon/protocol/daemon-errors'
 import type { ProviderRelayPlacementLogFields } from './provider-relay-placed-records'
 const KEPT_UNREACHABLE_START_DETAIL =
   "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
 const KEPT_UNDER_NEWER_ORCA_START_DETAIL =
   "This chat's agent may still be running under a newer version of Orca, so this version won't start a second one. Update Orca to reconnect to it."
-const KEPT_UNDER_ADMINISTRATOR_START_DETAIL =
-  "This chat's agent is running under a terminal service that was started as administrator, and Orca wasn't. Quit Orca, then right-click it and choose Run as administrator to reconnect."
 const KEPT_UNROUTED_START_DETAIL =
   "This chat's agent may still be running from an earlier session. Send again once it stops."
 const KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL =
@@ -14,7 +13,6 @@ const KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL =
 export type KeptProviderRelayUnreachableReason =
   | 'unreachable'
   | 'newer-orca'
-  | 'administrator'
   | 'unrouted'
   | 'tree-close-unproven'
   | 'held-by-other'
@@ -29,13 +27,6 @@ export function noteKeptProviderRelayUnderNewerOrca(chatKey: string, held: boole
   } else {
     underNewerOrca.delete(chatKey)
   }
-}
-
-let underAdministrator = false
-
-/** Whether this machine's terminal service refuses this app for lack of administrator rights. */
-export function noteKeptProviderRelaysUnderAdministrator(refused: boolean): void {
-  underAdministrator = refused
 }
 
 /** A kept agent that may still run must never get a second writer beside it. */
@@ -57,19 +48,15 @@ export class KeptProviderRelayUnreachableError extends Error {
         ? 'unrouted'
         : reason === 'newer-orca' || underNewerOrca.has(chatKey)
           ? 'newer-orca'
-          : reason === 'unreachable' && underAdministrator
-            ? 'administrator'
-            : reason
+          : reason
     this.providerDiagnostic = providerDiagnostic(
       this.code === 'unrouted'
         ? KEPT_UNROUTED_START_DETAIL
         : this.code === 'newer-orca'
           ? KEPT_UNDER_NEWER_ORCA_START_DETAIL
-          : this.code === 'administrator'
-            ? KEPT_UNDER_ADMINISTRATOR_START_DETAIL
-            : this.code === 'tree-close-unproven'
-              ? KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL
-              : KEPT_UNREACHABLE_START_DETAIL,
+          : this.code === 'tree-close-unproven'
+            ? KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL
+            : KEPT_UNREACHABLE_START_DETAIL,
       'person'
     )
   }
@@ -109,6 +96,21 @@ export class KeptProviderRelayEndedError extends Error {
     super('agent_kept_running_ended')
     this.name = 'KeptProviderRelayEndedError'
   }
+}
+
+/** Kept relays whose last attach got no answer in time: a busy stream, not a refusal. */
+const attachTimedOut = new Set<string>()
+
+export function noteKeptProviderRelayAttach(relayId: string, error?: unknown): void {
+  if (error instanceof DaemonRequestTimeoutError) {
+    attachTimedOut.add(relayId)
+  } else {
+    attachTimedOut.delete(relayId)
+  }
+}
+
+export function keptProviderRelayAttachTimedOut(relayId: string | undefined): boolean {
+  return relayId !== undefined && attachTimedOut.has(relayId)
 }
 
 /** Chats being reattached at launch: a proven-gone agent ends the rebind instead of starting anew. */
