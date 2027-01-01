@@ -132,8 +132,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
     outputs[path].entryPoint?.startsWith(`${ROUTE_ENTRY_NAMESPACE}:`)
   )
   const reach = new Map()
-  for (const route of routes) {
-    for (const path of entryStaticClosure(metafile, route)) {
+  const closures = routes.map((route) => entryStaticClosure(metafile, route))
+  for (const closure of closures) {
+    for (const path of closure) {
       reach.set(path, (reach.get(path) ?? 0) + 1)
     }
   }
@@ -165,9 +166,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
       )
       .map(({ path: imported }) => imported)
     // The host must already load everything else the chunk needs, or its routes would load more chunks (or a cycle).
-    const host = needed.find((imported) => {
-      const closure = entryStaticClosure(metafile, imported)
+    const fits = (imported) => {
       const root = rootOf(imported)
+      const closure = entryStaticClosure(metafile, imported)
       const unusedBytes =
         (outputs[path].bytes * (reach.get(root) - reach.get(path))) / routes.length
       return (
@@ -175,7 +176,17 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
         unusedBytes <= ABSORBED_UNUSED_MAX_BYTES &&
         needed.every((other) => closure.has(other))
       )
-    })
+    }
+    // A sibling already loaded by every route using this chunk can also carry it.
+    const host =
+      needed.find(fits) ??
+      shared.find(
+        (other) =>
+          !hostOf.has(other) &&
+          closures.every((route) => !route.has(path) || route.has(other)) &&
+          !entryStaticClosure(metafile, other).has(path) &&
+          fits(other)
+      )
     if (host) {
       hostOf.set(path, host)
       hosts.add(rootOf(host))
