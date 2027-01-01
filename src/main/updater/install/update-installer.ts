@@ -21,6 +21,7 @@ import {
   recordUpdaterOutcome,
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
+import { askAdministratorForUpdate } from '../lifecycle/windows-administrator-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import {
@@ -157,6 +158,10 @@ export class UpdateInstaller {
           this.recordOutcome('failed', 'prepare_failed')
           return
         }
+        if (!canProceed()) {
+          return
+        }
+        await askAdministratorForUpdate()
         if (!canProceed()) {
           return
         }
