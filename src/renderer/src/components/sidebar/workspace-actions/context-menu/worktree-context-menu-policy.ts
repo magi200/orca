@@ -9,7 +9,6 @@ import type { Repo } from '#shared/repository/repo-types'
 import { isGitRepoKind } from '#shared/repository/repo-kind'
 import { getNewWorkspaceDialogEligibleRepos } from '#shared/new-workspace/new-workspace-dialog-repo'
 import type { WorkspaceStatus, WorkspaceStatusDefinition, Worktree } from '#shared/worktree/types'
-import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { getProjectedWorktreeLineage } from '#shared/worktree/lineage/workspace-lineage-graph'
 import { getWorkspaceStatus } from '#shared/workspace/status/workspace-statuses'
 import { translate } from '@/i18n/i18n'
@@ -159,10 +158,10 @@ export function shouldRemoveProjectFromContextMenu(
 }
 
 export function isContextWorktreeDeletable(
-  worktree: Pick<Worktree, 'isMainWorktree' | 'path' | 'createdAt' | 'createdWithAgent'>,
+  worktree: Pick<Worktree, 'isMainWorktree'>,
   repo: Pick<Repo, 'kind'> | null | undefined
 ): boolean {
-  return repo != null && !worktree.isMainWorktree && !belongsToOfficialOrca(worktree.path, worktree)
+  return repo != null && !worktree.isMainWorktree
 }
 
 function findSidebarVirtualRowByKey(sidebar: Element, rowKey: string): HTMLElement | null {
