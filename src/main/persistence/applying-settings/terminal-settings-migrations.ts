@@ -1,21 +1,25 @@
 import { homedir } from 'node:os'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { getDefaultWorkspaceDir } from '../../../shared/orca-profiles/constants'
-import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { getDefaultWorkspaceDir } from '#shared/orca-profiles/constants'
+import type { OrcaWorkspaceLayout } from '#shared/worktree/paths/orca-workspace-layout'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import {
+  getOfficialOrcaWorkspaceDir,
+  isSeparateFromOfficialOrca
+} from '#shared/orca-profiles/official-orca'
+import { parseAgentCommand } from '#shared/agent-launch/startup/agent-command-plan'
 import {
   legacyTerminalScrollbackBytesToRows,
   normalizeDesktopTerminalScrollbackRows
-} from '../../../shared/terminal/replay/terminal-scrollback-policy'
+} from '#shared/terminal/replay/terminal-scrollback-policy'
 import {
   DEFAULT_TUI_AGENT_ARGS,
   DEFAULT_TUI_AGENT_ENV,
   normalizeTuiAgentArgsRecord,
   normalizeTuiAgentEnvRecord
-} from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+} from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { expandLeadingHomePath } from '../../filesystem/home-path-expansion'
-import { normalizeWorkspaceDirInput } from '../../../shared/worktree/paths/workspace-dir-input'
+import { normalizeWorkspaceDirInput } from '#shared/worktree/paths/workspace-dir-input'
 import {
   isActualPlainObject,
   sanitizeStringRecord
@@ -45,6 +49,15 @@ export function normalizeLoadedWorkspaceDirSetting(
   defaults: GlobalSettings
 ): Partial<GlobalSettings> {
   const normalized = normalizeWorkspaceDirSetting(settings)
+  // The default from before this app had its own folder. Not kept in history: that would claim it.
+  if (
+    isSeparateFromOfficialOrca() &&
+    typeof normalized.workspaceDir === 'string' &&
+    normalizeRuntimePathForComparison(normalized.workspaceDir) ===
+      normalizeRuntimePathForComparison(getOfficialOrcaWorkspaceDir(homedir()))
+  ) {
+    return { ...normalized, workspaceDir: defaults.workspaceDir }
+  }
   if (normalized.workspaceDir === settings.workspaceDir) {
     return normalized
   }
