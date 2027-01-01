@@ -1,8 +1,4 @@
-import { releaseTagForVersion } from '#shared/app-lifecycle/identity/private-revision'
-import {
-  normalizeTagToVersion,
-  publishesServerBuild
-} from '../../../shared/updater/release-channel'
+import { normalizeTagToVersion, publishesServerBuild } from '#shared/updater/release-channel'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import { isPerfPrereleaseTag } from './updater-prerelease-feed'
 import { isTagOldEnoughForDelay, validatePinnedInstallPolicy } from './updater-pinned-remote-target'
@@ -18,7 +14,7 @@ import {
   type ServerCheckOptions
 } from './remote-server-release-policy'
 
-export type RemoteServerTargetValidation =
+type RemoteServerTargetValidation =
   | RemoteServerReleaseResolution
   | {
       kind: 'refused'
@@ -55,7 +51,7 @@ export async function validateRemoteServerReleaseTarget(
     return { kind: 'disabled' }
   }
   const selection = serverReleaseSelection(effectiveTeam, currentVersion, options, policyContext)
-  const tag = releaseTagForVersion(version)
+  const tag = `v${version}`
   // A perf selection drops the member delay, so like the resolver's perf filter it admits only perf builds.
   const channelAllowed = isPerfPrereleaseTag(tag)
     ? selection.isPerfCheck
@@ -77,6 +73,7 @@ export async function validateRemoteServerReleaseTarget(
       minimumVersion: selection.minimumVersion,
       hostPlatform: target.hostPlatform,
       installMode: target.installMode,
+      distribution: target.distribution,
       fetchReleaseTags: deps.fetchReleaseTags,
       now: deps.now,
       signal: deps.signal

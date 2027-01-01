@@ -1,5 +1,4 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
-import { upstreamVersionOf } from '../../app-lifecycle/identity/private-revision'
 import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../host-catalog/remote-server-update'
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
@@ -33,6 +32,7 @@ import {
   RemoteServerUpdaterStatusError
 } from './remote-server-updater-polling'
 import { errorMessage } from '../../errors/error-message'
+import { isRuntimeServerTooOld } from '../../execution-host/runtime-execution-host-health'
 
 export type {
   RemoteServerUpdateEntry,
@@ -70,7 +70,7 @@ export async function inspectRemoteServerUpdate(
   // A newer server is not heading to this app's version; offering it would read as a downgrade.
   const comparedTarget =
     getRemoteServerNewerThanClientVersion({ currentVersion, clientVersion }) === null
-      ? upstreamVersionOf(clientVersion)
+      ? clientVersion
       : currentVersion
   const statusFields = {
     currentVersion,
@@ -79,6 +79,7 @@ export async function inspectRemoteServerUpdate(
     liveTabCount: status.liveTabCount,
     liveLeafCount: status.liveLeafCount,
     support,
+    serverTooOld: isRuntimeServerTooOld({ status, checkedAt: 0 }),
     isLinuxOrcad:
       status.hostPlatform === 'linux' && support?.installMode === 'unsupported-headless-serve'
   }
@@ -149,7 +150,7 @@ export async function inspectRemoteServerUpdate(
   }
   // The host's updater refuses targets with no server build; SSH deploys the bundled build instead.
   if (!managedOverSshTransport(base, transport) && !publishesServerBuild(clientVersion)) {
-    return versionComparable
+    return versionComparable && !statusFields.serverTooOld
       ? { ...base, ...statusFields, phase: 'current', targetVersion: currentVersion }
       : { ...base, ...statusFields, phase: 'manual', targetVersion: null }
   }
