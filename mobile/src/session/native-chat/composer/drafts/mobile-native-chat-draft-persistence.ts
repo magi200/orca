@@ -1,34 +1,23 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import {
-  PAGE_STORAGE_MAX_VALUE_CHARS,
-  workspaceScopedKey
-} from '../../../../mobile-web-shell/page-storage/page-storage-keys'
+import { mobileNativeChatDraftBackend } from './mobile-native-chat-draft-backend'
+import { workspaceScopedKey } from '../../../../mobile-web-shell/page-storage/page-storage-keys'
 import {
   emitPendingInactiveWork,
   onPageAppInactive
 } from '../../../../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
-import { readPageDeviceStore } from '../../../../mobile-web-shell/bridge/page-storage/page-device-store'
 import {
   isStructuredAgentSessionHostTabId,
   structuredAgentSessionHostTabId
 } from '../../../../../../src/shared/agent-session/view/structured-agent-session-host-tab-id'
-import { persistMirroredReadBack } from '../../../../storage/mirrored-storage-keys'
 import type { MobileSessionTab } from '../../../tabs/mobile-session-tabs'
-import { unsavedDraftRows } from '../../../../drafts/unsaved-draft-rows'
-import { mobileNativeChatDraftMerge } from './mobile-native-chat-draft-merge'
 import {
-  fitSavedDrafts,
   parseSavedDrafts,
   savedDraftsValue,
   type MobileNativeChatSavedDraft
 } from './mobile-native-chat-saved-drafts'
 import {
-  deviceStoreDraftBackend,
-  fitsDeviceStore,
   durableDraftRow,
   durableDraftRowKey,
-  type DurableDraftRow,
-  type DurableDraftRowBackend
+  type DurableDraftRow
 } from '../../../../drafts/durable-draft-rows'
 
 // Why this slot: every shell since 0.0.59 lets session pages keep it, and #37900 retired the terminal drafts it held.
@@ -70,93 +59,6 @@ export function setMobileNativeChatDraftSource(next: MobileNativeChatDraftSource
   source = next
 }
 
-const encodeLegacySlot = (value: unknown): string | null =>
-  value === null ? null : JSON.stringify(value)
-
-async function readLegacySlot(key: string): Promise<Map<string, MobileNativeChatSavedDraft>> {
-  const raw = await AsyncStorage.getItem(key)
-  try {
-    return parseSavedDrafts(JSON.parse(raw ?? 'null'))
-  } catch {
-    return new Map()
-  }
-}
-
-function legacyBackend(key: string, omittedText: Set<string>): DurableDraftRowBackend {
-  return {
-    read: async () => {
-      try {
-        return { ok: true, value: savedDraftsValue(await readLegacySlot(key)) }
-      } catch {
-        return { ok: false }
-      }
-    },
-    write: async (value) => {
-      const fitted = fitSavedDrafts(
-        value,
-        encodeLegacySlot,
-        (encoded) => (encoded?.length ?? 0) <= PAGE_STORAGE_MAX_VALUE_CHARS,
-        omittedText
-      )
-      // Page stores can resolve a dropped write; reading back what stuck makes the next save retry it.
-      return (await persistMirroredReadBack(key, fitted)) === fitted
-    }
-  }
-}
-
-// Each load imports the legacy slot (a document on an older build can write it again), store tabs winning, then deletes it.
-function deviceStoreBackend(workspace: Workspace, legacyKey: string): DurableDraftRowBackend {
-  const store = readPageDeviceStore()
-  if (!store?.available()) {
-    return legacyBackend(legacyKey, workspace.omittedText)
-  }
-  const fit = (value: unknown) =>
-    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText)
-  const merge = store.compareDrafts ? mobileNativeChatDraftMerge(fit) : null
-  const row = deviceStoreDraftBackend(
-    store,
-    workspace.row.key,
-    merge ? { merge: merge.recompose } : {}
-  )
-  const write = async (value: unknown, signal?: AbortSignal) => {
-    if (!merge) {
-      return row.write(fit(value), signal)
-    }
-    const written = await row.write(merge.compose(value))
-    if (written) {
-      merge.landed()
-    }
-    unsavedDraftRows.mark(workspace.row.key, !written)
-    return written
-  }
-  return {
-    startEarlyWrite: store.startEarlyWrite,
-    readBack: async () => {
-      const stored = await (row.readBack ?? row.read)()
-      return stored.ok && merge ? { ok: true, value: merge.readBack(stored.value) } : stored
-    },
-    read: async () => {
-      const [stored, legacy] = await Promise.all([
-        row.read(),
-        readLegacySlot(legacyKey).catch(() => new Map<string, MobileNativeChatSavedDraft>())
-      ])
-      if (stored.ok) {
-        merge?.loaded(stored.value)
-      }
-      if (!stored.ok || legacy.size === 0) {
-        return stored
-      }
-      const merged = new Map([...legacy, ...parseSavedDrafts(stored.value)])
-      const value = savedDraftsValue(merged)
-      if (await (merge ? write(value) : row.write(value))) {
-        await persistMirroredReadBack(legacyKey, null)
-      }
-      return { ok: true, value }
-    },
-    write
-  }
-}
-
 function workspaceFor(hostId: string, worktreeId: string): Workspace {
   const legacyKey = workspaceScopedKey(LEGACY_PREFIX, hostId, worktreeId)
   let workspace = workspaces.get(legacyKey)
@@ -171,7 +73,8 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
       editedTabs: new Set(),
       omittedText: new Set(),
       row: durableDraftRow(durableDraftRowKey(hostId, 'chat', worktreeId, ''), {
-        backend: () => deviceStoreBackend(created, legacyKey),
+        backend: () =>
+          mobileNativeChatDraftBackend(created.row.key, created.omittedText, legacyKey),
         snapshot: () => snapshot(created),
         saved: () => {
           // A successful write may have left oversized drafts in memory.
