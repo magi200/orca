@@ -1,4 +1,3 @@
-import { noteWebLoginDevicesChanged } from '../web-login/web-login-startup'
 import { app, ipcMain, shell } from 'electron'
 import {
   BACKEND_MOBILE_IPC_INVOKE_CHANNELS,
@@ -67,7 +66,6 @@ export function registerLazyMobileHandlers(rpcServer?: OrcaRuntimeRpcServer, ser
   }
   rpcServer.setOnPairedDevicesChanged(() => {
     sendToAllFullWindows('mobile:devicesChanged')
-    noteWebLoginDevicesChanged()
   })
   if (!serve) {
     rpcServer.setOnDesktopPairingNotification(publishPairingNotification)
