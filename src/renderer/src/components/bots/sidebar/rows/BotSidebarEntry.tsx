@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, GitBranch } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AttachedWorktreeCards } from '@/components/sidebar/AttachedWorktreeCards'
@@ -13,7 +13,8 @@ import { getLineageGroupKey } from '../../../../../../shared/sidebar-list/sectio
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import {
   capBotWorkspaceLines,
-  countLiveBotWorkspaces
+  countLiveBotWorkspaces,
+  type BotWorkspaceLiveCounts
 } from '../../../../../../shared/bots/sidebar/bot-sidebar-workspaces'
 import { BotSidebarDragFrame } from '../ordering/BotSidebarDragFrame'
 import { BotRow } from './BotRow'
@@ -53,7 +54,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
   bot,
   home,
   isActive,
-  showCurrentChat = isActive,
+  isPreviewed = false,
   onOpen,
   dragIndex,
   rowRef,
@@ -63,12 +64,15 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
   ignoreSleepingWorkers = false,
   onShortcutWorkersChange,
   selection,
-  asks
+  asks,
+  elsewhere,
+  onReview
 }: {
   bot: Bot
   home: FolderWorkspace
   isActive: boolean
-  showCurrentChat?: boolean
+  /** A held Previous/Next key is on this bot's card. */
+  isPreviewed?: boolean
   onOpen: () => void
   dragIndex?: number
   rowRef?: React.Ref<HTMLDivElement>
@@ -79,6 +83,8 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
   onShortcutWorkersChange?: BotWindowEntryWorkersHandler
   selection?: BotSidebarRowSelection
   asks?: number
+  elsewhere?: BotWorkspaceLiveCounts
+  onReview?: (bot: Bot) => void
 }): React.JSX.Element {
   // A disconnected server's row keeps its place in a drag but can't start one: nothing can save it.
   const offline = useBotHostOffline(bot.hostId)
@@ -109,8 +115,11 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
     })
   }, [entryKey, workspaces.length, offline, windowMarkerKey])
   const statuses = useLiveWorkspaceStatuses(workspaceIds)
-  const liveCounts = countLiveBotWorkspaces(statuses.values())
+  const liveCounts = countLiveBotWorkspaces(statuses.values(), elsewhere)
   const lineLive = useBotLineLive(statuses)
+  const [frontRowShown, setFrontRowShown] = useState(false)
+  // The chat in front marks its own row, so the card marks itself only when that row is not listed.
+  const chatRowIsCurrent = isActive && !isPreviewed && frontRowShown
   const activeLineId = activeLine?.id ?? null
   // Its project lists the line too while Hide bot workspaces is off, so only unfold when the bot is its sole listing.
   const listedOnlyHere = useAppStoreKey(
@@ -137,15 +146,22 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
       <BotRow
         bot={bot}
         home={home}
-        isActive={isActive}
+        isActive={isActive && !chatRowIsCurrent}
         onOpen={onOpen}
         asks={asks}
+        elsewhere={elsewhere}
+        onReview={onReview}
         windowMarkerKey={windowMarkerKey}
         windowMarkerCounts={liveCounts}
         dragHandle={dragIndex !== undefined && !offline}
         beginRename={beginRename}
         onBeginRenameConsumed={onBeginRenameConsumed}
-        selection={selection}
+        // A plain click also selects the card, which would draw as a second highlight beside the row's.
+        selection={
+          selection && chatRowIsCurrent && !selection.isBatchSelection
+            ? { ...selection, isMultiSelected: false }
+            : selection
+        }
         // A popped-out bot or down host's bot is its row alone, so it has nothing to fold.
         fold={
           alwaysExpanded || offline || windowMarkerKey
@@ -169,7 +185,6 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
           style={{ marginLeft: BOT_WORKSPACE_LINE_INDENT }}
         >
           <BotSidebarList
-            showCurrentChat={showCurrentChat}
             bot={bot}
             workspaces={workspaces}
             allWorkspaces={ordered}
@@ -179,6 +194,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
             allowFold={!alwaysExpanded}
             onFoldBot={alwaysExpanded ? undefined : () => toggleCollapsedGroup(groupKey)}
             onOpen={onOpen}
+            onFrontRowShown={setFrontRowShown}
             onShortcutWorkersChange={onShortcutWorkersChange}
           />
         </div>
@@ -190,7 +206,6 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
 /** An unfolded bot's chats with their workspaces; with no chats read, its workspaces flat.
  *  Nothing until the first read lands, so the workers never flash unfolded before their folded chats. */
 export function BotSidebarList({
-  showCurrentChat,
   bot,
   workspaces,
   allWorkspaces,
@@ -199,10 +214,10 @@ export function BotSidebarList({
   lineLive,
   onFoldBot,
   onOpen,
+  onFrontRowShown,
   allowFold = true,
   onShortcutWorkersChange
 }: {
-  showCurrentChat: boolean
   bot: Bot
   workspaces: Worktree[]
   /** Every worker line, sleeping ones too, for what the fold of old chats must see. */
@@ -212,6 +227,7 @@ export function BotSidebarList({
   lineLive: BotLineLive
   onFoldBot?: () => void
   onOpen: () => void
+  onFrontRowShown: (shown: boolean) => void
   allowFold?: boolean
   onShortcutWorkersChange?: BotWindowEntryWorkersHandler
 }): React.JSX.Element | null {
@@ -253,7 +269,6 @@ export function BotSidebarList({
   if (hasChats) {
     const rows = (
       <BotSidebarChats
-        showCurrentChat={showCurrentChat}
         bot={bot}
         tree={chatTree}
         ownChats={ownChats}
@@ -267,6 +282,7 @@ export function BotSidebarList({
         showOlder={showOlderChats}
         onToggleOlder={toggleOlderChats}
         onOpen={onOpen}
+        onFrontRowShown={onFrontRowShown}
         onShortcutWorkersChange={onShortcutWorkersChange}
       />
     )
