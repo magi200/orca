@@ -101,7 +101,9 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
   const { repoServer, client } = formHost
   // Kept per desktop until a create succeeds, and read only once the form shows. The host is in the key
   // because the tablet sidebar's native host list has no shell to bind it.
-  const noteKey = visible ? durableDraftRowKey('workspaceCreate', '', hostId ?? '') : null
+  const noteKey = visible
+    ? durableDraftRowKey(hostId ?? '', 'workspaceCreate', '', hostId ?? '')
+    : null
   const [note, setNote] = useDurableDraftField(noteKey, 'note')
   const [error, setError] = useState('')
   const runtime = useNewWorkspaceRuntimeContext(client, visible, hostId, repoServer)
