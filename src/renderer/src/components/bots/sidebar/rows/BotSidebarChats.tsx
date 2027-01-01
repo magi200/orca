@@ -356,8 +356,9 @@ function BotSidebarChat({
           tabIndex={0}
           aria-expanded={foldable ? open : undefined}
           className={cn(
-            'group/bot-chat flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-md pl-1 text-xs text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-worktree-sidebar-ring',
+            'group/bot-chat flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-md pl-1 text-xs text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
             BOT_ROW_END_CLASS_NAME.line,
+            active ? 'bg-worktree-sidebar-foreground/10' : 'worktree-sidebar-card-hover',
             BOT_CURRENT_ROW_CLASS_NAME,
             'before:inset-y-1 before:w-0.5'
           )}
