@@ -44,8 +44,12 @@ vi.mock('#shared/updater/app-release-repo', () => ({ APP_RELEASE_REPO: 'magi200/
 vi.mock('electron', () => ({
   app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.0.0' }),
   autoUpdater: nativeUpdater,
-  powerMonitor: new EventEmitter(),
-  net: {
+  powerMonitor: new EventEmitter()
+}))
+vi.mock('../../network/http-client', () => ({
+  getMainHttpClient: () => ({
+    fetch: serve,
+    proxySession: () => null,
     request: ({ url }: { url: string }) => {
       asked.push(url)
       const request = Object.assign(new EventEmitter(), {
@@ -63,10 +67,7 @@ vi.mock('electron', () => ({
       })
       return request
     }
-  }
-}))
-vi.mock('../../network/http-client', () => ({
-  getMainHttpClient: () => ({ fetch: serve, proxySession: () => null })
+  })
 }))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => autoUpdater }))
 vi.mock('../lifecycle/electron-updater-proxy-session')
