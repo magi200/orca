@@ -6,7 +6,7 @@ import {
   type WebLoginSettingsResult,
   type WebLoginSettingsUpdate,
   type WebLoginSettingsView
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import type { WebLoginComputers } from './web-login-computers'
 import { hashPassword } from './web-login-password'
 import {

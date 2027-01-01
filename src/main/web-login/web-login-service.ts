@@ -3,7 +3,7 @@ import type {
   WebLoginGrant,
   WebLoginSettingsResult,
   WebLoginSettingsView
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { withNotificationPlace } from '../runtime/push/notifications/notification-place'

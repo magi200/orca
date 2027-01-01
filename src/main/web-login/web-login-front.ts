@@ -2,7 +2,7 @@
 import type { IncomingMessage, Server } from 'node:http'
 import { isIP, type Socket } from 'node:net'
 import { Duplex } from 'node:stream'
-import type { WebLoginFront } from '../../shared/web-login/web-login-contract'
+import type { WebLoginFront } from '#shared/web-login/web-login-contract'
 import { networkSourceKey } from '../runtime/rpc/transports/websocket/source-admission/network-source-class'
 
 const PROXY_HEADER_TIMEOUT_MS = 5_000

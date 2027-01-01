@@ -2,11 +2,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { makeTestBotItem } from '../../../shared/bots/items/bot-item.test-fixture'
-import { makeTestBot } from '../../../shared/bots/core/bot.test-fixture'
-import { chatPaneKey } from '../../../shared/agent-session/view/chat-pane-address'
-import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
-import type { WebPushMessage } from '../../../shared/web-login/web-login-contract'
+import { makeTestBotItem } from '#shared/bots/items/bot-item.test-fixture'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
+import type { WebPushMessage } from '#shared/web-login/web-login-contract'
 import {
   notifyBotItemQuestion,
   withdrawBotItemQuestion

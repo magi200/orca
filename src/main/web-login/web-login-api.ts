@@ -16,7 +16,7 @@ import {
   type WebLoginGrant,
   type WebLoginPublicState,
   type WebPushTestResult
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import type { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
 import { KNOWN_BROWSER_COOKIE, readCookie, SESSION_COOKIE, setCookies } from './web-login-cookies'
 import { PasswordCheckBusyError, verifyPassword } from './web-login-password'
