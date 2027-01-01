@@ -1,4 +1,5 @@
 import type { TeamUpdateRestart } from '#shared/updater/update-status-types'
+import { chatMoveInstallHeld } from './chat-move-install-hold'
 import {
   sameTeamUpdateRestartScope,
   TeamUpdateRestartRecordStore,
@@ -24,7 +25,6 @@ type RestartPorts = {
   scope: () => TeamUpdateRestartScope | undefined
   deadlineHours: (version: string) => number | undefined
   hasWorkingAgents: () => boolean
-  mustWait?: () => boolean
   publish: (version: string, state: TeamUpdateRestart) => void
   install: (isCurrent: () => boolean) => void
 }
@@ -102,6 +102,10 @@ export class TeamUpdateRestartController {
     if (automatic && (update.record.installAttempts >= MAX_ATTEMPTS || this.attempted.has(key))) {
       return false
     }
+    if (automatic && chatMoveInstallHeld()) {
+      await this.refresh(update)
+      return false
+    }
     this.attempted.add(key)
     clearTimeout(this.timer)
     if (update.record.installAttempts < MAX_ATTEMPTS) {
@@ -109,24 +113,6 @@ export class TeamUpdateRestartController {
       await update.store.write(update.record)
     }
     return !automatic || this.deadline(update) !== undefined
-  }
-
-  // The native installer was never invoked. Keep the original deadline and retry budget.
-  deferBeforeHandoff(version: string): void {
-    const update = this.current
-    if (
-      !update ||
-      update.record.version !== version ||
-      !this.isCurrent(update) ||
-      !this.attempted.delete(this.attemptKey(update))
-    ) {
-      return
-    }
-    update.record.installAttempts--
-    this.wakeAt(update, Date.now() + AGENT_RECHECK_MS)
-    void update.store
-      .write(update.record)
-      .catch((error) => console.warn('[updater] Team restart state:', error))
   }
 
   exhausted(version: string): boolean {
@@ -206,15 +192,11 @@ export class TeamUpdateRestartController {
       this.wakeAt(update, countdownEndsAt)
       return
     }
-    if (this.ports.mustWait?.()) {
-      publish('waiting-for-agents')
-      this.wakeAt(update, now + AGENT_RECHECK_MS)
-      return
-    }
     const agentCutoff = deadlineAt + AGENT_DEFERRAL_MS
-    if (now < agentCutoff && this.ports.hasWorkingAgents()) {
+    const moving = chatMoveInstallHeld()
+    if (moving || (now < agentCutoff && this.ports.hasWorkingAgents())) {
       publish('waiting-for-agents')
-      this.wakeAt(update, Math.min(now + AGENT_RECHECK_MS, agentCutoff))
+      this.wakeAt(update, Math.min(now + AGENT_RECHECK_MS, moving ? Infinity : agentCutoff))
       return
     }
     this.ports.install(() => this.isCurrent(update))
