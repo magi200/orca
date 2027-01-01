@@ -13,7 +13,6 @@ import {
 } from '#shared/notifications/notification-burst-cooldown'
 import {
   structuredPromptNoLongerPending,
-  structuredPromptWasSettled,
   type StructuredAttentionState
 } from '../../../../shared/agent-session/view/agent-session-attention'
 import type {
@@ -66,7 +65,6 @@ export class RuntimeMobileNotificationController {
   private readonly attentionReads = new NotificationAttentionReadFrontiers()
   private readonly listeners = new Set<(event: MobileNotificationEvent) => void>()
   private readonly legacyCooldown = new Map<string, number>()
-  private presence?: AbortController
   private readonly replay = new MobileNotificationReplayBuffer()
   private pushRegistrar: MobilePushRegistrar | null = null
   private dismissalStore: MobileNotificationDismissalStore | null = null
@@ -89,8 +87,6 @@ export class RuntimeMobileNotificationController {
   }
 
   closeDismissals(): Promise<void> {
-    this.presence?.abort()
-    this.presence = undefined
     this.pending.close()
     return this.dismissalStore?.close() ?? Promise.resolve()
   }
@@ -137,22 +133,14 @@ export class RuntimeMobileNotificationController {
       bindForget(() => this.desktopClients.forget(connectionId))
     }
     this.desktopClients.report(connectionId, away, Date.now())
-    if (!away && this.presence) {
-      this.presence.abort()
-      this.releasePresence(false)
-    }
   }
 
   // Unknown must not silence phones; require fresh desktop/local activity. Headless serves use attached desktops, whose silence means away (#31570).
-  private resolveDesktopAway(
-    surface: ReturnType<typeof getRuntimeDesktopSurface>
-  ): boolean | undefined {
+  private resolveDesktopAway(): boolean | undefined {
     if (this.desktopClients.anyPresent(Date.now())) {
       return false
     }
-    if (surface.requestDesktopAway) {
-      return undefined
-    }
+    const surface = getRuntimeDesktopSurface()
     return surface.isAwayForMobileNotifications ? surface.isAwayForMobileNotifications() : true
   }
 
@@ -162,7 +150,6 @@ export class RuntimeMobileNotificationController {
   }
 
   dispatch(event: MobileNotificationEvent, retry?: Parameters<Recovery['defer']>[1]): void {
-    const surface = getRuntimeDesktopSurface()
     if (event.type === 'notification') {
       if (this.attentionReads.covers({ ...event, origin: event.structuredOrigin })) {
         return
@@ -183,7 +170,7 @@ export class RuntimeMobileNotificationController {
       event = {
         ...event,
         legacySocketAllowed,
-        desktopAway: this.resolveDesktopAway(surface)
+        desktopAway: this.resolveDesktopAway()
       }
     }
     const recorded = recordMobileNotificationDelivery(
@@ -194,58 +181,9 @@ export class RuntimeMobileNotificationController {
       this.legacyCooldown,
       retry
     )
-    if (!recorded) {
-      return
+    if (recorded) {
+      notify(this.listeners, (listener) => listener({ ...recorded }), 'mobile-notification')
     }
-    if (this.presence) {
-      if (recorded.type === 'dismiss') {
-        if (!this.replay.dismissWhileHeld(recorded)) {
-          this.presence.abort()
-          this.releasePresence(undefined)
-          this.publish(recorded)
-        } else {
-          // Send the dismissal fence without advancing the socket cursor past held alerts.
-          const { notificationId, notificationEpoch, notificationSeq } = recorded
-          this.publish({
-            type: 'dismiss',
-            notificationId,
-            dismissedDelivery: recorded.dismissedDelivery ?? {
-              notificationId,
-              notificationEpoch,
-              notificationSeq
-            }
-          })
-        }
-      }
-      return
-    }
-    if (
-      recorded.type === 'notification' &&
-      recorded.desktopAway === undefined &&
-      surface.requestDesktopAway
-    ) {
-      const controller = new AbortController()
-      this.presence = controller
-      this.replay.holdFrom(recorded.notificationSeq)
-      void surface.requestDesktopAway(controller.signal).then((away) => {
-        if (!controller.signal.aborted) {
-          this.releasePresence(away)
-        }
-      })
-      return
-    }
-    this.publish(recorded)
-  }
-
-  private releasePresence(away: boolean | undefined): void {
-    this.presence = undefined
-    for (const event of this.replay.releaseHeld(away)) {
-      this.publish(event)
-    }
-  }
-
-  private publish(event: MobileNotificationEvent): void {
-    notify(this.listeners, (listener) => listener({ ...event }), 'mobile-notification')
   }
 
   getMissedSince(lastSeenSeq: number, epoch?: string) {
@@ -298,20 +236,16 @@ export class RuntimeMobileNotificationController {
     }
   }
 
-  reconcileStructuredPromptAttention(
-    state: StructuredAttentionState,
-    source?: 'desktop-queue'
-  ): void {
-    // A desktop answer can wait across reconnect while the same chat raises another prompt.
-    const settled =
-      source === 'desktop-queue' ? structuredPromptWasSettled : structuredPromptNoLongerPending
+  reconcileStructuredPromptAttention(state: StructuredAttentionState): void {
     const workspaceId = unscopeSharedFolderWorkspaceKey(state.scope.workspaceId)
     const next =
       workspaceId === state.scope.workspaceId
         ? state
         : { ...state, scope: { ...state.scope, workspaceId } }
     for (const delivery of this.liveDeliveries()) {
-      if (settled(delivery.structuredOrigin, delivery.executionHost, next)) {
+      if (
+        structuredPromptNoLongerPending(delivery.structuredOrigin, delivery.executionHost, next)
+      ) {
         this.retireDelivery(delivery)
       }
     }
