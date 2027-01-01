@@ -1,9 +1,8 @@
+import { LINUX_CLI_COMMAND_NAME } from '../cli/packaged-assets/bundled-cli-launcher-path'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
 import { getDefaultPairingAddress } from '../runtime/rpc/server/pairing/network/pairing-network-interfaces'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
-import { createMobileWebUrl } from '#shared/mobile-web-bundle/mobile-web-browser-path'
-import { loadBrowserAppBundle } from '../runtime/rpc/methods/mobile-delivery/browser-app-bundle'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
@@ -26,11 +25,12 @@ export async function buildServePairingReadiness(
   const advertised = boundEndpoint
     ? resolveAdvertisedPairingEndpoint(boundEndpoint, pairingAddress)
     : null
+  const cliName = process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'
   const offer = options.noPairing
     ? ({
         available: false,
         reason: 'disabled_by_operator',
-        guidance: 'Restart without --no-pairing to create a client pairing offer.'
+        guidance: `To pair later without restarting, run \`${cliName} pair\`.`
       } as const)
     : rpc.createPairingOffer({
         address: pairingAddress,
@@ -49,10 +49,6 @@ export async function buildServePairingReadiness(
           endpoint: offer.endpoint,
           deviceId: offer.deviceId,
           webClientUrl: offer.webClientUrl,
-          mobileWebUrl:
-            options.mobilePairing && (await loadBrowserAppBundle())
-              ? createMobileWebUrl(offer.endpoint, offer.pairingUrl)
-              : null,
           scope: options.mobilePairing ? 'mobile' : 'runtime',
           qr: options.mobilePairing ? await renderServePairingQr(offer.pairingUrl) : null
         }

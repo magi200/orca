@@ -10,7 +10,6 @@ import {
   MESSAGE_MAX_HEIGHT,
   MESSAGE_MIN_HEIGHT
 } from '../../../../components/composer-input/composer-input-styles'
-import { chatDraftFields } from '../../../../drafts/chat-draft-fields'
 import { useKeyboardOcclusion } from '../../../../platform/keyboard/keyboard-occlusion'
 import { primaryModifierKey } from '../../../../platform/keyboard/primary-modifier-key'
 import { isAndroidUserAgent } from '../../../../platform/text-input/live-input-composing-range'
@@ -172,8 +171,14 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     return false
   })
   const handleFocus = useEffectEvent((view: EditorView, focused: boolean): boolean => {
-    if (!composition.resetting) {
+    // An open sheet takes the focus back before this runs; asking for it again would never end.
+    const taken = focused && document.activeElement !== view.dom
+    if (!composition.resetting && !taken) {
       if (focused) {
+        // A sheet's focus trap has taken the focus back already; asking again would go round forever.
+        if (document.activeElement !== view.dom) {
+          return false
+        }
         // Register with RN Web so Keyboard.dismiss() blurs this contenteditable field too.
         TextInput.State?.focusTextInput?.(asTextInput(view.dom))
         props.onFocus?.()
@@ -223,13 +228,20 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
         }
       }
     })
+    // A focus nobody aimed, as when a queued message opens for editing, goes on after its text.
+    const { tr } = instance.state
+    tr.setSelection(TextSelection.atEnd(tr.doc)).setMeta(promptDoc.DRAFT_SYNC, true)
+    instance.view.dispatch(tr)
     const { dom } = instance.view
-    chatDraftFields.set(dom, () => {
-      const scope = draftScope.current
-      return scope && !instance.view.composing && !composition.pending && !composition.text
-        ? { scope, text: promptDoc.promptText(instance.view.state.doc) }
-        : null
-    })
+    // Android WebView puts the caret of a bare focus() at the start; ProseMirror's focus restores its own.
+    const focus = dom.focus.bind(dom)
+    dom.focus = (options) => {
+      const wasFocused = document.activeElement === dom
+      focus(options)
+      if (!wasFocused && document.activeElement === dom && !composition.resetting) {
+        instance.view.focus()
+      }
+    }
     // Capture-phase keydown runs ahead of ProseMirror, which skips Android Chrome Enter and composing keys.
     const onKeyDown = (event: KeyboardEvent) =>
       void (!event.defaultPrevented && keyDown(instance.view, event))
@@ -256,7 +268,6 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     liveEditor.current = instance
     setEditor(instance)
     return () => {
-      chatDraftFields.delete(dom)
       resize?.disconnect()
       dom.removeEventListener('keydown', onKeyDown, true)
       dom.removeEventListener('compositionend', undoLateCommit)
@@ -398,7 +409,7 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
             pointerEvents: 'none',
             maxHeight: resolvedMaxHeight,
             overflow: 'hidden',
-            visibility: value === '' ? 'visible' : 'hidden'
+            visibility: value === '' ? 'inherit' : 'hidden'
           }}
         >
           {placeholder}
