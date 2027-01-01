@@ -20,8 +20,11 @@ export const UPDATER_METHODS = [
     // Phones gate their Orca update sheet on updater.mobile.v1.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
-    handler: (_params, { runtime }): Promise<RpcResultByMethod['updater.getStatus']> =>
-      getRemoteServerUpdaterSnapshot(runtime.parts.host.getRuntimeId())
+    handler: (
+      _params,
+      { runtime, manualUpdateOnly }
+    ): Promise<RpcResultByMethod['updater.getStatus']> =>
+      getRemoteServerUpdaterSnapshot(runtime.parts.host.getRuntimeId(), manualUpdateOnly)
   }),
   defineMethod({
     name: 'updater.check',
