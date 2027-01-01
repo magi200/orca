@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
 import {
   BOT_WORK_CHOICE_DEFAULTS,
   type BotWorkChoices
@@ -55,7 +55,7 @@ const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const MEMORY_HEAD = `# Memory\n\n${BOT_MEMORY_SEED_INTRO}\n\n`
 const MEMORY_LONG = `${MEMORY_V1}- 2026-10-02 the team meets at ten\n- 2026-10-01 docs live in the wiki\n`
 const RECENT_DIGEST = {
-  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -74,7 +74,7 @@ async function setupWiredBotChat(options?: {
   soul?: string
   memory?: string
   retainedPrompt?: 'launched' | 'kept'
-  /** False: the agent starts and Orca never hears that it did. */
+  /** False: the agent starts and OrcaVIP never hears that it did. */
   answers?: () => boolean
   firstRun?: boolean
   legacyNoKeys?: boolean
@@ -338,7 +338,7 @@ async function setupWiredBotChat(options?: {
     }
   }
 
-  /** The message whose agent start Orca dies in: its process is recorded, its answer is not. */
+  /** The message whose agent start OrcaVIP dies in: its process is recorded, its answer is not. */
   const sendIntoCrash = async (): Promise<void> => {
     const body = textMsg('Into the crash')
     const env = rig!.envelope(
@@ -354,7 +354,7 @@ async function setupWiredBotChat(options?: {
     await eventually(() => expect(lease().ownerProcess).not.toBeNull())
   }
 
-  /** The message the crash held up goes to the agent once Orca is back. */
+  /** The message the crash held up goes to the agent once OrcaVIP is back. */
   const completeAfterCrash = async (): Promise<void> => {
     const last = () => rig!.dispatch.mock.calls.at(-1)![0]
     await eventually(() => expect(sentText(last().body)).toContain('Into the crash'))
@@ -514,7 +514,7 @@ it('restores only the retained prompt file a failed command changed and reverted
 })
 
 // Wrongly counted as held, the bot goes on with outdated memory and nothing tells it.
-it('after an Orca restart, tells a compacted chat only what changed since the prompt it gets back', async () => {
+it('after an OrcaVIP restart, tells a compacted chat only what changed since the prompt it gets back', async () => {
   const chat = await setupWiredBotChat({ retainedPrompt: 'launched' })
   const first = '- 2026-11-02 Maya signs off releases'
   const second = '- 2026-11-03 the staging port is 4100'
@@ -567,12 +567,12 @@ it('keeps a fact a resumed chat was told when only its helper is compacted', asy
 })
 
 // Taken for a rewind, every compaction from then on would put another MEMORY.md into the chat.
-it.each(['an update of Orca', 'a change of its rules in a running chat'] as const)(
+it.each(['an update of OrcaVIP', 'a change of its rules in a running chat'] as const)(
   'after %s, a compacted chat still gets only what changed',
   async (happened) => {
     const chat = await setupWiredBotChat({ retainedPrompt: 'launched' })
     await chat.sendAndComplete(textMsg('Start'))
-    if (happened === 'an update of Orca') {
+    if (happened === 'an update of OrcaVIP') {
       await chat.restartOrca()
     }
     chat.bot().choices = { ...BOT_WORK_CHOICE_DEFAULTS, codeWork: 'self' }
@@ -643,8 +643,8 @@ it.each(['live', 'restarted'] as const)(
 )
 
 // Nothing proves which files an agent that ran on was started with, whatever the record says.
-it.each(['crash', 'clear', 'switch', 'rewind', 'older Orca'] as const)(
-  'gives an agent that ran on past an Orca restart its whole files after a compaction: %s',
+it.each(['crash', 'clear', 'switch', 'rewind', 'older OrcaVIP'] as const)(
+  'gives an agent that ran on past an OrcaVIP restart its whole files after a compaction: %s',
   async (happened) => {
     const agent: { retainedPrompt: 'launched' | 'kept' } = { retainedPrompt: 'launched' }
     let answering = true
@@ -680,10 +680,10 @@ it.each(['crash', 'clear', 'switch', 'rewind', 'older Orca'] as const)(
       await recordRewind(REWIND)
     }
     await chat.writeMemory('- 2026-11-02 canary runs on Fridays\n')
-    if (happened === 'older Orca') {
+    if (happened === 'older OrcaVIP') {
       // It starts agents without recording their files.
       agent.retainedPrompt = 'kept'
-      await chat.sendAndComplete(textMsg('Started by the older Orca'))
+      await chat.sendAndComplete(textMsg('Started by the older OrcaVIP'))
     } else {
       answering = false
       await chat.sendIntoCrash()
@@ -693,7 +693,7 @@ it.each(['crash', 'clear', 'switch', 'rewind', 'older Orca'] as const)(
     answering = true
     await chat.restartOrca()
     await chat.sendAndComplete(textMsg('Reattached'))
-    if (happened !== 'older Orca') {
+    if (happened !== 'older OrcaVIP') {
       await chat.completeAfterCrash()
     }
     await waitForContextReceipt()
@@ -704,7 +704,7 @@ it.each(['crash', 'clear', 'switch', 'rewind', 'older Orca'] as const)(
   }
 )
 
-// That program ran without Orca's prompt, so the chat no longer has the bot's files.
+// That program ran without OrcaVIP's prompt, so the chat no longer has the bot's files.
 it('gives a chat its whole files again after a compaction another program ran', async () => {
   const chat = await setupWiredBotChat({ retainedPrompt: 'launched' })
   await chat.sendAndComplete(textMsg('Start'))

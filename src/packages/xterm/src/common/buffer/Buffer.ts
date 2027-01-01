@@ -275,7 +275,7 @@ export class Buffer extends Disposable implements IBuffer {
         }
       }
 
-      // Orca: re-compact scrollback lines after reflow/resize so unpacked or sliced
+      // OrcaVIP: re-compact scrollback lines after reflow/resize so unpacked or sliced
       // lines do not retain full-width backing arrays.
       for (let i = 0; i < this.ybase; i++) {
         (this.lines.get(i) as BufferLine | undefined)?.compact();
@@ -513,7 +513,7 @@ export class Buffer extends Disposable implements IBuffer {
       let countInsertedSoFar = 0;
       for (let i = Math.min(this.lines.maxLength - 1, originalLinesLength + countToInsert - 1); i >= 0; i--) {
         if (nextToInsert && nextToInsert.start > originalLineIndex + countInsertedSoFar) {
-          // Orca: a negative index can wrap around and overwrite the prompt.
+          // OrcaVIP: a negative index can wrap around and overwrite the prompt.
           for (let nextI = nextToInsert.newLines.length - 1; nextI >= 0 && i >= 0; nextI--) {
             this.lines.set(i--, nextToInsert.newLines[nextI]);
           }
@@ -644,7 +644,7 @@ export class Buffer extends Disposable implements IBuffer {
     this._isClearing = false;
   }
 
-  // Orca: followReflow moves the marker with its cells when widening merges its row, instead of disposing it.
+  // OrcaVIP: followReflow moves the marker with its cells when widening merges its row, instead of disposing it.
   public addMarker(y: number, followReflow?: boolean): Marker {
     const marker = new Marker(y);
     marker.followReflow = followReflow;
@@ -654,7 +654,7 @@ export class Buffer extends Disposable implements IBuffer {
     return marker;
   }
 
-  // Orca: one listener set per list moves all markers, in upstream's order. A set per marker made each disposal O(n).
+  // OrcaVIP: one listener set per list moves all markers, in upstream's order. A set per marker made each disposal O(n).
   private _followLines(): void {
     if (this._followedLines === this.lines) {
       return;

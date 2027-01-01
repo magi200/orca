@@ -4,7 +4,7 @@ import type { PluginChatConnection } from '../workers/parent-process/plugin-work
 const CLOSED = {
   kind: 'never' as const,
   why: 'refused' as const,
-  text: 'Somebody joined this chat of two, so Orca stopped there.'
+  text: 'Somebody joined this chat of two, so OrcaVIP stopped there.'
 }
 
 /** The one way out to a chat: nothing goes to a chat of two that somebody joined, whatever still
@@ -27,7 +27,7 @@ export function toOpenChats(
     isMember: (asked, signal) => to(asked.chat, () => connection.isMember(asked, signal)),
     find: async (asked, signal) => {
       const said = await connection.find(asked, signal)
-      // Also one that could not be saved is closed until Orca quits.
+      // Also one that could not be saved is closed until OrcaVIP quits.
       await Promise.allSettled((said.kind === 'done' ? (said.chats ?? []) : []).map(closes))
       return said
     }

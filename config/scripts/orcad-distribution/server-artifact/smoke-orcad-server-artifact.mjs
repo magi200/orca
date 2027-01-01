@@ -198,7 +198,7 @@ function run(command, profile, { timeout = 30_000 } = {}) {
   try {
     const env = {
       ...process.env,
-      ORCA_USER_DATA_PATH: profile,
+      ORCAVIP_USER_DATA_PATH: profile,
       ORCA_BACKGROUND_LAUNCH: '1',
       // Inline: containers mount this folder alone, so the shared test isolation is out of reach.
       HOME: home,

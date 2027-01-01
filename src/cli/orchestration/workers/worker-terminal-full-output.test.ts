@@ -129,7 +129,7 @@ beforeEach(async () => {
   for (const key of CLEARED_ENV) {
     delete process.env[key]
   }
-  process.env.ORCA_USER_DATA_PATH = profile
+  process.env.ORCAVIP_USER_DATA_PATH = profile
   process.env.ORCA_CLI_CWD = profile
   process.env.ORCA_CLI_COMMAND = 'orca'
   // A fresh home per case: the caller check must never read the real ~/.hermes.

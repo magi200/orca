@@ -66,7 +66,7 @@ export function createStructuredAgentSessionProviderNaming(deps: {
         if (head) {
           try {
             if (occurrence.record.conversationNameSource !== 'user') {
-              // Marks the title as Orca's own, so reading it back never undoes a later chat name.
+              // Marks the title as OrcaVIP's own, so reading it back never undoes a later chat name.
               await deps.store.updateRecord(occurrence.record.sessionId, {
                 kind: 'provider-title',
                 title: { providerSessionId: head.handle.nativeId, title: occurrence.name },

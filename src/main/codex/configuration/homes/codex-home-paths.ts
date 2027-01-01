@@ -94,7 +94,7 @@ type GlobalInstructionsSourceResolution =
   | { kind: 'absent'; homePath: string }
   | { kind: 'skip' }
 
-/** Where the user keeps `entryName`; skip when that cannot be read or told apart from an Orca home. */
+/** Where the user keeps `entryName`; skip when that cannot be read or told apart from an OrcaVIP home. */
 function resolveGlobalInstructionsHome(
   systemHomePath: string,
   entryName: string,
@@ -151,7 +151,7 @@ export function syncCodexGlobalInstructionsIntoManagedHome({
   }
 }
 
-/** Returns true when the entry there is the account's own, so Orca left it alone. */
+/** Returns true when the entry there is the account's own, so OrcaVIP left it alone. */
 function linkSystemCodexResource(
   systemHomePath: string,
   managedHomePath: string,
@@ -279,7 +279,7 @@ function linkSystemCodexResource(
   return false
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before OrcaVIP links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {
@@ -464,7 +464,7 @@ function isOrcaLink(
   entryName: string,
   mirrored: CopiedResourceMarker
 ): boolean {
-  // Orca records every override link it makes, so an unrecorded one is the user's.
+  // OrcaVIP records every override link it makes, so an unrecorded one is the user's.
   const isRecorded =
     entryName !== CODEX_GLOBAL_INSTRUCTIONS_OVERRIDE_ENTRY || mirrored.isLink === true
   return isRecorded && isLinkTo(link, mirrored.sourcePath)

@@ -109,7 +109,7 @@ export async function reclaimStaleOrcadInstanceLock(
   }
   const { evidence, holderExited } = checked
   const took =
-    `${holder.role === 'desktop' ? 'The Orca desktop app' : 'orcad'} pid ${evidence.pid} on ` +
+    `${holder.role === 'desktop' ? 'The OrcaVIP desktop app' : 'orcad'} pid ${evidence.pid} on ` +
     `host ${evidence.host} took ${lockPath} ${evidence.ageMinutes} minutes ago`
   const found = holderExited
     ? `${took}, in another PID namespace of this boot (such as a container since replaced). ` +
@@ -123,7 +123,7 @@ export async function reclaimStaleOrcadInstanceLock(
       'eligible',
       holderExited
         ? `${found}\nTo clear the lock, run the same command again with --yes added.`
-        : `${found}\nMake sure no other machine sharing this home runs Orca for this profile, ` +
+        : `${found}\nMake sure no other machine sharing this home runs OrcaVIP for this profile, ` +
             'then run the same command again with --yes added.',
       evidence
     )
@@ -142,7 +142,7 @@ export async function reclaimStaleOrcadInstanceLock(
   } catch (error) {
     return result('refused', errorMessage(error), evidence)
   }
-  return result('reclaimed', `${found}\nReclaimed ${lockPath}. Orca can start now.`, evidence)
+  return result('reclaimed', `${found}\nReclaimed ${lockPath}. OrcaVIP can start now.`, evidence)
 }
 
 async function checkStaleLock(

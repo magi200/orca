@@ -214,7 +214,7 @@ it('keeps what someone stages while the index is prepared', async () => {
 
 it('tries a pack beside a working agent and writes nothing into the project', async () => {
   const trials = join(dir, 'trials')
-  mkdirSync(join(trials, 'left by a killed Orca'), { recursive: true })
+  mkdirSync(join(trials, 'left by a killed OrcaVIP'), { recursive: true })
   await clearMoveTrials(trials)
   const run = MoveGit.prototype.run
   let touched = 0

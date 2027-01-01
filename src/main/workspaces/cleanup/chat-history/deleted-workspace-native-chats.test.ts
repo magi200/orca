@@ -45,7 +45,7 @@ vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-r
 
 vi.mock('../../../codex/history/cleanup/codex-archived-rollout-discovery', () => ({
   createHostChatHistorySessionLister: () => async () => {
-    throw new Error('A selected Orca chat sweep must never list transcripts')
+    throw new Error('A selected OrcaVIP chat sweep must never list transcripts')
   }
 }))
 

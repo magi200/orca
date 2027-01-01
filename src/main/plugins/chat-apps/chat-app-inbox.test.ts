@@ -31,13 +31,13 @@ const OWNER = { id: 'noor', name: 'Noor' }
 
 const world = chatAppTestWorld()
 
-/** What stays on the disk of the computer when Orca quits: its chats, links and receipts. */
+/** What stays on the disk of the computer when OrcaVIP quits: its chats, links and receipts. */
 let db: OrchestrationDb
 let chats: InstanceType<typeof Database>
 let folder: TestFolder
 let bot: Bot
 let taken: TestChatMessage[]
-/** What Orca still has to send. */
+/** What OrcaVIP still has to send. */
 let owed: JournalConnectorReplyRow[]
 /** Runs when a chat is handed a message; `save` writes it into the chat. */
 let onSend: (save: () => void) => Promise<void> | void
@@ -205,7 +205,7 @@ it('answers a message once, also when it comes again after a restart', async () 
 })
 
 it.each(['not saved', 'saved', 'saved as its first', 'saved and answered'])(
-  'takes a message once when Orca is killed and the chat has it %s',
+  'takes a message once when OrcaVIP is killed and the chat has it %s',
   async (when) => {
     await startOrca()
     if (when !== 'saved as its first') {
@@ -339,7 +339,7 @@ it.each([
   }
 })
 
-// Else both wait for each other, and the thread is silent until Orca quits.
+// Else both wait for each other, and the thread is silent until OrcaVIP quits.
 it('does not wait for a leave that stands behind the message', async () => {
   const { seam } = await startOrca()
   await write({ id: 'q1', thread: 't1' })
@@ -510,7 +510,7 @@ async function askDrinks() {
   await write({ thread: 't1' })
   const { session } = taken[0]!
   asking[session] = DRINKS
-  // Orca looks for open questions when it connects.
+  // OrcaVIP looks for open questions when it connects.
   world.plugin.startAgain()
   world.plugin.last.input.listener.ended('the plugin stopped')
   await expect
@@ -605,7 +605,7 @@ it('gives the start of a thread also with a reply to a later post of it', async 
   expect(taken[0]!.text.split('The printer is broken')).toHaveLength(2)
   expect(taken[0]!.text).toContain('It smells')
   expect(taken[1]!.text).not.toContain('The printer is broken')
-  // One that Orca did not hear itself.
+  // One that OrcaVIP did not hear itself.
   const files = [{ id: 'f1', name: 'smoke.png' }]
   await write({ thread: 't2', threadStart: { ...threadStart, id: 't2', files }, replyTo })
   expect(taken[2]!.text).toMatch(/The printer is broken.*smoke.png, not.*may not ask/)
@@ -667,7 +667,7 @@ it('tells the assistant once what was said before, and whose words are no order'
 
   bot.members = [...bot.members, { ...member(MAYA), id: 'room:1', kind: 'group' }]
   world.plugin.onHistory = async () => {
-    // The group gets its new id while Orca still reads the message.
+    // The group gets its new id while OrcaVIP still reads the message.
     await world.plugin.last.input.listener.moved('room:1', 'room:2')
     return { kind: 'unknown' }
   }
@@ -824,7 +824,7 @@ it('starts something new for a message with the number of one from before the mo
 })
 
 // Else whoever joins reads what the bot tells one person, and can ask without being allowed there.
-it('takes nothing from a chat of two that somebody joined, and says so only in Orca', async () => {
+it('takes nothing from a chat of two that somebody joined, and says so only in OrcaVIP', async () => {
   await startOrca()
   await dm()
   world.plugin.posts = []

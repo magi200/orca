@@ -49,7 +49,7 @@ import {
 const MAX_WAITING_MESSAGES = 10_000
 const MAX_WAITING_CHARACTERS = 32 * 1024 * 1024
 
-/** What Orca does with what a connection reports. */
+/** What OrcaVIP does with what a connection reports. */
 export type PluginChatListener = {
   /** In order for each chat. Resolves once the message is decided on and, if needed, saved. */
   received(message: ChatIncoming): Promise<void>
@@ -60,12 +60,12 @@ export type PluginChatListener = {
   grew(chat: ChatIncoming['chat'], hasGrown: boolean): Promise<void>
   /** Beside the messages: the chat app waits only seconds for the answer. */
   pressed(press: ChatPress): Promise<ChatPressed>
-  /** Orca could not read a message, so it is lost. The connection stays: closing it would only bring
+  /** OrcaVIP could not read a message, so it is lost. The connection stays: closing it would only bring
    *  the same message back. */
   refused(refusal: ChatRefusal): void
   /** At once, also while still connecting. */
   status(report: ChatStatus): void
-  /** Only after `connect`: Orca takes nothing more from this connection. It still has to be
+  /** Only after `connect`: OrcaVIP takes nothing more from this connection. It still has to be
    *  closed. */
   ended(reason: string): void
 }
@@ -86,7 +86,7 @@ export type PluginChatConnectInput = {
 export type PluginChatConnection = ChatConnected & {
   /** Lets `received` begin, once it is clear that this is the right bot. */
   start(): void
-  /** Never rejects. `moved`: Orca knows the new id already. `later` without a wait: the connection was gone before anything was sent.
+  /** Never rejects. `moved`: OrcaVIP knows the new id already. `later` without a wait: the connection was gone before anything was sent.
    *  Does not keep an order: whoever sends waits for each part of a chat before the next. */
   send(post: ChatOutgoing): Promise<ChatSendResult>
   /** Only what `can` names; none rejects, and none is tried again. */
@@ -129,7 +129,7 @@ type Live = {
   chats: Map<string, Promise<void>>
   /** What it called a group, and whether that grew from a chat of two. */
   groups: Map<string, boolean>
-  /** What comes with a new id of a chat waits until Orca knows that id. Never rejects. */
+  /** What comes with a new id of a chat waits until OrcaVIP knows that id. Never rejects. */
   moves: Promise<unknown>
   waiting: { messages: number; characters: number }
   closing: Promise<void> | null
@@ -143,7 +143,7 @@ const lengthOf = ({ replyTo, threadStart, forwarded = [], ...message }: ChatInco
     0
   )
 
-/** Orca's half of `orca.chat` for one worker process. */
+/** OrcaVIP's half of `orca.chat` for one worker process. */
 export function createPluginWorkerChatConnections(
   channel: PluginWorkerRequestChannel,
   /** `gone` settles once the process has ended. The supervisor starts a killed one again. */
@@ -240,7 +240,7 @@ export function createPluginWorkerChatConnections(
     }
   }
 
-  /** Reads one call of the plugin, or says in its log why Orca did not take it. */
+  /** Reads one call of the plugin, or says in its log why OrcaVIP did not take it. */
   function read<T extends { connection: string }>(
     method: string,
     schema: z.ZodType<T>,

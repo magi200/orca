@@ -33,7 +33,7 @@ export function isFullTrustRendererSender(sender: FullTrustRendererSender): bool
   }
 }
 
-/** True for a renderer of any registered Orca app window (full or companion, e.g. dashboard/space). */
+/** True for a renderer of any registered OrcaVIP app window (full or companion, e.g. dashboard/space). */
 export function isRegisteredAppWindowSender(sender: FullTrustRendererSender): boolean {
   if (
     sender.isDestroyed() ||

@@ -16,7 +16,7 @@ function looksLikeGrepFile(pathText: string): boolean {
   if (!FILENAME_END.test(pathText)) {
     return false
   }
-  // Terminal output may use either separator, regardless of the machine running Orca.
+  // Terminal output may use either separator, regardless of the machine running OrcaVIP.
   const name = getRuntimePathBasename(pathText, 'windows')
   return name.includes('.') || isKnownExtensionlessFilename(name)
 }

@@ -37,7 +37,7 @@ export function useOfflineWorkspaceWayOut(
     return {
       why: t(
         'wslMove.offline.workspaceWhy',
-        'Orca no longer opens folders inside WSL from Windows. Remove it from Orca (its files stay in WSL), or open it from a WSL terminal.'
+        'OrcaVIP no longer opens folders inside WSL from Windows. Remove it from OrcaVIP (its files stay in WSL), or open it from a WSL terminal.'
       ),
       openMove: null
     }
@@ -45,7 +45,7 @@ export function useOfflineWorkspaceWayOut(
   return {
     why: t(
       'wslMove.offline.workspaceMoveInSettings',
-      'Orca no longer opens folders inside WSL from Windows. To keep using this workspace, move it to your Windows drive in the project’s settings, under “Project runtime”. You can also open the folder in a WSL terminal, or remove it from Orca (its files stay in WSL).'
+      'OrcaVIP no longer opens folders inside WSL from Windows. To keep using this workspace, move it to your Windows drive in the project’s settings, under “Project runtime”. You can also open the folder in a WSL terminal, or remove it from OrcaVIP (its files stay in WSL).'
     ),
     openMove: () => openProjectRuntimeSettings(repo.id)
   }

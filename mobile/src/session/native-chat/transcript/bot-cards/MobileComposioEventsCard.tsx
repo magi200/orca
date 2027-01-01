@@ -262,7 +262,7 @@ export function MobileComposioEventsCard({
             ? [
                 openComposio,
                 {
-                  label: t('chat.botCards.composio.eventsUseButtons', 'Let Orca set it up'),
+                  label: t('chat.botCards.composio.eventsUseButtons', 'Let OrcaVIP set it up'),
                   onPress: () => {
                     setError(null)
                     setPicked('buttons')

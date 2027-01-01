@@ -43,7 +43,7 @@ export async function attachOrcadRuntimeServices(args: {
   registerCleanup(() => unregisterAgentCliConsent(runtime))
   // Open existing assignments before attaching the status store can restart a limited worker.
   await loadStoredBotGroups(runtime)
-  // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
+  // Agent detection answers RPC before release reclaim, and must count OrcaVIP's copies then too.
   const { provideManagedAgentDetection } =
     await import('../../runtime/rpc/methods/host-management/managed-copy-detection')
   provideManagedAgentDetection()

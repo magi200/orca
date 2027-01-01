@@ -353,7 +353,7 @@ describe('Everyone on the team', () => {
     writeFileSync(r.file, '{"v":2,"newer":true}')
     const again = r.start()
     await again.everyone.sync()
-    await expect(again.everyone.set('scout', SEEN, false)).rejects.toThrow(/^Orca can’t read/)
+    await expect(again.everyone.set('scout', SEEN, false)).rejects.toThrow(/^OrcaVIP can’t read/)
     expect(await again.everyone.view('scout', false)).toMatchObject({ readable: false, roles: {} })
     expect([again.access('ben'), again.access('zoe'), r.people()]).toEqual([
       'paused',

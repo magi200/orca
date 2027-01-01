@@ -28,7 +28,7 @@ describe('LaunchHomePreparation.prepareWithHistory (WSL)', () => {
   })
 
   it('re-prepares and returns the newly selected WSL home when selection switches during async prep', async () => {
-    let selectedHome = '/home/alice/.orca/codex/acct-a'
+    let selectedHome = '/home/alice/.orcavip/codex/acct-a'
     const firstDrain = Promise.withResolvers<void>()
     let drainCalls = 0
     const preparedHomes: (string | null)[] = []
@@ -72,18 +72,18 @@ describe('LaunchHomePreparation.prepareWithHistory (WSL)', () => {
 
     const promise = prep.prepareWithHistory({ runtime: 'wsl', wslDistro: 'Ubuntu' })
     await vi.waitFor(() => expect(drainCalls).toBe(1))
-    selectedHome = '/home/alice/.orca/codex/acct-b'
+    selectedHome = '/home/alice/.orcavip/codex/acct-b'
     firstDrain.resolve()
 
     const resolvedHome = await promise
-    expect(resolvedHome).toBe('/home/alice/.orca/codex/acct-b')
+    expect(resolvedHome).toBe('/home/alice/.orcavip/codex/acct-b')
     expect(preparedHomes).toEqual([
-      '/home/alice/.orca/codex/acct-a',
-      '/home/alice/.orca/codex/acct-b'
+      '/home/alice/.orcavip/codex/acct-a',
+      '/home/alice/.orcavip/codex/acct-b'
     ])
     expect(syncWslConfigMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ runtime: 'wsl', wslDistro: 'Ubuntu' }),
-      '/home/alice/.orca/codex/acct-b',
+      '/home/alice/.orcavip/codex/acct-b',
       true
     )
   })

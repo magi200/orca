@@ -96,13 +96,13 @@ function gitHubStateFace(
         ? gitHubIpAllowListMessage()
         : translate(
             'bots.github.connection.notInstalled',
-            'Signed in as @{{login}}. Install the Orca app on the repositories it may work in.',
+            'Signed in as @{{login}}. Install the OrcaVIP app on the repositories it may work in.',
             { login: account.login }
           ),
       status: {
         label: view.github.ipAllowListBlocked
           ? translate('settings.bots.githubStatus.ipAllowList', 'Blocked by IP allow list')
-          : translate('settings.bots.githubStatus.notInstalled', 'Orca not installed'),
+          : translate('settings.bots.githubStatus.notInstalled', 'OrcaVIP not installed'),
         tone: 'attention'
       },
       ready: false

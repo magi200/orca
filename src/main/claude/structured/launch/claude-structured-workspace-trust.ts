@@ -87,7 +87,7 @@ export function withClaudeWorkspaceTrust(
   return async (basis, identity) => {
     const resolved = await part(basis, identity)
     const { tools } = resolved.launch.options
-    // Read-only runs (look-around and reply-only) have all tool decisions owned by Orca's SDK hook.
+    // Read-only runs (look-around and reply-only) have all tool decisions owned by OrcaVIP's SDK hook.
     const takesNoTrust =
       basis.readOnly !== null || basis.toolFree || (Array.isArray(tools) && tools.length === 0)
     const { location } = basis.record

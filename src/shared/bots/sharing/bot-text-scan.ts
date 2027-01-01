@@ -13,7 +13,7 @@ const SECRET_LINE = new RegExp(
   String.raw`\b(${SECRET_WORD})\b.*?(:|=|\bis\b)\s*\S|\bbearer\s+\S`,
   'i'
 )
-// Orca's own zh, zh-Hant, ja and ko words for password, passphrase, token and API key.
+// OrcaVIP's own zh, zh-Hant, ja and ko words for password, passphrase, token and API key.
 const CJK_SECRET_WORD = String.raw`(?:\u5bc6[\u7801\u78bc\u94a5\u9470]|\u91d1\u9470|\u53e3\u4ee4|\u4ee4\u724c|\u6b0a\u6756|\u30d1\u30b9(?:\u30ef\u30fc\u30c9|\u30d5\u30ec\u30fc\u30ba)|\u30c8\u30fc\u30af\u30f3|\ube44\ubc00\ubc88\ud638|\uc554\ud638(?:\s?\ubb38\uad6c)?|\ud1a0\ud070|api ?(?:\u30ad\u30fc|\ud0a4))`
 // Only closing marks may sit between: these words also open ordinary titles ("password error: ...").
 const LABEL_END = String.raw`[\s*"'\x60\\\p{Pe}\p{Pf}]*`
@@ -332,7 +332,7 @@ function sendsFile(words: readonly string[]): boolean {
   return false
 }
 
-// The characters shared bot text may never carry, the same set as Orca Cloud's unsafe-share-text:
+// The characters shared bot text may never carry, the same set as OrcaVIP Cloud's unsafe-share-text:
 // C0 and C1 controls with DEL, the Bidi_Control set (U+061C, U+200E-U+200F, U+202A-U+202E,
 // U+2066-U+2069) and zero-width characters (U+200B-U+200D, U+FEFF). Escaped, since they are invisible.
 const UNSAFE_TEXT_SOURCE =

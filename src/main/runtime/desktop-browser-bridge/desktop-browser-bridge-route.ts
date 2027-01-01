@@ -123,14 +123,14 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       'invalid_argument',
-      '--on-this-device works only from the computer whose Orca desktop shows the tab. Drop it, or open the tab on the desktop.'
+      '--on-this-device works only from the computer whose OrcaVIP desktop shows the tab. Drop it, or open the tab on the desktop.'
     )
   }
   // Every later command goes to the desktop, so a tab in this host's own browser would be unreachable.
   if (forwardedMethod === 'browser.tabCreate' && params.placement !== undefined) {
     throw new BrowserError(
       'invalid_argument',
-      'tab create --headless is not available while an Orca desktop shares its browser with this host; browser commands go to that desktop. Drop --headless.'
+      'tab create --headless is not available while an OrcaVIP desktop shares its browser with this host; browser commands go to that desktop. Drop --headless.'
     )
   }
   if (method === 'browser.openUrl') {
@@ -157,7 +157,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       BROWSER_EXPECT_URL_UNSUPPORTED_CODE,
-      'The Orca desktop sharing its browser cannot check --expect-url. Update Orca on that desktop or drop the flag.'
+      'The OrcaVIP desktop sharing its browser cannot check --expect-url. Update OrcaVIP on that desktop or drop the flag.'
     )
   }
   // Refused, not dropped: an older desktop would open the tab behind the visible one.
@@ -168,7 +168,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Orca desktop sharing its browser is too old to bring a new tab to the front. Update Orca on that desktop or drop --focus.'
+      'The OrcaVIP desktop sharing its browser is too old to bring a new tab to the front. Update OrcaVIP on that desktop or drop --focus.'
     )
   }
   // Older desktops lack neutral cancellation on revocation (and strip inline x/y on mouseDown/Up).
@@ -178,7 +178,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Orca desktop sharing its browser is too old for atomic `orca mouse click`. Update Orca on that desktop.'
+      'The OrcaVIP desktop sharing its browser is too old for atomic `orca mouse click`. Update OrcaVIP on that desktop.'
     )
   }
   if (
@@ -188,14 +188,14 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Orca desktop sharing its browser is too old for positioned mouse down/up. Update Orca on that desktop or run `orca mouse move` first.'
+      'The OrcaVIP desktop sharing its browser is too old for positioned mouse down/up. Update OrcaVIP on that desktop or run `orca mouse move` first.'
     )
   }
   const required = DESKTOP_BROWSER_BRIDGE_METHOD_CAPABILITIES.get(forwardedMethod)
   if (required && !declares(required)) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      `The Orca desktop sharing its browser is too old to run ${method} for this host. Update Orca on that desktop.`
+      `The OrcaVIP desktop sharing its browser is too old to run ${method} for this host. Update OrcaVIP on that desktop.`
     )
   }
   const result = await options.registry.forward(
@@ -299,13 +299,13 @@ function notForwardedReason(method: string): string {
     return 'Only someone at the desktop can accept a certificate warning in its browser.'
   }
   if (method.startsWith('browser.identity.')) {
-    return 'Browser identity is a setting of the Orca desktop that shares its browser with this host. Change it there in Settings › Browser.'
+    return 'Browser identity is a setting of the OrcaVIP desktop that shares its browser with this host. Change it there in Settings › Browser.'
   }
   if (/^browser\.(profile|tabProfile|tabSetProfile)/.test(method)) {
-    return 'Browser profiles belong to the Orca desktop that shares its browser with this host. Pick or change them there.'
+    return 'Browser profiles belong to the OrcaVIP desktop that shares its browser with this host. Pick or change them there.'
   }
   if (method.startsWith('browser.extension')) {
-    return 'Browser extensions belong to the Orca desktop that shares its browser with this host. Manage them there.'
+    return 'Browser extensions belong to the OrcaVIP desktop that shares its browser with this host. Manage them there.'
   }
   return `${method} is not available from an SSH host.`
 }

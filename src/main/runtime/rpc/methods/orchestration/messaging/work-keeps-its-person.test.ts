@@ -329,7 +329,7 @@ describe('work a turn starts', () => {
     }
   })
 
-  it('leaves work a chat of no bot starts, and one Orca can’t read, on the safe side', async () => {
+  it('leaves work a chat of no bot starts, and one OrcaVIP can’t read, on the safe side', async () => {
     sessionsOf.ranger = []
     expect(await startedWorkIsFor(mail.runtime, RANGER_THREAD)).toBeUndefined()
     sessionsOf.ranger = [RANGER_THREAD]
@@ -347,7 +347,7 @@ describe('work a turn starts', () => {
 
   it('keeps a worker in the bot’s home for them, also when another person goes on with it', async () => {
     sessionsOf.ranger!.push(WORKER)
-    // Orca lists the worker's chat as the owner's.
+    // OrcaVIP lists the worker's chat as the owner's.
     chatOf(WORKER, OWNER)
     chatOf(RANGER_THREAD, OWNER)
     for (const [opens, person, said] of [
@@ -769,7 +769,7 @@ describe('work a turn starts', () => {
     const { id } = await start()
     expect(workerMailIsFor(mail.db, report(id))).toEqual([OWNER])
     expect(workerMailIsFor(mail.db, report(id, undefined, false))).toEqual([OWNER])
-    // Orca reports a worker's failed start or loss as its Dispatch.
+    // OrcaVIP reports a worker's failed start or loss as its Dispatch.
     expect(workerMailIsFor(mail.db, report(id, `dispatch:${id}`, false))).toEqual([OWNER])
     expect(workerMailIsFor(mail.db, report(id, 'term_other'))).toBeNull()
     expect(workerMailIsFor(mail.db, report(id, 'term_other', false))).toBeNull()

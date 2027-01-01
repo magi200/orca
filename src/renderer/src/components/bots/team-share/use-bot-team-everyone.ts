@@ -15,7 +15,7 @@ export type BotTeamEveryoneRow = BotTeamEveryoneView & {
 }
 
 /** Null where there is no such row, and until the host first answers. `readsTeam` for a window with
- *  the switch: opening it checks the team, which asks Orca Cloud. */
+ *  the switch: opening it checks the team, which asks OrcaVIP Cloud. */
 export function useBotTeamEveryone(bot: Bot, readsTeam: boolean): BotTeamEveryoneRow | null {
   const [shown, setShown] = useState<{ of: string; view: BotTeamEveryoneView | null } | null>(null)
   const [saving, setSaving] = useState(false)

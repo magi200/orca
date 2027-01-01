@@ -43,7 +43,7 @@ async function sweepRestoredStatusesAgainstLocalPtys(
   if (
     process.platform === 'win32' &&
     isWslAgentHookRelayEnabled() &&
-    agentHookServer.buildPtyEnv().ORCA_AGENT_HOOK_PORT
+    agentHookServer.buildPtyEnv().ORCAVIP_AGENT_HOOK_PORT
   ) {
     void import('../../agent-hooks/wsl-relay/wsl-daemon-pane-sessions')
       .then(({ restoreDaemonWslHookRelays }) => restoreDaemonWslHookRelays(provider))

@@ -18,7 +18,7 @@ export function registerComputerUsePermissionHandlers(ipc: IpcHandleRegistrar = 
       args?: { id?: ComputerUsePermissionId }
     ): Promise<ComputerUsePermissionSetupResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
-        throw new Error('Computer-use permission setup requires a full Orca window.')
+        throw new Error('Computer-use permission setup requires a full OrcaVIP window.')
       }
       const { openComputerUsePermissions } =
         await import('../computer/macos-permissions/macos-computer-use-permissions')
@@ -34,7 +34,7 @@ export function registerComputerUsePermissionHandlers(ipc: IpcHandleRegistrar = 
     'computerUsePermissions:reset',
     async (event): Promise<ComputerUsePermissionResetResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
-        throw new Error('Resetting computer-use permissions requires a full Orca window.')
+        throw new Error('Resetting computer-use permissions requires a full OrcaVIP window.')
       }
       const { resetComputerUsePermissions } =
         await import('../computer/macos-permissions/macos-computer-use-permissions')
