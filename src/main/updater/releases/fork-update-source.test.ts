@@ -16,11 +16,16 @@ const { asked, autoUpdater, nativeUpdater, serve, latest } = await vi.hoisted(as
   })
   return {
     asked,
-    latest: { redirect: '' },
+    latest: { redirect: '', assetRedirect: '' },
     autoUpdater,
     nativeUpdater: new EventEmitter(),
     serve: async (url: string) => {
       asked.push(url)
+      if (url.includes('/download/v3.0.0/')) {
+        return new Response(
+          `version: 3.0.0\nfiles:\n  - url: ${RELEASES}/download/v3.0.0/orcavip.exe\n`
+        )
+      }
       return url === `${RELEASES}.atom`
         ? new Response(
             `<feed><entry><link href="https://github.com/stablyai/orca/releases/tag/v9.0.0"/></entry><entry><link href="${RELEASES}/tag/v1.1.0"/><updated>2026-01-01T00:00:00Z</updated></entry></feed>`
@@ -49,6 +54,8 @@ vi.mock('electron', () => ({
           queueMicrotask(() => {
             if (latest.redirect && url.endsWith('/latest')) {
               request.emit('redirect', 302, 'GET', latest.redirect)
+            } else if (latest.assetRedirect && url.endsWith('/orcavip.exe')) {
+              request.emit('redirect', 302, 'GET', latest.assetRedirect)
             } else {
               request.emit('response', { statusCode: 200 })
             }
@@ -118,4 +125,22 @@ it('selects only fork tags under the bounded feed wait and rejects foreign redir
   }
   expect((await getPlatformManifestStatus('v2.0.0')).readiness).toBe('not-ready')
   expect(asked.filter((url) => !OURS.test(url))).toEqual([])
+})
+
+it('probes the fork installer and accepts only GitHub asset storage redirects', async () => {
+  vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+  const { getPlatformManifestStatus } = await import('./updater-release-readiness')
+  const before = asked.length
+  try {
+    latest.assetRedirect = 'https://github.com/stablyai/orca/releases/download/v3.0.0/orca.exe'
+    expect((await getPlatformManifestStatus('v3.0.0')).readiness).toBe('unavailable')
+    latest.assetRedirect = 'https://release-assets.githubusercontent.com/asset'
+    expect((await getPlatformManifestStatus('v3.0.0')).readiness).toBe('ready')
+    expect(asked.slice(before)).toContain(
+      'https://github.com/magi200/orca/releases/download/v3.0.0/orcavip.exe'
+    )
+    expect(asked.slice(before).filter((url) => !OURS.test(url))).toEqual([])
+  } finally {
+    latest.assetRedirect = ''
+  }
 })
