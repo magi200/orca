@@ -1,4 +1,3 @@
-import { BOT_CURRENT_ROW_CLASS_NAME } from './bot-current-row'
 import { useBotHostDown } from '@/lib/bot-host-views'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useShallow } from '@/store/shallow'
@@ -57,7 +56,6 @@ const OLDER_TOGGLE_KEY = '\u0000older-toggle'
 /** The bot's listed chats in the panel's order, each with the workspaces its workers have, nested by
  *  indent; settled ones a day old fold under one "Show N older" link. */
 export function BotSidebarChats({
-  showCurrentChat = true,
   bot,
   tree,
   ownChats,
@@ -71,12 +69,12 @@ export function BotSidebarChats({
   showOlder,
   onToggleOlder,
   onOpen,
+  onFrontRowShown,
   onShortcutWorkersChange
 }: {
   bot: Bot
   tree: BotChatTree
   ownChats?: readonly BotRowLineChat[]
-  showCurrentChat?: boolean
   /** The bot's lines in Smart order, sleeping ones already left out. */
   workspaces: readonly Worktree[]
   /** Every line, sleeping ones too: attention under a hidden line still keeps its chat listed. */
@@ -90,6 +88,8 @@ export function BotSidebarChats({
   showOlder: boolean
   onToggleOlder: () => void
   onOpen: () => void
+  /** Whether one of the rows drawn here is the chat in front. */
+  onFrontRowShown?: (shown: boolean) => void
   onShortcutWorkersChange?: BotWindowEntryWorkersHandler
 }): React.JSX.Element | null {
   const { chats, workspaceChats, workspaceChatsByHost: byHost } = tree
@@ -170,6 +170,17 @@ export function BotSidebarChats({
     changes: tree.changes,
     held
   })
+  const frontRowShown =
+    front !== null &&
+    (showOlder ? [...recent, ...older] : recent).some(({ chat }) => chat.chatId === front.entityId)
+  // Before paint, so the bot's card and the row never both draw as current.
+  useLayoutEffect(() => {
+    if (!frontRowShown || !onFrontRowShown) {
+      return
+    }
+    onFrontRowShown(true)
+    return () => onFrontRowShown(false)
+  }, [frontRowShown, onFrontRowShown])
   useLayoutEffect(() => {
     const ids = new Set(older.map((chatView) => chatView.chat.chatId))
     // A chat that leaves the older list no longer counts as a focused older row, even if it folds again.
@@ -238,7 +249,7 @@ export function BotSidebarChats({
       view={folded ? olderRowView(chatView) : chatView}
       folded={folded}
       // The list's one front-tab read marks the current row, so no row subscribes to the tabs itself.
-      active={showCurrentChat && front?.entityId === chatView.chat.chatId}
+      active={front?.entityId === chatView.chat.chatId}
       onOlderFocus={setOlderFocused}
       workerLines={workerLines}
       others={down ? null : others}
@@ -349,7 +360,6 @@ function BotSidebarChat({
         <div
           role="button"
           data-bot-sidebar-chat={chat.chatId}
-          data-bot-current-row={active ? '' : undefined}
           aria-label={label}
           // The chat whose tab is in front reads as the current row, as the open workspace's does.
           aria-current={active ? 'true' : undefined}
@@ -358,9 +368,7 @@ function BotSidebarChat({
           className={cn(
             'group/bot-chat flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-md pl-1 text-xs text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
             BOT_ROW_END_CLASS_NAME.line,
-            active ? 'bg-worktree-sidebar-foreground/10' : 'worktree-sidebar-card-hover',
-            BOT_CURRENT_ROW_CLASS_NAME,
-            'before:inset-y-1 before:w-0.5'
+            active ? 'bg-worktree-sidebar-foreground/10' : 'worktree-sidebar-card-hover'
           )}
           onClick={pressRow}
           onKeyDown={(event) => {
@@ -390,7 +398,7 @@ function BotSidebarChat({
             <span
               className={cn(
                 'min-w-0 truncate text-foreground',
-                chat.unread ? 'font-semibold' : active && 'font-medium'
+                (chat.unread || active) && 'font-semibold'
               )}
             >
               {title}
