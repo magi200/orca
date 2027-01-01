@@ -138,11 +138,8 @@ export async function runWorktreeDeletesInParallel(
   targets: readonly WorktreeDeleteTarget[],
   {
     mayForce,
-    confirmedOtherApps,
     ...options
-  }: Omit<WorktreeDeleteWithToastOptions, 'confirmedOtherApp'> & {
-    /** Those of the targets that the question named as another app's. */
-    confirmedOtherApps?: ReadonlySet<HostScopedWorktreeKey>
+  }: WorktreeDeleteWithToastOptions & {
     /** Narrows `force` to the targets whose changes the user confirmed. */
     mayForce?: (target: WorktreeDeleteTarget) => boolean
   } = {},
@@ -262,9 +259,6 @@ export async function runWorktreeDeletesInParallel(
             // A normal confirmation never waives fresh dirty checks for a multi-repo task, or for changes it did not show.
             ...(currentTarget.taskFolderRoot || mayForce?.(target) === false
               ? { force: false }
-              : {}),
-            ...(confirmedOtherApps?.has(getWorktreeHostIdentity(target))
-              ? { confirmedOtherApp: true }
               : {}),
             suppressPreservedBranchToast: aggregatePreservedBranches,
             ...(snapshotPruneBatch ? { snapshotPruneBatchId: snapshotPruneBatch.batchId } : {}),
