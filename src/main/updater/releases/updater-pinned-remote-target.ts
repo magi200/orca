@@ -1,4 +1,4 @@
-import { releaseTagForVersion } from '../../../shared/app-lifecycle/identity/private-revision'
+import { releaseTagForVersion } from '#shared/app-lifecycle/identity/private-revision'
 import { normalizeTagToVersion, type ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
