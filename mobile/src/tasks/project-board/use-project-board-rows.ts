@@ -20,7 +20,7 @@ export type ProjectBoardSection = {
   data: readonly GitHubProjectRow[]
 }
 
-/** The open view, and its rows as the list shows them: in OrcaVIP, sorted, grouped, with the fields not hidden. */
+/** The open view, and its rows as the list shows them: in Orca, sorted, grouped, with the fields not hidden. */
 export function useProjectBoardRows(
   screen: Pick<ProjectProjectionModel, 'githubRepoSlugCache' | 'hostedRepos'>,
   state: ProjectBoardState,

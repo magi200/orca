@@ -578,7 +578,7 @@ describe('Hermes at-rest history refresh', () => {
       const body: AgentJournalMessageItem = {
         kind: 'message',
         role: 'user',
-        blocks: [{ type: 'text', text: 'sent from OrcaVIP' }]
+        blocks: [{ type: 'text', text: 'sent from Orca' }]
       }
       await journal.appendSubmission({
         clientMessageId: 'orca-1',
@@ -597,6 +597,6 @@ describe('Hermes at-rest history refresh', () => {
     expect(commits).toHaveBeenCalledTimes(1)
     const texts = (await listAllJournalBodies(journal)).map(bodyText)
     expect(texts.slice(0, 3)).toEqual(['message 1', 'message 2', 'message 3'])
-    expect(texts.at(-1)).toBe('sent from OrcaVIP')
+    expect(texts.at(-1)).toBe('sent from Orca')
   })
 })

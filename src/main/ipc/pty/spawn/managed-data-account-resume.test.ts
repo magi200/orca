@@ -56,7 +56,7 @@ beforeEach(() => {
   dir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-account-resume-')))
   testState.dir = join(dir, 'user-data')
   mkdirSync(testState.dir)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', testState.dir)
+  vi.stubEnv('ORCA_USER_DATA_PATH', testState.dir)
   vi.stubEnv('HOME', join(dir, 'home'))
   vi.stubEnv('USERPROFILE', join(dir, 'home'))
   store = createStore()

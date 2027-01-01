@@ -88,7 +88,7 @@ describe('OscLinkProvider', () => {
     });
   });
 
-  // OrcaVIP: stop wrapped OSC 8 range expansion at both ends of a recycled CircularList buffer.
+  // Orca: stop wrapped OSC 8 range expansion at both ends of a recycled CircularList buffer.
   it('stops wrapped links at both ends of a recycled buffer', async () => {
     const { lines } = bufferService.buffer;
     lines.maxLength = lines.length;

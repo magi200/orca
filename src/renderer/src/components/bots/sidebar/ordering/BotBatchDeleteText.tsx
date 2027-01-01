@@ -88,11 +88,11 @@ function questionText(t: Translate, asked: readonly BotToDelete[]): string {
             shared
               ? t(
                   'bots.batchMenu.olderExceptShared',
-                  "Everyone's chats with them go too, except on computers with an older OrcaVIP."
+                  "Everyone's chats with them go too, except on computers with an older Orca."
                 )
               : t(
                   'bots.batchMenu.olderExcept',
-                  'Their chats go too, except on computers with an older OrcaVIP.'
+                  'Their chats go too, except on computers with an older Orca.'
                 ),
             filesText(t, asked)
           ])

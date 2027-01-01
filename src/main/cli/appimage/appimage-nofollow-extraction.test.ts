@@ -69,7 +69,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
     const cacheRootPath = join(dir, 'cache')
     const realTarget = join(dir, 'real.AppImage')
     const evilMarker = join(dir, 'evil-ran')
-    const symlinkPath = join(dir, 'OrcaVIP.AppImage')
+    const symlinkPath = join(dir, 'Orca.AppImage')
 
     writeFileSync(
       realTarget,
@@ -95,7 +95,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('executes only the bound fd and rejects publication on symlink swap during extraction', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'OrcaVIP.AppImage')
+    const appImagePath = join(dir, 'Orca.AppImage')
     const evilTarget = join(dir, 'evil.sh')
     const evilMarker = join(dir, 'evil-mid-extract')
     const originalRan = join(dir, 'original-ran')
@@ -140,7 +140,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('rejects cache-hit ABA reuse even when replacement recreates prior pathname metadata', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'OrcaVIP.AppImage')
+    const appImagePath = join(dir, 'Orca.AppImage')
     const fixedTime = new Date(1_700_000_000_000)
     createFakeAppImageScript(appImagePath, 'CACHE_V1')
     utimesSync(appImagePath, fixedTime, fixedTime)

@@ -299,7 +299,7 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
       }
       const ctx = db.dispatches.getDispatchContext(params.task)
       const task = db.tasks.getTask(params.task)
-      // Why: "no Dispatch" for a mistyped Task, or one of another OrcaVIP, invites a second worker.
+      // Why: "no Dispatch" for a mistyped Task, or one of another Orca, invites a second worker.
       if (!ctx && !task) {
         throw new OrchestrationError('task_not_found', `Task ${params.task} was not found.`)
       }

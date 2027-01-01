@@ -26,7 +26,7 @@ function losesMovedProjects(
 
 const UNREADABLE = 'unreadable'
 
-/** Why OrcaVIP's own move must wait for such a phone, or null when none is left out. */
+/** Why Orca's own move must wait for such a phone, or null when none is left out. */
 export function relayedPhoneHold(
   /** Null until the pairing server has loaded it, or when it could not. */
   registry: RelayedPhoneRegistry | null,

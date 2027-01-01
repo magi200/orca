@@ -49,7 +49,7 @@ type AutoUpdateHost = {
   enabled(): boolean
   busy(): boolean
   hostHasBuild?(): boolean
-  /** Fresh status; `source` says whether new chats run OrcaVIP's copy. */
+  /** Fresh status; `source` says whether new chats run Orca's copy. */
   status(): Promise<ManagedRuntimeInstallState>
   install(options?: AutomaticInstall): ManagedRuntimeOperation
   /** Told when automatic updates are turned off; returns an unsubscribe. */
@@ -78,7 +78,7 @@ export class ManagedRuntimeAutoUpdater {
       : null
   }
 
-  /** Bring OrcaVIP's own copy to the latest or pinned release; never installs one nobody asked for,
+  /** Bring Orca's own copy to the latest or pinned release; never installs one nobody asked for,
    *  touches a user's own, or updates a copy new chats don't run. */
   async updateIfBehind(
     publishedRelease: () => Promise<boolean>,

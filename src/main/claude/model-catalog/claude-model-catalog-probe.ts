@@ -205,7 +205,7 @@ export function createClaudeModelCatalogProbe(
     assertStructuredAgentResolutionCurrent(operation)
     // A command line that may name files relative to the chat's folder runs there, reading only
     // user settings so the project's settings never narrow the account's list; so does one
-    // without a folder, which runs wherever OrcaVIP was started.
+    // without a folder, which runs wherever Orca was started.
     const listIn = catalogListingDirectory(
       command,
       [...prefixArgs, ...userArgs],
@@ -226,7 +226,7 @@ export function createClaudeModelCatalogProbe(
       onSettings: (text) => settings.push(parseJsonObject(withoutByteOrderMark(text))),
       onExecutable: (identity) => (file = identity && JSON.stringify(identity))
     })
-    // Settings OrcaVIP can't read, or a --settings file (no stamp), may limit the models or the route.
+    // Settings Orca can't read, or a --settings file (no stamp), may limit the models or the route.
     const ownModels =
       inputStamp === undefined ||
       settings.some((own) => !own || NAMES_MODELS.some((key) => own[key] !== undefined)) ||

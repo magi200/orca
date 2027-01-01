@@ -112,7 +112,7 @@ describe('another bot asking on Feishu/Lark', () => {
     const { asker } = h.fake.turns[0]!
     expect(asker).toMatchObject({ app: true, role: 'member', userId: PIP.seenByOther })
     expect(connectorAskerPrompt('lark', asker!).text).toContain(
-      '[OrcaVIP: tagged in their message: you, <@ou_alex|Alex>, <@ou_sam|Sam>]'
+      '[Orca: tagged in their message: you, <@ou_alex|Alex>, <@ou_sam|Sam>]'
     )
   })
 
@@ -245,7 +245,7 @@ describe('another bot asking on Feishu/Lark', () => {
     }
   })
 
-  it('credits nobody when the request was reworded in OrcaVIP', async () => {
+  it('credits nobody when the request was reworded in Orca', async () => {
     const connectorDelivery = { account: 'a', conversation: {}, deliveryId: 'om_ask' }
     const body = { connectorDelivery, typedBy: { by: 'device', deviceId: 'phone' } }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the drainer reads only the request's message.

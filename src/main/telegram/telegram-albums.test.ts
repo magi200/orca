@@ -179,7 +179,7 @@ describe('telegram albums', () => {
     expect(delivered).toHaveLength(5)
   })
 
-  it('loses nothing and answers nothing twice when OrcaVIP quits while an album is arriving', async () => {
+  it('loses nothing and answers nothing twice when Orca quits while an album is arriving', async () => {
     const first = sendItem('a', { chat: DM, caption: 'compare' })
     const second = sendItem('a', { chat: DM })
     send({ text: '@scout_bot elsewhere' })
@@ -199,7 +199,7 @@ describe('telegram albums', () => {
     expect(delivered).toHaveLength(3)
   })
 
-  it('keeps text sent between album photos when OrcaVIP quits before handling it', async () => {
+  it('keeps text sent between album photos when Orca quits before handling it', async () => {
     failStarts = 1
     const album = [sendItem('a', { chat: DM })]
     send({ chat: DM, text: 'which is clearer?' })
@@ -215,7 +215,7 @@ describe('telegram albums', () => {
     expect(delivered[1]!.prompt).toContain('which is clearer?')
   })
 
-  it('hands over a whole album after a restart when OrcaVIP quit while downloading it', async () => {
+  it('hands over a whole album after a restart when Orca quit while downloading it', async () => {
     const getFile = vi.spyOn(hosts[0]!.getClient(BOT_ID)!, 'getFile').mockImplementationOnce(
       (_id, signal) =>
         new Promise((_resolve, reject) => {

@@ -15,7 +15,7 @@ import type { AppState } from '@/store/types'
 
 type DetectedByRepo = Readonly<Record<string, DetectedWorktreeListResult | undefined>>
 
-/** What both notices about worktrees made outside OrcaVIP are worked out from. */
+/** What both notices about worktrees made outside Orca are worked out from. */
 export type ExternalWorktreeNoticeInputs = {
   repos: readonly Repo[]
   visibleReposForRows: readonly Repo[]
@@ -30,7 +30,7 @@ const memberCheckoutsByScan = new WeakMap<DetectedByRepo, ReadonlySet<string>>()
 const checkoutKey = (hostId: string, path: string): string =>
   `${hostId}::${normalizeExternalWorktreeInboxPath(path)}`
 
-/** Checkouts OrcaVIP made for multi-repo workspaces; each repo's own scan calls them external. */
+/** Checkouts Orca made for multi-repo workspaces; each repo's own scan calls them external. */
 function memberCheckoutsOf(detectedByRepo: DetectedByRepo): ReadonlySet<string> {
   const known = memberCheckoutsByScan.get(detectedByRepo)
   if (known) {

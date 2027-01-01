@@ -35,7 +35,7 @@ export type TaskFolderSourceControlRoute = {
   hostId: ExecutionHostId | null
 }
 
-/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older OrcaVIP. */
+/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older Orca. */
 export function isUnknownTaskFolderMethodError(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('code' in error)) {
     return false

@@ -139,7 +139,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(at.slice(5)).toEqual([600, 600])
   })
 
-  it('shows a message that OrcaVIP could not read until it is started again', async () => {
+  it('shows a message that Orca could not read until it is started again', async () => {
     const { keeper } = await world.connected()
     const { listener } = world.plugin.last.input
     listener.refused({ chat: 'ops', why: 'too-long', detail: 'text: too big' })
@@ -205,7 +205,7 @@ describe('ChatAppConnectionKeeper', () => {
   })
 
   // Its text differs, so only the account it connects as tells. Two would answer everything twice.
-  // `blocked` is the app's word that OrcaVIP must stay out, whatever the reason.
+  // `blocked` is the app's word that Orca must stay out, whatever the reason.
   it.each([
     ['disconnected', 'connected'],
     ['blocked', 'blocked']
@@ -259,7 +259,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(world.plugin.last.input.login).toEqual({ token: 'first' })
   })
 
-  it('does not connect after OrcaVIP quit, also when a retry was being saved', async () => {
+  it('does not connect after Orca quit, also when a retry was being saved', async () => {
     const { keeper, store, account } = await world.connected()
     world.plugin.last.input.listener.status({ state: 'blocked' })
     await world.passed(0)
@@ -303,7 +303,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(Object.values(store.rows)[0]).not.toHaveProperty('halted.state')
   })
 
-  // The app said again that OrcaVIP must stay out; the slower retry did not know that yet.
+  // The app said again that Orca must stay out; the slower retry did not know that yet.
   it('stays out when it is blocked again while a second retry is being saved', async () => {
     const { store, keeper, account } = await world.connected()
     world.plugin.last.input.listener.status({ state: 'blocked' })
@@ -332,7 +332,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(keeper.list()).toMatchObject([{ state: 'blocked', text: 'again' }])
   })
 
-  it('opens nothing when OrcaVIP quits while it starts', async () => {
+  it('opens nothing when Orca quits while it starts', async () => {
     await world.connected()
     const { ChatAppConnectionKeeper } = await import('./chat-app-connection-keeper')
     const { ChatAppAccountStore } = await import('./chat-app-account-store')
@@ -384,7 +384,7 @@ describe('ChatAppConnectionKeeper', () => {
     const { keeper, store, wakeUp } = await world.startOrca()
     // In memory and in fake time: how fast a real disk is would decide what a seed plays.
     let file: Record<string, ChatAppAccount> = {}
-    /** Halts that a full disk kept out of the file; OrcaVIP still stays out until it quits. */
+    /** Halts that a full disk kept out of the file; Orca still stays out until it quits. */
     const unsavedHalts = new Map<string, ChatAppHalt['state']>()
     vi.spyOn(store['file'], 'read').mockImplementation(async () => file)
     vi.spyOn(store['file'], 'write').mockImplementation(async (next) => {

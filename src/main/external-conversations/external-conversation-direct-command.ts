@@ -1,4 +1,4 @@
-// Words OrcaVIP acts on itself when a person sends them alone in their direct message with a bot.
+// Words Orca acts on itself when a person sends them alone in their direct message with a bot.
 import { createHash } from 'node:crypto'
 import { agentSessionConversationCommandFields } from '#shared/agent-session/conversation-context/agent-session-conversation-command'
 import {
@@ -214,7 +214,7 @@ export const cleared = () =>
     NATIVE_CHAT_NOTICE_COPY.contextCleared
   )
 
-/** Answers in OrcaVIP's own words, through the outbox every chat app posts from. */
+/** Answers in Orca's own words, through the outbox every chat app posts from. */
 export const sayInOrcasWords = (
   { source, externalId }: ConversationKey,
   sessionId: string,

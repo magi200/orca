@@ -21,7 +21,7 @@ export function MobilePairingRefusedState({
       title={t('worktree.hostWorkspaceListStates.pairingRefused', 'Pairing was refused')}
       message={t(
         'worktree.hostWorkspaceListStates.pairAgain',
-        'Pair again from OrcaVIP on your computer.'
+        'Pair again from Orca on your computer.'
       )}
       action={{
         label: t('components.authFailedBannerActions.repair', 'Re-pair'),

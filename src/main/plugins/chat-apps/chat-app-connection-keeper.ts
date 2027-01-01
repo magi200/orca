@@ -339,7 +339,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
     return this.refusal({ ...line.record, login }) ?? line.try({ login, ...more })
   }
 
-  /** The owner wants OrcaVIP to come back in, or not to wait for the next try. */
+  /** The owner wants Orca to come back in, or not to wait for the next try. */
   async retry(account: string): Promise<void> {
     await this.lines.get(account)?.retry()
   }
@@ -393,7 +393,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
           halted: { state: 'signed-out' },
           ...row,
           leaving: 'removed',
-          // At once: an older OrcaVIP may drop `leaving` when it writes the file.
+          // At once: an older Orca may drop `leaving` when it writes the file.
           login: {}
         }
       }
@@ -473,7 +473,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
       moved: async (record, from, to) => {
         const id = listedId(record)
         if (id && !(await this.deps.inbox.moved(id, from, to))) {
-          const why = 'OrcaVIP never took a message from the old id, or it knows the new one already'
+          const why = 'Orca never took a message from the old id, or it knows the new one already'
           logChatApp(record.pluginKey, `the new id of a chat was not taken: ${why}`)
         }
       },

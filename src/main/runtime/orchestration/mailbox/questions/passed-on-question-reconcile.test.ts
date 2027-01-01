@@ -534,7 +534,7 @@ it.each(['timed', 'no time', 'switch ends'])(
       harness.reconciler.decideAll()
       await harness.quiesce()
       const fact = 'Bravo hit its usage limit before answering.'
-      const time = ` OrcaVIP continues it at ${formatUsageLimitResetClock(resetsAt)}.`
+      const time = ` Orca continues it at ${formatUsageLimitResetClock(resetsAt)}.`
       const told = story === 'timed' ? fact + time : fact
       expect(harness.askerMessages().map(({ body }) => body)).toEqual([told])
 

@@ -12,7 +12,7 @@ export const THREAD_NEEDS_NEWER_HOST = 'thread_needs_newer_host'
 export const NO_PROJECT_NEEDS_NEWER_HOST = 'no_project_needs_newer_host'
 export const BRANCH_CHOICE_NEEDS_NEWER_HOST = 'branch_choice_needs_newer_host'
 
-/** What the computer's OrcaVIP is too old for, when that is why nothing started. */
+/** What the computer's Orca is too old for, when that is why nothing started. */
 export function newerHostFeature(error: string, t: Translate): string | null {
   switch (error) {
     case PROMPT_NEEDS_NEWER_HOST:
@@ -48,7 +48,7 @@ const GIT_MARK = /\b(?:fatal|error): |^Command failed/
 /** Why nothing started, in one plain sentence, with the computer's own words as its details. */
 export function describeCreateError(error: string, t: Translate): LoadErrorDescription {
   const mark = GIT_MARK.exec(error)
-  // OrcaVIP's own refusals are whole sentences, whatever paths they name.
+  // Orca's own refusals are whole sentences, whatever paths they name.
   if (!mark && /[.!?。！？]$/.test(error)) {
     return { message: error, details: null }
   }

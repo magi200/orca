@@ -1,6 +1,6 @@
 // A bot's wishes, decided by its owner or a team admin, one step at a time. Before a yes writes the
 // text, the press is noted with the whole text before and after, so after a stop the file itself says
-// whether it was saved; OrcaVIP never writes it a second time.
+// whether it was saved; Orca never writes it a second time.
 import { createHash, randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -43,7 +43,7 @@ export class BotWishes {
       memory: Pick<BotMemoryRecord, 'change'>
       changed: (botId: string) => void
       onTeam: (botId: string) => boolean
-      /** Null while this computer is signed out of OrcaVIP. */
+      /** Null while this computer is signed out of Orca. */
       ownerName: () => string | null
       /** Whether mail to the asking chat goes out now. */
       reaches: (wish: StoredWish, bot: Bot) => Promise<boolean>
@@ -160,7 +160,7 @@ export class BotWishes {
       if (!bot || !(await this.deps.reaches(wish, bot))) {
         throw new BotItemError(
           'item_closed',
-          'OrcaVIP can’t reach the chat this was asked in, so your answer was not sent. You can still approve or decline it.'
+          'Orca can’t reach the chat this was asked in, so your answer was not sent. You can still approve or decline it.'
         )
       }
       if (!answer.mayDecide()) {
@@ -249,7 +249,7 @@ export class BotWishes {
     return run
   }
 
-  /** What OrcaVIP noted right before it stopped, or before a write failed: the file alone says whether it
+  /** What Orca noted right before it stopped, or before a write failed: the file alone says whether it
    *  was saved. Anything but the exact text puts the question back to a person; a file that can't be
    *  read says nothing yet. */
   private async settle(): Promise<void> {
@@ -444,7 +444,7 @@ const changedSince = () =>
 const notKnownYet = () =>
   new BotItemError(
     'item_changed',
-    'OrcaVIP can’t read the file now, so it can’t tell if this was saved.'
+    'Orca can’t read the file now, so it can’t tell if this was saved.'
   )
 const notSent = (error: unknown): void =>
   console.warn('[bots] an answer to a wish was not sent', error)

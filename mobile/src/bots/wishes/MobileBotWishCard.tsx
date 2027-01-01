@@ -119,7 +119,7 @@ export function MobileBotWishCard({
     status === 'told'
       ? t('bots.wish.working', '{{name}} is working on it', { name: botName })
       : status === 'saving'
-        ? t('bots.wish.saving', 'OrcaVIP can’t tell yet if this was saved')
+        ? t('bots.wish.saving', 'Orca can’t tell yet if this was saved')
         : askedBy
           ? botWishAbout(about, askedBy, t)
           : about

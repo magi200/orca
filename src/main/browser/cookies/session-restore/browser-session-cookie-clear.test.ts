@@ -206,7 +206,7 @@ describe('session cookie snapshot after a cookie clear', () => {
     const { target, clear } = await signedIn()
     await clear.clearBrowserCookieJar(target)
 
-    // OrcaVIP dies here, before the 30 s save.
+    // Orca dies here, before the 30 s save.
     expect((await launch()).jar.names()).toEqual([])
   })
 

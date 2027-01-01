@@ -43,7 +43,7 @@ export function pluginUpdateAdditions(
       preview.accessGrowth?.chatApp && lines.length === 0
         ? t(
             'auto.components.settings.PluginUpdateReview.chatApp',
-            'Asks for nothing new. OrcaVIP asks before every update of a plugin that connects a chat app.'
+            'Asks for nothing new. Orca asks before every update of a plugin that connects a chat app.'
           )
         : null,
     // Why only a missing comparison: a moved source alone still has a comparison to show.

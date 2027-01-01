@@ -140,7 +140,7 @@ export function reportChatWorkerClosedByUser(
         {
           fence: `${closed.sessionId}:${closed.fence}`,
           from,
-          error: "The worker's chat was closed in OrcaVIP",
+          error: "The worker's chat was closed in Orca",
           // A worker-stop in flight settles its own stop once its close returns.
           processExited: false,
           gone: {

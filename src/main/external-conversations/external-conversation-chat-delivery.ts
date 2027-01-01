@@ -83,7 +83,7 @@ const linkTarget = (key: ConversationKey, chat: LinkableChat, { asker }: Connect
 }
 
 export class ChatDeliveries {
-  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not OrcaVIP-typed.
+  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not Orca-typed.
   private readonly delivered = new Set<string>()
   // Chats a delivery is being sent to; their turn may start before the send returns.
   private readonly sending = new Map<string, Set<object>>()
@@ -190,7 +190,7 @@ export class ChatDeliveries {
   /**
    * The delivery a turn that began at `turnAt` answers: the one sent by then, taken once. None when
    * several were (it answers them all), the turn began before any (a message joining it), or the
-   * message was reworded in OrcaVIP.
+   * message was reworded in Orca.
    */
   started(sessionId: string, turnAt: number): string | undefined {
     // A start seen before the last turn's end (status rows and turn ends arrive apart) can't tell a

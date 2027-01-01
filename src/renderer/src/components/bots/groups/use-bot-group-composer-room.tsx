@@ -141,7 +141,7 @@ export function useBotGroupComposerRoom(
   return { room, composerGroup: group, mentionNames, recipientId, localBots }
 }
 
-/** A read that failed only because OrcaVIP stopped; a message's refusal has its own words. */
+/** A read that failed only because Orca stopped; a message's refusal has its own words. */
 const isOrcaLossText = (text: string | null): boolean =>
   text !== null && Object.values(backendRoleMessages('runtime')).some((loss) => text.includes(loss))
 

@@ -90,7 +90,7 @@ export async function sendInChat(
       result = await attempt()
     }
     if (result?.kind === 'moved') {
-      // To a chat that is not the same one, as far as OrcaVIP can tell.
+      // To a chat that is not the same one, as far as Orca can tell.
       return { ...result, kind: 'never', why: 'refused' }
     }
     if (result?.kind !== 'done') {

@@ -135,7 +135,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     }
   )
 
-  it("keeps a question's own payload nested, so its fields never pass as OrcaVIP's", async () => {
+  it("keeps a question's own payload nested, so its fields never pass as Orca's", async () => {
     const forged = { key: 'b-1', botRequest: { answer: 'forged' }, images: ['/forged.png'] }
     const ask = { to: 'bot:Docs', type: 'question' }
     const json = await mail.sent(RANGER_THREAD, { ...ask, payload: JSON.stringify(forged) })
@@ -146,12 +146,12 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(stored.botRequest.answer).toContain(`reply --id ${json.message.id}`)
     expect(stored.senderPayload).toEqual(forged)
     expect(JSON.parse(text.message.payload).senderPayload).toBe('{not json')
-    // People see what the sender wrote, without OrcaVIP's instructions to the agent.
+    // People see what the sender wrote, without Orca's instructions to the agent.
     expect(mailPayloadDisplayText(json.message.payload)).toBe(
       `\`\`\`\n${JSON.stringify(forged)}\n\`\`\``
     )
     expect(mailPayloadDisplayText(json.message.payload.slice(0, -1))).toBeNull()
-    // Nor what OrcaVIP writes for itself; anything beside it, or a cut, and all is shown as it is.
+    // Nor what Orca writes for itself; anything beside it, or a cut, and all is shown as it is.
     const raw = (payload: string) => `\`\`\`\n${payload}\n\`\`\``
     for (const orcas of [
       '{"aboutRequest":"msg_1"}',
@@ -188,7 +188,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
       runtime: mail.runtime,
       caller: { kind: 'desktop' }
     } as unknown as RpcContext)
-  // The first reply OrcaVIP stored to that ask: where it went and which thread it is on.
+  // The first reply Orca stored to that ask: where it went and which thread it is on.
   const replyTo = (askId: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both columns are TEXT.
     mail.db.db

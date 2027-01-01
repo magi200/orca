@@ -76,11 +76,11 @@ export function grokUsageResult(
   }
 }
 
-/** OrcaVIP never renews a Grok login, so an expired one waits for the person to use Grok (#8497). */
+/** Orca never renews a Grok login, so an expired one waits for the person to use Grok (#8497). */
 export function grokSignInExpiredResult(metadata: UsageRateLimitMetadata): ProviderRateLimits {
   return grokUsageResult(
     'error',
-    'Grok sign-in expired — run grok on the computer running OrcaVIP; sign in if prompted. No chat message is needed.',
+    'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.',
     { failureKind: 'delegated-refresh-required', ...metadata }
   )
 }

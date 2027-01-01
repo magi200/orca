@@ -95,10 +95,10 @@ export class AcpAuthRequiredError extends AcpAgentError {
   }
 }
 
-/** OrcaVIP's sign-in prompt message, distinct from an agent-authored error. */
+/** Orca's sign-in prompt message, distinct from an agent-authored error. */
 export class AcpSignInPromptError extends AcpAuthRequiredError {}
 
-/** Preserve prompt errors so OrcaVIP's diagnostic text is never attributed to the agent. */
+/** Preserve prompt errors so Orca's diagnostic text is never attributed to the agent. */
 export function acpAuthRequiredError(
   error: AcpAgentError,
   authMethods?: AuthMethod[]
@@ -157,7 +157,7 @@ export class AcpConnectionClosedError extends Error {
   }
 }
 
-/** The agent stopped reading, usually because it is exiting; OrcaVIP refused nothing. */
+/** The agent stopped reading, usually because it is exiting; Orca refused nothing. */
 export class AcpAgentInputClosedError extends AcpConnectionClosedError {}
 
 /** Side-channel compaction helper did not prove exit; retires the session so no turn races it. */

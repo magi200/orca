@@ -3,7 +3,7 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
 import { isPlainRecord } from '../../validation/plain-record'
 
-/** Which of OrcaVIP's checks an image failed. A new one needs a sentence before it compiles. */
+/** Which of Orca's checks an image failed. A new one needs a sentence before it compiles. */
 const AGENT_SESSION_ATTACHMENT_PROBLEM_REASONS = [
   'empty',
   'tooLarge',
@@ -66,7 +66,7 @@ export function readAgentSwitchFailure(value: unknown): AgentSessionAgentSwitchF
 export type AgentSessionCliTooOld = {
   /** The model's display name. */
   model: string
-  /** Whose CLI to update; absent for OrcaVIP's own copy, or when whose it is isn't proven. */
+  /** Whose CLI to update; absent for Orca's own copy, or when whose it is isn't proven. */
   agent?: 'claude' | 'codex'
   /** The first release that runs the model, when the agent named one. */
   minVersion?: string

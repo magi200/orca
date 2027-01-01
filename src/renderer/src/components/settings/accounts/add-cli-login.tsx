@@ -89,7 +89,7 @@ function StartSignInButton({
   )
 }
 
-/** Signs in to the CLI's account once more, as an account OrcaVIP keeps. The CLI's login stays as it is. */
+/** Signs in to the CLI's account once more, as an account Orca keeps. The CLI's login stays as it is. */
 export function AddCliLoginButton(props: {
   provider: 'claude' | 'codex'
   identity: string
@@ -98,7 +98,7 @@ export function AddCliLoginButton(props: {
   return (
     <StartSignInButton
       {...props}
-      label={t('accounts.cliLogin.add', 'Add to OrcaVIP')}
+      label={t('accounts.cliLogin.add', 'Add to Orca')}
       hint={t(
         'accounts.cliLogin.addHint',
         'Sign in once more so automatic switching can use this account.'
@@ -107,7 +107,7 @@ export function AddCliLoginButton(props: {
   )
 }
 
-/** Where the CLI has no login at all: adds an account to OrcaVIP and puts it in use. */
+/** Where the CLI has no login at all: adds an account to Orca and puts it in use. */
 export function NoCliLoginButton(props: {
   provider: 'claude' | 'codex'
   identity: string

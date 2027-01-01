@@ -512,7 +512,7 @@ it.each([
     ])!,
     undefined
   ],
-  ['date-only after an OrcaVIP reset', { resetsAt: NOW + 24 * HOUR_MS }, NOW + 5_000]
+  ['date-only after an Orca reset', { resetsAt: NOW + 24 * HOUR_MS }, NOW + 5_000]
 ] as const)(
   'keeps existing early recovery for a Codex %s stop with model-limit text',
   async (_label, usageLimit, redeemedAt) => {

@@ -183,7 +183,7 @@ describe('buttons under a Telegram reply', () => {
       expired,
       expired,
       expired,
-      'Scout is paused. Turn it back on in OrcaVIP.',
+      'Scout is paused. Turn it back on in Orca.',
       undefined,
       'Another answer is on its way to the bot.',
       'Already answered.'

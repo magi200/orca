@@ -122,7 +122,7 @@ it('keeps changes the confirmed dialog did not show', async () => {
 })
 
 describe('Delete with Descendants', () => {
-  // OrcaVIP places lineage children in sibling directories, so only lineage relates these rows.
+  // Orca places lineage children in sibling directories, so only lineage relates these rows.
   const parent = makeTarget('parent', '/ws/parent')
   const child = makeTarget('child-with-long-id', '/ws/child-with-long-id')
   const grandchild = makeTarget('grandchild-with-longest-id', '/ws/grandchild-with-longest-id')

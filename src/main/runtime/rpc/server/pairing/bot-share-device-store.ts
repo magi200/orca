@@ -37,7 +37,7 @@ export type BotShareDevice = BotShareGrant & {
   parentDeviceId?: string
   /** The share its accept was for, and the only one it signs in with; a phone's is its computer's. */
   acceptedShareId?: string
-  /** A phone's: the share its credential was installed with OrcaVIP Cloud under, to remove it there. */
+  /** A phone's: the share its credential was installed with Orca Cloud under, to remove it there. */
   shareId?: string
 }
 

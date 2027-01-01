@@ -1,4 +1,4 @@
-// The notes OrcaVIP adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
+// The notes Orca adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
 // turn lists only its own person's items, the owner's other chats, workers and questions go only
 // where the owner may hear them, and a teammate's turn is told who is asking.
 import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
@@ -41,7 +41,7 @@ type BotTurnNoteSources = {
   bot: (botId: string) => Pick<Bot, 'shares'> | null
   /** How the bot works now, the host's default included. */
   choices: (botId: string) => BotWorkChoices
-  /** The chat's longest stopped item, for a turn OrcaVIP started (`readStoppedItem`). */
+  /** The chat's longest stopped item, for a turn Orca started (`readStoppedItem`). */
   stoppedItem: (turn: Parameters<typeof readStoppedItem>[1]) => ReadStoppedItem
   /** Whether this turn is a registered Look-around opening message. */
   isLookOpening?: (botId: string, sessionId: string, clientMessageId: string) => boolean
@@ -53,7 +53,7 @@ export type BotTurnNotes = {
   recentChats: (botId: string, sessionId: string) => Promise<BotTurnLists | null>
   /** Who is asking, when it isn't the owner; the every-fifth-turn note on questions the owner left
    *  unanswered; and the notes on an owner chat's own Needs you items (once per chat until
-   *  they change) and, in a turn OrcaVIP started, on one item with nothing behind it. */
+   *  they change) and, in a turn Orca started, on one item with nothing behind it. */
   turnNote: BotTurnNoteRead
 }
 

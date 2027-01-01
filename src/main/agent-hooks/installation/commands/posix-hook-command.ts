@@ -5,9 +5,9 @@ import {
   POSIX_HOOK_STDIN_DRAIN_COMMAND
 } from '../scripts/hook-stdin-contract'
 
-// Global hooks also fire outside OrcaVIP, where only the drain runs; the alias covers agents that scrub the key.
+// Global hooks also fire outside Orca, where only the drain runs; the alias covers agents that scrub the key.
 // Default-form variables survive Grok prechecks.
-export const POSIX_ORCA_PANE_GUARD = `[ -n "\${ORCAVIP_PANE_KEY-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ]`
+export const POSIX_ORCA_PANE_GUARD = `[ -n "\${ORCA_PANE_KEY-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ]`
 
 // Read by the hook script: the entry runs async, so its output is ignored and nothing waits on it.
 export const POSIX_HOOK_ASYNC_FLAG = 'export ORCA_HOOK_ASYNC=1; '
@@ -17,7 +17,7 @@ export function wrapPosixHookCommand(
   scriptPath: string,
   env: Record<string, string> = {},
   // Gate events treat silence as denial, so missing scripts may need fallback stdout.
-  // Hosts that ignore unread stdin may exit outside OrcaVIP before the drain spawns `cat`.
+  // Hosts that ignore unread stdin may exit outside Orca before the drain spawns `cat`.
   options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideOrca?: boolean } = {}
 ): string {
   // Keep arbitrary paths literal across shell metacharacters.

@@ -235,7 +235,7 @@ const BridgeHostMessageSchema = z.union([
     // A newer build waits on this round's answers: only then does a safe answer owe a retraction.
     reloading: z.literal(true).optional()
   }),
-  // One "Open OrcaVIP" connector return link forwarded from the native app to the claiming document.
+  // One "Open Orca" connector return link forwarded from the native app to the claiming document.
   z.object({ v: versionSchema, ...BRIDGE_CONNECTOR_RETURN_FRAME_FIELDS }),
   // A step of the left-edge swipe. Sent only to a page granted it, which follows it and goes Back itself.
   z.object({ v: versionSchema, ...BRIDGE_BACK_SWIPE_FRAME_FIELDS }),

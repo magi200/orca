@@ -332,7 +332,7 @@ it('does not continue the worker for the unanswered notice alone', async () => {
     await finish()
 
     const runMail = `run:${db.dispatches.getDispatchContextById(dispatchId)?.run_id}`
-    // Settled either way: OrcaVIP tells the coordinator it did not continue, or a follow-up started.
+    // Settled either way: Orca tells the coordinator it did not continue, or a follow-up started.
     await vi.waitFor(
       () =>
         expect(
@@ -429,7 +429,7 @@ it.each([
       await answer()
     }
 
-    // Settled either way: OrcaVIP keeps the mail and tells the coordinator, or a follow-up started.
+    // Settled either way: Orca keeps the mail and tells the coordinator, or a follow-up started.
     await vi.waitFor(() =>
       expect(
         getFollowUpDispatch(db, lastDispatchId) ??
@@ -667,7 +667,7 @@ it('continues the worker when its ask is cancelled just as the answer wakes it',
   }
 })
 
-it('tells the coordinator when the late answer’s worker is one OrcaVIP did not start', async () => {
+it('tells the coordinator when the late answer’s worker is one Orca did not start', async () => {
   const { db, activeRunId, dispatchId, ask, answer } = await finishedWorkerAsking()
   try {
     db.db.prepare('DELETE FROM worker_dispatches WHERE dispatch_id = ?').run(dispatchId)

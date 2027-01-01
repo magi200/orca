@@ -13,7 +13,7 @@ export function AppUpdateCard(props: {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
-  const title = t('home.appUpdateCard.title', 'OrcaVIP {{version}} is available', {
+  const title = t('home.appUpdateCard.title', 'Orca {{version}} is available', {
     version: props.version
   })
   return (
@@ -22,7 +22,7 @@ export function AppUpdateCard(props: {
         accessibilityRole="button"
         accessibilityLabel={t(
           'home.appUpdateCard.updateAccessibilityLabel',
-          'OrcaVIP {{version}} is available, tap to update',
+          'Orca {{version}} is available, tap to update',
           { version: props.version }
         )}
         style={({ pressed }) => [styles.cardMain, pressed && styles.cardPressed]}
@@ -40,7 +40,7 @@ export function AppUpdateCard(props: {
         accessibilityRole="button"
         accessibilityLabel={t(
           'home.appUpdateCard.dismissAccessibilityLabel',
-          'Dismiss OrcaVIP {{version}} update',
+          'Dismiss Orca {{version}} update',
           { version: props.version }
         )}
         hitSlop={8}

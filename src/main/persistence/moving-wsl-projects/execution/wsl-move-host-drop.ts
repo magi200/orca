@@ -18,7 +18,7 @@ const DROP_BY_CLOSE_CODE: ReadonlyMap<number, WslMoveHostDrop> = new Map([
   [1009, 'message_too_large'],
   [4001, 'host_refused']
 ])
-// No close frame came: the reason, if any, is on OrcaVIP's side of the bridge.
+// No close frame came: the reason, if any, is on Orca's side of the bridge.
 const NO_CLOSE_FRAME: ReadonlySet<number> = new Set([1005, 1006])
 
 /** Why the host dropped a call of a move; empty for any other failure. Ask right after it. */

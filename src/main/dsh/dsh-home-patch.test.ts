@@ -5,7 +5,7 @@ import {
   removeManagedDshPatch
 } from './dsh-home-patch'
 
-const HOOKS_PATH = '/home/dev/.orcavip/orcavip-hooks/dsh-hooks.json'
+const HOOKS_PATH = '/home/dev/.orca/agent-hooks/dsh-hooks.json'
 
 function applyOrFail(text: string, hooksPath = HOOKS_PATH): string {
   const next = applyManagedDshPatch(text, hooksPath)
@@ -35,7 +35,7 @@ describe('YAML document headers', () => {
     for (const original of ['--- # user header\n# note\n[]\n', '---\n[]\n']) {
       const installed = applyOrFail(original)
       expect(installed.startsWith(original.replace('[]\n', ''))).toBe(true)
-      expect(installed).toContain('# >>> orcavip-managed-dsh-hooks (managed by OrcaVIP; do not edit) >>>')
+      expect(installed).toContain('# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>')
       expect(installed).not.toContain('[]')
       expect(removeManagedDshPatch(installed)).toEqual({ changed: true, text: original })
     }
@@ -51,7 +51,7 @@ describe('removeManagedDshPatch', () => {
 })
 
 describe('findManagedDshPatchRegion', () => {
-  const ORPHAN_START = '# >>> orcavip-managed-dsh-hooks (managed by OrcaVIP; do not edit) >>>'
+  const ORPHAN_START = '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
 
   it('fails closed on a truncated region rather than guessing its extent', () => {
     // Guessing a missing end marker could delete subsequent user rows.

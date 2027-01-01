@@ -26,7 +26,7 @@ import { QuestionTakerHolds } from './question-taker-holds'
 
 export type QuestionReconcilerDeps = {
   reads: QuestionPartyReads
-  /** False while a start still brings takers back, and once OrcaVIP stops: they would read as stopped. */
+  /** False while a start still brings takers back, and once Orca stops: they would read as stopped. */
   readable(): boolean
   /** The notice writer for these questions, with any wording facts read first. */
   notices(taker: string, messageIds: readonly string[]): Promise<QuestionNoticeWriter>

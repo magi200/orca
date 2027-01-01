@@ -9,7 +9,7 @@ export type FixtureUsageLimitStop = {
   workspaceId: string
   name?: string
   resetsAt: number
-  /** OrcaVIP continues it at the reset. */
+  /** Orca continues it at the reset. */
   auto: boolean
 }
 

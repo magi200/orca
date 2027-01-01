@@ -39,7 +39,7 @@ const IS_WINDOWS = navigator.userAgent.includes('Windows')
 
 /** A bot's home, shown from the user's home rather than as a full path. */
 export function botFolderDisplay(folder: string, windows = IS_WINDOWS): string {
-  return windows ? `%USERPROFILE%\\.orcavip\\bots\\${folder}` : `~/.orcavip/bots/${folder}`
+  return windows ? `%USERPROFILE%\\.orca\\bots\\${folder}` : `~/.orca/bots/${folder}`
 }
 
 /** A bot chat its agent refused, as native chat words it. Its host calls itself this computer, so
@@ -106,7 +106,7 @@ export function botCreateErrorMessage(
     refusedForOlderHostPurposeLimit(error.code, error.message, purpose)
     ? translate(
         'bots.errors.purposeTooLongForHost',
-        "OrcaVIP on {{host}} takes up to 200 characters for what it's for. Shorten it, or update OrcaVIP on {{host}}.",
+        "Orca on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Orca on {{host}}.",
         { host }
       )
     : botErrorMessage(error)
@@ -119,7 +119,7 @@ export function botGroupRenameErrorMessage(error: unknown): string {
     error.target
     ? translate(
         'bots.groups.renameThreadNeedsHostUpdate',
-        'Update OrcaVIP on {{host}} to rename threads.',
+        'Update Orca on {{host}} to rename threads.',
         { host: structuredAgentSessionTargetPlace(useAppStore.getState(), error.target, translate) }
       )
     : botErrorMessage(error)

@@ -46,7 +46,7 @@ type CodexPendingAsyncQuestion = { toolName: string; prompt: string; title: stri
  * Codex asks a non-blocking question mid-turn: its status stays working, and each answer arrives
  * as a UserPromptSubmit reply. Only the hooks show it, so track it here. PreToolUse runs before
  * Codex validates the input; only an accepted call gets PostToolUse. A skip (Ctrl+]) sends no
- * hook; OrcaVIP infers it from the keystroke.
+ * hook; Orca infers it from the keystroke.
  */
 export function trackCodexAsyncQuestions(
   state: HookListenerState,

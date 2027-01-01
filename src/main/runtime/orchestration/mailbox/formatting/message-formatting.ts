@@ -97,7 +97,7 @@ type MessageFormattingOptions = {
   followUp?: ReportFollowUpAction
   /** The open item a finished worker was started for, read when the report is shown. */
   reportItem?: BotItemReportFact
-  /** Mail put into a chat: leaves out what OrcaVIP writes into the payload for itself. */
+  /** Mail put into a chat: leaves out what Orca writes into the payload for itself. */
   inChat?: true
 }
 

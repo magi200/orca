@@ -1,12 +1,12 @@
 // The agent mail rule for a chat without a bot's opening, which has it: once per context, or with each
-// agent mail where OrcaVIP can't tell that the agent still has it.
+// agent mail where Orca can't tell that the agent still has it.
 import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { orchestrationMailNotice } from '#shared/agent-session/journal/agent-session-message-source'
 import { BOT_ITEM_MAIL_SENDER } from '#shared/bots/items/bot-item-mail-sender'
 import { BoundedMap } from '#shared/collections/bounded-map'
 import { AGENT_STATUS_RULE } from '#shared/orchestration/mailbox/agent-status-rule'
 
-/** Only these tell OrcaVIP of every compaction; another agent may have lost the rule without a word. */
+/** Only these tell Orca of every compaction; another agent may have lost the rule without a word. */
 const REPORTS_COMPACTIONS: ReadonlySet<string> = new Set(['claude', 'codex'])
 
 export function createAgentMailRuleNotes() {
@@ -29,7 +29,7 @@ export function createAgentMailRuleNotes() {
         return null
       }
       return {
-        text: `[OrcaVIP: agent mail. ${AGENT_STATUS_RULE}]`,
+        text: `[Orca: agent mail. ${AGENT_STATUS_RULE}]`,
         given: () => {
           // Another send or a compaction since: whether the agent has it is unknown.
           if (had.get(sessionId) === planned) {

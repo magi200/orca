@@ -1,12 +1,12 @@
-// Who a bot's conversation acts for, as OrcaVIP recorded it when the conversation started: the owner, or
+// Who a bot's conversation acts for, as Orca recorded it when the conversation started: the owner, or
 // the people a teammate's request or automation came from. Every check on whom a bot may ask reads it.
 import type { ConnectorSource } from '../../connectors/external-conversation-link'
 import type { ConnectorAskerPlaceKind } from '../../connectors/connector-cloud-contract'
 
-/** A person a request is for; `workspaceId` is null when OrcaVIP doesn't know which workspace they asked in. */
+/** A person a request is for; `workspaceId` is null when Orca doesn't know which workspace they asked in. */
 export type BotRequestPerson = {
   kind: 'person'
-  /** `orca`: a teammate the owner shared the bot with, by their OrcaVIP account id. */
+  /** `orca`: a teammate the owner shared the bot with, by their Orca account id. */
   source: ConnectorSource | 'orca'
   userId: string
   name?: string
@@ -15,12 +15,12 @@ export type BotRequestPerson = {
   role: 'owner' | 'member' | null
   /** Where they asked (a channel, a DM, an issue); absent for an automation's event. */
   placeKind?: ConnectorAskerPlaceKind
-  /** The OrcaVIP account their connector login is linked to, as the cloud stamped it. */
+  /** The Orca account their connector login is linked to, as the cloud stamped it. */
   viaAccount?: string
   /** Theirs too, where they were added by hand under Who can ask: only for what they may change of a bot
    *  on a team. Never beside `viaAccount`. */
   sharedAccount?: string
-  /** OrcaVIP doesn't know that they wrote it themself, such as a request another assistant passed on: no
+  /** Orca doesn't know that they wrote it themself, such as a request another assistant passed on: no
    *  permission of theirs comes with it. */
   relayed?: true
   /** The work is theirs. Without it, as in any list from before the mark, they count only for what it may
@@ -28,7 +28,7 @@ export type BotRequestPerson = {
   asked?: true
 }
 
-/** `notOwner`: OrcaVIP can't name them, but knows they aren't the owner. */
+/** `notOwner`: Orca can't name them, but knows they aren't the owner. */
 export type BotRequestAsker =
   | { kind: 'owner' }
   | BotRequestPerson
@@ -57,7 +57,7 @@ export const passedOn = (people: readonly BotRequestAsker[]): BotRequestAsker[] 
 
 export const OWNER_ACTS_FOR: readonly BotRequestAsker[] = [{ kind: 'owner' }]
 
-/** Whether every person named is the bots' owner, by OrcaVIP's record or the cloud's verdict. */
+/** Whether every person named is the bots' owner, by Orca's record or the cloud's verdict. */
 export function actsForOwner(askers: readonly BotRequestAsker[]): boolean {
   return (
     askers.length > 0 &&
@@ -67,7 +67,7 @@ export function actsForOwner(askers: readonly BotRequestAsker[]): boolean {
   )
 }
 
-/** The host's one tab rule: a chat a teammate started from their own OrcaVIP (a new chat or their Home
+/** The host's one tab rule: a chat a teammate started from their own Orca (a new chat or their Home
  *  with a shared agent) opens no tab on the host, whose user didn't start it; it still lists in the
  *  agent's Chats. Unrecorded is the host's own. */
 export function opensHostTab(askers: readonly BotRequestAsker[] | undefined): boolean {
@@ -76,7 +76,7 @@ export function opensHostTab(askers: readonly BotRequestAsker[] | undefined): bo
   return !askers?.length || !askers.every(teammate)
 }
 
-/** The OrcaVIP account a person is, for every app: the one place that says so. A bot on a team knows them by
+/** The Orca account a person is, for every app: the one place that says so. A bot on a team knows them by
  *  any linked login; any other bot by Slack's alone, and treats people from the other apps as guests. */
 export function accountOf(person: BotRequestPerson, onTeam: boolean): string | undefined {
   if (person.source === 'orca') {
@@ -89,8 +89,8 @@ export function accountOf(person: BotRequestPerson, onTeam: boolean): string | u
       : undefined
 }
 
-/** Whether a chat is a shared teammate's own: every person it acts for is that OrcaVIP account, in
- *  OrcaVIP or through their linked Slack login. A chat that also acts for anyone else is not theirs. */
+/** Whether a chat is a shared teammate's own: every person it acts for is that Orca account, in
+ *  Orca or through their linked Slack login. A chat that also acts for anyone else is not theirs. */
 export function shareOwnsChat(askers: readonly BotRequestAsker[], accountId: string): boolean {
   return (
     askers.length > 0 &&
@@ -98,7 +98,7 @@ export function shareOwnsChat(askers: readonly BotRequestAsker[], accountId: str
   )
 }
 
-/** The one teammate a chat acts for alone (`shareOwnsChat`), by OrcaVIP account, whether or not their
+/** The one teammate a chat acts for alone (`shareOwnsChat`), by Orca account, whether or not their
  *  share is still there; null for the owner's chat, several people's, or an unrecorded one. */
 export function soleTeammateOfActsFor(askers: readonly BotRequestAsker[]): string | null {
   const first = askers[0]
@@ -143,7 +143,7 @@ export function distinctAskers(askers: readonly DispatchAsker[]): DispatchAsker[
 }
 
 /** One of these is the same for one person wherever they write: the owner and a teammate in an app or in
- *  OrcaVIP, and that teammate where their work counts as the owner's; none for someone OrcaVIP can't name. */
+ *  Orca, and that teammate where their work counts as the owner's; none for someone Orca can't name. */
 function personKeys(asker: DispatchAsker): string[] {
   if (asker.kind === 'unknown') {
     return []
@@ -159,7 +159,7 @@ function personKeys(asker: DispatchAsker): string[] {
   return person.viaAccount ? [login, `account:${person.viaAccount}`] : [login]
 }
 
-/** Whether these name one person alone; two OrcaVIP can't name may be two. */
+/** Whether these name one person alone; two Orca can't name may be two. */
 export function isOnePerson(askers: readonly DispatchAsker[]): boolean {
   const [one, ...more] = askers.map(personKeys)
   return (

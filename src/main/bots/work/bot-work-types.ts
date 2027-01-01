@@ -46,7 +46,7 @@ export type BotWorkWorkspace = {
 export type BotTurnAddress = {
   botId: string
   address: BotWorkAddress
-  /** The turn was asked in OrcaVIP, not through the conversation's connector. */
+  /** The turn was asked in Orca, not through the conversation's connector. */
   askedInApp?: boolean
 }
 
@@ -76,7 +76,7 @@ export type BotWorkRecordDeps = {
     sessionId: string,
     message: Pick<AgentJournalMessageItem, 'origin'>
   ) => Promise<BotTurnAddress | null>
-  /** The session's OrcaVIP CLI command; the shared default when absent. */
+  /** The session's Orca CLI command; the shared default when absent. */
   cliCommand?: (sessionId: string) => string
 }
 

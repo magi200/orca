@@ -107,7 +107,7 @@ export async function saveNewSshHostFromForm<T extends SshTargetIdentity>({
         field: 'host',
         message: translate(
           'auto.components.sidebar.AddRemoteHostDialog.sshAlreadyExists',
-          'That SSH host is already in OrcaVIP.'
+          'That SSH host is already in Orca.'
         )
       }
     }
@@ -145,7 +145,7 @@ export async function prefillFormFromSshConfigHost(
     throw new Error(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerRestartRequired',
-        'Restart OrcaVIP to finish applying the SSH config picker update.'
+        'Restart Orca to finish applying the SSH config picker update.'
       )
     )
   }
@@ -189,8 +189,8 @@ export async function addAllSshConfigHostsToOrca({
     toast.success(
       translate(
         'auto.components.sidebar.AddRemoteHostDialog.sshImportSynced',
-        'Added {{count}} hosts to OrcaVIP.',
-        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to OrcaVIP.' }
+        'Added {{count}} hosts to Orca.',
+        { count: result.targets.length, defaultValue_one: 'Added {{count}} host to Orca.' }
       )
     )
     return { kind: 'added', count: result.targets.length }

@@ -34,20 +34,20 @@ async function runPlugin(source: string, orcaPort: number, env = {}): Promise<vo
   await promisify(execFile)(process.execPath, [plugin], {
     env: {
       ...process.env,
-      ORCAVIP_PANE_KEY: 'tab:pane',
+      ORCA_PANE_KEY: 'tab:pane',
       ORCA_OPENCODE_AGENT: '',
-      ORCAVIP_AGENT_HOOK_ENDPOINT: '',
-      ORCAVIP_AGENT_HOOK_PORT: String(orcaPort),
-      ORCAVIP_AGENT_HOOK_TOKEN: 'token',
+      ORCA_AGENT_HOOK_ENDPOINT: '',
+      ORCA_AGENT_HOOK_PORT: String(orcaPort),
+      ORCA_AGENT_HOOK_TOKEN: 'token',
       ...env
     }
   })
 }
 
 // fetch() takes HTTP_PROXY even for 127.0.0.1, which loses the status post and hands the proxy the hook token.
-it('sends agent plugin posts straight to OrcaVIP when HTTP_PROXY is set', async () => {
+it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () => {
   const received: string[] = []
-  const orcaPort = await listen((request) => received.push(`OrcaVIP: ${request}`))
+  const orcaPort = await listen((request) => received.push(`Orca: ${request}`))
   const proxyPort = await listen((request) => received.push(`proxy: ${request}`))
   const startSession = `
     const { event } = await OrcaOpenCodeStatusPlugin()
@@ -62,10 +62,10 @@ it('sends agent plugin posts straight to OrcaVIP when HTTP_PROXY is set', async 
     NODE_USE_ENV_PROXY: '1'
   })
 
-  expect(received).toEqual(['OrcaVIP: POST /hook/opencode'])
+  expect(received).toEqual(['Orca: POST /hook/opencode'])
 })
 
-// OrcaVIP reads a message part as Working, so one sent after the question hides that the agent waits.
+// Orca reads a message part as Working, so one sent after the question hides that the agent waits.
 it('posts no OpenCode 2 reply text while the session waits for the user', async () => {
   const received: unknown[] = []
   const orcaPort = await listen((_request, body) =>

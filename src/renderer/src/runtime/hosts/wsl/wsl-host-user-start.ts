@@ -25,7 +25,7 @@ export function wslHostStartFailedMessage(environmentId: string): string {
     (host && isWslHostRuntimeEnvironment(host) ? host.orcadDeployment.distro : environmentId)
   return translate(
     'components.native-chat.hostOutage.startFailed',
-    'Couldn’t start {{distro}}. Check it in Settings → Remote OrcaVIP Servers.',
+    'Couldn’t start {{distro}}. Check it in Settings → Remote Orca Servers.',
     { distro }
   )
 }

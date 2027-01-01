@@ -51,7 +51,7 @@ export async function verifyRuntimePairingIdentity(
   if (!response.ok) {
     throw new Error(`Runtime identity verification failed: ${response.error.message}`)
   }
-  // Why: an outdated server is still the paired one, and OrcaVIP must reach it to update it.
+  // Why: an outdated server is still the paired one, and Orca must reach it to update it.
   const status = verifyRemotePairingRuntimeStatus(response.result, { acceptTooOld: true })
   if (!status.ok) {
     throw new Error(status.message)

@@ -209,7 +209,7 @@ it('says each stop once, the oldest first, through comments, a restart and a tur
   // What the chat's record holds from the build before reads as nothing said.
   const first = await noteAfter('[[7,"e10"]]')
   expect(first?.text).toBe(
-    '[OrcaVIP: Item 1 "Owner invite delay" is In progress with no live worker or wake-up linked.]'
+    '[Orca: Item 1 "Owner invite delay" is In progress with no live worker or wake-up linked.]'
   )
   items.comment(item.uid, 'Still on it', actor)
   items.set(item.uid, { status: 'waiting', note: 'the deploy' }, actor)
@@ -296,7 +296,7 @@ it("tells a teammate's turn who asks, and lists each person only their own items
   expect(owner).not.toContain('not your owner')
 })
 
-// An invited person with no linked OrcaVIP account is a guest: not a teammate, and not the owner.
+// An invited person with no linked Orca account is a guest: not a teammate, and not the owner.
 it.each([
   { who: 'a Feishu/Lark guest', source: 'lark', role: 'member', hearsOwnerChats: false },
   { who: 'a Slack guest', source: 'slack', role: 'member', hearsOwnerChats: false },

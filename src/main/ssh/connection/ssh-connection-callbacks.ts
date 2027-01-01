@@ -15,7 +15,7 @@ export type SshConnectionCallbacks = {
     signal?: AbortSignal,
     /** Aborts when only this request's ssh has gone; the prompt then resolves undefined, which is no decline. */
     abandoned?: AbortSignal,
-    /** The user's own SSH_ASKPASS helper answers instead of OrcaVIP's dialog. */
+    /** The user's own SSH_ASKPASS helper answers instead of Orca's dialog. */
     userAskpass?: UserAskpassRequest
   ) => Promise<string | null | undefined>
 }

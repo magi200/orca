@@ -20,7 +20,7 @@ async function read(messages: ChatIncoming[], heard: ChatIncoming[], since = fal
 }
 
 // Else words of a private chat reach a group, or what was said right before is lost.
-it('joins what OrcaVIP heard with what was said in exactly this place, up to the message', async () => {
+it('joins what Orca heard with what was said in exactly this place, up to the message', async () => {
   const told = [
     said('a'),
     said('of a room', { chat: { id: 'other', kind: 'group' } }),

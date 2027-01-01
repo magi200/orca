@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 
-// One line per change: an id OrcaVIP archived, or `-` and an id that is no longer in OrcaVIP's archive.
+// One line per change: an id Orca archived, or `-` and an id that is no longer in Orca's archive.
 const FORGOTTEN = '-'
 
 let recorded: Promise<Set<string>> | null = null
@@ -37,12 +37,12 @@ function loadRecorded(): Promise<Set<string>> {
   return recorded
 }
 
-/** Threads OrcaVIP archived itself. Session History keeps listing them; ones the user archived stay hidden. */
+/** Threads Orca archived itself. Session History keeps listing them; ones the user archived stay hidden. */
 export async function readArchivedWorkerThreadIds(): Promise<ReadonlySet<string>> {
   return loadRecorded()
 }
 
-/** Changes whenever a history list read before may miss a thread OrcaVIP archived or restored. */
+/** Changes whenever a history list read before may miss a thread Orca archived or restored. */
 export function archivedWorkerThreadsRevision(): number {
   return revision
 }

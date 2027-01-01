@@ -342,7 +342,7 @@ export async function startDesktopBackendRuntimeHost(args: {
         void notifyHost({ op: 'profileSaveDelay', delayed })
       },
       onPersistenceFailure: (error) => {
-        console.error('[persistence] Saving has stopped. Restart OrcaVIP before continuing.', error)
+        console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error)
         void notifyHost({
           op: 'profileSaveFailure',
           message: error.message,

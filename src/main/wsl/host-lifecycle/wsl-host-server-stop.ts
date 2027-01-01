@@ -25,7 +25,7 @@ const CENSUS_INTERVAL_MS = 250
 /** Each may take 5 s when the terminal daemon hangs, which is when a user removes a host. */
 const REMOVE_NULL_COUNTS_IN_A_ROW = 3
 
-/** A terminal OrcaVIP asked to close but that may still run, named so the user can find it. */
+/** A terminal Orca asked to close but that may still run, named so the user can find it. */
 export type WslHostTerminalLeftover = { handle: string; worktreeId: string; reason: string }
 
 type WslHostServerStopSteps = {
@@ -112,7 +112,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   const problems: string[] = []
   // Anything proven still running makes the stop `live`; only doubt leaves it `unverifiable`.
   let provenLive = false
-  // Another OrcaVIP using this server keeps it: only this desktop lets go.
+  // Another Orca using this server keeps it: only this desktop lets go.
   let peers: WslHostPeerDesktops
   try {
     peers = await steps.peerDesktops()
@@ -130,7 +130,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   }
   if (peers.kind === 'unsupported') {
     console.warn(
-      '[wsl-hosts] This WSL host’s server predates the shared-host check; removing it ends its terminals for every OrcaVIP using it.'
+      '[wsl-hosts] This WSL host’s server predates the shared-host check; removing it ends its terminals for every Orca using it.'
     )
   }
   const refusal = await refusalBeforeEnding(steps)
@@ -141,7 +141,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   try {
     leftovers = await steps.endTerminals()
   } catch (error) {
-    problems.push(`OrcaVIP couldn’t list the host’s terminals: ${errorMessage(error)}`)
+    problems.push(`Orca couldn’t list the host’s terminals: ${errorMessage(error)}`)
   }
   // PTY close is not shell-exit proof; wait for zero-session census.
   const census = await settledCensus(steps, ({ liveSessions }) => liveSessions === 0)
@@ -167,10 +167,10 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   const result = await steps.decommission(census, servingRuntimeId)
   if (result.outcome === 'refused') {
     provenLive ||= result.verdict === 'live'
-    problems.push(`OrcaVIP’s server kept running: ${result.reason}`)
+    problems.push(`Orca’s server kept running: ${result.reason}`)
   } else if (result.retirement !== 'retired') {
     provenLive ||= result.retirement === 'live'
-    problems.push('OrcaVIP’s server stopped, but its terminal daemon is still running.')
+    problems.push('Orca’s server stopped, but its terminal daemon is still running.')
   }
   return problems.length === 0
     ? { stopped: true }
@@ -247,7 +247,7 @@ export function decommissionWslHostOrcad(
           verdict: 'unverifiable',
           code: 'orcad_wsl_host_serving_instance_unproven',
           reason:
-            'the orcad this computer was connected to is not the one the distro records as active, so OrcaVIP could not prove it stopped.'
+            'the orcad this computer was connected to is not the one the distro records as active, so Orca could not prove it stopped.'
         }
       }
     }

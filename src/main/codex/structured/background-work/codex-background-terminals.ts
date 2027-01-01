@@ -102,7 +102,7 @@ async function readBackgroundTerminals(
     }
     cursor = next
   }
-  throw new Error('codex app-server listed more background terminals than OrcaVIP reads')
+  throw new Error('codex app-server listed more background terminals than Orca reads')
 }
 
 async function stillRunning(

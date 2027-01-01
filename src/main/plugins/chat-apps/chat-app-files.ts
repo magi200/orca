@@ -17,7 +17,7 @@ import type { PluginChatConnection } from '../workers/parent-process/plugin-work
 /** Meanwhile it keeps a place that Telegram and Lark wait for as well. */
 const LONGEST_WAIT_MS = 20_000
 
-/** A message, and whether OrcaVIP may hand its files to the assistant. */
+/** A message, and whether Orca may hand its files to the assistant. */
 type Bringer = { at: ChatMessageAt; files?: ChatFile[]; noAccess?: true }
 
 /** `lines`: what the assistant reads, for each message. `images`: the pictures it sees. */
@@ -36,7 +36,7 @@ export async function saveChatAppFiles(
   )
   const { promptLines, inlineImagePaths, notice } = await resolveInboundAttachments(
     {
-      // OrcaVIP looks into the file itself whether it is a picture.
+      // Orca looks into the file itself whether it is a picture.
       listAttachments: () =>
         wanted.map(({ name }, index) => ({ key: String(index), name, kind: 'file' })),
       downloadAttachment: async ({ key }, { maxBytes, signal }) => {
@@ -56,7 +56,7 @@ export async function saveChatAppFiles(
     null,
     { ...options, signal: live.gone }
   )
-  const why = canGet ? 'its sender may not ask here' : 'OrcaVIP cannot get files from this chat app'
+  const why = canGet ? 'its sender may not ask here' : 'Orca cannot get files from this chat app'
   const lines = messages.map(({ files = [], noAccess }) =>
     canGet && !noAccess
       ? promptLines.splice(0, files.length)

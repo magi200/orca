@@ -1,4 +1,4 @@
-// Which of a chat's items the next turn OrcaVIP starts says has stopped (`botIdleItemsNote`).
+// Which of a chat's items the next turn Orca starts says has stopped (`botIdleItemsNote`).
 import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
 import { type BotItem, isBotItemLive } from '#shared/bots/items/bot-items'
 import type { BotAgent } from '#shared/bot-types'

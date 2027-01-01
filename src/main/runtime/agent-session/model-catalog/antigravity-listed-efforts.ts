@@ -62,7 +62,7 @@ export async function readAntigravityListedEfforts(
 }
 
 /** The level agy's own settings name for `model`, which agy drops when launched with a bare
- *  `--model`. Undefined where the user set an effort in OrcaVIP or no saved listing offers the level. */
+ *  `--model`. Undefined where the user set an effort in Orca or no saved listing offers the level. */
 export async function readAntigravityConfiguredEffort(
   runtime: OrcaRuntimeService,
   model: string,

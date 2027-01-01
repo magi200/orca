@@ -58,11 +58,11 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         'Claude Agent Teams native panes are not supported on Windows.'
       )
     }
-    const paneKey = process.env.ORCAVIP_PANE_KEY
+    const paneKey = process.env.ORCA_PANE_KEY
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        `${resolveInvokedCliCommand()} claude-teams must be run inside an OrcaVIP terminal.`
+        `${resolveInvokedCliCommand()} claude-teams must be run inside an Orca terminal.`
       )
     }
     const inheritedEnv = envRecord()
@@ -103,7 +103,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       printResult(result, json, formatCliStatus)
       return
     }
-    // Loaded before the wait below: an update can replace the app folder while OrcaVIP starts.
+    // Loaded before the wait below: an update can replace the app folder while Orca starts.
     const { resolveOpenNewWindowClaim } = await import('../../windows/open-new-window-target.js')
     const status = await client.getCliStatus()
     if (!status.result.runtime.reachable) {
@@ -141,7 +141,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
   serve: async ({ flags, json }) => {
     const { userDataDir, chromiumSwitches } = readServeChromiumSwitches(flags)
     if (userDataDir) {
-      process.env.ORCAVIP_USER_DATA_PATH = resolve(userDataDir)
+      process.env.ORCA_USER_DATA_PATH = resolve(userDataDir)
     }
     if (flags.get('reclaim-stale-lock') === true) {
       const dataRoot = flags.get('data-root')

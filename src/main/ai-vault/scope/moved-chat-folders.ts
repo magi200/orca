@@ -38,7 +38,7 @@ type ChatRow = Pick<AiVaultSession, 'cwd'> &
 
 type ChatSource = { filePath?: string; codexHome?: string | null }
 
-/** The active profile's finished moves, oldest first; null when unreadable. Reads only OrcaVIP's own journal, never a distro. */
+/** The active profile's finished moves, oldest first; null when unreadable. Reads only Orca's own journal, never a distro. */
 export async function readChatFolderMoves(): Promise<ChatFolderMove[] | null> {
   if (process.platform !== 'win32') {
     return []

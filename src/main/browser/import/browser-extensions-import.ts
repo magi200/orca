@@ -139,7 +139,7 @@ export async function importBrowserExtensionsFromProfile(
   return summarizeImport(browser, progress, toDownload.length > 0)
 }
 
-/** Turns on extensions OrcaVIP already has, and returns the ones it must download. */
+/** Turns on extensions Orca already has, and returns the ones it must download. */
 async function enableKnownExtensions(
   discovered: readonly DiscoveredChromiumExtension[],
   profileId: string,

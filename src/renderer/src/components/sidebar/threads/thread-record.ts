@@ -79,7 +79,7 @@ export type SavedThread = {
   title: string
   /** The title is only the sidebar's label for a chat without a name. */
   untitled?: boolean
-  /** OrcaVIP opened this chat by itself and nobody has used it; the closed list leaves it out. */
+  /** Orca opened this chat by itself and nobody has used it; the closed list leaves it out. */
   unused?: boolean
   at: number
   chat: string | null

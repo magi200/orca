@@ -22,7 +22,7 @@ describe.runIf(process.platform !== 'win32')('commands after a lost connection',
 
   beforeEach(async () => {
     // macOS's own temp directory is too long for a control socket.
-    scratch = mkdtempSync('/tmp/orcavip-ssh-session-')
+    scratch = mkdtempSync('/tmp/orca-ssh-session-')
     sockets = []
     refusesNext = false
     replies = []

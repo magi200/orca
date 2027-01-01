@@ -213,7 +213,7 @@ it('saves nothing of a sign-in whose right was taken away, at whatever point', a
   const first = await connect('first', undefined, ben)
   const id = first.status === 'claimed' ? first.accountId : ''
   const change = store.change.bind(store)
-  /** In the write after the new login connected, right before or right after OrcaVIP looks. */
+  /** In the write after the new login connected, right before or right after Orca looks. */
   const inWrite = (when: 'before' | 'after') => (end: () => void) =>
     vi.spyOn(store, 'change').mockImplementation((edit) =>
       change((rows) => {

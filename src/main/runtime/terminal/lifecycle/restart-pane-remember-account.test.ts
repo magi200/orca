@@ -69,7 +69,7 @@ let dataDir = ''
 beforeEach(async () => {
   vi.stubEnv(LAYOUT_CACHE_ORACLE_ENV, '1')
   dataDir = await mkdtemp(join(tmpdir(), 'orca-restart-remember-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', dataDir)
+  vi.stubEnv('ORCA_USER_DATA_PATH', dataDir)
   vi.stubEnv('HOME', join(dataDir, 'home'))
   vi.stubEnv('USERPROFILE', join(dataDir, 'home'))
 })
@@ -287,7 +287,7 @@ async function setupPlatformPane(
       bindPane(id)
       ctx.result = { id, incarnationId: 'inc-new' }
       ctx.metadataLeafId = LEAF_ID
-      ctx.env = { ...ctx.env, ORCAVIP_PANE_KEY: PANE_KEY }
+      ctx.env = { ...ctx.env, ORCA_PANE_KEY: PANE_KEY }
       ctx.codexHomeLaunchStartedAt = new Date(2)
       beforeCommit?.(ctx)
       await commitRuntimePtySpawn(ctx)

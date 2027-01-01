@@ -4,7 +4,7 @@ import { terminateWindowsProcessTree } from '../../../pty/process-retirement/win
 
 const WINDOWS_TREE_END_TIMEOUT_MS = 1_000
 
-/** On Windows the worker and what it starts share a job, which Windows ends with OrcaVIP, however OrcaVIP
+/** On Windows the worker and what it starts share a job, which Windows ends with Orca, however Orca
  *  goes. Null when there is none; then only the tree of a living worker can be ended. */
 export function createPluginWorkerJob(child: ChildProcess): WindowsKillOnCloseJob | null {
   const job = child.pid === undefined ? null : WindowsKillOnCloseJob.create()

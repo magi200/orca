@@ -36,7 +36,7 @@ const TEMP_COPY_FOLDER = new RegExp(
   'i'
 )
 
-/** Whether a path is where the person keeps the file, not a copy OrcaVIP or a drag made of it. */
+/** Whether a path is where the person keeps the file, not a copy Orca or a drag made of it. */
 export function isOriginalFilePath(path: string): boolean {
   return (
     isAbsoluteChatPath(path) &&

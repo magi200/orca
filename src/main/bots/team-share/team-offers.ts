@@ -1,5 +1,5 @@
 // Whom of a team a bot is still offered to. Nobody is copied from the team's list: a person gets a share
-// of their own only when they answer; until then OrcaVIP Cloud is told of the one they would get.
+// of their own only when they answer; until then Orca Cloud is told of the one they would get.
 import { createHash, randomUUID } from 'node:crypto'
 import type { Bot } from '#shared/bot-types'
 import {
@@ -70,7 +70,7 @@ export function offeredTeamShares(
   return { offered, leftOut: waiting.length - offered.length }
 }
 
-/** The bots with the people of their team who have not answered yet, as OrcaVIP Cloud is told of them;
+/** The bots with the people of their team who have not answered yet, as Orca Cloud is told of them;
  *  without a team to offer them to, not even who has a share but has not accepted it. */
 export function withTeamOffers(
   bots: readonly Bot[],

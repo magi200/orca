@@ -1,4 +1,4 @@
-// Items In progress or Waiting that nothing in this store moves on, for the line a turn OrcaVIP starts
+// Items In progress or Waiting that nothing in this store moves on, for the line a turn Orca starts
 // carries about one of them (`readStoppedItem`, which also asks after their workers and reminders).
 import type SyncDatabase from '../../sqlite/sync-database'
 import { WAITS_FOR_ITEM_SQL } from './bot-item-waits-for-item'

@@ -133,7 +133,7 @@ it('ends the agent of a bot with a running worker before Windows gets its folder
   await stopPausedBot(runtime, bot)
 
   const userData = mkdtempSync(join(tmpdir(), 'orca-bot-worker-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
   await mkdir(botHomeFolder(bot), { recursive: true })
   const agentRuns = () => !!rig.host.collaboratorsForTests().sessions.get(CHAT)?.child
   const tries: boolean[] = []

@@ -1,4 +1,4 @@
-// Settings › OrcaVIP Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
+// Settings › Orca Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
 // several per service. Presentational; LinkedAccountsSettings feeds it the host's state.
 import { useMemo, useState } from 'react'
 import { Loader2, Plus } from 'lucide-react'
@@ -276,7 +276,7 @@ export function LinkedAccountsList({
   const t = useTranslate()
   const title = t('settings.linkedAccounts.title', 'Linked accounts')
   const linksBySource = useMemo(() => Map.groupBy(links, (link) => link.source), [links])
-  // Teams has no Link button ("Link OrcaVIP account" in Teams does it), so without a link there is nothing to show.
+  // Teams has no Link button ("Link Orca account" in Teams does it), so without a link there is nothing to show.
   const sources = offered.filter((source) => source !== 'teams' || linksBySource.has(source))
   // One row per link, or one placeholder row for a service with none or a sign-in waiting.
   const rowCount = sources.reduce((count, source) => {

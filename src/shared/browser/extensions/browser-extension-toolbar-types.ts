@@ -27,7 +27,7 @@ export type BrowserExtensionToolbarState = {
   actions: BrowserExtensionToolbarAction[]
 }
 
-/** A toolbar button's rect in the OrcaVIP window, in CSS pixels. */
+/** A toolbar button's rect in the Orca window, in CSS pixels. */
 export type BrowserExtensionAnchorRect = {
   x: number
   y: number

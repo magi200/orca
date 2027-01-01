@@ -48,7 +48,7 @@ export function IgnoredEnvVarNote({
       {AGENT_OWN_FOLDER_ENV.some((entry) => entry === name)
         ? t(
             'settings.project.env.ownFolderInstead',
-            'Agents there normally use that computer’s own folder, or the account chosen in OrcaVIP.'
+            'Agents there normally use that computer’s own folder, or the account chosen in Orca.'
           )
         : null}
     </p>

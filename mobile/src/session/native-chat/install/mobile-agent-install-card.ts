@@ -101,7 +101,7 @@ export function mobileTerminalInstallCard(
   }
 }
 
-/** For an agent OrcaVIP downloads itself; null once the host can run it. */
+/** For an agent Orca downloads itself; null once the host can run it. */
 export function mobileManagedInstallCard(
   agent: string,
   state: MobileManagedInstall | null,

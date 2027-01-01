@@ -34,11 +34,11 @@ describe('orchestration mail to a Pi terminal with a reported draft', () => {
     await hooks.start({ env: 'production' })
     const env = hooks.buildPtyEnv()
     const postPi = async (payload: Record<string, unknown>): Promise<void> => {
-      const response = await fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook/pi`, {
+      const response = await fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/pi`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body: JSON.stringify({
           paneKey: PANE_KEY,

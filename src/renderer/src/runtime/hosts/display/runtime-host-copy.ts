@@ -60,7 +60,7 @@ export function describeRuntimeCompatBlock(
   if (verdict.reason === 'client-too-old') {
     return t(
       'runtime.compat.clientTooOld',
-      'This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
+      'This Orca client is too old for the selected server. Update Orca on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.',
       {
         clientProtocol: verdict.clientProtocolVersion,
         requiredProtocol: verdict.requiredClientProtocolVersion
@@ -78,13 +78,13 @@ export function describeServerTooOld(
   if (updatableFromHere) {
     return t(
       'runtime.compat.serverTooOldOpenUpdates',
-      'This app needs OrcaVIP {{version}} or newer on {{host}}. Open Updates in the status bar to update it or see how. Until then, anything running there keeps running.',
+      'This app needs Orca {{version}} or newer on {{host}}. Open Updates in the status bar to update it or see how. Until then, anything running there keeps running.',
       { host, version: OLDEST_ACCEPTED_SERVER }
     )
   }
   return t(
     'runtime.compat.serverTooOld',
-    'This app needs OrcaVIP {{version}} or newer on {{host}}. On that computer, open orca.dev/download, install OrcaVIP over the old version and restart it. Until then, anything running there keeps running.',
+    'This app needs Orca {{version}} or newer on {{host}}. On that computer, open orca.dev/download, install Orca over the old version and restart it. Until then, anything running there keeps running.',
     { host, version: OLDEST_ACCEPTED_SERVER }
   )
 }
