@@ -1,7 +1,7 @@
 import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { browserShellCopy } from './browser-shell-copy'
 import {
-  BROWSER_HOST_ID,
+  browserHostIdOf,
   parseBrowserShellCode,
   readBrowserShellPairing,
   takeBrowserShellLinkCode,
@@ -19,7 +19,7 @@ export async function pairWithLink(
   if (offer === null) {
     return browserShellCopy('linkInvalid')
   }
-  const result = await exchangeBrowserShellTicket(offer, BROWSER_HOST_ID)
+  const result = await exchangeBrowserShellTicket(offer, browserHostIdOf(null))
   if ('failed' in result) {
     return browserShellCopy(result.failed === 'refused' ? 'linkInvalid' : 'linkFailed')
   }
@@ -29,7 +29,7 @@ export async function pairWithLink(
 }
 
 // iPadOS calls itself a Mac, so touch points tell it apart.
-function isIosSafariTab(): boolean {
+export function isIosSafariTab(): boolean {
   const ios =
     /iP(?:hone|ad|od)/.test(navigator.userAgent) ||
     (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
