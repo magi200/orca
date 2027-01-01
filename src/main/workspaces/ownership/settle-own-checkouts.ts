@@ -24,6 +24,7 @@ import {
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { companionMarkerInodeMatches } from '../../runtime/workspaces/task-folder/companion-marker-identity'
 import { resolveWorktreeRemovalMetadata } from '../removal/worktree-removal-repo-owner'
+import { failedWorktreeRemovals } from '../removal/worktree-removal-table'
 import { markOwnCheckout, readLinkedCheckout } from './own-checkout-mark'
 
 type OwnershipStore = Pick<
@@ -69,7 +70,7 @@ const WITHOUT_RECORD: Partial<WorktreeMeta> = {
 
 /** Makes the creation records say what the checkouts on disk say: a record is found by path, and the path
  *  may since have got another checkout, or lost its record with its project. Returns the ids of this app's
- *  own checkouts. One that cannot be read keeps its record. */
+ *  own checkouts. One that cannot be read is not among them, but keeps its record: it may be readable later. */
 export async function settleOwnCheckouts(
   store: OwnershipStore,
   repo: Repo,
@@ -89,8 +90,12 @@ export async function settleOwnCheckouts(
     const found = await readLinkedCheckout(path, wslDistro)
     const record = recorded(id)
     const hasRecord = hasOwnCreationRecord(record)
-    if (!found) {
+    if (found === 'absent') {
       return hasRecord
+    }
+    if (!found) {
+      // What an unfinished delete of its own left behind; the retry checks that it is still that.
+      return hasRecord && failedWorktreeRemovals.has(id)
     }
     const target = hostWorktreeTarget({ id, hostId: LOCAL_EXECUTION_HOST_ID })
     if (found.markedAt !== undefined) {
@@ -132,6 +137,11 @@ export async function assertMayDeleteCheckout(
   const before = readRecord()
   const own = await settleOwnCheckouts(store, repo, [checkout], wslDistro)
   if (hasOwnCreationRecord(before) && !own.has(checkout.id)) {
+    // So that the next request comes with the question for another app's workspace.
+    store.setWorktreeMeta(
+      hostWorktreeTarget({ id: checkout.id, hostId: LOCAL_EXECUTION_HOST_ID }),
+      WITHOUT_RECORD
+    )
     throw differentCheckoutAtPathError(checkout.path)
   }
   const isLocal = getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
@@ -157,7 +167,7 @@ export async function readRemovableRecord(
 /** After this app put an archived workspace back: its record is older than the new checkout. */
 export async function markRestoredCheckout(path: string, wslDistro?: string): Promise<void> {
   const found = isSeparateFromOfficialOrca() ? await readLinkedCheckout(path, wslDistro) : null
-  if (found && found.markedAt === undefined) {
+  if (found && found !== 'absent' && found.markedAt === undefined) {
     await markOwnCheckout(found.gitDir, Date.now())
   }
 }
