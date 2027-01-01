@@ -1384,6 +1384,12 @@ body[data-modal-overlay-open]
     -webkit-font-smoothing: auto;
   }
 
+  /* Preflight gives <code> its own mono font; code on an editor surface follows the editor font. */
+  .editor-typography-surface code {
+    font-family: inherit;
+    font-feature-settings: inherit;
+  }
+
   ul {
     list-style: none;
   }
@@ -2117,7 +2123,9 @@ body[data-modal-overlay-open]
     --pane-rim-card-radius-right: 0px;
   }
 
-  .tab-group-canvas[data-has-top-banner] ~ * {
+  /* Name the hosts: a bare `~ *` makes long documents slow to open and leave. */
+  .tab-group-canvas[data-has-top-banner]
+    ~ :is([data-retained-pane-host], * [data-retained-pane-host]) {
     --pane-rim-card-radius-top: 0px;
   }
 
@@ -3616,7 +3624,6 @@ html.native-shell .app-layout[data-landing] > .app-shell-frame > [data-floating-
 }
 
 /* Bot rows and their compact lines opt into this paint only; they keep their own hover. */
-[data-bot-current-row]:not([data-worktree-card-surface]),
 [data-worktree-family-segment='primary'][data-worktree-card-v2],
 [data-worktree-card-surface][data-worktree-card-v2][data-worktree-card-active='primary'],
 [data-worktree-card-surface][data-worktree-card-v2-active-paint][data-worktree-card-active='primary'] {
@@ -3628,7 +3635,6 @@ html.native-shell .app-layout[data-landing] > .app-shell-frame > [data-floating-
   box-shadow: none;
 }
 
-.dark [data-bot-current-row]:not([data-worktree-card-surface]),
 .dark [data-worktree-family-segment='primary'][data-worktree-card-v2],
 .dark [data-worktree-card-surface][data-worktree-card-v2][data-worktree-card-active='primary'],
 .dark
