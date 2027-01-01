@@ -7,8 +7,7 @@ import {
 } from '../device-store/device-store-value-codec'
 
 type DeviceStoreDraftBackendOptions = {
-  /** Write a value past the store's cap as a clear, encoding it once, for owners that don't pre-fit. */
-  clearOverCap?: boolean
+  shrinkOverCap?: (value: unknown) => unknown
   /** What to write instead once another tab of this browser has changed the row; without it that tab's value stays. */
   merge?: (stored: unknown) => unknown
 }
@@ -28,11 +27,13 @@ export function deviceStoreDraftBackend(
     return read.status === 'ok' ? (read.values[0] ?? null) : undefined
   }
   const encode = (value: unknown): string | null => {
-    const encoded = value === null ? null : encodeDeviceStoreValue(value)
-    // A value past the cap is refused and would leave an older one behind, so it is cleared instead.
-    return options.clearOverCap && (encoded?.length ?? 0) > DEVICE_STORE_MAX_VALUE_LENGTH
-      ? null
-      : encoded
+    let kept = value
+    let encoded = kept === null ? null : encodeDeviceStoreValue(kept)
+    while (options.shrinkOverCap && (encoded?.length ?? 0) > DEVICE_STORE_MAX_VALUE_LENGTH) {
+      kept = options.shrinkOverCap(kept)
+      encoded = kept === null ? null : encodeDeviceStoreValue(kept)
+    }
+    return encoded
   }
   const landed = (raw: string | null): true => {
     expected = raw
