@@ -2,12 +2,12 @@ import type { MobileFileMedia } from '../media/mobile-file-media'
 import { classifyMobileArtifact } from './mobile-artifact-kind'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
-import type { MobileUiLocale } from '../../i18n/mobile-ui-locales'
+import type { SupportedUiLocale } from '../../../../src/shared/i18n/ui-locale'
 import type { RpcFailure } from '../../transport/rpc/rpc-wire-types'
 import { isMarkdownPath } from '../explorer/file-tree'
 import { isTerminalArtifactGrantError } from '../terminal-artifacts/terminal-artifact-grant-error'
 
-export type MobileFilePreviewTextKind = 'html' | 'markdown' | 'svg' | 'text'
+type MobileFilePreviewTextKind = 'html' | 'markdown' | 'svg' | 'text'
 
 export type MobileFilePreviewResult =
   | { status: 'ready'; kind: 'media'; media: MobileFileMedia }
@@ -149,7 +149,7 @@ export function previewError(message: string): MobileFilePreviewResult {
 export function formatPreviewByteLength(
   byteLength: number,
   t: Translate,
-  locale: MobileUiLocale
+  locale: SupportedUiLocale
 ): string {
   const intlLocale = intlLocaleFor(locale)
   if (!Number.isFinite(byteLength) || byteLength < 0) {
@@ -243,7 +243,7 @@ function normalizeTextPreviewResult(
   }
 }
 
-function textKindForPreviewPath(relativePath: string): MobileFilePreviewTextKind {
+export function textKindForPreviewPath(relativePath: string): MobileFilePreviewTextKind {
   const artifactKind = classifyMobileArtifact(relativePath)
   if (artifactKind === 'html') {
     return 'html'

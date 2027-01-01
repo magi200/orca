@@ -43,10 +43,11 @@ export function mobileWebAppBundleMaxAssets(
 
 // UI-language catalogs have their own allowance, like the font: one chunk per non-English locale,
 // fetched only for the active language, never before the first route. Code keeps its own fence.
-// 5 MiB covers the 11 translated locale chunks (10 desktop languages plus phone-only Vietnamese):
-// ~4.60 MiB as of 2026-12-23, scoped to the keys the page's own modules name.
-export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS = 11
-export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES = 5 * 1024 * 1024
+// 4.5 MiB covers the 10 translated locale chunks: ~4.11 MiB as of 2026-12-11, ~3.73 MiB once each was
+// scoped to the keys the page's own modules name (mobile-web-locale-catalog-scope.mjs).
+// +0.25 MiB for the words of the app's own screens (Home, Settings), at 4,807,360 bytes (2026-12-28).
+export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS = 10
+export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES = 4.75 * 1024 * 1024
 // A budget, not a frame limit: the host sends a catalog as plain JSON in one reply (gzipped when the phone
 // reads compressed frames) under the 4 MiB REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES. This keeps the first-paint
 // read short and the page's gzipped stored copy under DEVICE_STORE_MAX_VALUE_LENGTH.
@@ -66,7 +67,11 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +240 KiB of room at 12,700,609 while the compiler's memo-cache cost is trimmed (2026-11-28);
 // +32 KiB when main reached 12,960,875 after message replies (#42650) crossed the 12,959,744 fence (2026-12-04);
 // +128 KiB for the teammate shared-agent screens (~70 KB) on top of that.
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 528 * 1024
+// +64 KiB when main reached 13,137,419, ~20 KB more than two hours before (2026-12-30).
+// +256 KiB when main crossed it at 13,191,402, with ~35 phone fixes of ~4 KB each in review (2026-12-30).
+// +96 KiB at 13,395,633 for the last ~15 of those fixes; to come back down to the real size after them.
+// +128 KiB at 13,525,524 after the iOS 27 look (#97293), for ~12 crash fixes in review; same promise.
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1072 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
@@ -165,20 +170,20 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/pr/[worktreeId].tsx', 75],
   ['./h/[hostId]/review/[worktreeId].tsx', 85],
   ['./h/[hostId]/session/[worktreeId].tsx', 83],
-  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 91],
-  ['./h/[hostId]/shared/[environmentId]/index.tsx', 98],
-  ['./h/[hostId]/source-control/[worktreeId].tsx', 101],
+  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 92],
+  ['./h/[hostId]/shared/[environmentId]/index.tsx', 99],
+  ['./h/[hostId]/source-control/[worktreeId].tsx', 100],
   ['./h/[hostId]/tasks.tsx', 110],
   ['./h/_layout.tsx', 112],
   ['./host-settings.tsx', 113],
-  ['./index.tsx', 120],
-  ['./native-chat-settings.tsx', 121],
-  ['./notifications.tsx', 123],
-  ['./settings.tsx', 125],
-  ['./terminal-font-settings.tsx', 129],
-  ['./terminal-keys.tsx', 131],
-  ['./terminal-settings.tsx', 133],
-  ['./voice-settings.tsx', 133]
+  ['./index.tsx', 127],
+  ['./native-chat-settings.tsx', 128],
+  ['./notifications.tsx', 130],
+  ['./settings.tsx', 132],
+  ['./terminal-font-settings.tsx', 136],
+  ['./terminal-keys.tsx', 137],
+  ['./terminal-settings.tsx', 139],
+  ['./voice-settings.tsx', 140]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Orca",
     "slug": "orca-mobile",
-    "version": "0.0.87",
+    "version": "0.0.89",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,6 @@
       "pt-BR": "./locales/pt-BR.json",
       "ru": "./locales/ru.json",
       "tr": "./locales/tr.json",
-      "vi": "./locales/vi.json",
       "de": "./locales/de.json"
     },
     "splash": {
@@ -93,7 +92,7 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "package": "dev.orca.app",
-      "versionCode": 51,
+      "versionCode": 53,
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [
@@ -102,46 +101,22 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": [
-              "en",
-              "zh-Hans",
-              "zh-Hant",
-              "ja",
-              "ko",
-              "es",
-              "fr",
-              "pt-BR",
-              "ru",
-              "tr",
-              "de",
-              "vi"
-            ]
+            "ios": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "pt-BR", "ru", "tr", "de"]
           }
         }
       ],
       [
         "./plugins/android-locale-config.js",
         {
-          "locales": [
-            "en",
-            "zh-Hans",
-            "zh-Hant",
-            "ja",
-            "ko",
-            "es",
-            "fr",
-            "pt-BR",
-            "ru",
-            "tr",
-            "de",
-            "vi"
-          ]
+          "locales": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "pt-BR", "ru", "tr", "de"]
         }
       ],
       "expo-notifications",
       "./plugins/android-respect-rotation-lock.js",
       "./plugins/android-optional-hardware-features.js",
       "./plugins/android-window-density.js",
+      "./plugins/android-launch-link.js",
+      "./plugins/android-transport-job.js",
       "./plugins/android-websocket-writes.js",
       "./plugins/android-release-signing.js",
       "./plugins/android-dependency-constraints.js",
