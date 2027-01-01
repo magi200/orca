@@ -1,4 +1,3 @@
-import { BACKEND_OUTCOME_UNKNOWN_CODE } from '#shared/backend/backend-document-ipc'
 import { verifyMemberProof } from '../panel/verify-member-proof'
 import { useTaskFolderMemberReview, type MemberProof } from '../panel/task-folder-member-review'
 import { GIT_GRAPH_REFRESH_EVENT } from '@/lib/source-control/graph/git-graph-refresh-event'
@@ -9,11 +8,7 @@ import { toast } from 'sonner'
 import { requireGitOwnerTarget } from '../sync/worktree-git-owner-target'
 import { translate } from '@/i18n/i18n'
 import { sourceControlConnectionId, useSourceControlScope } from '../panel/worktree-scope'
-import {
-  failureToastText,
-  outcomeUnknownText,
-  readIpcErrorDetail
-} from '@/runtime/errors/ipc-error'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import {
   commitRuntimeGit,
   completeRuntimeGitMerge
@@ -137,15 +132,11 @@ export function useSourceControlCommitAction({
                   message
                 )
             if (!commitResult.success) {
-              const commitMayBeDone = commitResult.errorCode === BACKEND_OUTCOME_UNKNOWN_CODE
               operationStore.setState({
-                commitError: commitMayBeDone
-                  ? outcomeUnknownText()
-                  : hostCopyCodedText(
-                      commitResult.errorCode,
-                      commitResult.error ?? 'Commit failed'
-                    ),
-                commitMayBeDone
+                commitError: hostCopyCodedText(
+                  commitResult.errorCode,
+                  commitResult.error ?? 'Commit failed'
+                )
               })
               return false
             }
@@ -178,8 +169,7 @@ export function useSourceControlCommitAction({
               void refreshActiveGitStatusAfterMutation()
             }
             operationStore.setState({
-              commitError: readIpcErrorDetail(error) ?? 'Commit failed',
-              commitMayBeDone: false
+              commitError: readIpcErrorDetail(error) ?? 'Commit failed'
             })
             return false
           }
@@ -240,14 +230,11 @@ export function useSourceControlCommitAction({
     if (!result.success) {
       // The commit area and its inline error stay hidden while the merge is paused.
       toast.error(
-        ...failureToastText(
-          result.errorCode === BACKEND_OUTCOME_UNKNOWN_CODE,
-          translate(
-            'auto.components.right.sidebar.source.control.commit.completeMergeFailed',
-            'Complete merge failed'
-          ),
-          result.error && hostCopyCodedText(result.errorCode, result.error)
-        )
+        translate(
+          'auto.components.right.sidebar.source.control.commit.completeMergeFailed',
+          'Complete merge failed'
+        ),
+        { description: result.error && hostCopyCodedText(result.errorCode, result.error) }
       )
       return
     }

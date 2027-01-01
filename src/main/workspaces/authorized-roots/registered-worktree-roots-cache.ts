@@ -1,4 +1,3 @@
-import { UNKNOWN_WORKSPACE_PATH_MESSAGE } from '#shared/file-listing/markdown-document-listing-limits'
 import { resolve } from 'node:path'
 import {
   findRegisteredWorktreeRoot,
@@ -273,7 +272,7 @@ export async function resolveRegisteredWorktreePath(
   if (registeredWorktreeRoots.has(normalizedTarget)) {
     return normalizedTarget
   }
-  throw new Error(UNKNOWN_WORKSPACE_PATH_MESSAGE)
+  throw new Error('Access denied: unknown repository or worktree path')
 }
 
 function refreshRegisteredWorktreeRoots(): void {

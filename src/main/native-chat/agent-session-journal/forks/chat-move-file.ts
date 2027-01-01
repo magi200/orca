@@ -8,7 +8,7 @@ import type { JournalSqlOwner } from '../journal-sql-owner'
 import type { JournalForkInstall, JournalForkStageBegin } from './journal-fork-stages'
 import type { MovedChatSource } from './chat-move-rows'
 
-export type MovedChat = Pick<MovedChatSource, 'file' | 'movedFrom' | 'localCopy'>
+export type MovedChat = Pick<MovedChatSource, 'file' | 'movedFrom'>
 
 const directory = (root: string) => join(root, 'chat-moves')
 export function chatMovePath(root: string, file: Pick<ChatMoveFile, 'id'>, side: 'in' | 'out') {

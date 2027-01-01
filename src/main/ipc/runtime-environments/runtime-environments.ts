@@ -10,11 +10,7 @@ import type {
 } from '../../runtime/environments/subscriptions/runtime-environment-subscription-setup'
 import { electronDocumentEndpoint } from '../../backend-desktop/electron-document-endpoint'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
-import {
-  isAppWindowDocument,
-  isFullTrustDocument,
-  isHostWindowDocument
-} from './host-window-document'
+import { isHostWindowDocument } from './host-window-document'
 import { ipcMain } from 'electron'
 import { getRuntimeEnvironmentRegistryRoot } from '../../runtime/environments/catalog/runtime-environment-registry-root'
 import type { Store } from '../../persistence/loading-store/store'
@@ -49,12 +45,7 @@ export async function registerRuntimeEnvironmentHandlers(
     ipcMain.removeHandler(channel)
   }
   ipcMain.removeAllListeners('runtimeEnvironments:subscriptionBinary')
-  const host = {
-    ipc: ipcMain,
-    isHostWindowDocument,
-    isFullTrustDocument,
-    isAppWindowDocument
-  }
+  const host = { ipc: ipcMain, isHostWindowDocument }
   registerSavedServerCalls(store, host, readDesktopConnectorAccount, registerDesktopServerCalls)
   registerRuntimeEnvironmentSubscriptionHandlers(
     serverSubscriptionDependencies(store, shouldSkipRemoteLayoutFrame)

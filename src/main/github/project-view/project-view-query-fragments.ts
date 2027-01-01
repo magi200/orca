@@ -1,5 +1,4 @@
 const FIELD_VALUES_PAGE_SIZE = 100
-const MAX_GITHUB_ASSIGNEES = 10
 
 export const FIELD_CONFIG_FRAGMENT = `
 fragment FieldConfig on ProjectV2FieldConfiguration {
@@ -41,7 +40,7 @@ export function itemContentSelection(
       state
       stateReason
       repository { nameWithOwner }
-      assignees(first:${MAX_GITHUB_ASSIGNEES}) { nodes { login name avatarUrl } }
+      assignees(first:5) { nodes { login name avatarUrl } }
       labels(first:10) { nodes { name color } }
       issueType { id name color description }
       ${parentFrag}
@@ -55,7 +54,7 @@ export function itemContentSelection(
       state
       isDraft
       repository { nameWithOwner }
-      assignees(first:${MAX_GITHUB_ASSIGNEES}) { nodes { login name avatarUrl } }
+      assignees(first:5) { nodes { login name avatarUrl } }
       labels(first:10) { nodes { name color } }
     }
     ... on DraftIssue { id title body }
@@ -106,7 +105,7 @@ export function fieldValuesSelection(
       ... on ProjectV2ItemFieldNumberValue       { field { ...FieldConfig } number }
       ... on ProjectV2ItemFieldDateValue         { field { ...FieldConfig } date }
       ... on ProjectV2ItemFieldLabelValue        { field { ...FieldConfig } labels(first:10) { nodes { name color } } }
-      ... on ProjectV2ItemFieldUserValue         { field { ...FieldConfig } users(first:${MAX_GITHUB_ASSIGNEES}) { nodes { login name avatarUrl } } }
+      ... on ProjectV2ItemFieldUserValue         { field { ...FieldConfig } users(first:5) { nodes { login name avatarUrl } } }
       ${linkedPullRequestsFrag}
       ${issueFieldsFrag}
     }

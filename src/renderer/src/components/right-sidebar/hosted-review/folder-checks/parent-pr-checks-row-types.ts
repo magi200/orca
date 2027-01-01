@@ -16,7 +16,6 @@ export type ParentPrChecksCacheEntry<T> = {
   fetchedAt: number
   headSha?: string
   linkedReviewHintKey?: string
-  branchLookupGitHubPRNumber?: number
 }
 
 export type ParentPrChecksRefreshOutcome =
@@ -56,7 +55,7 @@ export type ParentPrChecksGroupKey =
 export type ParentPrChecksRow = {
   /** The workspace's host identity; ids repeat across hosts. */
   id: string
-  checkDetailsContextKey: string
+  refreshIdentity: string
   worktree: Worktree
   repo: Repo | null
   branch: string | null
@@ -66,7 +65,6 @@ export type ParentPrChecksRow = {
   checksSummary?: ProviderCheckSummary
   title: string
   reviewNumber: number | null
-  headSha: string | null
   reviewLabel: string | null
   reviewUrl: string | null
   reviewState: HostedReviewInfo['state'] | null

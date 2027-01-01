@@ -5,20 +5,19 @@ import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { loadAfterMonacoUiLocale } from '@/lib/editor/monaco/monaco-ui-locale'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ConversationPanel } from '@/components/github/ConversationPanel'
 import {
   resolvePullRequestRepo,
   type ItemDialogTab
 } from '@/components/github/github-work-item-identity'
 import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import { useTranslate } from '@/i18n/use-translate'
-import type { PRComment } from '#shared/github/comments/comment-types'
-import type { GitHubAssignableUser } from '#shared/github/pull-requests/pull-request-types'
+import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type {
   GitHubWorkItem,
   GitHubWorkItemDetails
-} from '#shared/github/work-items/work-item-types'
-import type { TaskSourceContext } from '#shared/work-items/task-source-context'
+} from '../../../../../shared/github/work-items/work-item-types'
+import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { ChecksTab } from '../inspect-pull-request/checks-tab'
 import { ConversationTab } from '../discuss-item/conversation-tab'
 import type { GitHubItemDialogProjectOrigin } from '../load-item-details/github-item-dialog-types'
@@ -111,11 +110,7 @@ export function GitHubItemDialogPRTabs({
   return (
     <Tabs
       value={tab}
-      onValueChange={(value) => {
-        if (value === 'conversation' || value === 'checks' || value === 'files') {
-          setTab(value)
-        }
-      }}
+      onValueChange={(value) => setTab(value as ItemDialogTab)}
       className="flex h-full min-h-0 flex-col gap-0"
     >
       {/* Why: stays mounted across tabs so one polite status covers a sustained cold read (same as the PR page). */}
@@ -153,8 +148,9 @@ export function GitHubItemDialogPRTabs({
       </TabsList>
 
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
-        <ConversationPanel key={detailsCacheKey}>
+        <TabsContent value="conversation" className="mt-0">
           <ConversationTab
+            key={detailsCacheKey}
             item={displayWorkItem ?? workItem}
             repoPath={repoPath}
             repoId={effectiveRepoId}
@@ -196,7 +192,7 @@ export function GitHubItemDialogPRTabs({
               )
             }}
           />
-        </ConversationPanel>
+        </TabsContent>
 
         {workItem.type === 'pr' && (
           <>

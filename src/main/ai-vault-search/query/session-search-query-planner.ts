@@ -1,7 +1,7 @@
 import type { SessionSearchScope } from './session-search-engine-types'
 import { identifierShadowTerms } from '../storage/session-search-identifier-split'
 
-// Roughly the characters SQLite keeps inside one token: keep in step with TOKENIZER in session-search-schema.ts.
+// Match unicode61 token characters; session-search-fts5-contract.test.ts checks against SQLite.
 const INDEX_TOKEN = /[\p{L}\p{N}\p{M}\p{Co}_./+-]+/gu
 const STOP_WORDS = new Set(
   (

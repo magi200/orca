@@ -1,7 +1,6 @@
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import { ConnectorErrorResponse } from '#shared/connectors/connector-cloud-contract'
-import { parseRetryAfterHeaderMs } from '#shared/network/retry-after-header'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import { chromiumNetError } from '../network/chromium-net-error'
 
@@ -138,6 +137,13 @@ export function unreachedAnswer(error: unknown): ConnectorFailure {
   return cause === null ? UNREADABLE_ANSWER : { ...UNREADABLE_ANSWER, cause }
 }
 
+function readRetryAfterMs(response: Response): number | null {
+  const seconds = Number(response.headers.get('retry-after'))
+  return Number.isFinite(seconds) && seconds > 0
+    ? Math.min(seconds * 1000, CONNECTOR_MAX_RETRY_AFTER_MS)
+    : null
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json()
@@ -174,7 +180,7 @@ export async function requestConnector<TSchema extends z.ZodType>(
     return failure(
       response.status,
       error.success ? error.data.error : null,
-      parseRetryAfterHeaderMs(response.headers.get('retry-after'), CONNECTOR_MAX_RETRY_AFTER_MS),
+      readRetryAfterMs(response),
       error.success ? error.data.message : undefined,
       error.success ? error.data.reason : undefined
     )

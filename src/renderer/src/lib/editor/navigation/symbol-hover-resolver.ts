@@ -337,9 +337,7 @@ export async function resolveSymbolHoverPreview(
   }
 
   return {
-    signature: primary.javaEnumOwner
-      ? ellipsizeCodeUnits(`${primary.javaEnumOwner}.${request.symbolName}`, MAX_SIGNATURE_CHARS)
-      : snippet.signature,
+    signature: snippet.signature,
     docComment: snippet.docComment,
     locationLabel: `${primary.relativePath}:${primary.line}`,
     fenceLanguage: detectFenceLanguage(primary.relativePath)

@@ -1,5 +1,4 @@
 import { isClipboardTextByteLengthOverLimit } from '../../../../../../shared/clipboard/clipboard-text'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -32,7 +31,7 @@ export function getSourceControlFileFilterState(query: string): SourceControlFil
   if (!trimmed) {
     return { normalizedFilter: '', tooLarge: false }
   }
-  return { normalizedFilter: foldSearchText(trimmed), tooLarge: false }
+  return { normalizedFilter: trimmed.toLowerCase(), tooLarge: false }
 }
 
 export function filterSourceControlPathEntries<T extends SourceControlPathEntry>(
@@ -46,7 +45,7 @@ export function filterSourceControlPathEntries<T extends SourceControlPathEntry>
     return entries
   }
   const query = toComposedSearchQuery(filter.normalizedFilter)
-  const matches = (path: string): boolean => includesComposedSearchText(foldSearchText(path), query)
+  const matches = (path: string): boolean => includesComposedSearchText(path.toLowerCase(), query)
   return entries.filter(
     ({ path, oldPath }) => matches(path) || (oldPath !== undefined && matches(oldPath))
   )

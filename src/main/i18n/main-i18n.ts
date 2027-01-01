@@ -1,5 +1,4 @@
 import { getSystemLanguageDetection } from './system-language'
-import { setMainLanguageTag } from './main-language-tag'
 import type { i18n as I18nInstance } from 'i18next'
 
 import { createOrcaI18n } from '#shared/i18n/orca-i18n-instance'
@@ -35,7 +34,6 @@ const orcaI18n = createOrcaI18n({
 })
 
 export const mainI18n: I18nInstance = orcaI18n.i18n
-mainI18n.on('languageChanged', setMainLanguageTag)
 export const translateMain = orcaI18n.translate
 export const setMainPluginLanguagePacks = orcaI18n.setPluginLanguagePacks
 

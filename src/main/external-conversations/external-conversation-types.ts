@@ -50,8 +50,6 @@ export type ReplyTarget = {
   key: ConversationKey
   turnId: number | null
   worktreeId: string
-  /** The chat that replies. */
-  sessionId?: string
   bot?: ExternalConversationBot
   /** Where its replies land, as a bot reads it. */
   place: string
@@ -81,7 +79,6 @@ export function replyTargetOf(
     key: { source: link.source, externalId: link.externalId },
     turnId,
     worktreeId: workspace.worktreeId,
-    sessionId: link.sessionId,
     ...(link.bot ? { bot: link.bot } : {}),
     ...(link.slackPlace ? { slackPlace: link.slackPlace } : {}),
     place: conversationPlaceText(link)

@@ -66,8 +66,7 @@ export function buildEditCards(blocks: NativeChatBlock[]): EditCardModel {
   const consumedResults: EditCardModel['consumedResults'] = new Set()
   for (const [index, pair] of pairToolBlocks(blocks).entries()) {
     const call = pair.call
-    // A failed command keeps its own row and output, even when its patch landed.
-    if (!call || !isEditToolName(call.name) || pair.result?.isError) {
+    if (!call || !isEditToolName(call.name)) {
       continue
     }
     const files = normalizedToolEditFiles(call, pair.result)

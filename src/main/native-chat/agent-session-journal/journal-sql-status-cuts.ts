@@ -1,5 +1,5 @@
-import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import { isNativeChatUsageLimitContinue } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import { agentTurnVerdict } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import {
   readAgentJournalTurn,
@@ -20,7 +20,6 @@ import { isQueuedAgentJournalSubmission } from '#shared/agent-session/requests/a
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   hostUsageLimitContinueTag,
-  unsentContinueTag,
   usageLimitContinueTag,
   USAGE_LIMIT_CONTINUE_CHAIN_LIMIT,
   type HostUsageLimitCut
@@ -49,7 +48,6 @@ export function latestRequestBoundary(
   | { kind: 'user'; candidate: JournalStatusItem }
   | {
       kind: 'turn'
-      retryUnsent?: true
       refusedContinue?: AgentJournalSubmission
       item: JournalStatusItem['item']
       position: JournalStatusItem['position']
@@ -84,15 +82,6 @@ export function latestRequestBoundary(
     return item && (!floor || item.sequence > floor) ? item.body : null
   })
   const maxRows = budget?.remaining
-  // Only one refused host Continue may separate the latest request from its limit.
-  let retry: AgentJournalSubmission | undefined
-  const skipUnsent = (send: AgentJournalSubmission) => {
-    if (retry || !unsentContinueTag(send)) {
-      return false
-    }
-    retry = send
-    return true
-  }
   let refusedContinue: AgentJournalSubmission | null | undefined
   const skipReports = includeReports
     ? () => false
@@ -107,8 +96,8 @@ export function latestRequestBoundary(
     budget,
     ({ item }) =>
       switching?.has(item.itemId) ||
-      isJournalSqlSkippedRequestRow(state, item, commands, skipUnsent, skipReports, (send) => {
-        if (send === retry || refusedContinue === undefined) {
+      isJournalSqlSkippedRequestRow(state, item, commands, skipReports, (send) => {
+        if (refusedContinue === undefined) {
           refusedContinue = isNativeChatUsageLimitContinue(item.body, true) ? send : null
         }
       }) ||
@@ -120,16 +109,7 @@ export function latestRequestBoundary(
   }
   const { item, position } = hit.candidate
   if (item.body.kind === 'message' && item.body.role === 'user') {
-    return retry ? { kind: 'none' } : { kind: 'user', candidate: hit.candidate }
-  }
-  if (retry) {
-    if (!consumeJournalCutRow(budget)) {
-      return { kind: 'bounded' }
-    }
-    const limit = readJournalSqlTurnUsageLimit(state, item.itemId, floor)
-    if (!limit || !matchesLimit(retry, item.itemId, limit)) {
-      return { kind: 'none' }
-    }
+    return { kind: 'user', candidate: hit.candidate }
   }
   const lifecycle = readAgentJournalTurn(item.body)!
   return {
@@ -137,7 +117,6 @@ export function latestRequestBoundary(
     item,
     position,
     lifecycle,
-    ...(retry && { retryUnsent: true }),
     ...(refusedContinue && { refusedContinue }),
     verdict: agentTurnVerdict({
       state: lifecycle.state,
@@ -157,17 +136,6 @@ function latestCutTurn(
     : latest.kind === 'turn'
       ? { ...latest, kind: 'found' as const }
       : latest
-}
-
-function inputForUserItem(state: JournalSqlStatusContext, userItemId: string | undefined) {
-  if (!userItemId) {
-    return undefined
-  }
-  const alias = state.scope.db
-    .prepare(`SELECT item_id FROM journal_item_aliases
-    WHERE session_id=? AND epoch=? AND provider_item_id=?`)
-    .get(...state.scope.prefix, userItemId)
-  return state.inputForItem(alias ? String(state.scope.examined(alias).item_id) : userItemId)
 }
 
 function usageLimitCutForTurn(
@@ -194,18 +162,13 @@ function usageLimitCutForTurn(
   const turnItemId = latest.item.itemId
   const fence = state.itemFence(turnItemId)
   const launchAccount = state.itemLaunchAccount(latest.item.itemId)
-  const { startedAt, userItemId } = latest.lifecycle
-  const model = inputForUserItem(state, userItemId)?.options?.model
   return {
     bounded: false,
     cut: {
       turnItemId,
-      ...(latest.retryUnsent && { retryUnsent: true }),
       ...(retry && matchesLimit(retry, turnItemId, limit) && { retryStoppedCommands: true }),
       ...chainResult,
       ...(fence === undefined ? {} : { fence }),
-      ...(model !== undefined ? { model } : {}),
-      ...(startedAt === undefined ? {} : { turnStartedAt: startedAt }),
       ...(launchAccount ? { launchAccount } : {}),
       ...limit,
       turnEndedAt: latest.lifecycle.completedAt ?? latest.item.recoveredAt
@@ -291,7 +254,13 @@ export function readUsageLimitChain(
     if (!userItemId) {
       break
     }
-    const input = inputForUserItem(state, userItemId)
+    const alias = state.scope.db
+      .prepare(`SELECT item_id FROM journal_item_aliases
+      WHERE session_id=? AND epoch=? AND provider_item_id=?`)
+      .get(...state.scope.prefix, userItemId)
+    const input = state.inputForItem(
+      alias ? String(state.scope.examined(alias).item_id) : userItemId
+    )
     const ordinal = input ? state.inputOrdinal(input.clientMessageId) : Infinity
     const tag = hostUsageLimitContinueTag(input)
     if (!input || !tag || ordinal >= inputBound) {
@@ -318,12 +287,7 @@ export function readUsageLimitChain(
       budget,
       (candidate) =>
         openerKeys.has(candidate.item.itemId) ||
-        isJournalSqlSkippedRequestRow(
-          state,
-          candidate.item,
-          commands,
-          (send) => unsentContinueTag(send) === tag
-        )
+        isJournalSqlSkippedRequestRow(state, candidate.item, commands)
     )
     if (prevScan.kind === 'bounded') {
       return null

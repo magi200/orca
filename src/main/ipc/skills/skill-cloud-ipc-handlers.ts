@@ -21,7 +21,6 @@ import {
 import { SkillRemoteInstallCancellation } from '../../skills/runtime-transfer/skill-remote-install-cancellation'
 import { classifySkillCloudInstallTarget } from '../../skills/cloud/skill-cloud-install-target'
 import { assertSkillCloudGrantVersion } from '../../skills/cloud/skill-cloud-grant-version'
-import { resolveDerivedBundleTarget } from '../../skills/sharing/skill-share-package-target'
 import { SkillSharePreparationService } from '../../skills/sharing/skill-share-preparation'
 import { isSkillRuntimeTooOld } from '../../skills/runtime-transfer/skill-runtime-capability'
 import { registerSkillInstallManagementIpcHandlers } from './skill-install-management-ipc-handlers'
@@ -65,23 +64,12 @@ function registerSharingHandlers(runtime: OrcaRuntimeService, discover: SkillSha
     if (skills.length !== requested.size) {
       throw new Error('skill-share-source-not-found')
     }
-    // The dialog derives its bundle name; only `orca skills share` lets the user choose one.
-    const target = await resolveDerivedBundleTarget(
-      {
-        findOwnedPackageId: (name, request) => runtime.findOwnedSkillPackageId(name, request),
-        getPackage: (packageId, request) => runtime.getSkillPackage(packageId, request)
-      },
-      {
-        bundleName: input.bundleName,
-        packageId: input.packageId,
-        skillNames: skills.map((skill) => skill.name)
-      }
-    )
     return preparations.prepare({
-      ...target,
       sources: skills.map((skill) => ({ id: skill.name, sourceDirectory: skill.directoryPath })),
+      bundleName: input.bundleName,
       description:
-        skills.length === 1 ? (skills[0].description ?? '') : `${skills.length} shared skills`
+        skills.length === 1 ? (skills[0].description ?? '') : `${skills.length} shared skills`,
+      packageId: input.packageId
     })
   })
   handleMainWindowSkillIpc('skills:publishShare', async (event, value: unknown) => {

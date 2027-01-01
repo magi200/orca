@@ -63,12 +63,11 @@ export async function mint(
   key: KeyLike,
   relayHostId: string,
   issuer = ISSUER,
-  expiresIn = '5m',
-  userId = USER
+  expiresIn = '5m'
 ): Promise<string> {
   return new SignJWT({ purpose: 'host-control', prof: `prof-${USER}`, relayHostId })
     .setProtectedHeader({ alg: 'ES256', kid: REMOTE ? 'spike' : 'mvp' })
-    .setSubject(userId)
+    .setSubject(USER)
     .setIssuer(issuer)
     .setAudience('orca-relay')
     .setIssuedAt()
@@ -87,7 +86,6 @@ export function control(
     drop?: (frame: string) => boolean
     caps?: string
     rebind?: { previousGeneration: number; controlResumeSecret: string }
-    userId?: string
   } = {}
 ) {
   const events = {
@@ -105,7 +103,7 @@ export function control(
     relayJwt: jwt,
     relayHostId: host.relayHostId,
     assignmentEpoch: epoch,
-    identity: { userId: opts.userId ?? USER, profileId: `prof-${USER}`, organizationId: '' },
+    identity: { userId: USER, profileId: `prof-${USER}`, organizationId: '' },
     keypair: host.keypair as never,
     appVersion: 'mvp',
     ...opts.rebind,

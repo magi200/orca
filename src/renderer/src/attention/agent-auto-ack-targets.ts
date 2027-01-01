@@ -111,16 +111,11 @@ export function onScreenWorkspaceIds(state: AutoAckTargetState): string[] {
   return workspaceIds
 }
 
-/** Selected and not covered by a full page, or the open floating panel; main checks the window's own focus. */
+/** Selected and not covered by a full page; main checks the window's own focus. */
 export function isActiveWorkspaceInView(
-  state: Pick<AppState, 'activeView' | 'activeWorktreeId' | 'startPages'> &
-    FloatingWorkspacePanelVisibilityState,
+  state: Pick<AppState, 'activeView' | 'activeWorktreeId' | 'startPages'>,
   workspaceId: string
 ): boolean {
-  // Why: the floating panel overlays every view and never becomes the selected workspace.
-  if (workspaceId === FLOATING_TERMINAL_WORKTREE_ID) {
-    return selectFloatingWorkspacePanelVisible(state)
-  }
   return activeWorkspaceIdInView(state) === workspaceId
 }
 
@@ -133,8 +128,7 @@ export function isActiveWorkspaceUncovered(
     | 'startPages'
     | 'agentDashboardDrawerOpen'
     | 'agentDashboardDialogWorktreeId'
-  > &
-    FloatingWorkspacePanelVisibilityState,
+  >,
   workspaceId: string
 ): boolean {
   return (

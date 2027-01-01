@@ -1,8 +1,3 @@
-import { foldSearchText } from '../../../locale-lowercase-index'
-import {
-  includesComposedSearchText,
-  toComposedSearchQuery
-} from '../../../quick-open/quick-open-path-search'
 import type { SessionOptionSelectChoice } from '../native-chat-session-options'
 
 // Spaces, dashes, slashes and dots inside a word read alike, so "anthropic/claude" and "gpt5" find their model.
@@ -11,7 +6,7 @@ const SEPARATORS = /[\s\-_/.:]+/g
 const BETWEEN_DIGITS = /(\d)[\s\-_/.:]+(?=\d)/g
 
 function normalize(text: string): string {
-  return foldSearchText(text).replace(BETWEEN_DIGITS, '$1\u0001').replace(SEPARATORS, '')
+  return text.toLowerCase().replace(BETWEEN_DIGITS, '$1\u0001').replace(SEPARATORS, '')
 }
 
 /** A model's id, label and description as one searchable string. */
@@ -23,11 +18,11 @@ export function nativeChatModelSearchText(fields: readonly string[]): string {
 /** A model search's test of `nativeChatModelSearchText`, or null for an empty search. */
 export function nativeChatModelSearchMatcher(query: string): ((text: string) => boolean) | null {
   // Words split only on spaces, so "gpt-5.5" stays one term and never matches gpt-5.6.
-  const terms = query.split(/\s+/).map(normalize).filter(Boolean).map(toComposedSearchQuery)
+  const terms = query.split(/\s+/).map(normalize).filter(Boolean)
   if (terms.length === 0) {
     return null
   }
-  return (text) => terms.every((term) => includesComposedSearchText(text, term))
+  return (text) => terms.every((term) => text.includes(term))
 }
 
 const indexes = new WeakMap<readonly SessionOptionSelectChoice[], ReadonlyMap<string, string>>()

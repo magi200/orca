@@ -319,8 +319,7 @@ export class VisibleFileWatches {
 
   private onFileChanged(payload: FileChangedPayload): void {
     for (const [key, held] of this.held) {
-      // Why: this event is about this computer's file; a paired host's file at the same path is another one.
-      if (held.stopHostWatch || held.target.documentPath !== payload.filePath) {
+      if (held.target.documentPath !== payload.filePath) {
         continue
       }
       if (payload.kind === 'unavailable') {

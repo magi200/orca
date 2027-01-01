@@ -10,7 +10,6 @@ import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-hos
 import { useMobileGitRequests } from './git/use-mobile-git-requests'
 import { withStagingMoves } from './changes/staging-moves'
 import { useStagingQueue } from './changes/use-staging-queue'
-import { useLostBranchWork } from './changes/use-lost-branch-work'
 import { useMobileSourceControlLoaders } from './changes/use-mobile-source-control-loaders'
 import { useStoppedSyncUpstream } from './changes/use-stopped-sync-upstream'
 import { useReviewDiffReadAhead } from './review/diff-loading/use-review-diff-read-ahead'
@@ -77,6 +76,14 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
   const [workflowError, setWorkflowError] = useActionError(connState === 'connected')
   const staging = useStagingQueue(hostId, client, worktreeId)
   const { clearFailure: clearStagingFailure } = staging
+  const setActionError = useCallback(
+    (next: string | null) => {
+      setWorkflowError(next)
+      clearStagingFailure()
+    },
+    [clearStagingFailure, setWorkflowError]
+  )
+  const dismissActionError = useCallback(() => setActionError(null), [setActionError])
   const keyboardLift = useMobileSourceControlKeyboardLift()
   const busyActionRef = useRef<string | null>(null)
   const worktreeLabel = getWorktreeLabel(name, worktreeId, t)
@@ -118,16 +125,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
         : readStatus,
     [readStatus, staging.moves]
   )
-  const noteLostWork = useLostBranchWork(status, loaders.statusReadAt, setWorkflowError)
-  const setActionError = useCallback(
-    (next: string | null, lostAction?: string) => {
-      setWorkflowError(next)
-      clearStagingFailure()
-      noteLostWork(lostAction ?? null)
-    },
-    [clearStagingFailure, noteLostWork, setWorkflowError]
-  )
-  const dismissActionError = useCallback(() => setActionError(null), [setActionError])
   // Kept apart from `status`: Create PR prepares from the plain status and must not act on this.
   const { heldUpstreamStatus, heldUpstreamPending, keepStoppedSync } = useStoppedSyncUpstream({
     hostId,

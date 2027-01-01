@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { QuickSubmitOptions } from './quick-creation-request'
 import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -54,7 +55,7 @@ export function useQuickSubmitAction(
   const { executeQuickCreation } = groups.quickCreationExecution
 
   const submitQuick = useCallback(
-    async (requestedAgent: string | null, options: QuickSubmitOptions): Promise<void> => {
+    async (requestedAgent: TuiAgent | null, options: QuickSubmitOptions): Promise<void> => {
       if (isProjectGroupTarget) {
         await submitFolderTarget(requestedAgent, options)
         return

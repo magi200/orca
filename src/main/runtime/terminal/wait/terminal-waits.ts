@@ -130,10 +130,7 @@ export class TerminalWaits {
       if (timeoutMs && timeoutMs > 0 && left !== undefined && left <= 0) {
         throw new Error('timeout')
       }
-      return {
-        ...(await this.waitForRunningTerminal(target, { ...options, timeoutMs: left })),
-        handle
-      }
+      return { ...(await this.terminalWait.wait(target, { ...options, timeoutMs: left })), handle }
     })
   }
 

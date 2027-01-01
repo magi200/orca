@@ -12,7 +12,6 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { DialogCancel } from '@/components/ui/dialog-parts'
-import { ignoreRepeatedClick } from '@/components/ui/held-key-guard'
 import type { ConfirmationDialogOptions } from '@/lib/confirmation/confirmation-dialog-context'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -142,12 +141,13 @@ export function ConfirmationDialogSurface({
 
   const openingGesture = displayedRequest?.options.ignoresOpeningGesture
   const guarded = openingGesture === true || openingGesture === 'buttons'
-  // Why: the key that opened the prompt may still be repeating, and either answer can stick.
+  // Why: the gesture that opened the prompt may still be repeating or clicking, and either answer can stick.
   const ignoreRepeatedKey = (event: React.KeyboardEvent): void => {
     if (guarded && event.repeat) {
       event.preventDefault()
     }
   }
+  const isFreshClick = (event: React.MouseEvent): boolean => !guarded || event.detail <= 1
 
   const settle = (confirmed: boolean): void => {
     if (!activeRequest) {
@@ -167,7 +167,6 @@ export function ConfirmationDialogSurface({
         className={options?.aboveMenus ? 'z-[80]' : undefined}
         overlayClassName={options?.aboveMenus ? 'z-[80]' : undefined}
         initialFocus={initialFocus === 'cancel' ? 'cancel' : undefined}
-        onClickCapture={ignoreRepeatedClick}
         onInteractOutside={(event) => {
           if (openingGesture === true) {
             event.preventDefault()
@@ -247,6 +246,9 @@ export function ConfirmationDialogSurface({
               onKeyDown={ignoreRepeatedKey}
               onClick={(event) => {
                 event.preventDefault()
+                if (!isFreshClick(event)) {
+                  return
+                }
                 activeRequest?.options.onCancelClicked?.()
                 settle(false)
               }}
@@ -261,7 +263,11 @@ export function ConfirmationDialogSurface({
             size="sm"
             variant={options?.confirmVariant ?? 'default'}
             onKeyDown={ignoreRepeatedKey}
-            onClick={() => settle(true)}
+            onClick={(event) => {
+              if (isFreshClick(event)) {
+                settle(true)
+              }
+            }}
           >
             {options?.confirmLabel}
           </Button>

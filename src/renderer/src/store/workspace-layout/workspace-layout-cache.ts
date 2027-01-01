@@ -177,7 +177,7 @@ export class MutableWorkspaceLayoutCache {
   }
 }
 
-/** Applies one frame without side effects; tests compare the store's own writer with it. */
+/** Pure reference writer (design 3.3 applyFromRuntime); kept for full-recompute checks. */
 export function applyLayoutFrame(
   cache: WorkspaceLayoutCache,
   frame: WorkspaceLayoutChangeFrame

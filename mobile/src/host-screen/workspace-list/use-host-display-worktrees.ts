@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useHostDescriptor } from '../../host-descriptors/host-descriptor-store'
-import { useRowDeletes, withoutDeletedRows } from '../../worktree/catalog/row-deletes'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import {
   serverHostHealth,
@@ -56,7 +55,6 @@ function hostListRows(desktop: readonly Worktree[], servers: readonly Worktree[]
 }
 
 export function useHostDisplayWorktrees(
-  hostId: string | undefined,
   connState: ConnectionState,
   state: HostScreenState,
   hostPlatform: NodeJS.Platform | null,
@@ -79,19 +77,14 @@ export function useHostDisplayWorktrees(
     () => serverHostHealthLabels(serverWorkspaces.hosts, t),
     [serverWorkspaces.hosts, t]
   )
-  const deletes = useRowDeletes().get(hostId ?? '')
   return useMemo(() => {
     // Use live rows only while connected; connecting/handshaking must preserve the cached list too.
     const base = connState === 'connected' ? state.worktrees : state.lastKnownWorktrees
     const servers = serverWorkspaces.worktrees
     const worktrees = applyWorktreeRowDisplayState(
       hostListRows(
-        withoutDeletedRows(localLive ?? withoutEmptyChatRows(base), deletes, state.writesSeen),
-        withoutDeletedRows(
-          serversLive ?? withoutEmptyChatRows(servers),
-          deletes,
-          serverWorkspaces.writesSeen
-        )
+        localLive ?? withoutEmptyChatRows(base),
+        serversLive ?? withoutEmptyChatRows(servers)
       ),
       state.sleptIds,
       state.optimisticActiveWorktreeIdentity
@@ -115,9 +108,6 @@ export function useHostDisplayWorktrees(
     state.worktrees,
     state.lastKnownWorktrees,
     serverWorkspaces.worktrees,
-    serverWorkspaces.writesSeen,
-    deletes,
-    state.writesSeen,
     state.sleptIds,
     state.optimisticActiveWorktreeIdentity,
     state.repoHostIdByRepoId,

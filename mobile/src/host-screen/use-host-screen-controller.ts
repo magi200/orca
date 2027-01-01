@@ -48,8 +48,10 @@ export type HostScreenProps = {
   // True while a mounted embedded sidebar is collapsed off-screen.
   hidden?: boolean
   onHideSidebar?: () => void
-  /** The list is drawn elsewhere: nothing only a list needs is read, and its rows hear this screen's pins,
-   *  read marks and statuses here. Never changes. */
+  /** The list is drawn elsewhere: nothing only a list needs is read, and this hears a delete take a row or
+   *  give it back. Never changes. */
+  onRowTaken?: (row: Worktree, taken: boolean | 'deleted') => void
+  /** That list's rows hear this screen's pins, read marks and statuses, too. */
   onRowPatched?: OnRowPatched
 }
 
@@ -58,6 +60,7 @@ export function useHostScreenController({
   hostId: hostIdProp,
   hidden = false,
   onHideSidebar,
+  onRowTaken,
   onRowPatched
 }: HostScreenProps = {}) {
   const t = useMobileTranslation()
@@ -115,7 +118,7 @@ export function useHostScreenController({
   )
 
   useHostScreenIdentity({ client, hostId, state })
-  const listElsewhere = onRowPatched !== undefined
+  const listElsewhere = onRowTaken !== undefined
   const listHidden = hidden || listElsewhere
   // What only a list reads and focuses.
   const list = listElsewhere
@@ -195,8 +198,8 @@ export function useHostScreenController({
     hostCapabilities,
     hostId,
     leaveHostList: useLeaveHostList(embedded),
-    listElsewhere,
     onRowPatched,
+    onRowTaken,
     pathname,
     router,
     state
@@ -208,7 +211,6 @@ export function useHostScreenController({
 
   const hostPlatform = useResolvedHostPlatform(state, hostId)
   const { worktrees: displayWorktrees, hostContextOf } = useHostDisplayWorktrees(
-    list.hostId,
     connState,
     list.state,
     hostPlatform,
@@ -266,7 +268,7 @@ export function useHostScreenController({
     () =>
       summarizeActiveWorkspaceFilters(
         state.view.filters,
-        uniqueRepos,
+        uniqueRepos.map((repo) => repo.id),
         hiddenProjects.isProjectHidden
       ),
     [state.view.filters, uniqueRepos, hiddenProjects]

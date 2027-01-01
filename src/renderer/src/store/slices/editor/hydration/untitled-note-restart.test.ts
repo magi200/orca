@@ -57,8 +57,7 @@ const untitled: OpenFile = {
   language: 'markdown',
   mode: 'edit',
   isDirty: false,
-  isUntitled: true,
-  newlyCreatedUntitled: true
+  isUntitled: true
 }
 
 describe('an untitled note across a restart', () => {
@@ -66,7 +65,6 @@ describe('an untitled note across a restart', () => {
     const restored = restart(untitled)
 
     expect(restored?.isUntitled).toBe(true)
-    expect(restored?.newlyCreatedUntitled).toBeUndefined()
     expect(shouldDeleteUntouchedUntitledFile(restored, false)).toBe(true)
   })
 

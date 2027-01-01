@@ -129,7 +129,6 @@ export function createGitLabPrActionMutations(
       fetchMergeGitLabMR(client, worktreeId, {
         iid: args.prNumber,
         method: args.method,
-        methodChosen: args.methodChosen,
         projectRef,
         expectedHeadSha: args.expectedHeadSha
       }),

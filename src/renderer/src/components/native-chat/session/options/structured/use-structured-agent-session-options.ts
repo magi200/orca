@@ -30,7 +30,6 @@ import {
   useNativeChatCliUpdate
 } from '../../../host-access/native-chat-cli-update'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
-import { structuredAgentSessionStatusForProvider } from '../../status/structured-agent-session-status-hooks'
 import { useStructuredAgentSessionOptionState } from './use-structured-agent-session-option-state'
 import { agentSessionWriteFailureText } from '@/lib/agent-session/failure-text/agent-session-write-notice-text'
 import {
@@ -38,13 +37,7 @@ import {
   holdStructuredAgentSessionLaunchOption
 } from '@/lib/agent-session/launch/structured-agent-session-launch-options'
 
-export function useStructuredAgentSessionOptions(
-  args: StructuredAgentSessionOptionsArgs &
-    Pick<
-      Parameters<typeof useStructuredAgentSessionOptionState>[0],
-      'onProviderObserved' | 'providerSwitchFence'
-    >
-) {
+export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOptionsArgs) {
   const { agent, fence, launch, providerVisible, sessionId, transportEnabled, turnId } = args
   const environmentId = args.target.kind === 'environment' ? args.target.environmentId : null
   const target = useMemo(() => runtimeTargetForOwnerEnvironment(environmentId), [environmentId])
@@ -156,11 +149,7 @@ export function useStructuredAgentSessionOptions(
       view,
       snapshot: lockSnapshotRef.current(structuredAgentSessionOptionSnapshot(view)),
       savedEffort: () =>
-        structuredAgentSessionStatusForProvider(
-          getStructuredAgentSessionStatusFeed(target).getSnapshot().get(sessionId),
-          agent,
-          args.providerSwitchFence
-        )?.effort,
+        getStructuredAgentSessionStatusFeed(target).getSnapshot().get(sessionId)?.effort,
       ready: acceptsPicks && interactionReadyRef.current,
       providerStarting,
       existingChat: !newLaunch || args.hasTurn === true,

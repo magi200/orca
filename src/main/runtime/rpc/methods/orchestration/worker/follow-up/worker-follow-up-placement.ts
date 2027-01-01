@@ -101,8 +101,7 @@ export async function reopenWorkerTerminal(
     case 'create_failed':
       throw new OrchestrationError(
         'worker_reopen_failed',
-        resumed.message ??
-          `Orca could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
+        `Orca could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
       )
   }
 }

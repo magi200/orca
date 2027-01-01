@@ -147,8 +147,7 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
 
       const startedFor = await startedWorkIsFor(
         runtime,
-        sessionCallerOf(orchestrationCaller)?.sessionId,
-        true
+        sessionCallerOf(orchestrationCaller)?.sessionId
       )
       // Require a detected agent before injection so a bare shell cannot execute the preamble.
       let observedAgent: TerminalAgent | null = null

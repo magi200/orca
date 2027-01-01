@@ -140,7 +140,7 @@ export function BrowserToolbarMenu({
                 effectiveProfileId,
                 detectedBrowsers,
                 detectedBrowsersLoaded,
-                onFetchDetectedBrowsers: fetchDetectedBrowsers,
+                onFetchDetectedBrowsers: () => void fetchDetectedBrowsers(),
                 browserSessionImportState,
                 pageRoute,
                 readPageSite,

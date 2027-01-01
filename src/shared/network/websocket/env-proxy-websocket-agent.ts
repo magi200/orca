@@ -33,12 +33,6 @@ const ALLOWED_TARGET_PROTOCOLS = new Set(['wss:', 'ws:', 'https:', 'http:'])
 
 type WebSocketClientOptions = ClientOptions & ClientRequestArgs
 
-/**
- * Node abandons each resolved address except the last after 250 ms by default, so on a slow link
- * a reachable IPv4 address is dropped and the dial ends on an IPv6 one that may go nowhere.
- */
-export const WEBSOCKET_DIAL_OPTIONS = { autoSelectFamilyAttemptTimeout: 1000 } as const
-
 export function resolveEnvProxyForUrl(
   targetUrl: string | URL,
   env: Record<string, string | undefined> = process.env
@@ -167,7 +161,7 @@ export function createEnvProxiedWebSocket(
   }
   const resolved = resolveEnvProxyForUrl(url, env)
   if (!resolved) {
-    return new WebSocket(url, { ...WEBSOCKET_DIAL_OPTIONS, ...options })
+    return new WebSocket(url, options)
   }
   const agent = new HttpConnectProxyAgent(resolved.proxyUrl, resolved.targetUrl)
   const proxiedOptions: WebSocketClientOptions = { ...options, agent }

@@ -19,8 +19,6 @@ export const VM_ENV_HANDLERS: Record<string, CommandHandler> = {
     if (!result.ok) {
       process.exitCode = 1
     }
-    // An unanswered Keychain question must not hold the finished command open.
-    process.stdout.write('', () => process.exit())
   }
 }
 

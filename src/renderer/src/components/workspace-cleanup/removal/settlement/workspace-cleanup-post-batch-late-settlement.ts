@@ -222,9 +222,7 @@ async function reconcilePostBatchLateSettlement(
     try {
       state.onRowStarted?.(ancestor)
       removal = removeCandidates([ancestor.worktreeId], {
-        approvedCandidates: [ancestor],
-        // The child can report hours later; edits made since would look like the approved ones.
-        approvalExpired: true
+        approvedCandidates: [ancestor]
       })
     } catch (error: unknown) {
       state.blockerIndex.add(ancestor)

@@ -1,5 +1,3 @@
-import { DataAccountError } from '#shared/agent-launch/environment/managed-data-account-resume'
-import { track } from '../../../telemetry/client'
 import * as hooks from '../../../agent-hooks/installation/managed-agent-hook-status-report'
 import { takeReplacedPaneOwner, type PaneSpawnOperation } from '../pane/pane-spawn-operation'
 import { adoptedOutcome, type PtySpawnOutcome } from './spawn-outcome'
@@ -16,13 +14,13 @@ import {
   resolveEarlyPaneSpawnReservationKey
 } from '../pane/spawn-pane-coordinates'
 import { consumeExitedPaneOperation } from '../pane/adopt-stable'
-import { attachOnlyViewOf } from '../../../pty/delivery/attach-only-view'
+import { attachOnlyViewOf } from '../pane/attach-only-view'
 import {
   pendingRuntimePaneCreatesByOwnerKey,
   rejectPaneSpawnReservation,
   reserveIdlePaneSpawn
 } from '../pane/spawn-reservation'
-import { restoreProvisionalPtySize } from '../../../pty/delivery/spawn-size-seed'
+import { restoreProvisionalPtySize } from './spawn-size-seed'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { forgetSwapAccount, releaseBindingOfFailedStart } from '../pane/pane-owner-replacement'
 import { LocalPtyProviderChangedError } from '../provider/local-startup-promises'
@@ -36,7 +34,7 @@ import {
 } from '../../../pty/host-env/saved-resume-admission'
 import { savedResumeRecord } from '../../../pty/host-env/saved-resume-record'
 import { PtyStartMetMoveError } from '../../../pty/host-env/spawn-cwd'
-import { trackPtyStart } from '../../../pty/spawn/pty-starts-in-progress'
+import { trackPtyStart } from './pty-starts-in-progress'
 
 export function normalizePtySpawnSessionId(sessionId: string | undefined): string | undefined {
   return typeof sessionId === 'string' ? sessionId.trim() || undefined : undefined
@@ -55,8 +53,6 @@ function retirePreparation<State extends PtySpawnOperationState>(
   ctx.releaseWorktreeSpawn = undefined
 }
 
-const reportedAccountRefusals = new Set<string>()
-
 /** One host operation owns preparation, dispatch, settlement and cleanup for every start entry. */
 export async function runPtySpawn<State extends PtySpawnOperationState>(
   adapter: SpawnAdapter<State>
@@ -64,17 +60,6 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
   const endStart = trackPtyStart(adapter.state.args)
   try {
     return await runTrackedPtySpawn(adapter)
-  } catch (error) {
-    if (error instanceof DataAccountError) {
-      const { args, effectiveSessionAppId } = adapter.state
-      const key = resolveEarlyPaneKey(args) ?? args.preAllocatedHandle ?? effectiveSessionAppId
-      if (key && !reportedAccountRefusals.has(key)) {
-        reportedAccountRefusals.add(key)
-        const agent = args.launchAgent === 'opencode2' ? 'opencode2' : error.provider
-        track('terminal_account_refused', { agent, reason: error.reason })
-      }
-    }
-    throw error
   } finally {
     endStart()
   }
@@ -218,7 +203,7 @@ async function runTrackedPtySpawn<State extends PtySpawnOperationState>(
     if (outcome.kind === 'committed' && !ctx.result.isReattach) {
       plugins.publish?.(ctx.result.id)
     }
-    // After the commit: hidden-terminal delivery needs the PTY's owner recorded. Never for a process that already exited.
+    // Runtime hidden P2 follows the awaited prompt-intent wrapper and never an exited result.
     if (outcome.kind !== 'registration-exited') {
       adapter.onCommitted?.()
     }

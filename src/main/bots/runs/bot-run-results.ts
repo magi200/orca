@@ -196,9 +196,7 @@ export async function deliverBotRunResult(
   if (resultsTo === 'none' || (resultsTo === 'chat' && target.runsIn === 'chat')) {
     return completed
   }
-  const pages = quietBotResultText(ended.messageWithPages ?? '')
-  // Only the Chat can show a page; anywhere else an answer without words has nothing to post.
-  if (!message && !(pages && resultsTo === 'chat')) {
+  if (!message) {
     return failNotDelivered(COPY.emptyResult)
   }
   if (resultsTo === 'thread') {
@@ -217,8 +215,8 @@ export async function deliverBotRunResult(
     }
     return completed
   }
-  if (resultNote.takesNote(target, message)) {
-    const noted = await resultNote.leave(deps, result, 'finished', message, pages)
+  if (resultNote.takesNote(target)) {
+    const noted = await resultNote.leave(deps, result, 'finished', message)
     return noted.error ? failNotDelivered(noted.error, { skipNote: true }) : completed
   }
   if (resultsTo === 'chat') {
@@ -296,10 +294,8 @@ export async function deliverBotRunResult(
 export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults {
   const chats = runtimeBotChats(runtime)
   return {
-    watch: async () => {
-      const host = await requireStructuredHost(runtime)
-      return watchBotTurnEnds(host, { waitForBackgroundWork: true, followsLimit: host })
-    },
+    watch: async () =>
+      watchBotTurnEnds(await requireStructuredHost(runtime), { waitForBackgroundWork: true }),
     couldNotStart: (bot, automation, notStarted) => {
       alertBotCouldNotStart(runtimeBotOwnerNotice(runtime), bot, automation)
       if (notStarted) {

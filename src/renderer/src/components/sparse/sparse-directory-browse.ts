@@ -4,7 +4,6 @@ import {
   type ExecutionHostId
 } from '#shared/execution-host/execution-host'
 import type { DirEntry } from '#shared/file-listing/directory-entry'
-import { compareFileNames } from '#shared/file-listing/file-name-sort'
 import { browseRemoteHostDirectory } from '@/runtime/files/reads/runtime-remote-directory-browser'
 
 const HIDDEN_BROWSE_DIRECTORIES = new Set(['.git', 'node_modules'])
@@ -19,7 +18,7 @@ function listBrowsableDirectories(entries: Pick<DirEntry, 'name' | 'isDirectory'
         !HIDDEN_BROWSE_DIRECTORIES.has(entry.name)
     )
     .map((entry) => entry.name)
-    .sort(compareFileNames)
+    .sort((left, right) => left.localeCompare(right))
 }
 
 export function joinSparseBrowsePath(parent: string, name: string): string {

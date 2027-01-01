@@ -78,7 +78,6 @@ export function MobileTasksLegacySurface({
   )
   const sendToBot = useSendTaskToBot(screen)
   const {
-    connState,
     error,
     githubMode,
     githubSourceErrors,
@@ -120,13 +119,7 @@ export function MobileTasksLegacySurface({
           ) : error && !mobileTasksListShowsError(screen) ? (
             <TaskErrorBanner
               error={error}
-              onRetry={
-                taskUiReady
-                  ? () => void screen.refreshTasks()
-                  : connState === 'connected'
-                    ? screen.retryTasksHydration
-                    : undefined
-              }
+              onRetry={taskUiReady ? () => void screen.refreshTasks() : undefined}
             />
           ) : null}
 

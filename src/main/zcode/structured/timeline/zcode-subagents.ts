@@ -7,7 +7,6 @@ import type {
   AgentChildWorkOutcome
 } from '#shared/agent-status/child-work/agent-status-child-work'
 import type { AgentJournalProducerLinkage } from '#shared/agent-session/journal/agent-session-journal-types'
-import { sliceAtGraphemeCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { journalPayload } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
 import type { ProviderTimelineEvent } from '../../../native-chat/agent-session-timeline/provider-timeline-event'
 import {
@@ -15,8 +14,6 @@ import {
   readNonEmptyString as readString
 } from '../../app-server/zcode-json-record'
 import type { ZcodeSubagentOrigin } from '../prompts/zcode-structured-interactions'
-
-type ClosedItemBody = Extract<ProviderTimelineEvent, { type: 'item.close' }>['body']
 
 type TrackedSubagent = {
   childSessionId: string
@@ -31,14 +28,14 @@ type TrackedSubagent = {
   lastMessage?: string
   operation?: AgentChildWorkOperation | null
   waitingPrompts: number
-  hydratedItemKeys: Set<string>
+  hydratedMessageIds: Set<string>
 }
 
 export type ZcodeSubagentObserver = (evidence: AgentChildWorkEvidence) => void
 
 function toolInputPreview(input: unknown): string | undefined {
   if (typeof input === 'string') {
-    return sliceAtGraphemeCodeUnitLimit(input, 160)
+    return input.slice(0, 160)
   }
   const rec = asRecord(input)
   if (!rec) {
@@ -53,7 +50,7 @@ function toolInputPreview(input: unknown): string | undefined {
     readString(rec.query) ??
     readString(rec.url) ??
     readString(rec.description)
-  return candidate ? sliceAtGraphemeCodeUnitLimit(candidate, 160) : undefined
+  return candidate ? candidate.slice(0, 160) : undefined
 }
 
 function mapEndedStatus(status: string | undefined): AgentChildWorkOutcome {
@@ -78,32 +75,11 @@ function projectChildAssistantParts(input: {
   msgId: string
   rootSessionId: string
   producer: AgentJournalProducerLinkage
-  hydratedItemKeys: Set<string>
 }): { events: ProviderTimelineEvent[]; lastText: string | null } {
-  const { parts, childSessionId, msgId, rootSessionId, producer, hydratedItemKeys } = input
+  const { parts, childSessionId, msgId, rootSessionId, producer } = input
   const events: ProviderTimelineEvent[] = []
   const textChunks: string[] = []
   const reasoningChunks: string[] = []
-  const closeOnce = (item: string, body: () => ClosedItemBody): boolean => {
-    if (hydratedItemKeys.has(item)) {
-      return false
-    }
-    hydratedItemKeys.add(item)
-    events.push({
-      type: 'item.close',
-      item,
-      producer,
-      join: { thread: rootSessionId },
-      body: body()
-    })
-    return true
-  }
-  const messageBody = (role: 'assistant' | 'reasoning', text: string): ClosedItemBody => ({
-    kind: 'message',
-    role,
-    state: 'completed',
-    blocks: [{ type: 'text', text }]
-  })
   for (const rawPart of parts) {
     const part = asRecord(rawPart)
     const type = readString(part?.type)
@@ -122,27 +98,54 @@ function projectChildAssistantParts(input: {
             : typeof state?.error === 'string'
               ? state.error
               : undefined
-        closeOnce(`subagent-tool:${childSessionId}:${callId}`, () => ({
-          kind: 'tool-call',
-          name: readString(part?.tool) ?? 'tool',
-          input: state?.input ?? {},
-          callId,
-          state: status === 'error' ? 'failed' : 'completed',
-          ...(output !== undefined ? { output: journalPayload(output) } : {})
-        }))
+        events.push({
+          type: 'item.close',
+          item: `subagent-tool:${childSessionId}:${callId}`,
+          producer,
+          join: { thread: rootSessionId },
+          body: {
+            kind: 'tool-call',
+            name: readString(part?.tool) ?? 'tool',
+            input: state?.input ?? {},
+            callId,
+            state: status === 'error' ? 'failed' : 'completed',
+            ...(output !== undefined ? { output: journalPayload(output) } : {})
+          }
+        })
       }
     }
   }
   if (reasoningChunks.length > 0) {
-    closeOnce(`subagent-reasoning:${childSessionId}:${msgId}`, () =>
-      messageBody('reasoning', reasoningChunks.join('\n'))
-    )
+    events.push({
+      type: 'item.close',
+      item: `subagent-reasoning:${childSessionId}:${msgId}`,
+      producer,
+      join: { thread: rootSessionId },
+      body: {
+        kind: 'message',
+        role: 'reasoning',
+        state: 'completed',
+        blocks: [{ type: 'text', text: reasoningChunks.join('\n') }]
+      }
+    })
+  }
+  if (textChunks.length === 0) {
+    return { events, lastText: null }
   }
   const fullText = textChunks.join('\n')
-  const closed =
-    textChunks.length > 0 &&
-    closeOnce(`subagent-msg:${childSessionId}:${msgId}`, () => messageBody('assistant', fullText))
-  return { events, lastText: closed ? fullText : null }
+  events.push({
+    type: 'item.close',
+    item: `subagent-msg:${childSessionId}:${msgId}`,
+    producer,
+    join: { thread: rootSessionId },
+    body: {
+      kind: 'message',
+      role: 'assistant',
+      state: 'completed',
+      blocks: [{ type: 'text', text: fullText }]
+    }
+  })
+  return { events, lastText: fullText }
 }
 
 export class ZcodeSubagentTracker {
@@ -205,7 +208,7 @@ export class ZcodeSubagentTracker {
         background: input.background ?? false,
         state: 'working',
         waitingPrompts: 0,
-        hydratedItemKeys: new Set()
+        hydratedMessageIds: new Set()
       }
       this.children.set(input.childSessionId, child)
     } else {
@@ -296,12 +299,11 @@ export class ZcodeSubagentTracker {
     const kind = readString(payload.kind)
     const toolName = readString(payload.toolName) ?? 'tool'
     const isEnd = kind === 'result' || kind === 'error'
-    const inputPreview = isEnd ? undefined : toolInputPreview(payload.input)
     child.operation = isEnd
       ? null
       : {
           toolName,
-          ...(inputPreview ? { input: inputPreview } : {}),
+          ...(toolInputPreview(payload.input) ? { input: toolInputPreview(payload.input) } : {}),
           basis: 'open',
           observedAt: at
         }
@@ -459,7 +461,7 @@ export class ZcodeSubagentTracker {
       const info = asRecord(msg?.info) ?? msg
       const role = readString(info?.role)
       const msgId = readString(info?.messageId) ?? readString(info?.id)
-      if (!msgId || role !== 'assistant') {
+      if (!msgId || role !== 'assistant' || child.hydratedMessageIds.has(msgId)) {
         continue
       }
       const parts = Array.isArray(msg?.parts) ? msg.parts : []
@@ -468,12 +470,12 @@ export class ZcodeSubagentTracker {
         childSessionId,
         msgId,
         rootSessionId: this.rootSessionId,
-        producer,
-        hydratedItemKeys: child.hydratedItemKeys
+        producer
       })
       events.push(...projected.events)
       if (projected.lastText) {
-        child.lastMessage = sliceAtGraphemeCodeUnitLimit(projected.lastText, 500)
+        child.lastMessage = projected.lastText.slice(0, 500)
+        child.hydratedMessageIds.add(msgId)
       }
     }
     return events
@@ -504,7 +506,7 @@ export class ZcodeSubagentTracker {
     child.outcome = outcome
     child.operation = null
     if (lastMessage) {
-      child.lastMessage = sliceAtGraphemeCodeUnitLimit(lastMessage, 500)
+      child.lastMessage = lastMessage.slice(0, 500)
     }
     this.emit({
       type: 'ended',

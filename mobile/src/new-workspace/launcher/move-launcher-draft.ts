@@ -5,7 +5,7 @@ import {
   persistDurableDraftFields,
   updateDurableDraftField
 } from '../../drafts/durable-draft-fields'
-import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
 import { forgetRestoredSource, hasRestoredSource } from './launcher-restored-source'
 
@@ -25,15 +25,13 @@ export async function moveLauncherDraft(
   from: string,
   to: string,
   filesStayedOn: (hostId: string) => string,
-  project: string | null,
-  /** Where the other computer was last to start. */
-  place = ''
+  project: string | null
 ): Promise<false | { project: string | null }> {
   if (from === to) {
     return { project }
   }
-  const source = durableDraftRowKey(from, 'workspaceCreate', '', from)
-  const target = durableDraftRowKey(to, 'workspaceCreate', '', to)
+  const source = durableDraftRowKey('workspaceCreate', '', from)
+  const target = durableDraftRowKey('workspaceCreate', '', to)
   const loaded = await Promise.all([
     loadDurableDraftFields(source, from, 'retry'),
     loadDurableDraftFields(target, to, 'retry')
@@ -88,7 +86,6 @@ export async function moveLauncherDraft(
   }
   updateDurableDraftField(target, 'runHost', LOCAL_EXECUTION_HOST_ID, to)
   updateDurableDraftField(target, 'project', project ?? '', to)
-  updateDurableDraftField(target, 'place', place, to)
   const { [to]: saidOfTarget, ...saidOfOthers } = filesLines(origin.filesOn)
   const files = {
     ...filesLines(before.filesOn),
@@ -115,7 +112,6 @@ export async function moveLauncherDraft(
       'botChoice',
       'runHost',
       'project',
-      'place',
       'notice',
       'filesOn'
     ]))

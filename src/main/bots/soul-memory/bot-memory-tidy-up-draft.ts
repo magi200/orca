@@ -15,8 +15,7 @@ import {
 } from '../../../shared/bot-memory-lines'
 import type { BotTidyUpSummary } from '../../../shared/bots/soul-memory/bot-tidy-up'
 import { redactSecretLike } from '../../../shared/crash-reporting/crash-report-redaction'
-import { lineGroups, liveGroupsMatch } from './bot-memory-tidy-up-groups'
-import { namedLines } from './bot-memory-tidy-up-line-numbers'
+import { liveGroupsMatch } from './bot-memory-tidy-up-groups'
 import {
   TIDY_UP_ARCHIVE,
   TIDY_UP_FAILURES,
@@ -27,9 +26,6 @@ import {
   TIDY_UP_TARGET_FACTS
 } from './bot-memory-tidy-up'
 export const TIDY_UP_TOPIC_NAME = /^[a-z0-9][a-z0-9-]{0,39}$/
-// Models bold or backtick a marker or its name; only a whole line naming a known block counts.
-const TIDY_UP_DECORATED_MARKER =
-  /^[*_`]*(BEGIN|END)[*_`]*\s+[*_`]*(MEMORY\.md|REPLACED|memory\/[^\s*`]+\.md)[*_`]*$/
 
 /** A draft that no longer fits the file: nothing is written. */
 export class TidyUpRefused extends Error {}
@@ -46,6 +42,8 @@ type TidyUpDraft = {
  *  takes out go. */
 export type TidyUpPlan = {
   change: BotMemoryChange
+  /** The draft's line for each fact it keeps, by key, which a repeated fact is merged into. */
+  kept: Map<string, string>
   topics: Map<string, string[]>
   /** Keys of the lines filed into a topic, which the archive doesn't take. */
   filed: Set<string>
@@ -61,17 +59,14 @@ export type TidyUpPlan = {
   /** Ops and the status move: the lines of each fact they take out, as written, which the live
    *  file must still have exactly, so a copy written or changed since is never taken with them. */
   groups?: Map<string, string[]>
-  /** The same for the lines a whole-file draft takes out or files. */
-  unchanged?: Map<string, string[]>
 }
 
-/** The blocks the run replied with; null without a MEMORY.md block or when cut off inside a block.
- *  A later block of a name wins. */
+/** The blocks the run replied with; null without a MEMORY.md block. A later block of a name wins. */
 export function tidyUpDraft(reply: string): TidyUpDraft | null {
   const blocks = new Map<string, string[]>()
   let open: { name: string; lines: string[] } | null = null
   for (const line of reply.split(/\r?\n/)) {
-    const trimmed = line.trim().replace(TIDY_UP_DECORATED_MARKER, '$1 $2')
+    const trimmed = line.trim()
     if (open && trimmed === `END ${open.name}`) {
       blocks.set(open.name, open.lines)
       open = null
@@ -82,7 +77,7 @@ export function tidyUpDraft(reply: string): TidyUpDraft | null {
     }
   }
   const index = blocks.get(TIDY_UP_INDEX_BLOCK)
-  if (!index || open) {
+  if (!index) {
     return null
   }
   const nonBlank = (lines: readonly string[]): string[] =>
@@ -105,13 +100,6 @@ const looksSecret = (line: string): boolean => redactSecretLike(line) !== line
 const keyOf = (line: string): string | null => botMemoryLineKey({ line, after: null })
 const keysOf = (lines: readonly string[]): Set<string> =>
   new Set(lines.flatMap((line) => keyOf(line) ?? []))
-/** The facts `text` states without a date: the owner's, which no tidy-up takes out. */
-const undatedKeys = (text: string): Set<string> =>
-  keysOf(
-    parseBotMemoryFacts(text)
-      .filter((fact) => fact.date === null)
-      .map((fact) => `- ${fact.text}`)
-  )
 
 /**
  * Orca's checks on a draft against the MEMORY.md the run read: what it will do, or why nothing
@@ -119,22 +107,8 @@ const undatedKeys = (text: string): Set<string> =>
  */
 export function checkTidyUpDraft(
   before: string,
-  asked: TidyUpDraft
+  draft: TidyUpDraft
 ): { plan: TidyUpPlan } | { refused: string } {
-  const { whole, refused } = namedLines(before)
-  const given = asked.index.split('\n')
-  const named = given.map(whole)
-  const draft: TidyUpDraft = {
-    index: named.join('\n'),
-    topics: new Map([...asked.topics].map(([name, lines]) => [name, lines.map(whole)])),
-    replaced: asked.replaced.map(whole)
-  }
-  // A number in a code block would read as an example, and its fact as left out.
-  const kept = botMemoryFactKeys(draft.index)
-  const hidden = named.some((line, at) => line !== given[at] && !kept.has(keyOf(line) ?? ''))
-  if (refused() || hidden) {
-    return { refused: TIDY_UP_FAILURES.noDraft }
-  }
   if (
     [...draft.topics.keys()].some(
       (name) => name === TIDY_UP_ARCHIVE || !TIDY_UP_TOPIC_NAME.test(name)
@@ -154,20 +128,12 @@ export function checkTidyUpDraft(
     .join('\n')
   // Filing only copies lines out of MEMORY.md, word for word as it has them: anything new goes
   // through the index's own change, the one History records and Undo reverts.
-  const rows = before.split(/\r?\n/).map((line) => line.trimEnd())
-  const undated = undatedKeys(before)
-  // Lines with the same words are one fact: filing one of several, an undated one or one the index
-  // keeps moves none.
-  const stays = new Set([...undated, ...kept])
-  const lineOf = new Map<string, string>()
-  for (const { line } of parseBotMemoryFacts(before)) {
-    const key = keyOf(rows[line]) ?? ''
-    if (lineOf.has(key)) {
-      stays.add(key)
-    }
-    lineOf.set(key, rows[line])
-  }
-  const unfiled = new Set<string>()
+  const lineOf = new Map(
+    before.split(/\r?\n/).flatMap((line) => {
+      const key = keyOf(line)
+      return key === null ? [] : [[key, line.trimEnd()] as const]
+    })
+  )
   const topics = new Map<string, string[]>()
   for (const [name, lines] of draft.topics) {
     const copied = lines.map((line, at) =>
@@ -176,15 +142,14 @@ export function checkTidyUpDraft(
     if (copied.some((line) => line === undefined)) {
       return { refused: TIDY_UP_FAILURES.notCopied }
     }
-    const moving = [...new Set(copied.filter((line) => line !== undefined))]
-    keysOf(moving).forEach((key) => stays.has(key) && unfiled.add(key))
     topics.set(
       name,
-      moving.filter((line) => !stays.has(keyOf(line) ?? ''))
+      copied.filter((line) => line !== undefined)
     )
   }
   // Past a night's limit, every topic files its first line, so every pointer to one has its file;
   // the rest of the room goes to the first lines, and the others stay in MEMORY.md for the next.
+  const unfiled = new Set<string>()
   const replacing = keysOf(draft.replaced)
   const filing = (lines: string[]): string[] => lines.filter((line) => !line.startsWith('# '))
   let room =
@@ -206,6 +171,11 @@ export function checkTidyUpDraft(
   }
   const filedLines = [...topics.values()].flat()
   const diff = botMemoryChange(before, index)
+  const undated = keysOf(
+    parseBotMemoryFacts(before)
+      .filter((fact) => fact.date === null)
+      .map((fact) => `- ${fact.text}`)
+  )
   const change = {
     added: diff.added,
     removed: diff.removed.filter(({ line }) => {
@@ -238,18 +208,16 @@ export function checkTidyUpDraft(
       .join('\n')
     change.added = botMemoryChange(before, index).added
   }
-  const touched = keysOf([...change.removed.map(({ line }) => line), ...filedLines])
-  const plan = {
-    change: mergeBotMemoryChanges(change, { added: [], removed: [] }),
-    topics,
-    filed,
-    replaced: keysOf(draft.replaced),
-    moreToAdd,
-    unchanged: lineGroups(rows.filter((line) => touched.has(keyOf(line) ?? '')))
-  }
+  const kept = new Map(
+    index.split('\n').flatMap((line) => {
+      const key = keyOf(line)
+      return key === null ? [] : [[key, line] as const]
+    })
+  )
+  const plan = { change, kept, topics, filed, replaced: keysOf(draft.replaced), moreToAdd }
   // Past the cap, any shrink helps: the next night carries on from there. Measured on what the
-  // writer would make of it, which keeps undated lines.
-  const lines = countBotMemoryLines(applyBotMemoryChange(before, plan.change))
+  // writer would make of it, which keeps undated lines and merges repeated facts.
+  const lines = countBotMemoryLines(applyBotMemoryChange(before, writerChange(plan, before)))
   if (lines > BOT_MEMORY_INDEX_LINE_CAP && lines >= countBotMemoryLines(before)) {
     return { refused: TIDY_UP_FAILURES.tooLong }
   }
@@ -258,23 +226,50 @@ export function checkTidyUpDraft(
 
 /**
  * The plan's change for MEMORY.md as it is now, inside the memory writer: refused when a line it
- * takes out or files has changed, gone or got a twin since the run read it (a chat's newer
- * correction wins), or when the result is over the cap.
+ * takes out has changed or gone since the run read it (a chat's newer correction wins), or when
+ * the result is over the cap. A fact the file states more than once is merged into the draft's line.
  */
 export function tidyUpChangeFor(plan: TidyUpPlan, file: string): BotMemoryChange {
   const live = botMemoryFactKeys(file)
   if (plan.change.removed.some(({ line }) => !live.has(keyOf(line) ?? ''))) {
     throw new TidyUpRefused(TIDY_UP_FAILURES.changed)
   }
-  if ([plan.groups, plan.unchanged].some((lines) => lines && !liveGroupsMatch(lines, file))) {
+  if (plan.groups && !liveGroupsMatch(plan.groups, file)) {
     throw new TidyUpRefused(TIDY_UP_FAILURES.changed)
   }
-  const lines = countBotMemoryLines(applyBotMemoryChange(file, plan.change))
+  const change = writerChange(plan, file)
+  const lines = countBotMemoryLines(applyBotMemoryChange(file, change))
   // A change that shortens a file already past the cap still helps.
   if (lines > BOT_MEMORY_INDEX_LINE_CAP && lines > countBotMemoryLines(file)) {
     throw new TidyUpRefused(TIDY_UP_FAILURES.tooLong)
   }
-  return plan.change
+  return change
+}
+
+/** The plan's change on `file`: a fact the file states more than once is merged into the draft's line. */
+function writerChange(plan: TidyUpPlan, file: string): BotMemoryChange {
+  const removing = keysOf(plan.change.removed.map(({ line }) => line))
+  const seen = new Map<string, number>()
+  const anchors = new Map<string, string | null>()
+  let previous: string | null = null
+  for (const line of file.split(/\r?\n/)) {
+    const key = keyOf(line)
+    if (key !== null) {
+      seen.set(key, (seen.get(key) ?? 0) + 1)
+      if (!anchors.has(key)) {
+        anchors.set(key, previous)
+      }
+    }
+    previous = line.trim() === '' ? previous : line
+  }
+  // Taken out and put back once: the writer's change works by fact, so it can't drop one copy.
+  const repeated = [...seen].flatMap(([key, count]) => {
+    const line = plan.kept.get(key)
+    return count > 1 && line !== undefined && !removing.has(key)
+      ? [{ line, after: anchors.get(key) ?? null }]
+      : []
+  })
+  return mergeBotMemoryChanges(plan.change, { added: repeated, removed: repeated })
 }
 
 /** Each memory/ file the change writes, by name, with the lines it gets: a line MEMORY.md loses
@@ -303,9 +298,7 @@ export function tidyUpFileLines(
       return [`${line.trimEnd()} · moved ${today}`]
     }
     const { date, text } = botMemoryLineFact(line)
-    const at = line.indexOf(text, date ? line.indexOf(date) + date.length : 0)
-    const rest = line.slice(at + text.length).trimEnd()
-    return [`${line.slice(0, at)}~~${text}~~${rest} · replaced ${today}`]
+    return [`- ${date ? `${date} ` : ''}~~${text}~~ · replaced ${today}`]
   })
   if (archived.length > 0) {
     files.set(TIDY_UP_ARCHIVE, archived)
@@ -331,10 +324,11 @@ export function tidyUpFileText(name: string, text: string | null, lines: string[
 
 const POINTER = /memory\/[a-z0-9-]+\.md/
 
-/** What a tidy-up changed, for its summary: `made` is what MEMORY.md took, `written` the
- *  lines each memory/ file took. */
+/** What a tidy-up changed, for its summary: `asked` is what it asked the writer for, `made` what
+ *  MEMORY.md took, `written` the lines each memory/ file took. */
 export function tidyUpSummaryOf(
   plan: TidyUpPlan,
+  asked: BotMemoryChange,
   made: BotMemoryChange,
   written: ReadonlyMap<string, number>
 ): Pick<BotTidyUpSummary, 'learned' | 'replaced' | 'filed' | 'moved' | 'merged'> {
@@ -344,6 +338,7 @@ export function tidyUpSummaryOf(
     const key = keyOf(line)
     return key === null ? [] : [{ key, line }]
   })
+  const askedRemoved = keysOf(asked.removed.map(({ line }) => line))
   return {
     learned: made.added.flatMap(({ line }) => {
       const learned = plan.learned ? plan.learned.has(keyOf(line) ?? '') : !POINTER.test(line)
@@ -361,6 +356,7 @@ export function tidyUpSummaryOf(
     moved: removed.filter(
       ({ key }) => !plan.filed.has(key) && !plan.replaced.has(key) && !plan.merged?.has(key)
     ).length,
-    merged: plan.merges ?? 0
+    merged:
+      plan.merges ?? asked.added.filter(({ line }) => askedRemoved.has(keyOf(line) ?? '')).length
   }
 }

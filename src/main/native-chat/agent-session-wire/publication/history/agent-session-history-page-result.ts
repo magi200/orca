@@ -27,7 +27,6 @@ export function buildAgentSessionHistoryPage(input: HistoryPageInput): AgentSess
     hasOlder: input.hasOlder,
     hasNewer: input.hasNewer,
     ...(input.subagentRoster === undefined ? {} : { subagentRoster: input.subagentRoster }),
-    ...(input.askers?.length ? { askers: input.askers } : {}),
     // Read the whole timeline: long turns can begin below this page.
     latestTurn: snapshotLatestTurn(input.snapshot)
   }

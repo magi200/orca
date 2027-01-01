@@ -73,17 +73,16 @@ export async function assertCompanionSubmodulesSafe(
   }
 }
 
-export async function assertCompanionMembersCleanForRemoval(request: {
+export async function assertCompanionMembersCleanForRemoval(args: {
   members: readonly TaskFolderMemberCheckout[]
   anchorCheckoutPath: string
   taskFolderRoot?: string
   worktreeId?: string
   force?: boolean
   discardSubmoduleWork?: boolean
-  /** A phone's delete sheet never lists these repositories' changes, so only those stop it: all else goes as if forced. */
+  /** A phone always forces, but its delete sheet never lists these repositories' changes. */
   checkForcedChanges?: boolean
 }): Promise<void> {
-  const args = { ...request, force: request.force || request.checkForcedChanges }
   // Before callers stop terminals: an offline member can't be checked or removed, forced or not.
   assertTaskFolderMembersOnlineForRemoval(args.members)
   const normalizedAnchor = args.anchorCheckoutPath ? path.resolve(args.anchorCheckoutPath) : null

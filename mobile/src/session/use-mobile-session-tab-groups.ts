@@ -4,7 +4,6 @@ import { useMobileSessionTerminalStreamDisplay } from '../terminal/session/strea
 import { useMobileSessionTerminalList } from '../terminal/session/inventory/use-mobile-session-terminal-list'
 import { useMobileSessionTabApplication } from './tabs/use-mobile-session-tab-application'
 import { useMobileSessionDocumentReaders } from '../files/session-documents/use-mobile-session-document-readers'
-import { useOpenDiffRefresh } from '../files/session-documents/use-open-diff-refresh'
 import { useMobileSessionDiffComments } from '../source-control/review/review-notes/use-mobile-session-diff-comments'
 import { useMobileSessionMarkdownActions } from '../files/session-documents/use-mobile-session-markdown-actions'
 import { useMobileSessionTabReconciliation } from './tabs/use-mobile-session-tab-reconciliation'
@@ -39,6 +38,7 @@ export function useMobileSessionTabGroups(
     liveInput,
     inventoryRecovery,
     markdownSaves,
+    deferredActions,
     hostFeatures,
     feedback,
     dictationControls,
@@ -102,7 +102,6 @@ export function useMobileSessionTabGroups(
     tabState,
     documents
   })
-  useOpenDiffRefresh({ route, connection }, selection.activeSessionTab, documentReaders.readFileTab)
   const diffNoteActions = useMobileSessionDiffComments({
     route,
     connection,
@@ -177,6 +176,7 @@ export function useMobileSessionTabGroups(
     gestureQueues,
     selection,
     liveInput,
+    deferredActions,
     feedback,
     subscriptions,
     terminalList,

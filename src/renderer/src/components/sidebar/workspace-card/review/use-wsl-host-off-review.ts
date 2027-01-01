@@ -11,8 +11,9 @@ export function useWslHostOffForRepo(
   const environmentId = host?.kind === 'runtime' ? host.environmentId : ''
   return useAppStoreFieldsWhen(
     environmentId !== '',
-    ['runtimeEnvironments', 'wslHostStatuses', 'settings'],
-    (state) => isWslHostOffForForge(state, environmentId),
+    ['runtimeEnvironments', 'wslHostStatuses'],
+    ({ runtimeEnvironments, wslHostStatuses }) =>
+      isWslHostOffForForge({ runtimeEnvironments, wslHostStatuses }, environmentId),
     false
   )
 }

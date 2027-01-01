@@ -39,8 +39,7 @@ import {
 } from './native-chat-composer-draft-memory'
 import {
   flushNativeChatComposerDrafts,
-  installNativeChatComposerDraftBroadcast,
-  noteLoadedChatDraftMoveReceipts
+  installNativeChatComposerDraftBroadcast
 } from './native-chat-composer-draft-persistence'
 import {
   replayNativeChatComposerDraftJournal,
@@ -141,7 +140,7 @@ function applyLoaded(
   loaded: ReadonlyMap<string, unknown>,
   readAtSequence: number,
   journal: NativeChatComposerDraftJournalSnapshot,
-  receipts: Map<string, number>
+  receipts: ReadonlyMap<string, number>
 ): void {
   const drafts = new Map<string, StoredNativeChatComposerDraft | null>()
   for (const [scopeKey, value] of loaded) {
@@ -221,7 +220,6 @@ function applyLoaded(
     }
     installMovedPaneDraft(from, to, draft)
   }
-  noteLoadedChatDraftMoveReceipts(receipts)
   finishLoading()
   restoreSavedNativeChatReplies()
   flushNativeChatComposerDrafts()

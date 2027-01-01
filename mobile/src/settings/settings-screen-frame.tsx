@@ -1,12 +1,10 @@
-import { useContext, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronLeft } from 'lucide-react-native'
 import { NavBar } from '../components/nav-bar/NavBar'
 import { NavBarButton, NavBarButtonOnSheetContext } from '../components/nav-bar/NavBarButton'
 import { ListGroup, LIST_ROW_PADDING, SectionHeader } from '../components/list/ListGroup'
-import { HostSidebarShownContext } from '../layout/host-sidebar-reveal'
-import { useCanGoBack } from 'expo-router'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
@@ -24,22 +22,17 @@ type SettingsNavBarProps = {
 export function SettingsNavBar({ title, onBack, trailing, center }: SettingsNavBarProps) {
   const t = useMobileTranslation()
   const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
-  // Beside Settings' list the list is where Back leads.
-  const besideList = useContext(HostSidebarShownContext)
-  const deeper = useCanGoBack()
   // The bar takes the grouped page's grey, so its buttons need the fill that reads on a grey sheet.
   return (
     <NavBarButtonOnSheetContext.Provider value>
       <NavBar
         style={settingsScreenStyles.bar}
         leading={
-          besideList && !deeper ? null : (
-            <NavBarButton
-              icon={ChevronLeft}
-              accessibilityLabel={t('common.back', 'Back')}
-              onPress={onBack}
-            />
-          )
+          <NavBarButton
+            icon={ChevronLeft}
+            accessibilityLabel={t('common.back', 'Back')}
+            onPress={onBack}
+          />
         }
         title={title}
         center={center}

@@ -8,7 +8,7 @@ import type { Repo } from '#shared/repository/repo-types'
 import type { RepoUpdatePersistenceOperations } from './repo-update-operations'
 
 export type ProjectHostSetupUpdateOperations = {
-  runtime: { readonly state: PersistedState }
+  state: PersistedState
   updateRepo: RepoUpdatePersistenceOperations['updateRepo']
   scheduleSave: () => void
 }
@@ -17,7 +17,7 @@ export class ProjectHostSetupPersistenceOperations {
   constructor(private readonly operations: ProjectHostSetupUpdateOperations) {}
 
   private get state(): PersistedState {
-    return this.operations.runtime.state
+    return this.operations.state
   }
 
   private updateRepo(

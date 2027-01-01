@@ -5,7 +5,6 @@ import type {
 import { BoundedMap } from '../../../../../../shared/collections/bounded-map'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import type { GitBranchChangeEntry } from '../../../../../../shared/git/diff/git-diff-compare-types'
-import type { GitStagingArea } from '#shared/git/status/git-status-types'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -142,7 +141,7 @@ export type ChangeScopeSummary = {
 }
 
 export function summarizeChangeScopeEntries(
-  entries: readonly { path: string; added?: number; removed?: number; area?: GitStagingArea }[]
+  entries: readonly { path: string; added?: number; removed?: number }[]
 ): ChangeScopeSummary {
   const paths = new Set<string>()
   let added = 0
@@ -150,13 +149,11 @@ export function summarizeChangeScopeEntries(
   let known = true
   for (const entry of entries) {
     paths.add(entry.path)
-    // Why: an untracked text file's count has additions only; no removals is known, not unknown.
-    const rowRemoved = entry.removed ?? (entry.area === 'untracked' ? 0 : undefined)
-    if (entry.added === undefined || rowRemoved === undefined) {
+    if (entry.added === undefined || entry.removed === undefined) {
       known = false
     } else {
       added += entry.added
-      removed += rowRemoved
+      removed += entry.removed
     }
   }
   return { files: paths.size, lines: known ? { added, removed } : null }

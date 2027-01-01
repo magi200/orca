@@ -24,15 +24,12 @@ export const WORK_ITEM_DETAILS_FRESH_MS = 30_000
 export const WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE = 'Unable to load details for this GitHub item.'
 export type WorkItemDetailsCacheEntry = {
   details: GitHubWorkItemDetails | null
-  /** 0 when the next open must read again, e.g. after a failed read or a posted comment. */
   fetchedAt: number
   pending?: Promise<GitHubWorkItemDetails | null> & { isCurrent?: () => boolean }
   error?: string
   errorCode?: 'unavailable'
   // Why: invalidation keeps the shown details but owes one fresh read; the read's start clears it.
   rereadOwed?: true
-  /** Failed reads since the last accepted one; only an accepted read clears it. */
-  failedReads?: number
   viewed?: { requests: Map<string, object>; paths: ReadonlySet<string> }
 }
 export const optimisticWorkItemComments = new Map<string, PRComment[]>()
@@ -99,18 +96,17 @@ export function invalidateWorkItemDetailsCacheForKey(key: string): void {
 }
 
 // Dropping `pending` is the fence: a settle applies only while the entry still holds its own request.
-// Retire the pending read and owe one replacement read, keeping loaded details and failed reads; an entry with neither goes cold.
+// Retire the pending read and owe one replacement read, keeping loaded details; an entry without details goes cold.
 function markWorkItemDetailsRereadOwed(key: string): boolean {
   const prev = workItemDetailsCache.get(key)
   if (!prev) {
     return false
   }
-  if (prev.details || prev.failedReads) {
+  if (prev.details) {
     workItemDetailsCache.set(key, {
       details: prev.details,
       fetchedAt: prev.fetchedAt,
       rereadOwed: true,
-      failedReads: prev.failedReads,
       viewed: prev.viewed
     })
   } else {
@@ -195,7 +191,6 @@ export function patchCachedPRChecks(
   const headMoved = Boolean(
     refreshedOwner?.headSha && item.headSha && refreshedOwner.headSha !== item.headSha
   )
-  const stateMoved = Boolean(ownerSummary && refreshedOwner?.state !== item.state)
   const checksSummary = ownerSummary ?? summarizeProviderChecks(checks)
   const refreshedItem = {
     ...item,
@@ -207,7 +202,6 @@ export function patchCachedPRChecks(
           mergeable:
             refreshedOwner.mergeable ?? (refreshedOwner.mergeStateStatus ? 'UNKNOWN' : undefined),
           mergeStateStatus: refreshedOwner.mergeStateStatus,
-          state: refreshedOwner.state,
           reviewDecision: refreshedOwner.reviewDecision,
           autoMergeEnabled: refreshedOwner.autoMergeEnabled
         })
@@ -222,16 +216,12 @@ export function patchCachedPRChecks(
       checks,
       item: refreshedOwner ? projectPRCheckOwner(refreshedOwner, refreshedItem) : refreshedItem
     },
-    fetchedAt: prev.fetchedAt && Date.now(),
+    fetchedAt: Date.now(),
     // Why: checks read for a newer push would otherwise stay beside the old push's details.
     rereadOwed: headMoved ? true : prev.rereadOwed,
     error: undefined,
     errorCode: undefined
   })
-  if (stateMoved) {
-    // Why: a details read already under way can still answer with the old state.
-    invalidateWorkItemDetailsCacheForKey(cacheKey)
-  }
 }
 
 export function patchCachedPRReviewRequests(
@@ -248,7 +238,7 @@ export function patchCachedPRReviewRequests(
       ...prev.details,
       item: { ...prev.details.item, reviewRequests }
     },
-    fetchedAt: prev.fetchedAt && Date.now(),
+    fetchedAt: Date.now(),
     error: undefined,
     errorCode: undefined
   })
@@ -262,7 +252,7 @@ export function markUserActionWorkItemDetailsRead(
   userActionDetailsReads.add(read)
 }
 
-// A saved body drops `pending` so a read started before it settles superseded.
+// An issue's saved body drops `pending` so a read started before it settles superseded.
 // A retired ordinary read owes one replacement; a retired Refresh read is retried by its own loop.
 export function patchCachedWorkItemBody(
   cacheKey: string,
@@ -273,13 +263,14 @@ export function patchCachedWorkItemBody(
   if (!prev?.details) {
     return
   }
+  const supersedesRead = prev.details.item.type === 'issue'
   const retiresOrdinaryRead =
-    prev.pending !== undefined && !userActionDetailsReads.has(prev.pending)
+    supersedesRead && prev.pending !== undefined && !userActionDetailsReads.has(prev.pending)
   touchWorkItemDetailsCache(cacheKey, {
     ...prev,
     details: { ...prev.details, body, ...representation },
-    fetchedAt: prev.fetchedAt && Date.now(),
-    pending: undefined,
+    fetchedAt: Date.now(),
+    pending: supersedesRead ? undefined : prev.pending,
     rereadOwed: retiresOrdinaryRead ? true : prev.rereadOwed,
     error: undefined,
     errorCode: undefined

@@ -160,7 +160,6 @@ export function UnifiedThreadGroupHeader({
                 label={row.label}
                 pinHost={row.pinHost === true}
                 hostLocalized={false}
-                startsChat
                 projectGroups={projectGroups}
                 actions={projectActions}
               />

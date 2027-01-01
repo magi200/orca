@@ -1,4 +1,3 @@
-import { orLostAnswer } from '#shared/backend/backend-document-ipc'
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import {
   requireGitStageWorktreeScopeReceipt,
@@ -20,13 +19,11 @@ export async function stageRuntimeGitPath(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.stage({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePath,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.stage({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePath,
+      connectionId: context.connectionId
+    })
     return
   }
   await callRuntimeRpc(
@@ -44,14 +41,12 @@ export async function resolveRuntimeGitConflict(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.resolveConflict({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePath,
-        resolution,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.resolveConflict({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePath,
+      resolution,
+      connectionId: context.connectionId
+    })
     return
   }
   try {
@@ -80,13 +75,11 @@ export async function bulkStageRuntimeGitPaths(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.bulkStage({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePaths,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.bulkStage({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePaths,
+      connectionId: context.connectionId
+    })
     return
   }
   await callRuntimeRpc(
@@ -105,14 +98,12 @@ export async function stageRuntimeGitWorktreeScope(
   const target = context.target
   // Why no paths: an older host strips `scope` and stages `filePaths`, so an empty list makes that a no-op.
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.bulkStage({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePaths: [],
-        connectionId: context.connectionId,
-        scope
-      })
-    )
+    await window.api.git.bulkStage({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePaths: [],
+      connectionId: context.connectionId,
+      scope
+    })
     return
   }
   const reply = await callRuntimeRpc<unknown>(
@@ -130,13 +121,11 @@ export async function unstageRuntimeGitPath(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.unstage({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePath,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.unstage({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePath,
+      connectionId: context.connectionId
+    })
     return
   }
   await callRuntimeRpc(
@@ -153,13 +142,11 @@ export async function bulkUnstageRuntimeGitPaths(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.bulkUnstage({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePaths,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.bulkUnstage({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePaths,
+      connectionId: context.connectionId
+    })
     return
   }
   await callRuntimeRpc(
@@ -178,14 +165,12 @@ export async function discardStagedRuntimeGitPaths(
   // Older hosts ignore stagedPaths; empty ordinary paths make their request a no-op.
   const receipt =
     target.kind === 'local' || !context.worktreeId
-      ? await orLostAnswer(
-          window.api.git.bulkDiscard({
-            worktreePath: resolveLocalWorktreePath(context),
-            connectionId: context.connectionId,
-            filePaths: [],
-            stagedPaths
-          })
-        )
+      ? await window.api.git.bulkDiscard({
+          worktreePath: resolveLocalWorktreePath(context),
+          connectionId: context.connectionId,
+          filePaths: [],
+          stagedPaths
+        })
       : await callRuntimeRpc(
           target,
           'git.bulkDiscard',
@@ -210,13 +195,11 @@ export async function bulkDiscardRuntimeGitPaths(
   const target = context.target
   const reply =
     target.kind === 'local' || !context.worktreeId
-      ? await orLostAnswer(
-          window.api.git.bulkDiscard({
-            worktreePath: resolveLocalWorktreePath(context),
-            filePaths,
-            connectionId: context.connectionId
-          })
-        )
+      ? await window.api.git.bulkDiscard({
+          worktreePath: resolveLocalWorktreePath(context),
+          filePaths,
+          connectionId: context.connectionId
+        })
       : await callRuntimeRpc(
           target,
           'git.bulkDiscard',
@@ -232,13 +215,11 @@ export async function discardRuntimeGitPath(
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await orLostAnswer(
-      window.api.git.discard({
-        worktreePath: resolveLocalWorktreePath(context),
-        filePath,
-        connectionId: context.connectionId
-      })
-    )
+    await window.api.git.discard({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePath,
+      connectionId: context.connectionId
+    })
     return
   }
   await callRuntimeRpc(

@@ -4,17 +4,8 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { observeSidebarLiveWidth } from './sidebar-live-width'
 
-export const WORKSPACE_SIDEBAR_MIN_WIDTH = 220
-export const WORKSPACE_SIDEBAR_MAX_WIDTH = 500
-
-// Preserve the saved width when the titlebar keeps the drawn sidebar wider.
-export function resolveWorkspaceSidebarFinalWidth(
-  draft: number,
-  start: number,
-  saved: number
-): number {
-  return draft < start ? Math.min(draft, saved) : draft
-}
+const MIN_WIDTH = 220
+const MAX_WIDTH = 500
 
 // Why the drawn width: the docked left column can render the list wider than its saved width (a wider titlebar).
 export function useWorkspaceSidebarResize(
@@ -24,14 +15,13 @@ export function useWorkspaceSidebarResize(
   const resize = useSidebarResize<HTMLDivElement>({
     isOpen,
     width: sidebarWidth,
-    minWidth: WORKSPACE_SIDEBAR_MIN_WIDTH,
-    maxWidth: WORKSPACE_SIDEBAR_MAX_WIDTH,
+    minWidth: MIN_WIDTH,
+    maxWidth: MAX_WIDTH,
     deltaSign: 1,
     setWidth: appStoreActions.setSidebarWidth,
     measureStartSize: (shell) => Math.round(shell.getBoundingClientRect().width),
     // A left drag from a titlebar-widened edge moves nothing on screen, so it must not raise the saved width.
-    resolveFinalWidth: (draft, start) =>
-      resolveWorkspaceSidebarFinalWidth(draft, start, sidebarWidth)
+    resolveFinalWidth: (draft, start) => (draft < start ? Math.min(draft, sidebarWidth) : draft)
   })
   const { containerRef } = resize
   useLayoutEffect(

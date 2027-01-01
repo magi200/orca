@@ -1,5 +1,4 @@
 import type { AgentSessionCloseObserver } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-stop'
-import { BoundedMap } from '#shared/collections/bounded-map'
 import { AgentSessionAcquisitionRootExitObservedError } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-acquisition-errors'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
@@ -23,15 +22,7 @@ type CodexStructuredSessionTeardownDeps = {
 }
 
 export class CodexStructuredSessionTeardown {
-  /** Exited chats still refuse rewind until they reopen, without keeping their session. */
-  private readonly releasedLegacy = new BoundedMap<string, true>({ maxEntries: 2_048 })
-
   constructor(private readonly deps: CodexStructuredSessionTeardownDeps) {}
-
-  hasLegacyHistory = (sessionId: string): boolean => {
-    const session = this.deps.sessions.get(sessionId)
-    return session ? session.historyMode === 'legacy' : this.releasedLegacy.has(sessionId)
-  }
 
   close = async (sessionId: string, observeClose?: AgentSessionCloseObserver): Promise<boolean> => {
     this.deps.acquisitions.endings.retire(sessionId)
@@ -148,19 +139,6 @@ export class CodexStructuredSessionTeardown {
     }).then((closed) => this.settled(sessionId, closed))
   }
 
-  acknowledgeRelease = (sessionId: string): void => {
-    const session = this.deps.sessions.get(sessionId)
-    // An unproven close stays indexed for retry.
-    if (session?.ended && session.connection.closed) {
-      this.deps.sessions.delete(sessionId)
-      if (session.historyMode === 'legacy') {
-        this.releasedLegacy.set(sessionId, true)
-      } else {
-        this.releasedLegacy.delete(sessionId)
-      }
-    }
-  }
-
   closeAll = (): Promise<void> =>
     closeAllCodexSessions(this.deps.sessions, this.deps.acquisitions, (sessionId) =>
       this.close(sessionId)
@@ -168,7 +146,6 @@ export class CodexStructuredSessionTeardown {
 
   private settled(sessionId: string, closed: boolean): boolean {
     if (closed) {
-      this.releasedLegacy.delete(sessionId)
       this.deps.forgetNotificationRetries(sessionId)
       this.deps.forgetMcpSignIn?.(sessionId)
     }

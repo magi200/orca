@@ -1,5 +1,4 @@
 import { ensureSessionSearchQuerySchema } from './session-search-query-schema'
-import { upgradeSessionSearchTitleIndex } from './session-search-title-index'
 import type {
   AntigravityColumnUpdate,
   SessionSearchFileRow,
@@ -63,7 +62,6 @@ export class SessionSearchStore {
   ) {
     this.db = openSessionSearchDatabase(path)
     ensureSessionSearchQuerySchema(this.db)
-    upgradeSessionSearchTitleIndex(this.db)
     seedSessionSearchDeletedRows(this.db)
     this.orphanCleanup = new SessionSearchOrphanCleanup(
       this.db,

@@ -20,17 +20,13 @@ function waitForNextKey(signal?: AbortSignal): Promise<boolean> {
   })
 }
 
-export function agentTuiCommandKeys(command: string): string[] {
-  return [AGENT_TUI_CLEAR_INPUT_LINE, ...command, '\r']
-}
-
 /** Sends one PTY write per key so slash-command TUIs do not classify it as pasted prose. */
 export async function typeAgentTuiCommand(args: {
   command: string
   write: (key: string) => Promise<AgentTuiCommandWriteOutcome>
   signal?: AbortSignal
 }): Promise<AgentTuiCommandWriteOutcome> {
-  const keys = agentTuiCommandKeys(args.command)
+  const keys = [AGENT_TUI_CLEAR_INPUT_LINE, ...args.command, '\r']
   for (let index = 0; index < keys.length; index += 1) {
     if (args.signal?.aborted) {
       return 'rejected'

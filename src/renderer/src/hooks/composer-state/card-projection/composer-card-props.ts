@@ -163,7 +163,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     smartNameMode,
     smartNameSelection,
     onClearSmartNameSelection: handleClearSmartNameSelection,
-    githubNumberChoice: groups.githubSubmitResolution.numberChoice,
     reuseEligibleBranch: isProjectGroupTarget ? null : reuseEligibleBranch,
     canReuseSelectedBranch:
       !isProjectGroupTarget &&

@@ -247,7 +247,6 @@ export function BotItemQuestionLines({
                   onPick={(reply, edit) => {
                     const text = botItemQuickReplyText(shape, decision, reply)
                     if (edit) {
-                      typed.dropLine(index)
                       actions.edit(text)
                     } else if (sendQuick(text)) {
                       typed.setDraft(index, '')

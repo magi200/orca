@@ -61,7 +61,6 @@ export function createStructuredAgentSessionRestartResume(
     | 'agents'
     | 'journalDatabase'
     | 'ephemeralSession'
-    | 'chatPaused'
     | 'resolveWorkspacePath'
   >,
   sessions: ReadonlyMap<string, LiveSession>,
@@ -173,8 +172,7 @@ export function createStructuredAgentSessionRestartResume(
         requested.has(candidate.sessionId) &&
         candidate.recordedAt >= recordedSince &&
         // Look around and Tidy-up are background runs, not interrupted user requests.
-        (!automatic ||
-          !(deps.ephemeralSession?.(candidate.sessionId) || deps.chatPaused?.(candidate.sessionId)))
+        (!automatic || !deps.ephemeralSession?.(candidate.sessionId))
     )
     // An app start is no user action: a chat in a stopped distro keeps its offer for a click.
     const asleep = automatic

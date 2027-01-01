@@ -33,16 +33,13 @@ import { focusRichMarkdownEditorFromSearch } from '../search/rich-markdown-searc
 
 function shouldFocusEmptyEditorFromSurfaceClick(
   event: React.MouseEvent<HTMLDivElement>,
-  editor: Editor | null,
-  hasStarters: boolean
+  editor: Editor | null
 ): boolean {
+  if (!editor?.isEmpty || event.button !== 0) {
+    return false
+  }
   const target = event.target
-  if (
-    (!editor?.isEmpty && !hasStarters) ||
-    event.button !== 0 ||
-    !(target instanceof Element) ||
-    (hasStarters && !editor?.isEmpty && target.closest('.ProseMirror'))
-  ) {
+  if (!(target instanceof Element)) {
     return false
   }
   return !target.closest('.rich-markdown-editor-shell button, .rich-markdown-editor-shell input')
@@ -58,8 +55,6 @@ type RichMarkdownEditorSurfaceProps = {
   scrollContainerRef: React.RefObject<HTMLDivElement | null>
   scrollContainerCallbackRef: (node: HTMLDivElement | null) => void
   headerSlot?: React.ReactNode
-  pageStartersSlot?: React.ReactNode
-  hasPageStarters?: boolean
   reviewRailExpanded: boolean
   reviewRailVisible: boolean
   notePositions: RichMarkdownReviewNotePosition[]
@@ -153,8 +148,6 @@ export function RichMarkdownEditorSurface({
   scrollContainerRef,
   scrollContainerCallbackRef,
   headerSlot,
-  pageStartersSlot,
-  hasPageStarters = false,
   reviewRailExpanded,
   reviewRailVisible,
   notePositions,
@@ -234,7 +227,6 @@ export function RichMarkdownEditorSurface({
         onFocusLeave={onFocusLeave}
         scrollContainerRef={scrollContainerRef}
         reviewRailExpanded={reviewRailExpanded}
-        hasPageStarters={hasPageStarters}
         annotationPopoverFrom={annotationPopover?.from}
       >
         <RichMarkdownToolbar
@@ -251,16 +243,15 @@ export function RichMarkdownEditorSurface({
             className="relative h-full overflow-auto scrollbar-editor has-[.katex]:translate-0 [overflow-anchor:none]"
             onMouseDown={(event) => {
               focusRichMarkdownEditorFromSearch(event.nativeEvent, editor?.view ?? null)
-              if (!shouldFocusEmptyEditorFromSurfaceClick(event, editor, hasPageStarters)) {
+              if (!shouldFocusEmptyEditorFromSurfaceClick(event, editor)) {
                 return
               }
               // Blank notes have no native caret line box; still allow clicking empty document space to focus.
               event.preventDefault()
-              editor?.commands.focus(hasPageStarters ? undefined : 'start')
+              editor?.commands.focus('start')
             }}
           >
-            <EditorContent className="h-full rich-markdown-editor-content" editor={editor} />
-            {pageStartersSlot}
+            <EditorContent className="h-full" editor={editor} />
             <RichMarkdownTableControls editor={editor} scrollContainerRef={scrollContainerRef} />
             {reviewRailVisible && notePositions.length > 0 ? (
               <RichMarkdownReviewNoteLayer

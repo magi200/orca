@@ -55,7 +55,6 @@ const STREAM_FRAMES = {
 
 type UploadContext = AgentSessionAttachmentUploadTarget & {
   userDataPath: string
-  fromWindow: boolean
   signal?: AbortSignal
   translate?: CopyTranslate
   onProgress?: (progress: { sourcePath: string; sentBytes: number; totalBytes: number }) => void
@@ -188,7 +187,6 @@ export async function uploadPasteToAgentSessionAttachments(
   target: AgentSessionAttachmentClipboardTarget,
   runtimeEnvironmentId: string,
   userDataPath: string,
-  fromWindow: boolean,
   buffer: Buffer,
   name: string = agentSessionPastedImageName(Date.now(), randomUUID()),
   translate?: CopyTranslate
@@ -196,7 +194,7 @@ export async function uploadPasteToAgentSessionAttachments(
   const environmentId = await resolveAttachmentEnvironmentId(userDataPath, runtimeEnvironmentId)
   return (
     await uploadBufferToAgentSessionAttachments(
-      { ...target, environmentId, userDataPath, fromWindow, translate },
+      { ...target, environmentId, userDataPath, translate },
       name,
       buffer
     )

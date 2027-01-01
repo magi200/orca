@@ -1,13 +1,11 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Alert, View } from 'react-native'
+import { Alert, Platform, View } from 'react-native'
 import { useArtifactLibraryFrame } from '../../artifacts/artifact-library-frame'
 import { useArtifactHosts, type ArtifactOffer } from '../../artifacts/use-artifact-hosts'
 import { PickerModal } from '../../components/sheets/PickerModal'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import { useConnectedHostPicker } from '../../host-catalog/selection/use-connected-host-picker'
-import { NavRailSlot } from '../../layout/nav-rail'
-import { useSideRailStrip } from '../../layout/side-rail'
-import { sideRailInUse } from '../../layout/side-rail-strip'
+import { SideRail, useSideRailStrip } from '../../layout/side-rail'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useRouteHandoff } from '../../navigation/route-handoff'
 import { useOpenMobileTasks } from '../../tasks/use-open-mobile-tasks'
@@ -17,7 +15,7 @@ import { lastVisitedHostId } from '../../worktree/navigation/last-visited-worktr
 import { HOME_BAR_SLOTS, useHomeTabOrder, type HomeDestinationId } from './home-tab-order'
 import type { HomeBarItemId, HomeTabId } from './home-tabs'
 import { HomeMoreSheet } from './HomeMoreSheet'
-import { MobileHomeTabBar, type HomeTabBadges } from './MobileHomeTabBar'
+import { HOME_RAIL_MIN_HEIGHT, MobileHomeTabBar, type HomeTabBadges } from './MobileHomeTabBar'
 
 /** Home's tab bar, its More sheet, and what each destination opens. */
 export function MobileHomeNavigation(props: {
@@ -139,7 +137,7 @@ export function MobileHomeNavigation(props: {
   const closeMore = useCallback(() => setMoreOpen(false), [])
   const closeWhatsNew = useCallback(() => setWhatsNewOpen(false), [])
 
-  const onRail = sideRailInUse(useSideRailStrip())
+  const onRail = (useSideRailStrip()?.height ?? 0) >= HOME_RAIL_MIN_HEIGHT
   const [previewed, setPreviewed] = useState<readonly HomeDestinationId[] | null>(null)
   const bar = (
     <MobileHomeTabBar
@@ -158,10 +156,12 @@ export function MobileHomeNavigation(props: {
       rail={onRail}
     />
   )
+  // The app's one strip outlives its screens, so a covered Home gives it up; a page's leaves with the page.
+  const shownOnRail = onRail && (props.focused || Platform.OS === 'web')
 
   return (
     <>
-      {onRail ? <NavRailSlot slot="tabs">{bar}</NavRailSlot> : null}
+      {shownOnRail ? <SideRail>{bar}</SideRail> : null}
       {onRail ? <View style={{ height: props.bottomInset }} /> : bar}
       <HomeMoreSheet
         visible={moreOpen}

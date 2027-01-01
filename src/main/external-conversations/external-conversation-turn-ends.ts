@@ -1,4 +1,3 @@
-import type { SlackNotice } from './external-conversation-reply-recovery'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
@@ -24,8 +23,6 @@ import type { TurnLeave } from './external-conversation-thread-leaves'
 export type { SlackMirrorTurn } from './slack-mirror'
 
 export type ChatTurnEnd = {
-  sameThread?: (mirror: boolean) => boolean
-  slackNotice?: SlackNotice
   ended: Omit<Extract<ConversationEvent, { kind: 'turn-ended' }>, 'origin'>
   news: Extract<ChatNews, { kind: 'turn-ended' }>
   agent: BotAgent
@@ -87,67 +84,6 @@ export function readTurnWithoutShown(
   return news.readTurn().then((turn) => turnWithoutShownQuestion(turn, shownIds))
 }
 
-// No outbox row owns these turns. On quit, tell the failure before Slack's watcher detaches.
-export async function endSlackSwitch(
-  end: ChatTurnEnd,
-  turn: EndedChatTurn,
-  reply: { mirror?: SlackMirrorTurn; words?: string | null; links?: ConnectorWorkLink[] }
-) {
-  await end.workersChecked()
-  const { mirror, links } = reply
-  // A private steer during an event's Continue leaves only the original limit safe to tell.
-  const mixed = !mirror && turn.turnAnsweredOthers
-  const { failure } = turnFailure(end, turn)
-  const cut = !mixed && failure?.category === 'usage_limit' && turn.turnItemId
-  let delayed = Boolean(turn.continuedMessages)
-  let told = false
-  const finish = (notice?: Awaited<ReturnType<SlackNotice>>) => {
-    if (told || !end.current()) {
-      return
-    }
-    told = true
-    if (notice === 'moved' || (delayed && end.sameThread?.(Boolean(mirror)) === false)) {
-      return end.leave.settle()
-    }
-    const share = !mixed && typeof notice !== 'number'
-    const words = failure
-      ? reply.words
-      : end.news.outcome === 'success' &&
-        connectorReplyWords(turn.turnBotProse ?? '', { bot: true })
-    const event = {
-      ...end.ended,
-      ...end.turnFor(turn),
-      ...(share && words ? { lastAssistantMessage: words } : {}),
-      ...(share && links?.length ? { links } : {}),
-      ...(mixed
-        ? {
-            stopReason: 'failure' as const,
-            failure: connectorFailure({ kind: 'usageLimitReached' }, end.agent)
-          }
-        : typeof notice === 'number'
-          ? replyEndState(failure, true, notice)
-          : { failure })
-    }
-    if (mirror) {
-      mirror.release({ ...event, origin: 'local', mirror: true })
-    } else {
-      end.emit({ ...event, origin: 'delivery' })
-    }
-    end.leave.settle(mirror ? 'held' : 'end')
-  }
-  if (cut && end.slackNotice && end.current()) {
-    return end
-      .slackNotice(end.news.sessionId, cut, {
-        onQuit: finish,
-        onHeld: () => {
-          delayed = true
-        }
-      })
-      .then(finish, () => finish())
-  }
-  finish()
-}
-
 /** Its reply posts after the owner's words: held while their post failed, until Retry or Dismiss,
  *  across a restart too. A quiet result still ends the turn, with no words. */
 export function endMirroredTurn(
@@ -159,9 +95,6 @@ export function endMirroredTurn(
   return readTurnWithoutShown(end.news, shownAsyncIds).then(async (read) => {
     if (!end.current()) {
       return
-    }
-    if (end.news.outcome === 'failure' && read.failure?.kind === 'usageLimitReached') {
-      return endSlackSwitch(end, read, { mirror: mirrored, words: turnReply(link, read) })
     }
     await end.workersChecked()
     if (!end.current()) {
@@ -196,7 +129,6 @@ function turnTimesOf(ended: ChatTurnEnd['ended']): { tookMs?: number; turnStarte
 }
 
 export type ChatTurnReplies = {
-  slackNotice?: SlackNotice
   /** Fills the reply outbox rows an ended turn answered. */
   replyFill?: () => ConversationReplyFill | null
 }
@@ -216,20 +148,17 @@ export type RepliedTurnEnd = 'told' | 'not-covered' | 'unsafe'
 export function replyEndState(
   failure: EndedTurnReplies['failure'],
   paused: boolean,
-  notice: Awaited<ReturnType<SlackNotice>>
+  notice: number | 'moved' | 'superseded' | 'held' | undefined
 ) {
-  if (typeof notice === 'string') {
+  if (notice === 'moved' || notice === 'superseded') {
     return { stopReason: null }
   }
-  if (failure && paused && typeof notice === 'number') {
+  if (failure && (notice === 'held' || (paused && typeof notice === 'number'))) {
+    const usageLimit = notice === 'held' ? undefined : { ...failure.usageLimit, resetsAt: notice }
     return {
       paused: true as const,
-      resumes: true as const,
-      failure: {
-        ...failure,
-        category: 'usage_limit' as const,
-        usageLimit: { ...failure.usageLimit, resetsAt: notice }
-      }
+      ...(usageLimit && { resumes: true as const }),
+      failure: { ...failure, category: 'usage_limit' as const, usageLimit }
     }
   }
   return { ...(paused ? { paused: true as const } : {}), ...(failure ? { failure } : {}) }
@@ -240,19 +169,14 @@ async function replyNotice(
   limitTurnId: string | undefined,
   link: ExternalConversationLink,
   { failure }: ReturnType<typeof turnFailure>,
-  filled: FilledTurn,
-  reportUsageLimit = false
+  filled: FilledTurn
 ) {
   const limit = getStructuredAgentSessionHost()?.usageLimitContinue
   const notice = await (
-    link.source === 'slack' && limitTurnId && limit && end.slackNotice
-      ? end.slackNotice(end.news.sessionId, limitTurnId)
+    link.source === 'slack' && limitTurnId && limit
+      ? limit.noticeAt(end.news.sessionId, limitTurnId)
       : filled.resumesAt?.()
   )?.catch(() => undefined)
-  // A worker report has no outbox row to deliver a terminal failure.
-  if (reportUsageLimit && notice === 'unavailable') {
-    return { failure }
-  }
   return replyEndState(failure, filled.paused, notice)
 }
 
@@ -337,7 +261,7 @@ export async function endRepliedTurn(
     return threw ? 'unsafe' : 'not-covered'
   }
   const limitTurnId = limitFailure ? turn.turnItemId : undefined
-  const state = await replyNotice(end, limitTurnId, link, failure, filled, reportUsageLimit)
+  const state = await replyNotice(end, limitTurnId, link, failure, filled)
   await end.workersChecked()
   const liveLink = reportCurrentLink?.()
   if (

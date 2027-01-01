@@ -88,13 +88,11 @@ function PillStatus({
 function MobileDictationPill({
   title,
   onOpen,
-  onStop,
-  motion
+  onStop
 }: {
   title: string
   onOpen: () => void
   onStop: () => void
-  motion: ReturnType<typeof useFadePresence>['motion']
 }) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -105,8 +103,7 @@ function MobileDictationPill({
   const { elapsedSeconds } = useMobileDictationElapsed(dictation.meter)
   const failed = dictation.failure !== null
   return (
-    // Glass under a fading wrapper would lose its blur, so the pill fades itself.
-    <MotionView ref={motion.ref} style={[styles.pill, motion.style]}>
+    <View style={styles.pill}>
       <Pressable
         style={({ pressed }) => [styles.body, pressed && pressedStyle]}
         onPress={onOpen}
@@ -157,7 +154,7 @@ function MobileDictationPill({
           />
         </Pressable>
       )}
-    </MotionView>
+    </View>
   )
 }
 
@@ -229,17 +226,13 @@ export function MobileDictationPillLayer(): React.JSX.Element | null {
   return (
     <>
       {fade.mounted ? (
-        <View
-          style={[styles.layer, { ...sides, bottom: pillBottom }]}
+        <MotionView
+          ref={fade.motion.ref}
+          style={[styles.layer, { ...sides, bottom: pillBottom }, fade.motion.style]}
           pointerEvents={fade.visible ? 'box-none' : 'none'}
         >
-          <MobileDictationPill
-            title={pill.title}
-            onOpen={pill.open}
-            onStop={stop}
-            motion={fade.motion}
-          />
-        </View>
+          <MobileDictationPill title={pill.title} onOpen={pill.open} onStop={stop} />
+        </MotionView>
       ) : null}
       <MobileDictationStatusAnnouncement liveText={pill.liveText} />
       <MobileDictationToast

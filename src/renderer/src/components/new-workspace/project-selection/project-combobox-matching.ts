@@ -8,7 +8,6 @@ import {
   type NormalizedText
 } from '#shared/palette-match/normalized-text'
 import { NON_ASCII } from '#shared/quick-open/quick-open-path-search'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 
 export type ScoredProjectOption = {
   option: NewWorkspaceProjectOption
@@ -195,7 +194,7 @@ function rankProjectOptions(
   scored.sort(
     (a, b) =>
       b.score - a.score ||
-      compareDisplayName(a.option.displayName, b.option.displayName) ||
+      a.option.displayName.localeCompare(b.option.displayName) ||
       a.option.detail.localeCompare(b.option.detail)
   )
   return liftUsedAboveEqualUnused(scored, recencyById)

@@ -1,11 +1,6 @@
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 
-export type NamingRequest = {
-  record: AgentSessionRecord
-  automatic: boolean
-  firstPrompt?: string
-  userNameVersion?: number
-}
+export type NamingRequest = { record: AgentSessionRecord; automatic: boolean; firstPrompt?: string }
 type NamingJob = {
   desired?: NamingRequest
   executing?: NamingRequest
@@ -118,7 +113,7 @@ export function createStructuredChatNamingWork(deps: {
     }
   }
   return {
-    run(record: AgentSessionRecord, automatic: boolean, userNameVersion?: number) {
+    run(record: AgentSessionRecord, automatic: boolean) {
       const { sessionId } = record
       const job: NamingJob = jobs.get(sessionId) ?? { preparing: false, lastRecord: record }
       const pending = job.desired ?? job.executing
@@ -133,11 +128,7 @@ export function createStructuredChatNamingWork(deps: {
         return
       }
       job.lastRecord = record
-      job.desired = {
-        record,
-        automatic,
-        ...(userNameVersion !== undefined ? { userNameVersion } : {})
-      }
+      job.desired = { record, automatic }
       jobs.set(sessionId, job)
       if (!job.preparing && !job.settling) {
         startPrepare(sessionId, job)

@@ -28,11 +28,10 @@ export function resolveCommittedDocPreviewDocument(
   ) {
     return tabDocument
   }
-  const filePath = joinPath(grant.location.requestBase, target.relativePath)
   return {
     ...tabDocument,
-    filePath,
-    relativePath: tabDocument.relativePath === tabDocument.filePath ? filePath : target.relativePath
+    filePath: joinPath(grant.location.requestBase, target.relativePath),
+    relativePath: target.relativePath
   }
 }
 
@@ -147,14 +146,14 @@ export function createDocPreviewLocationRestore(onFallbackToEntry: (entryUrl: st
         restoreTarget && payload.relativePath === restoreTarget.relativePath && fallbackToEntry()
       )
     },
-    onDocumentCommitted(url: string): boolean {
+    onDocumentCommitted(url: string): void {
       if (!boundGrant || fallingBack) {
-        return false
+        return
       }
       if (lastStatus && matchesUrl(lastStatus.url, url) && lastStatus.code >= 400) {
-        return false
+        return
       }
-      return recordDocPreviewLocation(boundGrant, url)
+      recordDocPreviewLocation(boundGrant, url)
     },
     onInPageNavigated(url: string): void {
       if (boundGrant && !fallingBack) {

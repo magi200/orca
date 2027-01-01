@@ -103,17 +103,14 @@ export function attachMainStartedPane(session: MainPaneAttachSession): void {
 }
 
 /** Resolves true once the pane is bound to main's terminal. */
-export function reattachMainStartedPane(
-  session: MainPaneAttachSession,
-  restarted = false
-): Promise<boolean> {
+export function reattachMainStartedPane(session: MainPaneAttachSession): Promise<boolean> {
   const generation = session.transportStreamGeneration
   return (async () => {
     if (!isAgentStatusStartupSnapshotReady()) {
       await awaitAgentStatusStartupSnapshot()
     }
     return !session.disposed && generation === session.transportStreamGeneration
-      ? connectMainStartedPane(session, restarted)
+      ? connectMainStartedPane(session)
       : false
   })().catch((error: unknown) => {
     if (!session.disposed) {
@@ -179,7 +176,7 @@ export function restartMainStartedPane(
             reattachRoutedPaneAfterStart(session, replaced)
             return
           }
-          void reattachMainStartedPane(session, true).then((attached) => {
+          void reattachMainStartedPane(session).then((attached) => {
             if (attached && result.keptOldAccount && result.ptyId && !session.disposed) {
               notifyConfirmedCodexRestartRecovery(result.ptyId, replaced)
             }
@@ -203,10 +200,7 @@ export function restartMainStartedPane(
   }
 }
 
-async function connectMainStartedPane(
-  session: MainPaneAttachSession,
-  restarted: boolean
-): Promise<boolean> {
+async function connectMainStartedPane(session: MainPaneAttachSession): Promise<boolean> {
   recordPtyConnectDiagnostic(`pane=${session.pane.id} -> ATTACH MAIN-STARTED PANE`)
   // Main judged this terminal at its start: the reattach result never asks main to start it again.
   const mainStartAttach = {}
@@ -265,10 +259,10 @@ async function connectMainStartedPane(
     if (!result || !answer || answer.state !== 'attached') {
       await abandon()
       if (answer && answer.state !== 'attached') {
-        onPaneAttachMiss(session, answer, () => reattachMainStartedPane(session, restarted))
+        onPaneAttachMiss(session, answer, () => reattachMainStartedPane(session))
       } else if (paneOwnerRefusal) {
         armPaneOwnerRetry(session, outputCallbacks.generation, () =>
-          reattachMainStartedPane(session, restarted)
+          reattachMainStartedPane(session)
         )
       }
       return false
@@ -279,9 +273,7 @@ async function connectMainStartedPane(
     if (ptyId && claimFreshPaneStart(session.cacheKey)) {
       // The start this window asked for, as its own spawn would be: an untouched exit keeps the tab.
       session.spawnedFreshPtyId = ptyId
-      restarted = true
     }
-    session.transport.earlyPaste?.shellStarted(ptyId, restarted)
     const accepted = await session.handleReattachResult(
       result,
       ptyId,
@@ -317,9 +309,7 @@ async function connectMainStartedPane(
     const message = errorMessage(error)
     if (isCurrent() && isPaneOwnerRefusal(message)) {
       session.reportError(message)
-      armPaneOwnerRetry(session, outputCallbacks.generation, () =>
-        reattachMainStartedPane(session, restarted)
-      )
+      armPaneOwnerRetry(session, outputCallbacks.generation, () => reattachMainStartedPane(session))
       return false
     }
     throw error

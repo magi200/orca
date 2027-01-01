@@ -11,7 +11,6 @@ import {
   syncSystemConfigIntoManagedCodexHome
 } from '../../codex/configuration/settings/codex-config-mirror'
 import {
-  codexCustomProviderUsesOpenAiAuth,
   codexModelProviderSkipsOpenAiAuth,
   readCodexTopLevelModelProvider
 } from '../../codex/structured/launch/codex-model-provider-config'
@@ -115,18 +114,14 @@ export class CodexConfigMirror {
   }
 
   assertOAuthAccountAddAllowed(canonicalConfig: CanonicalCodexConfig | null): void {
-    if (!canonicalConfig) {
-      return
-    }
-    const modelProvider = readCodexTopLevelModelProvider(canonicalConfig.contents)
-    if (
-      !modelProvider ||
-      modelProvider === 'openai' ||
-      codexCustomProviderUsesOpenAiAuth(canonicalConfig.contents, modelProvider)
-    ) {
+    const modelProvider = canonicalConfig
+      ? readCodexTopLevelModelProvider(canonicalConfig.contents)
+      : null
+    if (!modelProvider || modelProvider === 'openai') {
       return
     }
 
+    // A custom-provider pin would prevent the new OAuth credentials from being used.
     throw new HostCopyError('codexCustomProviderPinned', {
       provider: JSON.stringify(modelProvider)
     })

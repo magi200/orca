@@ -248,10 +248,6 @@ export function TerminalAppearanceSection({
               )}
               control={
                 <FontAutocomplete
-                  ariaLabel={t(
-                    'auto.components.settings.TerminalAppearanceSection.a157b95a08',
-                    'Font family'
-                  )}
                   value={settings.terminalFontFamily}
                   suggestions={terminalFontSuggestions}
                   onRequestSuggestions={onRequestFontSuggestions}

@@ -1,4 +1,3 @@
-import { reportLimitRun } from './observation/limit-continuation'
 import type { Automation, AutomationBotResultsTo } from '#shared/automations/automation-definition'
 import type { AutomationRun } from '#shared/automations/history/automation-run'
 import type { Bot } from '#shared/bot-types'
@@ -70,14 +69,6 @@ export async function watchAndDeliverBotRun({
       sessionId: send.sessionId,
       ended
     })
-    if (ended.followedLimit) {
-      const answered = 'outcome' in ended && ended.outcome === 'success'
-      reportLimitRun(
-        bot.agent,
-        'bot',
-        delivered.status === 'completed' ? 'completed' : answered ? 'not_delivered' : 'failed'
-      )
-    }
     completionSucceeded = 'outcome' in ended ? delivered.status === 'completed' : undefined
     return delivered
   } finally {

@@ -1,9 +1,4 @@
-export type GitHubWorkItemMutation = {
-  repoPath: string
-  repoId?: string
-  type: 'issue' | 'pr'
-  number: number
-}
+import type { GitHubWorkItemMutation } from '../../ipc/source-control/github-work-item-mutation-events'
 
 type GitHubWorkItemMutationBroadcaster = (
   payload: GitHubWorkItemMutation,

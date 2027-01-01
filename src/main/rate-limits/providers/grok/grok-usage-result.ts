@@ -76,15 +76,6 @@ export function grokUsageResult(
   }
 }
 
-/** Orca never renews a Grok login, so an expired one waits for the person to use Grok (#8497). */
-export function grokSignInExpiredResult(metadata: UsageRateLimitMetadata): ProviderRateLimits {
-  return grokUsageResult(
-    'error',
-    'Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.',
-    { failureKind: 'delegated-refresh-required', ...metadata }
-  )
-}
-
 export function parseGrokResetDescription(isoString: string | null | undefined): string | null {
   const resetsAt = isoString ? Date.parse(isoString) : Number.NaN
   return Number.isNaN(resetsAt)
@@ -123,7 +114,10 @@ export function billingUsageResult(
   }
 }
 
-export function grokHelpListsUsage(help: string): boolean {
+export function grokHelpListsSubcommand(
+  help: string,
+  command: 'usage' | 'sessions' | 'models'
+): boolean {
   const lines = stripAnsiEscapeSequences(help).split(/\r?\n/)
   let inCommands = false
   let sawCommandsHeader = false
@@ -138,7 +132,7 @@ export function grokHelpListsUsage(help: string): boolean {
         inCommands = false
         continue
       }
-      if (line.trim().split(/[ \t]+/, 1)[0] === 'usage') {
+      if (line.trim().split(/[ \t]+/, 1)[0] === command) {
         return true
       }
     }
@@ -147,7 +141,7 @@ export function grokHelpListsUsage(help: string): boolean {
     return false
   }
   for (const line of lines) {
-    if (/^[ \t]+/.test(line) && line.trim().split(/[ \t]+/, 1)[0] === 'usage') {
+    if (/^[ \t]+/.test(line) && line.trim().split(/[ \t]+/, 1)[0] === command) {
       return true
     }
   }

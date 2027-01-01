@@ -1,7 +1,6 @@
 import type { MobileSessionGroups } from '../../../session/mobile-session-groups'
 import { triggerError } from '../../../platform/haptics/haptics'
 import { toastContent, type ToastContent } from '../../../components/feedback/toast-content'
-import { knownErrorText } from '../../../components/feedback/load-error-description'
 import { terminalCreateCopy } from './mobile-session-terminal-create-copy'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '#shared/agent-accounts/antigravity/antigravity-launch-messages'
 import { translate } from '../../../i18n/mobile-i18n'
@@ -38,9 +37,7 @@ export function createMobileSessionTerminalCreateFeedback(args: {
             'chat.notice.antigravityNativeAccountChanged',
             ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
           )
-        : detail
-          ? (knownErrorText(detail, translate) ?? detail)
-          : options?.errorToast || terminalCreateCopy.createFailed()
+        : detail || options?.errorToast || terminalCreateCopy.createFailed()
     setCreateError(reason)
     // Only empty sessions show inline errors; existing tabs need toast feedback.
     triggerError()

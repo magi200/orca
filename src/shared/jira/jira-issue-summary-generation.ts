@@ -1,4 +1,3 @@
-import { sliceAtGraphemeCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 import type { TextGenerationFailureFields } from '../text-generation/text-generation-failure-copy'
 
 /** Jira rejects summaries longer than 255 characters. */
@@ -125,5 +124,11 @@ export function sanitizeGeneratedJiraIssueSummary(raw: string): string {
   const cleaned = unwrapWrappingQuotePairs(
     line.replace(LEADING_HEADING_MARKER, '').replace(/\s+/g, ' ').trim()
   )
-  return sliceAtGraphemeCodeUnitLimit(cleaned, JIRA_ISSUE_SUMMARY_MAX_LENGTH).trim()
+  let truncated = cleaned.slice(0, JIRA_ISSUE_SUMMARY_MAX_LENGTH)
+  const lastCodeUnit = truncated.charCodeAt(truncated.length - 1)
+  // Truncation must not leave half of a surrogate pair.
+  if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+    truncated = truncated.slice(0, -1)
+  }
+  return truncated.trim()
 }

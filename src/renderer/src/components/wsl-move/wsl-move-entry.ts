@@ -8,7 +8,8 @@ import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
+  LOCAL_EXECUTION_HOST_ID,
+  toRuntimeExecutionHostId
 } from '#shared/execution-host/execution-host'
 import { wslHostMovableDistroOfPath } from '#shared/file-access/wsl-paths'
 import { wslMappedDrivePathToShare } from '#shared/wsl-move/wsl-mapped-drive-paths'
@@ -23,10 +24,8 @@ import { useWslMappedDriveShare, wslMappedDriveLetterOf } from './wsl-mapped-dri
 import { useWslMoveGitDistros } from './use-wsl-move-git-distros'
 import { useWslMoveProjectDrives } from './use-wsl-move-project-drives'
 import { openWslMoveDialog } from './wsl-move-dialog-store'
-import {
-  wslBridgeDistroHostIds,
-  wslBridgeMovableProjectCount
-} from './wsl-bridge-move-prompt-eligibility'
+import { wslBridgeMovableProjectCount } from './wsl-bridge-move-prompt-eligibility'
+import { wslMoveOrchestratorDistroKey } from './wsl-move-orchestrator-status'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { findWslHostForDistro, wslMoveCatalogCandidates } from './wsl-move-scope-rows'
 
@@ -126,7 +125,20 @@ export function useWslMoveMovableCount(distro: string): number {
   const mappedDrives = useWslMoveProjectDrives(repos, folders)
   const gitDistros = useWslMoveGitDistros(repos)
   return useMemo(() => {
-    const hostIds = wslBridgeDistroHostIds(distro, Object.values(statuses), environments)
+    const key = wslMoveOrchestratorDistroKey(distro)
+    // Registered hosts too: one with no status this run (not connected yet, idle-stopped) still
+    // lists its saved rows in the catalog, and a folder it holds still blocks the move.
+    const hostIds = new Set([
+      ...Object.values(statuses)
+        .filter((status) => wslMoveOrchestratorDistroKey(status.distro) === key)
+        .map((status) => toRuntimeExecutionHostId(status.environmentId)),
+      ...environments
+        .filter(isWslHostRuntimeEnvironment)
+        .filter(
+          (environment) => wslMoveOrchestratorDistroKey(environment.orcadDeployment.distro) === key
+        )
+        .map((environment) => toRuntimeExecutionHostId(environment.id))
+    ])
     return wslBridgeMovableProjectCount(
       { repos, folders: folders ?? [], settings: { wslDriveLegacyGitRepoIds: legacyIds } },
       distro,

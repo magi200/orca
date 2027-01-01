@@ -10,7 +10,6 @@ import Animated, {
 import { sortBotsBySidebarOrder, type BotHomeOwner } from '#shared/bots/workspaces/bot-homes'
 import { errorMessage } from '#shared/errors/error-message'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
-import { SheetTopFade } from '../components/bottom-drawer/sheet-top-fade'
 import { SheetHeader } from '../components/nav-bar/SheetHeader'
 import {
   LIST_FACE_INSET,
@@ -184,7 +183,6 @@ function Content({
         title={t('bots.section.reorderTitle', 'Reorder bots')}
         trailing={{ label: t('common.done', 'Done'), symbol: 'check', onPress: onClose }}
       />
-      <SheetTopFade list={scrollRef} />
       <Animated.ScrollView
         ref={scrollRef}
         style={styles.root}

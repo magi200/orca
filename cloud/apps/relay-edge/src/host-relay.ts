@@ -40,7 +40,6 @@ import {
 import { HostConnections } from './host-relay/host-connections'
 import { HostDatabase } from './host-relay/host-database'
 import { HostErasure } from './host-relay/host-erasure'
-import { HostOwnership } from './host-relay/host-ownership'
 import { HostSession } from './host-relay/host-session'
 import { ObjectAlarm } from './host-relay/object-alarm'
 import {
@@ -100,12 +99,9 @@ export class HostRelay extends DurableObject<Env> {
       alarm
     }))
     const liveness = (this.liveness = new ControlLiveness(env, { sockets, departures, alarm }))
-    const frontDoor = new FrontDoorHold(storage, env, database)
-    const ownership = new HostOwnership(storage, env, { database, userIndex, frontDoor })
     const handshake = (this.handshake = new ControlHandshake(env, {
       sockets,
       database,
-      ownership,
       session,
       connections,
       alarm
@@ -125,16 +121,15 @@ export class HostRelay extends DurableObject<Env> {
     const erasure = (this.erasure = new HostErasure(storage, env, {
       sockets,
       database,
-      ownership,
       sweepSchedule,
       memory: [database, connections, session, sweepSchedule]
     }))
+    const frontDoor = new FrontDoorHold(storage, env, database)
     const placement = (this.placement = new DirectorPlacement(storage, env, {
       sockets,
       database,
       userIndex,
       frontDoor,
-      ownership,
       erasure,
       alarm
     }))
@@ -146,7 +141,6 @@ export class HostRelay extends DurableObject<Env> {
       connections,
       placement,
       frontDoor,
-      ownership,
       erasure,
       alarm
     })
@@ -158,8 +152,8 @@ export class HostRelay extends DurableObject<Env> {
     return this.admin.assign(body, replay)
   }
 
-  adminExport(replay?: AdminReplayGuard | null, userId?: string): Promise<ExportAnswer> {
-    return this.admin.export(replay, userId)
+  adminExport(replay?: AdminReplayGuard | null): Promise<ExportAnswer> {
+    return this.admin.export(replay)
   }
 
   adminErase(userId: string, replay?: AdminReplayGuard | null): Promise<EraseAnswer> {

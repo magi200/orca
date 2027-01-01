@@ -56,15 +56,11 @@ export type BotToolApp<Tool extends AppTool = BotOwnTool> = {
 /** key: the owner's Composio key is refused or unreadable; unread: the sign-ins couldn't be read. */
 export type ComposioProblem = 'key' | 'unread' | null
 
-type UntitledEntry<Connection, Tool extends AppTool> = {
-  key: string
-  needsOwner: boolean
-  /** What its service's own status says is wrong, in the reader's language. */
-  need?: string
-} & (
+type UntitledEntry<Connection, Tool extends AppTool> = { key: string; needsOwner: boolean } & (
   | {
       kind: 'slack'
       /** None: its app was removed, but its Slack people remain. */ teamId?: string
+      /** Its app is installed but needs Slack's update, not a sign-in. */ updateNeeded?: true
     }
   | { kind: 'linear'; linear: BotLinear }
   | { kind: 'discord'; discord: BotDiscordServer }
@@ -96,20 +92,20 @@ export type BotConnectorEntry<
 export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends AppTool> = {
   slack: (teamId: string) => {
     /** Null until its installed workspace is read. */ workspace: string | null
-    need: string | undefined
+    needsOwner: boolean
+    updateNeeded: boolean
   }
-  /** What the owner has to fix, as the service's status says it; undefined: nothing. */
-  linearNeed: (workspace: BotLinear) => string | undefined
-  discordNeed?: (server: BotDiscordServer) => string | undefined
-  teamsNeed?: (company: BotTeamsLink) => string | undefined
-  telegramNeed?: (tg: BotTelegramLink) => string | undefined
-  larkNeed?: (app: BotLarkApp) => string | undefined
+  linearNeedsOwner: (workspace: BotLinear) => boolean
+  discordNeedsOwner?: (server: BotDiscordServer) => boolean
+  teamsNeedsOwner?: (company: BotTeamsLink) => boolean
+  telegramNeedsOwner?: (tg: BotTelegramLink) => boolean
+  larkNeedsOwner?: (app: BotLarkApp) => boolean
   /** iMessage's card when it answers for this bot; the bot's own record doesn't say. */
   imessage?: IMessageCard | null
   github: {
     /** The orgs Orca is installed in where the host is linked; none until read. */
     installations: readonly ConnectorGitHubInstallation[]
-    /** What GitHub as a whole needs (shown while no org is). */ need: string | undefined
+    /** GitHub as a whole needs the owner (shown while no org is). */ needsOwner: boolean
   }
   /** Null until read. */
   google: { emails: readonly string[] } | null
@@ -186,9 +182,6 @@ function botToolAppNeedsOwner({ tool, problem }: BotToolApp<AppTool>): boolean {
   return problem?.kind === 'sign-in' || problem?.kind === 'failed'
 }
 
-const needing = (need: string | undefined): { needsOwner: boolean; need?: string } =>
-  need === undefined ? { needsOwner: false } : { needsOwner: true, need }
-
 /** The list itself, in the order both sides draw it. */
 export function botConnectorEntries<Connection extends ComposioSignIn, Tool extends AppTool>(
   bot: ConnectorBot,
@@ -212,7 +205,8 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'slack',
         key: `slack:${teamId}`,
         teamId,
-        ...needing(face.need)
+        needsOwner: face.needsOwner,
+        ...(face.updateNeeded ? { updateNeeded: true as const } : {})
       },
       { service: 'Slack', place: face.workspace }
     )
@@ -227,7 +221,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'linear',
         key: `linear:${workspace.workspaceId}`,
         linear: workspace,
-        ...needing(facts.linearNeed(workspace))
+        needsOwner: facts.linearNeedsOwner(workspace)
       },
       { service: 'Linear', place: workspace.workspaceName }
     )
@@ -238,7 +232,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'discord',
         key: `discord:${server.guildId}`,
         discord: server,
-        ...needing(facts.discordNeed?.(server))
+        needsOwner: facts.discordNeedsOwner?.(server) ?? false
       },
       { service: 'Discord', place: server.guildName }
     )
@@ -250,7 +244,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'teams',
         key: `teams:${company.companyId}`,
         teams: company,
-        ...needing(facts.teamsNeed?.(company))
+        needsOwner: facts.teamsNeedsOwner?.(company) ?? false
       },
       teamsTitleParts(company, companies)
     )
@@ -261,7 +255,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'telegram',
         key: `telegram:${tg.telegramBotId}`,
         telegram: tg,
-        ...needing(facts.telegramNeed?.(tg))
+        needsOwner: facts.telegramNeedsOwner?.(tg) ?? false
       },
       { service: 'Telegram', place: botTelegramHandle(tg) }
     )
@@ -272,7 +266,7 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
         kind: 'lark',
         key: `lark:${app.appId}`,
         lark: app,
-        ...needing(facts.larkNeed?.(app))
+        needsOwner: facts.larkNeedsOwner?.(app) ?? false
       },
       {
         service: botLarkServiceName(app),
@@ -304,7 +298,10 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
       )
     }
     if (orgs.length === 0) {
-      add({ kind: 'github', key: 'github', ...needing(facts.github.need) }, { service: 'GitHub' })
+      add(
+        { kind: 'github', key: 'github', needsOwner: facts.github.needsOwner },
+        { service: 'GitHub' }
+      )
     }
   }
   if (bot.google === true && facts.google) {

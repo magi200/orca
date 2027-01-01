@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type {
@@ -50,7 +49,6 @@ export function SkillInstallDialog({
   initialLink?: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const pendingSkillShareId = useAppStoreKey('pendingSkillShareId')
   const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
   const runtimeStatus = useRuntimeStatusByEnvironmentId()
   const worktreesByRepo = useAppStore((state) => selectWorktreesByRepo(state))
@@ -145,16 +143,6 @@ export function SkillInstallDialog({
 
   /** Skip the paste step while a caller-supplied link resolves, until preview or error arrives. */
   const resolvingInitialLink = initialLinkPending && !preview && !error
-  const activeShareId = preview?.shareId ?? parseSkillShareId(link)
-
-  useEffect(() => {
-    if (!open || !pendingSkillShareId) {
-      return
-    }
-    if (pendingSkillShareId === activeShareId) {
-      appStoreActions.clearPendingSkillShare()
-    }
-  }, [activeShareId, open, pendingSkillShareId])
 
   // A supplied link opens directly on review rather than asking the user to paste it again.
   useEffect(() => {
@@ -277,11 +265,6 @@ export function SkillInstallDialog({
     }
   }
 
-  const resetDestinationReview = (): void => {
-    setDestinationPreview(null)
-    setResult(null)
-  }
-
   const close = (): void => {
     setPreview(null)
     setDestinationPreview(null)
@@ -312,19 +295,6 @@ export function SkillInstallDialog({
             (providerChoice.size !== defaultProviders.size ||
               [...providerChoice].some((id) => !defaultProviders.has(id)))))
   const guardOutsideDismiss = preventOutsideDismissWhenDirty(() => hasUnsavedDraft)
-
-  const yieldToPendingShare = useEffectEvent((): void => {
-    const installing = bundleBusy || (busy && preview !== null)
-    if (pendingSkillShareId !== activeShareId && !installing && !hasUnsavedDraft) {
-      close()
-    }
-  })
-  // Checked only when a link arrives, so an install that finishes later keeps its result on screen.
-  useEffect(() => {
-    if (open && pendingSkillShareId) {
-      yieldToPendingShare()
-    }
-  }, [open, pendingSkillShareId])
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && !bundleBusy && close()}>
@@ -392,22 +362,22 @@ export function SkillInstallDialog({
               environmentId={environmentId}
               onEnvironmentChange={(value) => {
                 setEnvironmentId(value)
-                resetDestinationReview()
+                setDestinationPreview(null)
               }}
               scope={scope}
               onScopeChange={(value) => {
                 setScope(value)
-                resetDestinationReview()
+                setDestinationPreview(null)
               }}
               workspace={workspace}
               onWorkspaceChange={(value) => {
                 setWorkspace(value)
-                resetDestinationReview()
+                setDestinationPreview(null)
               }}
               executionTarget={executionTarget}
               onExecutionTargetChange={(value) => {
                 setExecutionTarget(value)
-                resetDestinationReview()
+                setDestinationPreview(null)
               }}
               providers={providers}
               detectedAgents={detectedAgents}

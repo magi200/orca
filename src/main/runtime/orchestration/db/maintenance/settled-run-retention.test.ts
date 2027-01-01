@@ -65,12 +65,12 @@ describe('settled Run retention', () => {
     }
   }
 
-  function createRunWithWorker(objective: string, leaf = PANE_LEAF) {
+  function createRunWithWorker(objective: string) {
     db ??= new OrchestrationDb(':memory:')
     const run = db.runs.createRun({
       objective,
       coordinatorHandle: `term_${objective}`,
-      coordinatorPaneKey: `tab_${objective}:${leaf}`
+      coordinatorPaneKey: `tab_${objective}:${PANE_LEAF}`
     })
     const task = db.tasks.createTask({ spec: 'work', runId: run.id })
     const started = db.workerStarts.createStartingWorkerDispatch({
@@ -359,15 +359,13 @@ describe('settled Run retention', () => {
   })
 
   it('keeps a settled Run when its coordinator pane has a saved sleeping-agent record', () => {
-    const MOVED_LEAF = '22222222-2222-4222-8222-222222222222'
     const saved = createRunWithWorker('saved')
-    const moved = createRunWithWorker('moved', MOVED_LEAF)
-    const unrecorded = createRunWithWorker('unrecorded', '33333333-3333-4333-8333-333333333333')
-    for (const { run } of [saved, moved, unrecorded]) {
-      settle(run.id)
-    }
+    const unrecorded = createRunWithWorker('unrecorded')
+    settle(saved.run.id)
+    settle(unrecorded.run.id)
     ageEveryTimestamp()
-    const slept = (paneKey: string): SleepingAgentSessionRecord => ({
+    const paneKey = `tab_saved:${PANE_LEAF}`
+    const slept: SleepingAgentSessionRecord = {
       paneKey,
       worktreeId: 'wt-1',
       agent: 'claude',
@@ -376,20 +374,14 @@ describe('settled Run retention', () => {
       state: 'done',
       capturedAt: 200,
       updatedAt: 200
-    })
-    const savedKey = `tab_saved:${PANE_LEAF}`
-    // Dragging a pane to another tab re-keys its record under the new tab.
-    const movedKey = `tab_elsewhere:${MOVED_LEAF}`
+    }
     const store: Parameters<typeof hasSavedSleepingPane>[0] = {
       getAllWorkspaceSessionPartitionIds: () => ['local', 'ssh:host'],
       getWorkspaceSession: (hostId) =>
         hostId === 'ssh:host'
           ? {
               ...getDefaultWorkspaceSession(),
-              sleepingAgentSessionsByPaneKey: {
-                [savedKey]: slept(savedKey),
-                [movedKey]: slept(movedKey)
-              }
+              sleepingAgentSessionsByPaneKey: { [paneKey]: slept }
             }
           : getDefaultWorkspaceSession()
     }
@@ -400,8 +392,6 @@ describe('settled Run retention', () => {
 
     expect(deleteRetiredRun(db!, saved.run.id, liveness)).toBe(false)
     expect(db!.runs.getRun(saved.run.id)).toBeDefined()
-    expect(deleteRetiredRun(db!, moved.run.id, liveness)).toBe(false)
-    expect(db!.runs.getRun(moved.run.id)).toBeDefined()
     expect(deleteRetiredRun(db!, unrecorded.run.id, liveness)).toBe(true)
   })
 

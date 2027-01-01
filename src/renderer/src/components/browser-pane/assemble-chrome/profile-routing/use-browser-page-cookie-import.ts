@@ -13,8 +13,10 @@ import type {
   BrowserSlice
 } from '@/store/slices/browser/browser-slice-contract'
 
-type BrowserPageCookieImport = Pick<BrowserSlice, 'detectedBrowsers' | 'detectedBrowsersLoaded'> & {
-  fetchDetectedBrowsers: () => Promise<boolean>
+type BrowserPageCookieImport = Pick<
+  BrowserSlice,
+  'detectedBrowsers' | 'detectedBrowsersLoaded' | 'fetchDetectedBrowsers'
+> & {
   /** The page's own jar, whatever host Settings › Browser shows. */
   pageRoute: BrowserPageCookieImportRoute
 }
@@ -58,25 +60,25 @@ export function useBrowserPageCookieImport(
     null
   )
   const desktopBrowsers = detected?.cookiesOnly === cookiesOnly ? detected.browsers : null
-  const inFlightRef = useRef<{ cookiesOnly: boolean; task: Promise<Browsers | null> } | null>(null)
+  const inFlightRef = useRef<{ cookiesOnly: boolean; task: Promise<Browsers> } | null>(null)
   // Not the store's list: that follows the Settings host, which may be a paired server.
-  const fetchDesktopBrowsers = useCallback(async (): Promise<boolean> => {
+  const fetchDesktopBrowsers = useCallback(async (): Promise<void> => {
     const active = inFlightRef.current
     if (active?.cookiesOnly === cookiesOnly) {
-      return (await active.task) !== null
+      await active.task
+      return
     }
     const task = desktopBrowserPickerSources(desktopBrowsers, cookiesOnly).catch(
-      () => desktopBrowsers
+      () => desktopBrowsers ?? EMPTY_DETECTED_BROWSERS
     )
     inFlightRef.current = { cookiesOnly, task }
     const browsers = await task
     if (inFlightRef.current?.task === task) {
       inFlightRef.current = null
-      if (browsers && browsers !== desktopBrowsers) {
+      if (browsers !== desktopBrowsers) {
         setDetected({ cookiesOnly, browsers })
       }
     }
-    return browsers !== null
   }, [desktopBrowsers, cookiesOnly])
   const pageRoute = useMemo((): BrowserPageCookieImportRoute => {
     if (environmentId && browserPageId) {

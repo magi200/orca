@@ -5,7 +5,6 @@ import type {
   ComputerSnapshotResult,
   ComputerWindowListWindow
 } from '#shared/computer/computer-use-runtime-types'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import { parseComputerTreeText } from '#shared/computer/computer-use-tree-text'
 import {
   computerTreeElementsMatching,
@@ -154,8 +153,8 @@ function matchingWindows(
   windows: ComputerWindowListWindow[],
   title: string
 ): ComputerWindowListWindow[] {
-  const needle = foldSearchText(title)
-  return windows.filter((window) => foldSearchText(window.title).includes(needle))
+  const needle = title.toLowerCase()
+  return windows.filter((window) => window.title.toLowerCase().includes(needle))
 }
 
 async function assertDisabledStateSupported(

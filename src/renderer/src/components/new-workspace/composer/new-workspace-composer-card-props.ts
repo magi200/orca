@@ -68,7 +68,7 @@ export type NewWorkspaceComposerCardProps = {
   contentClassName?: string
   composerRef?: React.RefObject<HTMLDivElement | null>
   nameInputRef?: React.RefObject<HTMLInputElement | null>
-  quickAgent: string | null
+  quickAgent: TuiAgent | null
   agentSurfaceRows?: AgentComboboxSurfaceRows
   disabledTuiAgents?: readonly TuiAgent[]
   /** The Default the picker marks, from the same preferences that preselect the agent. */
@@ -77,7 +77,7 @@ export type NewWorkspaceComposerCardProps = {
   agentPickerDraft?: AgentPickerDraft
   agentSetupDisabled?: boolean
   onQuickAgentChange: (
-    agent: string | null,
+    agent: TuiAgent | null,
     surface?: AgentComboboxSurfaceRows['surface'],
     draft?: AgentPickerDraft,
     entry?: AgentPickerEntry
@@ -141,7 +141,6 @@ export type NewWorkspaceComposerCardProps = {
   onOpenJiraSettings?: () => void
   smartNameSelection: SmartWorkspaceNameSelection | null
   onClearSmartNameSelection: () => void
-  githubNumberChoice?: SmartWorkspaceNameFieldProps['githubNumberChoice']
   reuseEligibleBranch?: string | null
   canReuseSelectedBranch: boolean
   reuseSelectedBranch: boolean

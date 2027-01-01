@@ -2,25 +2,11 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 
 /** The project or the workspace a thread is in. */
-export function ThreadPlace({
-  icon,
-  name,
-  elsewhere
-}: {
-  icon?: ReactNode
-  name: string
-  elsewhere?: string | null
-}): React.JSX.Element {
+export function ThreadPlace({ icon, name }: { icon?: ReactNode; name: string }): React.JSX.Element {
   return (
     <span aria-hidden className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
       {icon ? <span className="flex w-4 shrink-0 items-center justify-center">{icon}</span> : null}
-      {name ? <span className="min-w-0 truncate">{name}</span> : null}
-      {/* The workspace's own name gives way first. */}
-      {elsewhere ? (
-        <span className={cn('truncate', name && 'max-w-2/3 shrink-0')}>
-          {name ? `· ${elsewhere}` : elsewhere}
-        </span>
-      ) : null}
+      <span className="min-w-0 truncate">{name}</span>
     </span>
   )
 }
@@ -37,7 +23,7 @@ export function ThreadRowLines({
   marks,
   corner
 }: {
-  title: ReactNode
+  title: string
   titleClassName?: string
   /** A place on its own line over the title; the state moves up beside it. */
   above?: ReactNode

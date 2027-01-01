@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
 import { MobileStateButton } from '../components/feedback/MobileStateView'
@@ -16,40 +16,20 @@ type Props = {
 
 /** Takes a pairing code by paste; one that can't be read stays in the field with the reason under it. */
 export function PastePairingCodeSheet({ visible, ...props }: Props & { visible: boolean }) {
-  const [code, setCode] = useState('')
-  const [shown, setShown] = useState(visible)
-  // A tap beside the field must not drop what was typed; the next opening starts empty.
-  if (visible !== shown) {
-    setShown(visible)
-    if (visible) {
-      setCode('')
-    }
-  }
   return (
-    <BottomDrawer visible={visible} dismissible={code.trim() === ''} onClose={props.onCancel}>
-      <PastePairingCode {...props} code={code} onChangeCode={setCode} />
+    <BottomDrawer visible={visible} onClose={props.onCancel}>
+      <PastePairingCode {...props} />
     </BottomDrawer>
   )
 }
 
-function PastePairingCode({
-  onCode,
-  onCancel,
-  code,
-  onChangeCode
-}: Props & { code: string; onChangeCode: (text: string) => void }) {
+function PastePairingCode({ onCode, onCancel }: Props) {
   const t = useMobileTranslation()
   const clipboard = useClipboardReader()
+  const [code, setCode] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
-  // A clipboard answer that comes after more typing or a close is dropped.
+  // A clipboard answer that comes after more typing is dropped.
   const edits = useRef(0)
-  const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
 
   function refuse(message: string) {
     triggerError()
@@ -59,7 +39,7 @@ function PastePairingCode({
   async function paste() {
     const edit = ++edits.current
     const text = await clipboard.readText().catch(() => null)
-    if (!mounted.current || edit !== edits.current) {
+    if (edit !== edits.current) {
       return
     }
     if (text === null) {
@@ -67,7 +47,7 @@ function PastePairingCode({
     } else if (!text.trim()) {
       refuse(t('app.pairScan.nothingToPaste', 'Nothing to paste. Copy the code first.'))
     } else {
-      onChangeCode(text.trim())
+      setCode(text.trim())
       setProblem(null)
     }
   }
@@ -100,7 +80,7 @@ function PastePairingCode({
       value={code}
       onChangeText={(text) => {
         edits.current++
-        onChangeCode(text)
+        setCode(text)
         setProblem(null)
       }}
       trailing={

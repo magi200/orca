@@ -1,5 +1,3 @@
-import { isUsablePluginLanguagePack } from '#shared/plugins/languages/plugin-language-pack-usability'
-import { pluginFrameContentRevision } from '../../plugins/development/plugin-dev-revision'
 import { join } from 'node:path'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { broadcastToAllWindows } from '../../host/full-window-broadcast-port'
@@ -60,11 +58,6 @@ const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
 const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
 
-export type PluginSnapshotHelpers = {
-  isUsablePluginLanguagePack: typeof isUsablePluginLanguagePack
-  pluginFrameContentRevision: typeof pluginFrameContentRevision
-}
-
 export type PluginStartupHost = Pick<
   BindPluginRuntimeInput,
   'bindHostViews' | 'bindHostNotices' | 'openFrameDevTools' | 'flushPluginSettings'
@@ -78,12 +71,6 @@ export type PluginStartupHost = Pick<
   isOnline: () => boolean
   setThemeSource: Parameters<typeof createDesktopPluginAppearance>[3]
   getDesktopFrameServices: NonNullable<PluginServiceOptions['getDesktopFrameServices']>
-  bindSnapshot?: (
-    service: PluginService,
-    register: (cleanup: () => void) => void,
-    initial: Promise<void>,
-    helpers: PluginSnapshotHelpers
-  ) => void
   bindShortcutClaims: (plugins: () => PluginService | null) => void
   registerImageHandler: (handler: (request: Request) => Promise<Response>) => () => void
   loadFrameStorageClear: () => Promise<(pluginKey: string) => Promise<void>>
@@ -292,10 +279,6 @@ export async function initializeMainProcessPlugins(
     const initialPolicySnapshot = teamPluginPolicySnapshot()
     // Initialization discovers manifests only; workers/panel reads wait for explicit triggers.
     const initialRefresh = core.pluginService.initialize()
-    host.bindSnapshot?.(pluginService, (cleanup) => rollbacks.push(cleanup), initialRefresh, {
-      isUsablePluginLanguagePack,
-      pluginFrameContentRevision
-    })
     const initialRefreshScanId = core.pluginService.getLatestEnqueuedScanId()
     void initialRefresh
       .then(() => {

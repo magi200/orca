@@ -314,13 +314,7 @@ export function createAccountSwitchController(
               skipped.set(provider, {
                 report,
                 stamp,
-                until: Math.min(
-                  now + (failed ? FAILURE_SKIP_MS : UNCHANGED_SKIP_MS),
-                  ...candidates.map(
-                    ({ record }) =>
-                      (record && auto?.earliestSwitchResetAt?.(record, now)) ?? Infinity
-                  )
-                )
+                until: now + (failed ? FAILURE_SKIP_MS : UNCHANGED_SKIP_MS)
               })
             }
             record(decided, report)

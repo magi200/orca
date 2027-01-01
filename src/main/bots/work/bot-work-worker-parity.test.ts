@@ -1,5 +1,4 @@
-import { chmodSync, mkdtempSync, rmSync } from 'node:fs'
-import { access } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,11 +12,7 @@ import { BotWorkRecord, type BotWorkWorker } from './bot-work-record'
 import { botWorkStoreFile } from './bot-work-ops'
 import { prepareBotWorkerStart } from './bot-work-start'
 import { makeRepo } from '../../persistence/persistence-test-harness'
-import {
-  isLocalWorkspaceGone,
-  readLocalWorkspaceMeta,
-  type BotWorkLinkStore
-} from './bot-work-local-workspace'
+import { readLocalWorkspaceMeta, type BotWorkLinkStore } from './bot-work-local-workspace'
 import { botWorkTurnNote } from './bot-work-turn-note'
 import { workerBotWork } from './bot-work-worker.test-fixture'
 
@@ -227,20 +222,3 @@ it('keeps the folder in a work row after a pull request was checked out there', 
   expect((await read('', '')).name).toBe('maple-harbor')
   expect((await read('fix/login', 'fix/login')).name).toBe('maple-harbor (fix/login)')
 })
-
-it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-  'keeps work listed when the worktree parent denies access',
-  async () => {
-    const repo = makeRepo({ path: tmpdir() })
-    const parent = mkdtempSync(join(tmpdir(), 'bot-work-parity-'))
-    try {
-      const worktreePath = mkdtempSync(join(parent, 'worktree-'))
-      chmodSync(parent, 0)
-      await expect(access(worktreePath)).rejects.toMatchObject({ code: 'EACCES' })
-      await expect(isLocalWorkspaceGone(repo, { worktreePath }, new Map())).resolves.toBe(false)
-    } finally {
-      chmodSync(parent, 0o700)
-      rmSync(parent, { recursive: true, force: true })
-    }
-  }
-)

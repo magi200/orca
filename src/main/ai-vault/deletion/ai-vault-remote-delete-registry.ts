@@ -20,14 +20,6 @@ export function configureRemoteAiVaultSessionDelete(deps: HostAiVaultSessionDele
   remoteDeleteDeps = deps
 }
 
-/** This host's Trash; null where it has none and a delete is for good. */
-export function hostTrash(): ((path: string) => Promise<void>) | null {
-  const { removePath } = remoteDeleteDeps
-  return removePath === removeAiVaultSessionPathPermanently
-    ? null
-    : (path) => removePath({ path, kind: 'directory', roots: [] })
-}
-
 export function getRemoteAiVaultSessionDeleteDeps(): HostAiVaultSessionDeleteDeps {
   return remoteDeleteDeps
 }

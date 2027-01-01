@@ -122,9 +122,10 @@ export function BotPluginChatCard({
     waiting: { text: pluginUnreachable(appName, t), action: tryAgain, said: true },
     unclaimed: {
       text: t('bots.telegram.card.waitingForPairCode', 'Waiting for the pair code'),
-      action: bot.shareViewer?.ownerConnects
-        ? undefined
-        : { label: t('bots.telegram.card.finishSetup', 'Finish setup'), onAction: finishSetup }
+      action: {
+        label: t('bots.telegram.card.finishSetup', 'Finish setup'),
+        onAction: finishSetup
+      }
     },
     'host-start-failed': {
       text: t(

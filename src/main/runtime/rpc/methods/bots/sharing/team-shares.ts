@@ -1,6 +1,5 @@
 // Who a bot is shared with, by Orca account or invited email: its owner adds and removes them in Orca.
 import { randomUUID } from 'node:crypto'
-import { isTeamShareId } from '#shared/bots/sharing/bot-share-role'
 import { parseBotAvatar } from '#shared/bot-avatar'
 import type { Bot } from '#shared/bot-types'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
@@ -12,14 +11,12 @@ import {
 } from '#shared/bots/sharing/bot-team-shares'
 import {
   BotTeamSharesAdd,
-  BotTeamSharesEveryone,
   BotTeamSharesRemove,
   BotTeamSharesResend
 } from '#shared/rpc-contract/bots-team-shares-params'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 import { ownerOnly, requireTeamSharing } from '../access/caller-gates'
-import { renewedTeamShareId } from '../../../../../bots/team-share/team-offers'
-import { endBotShare } from '../../../../../bots/team-share/end-bot-share'
+import { removeBotShare } from '../../../../../bots/team-share/bot-share-access'
 import { sendBotInviteEmail } from '../../../../../bots/team-share/bot-invite-email'
 
 const OWNER_ONLY = 'Only your owner shares you with people, in Orca.'
@@ -144,14 +141,10 @@ export const BOT_TEAM_SHARES_METHODS = [
       // A declined account is asked again under a new share id: its old one is never offered again.
       const declined = invite?.kind === 'account' && invite.declinedAt !== undefined
       if (saved && declined && !emailOnly) {
-        const { records } = context.runtime.parts.bots
-        const renewedId = isTeamShareId(shareId)
-          ? renewedTeamShareId(records.shareRoles.offeringTeam(botId), invite.accountId)
-          : randomUUID()
-        const bot = await records.update(botId, (current) => ({
+        const bot = await context.runtime.parts.bots.records.update(botId, (current) => ({
           shares: [
             ...withBotShareRenewed(current.shares ?? [], shareId, () => ({
-              shareId: renewedId,
+              shareId: randomUUID(),
               addedAt: Date.now()
             }))
           ]
@@ -177,33 +170,37 @@ export const BOT_TEAM_SHARES_METHODS = [
     params: BotTeamSharesRemove,
     handler: async ({ botId, shareId }, context) => {
       sharerOnly(context)
-      const { shareRoles } = context.runtime.parts.bots.records
-      if (isTeamShareId(shareId) && (shareRoles.teamOf(botId) || !shareRoles.readable())) {
-        throw new InvalidArgumentError('They have this bot because everyone on the team has it.')
-      }
-      const bot = await endBotShare(context.runtime, botId, shareId)
+      const bot = await removeBotShare(
+        {
+          update: (id, edit) => context.runtime.parts.bots.records.update(id, edit),
+          devices: context.runtime.parts.host.botShareDevices,
+          automations: {
+            list: () => context.runtime.parts.commands.automations.listForScope().automations,
+            pause: async (ids) => {
+              const results = await context.runtime.parts.commands.automations.updateMany(
+                ids.map((id) => ({ id, updates: { enabled: false } }))
+              )
+              for (const result of results) {
+                if ('error' in result) {
+                  console.warn('[bots] could not pause a removed teammate’s automation', {
+                    botId,
+                    automationId: result.id
+                  })
+                }
+              }
+            }
+          }
+        },
+        botId,
+        shareId
+      )
+      await context.runtime.parts.workspaceRemoval.teammateWorkspaceEnding.endUnshared()
       console.info('[bots] person removed from the share list', {
         botId,
         shareId,
         deviceId: context.pairedDeviceId ?? null
       })
       return { bot }
-    }
-  }),
-  defineMethod({
-    name: 'bots.teamShares.everyone',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
-    params: BotTeamSharesEveryone,
-    // `on` turns it on or off for `team`; `refresh` reads the team first. everyone: null with no team.
-    handler: async ({ botId, on, team, refresh }, context) => {
-      sharerOnly(context)
-      const { botTeamEveryone } = context.runtime.parts.bots
-      if (on !== undefined && team) {
-        await botTeamEveryone?.set(botId, team, on)
-      }
-      return { everyone: (await botTeamEveryone?.view(botId, refresh === true)) ?? null }
     }
   })
 ]

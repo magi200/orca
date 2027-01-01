@@ -17,11 +17,6 @@ import { GitHubItemDialogPRHeader } from './github-item-dialog-pr-header'
 import { GitHubItemDialogPRTabs } from './github-item-dialog-pr-tabs'
 import { GHEditSection } from '../edit-item-fields/gh-edit-section'
 import { useGitHubWorkItemDetails } from '../load-item-details/use-github-work-item-details'
-import {
-  FailedDetailsRereadContext,
-  FailedDetailsRereadNotice,
-  useFailedDetailsReread
-} from '../load-item-details/failed-details-reread'
 import { WorkItemDetailsErrorPane } from '../load-item-details/work-item-details-error-pane'
 import { useGitHubItemDialogLinkCopy } from './use-github-item-dialog-link-copy'
 
@@ -142,7 +137,6 @@ function GitHubItemDialogItem({
   const { linkCopied, setLinkCopyButtonRef, handleCopyWorkItemLink } =
     useGitHubItemDialogLinkCopy(workItem)
 
-  const reread = useFailedDetailsReread(detailsCacheKey)
   const resolvedWorkItemState = details?.item.state ?? workItemState
   // Why: the opening list row can be stale; the detail payload has authoritative state, so refresh the local edit UI from it.
   useEffect(() => {
@@ -299,14 +293,6 @@ function GitHubItemDialogItem({
           />
         )}
       </div>
-
-      {!error && !isIssuePage ? (
-        <FailedDetailsRereadNotice
-          reread={reread}
-          className="border-t px-4 py-1.5"
-          onRetry={retryStartingWsl}
-        />
-      ) : null}
     </div>
   ) : null
 
@@ -316,9 +302,7 @@ function GitHubItemDialogItem({
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
     >
       <GitHubWorkItemTargetContext.Provider value={targetContext}>
-        <FailedDetailsRereadContext.Provider value={reread}>
-          {content}
-        </FailedDetailsRereadContext.Provider>
+        {content}
       </GitHubWorkItemTargetContext.Provider>
     </div>
   )

@@ -11,37 +11,29 @@ const LEAST_ROOM = 100
 export function KeyboardYieldingHeader({
   column,
   keeps = 0,
-  margin = 0,
   children
 }: {
   /** What is under the header, with the field that is typed into. */
   column: RefObject<HostInstance | null>
   /** Height that stays, such as the header's own room under the status bar. */
   keeps?: number
-  /** Beside it, where what is under it keeps one too. */
-  margin?: number
   children: ReactNode
 }): React.JSX.Element {
   const { height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  /** Without what it keeps, which a turn of the phone changes. */
   const [header, setHeader] = useState(0)
   const keyboard = useOwnKeyboardOcclusion(column)
   // Android's keyboard is measured from over the navigation bar.
   const below = hostOs() === 'android' ? insets.bottom : 0
-  const folded = keyboard > 0 && height - insets.top - header - keyboard - below < LEAST_ROOM
+  const folded =
+    keyboard > 0 && height - (insets.top - keeps) - header - keyboard - below < LEAST_ROOM
   return (
     <View
-      style={[
-        margin > 0 && { paddingHorizontal: margin },
-        folded && [styles.folded, { height: keeps }]
-      ]}
+      style={folded && [styles.folded, { height: keeps }]}
       aria-hidden={folded}
       onLayout={(event) => {
-        // The folded box can be told of once the header is back.
-        const next = event.nativeEvent.layout.height - keeps
-        if (next > 1) {
-          setHeader(next)
+        if (!folded) {
+          setHeader(event.nativeEvent.layout.height)
         }
       }}
     >

@@ -298,12 +298,7 @@ export class AcpChildSessions {
                 ...(child.started ? { restart: true as const } : {}),
                 ...(child.error ? { error: child.error } : {}),
                 ...(reply ? { reply } : {}),
-                ...(child.parentAgentId ? { ownerId: child.parentAgentId } : {}),
-                ...(child.state === undefined &&
-                !this.running.has(child.agentId) &&
-                subagents.isNonStoppable(child.agentId)
-                  ? { stoppable: false as const }
-                  : {})
+                ...(child.parentAgentId ? { ownerId: child.parentAgentId } : {})
               }
             ],
             { thread: rootSessionId, ...(turn === undefined ? {} : { turn }) },

@@ -20,7 +20,6 @@ import { registerCellEvacuationRoutes } from './routes/cell-evacuation-routes.js
 import { registerCellFenceRoutes } from './routes/cell-fence-routes.js'
 import { registerCellHeartbeatRoutes } from './routes/cell-heartbeat-routes.js'
 import { registerCellInspectionRoutes } from './routes/cell-inspection-routes.js'
-import { createDirectorAdminPost } from './routes/director-admin-post.js'
 import { registerDrainAttemptRoutes } from './routes/drain-attempt-routes.js'
 import { createPublicAssignmentLane } from './routes/public-assignment-lane.js'
 import { registerReadinessRoutes } from './routes/readiness-routes.js'
@@ -47,7 +46,6 @@ export function createRelayApp(
     operations.regionalRehomeIdentityToken ??
     ((audience: string) => googleMetadataIdentityToken(audience, regionalRehomeFetch))
   const rejectAdminOperation = createAdminOperationRejector(config)
-  const postDirectorAdmin = createDirectorAdminPost(app, config, rejectAdminOperation)
   const publicAssignmentLane = createPublicAssignmentLane(config, operations)
 
   // Hono runs handlers in registration order; middleware stays ahead of every route.
@@ -87,12 +85,12 @@ export function createRelayApp(
     regionalRehomeFetch,
     rejectAdminOperation
   })
-  registerAssignmentMigrationRoutes(postDirectorAdmin, operations)
-  registerCellAdmissionRoutes(postDirectorAdmin, operations)
-  registerCellFenceRoutes(postDirectorAdmin, operations)
-  registerDrainAttemptRoutes(postDirectorAdmin, operations)
-  registerCellConfigRoute(postDirectorAdmin, operations)
-  registerCellEvacuationRoutes(app, config, postDirectorAdmin, operations)
+  registerAssignmentMigrationRoutes(app, config, operations, rejectAdminOperation)
+  registerCellAdmissionRoutes(app, config, operations, rejectAdminOperation)
+  registerCellFenceRoutes(app, config, operations, rejectAdminOperation)
+  registerDrainAttemptRoutes(app, config, operations, rejectAdminOperation)
+  registerCellConfigRoute(app, config, operations, rejectAdminOperation)
+  registerCellEvacuationRoutes(app, config, operations, rejectAdminOperation)
   registerCellInspectionRoutes(app, config, operations, rejectAdminOperation)
   return app
 }

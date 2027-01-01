@@ -1,10 +1,5 @@
 import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
 import type { UsageReadingAccount } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { GlobalSettings } from '#shared/settings/global-settings-types'
-
-export type CodexUsageProxySettings = NetworkProxySettings & {
-  agentDefaultEnv?: GlobalSettings['agentDefaultEnv']
-}
 
 export type CodexRateLimitFetchOptions = {
   codexHomePath?: string | null
@@ -14,6 +9,6 @@ export type CodexRateLimitFetchOptions = {
   backendUsageOnly?: boolean | 'plain'
   /** Leaves a Refresh's one held request to the app-server probe, which can renew an expired token. */
   withoutRefreshRetry?: boolean
-  networkProxySettings?: CodexUsageProxySettings
+  networkProxySettings?: NetworkProxySettings
   signal?: AbortSignal
 }

@@ -1,4 +1,3 @@
-import { BACKEND_RUNTIME_CORE_IPC_INVOKE_METHOD } from '#shared/backend/backend-document-ipc'
 import { documentParams, isValidDocumentIdentity } from './backend-document-ipc'
 import { BACKEND_DOCUMENT_RPC_LIMITS } from '#shared/backend/backend-runtime-contract'
 import {
@@ -22,8 +21,7 @@ export type BackendDocumentOperation = (
   binding: BackendDocumentBinding,
   method: string,
   params: unknown,
-  signal: AbortSignal,
-  ports?: Electron.MessagePortMain[]
+  signal: AbortSignal
 ) => Promise<unknown>
 
 export type BackendDocumentDirect = {
@@ -114,18 +112,7 @@ export class BackendDocumentPeers {
     const peer = new BackendPortRpc(
       transport,
       this.incarnation,
-      async (method, params, signal, _connection, ports) => {
-        const speechPort =
-          runtime &&
-          binding.trust === 'full' &&
-          method === BACKEND_RUNTIME_CORE_IPC_INVOKE_METHOD &&
-          typeof params === 'object' &&
-          params !== null &&
-          'channel' in params &&
-          (params.channel === 'speech:startDictation' || params.channel === 'speech:replaceAudio')
-        if ((ports?.length ?? 0) !== (speechPort ? 1 : 0) || (speechPort && entry.retired)) {
-          throw new Error('Invalid document port transfer')
-        }
+      async (method, params, signal) => {
         const run = async (): Promise<unknown> => {
           if (
             runtime &&
@@ -139,9 +126,7 @@ export class BackendDocumentPeers {
             binding,
             method,
             documentParams(binding, runtime, method, params),
-            signal,
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Only the Electron document adapter supplies native message ports.
-            ports as Electron.MessagePortMain[] | undefined
+            signal
           )
         }
         const pending = run()

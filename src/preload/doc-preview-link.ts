@@ -1,6 +1,4 @@
 import { installBrowserGuestNativeToolKeys } from './browser/element-grab/browser-guest-native-tool-keys'
-import { subscribeToMacShortcutLayout } from './keyboard/mac-shortcut-layout-subscription'
-import { setMacShortcutLayout } from '#shared/keybindings/mac-shortcut-layout'
 import { installBrowserGuestExecution } from './browser/element-grab/browser-guest-execution'
 import {
   installDocPreviewLinkInterception,
@@ -20,12 +18,11 @@ import { BROWSER_GUEST_PAGE_VISIBILITY_CHANNEL } from '#shared/browser/guest-lif
 
 // Raw require keeps the sandboxed preload standalone in the CJS build.
 const electron: {
-  ipcRenderer: Pick<IpcRenderer, 'send' | 'sendToHost' | 'sendSync' | 'on' | 'removeListener'>
+  ipcRenderer: Pick<IpcRenderer, 'send' | 'sendToHost' | 'sendSync' | 'on'>
   webFrame: WebFrame
 } = require('electron')
 const { ipcRenderer, webFrame } = electron
 if (process.isMainFrame) {
-  subscribeToMacShortcutLayout(ipcRenderer, setMacShortcutLayout)
   installBrowserGuestPinchZoom(ipcRenderer)
   const retireNativePolicy = installBrowserGuestNativeToolKeys({
     send: (channel, payload) => ipcRenderer.send(channel, payload),

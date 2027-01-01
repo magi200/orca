@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
 import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { errorMessage } from '#shared/errors/error-message'
-import { withoutByteOrderMark } from '#shared/text/byte-order-mark'
 import { lineRevealNeedsSourceView } from '@/lib/editor/view-state/markdown-view-modes'
 import {
   getFileExplorerOperationRoute,
@@ -84,7 +83,7 @@ export function useQuickOpenWorkspaceSymbols({
           searchFiles: (options, signal) => searchRuntimeFiles(searchContext, options, signal),
           readFile: async (targetPath) => {
             const result = await readWorktreeFileContent(searchContext, targetPath)
-            return { content: withoutByteOrderMark(result.content), isBinary: result.isBinary }
+            return { content: result.content, isBinary: result.isBinary }
           }
         }
       )

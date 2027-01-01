@@ -21,7 +21,6 @@ import {
   linearAssignedIssueListRead,
   linearIssueSearchRead
 } from '../../tasks/providers/mobile-task-source-search-operations'
-import { throwLinearReadFailure } from '../../tasks/providers/linear/linear-issue-read-failure'
 import { PER_REPO_FETCH_LIMIT } from '#shared/work-items/work-item-pagination'
 import type { MrStateFilter } from './mobile-composer-source-types'
 
@@ -57,7 +56,7 @@ export async function searchGitLabItems(
   repoId: string,
   query: string,
   state: MrStateFilter
-): Promise<{ items: GitLabWorkItem[]; error: Error | null }> {
+): Promise<GitLabWorkItem[]> {
   const reply = await gitlabWorkItemSearchRead.request(client, {
     repo: `id:${repoId}`,
     state,
@@ -66,14 +65,11 @@ export async function searchGitLabItems(
     query: query.trim() || undefined
   })
   const envelope = gitlabWorkItemSearchRead.interpret(reply)
-  // Issues and MRs are fetched separately, so a failed list can accompany usable rows.
-  const error =
-    envelope.error?.type && envelope.error.type !== 'not_found'
-      ? new Error(envelope.error.message ?? '')
-      : null
+  if (envelope.error?.type && envelope.error.type !== 'not_found') {
+    throw new Error(envelope.error.message ?? '')
+  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: same row rule as the GitHub search above, against `GitLabWorkItem`.
-  const items = envelope.items.map((item) => ({ ...item, repoId })) as GitLabWorkItem[]
-  return { items, error }
+  return envelope.items.map((item) => ({ ...item, repoId })) as GitLabWorkItem[]
 }
 
 export async function searchLinearIssues(
@@ -83,7 +79,7 @@ export async function searchLinearIssues(
 ): Promise<LinearIssue[]> {
   const link = findLinkInText(query, parseLinearIssueUrlIntent)
   const trimmed = link?.identifier ?? getSmartWorkspaceLinearSearchQuery(query)
-  const { items: found, errors } = trimmed
+  const found = trimmed
     ? linearIssueSearchRead.interpret(
         await linearIssueSearchRead.request(client, {
           query: trimmed,
@@ -101,9 +97,6 @@ export async function searchLinearIssues(
   const issues = link
     ? found.filter((issue) => isSmartWorkspaceLinearIssueIntentMatch(link, issue))
     : found
-  if (issues.length === 0) {
-    throwLinearReadFailure(errors)
-  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: linearIssueRowSchema requires all nine members this row is read for (`id`, `identifier`, `title`, `url`, `updatedAt`, `priority`, `labels`, `state`, `team`), so the only gap left is `labelIds`: the schema salvages it to `string[] | undefined` while the shared LinearIssue declares it `string[]`. No mobile code reads it.
   return issues as LinearIssue[]
 }

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import type { MessagePortMain } from 'electron'
 import { OFFLINE_DECODE_CHUNK_SECONDS } from './stt-offline-audio-chunker'
-import type { SttAudioReplay, SttWorkerProcess, SttWorkerRequest } from './stt-worker-process'
+import type { SttWorkerProcess, SttWorkerRequest } from './stt-worker-process'
 
 export type SpawnSttChild = (options: { cpuOnly: boolean }) => SttWorkerProcess
 
@@ -30,7 +30,6 @@ type StreamBacklog = {
   /** Input samples before feeds[0], in the stream's own count. */
   start: number
   seconds: number
-  direct?: { behind: boolean }
   pending: 'stop' | 'discard' | null
 }
 
@@ -64,14 +63,6 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
   }
 
   postMessage(msg: SttWorkerRequest): void {
-    if (this.cpuOnly && (msg.type === 'stop' || msg.type === 'discard')) {
-      const waiting = this.streams.get(msg.streamId)
-      if (waiting && msg.type === 'stop') {
-        waiting.pending = 'stop'
-        return
-      }
-      this.streams.delete(msg.streamId)
-    }
     if (msg.type === 'init') {
       this.init = msg
     } else if (msg.type === 'open' && this.canFallBack()) {
@@ -87,49 +78,9 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
     this.child.postMessage(msg)
   }
 
-  attachAudioPort(
-    streamId: string,
-    port: MessagePortMain,
-    enableReplay?: (control: SttAudioReplay) => void
-  ): boolean {
-    if (!this.canFallBack()) {
-      return this.child.attachAudioPort(streamId, port)
-    }
-    if (!enableReplay || !this.child.attachAudioPort(streamId, port)) {
-      return false
-    }
-    const stream = this.backlog(streamId)
-    stream.direct = { behind: false }
-    enableReplay({
-      stallSeconds: OFFLINE_DECODE_CHUNK_SECONDS,
-      behind: (decoded) => {
-        if (
-          this.canFallBack() &&
-          stream.direct &&
-          stream.start === decoded &&
-          this.streams.get(streamId) === stream
-        ) {
-          stream.direct.behind = true
-          this.watchForStall(false)
-        }
-      },
-      replace: (replacement) => {
-        if (
-          !this.cpuOnly ||
-          this.exitRequested ||
-          this.streams.get(streamId) !== stream ||
-          !this.child.attachAudioPort(streamId, replacement)
-        ) {
-          return false
-        }
-        this.streams.delete(streamId)
-        if (stream.pending === 'stop') {
-          this.child.postMessage({ type: 'stop', streamId })
-        }
-        return true
-      }
-    })
-    return true
+  /** A GPU process keeps audio on IPC, where this wrapper can hold it for a CPU replay. */
+  attachAudioPort(streamId: string, port: MessagePortMain): boolean {
+    return !this.canFallBack() && this.child.attachAudioPort(streamId, port)
   }
 
   terminate(): Promise<number> {
@@ -189,18 +140,6 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
     if (message.type === 'chunk') {
       const { streamId, text, samples } = message
       const stream = this.streams.get(streamId)
-      if (stream?.direct) {
-        stream.start = samples
-        stream.direct.behind = false
-        this.watchForStall(true)
-        this.emit(
-          'message',
-          text
-            ? { type: 'final', streamId, text, samples }
-            : { type: 'coverage', streamId, samples }
-        )
-        return
-      }
       if (stream) {
         this.trimBacklog(stream, samples)
       }
@@ -245,11 +184,6 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
         if (stream.open) {
           this.child.postMessage(stream.open)
         }
-        if (stream.direct) {
-          // Keep the stop behind the new port even if it arrives while the window is replaying.
-          this.emit('message', { type: 'replay', streamId, samples: stream.start })
-          continue
-        }
         for (const feed of stream.feeds) {
           this.child.postMessage(feed)
         }
@@ -257,8 +191,8 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
       if (stream.pending) {
         this.child.postMessage({ type: stream.pending, streamId })
       }
-      this.streams.delete(streamId)
     }
+    this.streams.clear()
   }
 
   private trimBacklog(stream: StreamBacklog, decodedSamples: number): void {
@@ -283,11 +217,7 @@ class SttCpuFallbackWorker extends EventEmitter implements SttWorkerProcess {
       return this.init !== null
     }
     for (const stream of this.streams.values()) {
-      if (
-        stream.pending === 'stop' ||
-        stream.direct?.behind ||
-        stream.seconds > OFFLINE_DECODE_CHUNK_SECONDS
-      ) {
+      if (stream.pending === 'stop' || stream.seconds > OFFLINE_DECODE_CHUNK_SECONDS) {
         return true
       }
     }

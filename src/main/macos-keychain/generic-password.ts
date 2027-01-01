@@ -49,18 +49,13 @@ export function waitForSharedKeychainRead<T>(
 }
 
 export function execSecurityCommand(
-  args: string[] | 'interactive-read',
+  args: string[],
   connect?: (child: ReturnType<typeof execFile>) => void,
   keychainCommandTimeoutMs = KEYCHAIN_COMMAND_TIMEOUT_MS
 ): Promise<SecurityCommandResult> {
   return new Promise((resolve, reject) => {
     let settled = false
     let child: ReturnType<typeof execFile> | undefined
-    // A question left open must not outlive Orca, whose timer would have ended it.
-    const kill = () => child?.kill()
-    if (args === 'interactive-read' || args[0] === 'find-generic-password') {
-      process.once('exit', kill)
-    }
     const cancelDeadline = startReadDeadline(keychainCommandTimeoutMs, (error) =>
       settle(() => {
         child?.kill()
@@ -73,15 +68,13 @@ export function execSecurityCommand(
         return
       }
       settled = true
-      process.off('exit', kill)
       cancelDeadline()
       callback()
     }
 
     // No execFile `timeout`: on expiry it discards output the child already wrote.
     try {
-      const argv = args === 'interactive-read' ? ['-i'] : args
-      child = execFile('security', argv, { encoding: 'utf8' }, (error, stdout, stderr) => {
+      child = execFile('security', args, { encoding: 'utf8' }, (error, stdout, stderr) => {
         if (error) {
           settle(() => reject(Object.assign(error, { stdout, stderr })))
           return

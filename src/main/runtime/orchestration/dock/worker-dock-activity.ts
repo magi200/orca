@@ -1,7 +1,6 @@
 import type { TerminalRecordsPart } from '../../terminal/records/terminal-records-part'
 import type { RuntimeHostPart } from '../../construction/runtime-host-part'
 import type { PaneAgentsPart } from '../../agent-session/status/pane-agents-part'
-import type { ObservedAgentStatusPaneIdentity } from '../../../agent-hooks/observations/agent-status-ipc-boundary'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { workerDockSession } from './worker-dock-source'
 import {
@@ -15,7 +14,6 @@ import {
 import { chatAssigneeSessionId } from '../workers/lifecycle/chat-assignee'
 import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { mintFleetAgentStatusEvidence } from '#shared/orchestration/fleet/orchestration-fleet-agent-status-evidence'
-import type { FleetSessionObservation } from '#shared/orchestration/fleet/orchestration-fleet-projection'
 import type { WorkerDockEntry } from '#shared/orchestration/dock/worker-dock'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { agentBackgroundWait } from '#shared/agent-status/lifecycle/agent-background-wait'
@@ -156,63 +154,16 @@ export function workerDockActivitySource(
   }
 }
 
-/** A ready worker's dispatch row: id, assignee_pane_key, assignee_handle, process_incarnation. */
-type ActivityCandidate = Readonly<Record<string, unknown>>
-
-/** Whether a terminal worker's own process still runs in the pane its status came from. */
-function runsInObservedPane(
-  runtime: ActivityRuntime,
-  row: ActivityCandidate,
-  pane: string,
-  observed: ObservedAgentStatusPaneIdentity | null
-): boolean {
-  return (
-    observed?.kind === 'observed' &&
-    observed.dispatchId === String(row.id) &&
-    observed.terminalHandle === row.assignee_handle &&
-    runtime.parts.agents.getAgentStatusTerminalHandleForPaneKey(pane) === observed.terminalHandle &&
-    runtime.parts.records.getTerminalProcessIncarnation(observed.terminalHandle) ===
-      observed.processIncarnation &&
-    (!row.process_incarnation || row.process_incarnation === observed.processIncarnation)
-  )
-}
-
-/** The last moment this status counts as fresh; null when nothing needs to check it then. */
-function lastFreshAt(status: AgentStatusIpcPayload, now: number): number | null {
-  if (status.structuredHost === 'owned') {
-    return null
-  }
-  const deadline = (status.evidenceObservedAt ?? status.receivedAt) + AGENT_STATUS_STALE_AFTER_MS
-  // Fresh at its deadline too: the caller checks just after it.
-  return deadline >= now ? deadline : null
-}
-
-function stateFromStatus(
-  db: OrchestrationDb,
-  id: string,
-  status: AgentStatusIpcPayload
-): WorkerDockEntry['state'] {
-  const badge = sessionWorkerActivityBadge({
-    state: 'working',
-    activity: status.state,
-    backgroundWait: agentBackgroundWait(status) ?? undefined
-  })
-  if (badge) {
-    return badge === 'working' ? 'running' : badge
-  }
-  // Clients label both alike; only `waiting` means it asked its coordinator something.
-  return db.questions.listPendingQuestionIdsForDispatch(id).length ? 'waiting' : 'coordinator'
-}
+type DatedEpisode = Pick<WorkerDockActivity, 'episode' | 'changedAt' | 'startedAt'>
 
 /** What a fresh status shows, dated by the clocks the host keeps with it. */
-function activityFromStatus(
+function statusEpisode(
   status: AgentStatusIpcPayload,
   incarnation: unknown,
   state: WorkerDockEntry['state'],
-  pane: string,
   kept: WorkerDockActivity | undefined,
   now: number
-): WorkerDockActivity {
+): DatedEpisode {
   const wait = agentBackgroundWait(status)
   const since = wait?.since ?? status.stateStartedAt
   const episode = JSON.stringify([incarnation, since, state])
@@ -223,41 +174,13 @@ function activityFromStatus(
   const usable = datedHere && since <= now && (!kept || since > kept.changedAt)
   return {
     episode,
-    state,
     changedAt: kept?.episode === episode ? kept.changedAt : usable ? since : now,
-    ...(startedAt === undefined ? {} : { startedAt: Math.min(startedAt, now) }),
-    paneKey: pane
+    ...(startedAt === undefined ? {} : { startedAt: Math.min(startedAt, now) })
   }
 }
 
-/** What shows without a fresh status: whether the host proved the worker's session exited, and how. */
-function activityWithoutFreshStatus(
-  session: FleetSessionObservation | undefined,
-  kept: WorkerDockActivity | undefined,
-  now: number
-): WorkerDockActivity {
-  // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
-  const exited = session?.status === 'exited' ? session : null
-  const evictedIdle = exited?.evictedIdle === true
-  const state = !exited ? 'unavailable' : evictedIdle ? 'idle' : 'unexpected'
-  const exitedAt = evictedIdle ? exited.exitedAt : undefined
-  return {
-    episode: state,
-    state,
-    changedAt: kept?.episode === state ? kept.changedAt : now,
-    ...(exitedAt === undefined ? {} : { exitedAt })
-  }
-}
-
-/** The episode names the state too, and `changedAt` follows from it. */
-function showsTheSame(kept: WorkerDockActivity, latest: WorkerDockActivity): boolean {
-  return (
-    kept.episode === latest.episode &&
-    kept.paneKey === latest.paneKey &&
-    kept.startedAt === latest.startedAt &&
-    kept.exitedAt === latest.exitedAt
-  )
-}
+/** A ready worker's dispatch row: id, assignee_pane_key, assignee_handle, process_incarnation. */
+type ActivityCandidate = Readonly<Record<string, unknown>>
 
 /** One pass over some ready workers: each worker's look from its pane's status, the earliest time a
  *  fresh status goes stale, and the panes worth watching. Reads pane statuses; a ready worker whose
@@ -316,24 +239,67 @@ export function deriveActivity(
           : null
     const observed = pane ? runtime.parts.host.readObservedAgentStatusPaneIdentityFn(pane) : null
     const status = pane ? statusOf(pane) : undefined
-    const bound = pane !== null && runsInObservedPane(runtime, row, pane, observed)
-    const running = session ? session.status === 'live' : bound
-    const kept = previous?.get(id)
-    let latest: WorkerDockActivity
-    if (pane && running && status && statusFresh(status, now)) {
-      const deadline = lastFreshAt(status, now)
-      if (deadline !== null) {
+    const bound =
+      observed?.kind === 'observed' &&
+      observed.dispatchId === id &&
+      observed.terminalHandle === row.assignee_handle &&
+      runtime.parts.agents.getAgentStatusTerminalHandleForPaneKey(pane!) ===
+        observed.terminalHandle &&
+      runtime.parts.records.getTerminalProcessIncarnation(observed.terminalHandle) ===
+        observed.processIncarnation &&
+      (!row.process_incarnation || row.process_incarnation === observed.processIncarnation)
+    const fresh =
+      (session ? session.status === 'live' : bound) && status && statusFresh(status, now)
+    if (fresh && status.structuredHost !== 'owned') {
+      const deadline =
+        (status.evidenceObservedAt ?? status.receivedAt) + AGENT_STATUS_STALE_AFTER_MS
+      // Fresh at its deadline too: arm a check for just after it.
+      if (deadline >= now) {
         expiresAt = Math.min(expiresAt ?? deadline, deadline)
       }
-      const state = stateFromStatus(db, id, status)
-      latest = activityFromStatus(status, row.process_incarnation, state, pane, kept, now)
-    } else {
-      latest = activityWithoutFreshStatus(session, kept, now)
     }
-    if (kept && showsTheSame(kept, latest)) {
+    // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
+    const badge = fresh
+      ? sessionWorkerActivityBadge({
+          state: 'working',
+          activity: status.state,
+          backgroundWait: agentBackgroundWait(status) ?? undefined
+        })
+      : null
+    const evictedIdle = !fresh && session?.status === 'exited' && session.evictedIdle === true
+    const exitedAt = evictedIdle ? session.exitedAt : undefined
+    const state = !fresh
+      ? session?.status === 'exited'
+        ? evictedIdle
+          ? 'idle'
+          : 'unexpected'
+        : 'unavailable'
+      : badge === 'working'
+        ? 'running'
+        : (badge ??
+          // Clients label both alike; only `waiting` means it asked its coordinator something.
+          (db.questions.listPendingQuestionIdsForDispatch(id).length ? 'waiting' : 'coordinator'))
+    const kept = previous?.get(id)
+    const { episode, changedAt, startedAt }: DatedEpisode = fresh
+      ? statusEpisode(status, row.process_incarnation, state, kept, now)
+      : { episode: state, changedAt: kept?.episode === state ? kept.changedAt : now }
+    const paneKey = fresh && pane ? pane : undefined
+    if (
+      kept?.episode === episode &&
+      kept.paneKey === paneKey &&
+      kept.startedAt === startedAt &&
+      kept.exitedAt === exitedAt
+    ) {
       next.set(id, kept)
     } else {
-      next.set(id, latest)
+      next.set(id, {
+        episode,
+        state,
+        changedAt,
+        ...(startedAt !== undefined ? { startedAt } : {}),
+        ...(paneKey ? { paneKey } : {}),
+        ...(exitedAt === undefined ? {} : { exitedAt })
+      })
       changed = true
     }
   }

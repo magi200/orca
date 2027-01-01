@@ -17,14 +17,12 @@ export function useStructuredNativeChatPaneCommands({
   ownerWorktreeId,
   composerRef,
   sessionContext,
-  handOff,
   rewind
 }: {
   pane: Omit<NativeChatStructuredViewProps, 'mode'>
   sessionContext: { messages: readonly NativeChatMessage[]; epoch: string | null }
   ownerWorktreeId: string | null
   composerRef: React.RefObject<NativeChatComposerHandle | null>
-  handOff: NativeChatSurfaceMenu['handOff']
   rewind?: NativeChatSurfaceMenu['rewind']
 }): { menu: NativeChatSurfaceMenu; onSplit: (shortcut: NativeChatPaneShortcut) => boolean } {
   const { tabId, groupId, isVisible, sessionId, target } = pane
@@ -54,7 +52,6 @@ export function useStructuredNativeChatPaneCommands({
   )
   const menu: NativeChatSurfaceMenu = {
     rewind,
-    handOff,
     actions: terminalPaneActions,
     resolveOrcaSessionId,
     showTerminalPaneActions: terminalPaneActions !== undefined,

@@ -150,7 +150,7 @@ export function useTerminalWorktreePrewarm(controller: TerminalColdActivationCon
     // Liveness checks in flight; a newer request or a release for the worktree invalidates the older answer.
     const livenessChecks = new Map<string, symbol>()
 
-    /** `confirmedPtyIdsByTabId` is undefined until the daemon has answered for the tabs this lease would reattach. */
+    /** `confirmedTabIds` is undefined until the daemon has answered for the tabs this lease would reattach. */
     const lease = (
       worktreeId: string,
       hovered: boolean,

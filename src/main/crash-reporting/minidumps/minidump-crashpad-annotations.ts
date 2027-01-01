@@ -45,8 +45,7 @@ const ANNOTATION_ALLOWLIST = new Set([
   'DelayLoad-ModuleName',
   'DelayLoad-LastError',
   'DelayLoad-ProcName',
-  'DelayLoad-ProcOrdinal',
-  'AXObject-DirtyReason'
+  'DelayLoad-ProcOrdinal'
 ])
 
 /** MinidumpSimpleStringDictionary: u32 count, then {key rva, value rva} pairs. */

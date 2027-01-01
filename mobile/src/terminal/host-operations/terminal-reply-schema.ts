@@ -45,8 +45,7 @@ export const terminalProcessInspectionSchema = z
       childProcessEvidence: salvagedOptional(
         'childProcessEvidence',
         z.enum(['children', 'no-children', 'unverifiable'])
-      ),
-      idleShellProven: salvagedOptional('idleShellProven', z.literal(true))
+      )
     })
   })
   .transform((reply) => reply.process)

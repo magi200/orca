@@ -20,7 +20,7 @@ import {
 } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { readAgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-body-admission'
 import {
-  agentJournalProducerLinkageFields,
+  AgentJournalProducerLinkageFields,
   AgentJournalTurnScopeSchema
 } from '#shared/agent-session/journal/agent-session-journal-schemas'
 import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
@@ -33,7 +33,6 @@ const BLOCK = 64 * 1024
 
 export type MovedChatSource = {
   movedFrom: NonNullable<AgentSessionRecord['movedFrom']>
-  localCopy?: true
   file: ChatMoveFile
   path: string
   assets: IncomingAssets
@@ -253,7 +252,7 @@ const Row = lazyZodSchema(() =>
     observedAt: z.number(),
     ownerFence: z.literal(0),
     turnScope: AgentJournalTurnScopeSchema.optional(),
-    ...agentJournalProducerLinkageFields(),
+    ...AgentJournalProducerLinkageFields,
     submission: z.unknown().optional()
   })
 )

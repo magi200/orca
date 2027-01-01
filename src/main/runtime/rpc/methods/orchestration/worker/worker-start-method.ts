@@ -93,7 +93,7 @@ export async function startWorker(
     ? runtime.parts.orchestration
         .getOrchestrationDb()
         .dispatchBriefs.workersActedFor(startFollowUp.takesMailOf, startFollowUp.of)
-    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId, true)
+    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId)
   const checked =
     startParams.origin !== undefined
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)

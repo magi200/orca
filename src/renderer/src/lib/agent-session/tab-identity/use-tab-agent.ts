@@ -60,12 +60,8 @@ function createTabHookAgentResolver(): (
   }
 }
 
-export function useTabAgent(tab: TerminalTab): TerminalAgent | null {
-  return useTabAgentIdentity(tab).agent
-}
-
 /** Resolve pane identity, separate from activity, without foreground probes: live focused hook → process (normalized to owner group) → reuse/hookless title → completed focused identity → sleeping session → launch → reattach launch record → sibling fallback. Native OpenCode titles cannot displace durable ownership; local OSC 133;D suppresses exited idle identity. */
-export function useTabAgentIdentity(tab: TerminalTab) {
+export function useTabAgent(tab: TerminalTab): TerminalAgent | null {
   const [resolveHookAgents] = useState(createTabHookAgentResolver)
   const {
     focusedPaneKey,
@@ -79,18 +75,15 @@ export function useTabAgentIdentity(tab: TerminalTab) {
   )
   const hasCompletedHook = focusedCompletedHookAgent !== null
   const clearTabLaunchAgent = appStoreActions.clearTabLaunchAgent
-  const { ptyId, focusedPtyId, completedHookScopeKnown, hasRemoteRuntimePty } = useAppStoreFields(
+  const { ptyId, completedHookScopeKnown, hasRemoteRuntimePty } = useAppStoreFields(
     ['terminalLayoutsByTabId', 'ptyIdsByTabId'],
     useShallow((state) => {
       const layout = state.terminalLayoutsByTabId[tab.id]
       const active = layout?.activeLeafId
       const leafPty = active ? layout?.ptyIdsByLeafId?.[active] : undefined
       const ids = state.ptyIdsByTabId[tab.id]
-      const ptyId = leafPty || (ids?.length === 1 ? ids[0]! : null)
       return {
-        ptyId,
-        // A focused split still waiting for a handle cannot borrow its sibling's logo.
-        focusedPtyId: active ? (leafPty ?? null) : ptyId,
+        ptyId: leafPty || (ids?.length === 1 ? ids[0]! : null),
         // Without a focused leaf, only single-pane completions can signal exit.
         completedHookScopeKnown: focusedPaneKey !== null || (ids?.length ?? 0) <= 1,
         hasRemoteRuntimePty: hasRemoteRuntimePtyForTab(ids, layout?.ptyIdsByLeafId)
@@ -192,7 +185,7 @@ export function useTabAgentIdentity(tab: TerminalTab) {
     tab.title
   ])
 
-  const agent = resolveTabAgentFromSignals({
+  return resolveTabAgentFromSignals({
     hasObservedAgentSignal,
     isRemote: isRemoteLike,
     title: tab.title,
@@ -207,5 +200,4 @@ export function useTabAgentIdentity(tab: TerminalTab) {
     sleepingSessionAgent,
     launchAgent: tab.launchAgent
   })
-  return { agent, focusedPaneKey, processShellForeground, ptyId: focusedPtyId }
 }

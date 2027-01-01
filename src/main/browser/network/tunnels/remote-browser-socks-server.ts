@@ -239,7 +239,7 @@ export class RemoteBrowserSocksServer {
             socket.pipe(upstream)
             pipeUpstreamToClient(upstream, socket)
             upstream.once('error', () => socket.destroy())
-            upstream.once('close', () => socket.destroySoon())
+            upstream.once('close', () => socket.destroy())
             socket.once('close', () => upstream.destroy())
           },
           () => fail(1)

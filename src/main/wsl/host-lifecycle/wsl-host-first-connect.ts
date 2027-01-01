@@ -24,11 +24,7 @@ import { confirmWslDistroRunsPastDeath } from '../orcad/wsl-orcad-background-dea
 import { WslOrcadUnrecordedInstanceError } from '../orcad/wsl-orcad-instance-adoption'
 import { isSshExecTimeout } from '../../ssh/remote-exec/remote-exec-command'
 import { failedStepOf } from './wsl-host-failure-note'
-import {
-  askAgainAfterSleep,
-  wslHostFailureReason,
-  wslHostFailureDetails
-} from './wsl-host-failure-reason'
+import { askAgainAfterSleep, wslHostFailureReason, wslHostHangOf } from './wsl-host-failure-reason'
 import { wslHostAddRefusal } from './wsl-host-add-admission'
 import { wslHostCommandErrors, wslHostQuotedCommand } from './wsl-host-quoted-command'
 import { nodeDownloadBlockedMirror } from '../../managed-server/install/node-download-blocked'
@@ -92,7 +88,7 @@ export async function wslHostAddCommandRefusal(
       ...wslHostAddRefusal('failed', code, { distro }),
       failureReason: wslHostFailureReason(error),
       ...failedStepOf(error),
-      ...wslHostFailureDetails(error),
+      ...wslHostHangOf(error),
       ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true } : {}),
       failureDetail
     }
@@ -152,7 +148,7 @@ export async function connectForWslHostAdd(
       message: wslUnsupportedDistroFixMessage(error) ?? errorMessage(error),
       failureReason: wslHostFailureReason(error),
       ...failedStepOf(error),
-      ...wslHostFailureDetails(error),
+      ...wslHostHangOf(error),
       ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true } : {})
     }
   }

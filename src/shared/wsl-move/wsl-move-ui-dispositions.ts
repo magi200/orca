@@ -146,7 +146,6 @@ const UI_STATE_GLOBAL_FIELDS = [
   'workspaceBoardOpacity',
   'workspaceBoardColumnWidth',
   'sidebarBotsHeight',
-  'sidebarBotsHeightIsExact',
   'sidebarThreadsHeight',
   'sidebarThreadsSizedWithoutProjects',
   'sidebarProjectsFirst',
@@ -254,7 +253,7 @@ type UnclassifiedUiField = Exclude<
 const uiStateExhaustive: [UnclassifiedUiField] extends [never] ? true : never = true
 void uiStateExhaustive
 
-/** Settings are desktop-global. These are the ones holding a path, each decided. */
+/** Settings are desktop-global. These are the ones holding a path, each decided (item 41). */
 export const SETTINGS_KEYS_NAMING_A_PATH = {
   workspaceDir: 'Desktop default for new workspaces; the host has its own.',
   floatingTerminalCwd: 'The floating terminal stays a desktop terminal; D4 rewrites a UNC cwd.',

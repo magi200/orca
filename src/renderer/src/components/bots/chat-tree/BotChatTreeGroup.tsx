@@ -1,7 +1,6 @@
 // One chat in the Chats tab: one folded row; its chevron shows the workers it started, capped and stepped.
 import { Fragment } from 'react'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
-import { withLocalClock } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
@@ -56,7 +55,6 @@ export function BotChatLine({
   hidePerson?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
   const stop = useBotUsageLimitStopIndex().bySession.get(chat.chatId)
   if (liveAtEnd) {
     return <BotChatPreview bot={bot} chat={chat} hidePerson={hidePerson} />
@@ -66,13 +64,7 @@ export function BotChatLine({
   }
   const place = botChatPlace(chat)
   if (stop && chat.live === 'idle') {
-    return (
-      <>
-        {[place, usageLimitStopText(t, stop, withLocalClock(intlLocale))]
-          .filter(Boolean)
-          .join(' · ')}
-      </>
-    )
+    return <>{[place, usageLimitStopText(t, stop)].filter(Boolean).join(' · ')}</>
   }
   if (chat.live === 'needs-you') {
     return (
@@ -239,9 +231,7 @@ export function BotChatTreeGroup({
     ) : chat.live === 'needs-you' ? (
       <span className="text-agent-question-text">{t('bots.chats.waiting', 'Waiting for you')}</span>
     ) : stop ? (
-      <span className="text-status-warning-text">
-        {usageLimitStopText(t, stop, withLocalClock(intlLocale))}
-      </span>
+      <span className="text-status-warning-text">{usageLimitStopText(t, stop)}</span>
     ) : null
   const foldable = unfolded !== null && chat.runningTotal + chat.finishedTotal > 0
   const open = foldable && unfolded === true

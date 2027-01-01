@@ -267,7 +267,6 @@ export function botStructuredSessionWiring(
   return {
     resolveSessionInstructions: (record, ...launch) => {
       deps.writerLines?.forget(record.sessionId)
-      turnContext.starting(record.sessionId)
       const bot = ownSkills.noteSession(record)
       return sessionInstructions(bot ? withChoices(bot) : null, record, ...launch)
     },

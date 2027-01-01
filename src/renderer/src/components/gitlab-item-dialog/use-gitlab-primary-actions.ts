@@ -25,7 +25,7 @@ export function useGitLabPrimaryActions(
       return
     }
     setActionInFlight('close')
-    const { ownsSession, stillOnSameItem } = claimDetailsOwner()
+    const ownsResult = claimDetailsOwner()
     try {
       const res = await gitLabApiFor(repoSelector).closeMR({
         ...repoSelector,
@@ -50,10 +50,10 @@ export function useGitLabPrimaryActions(
       }
     } finally {
       onItemChanged()
-      if (ownsSession()) {
+      // Only while this MR is still shown: a switched-to item keeps its own read and busy state.
+      if (ownsResult()) {
         setActionInFlight(null)
-      }
-      if (stillOnSameItem()) {
+        // Why: a failed response doesn't prove the host kept the old state; reread on every attempted write.
         handleRefresh()
       }
     }
@@ -72,7 +72,7 @@ export function useGitLabPrimaryActions(
       return
     }
     setActionInFlight('reopen')
-    const { ownsSession, stillOnSameItem } = claimDetailsOwner()
+    const ownsResult = claimDetailsOwner()
     try {
       const res = await gitLabApiFor(repoSelector).reopenMR({
         ...repoSelector,
@@ -97,10 +97,8 @@ export function useGitLabPrimaryActions(
       }
     } finally {
       onItemChanged()
-      if (ownsSession()) {
+      if (ownsResult()) {
         setActionInFlight(null)
-      }
-      if (stillOnSameItem()) {
         handleRefresh()
       }
     }
@@ -119,7 +117,7 @@ export function useGitLabPrimaryActions(
       return
     }
     setActionInFlight('merge')
-    const { ownsSession, stillOnSameItem } = claimDetailsOwner()
+    const ownsResult = claimDetailsOwner()
     try {
       const res = await gitLabApiFor(repoSelector).mergeMR({
         ...repoSelector,
@@ -147,10 +145,8 @@ export function useGitLabPrimaryActions(
       }
     } finally {
       onItemChanged()
-      if (ownsSession()) {
+      if (ownsResult()) {
         setActionInFlight(null)
-      }
-      if (stillOnSameItem()) {
         handleRefresh()
       }
     }
@@ -170,7 +166,7 @@ export function useGitLabPrimaryActions(
     if (bodyState.status !== 'ready' || !item || !repoSelector) {
       return
     }
-    const { stillOnSameItem } = claimDetailsOwner()
+    const ownsResult = claimDetailsOwner()
     await sendComment(async () => {
       const res =
         item.type === 'mr'
@@ -189,7 +185,7 @@ export function useGitLabPrimaryActions(
       if (res.ok) {
         if (mountedRef.current) {
           useAppStore.getState().recordFeatureInteraction('gitlab-tasks')
-          if (stillOnSameItem()) {
+          if (ownsResult()) {
             handleRefresh()
           }
         }

@@ -162,13 +162,9 @@ export function listLineBreak(text: string, caret: number): MarkdownTextChange[]
   }
   // An empty item becomes the parent list's next item, or a plain empty line.
   const parent = parentItem(text, line, item.width)
-  const marker = parent ? nextMarker(parent) : ''
-  const promoted = parseListItem(marker)
   return [
-    { from: line.start, to: line.end, text: marker },
-    ...renumberFollowing(text, line, parent),
-    // As on Shift+Tab, the remaining numbered siblings start a new list under this item.
-    ...(promoted ? renumberFollowing(text, line, item, 1, promoted.contentColumn - item.width) : [])
+    { from: line.start, to: line.end, text: parent ? nextMarker(parent) : '' },
+    ...renumberFollowing(text, line, parent)
   ]
 }
 

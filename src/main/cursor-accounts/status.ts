@@ -16,12 +16,7 @@ function signedOut(error: string | null): CursorAccountStatus {
 
 export function cursorAccountStatus(readResult: CursorAuthReadResult): CursorAccountStatus {
   if (readResult.status !== 'ok') {
-    return {
-      ...signedOut(readResult.status === 'error' ? readResult.error : null),
-      ...(readResult.status === 'error' && readResult.failureKind === 'keychain-permission-needed'
-        ? { keychainPermissionNeeded: true }
-        : {})
-    }
+    return signedOut(readResult.status === 'error' ? readResult.error : null)
   }
   const session = readResult.session
   return {

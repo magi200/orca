@@ -104,13 +104,13 @@ describe('remembered doc-preview location restoration', () => {
     const linkedUrl = `orca-preview://${grantId}/docs/lesson.html?step=2#top`
     first.onLoadStarted(linkedUrl, grant.url)
     first.onMainFrameHttpStatus(200, linkedUrl)
-    expect(first.onDocumentCommitted(linkedUrl)).toBe(true)
+    first.onDocumentCommitted(linkedUrl)
 
     // Electron fires did-frame-navigate (status) before did-navigate (commit).
     const deniedUrl = `orca-preview://${grantId}/secret/private.html`
     first.onLoadStarted(deniedUrl, grant.url)
     first.onMainFrameHttpStatus(403, deniedUrl)
-    expect(first.onDocumentCommitted(deniedUrl)).toBe(false)
+    first.onDocumentCommitted(deniedUrl)
 
     const second = createDocPreviewLocationRestore(onFallbackToEntry)
     expect(second.beginAttach(grant)).toBe(linkedUrl)

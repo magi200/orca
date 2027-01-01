@@ -1,5 +1,4 @@
 import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -48,9 +47,9 @@ export function getWorktreeSymlinkPathFilterState<T extends WorktreeSymlinkPathS
     }
   }
 
-  const searchQuery = toComposedSearchQuery(foldSearchText(queryTrimmed))
+  const searchQuery = toComposedSearchQuery(queryTrimmed)
   const matches = (entry: T): boolean =>
-    includesComposedSearchText(foldSearchText(entry.name), searchQuery)
+    includesComposedSearchText(entry.name.toLowerCase(), searchQuery)
   let filtered: T[]
   if (queryTrimmed && Number.isInteger(maxSuggestions) && maxSuggestions >= 0) {
     filtered = []

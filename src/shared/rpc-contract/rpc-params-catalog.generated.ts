@@ -165,8 +165,6 @@ import {
 } from './agent-conversation-params'
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
 import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
-import { CustomAcpAgentLaunch } from './agent-launch/custom-acp-agent-launch-params'
-import { CustomCliAgentLaunch } from './agent-launch/custom-cli-agent-launch-params'
 import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
@@ -300,7 +298,6 @@ import {
   BotCreate,
   BotCreateOfferRequest,
   BotDelete,
-  BotDeletePlanRead,
   BotSkillProjectsScan,
   BotUpdate,
   WorktreeReleaseBotHome
@@ -348,7 +345,6 @@ import {
 } from './bots-share-params'
 import {
   BotTeamSharesAdd,
-  BotTeamSharesEveryone,
   BotTeamSharesRemove,
   BotTeamSharesResend
 } from './bots-team-shares-params'
@@ -365,13 +361,6 @@ import {
   BotToolsList,
   BotToolsSetHostMcpServers
 } from './bots-tools-params'
-import {
-  BotWishesAsk,
-  BotWishesDecide,
-  BotWishesList,
-  BotWishesSay,
-  BotWishesShow
-} from './bots-wishes-params'
 import { BotWorkForget, BotWorkList } from './bots-work-params'
 import {
   AudioMuted,
@@ -738,8 +727,7 @@ import { DiagnosticsMemoryParams } from './host-management/diagnostics-memory-pa
 import { EnvironmentDoctorParams } from './host-management/environment-doctor-params'
 import {
   ManagedRuntimeAgentParams,
-  ManagedRuntimeCancelParams,
-  ManagedRuntimeUnsubscribeParams
+  ManagedRuntimeCancelParams
 } from './host-management/managed-runtime-install-params'
 import {
   ManagedServerRecover,
@@ -1630,7 +1618,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.create': BotCreate,
   'bots.createOffer': BotCreateOfferRequest,
   'bots.delete': BotDelete,
-  'bots.deletePlan': BotDeletePlanRead,
   'bots.discord.disconnect': BotDiscordGuild,
   'bots.discord.guilds': null,
   'bots.discord.install': null,
@@ -1748,7 +1735,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.suggestions.start': BotSuggestionAct,
   'bots.takeOver': BotTakeOverParams,
   'bots.teamShares.add': BotTeamSharesAdd,
-  'bots.teamShares.everyone': BotTeamSharesEveryone,
   'bots.teamShares.remove': BotTeamSharesRemove,
   'bots.teamShares.resend': BotTeamSharesResend,
   'bots.teams.cancel': BotTeamsBot,
@@ -1797,12 +1783,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.upNext.seen': BotUpNextSeen,
   'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
-  'bots.wishes.ask': BotWishesAsk,
-  'bots.wishes.decide': BotWishesDecide,
-  'bots.wishes.list': BotWishesList,
-  'bots.wishes.say': BotWishesSay,
-  'bots.wishes.show': BotWishesShow,
-  'bots.wishes.soulHistory': BotWishesList,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
   'browser.addWordToDictionary': PageMenuWord,
@@ -1975,8 +1955,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'connector.slackMirror.set': ConnectorSlackMirrorSet,
   'connector.slackMirror.status': ConnectorSlackMirrorStatus,
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
-  'customAcpAgent.launch': CustomAcpAgentLaunch,
-  'customCliAgent.launch': CustomCliAgentLaunch,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
   'desktop.openWindowInBackground': null,
   'desktopBrowserBridge.attach': DesktopBrowserBridgeAttachParams,
@@ -2352,7 +2330,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
   'managedRuntime.subscribe': ManagedRuntimeAgentParams,
-  'managedRuntime.unsubscribe': ManagedRuntimeUnsubscribeParams,
   'managedServer.cancelStop': ManagedServerSelector,
   'managedServer.forget': ManagedServerSelector,
   'managedServer.recover': ManagedServerRecover,

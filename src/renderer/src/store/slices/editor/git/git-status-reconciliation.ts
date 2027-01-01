@@ -62,8 +62,7 @@ export function toOpenConflictMetadata(
     return undefined
   }
 
-  // A submodule is a folder, so there is no text to edit.
-  return openFile?.isDirty || (entry.status !== 'deleted' && !entry.submodule)
+  return openFile?.isDirty || entry.status !== 'deleted'
     ? {
         kind: 'conflict-editable',
         conflictKind: entry.conflictKind,

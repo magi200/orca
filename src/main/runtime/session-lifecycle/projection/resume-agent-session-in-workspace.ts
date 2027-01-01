@@ -1,4 +1,3 @@
-import { DataAccountError } from '#shared/agent-launch/environment/managed-data-account-resume'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import {
   normalizeAgentProviderSession,
@@ -33,7 +32,7 @@ type AgentSessionResumeRefusal =
 
 type AgentSessionResumeResult =
   | { ok: true; handle: string; paneKey: string; ptyId: string }
-  | { ok: false; reason: Exclude<AgentSessionResumeRefusal, 'windows_only_cli'>; message?: string }
+  | { ok: false; reason: Exclude<AgentSessionResumeRefusal, 'windows_only_cli'> }
   /** A WSL host found only a Windows copy of the agent CLI; message says how to fix it. */
   | { ok: false; reason: 'windows_only_cli'; message: string }
 
@@ -105,8 +104,7 @@ export class WorkspaceAgentSessionResume {
       failure = error
       return {
         ok: false,
-        reason: !dispatched && request.signal?.aborted ? 'aborted' : 'create_failed',
-        ...(error instanceof DataAccountError ? { message: error.message } : {})
+        reason: !dispatched && request.signal?.aborted ? 'aborted' : 'create_failed'
       }
     })
     if (!result.ok) {

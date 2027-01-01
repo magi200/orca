@@ -93,7 +93,7 @@ export class HeadlessTerminalModels {
     }
     const constructed: RuntimeHeadlessTerminal = {
       emulator,
-      placeholderImages: new KittyPlaceholderImages(emulator),
+      placeholderImages: new KittyPlaceholderImages(emulator.responderParser),
       outputSequence: 0,
       writeChain: Promise.resolve(),
       providerOwnsScrollback,
@@ -191,7 +191,8 @@ export class HeadlessTerminalModels {
     }
   }
 
-  // The desktop's own clear calls this too, or a phone that resubscribes brings the scrollback back.
+  // Public: desktop-initiated clears (ipc/pty.ts) must also drop this mobile
+  // mirror or a resubscribing mobile client resurrects the cleared scrollback.
   async clear(ptyId: string): Promise<void> {
     const state = this.live.get(ptyId)
     if (!state) {

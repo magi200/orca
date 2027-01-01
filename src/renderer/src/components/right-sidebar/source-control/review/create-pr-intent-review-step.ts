@@ -149,13 +149,10 @@ export async function runCreatePrIntentReviewStep({
   if (remoteResult.status !== 'ok') {
     setCreatePrIntentNotice({
       tone: 'destructive',
-      message:
-        remoteResult.status === 'failed' && remoteResult.error.outcomeUnknown
-          ? remoteResult.error.message
-          : translate(
-              'auto.components.right.sidebar.SourceControl.createPrIntentRemoteFailed',
-              'Could not update the remote branch. Retry Create PR.'
-            )
+      message: translate(
+        'auto.components.right.sidebar.SourceControl.createPrIntentRemoteFailed',
+        'Could not update the remote branch. Retry Create PR.'
+      )
     })
     return
   }

@@ -19,9 +19,6 @@ import {
   discordGuildDefaultBot
 } from '#shared/connector-bot-discord-contract'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
-import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
-import { OrcaCloudSignInLine } from '../connectors/orca-cloud-sign-in'
-import { useOrcaCloudSignedOut } from '../connectors/orca-cloud-signed-out'
 import { ConnectorDefaultBotPicker } from '../connectors/ConnectorDefaultBotPicker'
 import { notifyDiscordKeptOnOtherComputer } from './BotDiscordCard'
 import { botDiscordErrorMessage } from './bot-discord-copy'
@@ -41,7 +38,6 @@ export function DiscordAccountSettings(p: {
   const t = useTranslate()
   const confirm = useConfirmationDialog()
   const view = useBotDiscord(hostId)
-  const signedOut = useOrcaCloudSignedOut(hostId)
   const hostSet = new Set(botHostIds?.length ? botHostIds : [hostId])
   const discordBots = useBots().filter(
     (b) => hostSet.has(b.hostId) && botDiscordServers(b).length > 0
@@ -114,11 +110,7 @@ export function DiscordAccountSettings(p: {
               )
         }
       />
-      {signedOut &&
-      view.status === 'failed' &&
-      view.error === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
-        <OrcaCloudSignInLine text={botDiscordErrorMessage(view.error, hostName)} />
-      ) : view.status === 'failed' ? (
+      {view.status === 'failed' ? (
         <div className="flex items-center gap-3">
           <p className="min-w-0 flex-1 text-xs text-muted-foreground">
             {botDiscordErrorMessage(view.error, hostName)}

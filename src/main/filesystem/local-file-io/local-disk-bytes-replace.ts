@@ -11,11 +11,7 @@ import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retr
 import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { lstatBigInt } from '../asar-transparent-fs'
 import { fileStatSignature } from '../file-stat-signature'
-import {
-  followLocalFileSymlinks,
-  pathSignature,
-  runLocalEditorWrite
-} from './local-disk-write-precondition'
+import { followLocalFileSymlinks, runLocalEditorWrite } from './local-disk-write-precondition'
 import {
   assertLocalWriteTargetIsRegularFile,
   openLocalRegularFile
@@ -23,8 +19,7 @@ import {
 
 async function byteWriteConflict(
   filePath: string,
-  { expectedSha256, allowMissing }: FileBytesWritePrecondition,
-  signatureAtPath = async (_path: string, opened: string): Promise<string> => opened
+  { expectedSha256, allowMissing }: FileBytesWritePrecondition
 ): Promise<'changed' | 'missing' | null> {
   if (expectedSha256 === undefined) {
     return null
@@ -34,8 +29,7 @@ async function byteWriteConflict(
     const hash = createHash('sha256')
     let signature: string
     try {
-      const opened = fileStatSignature(await handle.stat({ bigint: true }))
-      signature = await signatureAtPath(filePath, opened)
+      signature = fileStatSignature(await handle.stat({ bigint: true }))
       for await (const chunk of handle.createReadStream({ autoClose: false })) {
         hash.update(chunk)
       }
@@ -51,14 +45,6 @@ async function byteWriteConflict(
     }
     throw error
   }
-}
-
-export async function localFileHasSavedBytes(
-  path: string,
-  expectedSha256: string
-): Promise<boolean> {
-  const target = await realpath(windowsFsPath(path))
-  return (await byteWriteConflict(target, { expectedSha256 }, pathSignature)) === null
 }
 
 /** A dangling link's target when its folder exists; otherwise the requested path. */
@@ -83,8 +69,7 @@ async function missingFileWriteTarget(filePath: string): Promise<string | null> 
 export async function replaceLocalFileBytesIfUnchanged(
   requestedPath: string,
   writeTemp: (tempPath: string, createOptions: { mode?: number }) => Promise<void>,
-  precondition: FileBytesWritePrecondition,
-  beforeRename?: () => void
+  precondition: FileBytesWritePrecondition
 ): Promise<FileWriteResult> {
   const filePath = windowsFsPath(requestedPath)
   return runLocalEditorWrite(filePath, async () => {
@@ -128,11 +113,7 @@ export async function replaceLocalFileBytesIfUnchanged(
       let diskConflict: 'changed' | 'missing' | null = null
       await renameFileWithWindowsRetryAsync(temp, target, async () => {
         diskConflict = await byteWriteConflict(target, precondition)
-        if (diskConflict !== null) {
-          return false
-        }
-        beforeRename?.()
-        return true
+        return diskConflict === null
       })
       if (diskConflict) {
         return { ok: false, diskConflict }

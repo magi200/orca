@@ -1,6 +1,5 @@
 import type { OnMount } from '@monaco-editor/react'
 import type { IDisposable, Position, editor } from 'monaco-editor'
-import { MARKDOWN_LANGUAGE_IDS } from '@/lib/monaco-languages/register-markdown'
 import type { MarkdownDocument } from '#shared/file-listing/file-document'
 import {
   getMarkdownDocCompletionContext,
@@ -34,7 +33,7 @@ export function ensureMarkdownDocCompletionProvider(monaco: MonacoApi): void {
   }
   providerMonaco = monaco
 
-  provider = monaco.languages.registerCompletionItemProvider(MARKDOWN_LANGUAGE_IDS, {
+  provider = monaco.languages.registerCompletionItemProvider('markdown', {
     triggerCharacters: ['['],
     async provideCompletionItems(model: editor.ITextModel, position: Position) {
       const line = model.getLineContent(position.lineNumber)
@@ -60,10 +59,8 @@ export function ensureMarkdownDocCompletionProvider(monaco: MonacoApi): void {
         // Ask again on the next key while the relist still runs.
         incomplete: markMarkdownDocumentListUsed(documents),
         suggestions: getMarkdownDocCompletionMatches(documents, context.partial).map(
-          ({ document, filterText }, index) => ({
+          ({ document, filterText }) => ({
             label: document.name,
-            // Monaco re-sorts equal matches by plain label unless each item carries its rank.
-            sortText: String(index).padStart(6, '0'),
             filterText,
             kind: monaco.languages.CompletionItemKind.File,
             detail: document.relativePath,

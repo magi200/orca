@@ -11,7 +11,7 @@ import {
   type WindowOwnershipLookup
 } from './window-ownership-lookup'
 
-/** What routing reads of the runtime's `windowOwnership`. */
+/** Read slice of the WindowOwnership service used by routing. */
 export type WindowOwnershipReader = {
   ownerOf(ws: WorkspaceIdentity): string
   claimsSnapshot(): WindowOwnershipSnapshot

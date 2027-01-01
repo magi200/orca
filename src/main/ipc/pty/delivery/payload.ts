@@ -3,13 +3,10 @@ import type {
   PtyHiddenOutputTail,
   PtyModelRestoreReason
 } from '#shared/terminal/replay/pty-model-restore-marker'
-import { mainDeliveryBreadcrumbs } from '../../../pty/delivery/debug'
+import { mainDeliveryBreadcrumbs } from './debug'
 import { recordPtyRendererDeliveryPressure } from './accounting'
 import type { PtyDataPayload, PtyIpcSession } from '../session'
-import {
-  escapeBoundaryFields,
-  type PtyEscapeBoundary
-} from '../../../pty/delivery/pty-escape-boundary'
+import { escapeBoundaryFields, type PtyEscapeBoundary } from './pty-escape-boundary'
 import { isPtyWindowSlotLive, type PtyWindowDeliverySlot } from './pty-window-holder'
 import { windowHearsPty } from '../../../runtime/client/events/window-relay-guard'
 

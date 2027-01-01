@@ -6,8 +6,6 @@ import type {
   NativeChatSendFollowUp
 } from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { NativeChatSteerChordPreview } from '#shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
-import { ReadFirst } from '../../../../components/bottom-drawer/ReadFirst'
-import { NavRailButton } from '../../../../components/nav-bar/NavRailButton'
 import { ActionSheetModal } from '../../../../components/sheets/ActionSheetModal'
 import { ComposerSendButton } from '../../../../components/composer-input/ComposerSendButton'
 import {
@@ -28,8 +26,7 @@ export function MobileNativeChatSendButton({
   sending,
   sendFollowUp,
   steerInterrupts = false,
-  onSend,
-  rail = false
+  onSend
 }: {
   canSend: boolean
   /** This composer's send is on its way. */
@@ -38,8 +35,6 @@ export function MobileNativeChatSendButton({
   /** Sending mid-turn cancels the running turn first. */
   steerInterrupts?: boolean
   onSend: (intent?: MobileNativeChatSendIntent) => void
-  /** The button stands in the side strip; its menu stays here, open while the button moves. */
-  rail?: boolean
 }): React.JSX.Element {
   const t = useMobileTranslation()
   const [open, setOpen] = useState(false)
@@ -61,24 +56,15 @@ export function MobileNativeChatSendButton({
   const action = sendFollowUp?.action
   const choices: NativeChatFollowUpBehavior[] =
     action === 'queue' ? ['queue', 'steer'] : ['steer', 'queue']
-  const button = (
-    <ComposerSendButton
-      onPress={() => onSend()}
-      onLongPress={sendFollowUp?.offersChoice && canSend ? () => setOpen(true) : undefined}
-      canSend={canSend}
-      sending={sending}
-      label={t('chat.composer.sendMessage', 'Send message')}
-    />
-  )
   return (
     <>
-      {rail ? (
-        <NavRailButton slot="send">
-          <ReadFirst>{button}</ReadFirst>
-        </NavRailButton>
-      ) : (
-        button
-      )}
+      <ComposerSendButton
+        onPress={() => onSend()}
+        onLongPress={sendFollowUp?.offersChoice && canSend ? () => setOpen(true) : undefined}
+        canSend={canSend}
+        sending={sending}
+        label={t('chat.composer.sendMessage', 'Send message')}
+      />
       <ActionSheetModal
         visible={open}
         onClose={() => setOpen(false)}

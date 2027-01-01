@@ -31,8 +31,6 @@ public class ExpoTwoWayAudioModule: Module {
         }
 
         OnDestroy {
-            self.audioEngine?.tearDown()
-            self.audioEngine = nil
             guard #available(iOS 26.0, *) else { return }
             self.onDeviceSpeech()?.cancel()
         }

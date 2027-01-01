@@ -2,15 +2,15 @@ import { recordDaemonStreamBacklogEvent } from '../../../daemon/transport/stream
 import {
   isRendererRetainingGraphics,
   isRuntimeOwnedHiddenRendererPty
-} from '../../../pty/delivery/pty-hidden-delivery-gate'
+} from './pty-hidden-delivery-gate'
 import { tryGetProviderForPty } from '../../../providers/pty/registry'
 import {
   PRODUCER_FLOW_CONTROL_ENABLED,
   rendererVisibilityKnownPtys,
   visibleRendererPtys
-} from '../../../pty/delivery/visibility-state'
+} from './visibility-state'
 import type { PtyIpcSession } from '../session'
-import { pendingPtyDataLength } from '../../../pty/delivery/pending-pty-chunks'
+import { pendingPtyDataLength } from './pending-pty-chunks'
 
 export function updateProducerFlowControl(session: PtyIpcSession, id: string): void {
   if (!PRODUCER_FLOW_CONTROL_ENABLED) {

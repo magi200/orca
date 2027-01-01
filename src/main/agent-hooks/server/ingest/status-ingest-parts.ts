@@ -218,7 +218,6 @@ export function createStatusIngestParts(rowParts: StatusRowParts, paneParts: Pan
     observations,
     observedPanes,
     teardown,
-    terminals,
     modelWaits,
     attributionDiagnostics,
     applier

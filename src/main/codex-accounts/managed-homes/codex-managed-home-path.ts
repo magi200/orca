@@ -9,7 +9,7 @@ import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-ho
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import {
   assertOwnedHostCodexManagedHomePath,
-  readHostCodexManagedHomeVerdict
+  readOwnedHostCodexManagedHome
 } from './host-codex-managed-home-ownership'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
@@ -52,8 +52,8 @@ export class CodexManagedHomePath {
     })
   }
 
-  readHostVerdict(candidatePath: string, expectedAccountId: string) {
-    return readHostCodexManagedHomeVerdict({
+  readHostOwnership(candidatePath: string, expectedAccountId: string): Promise<string | null> {
+    return readOwnedHostCodexManagedHome({
       candidatePath,
       managedAccountsRoot: join(getAppEnvironment().getPath('userData'), 'codex-accounts'),
       systemCodexHomePath: getSystemCodexHomePath(),

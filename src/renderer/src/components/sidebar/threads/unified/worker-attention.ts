@@ -137,7 +137,7 @@ export function workerAttention(
   for (const [key, worker] of pending) {
     const parent = coordinator(key)
     if (!parent) {
-      if (worker && !worker.worktree.isArchived) {
+      if (worker && !worker.worktree.isArchived && !worker.worktree.botOwner) {
         unowned.push(withWaitingWorkers(worker, []))
       }
       continue

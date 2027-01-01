@@ -9,7 +9,7 @@ export type BrowserAddressBarSelection = {
 export type BrowserAddressBarPreview = {
   /** The typed query the input showed before the preview replaced it; what Escape goes back to. */
   typedQuery: string
-  /** Identity of the row filling the input: its URL, or the workspace and path of a document. */
+  /** The suggestion URL currently filling the input. */
   previewedUrl: string
 }
 

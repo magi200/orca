@@ -8,8 +8,6 @@ import {
   getEffectiveGitHubPRRefreshState,
   isExpiredActivePRRefreshState
 } from './refresh/pr-refresh-state'
-import { getPRRefreshOwnerRuntimeEnvironmentId } from './repositories/repository-routing'
-import { isWslHostOffForForge } from './repositories/wsl-host-off-forge'
 import { evictStaleEntries } from './cache/cache-policy'
 import { deletePRRefreshStartedEntry } from './pull-requests/pr-result-cache'
 import { persistGitHubCacheChanges } from './cache/cache-persistence'
@@ -45,14 +43,8 @@ export const createGitHubSlice: StateCreator<AppState, [], [], GitHubSlice> = (
   workItemsInvalidationNonce: 0,
   projectViewCache: {},
 
-  getEffectiveGitHubPRRefreshState: (cacheKey, now) => {
-    const refresh = getEffectiveGitHubPRRefreshState(get().prRefreshStates, cacheKey, now)
-    // Why: the note outlives the stop; it is only true while the host is still off.
-    return refresh?.skippedReason === 'host-off' &&
-      !isWslHostOffForForge(get(), getPRRefreshOwnerRuntimeEnvironmentId({ cacheKey }) ?? '')
-      ? undefined
-      : refresh
-  },
+  getEffectiveGitHubPRRefreshState: (cacheKey, now) =>
+    getEffectiveGitHubPRRefreshState(get().prRefreshStates, cacheKey, now),
 
   expireGitHubPRRefreshState: (cacheKey, token, now = Date.now()) => {
     const currentState = get()

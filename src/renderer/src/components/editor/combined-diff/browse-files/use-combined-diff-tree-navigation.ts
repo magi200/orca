@@ -18,6 +18,7 @@ export type CombinedDiffTreeNavigation = {
 export function useCombinedDiffTreeNavigation({
   ensureSectionLoaded,
   entrySignature,
+  markDirectScrollInput,
   scrollToIndex,
   sectionIndexByKey,
   sections,
@@ -27,6 +28,7 @@ export function useCombinedDiffTreeNavigation({
 }: {
   ensureSectionLoaded: (index: number) => void
   entrySignature: string
+  markDirectScrollInput: () => void
   scrollToIndex: (index: number) => void
   // Share one identity-stable map with the viewer’s scroll anchor.
   sectionIndexByKey: ReadonlyMap<string, number>
@@ -38,12 +40,16 @@ export function useCombinedDiffTreeNavigation({
   const sectionIndexByKeyRef = useRef<ReadonlyMap<string, number>>(sectionIndexByKey)
   sectionIndexByKeyRef.current = sectionIndexByKey
 
-  const [navigatedSectionKey, setNavigatedSectionKey] = useState<string | null>(null)
-  // A file added to the list keeps the highlight; a file that left it does not.
+  const [activeTreeSectionState, setActiveTreeSectionState] = useState<{
+    entrySignature: string
+    key: string | null
+  }>(() => ({ entrySignature, key: null }))
   const activeTreeSectionKey =
-    navigatedSectionKey !== null && sectionIndexByKey.has(navigatedSectionKey)
-      ? navigatedSectionKey
-      : null
+    activeTreeSectionState.entrySignature === entrySignature ? activeTreeSectionState.key : null
+  if (activeTreeSectionState.entrySignature !== entrySignature) {
+    // Reset before paint so another entry set cannot inherit a stale highlight.
+    setActiveTreeSectionState({ entrySignature, key: null })
+  }
   const viewedSectionCacheRef = useRef<{
     entrySignature: string
     sections: DiffSection[]
@@ -103,6 +109,7 @@ export function useCombinedDiffTreeNavigation({
   }, [entrySignature, sections])
   const handleTreeNavigate = useCallback(
     (entry: GitStatusEntry | GitBranchChangeEntry) => {
+      markDirectScrollInput()
       const navigatedIndex = handleCombinedDiffFileTreeNavigation({
         mode: treeMode,
         entry,
@@ -113,10 +120,22 @@ export function useCombinedDiffTreeNavigation({
         scrollToIndex
       })
       if (navigatedIndex !== null) {
-        setNavigatedSectionKey(sectionsRef.current[navigatedIndex]?.key ?? null)
+        setActiveTreeSectionState({
+          entrySignature,
+          key: sectionsRef.current[navigatedIndex]?.key ?? null
+        })
       }
     },
-    [ensureSectionLoaded, scrollToIndex, sectionIndexByKey, sectionsRef, toggleSection, treeMode]
+    [
+      ensureSectionLoaded,
+      entrySignature,
+      markDirectScrollInput,
+      scrollToIndex,
+      sectionIndexByKey,
+      sectionsRef,
+      toggleSection,
+      treeMode
+    ]
   )
 
   return {

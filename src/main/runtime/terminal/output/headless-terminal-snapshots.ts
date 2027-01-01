@@ -1,4 +1,3 @@
-import type { TerminalBufferKind } from '#shared/terminal/predictive-echo/contracts'
 import type { TerminalOscLinkRange } from '#shared/terminal/links/terminal-osc-link-ranges'
 import type { TerminalColorState } from '#shared/terminal/protocol/queries/terminal-view-attributes'
 import { parseTerminalKittyKeyboardFlags } from '#shared/terminal/protocol/input-modes/terminal-kitty-keyboard-flags'
@@ -100,11 +99,7 @@ export class HeadlessTerminalSnapshots {
   }
 
   /** Never awaits writeChain either; an image still in a parse backlog stays blank. */
-  readPlaceholderImageCommands(
-    ptyId: string,
-    imageIds: ReadonlySet<number>,
-    screen: TerminalBufferKind
-  ): string[] {
-    return this.live.get(ptyId)?.placeholderImages.replayCommands(imageIds, screen) ?? []
+  readPlaceholderImageCommands(ptyId: string, imageIds: ReadonlySet<number>): string[] {
+    return this.live.get(ptyId)?.placeholderImages.replayCommands(imageIds) ?? []
   }
 }

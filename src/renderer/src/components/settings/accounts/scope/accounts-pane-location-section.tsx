@@ -94,11 +94,7 @@ export function renderAccountsLocationSection(
                 }
                 disabled={wslCapabilitiesLoading || !wslAvailable}
               >
-                <SelectTrigger
-                  size="sm"
-                  aria-label={t('auto.components.RunTargetCombobox.wslDistro', 'WSL distro')}
-                  className="w-full min-w-0"
-                >
+                <SelectTrigger size="sm" className="w-full min-w-0">
                   <SelectValue
                     placeholder={
                       wslCapabilitiesLoading

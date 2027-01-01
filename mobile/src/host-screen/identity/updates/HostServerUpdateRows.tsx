@@ -25,7 +25,11 @@ import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version
 import { isRemoteServerCurrentButOlderThanClient } from '#shared/remote-runtime/host-updates/remote-server-version-skew'
 import {
   discardHostOrcaUpdate,
+  downloadHostOrcaUpdate,
+  prepareHostOrcaUpdateSheet,
   readHostOrcaUpdateState,
+  recheckHostOrcaUpdate,
+  restartHostOrcaUpdate,
   settleHostOrcaUpdate,
   type HostOrcaUpdate
 } from './host-orca-update'
@@ -34,12 +38,7 @@ import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
 import { hostOrcaUpdateKey } from './host-orca-update-transport'
 import { offeredOrcaVersion } from './host-orca-update-snapshot'
-import { hostOrcaUpdateSheetActions, openHostOrcaUpdate } from './host-orca-update-run'
-import {
-  useDueHostOrcaUpdateKeys,
-  useHostOrcaUpdate,
-  useHostOrcaUpdateWaiting
-} from './use-host-orca-update'
+import { useDueHostOrcaUpdateKeys, useHostOrcaUpdate } from './use-host-orca-update'
 import {
   environmentIdOf,
   relaysServerUpdates,
@@ -102,7 +101,6 @@ function RelayedServerRow(props: {
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
-  const waiting = useHostOrcaUpdateWaiting(props.updateKey)
   const installed = props.update.snapshot?.appVersion ?? ''
   const offered = offeredOrcaVersion(props.update.snapshot)
   const latest =
@@ -151,7 +149,7 @@ function RelayedServerRow(props: {
       title={props.host.label}
       leading={<Server size={18} color={colors.textPrimary} />}
       subtitle={t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest })}
-      {...hostOrcaUpdateRowValue(props.update, t, colors, waiting)}
+      {...hostOrcaUpdateRowValue(props.update, t, colors)}
       disabled={!props.online}
       onPress={() => props.onOpenSheet(props.updateKey, props.host.label)}
     />
@@ -359,14 +357,13 @@ export function useHostServerUpdates(props: {
   const dueHosts = listed.filter((host) => due.has(keyOf(host)))
   const [open, setOpen] = useState<{ key: string; name: string } | null>(null)
   const sheetUpdate = useHostOrcaUpdate(open?.key ?? '')
-  const sheetWaiting = useHostOrcaUpdateWaiting(open?.key ?? '')
   const openSheet = (key: string, name: string) => {
     // A failure the server has since moved past would hide the newer offer this row shows.
     if (failureReached(readHostOrcaUpdateState(key))) {
       discardHostOrcaUpdate(key)
     }
     setOpen({ key, name })
-    openHostOrcaUpdate(connections, key, name)
+    prepareHostOrcaUpdateSheet(connections, key, name)
   }
   const close = () => {
     if (open && sheetUpdate.entry?.phase === 'updated') {
@@ -407,8 +404,9 @@ export function useHostServerUpdates(props: {
         clientVersion={props.computerVersion}
         clientName={props.computerName}
         onClose={close}
-        waiting={sheetWaiting}
-        {...hostOrcaUpdateSheetActions(connections, open?.key ?? '', open?.name ?? '')}
+        onDownload={() => open && void downloadHostOrcaUpdate(connections, open.key, open.name)}
+        onRecheck={() => open && void recheckHostOrcaUpdate(connections, open.key, open.name)}
+        onRestart={() => open && void restartHostOrcaUpdate(connections, open.key)}
       />
     )
   }

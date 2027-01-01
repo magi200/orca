@@ -31,8 +31,7 @@ import { normalizePathEntry } from '#shared/shell/command-resolution/node-cli-co
 import { withCliCommandLookupPass } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 
 export type StructuredAgentAvailabilityReader = (
-  agents: readonly AgentSessionAgentAvailability[],
-  revision?: number
+  agents: readonly AgentSessionAgentAvailability[]
 ) => void
 
 // Why: these pick the profile-loading shell the check's environment is captured from.
@@ -237,9 +236,9 @@ export function installStructuredAgentAvailability(
   runtimeHost: HealthHost
 ) {
   const readers = new Set<StructuredAgentAvailabilityReader>()
-  let latest: { agents: readonly AgentSessionAgentAvailability[]; revision: number } | undefined
+  let latest: readonly AgentSessionAgentAvailability[] | undefined
   let pass = 0
-  const derive = (capture = true): number => {
+  const derive = (capture = true): void => {
     const mine = ++pass
     // Explicit Refresh already captured; first use and settings changes need fresh facts.
     void (capture ? recaptureHostShellEnvironment() : Promise.resolve())
@@ -262,11 +261,10 @@ export function installStructuredAgentAvailability(
       .then((agents) => {
         // A newer pass supersedes this one, so nothing is owed after it.
         if (mine === pass) {
-          latest = { agents, revision: mine }
-          readers.forEach((read) => read(agents, mine))
+          latest = agents
+          readers.forEach((read) => read(agents))
         }
       })
-    return mine
   }
   store?.onSettingsChanged?.((updates) => {
     if (HEALTH_SETTINGS.some((key) => key in updates)) {
@@ -274,25 +272,17 @@ export function installStructuredAgentAvailability(
     }
   })
   onAgentsRefreshedOnHost(() => derive(false))
-  onManagedRuntimeReleasesChanged(() => {
-    derive(false)
-  })
-  onCustomAcpAgentsChanged(() => {
-    derive(false)
-  })
+  onManagedRuntimeReleasesChanged(() => derive(false))
+  onCustomAcpAgentsChanged(() => derive(false))
   // A host program's new answer (e.g. agy found incompatible at a chat start) changes its chat program.
-  ACP_LAUNCH_SPECS.forEach((spec) =>
-    spec.hostBackend?.onSelectionChanged?.(() => {
-      derive(false)
-    })
-  )
+  ACP_LAUNCH_SPECS.forEach((spec) => spec.hostBackend?.onSelectionChanged?.(() => derive(false)))
   derive()
   return {
     /** Reads the latest snapshot and every later one; returns the release. */
     subscribe(read: StructuredAgentAvailabilityReader): () => void {
       readers.add(read)
       if (latest) {
-        read(latest.agents, latest.revision)
+        read(latest)
       }
       return () => readers.delete(read)
     }

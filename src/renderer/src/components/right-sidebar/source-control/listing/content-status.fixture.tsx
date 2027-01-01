@@ -33,7 +33,6 @@ function CleanEmptyView({ branchBaseRef }: { branchBaseRef: string | null }) {
         onReviewConflicts={() => {}}
         repositoryHuge={null}
         worktreeId="fixture-workspace"
-        retryScopeKey="fixture-workspace:local"
         onRetryStatus={async () => {}}
         onStageAllChanges={async () => {}}
         isExecutingBulk={false}

@@ -3,8 +3,6 @@ import type { TerminalLiveAccessoryLocalEdit } from './terminal-live-text-commit
 export type TerminalLiveAccessoryInput = {
   readonly bytes: string
   readonly localEdit?: TerminalLiveAccessoryLocalEdit
-  /** See TerminalInputEnqueueOptions. */
-  readonly requireInteractivePrompt?: string
 }
 
 type TerminalLiveAccessoryKey = {

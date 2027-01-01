@@ -19,8 +19,10 @@ import {
   getWorktreeCreateCandidate,
   WORKTREE_CREATE_MAX_SUFFIX_ATTEMPTS
 } from '../../../workspaces/creation/worktree-create-candidates'
-import { getWorktreePathSettings } from '../../../workspaces/paths/worktree-logic'
-import { resolveCreateWorkspaceRoot } from '../../../workspaces/creation/create-workspace-root'
+import {
+  computeWorkspaceRootAsync,
+  getWorktreePathSettings
+} from '../../../workspaces/paths/worktree-logic'
 import {
   clampTaskNameSegment,
   finishWorktreeBranchSegment,
@@ -111,7 +113,7 @@ export async function resolvePlainFolderTaskRootPath(
 }> {
   const pathSettings = getWorktreePathSettings(args.repo, args.settings)
   const workspaceRoot =
-    args.workspaceRoot ?? (await resolveCreateWorkspaceRoot(args.repo, pathSettings))
+    args.workspaceRoot ?? (await computeWorkspaceRootAsync(args.repo.path, pathSettings))
   const shortId = args.fallbackId.replaceAll(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'task'
   const fallbackName = `workspace-${shortId}`
   const baseBranchName =
@@ -220,8 +222,8 @@ export async function maybeMaterializePlainFolderTaskFolder(args: {
   if (!plan) {
     return null
   }
-  const workspaceRoot = await resolveCreateWorkspaceRoot(
-    args.repo,
+  const workspaceRoot = await computeWorkspaceRootAsync(
+    args.repo.path,
     getWorktreePathSettings(args.repo, args.settings)
   )
   assertTaskFolderGitMembersShareRootFilesystem(plan, () => workspaceRoot)

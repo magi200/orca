@@ -20,11 +20,7 @@ import { gitReportedPath, literalPathspec } from '../git-pathspec'
 import { hasTextconvDriver, isImageOrPdfPreviewPath } from './textconv-driver'
 import type { GitDiffEncodingOptions } from '#shared/git/diff/git-diff-encoding'
 import { readModifiedDiskBaseline, type ModifiedDiskBaseline } from './modified-disk-baseline'
-import {
-  decodeGitDiffUtf16Text,
-  decodeLegacyGitDiffText,
-  type LegacyGitDiffText
-} from './git-diff-text-encoding'
+import { decodeGitDiffUtf16Text, decodeLegacyGitDiffText } from './git-diff-text-encoding'
 import { tryReadGitBlobFromBatchPool } from './git-cat-file-batch-pool'
 import { readWorkingTreeSymlink } from './git-symlink-blob-read'
 import { workingTreeReadFailure } from './working-tree-read-failure'
@@ -49,8 +45,6 @@ export type GitBlobReadResult = {
   lfsPointer?: string
   /** Past MAX_GIT_SHOW_BYTES: left unread and reported binary, so older diff readers stay safe. */
   tooLarge?: boolean
-  /** Set for text in an encoding older than Unicode, so the two sides of a diff can agree on one. */
-  legacy?: LegacyGitDiffText & { bytes: Buffer }
   /** Working-tree symlink whose content is the link target path rather than an editable file. */
   isSymlink?: boolean
 }
@@ -368,26 +362,21 @@ async function bufferToBlob(
     options &&
     (options.guessFileEncoding !== false ||
       (options.fileEncoding && options.fileEncoding !== 'utf8'))
-  const utf16 =
-    options &&
-    (await decodeGitDiffUtf16Text(buffer, options.fileEncoding, isBinary && !isPreviewableBinary))
-  const legacy =
-    utf16 === undefined && !isBinary && inspectLegacy
-      ? await decodeLegacyGitDiffText(buffer, options)
-      : undefined
-  const agreeable = legacy && { legacy: { ...legacy, bytes: buffer } }
-  // Saves compare original disk bytes, and oversized diffs won't need a signature.
-  const baseline = retainUtf8DiskSignature && {
-    diskBaseline: () => readModifiedDiskBaseline(buffer)
-  }
-  const decoded = utf16 ?? legacy?.text
+  const decoded = options
+    ? ((await decodeGitDiffUtf16Text(
+        buffer,
+        options.fileEncoding,
+        isBinary && !isPreviewableBinary
+      )) ??
+      (!isBinary && inspectLegacy ? await decodeLegacyGitDiffText(buffer, options) : undefined))
+    : undefined
   if (decoded !== undefined) {
     return {
       content: decoded,
       isBinary: false,
       exists: true,
-      ...agreeable,
-      ...baseline
+      // Saves compare original disk bytes, and oversized diffs won't need a signature.
+      ...(retainUtf8DiskSignature ? { diskBaseline: () => readModifiedDiskBaseline(buffer) } : {})
     }
   }
   return {
@@ -397,8 +386,6 @@ async function bufferToBlob(
         : ''
       : buffer.toString('utf-8'),
     isBinary,
-    exists: true,
-    ...agreeable,
-    ...(legacy && baseline)
+    exists: true
   }
 }

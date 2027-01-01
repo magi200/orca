@@ -3,6 +3,7 @@
 import { access } from 'node:fs/promises'
 import { z } from 'zod'
 import type { BotItemStatus } from '../../shared/bots/items/bot-items'
+import { terminalWorkerTargetOfRef } from '../../shared/bots/items/bot-item-terminal-ref'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../shared/bots/items/bot-item-version-capability'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -112,27 +113,18 @@ function files(flags: Flags, cwd: string): { files?: string[] } {
   return paths.length > 0 ? { files: paths } : {}
 }
 
-/** A link's full path from the caller's folder; undefined when it names no file. */
-function linkFilePath(ref: string, cwd: string): string | undefined {
-  const typed = ref.trim()
-  return /^(?:dispatch|automation|item|pr|https?):/i.test(typed)
-    ? undefined
-    : resolveCallerFilePath(typed.replace(/^file:/, ''), cwd)
-}
-
-/** A file goes with its full path: the host would read a relative one from the folder of the item's bot,
- *  not from the caller's. `file:` keeps one whose name looks like a terminal handle from being refused. */
+/** Keep a real bare file whose name matches a terminal handle shape from being refused by the host. */
 async function linkRefArg(ref: string, cwd: string): Promise<string> {
-  const path = linkFilePath(ref, cwd)
-  if (path === undefined) {
-    return ref
+  const trimmed = ref.trim()
+  if (terminalWorkerTargetOfRef(trimmed) !== null) {
+    try {
+      await access(resolveCallerFilePath(trimmed, cwd))
+      return `file:${trimmed}`
+    } catch {
+      return ref
+    }
   }
-  try {
-    await access(path)
-    return `file:${path}`
-  } catch {
-    return ref
-  }
+  return ref
 }
 
 export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
@@ -230,12 +222,11 @@ export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
       ...(expectedVersion === undefined ? {} : { expectedVersion })
     })
   },
-  'bot item list': async ({ flags, client, cwd, json }) => {
+  'bot item list': async ({ flags, client, json }) => {
     const selector = getPresentStringFlag(flags, 'bot')
     const botId = selector ? (await findBot(client, selector)).id : undefined
     const status = getOptionalStringFlag(flags, 'status')
     const limit = getOptionalPositiveIntegerFlag(flags, 'limit')
-    const link = getOptionalStringFlag(flags, 'link')
     const result = await callBots(client, 'bots.items.list', {
       ...callerChat(),
       ...(botId ? { botId } : {}),
@@ -244,8 +235,7 @@ export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
       ...(flags.has('here') ? { here: true } : {}),
       ...(flags.has('everyone') ? { everyone: true } : {}),
       ...optional('chat', getOptionalStringFlag(flags, 'chat')),
-      ...optional('link', link),
-      ...optional('linkPath', link && linkFilePath(link, cwd)),
+      ...optional('link', getOptionalStringFlag(flags, 'link')),
       ...(limit !== undefined ? { limit } : {}),
       ...optional('cursor', getOptionalStringFlag(flags, 'cursor'))
     })

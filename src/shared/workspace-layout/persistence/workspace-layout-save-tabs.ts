@@ -113,7 +113,7 @@ export function saveTabBarEntry(
   }
 }
 
-/** A focused pane that no longer exists falls back to the first one; an expanded one to none. */
+/** A focused or expanded pane that no longer exists falls back as today's writer does. */
 export function saveTerminalLayout(
   tab: Pick<LayoutTerminalTab, 'entityId' | 'panes'>,
   scope: {

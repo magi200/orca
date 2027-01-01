@@ -53,7 +53,6 @@ export function connectWindowOwnership(
       getStore: () => host.store,
       getWorkspaceRows: () => sidebar.workspaceRows,
       getPairedServerRows: () => sidebar.ownershipRows,
-      getRuntimeEnvironmentName: window.environmentTitleNames.get,
       getRemoteServerLayouts: () => remoteServerLayouts,
       getCachedResolvedWorktrees: () => catalog.resolvedWorktrees.peek()?.worktrees,
       hasCurrentResolvedWorktrees: () => catalog.worktreeCatalog.isCurrent(),

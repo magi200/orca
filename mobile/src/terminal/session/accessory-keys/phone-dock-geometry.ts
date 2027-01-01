@@ -4,8 +4,6 @@ import type { TerminalKeyboardAvoidanceMetrics } from '../../webview/terminal-we
 const PHONE_DOCK_MAX_HEIGHT = 445
 // The panel's frame, padding and heading, plus the three rows of named shortcuts (44 pt, 8 apart).
 const PHONE_DOCK_MIN_HEIGHT = 8 + 2 + 2 * 12 + 26 + 3 * 44 + 2 * 8
-// Two rows of named shortcuts; the rest scrolls.
-const RAIL_PANEL_MIN_HEIGHT = 8 + 2 + 2 * 44 + 8
 // The toolbar's own floor: the leading keys and actions, the mic and the keyboard key.
 export const PHONE_DOCK_MIN_WIDTH = 296
 // The terminal keeps at least this many rows of output in view above the open keys.
@@ -21,14 +19,11 @@ const FALLBACK_ROW_PITCH = 18
 export function phoneDockHeight({
   terminalHeight,
   keyboardLift,
-  metrics,
-  fieldShown = false
+  metrics
 }: {
   terminalHeight: number
   keyboardLift: number
   metrics: TerminalKeyboardAvoidanceMetrics | undefined
-  /** On an iPhone Duo, where the field in view keeps the keyboard. */
-  fieldShown?: boolean
 }): number | null {
   if (terminalHeight <= 0) {
     return null
@@ -37,9 +32,5 @@ export function phoneDockHeight({
     metrics?.rowPitch ?? (metrics && metrics.rows > 0 ? terminalHeight / metrics.rows : 0)
   const kept = KEPT_TERMINAL_ROWS * (rowPitch > 0 ? rowPitch : FALLBACK_ROW_PITCH)
   const room = Math.floor(terminalHeight - keyboardLift - kept)
-  if (room >= PHONE_DOCK_MIN_HEIGHT) {
-    return Math.min(PHONE_DOCK_MAX_HEIGHT, room)
-  }
-  const all = Math.floor(terminalHeight - keyboardLift)
-  return fieldShown && all >= RAIL_PANEL_MIN_HEIGHT ? Math.min(PHONE_DOCK_MIN_HEIGHT, all) : null
+  return room >= PHONE_DOCK_MIN_HEIGHT ? Math.min(PHONE_DOCK_MAX_HEIGHT, room) : null
 }

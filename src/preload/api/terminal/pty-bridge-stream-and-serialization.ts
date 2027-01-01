@@ -23,8 +23,6 @@ export const ptyStreamAndSerializationApi = {
       steadyState?: boolean
       jobMembershipOnly?: boolean
       foregroundOnly?: boolean
-      /** A person is closing this terminal, so the check waits for a restarting backend. */
-      closing?: boolean
     }
   ): Promise<TerminalProcessInspection> =>
     ipcRenderer.invoke('pty:inspectProcess', { id, ...options }),
@@ -34,8 +32,6 @@ export const ptyStreamAndSerializationApi = {
     ipcRenderer.invoke('pty:confirmForegroundProcess', { id }),
   confirmMouseTrackingStale: (id: string): Promise<boolean> =>
     ipcRenderer.invoke('pty:confirmMouseTrackingStale', { id }),
-  isPromptEditorOpen: (id: string): Promise<boolean> =>
-    ipcRenderer.invoke('pty:isPromptEditorOpen', { id }),
   isCodexOnSharedServer: (id: string): Promise<CodexSharedServerStatus> =>
     ipcRenderer.invoke('pty:isCodexOnSharedServer', { id }),
   disableCodexSharedServerAutoStart: (id: string): Promise<boolean> =>
@@ -152,7 +148,6 @@ export const ptyStreamAndSerializationApi = {
     asyncIoHealth: () => ipcRenderer.invoke('pty:management:asyncIoHealth'),
     listSessions: () => ipcRenderer.invoke('pty:management:listSessions'),
     unkeptTerminals: () => ipcRenderer.invoke('pty:management:unkeptTerminals'),
-    confirmSilentRestart: () => ipcRenderer.invoke('pty:management:confirmSilentRestart'),
     killAll: () => ipcRenderer.invoke('pty:management:killAll'),
     killOne: (session) => ipcRenderer.invoke('pty:management:killOne', session),
     killOlderHostSessions: (args) =>

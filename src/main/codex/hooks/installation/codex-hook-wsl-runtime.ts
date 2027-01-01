@@ -27,7 +27,10 @@ import {
   removeSelfComputedTrustBeforeGrant
 } from '../../trust/grants/codex-managed-trust-grant-plan'
 import { getManagedScript } from '../definitions/codex-hook-script'
-import { removeStaleWslRuntimeManagedHookTrustEntries } from '../../trust/hooks/codex-hook-trust-cleanup'
+import {
+  removeStaleWslRuntimeManagedHookTrustEntries,
+  removeWslRuntimeManagedHookTrustEntries
+} from '../../trust/hooks/codex-hook-trust-cleanup'
 import { readCodexTrustGrantLedgerHomeForReconciliation } from '../../trust/grants/codex-managed-trust-reconciliation'
 import { runExclusivelyForCodexTrustConfig } from '../../trust/toml/codex-trust-config-mutation-queue'
 import type {
@@ -43,13 +46,11 @@ export async function isWslHookDistroBlocked(distro: string): Promise<boolean> {
 }
 
 /** A WSL home whose install was skipped because its distro is stopped; the relay installs later. */
-export function skippedWslHookInstallStatus(
-  runtimeHomePath: string | null | undefined
-): AgentHookInstallStatus {
+export function skippedWslHookInstallStatus(runtimeHomePath: string): AgentHookInstallStatus {
   return {
     agent: 'codex',
     state: 'not_installed',
-    configPath: runtimeHomePath ? pathWin32.join(runtimeHomePath, 'hooks.json') : '',
+    configPath: pathWin32.join(runtimeHomePath, 'hooks.json'),
     managedHooksPresent: false,
     detail: 'The WSL distro is not running; Orca installs these hooks once it runs.'
   }
@@ -168,6 +169,39 @@ async function installManagedHooksIntoWslRuntimeExclusively(
     state: 'installed',
     configPath: plan.configPath,
     managedHooksPresent: true,
+    detail: null
+  }
+}
+
+export function refreshWslRuntimeUserHooks(
+  plan: CodexWslRuntimeHookInstallPlan
+): AgentHookInstallStatus {
+  const { config, unparsable } = readHooksJsonWithRaw(plan.configPath)
+  if (!config) {
+    return hooksJsonErrorStatus(
+      'codex',
+      plan.configPath,
+      'Could not parse Codex hooks.json',
+      unparsable
+    )
+  }
+
+  const isManagedCommand = createManagedCommandMatcher('codex-hook.sh')
+  const nextHooks = { ...config.hooks }
+  stripManagedHookEntries(nextHooks, isManagedCommand)
+  writeCodexHooksJson(plan.configPath, nextHooks, { otherFields: config })
+  try {
+    // Mount roots may have changed; clean earlier source paths while the ledger is still present.
+    removeStaleWslRuntimeManagedHookTrustEntries(plan.tomlPath, [])
+  } catch (error) {
+    console.warn('[codex-hook-service] failed to clean stale WSL trust entries', error)
+  }
+  removeWslRuntimeManagedHookTrustEntries(plan)
+  return {
+    agent: 'codex',
+    state: 'not_installed',
+    configPath: plan.configPath,
+    managedHooksPresent: false,
     detail: null
   }
 }

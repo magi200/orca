@@ -30,13 +30,7 @@ export function antigravityFailureMatch(
   }
   const next = transcript[index + 1]
   const ownReply = turn.hasAssistText && assistMatch(turn, recorded)
-  const kept = recorded.discards?.keptText
-  for (const digest of [
-    recorded.fullAssistDigest,
-    recorded.boundedAssistDigest,
-    kept?.fullAssistDigest,
-    kept?.boundedAssistDigest
-  ]) {
+  for (const digest of [recorded.fullAssistDigest, recorded.boundedAssistDigest]) {
     if (digest && (retry.answers?.get(digest) ?? -1) > retry.index) {
       // Identical replies favor keeping both attempts unless skipping one preserves more turns.
       return ownReply ||

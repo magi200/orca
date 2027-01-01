@@ -17,7 +17,8 @@ import { runCells, trustNotebook } from './ipynb-kernel-session'
 import {
   getSession,
   uncommittedRuns,
-  useUncommittedRunKeys
+  useUncommittedRunKeys,
+  type QueuedCell
 } from '@/lib/editor/notebook/ipynb-kernel-store'
 import {
   parseIpynb,
@@ -52,7 +53,6 @@ type UseIpynbCellExecutionArgs = {
   fileId: string
   filePath: string
   worktreeId: string
-  executionHost: NotebookExecutionHost
   /** The workspace root, where the search for a project `.venv` stops. */
   rootPath: string | null
   notebook?: ParsedIpynb | null
@@ -60,34 +60,21 @@ type UseIpynbCellExecutionArgs = {
   applyContent: (content: string) => void
 }
 
-type PendingRun = {
-  filePath: string
-  worktreeId: string
-  indexes: number[]
-  sourceText: string
-}
-
 export function useIpynbCellExecution({
   fileId,
   filePath,
   worktreeId,
-  executionHost,
   rootPath,
   notebook: displayed,
   flushSourceDrafts,
   applyContent
 }: UseIpynbCellExecutionArgs) {
-  // Why: kernel sessions are keyed by local path, which a notebook on another host can share.
-  const kernelPath = executionHost === 'local' ? filePath : null
-  const uncommittedRunKeys = useUncommittedRunKeys(kernelPath)
-  const [pendingRun, setPendingRun] = useState<PendingRun | null>(null)
+  const uncommittedRunKeys = useUncommittedRunKeys(filePath)
+  const [pendingRun, setPendingRun] = useState<QueuedCell[] | null>(null)
 
   const commitFinishedRuns = useCallback((): void => {
-    if (kernelPath === null) {
-      return
-    }
     // Another pane may have consumed the output, or a rerun may have replaced it since render.
-    const pending = uncommittedRuns(getSession(kernelPath))
+    const pending = uncommittedRuns(getSession(filePath))
     if (pending.length === 0) {
       return
     }
@@ -120,12 +107,12 @@ export function useIpynbCellExecution({
       updates = []
     }
     for (const [key] of pending) {
-      markRunCommitted(kernelPath, key, updates.find((update) => update.key === key)?.outputs)
+      markRunCommitted(filePath, key, updates.find((update) => update.key === key)?.outputs)
     }
     if (nextContent !== latestContent) {
       applyContent(nextContent)
     }
-  }, [applyContent, flushSourceDrafts, kernelPath])
+  }, [applyContent, filePath, flushSourceDrafts])
 
   // Keep completed outputs in the kernel session until the notebook document mounts to consume them.
   useEffect(() => {
@@ -140,12 +127,8 @@ export function useIpynbCellExecution({
     [commitFinishedRuns, fileId]
   )
 
-  const run = (indexes: number[], confirmedSource?: string): void => {
+  const run = (indexes: number[]): void => {
     const drafted = flushSourceDrafts()
-    const confirmed = confirmedSource !== undefined
-    if (confirmed && drafted !== confirmedSource) {
-      return
-    }
     const notebook = displayed?.sourceText === drafted ? displayed : parseIpynb(drafted)
     const codeIndexes = indexes.filter((index) => notebook.cells[index]?.kind === 'code')
     if (codeIndexes.length === 0) {
@@ -159,10 +142,6 @@ export function useIpynbCellExecution({
       toast.error(refusal)
       return
     }
-    if (!confirmed && !getSession(filePath).trusted) {
-      setPendingRun({ filePath, worktreeId, indexes: codeIndexes, sourceText: drafted })
-      return
-    }
     // Why: id-less (nbformat 4.4) cells are keyed by index, so a move mid-run would misroute output.
     const content = withIpynbCellIds(notebook)
     if (content !== drafted) {
@@ -173,16 +152,18 @@ export function useIpynbCellExecution({
       const cell = cells[index]
       return cell ? [{ key: getIpynbCellKey(cell, index), code: cell.source }] : []
     })
-    if (confirmed) {
-      trustNotebook(filePath)
+    if (getSession(filePath).trusted) {
+      void runCells(filePath, queued, rootPath)
+    } else {
+      setPendingRun(queued)
     }
-    void runCells(filePath, queued, rootPath)
   }
 
   const confirmPendingRun = (): void => {
+    trustNotebook(filePath)
     setPendingRun(null)
-    if (pendingRun?.filePath === filePath && pendingRun.worktreeId === worktreeId) {
-      run(pendingRun.indexes, pendingRun.sourceText)
+    if (pendingRun) {
+      void runCells(filePath, pendingRun, rootPath)
     }
   }
 
@@ -193,7 +174,6 @@ export function useIpynbCellExecution({
   }
 
   return {
-    kernelPath,
     pendingRun,
     cancelPendingRun: () => setPendingRun(null),
     confirmPendingRun,

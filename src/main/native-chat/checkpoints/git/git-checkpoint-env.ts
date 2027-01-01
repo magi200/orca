@@ -38,8 +38,6 @@ export type CheckpointGitTarget = {
   privateIndexOnly?: boolean
   /** Settle only once each Git child has exited, so stopping also frees the folder on Windows. */
   terminationBarrier?: boolean
-  /** Observes child exit without blocking settlement; lets capture retry scratch removal after exit. */
-  onChildTermination?: (ended: Promise<void>) => void
 }
 
 export type CheckpointGitResult = {
@@ -100,15 +98,8 @@ export async function runCheckpointGit(
         ? { terminationGraceMs: options.terminationGraceMs }
         : {}),
       // Observed rather than passed on as a barrier, which would start Git on the main thread.
-      ...(target.terminationBarrier || target.onChildTermination
-        ? {
-            observeChildTermination: (ended) => {
-              if (target.terminationBarrier) {
-                childEnded = ended
-              }
-              target.onChildTermination?.(ended)
-            }
-          }
+      ...(target.terminationBarrier
+        ? { observeChildTermination: (ended) => (childEnded = ended) }
         : {}),
       admissionTier: target.admissionTier ?? 'interactive'
     })

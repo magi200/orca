@@ -49,7 +49,7 @@ export function useMobileSessionAttachments(
   const { deviceTokenRef, clientRef, connStateRef } = scope.connectionRefs
   const { activeHandleRef, activeSessionTabTypeRef, activeSessionTab } = scope.selection
   const { flushPendingLiveInputBeforeExternalSend, canSend } = scope.liveInput
-  const { showToast, refusesTerminalInput } = scope.feedback
+  const { showToast, refusesInputWhileReconnecting } = scope.feedback
   const {
     nativeChatScopeKey,
     nativeChatSendError,
@@ -93,11 +93,11 @@ export function useMobileSessionAttachments(
   })
   const handlePaste = useCallback(
     async (text?: string) => {
-      if (!refusesTerminalInput()) {
+      if (!refusesInputWhileReconnecting()) {
         await paste(text)
       }
     },
-    [paste, refusesTerminalInput]
+    [paste, refusesInputWhileReconnecting]
   )
 
   const flushPendingLiveInputBeforeAttachmentSend = useMobileAttachmentInputLeaseGate({
@@ -161,11 +161,11 @@ export function useMobileSessionAttachments(
   })
   const attachImage = useCallback<typeof attachTerminalImage>(
     async (source, beforePick) => {
-      if (!refusesTerminalInput()) {
+      if (!refusesInputWhileReconnecting()) {
         await attachTerminalImage(source, beforePick)
       }
     },
-    [attachTerminalImage, refusesTerminalInput]
+    [attachTerminalImage, refusesInputWhileReconnecting]
   )
   const nativeChatStructuredComposer = useMobileNativeChatStructuredComposer({
     structured: structuredNativeChat,

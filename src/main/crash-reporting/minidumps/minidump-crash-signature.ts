@@ -4,7 +4,6 @@ import { findStream, isMinidump, MinidumpView, type MinidumpSource } from './min
 import { readCrashpadAnnotations } from './minidump-crashpad-annotations'
 import { findEmbeddedCheckMessage } from './minidump-embedded-check'
 import { readMinidumpFaultContext, type MinidumpFaultContext } from './minidump-fault-context'
-import { readArm64CallerFrames, type MinidumpModuleRecord } from './minidump-arm64-stack'
 
 const STREAM_TYPE_MODULE_LIST = 4
 const STREAM_TYPE_EXCEPTION = 6
@@ -39,14 +38,18 @@ export type MinidumpCrashSignature = {
   /** Module whose image range contains `exceptionAddress`. */
   readonly faultingModule?: string
   readonly faultingModuleOffset?: string
-  /** Bounded caller module+offset frames unwound from ARM64 frame pointers. */
-  readonly callerFrames?: readonly string[]
   readonly fault?: MinidumpFaultContext
   /** Allowlisted Crashpad annotations, verbatim. */
   readonly annotations: Readonly<Record<string, string>>
 }
 
-async function readModules(view: MinidumpView): Promise<MinidumpModuleRecord[]> {
+type ModuleRecord = {
+  readonly base: bigint
+  readonly size: number
+  readonly name: string
+}
+
+async function readModules(view: MinidumpView): Promise<ModuleRecord[]> {
   const stream = await findStream(view, STREAM_TYPE_MODULE_LIST)
   if (!stream) {
     return []
@@ -55,7 +58,7 @@ async function readModules(view: MinidumpView): Promise<MinidumpModuleRecord[]> 
   if (count === null || count > MAX_MODULE_LIST_MODULES) {
     return []
   }
-  const modules: MinidumpModuleRecord[] = []
+  const modules: ModuleRecord[] = []
   for (let index = 0; index < count; index += 1) {
     const record = stream.rva + 4 + index * MODULE_RECORD_SIZE
     const base = await view.u64(record + MODULE_BASE_OFFSET)
@@ -100,7 +103,7 @@ function parseCheckLocation(checkMessage: string): {
 }
 
 function findFaultingModule(
-  modules: readonly MinidumpModuleRecord[],
+  modules: ModuleRecord[],
   address: bigint
 ): { name: string; offset: string } | undefined {
   for (const module of modules) {
@@ -171,8 +174,7 @@ export async function parseMinidumpCrashSignature(
     }
     if (address !== null) {
       signature.exceptionAddress = toHex(address)
-      const modules = await readModules(view)
-      const faulting = findFaultingModule(modules, address)
+      const faulting = findFaultingModule(await readModules(view), address)
       if (faulting) {
         signature.faultingModule = faulting.name
         signature.faultingModuleOffset = faulting.offset
@@ -181,10 +183,6 @@ export async function parseMinidumpCrashSignature(
       signature.fault = await readMinidumpFaultContext(view, exception.rva, code, address, {
         captureCodeBytes: faulting !== undefined && (await isWindowsDump(view))
       })
-      const callerFrames = await readArm64CallerFrames(view, exception.rva, modules)
-      if (callerFrames.length > 0) {
-        signature.callerFrames = callerFrames
-      }
     }
   }
 
@@ -218,9 +216,6 @@ export function minidumpSignatureDetails(
   }
   if (signature.faultingModuleOffset) {
     details.minidumpFaultingModuleOffset = signature.faultingModuleOffset
-  }
-  if (signature.callerFrames && signature.callerFrames.length > 0) {
-    details.minidumpCallerStack = signature.callerFrames.join(', ')
   }
   const fault = signature.fault
   if (fault?.access) {

@@ -8,7 +8,6 @@ import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import type { GrokAccountStatus } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { formatRateLimitUserFacingError } from '#shared/agent-usage/status-copy/rate-limit-user-facing-error'
-import { UsageUpdatedAge } from '../../../status-bar/usage/provider-usage-panel'
 import { useUsageAfterReset } from '../../../status-bar/usage/useResetCountdownClock'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
@@ -44,10 +43,10 @@ export function GrokAccountsSection(): React.JSX.Element {
     }
   }, [])
 
-  // Usage refreshes can change sign-in state; reload on arrival, or on a failure that keeps the old reading.
+  // Usage refreshes can change sign-in state; reload status on arrival.
   useEffect(() => {
     void loadStatus()
-  }, [loadStatus, grokUsage?.updatedAt, grokUsage?.usageMetadata?.failureKind])
+  }, [loadStatus, grokUsage?.updatedAt])
 
   const handleRefreshUsage = async (): Promise<void> => {
     setRefreshing(true)
@@ -201,11 +200,6 @@ export function GrokAccountsSection(): React.JSX.Element {
                 {t('auto.components.settings.GrokAccountsSection.c6d1a8f4e2', 'Resets {{when}}', {
                   when: usageWindow.resetDescription
                 })}
-              </span>
-            ) : null}
-            {grokUsage?.status === 'error' ? (
-              <span className="shrink-0 text-muted-foreground">
-                <UsageUpdatedAge updatedAt={grokUsage.updatedAt} />
               </span>
             ) : null}
             {grokUsage?.usageMetadata?.authProvenance ? (

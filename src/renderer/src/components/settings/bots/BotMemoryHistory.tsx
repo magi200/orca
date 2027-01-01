@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { ChevronRight, Minus, Pencil, Plus, RotateCcw, Sparkles, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { BotChangedLines } from '@/components/bots/wishes/BotChangedLines'
 import { SettingsInsetGroup } from '@/components/bots/settings-view/BotSettingsRows'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -12,20 +11,19 @@ import type { BotMemoryHistoryView } from '#shared/bots/soul-memory/bot-memory-h
 import {
   botMemoryHistoryAuthor,
   botMemoryHistoryKind,
-  botMemoryHistoryRows,
+  botMemoryHistoryLine,
   botMemoryHistorySummary,
   type BotMemoryHistoryKind
 } from '#shared/bots/soul-memory/bot-memory-history-copy'
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 function dayLabel(at: number, now: Date, dayFormat: Intl.DateTimeFormat): string {
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  const day = now.getDate()
-  if (at >= new Date(year, month, day).getTime()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  if (at >= today) {
     return translate('settings.bots.memoryHistory.today', 'Today')
   }
-  // Yesterday can span 23 or 25 hours when the clocks change.
-  if (at >= new Date(year, month, day - 1).getTime()) {
+  if (at >= today - DAY_MS) {
     return translate('settings.bots.memoryHistory.yesterday', 'Yesterday')
   }
   const date = new Date(at)
@@ -73,12 +71,12 @@ function Row({
         <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded bg-foreground/[0.07] text-muted-foreground">
           {ROW_ICONS[botMemoryHistoryKind(row)]}
         </span>
-        <span className="min-w-0 flex-1 wrap-anywhere">
+        <span className="min-w-0 flex-1">
           <span className="block text-[13px] leading-[18px] text-foreground">
             {botMemoryHistorySummary(translate, row)}
           </span>
-          <span className="mt-0.5 flex items-start gap-1.5 text-2xs text-muted-foreground">
-            <span className="min-w-0 flex-1">{subtitle}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate">{subtitle}</span>
             <span className="shrink-0 tabular-nums">{time}</span>
           </span>
         </span>
@@ -91,7 +89,23 @@ function Row({
       </button>
       {open ? (
         <div className="mt-2.5 ml-6.5 space-y-2">
-          <BotChangedLines rows={botMemoryHistoryRows(row.change)} />
+          <div className="space-y-1 rounded-md bg-foreground/[0.045] p-2 font-mono text-2xs leading-[17px] dark:bg-background/50">
+            {row.change.removed.map((entry) => (
+              <div
+                key={`-${entry.line}`}
+                className="flex gap-1.5 break-words text-muted-foreground"
+              >
+                <span className="shrink-0 select-none">−</span>
+                <span className="min-w-0">{botMemoryHistoryLine(entry)}</span>
+              </div>
+            ))}
+            {row.change.added.map((entry) => (
+              <div key={`+${entry.line}`} className="flex gap-1.5 break-words text-foreground">
+                <span className="shrink-0 select-none">+</span>
+                <span className="min-w-0">{botMemoryHistoryLine(entry)}</span>
+              </div>
+            ))}
+          </div>
           {row.undoable ? (
             <div className="flex justify-end">
               <Button type="button" size="xs" variant="ghost" onClick={onUndo}>
@@ -106,21 +120,18 @@ function Row({
   )
 }
 
-/** Every change to MEMORY.md, or each approved one to SOUL.md, newest first by day. */
+/** Every change to MEMORY.md, newest first, grouped by day inside inset cards. */
 export function BotMemoryHistory({
   load,
   undo,
   version,
-  onChanged,
-  soul = false
+  onChanged
 }: {
   load: () => Promise<BotMemoryHistoryView[]>
   undo: (id: string) => Promise<boolean>
   /** Reloads when it changes: the file as last read. */
   version: string
   onChanged: () => Promise<void>
-  /** Under the soul, which shows none until there is one. */
-  soul?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -162,7 +173,7 @@ export function BotMemoryHistory({
   }
   const { rows, now } = loaded
   if (rows.length === 0) {
-    return soul ? null : (
+    return (
       <p className="px-1 text-xs text-muted-foreground">
         {t('settings.bots.memoryHistory.empty', 'No changes yet.')}
       </p>
@@ -182,12 +193,7 @@ export function BotMemoryHistory({
   }
 
   return (
-    <div className={cn('flex flex-col gap-3.5', soul && 'pb-6')}>
-      {soul ? (
-        <h2 className="px-1 text-sm font-medium">
-          {t('settings.bots.memoryTabs.history', 'History')}
-        </h2>
-      ) : null}
+    <div className="flex flex-col gap-3.5">
       {groups.map((group) => (
         <SettingsInsetGroup key={group.day} title={group.day}>
           {group.rows.map((row) => (

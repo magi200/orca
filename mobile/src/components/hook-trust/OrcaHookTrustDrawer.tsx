@@ -10,7 +10,7 @@ import { useAccessibilityAnnouncer } from '../../platform/accessibility/accessib
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../list/ListGroup'
 import { SheetHeader } from '../nav-bar/SheetHeader'
 import { BottomDrawer } from '../bottom-drawer/BottomDrawer'
-import { ReadFirst } from '../bottom-drawer/ReadFirst'
+import { RisenSheetRows } from '../bottom-drawer/second-tap-guard'
 
 export type OrcaHookTrustPrompt = {
   kind: 'setup' | 'archive'
@@ -33,8 +33,6 @@ type Props = {
   visible: boolean
   prompt: OrcaHookTrustPrompt | null
   busy?: boolean
-  /** For a caller that can't cancel its work: closing waits until that ends. */
-  holdWhileBusy?: boolean
   allowAlwaysTrust?: boolean
   // Automations run unattended, so a one-time approval can't cover them.
   allowRunOnce?: boolean
@@ -52,7 +50,6 @@ export function OrcaHookTrustDrawer({
   visible,
   prompt,
   busy = false,
-  holdWhileBusy = false,
   allowAlwaysTrust = true,
   allowRunOnce = true,
   zIndex,
@@ -73,7 +70,6 @@ export function OrcaHookTrustDrawer({
       visible={visible && prompt != null}
       onClose={onClose}
       onDismissChange={onDismissChange}
-      dismissible={!(busy && holdWhileBusy)}
       zIndex={zIndex}
       // A changed script is read from its top, not from where the last one was scrolled to.
       scrollResetKey={prompt?.contentHash}
@@ -81,7 +77,7 @@ export function OrcaHookTrustDrawer({
       {prompt && copy ? (
         <View>
           {visible && prompt.changed ? (
-            <SheetAnnouncement key={prompt.contentHash} title={copy.title} />
+            <ChangedScriptAnnouncement key={prompt.contentHash} title={copy.title} />
           ) : null}
           <SheetHeader title={copy.title} onClose={onClose} />
           <Text style={styles.subtitle}>{copy.description}</Text>
@@ -102,7 +98,7 @@ export function OrcaHookTrustDrawer({
           ) : null}
 
           {/* Keyed by the script: one that changed under the finger is a new question. */}
-          <ReadFirst key={`answers:${prompt.contentHash}`}>
+          <RisenSheetRows key={`answers:${prompt.contentHash}`}>
             <ListGroup separatorInset={LIST_LEADING_INSET}>
               {repoWideTrust ? (
                 <ListRow
@@ -134,7 +130,7 @@ export function OrcaHookTrustDrawer({
                 onPress={onDontRun}
               />
             </ListGroup>
-          </ReadFirst>
+          </RisenSheetRows>
         </View>
       ) : null}
     </BottomDrawer>
@@ -142,7 +138,7 @@ export function OrcaHookTrustDrawer({
 }
 
 // The live region is for shells that can't speak. Keyed by the script, so the same title is heard again.
-export function SheetAnnouncement({ title }: { title: string }) {
+function ChangedScriptAnnouncement({ title }: { title: string }) {
   const announce = useAccessibilityAnnouncer()
   const [unspoken, setUnspoken] = useState('')
   useEffect(() => {

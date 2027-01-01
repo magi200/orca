@@ -41,8 +41,7 @@ function upsertCustomAcpAgent(
 
 type AcpMutationTarget = {
   ownerKey: string
-  /** Null until this host's list was read: saving replaces the whole list. */
-  loadedAgents: CustomAcpAgentConfig[] | null
+  fallbackAgents: CustomAcpAgentConfig[]
   update: (value: CustomAcpAgentConfig[]) => Promise<boolean>
   hostLabel: string
   environmentId: string | null
@@ -127,7 +126,7 @@ export function useCustomAcpAgentsController({
 
   const currentMutationTarget = (): AcpMutationTarget => ({
     ownerKey,
-    loadedAgents: setting.state === 'ready' ? setting.value : null,
+    fallbackAgents: agents,
     update,
     hostLabel,
     environmentId,
@@ -142,10 +141,10 @@ export function useCustomAcpAgentsController({
   ): Promise<void> => {
     const previous = writeChainByOwnerRef.current.get(dest.ownerKey) ?? Promise.resolve()
     const run = previous.then(async () => {
-      const current =
-        dest.loadedAgents && (agentsByOwnerRef.current.get(dest.ownerKey) ?? dest.loadedAgents)
-      const next = current && mutate(current)
-      if (!next || !(await dest.update(next))) {
+      const current = agentsByOwnerRef.current.get(dest.ownerKey) ?? dest.fallbackAgents
+      const next = mutate(current)
+      const saved = await dest.update(next)
+      if (!saved) {
         throw new Error(getHostSettingUpdateFailedMessage(dest.hostLabel, t))
       }
       agentsByOwnerRef.current.set(dest.ownerKey, next)

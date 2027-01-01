@@ -40,19 +40,17 @@ export function buildCommitMessageGenerationParams(args: {
   const usesOrcaDefaultModel = !baseModel || args.baseParams?.usesOrcaDefaultModel === true
   const modelId = baseModel || capability.defaultModelId
   const model = capability.models.find((candidate) => candidate.id === modelId)
-  const baseThinkingLevel = sameResolvedAgent ? args.baseParams?.thinkingLevel : undefined
-  const usesOrcaDefaultEffort =
-    !baseThinkingLevel || args.baseParams?.usesOrcaDefaultEffort === true
-  const thinkingLevel = baseThinkingLevel || model?.defaultThinkingLevel
+  const thinkingLevel =
+    sameResolvedAgent && args.baseParams?.thinkingLevel
+      ? args.baseParams.thinkingLevel
+      : model?.defaultThinkingLevel
   const agentCommandOverride = args.settings?.agentCmdOverrides?.[args.agentId]?.trim()
   const customAgentCommand = args.baseParams?.customAgentCommand ?? args.customAgentCommand
   return {
     agentId: args.agentId,
     model: modelId,
     ...(usesOrcaDefaultModel ? { usesOrcaDefaultModel: true } : {}),
-    ...(thinkingLevel
-      ? { thinkingLevel, ...(usesOrcaDefaultEffort ? { usesOrcaDefaultEffort: true } : {}) }
-      : {}),
+    ...(thinkingLevel ? { thinkingLevel } : {}),
     commandInputTemplate: args.commandTemplate,
     ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),
     ...(customAgentCommand ? { customAgentCommand } : {}),

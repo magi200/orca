@@ -97,9 +97,6 @@ export function publishProjectionArrangement(
     if (!sameStringArray(b.arrangement, keys)) {
       b.arrangement = keys
     }
-    if (keys.length === 0) {
-      data.fullEntries.delete(owner)
-    }
     const changedChildren = data.display.arrange(owner, rows)
     data.notices.add(`keys\0${owner}`)
     data.notices.add(`roots\0${owner}`)

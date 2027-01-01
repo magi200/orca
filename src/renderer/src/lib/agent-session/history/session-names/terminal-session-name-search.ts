@@ -36,5 +36,6 @@ export function terminalSessionsNamed(
       }
     }
   }
-  return named.slice(0, AI_VAULT_SEARCH_NAMED_SESSIONS_MAX)
+  // The host adds its chat names to the same list; each side keeps to half.
+  return named.slice(0, AI_VAULT_SEARCH_NAMED_SESSIONS_MAX / 2)
 }

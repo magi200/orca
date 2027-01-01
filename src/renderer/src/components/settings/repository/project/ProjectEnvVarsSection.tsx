@@ -113,13 +113,16 @@ export function ProjectEnvVarsSection({
     if (savingKey) {
       return
     }
-    const key = newKey.trim()
+    const key = newKey.trim().toUpperCase()
     if (!PROJECT_ENV_NAME_RE.test(key)) {
-      setFieldError(t('settings.project.env.invalidNameMixedCase', 'Use A–Z, a–z, 0–9, and _'))
+      setFieldError(t('settings.project.env.invalidNameShort', 'Use A–Z, 0–9, and _'))
       return
     }
-    if (Object.hasOwn(envVars, key)) {
-      setFieldError(t('settings.project.env.duplicateName', '{{key}} already exists', { key }))
+    const existing = Object.keys(envVars).find((name) => name.toUpperCase() === key)
+    if (existing !== undefined) {
+      setFieldError(
+        t('settings.project.env.duplicateName', '{{key}} already exists', { key: existing })
+      )
       return
     }
     setFieldError(null)
@@ -261,7 +264,6 @@ export function ProjectEnvVarsSection({
               {entries.map(([key, value]) => (
                 <ProjectEnvVarRow
                   key={key}
-                  projectId={project.id}
                   envKey={key}
                   value={value}
                   isSaving={savingKey === key}

@@ -68,13 +68,12 @@ export async function stopCodexGoal(input: {
       throw new Error('codex Stop acquisition ended')
     }
     outcome = await input.interrupt()
-    // The turn can end before its interrupt arrives; wind-down still checks that the child exited.
     facts.interrupt = outcome.cancelled
       ? 'accepted'
-      : outcome.refusal && !outcome.refusal.turnNotRunning
+      : outcome.refusal
         ? 'unconfirmed'
         : 'not-needed'
-    if (facts.interrupt === 'unconfirmed') {
+    if (outcome.refusal) {
       facts.errors.push(outcome.refusal)
     }
   } catch (error) {

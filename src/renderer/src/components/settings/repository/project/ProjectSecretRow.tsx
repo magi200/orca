@@ -183,7 +183,7 @@ export function ProjectSecretRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {summary ? (
-                <DropdownMenuItem variant="destructive" onSelect={onClearValue}>
+                <DropdownMenuItem onSelect={onClearValue}>
                   {t('settings.project.secrets.clearValue', 'Clear value')}
                 </DropdownMenuItem>
               ) : null}

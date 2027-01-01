@@ -40,9 +40,7 @@ type Applied =
   | { error: string; alerted: false }
   | (TidyUpApplied & { opsFailed?: string; moreToAdd?: boolean })
 const SALVAGE_RECORD_LIMIT_MS = 10_000
-// Models decorate or fence the sentinel; then it must be the whole reply, or a cut-off draft would count.
-const TIDY_UP_UNCHANGED_REPLY =
-  /^MEMORY\.md unchanged\b|^(?:```[^\n]*\n)?[^\p{L}\p{N}]*MEMORY\.md[`*_]*\s+unchanged[^\p{L}\p{N}]*$/iu
+const TIDY_UP_UNCHANGED_REPLY = /^MEMORY\.md unchanged\b/i
 
 export async function applyTidyUpDraft(
   deps: ApplyDeps,
@@ -138,6 +136,7 @@ async function applyTidyUpPlan(
   migration: TidyUpPlan | null = null
 ): Promise<Applied> {
   const { botId, folder, today, signal } = run
+  let asked: BotMemoryChange = { added: [], removed: [] }
   const written = new Map<string, number>()
   try {
     signal?.throwIfAborted()
@@ -145,7 +144,7 @@ async function applyTidyUpPlan(
       botId,
       folder,
       { kind: 'tidy-up' },
-      (file) => tidyUpChangeFor(plan, file),
+      (file) => (asked = tidyUpChangeFor(plan, file)),
       async (willMake) => {
         // What the file will really lose, with the anchors History stores from it: a secret-looking
         // one (added since the run read the file) would make the row non-undoable, so refuse.
@@ -159,7 +158,7 @@ async function applyTidyUpPlan(
     if (migration) {
       await recordMoved(deps, run, migration, made)
     }
-    const summary = tidyUpSummaryOf(plan, made, written)
+    const summary = tidyUpSummaryOf(plan, asked, made, written)
     return plan.moreToAdd ? { ...summary, moreToAdd: true } : summary
   } catch (error) {
     if (signal?.aborted) {

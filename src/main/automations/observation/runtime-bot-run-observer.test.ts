@@ -121,7 +121,6 @@ describe('observeRuntimeAutomationChatRun mid-turn restart delivery', () => {
     }
 
     const host = {
-      usageLimitContinue: { onDispositionChange: () => () => {} },
       deps: {
         store: {
           getConversation: () => ({ currentFence: 1 }),

@@ -4,10 +4,6 @@ import {
   type BrowserCommandRequest,
   type BrowserCommandReply
 } from '../backend/backend-browser-commands'
-import { runDesktopBrowserScreencast } from './backend-browser-screencast'
-import { runDesktopBrowserGrabWatch } from './backend-browser-grab'
-import { acknowledgeBrowserScreencastFrame } from '../runtime/browser/screencast/browser-screencast-frame-credit'
-import { respondToStreamedBrowserPagePrompt } from '../browser/guest-lifecycle/prompts/browser-page-prompts'
 import { BrowserError } from '../browser/browser-error'
 import { assertTeamAllowsBrowserRpc } from '../browser/browser-team-policy'
 import { runWithRequestedPageUrl } from '../browser/cdp/input/browser-expected-page-url'
@@ -37,15 +33,6 @@ async function runBrowserService(request: BrowserServiceRequest, signal: AbortSi
   }
   assertTeamAllowsBrowserRpc(request.service, request.caller?.caller)
   switch (request.service) {
-    case 'browser.screencast.ack':
-      return acknowledgeBrowserScreencastFrame(...request.args)
-    case 'browser.pagePromptAnswer': {
-      const caller = request.caller?.caller
-      if (caller?.kind !== 'paired-device' || caller.agent || caller.deviceId !== request.args[0]) {
-        return 'rejected'
-      }
-      return respondToStreamedBrowserPagePrompt(...request.args)
-    }
     case 'browser.identity.get':
       return hostIdentity().get()
     case 'browser.identity.set':
@@ -60,12 +47,6 @@ async function runBrowserService(request: BrowserServiceRequest, signal: AbortSi
         : getRuntimeBrowserExtensions().reload(...request.args)
   }
   throw new Error('Invalid browser service')
-}
-
-function endBackendGrabs(): void {
-  void import('./backend-browser-command-host')
-    .then((host) => host.endBackendBrowserGrabs())
-    .catch(() => console.warn('[browser] Could not end element picking'))
 }
 
 export const desktopBrowserCall = new AsyncLocalStorage<{
@@ -97,7 +78,13 @@ export async function handleBrowserCommand(
     const method = browserRuntimeMethodName(command)
     assertTeamAllowsBrowserRpc(method, caller?.caller)
     const kind = browserCommandArguments[command]
-    if (kind === 'host' || command === 'browserOpenUrlOnClient') {
+    if (
+      kind === 'stream' ||
+      kind === 'watch' ||
+      kind === 'host' ||
+      command === 'browserOpenUrlOnClient' ||
+      command.startsWith('browserGrab')
+    ) {
       browserHostUnavailable()
     }
     if (kind === 'options') {
@@ -110,23 +97,9 @@ export async function handleBrowserCommand(
     const commands = await load()
     signal.throwIfAborted()
     assertTeamAllowsBrowserRpc(method, caller?.caller)
-    if (command === 'browserGrabSetMode') {
-      // Listening again with the same function adds nothing.
-      connection.addEventListener('abort', endBackendGrabs, { once: true })
-    }
-    const viewerCall =
-      kind === 'stream'
-        ? runDesktopBrowserScreencast
-        : kind === 'watch'
-          ? runDesktopBrowserGrabWatch
-          : undefined
     const run = () =>
       runWithBrowserRpcCall(caller, connection, () =>
-        runWithRequestedPageUrl(args[0], () =>
-          viewerCall
-            ? viewerCall(commands, request, control ?? browserHostUnavailable(), signal)
-            : Reflect.apply(commands[command], commands, args)
-        )
+        runWithRequestedPageUrl(args[0], () => Reflect.apply(commands[command], commands, args))
       )
     const value: unknown = await (control && snapshot
       ? desktopBrowserCall.run({ control, snapshot }, run)

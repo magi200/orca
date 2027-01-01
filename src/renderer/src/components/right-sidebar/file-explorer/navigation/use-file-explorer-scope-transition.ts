@@ -39,7 +39,6 @@ export function useFileExplorerScopeTransition({
       viewport.dispatchEvent(new Event('scroll'))
     }
     const { inlineInput, clearInlineInput, dismissInlineInput } = paneState.inlineInputState
-    setBgMenuOpen(false)
     if (switchedWorkspace) {
       // Local workspaces share one mounted explorer, so an open input must not carry into the next one.
       if (inlineInput) {
@@ -52,5 +51,6 @@ export function useFileExplorerScopeTransition({
       dismissInlineInput()
     }
     paneState.rowScrolling.cancelRevealTimers()
+    setBgMenuOpen(false)
   }, [displayRootPath, activeWorktreeId, paneState, selection, setBgMenuOpen])
 }

@@ -146,15 +146,6 @@ export function PanelDragHandleBand(): React.JSX.Element {
   return <span className="panel-drag-handle-band" aria-hidden="true" />
 }
 
-/** Outside the component: the React compiler cannot compile try/finally. */
-function runThenRelease(run: () => void, release: () => void): void {
-  try {
-    run()
-  } finally {
-    release()
-  }
-}
-
 export function ResizeHandle({
   direction,
   ratio,
@@ -179,15 +170,13 @@ export function ResizeHandle({
   layoutKey?: unknown
   onResizeStart: () => void
   onResizeEnd?: () => void
-  /** Returning false discards the drag, and the panes repaint at the rendered ratio. */
-  onRatioChange: (ratio: number) => boolean | void
+  onRatioChange: (ratio: number) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const isHorizontal = direction === 'horizontal'
   const [dragging, setDragging] = useState(false)
   const handleRef = useRef<HTMLDivElement>(null)
   const activeResizeCleanupRef = useRef<((updateDragging?: boolean) => void) | null>(null)
-  const renderedRef = useRef({ ratio, valueNow: Math.round(ratio * 100) })
 
   useEffect(
     () => () => {
@@ -282,21 +271,11 @@ export function ResizeHandle({
         }
         cleaned = true
         releaseWebviewDragPassthrough()
-        const commitRatio = (): void => {
-          if (draggedRatio !== null && onRatioChange(draggedRatio) === false) {
-            // React skips unchanged props, so undo the drag's direct writes itself.
-            const rendered = renderedRef.current
-            firstPane.style.flex = `${rendered.ratio} 1 0%`
-            secondPane.style.flex = `${1 - rendered.ratio} 1 0%`
-            handle.setAttribute('aria-valuenow', String(rendered.valueNow))
-            handle.setAttribute('aria-valuetext', `${rendered.valueNow}%`)
-          }
+        releasePtyResizes()
+        onResizeEnd?.()
+        if (draggedRatio !== null) {
+          onRatioChange(draggedRatio)
         }
-        // The release fits terminals to the painted panes, so a refused ratio must be undone first.
-        runThenRelease(commitRatio, () => {
-          releasePtyResizes()
-          onResizeEnd?.()
-        })
         if (updateDragging) {
           setDragging(false)
         }
@@ -430,9 +409,6 @@ export function ResizeHandle({
   )
   const percentCap = useSecondPaneMinPercentCap(handleRef, secondPaneMinWidth, isHorizontal)
   const valueNow = Math.min(Math.round(ratio * 100), percentCap ?? 100)
-  useLayoutEffect(() => {
-    renderedRef.current = { ratio, valueNow }
-  }, [ratio, valueNow])
   // Horizontal seams reach up, away from the tab strip below, so they need no gaps.
   const grabSegments = gutter ? (tabRowSegments ?? WHOLE_SEAM) : null
 

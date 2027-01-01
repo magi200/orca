@@ -52,7 +52,6 @@ export function replacePage(
     hasOlder: agentSessionHasOlderTranscript(page.items, page.hasOlder),
     status: 'ready',
     subagentRoster: foldStructuredAgentSubagentRosterPage(undefined, page),
-    ...(page.askers ? { askers: page.askers } : {}),
     activity: activity ?? null,
     ...(page.latestTurn !== undefined ? { latestTurn: page.latestTurn } : {}),
     ...(page.actionablePromptIds !== undefined

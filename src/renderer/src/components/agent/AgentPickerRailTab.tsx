@@ -7,8 +7,8 @@ export type AgentPickerRailVariant = 'launch' | 'switcher'
 export function AgentPickerRailTab({
   label,
   selected,
-  tabStop = selected,
   missing,
+  dimmed,
   matched,
   disabledReason,
   variant = 'launch',
@@ -19,9 +19,8 @@ export function AgentPickerRailTab({
 }: ComponentProps<'button'> & {
   label: string
   selected: boolean
-  /** Tab lands here; another than `selected` when no tab is. */
-  tabStop?: boolean
   missing?: boolean
+  dimmed?: boolean
   matched?: boolean
   disabledReason?: string
   variant?: AgentPickerRailVariant
@@ -56,11 +55,12 @@ export function AgentPickerRailTab({
           ref={setButtonRef}
           type="button"
           role="tab"
-          tabIndex={tabStop ? 0 : -1}
+          tabIndex={selected ? 0 : -1}
           aria-selected={selected}
           aria-disabled={disabledReason ? true : undefined}
           aria-label={label}
           aria-description={disabledReason}
+          data-dim={dimmed || undefined}
           data-match={matched || undefined}
           // Why: a click keeps focus, and typing, in the search field.
           onMouseDown={(event) => {
@@ -95,7 +95,8 @@ export function AgentPickerRailTab({
                       : 'text-muted-foreground hover:bg-foreground/4 hover:text-foreground',
                   !isSwitcher &&
                     missing &&
-                    (selected ? 'opacity-60' : 'opacity-40 hover:opacity-70')
+                    (selected ? 'opacity-60' : 'opacity-40 hover:opacity-70'),
+                  dimmed && 'opacity-25 hover:opacity-[.78]'
                 )
           )}
         >

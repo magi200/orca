@@ -90,7 +90,6 @@ export function useHostWorktreeCatalog(args: {
     setServerWorkspaces,
     setSleptIds,
     setWorktrees,
-    setWritesSeen,
     showNewWorktree
   } = state
   const queryClient = useQueryClient()
@@ -161,7 +160,8 @@ export function useHostWorktreeCatalog(args: {
     // Confirmed rows may keep the first page's array; a later failed read must not clear them.
     firstPageRef.current = null
     setCatalogError(null)
-    setWritesSeen(confirmedSnapshot.writesSeen ?? 0)
+    // A confirmed catalog proves a transient action failure is no longer current.
+    state.setActionError('')
     // Reuse identical snapshot arrays to avoid rebuilding SectionList/sorts on the tap path; compare once.
     let nextRows = confirmed
     setWorktrees((current) =>

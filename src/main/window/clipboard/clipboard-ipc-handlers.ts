@@ -3,7 +3,7 @@ import {
   writeClipboardBuffer,
   writeClipboardPng
 } from './clipboard-formats'
-import { app, clipboard, ipcMain, nativeImage, type IpcMainInvokeEvent } from 'electron'
+import { app, clipboard, ipcMain, nativeImage } from 'electron'
 import type { IpcHandleRegistrar } from '../../ipc/lazy-ipc-handle-group'
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
@@ -74,8 +74,6 @@ export type LocalChatAttachmentFileStore = {
 }
 
 export type ClipboardHandlerOptions = {
-  /** Whether an invoke came from a window's own document; without it, no teammate view takes a paste. */
-  isHostWindowDocument?: (event: IpcMainInvokeEvent) => boolean
   /** This machine's chat attachment store, after starting its chat host; null when it can't. */
   localChatAttachmentStore?: () => Promise<LocalChatAttachmentFileStore | null>
 }
@@ -83,8 +81,7 @@ export type ClipboardHandlerOptions = {
 async function saveClipboardImageBufferForTarget(
   buffer: Buffer,
   args: SaveClipboardImageAsTempFileArgs | undefined,
-  options: ClipboardHandlerOptions,
-  fromWindow: boolean
+  options: ClipboardHandlerOptions
 ): Promise<string> {
   assertClipboardImageByteLengthWithinLimit(buffer.byteLength)
   const runtimeEnvironmentId = args?.runtimeEnvironmentId?.trim()
@@ -98,7 +95,6 @@ async function saveClipboardImageBufferForTarget(
       args.agentSessionAttachment,
       runtimeEnvironmentId,
       app.getPath('userData'),
-      fromWindow,
       buffer,
       named,
       translateMain
@@ -109,7 +105,6 @@ async function saveClipboardImageBufferForTarget(
     return saveClipboardImageBufferInRuntime(
       app.getPath('userData'),
       runtimeEnvironmentId,
-      fromWindow,
       buffer,
       args?.connectionId ?? null,
       named
@@ -206,19 +201,14 @@ export function registerClipboardHandlers(
     async (event, args?: SaveClipboardImageAsTempFileArgs) => {
       assertTrustedClipboardSender(event)
       const { eventImageBytes: _eventImageBytes, png: _png, ...target } = args ?? {}
-      const fromWindow = handlerOptions.isHostWindowDocument?.(event) ?? false
       return saveRequestedClipboardImage(args, (png) =>
-        saveClipboardImageBufferForTarget(png, target, handlerOptions, fromWindow)
+        saveClipboardImageBufferForTarget(png, target, handlerOptions)
       )
     }
   )
   ipc.handle('clipboard:savePastedTextAsFile', (event, args: SavePastedTextAsFileArgs) => {
     assertTrustedClipboardSender(event)
-    return savePastedTextAsFile(
-      args,
-      handlerOptions.isHostWindowDocument?.(event) ?? false,
-      handlerOptions.localChatAttachmentStore
-    )
+    return savePastedTextAsFile(args, handlerOptions.localChatAttachmentStore)
   })
   // Publish OS file references for Finder/Explorer paste.
   ipc.handle(

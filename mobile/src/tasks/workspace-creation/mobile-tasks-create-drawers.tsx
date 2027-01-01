@@ -38,7 +38,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
     client,
     createBody,
     createNotice,
-    createRepoId,
     createTask,
     createTitle,
     createSource,
@@ -46,7 +45,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
     createTargetOptions,
     creatingTask,
     githubRepoSources,
-    keepCreateRepoId,
     loadTasks,
     selectedCreateGitHubSources,
     selectedCreateIssuePreference,
@@ -93,10 +91,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
       t,
       preference === 'origin' ? gitHubOriginSource(sources) : sources?.upstreamCandidate
     )
-  const type = (set: (text: string) => void, text: string) => {
-    set(text)
-    keepCreateRepoId(createRepoId)
-  }
   const close = () => {
     setShowCreateTargetPicker(false)
     setShowCreateTask(false)
@@ -127,11 +121,7 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
           trailing={{
             label: t('tasks.tasksCreateDrawers.create', 'Create'),
             symbol: 'check',
-            onPress: () => {
-              // Creating it clears the kept text, and the next issue starts with the same repository.
-              keepCreateRepoId(createRepoId)
-              void createTask()
-            },
+            onPress: () => void createTask(),
             disabled: !taskUiReady || !createTitle.trim() || chosenRepoGone,
             busy: creatingTask
           }}
@@ -143,7 +133,7 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
             key="title"
             value={createTitle}
             // A title is one line that wraps; Return moves on to the description.
-            onChangeText={(next) => type(setCreateTitle, next.replace(/\n/g, ' '))}
+            onChangeText={(next) => setCreateTitle(next.replace(/\n/g, ' '))}
             placeholder={t('tasks.tasksCreateDrawers.title', 'Title')}
             lines={TITLE_LINES}
             autoFocus
@@ -158,7 +148,7 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
             key="description"
             inputRef={bodyRef}
             value={createBody}
-            onChangeText={(next) => type(setCreateBody, next)}
+            onChangeText={setCreateBody}
             placeholder={t('tasks.tasksCreateDrawers.description', 'Description')}
             style={groupFieldStyles.lines}
           />
@@ -245,9 +235,9 @@ export function renderMobileTasksCreateTargetPicker(model: ConnectionPresentatio
     createSource,
     createTargetOptions,
     createTeamsRead,
-    keepCreateRepoId,
     retryCreateTeams,
     selectedCreateTarget,
+    setCreateRepoId,
     setCreateTeamId,
     setShowCreateTargetPicker,
     showCreateTargetPicker,
@@ -283,7 +273,7 @@ export function renderMobileTasksCreateTargetPicker(model: ConnectionPresentatio
       }
       onSelect={(value) => {
         if (createSource === 'github' || createSource === 'gitlab') {
-          keepCreateRepoId(value)
+          setCreateRepoId(value)
         } else {
           setCreateTeamId(value)
         }
@@ -310,7 +300,6 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
     taskUiReady
   } = model
   const connecting = linearConnectState === 'connecting'
-  const dirty = linearApiKeyDraft.trim() !== ''
   const close = () => {
     if (!connecting) {
       linearAccountBindingRef.current = null
@@ -321,7 +310,7 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
     }
   }
   return (
-    <BottomDrawer visible={showLinearConnect} dismissible={!connecting && !dirty} onClose={close}>
+    <BottomDrawer visible={showLinearConnect} dismissible={!connecting} onClose={close}>
       <SheetHeader
         title={t('tasks.tasksCreateDrawers.connectLinear', 'Connect Linear')}
         leading={{

@@ -183,17 +183,13 @@ export async function readCarriedMessages(
   chat: ConversationChat,
   link: Pick<ExternalConversationLink, 'sessionId' | 'source' | 'externalId'>,
   account: string | undefined,
-  ownImages: number,
-  askerId: string | undefined
+  ownImages: number
 ): Promise<CarriedMessages> {
   try {
     const returned = await (
       await chat.conversation(link.sessionId)
     ).journal.queuedMessages.returned()
-    const own = returned.filter(({ card: { body } }) =>
-      [body.asker, ...(body.carriedAskers ?? [])].every((by) => by?.userId === askerId)
-    )
-    return carriedMessages(link, own, account, Date.now(), ownImages)
+    return carriedMessages(link, returned, account, Date.now(), ownImages)
   } catch (error) {
     console.warn('[connectors] could not read the chat’s unsent messages', error)
     return NOTHING_CARRIED

@@ -1,15 +1,14 @@
-import {
-  BACKEND_RUNTIME_UNAVAILABLE_CODE,
-  isForwardedCoreDisconnect
-} from '../../../../../shared/backend/backend-document-ipc'
+import { BACKEND_RUNTIME_UNAVAILABLE_CODE } from '../../../../../shared/backend/backend-runtime-contract'
+
+const BACKEND_UNAVAILABLE_MESSAGE = /(?:^|:\s*)backend_unavailable(?:$|:)/
 
 /** True when a forwarded IPC read failed because the backend died before answering. */
-export function isBackendUnavailableError(error: unknown, forwardedOnly = false): boolean {
-  if (error instanceof Error && isForwardedCoreDisconnect(error.message)) {
-    return true
-  }
+export function isBackendUnavailableError(error: unknown): boolean {
   const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
-  return !forwardedOnly && code === BACKEND_RUNTIME_UNAVAILABLE_CODE
+  return (
+    code === BACKEND_RUNTIME_UNAVAILABLE_CODE ||
+    (error instanceof Error && BACKEND_UNAVAILABLE_MESSAGE.test(error.message))
+  )
 }
 
 const readyListeners = new Set<() => void>()

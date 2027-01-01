@@ -258,10 +258,7 @@ export function verifyDeferredPointerOnProviderScreen(
 
 /** True when a provider snapshot (without a live whole-screen model) shows a user draft in the composer. */
 export function providerVisibleScreenHasComposerDraft(
-  screen: Pick<
-    RuntimeVisibleTerminalState,
-    'lines' | 'draft' | 'composerDraft' | 'composerScrolledPart'
-  > | null,
+  screen: Pick<RuntimeVisibleTerminalState, 'lines' | 'draft' | 'composerDraft'> | null,
   agent: TerminalAgent | null,
   isAntigravity: boolean,
   allowProjectedDraft: boolean
@@ -281,7 +278,7 @@ export function providerVisibleScreenHasComposerDraft(
     allowProjectedDraft &&
     (agent === 'minimax-code'
       ? miniMaxCodeProjectedDraftHolds(screen.draft)
-      : screen.composerScrolledPart !== undefined || Boolean(projectedComposerDraft(screen)))
+      : Boolean(projectedComposerDraft(screen)))
   )
 }
 

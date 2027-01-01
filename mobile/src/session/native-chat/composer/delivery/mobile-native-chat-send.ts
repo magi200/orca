@@ -7,11 +7,7 @@ import {
   nativeChatTerminalWrite,
   nativeChatTerminalDraftRead
 } from '../../../../terminal/session/mobile-session-terminal-operations'
-import {
-  AGENT_TUI_COMMAND_KEY_INTERVAL_MS,
-  agentTuiCommandKeys,
-  typeAgentTuiCommand
-} from '../../../../../../src/shared/agent-launch/startup/agent-tui-command-typing'
+import { typeAgentTuiCommand } from '../../../../../../src/shared/agent-launch/startup/agent-tui-command-typing'
 import { readTerminalSendAcknowledgment } from '../../../../../../src/shared/terminal/pty/lifecycle/terminal-send-acknowledgment'
 import {
   AGENT_TUI_CLEAR_MAX_LINES,
@@ -29,11 +25,6 @@ type MobileTerminalClient = {
   type: 'mobile'
 }
 
-/** What a card was showing as it was answered: the host drops the keys once its terminal asks something else. */
-export type MobileNativeChatAnsweredPrompt =
-  | { requireStartupDialog: string }
-  | { requireInteractivePrompt: string }
-
 type MobileNativeChatSendArgs = {
   client: RpcClient
   terminal: string
@@ -46,14 +37,9 @@ type MobileNativeChatSendArgs = {
   requireWriteSettlement?: true
   /** An empty text's Enter submits what earlier writes left in the prompt. */
   submitsPrompt?: true
-  answers?: MobileNativeChatAnsweredPrompt
-  /** Host-run, both: gated on TERMINAL_SEND_PRECEDING_WRITES_RUNTIME_CAPABILITY. */
-  clearInput?: true
-  precedingWrites?: MobileNativeChatPrecedingWrite[]
+  /** A startup-dialog card's choice: the host refuses it unless its screen still reads as this card. */
+  requireStartupDialog?: string
 }
-
-/** Typed ahead of the text by the host, so the page that asked may close. */
-export type MobileNativeChatPrecedingWrite = { text: string; settleMs: number }
 
 // Unknown delivery must not be called definite failure; structured queued drafts render as cards, not transcript echoes.
 export type MobileNativeChatSendOutcome = 'accepted' | 'rejected' | 'unknown' | 'queued'
@@ -77,8 +63,6 @@ export type MobileNativeChatSendIntent = {
   onQueued?: () => void
   /** A terminal chat's images, pasted into the agent's prompt ahead of the text; false when they didn't go in. */
   pasteImages?: () => Promise<boolean>
-  /** The same paste, as writes the host makes itself. */
-  imageWrites?: () => MobileNativeChatPrecedingWrite[]
   /** Runs when a goal is refused because the agent's own config turns goals off. */
   onGoalsDisabled?: () => void
   /** The chips this send carries, saved with it so a kill mid-send can return them. */
@@ -155,15 +139,12 @@ export async function readMobileNativeChatInputClear(args: {
 export async function sendMobileNativeChatMessageWithOutcome(
   args: MobileNativeChatSendArgs
 ): Promise<MobileNativeChatWriteOutcome> {
-  const { clearInput, precedingWrites = [] } = args
-  const budgetMs =
+  const timeoutMs =
     args.deadline === undefined ? MOBILE_NATIVE_CHAT_SEND_TIMEOUT_MS : args.deadline - Date.now()
   // Starting an underfunded final write risks delivery followed by a false timeout.
-  if (budgetMs < MOBILE_NATIVE_CHAT_MIN_WRITE_TIMEOUT_MS) {
+  if (timeoutMs < MOBILE_NATIVE_CHAT_MIN_WRITE_TIMEOUT_MS) {
     return 'rejected'
   }
-  // The host's own pauses are not transport time.
-  const timeoutMs = precedingWrites.reduce((total, { settleMs }) => total + settleMs, budgetMs)
   try {
     const response = await nativeChatTerminalWrite.request(
       args.client,
@@ -171,11 +152,11 @@ export async function sendMobileNativeChatMessageWithOutcome(
         terminal: args.terminal,
         text: args.text,
         enter: args.enter ?? true,
-        ...(clearInput ? { clearInput } : {}),
-        ...(precedingWrites.length > 0 ? { precedingWrites } : {}),
         ...(args.requireWriteSettlement ? { requireWriteSettlement: true as const } : {}),
         ...(args.submitsPrompt ? { submitsPrompt: true as const } : {}),
-        ...args.answers,
+        ...(args.requireStartupDialog !== undefined
+          ? { requireStartupDialog: args.requireStartupDialog }
+          : {}),
         ...(args.resolvedLaunchDraft ? { resolvedLaunchDraft: args.resolvedLaunchDraft } : {}),
         ...(args.mobileClient ? { client: args.mobileClient } : {})
       },
@@ -210,19 +191,7 @@ export async function typeMobileNativeChatCommandWithOutcome(args: {
   resolvedLaunchDraft?: { text: string; createdAt: number }
   mobileClient?: MobileTerminalClient
   deadline?: number
-  /** The host clears the input and types the keys itself. */
-  whole?: boolean
 }): Promise<MobileNativeChatWriteOutcome> {
-  if (args.whole) {
-    const keys = agentTuiCommandKeys(args.command)
-    return sendMobileNativeChatMessageWithOutcome({
-      ...args,
-      text: keys.pop()!,
-      enter: false,
-      clearInput: true,
-      precedingWrites: keys.map((text) => ({ text, settleMs: AGENT_TUI_COMMAND_KEY_INTERVAL_MS }))
-    })
-  }
   let writeIndex = 0
   return typeAgentTuiCommand({
     command: args.command,

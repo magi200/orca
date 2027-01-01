@@ -22,7 +22,7 @@ import {
   unbindLiveBatchTurn
 } from '../providers/structured-agent-session-dispatch-input'
 import { openForWrite } from '../operations/structured-agent-session-send-preparation'
-import { assertChatTakesSend } from '../termination/structured-agent-session-update-admission'
+import { assertUpdateAllowsSend } from '../termination/structured-agent-session-update-admission'
 import { refusingNewerOrcaJournal } from '../../agent-session-journal/replay/journal-open-failure'
 import {
   mutateStructuredAgentSession,
@@ -145,7 +145,7 @@ export function sendAllQueuedStructuredAgentMessages(
           clientMessageId,
           ctx.fence,
           (): JournalBatchAuthority => {
-            assertChatTakesSend(context, ctx.sessionId, switchesAgent)
+            assertUpdateAllowsSend(context, ctx.sessionId, switchesAgent)
             if (batch.liveTurnId === undefined) {
               return captureHostStructuredAgentSessionWork(
                 { store: context.deps.store, sessions: context.sessions },

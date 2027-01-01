@@ -1,5 +1,4 @@
 import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import type { Project, ProjectHostSetup } from '#shared/project/project-types'
 import { normalizeTypedName } from '#shared/text/typed-name-normalization'
 import type { RuntimeClient } from '../runtime/client'
@@ -7,25 +6,6 @@ import { RuntimeClientError } from '../runtime/connection/types'
 
 function matchesName(value: string | undefined, selector: string): boolean {
   return value !== undefined && normalizeTypedName(value) === normalizeTypedName(selector)
-}
-
-export const foldTypedName = (value: string): string => normalizeTypedName(foldSearchText(value))
-
-function matchesFoldedName(value: string | undefined, selector: string): boolean {
-  return value !== undefined && foldTypedName(value) === foldTypedName(selector)
-}
-
-function findNamedProjects(projects: readonly Project[], projectSelector: string): Project[] {
-  const exact = projects.filter((project) => matchesName(project.displayName, projectSelector))
-  if (exact.length > 0) {
-    assertProjectNameUnambiguous(exact, projectSelector)
-    return exact
-  }
-  const folded = projects.filter((project) =>
-    matchesFoldedName(project.displayName, projectSelector)
-  )
-  assertProjectNameUnambiguous(folded, projectSelector)
-  return folded
 }
 
 export function setupHostId(setup: ProjectHostSetup): string {
@@ -46,7 +26,8 @@ export async function findProjectSetups(
   if (projects.some((project) => project.id === projectSelector)) {
     return []
   }
-  const named = findNamedProjects(projects, projectSelector)
+  const named = projects.filter((project) => matchesName(project.displayName, projectSelector))
+  assertProjectNameUnambiguous(named, projectSelector)
   const matchedId = named[0]?.id
   return matchedId === undefined
     ? []
@@ -68,7 +49,8 @@ export async function resolveProjectIdSelector(
   if (projects.some((project) => project.id === projectSelector)) {
     return projectSelector
   }
-  const named = findNamedProjects(projects, projectSelector)
+  const named = projects.filter((project) => matchesName(project.displayName, projectSelector))
+  assertProjectNameUnambiguous(named, projectSelector)
   return named[0]?.id ?? projectSelector
 }
 

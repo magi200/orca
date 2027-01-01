@@ -13,10 +13,6 @@ import {
 } from './tail/terminal-tail-read'
 import { DEFAULT_TERMINAL_READ_LIMIT } from './tail/terminal-tail-limits'
 import { buildPreview } from './tail/terminal-tail-state'
-import {
-  isPartOfAgentTuiSeed,
-  isTooTallForAgentTuiClear
-} from '#shared/agent-launch/startup/agent-tui-input-clear'
 import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import { projectAnsiSnapshot } from './terminal-snapshot-projection'
 import {
@@ -33,8 +29,6 @@ type PaintedTerminalReadsHost = Pick<
   getController(): RuntimePtyController | null
   isRecoveredWorker(ptyId: string): boolean
   isUnattachedLocalDaemon(ptyId: string): boolean
-  /** The launch prompt Orca left in the terminal's composer, until it is sent. */
-  getUnsentLaunchDraft(ptyId: string): string | undefined
 }
 
 /** Terminal reads and previews from the painted screen, where the byte tail cannot show it. */
@@ -80,7 +74,13 @@ export class PaintedTerminalReads {
     if (recoveredWorkerFallback || neverAttachedProviderFallback) {
       const providerProjection = await this.readProviderTail(ptyId, opts.limit, providerSnapshot)
       if (providerProjection.lines.length > 0) {
-        return this.overScreen(ptyId, read, providerProjection, opts.limit)
+        return buildVisibleSnapshotReadFallback(
+          read,
+          providerProjection.lines,
+          opts.limit,
+          providerProjection.draft,
+          providerProjection.tailRows
+        )
       }
     }
     const knownAlternateScreen = this.screens.isAlternate(ptyId)
@@ -112,26 +112,13 @@ export class PaintedTerminalReads {
     if (projection.lines.length === 0) {
       return read
     }
-    return this.overScreen(ptyId, read, projection, opts.limit)
-  }
-
-  /** The read with its tail, rows and draft taken from the painted screen. */
-  overScreen(
-    ptyId: string,
-    read: RuntimeTerminalRead,
-    projection: RuntimeTerminalProjection,
-    limit: number | undefined
-  ): RuntimeTerminalRead {
-    const { composerScrolledPart, ...whole } = projection
-    const launchDraft =
-      composerScrolledPart === undefined ? undefined : this.host.getUnsentLaunchDraft(ptyId)
-    // A scrolled box counts wrapped rows; a phone sizes its clear by the launch draft it holds instead.
-    const clearable =
-      composerScrolledPart !== undefined &&
-      launchDraft !== undefined &&
-      !isTooTallForAgentTuiClear(launchDraft) &&
-      isPartOfAgentTuiSeed(composerScrolledPart, launchDraft)
-    return buildVisibleSnapshotReadFallback(read, clearable ? whole : projection, limit)
+    return buildVisibleSnapshotReadFallback(
+      read,
+      projection.lines,
+      opts.limit,
+      projection.draft,
+      projection.tailRows
+    )
   }
 
   // ConPTY absolute cursor paints overwrite text that raw tails retain, including ghost PSReadLine predictions; read rendered cells.
@@ -142,7 +129,15 @@ export class PaintedTerminalReads {
     providerSnapshot: RuntimeProviderSnapshotReadOptions
   ): Promise<RuntimeTerminalRead> {
     const projection = await this.readRenderedTail(ptyId, limit, providerSnapshot)
-    return projection.lines.length > 0 ? this.overScreen(ptyId, read, projection, limit) : read
+    return projection.lines.length > 0
+      ? buildVisibleSnapshotReadFallback(
+          read,
+          projection.lines,
+          limit,
+          projection.draft,
+          projection.tailRows
+        )
+      : read
   }
 
   private async readRenderedTail(

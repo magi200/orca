@@ -44,7 +44,6 @@ export function useProjectTargetActions(
     workspaceHostScope
   } = groups.composerTargetStore
   const {
-    selectedProjectGroup,
     setProjectError,
     setSelectedProjectGroupId,
     setSelectedProjectHostSetupOverrideHostId,
@@ -69,7 +68,7 @@ export function useProjectTargetActions(
     setReuseSelectedBranch,
     setStartFromResetHint
   } = groups.workspaceIdentityState
-  const { clearAutoFilledText, setCreateError, smartSourceSelectionRef } = groups.asyncComposerState
+  const { setCreateError, smartSourceSelectionRef } = groups.asyncComposerState
   const { reset: resetSparseCheckout } = groups.sparseCheckout
   const { handleRepoChange } = groups.targetChangeActions
 
@@ -89,10 +88,9 @@ export function useProjectTargetActions(
       setLinkedPR(null)
       setLinkedGitLabIssue(null)
       setLinkedGitLabMR(null)
-      if (!shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+      if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
         setLinkedWorkItem(null)
         setLinkedTaskSourceContext(null)
-        clearAutoFilledText()
       }
       resetSparseCheckout()
       setBaseBranch(undefined)
@@ -106,7 +104,6 @@ export function useProjectTargetActions(
       setStartFromResetHint(null)
     },
     [
-      clearAutoFilledText,
       linkedWorkItem,
       setRepoId,
       setSelectedProjectGroupId,
@@ -165,11 +162,6 @@ export function useProjectTargetActions(
               'Choose or add a project before creating a workspace.'
             )
           )
-          return
-        }
-        // As for a repo: choosing it again keeps the linked item and the start point.
-        if (nextProjectGroup === selectedProjectGroup) {
-          setProjectError(null)
           return
         }
         applyProjectGroupSelection(nextProjectGroup, repos, projectGroups)
@@ -243,7 +235,6 @@ export function useProjectTargetActions(
       projectOptions,
       projects,
       repos,
-      selectedProjectGroup,
       selectedWorkspaceTarget,
       userSelectedHostRef,
       workspaceHostScope,

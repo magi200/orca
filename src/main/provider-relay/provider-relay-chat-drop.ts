@@ -13,10 +13,7 @@ import {
 import { dropUnattachedProviderRelaySpawn } from './provider-relay-unattached-spawns'
 
 /** Awaits closing an unopened dedicated kept relay before chat deletion commits. */
-export async function stopListedDedicatedProviderRelay(
-  chatKey: string,
-  shouldStop?: () => boolean
-): Promise<boolean> {
+export async function stopListedDedicatedProviderRelay(chatKey: string): Promise<boolean> {
   let relay = keptProviderRelay(chatKey)
   if (!relay) {
     const verdict = await providerRelayRunGate(chatKey, 'gone', { requireTreeCloseProof: true })
@@ -30,9 +27,6 @@ export async function stopListedDedicatedProviderRelay(
     if (!relay) {
       return false
     }
-  }
-  if (shouldStop && !shouldStop()) {
-    return false
   }
   if (sharedProviderRelayDropped(relay.info.agent)) {
     return true

@@ -22,7 +22,7 @@ import { botErrorMessage } from '../../core/bot-presentation'
 import { BotPanelSectionHeader } from '../../panel/BotPanelSection'
 import { useBotPanelFold, type BotPanelFoldId } from '@/lib/bots/panel/use-bot-panel-fold'
 import { BotNeedsYouSection, type BotNeedsYouAsks } from '../../needs-you/BotNeedsYouSection'
-import { botNeedWaits, botNeedsYouCount } from '#shared/bots/needs-you/bot-now'
+import { botNeedsYouCount } from '#shared/bots/needs-you/bot-now'
 import { shownRowCount } from '#shared/list-overflow'
 import { BotItemRow, type BotItemRowAction } from './BotItemRow'
 import { useBotItemStatusNotes } from '../status/BotItemStatusNoteDialog'
@@ -276,7 +276,6 @@ function BotItemGroup({
   // Needs you counts the rows it lists, asks first; runs a sign-in stopped are context, not counted.
   const activeAsks = searching ? NO_ASKS : asks
   const count = needsYou ? botNeedsYouCount(activeAsks.needs.length, items.length) : total
-  const resting = needsYou ? activeAsks.needs.filter((need) => !botNeedWaits(need)).length : 0
   const askRows = needsYou ? activeAsks.needs.length + activeAsks.stoppedForSignIn.length : 0
   const revealTo = focusIndex < 0 ? 0 : askRows + focusIndex + 1
   const {
@@ -366,7 +365,7 @@ function BotItemGroup({
             count
           ) : open ? null : (
             <>
-              {count - resting}
+              {count}
               {fresh.length > 0 ? (
                 <span className="text-foreground">
                   {' · '}
@@ -425,6 +424,7 @@ function BotItemGroup({
                 backUid={backItem?.uid ?? null}
                 onBackFocused={backFocused}
                 disabled={offline}
+                recoverFocus={searching}
                 searchArrows={searching}
               />
               {!searching ? (

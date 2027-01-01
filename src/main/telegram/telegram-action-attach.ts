@@ -17,7 +17,6 @@ import {
   telegramActionPosted,
   type PostableTelegramRef
 } from './telegram-action-refs'
-import { fitsTelegramCaption, markdownToTelegramHtml, stripTelegramHtml } from './telegram-format'
 import { sendTelegramFile } from './telegram-outbound-files'
 
 export async function sendTelegramActionAttach(
@@ -54,11 +53,8 @@ export async function sendTelegramActionAttach(
     return before
   }
   const { item } = prepared
-  const words = args.text?.trim() ?? ''
-  const html = markdownToTelegramHtml(words)
-  const caption = stripTelegramHtml(html).trim() && fitsTelegramCaption(html) ? html : undefined
-  const isApart = Boolean(words) && !caption
-  if (isApart) {
+  const comment = Boolean(args.text?.trim())
+  if (comment) {
     const posted = await sendTelegramActionPost(stateStore, entry, dest, args, context)
     if (!posted.ok) {
       return posted.refusal === 'post_uncertain'
@@ -74,19 +70,17 @@ export async function sendTelegramActionAttach(
         ? { messageThreadId: dest.threadId, replyToMessageId: dest.messageId, explicitReply: true }
         : {})
     },
-    { ...item, caption },
+    item,
     () => stopped('') !== null
   )
   if ('failed' in sent) {
-    const nothing = isApart ? `The text was posted; ${item.name} was not.` : 'Nothing sent.'
+    const nothing = comment ? `The text was posted; ${item.name} was not.` : 'Nothing sent.'
     const halted = sent.failed === 'unreachable' ? stopped(nothing) : null
     if (halted) {
       return halted
     }
-    const text = isApart ? 'posted' : 'none'
-    const name =
-      caption && sent.failed === 'unknown_outcome' ? `${item.name} with the text` : item.name
-    throw outboundFileRefusal('Telegram', name, sent.failed, text, [], sent.failedDetail)
+    const text = comment ? 'posted' : 'none'
+    throw outboundFileRefusal('Telegram', item.name, sent.failed, text, [], sent.failedDetail)
   }
   const { chatId } = sent.place
   // A group that moved numbers its messages anew, so the old reply chain is not there.
@@ -94,7 +88,7 @@ export async function sendTelegramActionAttach(
     chatId === dest.chatId ? dest : { kind: 'chat', telegramBotId: dest.telegramBotId, chatId }
   return telegramActionPosted(stateStore, entry, at, sent.message, {
     botId: context.bot.id,
-    text: botSentFilesText([item], caption && stripTelegramHtml(caption)),
+    text: botSentFilesText([item]),
     at: Date.now(),
     from: context.sessionId
   })

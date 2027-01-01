@@ -1,8 +1,7 @@
 import { InputRule, renderNestedMarkdownContent, type MarkdownToken } from '@tiptap/core'
 import { TaskItem } from '@tiptap/extension-list'
 import { NodeRange } from '@tiptap/pm/model'
-import { renderListItem, separateFromText } from './rich-markdown-list-item'
-import { areJoinableLists, readOrderedTaskListAttrs } from './rich-markdown-ordered-task-list'
+import { separateFromText } from './rich-markdown-list-item'
 
 const RichMarkdownTaskItem = TaskItem.extend({
   addInputRules() {
@@ -44,7 +43,7 @@ const RichMarkdownTaskItem = TaskItem.extend({
           ])
           for (const edge of [from + item.nodeSize + 2, from]) {
             const { nodeBefore, nodeAfter } = tr.doc.resolve(edge)
-            if (areJoinableLists(nodeBefore, nodeAfter)) {
+            if (nodeBefore?.type === nodeAfter?.type) {
               tr.join(edge)
             }
           }
@@ -52,15 +51,9 @@ const RichMarkdownTaskItem = TaskItem.extend({
       })
     ]
   },
-  renderMarkdown(node, helpers, context) {
-    const checkbox = `[${node.attrs?.checked ? 'x' : ' '}] `
-    const { ordered, start, delimiter } = readOrderedTaskListAttrs(context?.meta?.parentAttrs)
-    if (ordered) {
-      const marker = `${start + (context?.index ?? 0)}${delimiter} `
-      return renderListItem(node, helpers, { marker, isOrdered: true, checkbox })
-    }
+  renderMarkdown(node, helpers) {
     const mainContent = node.content?.[0]
-    const prefix = `- ${checkbox}`
+    const prefix = `- [${node.attrs?.checked ? 'x' : ' '}] `
     return renderNestedMarkdownContent(
       node,
       {

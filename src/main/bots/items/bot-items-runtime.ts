@@ -310,16 +310,13 @@ export class BotItemsHost {
     }
     this.mailAgain = true
     this.mailing ??= (async () => {
-      try {
-        while (this.mailAgain) {
-          this.mailAgain = false
-          await sendOwedBotItemMailOnce(store, this.deps.sendMail, warn)
-        }
-      } finally {
-        // In the same step as the last check: a call after it starts a new pass.
-        this.mailing = null
+      while (this.mailAgain) {
+        this.mailAgain = false
+        await sendOwedBotItemMailOnce(store, this.deps.sendMail, warn)
       }
-    })()
+    })().finally(() => {
+      this.mailing = null
+    })
     return this.mailing
   }
 

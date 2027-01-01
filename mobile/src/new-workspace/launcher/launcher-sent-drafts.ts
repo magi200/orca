@@ -5,7 +5,6 @@ import {
   readDurableDraftFields,
   updateDurableDraftField
 } from '../../drafts/durable-draft-fields'
-import { translate } from '../../i18n/mobile-i18n'
 import { recordTerminalInputHistory } from '../../terminal/history/terminal-input-history'
 import { uncertainCreateMessage } from '../creation/runtime/new-workspace-create-copy'
 import { WORKTREE_CREATE_TIMEOUT_MS } from '../creation/workspace-create-timeout'
@@ -21,8 +20,6 @@ const sentDraftsSchema = z.array(
     at: z.number(),
     project: z.string().optional(),
     place: z.string().optional(),
-    /** Saved until the computer is asked: cut off before that, it can't have started anything. */
-    unasked: z.literal(true).optional(),
     prompt: z.string(),
     note: z.string(),
     attachments: z.string()
@@ -31,11 +28,8 @@ const sentDraftsSchema = z.array(
 type SentDraft = z.infer<typeof sentDraftsSchema>[number]
 
 export type LauncherSend = {
-  /** Before the request goes out: from here the app closing leaves it uncertain. */
-  ask: () => Promise<void>
-  /** Puts back what the workspace didn't get, with what to say when the launcher next shows.
-   *  `from` names the workspace it was for, said when the text can't take it back there. */
-  finish: (result: { restore?: 'all' | 'prompt'; notice?: string; from?: string }) => Promise<void>
+  /** Puts back what the workspace didn't get, with what to say when the launcher next shows. */
+  finish: (result: { restore?: 'all' | 'prompt'; notice?: string }) => Promise<void>
 }
 
 /** Sends this process is still waiting on; any other old one was cut off with its app or page. */
@@ -85,7 +79,7 @@ function putBack(
   sent: SentDraft,
   what: 'all' | 'prompt',
   source?: ComposerSourceState | null
-): { placed: boolean } {
+): void {
   const current = readDurableDraftFields(key)
   const hasText = sent.prompt.trim() || sent.attachments || (what === 'all' && sent.note.trim())
   const unused = !current.project && !hasDraftContent(current)
@@ -112,8 +106,6 @@ function putBack(
   if (what === 'all') {
     updateDurableDraftField(key, 'note', before(sent.note), hostId)
   }
-  const { project, place } = readDurableDraftFields(key)
-  return { placed: !sent.place || (project === sent.project && place === sent.place) }
 }
 
 /** Takes the text out of the launcher so it can't be sent twice, keeping a copy until the create answers. */
@@ -130,7 +122,6 @@ export function sendLauncherDraft(
     ...text,
     project,
     place,
-    unasked: true,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     at: Date.now()
   }
@@ -158,21 +149,7 @@ export function sendLauncherDraft(
   }
   let finished = false
   return {
-    ask: async () => {
-      updateDurableDraftField(
-        key,
-        'sending',
-        (current) =>
-          savedSent(
-            readSent(current).map((entry) =>
-              entry.id === sent.id ? { ...entry, unasked: undefined } : entry
-            )
-          ),
-        hostId
-      )
-      await persistDurableDraftFields(key)
-    },
-    finish: async ({ restore, notice, from }) => {
+    finish: async ({ restore, notice }) => {
       if (finished) {
         return
       }
@@ -185,18 +162,16 @@ export function sendLauncherDraft(
           (current) => savedSent(readSent(current).filter(({ id }) => id !== sent.id)),
           hostId
         )
-        let said = notice
         if (restore) {
-          const { placed } = putBack(row, sent, restore, restore === 'all' ? source : null)
-          said = notice && from && !placed ? `${from}: ${notice}` : notice
+          putBack(row, sent, restore, restore === 'all' ? source : null)
         } else if (sent.prompt.trim()) {
           recordTerminalInputHistory(sent.prompt.trim(), 'chat')
         }
-        if (said) {
+        if (notice) {
           updateDurableDraftField(
             key,
             'notice',
-            (current) => [current, said].filter(Boolean).join('\n'),
+            (current) => [current, notice].filter(Boolean).join('\n'),
             hostId
           )
         }
@@ -230,7 +205,7 @@ export function recoverCutOffSends(row: DraftRow): number | undefined {
         const remaining = sent.at + WORKTREE_CREATE_TIMEOUT_MS - Date.now()
         if (waiting.has(sent.id)) {
           kept.push(sent)
-        } else if (remaining > 0 && !sent.unasked) {
+        } else if (remaining > 0) {
           kept.push(sent)
           retryIn = Math.min(retryIn ?? WORKTREE_CREATE_TIMEOUT_MS, remaining)
         } else {
@@ -244,23 +219,11 @@ export function recoverCutOffSends(row: DraftRow): number | undefined {
   for (const sent of cutOff) {
     putBack(row, sent, 'all')
   }
-  const uncertain = new Set(
-    cutOff
-      .filter(({ unasked }) => !unasked)
-      .map(({ place }) =>
-        place
-          ? translate(
-              'newWorkspace.launcher.mayHaveOpened',
-              'It may have opened. Check that workspace before trying again.'
-            )
-          : uncertainCreateMessage(false)
-      )
-  )
-  if (uncertain.size) {
+  if (cutOff.length) {
     updateDurableDraftField(
       key,
       'notice',
-      (current) => [current, ...uncertain].filter(Boolean).join('\n'),
+      (current) => [current, uncertainCreateMessage(false)].filter(Boolean).join('\n'),
       hostId
     )
   }

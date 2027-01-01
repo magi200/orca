@@ -7,8 +7,6 @@ import type { BotAutomationRow } from '../automations/bot-automation-rows'
 import type { BotChatTreeChat } from '../chat-tree/bot-chat-tree'
 import type { PairedServerAskCard } from '../../rpc-contract/paired-server-asks-params'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
-import type { BotWish } from '../wishes/bot-wish'
-import { botWishKey, botWishRests } from '../wishes/bot-wish-card'
 import { scopeBotActivityForStatus, type BotOthersWorkScope } from '../sharing/bot-others-work'
 
 /** Something only the owner can move. Up next is the bot's suggestions, never one of these. */
@@ -24,8 +22,6 @@ export type BotNeed<Connector = never, Request = never> =
   | { kind: 'connector'; key: string; connector: Connector }
   /** Someone asked for access to the bot. */
   | { kind: 'access'; key: string; request: Request }
-  /** Somebody wants the bot's soul or memory changed, which its reader decides. */
-  | { kind: 'wish'; key: string; wish: BotWish }
   /** An agent on a paired server wants to message the bot; a person answers its card. */
   | { kind: 'paired-ask'; key: string; card: PairedServerAskCard }
 
@@ -58,7 +54,6 @@ type BotNowInput<Connector, Request> = {
   waitingChats?: readonly BotWaitingChat[]
   /** Paired servers' agents waiting to message the bot. */
   pairedAsks?: readonly PairedServerAskCard[]
-  wishes?: readonly BotWish[]
 }
 
 /** A chat from the bot's chat tree that waits on the owner. */
@@ -96,18 +91,11 @@ function botNow<Connector = never, Request = never>({
   connectors = [],
   accessRequests = [],
   waitingChats = [],
-  pairedAsks = [],
-  wishes = []
+  pairedAsks = []
 }: BotNowInput<Connector, Request>): BotNow<Connector, Request> {
   const live = [...activity.workers, ...activity.inProgress]
   const needs: BotNeed<Connector, Request>[] = []
   let working = 0
-  for (const request of accessRequests) {
-    needs.push({ kind: 'access', key: `access:${request.requestId}`, request })
-  }
-  for (const wish of wishes) {
-    needs.push({ kind: 'wish', key: botWishKey(wish.id), wish })
-  }
   if (chatState === 'blocked' || chatState === 'waiting') {
     needs.push({ kind: 'chat', key: CHAT_KEY })
   } else if (chatState === 'working') {
@@ -139,18 +127,16 @@ function botNow<Connector = never, Request = never>({
   for (const connector of connectors) {
     needs.push({ kind: 'connector', key: `connector:${connector.key}`, connector })
   }
+  for (const request of accessRequests) {
+    needs.push({ kind: 'access', key: `access:${request.requestId}`, request })
+  }
   for (const card of pairedAsks) {
     needs.push({ kind: 'paired-ask', key: `paired-ask:${card.messageId}`, card })
   }
   const stoppedForSignIn =
     connectors.length > 0 ? activity.automations.filter((row) => row.needsSignIn === true) : []
-  const ownNeeds = needs.filter(botNeedWaits)
-  return { needs, ownNeeds, stoppedForSignIn, needsYou: ownNeeds.length, working }
+  return { needs, ownNeeds: needs, stoppedForSignIn, needsYou: needs.length, working }
 }
-
-/** Whether it counts. A wish that rests is listed too, or nobody could reach it if the bot never answers. */
-export const botNeedWaits = (need: BotNeed<unknown, unknown>): boolean =>
-  need.kind !== 'wish' || !botWishRests(need.wish)
 
 /** `botNow` as its reader counts it: every need listed, but only their own work counted (needs you,
  *  working), other people's chats, workers and runs left out (`BotOthersWorkScope`). */
@@ -166,7 +152,7 @@ export function botNowForReader<Connector = never, Request = never>(
     return all
   }
   const own = botNow({ ...input, activity, waitingChats })
-  return { ...all, ownNeeds: own.ownNeeds, needsYou: own.needsYou, working: own.working }
+  return { ...all, ownNeeds: own.needs, needsYou: own.needsYou, working: own.working }
 }
 
 /**

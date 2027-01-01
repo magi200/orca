@@ -75,10 +75,7 @@ export function csvGridKeyDown(
   const active = selection?.focus ?? { row: 0, column: 0 }
   if (event.key === 'Enter' || event.key === 'F2') {
     event.preventDefault()
-    // Like the Edit cell button: the arrows may start from the header, but typing must not land there.
-    if (selection) {
-      edit(active.row, active.column)
-    }
+    edit(active.row, active.column)
   } else if (event.key === 'Delete' || event.key === 'Backspace') {
     event.preventDefault()
     clear()

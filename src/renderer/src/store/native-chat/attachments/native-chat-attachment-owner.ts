@@ -22,7 +22,7 @@ import {
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import { runtimeEnvironmentPairingId } from '@/runtime/hosts/teammate-views/teammate-view-environment'
+import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -36,8 +36,7 @@ import {
 export type NativeChatRuntimeSessionAttachmentOwner = {
   kind: 'runtime-session'
   environmentId: string
-  /** Absent for a view of a teammate's workspace, which has no pairing to pin. */
-  pairingRevision?: number
+  pairingRevision: number
   sessionId: string
 }
 
@@ -230,9 +229,12 @@ export function resolveNativeChatRuntimeSessionAttachmentOwner(session: {
   sessionId: string
   runtimeEnvironmentId: string
 }): NativeChatAttachmentOwner {
-  const pairingId = runtimeEnvironmentPairingId(session.runtimeEnvironmentId)
-  const pairingRevision = pairingId === null ? undefined : getRuntimeEnvironmentRevision(pairingId)
-  if (pairingId !== null && pairingRevision === undefined) {
+  // Why: a relayed WSL host has no pairing of its own; its calls are pinned to its paired machine's.
+  const pairingRevision = getRuntimeEnvironmentRevision(
+    parseRelayedWslHostEnvironmentId(session.runtimeEnvironmentId)?.pairedEnvironmentId ??
+      session.runtimeEnvironmentId
+  )
+  if (pairingRevision === undefined) {
     return { kind: 'not-ready' }
   }
   return {

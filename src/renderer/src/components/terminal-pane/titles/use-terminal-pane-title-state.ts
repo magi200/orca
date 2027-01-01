@@ -81,7 +81,7 @@ export function useTerminalPaneTitleState({
     },
     [cancelPendingRenameFrames]
   )
-  const { onPtyErrorRef, onPtyErrorClearedRef, onPaneStartedRef, dismissTerminalError } =
+  const { onPtyErrorRef, onPtyErrorClearedRef, dismissTerminalError } =
     useTerminalPaneErrorCallbacks({ paneHost, sshReconnect, errors })
   const { onPtyRecoveryStateRef } = useTerminalPaneRecoveryCallback({ paneProcess })
 
@@ -120,7 +120,6 @@ export function useTerminalPaneTitleState({
     ptyCallbacks: {
       onPtyErrorRef,
       onPtyErrorClearedRef,
-      onPaneStartedRef,
       dismissTerminalError,
       onPtyRecoveryStateRef
     }

@@ -84,9 +84,6 @@ export class AgentTransitionDetector {
   /** In subscription order; `true` for a host-lists-only listener. */
   private readonly listeners = new Map<Listener, boolean>()
   private store: AgentTransitionStore | null = null
-  private readonly seeded = Promise.withResolvers<void>()
-  /** Settles once the phases a restart restored can be read. */
-  readonly restoredRowsSeeded = this.seeded.promise
   isOwnerWorkPane?: (paneKey: string, worktreeId: string | null | undefined) => boolean
 
   constructor(
@@ -139,7 +136,6 @@ export class AgentTransitionDetector {
         this.observe(row.paneKey, true)
       }
     }
-    this.seeded.resolve()
   }
 
   noteTerminalSideEffects(batch: TerminalSideEffectBatch): void {

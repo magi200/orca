@@ -1,8 +1,6 @@
 import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultSessionHandoffPrompts } from '#shared/ai-vault/contracts/ai-vault-session-handoff'
 import { AI_VAULT_SESSION_HANDOFF_TIMEOUT_MS } from '#shared/ai-vault/contracts/ai-vault-session-handoff'
-import { mobileSessionInCurrentFolder } from './ai-vault-resume-preparation'
-import { aiVaultHandOffFolder } from '#shared/ai-vault/resume/ai-vault-moved-folder'
 import type { AgentSessionContinuationContextMode } from '#shared/agent-session/conversation-context/agent-session-continuation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { interpretOrThrowRefusalMessage } from '../transport/rpc/rpc-refusal-message'
@@ -31,7 +29,7 @@ export function supportsMobileHistoryHandoff(capabilities: readonly string[] | u
 export type MobileHistoryHandoff = {
   prompts: AiVaultSessionHandoffPrompts
   worktreeId: string
-  /** Desktop's rule: the session's own directory, even when its workspace is gone; never one it moved out of. */
+  /** Desktop's rule: the session's own directory, even when its workspace is gone. */
   cwd: string | null
 }
 
@@ -41,8 +39,7 @@ export async function prepareMobileHistoryHandoff(args: {
   session: AiVaultSession
   worktreeId: string
 }): Promise<MobileHistoryHandoff | null> {
-  const session = await mobileSessionInCurrentFolder(args.client, args.session)
-  const folder = aiVaultHandOffFolder(session)
+  const { session } = args
   const reply = await aiVaultSessionHandoffPromptRead.request(
     args.client,
     {
@@ -50,7 +47,7 @@ export async function prepareMobileHistoryHandoff(args: {
       filePath: session.filePath,
       ...(session.sessionId ? { sessionId: session.sessionId } : {}),
       title: session.title,
-      cwd: folder.named,
+      cwd: session.cwd,
       lastUserPrompt: session.lastUserPrompt ?? null,
       previewMessages: session.previewMessages.map(({ role, text }) => ({ role, text }))
     },
@@ -61,7 +58,7 @@ export async function prepareMobileHistoryHandoff(args: {
     () => aiVaultSessionHandoffPromptRead.interpret(reply),
     translate('agentHistory.handoff.launchFailed', 'Could not start a new thread.')
   )
-  return prompts.focused ? { prompts, worktreeId: args.worktreeId, cwd: folder.start } : null
+  return prompts.focused ? { prompts, worktreeId: args.worktreeId, cwd: session.cwd } : null
 }
 
 /** Starts the picked agent in the target workspace through the host's durable launch. */

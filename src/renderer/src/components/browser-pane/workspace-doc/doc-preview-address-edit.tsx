@@ -133,18 +133,6 @@ export function DocPreviewAddressEdit({
     [exitEdit, previewId]
   )
 
-  const openWorkspaceDoc = useCallback(
-    (docLocation: BrowserPageDocLocation): void => {
-      if (isSameWorkspaceDocTarget(docLocation, worktreeId, identity.absolutePath)) {
-        onReload()
-      } else {
-        convertBrowserPageToWorkspaceDoc(previewId, docLocation)
-      }
-      exitEdit()
-    },
-    [exitEdit, identity.absolutePath, onReload, previewId, worktreeId]
-  )
-
   const submit = useCallback((): void => {
     const typed = inputRef.current?.value ?? ''
     if (typed === editableAddress || typed === identity.absolutePath) {
@@ -152,11 +140,24 @@ export function DocPreviewAddressEdit({
       onReload()
       return
     }
-    const isExplicitRelative = isExplicitRelativeDocPath(typed.trim())
+    const trimmed = typed.trim()
+    const isExplicitRelative = isExplicitRelativeDocPath(trimmed)
+    // Normalize Windows' leading .\ to ./ while keeping interior separators for joinPath.
+    const normalizedDocInput = trimmed.startsWith('.\\') ? `./${trimmed.slice(2)}` : typed
     // Workspace paths retarget the preview or activate the document’s existing tab.
-    const docTarget = resolveTypedWorkspaceDocAddress(useAppStore.getState(), worktreeId, typed)
+    const docTarget = resolveTypedWorkspaceDocAddress(
+      useAppStore.getState(),
+      worktreeId,
+      normalizedDocInput
+    )
     if (docTarget.status === 'workspace-doc') {
-      openWorkspaceDoc(docTarget.docLocation)
+      if (isSameWorkspaceDocTarget(docTarget.docLocation, worktreeId, identity.absolutePath)) {
+        exitEdit()
+        onReload()
+        return
+      }
+      convertBrowserPageToWorkspaceDoc(previewId, docTarget.docLocation)
+      exitEdit()
       return
     }
     if (docTarget.status === 'unsupported') {
@@ -181,7 +182,7 @@ export function DocPreviewAddressEdit({
     identity.absolutePath,
     navigateToUrl,
     onReload,
-    openWorkspaceDoc,
+    previewId,
     worktreeId
   ])
 
@@ -215,7 +216,10 @@ export function DocPreviewAddressEdit({
         onChange={setValue}
         onSubmit={submit}
         onNavigate={navigateToUrl}
-        onOpenWorkspaceDoc={openWorkspaceDoc}
+        onOpenWorkspaceDoc={(docLocation) => {
+          convertBrowserPageToWorkspaceDoc(previewId, docLocation)
+          exitEdit()
+        }}
         inputRef={inputRef}
         dismissSuggestionsRef={dismissSuggestionsRef}
       />

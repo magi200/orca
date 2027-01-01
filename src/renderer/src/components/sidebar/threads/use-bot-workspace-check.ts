@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { useBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { findBotByWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { selectFolderAncestorsByIdentity } from '@/store/slices/worktrees/metadata/folder-ancestors-by-identity'
@@ -12,9 +11,8 @@ import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import type { Worktree } from '#shared/worktree/types'
 
-/** Bot and group homes always count. The thread list otherwise follows Hide bot workspaces, as Projects does. */
-export function useBotWorkspaceCheck(threadListOnly = false): (workspace: Worktree) => boolean {
-  const hiddenFromProjects = useBotHiddenWorktreeIdentities(threadListOnly)
+/** Tells whether a workspace is a bot's or bot group's home, or was made under a bot's home. */
+export function useBotWorkspaceCheck(): (workspace: Worktree) => boolean {
   const bots = useBots()
   const groups = useBotGroups()
   const statuses = useRuntimeStatusByEnvironmentId()
@@ -37,27 +35,17 @@ export function useBotWorkspaceCheck(threadListOnly = false): (workspace: Worktr
     [groups]
   )
   return useCallback(
-    (workspace: Worktree) => {
-      if (
+    (workspace: Worktree) =>
+      Boolean(
         findBotByWorkspace(bots, workspace.id, workspace.hostId) ||
-        groupHomes.has(physicalWorkspaceOf(workspace.id))
-      ) {
-        return true
-      }
-      const identity = getWorktreeHostIdentity(workspace)
-      if (threadListOnly) {
-        return hiddenFromProjects.has(identity)
-      }
-      return Boolean(
-        workspace.botOwner ||
+        groupHomes.has(physicalWorkspaceOf(workspace.id)) ||
         (bots.length > 0 &&
           ancestors
-            .get(identity)
+            .get(getWorktreeHostIdentity(workspace))
             ?.some((folder) =>
               botsByHomeFolder.get(folder.id)?.some((bot) => isBotHome(folder, bot))
             ))
-      )
-    },
-    [bots, botsByHomeFolder, groupHomes, ancestors, threadListOnly, hiddenFromProjects]
+      ),
+    [bots, botsByHomeFolder, groupHomes, ancestors]
   )
 }

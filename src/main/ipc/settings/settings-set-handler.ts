@@ -60,7 +60,19 @@ export async function handleSettingsSet(
   result: GlobalSettings
   hookResult?: AgentHookEditResult
 }> {
-  const sanitizedArgs = sanitizeRendererSettingsUpdate(args, store.getSettings())
+  const sanitizedArgs = sanitizeRendererSettingsUpdate(args)
+  // Generic settings writers cannot change the server preference owned by Advanced controls.
+  delete sanitizedArgs.activeRuntimeEnvironmentId
+  // Only the main-process directory picker may grant trusted floating-workspace paths.
+  delete sanitizedArgs.floatingTerminalTrustedCwds
+  // Only the main-process UNC confirmation dialog may persist trusted UNC hosts.
+  delete sanitizedArgs.allowedUncHosts
+  // Cooldowns, handled cut identities and floors are written only by the host's account operations.
+  delete sanitizedArgs.accountCooldowns
+  delete sanitizedArgs.accountFallbackCooldowns
+  delete sanitizedArgs.automaticAccountSwitchHandledCuts
+  delete sanitizedArgs.automaticAccountSwitchFloors
+  delete sanitizedArgs.automaticAccountSwitchHistory
   if (
     sanitizedArgs.workspaceDir !== undefined &&
     !(await acceptWorkspaceDirectory(sanitizedArgs.workspaceDir, store.getSettings().workspaceDir))
@@ -102,51 +114,47 @@ export async function handleSettingsSet(
       computerAwakeSettingsForMode(sanitizedArgs.keepComputerAwakeWhileAgentsRun ? 'auto' : 'off')
     )
   }
-  if (typeof sanitizedArgs.floatingTerminalCwd === 'string') {
+  if (typeof args.floatingTerminalCwd === 'string') {
     sanitizedArgs.floatingTerminalCwd = await sanitizeFloatingWorkspaceDirectorySetting(
       store,
-      sanitizedArgs.floatingTerminalCwd
+      args.floatingTerminalCwd
     )
   }
-  sanitizeNetworkSettings(sanitizedArgs, sanitizedArgs)
-  if ('appIcon' in sanitizedArgs) {
-    sanitizedArgs.appIcon = normalizeAppIconId(sanitizedArgs.appIcon)
+  sanitizeNetworkSettings(args, sanitizedArgs)
+  if ('appIcon' in args) {
+    sanitizedArgs.appIcon = normalizeAppIconId(args.appIcon)
   }
-  if ('aiVaultSearch' in sanitizedArgs) {
-    sanitizedArgs.aiVaultSearch = resolveAiVaultSearchSettings(sanitizedArgs)
+  if ('aiVaultSearch' in args) {
+    sanitizedArgs.aiVaultSearch = resolveAiVaultSearchSettings(args)
   }
-  if ('terminalCustomThemes' in sanitizedArgs) {
-    sanitizedArgs.terminalCustomThemes = normalizeTerminalCustomThemes(
-      sanitizedArgs.terminalCustomThemes
-    )
+  if ('terminalCustomThemes' in args) {
+    sanitizedArgs.terminalCustomThemes = normalizeTerminalCustomThemes(args.terminalCustomThemes)
   }
-  if ('terminalScrollbackRows' in sanitizedArgs) {
+  if ('terminalScrollbackRows' in args) {
     sanitizedArgs.terminalScrollbackRows = normalizeDesktopTerminalScrollbackRows(
-      sanitizedArgs.terminalScrollbackRows
+      args.terminalScrollbackRows
     )
   }
-  if ('terminalLineHeight' in sanitizedArgs) {
-    sanitizedArgs.terminalLineHeight = normalizeTerminalLineHeight(sanitizedArgs.terminalLineHeight)
+  if ('terminalLineHeight' in args) {
+    sanitizedArgs.terminalLineHeight = normalizeTerminalLineHeight(args.terminalLineHeight)
   }
-  if ('uiLanguage' in sanitizedArgs) {
-    sanitizedArgs.uiLanguage = normalizeUiLanguage(sanitizedArgs.uiLanguage)
+  if ('uiLanguage' in args) {
+    sanitizedArgs.uiLanguage = normalizeUiLanguage(args.uiLanguage)
   }
-  if ('giteaApiBaseUrl' in sanitizedArgs) {
-    sanitizedArgs.giteaApiBaseUrl = normalizeGiteaApiBaseUrlSetting(sanitizedArgs.giteaApiBaseUrl)
+  if ('giteaApiBaseUrl' in args) {
+    sanitizedArgs.giteaApiBaseUrl = normalizeGiteaApiBaseUrlSetting(args.giteaApiBaseUrl)
   }
-  if ('defaultWorktreeHostId' in sanitizedArgs) {
-    sanitizedArgs.defaultWorktreeHostId = normalizeDefaultWorktreeHostId(
-      sanitizedArgs.defaultWorktreeHostId
-    )
+  if ('defaultWorktreeHostId' in args) {
+    sanitizedArgs.defaultWorktreeHostId = normalizeDefaultWorktreeHostId(args.defaultWorktreeHostId)
   }
-  if ('mobilePairingCustomAddress' in sanitizedArgs) {
+  if ('mobilePairingCustomAddress' in args) {
     sanitizedArgs.mobilePairingCustomAddress = normalizeMobilePairingCustomAddress(
-      sanitizedArgs.mobilePairingCustomAddress
+      args.mobilePairingCustomAddress
     )
   }
-  if ('mobilePairingCustomAddresses' in sanitizedArgs) {
+  if ('mobilePairingCustomAddresses' in args) {
     sanitizedArgs.mobilePairingCustomAddresses = normalizeMobilePairingCustomAddresses(
-      sanitizedArgs.mobilePairingCustomAddresses
+      args.mobilePairingCustomAddresses
     )
   }
   if (
@@ -219,7 +227,7 @@ export async function handleSettingsSet(
   const saved = hooks?.finish(result)
   const before = saved?.before ?? initial
   trackAgentHookMasterSettingUpdate(before, result, sanitizedArgs, 'desktop')
-  if (sanitizedArgs.theme) {
+  if (args.theme) {
     hostEffects?.onThemeChanged?.(store.getSettings().theme)
   }
   // Enter side effects synchronously after persisting so proxy request barriers activate before yielding.

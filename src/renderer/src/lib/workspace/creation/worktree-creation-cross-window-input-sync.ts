@@ -16,6 +16,7 @@ import {
   type PendingWorktreeCreation
 } from '@/lib/workspace/creation/pending-worktree-creation'
 import { capturePendingCreationQueuedChatMessages } from '@/lib/workspace/creation/worktree-creation-queued-chat-messages'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   OwnershipWorktreeCreationComposerDraft,
   OwnershipWorktreeCreationLaunchPayload,
@@ -63,7 +64,7 @@ export function snapshotCrossWindowComposerDraft(
 
 export function resolveStructuredSessionHandoffSource(
   creationId: string,
-  agent: string,
+  agent: TuiAgent,
   handoff: WorktreeCreationCrossWindowHandoff | undefined,
   pending: PendingWorktreeCreation | undefined
 ) {
@@ -93,7 +94,7 @@ export function resolveStructuredSessionHandoffSource(
 /** Apply the creator's single final draft and queued follow-ups directly to the opened owner chat tab. */
 export function applyCrossWindowWorktreeChatHandoffInput(
   tabId: string | null,
-  agent: string,
+  agent: TuiAgent,
   handoff: WorktreeCreationCrossWindowHandoff | undefined,
   firstMessage: Promise<{ delivered: boolean }> | undefined
 ): void {

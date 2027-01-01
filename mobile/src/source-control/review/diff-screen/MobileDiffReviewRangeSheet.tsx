@@ -17,8 +17,8 @@ import { prSheetStylesSheet } from '../pull-request/pr-tab-styles'
 import { PrThreadCode } from '../pull-request/comments/PrThreadCode'
 import { SheetHeader } from '../../../components/nav-bar/SheetHeader'
 import type { ReviewSheet } from '../diff-actions/mobile-diff-review-sheets'
-import { placePickedLines, type PickedLines } from '../diff-state/mobile-diff-line-changes'
-import type { MobileReviewNotesTarget } from '../terminal-delivery/review-terminal-reply-schema'
+import { placePickedLines, type PickedLines } from '../diff-state/mobile-diff-line-moves'
+import type { MobileReviewTerminalTab } from '../terminal-delivery/review-terminal-reply-schema'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useActionError } from '../../../query/offline-refusal'
 
@@ -39,22 +39,27 @@ export function MobileDiffReviewRangeSheet({
   const prSheetStyles = useThemedStyles(prSheetStylesSheet)
   const t = useMobileTranslation()
   const { picked } = range
-  const [openedOn] = useState(controller.currentItem)
   // Only the file the lines were picked in; another file's lines never take this note.
   const item = controller.currentItem?.key === picked.itemKey ? controller.currentItem : null
-  const { agent, agentName, targets } = useNotesTargets(controller)
+  const closeSheet = controller.closeSheet
+  useEffect(() => {
+    if (!item) {
+      closeSheet('range', range)
+    }
+  }, [closeSheet, item, range])
+  const { agent, agentName, terminals } = useAgentTerminals(controller)
   const [destination, setDestination] = useState<'agent' | 'github'>('agent')
   const [busy, setBusy] = useState(false)
   const [postError, setPostError] = useActionError(controller.connState === 'connected')
   const body = controller.composerBody.trim()
-  // An agent moves the lines while the note is written, or takes them or their file away: then it has nowhere to go.
+  // An agent's edit moves the lines while the note is written, or takes them away: then it has nowhere to go.
   const { diffState } = controller
   const placed = useMemo(
-    () => (item && diffState.kind === 'ready' ? placePickedLines(picked, diffState.lines) : null),
-    [diffState, item, picked]
+    () => (diffState.kind === 'ready' ? placePickedLines(picked, diffState.lines) : null),
+    [diffState, picked]
   )
   const lines = placed ?? picked
-  const linesGone = placed === null
+  const linesGone = item !== null && placed === null
   const onGitHub = gitHubCommentRange(controller.github, item, lines) !== null
   const toGitHub = onGitHub && destination === 'github'
   // GitHub stopped taking these lines (the branch moved, say): Send waits for the agent row, never posts elsewhere.
@@ -66,9 +71,9 @@ export function MobileDiffReviewRangeSheet({
           startLine: lines.startLine,
           line: lines.line
         })
-  // The note whose save just lost its answer, so the computer may hold it.
+  // The note whose save lost its answer, so the computer may hold it.
   const [unanswered, setUnanswered] = useState<{ id: string; body: string } | null>(null)
-  const send = (byItself = false) => {
+  const send = () => {
     if (!item || !placed) {
       return
     }
@@ -87,17 +92,14 @@ export function MobileDiffReviewRangeSheet({
               }
               return posted
             })
-        : controller.sendRange(range, targets ?? undefined)
+        : controller.sendRange(range, placed, terminals ?? undefined)
     void sent
       .then((result) => {
         if (result.ok) {
           controller.clearLines(picked)
         } else {
           setPostError(result.error)
-          // Send goes on by itself once per tap, so nothing can keep it going.
-          if (result.unansweredId && !byItself) {
-            setUnanswered({ id: result.unansweredId, body })
-          }
+          setUnanswered(result.unansweredId ? { id: result.unansweredId, body } : null)
         }
       })
       .finally(() => setBusy(false))
@@ -107,11 +109,10 @@ export function MobileDiffReviewRangeSheet({
   const landed =
     canSend &&
     !toGitHub &&
-    controller.connState === 'connected' &&
     unanswered?.body === body &&
     controller.screenState.kind === 'ready' &&
     controller.screenState.comments.some(({ id }) => id === unanswered.id)
-  const goOn = useEffectEvent(() => send(true))
+  const goOn = useEffectEvent(send)
   useEffect(() => {
     if (landed) {
       goOn()
@@ -121,7 +122,7 @@ export function MobileDiffReviewRangeSheet({
     <KeyboardAvoidingView behavior={hostOs() === 'ios' ? 'padding' : undefined}>
       <SheetHeader
         title={title}
-        {...(openedOn ? { subtitle: getRuntimePathBasename(openedOn.filePath) } : {})}
+        {...(item ? { subtitle: getRuntimePathBasename(item.filePath) } : {})}
         leading={{
           label: t('common.cancel', 'Cancel'),
           symbol: 'close',
@@ -130,7 +131,7 @@ export function MobileDiffReviewRangeSheet({
         trailing={{
           label: t('components.diffReviewDrawers.send', 'Send'),
           symbol: 'send',
-          onPress: () => send(),
+          onPress: send,
           busy,
           disabled: !canSend
         }}
@@ -230,27 +231,27 @@ function quotedLines(
     }))
 }
 
-// The workspace's chats and terminals, listed once per sheet: Send reuses them, and the agent row names the one agent.
-function useNotesTargets(controller: Props['controller']) {
-  const [targets, setTargets] = useState<readonly MobileReviewNotesTarget[] | null>(null)
-  const loadTargets = controller.loadTargets
+// The workspace's terminals, listed once per sheet: Send reuses them, and the agent row names the one agent.
+function useAgentTerminals(controller: Props['controller']) {
+  const [terminals, setTerminals] = useState<readonly MobileReviewTerminalTab[] | null>(null)
+  const loadTerminals = controller.loadTerminals
   useEffect(() => {
     let active = true
-    void loadTargets()
+    void loadTerminals()
       .then((listed) => {
         if (active) {
-          setTargets(listed)
+          setTerminals(listed)
         }
       })
-      // The row still works without a name; sending lists them again and reports its own failure.
+      // The row still works without a name; sending lists terminals again and reports its own failure.
       .catch(() => {})
     return () => {
       active = false
     }
-  }, [loadTargets])
-  const agents = targets?.filter((target) => target.agent !== undefined) ?? []
+  }, [loadTerminals])
+  const agents = terminals?.filter((terminal) => terminal.agent !== undefined) ?? []
   const [only] = agents
   const agent = agents.length === 1 && only?.agent ? only.agent : null
   const agentName = agent ? (tuiAgentDisplayName(agent) ?? only?.title ?? null) : null
-  return { agent, agentName, targets }
+  return { agent, agentName, terminals }
 }

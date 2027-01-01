@@ -1,9 +1,5 @@
 import type { Element, RootContent } from 'hast'
 import {
-  markdownPreviewColumnSize,
-  markdownPreviewColumnWidths
-} from './markdown-preview-table-layout'
-import {
   countMarkdownPreviewNodes,
   getMarkdownPreviewTreeText,
   isMarkdownPreviewBlockTooLarge
@@ -58,9 +54,7 @@ export function splitMarkdownPreviewTable(node: RootContent): RootContent[] {
       cells.length !== headerCells.length ||
       cells.some(
         (cell) =>
-          !['th', 'td'].includes(cell.tagName) ||
-          cell.properties.rowSpan !== undefined ||
-          cell.properties.colSpan
+          !['th', 'td'].includes(cell.tagName) || cell.properties.rowSpan || cell.properties.colSpan
       )
     ) {
       return [node]
@@ -106,10 +100,6 @@ export function splitMarkdownPreviewTable(node: RootContent): RootContent[] {
     headerEnd && firstRowStart && firstRowStart.line > headerEnd.line
       ? { line: firstRowStart.line - 1, column: 1 }
       : headerEnd
-  const columnWidths = markdownPreviewColumnWidths([headers[0], ...rows], 'fixed')
-  if (!columnWidths) {
-    return [node]
-  }
   let rowOffset = 0
   return groups.map((groupRows, index) => {
     const properties = { ...node.properties }
@@ -118,17 +108,16 @@ export function splitMarkdownPreviewTable(node: RootContent): RootContent[] {
     }
     properties.dataPreviewTableStart = index === 0
     properties.dataPreviewTableEnd = index === groups.length - 1
-    properties.dataPreviewTableKey = node.position?.start.offset
-    properties.style = `table-layout: fixed; width: 100%; min-width: ${markdownPreviewColumnSize(columnWidths)}`
+    properties.style = 'table-layout: fixed; width: 100%'
     properties.ariaLabel = columnLabel
     const colgroup: Element = {
       type: 'element',
       tagName: 'colgroup',
       properties: {},
-      children: columnWidths.map((width) => ({
+      children: headerCells.map(() => ({
         type: 'element',
         tagName: 'col',
-        properties: { style: `width: ${markdownPreviewColumnSize([width])}` },
+        properties: { style: `width: ${100 / headerCells.length}%` },
         children: []
       }))
     }

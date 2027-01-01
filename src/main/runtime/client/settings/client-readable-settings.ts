@@ -15,6 +15,10 @@ function isClientReadableSettingKey(key: string): key is ClientReadableSettingKe
 
 const KEYS = Object.keys(CLIENT_READABLE_SETTINGS).filter(isClientReadableSettingKey)
 
+export const SETTINGS_WINDOW_MUST_SEND_AS_BOOLEAN = KEYS.filter(
+  (key) => DECLARATIONS[key].windowMustSendBoolean
+)
+
 export function projectClientReadableSettings(
   settings: Partial<ClientReadableSettings>
 ): ClientReadableSettings {

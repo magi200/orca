@@ -1,10 +1,9 @@
-import { desktopServerCalls } from '../../runtime/environments/requests/desktop-server-calls'
 import { MEDIA_FILE_MIME_TYPES } from '#shared/file-preview/media-mime-types'
 import {
   DOC_PREVIEW_FILE_CHANGED_MESSAGE,
   DOC_PREVIEW_MAX_BINARY_BYTES,
   DOC_PREVIEW_MAX_TEXT_BYTES,
-  type DocPreviewFileChunk as HostChunk
+  type DocPreviewFileChunk
 } from '#shared/document-preview/doc-preview-file-access'
 import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import { getRuntimeEnvironmentRegistryRoot } from '../../runtime/environments/catalog/runtime-environment-registry-root'
@@ -45,24 +44,13 @@ export type DocPreviewMediaSource = {
   close: () => Promise<void>
 }
 
-type DocPreviewFileChunk = Omit<HostChunk, 'contentBase64'> &
-  ({ bytes: Uint8Array } | { contentBase64: string })
-
-function chunkBytes(chunk: DocPreviewFileChunk): Buffer {
-  return 'contentBase64' in chunk
-    ? Buffer.from(chunk.contentBase64, 'base64')
-    : Buffer.from(chunk.bytes.buffer, chunk.bytes.byteOffset, chunk.bytes.byteLength)
-}
-
 function isDocPreviewFileChunk(value: unknown): value is DocPreviewFileChunk {
   if (typeof value !== 'object' || value === null) {
     return false
   }
-  const chunk: Partial<Record<keyof HostChunk | 'bytes', unknown>> = value
+  const chunk: Partial<Record<keyof DocPreviewFileChunk, unknown>> = value
   return (
-    (desktopServerCalls
-      ? chunk.bytes instanceof Uint8Array
-      : typeof chunk.contentBase64 === 'string') &&
+    typeof chunk.contentBase64 === 'string' &&
     Number.isSafeInteger(chunk.size) &&
     typeof chunk.mtimeMs === 'number' &&
     typeof chunk.ctimeMs === 'number' &&
@@ -82,7 +70,7 @@ async function readRuntimeDocPreviewChunk(
   signal: AbortSignal,
   intent: DocPreviewReadIntent
 ): Promise<DocPreviewFileChunk> {
-  const response = await (desktopServerCalls?.call ?? callRuntimeEnvironment)(
+  const response = await callRuntimeEnvironment(
     getRuntimeEnvironmentRegistryRoot(),
     environmentId,
     'files.readDocPreviewChunk',
@@ -141,7 +129,7 @@ export async function openWorkspaceDocPreviewMedia(
   }
   const { size, mtimeMs, ctimeMs } = first
   const prefetchedOffset = firstRead.offset
-  let prefetched: Buffer | null = chunkBytes(first)
+  let prefetched: Buffer | null = Buffer.from(first.contentBase64, 'base64')
   return {
     size,
     read: async (offset, length) => {
@@ -155,7 +143,7 @@ export async function openWorkspaceDocPreviewMedia(
       if (chunk.size !== size || chunk.mtimeMs !== mtimeMs || chunk.ctimeMs !== ctimeMs) {
         throw new Error(DOC_PREVIEW_FILE_CHANGED_MESSAGE)
       }
-      return chunkBytes(chunk)
+      return Buffer.from(chunk.contentBase64, 'base64')
     },
     close: lifetime.close
   }
@@ -228,7 +216,7 @@ export async function readRuntimeDocPreviewFileInChunks(
   const first = await fetchChunk(0, signal)
   const read = async (offset: number, signal: AbortSignal): Promise<Buffer> => {
     const chunk = offset === 0 ? first : await fetchChunk(offset, signal)
-    const bytes = chunkBytes(chunk)
+    const bytes = Buffer.from(chunk.contentBase64, 'base64')
     if (
       bytes.length === 0 ||
       bytes.length > DOC_PREVIEW_CHUNK_BYTES ||

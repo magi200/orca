@@ -10,7 +10,6 @@ export type NativeChatApprovalOptionLook = { primary: boolean; ghost: boolean }
 /** An approval card's answers: a row under the request, or, where the card takes words, a footer
  *  that reads toward its default (rightmost) and keeps only the decline once words are typed. */
 export function NativeChatApprovalActions({
-  answersRef,
   approval,
   url,
   declineWords,
@@ -21,7 +20,6 @@ export function NativeChatApprovalActions({
   onOpenTerminal,
   details
 }: {
-  answersRef: React.RefObject<HTMLDivElement | null>
   approval: ChatApproval
   url: string | null
   declineWords: NativeChatApprovalDeclineWords | undefined
@@ -57,7 +55,6 @@ export function NativeChatApprovalActions({
       .toReversed()
     return (
       <NativeChatApprovalReplyFooter
-        answersRef={answersRef}
         words={declineWords}
         wrapOptions={wrapOptions}
         leading={detailsToggle}
@@ -74,7 +71,6 @@ export function NativeChatApprovalActions({
   }
   return (
     <div
-      ref={answersRef}
       data-native-chat-approval-actions="true"
       data-native-chat-dock-pinned={stacked ? undefined : ''}
       className={cn(

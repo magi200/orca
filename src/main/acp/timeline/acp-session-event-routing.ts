@@ -143,7 +143,7 @@ function reportsAcpOptions(update: SessionUpdate): boolean {
 
 /** Update options before journaling so synchronous reads see the latest frame. Returns true when live steering changed. */
 export function routeAcpSessionEvent(
-  session: Pick<AcpStructuredSession, 'lane' | 'options' | 'permissionModes'> & {
+  session: Pick<AcpStructuredSession, 'lane' | 'options'> & {
     turns?: Pick<AcpStructuredSession['turns'], 'typed' | 'syncQueueBoundary'> | null
   },
   event: AcpSessionEvent,
@@ -172,7 +172,7 @@ export function routeAcpSessionEvent(
       session.options.adoptConfigOptions(update.configOptions)
     } else if (update.sessionUpdate === 'current_mode_update') {
       // A mode the agent switched to itself, e.g. after an approval that allows every edit.
-      session.options.adoptCurrentMode(update.currentModeId, session.permissionModes)
+      session.options.adoptCurrentMode(update.currentModeId)
     }
   }
   const deliver = (): void => deliverAcpSessionEvent(session, event, at, reattaching)

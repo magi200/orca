@@ -45,7 +45,7 @@ function isAllowed(method: string): boolean {
   )
 }
 
-/** From the last status, so it costs no request. An unreachable server is let through: it may have been updated. */
+/** From the last known status, so it costs no request; a server not known yet is let through. */
 export async function refuseTooOldServer(
   userDataPath: string,
   environmentId: string,
@@ -55,7 +55,6 @@ export async function refuseTooOldServer(
   const status = snapshot?.status
   if (
     !status ||
-    snapshot.verification !== 'verified' ||
     isAllowed(method) ||
     !isRuntimeServerTooOld({ status, checkedAt: snapshot.checkedAt, snapshot })
   ) {

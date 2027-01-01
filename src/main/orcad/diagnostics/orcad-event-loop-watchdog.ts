@@ -104,12 +104,7 @@ export function startOrcadEventLoopWatchdog(options: {
     worker = spawnWorkerThread(ORCAD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE, {
       eval: true,
       name: 'orcad-event-loop-watchdog',
-      workerData: data,
-      resourceLimits: {
-        codeRangeSizeMb: 8,
-        maxYoungGenerationSizeMb: 2,
-        maxOldGenerationSizeMb: 16
-      }
+      workerData: data
     })
   } catch (error) {
     console.warn('[orcad] could not start the event loop watchdog', error)

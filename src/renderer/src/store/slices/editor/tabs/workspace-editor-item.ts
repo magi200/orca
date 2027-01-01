@@ -13,8 +13,7 @@ import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-ta
 import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import {
   openEditorTabThroughLayoutOwner,
-  sendReusedEditorTabToLayoutOwner,
-  type LateEditorTabDraw
+  sendReusedEditorTabToLayoutOwner
 } from './editor-tab-open-through-layout-owner'
 
 export function openWorkspaceEditorItem(
@@ -28,7 +27,7 @@ export function openWorkspaceEditorItem(
   selection: EditorTabSelection = 'focus',
   /** Where in its group a reopened tab goes back to. */
   index?: number,
-  lateDraw?: LateEditorTabDraw
+  isCurrentRequest?: () => boolean
 ): string {
   if (selection === 'focus') {
     noteUserFilePick(fileId)
@@ -86,11 +85,7 @@ export function openWorkspaceEditorItem(
         ? { executionHostId: getOpenFileExecutionHostId(file) }
         : {}),
       ...(resolvedGroupId ? { targetGroupId: resolvedGroupId } : {}),
-      ...(selection === 'none' ||
-      lateDraw?.isCurrentRequest?.() === false ||
-      lateDraw?.staysBehindTyping()
-        ? { activate: false }
-        : {}),
+      ...(selection === 'none' || isCurrentRequest?.() === false ? { activate: false } : {}),
       ...(selection === 'background' ? { recordFocus: false } : {})
     })
   }
@@ -105,7 +100,7 @@ export function openWorkspaceEditorItem(
     groupId: resolvedGroupId,
     selection,
     index,
-    lateDraw,
+    isCurrentRequest,
     drawHere
   })
   if (sent) {

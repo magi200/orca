@@ -19,7 +19,8 @@ export function MarkdownPreviewSearchBar({
   viewport: MarkdownPreviewViewport
 }): React.JSX.Element {
   const t = useTranslate()
-  const { setSearchInputElement, query, setQuery, matchCount, activeMatchIndex } = foundation
+  const { rootRef, setSearchInputElement, query, setQuery, matchCount, activeMatchIndex } =
+    foundation
   const { moveToMatch, closeSearch } = viewport
 
   return (
@@ -43,6 +44,7 @@ export function MarkdownPreviewSearchBar({
             if (event.key === 'Escape') {
               event.preventDefault()
               closeSearch()
+              rootRef.current?.focus()
             }
           }}
           placeholder={t('auto.components.editor.MarkdownPreview.517aea303b', 'Find in preview')}

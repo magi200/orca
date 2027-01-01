@@ -1,9 +1,4 @@
 import { useRef, useState } from 'react'
-import { foldSearchText } from '#shared/locale-lowercase-index'
-import {
-  includesComposedSearchText,
-  toComposedSearchQuery
-} from '#shared/quick-open/quick-open-path-search'
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,18 +18,6 @@ import { ChangedFileIcon, ChangedFileStatus } from './changes-pane-file'
 
 export const PANE_TOOLBAR = 'flex h-10 shrink-0 items-center border-b border-border pr-2 pl-3'
 
-// Why: toLowerCase misses İstanbul, a curly apostrophe, and a name macOS stores decomposed.
-function changedFileJumpMatches(path: string, query: string): boolean {
-  const trimmed = query.trim()
-  if (trimmed === '') {
-    return true
-  }
-  return includesComposedSearchText(
-    foldSearchText(path),
-    toComposedSearchQuery(foldSearchText(trimmed))
-  )
-}
-
 function FileJumpMenu({
   files,
   boundary,
@@ -50,7 +33,8 @@ function FileJumpMenu({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const jumpedTo = useRef<string | null>(null)
-  const shown = open ? files.filter((file) => changedFileJumpMatches(file.path, query)) : []
+  const searched = query.trim().toLowerCase()
+  const shown = open ? files.filter((file) => file.path.toLowerCase().includes(searched)) : []
   const label = t('auto.components.right.sidebar.SearchQueryRow.queryLabel', 'Search files')
   return (
     <Popover

@@ -87,8 +87,6 @@ export type AgentPickerAgentRailProps = {
   entries: AgentPickerEntry[]
   /** Null while the Blank Terminal tile is the selected agent. */
   pane: string | null
-  /** The form holds an agent without a tab, so none looks selected. */
-  unselected?: boolean
   chatTabs?: readonly AgentPickerChoice[]
   blankTerminal?: AgentPickerChoice
   defaultAgent?: Agent | 'blank' | null
@@ -130,17 +128,19 @@ export function returnToAgentRail(event: KeyboardEvent<HTMLElement>) {
     event.target instanceof HTMLElement &&
     event.target.matches('[cmdk-input], [data-agent-picker-blank-terminal]')
   ) {
-    const browsedTab = event.currentTarget.querySelector<HTMLElement>('[role="tab"][tabindex="0"]')
+    const selectedTab = event.currentTarget.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]'
+    )
     if (
-      !browsedTab ||
-      browsedTab.getClientRects().length === 0 ||
-      !(browsedTab.compareDocumentPosition(event.target) & Node.DOCUMENT_POSITION_FOLLOWING)
+      !selectedTab ||
+      selectedTab.getClientRects().length === 0 ||
+      !(selectedTab.compareDocumentPosition(event.target) & Node.DOCUMENT_POSITION_FOLLOWING)
     ) {
       return
     }
     event.preventDefault()
     event.stopPropagation()
-    browsedTab.focus()
+    selectedTab.focus()
   }
 }
 
@@ -224,7 +224,6 @@ function AgentPickerAgentList({
   entries,
   chatTabs,
   pane,
-  unselected = false,
   blankTerminal,
   defaultAgent,
   onSetDefault,
@@ -322,9 +321,9 @@ function AgentPickerAgentList({
           >
             <AgentPickerRailTab
               label={entry.label}
-              selected={entry.agent === pane && !unselected}
-              tabStop={entry.agent === pane}
+              selected={entry.agent === pane}
               missing={missing}
+              dimmed={Boolean(matchingAgents?.length) && !matched}
               matched={matched}
               disabledReason={disabledReason}
               variant={variant}
@@ -340,12 +339,12 @@ function AgentPickerAgentList({
           key={tab.id}
           label={tab.label}
           variant={variant}
-          selected={tab.id === pane && !unselected}
-          tabStop={tab.id === pane}
+          selected={tab.id === pane}
           matched={matchingAgents?.includes(tab.id)}
+          dimmed={Boolean(matchingAgents?.length) && !matchingAgents?.includes(tab.id)}
           onClick={tab.onSelect}
         >
-          {tab.iconAt?.(18) ?? tab.icon}
+          {tab.icon}
         </AgentPickerRailTab>
       ))}
       {Array.from({ length: loadingAgents }, (_, index) => (

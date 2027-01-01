@@ -71,7 +71,6 @@ export type MobileTerminalPhoneDockKeysController = Pick<
 export function MobileTerminalPhoneDockKeys({
   controller,
   height,
-  width,
   smartKeys: latestSmartKeys,
   preparePress,
   keyboardPresses,
@@ -82,8 +81,6 @@ export function MobileTerminalPhoneDockKeys({
 }: {
   controller: MobileTerminalPhoneDockKeysController
   height: number
-  /** Beside the Duo's strip; elsewhere the screen's, less its insets. */
-  width?: number
   smartKeys: AgentSmartKeySet | null
   /** A key with the held Shift, Ctrl or Alt, as the toolbar sends it. */
   preparePress: (key: TerminalAccessoryKey) => PreparedPress
@@ -148,10 +145,7 @@ export function MobileTerminalPhoneDockKeys({
     [t]
   )
   const innerWidth =
-    (width ?? screen.width - insets.left - insets.right) -
-    2 * TOOLBAR_MARGIN -
-    2 -
-    2 * PANEL_PADDING
+    screen.width - insets.left - insets.right - 2 * TOOLBAR_MARGIN - 2 - 2 * PANEL_PADDING
   // Large text would cut the names to a letter or two, so fewer keys share a row.
   const largeText = useSystemTextScale() >= LARGE_TEXT_SCALE
   const columns = (count: number) => Math.floor((innerWidth - (count - 1) * spacing.sm) / count)
@@ -239,7 +233,7 @@ export function MobileTerminalPhoneDockKeys({
   return (
     <View
       ref={setRegion}
-      style={[styles.panelFrame, { height, width }]}
+      style={[styles.panelFrame, { height }]}
       role="group"
       accessibilityLabel={t('session.terminalToolbar.shortcuts', 'Shortcuts')}
       {...touch.rowTouchHandlers}
