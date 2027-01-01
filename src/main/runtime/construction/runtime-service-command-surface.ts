@@ -55,6 +55,7 @@ export type RuntimeServiceCommandSurface = {
   onStructuredPromptsSettled: StructuredPromptSettlements['onSettled']
   dispatchPluginNotification: RuntimeMobileNotificationController['dispatchPlugin']
   dispatchOwnerNotice: RuntimeMobileNotificationController['dispatchOwnerNotice']
+  takeOpenNoticeOfTurn: RuntimeMobileNotificationController['takeOpenNoticeOfTurn']
   setMobilePushRegistrar: RuntimeMobileNotificationController['setPushRegistrar']
   testMobilePushDevice: RuntimeMobileNotificationController['testPushDevice']
   registerMobilePushDevice: RuntimeMobileNotificationController['registerPushDevice']
@@ -182,6 +183,7 @@ export function installRuntimeServiceCommandSurface(
     onStructuredPromptsSettled: promptSettlements.onSettled.bind(promptSettlements),
     dispatchPluginNotification: notifications.dispatchPlugin.bind(notifications),
     dispatchOwnerNotice: notifications.dispatchOwnerNotice.bind(notifications),
+    takeOpenNoticeOfTurn: notifications.takeOpenNoticeOfTurn,
     setMobilePushRegistrar: notifications.setPushRegistrar.bind(notifications),
     testMobilePushDevice: notifications.testPushDevice.bind(notifications),
     registerMobilePushDevice: notifications.registerPushDevice.bind(notifications),
