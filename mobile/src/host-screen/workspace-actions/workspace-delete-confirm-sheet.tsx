@@ -1,5 +1,3 @@
-import { getOfficialOrcaName } from '#shared/orca-profiles/official-orca'
-import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import { Text } from 'react-native'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
@@ -7,6 +5,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import {
+  deleteLossAllowsForce,
   isFolderWorkspaceRemoval,
   useWorkspaceDeleteLoss,
   type WorkspaceDeleteLoss
@@ -80,7 +79,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
   routeHost: ExecutionHostId | undefined
   computer?: string
   onCancel: () => void
-  onDelete: () => void
+  onDelete: (force: boolean) => void
 }) {
   const styles = useThemedStyles(stylesSheet)
   const { row, onCancel, onDelete } = props
@@ -110,13 +109,6 @@ export function WorkspaceDeleteConfirmSheet(props: {
               { name, branch: shortBranchName(row.branch) }
             ),
         props.computer ?? '',
-        isFolder || maySuggestRemoval(row)
-          ? ''
-          : t(
-              'hostScreen.deleteConfirm.otherApp',
-              'Orca did not make this workspace. {{official}} may still be using it.',
-              { official: getOfficialOrcaName() }
-            ),
         row.recipeEnvironment
           ? row.recipeEnvironment.destroys === false
             ? t(
@@ -152,7 +144,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
       confirmLabel={isFolder ? t('common.remove', 'Remove') : t('common.delete', 'Delete')}
       confirmInSheet={{ ready: loss.kind !== 'checking', busy: false }}
       destructive
-      onConfirm={onDelete}
+      onConfirm={() => onDelete(deleteLossAllowsForce(loss, row))}
       onCancel={onCancel}
     />
   )

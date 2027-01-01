@@ -34,7 +34,6 @@ export type MainChunkGraphSets = {
   zodFreeWorkerIds: Set<string>
   codexTrustWorkerIds: Set<string>
   zodLightWorkerIds: Set<string>
-  entryStaticIds: Set<string>
   zodIsolatedWorkerIds: Set<string>
   zodIsolatedStaticIds: Set<string>
   daemonIds: Set<string>
@@ -187,13 +186,9 @@ export function classifyMainBuildModule(
     return `${UNPACKED_CHUNK_PREFIX}daemon-startup`
   }
   if (sets.zodLightWorkerIds.has(id)) {
-    if (isMainStatic || sets.zodIsolatedStaticIds.has(id)) {
-      return `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
-    }
-    // Defer on-demand readers only when no other entry needs them at startup.
-    return isDesktopStatic || sets.entryStaticIds.has(id)
-      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
-      : `${UNPACKED_CHUNK_PREFIX}workers-zod-lazy`
+    return isMainStatic || sets.zodIsolatedStaticIds.has(id)
+      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
+      : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
   }
   if (
     sets.terminalEmulationIds.has(id) &&
@@ -307,8 +302,11 @@ export function classifyMainBuildModule(
     if (sets.mainDeferredStartupStaticIds.has(id)) {
       return 'packed-backend-deferred'
     }
-    if (sets.mainPluginStartupStaticIds.has(id) || sets.mainPluginCatalogStaticIds.has(id)) {
+    if (sets.mainPluginStartupStaticIds.has(id)) {
       return 'packed-backend-plugin-startup'
+    }
+    if (sets.mainPluginCatalogStaticIds.has(id)) {
+      return 'packed-backend-lazy-plugin-catalog'
     }
     // Shared by both isolated chunks: in either one, loading the other would load it too.
     if (sets.agentSessionStartupRpcIds.has(id) && sets.orchestrationDbIds.has(id)) {
