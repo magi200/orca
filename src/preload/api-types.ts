@@ -42,6 +42,7 @@ import type { BitbucketApi, HostedReviewApi } from './api/hosted-review/hosted-r
 import type { JiraApi } from './api/work-items/jira-api'
 import type { LinearApi } from './api/work-items/linear-api'
 import type { MobileApi } from './api/mobile/mobile-api'
+import type { WebLoginApi } from './api/mobile/web-login-bridge'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
 import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
 import type { OrcaProfileApi } from './api/profiles/orca-profile-api'
@@ -68,10 +69,10 @@ import type { KeybindingsApi, SettingsApi } from './api/preferences/settings-api
 import type { ShellApi } from './api/terminal/shell-api'
 import type { BotChangesApi } from './api/bot-changes-api'
 import type { GoogleSetupApi } from './api/google-setup-api'
-import type { OauthLoopbackApi } from '../shared/oauth-loopback-ipc'
+import type { OauthLoopbackApi } from '#shared/oauth-loopback-ipc'
 import type { SlackHandOffApi } from './api/slack-hand-off-api'
 import type { SharedBotHostsApi } from './api/shared-bot-hosts-api'
-import type { AvatarGenerationApi } from '../shared/avatar-generation/avatar-generation-contract'
+import type { AvatarGenerationApi } from '#shared/avatar-generation/avatar-generation-contract'
 import type { SpeechApi } from './api/speech/speech-api'
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
@@ -219,6 +220,8 @@ export type PreloadApi = {
   plugins: PluginsApi
   agentStatus: AgentStatusApi
   mobile: MobileApi
+  /** Absent in the web client: only the PC itself sets up its sign-in. */
+  webLogin?: WebLoginApi
   speech: SpeechApi
 }
 
