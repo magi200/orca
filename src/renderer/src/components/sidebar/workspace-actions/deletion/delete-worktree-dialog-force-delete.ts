@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { uncodedFailureToastText } from '@/runtime/errors/ipc-error'
 import type { Worktree } from '#shared/worktree/types'
 import { toWorktreeRemovalTarget } from '@/lib/workspace/ownership/worktree-operation-route'
 import type { WorktreeRemovalTarget } from '#shared/worktree/removal/removal'
@@ -22,7 +23,6 @@ export function runDialogForceDelete(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
-  confirmedOtherApp?: boolean
 }): void {
   const { worktreeId, currentWorktrees, removeWorktree, closeModal, onDeleted } = args
   // Use the confirmed row’s host so same-path checkouts on other hosts cannot be force-deleted.
@@ -37,8 +37,7 @@ export function runDialogForceDelete(args: {
   const removalTarget = toWorktreeRemovalTarget(useAppStore.getState(), forceTarget)
   const deletePromise = removeWorktree(removalTarget, true, {
     allowUnverifiedPtyStop: true,
-    confirmedDiscards: args.confirmedDiscards,
-    ...(args.confirmedOtherApp ? { confirmedOtherApp: true } : {})
+    confirmedDiscards: args.confirmedDiscards
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])
   closeModal()
@@ -46,13 +45,13 @@ export function runDialogForceDelete(args: {
     .then((result) => {
       if (!result.ok) {
         toast.error(
-          translate(
-            'auto.components.sidebar.DeleteWorktreeDialog.42e610d6cf',
-            'Force delete failed'
-          ),
-          {
-            description: result.error
-          }
+          ...uncodedFailureToastText(
+            translate(
+              'auto.components.sidebar.DeleteWorktreeDialog.42e610d6cf',
+              'Force delete failed'
+            ),
+            result.error
+          )
         )
         return
       }

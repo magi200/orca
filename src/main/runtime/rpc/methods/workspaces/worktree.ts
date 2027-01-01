@@ -1,4 +1,5 @@
-import { notPendingMessage } from '#shared/git/branches/preserved-branch-force-delete-refusal'
+import { notPendingMessage } from '../../../../../shared/git/branches/preserved-branch-force-delete-refusal'
+import { differentCheckoutAtPathError } from '#shared/worktree/removal/removal'
 import { readCallerStoreInstallationId } from '../../../hosts/platform-probe/host-descriptor'
 import { getCanonicalUserDataPath } from '../../../../persistence/loading-store/user-data-path'
 import {
@@ -8,7 +9,7 @@ import {
   resolveClientAutomationWorkspaceProvenance
 } from '../../../../automations/ownership/workspace-provenance'
 import { getLocalWorktreeCatalogVersion } from '../../../../workspaces/catalog/local-worktree-scan-generation'
-import { buildCliWorkspaceProvenance } from '#shared/worktree/creation/cli-workspace-provenance'
+import { buildCliWorkspaceProvenance } from '../../../../../shared/worktree/creation/cli-workspace-provenance'
 import { createWorktreeWithStartupAgent } from '../../../../agent-launch/startup-agent-worktree-create'
 import { notShared, defineMethod } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
@@ -20,12 +21,11 @@ import {
   removalPlaces
 } from './agent-start-stopped-distro'
 import { resolvePairedCallerHostId } from '../pairing/paired-caller-host-id'
-import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import {
   WorktreeCreate,
   WorktreePrefetchCreateBase
-} from '#shared/rpc-contract/workspaces/worktree-create-params'
+} from '../../../../../shared/rpc-contract/workspaces/worktree-create-params'
 import {
   WorktreeForceDeleteBranch,
   WorktreeRemoveRequest,
@@ -36,8 +36,8 @@ import {
   WorktreeSortOrder,
   WorktreeTeardownMissingTerminalsParams,
   WorktreeResolveCallerParent
-} from '#shared/rpc-contract/workspaces/worktree-params'
-import { WORKTREE_CATALOG_METHODS, worktreeRemovalReply } from './worktree-catalog-methods'
+} from '../../../../../shared/rpc-contract/workspaces/worktree-params'
+import { worktreeRemovalReply } from './worktree-catalog-methods'
 import { WORKTREE_PROVISIONED_ROOT_METHOD } from './worktree-provisioned-root-method'
 import { waitsForWorktreeRemoval } from '../../workspace-client-views/worktree-removal-marker-projection'
 import { queueWorkspaceDelete } from '../../../workspaces/lifecycle/workspace-lifecycle-commands'
@@ -73,7 +73,6 @@ function removalSelector(
 }
 
 export const WORKTREE_METHODS = [
-  ...WORKTREE_CATALOG_METHODS,
   defineMethod({
     name: 'worktree.teardownMissingTerminals',
     ...notShared('workspace'),
@@ -255,13 +254,8 @@ export const WORKTREE_METHODS = [
     ...notShared('workspace'),
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorktreeRemoveRequest,
-    handler: async ({ worktree, supportsManualBranchRetry: manualRetry, ...sent }, context) => {
+    handler: async ({ worktree, supportsManualBranchRetry: manualRetry, ...request }, context) => {
       const { runtime } = context
-      const byPerson = isPersonRpcCaller(context) && context.orchestrationCaller === undefined
-      const request = {
-        ...sent,
-        confirmedOtherApp: byPerson && sent.confirmedOtherApp === true ? true : undefined
-      }
       const selector = removalSelector(worktree, runtime.parts.host)
       const params = {
         ...request,
@@ -290,8 +284,18 @@ export const WORKTREE_METHODS = [
           params.worktree,
           resolvedHostId,
           params,
-          () =>
-            runtime.parts.workspaces.resolveWorktreeRemovalTarget(params.worktree, resolvedHostId),
+          async () => {
+            const target = await runtime.parts.workspaces.resolveWorktreeRemovalTarget(
+              params.worktree,
+              resolvedHostId
+            )
+            const requestedId = params.worktreeInstanceId
+            // A target without an id is refused too: it can't be shown to be the one requested.
+            if (requestedId !== undefined && requestedId !== target.instanceId) {
+              throw differentCheckoutAtPathError(target.path)
+            }
+            return target
+          },
           (target, removal) => {
             const options = {
               ...removal,

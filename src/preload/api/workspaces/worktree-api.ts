@@ -142,7 +142,6 @@ export type WorktreeApi = {
     allowFailedArchiveHook?: boolean
     snapshotPruneBatchId?: string
     requireMissingCheckout?: boolean
-    confirmedOtherApp?: boolean
   }) => Promise<RemoveWorktreeResult | WorktreeRemovalRefusedReply>
   // Forget local metadata without remote Git/FS work, even when the SSH host is unavailable.
   forgetLocal: (args: {
@@ -255,6 +254,7 @@ export type FolderWorkspacesApi = {
   delete: (args: {
     folderWorkspaceId: string
     runHooks?: boolean
+    approvedArchiveHash?: string
     allowFailedArchiveHook?: boolean
     deletingGroupId?: string
     /** Unsaved texts the user confirmed discarding; main refuses while it holds any other. */
