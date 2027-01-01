@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { officialFolderLine } from './app-identity-checks.mjs'
 import {
   COPIES,
   EDITS,
@@ -90,6 +91,14 @@ for (const { name, files, find, allow } of FORBIDDEN) {
     if (line !== -1) {
       problems.push(`${name} is back: ${file}:${line + 1}`)
     }
+  }
+}
+for (const [file, { text }] of contents) {
+  const line = officialFolderLine(file, text)
+  if (line !== null) {
+    problems.push(
+      `official Orca's data folder is used in ${file}:${line}; rename it in app-identity-rules.mjs, or list it there as an exception with its reason`
+    )
   }
 }
 
