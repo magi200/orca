@@ -12,7 +12,7 @@ import {
 import { taskItemIdentity } from './github-task-identity'
 import type { ActionableTaskItem } from '../mobile-tasks-project-workspace-types'
 
-// Tasks rows belong to a computer, not a workspace (`''` worktree part).
+// Tasks rows are host-scoped (`''` worktree part).
 function taskCommentDraftKey(hostId: string, id: string): string {
   return durableDraftRowKey(hostId, 'taskComment', '', id)
 }
@@ -20,7 +20,7 @@ function taskCommentDraftKey(hostId: string, id: string): string {
 /** The open item's comment box, kept per item. */
 export function useTaskCommentDraft(hostId: string | undefined, item: ActionableTaskItem | null) {
   return useDurableDraftField(
-    item && taskCommentDraftKey(hostId ?? '', taskItemIdentity(item)),
+    hostId && item ? taskCommentDraftKey(hostId, taskItemIdentity(item)) : null,
     'text'
   )
 }
