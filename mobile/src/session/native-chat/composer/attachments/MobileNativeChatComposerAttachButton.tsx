@@ -1,11 +1,5 @@
 import { useRef, useState, type RefObject } from 'react'
-import {
-  ActivityIndicator,
-  Keyboard,
-  Platform,
-  Pressable,
-  type TextInputInstance
-} from 'react-native'
+import { ActivityIndicator, Keyboard, Pressable, type TextInputInstance } from 'react-native'
 import {
   AtSign,
   Goal,
@@ -24,6 +18,8 @@ import { useKeyboardPersistingTaps } from '../../../../platform/keyboard/keyboar
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../../../components/list/ListGroup'
+import { useRailButtonStyle } from '../../../../components/nav-bar/NavBarButton'
+import { NavRailButton } from '../../../../components/nav-bar/NavRailButton'
 import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
@@ -43,6 +39,38 @@ type AddSheet = {
   skillCount: number
 }
 
+type AttachPressProps = {
+  label: string
+  isAttaching: boolean
+  disabled: boolean
+  onPress: () => void
+}
+
+function AttachPress({ label, isAttaching, disabled, onPress }: AttachPressProps) {
+  const inputStyles = useThemedStyles(inputStylesSheet)
+  const colors = useMobileColors()
+  const inRail = useRailButtonStyle()
+  // The tap itself must not take the focus: what had it is read as the button is pressed.
+  const keepsFocus = useKeyboardPersistingTaps('always')
+  return (
+    <Pressable
+      ref={keepsFocus}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [inRail ?? inputStyles.controlButton, pressed && inputStyles.pressed]}
+      onPress={onPress}
+      disabled={isAttaching || disabled}
+      hitSlop={COMPOSER_CONTROL_HIT_SLOP}
+    >
+      {isAttaching ? (
+        <ActivityIndicator size="small" color={colors.textSecondary} />
+      ) : (
+        <Plus size={inRail ? 22 : 19} color={colors.textPrimary} strokeWidth={2} />
+      )}
+    </Pressable>
+  )
+}
+
 /** The composer's + button: the add-to-message sheet in a structured chat, else the photo library. */
 export function MobileNativeChatComposerAttachButton({
   onAttachImage,
@@ -53,7 +81,8 @@ export function MobileNativeChatComposerAttachButton({
   field,
   menu,
   plan,
-  onGoal
+  onGoal,
+  rail = false
 }: {
   onAttachImage: (() => void) | undefined
   onAttachFiles: (() => void) | undefined
@@ -67,13 +96,11 @@ export function MobileNativeChatComposerAttachButton({
   plan?: MobileNativeChatPlanSwitch
   /** Enters goal mode; absent while it is on or where the chat has none. */
   onGoal?: (() => void) | undefined
+  /** The button stands in the side strip; its sheet stays here, open while the button moves. */
+  rail?: boolean
 }): React.JSX.Element | null {
-  const inputStyles = useThemedStyles(inputStylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   const [attachOpen, setAttachOpen] = useState(false)
-  // The tap itself must not take the focus: what had it is read as the button is pressed.
-  const keepsFocus = useKeyboardPersistingTaps('always')
   const hadFocus = useRef(false)
   // A terminal-backed chat has only photos to add, so its + opens the library at once.
   const sheet = structured ? menu : undefined
@@ -86,27 +113,21 @@ export function MobileNativeChatComposerAttachButton({
     Keyboard.dismiss()
     open()
   }
+  const button = (
+    <AttachPress
+      label={
+        sheet
+          ? t('chat.composer.addToMessage', 'Add to message')
+          : t('chat.composer.attachImage', 'Attach image')
+      }
+      isAttaching={isAttaching}
+      disabled={disabled}
+      onPress={attachPress}
+    />
+  )
   return (
     <>
-      <Pressable
-        ref={keepsFocus}
-        accessibilityRole="button"
-        accessibilityLabel={
-          sheet
-            ? t('chat.composer.addToMessage', 'Add to message')
-            : t('chat.composer.attachImage', 'Attach image')
-        }
-        style={({ pressed }) => [inputStyles.controlButton, pressed && inputStyles.pressed]}
-        onPress={attachPress}
-        disabled={isAttaching || disabled}
-        hitSlop={COMPOSER_CONTROL_HIT_SLOP}
-      >
-        {isAttaching ? (
-          <ActivityIndicator size="small" color={colors.textSecondary} />
-        ) : (
-          <Plus size={19} color={colors.textPrimary} strokeWidth={2} />
-        )}
-      </Pressable>
+      {rail ? <NavRailButton slot="add">{button}</NavRailButton> : button}
       {sheet ? (
         <AddToMessageSheet
           visible={attachOpen}
@@ -161,14 +182,6 @@ function AddToMessageSheet({
       when.current = action
       onClose()
     }
-  // A page's picker opens over the sheet, and an interrupted closing animation would lose the tap.
-  const pickThenClose = (pick: () => void) =>
-    Platform.OS === 'web'
-      ? () => {
-          onClose()
-          pick()
-        }
-      : closeThen(pick, afterCloseRef)
   const icon = (Icon: typeof Image) => <Icon size={16} color={colors.textSecondary} />
   const planOn = planPending ?? plan?.on === true
   const setPlan = (on: boolean) => {
@@ -213,7 +226,7 @@ function AddToMessageSheet({
               key="photos"
               title={t('session.nativeChatAttachActions.photos', 'Photos')}
               leading={icon(Image)}
-              onPress={pickThenClose(onPhotos)}
+              onPress={closeThen(onPhotos, afterCloseRef)}
             />
           ) : null}
           {onFiles ? (
@@ -221,7 +234,7 @@ function AddToMessageSheet({
               key="files"
               title={t('session.nativeChatAttachActions.files', 'Files')}
               leading={icon(Paperclip)}
-              onPress={pickThenClose(onFiles)}
+              onPress={closeThen(onFiles, afterCloseRef)}
             />
           ) : null}
         </ListGroup>
