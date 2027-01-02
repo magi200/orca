@@ -115,20 +115,25 @@ try {
   Step "$($one.Name) cache warm-up before the first snapshot"
   Start-App $one -Seconds 75 | Out-Null
   Stop-App $one
+  Step "Exercise lazy modules with $($one.Name) alone before taking the snapshot"
+  $cache = Join-Path (Get-AppExe $one).DirectoryName 'resources\node-compile-cache'
+  $cold = @(Get-ChildItem $cache -Recurse -File | ForEach-Object { $_.Name })
+  Start-App $one | Out-Null
+  Test-Agent $one $null 'warm'
+  Test-Commands @(, $one)
   if ($First -eq 'vip') {
-    Step 'Exercise lazy modules with OrcaVIP alone before taking the snapshot'
-    $cache = Join-Path (Get-AppExe $one).DirectoryName 'resources\node-compile-cache'
-    $cold = @(Get-ChildItem $cache -Recurse -File | ForEach-Object { $_.Name })
-    Start-App $one | Out-Null
-    Test-Agent $one $null 'warm'
-    Test-Commands @(, $one)
     node "$PSScriptRoot/smoke-phone-page.mjs"
     Check ($LASTEXITCODE -eq 0) 'The phone page pairs with OrcaVIP on its own'
-    Start-Sleep -Seconds 90
-    Stop-App $one
-    Get-ChildItem $cache -Recurse -File | Where-Object { $_.Name -match '^[0-9a-f]{8}$' -and $_.Name -notin $cold } |
-      ForEach-Object { Write-Host "     Alone, added compile-cache entry $($_.Name)" }
+  } else {
+    & (Get-Bin $one) pair --address 127.0.0.1 --json *> $null
+    Check ($LASTEXITCODE -eq 0) 'Official Orca prepares pairing on its own'
+    Invoke-Cli $one 'repo', 'list' | Out-Null
+    Invoke-Cli $one 'bot', 'list' | Out-Null
   }
+  Start-Sleep -Seconds 90
+  Stop-App $one
+  Get-ChildItem $cache -Recurse -File | Where-Object { $_.Name -match '^[0-9a-f]{8}$' -and $_.Name -notin $cold } |
+    ForEach-Object { Write-Host "     Alone, added compile-cache entry $($_.Name)" }
   $before = Get-Belongings $one
 
   Step "$($two.Name) installed and used while $($one.Name) is closed"
