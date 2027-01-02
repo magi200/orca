@@ -4,13 +4,12 @@ import type { EditorView } from '@tiptap/pm/view'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { TextInput, useWindowDimensions, type TextInputInstance } from 'react-native'
-import { groupMentionSeparators } from '#shared/native-chat/input/composer/dom/group-mention-separators'
-import { nativeChatPromptPillKey } from '#shared/native-chat/input/composer/dom/prompt-pill-keys'
+import { groupMentionSeparators } from '../../../../../../src/shared/native-chat/input/composer/dom/group-mention-separators'
+import { nativeChatPromptPillKey } from '../../../../../../src/shared/native-chat/input/composer/dom/prompt-pill-keys'
 import {
   MESSAGE_MAX_HEIGHT,
   MESSAGE_MIN_HEIGHT
 } from '../../../../components/composer-input/composer-input-styles'
-import { chatDraftFields } from '../../../../drafts/chat-draft-fields'
 import { useKeyboardOcclusion } from '../../../../platform/keyboard/keyboard-occlusion'
 import { primaryModifierKey } from '../../../../platform/keyboard/primary-modifier-key'
 import { isAndroidUserAgent } from '../../../../platform/text-input/live-input-composing-range'
@@ -243,12 +242,6 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
         instance.view.focus()
       }
     }
-    chatDraftFields.set(dom, () => {
-      const scope = draftScope.current
-      return scope && !instance.view.composing && !composition.pending && !composition.text
-        ? { scope, text: promptDoc.promptText(instance.view.state.doc) }
-        : null
-    })
     // Capture-phase keydown runs ahead of ProseMirror, which skips Android Chrome Enter and composing keys.
     const onKeyDown = (event: KeyboardEvent) =>
       void (!event.defaultPrevented && keyDown(instance.view, event))
@@ -275,7 +268,6 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     liveEditor.current = instance
     setEditor(instance)
     return () => {
-      chatDraftFields.delete(dom)
       resize?.disconnect()
       dom.removeEventListener('keydown', onKeyDown, true)
       dom.removeEventListener('compositionend', undoLateCommit)
@@ -377,7 +369,6 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
       touchAction: props.onAcceptSuggestion !== undefined ? 'pan-y' : ''
     })
     field.style.setProperty('--mobile-skill-token', colors.skillToken)
-    field.style.setProperty('--mobile-skill-surface', colors.skillTokenSurface)
     field.setAttribute('aria-label', props.accessibilityLabel ?? placeholder ?? '')
     field.setAttribute('aria-readonly', String(editable === false))
     if (props.accessibilityHint) {

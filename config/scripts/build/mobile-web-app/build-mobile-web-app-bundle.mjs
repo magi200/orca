@@ -25,7 +25,6 @@ import {
 } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
 import { MOBILE_WEB_APP_PAGE_ROUTES, MOBILE_WEB_PAGE_ROUTES } from './mobile-web-page-routes.mjs'
 import { readMobileIosMinimum } from './mobile-web-ios-minimum.mjs'
-import { applyBrowserAppOptions, browserAppFlavor } from './browser-app-flavor.mjs'
 import { reactNativeSvgWebPlugin } from './react-native-svg-web-plugin.mjs'
 import { packageBuildPlugin } from './one-package-build-plugin.mjs'
 import {
@@ -65,7 +64,8 @@ import {
 
 const projectDir = fileURLToPath(new URL('../../../..', import.meta.url))
 const mobileDir = join(projectDir, 'mobile')
-const entryPoint = browserAppFlavor?.entryPoint ?? join(mobileDir, 'web-entry', 'index.tsx')
+const defaultAppDir = join(mobileDir, 'app')
+const entryPoint = join(mobileDir, 'web-entry', 'index.tsx')
 // Use packager guard’s output directory or independent constants can drift into missing packaged bundles.
 const { MOBILE_WEB_BUNDLE_DIR: defaultOutDir } = createRequire(import.meta.url)(
   '../../desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs'
@@ -246,7 +246,7 @@ const hairlineDevicePixelPlugin = {
 
 /** Split out so a test can read the options MOBILE_WEB_APP_SHIMS claims, without a build. */
 export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
-  return applyBrowserAppOptions({
+  return {
     // Fixed so no absolute path of this checkout can reach the output.
     absWorkingDir: mobileDir,
     entryPoints: [entryPoint],
@@ -337,7 +337,7 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
       // Only a switch asked for: an off build stays byte-identical, and its switch reads off.
       ...turnedOnDarkBuildDefines()
     }
-  })
+  }
 }
 
 // appDir is a seam for the tests, which bundle a scratch route tree; production always uses mobile/app.
@@ -402,7 +402,7 @@ export function pageScriptCount(metafile) {
 }
 
 // esbuild keeps a whole namespace used as a value: `import { z }` or `z.core` ships ~200 KB of zod locale tables.
-const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!(?:en|index)\.js$)[^/]+$/
+const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!en\.js$)[^/]+$/
 
 function assertNoZodLocaleTables(metafile) {
   const leaked = Object.values(metafile.outputs).flatMap(({ inputs }) =>
@@ -446,8 +446,8 @@ export async function buildMobileWebAppScripts(routes) {
   return { ...result, catalogKeep }
 }
 
-export async function bundleMobileWebApp({ appDir = join(mobileDir, 'app') } = {}) {
-  const routes = await (browserAppFlavor?.collectRoutes ?? collectMobileWebAppRoutes)(appDir)
+export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
+  const routes = await collectMobileWebAppRoutes(appDir)
   await assertRoutesCarryNoSynchronousExports(routes)
   const result = await buildMobileWebAppScripts(routes)
   assertNoZodLocaleTables(result.metafile)
@@ -563,8 +563,7 @@ export async function buildMobileWebAppBundle({
   // Names already hash final bytes, so hashedAsset must reproduce them.
   const scriptAsset = hashedAsset(script, 'js')
   const catalogChunkSet = new Set(catalogChunks)
-  // The browser serves Home and Settings itself, without a native shell.
-  const appFileSet = new Set(browserAppFlavor ? [] : appFiles)
+  const appFileSet = new Set(appFiles)
   const assetOf = (output) => ({
     ...hashedAsset(output.bytes, extname(output.name).slice(1)),
     // Shells that read catalogs from the host skip these; older shells download them as before.
@@ -583,7 +582,7 @@ export async function buildMobileWebAppBundle({
     `<title>Orca</title>\n${MOBILE_WEB_APP_ROOT_RESET}\n${MOBILE_WEB_APP_NATIVE_PARITY_STYLE}\n<style id="orca-scrollbars">${scrollbarStyle}</style>\n</head>\n<body>\n<div id="root"></div>\n` +
     `<script type="application/json" id="orca-route-scripts">${JSON.stringify(routeScripts)}</script>\n` +
     `<script type="module" src="/${scriptAsset.path}"></script>\n</body>\n</html>\n`
-  const indexBytes = Buffer.from(browserAppFlavor?.decorateHtml(html) ?? html, 'utf8')
+  const indexBytes = Buffer.from(html, 'utf8')
   const indexAsset = {
     bytes: indexBytes,
     path: MOBILE_WEB_BUNDLE_ENTRYPOINT,
