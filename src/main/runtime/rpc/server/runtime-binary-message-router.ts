@@ -1,9 +1,7 @@
-import { noteClientInput } from '../../../update-quiet/activity'
 import {
-  TerminalStreamOpcode,
   decodeTerminalStreamFrame,
   type TerminalStreamFrame
-} from '#shared/terminal/stream/terminal-stream-protocol'
+} from '../../../../shared/terminal/stream/terminal-stream-protocol'
 
 type TerminalStreamHandler = (frame: TerminalStreamFrame) => void
 type RawMessageHandler = (bytes: Uint8Array<ArrayBufferLike>) => void
@@ -67,9 +65,6 @@ export class RuntimeBinaryMessageRouter {
     }
     const frame = decodeTerminalStreamFrame(bytes)
     if (frame) {
-      if (frame.opcode === TerminalStreamOpcode.Input) {
-        noteClientInput()
-      }
       this.terminalHandlers.get(connectionId)?.get(frame.streamId)?.(frame)
     }
   }
