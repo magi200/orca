@@ -12,7 +12,7 @@ import {
   Smartphone
 } from 'lucide-react-native'
 import { MobileBotFaceIcon } from '../../components/icons/MobileBotFaceIcon'
-import { DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY } from '#shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
+import { DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { useServerOwnPairingRequest } from './server-own-pairing'
 import { BRIDGE_MAX_ROUTE_HREF_CHARS } from '../../mobile-web-shell/bridge/protocol/bridge-caps'
 import { buildWorktreeNavigationActions } from '../../agent-history/worktree-navigation-actions'
@@ -21,9 +21,8 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { useWorkspaceServer } from '../../worktree/execution-hosts/workspace-server'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import { folderIdOfSelector } from '#shared/workspace/identity/workspace-scope'
-import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
-import { getWorkspaceStatus } from '#shared/workspace/status/workspace-statuses'
+import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
+import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { translateWorkspaceStatusLabel } from '../../worktree/workspace-list/workspace-status-label'
 import type { HostScreenController } from '../use-host-screen-controller'
 import { useWorkspaceNotificationMutes } from './use-workspace-notification-mutes'
@@ -217,7 +216,7 @@ export function useWorkspaceRowMenuActions(args: {
           }
         ]),
     // Git can't remove a primary checkout; older hosts omit the flag.
-    ...(row.isMainWorktree === true || belongsToOfficialOrca(row.path, row)
+    ...(row.isMainWorktree === true
       ? []
       : [
           {
