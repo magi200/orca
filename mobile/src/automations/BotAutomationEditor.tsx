@@ -23,8 +23,8 @@ import { useBackClaim } from '../navigation/use-back-claim'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
-import { pairedHostIdOfBotsKey } from '../bots/core/host-bots-read'
 import type { PhoneBot } from '../bots/core/host-bots-operations'
+import { pairedHostIdOfBotsKey } from '../bots/core/host-bots-read'
 import { eventLabel } from '../bots/core/mobile-bot-sheet-copy'
 import { readBotAgentChoices } from '../bots/create/new-bot-host-reads'
 import type { MobileAutomation } from './automation-reply-schema'
@@ -121,7 +121,7 @@ export function BotAutomationEditor(props: {
   )
   const { client, automationId, expectedOwner } = props
   const textKey = durableDraftRowKey(
-    pairedHostIdOfBotsKey(props.hostKey) ?? '',
+    pairedHostIdOfBotsKey(props.hostKey) ?? props.hostKey,
     'botAutomation',
     '',
     `${props.hostKey}:${automationId}`
