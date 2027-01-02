@@ -11,7 +11,11 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { botDiscordCalls } from '@/lib/bot-connector-host-calls'
-import { refreshBotDiscord, useBotDiscord, type BotDiscordView } from '@/lib/bot-discord-state'
+import {
+  refreshBotDiscord,
+  useBotDiscord,
+  type BotDiscordView
+} from '@/lib/bots/connectors/bot-discord-state'
 import { botDiscordServers } from '#shared/bot-types'
 import {
   BOT_DISCORD_GUILD_IN_USE,
@@ -19,6 +23,9 @@ import {
   discordGuildDefaultBot
 } from '#shared/connector-bot-discord-contract'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
+import { OrcaCloudSignInLine } from '../connectors/orca-cloud-sign-in'
+import { useOrcaCloudSignedOut } from '../connectors/orca-cloud-signed-out'
 import { ConnectorDefaultBotPicker } from '../connectors/ConnectorDefaultBotPicker'
 import { notifyDiscordKeptOnOtherComputer } from './BotDiscordCard'
 import { botDiscordErrorMessage } from './bot-discord-copy'
@@ -38,6 +45,7 @@ export function DiscordAccountSettings(p: {
   const t = useTranslate()
   const confirm = useConfirmationDialog()
   const view = useBotDiscord(hostId)
+  const signedOut = useOrcaCloudSignedOut(hostId)
   const hostSet = new Set(botHostIds?.length ? botHostIds : [hostId])
   const discordBots = useBots().filter(
     (b) => hostSet.has(b.hostId) && botDiscordServers(b).length > 0
@@ -65,7 +73,7 @@ export function DiscordAccountSettings(p: {
       title: t('bots.discord.account.disconnectTitle', 'Disconnect {{server}}?', { server }),
       description: t(
         'bots.discord.account.disconnectNote',
-        'Disconnects {{server}} from your OrcaVIP account. Make sure no other computer on your account still uses it. OrcaVIP stays in Discord if another OrcaVIP account still uses it.',
+        'Disconnects {{server}} from your Orca account. Make sure no other computer on your account still uses it. Orca stays in Discord if another Orca account still uses it.',
         { server }
       ),
       confirmLabel: t('bots.discord.account.disconnect', 'Disconnect'),
@@ -110,7 +118,11 @@ export function DiscordAccountSettings(p: {
               )
         }
       />
-      {view.status === 'failed' ? (
+      {signedOut &&
+      view.status === 'failed' &&
+      view.error === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
+        <OrcaCloudSignInLine text={botDiscordErrorMessage(view.error, hostName)} />
+      ) : view.status === 'failed' ? (
         <div className="flex items-center gap-3">
           <p className="min-w-0 flex-1 text-xs text-muted-foreground">
             {botDiscordErrorMessage(view.error, hostName)}
@@ -184,12 +196,12 @@ export function DiscordAccountSettings(p: {
           {isPairedWebClientWindow()
             ? t(
                 'bots.discord.account.linkFromApp',
-                'Link Discord from OrcaVIP on a computer paired to {{host}}.',
+                'Link Discord from Orca on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(
                 'bots.discord.account.unlinked',
-                'Add Discord from Connectors or Settings › OrcaVIP Account › Linked accounts to link your account.'
+                'Add Discord from Connectors or Settings › Orca Account › Linked accounts to link your account.'
               )}
         </p>
       )}

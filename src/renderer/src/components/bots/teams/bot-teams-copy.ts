@@ -57,6 +57,14 @@ export const teamsAddAgainNote = (name: string): string =>
     { name }
   )
 
+/** Who does what before the bot takes files, for the owner and in the message to the admin. */
+export const teamsFilesUpdateNote = (name: string): string =>
+  translate(
+    'bots.teams.update.files',
+    'To send {{name}} files in a direct message, an admin updates it in Teams first, then each person presses “Update now” in their chat with it.',
+    { name }
+  )
+
 /** Whether a sign-in ended for a reason signing in again can't help with. */
 export const isTeamsHostError = (code: string, hostName: string | null): boolean =>
   code === BOT_SLACK_DESKTOP_ERRORS.failed || knownTeamsError(code, hostName) !== null
@@ -71,7 +79,7 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'teams_not_allowed':
       return translate(
         'bots.teams.errors.off',
-        'Microsoft Teams isn’t available for this OrcaVIP account.'
+        'Microsoft Teams isn’t available for this Orca account.'
       )
     case 'owner_sets_up':
       return translate(
@@ -81,7 +89,7 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'owner_updates':
       return translate(
         'bots.teams.errors.ownerUpdates',
-        'The owner of this bot has to update OrcaVIP first.'
+        'The owner of this bot has to update Orca first.'
       )
     case 'sign_in_replaced':
       return translate(
@@ -103,17 +111,17 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'signed_out':
       return translate(
         'bots.teams.errors.signedOut',
-        'Sign in to OrcaVIP Cloud to connect Microsoft Teams.'
+        'Sign in to Orca Cloud to connect Microsoft Teams.'
       )
     case 'cloud_unreachable':
       return translate(
         'bots.teams.errors.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     case 'unknown_bot':
       return translate(
         'bots.teams.errors.unknownBot',
-        'OrcaVIP Cloud doesn’t know this bot. Try again in a minute.'
+        'Orca Cloud doesn’t know this bot. Try again in a minute.'
       )
     case 'other_host':
       return translate(

@@ -123,7 +123,7 @@ export function codexApprovalItem(input: {
       detail: boundNullablePromptText(
         codexFileChangeApprovalDetail(params.changes) ?? input.detail
       ),
-      // Relayed worker approval cards do not carry description, so do not relay session-wide grantRoot writes.
+      // Relayed worker approval cards carry description only without a detail or reason, so do not relay session-wide grantRoot writes.
       options: codexApprovalOptions(input.params, !grantRoot),
       resolution: { ...PENDING }
     }
@@ -273,7 +273,7 @@ export function codexRepliedItemIds(
     : [itemId]
 }
 
-/** Use OrcaVIP keys for nonpersisted prompts; one tool item can issue several distinct asks. */
+/** Use Orca keys for nonpersisted prompts; one tool item can issue several distinct asks. */
 export function codexPromptIdentity(input: {
   threadId: string
   promptKey: string

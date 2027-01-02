@@ -1,4 +1,4 @@
-// Linear's, GitHub's or Google's sign-in on the phone: the page open in OrcaVIP's browser on the computer, with
+// Linear's, GitHub's or Google's sign-in on the phone: the page open in Orca's browser on the computer, with
 // only typing under it. The setup reopens once the sign-in ends.
 import type { ComponentProps } from 'react'
 import { View } from 'react-native'
@@ -50,7 +50,7 @@ export function MobileConnectSignInSheet(
               app: BOT_CONNECTOR_NAMES[source]
             })}
             subtitle={pageHost(tab.url)}
-            leading={{ label: t('common.cancel', 'Cancel'), symbol: 'close', onPress: onCancel }}
+            leading={{ label: t('common.cancel', 'Cancel'), onPress: onCancel }}
           />
           <View style={styles.page}>
             <MobileBrowserTabBody

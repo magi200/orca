@@ -36,7 +36,7 @@ const ACP_RELAY_KEEP: ProviderRelayKeepSpec = {
   requests: [SET_MODEL, ...SESSION_REOPENS]
 }
 
-/** With the dialect's fixed housekeeping replies; never one for a request OrcaVIP shows the person. */
+/** With the dialect's fixed housekeeping replies; never one for a request Orca shows the person. */
 export function acpRelayKeep(
   dialect: AcpLaunchSpec['dialect'],
   options?: { perSession?: boolean }
@@ -76,6 +76,8 @@ export type AcpKeptAgent = {
   earlierPromptWhole: boolean
   /** The earlier prompts whose every line the agent sent is in the replay. */
   wholePromptIds: number[]
+  /** The earlier prompts already answered before this attach's replay boundary. */
+  answeredPromptIds: number[]
   /** The model picked since that start; null: the start's own. */
   modelId: string | null
 }
@@ -244,6 +246,9 @@ function readKeptAgent(child: RelayedProviderChild, sessionId?: string): AcpKept
     wholePromptIds: prompts.flatMap((request) =>
       request.replayedWhole === true && typeof request.id === 'number' ? [request.id] : []
     ),
+    answeredPromptIds: prompts.flatMap((request) =>
+      request.answered === true && typeof request.id === 'number' ? [request.id] : []
+    ),
     modelId: model && model.seq > startSeq ? model.id : null
   }
 }
@@ -288,7 +293,7 @@ export function restorableAcpSession(
   kept: AcpKeptAgent,
   sessionId: string | undefined
 ): AcpSessionStarted | null {
-  // One that ended while OrcaVIP was closed still opens, so its last output reaches the chat first.
+  // One that ended while Orca was closed still opens, so its last output reaches the chat first.
   const { initialize, sessionStart, modelId } = kept
   if (!initialize || !sessionStart) {
     return null

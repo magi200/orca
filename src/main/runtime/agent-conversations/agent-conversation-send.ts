@@ -31,7 +31,7 @@ import { AgentConversationRefusal } from './agent-conversation-refusal'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
-/** `orca agent send`: one message into the chat an OrcaVIP session ID names, on this host, answered
+/** `orca agent send`: one message into the chat an Orca session ID names, on this host, answered
  *  at admission with a receipt `agent wait` judges. Terminals are refused before any wake or write. */
 export async function sendToAgentConversation(
   ctx: RpcContext,
@@ -44,7 +44,7 @@ export async function sendToAgentConversation(
     // Without a request ID there is no receipt to wait on and no safe retry.
     throw new AgentConversationRefusal(
       CODES.sendUnkeyed,
-      'This client sent `agent send` without a request ID, so OrcaVIP did not send it. Use the OrcaVIP CLI. Nothing was sent.'
+      'This client sent `agent send` without a request ID, so Orca did not send it. Use the Orca CLI. Nothing was sent.'
     )
   }
   // A restart's pending send resumes its saved operation, so the chat replays it, never takes it twice.
@@ -168,7 +168,7 @@ async function admitTarget(
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `OrcaVIP can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in OrcaVIP and try again. Nothing was sent.`
+      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. Nothing was sent.`
     )
   }
   if (running.record.chatMove) {
@@ -182,16 +182,23 @@ async function admitTarget(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. The CLI can't send to bot group conversations. Open the group's conversation in OrcaVIP to send a message instead. Nothing was sent.`
+      `Agent ${orcaSessionId} belongs to a bot group. The CLI can't send to bot group conversations. Open the group's conversation in Orca to send a message instead. Nothing was sent.`
     )
   }
   const host = await requireInstalledStructuredHost(ctx, sessionId)
+  if (host.deps.store.isSessionExplicitlyClosed(sessionId)) {
+    // As for mail: a closed chat must not work unseen.
+    throw new AgentConversationRefusal(
+      CODES.unavailable,
+      `Agent ${orcaSessionId}'s chat was closed. Open it again in Orca, or start an agent with \`orca agent launch\`. Nothing was sent.`
+    )
+  }
   const writable = host.deps.store.requireWritableRecord(sessionId)
   if (isBareStructuredAgentSessionClearCommand(request.text, writable.provider)) {
     const command = request.text.trimEnd().toLowerCase()
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in OrcaVIP instead. Nothing was sent.`
+      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Orca instead. Nothing was sent.`
     )
   }
   // Only a chat's agent names its session; a person at a terminal may start the distro.

@@ -12,7 +12,6 @@ import { appStoreActions } from '@/store/actions'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { resolveStructuredNativeChatSupport } from '#shared/agent-launch/choices/structured-native-chat-launch-route'
 import { isAgentSessionHandleProvider } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import {
@@ -48,7 +47,7 @@ function refusesAsTooOld(entry: RuntimeEnvironmentStatus | undefined): boolean {
   return snapshot?.verification === 'blocked' && snapshot.blockedReason === 'incompatible'
 }
 
-/** A chat was asked for, and only the age of the host's OrcaVIP turns it into a terminal. */
+/** A chat was asked for, and only the age of the host's Orca turns it into a terminal. */
 function tooOldForChat({
   agent,
   wantsChat,
@@ -76,12 +75,12 @@ function tooOldForChat({
 type StartPageHostUpdateArgs = {
   enabled: boolean
   hostId: string | null | undefined
-  agent: TuiAgent | null
+  agent: string | null
   wantsChat: boolean
   hostCapabilities: readonly string[] | null | undefined
 }
 
-/** Says when the picked machine's OrcaVIP is too old for what the page would start, and updates it. */
+/** Says when the picked machine's Orca is too old for what the page would start, and updates it. */
 export function useStartPageHostUpdate(args: StartPageHostUpdateArgs): StartPageHostUpdate | null {
   const { enabled, hostId } = args
   const host = enabled && hostId ? parseExecutionHostId(hostId) : null
@@ -169,7 +168,7 @@ async function runHostUpdate(
     )
   } catch {
     toast.error(
-      translate('startPage.hostUpdate.failed', "Couldn't update OrcaVIP on {{host}}", {
+      translate('startPage.hostUpdate.failed', "Couldn't update Orca on {{host}}", {
         host: hostName
       })
     )

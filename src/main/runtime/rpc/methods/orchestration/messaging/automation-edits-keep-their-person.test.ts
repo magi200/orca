@@ -32,6 +32,10 @@ vi.mock(
   async () => (await import('./bot-recipient.test-fixture')).botSessionTabsMock
 )
 vi.mock(
+  '../../../../../bots/hosts/bot-structured-host',
+  async () => (await import('./bot-recipient.test-fixture')).botChatSessionMock
+)
+vi.mock(
   '../../../../../bots/chats/bot-chat-session',
   async () => (await import('./bot-recipient.test-fixture')).botChatSessionMock
 )
@@ -82,7 +86,7 @@ describe('an automation a turn changes', () => {
     withWhomItIsFor({ runtime: mail.runtime }, RANGER_THREAD, digest, precheck)
   const edit = (bot?: AutomationBotTarget, updates: AutomationUpdateInput = { prompt: 'New' }) =>
     editedFor({ runtime: mail.runtime }, RANGER_THREAD, { bot, prompt: 'Old' }, updates)
-  /** OrcaVIP keeps a chat's first record, so another replaces it here. */
+  /** Orca keeps a chat's first record, so another replaces it here. */
   const chatIs = (asker: BotRequestAsker) =>
     mail.db.db
       .prepare('UPDATE bot_conversation_acts_for SET acts_for = ? WHERE session_id = ?')
@@ -115,7 +119,7 @@ describe('an automation a turn changes', () => {
     for (const updates of [{ enabled: false }, { name: 'News' }, { rrule: 'FREQ=WEEKLY' }]) {
       expect(await edit(digest, updates)).toEqual({})
     }
-    // Theirs in OrcaVIP too, by their linked account.
+    // Theirs in Orca too, by their linked account.
     turn({ ...fromDana, asker: { ...fromDana.asker, userId: 'U_SOL', viaAccount: 'acct-sol' } })
     expect(await edit({ ...digest, home: 'acct-sol' })).toEqual({})
     // A check command runs as the owner.
@@ -204,7 +208,7 @@ describe('an automation a turn changes', () => {
     chatIs(DANA)
     turn(typed)
     expect((await make()).isFor).toBeUndefined()
-    // A message from before OrcaVIP kept who typed it is the owner's in the owner's chat.
+    // A message from before Orca kept who typed it is the owner's in the owner's chat.
     chatIs(OWNER)
     turn({})
     expect((await make()).isFor).toBeUndefined()
@@ -363,7 +367,7 @@ describe('an automation a turn changes', () => {
     }
   })
 
-  it('refuses a run for somebody OrcaVIP can’t name what only the owner may do', async () => {
+  it('refuses a run for somebody Orca can’t name what only the owner may do', async () => {
     turn(runOf({ ...digest, isFor: NOT_OWNER }))
     expect((await make()).isFor).toEqual(NOT_OWNER)
     await expect(make(command)).rejects.toThrow('can add a check command.')

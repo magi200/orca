@@ -10,7 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { readBots, setBotConnection, updateBot, useBots } from '@/lib/bot-catalog'
 import { isSameBot } from '@/lib/bot-hosts'
 import { botDiscordCalls } from '@/lib/bot-connector-host-calls'
-import { refreshBotDiscord, useBotDiscord } from '@/lib/bot-discord-state'
+import { refreshBotDiscord, useBotDiscord } from '@/lib/bots/connectors/bot-discord-state'
 import { useMaySetBotConnection } from '@/lib/bot-host-status'
 import {
   botDiscordServers,
@@ -138,7 +138,7 @@ export function BotDiscordCard(p: {
             )
           : t(
               'bots.discord.connection.removeLastNote',
-              'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. OrcaVIP disconnects {{server}} from your account and stays in Discord if another OrcaVIP account still uses it.',
+              'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. Orca disconnects {{server}} from your account and stays in Discord if another Orca account still uses it.',
               vars
             ),
       confirmLabel: t('bots.discord.connection.removeConfirm', 'Remove'),

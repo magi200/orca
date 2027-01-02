@@ -101,6 +101,7 @@ describe('custom-acp-agents', () => {
     expect(customAcpAgentIdFromName('Junie')).toBe('junie')
     expect(customAcpAgentIdFromName('fast-agent')).toBe('fast-agent')
     expect(customAcpAgentIdFromName('Gemini CLI')).toBe('gemini-cli')
+    expect(customAcpAgentIdFromName('Éditeur Größe')).toBe('editeur-grosse')
     // Reserved built-in TuiAgent ids suffix `-acp` instead of shadowing the built-in.
     expect(customAcpAgentIdFromName('Mistral Vibe')).toBe('mistral-vibe-acp')
     expect(customAcpAgentIdFromName('Mistral Vibe', ['mistral-vibe-acp'])).toBe(
@@ -133,7 +134,7 @@ describe('custom-acp-agents', () => {
     expect(customAcpAgentIcon({})).toBeNull()
   })
 
-  it('resolves default OrcaVIP-enforced or declared permission modes in canonical order', () => {
+  it('resolves default Orca-enforced or declared permission modes in canonical order', () => {
     expect(customAcpAgentPermissionModes({})).toEqual(['ask', 'full-access'])
     expect(
       customAcpAgentPermissionModes({

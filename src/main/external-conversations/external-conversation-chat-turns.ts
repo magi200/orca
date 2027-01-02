@@ -1,3 +1,4 @@
+import { slackMirrorMayPost } from '#shared/connectors/slack-mirror-state'
 import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
 import type { ConnectorPrompt } from '#shared/connectors/connector-cloud-contract'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
@@ -231,7 +232,7 @@ export class ChatTurns {
     this.news({ kind: 'prompt', sessionId })
   }
 
-  /** A delivery an already linked chat took joins the turn begun in OrcaVIP it runs, which is the
+  /** A delivery an already linked chat took joins the turn begun in Orca it runs, which is the
    *  conversation's from then. An ended turn is never told again. */
   delivered(paneKey: string, sessionId: string): void {
     const at = this.startedAt.get(paneKey)
@@ -305,7 +306,18 @@ export class ChatTurns {
       const end: ChatTurnEnd = {
         ended,
         slackNotice: this.deps.slackNotice,
-        news,
+        sameThread: (mirror) => {
+          const now = this.deps.linkedFor(paneKey)?.link
+          return (
+            now?.sessionId === news.sessionId &&
+            now.source === 'slack' &&
+            now.externalId === linked.link.externalId &&
+            now.account === linked.link.account &&
+            now.bot?.botId === linked.link.bot?.botId &&
+            (!mirror || slackMirrorMayPost({ ...now, mirrorBlocked: undefined }))
+          )
+        },
+        news: this.deps.turnNews?.({ news, ended }, linked.link) ?? news,
         agent: liveLinkAgent(this.deps.agentOf, linked.link),
         emit: this.deps.emit,
         turnFor: chatTurnFor(origin, this.deps.actsForOf?.(news.sessionId)),
@@ -315,7 +327,7 @@ export class ChatTurns {
       }
       // Capture confirmed shown async question ids before readTurn() so a new turn cannot clear them.
       const shownAsyncIds = this.deps.shownAsyncPromptIds?.(paneKey)
-      // A synced OrcaVIP-typed turn the thread didn't hear posts its reply too.
+      // A synced Orca-typed turn the thread didn't hear posts its reply too.
       if (mirrored && !heard) {
         return settle.track(endMirroredTurn(end, mirrored, linked.link, shownAsyncIds))
       }
@@ -325,7 +337,7 @@ export class ChatTurns {
         end.leave.settle()
         return settle.track(endAdoptedTurn(end, this.deps.promptsAudience))
       }
-      // A turn begun in OrcaVIP never reached the conversation, so its end doesn't either.
+      // A turn begun in Orca never reached the conversation, so its end doesn't either.
       if (shared && !told && !heard && !persistedAdopted) {
         end.leave.settle()
         return settle.finish()

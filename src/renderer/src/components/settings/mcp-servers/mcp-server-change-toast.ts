@@ -13,6 +13,8 @@ import {
 
 // One toast for a run of changes: the newest replaces the last instead of stacking.
 const TOAST_ID = 'mcp-servers-changed'
+// Apart from the above: sonner keeps the error look when a plain toast reuses an id.
+const PARTIAL_TOAST_ID = 'mcp-servers-partly-changed'
 // Monotonic sequence guard so a slow remote stale-session read never overwrites a newer toast.
 let changeToastSeq = 0
 
@@ -42,15 +44,26 @@ function changeToastDescription(restartable: number, busy: number): string {
 
 export async function showMcpServerChangeToast(
   target: RuntimeClientTarget,
-  title: string
+  title: string,
+  /** Why the change stopped partway; leads the toast, with what did change below it. */
+  failure?: string
 ): Promise<void> {
   const seq = ++changeToastSeq
-  const baseDescription = translate(
-    'settings.mcpServers.toast.newSessions',
-    'Applies to new sessions'
-  )
+  const show = (description: string, restart: ReturnType<typeof restartAction>): void => {
+    if (failure === undefined) {
+      toast(title, { id: TOAST_ID, description, action: undefined, ...restart })
+    } else {
+      toast.error(failure, {
+        id: PARTIAL_TOAST_ID,
+        description: title,
+        action: undefined,
+        ...restart
+      })
+    }
+  }
+  toast.dismiss(failure === undefined ? PARTIAL_TOAST_ID : TOAST_ID)
   // Show immediately without blocking on a potentially slow remote stale-session probe.
-  toast(title, { id: TOAST_ID, description: baseDescription, action: undefined })
+  show(translate('settings.mcpServers.toast.newSessions', 'Applies to new sessions'), {})
   const stale = await readStaleMcpSessions(target).catch(() => null)
   if (seq !== changeToastSeq || !stale) {
     return
@@ -59,12 +72,10 @@ export async function showMcpServerChangeToast(
   if (stale.restartable === 0 && busy === 0) {
     return
   }
-  toast(title, {
-    id: TOAST_ID,
-    description: changeToastDescription(stale.restartable, busy),
-    action: undefined,
-    ...restartAction(target, stale.restartable, busy)
-  })
+  show(
+    changeToastDescription(stale.restartable, busy),
+    restartAction(target, stale.restartable, busy)
+  )
 }
 
 /**
@@ -125,11 +136,11 @@ function staleTerminalsRestartLine(count: number, restartable: number, busy: num
   if (restartable === 0 && busy > 0) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsAllBusy',
-      '{{count}} running sessions are still working. Restart them when idle to reconnect OrcaVIP’s MCP servers.',
+      '{{count}} running sessions are still working. Restart them when idle to reconnect Orca’s MCP servers.',
       {
         count: busy,
         defaultValue_one:
-          '{{count}} running session is still working. Restart it when idle to reconnect OrcaVIP’s MCP servers.'
+          '{{count}} running session is still working. Restart it when idle to reconnect Orca’s MCP servers.'
       }
     )
   }
@@ -161,15 +172,15 @@ function staleTerminalsRestartLine(count: number, restartable: number, busy: num
   if (restartable >= count) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsRestart',
-      'Restart them to reconnect OrcaVIP’s MCP servers.',
-      { count, defaultValue_one: 'Restart it to reconnect OrcaVIP’s MCP servers.' }
+      'Restart them to reconnect Orca’s MCP servers.',
+      { count, defaultValue_one: 'Restart it to reconnect Orca’s MCP servers.' }
     )
   }
   if (restartable === 0) {
     return translate(
       'settings.mcpServers.toast.staleTerminalsRestartManual',
-      'Restart them yourself to reconnect OrcaVIP’s MCP servers.',
-      { count, defaultValue_one: 'Restart it yourself to reconnect OrcaVIP’s MCP servers.' }
+      'Restart them yourself to reconnect Orca’s MCP servers.',
+      { count, defaultValue_one: 'Restart it yourself to reconnect Orca’s MCP servers.' }
     )
   }
   return translate(

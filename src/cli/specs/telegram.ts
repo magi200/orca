@@ -24,7 +24,7 @@ export const TELEGRAM_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       ]
     },
     read: {
-      summary: 'Download a file from a Telegram message OrcaVIP listed',
+      summary: 'Download a file from a Telegram message Orca listed',
       usage: 'orca telegram read <message> --download <file id> [--out <path>] [--json]',
       extraFlags: ['download', 'out'],
       notes: [
@@ -55,7 +55,7 @@ export const TELEGRAM_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       notes: [
         AS_BOT,
         PLACE,
-        'Files up to 50 MB. PNG, JPEG and WebP pictures up to 10 MB show inline; a picture Telegram refuses goes as a file. A GIF is sent as a file, which Telegram plays. A comment goes first, as its own message. To attach in the chat that woke you, use `orca bot reply --file`; an attach there is refused.'
+        'Files up to 50 MB. PNG, JPEG and WebP pictures up to 10 MB show inline; a picture Telegram refuses goes as a file. A GIF is sent as a file, which Telegram plays. A comment of up to 1,024 characters goes with the file; a longer one goes first, as its own message. To attach in the chat that woke you, use `orca bot reply --file`; an attach there is refused.'
       ]
     }
   }

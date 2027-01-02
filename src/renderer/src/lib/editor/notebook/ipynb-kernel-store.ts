@@ -11,7 +11,7 @@ export type QueuedCell = { key: string; code: string }
 
 /** A cell's latest run. Outputs live here until the open notebook writes them into its document. */
 export type CellRun = LiveOutputs & {
-  /** Unset for OrcaVIP's own notices, which execute nothing. */
+  /** Unset for Orca's own notices, which execute nothing. */
   code?: string
   executionCount: number | null
   startedAt: number
@@ -82,7 +82,7 @@ function loadEnvironments(): Record<string, PythonEnvironment> {
 }
 
 export const store = createStore<{
-  /** The interpreter chosen per notebook, remembered in OrcaVIP rather than in the .ipynb. */
+  /** The interpreter chosen per notebook, remembered in Orca rather than in the .ipynb. */
   environments: Record<string, PythonEnvironment>
   sessions: Record<string, NotebookKernelSession & { binding: NotebookBinding }>
 }>(() => ({ environments: loadEnvironments(), sessions: {} }))
@@ -183,13 +183,13 @@ export function useNotebookKernelState(filePath: string) {
 }
 
 export function useCellRun(
-  filePath: string,
+  filePath: string | null,
   key: string
 ): { run: CellRun | undefined; queued: boolean } {
   return useStore(
     store,
     useShallow((state) => {
-      const session = state.sessions[filePath] ?? IDLE_SESSION
+      const session = state.sessions[filePath ?? ''] ?? IDLE_SESSION
       return { run: session.runs[key], queued: session.queue.some((cell) => cell.key === key) }
     })
   )
@@ -201,11 +201,11 @@ export function uncommittedRuns(session: NotebookKernelSession): [string, CellRu
 }
 
 /** Runs to write now; display updates alone wait until the kernel goes idle. */
-export function useUncommittedRunKeys(filePath: string): string[] {
+export function useUncommittedRunKeys(filePath: string | null): string[] {
   return useStore(
     store,
     useShallow((state) => {
-      const session = state.sessions[filePath] ?? IDLE_SESSION
+      const session = state.sessions[filePath ?? ''] ?? IDLE_SESSION
       const runs = uncommittedRuns(session)
       // Why: a display can update many times a second, and each write rebuilds the whole document.
       return runs.some(([, run]) => !run.displays) || runningCellKey(session) === null

@@ -4,6 +4,10 @@ import {
   normalizeTitleText
 } from '../../ai-vault/parsing/session-scanner-text-normalization'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import {
+  CONTINUE_OPENING,
+  NEXT_MESSAGE_OPENING
+} from '#shared/agent-session/conversation-context/agent-session-continuation-source-title'
 import { formatBotRulesUpdate } from '#shared/bots/turns/bot-rules-update-text'
 import { botRecentChatsSection } from '../../bots/chats/bot-recent-chats'
 import { setAgentSessionRecordConversationName } from '../../runtime/agent-session/records/agent-session-record-conversation-name'
@@ -58,10 +62,14 @@ const recentChats = botRecentChatsSection(
   now
 )!.text
 
-describe('provider titles made of OrcaVIP context', () => {
+describe('provider titles made of Orca context', () => {
   it.each([
     ['recent chats', recentChats],
-    ['rules update', formatBotRulesUpdate({ block: '## Tools', name: 'Ada' })]
+    ['rules update', formatBotRulesUpdate({ block: '## Tools', name: 'Ada' })],
+    ['clipped hand-off opening', `${CONTINUE_OPENING.slice(0, 47)}…`],
+    ['clipped catch-up opening', `${NEXT_MESSAGE_OPENING.slice(0, 49)}...`],
+    ['hard-clipped catch-up opening', NEXT_MESSAGE_OPENING.slice(0, 50)],
+    ['clipped memory notice', '[Your memory/ topic files changed outside this…']
   ])('never names a chat after the %s sent ahead of its first message', async (_part, context) => {
     const chat = sideChat({ conversationName: 'Fix the login page' })
 
@@ -87,5 +95,5 @@ it('discards a clipped recent-chats title so history can use the wire prompt', (
   const clipped = `${recentChats.slice(0, 48)}…`
   expect(normalizeTitleText(clipped)).toBeNull()
   expect(extractContentText([{ text: recentChats }, { text: 'Fix login' }])).toBe('Fix login')
-  expect(normalizeTitleText('[OrcaVIP: bug] Fix login')).toBe('[OrcaVIP: bug] Fix login')
+  expect(normalizeTitleText('[Orca: bug] Fix login')).toBe('[Orca: bug] Fix login')
 })

@@ -1,4 +1,4 @@
-// A connector setup that steps aside for its page in OrcaVIP's browser: the dialog stays mounted but out of
+// A connector setup that steps aside for its page in Orca's browser: the dialog stays mounted but out of
 // the way, and a pill at the bottom of the window stands in until Expand, ✕, or the setup comes back.
 import React, { useCallback, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -93,7 +93,7 @@ export function ConnectorSetupPill({
 }
 
 /**
- * A setup dialog that steps aside to the pill while its page is open in OrcaVIP's browser, staying mounted
+ * A setup dialog that steps aside to the pill while its page is open in Orca's browser, staying mounted
  * (hidden, non-modal) so its progress lives on; the setup calls `comeBack` once its page is done.
  */
 export function useSetupStepAside(): {
@@ -109,7 +109,7 @@ export function useSetupStepAside(): {
 
 /**
  * A connector's setup dialog that can step aside (useSetupStepAside): away, it stays mounted but hidden
- * and non-modal, so the page in OrcaVIP's browser is free, and the pill stands in for it. Only Close or
+ * and non-modal, so the page in Orca's browser is free, and the pill stands in for it. Only Close or
  * the pill's ✕ end it then.
  */
 export function ConnectorSetupDialog({
@@ -124,6 +124,7 @@ export function ConnectorSetupDialog({
   pillAboveWorkspace = false,
   contentClassName,
   onOpenAutoFocus,
+  onInteractOutside,
   children
 }: {
   open: boolean
@@ -139,6 +140,7 @@ export function ConnectorSetupDialog({
   pillAboveWorkspace?: boolean
   contentClassName?: string
   onOpenAutoFocus?: React.ComponentProps<typeof DialogContent>['onOpenAutoFocus']
+  onInteractOutside?: React.ComponentProps<typeof DialogContent>['onInteractOutside']
   children: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -172,6 +174,7 @@ export function ConnectorSetupDialog({
         scrollable
         className={cn('sm:max-w-lg', contentClassName, aside.away && 'hidden')}
         onOpenAutoFocus={onOpenAutoFocus}
+        onInteractOutside={onInteractOutside}
       >
         {open ? children : null}
       </DialogContent>

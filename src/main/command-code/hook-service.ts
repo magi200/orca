@@ -11,6 +11,7 @@ import {
   type HooksConfig,
   type HookDefinition
 } from '../agent-hooks/installation/configuration/hook-config-schema'
+import { readManagedHookEventsFromJson } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 import {
   createManagedCommandMatcher,
   removeManagedCommands
@@ -74,7 +75,7 @@ function buildInstalledConfig(config: HooksConfig, command: string, scriptFileNa
   const isManagedCommand = createManagedCommandMatcher(scriptFileName)
   const managedEvents = new Set<string>(COMMAND_CODE_EVENTS.map((event) => event.eventName))
 
-  // Remove retired OrcaVIP-managed entries while preserving user-authored hooks.
+  // Remove retired Orca-managed entries while preserving user-authored hooks.
   for (const [eventName, definitions] of Object.entries(nextHooks)) {
     if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
       continue
@@ -119,13 +120,7 @@ export class CommandCodeHookService {
     const missing: string[] = []
     let presentCount = 0
     for (const event of COMMAND_CODE_EVENTS) {
-      const definitions = Array.isArray(config.hooks?.[event.eventName])
-        ? config.hooks![event.eventName]!
-        : []
-      const hasCommand = definitions.some((definition) =>
-        (definition.hooks ?? []).some((hook) => hook.command === command)
-      )
-      if (hasCommand) {
+      if (readManagedHookEventsFromJson(config, [event.eventName], (c) => c === command).size > 0) {
         presentCount += 1
       } else {
         missing.push(event.eventName)
@@ -165,7 +160,7 @@ export class CommandCodeHookService {
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
     const home = remoteHome.replace(/\/$/, '')
     const remoteConfigPath = `${home}/.commandcode/settings.json`
-    const remoteScriptPath = `${home}/.orcavip/orcavip-hooks/command-code-hook.sh`
+    const remoteScriptPath = `${home}/.orca/agent-hooks/command-code-hook.sh`
     try {
       const config = await readHooksJsonRemote(sftp, remoteConfigPath)
       if (!config) {

@@ -45,7 +45,7 @@ export type CarriedMessages = {
   directedSlack?: AgentJournalConnectorDelivery['directedSlack']
   /** For the leave mark: each card's asker, only when its own batch could leave the thread. */
   askers: (ConnectorMessageAsker | undefined)[]
-  /** Everyone who asked a carried message, nested carries included; null for one OrcaVIP can't name. */
+  /** Everyone who asked a carried message, nested carries included; null for one Orca can't name. */
   askedBy: (ConnectorMessageAsker | null)[]
 }
 
@@ -87,7 +87,7 @@ export function carriedMessages(
   ownImages = 0
 ): CarriedMessages {
   // Oldest first: a failed start's card goes ahead of the queue, so queue order is newest first. A
-  // card whose send time is gone came from an earlier OrcaVIP, so it is the older.
+  // card whose send time is gone came from an earlier Orca, so it is the older.
   const sentAt = (each: JournalReturnedCard) => each.submittedAt ?? Number.NEGATIVE_INFINITY
   const eligible = returned
     .filter((each) => carriesReturnedCard(link, each))
@@ -183,13 +183,17 @@ export async function readCarriedMessages(
   chat: ConversationChat,
   link: Pick<ExternalConversationLink, 'sessionId' | 'source' | 'externalId'>,
   account: string | undefined,
-  ownImages: number
+  ownImages: number,
+  askerId: string | undefined
 ): Promise<CarriedMessages> {
   try {
     const returned = await (
       await chat.conversation(link.sessionId)
     ).journal.queuedMessages.returned()
-    return carriedMessages(link, returned, account, Date.now(), ownImages)
+    const own = returned.filter(({ card: { body } }) =>
+      [body.asker, ...(body.carriedAskers ?? [])].every((by) => by?.userId === askerId)
+    )
+    return carriedMessages(link, own, account, Date.now(), ownImages)
   } catch (error) {
     console.warn('[connectors] could not read the chat’s unsent messages', error)
     return NOTHING_CARRIED

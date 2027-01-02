@@ -37,6 +37,7 @@ import { shouldDeleteWorkspaceBranch } from '../should-delete-workspace-branch'
 import { cleanupUnusedWorktreePushTargetRemote } from '../../../git/remotes/worktree-push-target-reconciliation'
 import { notifyWorktreesChanged } from '../../catalog/worktree-change-notifications'
 import { invalidateAuthorizedRootsCache } from '../../authorized-roots/registered-worktree-roots-cache'
+import { verifyLocalWorktreeCompanions } from './registered-local-worktree-purge'
 import type { RemoveWorktreeArgs, WorktreeRemovalContext } from './worktree-removal-request'
 import { preservedBranchCleanupByScope } from './preserved-branch-cleanup'
 import {
@@ -114,6 +115,9 @@ export async function removeUnregisteredWorktree({
         throw new Error(UNREGISTERED_MISSING_WORKTREE_MESSAGE)
       }
       await dropProvenGoneCheckoutTrust(removal)
+    } else {
+      // The other repositories are still on disk even though this checkout is gone.
+      await verifyLocalWorktreeCompanions(context, args, worktreePath, removalHostId)
     }
     if (args.requireMissingCheckout) {
       await stopWorktreePtys(removal)
@@ -125,7 +129,7 @@ export async function removeUnregisteredWorktree({
       // Any companions listed by now belong to a replacement checkout.
       return forgetRemovedWorktree(removal, 'checkout-missing')
     }
-    // Persisted metadata proves an already-missing path was OrcaVIP-owned; cleanup needs no force.
+    // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(context.store, args.worktreeId, worktreePath, {
       discardSubmoduleWork: args.allowUnverifiedPtyStop,
       force: args.force,
@@ -169,7 +173,7 @@ async function isCheckoutRootAbsent(removal: UnregisteredRemoval): Promise<boole
   return (await readCheckoutRootState(worktreePath, localWorktreeGitOptions)).kind === 'absent'
 }
 
-/** Null unless OrcaVIP made this directory and it is proven to be nobody's worktree now. */
+/** Null unless Orca made this directory and it is proven to be nobody's worktree now. */
 async function proveOrphanedCheckout(
   removal: UnregisteredRemoval
 ): Promise<ProvenOrphanCheckoutGuard | null> {
@@ -247,7 +251,7 @@ async function stopWorktreePtys({ context, args }: UnregisteredRemoval): Promise
   })
 }
 
-/** Drops what OrcaVIP still holds about a worktree whose directory is gone. */
+/** Drops what Orca still holds about a worktree whose directory is gone. */
 async function forgetRemovedWorktree(
   removal: UnregisteredRemoval,
   archiveHookSkipReason: 'not-attempted' | 'checkout-missing'

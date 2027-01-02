@@ -1,5 +1,14 @@
-// General OrcaVIP CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
+// General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
+import {
+  BOT_GH_COMMAND,
+  BOT_GIT_CREDENTIAL_COMMAND
+} from '#shared/bots/connectors/bot-github-stand-in-env'
+import {
+  readInjectedAgentSessionId,
+  readInjectedBotToken
+} from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import type { AskSignIn } from './bot-github/bot-gh'
 import {
   findCommandSpec,
   isCommandGroup,
@@ -57,7 +66,7 @@ async function loadRuntimeClientClass(): Promise<typeof RuntimeClient> {
   return (await import('./runtime/client.js')).RuntimeClient
 }
 
-/** This host's own OrcaVIP, whichever server the command names. */
+/** This host's own Orca, whichever server the command names. */
 async function loadLocalRuntimeClient(): Promise<RuntimeClient> {
   return new (await loadRuntimeClientClass())(undefined, undefined, null, null)
 }
@@ -71,7 +80,7 @@ export async function runCliMain(
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readOrcaCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the OrcaVIP version for this build.\n')
+      process.stderr.write('Could not determine the Orca version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -81,6 +90,10 @@ export async function runCliMain(
   if (argv[0] === 'agent-teams-tmux') {
     configureExecutable?.(['agent-teams-tmux'])
     await runAgentTeamsTmuxShim(argv.slice(1))
+    return
+  }
+  if (argv[0] === BOT_GH_COMMAND || argv[0] === BOT_GIT_CREDENTIAL_COMMAND) {
+    await runBotGitHub(argv)
     return
   }
   if (argv[0] === 'claude-teams') {
@@ -152,7 +165,7 @@ export async function runCliMain(
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
     await refuseLocalManagementSelector(parsed.commandPath, parsed.flags)
     const RuntimeClientClass = await loadRuntimeClientClass()
-    // `--on` runs on the caller's own OrcaVIP, which reaches that server; an inherited selection never reroutes it.
+    // `--on` runs on the caller's own Orca, which reaches that server; an inherited selection never reroutes it.
     if (
       onCallersOrca &&
       (parsed.flags.has('pairing-code') ||
@@ -161,7 +174,7 @@ export async function runCliMain(
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on already names the server; drop --environment. Your own OrcaVIP reaches it.'
+        '--on already names the server; drop --environment. Your own Orca reaches it.'
       )
     }
     const ignoreRemoteSelection = onCallersOrca || localOnly
@@ -295,7 +308,7 @@ function runsOnCallersOrca(
 
 async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
   try {
-    // Forward Claude Code arguments verbatim so new flags work without OrcaVIP changes.
+    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
     const client = await loadLocalRuntimeClient()
     await dispatch(['claude-teams'], {
       flags: new Map(),
@@ -306,6 +319,28 @@ async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
     })
   } catch (error) {
     reportCliError(error, false, { commandPath: ['claude-teams'] })
+    process.exitCode = 1
+  }
+}
+
+/** `gh` and git's credential helper in the chats of a bot and its workers; their arguments are gh's and git's own. */
+async function runBotGitHub(argv: string[]): Promise<void> {
+  try {
+    const client = await loadLocalRuntimeClient()
+    const botToken = readInjectedBotToken()
+    const ask: AskSignIn = async (repository) =>
+      botToken || readInjectedAgentSessionId()
+        ? (await client.call('bots.github.signIn', { botToken, repository })).result
+        : { as: 'computer' }
+    if (argv[0] === BOT_GH_COMMAND) {
+      const { runBotGh } = await import('./bot-github/bot-gh.js')
+      process.exitCode = await runBotGh(argv.slice(1), ask)
+    } else {
+      const { runBotGitCredential } = await import('./bot-github/bot-git-credential.js')
+      await runBotGitCredential(argv[1] ?? '', ask)
+    }
+  } catch (error) {
+    reportCliError(error, false, { commandPath: [argv[0] ?? ''] })
     process.exitCode = 1
   }
 }

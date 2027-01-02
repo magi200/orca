@@ -1,5 +1,5 @@
 // Add a connector, as a page inside Connectors: the desktop's AddConnectorDialog as one grouped list, with search
-// and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: OrcaVIP's
+// and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: Orca's
 // connectors, the apps Add to <bot> lists, Composio's apps, then Add by URL. A tap adds; one already on the bot
 // says Added and opens its page.
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
@@ -223,11 +223,7 @@ export function MobileBotAddConnector(props: {
       <>
         <SheetHeader
           title={t('bots.apps.filter', 'Filter')}
-          trailing={{
-            label: t('common.done', 'Done'),
-            symbol: 'check',
-            onPress: () => setFiltering(false)
-          }}
+          trailing={{ label: t('common.done', 'Done'), onPress: () => setFiltering(false) }}
         />
         <SettingsSection first radioGroup>
           {choice(null, t('bots.apps.all', 'All apps'))}
@@ -239,7 +235,11 @@ export function MobileBotAddConnector(props: {
   }
 
   const nothing =
-    shown.length === 0 && mcpShown.length === 0 && apps.length === 0 && !catalog.loading
+    shown.length === 0 &&
+    mcpShown.length === 0 &&
+    apps.length === 0 &&
+    !catalog.loading &&
+    !catalog.failed
   return (
     <>
       <SheetHeader
@@ -336,6 +336,11 @@ export function MobileBotAddConnector(props: {
                 <ListRow
                   leading={null}
                   title={t('bots.composio.unreadShort', 'Couldn’t load Composio’s apps.')}
+                  wrapTitle
+                  subtitle={t('bots.composio.checkAgain', 'Check again')}
+                  subtitleColor={colors.accentBlue}
+                  disabled={props.disabled}
+                  onPress={catalog.retry ?? undefined}
                 />
               ) : catalog.more ? (
                 <ListRow

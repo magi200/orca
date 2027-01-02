@@ -16,7 +16,7 @@ import {
 } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { orcadBoundPort } from './orcad-managed-bound-port'
+import { orcadBoundPort } from '../install/orcad-endpoint-port'
 import { tunneledOrcadPairingCode } from './orcad-tunneled-pairing'
 import { OrcadManagedPairingRepairFailedError } from './orcad-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
@@ -56,8 +56,8 @@ export class OrcadManagedIdentityError extends Error {
   ): OrcadManagedIdentityError {
     return new OrcadManagedIdentityError(
       'foreign-port',
-      `the server on remote port ${remotePort} is not this host’s OrcaVIP server ` +
-        '(another OrcaVIP may be using that port)',
+      `the server on remote port ${remotePort} is not this host’s Orca server ` +
+        '(another Orca may be using that port)',
       detail,
       sealed
     )
@@ -73,10 +73,10 @@ export class OrcadManagedIdentityError extends Error {
     const selector = quotePosixShellUnlessPlain(environment.id)
     return new OrcadManagedIdentityError(
       'replaced-server',
-      `${environmentName} is not the OrcaVIP server this desktop paired with (OrcaVIP now connects ` +
+      `${environmentName} is not the Orca server this desktop paired with (Orca now connects ` +
         'to the host as a different SSH user, or the server was reinstalled), so reconnecting ' +
         `won’t restore access. To pair with the host’s current server, open the ⋯ menu on ` +
-        `${environmentName} in Settings › Remote OrcaVIP Servers and choose Forget… (or run ` +
+        `${environmentName} in Settings › Remote Orca Servers and choose Forget… (or run ` +
         `\`orca environment forget --environment ${selector} --yes\`), then click ` +
         'Connect on the SSH host',
       detail
@@ -114,7 +114,7 @@ export class OrcadManagedIdentityError extends Error {
 
 function wslHostServerExplanation(distro: string): string {
   return (
-    `the OrcaVIP server in ${distro} is not the one this desktop paired with (it was ` +
+    `the Orca server in ${distro} is not the one this desktop paired with (it was ` +
     'reinstalled or its identity was reset), so reconnecting won’t restore access. Remove ' +
     'the WSL host and add it again'
   )
@@ -139,7 +139,7 @@ export class OrcadManagedPairingRejectedError extends Error {
   readonly code = ORCAD_PAIRING_REJECTED_CODE
   constructor(detail: string) {
     super(
-      `${ORCAD_PAIRING_REJECTED_CODE}: this host’s OrcaVIP server no longer accepts ` +
+      `${ORCAD_PAIRING_REJECTED_CODE}: this host’s Orca server no longer accepts ` +
         `this desktop's pairing (its saved devices were reset, or this desktop was removed ` +
         `there), so reconnecting alone won't restore access: ${detail}`
     )
@@ -201,6 +201,17 @@ export function verifyManagedOrcadTunnelIdentity(
   })
 }
 
+/** `environment` under the id of the server answering now, for a move to hold to: the saved id may be a stopped one's. */
+export async function answeringManagedOrcadServer(
+  environment: KnownRuntimeEnvironment
+): Promise<KnownRuntimeEnvironment> {
+  const { verifiedRuntimeId } = await verifyRuntimePairingIdentity(
+    getPreferredPairedRuntimeConnection(environment),
+    { runtimeId: null }
+  )
+  return { ...environment, runtimeId: verifiedRuntimeId }
+}
+
 /** Fresh deploys have no saved pairing; reread readiness after foreign answers to follow port changes. */
 export function deployedOrcadTunnelChecks(
   initial: ServeReadiness,
@@ -220,7 +231,7 @@ export function deployedOrcadTunnelChecks(
         ? verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
             runtimeId: readiness.runtimeId || null
           })
-        : { verdict: 'foreign', detail: 'This host’s OrcaVIP server published an invalid pairing.' }
+        : { verdict: 'foreign', detail: 'This host’s Orca server published an invalid pairing.' }
     }
   }
 }

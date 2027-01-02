@@ -5,6 +5,7 @@ import {
   readdir,
   readFile,
   readlink,
+  rename,
   rm,
   symlink,
   writeFile
@@ -14,13 +15,14 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { captureGitCheckpoint } from './git-checkpoint-capture'
+import type { CaptureLook } from './git-checkpoint-capture-look'
 import {
   disableLfsFilterConfigArgs,
   parseLfsFilterConfig,
   readLfsFilterNames
 } from './git-checkpoint-lfs-filters'
 import { RawWorkspaceBackup } from './git-checkpoint-raw-backup'
-import { restoreGitCheckpoint } from './git-checkpoint-restore'
+import { copyGitCheckpointRefIfUnchanged, restoreGitCheckpoint } from './git-checkpoint-restore'
 import { resolveRestoreCandidatesWithFallbackLfs } from './git-checkpoint-restore-candidates'
 import { prepareSeededRestoreContext } from './git-checkpoint-restore-context'
 
@@ -152,7 +154,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
       expect((await readFile(v1Filter.filterLogPath, 'utf8')).trim().length).toBeGreaterThan(0)
       await writeFile(v1Filter.filterLogPath, '', 'utf8')
 
-      const v1Ref = 'refs/orcavip/checkpoints/sta23516/variant1'
+      const v1Ref = 'refs/orca/checkpoints/sta23516/variant1'
       await captureGitCheckpoint({ cwd: v1Repo }, v1Ref)
 
       await rm(extLink)
@@ -187,7 +189,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
       await git(v2aRepo, ['commit', '-m', 'init'])
       await writeFile(v2aFilter.filterLogPath, '', 'utf8')
 
-      const v2aRef = 'refs/orcavip/checkpoints/sta23516/variant2a'
+      const v2aRef = 'refs/orca/checkpoints/sta23516/variant2a'
       await captureGitCheckpoint({ cwd: v2aRepo }, v2aRef)
 
       await writeFile(extRules, '', 'utf8')
@@ -222,7 +224,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
       await git(v2bRepo, ['commit', '-m', 'init'])
       await writeFile(v2bFilter.filterLogPath, '', 'utf8')
 
-      const v2bRef = 'refs/orcavip/checkpoints/sta23516/variant2b'
+      const v2bRef = 'refs/orca/checkpoints/sta23516/variant2b'
       await captureGitCheckpoint({ cwd: v2bRepo }, v2bRef)
 
       await writeFile(path.join(v2bRepo, 'ignored-rules.attrs'), '', 'utf8')
@@ -278,7 +280,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
     await git(repo, ['commit', '-m', 'init'])
     await writeFile(filterLogPath, '', 'utf8')
 
-    const ref = 'refs/orcavip/checkpoints/sta23516/crlf-and-unset'
+    const ref = 'refs/orca/checkpoints/sta23516/crlf-and-unset'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     await git(repo, ['config', '--unset', 'core.attributesFile'])
@@ -313,7 +315,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
     await git(infoRepo, ['commit', '-m', 'init'])
     await writeFile(infoFilter.filterLogPath, '', 'utf8')
 
-    const infoRef = 'refs/orcavip/checkpoints/sta23516/info-attrs'
+    const infoRef = 'refs/orca/checkpoints/sta23516/info-attrs'
     await captureGitCheckpoint({ cwd: infoRepo }, infoRef)
 
     await writeFile(infoAttrs, '', 'utf8')
@@ -347,7 +349,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init'])
 
-      const ref = `refs/orcavip/checkpoints/sta23544/uninstalled-${withGitLfsDir ? 'with' : 'without'}`
+      const ref = `refs/orca/checkpoints/sta23544/uninstalled-${withGitLfsDir ? 'with' : 'without'}`
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       await unsetFilterConfig(repo, 'lfs')
@@ -400,7 +402,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
       await git(repo, ['commit', '-m', 'track'])
       await writeFile(path.join(repo, 'legacy.bin'), 'user-edit-before-checkpoint', 'utf8')
 
-      const ref = `refs/orcavip/checkpoints/sta23544/stale-head-${withGitLfsDir}-${withSmudged}`
+      const ref = `refs/orca/checkpoints/sta23544/stale-head-${withGitLfsDir}-${withSmudged}`
       await captureGitCheckpoint({ cwd: repo }, ref)
       await unsetFilterConfig(repo, 'lfs')
       await writeFile(path.join(repo, 'code.ts'), 'v2\n', 'utf8')
@@ -529,7 +531,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
     await git(mixedRepo, ['add', '.'])
     await git(mixedRepo, ['commit', '-m', 'init'])
 
-    const mixedRef = 'refs/orcavip/checkpoints/sta23544/mixed-filters'
+    const mixedRef = 'refs/orca/checkpoints/sta23544/mixed-filters'
     await captureGitCheckpoint({ cwd: mixedRepo }, mixedRef)
 
     await unsetFilterConfig(mixedRepo, 'lfs')
@@ -554,5 +556,49 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
     await expect(readFile(path.join(mixedRepo, 'drop.txt'), 'utf8')).rejects.toThrow()
     expect(await readFile(path.join(mixedRepo, 'code.ts'), 'utf8')).toBe('v1\n')
     expect(await listTempRestoreFiles(path.join(mixedRepo, '.git'))).toEqual([])
+  })
+
+  it('leaves out a new LFS file whose rule is only missing on disk', async () => {
+    const repo = await createTempRepo()
+    const target = { cwd: path.join(repo, 'sub') }
+    await mkdir(target.cwd)
+    await writeFile(path.join(target.cwd, 'code.txt'), 'v1\n', 'utf8')
+    await writeFile(path.join(repo, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
+    await git(repo, ['add', '.'])
+    await git(repo, ['commit', '-m', 'lfs'])
+    await git(repo, ['config', 'filter.lfs.clean', 'cat'])
+    const [first, second] = ['refs/orca/checkpoints/look/t1', 'refs/orca/checkpoints/look/t2']
+    await writeFile(path.join(target.cwd, 'code.txt'), 'v2\n', 'utf8')
+    await captureGitCheckpoint(target, first)
+    await writeFile(path.join(repo, '.gitattributes'), '# none\n', 'utf8')
+    await writeFile(path.join(target.cwd, 'code.txt'), 'v3\n', 'utf8')
+    await writeFile(path.join(target.cwd, 'file.bin'), 'raw', 'utf8')
+    const look: CaptureLook = {}
+    expect(await copyGitCheckpointRefIfUnchanged(target, first, second, true, look)).toBe(false)
+    await captureGitCheckpoint(target, second, { look })
+
+    expect(await git(repo, ['show', `${second}:sub/code.txt`])).toBe('v3')
+    expect(await git(repo, ['ls-tree', '--name-only', second, 'sub/'])).toBe('sub/code.txt')
+  })
+
+  it('keeps an edit that moves over another file between the look and staging', async () => {
+    const repo = await createTempRepo()
+    const target = { cwd: repo }
+    await writeFile(path.join(repo, 'x'), 'base', 'utf8')
+    await writeFile(path.join(repo, 'y'), 'keep', 'utf8')
+    await git(repo, ['add', '.'])
+    await git(repo, ['commit', '-m', 'init'])
+    await git(repo, ['config', 'filter.lfs.clean', 'cat'])
+    const [first, second] = ['refs/orca/checkpoints/look/m1', 'refs/orca/checkpoints/look/m2']
+    await writeFile(path.join(repo, 'x'), 'first', 'utf8')
+    await captureGitCheckpoint(target, first)
+    await writeFile(path.join(repo, 'x'), 'user', 'utf8')
+    const look: CaptureLook = {}
+    expect(await copyGitCheckpointRefIfUnchanged(target, first, second, true, look)).toBe(false)
+    expect(look.dirty?.entries.map((entry) => entry.relFromTop)).toEqual(['x'])
+    await rename(path.join(repo, 'x'), path.join(repo, 'y'))
+    await captureGitCheckpoint(target, second, { look })
+
+    expect(await git(repo, ['show', `${second}:y`])).toBe('user')
   })
 })

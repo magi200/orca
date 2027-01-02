@@ -9,6 +9,8 @@ import type { AgentMessageSender } from '#shared/agent-session/journal/agent-ses
 import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
+import type { OrchestrationDb } from '../../db/orchestration-db'
+import { orchestrationReader } from '../../db/reader-worker/orchestration-reader-client'
 import { WORKER_AGENT_STARTING_STAGE } from '../../db/worker-dispatch/worker-awaiting-agent-stage'
 import {
   sessionCallerOf,
@@ -91,7 +93,7 @@ export async function prepareWorkerStartCard(
   runtime: OrcaRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): Promise<(args: WorkerStarted) => void> {
-  // A paired OrcaVIP has no chat here to show the card in, and is no bot here.
+  // A paired Orca has no chat here to show the card in, and is no bot here.
   const callerSession = sessionCallerOf(caller)
   const sessionId = callerSession?.sessionId
   const member = isBotGroupMemberSession(sessionId)
@@ -144,9 +146,45 @@ export async function prepareWorkerStartCard(
     if (groups) {
       void groups.recordWorker(operationId, args.dispatchId).catch(logStartCardFailure)
     }
-    if (!args.reusedTerminal) {
-      void botWork(args)
+    const followUpDispatchIds =
+      (args.followUp || args.reusedTerminal) && runtime.parts.bots.records.list().length > 0
+        ? followUpSeedIds(args.dispatchId, args.followUp?.of)
+        : undefined
+    const resolveFollowUpLineage = followUpDispatchIds
+      ? () =>
+          readFollowUpLineage(
+            () => runtime.parts.orchestration.getOrchestrationDb(),
+            followUpDispatchIds
+          )
+      : undefined
+    if (!args.reusedTerminal || followUpDispatchIds) {
+      void botWork({
+        taskId: args.taskId,
+        dispatchId: args.dispatchId,
+        reusedTerminal: args.reusedTerminal,
+        followUpDispatchIds,
+        resolveFollowUpLineage
+      })
     }
+  }
+}
+
+function followUpSeedIds(dispatchId: string, followUpOf?: string): string[] {
+  return followUpOf && followUpOf !== dispatchId ? [dispatchId, followUpOf] : [dispatchId]
+}
+
+/** Resolves a continued worker's lineage on the orchestration reader thread, off main. */
+async function readFollowUpLineage(
+  getDb: () => OrchestrationDb,
+  seedIds: readonly string[]
+): Promise<string[]> {
+  try {
+    return await orchestrationReader().read(getDb(), 'followUpLineageIds', {
+      dispatchIds: seedIds
+    })
+  } catch (error) {
+    logStartCardFailure(error)
+    return [...seedIds]
   }
 }
 

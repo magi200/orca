@@ -1,3 +1,4 @@
+import { omitStoredFields } from '#shared/workspace-layout/persistence/stored-record-fields'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { editorPlacementIndex } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
@@ -27,7 +28,7 @@ function buildPersistedGroupsForWorktree(
   worktreeId: string
 ): TabGroup[] {
   const validTabIds = new Set(tabs.map((tab) => tab.id))
-  // OrcaVIP Web restores places for tabs its host has not sent yet; a save before then must keep them.
+  // Orca Web restores places for tabs its host has not sent yet; a save before then must keep them.
   const isGroupTab = (tabId: string): boolean => validTabIds.has(tabId) || isWebClientLocation()
   const tabIdsByGroup = new Map<string, string[]>()
   for (const tab of tabs) {
@@ -119,7 +120,9 @@ function buildWorktreeTabSession(
   }
   const prunedLayout = pruneTabGroupLayout(layout, groupIds)
   return {
-    tabs: keptTabs,
+    tabs: keptTabs.map((tab) =>
+      tab.serverEntityId ? omitStoredFields(tab, ['serverEntityId']) : tab
+    ),
     groups,
     layout: prunedLayout ?? { type: 'leaf', groupId: groups[0].id },
     activeGroupId: activeGroupId && groupIds.has(activeGroupId) ? activeGroupId : groups[0].id

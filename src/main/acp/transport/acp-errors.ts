@@ -36,8 +36,37 @@ export class AcpAgentError extends AcpRpcError {
   }
 }
 
+/** Explicit structured busy refusal (`data.reason === 'session_busy'`) from an ACP agent. */
+export function isAcpSessionBusyError(error: unknown): boolean {
+  return (
+    error instanceof AcpAgentError &&
+    !(error instanceof AcpAuthRequiredError) &&
+    error.code !== -32700 &&
+    error.code !== -32600 &&
+    error.code !== -32601 &&
+    error.code !== -32602 &&
+    typeof error.data === 'object' &&
+    error.data !== null &&
+    'reason' in error.data &&
+    error.data.reason === 'session_busy'
+  )
+}
+
+/** The agent rejected a session open because an MCP server's command is not an absolute path. ACP
+ *  has no code for it, so all three words must be in an invalid-params answer. */
+export function isAcpMcpCommandPathRefusal(error: unknown): boolean {
+  if (!(error instanceof AcpAgentError) || error.code !== -32602) {
+    return false
+  }
+  const words = `${error.message}\n${acpErrorDataWords(error.data) ?? ''}`
+  return [/\bmcp\b/iu, /\bcommand\b/iu, /\babsolute\b/iu].every((word) => word.test(words))
+}
+
 /** Only an agent-declared temporary answer permits retrying a saved conversation. */
 export function temporaryAcpProviderAnswer(error: unknown): boolean {
+  if (isAcpSessionBusyError(error)) {
+    return true
+  }
   if (!(error instanceof AcpAgentError) || error.code !== -32603) {
     return false
   }
@@ -66,10 +95,10 @@ export class AcpAuthRequiredError extends AcpAgentError {
   }
 }
 
-/** OrcaVIP's sign-in prompt message, distinct from an agent-authored error. */
+/** Orca's sign-in prompt message, distinct from an agent-authored error. */
 export class AcpSignInPromptError extends AcpAuthRequiredError {}
 
-/** Preserve prompt errors so OrcaVIP's diagnostic text is never attributed to the agent. */
+/** Preserve prompt errors so Orca's diagnostic text is never attributed to the agent. */
 export function acpAuthRequiredError(
   error: AcpAgentError,
   authMethods?: AuthMethod[]
@@ -127,6 +156,9 @@ export class AcpConnectionClosedError extends Error {
     this.name = 'AcpConnectionClosedError'
   }
 }
+
+/** The agent stopped reading, usually because it is exiting; Orca refused nothing. */
+export class AcpAgentInputClosedError extends AcpConnectionClosedError {}
 
 /** Side-channel compaction helper did not prove exit; retires the session so no turn races it. */
 export class AcpCompactionExitUnprovenError extends AcpAgentError {

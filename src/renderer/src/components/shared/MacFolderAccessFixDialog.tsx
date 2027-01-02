@@ -16,7 +16,13 @@ import {
   DialogHeader,
   DialogTitle
 } from '../ui/dialog'
-import { DaemonActionDialog, useDaemonActions, type DaemonActionsApi } from './useDaemonActions'
+import {
+  DaemonActionDialog,
+  adoptedRestartText,
+  useDaemonActions,
+  warnOlderServiceKept,
+  type DaemonActionsApi
+} from './useDaemonActions'
 import { macFolderAccessFolderName } from './mac-folder-access-folder-name'
 
 const FILES_AND_FOLDERS_PANE = { id: 'files-and-folders' } as const
@@ -69,7 +75,7 @@ function allowStepHelper(
   if (canResetPermission(mismatch)) {
     return t(
       'auto.components.shared.MacFolderAccessFixDialog.stepAllowDenied',
-      'OrcaVIP is already allowed, but macOS isn’t applying it to the terminal service. Reset asks macOS for the permission again. Click Allow when it prompts.'
+      'Orca is already allowed, but macOS isn’t applying it to the terminal service. Reset asks macOS for the permission again. Click Allow when it prompts.'
     )
   }
   return undefined
@@ -96,12 +102,12 @@ function FixSteps({
             canResetPermission(mismatch)
               ? t(
                   'auto.components.shared.MacFolderAccessFixDialog.stepReallow',
-                  'Re-allow OrcaVIP for your {{folder}}',
+                  'Re-allow Orca for your {{folder}}',
                   { folder }
                 )
               : t(
                   'auto.components.shared.MacFolderAccessFixDialog.stepAllow',
-                  'Allow OrcaVIP under Files and Folders'
+                  'Allow Orca under Files and Folders'
                 )
           }
           helper={restartState === 'done' ? undefined : allowStepHelper(mismatch, t)}
@@ -110,7 +116,7 @@ function FixSteps({
           done={restartState === 'done'}
           label={t(
             'auto.components.shared.MacFolderAccessFixDialog.stepRestart',
-            'Restart OrcaVIP’s terminal service'
+            'Restart Orca’s terminal service'
           )}
           helper={
             restartState === 'done'
@@ -260,6 +266,7 @@ function FolderAccessFix({
   const retireNotice = useMacFolderAccessFixStore((s) => s.retireNotice)
   const [restartState, setRestartState] = useState<RestartState>('idle')
   const [adoptedNonce, setAdoptedNonce] = useState<string>()
+  const [olderServiceKept, setOlderServiceKept] = useState(false)
   const [resetState, setResetState] = useState<ResetState>('idle')
   const mountedRef = useMountedRef()
   const { cwdClass, daemonScope } = mismatch
@@ -296,6 +303,10 @@ function FolderAccessFix({
     setRestartState('busy')
     try {
       const result = await window.api.pty.management.restart(adoptedNonce)
+      // A cleared verdict can close this dialog at any time, so the warning can't live inside it.
+      if ((result.success || result.reason === 'relay-failed') && result.olderServiceKept) {
+        warnOlderServiceKept()
+      }
       if (!result.success && result.reason === 'relay-failed') {
         setPending({ adoptedNonce: result.relayNonce, relay: 'review' })
         retireNotice(daemonScope)
@@ -314,6 +325,7 @@ function FolderAccessFix({
       }
       if (!result.success && result.reason === 'confirmation-required') {
         setAdoptedNonce(result.adoptedNonce)
+        setOlderServiceKept(result.olderServiceKept === true)
         setRestartState('idle')
         return
       }
@@ -365,13 +377,10 @@ function FolderAccessFix({
           </DialogTitle>
           <DialogDescription>
             {adoptedNonce
-              ? t(
-                  'components.shared.useDaemonActions.adoptedDescription',
-                  'OrcaVIP connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
-                )
+              ? adoptedRestartText(olderServiceKept, t)
               : t(
                   'auto.components.shared.MacFolderAccessFixDialog.lead',
-                  'macOS is blocking OrcaVIP’s terminal service from this folder.'
+                  'macOS is blocking Orca’s terminal service from this folder.'
                 )}
           </DialogDescription>
         </DialogHeader>

@@ -18,9 +18,9 @@ export type WorkspaceViewChoice<Id extends string> = {
 
 export const WORKSPACE_GROUP_BY_CHOICES = [
   { id: 'none', label: 'None' },
+  { id: 'repo', label: 'Project' },
   { id: 'workspace-status', label: 'Status' },
-  { id: 'pr-status', label: 'PR' },
-  { id: 'repo', label: 'Project' }
+  { id: 'pr-status', label: 'PR' }
 ] as const satisfies readonly WorkspaceViewChoice<PersistedUIState['groupBy']>[]
 
 export const WORKSPACE_SORT_BY_CHOICES = [
@@ -76,7 +76,7 @@ export const WORKSPACE_CARD_DISPLAY_CHOICES = [
   { id: 'pr', label: 'PR/MR link' },
   { id: 'comment', label: 'Notes' },
   { id: 'automation', label: 'Automation' },
-  { id: 'cli', label: 'OrcaVIP CLI' },
+  { id: 'cli', label: 'Orca CLI' },
   { id: 'ports', label: 'Ports' },
   { id: 'inline-agents', label: 'Agent statuses' },
   { id: 'host', label: 'Host' },

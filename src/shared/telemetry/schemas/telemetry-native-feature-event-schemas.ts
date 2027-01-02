@@ -83,11 +83,11 @@ const nativeChatSwitchOutcomeSchema = lazyZodSchema(() =>
     })
     .strict()
 )
-/** A Claude older than the first to list a model on OrcaVIP's list refused it; at most once a day on a fixed 5% of installs. */
+/** A Claude older than the first to list a model on Orca's list refused it; at most once a day on a fixed 5% of installs. */
 const claudeAddedModelRefusedSchema = lazyZodSchema(() =>
   z.object({ sample_rate: z.literal(0.05) }).strict()
 )
-/** How a silent update of OrcaVIP's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
+/** How a silent update of Orca's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
 const managedAgentUpdateSchema = lazyZodSchema(() =>
   z
     .object({
@@ -95,6 +95,22 @@ const managedAgentUpdateSchema = lazyZodSchema(() =>
       trigger: z.enum(['model_needed', 'ordinary']),
       result: z.enum(['updated', 'cancelled', 'download_failed', 'checksum', 'disk', 'other']),
       sample_rate: z.literal(0.05)
+    })
+    .strict()
+)
+const modelCatalogRelistSchema = lazyZodSchema(() =>
+  z
+    .object({
+      agent_kind: agentKindSchema,
+      outcome: z.enum([
+        'succeeded',
+        'not_signed_in',
+        'cli_missing',
+        'command_not_runnable',
+        'wait_expired',
+        'unfinished',
+        'failed'
+      ])
     })
     .strict()
 )
@@ -106,8 +122,12 @@ export const nativeChatEventSchemas = {
   native_chat_picker_item_accepted: nativeChatPickerItemAcceptedSchema,
   native_chat_picker_accepts_daily: nativeChatPickerAcceptsDailySchema,
   native_chat_switch_outcome: nativeChatSwitchOutcomeSchema,
+  native_chat_send_cut: lazyZodSchema(() =>
+    z.object({ result: z.enum(['returned', 'in_doubt']) }).strict()
+  ),
   claude_added_model_refused: claudeAddedModelRefusedSchema,
-  managed_agent_update: managedAgentUpdateSchema
+  managed_agent_update: managedAgentUpdateSchema,
+  model_catalog_relist: modelCatalogRelistSchema
 } as const
 
 export const botItemRestoreOutcomeSchema = lazyZodSchema(() =>

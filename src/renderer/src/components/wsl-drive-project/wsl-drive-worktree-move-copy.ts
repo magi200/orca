@@ -6,7 +6,7 @@ import type {
   DistroWorktreeMoveResult,
   LeftDistroWorktree
 } from '#shared/wsl-move/distro-worktree-move-types'
-import { wslMoveBlockerTitle } from '../wsl-move/wsl-move-blocker-copy'
+import { wslMoveBlockerTitle } from '../wsl-move/move-dialog/wsl-move-blocker-copy'
 import { wslDriveProjectBlockerMessage } from './wsl-drive-project-copy'
 
 export function worktreeMoveBlockerMessage(
@@ -14,7 +14,7 @@ export function worktreeMoveBlockerMessage(
   isOffline: boolean,
   t: Translate
 ): string {
-  // Offline, Remove from OrcaVIP leaves Git's record, so it wouldn't help; WslDriveOfflineGitHint says what does.
+  // Offline, Remove from Orca leaves Git's record, so it wouldn't help; WslDriveOfflineGitHint says what does.
   const next = isOffline
     ? ''
     : t('wslDriveWorktreeMove.offlineGit.removeToGoOn', 'Remove this workspace to go on.')
@@ -33,7 +33,7 @@ export function worktreeMoveBlockerMessage(
     case 'hidden-changes':
       return t(
         'wslDriveWorktreeMove.blocker.hiddenChanges',
-        'Git is told to ignore changes to {{path}}, so OrcaVIP can’t tell whether it changed.',
+        'Git is told to ignore changes to {{path}}, so Orca can’t tell whether it changed.',
         { path: blocker.path }
       )
     case 'unsaved-commits':
@@ -57,7 +57,7 @@ export function worktreeMoveBlockerMessage(
     case 'folder-missing':
       return t('wslDriveWorktreeMove.blocker.folderMissing', 'Its folder is gone.')
     case 'folder-unreadable':
-      return t('wslDriveWorktreeMove.blocker.folderUnreadable', 'OrcaVIP couldn’t read its folder.')
+      return t('wslDriveWorktreeMove.blocker.folderUnreadable', 'Orca couldn’t read its folder.')
     case 'other-repo':
       return t(
         'wslDriveWorktreeMove.blocker.otherRepo',
@@ -66,31 +66,31 @@ export function worktreeMoveBlockerMessage(
     case 'submodules':
       return t(
         'wslDriveWorktreeMove.blocker.submodules',
-        'Uses submodules, which OrcaVIP can’t move yet. {{next}}',
+        'Uses submodules, which Orca can’t move yet. {{next}}',
         { next }
       ).trim()
     case 'lfs':
       return t(
         'wslDriveWorktreeMove.blocker.lfs',
-        'Uses Git LFS, which OrcaVIP can’t move yet. {{next}}',
+        'Uses Git LFS, which Orca can’t move yet. {{next}}',
         { next }
       ).trim()
     case 'content-filter':
       return t(
         'wslDriveWorktreeMove.blocker.contentFilter',
-        'Uses a Git content filter, which OrcaVIP can’t move yet. {{next}}',
+        'Uses a Git content filter, which Orca can’t move yet. {{next}}',
         { next }
       ).trim()
     case 'sparse-checkout':
       return t(
         'wslDriveWorktreeMove.blocker.sparseCheckout',
-        'Uses sparse checkout, which OrcaVIP can’t move yet. {{next}}',
+        'Uses sparse checkout, which Orca can’t move yet. {{next}}',
         { next }
       ).trim()
     case 'worktree-config':
       return t(
         'wslDriveWorktreeMove.blocker.worktreeConfig',
-        'Has its own Git settings, which OrcaVIP can’t move yet. {{next}}',
+        'Has its own Git settings, which Orca can’t move yet. {{next}}',
         { next }
       ).trim()
     case 'name-not-allowed':
@@ -131,17 +131,17 @@ export function worktreeMoveBlockerMessage(
     case 'no-free-folder':
       return t(
         'wslDriveWorktreeMove.blocker.noFreeFolder',
-        'OrcaVIP found no free folder name for it.'
+        'Orca found no free folder name for it.'
       )
     case 'check-failed':
       if (blocker.gitMessage) {
         return t(
           'wslDriveWorktreeMove.blocker.checkFailedGit',
-          'OrcaVIP couldn’t finish checking it. Git’s message: {{detail}}',
+          'Orca couldn’t finish checking it. Git’s message: {{detail}}',
           { detail: blocker.gitMessage }
         )
       }
-      return t('wslDriveWorktreeMove.blocker.checkFailed', 'OrcaVIP couldn’t finish checking it.')
+      return t('wslDriveWorktreeMove.blocker.checkFailed', 'Orca couldn’t finish checking it.')
   }
 }
 
@@ -201,14 +201,14 @@ export function worktreeMoveProblem(
       return [
         t(
           'wslDriveWorktreeMove.result.pauseFailed',
-          'OrcaVIP couldn’t close the terminals, so nothing was moved.'
+          'Orca couldn’t close the terminals, so nothing was moved.'
         )
       ]
     case 'saved-data-conflict':
       return [
         t(
           'wslDriveWorktreeMove.result.savedDataConflict',
-          'OrcaVIP has different saved data for the old and the new folder of {{path}}, so nothing was moved.',
+          'Orca has different saved data for the old and the new folder of {{path}}, so nothing was moved.',
           { path: result.detail }
         )
       ]
@@ -226,7 +226,7 @@ export function worktreeMoveProblem(
       ]
     case 'move-pending':
       return [
-        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when OrcaVIP restarts.')
+        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when Orca restarts.')
       ]
     case 'not-moved':
       return result.worktrees.flatMap((row) => {
@@ -281,7 +281,7 @@ export const driveBlockedReason = (
   )
 })
 
-/** Both folders of a workspace whose branch OrcaVIP couldn't give back, and how to go on by hand. */
+/** Both folders of a workspace whose branch Orca couldn't give back, and how to go on by hand. */
 export function leftWorktreeLines(
   { path, targetPath, branch: ref, hasNewFolder, branchIsBack }: LeftDistroWorktree,
   runsWindowsGit: boolean,
@@ -292,7 +292,7 @@ export function leftWorktreeLines(
     branchIsBack
       ? t(
           'wslDriveWorktreeMove.left.keptNewFolder',
-          'OrcaVIP took the move of {{path}} back, but kept the new folder because files in it were added, changed or in use.',
+          'Orca took the move of {{path}} back, but kept the new folder because files in it were added, changed or in use.',
           { path }
         )
       : tookBack(path, branch, runsWindowsGit, t),
@@ -331,24 +331,24 @@ function tookBack(
     return branch
       ? t(
           'wslDriveWorktreeMove.left.branchOnWindowsGit',
-          'OrcaVIP took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile.',
+          'Orca took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile.',
           { branch, path }
         )
       : t(
           'wslDriveWorktreeMove.left.noBranchOnWindowsGit',
-          'OrcaVIP couldn’t take the move of {{path}} back completely because a folder was changed meanwhile.',
+          'Orca couldn’t take the move of {{path}} back completely because a folder was changed meanwhile.',
           { path }
         )
   }
   return branch
     ? t(
         'wslDriveWorktreeMove.left.branch',
-        'OrcaVIP took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile. The project stays on WSL Git.',
+        'Orca took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile. The project stays on WSL Git.',
         { branch, path }
       )
     : t(
         'wslDriveWorktreeMove.left.noBranch',
-        'OrcaVIP couldn’t take the move of {{path}} back completely because a folder was changed meanwhile. The project stays on WSL Git.',
+        'Orca couldn’t take the move of {{path}} back completely because a folder was changed meanwhile. The project stays on WSL Git.',
         { path }
       )
 }

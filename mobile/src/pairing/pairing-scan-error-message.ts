@@ -39,5 +39,5 @@ export function getPairingScanErrorMessage(data: string, t: Translate): string {
   }
   return isExpiredPairingCode(data)
     ? expiredCodeMessage(t)
-    : t('app.pairScan.invalidQrCode', 'Not a valid OrcaVIP QR code')
+    : t('app.pairScan.invalidQrCode', 'Not a valid Orca QR code')
 }

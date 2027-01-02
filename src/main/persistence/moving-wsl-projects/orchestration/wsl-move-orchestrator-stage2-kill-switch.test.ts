@@ -100,7 +100,7 @@ describe('the Stage 2 kill switch', () => {
     // As the wiring's port does: it asks stillWanted just before the driver claims the run.
     vi.mocked(h.ports.start).mockImplementation(
       async (_distro, stillWanted, _fromPreview, initiator): Promise<WslMoveResult> => {
-        if (!stillWanted()) {
+        if (!(await stillWanted())) {
           return { outcome: 'refused', code: 'wsl_move_cancelled' }
         }
         ran.push(initiator)
@@ -115,7 +115,7 @@ describe('the Stage 2 kill switch', () => {
     await h.orchestrator().trigger('Ubuntu', 'connect')
     expect(h.ports.start).toHaveBeenCalledTimes(1)
     expect(ran).toEqual([])
-    // OrcaVIP's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
+    // Orca's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
     // back on, and the prompt asks again once the park lapses (the safe side).
     const record = h
       .orchestrator()

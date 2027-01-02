@@ -10,7 +10,7 @@ import {
 import { BrowserError } from '../../../browser/browser-error'
 import { getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
 import { isAgentRpcCaller } from '../../../runtime/rpc/callers/rpc-caller-identity'
-import { isForwardedPersonInput } from '../../../runtime/rpc/callers/sidecar-person-input'
+import { forwardedPersonInput } from '../../../runtime/rpc/callers/sidecar-person-input'
 import { browserExpectedUrlMismatchError } from '../../../browser/cdp/input/browser-expected-page-url'
 import type { RuntimeBrowserCommandHost } from '../../../runtime/browser/commands/browser-command-contracts'
 import type {
@@ -33,7 +33,7 @@ export function buildSidecarRequestParams(
     worktree: undefined,
     clipboardViewerId: undefined,
     // An older sidecar drops it and keeps treating the input as an agent's.
-    personInput: isForwardedPersonInput(browserRuntimeMethodName(method)) || undefined
+    personInput: forwardedPersonInput(browserRuntimeMethodName(method))
   }
   // The engine sees a local CLI request even for a viewer's scroll. Only agents need page reports.
   if (method === 'browserMouseMove' || method === 'browserMouseWheel') {
@@ -62,7 +62,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       BROWSER_EXPECT_URL_UNSUPPORTED_CODE,
-      'The installed OrcaVIP app that runs this server’s browser cannot check --expect-url. Update it or drop the flag.'
+      'The installed Orca app that runs this server’s browser cannot check --expect-url. Update it or drop the flag.'
     )
   }
   // Older sidecars lack held-button preservation / neutral revocation cancel on mouseClick and strip inline x/y on mouseDown/Up.
@@ -72,7 +72,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed OrcaVIP app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
+      'The installed Orca app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
     )
   }
   if (
@@ -82,7 +82,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed OrcaVIP app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
+      'The installed Orca app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
     )
   }
 }

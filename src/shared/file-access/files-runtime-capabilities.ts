@@ -9,12 +9,12 @@ import {
   STAGED_FILE_UPLOAD_RUNTIME_CAPABILITY
 } from '../file-write/staged-file-save'
 import { FILE_REPLACE_WITH_UPLOAD_RUNTIME_CAPABILITY } from '../file-write/file-bytes-write'
-import { MOBILE_FILE_CONTENT_SEARCH_RUNTIME_CAPABILITY } from '../file-search/mobile-file-content-search'
+import { MOBILE_FILE_CONTENT_SEARCH_RUNTIME_CAPABILITY } from './mobile-file-content-search'
 
 // Why: older runtimes strip mutation owner fields, so clients must fence writes before RPC.
 export const FILE_MUTATION_OWNERSHIP_RUNTIME_CAPABILITY = 'files.mutation-ownership.v1' as const
 export const FILE_MUTATION_OWNERSHIP_UPDATE_REQUIRED_MESSAGE =
-  'Remote file changes require a newer OrcaVIP server. Update the HUB and try again.'
+  'Remote file changes require a newer Orca server. Update the HUB and try again.'
 
 // Why: older hosts drop `offset`/`limit` and answer with the whole folder.
 export const FILE_READ_DIR_PAGED_RUNTIME_CAPABILITY = 'files.readDir.paged.v1' as const

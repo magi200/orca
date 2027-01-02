@@ -1,4 +1,4 @@
-// WebSocket transport letting mobile clients reach the OrcaVIP runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
+// WebSocket transport letting mobile clients reach the Orca runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
 import type { Socket } from 'node:net'
 import { WebSocketServer, type WebSocket } from 'ws'
@@ -86,6 +86,8 @@ export class WebSocketTransport implements RpcTransport {
   // Track authenticated device ids so close can attribute disconnects.
   private wsClientIds = new Map<WebSocket, string>()
   private heartbeatConnections = new Set<WebSocket>()
+  private acceptedHello?: (ws: WebSocket) => boolean
+  private readonly extendedHandshakes = new Set<WebSocket>()
   private preAuthTimers = new WeakMap<WebSocket, ReturnType<typeof setTimeout>>()
   private readonly sourceCap = new UnauthenticatedSourceCap()
   // Captured at upgrade: a closed socket no longer reports its peer.
@@ -134,8 +136,13 @@ export class WebSocketTransport implements RpcTransport {
     this.connectionCloseHandler = handler
   }
 
+  setPreAuthProgressCheck(acceptedHello: (ws: WebSocket) => boolean): void {
+    this.acceptedHello = acceptedHello
+  }
+
   setClientId(ws: WebSocket, clientId: string): void {
     this.wsClientIds.set(ws, clientId)
+    this.extendedHandshakes.delete(ws)
     clearNodeWebSocketPreAuthTimer(ws, this.preAuthTimers)
     const peer = this.peers.get(ws)
     if (peer) {
@@ -318,6 +325,8 @@ export class WebSocketTransport implements RpcTransport {
       heartbeat: this.heartbeat,
       preAuthTimeoutMs: this.preAuthTimeoutMs,
       preAuthTimers: this.preAuthTimers,
+      extendedHandshakes: this.extendedHandshakes,
+      acceptedHello: (socket) => this.acceptedHello?.(socket) ?? false,
       clientIds: this.wsClientIds,
       heartbeatConnections: this.heartbeatConnections,
       getMessageHandler: () => this.messageHandler,

@@ -127,7 +127,7 @@ export type PaneStyleOptions = {
 
 export type ManagedPane = {
   id: number
-  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCAVIP_PANE_KEY and
+  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCA_PANE_KEY and
    *  persisted leaf-keyed state; `id` is only the live renderer handle. */
   leafId: TerminalLeafId
   /** Compatibility alias while callers migrate from the older stablePaneId name. */
@@ -138,6 +138,7 @@ export type ManagedPane = {
   fitAddon: FitAddon & {
     recordFit?: (source?: 'geometry-report') => void
     adoptPrewarmGrid?: (pane: ManagedPane, cols: number, rows: number) => void
+    proposeColsNarrowedBy?: (lostWidth: number) => number | undefined
   }
   searchAddon: SearchAddon
   getLoadedSearchAddon?: () => SearchAddon | null

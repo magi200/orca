@@ -1,6 +1,8 @@
 import type { Translate } from '../i18n/mobile-i18n'
 import { matchAutomationOwnerConflict } from '../../../src/shared/automations/ownership/automation-owner-conflict'
 import { isRpcDeliveryUnknown } from '../transport/rpc/rpc-delivery-ambiguity'
+import { hostRpcErrorText } from '../transport/rpc/rpc-refusal-message'
+import { loadErrorLine } from '../components/feedback/load-error-description'
 
 export const AUTOMATION_OUTCOME_UNKNOWN =
   'Your computer may have done this. Refresh to check before trying again.'
@@ -24,7 +26,7 @@ const AGENT_DISCOVERY_UNAVAILABLE =
   'Agent discovery is unavailable for this project host. Saved agent choices are preserved.'
 
 /**
- * A failure only a newer OrcaVIP fixes, read from the failure itself so it holds in any language:
+ * A failure only a newer Orca fixes, read from the failure itself so it holds in any language:
  * `host` predates mobile automations, `agent-verification` can't check this project's agents.
  */
 export function automationUpdateRefusal(error: unknown): 'host' | 'agent-verification' | null {
@@ -61,7 +63,7 @@ function automationAgentVerificationUnavailableMessage(t: Translate): string {
 function automationHostUnavailableMessage(t: Translate): string {
   return t(
     'automations.mobile.hostUnavailable',
-    'Automations are unavailable on this host. Update OrcaVIP on that host and reconnect.'
+    'Automations are unavailable on this host. Update Orca on that host and reconnect.'
   )
 }
 
@@ -132,6 +134,11 @@ export function automationErrorMessage(error: unknown, t: Translate): string {
       'automations.mobile.hostUnreachable',
       "Couldn't reach your computer. Reconnect, then refresh to check."
     )
+  }
+  // A refusal is "code: reason"; a reason in words says more than any line of ours.
+  const reason = /^[a-z_]+: (\S+\s.+)$/s.exec(message)?.[1]
+  if (reason) {
+    return loadErrorLine(hostRpcErrorText({ message: reason }, t), t)
   }
   return t(
     'automations.mobile.actionFailed',

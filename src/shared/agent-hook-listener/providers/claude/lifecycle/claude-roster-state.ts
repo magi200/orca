@@ -118,7 +118,7 @@ export function readClaudeLeadModel(hookPayload: Record<string, unknown>): strin
   return normalizeOptionalField(hookPayload.model, AGENT_MODEL_MAX_LENGTH)
 }
 
-/** A model observed outside the hooks (/model fires none); later lead events rebuild the row from it. */
+/** A model observed outside the turn's hooks; later lead events rebuild the row from it. */
 export function retainClaudeLeadModel(
   state: HookListenerState,
   paneKey: string,
@@ -234,7 +234,7 @@ export function claudeTeammateTasksForRestart(
   return descriptions
 }
 
-/** Rebuild a pane's working roster from a persisted snapshot; live activity confirms a seed, a complete task inventory may reap an unconfirmed one whose finish hook arrived while OrcaVIP was offline. */
+/** Rebuild a pane's working roster from a persisted snapshot; live activity confirms a seed, a complete task inventory may reap an unconfirmed one whose finish hook arrived while Orca was offline. */
 export function seedClaudeSubagentRosterFromSnapshots(
   state: HookListenerState,
   paneKey: string,

@@ -18,6 +18,7 @@ import { readWindowsProcessTable } from '../../windows/windows-process-table'
 import { readProcessCommandLine } from '../endpoint/identity/daemon-process-inspection'
 import { isNodeXtermFastPathOn } from '../emulation/xterm-fast-path-switch'
 import type { DaemonEndpointIdentity } from '../protocol/daemon-hello-protocol'
+import { macDaemonEnd } from './mac-daemon-end'
 
 const MAX_KNOWN_DAEMONS = 16
 const helperByNonce = new Map<string, BunAotHelper>()
@@ -62,9 +63,17 @@ export function trackDaemonDeath(
   exit: HelperExit | null
 ): void {
   const helper = daemon.nonce ? helperByNonce.get(daemon.nonce) : undefined
-  if (helper && daemon.startedAtMs !== null) {
-    trackHelperExit(helper, daemon.startedAtMs, exit)
+  if (!helper || !daemon.nonce || daemon.startedAtMs === null) {
+    return
   }
+  // launchd, not this app, sees its daemon end.
+  if (process.platform === 'darwin' && exit === null) {
+    const { job, code, signal } = macDaemonEnd(daemon.nonce)
+    const seen = { code: code ?? null, signal: signal ?? null }
+    trackHelperExit(helper, daemon.startedAtMs, seen, job)
+    return
+  }
+  trackHelperExit(helper, daemon.startedAtMs, exit)
 }
 
 /** Daemons from before this launch cannot say what runs them; only Bun ones carry the internal-child flag. */
@@ -88,7 +97,7 @@ export async function reportAdoptedDaemonRuntimes(
       // The macOS launchd helper is named after its bundle instead.
       const isJit =
         commandLine.includes(DAEMON_JIT_RUNTIME_NAME) ||
-        (isBun && commandLine.includes('OrcaVIP Agents.app/'))
+        (isBun && commandLine.includes('Orca Agents.app/'))
       const helper: BunAotHelper = {
         child_role: 'daemon',
         daemon_kind: 'terminal',

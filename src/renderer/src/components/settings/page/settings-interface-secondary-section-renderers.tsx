@@ -4,6 +4,7 @@ import { ChatSettingsSection } from '../chat/ChatSettingsSection'
 import { InputPane } from '../input/InputPane'
 import { NotificationsPane } from '../notifications/NotificationsPane'
 import { ServerNotificationsPane } from '../notifications/ServerNotificationsPane'
+import { KeybindingsFileActions } from '../shortcuts/KeybindingsFileActions'
 import { ShortcutsPane } from '../shortcuts/ShortcutsPane'
 import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
@@ -151,13 +152,10 @@ export function renderShortcutsSettingsSection(
     <SettingsSection
       id="shortcuts"
       title={t('auto.components.settings.Settings.23bf7a1ad4', 'Shortcuts')}
-      description={t(
-        'auto.components.settings.Settings.a737a4bb22',
-        'Keyboard shortcuts for common actions.'
-      )}
+      headerAction={<KeybindingsFileActions />}
       searchEntries={navigation.getSectionSearchEntries('shortcuts')}
       className={
-        view.isFocusedShortcutsPane ? 'flex min-h-0 flex-1 flex-col space-y-0 gap-6' : undefined
+        view.isFocusedShortcutsPane ? 'flex min-h-0 flex-1 flex-col space-y-0 gap-4' : undefined
       }
       bodyClassName={view.isFocusedShortcutsPane ? 'min-h-0 flex-1 overflow-hidden' : undefined}
     >
@@ -182,7 +180,7 @@ export function renderStatsSettingsSection(
       title={t('auto.components.settings.Settings.084f34826d', 'Stats & usage')}
       description={t(
         'auto.components.settings.Settings.8acf3f22e0',
-        'OrcaVIP stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
+        'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
       )}
       searchEntries={navigation.getSectionSearchEntries('stats')}
     >

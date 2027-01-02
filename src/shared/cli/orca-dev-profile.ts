@@ -1,7 +1,7 @@
 import { win32 } from 'node:path'
 
 export function isOrcaDevProfile(env: NodeJS.ProcessEnv): boolean {
-  const path = env.ORCAVIP_USER_DATA_PATH
+  const path = env.ORCA_USER_DATA_PATH
   if (!path) {
     return false
   }

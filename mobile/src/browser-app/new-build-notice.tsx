@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NAV_BAR_HEIGHT } from '../components/nav-bar/NavBar'
 import { unsavedDraftRows } from '../drafts/unsaved-draft-rows'
-import { splitHostRowKey } from '../mobile-web-shell/bridge/page-storage/page-device-store'
+import { splitDraftRowKey } from '../drafts/durable-draft-rows'
 import { browserShellDeviceRowsErased } from '../mobile-web-shell/browser-shell/browser-shell-device-store'
 import { radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
@@ -60,9 +60,7 @@ export function NewBuildNotice() {
 
 // A removed computer's drafts are meant to go, so nothing is said about them.
 const hasUnsavedDraft = () =>
-  unsavedDraftRows
-    .read()
-    .some((key) => !browserShellDeviceRowsErased(splitHostRowKey(key).hostId ?? ''))
+  unsavedDraftRows.read().some((key) => !browserShellDeviceRowsErased(splitDraftRowKey(key).hostId))
 
 function UnsavedDraft() {
   const copy = useWebAppCopy()

@@ -4,8 +4,8 @@ import {
   readPendingDiscordInstall,
   startDiscordInstallWatch,
   type DiscordWait
-} from '@/lib/bot-discord-state'
-import { hostConnectorAccount } from '@/lib/signed-in-orca-account'
+} from '@/lib/bots/connectors/bot-discord-state'
+import { hostConnectorAccount } from '@/lib/bots/connectors/signed-in-orca-account'
 import type { Bot } from '#shared/bot-types'
 import type { ConnectorDiscordGuild } from '#shared/connector-bot-discord-contract'
 import { discordInstallBaseline } from './discord-setup-step'
@@ -13,7 +13,7 @@ import { discordInstallBaseline } from './discord-setup-step'
 const NO_GUILDS: ReadonlySet<string> = new Set()
 
 export type DiscordInstallBaseline = {
-  /** Null until a fresh read, and again once this host's OrcaVIP account is another one. */
+  /** Null until a fresh read, and again once this host's Orca account is another one. */
   read: () => ReadonlySet<string> | null
   /** Servers connected while setup was closed: offered by name, since any agent may have added them. */
   offeredGuildIds: ReadonlySet<string>

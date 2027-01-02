@@ -83,6 +83,11 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
       isWorkspaceAsleep: (...workspace) => ptyHost.terminalLeases.isSleepHeld(...workspace),
       isSupersededRun: createSupersededRunCheck(() => host.store?.getAutomationRunsSnapshot()),
       automaticSwitchAdapters: adapters,
+      savedAntigravityUsage: (id) =>
+        host.accounts
+          .usageRateLimits()
+          ?.cachedAntigravityAccounts()
+          ?.find((a) => a.accountId === id)?.rateLimits,
       ...accountSources
     }
   }
@@ -134,7 +139,7 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
     }
     const detail = submitted
       ? 'Enter was sent, but no turn was observed.'
-      : 'OrcaVIP could not submit the continuation.'
+      : 'Orca could not submit the continuation.'
     observeWithheldRestartContinue(
       db,
       dispatchId,

@@ -156,7 +156,7 @@ export function applyWslMoveMenuMove(
   if (result === 'distro-replaced') {
     return replaced(applyWslMoveMenuMove(moved, now), now)
   }
-  // The user moved the distro's projects themselves: what OrcaVIP's own moves could not do is moot.
+  // The user moved the distro's projects themselves: what Orca's own moves could not do is moot.
   const { lostMove: _settled, ...record } = withoutWslMoveUsersPart(
     withoutWslMoveNeedsAttention(moved)
   )
@@ -175,7 +175,7 @@ export function applyWslMoveMenuMove(
 /** What the user's own finished move took. `all`: nothing is left that a move could take. */
 export type WslMoveUsersFinished = { migrationId: string; all: boolean }
 
-/** OrcaVIP's own failures end with it: the next launch would read them as a move that still fails. */
+/** Orca's own failures end with it: the next launch would read them as a move that still fails. */
 export function withWslMoveOwnFailuresOver(
   record: WslMoveOrchestratorRecord,
   { migrationId, all }: WslMoveUsersFinished,
@@ -276,7 +276,7 @@ export function applyWslMoveReleasedByUser(
     : keepingAnswer(record, state, now)
 }
 
-/** A user's decline or Not now is never pruned; a `stateLost` hold is OrcaVIP's guess, not theirs. */
+/** A user's decline or Not now is never pruned; a `stateLost` hold is Orca's guess, not theirs. */
 export function recordsUserChoice(record: WslMoveOrchestratorRecord): boolean {
   const { state } = record
   if (state.kind === 'parked' && state.stateLost === true) {

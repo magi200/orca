@@ -11,7 +11,8 @@ import {
   type IpynbOutput
 } from '@/lib/editor/notebook/ipynb-parse'
 
-type CellRunProps = { filePath: string; cellKey: string }
+/** `filePath` is null for a notebook that cannot have a kernel session. */
+type CellRunProps = { filePath: string | null; cellKey: string }
 
 export function IpynbCellRunPrompt({
   filePath,
@@ -25,7 +26,7 @@ export function IpynbCellRunPrompt({
     <IpynbRunPrompt
       executionCount={run && !run.committed && !run.displays ? run.executionCount : executionCount}
       state={run?.finishedAt === null ? 'running' : queued ? 'queued' : 'idle'}
-      // Only a kernel execution has a duration worth showing, not an OrcaVIP notice.
+      // Only a kernel execution has a duration worth showing, not an Orca notice.
       duration={
         run?.finishedAt && run.executionCount !== null
           ? formatToolDuration(run.finishedAt - run.startedAt, t)

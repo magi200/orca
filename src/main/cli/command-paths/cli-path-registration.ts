@@ -1,4 +1,8 @@
+import { stat } from 'node:fs/promises'
+import { isAbsolute, join, win32 } from 'node:path'
 import type { CliInstallStatus } from '#shared/cli/cli-install-types'
+import { normalizePathEntry } from '#shared/shell/command-resolution/node-cli-command-resolution'
+import { isUninstallerStagingDirectory } from '../../windows/windows-uninstaller-staging'
 import {
   isWindowsPackagedBundledCommand,
   type CliInstallEnvironment
@@ -6,7 +10,7 @@ import {
 import { isWindowsUserPathPermissionError } from '../installation/cli-install-errors'
 import type { CliInstallerOptions } from '../installation/cli-installer-contracts'
 import { writeWindowsUserPath } from '../installation/cli-privileged-processes'
-import { samePathEntry, splitPathEntries } from './cli-install-path-format'
+import { normalizeWindowsPath, samePathEntry, splitPathEntries } from './cli-install-path-format'
 import {
   invalidateWindowsUserPathRegistryCache,
   readFreshWindowsUserPathRegistry,
@@ -77,7 +81,7 @@ export class CliPathRegistration {
         pathConfigured,
         state: 'not_installed',
         currentTarget: null,
-        detail: `Register ${status.commandPath} to use OrcaVIP from Command Prompt or PowerShell.`
+        detail: `Register ${status.commandPath} to use Orca from Command Prompt or PowerShell.`
       }
     }
 
@@ -88,7 +92,7 @@ export class CliPathRegistration {
         pathConfigured,
         detail:
           pathProbe.detail ??
-          'The OrcaVIP launcher exists, but OrcaVIP could not check your Windows user PATH.'
+          'The Orca launcher exists, but Orca could not check your Windows user PATH.'
       }
     }
 
@@ -121,21 +125,46 @@ export class CliPathRegistration {
 
   async ensureWindowsPathEntry(pathDirectory: string): Promise<void> {
     const current = await this.readWindowsUserPathForMutation()
-    const entries = splitPathEntries('win32', current.value)
+    const previousEntries = splitPathEntries('win32', current.value)
+    // Older builds could register a failed update's temporary copy, which would still run first.
+    const entries: string[] = []
+    for (const entry of previousEntries) {
+      if (!(await this.isFailedUpdateCommandDirectory(entry))) {
+        entries.push(entry)
+      }
+    }
     if (
-      entries.some((entry) =>
+      !entries.some((entry) =>
         samePathEntry('win32', entry, pathDirectory, this.windowsEnvironment, current.expandable)
       )
     ) {
+      entries.push(pathDirectory)
+    } else if (entries.length === previousEntries.length) {
       return
     }
-    entries.push(pathDirectory)
     await this.writeWindowsUserPathEntry(
       entries.join(';'),
       current.expandable,
       pathDirectory,
       'add'
     )
+  }
+
+  // A %VAR% can hold several folders, and Orca only ever wrote literal paths.
+  private async isFailedUpdateCommandDirectory(entry: string): Promise<boolean> {
+    const directory = normalizePathEntry('win32', entry)
+    if (
+      directory.includes('%') ||
+      !isAbsolute(directory) ||
+      !normalizeWindowsPath(directory).endsWith('\\resources\\bin') ||
+      !isUninstallerStagingDirectory(win32.resolve(directory, '..', '..'))
+    ) {
+      return false
+    }
+    // Other NSIS applications use the same staging layout.
+    return stat(join(directory, 'orca.exe'))
+      .then((file) => file.isFile())
+      .catch(() => false)
   }
 
   async removeWindowsPathEntry(pathDirectory: string): Promise<void> {
@@ -187,8 +216,8 @@ export class CliPathRegistration {
       }
       const guidance =
         action === 'add'
-          ? `Add this folder to your PATH manually: ${pathDirectory}. Or run OrcaVIP as an administrator and try again.`
-          : `Remove this folder from your PATH manually: ${pathDirectory}. Or run OrcaVIP as an administrator and try again.`
+          ? `Add this folder to your PATH manually: ${pathDirectory}. Or run Orca as an administrator and try again.`
+          : `Remove this folder from your PATH manually: ${pathDirectory}. Or run Orca as an administrator and try again.`
       throw new Error(
         `Windows blocked updating your user PATH (access denied). This usually means your PATH environment variable is managed by Group Policy or your organization's device management. ${guidance}`,
         { cause: error }

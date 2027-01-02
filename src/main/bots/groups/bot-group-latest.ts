@@ -21,7 +21,7 @@ import {
   reserveLiveReply,
   type ReplyOwnerVerified
 } from './bot-group-write-retry'
-import { handOffGroupMentions } from './bot-group-mention-handoffs'
+import { handOffGroupMentions, handOffRemoteAnswerMentions } from './bot-group-mention-handoffs'
 import { settleContinuedGroupTurns } from './bot-group-continued-turns'
 import { botGroupRoomTakesOver } from './bot-group-follow-up-delivery'
 import { saveGroupTurnEnd } from './bot-group-late-answer'
@@ -85,14 +85,18 @@ export async function noteBotGroupMemberReply(
         groups.store.deleteReplyIntent(intent.reply)
       }
     } catch (error) {
-      const owner = owners.get(groups)
-      if (owner) {
-        void resumeBotGroupReplies(groups, owner, false).catch(console.warn)
-      }
+      retryBotGroupReplies(groups)
       throw error
     }
   }
   return settle(false)
+}
+
+export function retryBotGroupReplies(groups: BotGroupRuntime): void {
+  const owner = owners.get(groups)
+  if (owner) {
+    void resumeBotGroupReplies(groups, owner, false).catch(console.warn)
+  }
 }
 
 export async function resumeBotGroupReplies(
@@ -124,7 +128,8 @@ export async function resumeBotGroupReplies(
         }
         // Always drains: a save may have asked for a retry meanwhile.
         const failed = await drainReplies(groups)
-        drain.retry ||= failed
+        const remoteFailed = current(groups) ? await drainRemoteHandOffs(groups) : false
+        drain.retry ||= failed || remoteFailed
       } catch (error) {
         if (!isGroupStorageBusy(error)) {
           throw error
@@ -178,6 +183,31 @@ async function drainReplies(groups: BotGroupRuntime): Promise<boolean> {
   return failed
 }
 
+async function drainRemoteHandOffs(groups: BotGroupRuntime): Promise<boolean> {
+  let afterId = 0
+  let failed = false
+  while (current(groups)) {
+    const intents = groups.store.pendingRemoteHandOffs(afterId)
+    if (!intents.length) {
+      return failed
+    }
+    for (const candidate of intents) {
+      if (!current(groups)) {
+        return failed
+      }
+      afterId = candidate.id
+      try {
+        const isCurrent = botWorkAttempt(() => current(groups) && groups.ownsDatabase())
+        await handOffRemoteAnswerMentions(groups, candidate, isCurrent)
+      } catch (error) {
+        failed = true
+        console.warn('[bot-groups] could not recover a remote answer handoff', error)
+      }
+    }
+  }
+  return failed
+}
+
 /** In the room's queue, so a post being sent and this end each see the other whole. */
 async function settleReply(...end: Parameters<typeof saveEnd>): Promise<void> {
   const [groups, { groupId }] = end
@@ -203,7 +233,7 @@ async function saveEnd(
       caller: 'bot-group-latest',
       includeUnansweredHistory: true,
       turnIds: [turnId],
-      // The post a cut answer belongs to can be a few of OrcaVIP's own turns back.
+      // The post a cut answer belongs to can be a few of Orca's own turns back.
       latestTurns: 6,
       withoutToolOutput: true
     })
@@ -252,7 +282,7 @@ async function saveEnd(
     return
   }
   const answer = botGroupTurnItems(snapshot, operationId, turn.workerDispatchIds, takesOver)
-  // OrcaVIP may have carried this answer on in a later turn, whose own end saves it.
+  // Orca may have carried this answer on in a later turn, whose own end saves it.
   const endsHere = answer.find((item) => item.body.kind === 'turn')?.itemId === ended.itemId
   const rawFinished = ended.completed && endsHere ? botGroupCompletedReply(answer) : null
   // Guard quiet wakes so a NO_REPLY marker is never saved as visible reply text when rows age out.

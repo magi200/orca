@@ -9,7 +9,7 @@ import {
 
 it('rejects copied and expired tokens before changing the host environment', () => {
   const env = {
-    ORCAVIP_PANE_KEY: 'pane',
+    ORCA_PANE_KEY: 'pane',
     ORCA_HOST_MALLOC_TUNABLES: 'host',
     GLIBC_TUNABLES: 'host',
     c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE: 'stale'
@@ -35,6 +35,7 @@ it('drops Win32-OpenSSH POSIX_FD_STATE case-insensitively on Windows only', () =
   const winEnv: NodeJS.ProcessEnv = {
     PATH: 'C:\\Windows\\System32',
     C28FC6F98A2C44ABBBD89D6A3037D0D9_posix_fd_state: 'stale',
+    ORCA_CUSTOM_HOOK_PATH: '/hook/custom/claude/work',
     OTHER_POSIX_FD_STATE: 'keep'
   }
   bootstrapHostProcess('orcad-main', winEnv, 'win32')

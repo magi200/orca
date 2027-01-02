@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { parseWslUncPath, toLinuxPath } from '#shared/file-access/wsl-paths'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
-import { CODEX_GLOBAL_INSTRUCTIONS_ENTRY } from './codex-home-path-resolution'
+import { isCodexGlobalInstructionsEntry } from './codex-home-path-resolution'
 
 /** `isLink`: a link whose source can change, recorded so sync can tell it from the user's own. */
 export type CopiedResourceMarker = { sourcePath: string; contentHash?: unknown; isLink?: boolean }
@@ -72,7 +72,7 @@ export function readCopiedResourceMarker(
   }
 }
 
-/** The source an OrcaVIP fallback copy mirrors; null when the entry is a link or the user's own. */
+/** The source an Orca fallback copy mirrors; null when the entry is a link or the user's own. */
 export async function readCopiedResourceSource(
   managedHomePath: string,
   entryName: string
@@ -91,7 +91,7 @@ export function clearCopiedResourceMarker(managedHomePath: string, entryName: st
   })
 }
 
-/** The marker of a fallback copy OrcaVIP made at `targetPath`; null when the entry is not one. */
+/** The marker of a fallback copy Orca made at `targetPath`; null when the entry is not one. */
 export function readFallbackCopyMarker(
   targetPath: string,
   managedHomePath: string,
@@ -99,15 +99,16 @@ export function readFallbackCopyMarker(
   sourcePath: string
 ): CopiedResourceMarker | null {
   const marker = readCopiedResourceMarker(managedHomePath, entryName)
-  // A file where OrcaVIP left a link is the user's: an editor or the user replaced the link.
+  // A file where Orca left a link is the user's: an editor or the user replaced the link.
   if (marker === null || marker.isLink || !isSameCopySource(marker.sourcePath, sourcePath)) {
     return null
   }
   try {
     const target = lstatSync(targetPath)
-    // OrcaVIP only copies a file here. Another kind is the user's, and reading a FIFO can block launch.
-    const isCopy =
-      entryName === CODEX_GLOBAL_INSTRUCTIONS_ENTRY ? target.isFile() : !target.isSymbolicLink()
+    // Orca only copies a file here. Another kind is the user's, and reading a FIFO can block launch.
+    const isCopy = isCodexGlobalInstructionsEntry(entryName)
+      ? target.isFile()
+      : !target.isSymbolicLink()
     return isCopy ? marker : null
   } catch {
     return null

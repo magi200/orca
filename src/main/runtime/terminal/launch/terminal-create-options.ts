@@ -60,7 +60,7 @@ export type TerminalCreateOptions = {
   /** Override Settings arguments for this agent (null means none); plan input is not a caller-supplied command and does not take launch ownership. */
   agentArgs?: string | null
   extraAgentArgs?: string
-  /** Main-internal: OrcaVIP, not a user, types into this `startupAgent` once it starts. */
+  /** Main-internal: Orca, not a user, types into this `startupAgent` once it starts. */
   suppressStartupUpdatePrompt?: boolean
   /** Host-only runtime fact used to quote this launch; spawn must take its shell from that same fact, never client input. */
   launchRuntime?: AgentLaunchRuntime
@@ -86,6 +86,8 @@ export type TerminalCreateOptions = {
   /** The pane a CLI create ran in; the new tab goes last in the group of the tab showing it. */
   callerPaneKey?: string
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
+  /** Main-internal: a person wrote `command`, as in a default tab; see `PtySpawnOptions`. */
+  userWroteCommand?: true
   telemetry?: WorktreeStartupLaunch['telemetry']
   /** Attribute host-built startupAgent launches by surface; missing/unknown surface becomes unknown. Ignore without startupAgent. */
   launchSource?: string

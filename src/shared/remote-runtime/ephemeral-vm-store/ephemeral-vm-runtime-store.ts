@@ -55,7 +55,7 @@ export class EphemeralVmRuntimeStoreError extends Error {
 export function unreadableRuntimeStoreError(path: string): EphemeralVmRuntimeStoreError {
   return new EphemeralVmRuntimeStoreError(
     'runtime_error',
-    `Could not read OrcaVIP ephemeral VM runtimes at ${path}; the file is invalid.`
+    `Could not read Orca ephemeral VM runtimes at ${path}; the file is invalid.`
   )
 }
 
@@ -124,7 +124,7 @@ export function upsertEphemeralVmRuntimeRollbackRecovery(
     if (error instanceof JsonStringifyByteLimitError) {
       throw new EphemeralVmRuntimeStoreError(
         'runtime_error',
-        `Could not write OrcaVIP ephemeral VM runtimes at ${path}; the store exceeds its durable capacity.`
+        `Could not write Orca ephemeral VM runtimes at ${path}; the store exceeds its durable capacity.`
       )
     }
     throw error
@@ -147,6 +147,7 @@ export function updateEphemeralVmRuntimeStatus(
   const next = EphemeralVmRuntimeRecordSchema.parse({
     ...existing,
     ...(args.status ? { status: args.status } : {}),
+    ...(args.keepForCommitRecovery ? { keepForCommitRecovery: true } : {}),
     ...(args.cleanupStatus ? { cleanupStatus: args.cleanupStatus } : {}),
     ...(args.cleanupLastAttemptAt !== undefined
       ? { cleanupLastAttemptAt: args.cleanupLastAttemptAt }
@@ -306,7 +307,7 @@ function writeEphemeralVmRuntimeStore(
     if (error instanceof JsonStringifyByteLimitError) {
       throw new EphemeralVmRuntimeStoreError(
         'runtime_error',
-        `Could not write OrcaVIP ephemeral VM runtimes at ${path}; the store exceeds its durable capacity.`
+        `Could not write Orca ephemeral VM runtimes at ${path}; the store exceeds its durable capacity.`
       )
     }
     throw error

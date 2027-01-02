@@ -20,11 +20,11 @@ import {
   toastWslHostSetupFailure
 } from '@/runtime/hosts/wsl/wsl-host-setup-failure-actions'
 import { wslHostAddRefusalMessage } from '@/runtime/hosts/wsl/wsl-host-failure-text'
-import { openWslMoveDialogFor } from '@/components/wsl-move/wsl-move-entry'
+import { openWslMoveDialogFor } from '@/components/wsl-move/start-move/wsl-move-entry'
 import {
   findWslHostForDistro,
   wslMoveProjectOfWorkspace
-} from '@/components/wsl-move/wsl-move-scope-rows'
+} from '@/components/wsl-move/start-move/wsl-move-scope-rows'
 import type { WslMoveRowRef } from '#shared/wsl-move/wsl-move-driver-types'
 import { wslSetVersion2Command } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
@@ -42,7 +42,6 @@ export type WslHostChatOffer = {
 
 type WslHostChatAction = {
   label: string
-  primary: true
   disabled: boolean
   onClick: () => void
 }
@@ -98,7 +97,7 @@ export function wslHostChatOfferText(
   if (bridgeOffline) {
     return t(
       'wslMove.offline.refusal',
-      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from OrcaVIP. If {{distro}} uses WSL 1, convert it first: {{command}}',
+      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it first: {{command}}',
       { distro, command: wslSetVersion2Command(distro) }
     )
   }
@@ -134,7 +133,6 @@ export function wslHostChatOfferAction(
         : t('components.native-chat.explicitChatWslRunAsHost', 'Run {{distro}} as a host', {
             distro: offer.distro
           }),
-    primary: true,
     disabled: settingUpNow,
     onClick: () => void runWslHostChatOffer(offer.hostReady, offer.distro, only)
   }
@@ -157,13 +155,19 @@ async function runWslHostChatOffer(
   }
 }
 
+function setUpFailedTitle(distro: string): string {
+  return translate('wslMove.bridgePrompt.moveFailed', "Couldn't set up the {{distro}} host.", {
+    distro
+  })
+}
+
 async function setUpWslHostForChat(distro: string): Promise<boolean> {
   const failedKey = `wsl-chat-host-setup-failed:${distro.toLowerCase()}`
   dismissWslHostSetupFailure(failedKey)
   const hint = (): string =>
     translate(
       'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-      'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
+      'Installing and starting the Orca server in the distro. The first time can take a minute.'
     )
   const adding = toast.loading(hint())
   const stopProgress = window.api.runtimeEnvironments?.wslHosts?.onAddProgress?.((progress) => {
@@ -178,12 +182,17 @@ async function setUpWslHostForChat(distro: string): Promise<boolean> {
       addWslHost: addWslHostDistro
     })
     if (refusal) {
-      toastWslHostSetupFailure(failedKey, wslHostAddRefusalMessage(refusal), { failure: refusal })
+      toastWslHostSetupFailure(failedKey, setUpFailedTitle(distro), {
+        description: wslHostAddRefusalMessage(refusal),
+        failure: refusal
+      })
       return false
     }
     return true
   } catch (cause) {
-    toastWslHostSetupFailure(failedKey, readIpcErrorDetail(cause) ?? String(cause))
+    toastWslHostSetupFailure(failedKey, setUpFailedTitle(distro), {
+      description: readIpcErrorDetail(cause) ?? String(cause)
+    })
     return false
   } finally {
     stopProgress?.()

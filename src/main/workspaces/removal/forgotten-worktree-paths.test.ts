@@ -1,4 +1,4 @@
-// A checkout removed from OrcaVIP stays hidden while git lists it, until an import or an OrcaVIP re-create.
+// A checkout removed from Orca stays hidden while git lists it, until an import or an Orca re-create.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

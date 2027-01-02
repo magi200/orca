@@ -58,7 +58,7 @@ const EMPTY_SOURCE_CODES = new Set([
   'allCookiesExpired'
 ])
 
-export type CookieRefreshPlan = Awaited<ReturnType<typeof buildPlan>>
+type CookieRefreshPlan = Awaited<ReturnType<typeof buildPlan>>
 
 async function buildPlan(
   browser: DetectedBrowser,
@@ -130,7 +130,7 @@ export async function recordBrowserCookieImport(
   })
 }
 
-/** Plans which recorded sites to refresh and which changed in OrcaVIP and should be kept. */
+/** Plans which recorded sites to refresh and which changed in Orca and should be kept. */
 export async function prepareCookieRefresh(
   browser: DetectedBrowser,
   partition: string,
@@ -168,7 +168,7 @@ export async function finishCookieRefresh(
   plan: CookieRefreshPlan,
   imported: BrowserCookieImportResult | null
 ): Promise<BrowserCookieImportResult> {
-  // A source that signed out or expired leaves OrcaVIP's jar alone rather than failing Refresh.
+  // A source that signed out or expired leaves Orca's jar alone rather than failing Refresh.
   if (
     imported &&
     !imported.ok &&
@@ -186,9 +186,13 @@ export async function finishCookieRefresh(
       )
     : []
   const refreshed = new Set(refreshedSites)
+  const summary = imported?.ok
+    ? imported.summary
+    : { totalCookies: 0, importedCookies: 0, skippedCookies: 0, domains: [] }
+  const writtenSites = new Set(summary.domains.map(cookieImportSite))
   const sitesToUpdate = [
     ...new Set([...refreshedSites, ...renewed, ...(plan.includeChanged ? plan.changed : [])])
-  ]
+  ].filter((site) => writtenSites.has(site))
   await recordCookieImport(partition, {
     source: plan.source,
     full: false,
@@ -200,9 +204,6 @@ export async function finishCookieRefresh(
     expectedGeneration: plan.generation,
     requireMatchingSource: true
   })
-  const summary = imported?.ok
-    ? imported.summary
-    : { totalCookies: 0, importedCookies: 0, skippedCookies: 0, domains: [] }
   return {
     ok: true,
     profileId: '',

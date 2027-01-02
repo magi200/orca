@@ -27,7 +27,17 @@ const automationSchema = lazyZodSchema(() =>
     terminalSessionId: z.string().nullable(),
     providerSessionId: z.string().nullable().optional(),
     startedAt: z.number().nullable(),
-    completedAt: z.number().nullable()
+    completedAt: z.number().nullable(),
+    claudeChatTurn: z
+      .object({
+        sessionId: z.string().min(1),
+        promptUuid: z.string().min(1),
+        replyUuid: z.string().min(1),
+        startedAt: z.number().positive(),
+        completedAt: z.number().positive()
+      })
+      .nullable()
+      .optional()
   })
 )
 type Handler = (params: unknown) => unknown
@@ -200,7 +210,7 @@ export function createUsageService(host: UsageStoreHost) {
     privileged: boolean
   ): Promise<unknown> => {
     if (!accepting) {
-      throw new Error('Usage service is stopping. Try again after OrcaVIP reconnects.')
+      throw new Error('Usage service is stopping. Try again after Orca reconnects.')
     }
     if (privileged && method === 'claudeUsage:getAutomationRunUsage') {
       return stores.claudeUsage.getAutomationRunUsage(automationSchema.parse(params))

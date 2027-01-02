@@ -5,6 +5,7 @@ import type {
   ClaudeCliFlagCheck,
   ClaudeCliFlagFact
 } from '../cli-capabilities/claude-cli-flag-support'
+import type { NewerClaudeCheck } from '../cli-capabilities/claude-newer-cli'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { StructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type {
@@ -58,6 +59,7 @@ export type ClaudeStructuredSessionAdapterDeps = {
   namingRecord?: (sessionId: string) => AgentSessionRecord | null | undefined
   atRestCommands?: ClaudeAtRestCommandCatalog
   resolveLaunch: (input: StructuredLaunchRequest) => Promise<ClaudeStructuredLaunch>
+  newerCli?: NewerClaudeCheck
   resolveLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
   onEvent?: (event: ClaudeStructuredSessionEvent) => void
   bindAccountRateLimits?: (
@@ -139,7 +141,7 @@ export type ClaudeSession = ClaudeHeldSendState & {
   confirmedOptions: Set<string>
   /** Inputs carried by launch or accepted controls, independent of provider reports. */
   appliedInputOptions: Map<string, string>
-  /** What OrcaVIP put on this process's command line, and the mode it opened in; this process only. */
+  /** What Orca put on this process's command line, and the mode it opened in; this process only. */
   launchIntent?: { permissionMode?: string; model?: string }
   /** The chat was saved in Plan when this process was acquired. */
   savedPlan?: boolean
@@ -247,7 +249,10 @@ export type ClaudeSession = ClaudeHeldSendState & {
     /** The account home the child writes its transcript in, pinned at launch. */
     claudeConfigDir: string
     cwd: string
+    /** The child's environment, which decides the config files Claude reads. */
+    env: Record<string, string>
     mcpServers?: ClaudeStructuredLaunch['options']['mcpServers']
+    plugins?: readonly unknown[]
     history: { leafUuid: string | null; covered: boolean; contextActivity: number }
     onLateRefusal: (error: Error) => void
     startup: ClaudeStartupOutcome
@@ -391,7 +396,7 @@ export type ClaudeAcquireCallbacks = {
   /** Records why this child ended, before its last output has drained. */
   recordExitEnding: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
   handleExit: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
-  /** The root exited during a close OrcaVIP began: finishes that close for this exact child. */
+  /** The root exited during a close Orca began: finishes that close for this exact child. */
   finishClose: (sessionId: string, attempt: ClaudeAcquisitionAttempt) => void
   trackBackgroundWrite?: (write: Promise<void>) => void
   settleExit: (sessionId: string, exit: ClaudeSessionExit) => Promise<void>

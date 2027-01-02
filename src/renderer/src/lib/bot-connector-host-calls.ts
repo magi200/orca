@@ -1,12 +1,13 @@
 // A host's Slack, Linear and GitHub setup (`bots.slack/linear/github/links/connect.*`), run on that host as
-// its own OrcaVIP account: this app's runtime for its own bots, a paired server's for the server's.
+// its own Orca account: this app's runtime for its own bots, a paired server's for the server's.
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   isSharedBotHost,
   sharedBotHostOf
 } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import { isRuntimeRequestUnsent, RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import { BotRequestUnsent } from '#shared/bots/connectors/bot-github-connect-run'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -104,7 +105,7 @@ function call(
               target.kind === 'environment' &&
               !status?.capabilities?.includes(requiredCapability)
             ) {
-              throw new Error('host_lacks_scoped_slack_remove')
+              throw new Error('host_lacks_capability')
             }
             return params
           }
@@ -134,7 +135,7 @@ export function botSlackCalls(hostId: ExecutionHostId) {
               : BOT_SLACK_DESKTOP_ERRORS.failed
         })
       ),
-    /** A one-time code this desktop's own OrcaVIP account redeems to create the bot's app. */
+    /** A one-time code this desktop's own Orca account redeems to create the bot's app. */
     handOff: (args: { botId: string; teamId: string }) => call(hostId, 'bots.slack.handOff', args),
     /** After a hand-off: the host records the app as its cloud reads it. */
     adoptApp: (args: { botId: string; teamId: string }) =>
@@ -179,6 +180,32 @@ export function botGitHubCalls(hostId: ExecutionHostId) {
     unlink: (args: { userId?: string } = {}) => call(hostId, 'bots.github.unlink', args),
     setDefaultBot: (args: { botId: string | null; userId?: string }) =>
       call(hostId, 'bots.github.setDefaultBot', args)
+  }
+}
+
+/** Hears of the send itself: before it, the computer's version is asked, which fails in the same ways. */
+async function unlessUnsent<Result>(
+  call: (options: { beforeSend: () => void }) => Promise<Result>
+): Promise<Result> {
+  let wasSent = false
+  return await call({ beforeSend: () => (wasSent = true) }).catch((error: unknown) => {
+    throw !wasSent || isRuntimeRequestUnsent(error) ? new BotRequestUnsent() : error
+  })
+}
+
+/** Connecting an account to one bot; each call fails as the host's refusal or its absence does. */
+export function botGitHubConnectCalls(hostId: ExecutionHostId, botId: string) {
+  const target = botHostTarget(hostId)
+  return {
+    start: () =>
+      unlessUnsent((sent) => callRuntimeRpc(target, 'bots.github.connectAccount', { botId }, sent)),
+    state: (connectId: string) => callRuntimeRpc(target, 'bots.github.connectState', { connectId }),
+    use: (connectId: string) =>
+      unlessUnsent((sent) => callRuntimeRpc(target, 'bots.github.useAccount', { connectId }, sent)),
+    cancel: (connectId: string) =>
+      callRuntimeRpc(target, 'bots.github.cancelConnect', { connectId }),
+    disconnect: (login: string) =>
+      callRuntimeRpc(target, 'bots.github.disconnectAccount', { botId, login })
   }
 }
 
@@ -238,12 +265,12 @@ export function botTelegramCalls(hostId: ExecutionHostId) {
 
 export function botTeamsCalls(hostId: ExecutionHostId) {
   return {
-    /** Refused with `teams_off` where the computer's OrcaVIP account doesn't have Teams. */
+    /** Refused with `teams_off` where the computer's Orca account doesn't have Teams. */
     offered: () =>
       callRuntimeRpc(botHostTarget(hostId), 'bots.teams.offered').catch(
         (error: unknown): RpcResultByMethod['bots.teams.offered'] => ({
           ok: false,
-          // An owner's older OrcaVIP refuses a teammate every question about Teams but its state.
+          // An owner's older Orca refuses a teammate every question about Teams but its state.
           error:
             isSharedBotHost(hostId) &&
             (isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||
@@ -288,7 +315,7 @@ export function botTeamsCalls(hostId: ExecutionHostId) {
   }
 }
 
-/** "Link OrcaVIP account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
+/** "Link Orca account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
 export const teamsLinkMeStart =
   (hostId: ExecutionHostId, pressed: string): ConnectorTripCalls['start'] =>
   async () => {

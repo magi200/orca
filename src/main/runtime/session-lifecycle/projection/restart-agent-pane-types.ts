@@ -24,13 +24,15 @@ export type PaneRestartSession = {
   alreadyAtRest?: boolean
   useSelectedAccount?: true
   pinDestination?: true
+  /** The window asked for an open prompt editor before it sent this restart. */
+  promptEditorChecked?: true
   claudeResumeFolder?: ClaudeResumeFolder
 }
 
 export type AgentPaneRestartRefusal =
   /** Not a live terminal of this host's own (an SSH relay or another server's pane). */
   | 'not_local'
-  /** A client viewing the pane would be left on a dead pane by an older OrcaVIP. */
+  /** A client viewing the pane would be left on a dead pane by an older Orca. */
   | 'viewer_cannot_follow'
   | 'no_resume_command'
   | 'wrong_successor'
@@ -49,6 +51,7 @@ export type AgentPaneRestartRefusal =
   | 'resume_save_failed'
   | 'resume_conflict'
   | 'account_preparation_failed'
+  | 'unsent_input'
   | 'busy'
   /** The saved layout gives the pane to another terminal or lacks its tab: the binding retire after
    *  the stop would refuse, leaving no replacement. */

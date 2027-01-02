@@ -275,13 +275,13 @@ export function createStructuredAttentionMobileDelivery(
         ...(summary ? { agentType: summary.agent } : {}),
         ...(summary?.latestPrompt ? { agentPrompt: summary.latestPrompt } : {}),
         ...(!questionId && news.agentState === 'blocked'
-          ? agentSessionPendingQuestionFields(summary)
+          ? agentSessionPendingQuestionFields(summary, edge)
           : {}),
         ...(lastAssistantMessage ? { agentLastAssistantMessage: lastAssistantMessage } : {}),
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'OrcaVIP', body: 'An agent needs your attention. Open OrcaVIP to view.' }
+        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }

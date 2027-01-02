@@ -1,4 +1,4 @@
-// What New bot asks the chosen computer: its agent choices, and its OrcaVIP account.
+// What New bot asks the chosen computer: its agent choices, and its Orca account.
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
@@ -7,6 +7,8 @@ import {
 } from '#shared/bots/requests/bot-offer-agent-read-cache'
 import type { BotNewChatAgent } from '#shared/bots/settings/bot-agent-choices'
 import { BOT_AGENTS, BOT_NEW_AGENT_PRIORITY, isBotAgent, type BotAgent } from '#shared/bot-types'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { readMobileRegisteredAgents } from '../../session/native-chat/agent-session/use-mobile-registered-agent'
 import { readAcrossReconnect } from '../../transport/rpc/read-across-reconnect'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
@@ -93,7 +95,12 @@ export async function readNewBotAgentChoices(
     const response = signal
       ? await readAcrossReconnect(client, () => botAgentChoicesRead.request(client), signal)
       : await botAgentChoicesRead.request(client)
-    return botAgentChoicesRead.interpret(response)
+    const choices = botAgentChoicesRead.interpret(response)
+    if (choices.agents.some((agent) => !isTuiAgent(agent))) {
+      // Names the computer's custom agents before a list of them shows.
+      await readMobileRegisteredAgents(client)
+    }
+    return choices
   } catch (error) {
     if (signal?.aborted) {
       throw error
@@ -170,7 +177,7 @@ const orcaAccountStatusRead = bindDeferredRpcOperation(
   })
 )
 
-/** The host's OrcaVIP sign-in, as its status says it; null when it can't say (an older host, a failed read). */
+/** The host's Orca sign-in, as its status says it; null when it can't say (an older host, a failed read). */
 export async function readOrcaAccount(
   client: RpcClient,
   signal?: AbortSignal

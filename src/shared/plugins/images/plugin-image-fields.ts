@@ -69,15 +69,17 @@ export function pluginImageRuleError(
   return null
 }
 
-const altSchema = z
-  .string()
-  .min(1)
-  .max(160)
-  .meta(
-    pluginFieldDoc('What the image shows, for screen readers. Required.', NEXT, [
-      'The Dusk theme on a terminal'
-    ])
-  )
+const altSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(160)
+    .meta(
+      pluginFieldDoc('What the image shows, for screen readers. Required.', NEXT, [
+        'The Dusk theme on a terminal'
+      ])
+    )
+)
 
 const imageRuleText = (kind: PluginImageKind): string => {
   const rule = PLUGIN_IMAGE_RULES[kind]
@@ -85,57 +87,59 @@ const imageRuleText = (kind: PluginImageKind): string => {
 }
 
 /** Manifest image fields: files in the package, so the content hash covers them. */
-export const pluginManifestImageFields = {
-  cover: z
-    .strictObject({
-      path: pluginRelativePathSchema.meta(
-        pluginPathFieldDoc(
-          `Cover image shown on the plugin page, 16:10 recommended (1600×1000). ${imageRuleText('cover')}`,
-          NEXT,
-          ['images/cover.png']
-        )
-      ),
-      alt: altSchema
-    })
-    .optional()
-    .meta(pluginFieldDoc('Wide image at the top of the plugin page.', NEXT)),
-  screenshots: z
-    .array(
-      z
-        .strictObject({
-          path: pluginRelativePathSchema.meta(
-            pluginPathFieldDoc(
-              `Screenshot, 16:10 recommended (up to 2560×1600). ${imageRuleText('screenshot')}`,
-              NEXT,
-              ['images/editor.png']
-            )
-          ),
-          alt: altSchema,
-          caption: z
-            .string()
-            .min(1)
-            .max(120)
-            .optional()
-            .meta(
-              pluginFieldDoc('Short caption under the screenshot.', NEXT, ['Gleam in the editor'])
+export function createPluginManifestImageFields() {
+  return {
+    cover: z
+      .strictObject({
+        path: pluginRelativePathSchema.meta(
+          pluginPathFieldDoc(
+            `Cover image shown on the plugin page, 16:10 recommended (1600×1000). ${imageRuleText('cover')}`,
+            NEXT,
+            ['images/cover.png']
+          )
+        ),
+        alt: altSchema
+      })
+      .optional()
+      .meta(pluginFieldDoc('Wide image at the top of the plugin page.', NEXT)),
+    screenshots: z
+      .array(
+        z
+          .strictObject({
+            path: pluginRelativePathSchema.meta(
+              pluginPathFieldDoc(
+                `Screenshot, 16:10 recommended (up to 2560×1600). ${imageRuleText('screenshot')}`,
+                NEXT,
+                ['images/editor.png']
+              )
             ),
-          theme: z
-            .enum(['light', 'dark'])
-            .optional()
-            .meta(
-              pluginFieldDoc('Show this screenshot only with a light or dark OrcaVIP theme.', NEXT)
-            )
-        })
-        .meta({ id: 'Screenshot', description: 'One screenshot of the plugin in use.' })
-    )
-    .max(PLUGIN_SCREENSHOT_LIMIT)
-    .optional()
-    .meta(
-      pluginFieldDoc(
-        `Screenshots for the plugin page, at most ${PLUGIN_SCREENSHOT_LIMIT}. All images together may be at most ${PLUGIN_IMAGES_TOTAL_MAX_BYTES / 1024 / 1024} MB.`,
-        NEXT
+            alt: altSchema,
+            caption: z
+              .string()
+              .min(1)
+              .max(120)
+              .optional()
+              .meta(
+                pluginFieldDoc('Short caption under the screenshot.', NEXT, ['Gleam in the editor'])
+              ),
+            theme: z
+              .enum(['light', 'dark'])
+              .optional()
+              .meta(
+                pluginFieldDoc('Show this screenshot only with a light or dark Orca theme.', NEXT)
+              )
+          })
+          .meta({ id: 'Screenshot', description: 'One screenshot of the plugin in use.' })
       )
-    )
+      .max(PLUGIN_SCREENSHOT_LIMIT)
+      .optional()
+      .meta(
+        pluginFieldDoc(
+          `Screenshots for the plugin page, at most ${PLUGIN_SCREENSHOT_LIMIT}. All images together may be at most ${PLUGIN_IMAGES_TOTAL_MAX_BYTES / 1024 / 1024} MB.`,
+          NEXT
+        )
+      )
+  }
 }
 
 export const PLUGIN_ICON_RULE_TEXT = imageRuleText('icon')
@@ -155,7 +159,7 @@ const catalogImageSchema = lazyZodSchema(() =>
       sha256: z
         .string()
         .regex(/^[0-9a-f]{64}$/, 'must be a lowercase SHA-256 hex digest')
-        .meta(pluginFieldDoc("SHA-256 of the file's bytes; OrcaVIP refuses bytes that differ.", NEXT)),
+        .meta(pluginFieldDoc("SHA-256 of the file's bytes; Orca refuses bytes that differ.", NEXT)),
       width: z
         .number()
         .int()
@@ -188,7 +192,7 @@ export const pluginCatalogImagesSchema = lazyZodSchema(() => {
     })
     .meta({
       id: 'CatalogImages',
-      description: `Images extracted from the release by catalog CI, which re-encodes them and strips metadata. Same rules as the manifest: icon ${imageRuleText('icon')} Cover ${imageRuleText('cover')} Screenshots ${imageRuleText('screenshot')} Images must not imitate OrcaVIP's trust badges.`
+      description: `Images extracted from the release by catalog CI, which re-encodes them and strips metadata. Same rules as the manifest: icon ${imageRuleText('icon')} Cover ${imageRuleText('cover')} Screenshots ${imageRuleText('screenshot')} Images must not imitate Orca's trust badges.`
     })
 })
 

@@ -67,15 +67,6 @@ export function botGoogleDefault(
   }
 }
 
-/** botGoogleDefault, from a default that was read: the account, or null. */
-export function botDefaultGoogleAccount(
-  access: BotGoogleAccess,
-  computerDefault: string | null
-): string | null {
-  const read = botGoogleDefault(access, { email: computerDefault })
-  return 'email' in read ? read.email : null
-}
-
 /** Refusal text for an account outside the bot's list. */
 export function googleAccountNotAllowed(
   botName: string,
@@ -83,6 +74,6 @@ export function googleAccountNotAllowed(
   access: Extract<BotGoogleAccess, { kind: 'some' }>
 ): string {
   return access.accounts.length > 0
-    ? `${botName} can't use ${email}. Its Google accounts: ${access.accounts.join(', ')}. Ask your owner to add it in OrcaVIP.`
-    : `${botName} can't use ${email}: no Google accounts are chosen for ${botName}. Ask your owner to choose one in OrcaVIP.`
+    ? `${botName} can't use ${email}. Its Google accounts: ${access.accounts.join(', ')}. Ask your owner to add it in Orca.`
+    : `${botName} can't use ${email}: no Google accounts are chosen for ${botName}. Ask your owner to choose one in Orca.`
 }

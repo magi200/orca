@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import ProjectBoardCard from './ProjectBoardCard'
 import type { VisibleProjectTable } from '../view/project-row-filtering'
 import { ProjectItemsEmptyState } from '../view/ProjectViewStates'
-import { chipStyle, singleSelectChipColors } from '../cells/project-cell-chip-colors'
+import { chipStyle, singleSelectChipColors } from '../../github/github-chip-colors'
 import {
   buildBoardColumns,
   resolveBoardColumnField,
@@ -104,7 +104,7 @@ export default function ProjectBoard({
         <div className="flex-none border-b border-border/50 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           {t(
             'projectBoard.noColumnField',
-            'This board view has no single-select or iteration field to group by, so OrcaVIP is listing items instead.'
+            'This board view has no single-select or iteration field to group by, so Orca is listing items instead.'
           )}
         </div>
         {fallback}

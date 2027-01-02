@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ComputersSchema } from '#shared/connector-computer-contract'
+import { ComputersSchema } from '#shared/connectors/connector-computer-contract'
 import {
   canRemove,
   readAccountList,
@@ -16,7 +16,7 @@ const [SCANNED, OPENED, OTHER, FOURTH] = [key(1), key(2), key(3), key(4)]
 const host = (publicKeyB64: string, openedBy?: string) => ({
   id: `host-${publicKeyB64}`,
   name: publicKeyB64,
-  endpoint: 'ws://192.168.1.2:6868',
+  endpoint: 'ws://192.168.1.2:6768',
   publicKeyB64,
   lastConnected: NOW,
   credentialStatus: 'ready' as const,

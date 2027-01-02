@@ -13,7 +13,7 @@ import {
   larkConversationExternalId,
   larkReplyAccount
 } from './lark-message-text'
-import { noteLarkReport } from './lark-own-answers'
+import { larkTurnRequest, noteLarkReport, noteLarkWork } from './lark-own-answers'
 import { LarkRestClient } from './lark-rest-client'
 import { LarkStateStore } from './lark-state-store'
 import { installLocalThreadMute } from '../local-connectors/admission'
@@ -171,7 +171,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     expect(last).toMatchObject({ kind: 'patch', content: expect.stringContaining('Done') })
   })
 
-  /** OrcaVIP quits and comes back; `running` is the request whose turn it finds still running. */
+  /** Orca quits and comes back; `running` is the request whose turn it finds still running. */
   async function restart(g: Awaited<ReturnType<typeof group>>, running?: string) {
     g.service.stop()
     const { seam } = g.fake
@@ -208,7 +208,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     await again.start()
   }
 
-  it('still shows the card when OrcaVIP restarts before it came, and nothing twice', async () => {
+  it('still shows the card when Orca restarts before it came, and nothing twice', async () => {
     const g = await group({ quietMs: 60_000 })
     await g.ask('om_restart')
     await restart(g, 'om_restart')
@@ -219,7 +219,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     expect(g.posted()).toHaveLength(2)
   })
 
-  it('ends the card of a silent turn whose end was lost when OrcaVIP quit', async () => {
+  it('ends the card of a silent turn whose end was lost when Orca quit', async () => {
     const g = await group()
     await g.ask('om_quit')
     await vi.waitFor(() => expect(g.posted()).toHaveLength(1))
@@ -278,8 +278,31 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
       parentId: 'om_answer',
       senderOpenId: 'ou_stranger'
     })
-    await vi.waitFor(() => expect(g.posted().map(({ to }) => to)).toContain('om_stranger'))
+    await vi.waitFor(() =>
+      expect(g.server.ops).toContainEqual(
+        expect.objectContaining({
+          kind: 'private',
+          targetId: expect.stringMatching(/:ou_stranger$/)
+        })
+      )
+    )
     expect(g.fake.turns).toHaveLength(1)
+  })
+
+  it('tries a private refusal again after an outage, once an hour where Lark takes none, and never says it to all', async () => {
+    const refusal = { httpStatus: 400, code: 230001, msg: 'invalid request' }
+    const errors = [{ httpStatus: 502, code: 1, msg: 'bad gateway' }, refusal, refusal]
+    const g = await group({ scout: { privateCardErrors: errors } })
+    const ask = (id: string) =>
+      g.push(APP_SCOUT, { id, text: '@_user_1 hello', senderOpenId: 'ou_stranger' })
+    await ask('om_outage')
+    await vi.waitFor(() => expect(errors).toHaveLength(2))
+    await ask('om_again')
+    await vi.waitFor(() => expect(errors).toHaveLength(1))
+    await ask('om_third')
+    await g.ask('om_owner')
+    expect(errors).toHaveLength(1)
+    expect(g.server.ops.filter(({ content }) => content?.includes('people they added'))).toEqual([])
   })
 
   it('stops by the word while there is no card, also while the chat still starts', async () => {
@@ -692,7 +715,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
         expect.objectContaining({
           to: 'om_lost',
           thread: false,
-          words: expect.stringContaining('reach the agent in OrcaVIP')
+          words: expect.stringContaining('reach the agent in Orca')
         })
       )
     )
@@ -724,7 +747,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     const reads = await group({ threadMessages: { [GROUP]: [said] } })
     await reads.ask('om_when')
     const { asker } = reads.fake.turns[0]!
-    expect(connectorAskerPrompt('lark', asker!).text).toContain('[OrcaVIP: earlier in the group, from')
+    expect(connectorAskerPrompt('lark', asker!).text).toContain('[Orca: earlier in the group, from')
     expect(asker?.context).toMatchObject([{ kind: 'earlier', text: 'The party is on Friday.' }])
 
     const blind = await group({ threadMessages: { [GROUP]: [said] }, groupMsgMissing: true })
@@ -820,6 +843,9 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
       turnId: 7,
       answerDeliveryId: 'om_work'
     })
+    // A file sent now is for that question too, also once the words count as nobody's.
+    expect(larkTurnRequest(chatOf('om_work'))).toEqual(['om_work'])
+    noteLarkWork(chatOf('om_work'), 7)
     await g.answer('om_work', 'Shelves counted.', { deliveryId: 'report:000000007', at: 7 })
     expect(g.posted().at(-1)).toMatchObject({
       to: 'om_work',

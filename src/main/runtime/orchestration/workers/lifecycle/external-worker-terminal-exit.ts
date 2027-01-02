@@ -9,6 +9,8 @@ import {
 /** What the runtime observed of one terminal's end. */
 export type TerminalExitFacts = {
   paneRespawning?: boolean
+  /** Its terminal host died under a running app, and nothing starts the pane again by itself. */
+  hostCrashed?: boolean
   replacedWithResume?: boolean
   processDeathCertified?: boolean
   /** Asleep, restarting or lost with its host: the pane can run its agent again. */
@@ -17,7 +19,7 @@ export type TerminalExitFacts = {
   exited?: { ptyId: string; incarnationId: string | null | undefined }
 }
 
-/** Records that a terminal OrcaVIP never owned has ended, so its settled workers stop reading
+/** Records that a terminal Orca never owned has ended, so its settled workers stop reading
  *  `retained`. Several workers may have reused one terminal; a live successor keeps its own row. */
 export function releaseEndedExternalWorkerTerminals(
   db: OrchestrationDb,

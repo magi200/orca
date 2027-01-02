@@ -58,6 +58,8 @@ export function startFailureCopy(t: Translate) {
     startNoAnswerHint: () => t('session.failure.startNoAnswerHint', COPY.startNoAnswerHint),
     startServiceRestarted: () =>
       t('session.failure.startServiceRestarted', COPY.startServiceRestarted),
+    startModelProviderMissing: (values) =>
+      t('session.failure.startModelProviderMissing', COPY.startModelProviderMissing, values),
     startServerLog: () => t('session.failure.startServerLog', COPY.startServerLog),
     cliTooOld: (values) =>
       t(
@@ -245,7 +247,7 @@ export function startFailureCopy(t: Translate) {
     runtimeNotInstalled: (values) =>
       t(
         'session.failure.runtimeNotInstalled',
-        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of OrcaVIP.",
+        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
         values
       ),
     autoPermissionUnavailable: (values) =>
@@ -263,7 +265,7 @@ export function startFailureCopy(t: Translate) {
     launchPreparationFailed: (values) =>
       t(
         'session.failure.launchPreparationFailed',
-        "OrcaVIP couldn't prepare {{agent}} to start on the computer running this chat.",
+        "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
         values
       ),
     wslOffline: ({ distro = '' }) => offlineWslProjectText(distro, t),
@@ -272,7 +274,7 @@ export function startFailureCopy(t: Translate) {
     conversationOpenElsewhere: (values) =>
       t(
         'session.failure.conversationOpenElsewhere',
-        'Another Codex window, terminal or chat has this conversation open. Close it there and try again.',
+        'This chat is open in another app, terminal or chat. Close it there and try again.',
         values
       ),
     conversationHeldByOrcaServer: () =>

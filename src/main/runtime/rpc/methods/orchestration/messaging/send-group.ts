@@ -7,6 +7,7 @@ import type { OrchestrationDb } from '../../../../orchestration/db/orchestration
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { resolveGroupAddress } from '../../../../orchestration/addressing/groups/group-addressing'
+import { customAcpLaunchSpecFor } from '../../../../../acp/launch/custom-acp-launch-registry'
 import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match'
 import {
   resolveBareOrchestrationRecipient,
@@ -69,7 +70,7 @@ function listRunGroupCandidates(args: {
         warnings.push({
           code: 'recipient_unreachable',
           recipient: to,
-          message: `${to} runs on a remote OrcaVIP server; group fan-out does not relay there. Send --to ${to} instead.`
+          message: `${to} runs on a remote Orca server; group fan-out does not relay there. Send --to ${to} instead.`
         })
       }
       return []
@@ -230,7 +231,8 @@ export async function sendGroupMessage(args: {
     groupAddress,
     from,
     candidates,
-    (handle: string) => statuses.get(handle) ?? null
+    (handle: string) => statuses.get(handle) ?? null,
+    (agentId: string) => customAcpLaunchSpecFor(agentId) !== null
   )
   if (handles.length === 0) {
     // Preserve the recovery addresses even when every worker was skipped.
@@ -278,7 +280,7 @@ export async function sendGroupMessage(args: {
     deliverableRecipients
   )
   if (uniqueRecipients.length === 0) {
-    // A member another OrcaVIP's Task holds names where its mail goes; say that instead of no recipient.
+    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
     const legacy = resolvedRecipients.flatMap((resolution) =>
       !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
     )

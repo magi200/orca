@@ -20,7 +20,7 @@ export function startingDispatchCreator(
   /** `startedWorkIsFor` the calling turn. */
   startedFor?: readonly BotRequestAsker[]
 ): DispatchCreator {
-  const creator = resolveDispatchCreator(runtime, callerHandle, callerSession)
+  const creator = resolveDispatchCreator(runtime, callerHandle, callerSession, startedFor)
   return {
     ...creator,
     starter: dispatchStarterOf(runtime, runtime.parts.bots.records.list(), creator, callerScope),
@@ -32,7 +32,8 @@ export function startingDispatchCreator(
 export function resolveDispatchCreator(
   runtime: OrcaRuntimeService,
   callerHandle: string | undefined,
-  callerSession: OrchestrationEntryCaller | undefined
+  callerSession: OrchestrationEntryCaller | undefined,
+  startedFor?: readonly BotRequestAsker[]
 ): DispatchCreator {
   if (!callerHandle) {
     // No declared caller resolves no parent; retain legacy Run-binding depth zero.
@@ -51,13 +52,13 @@ export function resolveDispatchCreator(
     chatSession && seam?.conversationTurn(chats, chatSession.sessionId)
   )
   const answerDeliveryId = fromConversation
-    ? seam?.turnAnswerDeliveryId?.(chats, chatSession!.sessionId)
+    ? seam?.turnAnswerDeliveryId?.(chats, chatSession!.sessionId, startedFor)
     : undefined
   const turnSource = fromConversation
     ? { turnSource: 'connector' as const, ...(answerDeliveryId ? { answerDeliveryId } : {}) }
     : {}
   if (caller.terminalHandle === null) {
-    // A handle-less session: its OrcaVIP session id is its whole identity.
+    // A handle-less session: its Orca session id is its whole identity.
     return caller.orcaSessionId
       ? { kind: 'session', orcaSessionId: caller.orcaSessionId, ...turnSource }
       : { kind: 'system' }

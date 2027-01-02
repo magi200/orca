@@ -25,20 +25,22 @@ import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version
 import { isRemoteServerCurrentButOlderThanClient } from '#shared/remote-runtime/host-updates/remote-server-version-skew'
 import {
   discardHostOrcaUpdate,
-  downloadHostOrcaUpdate,
-  prepareHostOrcaUpdateSheet,
   readHostOrcaUpdateState,
-  recheckHostOrcaUpdate,
-  restartHostOrcaUpdate,
   settleHostOrcaUpdate,
   type HostOrcaUpdate
 } from './host-orca-update'
 import { hostOrcaUpdateRowValue } from './host-orca-update-row-value'
 import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
-import { hostOrcaUpdateKey } from './host-orca-update-transport'
+import { hostOrcaUpdateKey, hostOrcaUpdateTarget } from './host-orca-update-transport'
+import { mobileAgentHostKey } from '../../../agents/mobile-agent-host-context'
 import { offeredOrcaVersion } from './host-orca-update-snapshot'
-import { useDueHostOrcaUpdateKeys, useHostOrcaUpdate } from './use-host-orca-update'
+import { hostOrcaUpdateSheetActions, openHostOrcaUpdate } from './host-orca-update-run'
+import {
+  useDueHostOrcaUpdateKeys,
+  useHostOrcaUpdate,
+  useHostOrcaUpdateWaiting
+} from './use-host-orca-update'
 import {
   environmentIdOf,
   relaysServerUpdates,
@@ -74,9 +76,9 @@ function HostServerUpdateRow(props: {
   managed: boolean
   client: RpcClient | null
   online: boolean
-  /** The OrcaVIP this computer would move an SSH-managed server to: its own. */
+  /** The Orca this computer would move an SSH-managed server to: its own. */
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   onOpenSheet: (key: string, name: string) => void
@@ -101,6 +103,7 @@ function RelayedServerRow(props: {
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
+  const waiting = useHostOrcaUpdateWaiting(props.updateKey)
   const installed = props.update.snapshot?.appVersion ?? ''
   const offered = offeredOrcaVersion(props.update.snapshot)
   const latest =
@@ -149,7 +152,7 @@ function RelayedServerRow(props: {
       title={props.host.label}
       leading={<Server size={18} color={colors.textPrimary} />}
       subtitle={t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest })}
-      {...hostOrcaUpdateRowValue(props.update, t, colors)}
+      {...hostOrcaUpdateRowValue(props.update, t, colors, waiting)}
       disabled={!props.online}
       onPress={() => props.onOpenSheet(props.updateKey, props.host.label)}
     />
@@ -200,7 +203,7 @@ function ManagedServerRow(props: {
       })
     }
   }
-  // The computer moves the server to its own OrcaVIP, so the versions read as OrcaVIP's; only when those
+  // The computer moves the server to its own Orca, so the versions read as Orca's; only when those
   // match (a rebuild of the same version) do the server's build ids tell the two apart.
   const appVersions =
     status?.activeAppVersion != null &&
@@ -239,7 +242,7 @@ function ManagedServerRow(props: {
           onTryAgain={() => update()}
         />
       ) : run.phase === 'idle' && managedServerBehindComputer(props.update, props.computerOffer) ? (
-        // Nothing to deploy yet: the newer OrcaVIP comes to the server through the computer's update.
+        // Nothing to deploy yet: the newer Orca comes to the server through the computer's update.
         <ListRow
           title={props.host.label}
           leading={leading}
@@ -299,16 +302,16 @@ function updateAnywayMessage(t: Translate, consent: OrcadManagedPastLiveTerminal
   return consent.uncounted
     ? t(
         'host.updates.updateAnywayUncounted',
-        'OrcaVIP couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals OrcaVIP’s server runs itself will end.'
+        'Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.'
       )
     : t(
         'host.updates.updateAnywayCounted',
-        'Terminals are running on this host. They keep running through the update, and their panes reconnect when OrcaVIP’s server restarts.'
+        'Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.'
       )
 }
 
 /**
- * The servers this computer reaches that have an OrcaVIP update, as rows for the Updates group, and
+ * The servers this computer reaches that have an Orca update, as rows for the Updates group, and
  * the update sheet a self-updating server opens (the computer's own sheet, through its connection).
  */
 export function useHostServerUpdates(props: {
@@ -317,7 +320,7 @@ export function useHostServerUpdates(props: {
   online: boolean
   hostCapabilities: readonly string[]
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   showToast: (message: string) => void
@@ -357,13 +360,14 @@ export function useHostServerUpdates(props: {
   const dueHosts = listed.filter((host) => due.has(keyOf(host)))
   const [open, setOpen] = useState<{ key: string; name: string } | null>(null)
   const sheetUpdate = useHostOrcaUpdate(open?.key ?? '')
+  const sheetWaiting = useHostOrcaUpdateWaiting(open?.key ?? '')
   const openSheet = (key: string, name: string) => {
     // A failure the server has since moved past would hide the newer offer this row shows.
     if (failureReached(readHostOrcaUpdateState(key))) {
       discardHostOrcaUpdate(key)
     }
     setOpen({ key, name })
-    prepareHostOrcaUpdateSheet(connections, key, name)
+    openHostOrcaUpdate(connections, key, name)
   }
   const close = () => {
     if (open && sheetUpdate.entry?.phase === 'updated') {
@@ -379,6 +383,10 @@ export function useHostServerUpdates(props: {
     }
     setOpen(null)
   }
+  const openTarget = open ? hostOrcaUpdateTarget(open.key) : null
+  const openHostScope = openTarget
+    ? mobileAgentHostKey(openTarget.hostId, openTarget.server)
+    : undefined
   return {
     anyDue: dueHosts.length > 0,
     rows: dueHosts.map((host) => (
@@ -398,15 +406,15 @@ export function useHostServerUpdates(props: {
     sheet: (
       <HostOrcaUpdateSheet
         visible={open !== null}
+        hostId={openHostScope}
         hostName={open?.name ?? ''}
         update={sheetUpdate}
         online={online}
         clientVersion={props.computerVersion}
         clientName={props.computerName}
         onClose={close}
-        onDownload={() => open && void downloadHostOrcaUpdate(connections, open.key, open.name)}
-        onRecheck={() => open && void recheckHostOrcaUpdate(connections, open.key, open.name)}
-        onRestart={() => open && void restartHostOrcaUpdate(connections, open.key)}
+        waiting={sheetWaiting}
+        {...hostOrcaUpdateSheetActions(connections, open?.key ?? '', open?.name ?? '')}
       />
     )
   }

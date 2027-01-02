@@ -139,13 +139,14 @@ export function useMobileNativeChatSessionLane({
     onSendError,
     onQueuedEditNotice,
     showsPromptSuggestions: true,
+    holdsStreamedReply: true,
     ...(onActionResolved ? { onActionResolved } : {})
   })
   // A coordinator's workers report to its session, on the host that runs them.
   const workerApprovals = useMobileWorkerApprovals({
     client,
     connState,
-    // A terminal chat's id is its agent's own, never an OrcaVIP session a worker reports to.
+    // A terminal chat's id is its agent's own, never an Orca session a worker reports to.
     sessionId: structured ? sessionId : null,
     onAnswered: onActionResolved,
     onAnswerError: onSendError

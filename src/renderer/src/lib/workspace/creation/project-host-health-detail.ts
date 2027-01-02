@@ -62,7 +62,7 @@ export function getHostSetupUnavailableDetail(
   if (host.health === 'blocked') {
     return t(
       'auto.components.settings.RepositoryPane.hostSetupBlockedVersion',
-      'OrcaVIP server version is incompatible'
+      'Orca server version is incompatible'
     )
   }
   if (host.kind !== 'runtime') {
@@ -77,7 +77,7 @@ export function getHostSetupUnavailableDetail(
   if (folderLink && !host.capabilities.includes(PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY)) {
     return t(
       'auto.components.settings.RepositoryPane.hostSetupMissingCapability',
-      'Update OrcaVIP on this host to set up projects'
+      'Update Orca on this host to set up projects'
     )
   }
   return null

@@ -28,7 +28,7 @@ async function agyText(
   return blocks.map((block) => (block.type === 'text' ? block.text : '')).join('')
 }
 
-it('escapes quoted spans of the words, after any context OrcaVIP prepends, and nothing else', async () => {
+it('escapes quoted spans of the words, after any context Orca prepends, and nothing else', async () => {
   const words = '/plan mine\nthem: /compact now'
   const quoted = [[words.indexOf('them'), words.length]] as const
   const own: AgentJournalMessageItem = {
@@ -88,4 +88,18 @@ it("sends no quoted spans where the words moved, so they never land on the owner
   const dispatched = dispatchedBody(own, sent)
   expect(dispatched.body.quoted).toBeUndefined()
   expect(await agyText(dispatched.body, dispatched.prependedContext)).toContain('/plan ship it.')
+})
+
+it('still withholds /logout when context rides ahead of it', async () => {
+  const context = 'Earlier: /goal old\n\n'
+  const merged = (words: string): AgentJournalMessageItem => ({
+    kind: 'message',
+    role: 'user',
+    blocks: [{ type: 'text', text: `${context}${words}` }]
+  })
+  const prepended = { textChars: context.length }
+  await expect(agyText(merged('/logout'), prepended)).rejects.toThrow('prompt refused')
+  expect(await agyText(merged('/my-skill go'), prepended)).toBe(
+    `Earlier: /${ZWSP}goal old\n\n/my-skill go`
+  )
 })

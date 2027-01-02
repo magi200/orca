@@ -61,7 +61,7 @@ export function getFeatureTipSeenId(
   return telemetry?.chatUiLaunchTipRolloutCohort ? 'chat-ui-here-rollout-v1' : id
 }
 
-export type FeatureTipPriority = 'new' | 'unseen'
+type FeatureTipPriority = 'new' | 'unseen'
 
 export type FeatureTipAction =
   | 'use-chat-ui'
@@ -81,7 +81,7 @@ export type FeatureTip = {
   completedByFeatureInteractions?: readonly FeatureInteractionId[]
 }
 
-export type CompletedFeatureTipState = {
+type CompletedFeatureTipState = {
   cliInstalled: boolean
   voiceDictationEnabled: boolean
   /** Search is on, or this client cannot turn it on. */
@@ -127,7 +127,7 @@ export const FEATURE_TIPS = [
   {
     id: 'orca-cli',
     priority: 'new',
-    title: 'Let agents drive OrcaVIP with the OrcaVIP CLI',
+    title: 'Let agents drive Orca with the Orca CLI',
     description: 'Enable agents to coordinate child worktrees and communicate between worktrees.',
     action: 'setup-cli',
     ctaLabel: 'Install CLI & Skills',
@@ -142,7 +142,7 @@ export const FEATURE_TIPS = [
       'Search worktrees, switch tabs, tweak settings, or spin up a new worktree, all without leaving the keyboard.',
     action: 'learn-cmd-j-palette',
     ctaLabel: 'Got it',
-    completedByFeatureInteractions: []
+    completedByFeatureInteractions: ['cmd-j']
   },
   {
     id: 'voice-dictation',

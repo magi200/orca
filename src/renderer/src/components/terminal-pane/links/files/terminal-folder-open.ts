@@ -65,7 +65,7 @@ type FolderOpenArgs = {
 async function openFolderWithSystem({ folderPath, onFailure }: FolderOpenArgs): Promise<void> {
   let opened = false
   try {
-    opened = await window.api.shell.openFilePath(folderPath, LOCAL_EXECUTION_HOST_ID)
+    opened = (await window.api.shell.openFilePath(folderPath, LOCAL_EXECUTION_HOST_ID)) === true
   } catch {
     opened = false
   }
@@ -92,7 +92,7 @@ async function isListableScratchFolder(
   )
 }
 
-/** A folder OrcaVIP can list opens in the Files panel; any other local folder opens with the OS. */
+/** A folder Orca can list opens in the Files panel; any other local folder opens with the OS. */
 export async function openDetectedFolder(args: FolderOpenArgs): Promise<void> {
   const { folderPath, worktreeId, worktreePath, hostWorkspaceFile, onFailure } = args
   if (args.openWithSystemDefault && args.canOpenWithSystemDefault) {

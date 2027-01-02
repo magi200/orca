@@ -1,11 +1,11 @@
-// The bot's one quiet line about OrcaVIP sign-in, atop its connectors: signed out, or a sign-in the cloud refused.
+// The bot's one quiet line about Orca sign-in, atop its connectors: signed out, or a sign-in the cloud refused.
 import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useConnectorNeedsSignIn } from '@/lib/bot-catalog'
 import { refreshAccessRequests } from '@/lib/bot-access-requests'
-import { refreshBotGitHub } from '@/lib/bot-github-state'
-import { refreshBotLinear } from '@/lib/bot-linear-state'
-import { refreshBotSlack } from '@/lib/bot-slack-state'
+import { refreshBotGitHub } from '@/lib/bots/connectors/bot-github-state'
+import { refreshBotLinear } from '@/lib/bots/connectors/bot-linear-state'
+import { refreshBotSlack } from '@/lib/bots/connectors/bot-slack-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '#shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
@@ -23,7 +23,7 @@ export async function refreshBotCloudReads(bot: Pick<Bot, 'id' | 'hostId'>): Pro
   ])
 }
 
-/** Whether the bot has something that only works through OrcaVIP Cloud. */
+/** Whether the bot has something that only works through Orca Cloud. */
 function usesOrcaCloud(bot: Bot, webhooks: boolean): boolean {
   return (
     webhooks ||
@@ -52,7 +52,7 @@ export function BotCloudSignInNotice({
       <OrcaCloudSignInLine
         link
         className="px-2 py-1.5"
-        text={t('bots.cloudSignIn.botOff', 'Signed out of OrcaVIP · Slack, events, sharing off')}
+        text={t('bots.cloudSignIn.botOff', 'Signed out of Orca · Slack, events, sharing off')}
         onSignedIn={resume}
       />
     )
@@ -63,7 +63,7 @@ export function BotCloudSignInNotice({
         className="px-2 py-1.5"
         text={t(
           'bots.connectors.signInChanged',
-          'This computer’s OrcaVIP sign-in changed. Sign in again to reconnect.'
+          'This computer’s Orca sign-in changed. Sign in again to reconnect.'
         )}
         onSignedIn={resume}
       />

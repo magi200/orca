@@ -1,4 +1,4 @@
-// The Google app key, taken as OrcaVIP's browser downloads it from an agent's setup page. The claim is
+// The Google app key, taken as Orca's browser downloads it from an agent's setup page. The claim is
 // made when the download starts, for the one run waiting on that page in that agent's workspace, and
 // the bytes go to host-private staging (never the workspace) until they are imported or dropped.
 import { randomUUID } from 'node:crypto'
@@ -35,22 +35,36 @@ export type GoogleSetupKeyDownloadDeps = {
 }
 
 /** Where the person is told a claimed key download went, on every kind of page. */
-const GOOGLE_SETUP_DOWNLOAD_LABEL = 'Google setup in OrcaVIP'
+const GOOGLE_SETUP_DOWNLOAD_LABEL = 'Google setup in Orca'
 const DOWNLOAD_REFUSED =
   'Google setup could not accept this download. Try again from the setup tab.'
 
-/** The bot's line when a download from its setup page isn't a key OrcaVIP can use. */
+/** The bot's line when a download from its setup page isn't a key Orca can use. */
 export function googleSetupKeyRefusedLine(reason: string): string {
-  return `The key download didn't reach OrcaVIP: ${reason}`
+  return `The key download didn't reach Orca: ${reason}`
 }
 
 export type GoogleSetupWithheldPageOptions = {
   botWorkspace?: (botId: string) => string | null
   workspaceOfPage?: (browserPageId: string) => string | null
   isLoaded?: () => boolean
+  unsupportedPages?: () => readonly { botId: string; browserPageId: string }[] | null | undefined
   load?: () => Promise<unknown>
   /** True when this desktop is running a browser action for a remote host whose runs live there. */
   isRemoteHostedPage?: (browserPageId?: string) => boolean
+}
+
+function setupPageWorkspace(
+  page: PageTextWithheldTarget,
+  options?: GoogleSetupWithheldPageOptions
+): string | undefined {
+  if (page.workspaceId != null) {
+    return page.workspaceId
+  }
+  if (!page.browserPageId || page.unverifiedPageId) {
+    return undefined
+  }
+  return options?.workspaceOfPage?.(page.browserPageId) ?? undefined
 }
 
 /** Whether a click's effects must leave out this page's text: Google Cloud's client page in a setup's
@@ -67,7 +81,7 @@ export async function googleSetupWithholdsPageText(
   if (page.url && options?.isRemoteHostedPage?.(page.browserPageId)) {
     return true
   }
-  if (options?.load && !options.isLoaded?.()) {
+  if (options?.load && (!options.isLoaded?.() || options.unsupportedPages?.() !== undefined)) {
     await options.load().catch(() => undefined)
     if (options.isLoaded && !options.isLoaded()) {
       return true
@@ -75,26 +89,35 @@ export async function googleSetupWithholdsPageText(
   }
   const activeOnly = !page.url
   const list = runs(activeOnly ? 'active' : 'all')
-  // If the runs file could not be read, fail closed rather than assuming no setup owns this page.
-  if (options?.isLoaded && !options.isLoaded()) {
+  // If setup ownership cannot be read, keep the page private.
+  const unsupported = options?.unsupportedPages?.()
+  if (unsupported === null || (options?.isLoaded && !options.isLoaded())) {
     return true
   }
   // Without a fresh URL from an out-of-process reply, fail closed while a setup run is active
   // (regardless of step status), and stop once the setup ends so later browsing is unaffected.
-  if (list.length === 0) {
+  if (list.length === 0 && !unsupported?.length) {
     return false
   }
-  const workspaceId =
-    page.workspaceId ??
-    (page.browserPageId && !page.unverifiedPageId
-      ? (options?.workspaceOfPage?.(page.browserPageId) ?? undefined)
-      : undefined)
+  const workspaceId = setupPageWorkspace(page, options)
   if (page.url && !workspaceId) {
     // A setup run exists and the Clients page's workspace is unknown (e.g. a bridged --page call
     // without --worktree); fail closed in case it is an unbound or moved setup tab.
     return true
   }
   const pageWorkspace = workspaceId ? physicalWorkspaceOf(workspaceId) : undefined
+  // An unknown state might still be active. Only rule it out for a different, known workspace and tab.
+  if (unsupported) {
+    if (!pageWorkspace || !page.browserPageId || page.unverifiedPageId) {
+      return true
+    }
+    for (const { botId, browserPageId } of unsupported) {
+      const owner = options?.botWorkspace?.(botId)
+      if (!owner || owner === pageWorkspace || browserPageId === page.browserPageId) {
+        return true
+      }
+    }
+  }
   const matchesRun = (run: GoogleSetupRun): boolean => {
     if (activeOnly && !googleSetupRunActive(run)) {
       return false
@@ -173,7 +196,7 @@ type KeyFile = {
   canceled?: string
 }
 
-/** This host's own browser: Chromium saves the key into OrcaVIP's private `stagingDir`. */
+/** This host's own browser: Chromium saves the key into Orca's private `stagingDir`. */
 export function googleSetupKeyDownloadClaim(
   deps: GoogleSetupKeyDownloadDeps,
   host: { stagingDir: string; workspaceOfPage: (browserPageId: string) => string | null }

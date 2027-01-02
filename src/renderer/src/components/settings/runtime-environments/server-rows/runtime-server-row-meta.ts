@@ -56,23 +56,23 @@ function wslProjectsNeedAppLine(
     ? {
         text: t(
           'auto.components.settings.serverList.wslProjectsMoved',
-          'Some WSL projects open only in its OrcaVIP app'
+          'Some WSL projects open only in its Orca app'
         ),
         destructive: false,
         help: t(
           'auto.components.settings.serverList.wslProjectsMovedHelp',
-          'The OrcaVIP app on that computer moved some projects to a WSL host, and orca serve can’t open them. Stop orca serve there and open the OrcaVIP app to use them.'
+          'The Orca app on that computer moved some projects to a WSL host, and orca serve can’t open them. Stop orca serve there and open the Orca app to use them.'
         )
       }
     : {
         text: t(
           'auto.components.settings.serverList.wslProjectsNeedApp',
-          'Its WSL projects need the OrcaVIP app'
+          'Its WSL projects need the Orca app'
         ),
         destructive: false,
         help: t(
           'auto.components.settings.serverList.wslProjectsNeedAppHelp',
-          'This server has projects inside a WSL distro. WSL hosts run only in the OrcaVIP app, so for these projects use the OrcaVIP app on that computer as the server instead of orca serve.'
+          'This server has projects inside a WSL distro. WSL hosts run only in the Orca app, so for these projects use the Orca app on that computer as the server instead of orca serve.'
         )
       }
 }
@@ -152,7 +152,7 @@ export function getRuntimeServerProblemLine(
   if (row.problem) {
     return { text: row.problem, destructive: row.compatibilityBlocked }
   }
-  // OrcaVIP updates an SSH-managed host from its row menu; that row shows the host's available update instead.
+  // Orca updates an SSH-managed host from its row menu; that row shows the host's available update instead.
   // Until the host reports one, the hint stays so an outdated row keeps a cue.
   if (
     remoteUpdate?.phase === 'manual' &&
@@ -161,7 +161,7 @@ export function getRuntimeServerProblemLine(
     !isOldOrcadManualUpdate(remoteUpdate)
   ) {
     return {
-      text: t('auto.components.settings.serverList.manualUpdate', 'Update OrcaVIP on the server host'),
+      text: t('auto.components.settings.serverList.manualUpdate', 'Update Orca on the server host'),
       destructive: false
     }
   }

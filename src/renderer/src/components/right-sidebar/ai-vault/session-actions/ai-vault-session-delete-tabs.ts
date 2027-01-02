@@ -15,7 +15,7 @@ import {
 
 type OpenTabLookupState = OriginalPaneState & Pick<AppState, 'unifiedTabsByWorktree'>
 
-export type AiVaultSessionOpenTabs = {
+type AiVaultSessionOpenTabs = {
   agentSessionTabIds: string[]
   terminalTabIds: string[]
   terminalPanes: AiVaultOriginalPaneTarget[]
@@ -144,7 +144,7 @@ export async function executeAiVaultSessionDeleteWithTabClose(args: {
     if (closeTabs(args.session) > 0) {
       closedAny = true
     } else if (!closedAny) {
-      // No open OrcaVIP surface owns this session, so retrying cannot release an external lock.
+      // No open Orca surface owns this session, so retrying cannot release an external lock.
       break
     }
     await waitForRelease()

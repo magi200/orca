@@ -16,7 +16,7 @@ const paired = {
 }
 const paneKey = 'tab_worker:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 
-it('sends the coordinator on another OrcaVIP the refusal, never the mail that was refused', async () => {
+it('sends the coordinator on another Orca the refusal, never the mail that was refused', async () => {
   const harness = createOrchestrationRpcHarness()
   const server = harness.setup(false)
   const home = new OrchestrationDb(':memory:')

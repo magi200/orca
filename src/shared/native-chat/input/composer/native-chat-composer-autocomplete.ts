@@ -16,6 +16,7 @@ import {
   type ScannedPickerSkill,
   type NativeChatSkillDiscoverySnapshot
 } from './native-chat-picker-items'
+import { getMatchRank } from './native-chat-picker-match-rank'
 import {
   LEADING_SLASH_TRIGGER,
   MID_PROMPT_SLASH_TRIGGER,
@@ -79,7 +80,7 @@ export function deriveComposerAutocomplete(
     return deriveSlashAutocomplete(
       '/',
       leadingMatch[1],
-      0,
+      before,
       agentCommands,
       profile,
       discovery,
@@ -103,7 +104,7 @@ export function deriveComposerAutocomplete(
       : deriveSlashAutocomplete(
           midPrefix,
           midQuery,
-          midPosition,
+          before,
           midPrefix === '$' ? [] : agentCommands,
           profile,
           discovery,
@@ -136,7 +137,7 @@ export function deriveComposerAutocomplete(
 function deriveSlashAutocomplete(
   prefix: '/' | '$',
   query: string,
-  triggerPosition: number,
+  before: string,
   agentCommands: readonly SlashCommandSuggestion[],
   profile: NativeChatAgentProfile | null,
   discovery: NativeChatSkillDiscoverySnapshot,
@@ -144,6 +145,7 @@ function deriveSlashAutocomplete(
   sessionSkills: readonly NativeChatSessionSkill[] | undefined,
   acceptsCommandText?: (text: string) => boolean
 ): ComposerAutocomplete {
+  const triggerPosition = before.length - query.length - 1
   const triggerKey = `${prefix}:${triggerPosition}`
   if (dismissedTriggerKey === triggerKey) {
     return { mode: 'none' }
@@ -160,6 +162,8 @@ function deriveSlashAutocomplete(
     prefix,
     acceptsCommandText
   )
+  // Unspaced CJK queries keep exact/prefix name, displayName, and alias ranks (<= 1.5) only.
+  const prefixQuery = before.charAt(triggerPosition - 1).trim() && toComposedSearchQuery(query)
   return {
     mode: 'slash',
     query,
@@ -169,7 +173,9 @@ function deriveSlashAutocomplete(
     grouped: skillsEnabled && prefix === '/',
     commandsEnabled: agentCommands.length > 0,
     skillsEnabled,
-    items,
+    items: prefixQuery
+      ? items.filter((item) => (getMatchRank(item, prefixQuery, false) ?? 2) <= 1.5)
+      : items,
     skillStatus:
       profile !== null && sessionSkills === undefined
         ? discovery.status === 'idle'
@@ -368,11 +374,11 @@ export function replaceMentionRange(
   path: string
 ): { draft: string; caret: number; replacedEnd: number } {
   const before = `${draft.slice(0, from)}${mentionLead(draft, from)}${spacedMention(token)}`
-  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (OrcaVIP agent id)` is typed.
+  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (Orca agent id)` is typed.
   const [name] = token
     .trimEnd()
     .replace(/^\[Bot: /, '')
-    .split(/\]\(| \(OrcaVIP agent /, 1)
+    .split(/\]\(| \(Orca agent /, 1)
   const nameEnd = typedNameEnd(draft, from, to, [path, name.replace(/\\([[\]\\])/g, '$1')])
   const replacedEnd = mentionReplaceEnd(draft, nameEnd, token)
   return { draft: before + draft.slice(replacedEnd), caret: before.length, replacedEnd }

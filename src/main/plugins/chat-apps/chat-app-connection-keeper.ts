@@ -11,6 +11,7 @@ import type { ChatIncoming, ChatLogin } from '#shared/plugins/workers/plugin-cha
 import type { LocalConnectorHostService } from '../../connector-cloud/local-connector-host-lifecycle'
 import { ClaimCodes } from '../../local-connectors/claim-codes'
 import { onSystemResume } from '../../power/system-power-lifecycle'
+import { outsideActiveRpcCall } from '../../runtime/rpc/callers/active-call'
 import type { PluginChatConnection } from '../workers/parent-process/plugin-worker-chat-connections'
 import type { ChatAppAccount } from './chat-app-account-store'
 import type { ChatAppInbox, ChatAppInboxAccount } from './chat-app-inbox'
@@ -108,7 +109,8 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
     }
     for (const botId of new Set(Object.values(store.rows).map((row) => row.botId))) {
       // Not awaited: a deletion of the bot may be waiting for this start.
-      void this.updateBot(botId).catch((error: unknown) =>
+      // Nor as whoever's read started it.
+      void outsideActiveRpcCall(() => this.updateBot(botId)).catch((error: unknown) =>
         console.warn('[chat-apps] could not list the accounts of a bot', error)
       )
     }
@@ -339,7 +341,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
     return this.refusal({ ...line.record, login }) ?? line.try({ login, ...more })
   }
 
-  /** The owner wants OrcaVIP to come back in, or not to wait for the next try. */
+  /** The owner wants Orca to come back in, or not to wait for the next try. */
   async retry(account: string): Promise<void> {
     await this.lines.get(account)?.retry()
   }
@@ -361,6 +363,11 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
   /** The account whose login of now was saved with this signal; one with a newer login stays. */
   takeBack(signal: AbortSignal): Promise<void> {
     return this.remove((row) => this.lines.get(row.account)?.provenBy === signal)
+  }
+
+  /** The bot went to another computer: its accounts connect here no more. */
+  leaveBot(botId: string): void {
+    this.lines.forEach((line) => line.record?.botId === botId && line.stop())
   }
 
   async forgetBot(botId: string): Promise<void> {
@@ -393,7 +400,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
           halted: { state: 'signed-out' },
           ...row,
           leaving: 'removed',
-          // At once: an older OrcaVIP may drop `leaving` when it writes the file.
+          // At once: an older Orca may drop `leaving` when it writes the file.
           login: {}
         }
       }
@@ -473,7 +480,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
       moved: async (record, from, to) => {
         const id = listedId(record)
         if (id && !(await this.deps.inbox.moved(id, from, to))) {
-          const why = 'OrcaVIP never took a message from the old id, or it knows the new one already'
+          const why = 'Orca never took a message from the old id, or it knows the new one already'
           logChatApp(record.pluginKey, `the new id of a chat was not taken: ${why}`)
         }
       },

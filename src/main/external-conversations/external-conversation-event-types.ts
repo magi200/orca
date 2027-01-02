@@ -13,7 +13,7 @@ import type {
   ConnectorTurnOrigin
 } from '#shared/connectors/connector-cloud-contract'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
-import type { ConnectorWorkLink } from '#shared/connector-work-link-contract'
+import type { ConnectorWorkLink } from '#shared/connectors/connector-work-link-contract'
 import type { StructuredAgentSessionPromptStanding } from '../native-chat/agent-session-wire/observations/structured-agent-session-prompt-standing'
 import type { PendingPromptsRead } from './external-conversation-answered-prompts'
 import type { ChatNews } from './external-conversation-chat'
@@ -26,7 +26,7 @@ import type { ConversationWorkersDeps, WorkersSnapshot } from './external-conver
 import type { SlackMirrorTurn } from './slack-mirror'
 
 export type ConversationEvent =
-  // actsFor: whom the linked chat acts for, once OrcaVIP recorded it.
+  // actsFor: whom the linked chat acts for, once Orca recorded it.
   | (ConversationPane & {
       kind: 'linked'
       agent: ExternalConversationLink['agent']
@@ -34,7 +34,7 @@ export type ConversationEvent =
     })
   // The linked chat was deleted, so its thread is free.
   | (ConversationPane & { kind: 'unlinked'; account?: string })
-  // answered: the agent worked past this prompt, so someone answered it in OrcaVIP.
+  // answered: the agent worked past this prompt, so someone answered it in Orca.
   // closed: closed without a button answer (typed message, Skip, /clear, or superseded).
   | (ConversationPane & {
       kind: 'prompt'
@@ -57,13 +57,13 @@ export type ConversationEvent =
       stopReason: AgentTurnOutcome | null
       lastAssistantMessage?: string
       at: number
-      /** Whether a connector delivery or someone in OrcaVIP asked for the turn. */
+      /** Whether a connector delivery or someone in Orca asked for the turn. */
       origin?: ConnectorTurnOrigin
       /** Why a failed turn failed. */
       failure?: ConnectorFailure
       /** Pull requests the conversation's bot work opened. */
       links?: ConnectorWorkLink[]
-      /** An OrcaVIP-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
+      /** An Orca-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
       mirror?: true
       /** The thread's turn state only: its answer goes through the reply outbox. */
       stateOnly?: true
@@ -140,8 +140,8 @@ export type ConversationEventsDeps = {
   /** Whether the cloud routes a bot's prompts by who raised them (prompts.audience). */
   promptsAudience: () => boolean
   /** The ended turn's owner posts to its Slack thread, taken once; null when none posted. */
-  mirrorTurn?: (sessionId: string) => SlackMirrorTurn | null
-  /** Whom a chat's conversation acts for, as OrcaVIP recorded it. */
+  mirrorTurn?: (sessionId: string, continued?: string[]) => SlackMirrorTurn | null
+  /** Whom a chat's conversation acts for, as Orca recorded it. */
   actsForOf?: (sessionId: string) => ConnectorActsFor | undefined
   slackNotice?: SlackNotice
   replyFill?: () => ConversationReplyFill | null

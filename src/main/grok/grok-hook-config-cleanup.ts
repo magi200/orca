@@ -4,7 +4,7 @@ import {
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
 
-export type GrokHookConfigCleanup = {
+type GrokHookConfigCleanup = {
   config: HooksConfig
   removedAny: boolean
 }
@@ -28,7 +28,7 @@ export function removeManagedGrokHookEntries(
   return { config: nextConfig, removedAny: true }
 }
 
-// Remove OrcaVIP-owned hookless remnants even with schema keys, or they look like a deliberate user opt-out.
+// Remove Orca-owned hookless remnants even with schema keys, or they look like a deliberate user opt-out.
 export function isOrcaOwnedRemnant(config: HooksConfig): boolean {
   return Object.keys(config.hooks ?? {}).length === 0
 }

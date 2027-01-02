@@ -1,5 +1,5 @@
 // `bots.slack.*`, `bots.linear.*`, `bots.github.*`, `bots.links.*` and `bots.connect.*`: a host's Slack, Linear and
-// GitHub setup, run as that host's own OrcaVIP account for whichever client asks.
+// GitHub setup, run as that host's own Orca account for whichever client asks.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
@@ -7,9 +7,11 @@ import {
   SLACK_CONFIG_REFRESH_TOKEN_PREFIX
 } from '../connector-bot-slack-contract'
 import { GITHUB_ID_PATTERN, GITHUB_LOGIN_PATTERN } from '../connector-bot-github-contract'
+import { GITHUB_REPOSITORY_PATTERN } from '../bots/connectors/bot-github-sign-in'
 import { DISCORD_SNOWFLAKE_PATTERN } from '../connector-bot-discord-contract'
 import { TeamsId } from '../connector-bot-teams-contract'
 import { TELEGRAM_NUMERIC_ID_PATTERN } from '../connector-bot-telegram-contract'
+import { botMcpAppHost } from '../bots/connectors/bot-mcp-apps'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
 import {
   CONNECTOR_CONNECT_SOURCES,
@@ -106,6 +108,21 @@ const GitHubUserId = lazyZodSchema(() => z.string().regex(GITHUB_ID_PATTERN).opt
 export const BotGitHubDefaultBot = lazyZodSchema(() =>
   z.object({ botId: Id.nullable(), userId: GitHubUserId })
 )
+/** What the calling bot's git and gh work with. Its run's token names the bot; without one the caller
+ *  is a worker's chat. `repository`: null for a command that names none. */
+export const BotGitHubSignInParams = lazyZodSchema(() =>
+  z.object({
+    botToken: z.string().min(1).optional(),
+    repository: z.string().regex(GITHUB_REPOSITORY_PATTERN).nullable()
+  })
+)
+/** Connecting an account of its own to a bot, and the one connecting by its id. */
+/** `login`: the account the person was asked about, so that one connected since stays. */
+export const BotGitHubDisconnectAccount = lazyZodSchema(() =>
+  z.object({ botId: Id, login: z.string().min(1) })
+)
+export const BotGitHubAccountBot = lazyZodSchema(() => z.object({ botId: Id }))
+export const BotGitHubConnecting = lazyZodSchema(() => z.object({ connectId: z.uuid() }))
 export const BotGitHubUnlink = lazyZodSchema(() => z.object({ userId: GitHubUserId }))
 
 const DiscordSnowflake = lazyZodSchema(() => z.string().regex(DISCORD_SNOWFLAKE_PATTERN))
@@ -151,10 +168,17 @@ export const BotLarkConnectManual = lazyZodSchema(() =>
   z.object({
     botId: Id,
     region: LarkRegionSchema,
-    appId: z.string().trim().min(1).max(128),
+    appId: z.string().trim().min(1).max(256),
     appSecret: z.string().trim().min(1).max(256),
+    /** `host[:port]` of a company's own server; absent for the public one. */
+    serverAddress: z
+      .string()
+      .min(1)
+      .max(200)
+      .refine((address) => botMcpAppHost(address) === address)
+      .optional(),
     /** Update an existing app's secret in place; must match appId and its saved region. */
-    replaceAppId: z.string().trim().min(1).max(128).optional()
+    replaceAppId: z.string().trim().min(1).max(256).optional()
   })
 )
 export const BotLarkAppId = lazyZodSchema(() => z.object({ appId: Id }))
@@ -179,7 +203,7 @@ const ConnectReturn = lazyZodSchema(() =>
   })
 )
 
-/** Whom a Slack sign-in may link: whom the link of "Link OrcaVIP account" was made for (`pressed`), or
+/** Whom a Slack sign-in may link: whom the link of "Link Orca account" was made for (`pressed`), or
  *  anybody of one workspace. */
 const SlackPerson = lazyZodSchema(() =>
   z.union([
@@ -201,7 +225,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
       .object({ workspace: z.string().regex(GITHUB_LOGIN_PATTERN).optional() })
       .optional(),
     slackPerson: SlackPerson.optional(),
-    /** With `slackPerson`: the OrcaVIP account the person was shown, which alone may be linked. */
+    /** With `slackPerson`: the Orca account the person was shown, which alone may be linked. */
     expectedAccountId: Id.optional()
   })
 )
@@ -212,7 +236,7 @@ export const BotTeamsRedeem = lazyZodSchema(() =>
   BotTeamsBot.extend({ result: z.string().regex(CONNECTOR_CONNECT_CODE_PATTERN) })
 )
 export const BotTeamsWait = lazyZodSchema(() => BotTeamsBot.extend({ tripId: z.uuid() }))
-/** `pressed`: what the link of "Link OrcaVIP account" in Teams carries; the cloud checks it. */
+/** `pressed`: what the link of "Link Orca account" in Teams carries; the cloud checks it. */
 export const BotTeamsLinkMe = lazyZodSchema(() =>
   ConnectReturn.extend({ pressed: z.string().min(1).max(1_024) })
 )
@@ -224,7 +248,7 @@ export const ConnectorConnectCancel = lazyZodSchema(() =>
     tripId: z.uuid().optional()
   })
 )
-/** The "Open OrcaVIP" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: TripSource,

@@ -1,3 +1,4 @@
+import { botOfTypedName } from '#shared/bot-roster'
 import type { Bot } from '#shared/bot-types'
 import type { BotConnectors } from '#shared/bot-event-sources'
 import { orcaCloudNeedsSignIn } from '#shared/bots/hosts/host-orca-sign-in'
@@ -27,7 +28,7 @@ export function callBots<Method extends BotMethod>(
     : client.call<RpcResultByMethod[Method]>(method, params)
 }
 
-/** The bot, with what its host's OrcaVIP Cloud takes. */
+/** The bot, with what its host's Orca Cloud takes. */
 type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -42,16 +43,13 @@ type HostBot = Bot &
     threadReplies: boolean | undefined
   }
 
-/** The bot named by id or name (any case), with what its host's OrcaVIP Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
 ): Promise<HostBot> {
   const { result } = await callBots(client, 'bots.list')
-  const key = selector.toLowerCase()
-  const bot =
-    result.bots.find((entry) => entry.id === selector) ??
-    result.bots.find((entry) => entry.name.toLowerCase() === key)
+  const bot = botOfTypedName(result.bots, selector)
   if (!bot) {
     throw new RuntimeClientError('invalid_argument', `No bot named ${selector}`)
   }

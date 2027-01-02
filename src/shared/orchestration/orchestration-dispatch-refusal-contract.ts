@@ -29,6 +29,8 @@ type TaskNotStartableDetail = {
   taskId: string
   status: string
   unmetDependencies: string[]
+  /** The Task's oldest unanswered decision gate; an older client ignores it. */
+  pendingGateId?: string
   retryOf?: string
   /** Set when the Task's circuit breaker tripped; an older client ignores it. */
   failureCount?: number
@@ -46,6 +48,12 @@ export function taskNotStartableRefusal(
 }
 
 function taskNotStartableNextSteps(detail: TaskNotStartableDetail): string[] {
+  // Answering its gate does not make a completed or dispatched Task startable.
+  if (detail.pendingGateId && !['completed', 'dispatched'].includes(detail.status)) {
+    return [
+      `Record the decision (ask the user if it is theirs) with \`orca orchestration gate-resolve --id ${detail.pendingGateId} --resolution <text>\`, then start this Task again. Do not create a new Task to get around the gate.`
+    ]
+  }
   if (detail.retryOf && detail.failureCount !== undefined) {
     return [
       `Do not retry this Task or start a replacement for it: it failed ${detail.failureCount} times. Report the failure to the user.`,
@@ -81,9 +89,9 @@ const RECOGNIZED_AGENT_PROCESS_NAMES = [
 function buildInjectRejectionMessage(terminal: string): string {
   return (
     `Cannot dispatch --inject to terminal ${terminal}: no recognized agent detected. ` +
-    `OrcaVIP detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
+    `Orca detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
     'Start one in the terminal, let it finish launching, then retry; ' +
-    `or have OrcaVIP start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
+    `or have Orca start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
     'then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent>.'
   )
 }
@@ -102,7 +110,7 @@ export function injectRejectedRefusal(
       reason,
       nextSteps: [
         'Start a recognized agent CLI in that terminal and wait for it to finish launching, or pick a terminal that already runs one.',
-        `Or have OrcaVIP start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
+        `Or have Orca start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
       ]
     }
   }

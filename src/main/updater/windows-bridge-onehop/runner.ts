@@ -1,3 +1,4 @@
+import { prepareWindowsUpdateRelaunch } from '../lifecycle/windows-administrator-update'
 import type { ResolvedDefaultReleaseFeed } from '../releases/resolve-default-release-feed'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import {
@@ -274,8 +275,9 @@ export async function runWindowsBridgeOneHop<
     }
 
     clearTimers()
+    await prepareWindowsUpdateRelaunch(updater)
     handedOffToInstaller = true
-    getFinishingWindow()?.setProgress('Installing… OrcaVIP will reopen in a moment', null)
+    getFinishingWindow()?.setProgress('Installing… Orca will reopen in a moment', null)
     const handoff = await invokeInstallAndAwaitQuit(
       updater,
       deps,

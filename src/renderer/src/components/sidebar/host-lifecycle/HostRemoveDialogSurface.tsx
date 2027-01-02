@@ -18,11 +18,15 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { toSshExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  toRuntimeExecutionHostId,
+  toSshExecutionHostId,
+  type ExecutionHostId
+} from '#shared/execution-host/execution-host'
 import { RemovalUnsavedFilesNotice } from '../workspace-actions/deletion/RemovalUnsavedFilesNotice'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { projectRemovalTargets } from '../workspace-actions/deletion/removal-unsaved-files'
-import { ServerUnsavedTextsNotice } from './ServerUnsavedTextsNotice'
+import { RemovedHostTextsNotice } from './RemovedHostTextsNotice'
 import { clearHostRename } from './host-rename-remove'
 import type { HostRemovalTarget } from './host-rename-remove'
 import { SshHostAutomationsNotice } from './SshHostAutomationsNotice'
@@ -41,7 +45,7 @@ export type HostRemoveDialogProps = {
   onOpenChange: (open: boolean) => void
   hostId: ExecutionHostId
   label: string
-  /** `wsl`: a WSL host, removed in place (Settings → OrcaVIP servers → WSL hosts). */
+  /** `wsl`: a WSL host, removed in place (Settings → Orca servers → WSL hosts). */
   target: NonNullable<HostRemovalTarget> | { kind: 'wsl'; environmentId: string }
   /** Opened from a menu item there is no dialog trigger to refocus; the caller names one. */
   onCloseAutoFocus?: (event: Event) => void
@@ -129,6 +133,14 @@ function HostRemoveDialogBody({
       )
     ]
   }, [deleteWorkspaces, detectedWorktreesByRepo, sshResolution, worktreesByRepo])
+
+  // An SSH host's texts go only with its workspaces; a paired server is removed in Settings.
+  const textsLostWithHost =
+    target.kind === 'wsl'
+      ? toRuntimeExecutionHostId(target.environmentId)
+      : sshResolution && allowWorkspaceCleanup && deleteWorkspaces
+        ? toSshExecutionHostId(sshResolution.targetId)
+        : null
 
   const workspaceCount = sshResolution?.workspaceCount ?? 0
   const hasWorkspaces = workspaceCount > 0
@@ -221,23 +233,23 @@ function HostRemoveDialogBody({
     target.kind === 'wsl'
       ? t(
           'auto.components.sidebar.HostRemoveDialog.wslHostEndsTerminalsUnlessShared',
-          'Removes {{value0}} from OrcaVIP. Unless another OrcaVIP that’s open on this computer is using it, this also ends its open terminals and stops OrcaVIP’s server in that distro. Files in the distro are untouched.',
+          'Removes {{value0}} from Orca. Unless another Orca that’s open on this computer is using it, this also ends its open terminals and stops Orca’s server in that distro. Files in the distro are untouched.',
           { value0: label }
         )
       : target.kind === 'runtime'
         ? t(
             'auto.components.sidebar.HostRemoveDialog.4d5e6f7a8b',
-            'This opens the OrcaVIP servers settings where you can remove this server.'
+            'This opens the Orca servers settings where you can remove this server.'
           )
         : hasWorkspaces
           ? t(
               'auto.components.sidebar.HostRemoveDialog.hostKeepsWorkspaces',
-              'Removes {{host}} and its credentials from this computer. Its {{count}} workspaces stay in OrcaVIP — remote files are not touched.',
+              'Removes {{host}} and its credentials from this computer. Its {{count}} workspaces stay in Orca — remote files are not touched.',
               {
                 host: label,
                 count: workspaceCount,
                 defaultValue_one:
-                  'Removes {{host}} and its credentials from this computer. Its {{count}} workspace stays in OrcaVIP — remote files are not touched.'
+                  'Removes {{host}} and its credentials from this computer. Its {{count}} workspace stays in Orca — remote files are not touched.'
               }
             )
           : t(
@@ -247,8 +259,8 @@ function HostRemoveDialogBody({
 
   const deleteOptionLabel = t(
     'auto.components.sidebar.HostRemoveDialog.alsoRemoveWorkspaces',
-    'Also remove these {{count}} workspaces from OrcaVIP',
-    { count: workspaceCount, defaultValue_one: 'Also remove this workspace from OrcaVIP' }
+    'Also remove these {{count}} workspaces from Orca',
+    { count: workspaceCount, defaultValue_one: 'Also remove this workspace from Orca' }
   )
 
   return (
@@ -259,7 +271,12 @@ function HostRemoveDialogBody({
             value0: label
           })}
         </DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+        <DialogDescription>
+          {description}
+          {target.kind === 'wsl'
+            ? ` ${t('auto.components.sidebar.HostRemoveDialog.wslHostEndsRunningChats', 'Running chats end with the server. If a chat has to be closed first, Orca ends nothing and tells you. Chat history stays in the distro; add it again to see its chats.')}`
+            : null}
+        </DialogDescription>
       </DialogHeader>
 
       {target.kind === 'ssh' ? <SshHostAutomationsNotice targetIds={[target.targetId]} /> : null}
@@ -304,7 +321,7 @@ function HostRemoveDialogBody({
                   <span className="mt-0.5 block text-muted-foreground">
                     {t(
                       'auto.components.sidebar.HostRemoveDialog.alsoForgetLocalHint',
-                      'Clears them from OrcaVIP only. Remote files, worktrees, and branches are left untouched.'
+                      'Clears them from Orca only. Remote files, worktrees, and branches are left untouched.'
                     )}
                   </span>
                 </span>
@@ -315,9 +332,7 @@ function HostRemoveDialogBody({
       ) : null}
 
       <RemovalUnsavedFilesNotice targets={unsavedTargets} enabled={open} />
-      {target.kind === 'wsl' ? (
-        <ServerUnsavedTextsNotice environmentId={target.environmentId} />
-      ) : null}
+      <RemovedHostTextsNotice hostId={textsLostWithHost} />
 
       <DialogFooter className="gap-2 sm:gap-2">
         <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>

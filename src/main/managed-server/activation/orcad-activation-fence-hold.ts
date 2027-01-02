@@ -6,7 +6,7 @@ import {
 } from './orcad-activation-lock'
 import { readOrcadActivationTransaction } from './orcad-activation-transaction-store'
 import { orcadActivationFenceLockDir } from './orcad-activation-transaction'
-import { isRelayInstallLockStale } from '../install/remote-install-lock'
+import { isRelayInstallLockStale } from '../install/install-lock/remote-install-lock'
 import { findExitedOwnLockToken } from './orcad-exited-own-lock'
 import { orcadRemoteBaseDir } from '../install/orcad-remote-windows-node'
 
@@ -45,7 +45,7 @@ export async function orcadActivationFenceRefusal(
       }
     : {
         code: ORCAD_ACTIVATION_FENCE_BUSY_CODE,
-        reason: `Another run is changing this host’s OrcaVIP server, so the ${attempt} did not start. It is retried on a later connect.`
+        reason: `Another run is changing this host’s Orca server, so the ${attempt} did not start. It is retried on a later connect.`
       }
 }
 

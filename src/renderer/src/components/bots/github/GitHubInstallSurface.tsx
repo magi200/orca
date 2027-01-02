@@ -8,7 +8,7 @@ import {
   type GitHubInstallRecord
 } from '@/lib/bots/connectors/bot-github-install-record'
 import { useRunPendingGitHubAccess } from '@/lib/bots/connectors/bot-github-pending-access'
-import { useBotGitHubRead } from '@/lib/bot-github-state'
+import { useBotGitHubRead } from '@/lib/bots/connectors/bot-github-state'
 import {
   hasConnectorResume,
   useConnectorConnect
@@ -23,7 +23,7 @@ export function GitHubInstallSurface({
 }: {
   record: GitHubInstallRecord
 }): React.JSX.Element | null {
-  // Minimized still counts: an "Open OrcaVIP" return lands here instead of sending the owner to Settings.
+  // Minimized still counts: an "Open Orca" return lands here instead of sending the owner to Settings.
   useConnectorSetupOpen('github', true)
   const bot = useBots().find(
     (candidate) => candidate.id === record.bot.id && candidate.hostId === record.bot.hostId

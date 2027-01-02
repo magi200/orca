@@ -94,7 +94,7 @@ async function takeToNewest(
     const snapshot = readHostOrcaUpdateState(hostId).snapshot!
     const { appVersion, runtimeId, status, support } = snapshot
     if (!support.automatic) {
-      // It loads a moment after the computer's OrcaVIP starts.
+      // It loads a moment after the computer's Orca starts.
       updaterMissingSince ??= Date.now()
       if (
         support.reason !== 'updater-unavailable' ||
@@ -200,7 +200,7 @@ async function takeStep(
   plan.asked.push(step)
   writePlan(hostId, plan)
   let refused = false
-  await restartHostOrcaUpdate(connections, hostId, () => {
+  await restartHostOrcaUpdate(connections, hostId, undefined, () => {
     refused = true
   })
   signal.throwIfAborted()

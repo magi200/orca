@@ -1,3 +1,4 @@
+import { registerBackendEphemeralVmHandlers } from './backend-ephemeral-vm-ipc-registration'
 import { registerBackendEmulatorHandlers } from './backend-emulator-ipc-registration'
 import { installBackendNotifications } from './backend-notifications'
 import type {
@@ -42,7 +43,7 @@ import { installBackendWindowBroadcast } from './backend-window-broadcast'
 import { registerBackendWindowGraphIpcHandlers } from './backend-window-graph-ipc-registration'
 import { installBackendWindowHost } from './backend-window-host'
 import { installBackendWindowRelays } from './backend-window-relays'
-import { installBackendWslReask } from './backend-wsl-reask'
+import { installBackendWslReask } from './backend-wsl-reask-ipc-registration'
 import type { BackendExposedCoreServices } from './core-runtime'
 import type { BackendServiceCleanup } from './service-composition'
 
@@ -103,6 +104,7 @@ export async function registerBackendIpcRows(
 
   registerCleanup(installBackendTeamRulesFeed(notifyHost))
   registerCleanup(installBackendWindowBroadcast(hostSend))
+  registerBackendEphemeralVmHandlers(ipcOptions)
   if (services.plugins) {
     registerBackendPluginHandlers(services.plugins, store, coreIpcHost.registrar)
   }
@@ -122,7 +124,7 @@ export async function registerBackendIpcRows(
   const disposeNotebooks = registerBackendNotebookIpcHandlers(ipcOptions)
   const disposeCatalog = registerBackendCatalogIpcHandlers(ipcOptions)
   // Start stopping notebook kernels beside the final profile save; wait for exit afterward so a
-  // wedged bridge never holds the save and no kernel outlives OrcaVIP.
+  // wedged bridge never holds the save and no kernel outlives Orca.
   registerCleanup(async () => {
     const stoppingNotebooks = disposeNotebooks()
     stoppingNotebooks.catch(() => {})

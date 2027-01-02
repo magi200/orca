@@ -6,7 +6,10 @@ import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAgentLaunchFieldWrite } from './use-agent-launch-field-write'
+import {
+  useAgentLaunchFieldWrite,
+  useSaveLaunchFieldBeforeWindowClose
+} from './use-agent-launch-field-write'
 
 export type AgentSessionSourceHomeControl = {
   runtimeLabel: string
@@ -40,12 +43,21 @@ export function AgentSessionSourceHomeInput({
 }: AgentSessionSourceHomeControl): React.JSX.Element {
   const t = useTranslate()
   const [draft, setDraft] = useState(value)
-  const { pending, write } = useAgentLaunchFieldWrite()
+  const { pending, settled, write } = useAgentLaunchFieldWrite()
 
   const commit = (): void => {
     const trimmed = draft.trim()
     write(trimmed, () => onSave(trimmed))
   }
+  useSaveLaunchFieldBeforeWindowClose(
+    draft,
+    () => {
+      if (draft !== value) {
+        commit()
+      }
+    },
+    settled
+  )
   const label = t(
     'auto.components.settings.AgentsPane.codexSessionSource',
     'Import Codex conversations from'
@@ -71,7 +83,7 @@ export function AgentSessionSourceHomeInput({
           <TooltipContent side="top" sideOffset={6} className="max-w-xs">
             {t(
               'auto.components.settings.AgentsPane.codexSessionSourceTooltip',
-              "While history is shared across accounts, OrcaVIP copies this Codex home's conversations into ~/.codex so /resume lists them. Turns added in this folder after a conversation is copied don't reach the copy."
+              "While history is shared across accounts, Orca copies this Codex home's conversations into ~/.codex so /resume lists them. Turns added in this folder after a conversation is copied don't reach the copy."
             )}
           </TooltipContent>
         </Tooltip>

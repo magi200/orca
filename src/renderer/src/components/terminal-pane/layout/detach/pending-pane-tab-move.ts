@@ -17,6 +17,10 @@ import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 
 const movingLeaves = new Set<string>()
 
+export function isPaneTabMovePending(leafId: string): boolean {
+  return movingLeaves.has(leafId)
+}
+
 /** Both kinds of tab drop must wait for the previous transfer of the same pane to settle. */
 export function holdPaneTabMove(
   state: Pick<AppState, 'terminalLayoutsByTabId'>,
@@ -34,7 +38,7 @@ export function holdPaneTabMove(
     toast.error(
       translate(
         'terminal.paneMove.draftsUnavailable',
-        'This pane can only move once OrcaVIP has loaded saved chat drafts.'
+        'This pane can only move once Orca has loaded saved chat drafts.'
       )
     )
     return null
@@ -61,7 +65,7 @@ export function reportUnconfirmedPaneMove(): void {
   toast.warning(
     translate(
       'terminal.paneMove.unconfirmed',
-      "OrcaVIP couldn't confirm the pane move. Check your tabs before trying again."
+      "Orca couldn't confirm the pane move. Check your tabs before trying again."
     )
   )
 }

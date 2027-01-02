@@ -1,3 +1,4 @@
+import type { CustomCliAgentRowInput } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import type { AppState } from '../../../types'
 import type {
   AgentStatusEntry,
@@ -37,6 +38,7 @@ export type DropAgentStatusByTabPrefixOptions = {
 }
 
 export type AgentLaunchConfigRegistrationMetadata = {
+  customCliAgent?: CustomCliAgentRowInput
   agentType?: AgentType
   launchToken?: string
   tabId?: string
@@ -98,7 +100,7 @@ export type AgentStatusMetadata = {
   structuredHostOwned?: true
   providerSession?: AgentProviderSessionMetadata
   orcaSessionId?: string | null
-  /** Null is a host statement that no OrcaVIP launch runs; absent says nothing. */
+  /** Null is a host statement that no Orca launch runs; absent says nothing. */
   launchConfig?: SleepingAgentLaunchConfig | null
   launchToken?: string
   terminalResumeEligible?: false

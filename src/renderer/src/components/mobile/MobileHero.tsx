@@ -134,19 +134,16 @@ export function HeroFlow({
         >
           <div className="mp-step2-layout">
             <div className="mp-step2-copy">
-              <div className="mp-eyebrow-row">
-                <div className="mp-step-num">{stepIdx + 1}</div>
-                <span className="mp-eyebrow">
-                  {t('auto.components.mobile.MobileHero.92ddfdfa1f', 'Step 1 of 2')}
-                </span>
-              </div>
+              <p className="mp-step-label">
+                {t('auto.components.mobile.MobileHero.92ddfdfa1f', 'Step 1 of 2')}
+              </p>
               <h2 className="mp-h2">
                 {t('auto.components.mobile.MobileHero.0d9b33299e', 'Download the app.')}
               </h2>
               <p className="mp-lead-sm">
                 {t(
                   'auto.components.mobile.MobileHero.e75647ace0',
-                  "Scan this download QR with your phone's camera. Already have OrcaVIP Mobile? Continue to step 2 for the pairing QR."
+                  "Scan this download QR with your phone's camera. Already have Orca Mobile? Continue to step 2 for the pairing QR."
                 )}
               </p>
               <div className="mp-tab-toggle">

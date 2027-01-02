@@ -22,7 +22,7 @@ export function pluginHostWindowKey(
         relativePath: body.relativePath
       })
       if (!target) {
-        throw new Error('OrcaVIP cannot resolve the workspace for this file.')
+        throw new Error('Orca cannot resolve the workspace for this file.')
       }
       const { worktree, executionHostId } = target
       const path = worktree.path.includes('\\') && !worktree.path.includes('/') ? win32 : posix
@@ -52,7 +52,7 @@ export function pluginEditorWindowKey(
     return MAIN_WINDOW_KEY
   }
   if (target === undefined) {
-    throw new Error('OrcaVIP cannot resolve the workspace for this file.')
+    throw new Error('Orca cannot resolve the workspace for this file.')
   }
   const ws = runtime.parts.catalog.resolveWorkspaceIdentity(
     target.worktree.id,

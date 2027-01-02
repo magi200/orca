@@ -24,7 +24,9 @@ import {
 import {
   clearHeldBrowserPagePrompts,
   moveHeldBrowserPagePromptWorktree,
+  recordAskingBrowserPage,
   recordHeldBrowserPagePrompt,
+  releaseAskingBrowserPage,
   releaseHeldBrowserPagePrompt
 } from './browser-page-prompt-held-state'
 
@@ -36,7 +38,7 @@ export type BrowserPagePromptHandler<K extends BrowserPagePromptKind> = {
     details: BrowserPagePromptDetails<K>,
     signal: AbortSignal
   ) => Promise<BrowserPagePromptAnswer<K> | null>
-  /** The user said yes but OrcaVIP could not carry it out. */
+  /** The user said yes but Orca could not carry it out. */
   onFailed?: (details: BrowserPagePromptDetails<K>) => void
 }
 
@@ -204,6 +206,7 @@ function subscribeBrowserPagePrompts(confirm: ConfirmationDialogContextValue): (
     const bucket = pendingByPageId.get(pageId)
     if (bucket) {
       bucket.delete(entry)
+      releaseAskingBrowserPage(pageId)
       if (bucket.size === 0) {
         pendingByPageId.delete(pageId)
       }
@@ -360,6 +363,7 @@ function subscribeBrowserPagePrompts(confirm: ConfirmationDialogContextValue): (
         pendingByPageId.set(request.browserPageId, bucket)
       }
       bucket.add(entry)
+      recordAskingBrowserPage(request.browserPageId)
     }
     syncWatchers()
     reconcileEntry(entry, state)

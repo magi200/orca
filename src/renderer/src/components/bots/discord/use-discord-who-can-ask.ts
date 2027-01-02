@@ -3,7 +3,7 @@ import type { IntegrationCardStatusTone } from '@/components/integrations/presen
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { botDiscordCalls } from '@/lib/bot-connector-host-calls'
-import { useBotDiscordRead, type BotDiscordView } from '@/lib/bot-discord-state'
+import { useBotDiscordRead, type BotDiscordView } from '@/lib/bots/connectors/bot-discord-state'
 import { discordMembersOf, type BotDiscordServer } from '#shared/bot-types'
 import { BOT_DISCORD_OFF, type ConnectorDiscordRole } from '#shared/connector-bot-discord-contract'
 import { discordPeopleFound, discordServerRoles } from '#shared/bots/access/bot-people-found'
@@ -60,7 +60,7 @@ export function discordCardFace(
   }
   const live = guilds.find((e) => e.guildId === server.guildId)
   if (!live?.installed || !live.joined) {
-    const msg = t('bots.discord.connection.notInstalled', 'OrcaVIP is not installed in {{server}}.', {
+    const msg = t('bots.discord.connection.notInstalled', 'Orca is not installed in {{server}}.', {
       server: name
     })
     return mk(
@@ -147,7 +147,7 @@ export function useDiscordWhoCanAsk(
         }),
         detail: t(
           'bots.discord.whoCanAsk.noMatchDetail',
-          'Discord roles and people OrcaVIP has seen in {{server}} can be added. Anyone else gets a reply to ask you.',
+          'Discord roles and people Orca has seen in {{server}} can be added. Anyone else gets a reply to ask you.',
           sv
         )
       }),
@@ -165,7 +165,7 @@ export function useDiscordWhoCanAsk(
         : null,
       notYet: t(
         'bots.discord.whoCanAsk.needsSetup',
-        'Finish setup to link Discord and install OrcaVIP in {{server}}, then pick roles or people here.',
+        'Finish setup to link Discord and install Orca in {{server}}, then pick roles or people here.',
         sv
       ),
       accessRequests: null

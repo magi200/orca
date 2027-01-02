@@ -5,22 +5,23 @@ const REASONS = [
   'folderNotPrivate',
   'noAnswer',
   'serviceRestarted',
+  'modelProviderMissing',
   /** No cause is certain; an error code, when there is one, stands under Details. */
   'other'
 ] as const
 
 type AgentSessionStartProblemReason = (typeof REASONS)[number]
 
-/** Why OrcaVIP's background service started no agent. */
+/** Why no agent started. */
 export type AgentSessionStartProblem = {
   reason: AgentSessionStartProblemReason
-  /** On `folderNotPrivate`: the folder, inside OrcaVIP's data folder. */
+  /** On `folderNotPrivate`: the folder, inside Orca's data folder. */
   folder?: string
   /** The host is a server, whose log file holds more. */
   serverLog?: true
 }
 
-/** Only OrcaVIP's own folder names, so no path of the host's reaches a chat. */
+/** Only Orca's own folder names, so no path of the host's reaches a chat. */
 export const START_PROBLEM_FOLDER = /^daemon\/(?:relay\/)?chat-relay(?:\/provider-processes)?$/
 
 /** `value` as a reader meets it; undefined when its reason is newer than this build. */

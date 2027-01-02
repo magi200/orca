@@ -16,6 +16,7 @@ import {
   withDraftConversation,
   type DraftConversations
 } from './mobile-native-chat-draft-conversations'
+import { adoptSavedTabs, type MobileNativeChatDraftSource } from './mobile-native-chat-draft-port'
 import {
   addWorkspaceUnsavedDrafts,
   clearWorkspaceUnsavedDraft,
@@ -39,19 +40,6 @@ import {
 // Why this slot: every shell since 0.0.59 lets session pages keep it, and #37900 retired the terminal drafts it held.
 // It is the store for shells without the device store, and older documents may still write it.
 const LEGACY_PREFIX = 'orca:terminalDrafts:'
-
-export type MobileNativeChatDraftSource = {
-  // Every scope's saveable draft, or those of `only`; only tab scopes are kept.
-  saved: (only?: readonly string[]) => Map<string, MobileNativeChatSavedDraft>
-  // Puts back a saved draft unless the tab already holds user input.
-  restore: (scope: string, draft: MobileNativeChatSavedDraft) => void
-  // Takes everything unsent from one tab scope to another.
-  move: (from: string, to: string) => void
-  // What is queued in a tab that was closed waits for a tap.
-  pause: (scope: string) => void
-  // Every scope `move` could take something from.
-  held: () => string[]
-}
 
 type Workspace = DraftStorage &
   DraftConversations & {
@@ -107,6 +95,7 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
     const created: Workspace = {
       hostId,
       worktreeId,
+      heldBefore: new Map(),
       retainedTabs: null,
       closedTabs: new Set(),
       ...newDraftConversations(),
@@ -151,7 +140,8 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
           }
         },
         readFailed: () => syncUnsavedFromLive(created, snapshot(created), true),
-        restore: (value) => restore(created, value)
+        restore: (value) => restore(created, value),
+        adopt: (value) => moveReopened(adoptSavedTabs(source, created, value))
       })
     }
     workspace = created
@@ -162,7 +152,7 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
 }
 
 // Only tab scopes (`host\0worktree\0tab`) are saved; queued-message edits stay in memory.
-function tabOf(scope: string): { workspace: Workspace; tabId: string } | null {
+export function tabOf(scope: string): { workspace: Workspace; tabId: string } | null {
   const [hostId, worktreeId, tabId, ...rest] = scope.split('\0')
   return hostId && worktreeId && tabId && rest.length === 0
     ? { workspace: workspaceFor(hostId, worktreeId), tabId }
@@ -228,7 +218,7 @@ function restore(workspace: Workspace, value: unknown): void {
   moveReopened(workspace)
 }
 
-function liveDrafts(workspace: Workspace, only?: readonly string[]) {
+export function liveDrafts(workspace: Workspace, only?: readonly string[]) {
   const drafts = new Map<string, MobileNativeChatSavedDraft>()
   for (const [scope, draft] of source?.saved(only) ?? []) {
     const tab = tabOf(scope)

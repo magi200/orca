@@ -10,7 +10,7 @@ const MAX_WARNED_KEYS = 32
 export const HOOK_REQUEST_SLOWLORIS_MS = 5_000
 
 /** Why: old OpenCode plugin builds re-post the full accumulated reply on every streamed part (O(n²) bytes/turn); cap at ingest to bound per-event cost. */
-export const OPENCODE_HOOK_TEXT_MAX_CHARS = 8_000
+const OPENCODE_HOOK_TEXT_MAX_CHARS = 8_000
 
 export function capOpenCodeHookText(text: string): string {
   return sliceAtCodeUnitLimit(text, OPENCODE_HOOK_TEXT_MAX_CHARS)
@@ -73,7 +73,7 @@ export function warnOnHookEnvOrVersionMismatch(
       state.warnedEnvs.add(key)
       console.warn(
         `[agent-hooks] received ${env} hook on ${expectedEnv} server. ` +
-          'Likely a stale terminal from another OrcaVIP install.'
+          'Likely a stale terminal from another Orca install.'
       )
     }
   }

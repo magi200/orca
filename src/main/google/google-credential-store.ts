@@ -1,6 +1,6 @@
 import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
-// This host's Google client and each Google account signed in on it, in OrcaVIP's encrypted credential
-// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to OrcaVIP Cloud,
+// This host's Google client and each Google account signed in on it, in Orca's encrypted credential
+// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to Orca Cloud,
 // a paired phone or an SSH target.
 import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -152,12 +152,19 @@ export async function listGoogleAccounts(): Promise<GoogleAccountEntry[]> {
   return inCredentialFileOrder(`${accountsDir()}.mutation`, listAccounts)
 }
 
-async function listAccounts(): Promise<GoogleAccountEntry[]> {
+/** As listGoogleAccounts, but null when the folder can't be read: that isn't "no accounts". */
+export async function listGoogleAccountsIfReadable(): Promise<GoogleAccountEntry[] | null> {
+  return inCredentialFileOrder(`${accountsDir()}.mutation`, listAccountsIfReadable)
+}
+
+const listAccounts = async () => (await listAccountsIfReadable()) ?? []
+
+async function listAccountsIfReadable(): Promise<GoogleAccountEntry[] | null> {
   let names: string[]
   try {
     names = await readdir(accountsDir())
-  } catch {
-    return []
+  } catch (error) {
+    return error instanceof Error && 'code' in error && error.code === 'ENOENT' ? [] : null
   }
   const entries = await Promise.all(
     names

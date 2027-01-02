@@ -48,6 +48,7 @@ import { nameRefusingComputer } from '../../../rpc/methods/orchestration/worker/
 import { refuseReplayOnly } from '../../db/mutation-receipts/replay-only-request'
 import { latestRunLink, repairedListError } from './re-paired-run-list'
 import { explainRemoteServerFailure } from './remote-server-unreachable'
+import { gitHubOfRemoteStart } from '../../../../bots/github/worker-without-github'
 import { serverOwnsPlacedWorkers, startRemoteOwnedWorker } from './remote-owned-start'
 import {
   unlinkedOnPairedComputer,
@@ -68,17 +69,17 @@ const SERVER_CALLS: ReadonlySet<string> = new Set([
   'orchestration.workerList',
   'orchestration.requestShow'
 ])
-// A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this OrcaVIP's claim to check.
-// A check reads mail on this OrcaVIP only: a server too old to know the Dispatch it names would take other mail.
+// A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this Orca's claim to check.
+// A check reads mail on this Orca only: a server too old to know the Dispatch it names would take other mail.
 const STAYS_HERE = new Set(['orchestration.workerStart', 'orchestration.check'])
 
 type Values = Record<string, unknown>
 
 /**
- * Before this OrcaVIP's receipts: a command about a worker a paired server owns runs there, by that
+ * Before this Orca's receipts: a command about a worker a paired server owns runs there, by that
  * server's ordinary handler, as its Run's coordinator. The worker is found from the subjects the
  * method declares; the caller passes the method's one access check here first, as it would for a
- * worker of its own. A paired OrcaVIP's calls always run here: pairing is one-way.
+ * worker of its own. A paired Orca's calls always run here: pairing is one-way.
  */
 export async function routeRemoteOwnedCall(
   runtime: OrcaRuntimeService,
@@ -104,7 +105,7 @@ export async function routeRemoteOwnedCall(
   await refuseRemoteItemMail(runtime, request, subject, values)
   const record = subject.dispatchId ? getRemoteDispatch(db, subject.dispatchId) : undefined
   if (request.method === 'orchestration.workerShow' && record) {
-    // A status read is this OrcaVIP's record, never a call there: instant whatever the server is doing.
+    // A status read is this Orca's record, never a call there: instant whatever the server is doing.
     return { handled: true, result: await remoteWorkerShow(runtime, record) }
   }
   const forward = remoteForwardKey(
@@ -133,7 +134,7 @@ export async function routeRemoteOwnedCall(
   }
   const person = request.method === 'orchestration.approvalAnswer' && isPersonCaller(ctx)
   const res = await forwardToLink(runtime, subject, request.method, access, values, forward, person)
-  // Neither a reply nor a send runs this OrcaVIP's own method, so what it does to a question is recorded here.
+  // Neither a reply nor a send runs this Orca's own method, so what it does to a question is recorded here.
   const isReply = request.method === 'orchestration.reply'
   const isMail = request.method === 'orchestration.send' && values.type !== 'question'
   const about = isReply ? subject.questionId : isMail ? stringField(values, 'threadId') : undefined
@@ -214,16 +215,23 @@ async function routeServerCall(
     request.method === 'orchestration.workerStart'
       ? request.orchestrationRequestId
       : stringField(values, 'request')
-  if (
-    holdsLocalMutationReceipt(db, ctx, requestId) ||
-    !(await serverOwnsPlacedWorkers(runtime, server).catch((error: unknown) => {
-      // Only a status read went out.
-      throw request.method === 'orchestration.workerStart'
-        ? inServerTerms(error, { server: server.name, neverSent: true })
-        : error
-    }))
-  ) {
-    // Local receipts and older paired servers stay on this OrcaVIP's ordinary path.
+  // Local receipts and older paired servers stay on this Orca's ordinary path.
+  if (holdsLocalMutationReceipt(db, ctx, requestId)) {
+    return LOCAL
+  }
+  const startsWorker = request.method === 'orchestration.workerStart'
+  // Only a status read went out.
+  const onlyAsked = (error: unknown): never => {
+    throw startsWorker ? inServerTerms(error, { server: server.name, neverSent: true }) : error
+  }
+  const gitHub = startsWorker
+    ? await gitHubOfRemoteStart(runtime, server, stringField(values, 'from'), ctx, {
+        retryOf: stringField(values, 'retryOf'),
+        task: stringField(values, 'task')
+      }).catch(onlyAsked)
+    : {}
+  // Such an order never takes the ordinary path, which would lose it.
+  if (!gitHub.withoutGitHub && !(await serverOwnsPlacedWorkers(runtime, server).catch(onlyAsked))) {
     return LOCAL
   }
   if (request.method === 'orchestration.workerStart') {
@@ -234,7 +242,8 @@ async function routeServerCall(
         runtime,
         WorkerStartParams.parse(values),
         ctx,
-        request.orchestrationRequestId
+        request.orchestrationRequestId,
+        gitHub
       )
     }
   }
@@ -258,7 +267,7 @@ async function routeServerCall(
 
 type RemoteSubject = { link: RemoteRunLinkRow; dispatchId?: string; questionId?: string }
 
-/** The worker or question a call names, when a paired server owns it. Tasks stay in this OrcaVIP's graph. */
+/** The worker or question a call names, when a paired server owns it. Tasks stay in this Orca's graph. */
 function remoteSubject(
   db: OrchestrationDb,
   access: OrchestrationMethodAccessDeclaration,

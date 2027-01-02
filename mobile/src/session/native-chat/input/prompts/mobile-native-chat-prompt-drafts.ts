@@ -18,7 +18,7 @@ import {
   useDurableDraftField
 } from '../../../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../../../drafts/durable-draft-rows'
-import { hostOfTranscript } from '../../transcript/persistence/mobile-native-chat-transcript-store'
+import { chatIdentityHostId } from '../../transcript/persistence/mobile-native-chat-transcript-store'
 import { actionableStructuredPrompts } from './mobile-structured-actionable-prompt'
 import type { MobileNativeChatAskDrafts } from './use-mobile-native-chat-ask-answers'
 
@@ -147,8 +147,8 @@ function save(
 
 // A chat's one saved note and one saved answer, each behind the key of the request it is for.
 function approvalWordsRow(chat: string): string | null {
-  const hostId = hostOfTranscript(chat)
-  return hostId === null ? null : durableDraftRowKey(hostId, 'approvalWords', '', chat)
+  const hostId = chatIdentityHostId(chat)
+  return !hostId ? null : durableDraftRowKey(hostId, 'approvalWords', '', chat)
 }
 const promptRowOf = (key: string): string | null =>
   approvalWordsRow(key.slice(0, key.lastIndexOf('\0')))

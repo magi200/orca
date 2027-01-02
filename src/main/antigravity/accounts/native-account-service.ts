@@ -37,7 +37,7 @@ export class AntigravityAccountService {
   /** Sets or clears a saved account's display name atomically without prompting or waiting on a keychain dialog. */
   readonly renameAccount = (id: string, displayName: string | null) =>
     this.withVaultWrite(() => renameAntigravityVaultAccount(this.store, id, displayName))
-  /** agy rewrote its login itself, as OrcaVIP's sign-in has it do. */
+  /** agy rewrote its login itself, as Orca's sign-in has it do. */
   readonly forgetLogin = () => this.logins.forget()
 
   constructor(
@@ -96,7 +96,7 @@ export class AntigravityAccountService {
         )
   }
 
-  /** Reads only OrcaVIP's saved accounts, never agy's login, and waits on no other account work. */
+  /** Reads only Orca's saved accounts, never agy's login, and waits on no other account work. */
   readonly readSelection = () =>
     stateHelpers.readAntigravityVaultSelection(this.store, this.accountSwitchingEnabled)
 
@@ -178,7 +178,11 @@ export class AntigravityAccountService {
       if (!current) {
         throw new Error('Sign in with agy on this execution host, then save the current account.')
       }
-      return this.state(await this.saveCurrentLogin(vault, current, options))
+      return this.state(
+        options?.skipRemoved && isRemovedLogin(vault, current)
+          ? { vault, current }
+          : await this.saveCurrentLogin(vault, current, options)
+      )
     }
     return this.serialize(() => launch.withSwitchWindow(this.launchRestore, null, add))
   }
@@ -262,13 +266,24 @@ export class AntigravityAccountService {
       if (!account) {
         throw new Error('Antigravity account was not found.')
       }
-      const resolved = current ? this.resolveLogin(initial.accounts, current) : null
-      if (
-        (resolved?.status === 'match' && resolved.account.id === id) ||
-        (resolved?.status === 'ambiguous' && resolved.matches.some((entry) => entry.id === id))
-      ) {
-        throw new Error('Switch agy to another account before removing the one it is signed in to.')
+      if (current) {
+        const resolved = this.resolveLogin(initial.accounts, current)
+        // Removing a candidate must never make a shared email prove ownership of another login.
+        if (
+          (resolved.status === 'ambiguous' && resolved.matches.some((entry) => entry.id === id)) ||
+          (resolved.status === 'match' &&
+            resolved.account.id === id &&
+            this.resolveLogin(
+              initial.accounts.filter((entry) => entry.id !== id),
+              current
+            ).status !== 'none')
+        ) {
+          throw new Error(
+            'Switch agy to another account before removing a login with multiple matches.'
+          )
+        }
       }
+      // Forget only Orca's saved copy. agy's native login remains available as an unsaved login.
       const vault = await this.withVaultWrite(() =>
         stateHelpers.removeAntigravityVaultAccount(this.store, id, this.backend.parse)
       )

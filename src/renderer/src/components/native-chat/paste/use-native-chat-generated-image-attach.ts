@@ -14,7 +14,7 @@ type PasteParts = Pick<
   'startImageChip' | 'saveClipboardImage' | 'canPaste'
 >
 
-/** A marked notes image OrcaVIP drew: a chip like a pasted picture, saved from its own bytes and
+/** A marked notes image Orca drew: a chip like a pasted picture, saved from its own bytes and
  *  never from the clipboard. Resolves its attachment id, or null when it wasn't attached. Posts no
  *  message-box notice of its own: the viewer that asked reports the failure. */
 export function useNativeChatGeneratedImageAttach(
@@ -43,15 +43,10 @@ export function useNativeChatGeneratedImageAttach(
         return null
       }
       return settleNativeChatImageOnlyPending(pendingId, async () =>
-        (await saveClipboardImage(
-          owner,
-          pendingId,
-          false,
-          undefined,
-          undefined,
+        (await saveClipboardImage(owner, pendingId, false, undefined, undefined, {
           png,
-          generated?.fileName
-        ))
+          fileName: generated?.fileName
+        }))
           ? pendingId
           : null
       )

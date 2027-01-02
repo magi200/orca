@@ -5,7 +5,7 @@ import { CHAT_TEXT_FILE_NOTE, CHAT_WOKEN_NOTE } from '../chat-apps/chat-app-spec
 const AS_BOT =
   "For chat apps that a plugin connects; `orca bot connectors` lists them. Run it from a bot's chat or one of its automation runs; it acts as that bot."
 
-/** Hidden while chat apps of plugins are a trial: a released OrcaVIP has none. */
+/** Hidden while chat apps of plugins are a trial: a released Orca has none. */
 export const CHAT_APP_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat-app', 'find'],

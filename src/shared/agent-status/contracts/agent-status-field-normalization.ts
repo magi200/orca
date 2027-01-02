@@ -2,6 +2,7 @@
 
 import { chatPromptTextWithoutAttachments } from '../../native-chat/attachments/chat-attachment-tokens'
 import { flattenRetainedSlice } from '../../text/flatten-retained-slice'
+import { ownRetainedString } from '../../text/own-retained-string'
 import { compactDispatchPromptForStatus } from '../../orchestration/workers/orca-dispatch-status-prompt'
 import { BOT_CREATED_STATUS_LABEL, isBotCreatedKickoff } from '../../bot-created-kickoff'
 import { tookOverStatusLabel } from '../../native-chat/took-over-notice'
@@ -40,7 +41,7 @@ function normalizeField(value: unknown, maxLength: number = AGENT_STATUS_MAX_FIE
   return normalizeSingleLinePreview(value, maxLength)
 }
 
-/** Normalize the agent prompt field, compacting OrcaVIP dispatch preambles. */
+/** Normalize the agent prompt field, compacting Orca dispatch preambles. */
 export function normalizePromptField(value: unknown, preview = normalizeSingleLinePreview): string {
   if (typeof value !== 'string') {
     return ''
@@ -248,13 +249,13 @@ export function normalizeInteractivePromptField(
   }
   const fitted = fitInteractivePrompt(value, (candidate) => candidate.length <= maxLength)
   if (fitted !== null) {
-    return fitted
+    return ownRetainedString(fitted)
   }
   // Why: labels alone over the cap keep the plain cut; readers treat unparseable JSON as capped.
   console.warn(
     `[agent-status] interactivePrompt of ${value.length} chars cannot fit ${maxLength} with its option labels; no card will show`
   )
-  return truncatePreservingSurrogates(value, maxLength)
+  return ownRetainedString(truncatePreservingSurrogates(value, maxLength))
 }
 
 export function normalizeOptionalField(value: unknown, maxLength: number): string | undefined {

@@ -19,7 +19,12 @@ it('saves text typed for one computer under it, also with another on screen', as
     read: async (_host, _table, keys) => ({ status: 'ok', values: keys.map(() => null) }),
     write: async (host, table, ops) => {
       for (const { key, value } of ops) {
-        saved.set([host, table, key].join(' '), value && decodeDeviceStoreValue(value))
+        const row = [host, table, key].join(' ')
+        if (value === null) {
+          saved.delete(row)
+        } else {
+          saved.set(row, decodeDeviceStoreValue(value))
+        }
       }
       return { written: true }
     }

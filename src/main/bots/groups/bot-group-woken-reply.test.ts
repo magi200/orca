@@ -1,3 +1,4 @@
+import { NO_MOVING_BOTS } from '../move/no-moving-bots.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -90,7 +91,12 @@ function room() {
     parts: {
       bots: {
         notifyBotGroupsChanged: () => {},
-        records: { assertEnabled: () => {}, enabled: () => true, list: () => BOTS }
+        records: {
+          departures: NO_MOVING_BOTS,
+          assertEnabled: () => {},
+          enabled: () => true,
+          list: () => BOTS
+        }
       },
       orchestration: {
         getOrchestrationDb: () => db,
@@ -185,7 +191,7 @@ it('posts a woken turn’s reply as the room’s newest and hands off once, acro
   await vi.waitFor(() => expect(restored.deliveries.size).toBe(0))
 })
 
-it('tells a Codex goal turn, whose named prompt exists nowhere, from a prompt typed outside OrcaVIP', async () => {
+it('tells a Codex goal turn, whose named prompt exists nowhere, from a prompt typed outside Orca', async () => {
   const opener = 'codex:thread:1:0'
   const { groups } = room()
   const typed = chat([said('Private answer')], { opener })
@@ -207,7 +213,7 @@ it.each([
   ['no reply text', () => chat([])],
   ['a failed turn', () => chat([said('Partial')], { failed: true })],
   [
-    'a prompt typed outside OrcaVIP',
+    'a prompt typed outside Orca',
     () => {
       const read = chat([said('Private answer')], { opener: 'claude:native:prompt' })
       read.snapshot.items.splice(2, 0, {
@@ -312,7 +318,7 @@ it('posts nothing when the turn that started the work is gone', async () => {
   expect(shown(groups)).toEqual([['original']])
 })
 
-it('posts nothing for work that a prompt typed outside OrcaVIP started', async () => {
+it('posts nothing for work that a prompt typed outside Orca started', async () => {
   const { groups } = room()
   const read = wokenChat(['original', null], 'Private X finished')
   const typed = read.snapshot.items.find(({ itemId }) => itemId === 'turn-1')

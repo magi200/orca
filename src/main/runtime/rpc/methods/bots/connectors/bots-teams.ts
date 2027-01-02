@@ -1,4 +1,4 @@
-// `bots.teams.*`: a bot's Microsoft Teams app in each company, as this host's own OrcaVIP account.
+// `bots.teams.*`: a bot's Microsoft Teams app in each company, as this host's own Orca account.
 import { BOT_SLACK_DESKTOP_ERRORS, type BotSlackResult } from '#shared/connector-bot-slack-contract'
 import { botTeamsCompanies, teamsMembersOf } from '#shared/bot-types'
 import {
@@ -10,6 +10,7 @@ import {
   type ConnectorBotTeamsSetupResponse
 } from '#shared/connector-bot-teams-contract'
 import { listsTeams, takesTeamsTeammateSetup } from '#shared/connector-cloud-features'
+import { outsideActiveRpcCall } from '../../../callers/active-call'
 import { CONNECT_ACCOUNT_CHANGED } from '#shared/connectors/connector-cloud-contract'
 import {
   BotTeamsBot,
@@ -186,7 +187,10 @@ export const BOT_TEAMS_METHODS = [
           return state
         }
         const seen = state.value.companies
-        const saved = await recordTeams(context.runtime, botId, { seen, asked }, accountChanged)
+        // Whoever reads a state now is not who brought it about.
+        const saved = await outsideActiveRpcCall(() =>
+          recordTeams(context.runtime, botId, { seen, asked }, accountChanged)
+        )
         return saved
           ? viewedAnswer(
               { ok: true, value: { companies: savedOf(context.runtime, botId, seen) } },
@@ -377,7 +381,7 @@ export const BOT_TEAMS_METHODS = [
     ): Promise<RpcResultByMethod['bots.teams.people']> =>
       lookUp(context, (client) => client.teamsPeople(botId, companyId, query))
   }),
-  // "Link OrcaVIP account": links the person who pressed it in Teams to this OrcaVIP's own account.
+  // "Link Orca account": links the person who pressed it in Teams to this Orca's own account.
   defineMethod({
     name: 'bots.teams.linkMe',
     permission: 'accounts-admin',

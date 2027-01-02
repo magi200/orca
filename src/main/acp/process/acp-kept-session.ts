@@ -25,6 +25,7 @@ type AdoptedEntry = {
   onRejected?: (error: unknown) => void
   fail: (error: unknown) => void
   whole: boolean
+  answeredInReplay: boolean
 }
 
 /**
@@ -88,7 +89,8 @@ export class AcpKeptSession {
         id,
         promise,
         fail: (error) => finish({ ok: false, error }),
-        whole: this.kept.wholePromptIds.includes(id)
+        whole: this.kept.wholePromptIds.includes(id),
+        answeredInReplay: this.kept.answeredPromptIds.includes(id)
       }
       let sent = false
       const send = (outcome: NonNullable<AdoptedEntry['settled']>): void => {
@@ -222,6 +224,19 @@ export class AcpKeptSession {
     return this.kept.earlierPromptId !== null
   }
 
+  /** True while this event is inside the attach replay or an earlier app's prompt is still owed. */
+  get expectsEarlierOutput(): boolean {
+    if (this.adopted.some((entry) => !entry.answeredInReplay && entry.settled === undefined)) {
+      return true
+    }
+    const replayThrough = this.child.attachResult?.replayThroughSeq
+    if (replayThrough === undefined) {
+      return false
+    }
+    const seq = this.child.stdout.relayRecords.seq?.() ?? null
+    return seq !== null ? seq <= replayThrough : this.child.holdsOutput()
+  }
+
   /** Names this replay's start: the daemon's cut, else the cursor, which the adopted prompt's floor
    *  holds until it is answered, so every attach in that prompt renumbers its messages alike. */
   get replayKey(): string {
@@ -258,7 +273,7 @@ export class AcpKeptSession {
   earlierPrompt(): Promise<PromptResponse> {
     return (
       this.adopted.at(-1)?.promise ??
-      Promise.reject(new Error('The message did not reach the agent before OrcaVIP restarted'))
+      Promise.reject(new Error('The message did not reach the agent before Orca restarted'))
     )
   }
 

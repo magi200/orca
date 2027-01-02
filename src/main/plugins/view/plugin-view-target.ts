@@ -17,6 +17,7 @@ export type PluginViewPanelTarget = {
   panelId: string
   title: string
   ui: 'components' | 'html'
+  placement: 'sidebar' | 'page'
   /** The `rev` its guest URL carries now; the drawn panel must come from it. */
   guestRevision: string
 }
@@ -49,7 +50,7 @@ async function liveEntry(
       entry.status === 'pending'
         ? 'is waiting for approval'
         : `is ${entry.status}${entry.error ? `: ${entry.error}` : ''}`
-    throw refuse(`${pluginKey} ${why}, so OrcaVIP shows none of its panels or editors.`, [
+    throw refuse(`${pluginKey} ${why}, so Orca shows none of its panels or editors.`, [
       entry.status === 'pending'
         ? `Approve it first: \`orca plugin enable ${pluginKey}\` prints what it would get.`
         : `\`orca plugin logs ${pluginKey}\` shows why; fix it, then run this again.`
@@ -81,6 +82,7 @@ export async function resolvePluginViewPanel(
     panelId: panel.id,
     title: panel.title,
     ui: panel.ui === 'components' ? 'components' : 'html',
+    placement: panel.placement === 'page' ? 'page' : 'sidebar',
     guestRevision: 'revision' in source ? source.revision : pluginFrameContentRevision(plugin)
   }
 }

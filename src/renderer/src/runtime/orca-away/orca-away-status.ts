@@ -59,7 +59,7 @@ const api = globalThis.window?.api?.orcaAway
 const status = api ? createOrcaAwayStatus(api) : createStore(() => HERE)
 
 export const useOrcaAwayGap = (): number | null => useStore(status, (state) => state.shownGap)
-/** Somebody tried to send: shows a running gap at once. True when the attempt must wait for OrcaVIP. */
+/** Somebody tried to send: shows a running gap at once. True when the attempt must wait for Orca. */
 export function showOrcaAwayNow(): boolean {
   const { away, showNow } = status.getState()
   if (away) {
@@ -69,7 +69,7 @@ export function showOrcaAwayNow(): boolean {
 }
 export const useOrcaAway = (): boolean => useStore(status, (state) => state.away)
 
-/** True once OrcaVIP is back from a gap; false if none is reported, so something else failed. */
+/** True once Orca is back from a gap; false if none is reported, so something else failed. */
 export function waitForOrca(): Promise<boolean> {
   return new Promise((resolve) => {
     let wasAway = false
@@ -91,6 +91,44 @@ export function waitForOrca(): Promise<boolean> {
     const stop = status.subscribe(look)
     look(status.getState())
   })
+}
+
+/** A deadline that counts only while Orca is here, because the call it limits waits out a gap. */
+export function startDeadlineWhileOrcaIsHere(act: () => void, ms: number): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let wasAway: boolean | undefined
+  const follow = ({ away }: OrcaAwayStatus): void => {
+    if (away !== wasAway) {
+      wasAway = away
+      clearTimeout(timer)
+      timer = away ? undefined : setTimeout(act, ms)
+    }
+  }
+  const stop = status.subscribe(follow)
+  follow(status.getState())
+  return () => {
+    stop()
+    clearTimeout(timer)
+  }
+}
+
+/** Acts at once, or when a running gap ends, at most as late as the main process holds a call. */
+export function whenOrcaIsHere(act: () => void): () => void {
+  if (!status.getState().away) {
+    act()
+    return () => {}
+  }
+  const cancel = (): void => {
+    clearTimeout(timer)
+    stop()
+  }
+  const finish = (): void => {
+    cancel()
+    act()
+  }
+  const timer = setTimeout(finish, 20_000)
+  const stop = status.subscribe(({ away }) => !away && finish())
+  return cancel
 }
 
 export function retryOrcaNow(): void {

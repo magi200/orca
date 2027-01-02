@@ -80,14 +80,17 @@ export function createAcpModelCatalogProbe(
     operation?: StructuredAgentResolutionOperation
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
-    // A host install can list differently from OrcaVIP's managed one, so the account picks the spec.
+    // A host install can list differently from Orca's managed one, so the account picks the spec.
     const accountSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
     const discovery = accountSpec.modelDiscovery
     if (discovery.kind === 'unavailable') {
       throw new Error(discovery.reason)
     }
-    // Start in home; only explicit chat-folder discovery reads project config.
-    const cwd = deps.homePath ?? homedir()
+    // Start in home; only explicit chat-folder discovery or custom ACP workspace listings run in workspace.
+    const homePath = deps.homePath ?? homedir()
+    const cwd = discoveryPolicy.acpListingRunsInWorkspace(accountSpec, workspace)
+      ? workspace
+      : homePath
     const status = { cachedOnly: lookup !== 'recover', stampPrefix: '' }
     const resolved = await resolveAcpListingInvocation(
       accountSpec,
@@ -105,7 +108,7 @@ export function createAcpModelCatalogProbe(
       command,
       prefixArgs,
       env,
-      homePath: cwd,
+      homePath,
       workspace
     })
     const { configInput } = stamp
@@ -299,7 +302,11 @@ export function createAcpModelCatalogProbe(
                 assertStructuredAgentResolutionCurrent(operation)
                 observeAcpForkSupport(spec.agent, initialized)
                 gate.sessionStarted()
-                return listing.read(initialized, connection)
+                const listed = await listing.read(initialized, connection)
+                if (listing.isOfflineFallback?.(initialized)) {
+                  coverage.offlineFallback = true
+                }
+                return listed
               },
               run
             )

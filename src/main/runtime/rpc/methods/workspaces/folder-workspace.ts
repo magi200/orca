@@ -131,7 +131,7 @@ export const FOLDER_WORKSPACE_METHODS = [
     name: 'folderWorkspace.delete',
     permission: 'workspace',
     share: 'not-shared',
-    // A folder row's Delete removes the OrcaVIP workspace on its host, as desktop's Remove Workspace does.
+    // A folder row's Delete removes the Orca workspace on its host, as desktop's Remove Workspace does.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: FolderWorkspaceDelete,
     handler: async (params, context) => {
@@ -146,9 +146,11 @@ export const FOLDER_WORKSPACE_METHODS = [
       const remove = (beforeCallerStop?: BeforeCallerStop) =>
         runtime.deleteFolderWorkspace(params.folderWorkspaceId, {
           requireUniqueId: params.requireUniqueId,
+          approvedArchiveHash: params.approvedArchiveHash,
           runHooks: params.runHooks,
           allowFailedArchiveHook: params.allowFailedArchiveHook,
           deletingGroupId: params.deletingGroupId,
+          unsavedTextUnasked: true,
           ...(beforeCallerStop ? { beforeCallerStop } : {})
         })
       const outcome = await removeAnsweringCallerFirst(params, params.folderWorkspaceId, remove)

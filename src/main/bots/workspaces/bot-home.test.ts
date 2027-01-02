@@ -64,7 +64,7 @@ describe('bot home', () => {
     })
   })
 
-  it('keeps the user’s soul and memory and rewrites only what OrcaVIP owns', async () => {
+  it('keeps the user’s soul and memory and rewrites only what Orca owns', async () => {
     const folder = join(root, 'reviewer')
     await writeBotHome(fs, folder, makeBot())
     await writeFile(join(folder, 'SOUL.md'), 'Terse and kind.\n')
@@ -101,6 +101,7 @@ describe('bot folder names', () => {
     ['Café bot', 'cafe-bot'],
     ['João', 'joao'],
     ['Revisão de PRs', 'revisao-de-prs'],
+    ['Søren Łukasz Weiß', 'soren-lukasz-weiss'],
     ['日本語', 'bot'],
     ['con', 'con-bot'],
     ['LPT1', 'lpt1-bot']

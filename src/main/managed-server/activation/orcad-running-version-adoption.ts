@@ -7,7 +7,7 @@ import { OrcadActiveReadinessError, probeActiveOrcadReadiness } from './orcad-ac
 import type { OrcadActivationRecord } from './orcad-activation-record'
 import { readOrcadActivationRecord } from './orcad-activation-record-store'
 import { wakeStoppedManagedOrcad } from '../lifecycle/orcad-managed-wake'
-import { refreshManagedOrcadSshAuthSock } from '../install/orcad-ssh-auth-sock'
+import { refreshManagedOrcadSshAuthSock } from '../install/launch/orcad-ssh-auth-sock'
 import { resolveOrcadSlotIdentity, type OrcadSlotOptions } from './orcad-recovery-slot'
 
 export type OrcadRunningAdoption = {
@@ -44,7 +44,7 @@ export async function adoptRunningOrcadVersion(
     case 'unverifiable':
       throw new OrcadActiveReadinessError(
         'unverifiable',
-        `OrcaVIP ${record.active} runs this host's server, but its process state is unverifiable, ` +
+        `Orca ${record.active} runs this host's server, but its process state is unverifiable, ` +
           'so it was left as it is. Try connecting again.'
       )
     case 'recovery-refused':

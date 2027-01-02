@@ -61,7 +61,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
   const handleImport = async (): Promise<void> => {
     console.log('[pet-overlay] upload: click')
     if (!window.api?.pet?.import) {
-      console.warn('[pet-overlay] upload: window.api.pet.import missing — restart OrcaVIP')
+      console.warn('[pet-overlay] upload: window.api.pet.import missing — restart Orca')
       toast.error(
         t(
           'auto.components.status.bar.PetStatusSegment.e6234bcc17',
@@ -170,7 +170,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
           >
             {t(
               'auto.components.status.bar.PetStatusSegment.showOutsideWindow',
-              'Show outside OrcaVIP window'
+              'Show outside Orca window'
             )}
             {canShowOutside === false ? (
               <span className="ml-auto pl-4 text-xs text-muted-foreground">
@@ -213,7 +213,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
           </DropdownMenuSubTrigger>
           {/* Portal the submenu out of the parent content’s scroll clipping. */}
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="min-w-[220px]">
+            <DropdownMenuSubContent scrollable className="min-w-[220px]">
               {BUNDLED_PETS.map((pet) => {
                 const selected = pet.id === petId
                 return (

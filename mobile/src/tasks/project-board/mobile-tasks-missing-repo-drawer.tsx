@@ -5,12 +5,12 @@ import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { openExternalLink } from '../../platform/external-links/external-link'
-import { AddProjectView, addProjectViewBusy } from '../../project-admission/AddProjectView'
+import { AddProjectView, addProjectViewHeld } from '../../project-admission/AddProjectView'
 import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options'
 import type { ProjectRowOwner } from './project-row-sheet-model'
 import type { MobileTasksAddProject } from './use-mobile-tasks-add-project'
 
-// "Repository not in OrcaVIP" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
+// "Repository not in Orca" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
 export function renderMobileTasksProjectMissingRepoDrawer(
   model: ConnectionPresentationModel,
   projectRow: Pick<ProjectRowOwner, 'projectRepoNotInOrca' | 'setProjectRepoNotInOrca'>,
@@ -21,20 +21,19 @@ export function renderMobileTasksProjectMissingRepoDrawer(
   // Only an item whose repository is known can be cloned or matched to a folder; older hosts can't add one.
   const addHere = projectRepoNotInOrca?.row ? addProject.hostLabel : null
   const adding = addProject.flow.page !== null
-  const close = () => {
-    setProjectRepoNotInOrca(null)
-    if (adding) {
-      addProject.flow.exit()
-    }
-  }
   return (
     <BottomDrawer
       visible={taskUiReady && (projectRepoNotInOrca != null || adding)}
-      onClose={close}
+      onClose={() => {
+        setProjectRepoNotInOrca(null)
+        if (adding) {
+          addProject.flow.exit()
+        }
+      }}
       // Layer above the project detail rendered later in the shared host.
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX}
       // Clone and Choose its folder are this drawer's own views, never a sheet over it.
-      dismissible={!addProjectViewBusy(addProject.flow)}
+      dismissible={!addProjectViewHeld(addProject.flow)}
     >
       {adding ? (
         <AddProjectView flow={addProject.flow} />
@@ -43,7 +42,7 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           {addHere ? (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in OrcaVIP')}
+                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Orca')}
                 subtitle={`${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`}
               />
               <ListGroup separatorInset={LIST_LEADING_INSET}>
@@ -65,19 +64,18 @@ export function renderMobileTasksProjectMissingRepoDrawer(
               <View style={styles.groupGap} />
             </>
           ) : (
-            <>
-              <SheetHeader
-                title={t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in OrcaVIP')}
-                onClose={close}
-              />
-              <Text style={styles.sheetNote}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>
+                {t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Orca')}
+              </Text>
+              <Text style={styles.sheetSubtitle}>
                 {t(
                   'tasks.projectDetailDrawer.addRepositoryFromDesktop',
-                  '{{repository}} is not added to OrcaVIP. Add this repository from the desktop app, then refresh mobile Tasks.',
+                  '{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.',
                   { repository: `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}` }
                 )}
               </Text>
-            </>
+            </View>
           )}
 
           <ListGroup separatorInset={LIST_LEADING_INSET}>

@@ -3,7 +3,7 @@ import type {
   AgentSessionMcpOperation,
   AgentSessionMcpResult
 } from '#shared/agent-session/options/protocol/agent-session-mcp'
-import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import { useMobileTuiAgentLabel } from '../../../agents/use-mobile-tui-agent-label'
 import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '#shared/mcp-servers/mcp-servers'
 import type { StructuredAgentSessionComposerOptions } from '#shared/agent-session/view/structured-agent-session-composer'
@@ -33,7 +33,7 @@ export type MobileStructuredMcpPanel = {
   manage: (() => void) | null
   /** The chat's agent, as the tray names it. */
   agentLabel: string
-  /** The host's list of MCP servers, which OrcaVIP checks and signs in to itself before the agent
+  /** The host's list of MCP servers, which Orca checks and signs in to itself before the agent
    *  starts; null on a host without one. */
   orca: { client: RpcClient; agent: string; hostId: string; online: boolean } | null
 }
@@ -121,7 +121,7 @@ export function useMobileStructuredMcpPanel<TCommands extends object>(
   )
   const refreshKey = `${opens}:${phase}`
   const canManage = hostListsServers && !!hostId
-  const agentLabel = agent ? (tuiAgentDisplayName(agent) ?? agent) : ''
+  const agentLabel = useMobileTuiAgentLabel(agent) ?? ''
   const online = session.connected
   const orca = useMemo(
     () => (canManage && client && agent ? { client, agent, hostId: hostId ?? '', online } : null),

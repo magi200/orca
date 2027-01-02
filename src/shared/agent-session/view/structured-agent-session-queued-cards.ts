@@ -72,7 +72,7 @@ export type QueuedMessageCard = Pick<
   from?: AgentMessageSource
   /** An automation's run, never the viewer's own message. */
   automationRun?: true
-  /** A send of OrcaVIP's own, automation runs included; `text` is only what it names. */
+  /** A send of Orca's own, automation runs included; `text` is only what it names. */
   orca?: AgentSessionQueuedMessage['body']['origin']
   /** Who typed it on a paired computer; drawn only when not the viewer (`typistOtherThanViewer`). */
   typist?: PersonTypist
@@ -132,7 +132,7 @@ export function queuedMessageSteersIn(
   )
 }
 
-/** Reads each card's agent switch in queue order. Mail, bot items and OrcaVIP's own sends offer no stop,
+/** Reads each card's agent switch in queue order. Mail, bot items and Orca's own sends offer no stop,
  *  so the first other card that switches states it again, with the wait of a held one ahead of it. */
 function queuedSwitchReader(
   chatAgent: string | undefined,
@@ -172,17 +172,15 @@ export function projectQueuedMessageCards(
   if (queuedMessages == null || queuedMessages.length === 0) {
     return []
   }
-  const handedOff = handedOffQueuedMessageIds(
-    submitted.length === 0 ? submitted : submitted.filter((row) => row.dispatchState !== 'rejected')
-  )
+  const handedOff = handedOffUnlessRefused(submitted)
   const sorted = [...queuedMessages].sort((left, right) => left.position - right.position)
-  // Only the queue's next card may interrupt; cards not drawn here (mail, OrcaVIP's own sends) count.
+  // Only the queue's next card may interrupt; cards not drawn here (mail, Orca's own sends) count.
   const leading = sorted.find(
     (message) => message.state === 'waiting' && !message.paused && !handedOff.has(message.messageId)
   )?.messageId
   const ordered = sorted
     .filter((message) => !session.steersInTranscript || !queuedMessageSteersIn(message, session))
-    // OrcaVIP's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
+    // Orca's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
     .filter((message) => queuedMessageShowsAsCard(message, session.queuePaused === true))
   // Establish semantic membership before handoff filtering, including during catch-up.
   const readSwitch = queuedSwitchReader(
@@ -250,6 +248,31 @@ export function projectQueuedMessageCards(
     }
   })
   return cards.filter((card) => card.state === 'returned' || !handedOff.has(card.messageId))
+}
+
+function handedOffUnlessRefused(submitted: readonly AgentJournalSubmission[]): ReadonlySet<string> {
+  return handedOffQueuedMessageIds(
+    submitted.length === 0 ? submitted : submitted.filter((row) => row.dispatchState !== 'rejected')
+  )
+}
+
+/** Every message still to be sent or settled: the cards, and waiting sends of Orca's that draw none. */
+export function heldQueuedMessageIds(
+  cards: readonly Pick<QueuedMessageCard, 'messageId'>[],
+  queuedMessages: readonly Pick<AgentSessionQueuedMessage, 'messageId' | 'state'>[] | null,
+  submitted: readonly AgentJournalSubmission[]
+): ReadonlySet<string> {
+  const held = new Set(cards.map((card) => card.messageId))
+  const waiting = queuedMessages?.filter((message) => message.state === 'waiting') ?? []
+  if (waiting.some((message) => !held.has(message.messageId))) {
+    const handedOff = handedOffUnlessRefused(submitted)
+    for (const { messageId } of waiting) {
+      if (!handedOff.has(messageId)) {
+        held.add(messageId)
+      }
+    }
+  }
+  return held
 }
 
 export function queuedMessageShowsAsCard(
@@ -381,9 +404,22 @@ export function queuedMessageReturnedNotice(
   if (dispatchWasWithdrawn({ dispatchState: 'rejected', reason, rejection })) {
     return 'withdrawn'
   }
+  const fact = readWholeAgentSessionFailureFact(rejection)
+  if (fact?.kind === 'notSignedIn' && !fact.agent) {
+    return reason?.trim()
+      ? structuredAgentSessionAttemptFailureParts(
+          { kind: 'rejected', reason },
+          { retryControl: true }
+        )
+      : structuredAgentSessionAttemptFailureParts(
+          { kind: 'rejected', reason: null },
+          { retryControl: true },
+          fact
+        )
+  }
   return structuredAgentSessionAttemptFailureParts(
     { kind: 'rejected', reason },
     { agentName, retryControl: true },
-    readWholeAgentSessionFailureFact(rejection)
+    fact
   )
 }

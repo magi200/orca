@@ -134,6 +134,7 @@ export function createSharedOrcaRuntime(
   if (options.ptyHost?.areFreshLocalPtysPersistent) {
     setFreshLocalPtysPersistentCheck(runtime, options.ptyHost.areFreshLocalPtysPersistent)
   }
+  void runtime.parts.output.restorePersonTyping()
   return { runtime, observedPaneIdentities }
 }
 
@@ -158,12 +159,25 @@ export function bindSharedRuntimeAgentHooks(
   const recordResume = (enriched: Parameters<typeof toAgentStatusIpcPayload>[0]): void =>
     runtime.parts.resume.recordHookStatusResume(toAgentStatusIpcPayload(enriched))
   const unsubscribeEnriched = agentHookServer.subscribeEnrichedStatus(recordResume)
-  const unsubscribeClear = agentHookServer.subscribePaneStatusClear((clear) =>
+  const { askedPrompts } = runtime.parts.agents
+  const unsubscribeAsked = agentHookServer.subscribeEnrichedStatus((row) =>
+    askedPrompts.follow(row.paneKey, row.payload, () => {
+      const list = runtime.parts.tabs.getStatusTabList(row)
+      if (list) {
+        runtime.parts.tabs.touchSessionTabList(list, { statusPaneKeys: [row.paneKey] })
+      }
+    })
+  )
+  const unsubscribeClear = agentHookServer.subscribePaneStatusClear((clear) => {
     runtime.parts.resume.forgetHookStatusResume(clear)
-  )
-  const unsubscribeDrop = agentHookServer.subscribeStatusDrop((paneKey) =>
+    if ('paneKey' in clear) {
+      askedPrompts.forget(clear.paneKey)
+    }
+  })
+  const unsubscribeDrop = agentHookServer.subscribeStatusDrop((paneKey) => {
     runtime.parts.resume.forgetHookStatusResume({ paneKey })
-  )
+    askedPrompts.forget(paneKey)
+  })
   observedStatusCapture?.attach(runtime, recordResume, (clear) =>
     runtime.parts.resume.forgetHookStatusResume(clear)
   )
@@ -177,6 +191,7 @@ export function bindSharedRuntimeAgentHooks(
     stopAgentTurnActivity()
     stopWorktreeChangeCheck()
     unsubscribeEnriched()
+    unsubscribeAsked()
     unsubscribeClear()
     unsubscribeDrop()
   }
@@ -199,7 +214,7 @@ export function attachSharedRuntimeHostPorts(
   }
 }
 
-/** Desktop and headless hosts publish artifacts, skills and bots under their own OrcaVIP account. */
+/** Desktop and headless hosts publish artifacts, skills and bots under their own Orca account. */
 export function configureSharedCloudServices(
   runtime: OrcaRuntimeService,
   options: { userDataPath: string; isPackaged: boolean; getSettings: () => GlobalSettings }

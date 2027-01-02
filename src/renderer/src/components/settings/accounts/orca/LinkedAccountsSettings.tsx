@@ -1,4 +1,4 @@
-// Linked accounts for a host's OrcaVIP account: this computer's, or a paired server's (`hostName`).
+// Linked accounts for a host's Orca account: this computer's, or a paired server's (`hostName`).
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
@@ -8,16 +8,19 @@ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrom
 import { connectorTripErrorMessage } from '@/components/bots/connectors/connector-trip-copy'
 import { useHostBots } from '@/lib/bot-catalog'
 import { connectorLinksCalls } from '@/lib/bot-connector-host-calls'
-import { refreshBotDiscord, useBotDiscord } from '@/lib/bot-discord-state'
-import { refreshBotGitHub } from '@/lib/bot-github-state'
-import { refreshBotLinear } from '@/lib/bot-linear-state'
-import { refreshHostBotTeams } from '@/lib/bot-teams-state'
+import { refreshBotDiscord, useBotDiscord } from '@/lib/bots/connectors/bot-discord-state'
+import { refreshBotGitHub } from '@/lib/bots/connectors/bot-github-state'
+import { refreshBotLinear } from '@/lib/bots/connectors/bot-linear-state'
+import { refreshHostBotTeams } from '@/lib/bots/connectors/bot-teams-state'
 import {
   cancelConnectorConnect,
   startConnectorConnect,
   useConnectorConnect
 } from '@/lib/bots/connectors/connector-connect-state'
-import { refreshConnectorLinks, useConnectorLinks } from '@/lib/connector-links-state'
+import {
+  refreshConnectorLinks,
+  useConnectorLinks
+} from '@/lib/bots/connectors/connector-links-state'
 import { BOT_DISCORD_OFF } from '#shared/connector-bot-discord-contract'
 import { BOT_SLACK_SIGN_IN_OFF } from '#shared/connector-bot-slack-contract'
 import {
@@ -39,14 +42,14 @@ function linksErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case 'signed_out':
       return hostName
-        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to OrcaVIP again.', {
+        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to Orca again.', {
             host: hostName
           })
-        : translate('settings.linkedAccounts.signedOut', 'Sign in to OrcaVIP again.')
+        : translate('settings.linkedAccounts.signedOut', 'Sign in to Orca again.')
     case 'cloud_unreachable':
       return translate(
         'settings.linkedAccounts.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')
@@ -94,7 +97,7 @@ function useTrip(
 
 type LinkedAccountsProps = { hostId: ExecutionHostId; hostName: string | null }
 
-/** Hidden, and never asks the host, until this account's OrcaVIP Cloud takes shares. */
+/** Hidden, and never asks the host, until this account's Orca Cloud takes shares. */
 export function LinkedAccountsSettings(props: LinkedAccountsProps): React.JSX.Element | null {
   return useTeamSharingOffered() ? <LinkedAccountsGate {...props} /> : null
 }
@@ -128,7 +131,7 @@ function LinkedAccountsSection({
       rawDiscordTrip && !discordLinkAllowed
         ? { ...rawDiscordTrip, canLink: false }
         : rawDiscordTrip,
-    // Linked by pressing "Link OrcaVIP account" in Teams, never from here.
+    // Linked by pressing "Link Orca account" in Teams, never from here.
     teams: null
   } satisfies Record<ConnectorLinkSource, LinkedAccountsTrip>
 

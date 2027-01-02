@@ -37,6 +37,17 @@ describe('an edit approval', () => {
     expect([change?.added, change?.removed]).toEqual(counts)
   })
 
+  it('keeps every changed line when the edit is longer than the preview', () => {
+    const old_string = Array.from({ length: 14 }, (_, line) => `old ${line}`).join('\n')
+    const new_string = Array.from({ length: 14 }, (_, line) => `new ${line}`).join('\n')
+    const detail = claudeEditApprovalDetail('Edit', { ...EDIT, old_string, new_string })
+    const change = readNativeChatApprovalChange(detail ?? '')
+    expect(change?.removed).toBe(14)
+    expect(change?.added).toBe(14)
+    expect(change?.lines).toHaveLength(28)
+    expect(change?.lines.at(-1)).toMatchObject({ kind: 'add', text: 'new 13' })
+  })
+
   it('drops a description that only names the file', () => {
     const change = readNativeChatApprovalChange(claudeEditApprovalDetail('Edit', EDIT) ?? '')
     expect(repeatsApprovalChangeFile('a.ts', change)).toBe(true)
@@ -67,7 +78,7 @@ describe('an edit approval', () => {
     ['a new or replaced file', 'a.ts\n\n@@ -0,0 +1 @@\n+y'],
     [
       'a detail that was cut',
-      'update a\n\n@@ -1 +1 @@\n-x\n+y\n[OrcaVIP: output truncated — 90000 bytes total]'
+      'update a\n\n@@ -1 +1 @@\n-x\n+y\n[Orca: output truncated — 90000 bytes total]'
     ],
     ['two files', 'update a\nupdate b\n\na\n@@ -1 +1 @@\n-x\n+y\n\nb\n@@ -1 +1 @@\n-x\n+y'],
     ['text between the lines', 'update a\n\n@@ -1 +1 @@\n-x\nalso runs a script\n+y']

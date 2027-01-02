@@ -118,7 +118,7 @@ function applyWindowUpdate(
   byAgent: boolean
 ): void {
   const { window } = entry
-  // Why: extensions may focus OrcaVIP's main window but never move, resize or minimize it.
+  // Why: extensions may focus Orca's main window but never move, resize or minimize it.
   if (!entry.isMain) {
     // Why not for an agent: restoring, maximizing or fullscreen can show or raise the window.
     if (!byAgent || info.state === 'minimized') {
@@ -159,8 +159,14 @@ export function registerWindowsNamespace(): void {
       ),
       get: defineBrowserExtensionMethod(
         z.tuple([windowIdSchema, queryOptionsSchema.optional()]),
-        (caller, windowId, options) =>
-          describe(caller, requireCallerWindow(caller, windowId), options)
+        (caller, windowId, options) => {
+          const entry = requireCallerWindow(caller, windowId)
+          const types = options?.windowTypes
+          if (windowId !== WINDOW_ID_CURRENT && types?.length && !types.includes(entry.type)) {
+            throw new BrowserExtensionApiError(`No window with id: ${windowId}.`)
+          }
+          return describe(caller, entry, options)
+        }
       ),
       getCurrent: defineBrowserExtensionMethod(
         z.tuple([queryOptionsSchema.optional()]),
@@ -218,7 +224,7 @@ export function registerWindowsNamespace(): void {
       remove: defineBrowserExtensionMethod(z.tuple([windowIdSchema]), (caller, windowId) => {
         const entry = requireCallerWindow(caller, windowId)
         if (entry.isMain) {
-          throw new BrowserExtensionApiError("Extensions cannot close OrcaVIP's main window")
+          throw new BrowserExtensionApiError("Extensions cannot close Orca's main window")
         }
         entry.window.close()
       })

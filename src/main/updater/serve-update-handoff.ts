@@ -43,7 +43,7 @@ export function hasServeUpdateSupervisor(): boolean {
   )
 }
 
-// electron-updater runs a just-installed AppImage once with this flag; that run must not launch OrcaVIP.
+// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Orca.
 export function exitIfAppImagePostInstall(): boolean {
   if (process.platform === 'linux' && process.env.APPIMAGE_EXIT_AFTER_INSTALL === 'true') {
     app.exit(0)
@@ -109,7 +109,8 @@ export function installServeSupervisorDisconnectQuit(
   const isBrowserSidecar = process.env[BROWSER_SIDECAR_OWNER_ENV] === '1'
   delete process.env[BROWSER_SIDECAR_OWNER_ENV]
   if (isBrowserSidecar && isServeMode) {
-    markBrowserEngineSidecarLaunch()
+    // Electron fixes its Linux storage application name before Orca changes the casing at ready.
+    markBrowserEngineSidecarLaunch(app.getName())
   }
   if (!isServeMode || (!isBrowserSidecar && !hasServeUpdateSupervisor())) {
     return () => undefined

@@ -1,5 +1,5 @@
 // A bot's Slack app, the account's Slack config grants and its Linear and GitHub links, as the
-// signed-in account sees them in OrcaVIP Cloud.
+// signed-in account sees them in Orca Cloud.
 import { z } from 'zod'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -27,6 +27,7 @@ import {
   ConnectorGitHubState,
   ConnectorGitHubUsersResponse
 } from '#shared/connector-bot-github-contract'
+import { ConnectorGitHubBotSignIn } from '#shared/bots/connectors/bot-github-sign-in'
 import { discordCloudAnswer, discordCloudClient } from './connector-discord-cloud-client'
 import { connectStartFields, type ConnectStartOptions } from './connector-connect-start'
 import { teamsAnswer, teamsCloudClient } from './connector-teams-cloud-client'
@@ -116,7 +117,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           { method: 'DELETE' }
         )
       ),
-    /** Creates or resumes the bot's app; the link installs it. `orca`: OrcaVIP may add it instead. */
+    /** Creates or resumes the bot's app; the link installs it. `orca`: Orca may add it instead. */
     setUpSlackApp: async (
       botId: string,
       teamId: string,
@@ -143,7 +144,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
               { timeoutMs: APP_SETUP_TIMEOUT_MS }
             )
       ),
-    /** A one-time code another signed-in OrcaVIP account redeems to create this bot's app with its own grant. */
+    /** A one-time code another signed-in Orca account redeems to create this bot's app with its own grant. */
     handOffSlackApp: async (botId: string, teamId: string) =>
       answer(
         await cloud.call(
@@ -311,6 +312,15 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           undefined,
           ConnectorGitHubUsersResponse,
           { method: 'GET' }
+        )
+      ),
+    /** The Orca app's one-hour sign-in for this bot and repository, also where it may not change code. */
+    gitHubBotSignIn: async (botId: string, repository: string) =>
+      gitHubAnswer(
+        await cloud.call(
+          `${CONNECTOR_PATHS.github}/bots/${encodeURIComponent(botId)}/sign-in?withoutCode=1`,
+          { repository },
+          ConnectorGitHubBotSignIn
         )
       ),
     /** Null clears it, so a comment naming none asks which one; `userId` picks the linked user. */

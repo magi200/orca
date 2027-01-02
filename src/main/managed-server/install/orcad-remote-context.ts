@@ -102,8 +102,8 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
   if (!host) {
     throw new OrcadHostUnsupportedError(
       isWslOrcadHostTarget(target)
-        ? 'OrcaVIP’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
-        : 'OrcaVIP’s server doesn’t support this SSH host’s platform.'
+        ? 'Orca’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
+        : 'Orca’s server doesn’t support this SSH host’s platform.'
     )
   }
   const tagFailure = (error: unknown): never => {
@@ -167,7 +167,7 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
 }
 
 /** Resolve per-machine state for shared POSIX homes; Windows and WSL retain login-home placement. */
-export async function resolveOrcadMachineHome(
+async function resolveOrcadMachineHome(
   remote: OrcadRemoteExecTarget,
   keyByMachine: boolean,
   knownLoginHome?: string
@@ -184,7 +184,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const probe = parseOrcadMachineHomeProbe(
@@ -218,7 +218,7 @@ export async function resolveOrcadMachineHome(
     return {
       loginHome,
       orcadHome: loginHome,
-      userDataDir: joinRemotePath(host, loginHome, '.orcavip')
+      userDataDir: joinRemotePath(host, loginHome, '.orca')
     }
   }
   const orcadHome = orcadMachineHomeDir(host, loginHome, decision.machineKey)

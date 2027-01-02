@@ -103,7 +103,7 @@ export function installExternalConversations(
   }
 ): {
   current(): ExternalConversationSeam | null
-  /** Posts the owner's OrcaVIP-typed messages to their bot chats' Slack threads; lives with the seam. */
+  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; lives with the seam. */
   slackMirror(): SlackMirror | null
   /** A bot thread in this chat is no longer new, on every client; a teammate's read leaves it (teammate-rules.ts, rule 6). */
   threadSeen(sessionId: string, reader: RpcCallerScope | undefined): void
@@ -162,8 +162,9 @@ export function installExternalConversations(
         lines.resume((link) => seam?.replyTarget(link.paneKey)?.turnId ?? null)
       },
       replyFill: () => replyOutbox?.fill ?? null,
-      slackNotice: (id, turn) =>
-        replyOutbox?.slackNotice(id, turn) ?? Promise.resolve('unavailable'),
+      flushSlackHolds: () => replyOutbox?.flushSlackHolds(),
+      slackNotice: (id, turn, hooks) =>
+        replyOutbox?.slackNotice(id, turn, hooks) ?? Promise.resolve('unavailable'),
       enqueueLocalTurnReply: (event, mode) =>
         replyOutbox?.enqueueLocalTurnReply(event, mode) ?? false,
       unwatchedChatHost: runtimeChatHost(runtime),
@@ -317,6 +318,7 @@ function connectorReplyOutbox(
   boot()
   return {
     slackNotice: recovery.slackNotice,
+    flushSlackHolds: recovery.flushSlackHolds,
     fill: async (turn: Parameters<typeof fill>[0]) => {
       const filledTurn = await fill(turn)
       recovery.turnEnded(turn.sessionId)

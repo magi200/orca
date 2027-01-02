@@ -1,5 +1,5 @@
 /**
- * Install rows for plugins from OrcaVIP's public catalogs, which feed the directory's install counts.
+ * Install rows for plugins from Orca's public catalogs, which feed the directory's install counts.
  * Anything else (private catalogs, git, local and dev installs) never reports.
  */
 import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '#shared/plugins/catalog/plugin-install-link'
@@ -10,12 +10,12 @@ import {
 import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
 import { track } from './client'
 
-export type PluginInstallTelemetryProps = EventProps<'plugin_installed'>
+type PluginInstallTelemetryProps = EventProps<'plugin_installed'>
 export type PluginInstallTrigger = PluginInstallTelemetryProps['trigger']
 type Catalog = PluginInstallTelemetryProps['catalog']
 
 /** The public catalog a marketplace URL names, or null for any other catalog. */
-export function pluginTelemetryCatalog(marketplaceUrl: string): Catalog | null {
+function pluginTelemetryCatalog(marketplaceUrl: string): Catalog | null {
   if (isOfficialMarketplaceGitSource(marketplaceUrl)) {
     return 'official'
   }

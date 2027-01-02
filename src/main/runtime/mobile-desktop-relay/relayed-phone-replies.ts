@@ -26,6 +26,7 @@ export class RelayedPhoneReplies {
     {
       hostStreamIds: number[]
       swallow: boolean
+      ambiguous?: boolean
       redemption?: RelayRedemption
       method?: string
       onBinaryChannel?: boolean
@@ -53,6 +54,10 @@ export class RelayedPhoneReplies {
       rewriteStatusResult?: (result: Record<string, unknown>) => boolean
     } = {}
   ): RelayRedemption | undefined {
+    const previous = this.openRequests.get(requestId)
+    if (previous && !previous.swallow) {
+      previous.cancel?.()
+    }
     if (options.swallowReplies === true) {
       this.openRequests.delete(requestId)
       this.recordSwallowTombstone(requestId)
@@ -69,6 +74,7 @@ export class RelayedPhoneReplies {
       hostStreamIds: [],
       redemption,
       swallow: false,
+      ambiguous: previous !== undefined,
       method: options.method,
       onBinaryChannel: options.onBinaryChannel,
       browserScreencast: options.browserScreencast,
@@ -87,7 +93,7 @@ export class RelayedPhoneReplies {
       return Promise.reject(new Error('The relayed request was cancelled.'))
     }
     if (timeoutMs <= 0) {
-      return Promise.reject(new Error('Timed out confirming the executing OrcaVIP server.'))
+      return Promise.reject(new Error('Timed out confirming the executing Orca server.'))
     }
     return new Promise((resolve, reject) => {
       let settled = false
@@ -110,7 +116,7 @@ export class RelayedPhoneReplies {
       }
       const timer = setTimeout(() => {
         finishPending(
-          () => reject(new Error('Timed out confirming the executing OrcaVIP server.')),
+          () => reject(new Error('Timed out confirming the executing Orca server.')),
           true
         )
       }, timeoutMs)
@@ -125,7 +131,7 @@ export class RelayedPhoneReplies {
         },
         cancel: () => {
           finishPending(
-            () => reject(new Error('The executing OrcaVIP server connection changed.')),
+            () => reject(new Error('The executing Orca server connection changed.')),
             false
           )
         }
@@ -133,7 +139,7 @@ export class RelayedPhoneReplies {
       try {
         if (!send()) {
           finishPending(
-            () => reject(new Error('The executing OrcaVIP server connection changed.')),
+            () => reject(new Error('The executing Orca server connection changed.')),
             false
           )
         }
@@ -151,6 +157,16 @@ export class RelayedPhoneReplies {
 
   onFinish(requestId: string, hook: () => void): void {
     this.finishHooks.set(requestId, hook)
+  }
+
+  observeReply(requestId: string, settle: (reply: unknown) => void): void {
+    const open = this.openRequests.get(requestId)
+    if (!open || open.swallow || open.ambiguous) {
+      settle(undefined)
+      return
+    }
+    open.settle = settle
+    open.cancel = () => settle(undefined)
   }
 
   takeOpenRequests(): [string, { redemption?: RelayRedemption; method?: string }][] {

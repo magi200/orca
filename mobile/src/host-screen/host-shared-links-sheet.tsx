@@ -1,4 +1,4 @@
-// Host ⋯ › Shared links: the paired computer's bot links, from its OrcaVIP account, each opening its
+// Host ⋯ › Shared links: the paired computer's bot links, from its Orca account, each opening its
 // bot's Share bot in the same sheet.
 import { useState } from 'react'
 import { View } from 'react-native'
@@ -76,11 +76,7 @@ function SharedLinksDrawer(props: SheetProps) {
               <SheetHeader
                 title={t('settings.sharedLinks.title', 'Shared links')}
                 subtitle={state.hostName}
-                trailing={{
-                  label: t('common.done', 'Done'),
-                  symbol: 'check',
-                  onPress: props.onClose
-                }}
+                trailing={{ label: t('common.done', 'Done'), onPress: props.onClose }}
               />
             }
           />

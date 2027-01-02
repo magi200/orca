@@ -7,6 +7,7 @@ import type {
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { requireManagedOrcadInfrastructure } from '../../../managed-server/lifecycle/orcad-managed-runtime-context'
 import { ensureOrcadManagedTunnel } from '../../../managed-server/lifecycle/orcad-managed-tunnel'
+import { answeringManagedOrcadServer } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 import {
   keepOrcadServerVersion,
   runOrcadDeltaMove
@@ -44,7 +45,7 @@ export function registerOrcadDeltaMoveHandlers(
         (entry) => entry.id === target.orcadFence?.environmentId
       )
       if (!environment) {
-        throw new Error('This host’s OrcaVIP server is no longer registered.')
+        throw new Error('This host’s Orca server is no longer registered.')
       }
       const result = await runOrcadDeltaMove({
         userDataPath,
@@ -54,7 +55,9 @@ export function registerOrcadDeltaMoveHandlers(
         environment,
         connectDestination: async () =>
           orcadMigrationDestinationFor(
-            await ensureOrcadManagedTunnel(userDataPath, environment.id)
+            await answeringManagedOrcadServer(
+              await ensureOrcadManagedTunnel(userDataPath, environment.id)
+            )
           ),
         censusHost: censusHostRelayTerminalsFor(target),
         runTargetLifecycle
@@ -95,7 +98,7 @@ function requireChangedHost(args: { sshTargetId: string } | undefined) {
   const store = targetStore.getOrcadMigrationSource()
   const target = store.getSshTarget(sshTargetId)
   if (!target?.orcadFence?.sourceChangedAt) {
-    throw new Error('This SSH host has no changes from an older OrcaVIP to resolve.')
+    throw new Error('This SSH host has no changes from an older Orca to resolve.')
   }
   return { store, claims, target, environmentId: target.orcadFence.environmentId }
 }

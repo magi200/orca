@@ -276,7 +276,7 @@ export class ConnectorPollClient {
       }
     }
     if (this.stopReason) {
-      console.warn(`[connector] OrcaVIP Cloud stopped this connection: ${this.stopReason}`)
+      console.warn(`[connector] Orca Cloud stopped this connection: ${this.stopReason}`)
     }
   }
 
@@ -364,7 +364,13 @@ export class ConnectorPollClient {
     if (this.helloRev !== null && saidJson === this.helloSaid && !events.needsSnapshot) {
       return null
     }
-    const sent = await sayConnectorHello(machine, said, this.transport, this.stopped.signal)
+    const sent = await sayConnectorHello(
+      machine,
+      said,
+      this.transport,
+      this.stopped.signal,
+      events.account
+    )
     if (!sent.ok) {
       // A cloud rolled back to one without pages: ask again what it takes.
       this.features = said.paged && sent.status === 404 ? null : this.features

@@ -7,7 +7,7 @@ type PortLinkSettings =
   | null
   | undefined
 
-export function shouldOpenWorkspacePortInOrcaBrowser(
+function shouldOpenWorkspacePortInOrcaBrowser(
   settings: { openLinksInApp?: boolean } | null | undefined
 ): boolean {
   return settings?.openLinksInApp === true
@@ -33,7 +33,7 @@ function getPortSystemBrowserHint(t: Translate): string {
   )
 }
 
-/** Omits the system-browser hint when that modifier click opens OrcaVIP instead. */
+/** Omits the system-browser hint when that modifier click opens Orca instead. */
 export function usePortOpenBrowserTooltipLabel(openLabel: string): string {
   const t = useTranslate()
   const modifierOpensOrca = useAppStoreKey('settings', modifierClickOpensPortInOrca)

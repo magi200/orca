@@ -26,7 +26,7 @@ import {
   wslBridgeHoldReasons,
   type WslBridgeProjectRoots,
   type WslHostSetupAttempt
-} from './wsl-host-setup-failures'
+} from './setup-failures/wsl-host-setup-failures'
 import type {
   WslMoveOrchestratorRecord,
   WslMoveOrchestratorState
@@ -70,7 +70,7 @@ import { WslDistroVersion1Error } from '../discovery/wsl-distro-unsupported'
 import { WslOrcadConnectionSupersededError } from '../orcad/connection/wsl-orcad-connection-errors'
 import type * as RegistryId from '../discovery/wsl-distro-registry-id'
 import type * as DistroGate from '../discovery/wsl-background-distro-gate'
-import type * as FailuresFile from './wsl-host-setup-failures-file'
+import type * as FailuresFile from './setup-failures/wsl-host-setup-failures-file'
 import {
   computer,
   DAY,
@@ -112,7 +112,7 @@ const saves = vi.hoisted((): { last: Promise<void>; disk: Promise<void> | null }
   last: Promise.resolve(),
   disk: null
 }))
-vi.mock('./wsl-host-setup-failures-file', async (importOriginal) => {
+vi.mock('./setup-failures/wsl-host-setup-failures-file', async (importOriginal) => {
   const file = await importOriginal<typeof FailuresFile>()
   return {
     ...file,
@@ -182,7 +182,7 @@ const nextLaunch = async () => {
   return wslBridgeOfflineState()
 }
 
-// Such a phone holds OrcaVIP's own moves, so offline projects would stay offline.
+// Such a phone holds Orca's own moves, so offline projects would stay offline.
 it.each([
   ['no paired device', () => null, true],
   ['a phone paired directly', () => [{ ...phone(NOW), parentDeviceId: undefined }], true],
@@ -457,7 +457,7 @@ it.each([
   expect(await nextLaunch()).toBe('on')
 })
 
-// OrcaVIP parked it, not the user, and nothing moves it by itself.
+// Orca parked it, not the user, and nothing moves it by itself.
 it('stays online after a damaged file of moves, until the user declines', async () => {
   projects = [REPO]
   wsl.registered = ['Ubuntu']
@@ -465,7 +465,7 @@ it('stays online after a damaged file of moves, until the user declines', async 
   writeFileSync(path, 'damaged')
   await launch()
   const moves = holdOnlineForStoppedMoves(createWslMoveOrchestratorStore(userData))
-  // Set aside, and OrcaVIP quit before it listed the distros: the empty file left says nothing.
+  // Set aside, and Orca quit before it listed the distros: the empty file left says nothing.
   moves.load()
   await vi.waitFor(() => expect(savedFailures()).toContain('unreadable'))
   await noteSavedStoppedMoves(userData)
@@ -490,7 +490,7 @@ it('stays online after a damaged file of moves, until the user declines', async 
 })
 
 // The host is up, so only a move that leaves nothing may end this hold.
-it('stays online for a move OrcaVIP stopped trying, until one finishes', async () => {
+it('stays online for a move Orca stopped trying, until one finishes', async () => {
   projects = [REPO]
   const store = createWslMoveOrchestratorStore(userData)
   store.save(moveIn({ kind: 'parked', reason: 'manifest-too-large' }))
@@ -579,7 +579,7 @@ it('holds for open work until the move finishes, and for unreadable Git until a 
   await reasons()
 })
 
-// OrcaVIP never tries such a distro, so a saved hold would keep the install on the bridge for good.
+// Orca never tries such a distro, so a saved hold would keep the install on the bridge for good.
 it.each<Partial<WslMoveOrchestratorRecord>>([
   { answer: { choice: 'not-asked' } },
   { answer: { choice: 'not-now', until: NOW + DAY } },
@@ -602,7 +602,7 @@ it.each<Partial<WslMoveOrchestratorRecord>>([
     expect(wslBridgeOfflineState()).toBe('setup_hold')
     expect(await nextLaunch()).toBe('on')
 
-    // Found by OrcaVIP's own check, before the user answered.
+    // Found by Orca's own check, before the user answered.
     moves.save(new Map([[key, own]]))
     await vi.waitFor(() => expect(savedFailures()).toContain('blocked_process_running'))
     expect(await holdingForOpenWork('Ubuntu', check, own)).not.toHaveProperty('usableUntilRestart')
@@ -687,7 +687,7 @@ it('stays online after a damaged file of failures, until each distro has a new r
   expect(await nextLaunch()).toBe('on')
 })
 
-// The user answered this distro, so OrcaVIP never tries it and nothing else tells of the failure.
+// The user answered this distro, so Orca never tries it and nothing else tells of the failure.
 it("stays online after the user's own move failed, until one leaves nothing", async () => {
   projects = [REPO]
   await launch()
@@ -731,7 +731,7 @@ it("stays online after the user's own move failed, until one leaves nothing", as
   expect(await nextLaunch()).toBe('on')
 })
 
-// OrcaVIP never tries a distro after Not now, so nothing else tells of a check that only throws.
+// Orca never tries a distro after Not now, so nothing else tells of a check that only throws.
 it.each<[string, Error, string[], boolean, boolean?]>([
   ['a dropped call', new Error('connection lost'), ['Ubuntu'], true],
   ['a dropped call, after Move', new Error('connection lost'), ['Ubuntu'], true, true],
@@ -854,13 +854,13 @@ it.each<[string, boolean, boolean, string[]]>([
   let isWanted = true
   const start = notingUsersStart(async (_distro, stillWanted) => {
     if (goesOn) {
-      stillWanted()
+      await stillWanted()
     }
     notingLeftBehind('Ubuntu', ready('Ubuntu'))
     isWanted = wanted
     throw new Error('wsl_move_window_unavailable')
   })
-  await expect(start('Ubuntu', () => isWanted, {}, 'user')).rejects.toThrow()
+  await expect(start('Ubuntu', async () => isWanted, {}, 'user')).rejects.toThrow()
   expect(await wslBridgeHoldReasons()).toEqual(reasons)
 })
 

@@ -254,17 +254,17 @@ export function createSupervisedOrcadUpdate(
         return false
       }
       if (target.kind === 'refused') {
-        log(`[serve] Could not go back to the previous OrcaVIP: ${target.reason}`)
+        log(`[serve] Could not go back to the previous Orca: ${target.reason}`)
         return false
       }
       const { intent } = target
       const failed = intent.fromVersion
-      log(`[serve] OrcaVIP ${failed} keeps failing; going back to ${intent.candidateAppVersion}.`)
+      log(`[serve] Orca ${failed} keeps failing; going back to ${intent.candidateAppVersion}.`)
       // Before the switch: the server it starts reads this once, as it starts.
       await writeOrcadUpdateFailureNotice(
         userDataPath,
         failed,
-        `OrcaVIP ${failed} kept stopping on this server, so it went back to ${intent.candidateAppVersion}. Last failure: ${failure}`
+        `Orca ${failed} kept stopping on this server, so it went back to ${intent.candidateAppVersion}. Last failure: ${failure}`
       )
       const result = await (options.cutover ?? executeSupervisedOrcadCutover)({
         ...options,
@@ -278,14 +278,14 @@ export function createSupervisedOrcadUpdate(
         await writeOrcadUpdateFailureNotice(
           userDataPath,
           failed,
-          `OrcaVIP ${failed} kept stopping on this server. Last failure: ${failure}`
+          `Orca ${failed} kept stopping on this server. Last failure: ${failure}`
         )
         return false
       }
       adopt = result.running
       return true
     } catch (error) {
-      log(`[serve] Could not go back to the previous OrcaVIP: ${errorMessage(error)}`)
+      log(`[serve] Could not go back to the previous Orca: ${errorMessage(error)}`)
       return false
     }
   }

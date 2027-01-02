@@ -1,9 +1,14 @@
-// What "Add to <bot>" lists: each app once, under the route that reaches it directly (OrcaVIP's own
+// What "Add to <bot>" lists: each app once, under the route that reaches it directly (Orca's own
 // connector, later an official server), in its natural category; Composio's apps in a section of
 // their own. A new MCP app is one BOT_MCP_APPS entry and its logo in BotAppBrandLogo.
 import type { ConnectorPluginApp } from '#shared/connector-bot-plugin-contract'
 import { translate } from '@/i18n/i18n'
 import { foldSearchText } from '#shared/locale-lowercase-index'
+import {
+  type ComposedSearchQuery,
+  includesComposedSearchText,
+  toSearchWords
+} from '#shared/quick-open/quick-open-path-search'
 import type { BotConnector } from '../connectors/bot-connectors'
 import {
   BOT_APP_CATEGORIES,
@@ -42,7 +47,7 @@ export function botAppCategoryName(category: BotAppCategory): string {
 /** An app the bot reaches directly. `composio` names the same app in Composio's catalog. */
 export type BotDirectApp = { category: BotAppCategory; composio?: readonly string[] } & (
   | {
-      /** One of OrcaVIP's own connectors, set up by its own dialogs. */
+      /** One of Orca's own connectors, set up by its own dialogs. */
       route: 'connector'
       connector: Exclude<BotConnector['id'], 'webhooks'>
     }
@@ -137,7 +142,29 @@ export function curatedComposioApps(connected: ReadonlySet<string>): ComposioCur
   )
 }
 
+let lastAppQuery = ''
+let lastAppQueryWords: readonly ComposedSearchQuery[] = []
+
+function getAppQueryWords(trimmed: string): readonly ComposedSearchQuery[] {
+  if (trimmed === lastAppQuery) {
+    return lastAppQueryWords
+  }
+  const words = toSearchWords(trimmed)
+  lastAppQuery = trimmed
+  lastAppQueryWords = words
+  return words
+}
+
 export function matchesAppQuery(query: string, ...texts: string[]): boolean {
-  const needle = foldSearchText(query.trim())
-  return !needle || texts.some((text) => foldSearchText(text).includes(needle))
+  const trimmed = query.trim()
+  if (trimmed.length === 0) {
+    return true
+  }
+  const words = getAppQueryWords(trimmed)
+  if (words.length === 1) {
+    const [word] = words
+    return texts.some((text) => includesComposedSearchText(foldSearchText(text), word))
+  }
+  const foldedTexts = texts.map((text) => foldSearchText(text))
+  return words.every((word) => foldedTexts.some((text) => includesComposedSearchText(text, word)))
 }

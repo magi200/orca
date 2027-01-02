@@ -20,7 +20,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ),
     description: translate(
       'auto.components.settings.ExperimentalPane.nativeChat.resumeCopy',
-      'Continue interrupted chats when OrcaVIP restarts. After this computer reboots, also reopen supported terminal agents and ask those that were working to continue.'
+      'Continue interrupted chats when Orca restarts. After this computer reboots, also reopen supported terminal agents and ask those that were working to continue.'
     ),
     keywords: searchKeywords([
       ['components.settings.nativeChat.resumeSearchUpdate', 'update'],
@@ -35,7 +35,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ),
     description: translate(
       'components.settings.nativeChat.usageLimitContinueCopy',
-      'When the limit resets at a known time, OrcaVIP asks the agent to resume with the same models, including for subagents.'
+      'When the limit resets at a known time, Orca asks the agent to resume with the same models, including for subagents.'
     ),
     keywords: searchKeywords([
       ['components.settings.nativeChat.usageLimitContinueSearchLimit', 'usage limit'],
@@ -112,7 +112,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     title: translate('components.settings.nativeChat.linkPreviewsTitle', 'Link previews'),
     description: translate(
       'components.settings.nativeChat.linkPreviewsCopy',
-      'Hover over web links in chat or the terminal to preview them. The site can see OrcaVIP’s request.'
+      'Hover over web links in chat or the terminal to preview them. The site can see Orca’s request.'
     ),
     keywords: searchKeywords([
       ['components.settings.nativeChat.linkPreviewsSearchUnfurl', 'unfurl'],
@@ -163,6 +163,18 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     keywords: searchKeywords([
       ['components.settings.nativeChat.composerMarkdownSearchMarkdown', 'markdown'],
       ['components.settings.nativeChat.composerMarkdownSearchRichText', 'rich text']
+    ])
+  },
+  promptHistory: {
+    targetSectionId: 'chat-prompt-history',
+    title: translate('components.settings.nativeChat.promptHistoryTitle', 'Prompt history'),
+    description: translate(
+      'components.settings.nativeChat.promptHistoryCopy',
+      'Keep your last 50 new-chat prompts on this device. Turning it off deletes them.'
+    ),
+    keywords: searchKeywords([
+      ['components.settings.nativeChat.promptHistorySearchRecent', 'recent prompts'],
+      ['components.settings.nativeChat.promptHistorySearchPrivacy', 'privacy']
     ])
   },
   composerDetails: {

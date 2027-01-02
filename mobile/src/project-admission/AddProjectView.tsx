@@ -1,5 +1,5 @@
 // Add project's views, shown as the content of the drawer that opened them (New workspace's, or Tasks' Not in
-// OrcaVIP): choose a way, then a folder on the computer, a clone, or a new repo. Never a sheet over that drawer.
+// Orca): choose a way, then a folder on the computer, a clone, or a new repo. Never a sheet over that drawer.
 import { View } from 'react-native'
 import { WifiOff } from 'lucide-react-native'
 import { PushLevels } from '../components/bottom-drawer/BottomDrawer'
@@ -26,9 +26,14 @@ const PAGE_DEPTH: Record<AddProjectPage, number> = {
   createIn: 2
 }
 
-/** True while the drawer must not be swiped away: an add or create is being sent. */
+/** True while an add or create is being sent. */
 export function addProjectViewBusy<Tag>(flow: AddProjectFlow<Tag>): boolean {
   return flow.folder.adding || flow.createForm.creating
+}
+
+/** True while the drawer must not be swiped away; Back still leaves typed text. */
+export function addProjectViewHeld<Tag>(flow: AddProjectFlow<Tag>): boolean {
+  return addProjectViewBusy(flow) || flow.hasTyped
 }
 
 export function AddProjectView<Tag>({ flow }: { flow: AddProjectFlow<Tag> }) {

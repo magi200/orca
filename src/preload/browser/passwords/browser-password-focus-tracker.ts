@@ -1,5 +1,5 @@
 /**
- * Reports where a focused credential field sits so OrcaVIP can anchor its dropdown, and hides the
+ * Reports where a focused credential field sits so Orca can anchor its dropdown, and hides the
  * dropdown the moment that position could be stale (blur, scroll, resize).
  */
 import type {
@@ -18,14 +18,15 @@ import {
 type BrowserPasswordFocusTracker = {
   onFocusIn: (event: Event) => void
   onFocusOut: (event: Event) => void
-  /** Hides the dropdown, e.g. after a fill moved focus while focus reports were muted. */
-  clear: () => void
+  onClick: (event: Event) => void
+  /** Hides the dropdown: the fill moved focus, to `input`, while focus reports were muted. */
+  onFilled: (input: HTMLInputElement | null) => void
 }
 
 type FocusTrackerContext = {
   port: BrowserPasswordGuestPort
   scanner: BrowserPasswordFormScanner
-  tokenFor: (input: HTMLInputElement) => string
+  tokenFor: (input: HTMLInputElement, pickerOnly?: boolean) => string
   /** True while the detector itself moves focus during a fill. */
   isMuted: () => boolean
 }
@@ -46,6 +47,9 @@ export function createBrowserPasswordFocusTracker(
   context: FocusTrackerContext
 ): BrowserPasswordFocusTracker {
   let focused: FocusedField | null = null
+  // The field a fill left focused while Orca had the keyboard. Its focus event comes when the page gets the
+  // keyboard back and asks for nothing; a click on it does.
+  let filled: HTMLInputElement | null = null
 
   const sendFocused = (field: FocusedField): void => {
     const box = field.input.getBoundingClientRect()
@@ -68,7 +72,7 @@ export function createBrowserPasswordFocusTracker(
       ...(reason ? { reason } : {})
     }
     if (reason === 'focusout') {
-      // Keep viewport invalidation for OrcaVIP's picker, but never republish this blurred field.
+      // Keep viewport invalidation for Orca's picker, but never republish this blurred field.
       focused.focusedAt = Number.NEGATIVE_INFINITY
     } else {
       focused = null
@@ -86,33 +90,45 @@ export function createBrowserPasswordFocusTracker(
     clear()
   }
 
+  const reportFocus = (input: HTMLInputElement | null): void => {
+    filled = null
+    const form = input ? context.scanner.scanFormOf(input, 'picker') : null
+    const role = input && form ? fieldRoleOf(form, input) : null
+    // Saved logins would be the wrong offer on a form that creates an account.
+    if (!input || !form || !role || form.parsed.kind === 'signup') {
+      return
+    }
+    if (focused && focused.input !== input) {
+      clear()
+    }
+    if (!focused) {
+      window.addEventListener('scroll', onViewportChange, VIEWPORT_LISTENER_OPTIONS)
+      window.addEventListener('resize', onViewportChange, VIEWPORT_LISTENER_OPTIONS)
+    }
+    focused = {
+      input,
+      fieldToken: context.tokenFor(input, form.parsed.pickerOnly),
+      formSignature: form.signature,
+      role,
+      focusedAt: Date.now()
+    }
+    sendFocused(focused)
+  }
+
   return {
     onFocusIn(event) {
       if (!event.isTrusted || context.isMuted()) {
         return
       }
       const input = inputFromEvent(event)
-      const form = input ? context.scanner.scanFormOf(input) : null
-      const role = input && form ? fieldRoleOf(form, input) : null
-      // Saved logins would be the wrong offer on a form that creates an account.
-      if (!input || !form || !role || form.parsed.kind === 'signup') {
-        return
+      if (!input || input !== filled) {
+        reportFocus(input)
       }
-      if (focused && focused.input !== input) {
-        clear()
+    },
+    onClick(event) {
+      if (event.isTrusted && filled && inputFromEvent(event) === filled) {
+        reportFocus(filled)
       }
-      if (!focused) {
-        window.addEventListener('scroll', onViewportChange, VIEWPORT_LISTENER_OPTIONS)
-        window.addEventListener('resize', onViewportChange, VIEWPORT_LISTENER_OPTIONS)
-      }
-      focused = {
-        input,
-        fieldToken: context.tokenFor(input),
-        formSignature: form.signature,
-        role,
-        focusedAt: Date.now()
-      }
-      sendFocused(focused)
     },
     onFocusOut(event) {
       // Why no trust check: hiding the dropdown is always safe, whoever asks.
@@ -120,6 +136,9 @@ export function createBrowserPasswordFocusTracker(
         clear('focusout')
       }
     },
-    clear
+    onFilled(input) {
+      filled = document.hasFocus() ? null : input
+      clear()
+    }
   }
 }

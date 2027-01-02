@@ -1,4 +1,5 @@
 import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import { PLUGIN_VIEW_PAGE_CAPTURE_CODE } from '#shared/plugins/view/plugin-view-protocol'
 import { errorMessage } from '#shared/errors/error-message'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../../runtime/connection/types'
 import type { PluginDevWatchEvent } from './plugin-dev-watch-events'
@@ -16,9 +17,9 @@ export type PluginDevWatchShot = {
   pendingRequests?: number
 }
 
-/** What `--shot` asks of the OrcaVIP host; the handler binds it to RPC. */
+/** What `--shot` asks of the Orca host; the handler binds it to RPC. */
 export type PluginDevWatchShotHost = {
-  /** `--shot-panel`, else the plugin's first panel; null when it has none. Throws on an unknown id. */
+  /** `--shot-panel`, else the plugin's first sidebar panel; null when it has none. Throws on an unknown id. */
   panelOf(entry: PluginHostListEntry | null): string | null
   /** Shows the panel in the right sidebar; called once per session. */
   open(pluginKey: string, panelId: string): Promise<void>
@@ -26,13 +27,20 @@ export type PluginDevWatchShotHost = {
   take(pluginKey: string, panelId: string): Promise<PluginDevWatchShot | { notShown: string }>
 }
 
-/** Statuses whose panels OrcaVIP draws; an errored or invalid reload has nothing new to show. */
+/** Statuses whose panels Orca draws; an errored or invalid reload has nothing new to show. */
 export const PLUGIN_DEV_WATCH_SHOOTABLE = new Set(['running', 'idle', 'restarting'])
 
-/** A host that cannot capture now never will this session: too old, or no desktop window. */
+/** A capture that fails now always will this session: a full page, or a host too old or without a window. */
 function isLastingShotFailure(error: unknown): boolean {
   if (error instanceof RuntimeRpcFailureError) {
-    return error.response.error.message.includes('only available in the OrcaVIP desktop app')
+    const data: unknown = error.data
+    return (
+      error.message.includes('only available in the Orca desktop app') ||
+      (typeof data === 'object' &&
+        data !== null &&
+        'reason' in data &&
+        data.reason === PLUGIN_VIEW_PAGE_CAPTURE_CODE)
+    )
   }
   return error instanceof RuntimeClientError && error.code === 'runtime_unsupported'
 }
@@ -42,9 +50,10 @@ export function pluginDevWatchShotPanel(
   entry: PluginHostListEntry | null,
   requested: string | undefined
 ): string | null {
-  const ids = entry?.panels.map((panel) => panel.id) ?? []
+  const panels = entry?.panels ?? []
+  const ids = panels.map((panel) => panel.id)
   if (requested === undefined) {
-    return ids[0] ?? null
+    return (panels.find((panel) => panel.placement !== 'page') ?? panels[0])?.id ?? null
   }
   if (entry && !ids.includes(requested)) {
     throw new RuntimeClientError(

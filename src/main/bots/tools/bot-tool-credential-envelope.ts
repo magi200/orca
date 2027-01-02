@@ -77,7 +77,7 @@ function unseal(envelope: string): string {
 export function refuseUnsealedSecrets(hasSecret: boolean): void {
   if (hasSecret && !canSeal()) {
     throw new Error(
-      'OrcaVIP can’t lock saved tool values on this computer because it has no system keyring, so it won’t save them.'
+      'Orca can’t lock saved tool values on this computer because it has no system keyring, so it won’t save them.'
     )
   }
 }
@@ -180,7 +180,7 @@ export function openEntry(folder: string, id: string, envelope: string): Entry |
 
 // Reads repeat on every tools check; one line per ignored file or entry is enough.
 const warned = new Set<string>()
-export function warnOnce(key: string, message: string): void {
+function warnOnce(key: string, message: string): void {
   if (!warned.has(key)) {
     warned.add(key)
     console.warn(message)

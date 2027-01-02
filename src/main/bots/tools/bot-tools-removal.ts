@@ -26,8 +26,8 @@ async function signInShared(cli: BotToolsCli, server: BotToolServer | undefined)
 }
 
 async function signOut(home: BotToolsHome, name: string, server: BotToolServer | undefined) {
-  // Relayed (saved values or OrcaVIP's own sign-in): the CLI never signed in; removal revokes OrcaVIP's.
-  // Another agent has no CLI OrcaVIP signed it in through.
+  // Relayed (saved values or Orca's own sign-in): the CLI never signed in; removal revokes Orca's.
+  // Another agent has no CLI Orca signed it in through.
   if ((server && 'url' in server && server.credential) || !hasBotToolsCli(home)) {
     return
   }
@@ -70,8 +70,11 @@ export async function removeBotTool(cli: BotToolsHome, name: string): Promise<vo
 }
 
 /** A deleted bot's sign-ins and Claude sign-in folder; its tool file goes with its home folder. */
-export async function forgetBotTools(cli: BotToolsHome): Promise<void> {
-  for (const server of await readBotToolServers(cli.folder)) {
+export async function forgetBotTools(
+  cli: BotToolsHome,
+  servers?: readonly BotToolServer[]
+): Promise<void> {
+  for (const server of servers ?? (await readBotToolServers(cli.folder))) {
     await signOut(cli, server.name, server)
   }
   await rm(cli.signInFolder, { recursive: true, force: true })

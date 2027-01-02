@@ -24,7 +24,7 @@ import { WslHostSetAsideButton } from '../../../wsl-host-set-aside/WslHostSetAsi
 import {
   useWslMoveOrchestratorStatus,
   wslMoveOrchestratorRecordFor
-} from '../../../wsl-move/wsl-move-orchestrator-status'
+} from '../../../wsl-move/move-status/wsl-move-orchestrator-status'
 import { wslAddHostSaysAutoMove } from './wsl-host-auto-move-copy'
 import {
   canAddWslDistro,
@@ -239,7 +239,7 @@ export function AddWslHostFormPanel({
             {addingDetail ??
               t(
                 'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-                'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
+                'Installing and starting the Orca server in the distro. The first time can take a minute.'
               )}
           </p>
         ) : null}

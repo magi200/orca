@@ -1,3 +1,5 @@
+import type { BackendPortRpcCallOptions } from '#shared/backend/backend-port-rpc'
+import { isBackendOutcomeUnknown, orLostAnswer } from '#shared/backend/backend-document-ipc'
 import type * as Owner from '../../../shared/backend/desktop-core-owner-switch'
 import type * as AppWindowRouting from '../../window/app-window-routing'
 import { EventEmitter } from 'node:events'
@@ -283,6 +285,56 @@ describe('backend core IPC forwarding and host', () => {
     forwarder.dispose()
   })
 
+  it('marks a lost change by a field, which a Git hook printing the same words cannot reach', async () => {
+    const replies: (() => Promise<unknown>)[] = []
+    const callRuntimeControl = vi.fn(
+      async (
+        _method: string,
+        _params: unknown,
+        _signal?: AbortSignal,
+        options?: BackendPortRpcCallOptions
+      ) => {
+        options!.dispatch!.sent = true
+        return replies.shift()!()
+      }
+    )
+    const forwarder = createBackendCoreIpcForwarder(
+      { callRuntimeControl, readRuntimeControl: callRuntimeControl },
+      { trackSender: () => {}, getBackendIncarnation: () => 'runtime' }
+    )
+    forwarder.register()
+    const sender = createFakeSender(78)
+    const call = (channel: string, args = {}) =>
+      orLostAnswer(
+        Promise.resolve(ipcHandles.get(channel)!({ sender, senderFrame: sender.mainFrame }, args))
+      )
+    const lost = () =>
+      Promise.reject(new Error('Orca disconnected. Try again after it reconnects.'))
+    for (const text of [
+      'backend_outcome_unknown',
+      'Orca restarted before it could confirm this. It may have been done.'
+    ]) {
+      const hook = { success: false, error: text }
+      replies.push(
+        () => Promise.resolve(hook),
+        () => Promise.reject(new Error(text)),
+        lost
+      )
+      await expect(call('git:commit')).resolves.toEqual(hook)
+      expect(isBackendOutcomeUnknown(await call('git:push').catch((error) => error))).toBe(false)
+      expect(isBackendOutcomeUnknown(await call('git:push').catch((error) => error))).toBe(true)
+    }
+    // One channel both reads and changes: only the change may have been done.
+    replies.push(lost, lost)
+    await expect(call('git:continueRebase', { action: 'inspect' })).rejects.toThrow(
+      'Orca disconnected.'
+    )
+    await expect(call('git:continueRebase', { action: 'continue' })).rejects.toThrow(
+      'It may have been done.'
+    )
+    forwarder.dispose()
+  })
+
   it('aborts waiting nativeChat:subscribe notifies when their window closes without cancelling agentStatus notifies', async () => {
     const release = Promise.withResolvers<void>()
     const waitSignals = new Map<string, AbortSignal | undefined>()
@@ -341,7 +393,7 @@ describe('backend core IPC forwarding and host', () => {
 
     await expect(killHandler(event, { pid: process.pid, port: 9222 })).resolves.toEqual({
       ok: false,
-      reason: 'OrcaVIP cannot stop its own process.',
+      reason: 'Orca cannot stop its own process.',
       reasonCode: 'workspacePortCannotStopSelf'
     })
     expect(callRuntimeControl).not.toHaveBeenCalled()
@@ -353,7 +405,7 @@ describe('backend core IPC forwarding and host', () => {
     forwarder.dispose()
   })
 
-  it('restricts account, key and rate-limit calls and pending login URL pushes to full-trust OrcaVIP windows', async () => {
+  it('restricts account, key and rate-limit calls and pending login URL pushes to full-trust Orca windows', async () => {
     const callRuntimeControl = vi.fn(async () => ({ accounts: [], activeAccountId: null }))
     const forwarder = createBackendCoreIpcForwarder(
       { callRuntimeControl, readRuntimeControl: callRuntimeControl },
@@ -382,20 +434,20 @@ describe('backend core IPC forwarding and host', () => {
         sender: companionSender,
         senderFrame: companionSender.mainFrame
       })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     await expect(
       ipcHandles.get('app:bunAotRuntime:remove')!({
         sender: companionSender,
         senderFrame: companionSender.mainFrame
       })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     const keyHandler = ipcHandles.get('deepseekCredentials:saveApiKey')!
     await expect(
       accountHandler({ sender: companionSender, senderFrame: companionSender.mainFrame })
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     await expect(
       keyHandler({ sender: companionSender, senderFrame: companionSender.mainFrame }, 'secret')
-    ).rejects.toThrow('full OrcaVIP window')
+    ).rejects.toThrow('full Orca window')
     expect(callRuntimeControl).not.toHaveBeenCalled()
 
     await expect(

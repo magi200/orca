@@ -17,6 +17,7 @@ import {
   SettingsGroupInsetList
 } from '@/components/settings/section-layout/SettingsGroup'
 import { useBots, useHostBots } from '@/lib/bot-catalog'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { slackGrantCalls } from '@/lib/slack-grant-calls'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
@@ -24,7 +25,7 @@ import {
   useBotSlack,
   useBotSlackSnapshot,
   type BotSlackView
-} from '@/lib/bot-slack-state'
+} from '@/lib/bots/connectors/bot-slack-state'
 import { botSlackApps, type Bot } from '#shared/bot-types'
 import { botSlackErrorMessage } from './bot-slack-copy'
 import { SlackConfigTokenForm } from './SlackConfigTokenForm'
@@ -137,11 +138,13 @@ function SlackTeamDetail({ bots, teamId }: { bots: Bot[]; teamId: string }): Rea
 function ReconnectForm({
   hostIds,
   teamId,
-  onReconnected
+  onReconnected,
+  onUnsavedChange
 }: {
   hostIds: readonly ExecutionHostId[]
   teamId: string | null
   onReconnected: () => void
+  onUnsavedChange: (unsaved: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const hostNames = useBotHostLabels(hostIds)
@@ -162,7 +165,7 @@ function ReconnectForm({
       setError(
         t(
           'bots.slack.workspaces.otherTeam',
-          'That token is for another workspace. OrcaVIP keeps it for that workspace.'
+          'That token is for another workspace. Orca keeps it for that workspace.'
         )
       )
       return
@@ -180,6 +183,7 @@ function ReconnectForm({
       busy={busy}
       error={error}
       onSubmit={(token) => void submit(token)}
+      onUnsavedChange={onUnsavedChange}
     />
   )
 }
@@ -194,9 +198,13 @@ function ReconnectDialog({
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [unsaved, setUnsaved] = useState(false)
   return (
     <Dialog open={teamId !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent
+        className="sm:max-w-lg"
+        onInteractOutside={preventOutsideDismissWhenDirty(() => unsaved)}
+      >
         <DialogHeader>
           <DialogTitle>
             {t('bots.slack.workspaces.reconnectTitle', 'Reconnect Slack workspace')}
@@ -210,6 +218,7 @@ function ReconnectDialog({
           hostIds={hostIds}
           teamId={teamId}
           onReconnected={() => onOpenChange(false)}
+          onUnsavedChange={setUnsaved}
         />
       </DialogContent>
     </Dialog>
@@ -218,7 +227,7 @@ function ReconnectDialog({
 
 /**
  * Settings › Bots › Slack workspaces: the host account's grant per workspace, renewed or forgotten
- * here. `account` names the OrcaVIP account the grants belong to; `hostIds` are every computer on it,
+ * here. `account` names the Orca account the grants belong to; `hostIds` are every computer on it,
  * whose bots share its grants and any of which can answer for it.
  */
 export function SlackWorkspacesSettings({
@@ -260,12 +269,12 @@ export function SlackWorkspacesSettings({
           account
             ? t(
                 'bots.slack.workspaces.descriptionFor',
-                'OrcaVIP Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
+                'Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
                 { account }
               )
             : t(
                 'bots.slack.workspaces.description',
-                'For Slack, OrcaVIP Cloud keeps one encrypted token per workspace to create each bot’s app.'
+                'For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.'
               )
         }
       />

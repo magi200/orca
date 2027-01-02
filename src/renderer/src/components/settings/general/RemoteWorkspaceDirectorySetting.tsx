@@ -63,12 +63,21 @@ export function RemoteWorkspaceDirectorySetting({
   const draftValueRef = useRef(confirmedValue)
   const skipNextBlurCommitRef = useRef(false)
   const editedRef = useRef(false)
+  const environmentId =
+    hostScope.target.kind === 'environment' ? hostScope.target.environmentId : null
+  const ownerRef = useRef(environmentId)
 
   useEffect(() => {
+    const ownerChanged = ownerRef.current !== environmentId
+    ownerRef.current = environmentId
+    // A slow save must not overwrite text typed while its response is in flight.
+    if (!ownerChanged && editedRef.current) {
+      return
+    }
     setDraftValue(confirmedValue)
     draftValueRef.current = confirmedValue
     editedRef.current = false
-  }, [confirmedValue])
+  }, [confirmedValue, environmentId])
 
   const setDraft = (next: string): void => {
     draftValueRef.current = next
@@ -122,7 +131,7 @@ export function RemoteWorkspaceDirectorySetting({
       )}
       description={t(
         'auto.components.settings.GeneralWorkspaceSettingsSection.a246f5ce6f',
-        'Where OrcaVIP creates workspace folders.'
+        'Where Orca creates workspace folders.'
       )}
       keywords={getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.folder)}
       className="space-y-2 py-3"
@@ -170,7 +179,7 @@ export function RemoteWorkspaceDirectorySetting({
           ? getHostSettingUnsupportedNote(hostLabel, t)
           : t(
               'auto.components.settings.WorkspaceDirectorySetting.6f7a8b9cad',
-              'Use a relative path like .orcavip/worktrees per project or an absolute path for a shared folder.'
+              'Use a relative path like .orca/worktrees per project or an absolute path for a shared folder.'
             )}
       </p>
     </SearchableSetting>

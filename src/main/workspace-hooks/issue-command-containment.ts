@@ -10,7 +10,7 @@ import {
 import { followLocalFileSymlinks } from '../filesystem/local-file-io/local-disk-write-precondition'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
-const ORCA_DIR = '.orcavip'
+const ORCA_DIR = '.orca'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 function escapeError(relPath: string): Error {
@@ -126,19 +126,21 @@ async function resolveContainedFileTarget(
     return { status: 'error', error }
   }
 
+  const notRegularFile: PathResolution = {
+    status: 'invalid',
+    message: `${fileName} is not a regular file.`
+  }
   if (!entryStat.isSymbolicLink()) {
-    return entryStat.isFile()
-      ? { status: 'ok', path: candidate }
-      : { status: 'invalid', message: `${fileName} is not a regular file.` }
+    return entryStat.isFile() ? { status: 'ok', path: candidate } : notRegularFile
   }
 
   try {
     const realTarget = resolve(await realpathWithoutArchiveLock(candidate))
     const targetStat = await stat(realTarget)
-    if (!targetStat.isFile() || !(await isStrictlyInsideRepo(realTarget, canonicalRepo))) {
+    if (!(await isStrictlyInsideRepo(realTarget, canonicalRepo))) {
       return { status: 'outside' }
     }
-    return { status: 'ok', path: realTarget }
+    return targetStat.isFile() ? { status: 'ok', path: realTarget } : notRegularFile
   } catch (error) {
     if (hasErrorCode(error, 'ELOOP')) {
       return { status: 'outside' }
@@ -188,7 +190,7 @@ function unwrapOrThrow(result: PathResolution, relPath: string): string {
   throw escapeError(relPath)
 }
 
-/** Canonical `.orcavip/issue-command` path inside `repoPath` for reading, or null if absent/escaping. */
+/** Canonical `.orca/issue-command` path inside `repoPath` for reading, or null if absent/escaping. */
 export async function resolveContainedIssueCommandReadPath(
   repoPath: string
 ): Promise<string | null> {
@@ -209,7 +211,7 @@ export async function resolveContainedIssueCommandReadPath(
   return target.status === 'ok' ? target.path : null
 }
 
-/** Ensures `.orcavip` and `.orcavip/issue-command` resolve inside `repoPath` before saving. */
+/** Ensures `.orca` and `.orca/issue-command` resolve inside `repoPath` before saving. */
 export async function resolveContainedIssueCommandWritePath(repoPath: string): Promise<string> {
   const repo = await resolveCanonicalRepo(repoPath)
   if (repo.status === 'error') {
@@ -228,7 +230,7 @@ export async function resolveContainedIssueCommandWritePath(repoPath: string): P
   )
 }
 
-/** Verifies `.orcavip` is inside `repoPath` before clearing `.orcavip/issue-command` (unlinking a leaf link never touches its target). */
+/** Verifies `.orca` is inside `repoPath` before clearing `.orca/issue-command` (unlinking a leaf link never touches its target). */
 export async function resolveContainedIssueCommandClearPath(
   repoPath: string
 ): Promise<string | null> {
@@ -246,11 +248,14 @@ export async function resolveContainedIssueCommandClearPath(
   return join(unwrapOrThrow(orcaDir, ORCA_DIR), ISSUE_COMMAND_FILENAME)
 }
 
-/** Canonical `.gitignore` path inside `repoPath` for appending `.orcavip`, or null if escaping. */
+/** Canonical `.gitignore` path inside `repoPath` for appending `.orca`, or null if escaping; throws any other reason. */
 export async function resolveContainedGitignoreWritePath(repoPath: string): Promise<string | null> {
   const repo = await resolveCanonicalRepo(repoPath)
+  if (repo.status === 'error') {
+    throw repo.error
+  }
   if (repo.status !== 'ok') {
-    return null
+    throw new Error('Could not resolve the repository path')
   }
   const target = await resolveContainedFileTarget(
     repo.canonicalRepo,
@@ -258,5 +263,5 @@ export async function resolveContainedGitignoreWritePath(repoPath: string): Prom
     repo.canonicalRepo,
     true
   )
-  return target.status === 'ok' ? target.path : null
+  return target.status === 'outside' ? null : unwrapOrThrow(target, '.gitignore')
 }

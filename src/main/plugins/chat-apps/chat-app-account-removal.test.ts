@@ -72,7 +72,7 @@ describe('Removing the accounts of a chat app', () => {
       world.plugin.onConnect = hold
       const result = keeper.connect({ ...APP, botId: 'bot-1', login: { token: 'first' } })
       await reached.promise
-      // An older OrcaVIP knows no `leaving`, but it does not connect what is halted.
+      // An older Orca knows no `leaving`, but it does not connect what is halted.
       expect(Object.values(store.rows)).toMatchObject([
         { login: {}, halted: { state: 'signed-out' } }
       ])
@@ -159,7 +159,8 @@ describe('Removing the accounts of a chat app', () => {
       getSettings: () => ({}),
       getFolderWorkspaces: () => [],
       getProjectGroups: () => [],
-      flushPendingOrThrowAsync: async (): Promise<void> => undefined
+      flushPendingOrThrowAsync: async (): Promise<void> => undefined,
+      parts: { bots: { getBotOfferRow: () => undefined } }
     }
     const messaging: Partial<BotMessagingHosts> = {}
     const runtime = {
@@ -334,7 +335,7 @@ describe('Removing the accounts of a chat app', () => {
     expect(bots[0]!.pluginAccounts).toEqual([])
   })
 
-  // Another copy of OrcaVIP may still read them, and every assistant has its logins there.
+  // Another copy of Orca may still read them, and every assistant has its logins there.
   it('replaces logins that it cannot read only when asked to, and with one that works', async () => {
     const { call, file } = await startApp()
     mkdirSync(dirname(file), { recursive: true })
@@ -370,7 +371,7 @@ describe('Removing the accounts of a chat app', () => {
     const { pluginAccounts } = bots[0]!
     const accountId = pluginAccounts![0]!.id
     await disconnect(accountId)
-    // Not the file: it is gone a moment before OrcaVIP has let go of the account.
+    // Not the file: it is gone a moment before Orca has let go of the account.
     await vi.waitFor(async () =>
       expect(await host().ensureStarted()).toSatisfy(
         (started) => started.status === 'ready' && started.host.list().length === 0
@@ -538,7 +539,7 @@ describe('Removing the accounts of a chat app', () => {
     await world.passed(60_000)
     expect(keeper.list()).toMatchObject([{ account, state: 'removing', text: 'disk is full' }])
     await store.update(account, { halted: undefined })
-    // An older OrcaVIP may write this back without `leaving`.
+    // An older Orca may write this back without `leaving`.
     const [left] = Object.values(store.rows)
     expect(left).toMatchObject({ halted: { state: 'signed-out' } })
     expect(left?.login).toEqual({})

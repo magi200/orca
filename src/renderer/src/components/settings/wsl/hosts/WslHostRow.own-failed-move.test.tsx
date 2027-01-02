@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import { useWslMoveOrchestratorStatus } from '../../../wsl-move/wsl-move-orchestrator-status'
+import { useWslMoveOrchestratorStatus } from '../../../wsl-move/move-status/wsl-move-orchestrator-status'
 import { ownMoveKeepsFailing } from './WslHostRow.fixture'
 
 afterEach(() => {
@@ -20,7 +20,7 @@ const project = {
   addedAt: 1
 }
 
-it("shows OrcaVIP's own failed moves only while a project could still move", () => {
+it("shows Orca's own failed moves only while a project could still move", () => {
   useAppStore.setState({
     repos: [{ ...project, path: '/home/me/api', executionHostId: 'runtime:wsl%3Aubuntu' }]
   })

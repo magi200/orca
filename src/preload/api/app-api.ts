@@ -16,6 +16,7 @@ import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrom
 import type { WorkspaceSessionState } from '../../shared/workspace-session/workspace-session-state-types'
 import type { KeyboardLayoutSnapshot } from '../../shared/keybindings/keyboard-layout-snapshot'
 import type { KeyboardLayoutChangeEvent } from '../../shared/keybindings/keyboard-layout-events'
+import type { MacShortcutLayout } from '#shared/keybindings/mac-shortcut-layout'
 import type { DesktopCoreOwnerStatus } from '../../shared/backend/desktop-core-owner-contract'
 import type { BunAotRuntimeStatus } from '../../shared/runtime/bun-aot-runtime-contract'
 
@@ -33,7 +34,7 @@ export type AppApi = {
   /** Restarts the installed Windows desktop with administrator approval and replaces its local terminal host. */
   restartAsAdministrator: () => Promise<void>
   /** Append filenames to this base: Vite /@fs in dev, file:// resources when packaged. */
-  /** Read per call: the OS may rename this machine while OrcaVIP runs. Empty in the web client. */
+  /** Read per call: the OS may rename this machine while Orca runs. Empty in the web client. */
   getLocalHostname: () => Promise<string>
   /** Drops macOS vibrancy while an opaque theme image covers it; no-op otherwise. */
   setWindowMaterialSuppressed: (suppressed: boolean) => Promise<void>
@@ -43,6 +44,8 @@ export type AppApi = {
   restart: () => Promise<void>
   /** Experimental desktop core process owner switch (desktop only; optional for web clients). */
   desktopCoreOwner?: {
+    /** True when this desktop session booted with the backend owning the core. */
+    activeInSession?: boolean
     getStatus: () => Promise<DesktopCoreOwnerStatus>
     setEnabled: (enabled: boolean) => Promise<DesktopCoreOwnerStatus>
   }
@@ -92,6 +95,8 @@ export type AppApi = {
   getMacCapturedDigitRowChords: () => Promise<MacCapturedDigitRowChord[]>
   /** Active macOS layout characters without Option, or null off macOS or when the native probe fails. */
   getKeyboardLayoutSnapshot: () => Promise<KeyboardLayoutSnapshot | null>
+  /** Delivers the layout main matches Option shortcuts with, now and after each change. */
+  onMacShortcutLayout?: (callback: (layout: MacShortcutLayout) => void) => () => void
   /** Subscribes to active macOS input-source changes. No-op in the browser fallback. */
   onKeyboardLayoutChanged: (callback: (event: KeyboardLayoutChangeEvent) => void) => () => void
   /** No-op on Windows/Linux. */

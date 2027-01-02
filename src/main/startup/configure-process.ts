@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { BROWSER_PROXY_HOST } from '../browser/network/tunnels/browser-proxy-host'
 import { installBestEffortSocketTypeOfService } from '../network/best-effort-socket-type-of-service'
 import { guardExternalOpensInE2E } from './testing/e2e-external-open-guard'
 import { quitProcess } from './quit/process-quit-request'
@@ -91,7 +92,13 @@ export function configureElectronNetworkCompatibility(
 
 export function configureDisabledChromiumFeatures(): void {
   const existing = app.commandLine.getSwitchValue('disable-features')
-  let features = disabledChromiumFeatures(isDesktopCoreOwnerBackend())
+  const backend = isDesktopCoreOwnerBackend()
+  if (backend) {
+    const rules = app.commandLine.getSwitchValue('host-resolver-rules')
+    const mapping = `MAP ${BROWSER_PROXY_HOST} 127.0.0.1`
+    app.commandLine.appendSwitch('host-resolver-rules', rules ? `${mapping},${rules}` : mapping)
+  }
+  let features = disabledChromiumFeatures(backend)
   if (existing) {
     const extra = existing
       .split(',')
@@ -173,7 +180,9 @@ export function patchPackagedProcessPath(): void {
         join(home, '.vite-plus/bin'),
         join(home, '.grok/bin'),
         join(home, '.minimax-code/bin'),
-        join(home, '.kimi-code/bin')
+        join(home, '.kimi-code/bin'),
+        join(home, '.kilo/bin'),
+        join(home, '.mimocode/bin')
       )
     }
 
@@ -262,14 +271,14 @@ export function configureOrcaUserDataPathEnv(): void {
     throw new Error(serveProfileRefusal)
   }
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
-  process.env.ORCAVIP_USER_DATA_PATH = userDataPath
-  // An OrcaVIP launched from another OrcaVIP terminal must own its CLI children.
+  process.env.ORCA_USER_DATA_PATH = userDataPath
+  // An Orca launched from another Orca terminal must own its CLI children.
   stampRuntimeSourceEnv(process.env, null)
 }
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target OrcaVIP-owned homes; retain installation until every agent has its own seam.
+  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
   return true
 }
 

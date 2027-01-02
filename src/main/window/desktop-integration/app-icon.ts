@@ -3,6 +3,7 @@ import {
   type ChildProcess,
   type ExecFileOptions
 } from 'node:child_process'
+import { access } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { app, BrowserWindow, nativeImage } from 'electron'
 import classicIcon from '../../../../resources/icon.png?asset'
@@ -20,6 +21,7 @@ import {
 } from '#shared/app-lifecycle/identity/app-icon'
 import { getCustomAppIconPath, getCustomAppIconRevision, hasCustomAppIcon } from './custom-app-icon'
 import { fitAppIconToPlatformShape } from './platform-app-icon-shape'
+import { isFileMissing } from '#shared/errors/errno-code'
 import { toError } from '#shared/errors/to-error'
 
 const isMac = process.platform === 'darwin'
@@ -47,6 +49,7 @@ type MacDockIconChildProcess = Pick<ChildProcess, 'kill' | 'once'>
 
 type PersistMacDockIconOptions = {
   appBundlePath?: string
+  canRestoreLaunchIcon?: boolean
   execFile?: ExecFile
   isDevApp?: boolean
   platform?: NodeJS.Platform
@@ -58,9 +61,9 @@ const MAC_DOCK_ICON_SCRIPT = [
   'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
   'set iconPath to system attribute "ORCA_APP_ICON_PATH"',
   "set image to current application's NSImage's alloc()'s initWithContentsOfFile:iconPath",
-  'if image is missing value then error "OrcaVIP app icon image could not be loaded"',
+  'if image is missing value then error "Orca app icon image could not be loaded"',
   "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:image forFile:appPath options:0",
-  'if ok is false then error "OrcaVIP app icon could not be persisted"'
+  'if ok is false then error "Orca app icon could not be persisted"'
 ]
 
 const MAC_DOCK_ICON_CLEAR_SCRIPT = [
@@ -68,7 +71,7 @@ const MAC_DOCK_ICON_CLEAR_SCRIPT = [
   'use scripting additions',
   'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
   "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:(missing value) forFile:appPath options:0",
-  'if ok is false then error "OrcaVIP app icon could not be cleared"'
+  'if ok is false then error "Orca app icon could not be cleared"'
 ]
 
 const MAC_DOCK_ICON_COMMAND_TIMEOUT_MS = 10_000
@@ -83,6 +86,7 @@ const defaultExecFile: ExecFile = (file, args, optionsOrCallback, callback) => {
 
 let macDockIconPersistenceGeneration = 0
 let macDockIconPersistenceQueue = Promise.resolve()
+let macLaunchIconIsClassic: Promise<boolean> | undefined
 
 export function getAppIconPath(value: unknown): string {
   const iconId = normalizeAppIconId(value)
@@ -303,8 +307,11 @@ export function persistMacDockIcon(value: unknown, options: PersistMacDockIconOp
     }
     if (iconId === 'classic') {
       const cleared = await clearMacCustomIconMetadata(execFile, appBundlePath)
-      // Empty image reaches AppKit as nil, so the Dock draws the sharp bundle icns once no custom icon remains.
-      if (cleared && generation === macDockIconPersistenceGeneration) {
+      if (
+        cleared &&
+        options.canRestoreLaunchIcon !== false &&
+        generation === macDockIconPersistenceGeneration
+      ) {
         app.dock?.setIcon(nativeImage.createEmpty())
       }
       return
@@ -319,19 +326,33 @@ export function persistMacDockIcon(value: unknown, options: PersistMacDockIconOp
   })
 }
 
+async function applyMacDockIcon(value: unknown, image: Electron.NativeImage): Promise<void> {
+  const appBundlePath = app.isPackaged ? getMacAppBundlePath() : undefined
+  if (!appBundlePath) {
+    app.dock?.setIcon(image)
+    return
+  }
+  // AppKit resets to the launch icon, even after Finder's custom Icon\r file is gone.
+  macLaunchIconIsClassic ??= access(resolve(appBundlePath, 'Icon\r')).then(
+    () => false,
+    isFileMissing
+  )
+  const canRestoreLaunchIcon = await macLaunchIconIsClassic
+  app.dock?.setIcon(value === 'classic' && canRestoreLaunchIcon ? nativeImage.createEmpty() : image)
+  persistMacDockIcon(value, { appBundlePath, canRestoreLaunchIcon })
+}
+
 export function applyAppIcon(value: unknown): void {
   const image = createAppIconImage(value)
   if (image.isEmpty()) {
     return
   }
-  if (process.platform === 'darwin') {
-    // The bundle's layered icon beats the flat classic PNG, so let the Dock draw it.
-    app.dock?.setIcon(app.isPackaged && value === 'classic' ? nativeImage.createEmpty() : image)
+  if (isMac) {
+    void applyMacDockIcon(value, image).catch(handleMacDockIconQueueError)
   }
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) {
       window.setIcon(image)
     }
   }
-  persistMacDockIcon(value)
 }

@@ -45,6 +45,8 @@ type RuntimeTerminalTailState = {
   tailRedrawCursor: RetainedTailRedrawCursor | null
   tailTruncated: boolean
   tailLinesTotal: number
+  /** Line numbers whose start was cut, including the next line while its unfinished line is cut. */
+  tailCutLineNumbers: readonly number[]
   /** Cached preview string; null means stale and must be derived via `readTerminalTailPreview`. */
   tailPreview: string | null
   waitBlockedAt: number | null
@@ -125,6 +127,8 @@ export function teammateOfPty(
 }
 
 export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
+  /** Output up to here comes live although a reply's copy holds it, so that copy is not stored. */
+  tailOwedThrough?: number
   readonly ptyId: string
   readonly incarnationId: PtyIncarnationId | null
   readonly worktreeId: string
@@ -148,7 +152,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   }
   /** Terminals on its host as its own spawn left them; absent for reattaches, older and remote hosts. */
   spawnHostTerminalUsage?: HostTerminalUsage
-  /** The ORCAVIP_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
+  /** The ORCA_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
   spawnPaneKey?: string | null
   /** The line count its released transcript reached, where a slept agent's cursors continue from. */
   releasedLinesTotal?: number
@@ -160,7 +164,9 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchToken: string | null
   launchIncarnationId: PtyIncarnationId | null
   launchAgent: TuiAgent | null
-  /** Whether the process still runs an OrcaVIP launch; missing when main can't tell. */
+  /** Live command's display identity, independent of hook authority. */
+  customCliLaunch?: { id: string; sawProgram?: boolean }
+  /** Whether the process still runs an Orca launch; missing when main can't tell. */
   launchEvidence?: LaunchEvidence
   /** Identify flagged unmanaged --command panes before foreground reads; null for adopted/restored panes. */
   launchCommandAgent: TuiAgent | null
@@ -172,7 +178,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   disconnectedAt: number | null
   lastExitCode: number | null
   lastExitCause: TerminalExitCause | null
-  /** OrcaVIP ended that process unasked, so its `operator_close` is no close someone asked for. */
+  /** Orca ended that process unasked, so its `operator_close` is no close someone asked for. */
   lastExitUnasked?: boolean
   /** What the last command printed before the incarnation's PTY exited. */
   lastExitOutput?: { incarnationId: PtyIncarnationId | null; text: string }
@@ -189,8 +195,8 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
     /** When OSC 7501 first reported blocked on sign-in: input would go to the login menu. */
     programSignInRequiredSince?: number
   } | null
-  /** The agent whose ready screen (Kimi: ended hook turn), not a live report, set lastAgentStatus idle: a shell it exits to can leave that standing. */
-  screenIdleAgent?: 'command-code' | 'kimi' | null
+  /** The agent whose ready screen (Claude, Kimi: ended hook turn), not a live report, set lastAgentStatus idle: a shell it exits to can leave that standing. */
+  screenIdleAgent?: 'claude' | 'command-code' | 'kimi' | null
   /** Fresh foreground reads since the last new mail that did not name `screenIdleAgent`. */
   screenIdleRefusals?: number
   /** The last fresh foreground read did not name `screenIdleAgent`. */
@@ -238,6 +244,8 @@ export type RuntimePtyTabCloseAuthority = {
 }
 
 export type RuntimePtyTitleTrackerEntry = {
+  /** A short command can finish before the provider returns its PTY id. */
+  lastCommandFinishSequence?: number
   tracker: TerminalTitleTracker
   applyingChunk: boolean
   lastMobileTitleGateKey: string | null
@@ -257,6 +265,7 @@ export type RuntimePtyTitleTrackerEntry = {
 }
 
 export type RuntimeHeadlessTerminal = {
+  attachedConnection?: number
   emulator: HeadlessEmulator
   placeholderImages: KittyPlaceholderImages
   outputSequence: number

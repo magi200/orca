@@ -25,7 +25,7 @@ import type { AppChromeLayout } from './use-app-chrome-layout'
 import {
   registerTitlebarSidebarToggle,
   unregisterTitlebarSidebarToggle
-} from './titlebar-sidebar-toggle-ref'
+} from '@/components/app-rail/titlebar-sidebar-toggle-ref'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import {
   isSecondaryAppWindow,
@@ -241,8 +241,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {showSidebar && !hasCustomTitleBar && showAppName && !isSecondaryWindow && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'OrcaVIP')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'OrcaVIP')}</span>
+              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
+                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (

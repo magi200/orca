@@ -1,3 +1,4 @@
+import { assertDataAccountUsable } from '../../managed-data-accounts/launch-environment'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -111,7 +112,7 @@ export function projectStructuredAiVaultSessions(
     : { ...result, sessions, hiddenRowCount: (result.hiddenRowCount ?? 0) + hidden }
 }
 
-/** Drop unverified OrcaVIP journal hits and apply transport redaction when ownership projection cannot run. */
+/** Drop unverified Orca journal hits and apply transport redaction when ownership projection cannot run. */
 export function finalizeUnprojectedSearchResponse(
   response: AiVaultSearchResponse,
   transport: SessionSearchTransport = 'ipc'
@@ -156,7 +157,8 @@ export function projectStructuredAiVaultSearchResponse(
       if (!opensChat(ownership.chatAgent ?? ownership.provider)) {
         return []
       }
-      const { resumeCommand: _resumeCommand, ...owned } = hit
+      // `movedTo` carries a terminal command too.
+      const { resumeCommand: _resumeCommand, movedTo: _movedTo, ...owned } = hit
       const row = redactForTransport({ ...owned, ...ownedRow(hit.agent, ownership) }, transport)
       return [{ row, ownership, filePath }]
     }
@@ -274,6 +276,9 @@ function acquiredAccountHome(sessionId: string): AgentSessionAccountHome | undef
 }
 
 export function assertLegacyAiVaultResumeAllowed(args: AiVaultPrepareSessionResumeArgs): void {
+  if (!args.fork) {
+    assertDataAccountUsable(args)
+  }
   // A fork writes a new conversation, and preparing its home never writes this one.
   const blocking = args.fork ? null : resumeOwnership(args, terminalResumeBlocked)
   if (blocking) {

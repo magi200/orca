@@ -344,7 +344,7 @@ export class PluginService {
     try {
       if (chat && this.disposed) {
         // The end of its process ended the wait.
-        throw new Error('OrcaVIP is quitting')
+        throw new Error('Orca is quitting')
       }
       return await replace()
     } finally {

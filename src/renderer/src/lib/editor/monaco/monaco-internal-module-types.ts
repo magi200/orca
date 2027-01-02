@@ -1,4 +1,4 @@
-// Monaco internals OrcaVIP imports by path. Keep this file a script so the declarations stay ambient.
+// Monaco internals Orca imports by path. Keep this file a script so the declarations stay ambient.
 declare module 'monaco-editor/esm/nls.messages.*.js'
 
 declare module 'monaco-editor/esm/vs/basic-languages/python/python.js' {
@@ -69,12 +69,32 @@ declare module 'monaco-editor/esm/vs/basic-languages/sql/sql.js' {
   export const language: languages.IMonarchLanguage
 }
 
+declare module 'monaco-editor/esm/vs/basic-languages/css/css.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/less/less.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/scss/scss.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
 declare module 'monaco-editor/esm/vs/basic-languages/swift/swift.js' {
   import type { languages } from 'monaco-editor'
   export const language: languages.IMonarchLanguage
 }
 
-// Monaco contributions lack public types; declare only OrcaVIP’s paste-override surface.
+declare module 'monaco-editor/esm/vs/basic-languages/yaml/yaml.js' {
+  import type { languages } from 'monaco-editor'
+  export const language: languages.IMonarchLanguage
+}
+
+// Monaco contributions lack public types; declare only Orca’s paste-override surface.
 declare module 'monaco-editor/esm/vs/editor/contrib/clipboard/browser/clipboard.js' {
   type PasteImplementation = () => boolean | Promise<unknown>
   export const PasteAction:

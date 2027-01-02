@@ -50,11 +50,11 @@ export const GROUP_BY_OPTIONS = localizeChoices<ChoiceId<typeof WORKSPACE_GROUP_
   WORKSPACE_GROUP_BY_CHOICES,
   {
     none: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.c2c7a45cda', 'None'),
+    repo: projectLabel,
     'workspace-status': () =>
       translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.e029a2d775', 'Status'),
     'pr-status': () =>
-      translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.0f9b959b31', 'PR'),
-    repo: projectLabel
+      translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.0f9b959b31', 'PR')
   }
 )
 
@@ -154,7 +154,7 @@ const CARD_DISPLAY_LABELS: Record<
     translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.8d62c68b35', 'Notes'),
   automation: () =>
     translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.automation', 'Automation'),
-  cli: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.cli', 'OrcaVIP CLI'),
+  cli: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.cli', 'Orca CLI'),
   ports: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.2d74665a56', 'Ports'),
   'inline-agents': () => translate('sidebar.cardDisplay.status', 'Status'),
   host: () => translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.host', 'Host'),

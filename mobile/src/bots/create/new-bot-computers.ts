@@ -33,7 +33,7 @@ export function botComputerUpdateTarget(
 }
 
 function updateOrcaOn(host: string, t: Translate): string {
-  return t('bots.list.updateOrcaOn', 'Update OrcaVIP on {{host}}', { host })
+  return t('bots.list.updateOrcaOn', 'Update Orca on {{host}}', { host })
 }
 
 function refusalWords(
@@ -48,7 +48,7 @@ function refusalWords(
     case 'update':
       return updateOrcaOn(label, t)
     case 'update-desktop':
-      return t('bots.new.updateDesktopFirst', 'Update OrcaVIP on {{host}} first', {
+      return t('bots.new.updateDesktopFirst', 'Update Orca on {{host}} first', {
         host: desktopLabel
       })
   }
@@ -117,7 +117,7 @@ export function newBotComputers(args: {
 
 /** Why a computer that answered takes no new bot from this phone; undefined when it takes one. */
 function answerRefusal(
-  answer: BotComputerAnswer['answer'],
+  { answer, downServer }: BotComputerAnswer,
   label: string,
   desktop: { label: string; takesCreate: boolean } | null,
   t: Translate
@@ -126,7 +126,7 @@ function answerRefusal(
     return updateOrcaOn(label, t)
   }
   if (answer.kind === 'unreachable') {
-    return t('bots.list.offline', 'Offline')
+    return (downServer && serverHostDownWord(downServer, t)) ?? t('bots.list.offline', 'Offline')
   }
   if (answer.kind !== 'bots') {
     return t('bots.new.checking', 'Checking…')
@@ -168,7 +168,7 @@ export function pairedNewBotComputers(
               takesCreate: paired?.answer.kind === 'bots' && paired.answer.takesCreate
             }
           })()
-    const refusal = answerRefusal(computer.answer, label, desktop, t)
+    const refusal = answerRefusal(computer, label, desktop, t)
     return [
       {
         id: computer.key,

@@ -19,6 +19,8 @@ import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { receivePeerQuestionNotice } from './receive-peer-question-notice'
 import { sendClientAsk } from './client-ask-send'
+import { clientAskCard } from './client-ask-card'
+import { pairedServerLabel } from '../../../../orchestration/federation/paired-server-asks/paired-server-display-name'
 import type { SendParams } from './send-params'
 import {
   BOT_REQUEST_UNREAD_NOTE_PAIRED,
@@ -45,7 +47,7 @@ function appliedNothing(error: unknown): boolean {
   )
 }
 
-/** `send --on <server>`: this OrcaVIP carries the mail and keeps the conversation the replies come back on. */
+/** `send --on <server>`: this Orca carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
   runtime: OrcaRuntimeService
@@ -75,7 +77,7 @@ export async function sendPeerMail(args: {
   if (params.payload !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this OrcaVIP only. Nothing was sent.',
+      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -84,7 +86,7 @@ export async function sendPeerMail(args: {
   const toBot =
     parseBotAddress(to) !== null || params.chat !== undefined || params.item !== undefined
   const server = await requirePeerMailServer(runtime, params.on, toBot, type)
-  const { sendingFor, recordAsk } = await peerMailSendingAskers(
+  const { sendingFor, recordAsk, onCard } = await peerMailSendingAskers(
     runtime,
     args.orchestrationCaller,
     caller,
@@ -102,7 +104,7 @@ export async function sendPeerMail(args: {
       localPaneKey: caller.paneKey
     })
   const id = peerMailMessageId(args.orchestrationMutation)
-  // An OrcaVIP from before files keeps the words and drops the files, so they go only where they're taken.
+  // An Orca from before files keeps the words and drops the files, so they go only where they're taken.
   const files = server.takesFiles ? params.files : undefined
   const attachments = await uploadPeerMailFiles(runtime, server, { ...params, files })
   const warnings: SendRecipientWarning[] =
@@ -111,7 +113,7 @@ export async function sendPeerMail(args: {
           {
             code: 'files_not_sent',
             recipient: to,
-            message: `${server.name}'s OrcaVIP needs an update to receive files, so the message went without them.`
+            message: `${server.name}'s Orca needs an update to receive files, so the message went without them.`
           }
         ]
       : []
@@ -119,7 +121,8 @@ export async function sendPeerMail(args: {
   const bindGroupMail = await groupMailBinding
   bindGroupMail(id)
   const forgetAsk = recordAsk(id, type, conversation.conversation_id)
-  if (type === 'question') {
+  const keptForAnswer = type === 'question' || type === 'handoff'
+  if (keptForAnswer) {
     // Kept until its answer or notice comes back, so an unpair can tell the asker none will;
     // recorded first, so an answer pulled before delivery returns still settles it.
     recordPeerQuestionOut(db, {
@@ -128,7 +131,8 @@ export async function sendPeerMail(args: {
       environmentId: server.environmentId,
       peerFingerprint: conversation.peer_fingerprint,
       asker: caller.address,
-      threadId: params.threadId
+      threadId: params.threadId,
+      handoff: type === 'handoff'
     })
   }
   try {
@@ -145,18 +149,32 @@ export async function sendPeerMail(args: {
       item: params.item,
       attachments,
       sender: peerMailSender(runtime, caller.address),
-      ...sendingFor
+      ...sendingFor,
+      ...(onCard ? { card: true as const } : {})
     })
     warnings.push(...held)
   } catch (error) {
-    if (type === 'question') {
-      forgetPeerQuestionOut(db, id)
-    }
-    // A send that may have arrived keeps its record: its answer can still come.
+    // A send that may have arrived keeps its records: its answer can still come.
     if (appliedNothing(error)) {
+      forgetPeerQuestionOut(db, id)
       forgetAsk()
     }
     throw error
+  }
+  if (onCard) {
+    clientAskCard({
+      asker: caller.address,
+      to,
+      type,
+      subject: params.subject,
+      client: {
+        installationId: server.environmentId,
+        computer: pairedServerLabel(server).name
+      },
+      bots: runtime.parts.bots.pairedBotRosters
+        .lastRead()
+        .find((roster) => roster.environmentId === server.environmentId)?.bots
+    }).write({ messageId: id })
   }
   return recordReceiptBeforeNudge(
     args.recordMutationReceipt,

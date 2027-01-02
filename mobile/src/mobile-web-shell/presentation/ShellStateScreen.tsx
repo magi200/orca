@@ -1,8 +1,8 @@
-import { Platform, Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CircleAlert, WifiOff } from 'lucide-react-native'
 import { currentWebViewProvider } from '../../../modules/orca-mobile-web-shell/src/index'
 import { ProtocolBlockScreen } from '../../components/host-connection/ProtocolBlockScreen'
-import { feedback, radii, spacing, typography, type } from '../../theme/mobile-theme'
+import { feedback, radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -60,7 +60,7 @@ function openFailureDetail(
   if (state.sameBuildFailed) {
     return t(
       'webShell.shellStateScreen.sameBuildFailed',
-      'Your computer is still serving the same app build. Update OrcaVIP on your computer or check diagnostics.'
+      'Your computer is still serving the same app build. Update Orca on your computer or check diagnostics.'
     )
   }
   if (state.reason === 'generation-unreadable') {
@@ -210,7 +210,7 @@ function Failed({
         {webViewTooOld
           ? t(
               'webShell.shellStateScreen.isolationUnavailableAndroid',
-              'OrcaVIP needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.'
+              'Orca needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.'
             )
           : failureMessage(state.reason, t)}
       </Text>
@@ -310,15 +310,17 @@ const stylesSheet = themedStyleSheet((colors) => ({
     marginBottom: spacing.md
   },
   failedMessage: {
-    ...type.emptyTitle,
     maxWidth: 320,
+    fontSize: 15,
+    fontWeight: '600',
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.xs
   },
   failedDetail: {
-    ...type.emptyBody,
     maxWidth: 320,
+    fontSize: typography.bodySize,
+    lineHeight: 20,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: spacing.xs
@@ -326,10 +328,12 @@ const stylesSheet = themedStyleSheet((colors) => ({
   errorBox: {
     maxWidth: 320,
     marginTop: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.group,
-    backgroundColor: colors.translucentFill
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.control,
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   errorText: {
     fontFamily: typography.monoFamily,
@@ -346,21 +350,35 @@ const stylesSheet = themedStyleSheet((colors) => ({
     marginTop: spacing.lg
   },
   retryButton: {
-    minHeight: 48,
+    minHeight: 44,
     justifyContent: 'center',
-    backgroundColor: colors.accentBlue,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.button
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.control
   },
-  retryLabel: { ...type.button, color: colors.onAccent },
+  retryLabel: {
+    fontSize: typography.bodySize,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
   secondaryButton: {
-    minHeight: 48,
+    minHeight: 44,
     justifyContent: 'center',
-    backgroundColor: colors.translucentFill,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.button
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.control
   },
-  secondaryLabel: { ...type.button, color: colors.textPrimary },
+  secondaryLabel: {
+    fontSize: typography.bodySize,
+    fontWeight: '600',
+    color: colors.textSecondary
+  },
   pressed: {
     opacity: feedback.pressedOpacity
   }

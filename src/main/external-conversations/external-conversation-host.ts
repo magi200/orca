@@ -30,7 +30,7 @@ export type ExternalConversationHost = {
   workers?: ConversationWorkersHost
   /** A local bridge watches with it (asLocalBridge): it routes or masks prompts by who raised them. */
   localBridge?: true
-  /** The OrcaVIP account whose cloud watches and delivers. */
+  /** The Orca account whose cloud watches and delivers. */
   account?: string
 }
 
@@ -63,13 +63,14 @@ export type ExternalConversationSeamDeps = {
   namePlace: ConversationPlaceNamer
   /** The images a bot's request carries, fetched so its turn sees them. */
   askerImages: AskerImages
-  /** Whom a bot chat acts for, as its cloud thread keeps it; undefined while OrcaVIP hasn't recorded it. */
+  /** Whom a bot chat acts for, as its cloud thread keeps it; undefined while Orca hasn't recorded it. */
   actsForOf: (sessionId: string) => ConnectorActsFor | undefined
   freesGoneChats: () => boolean
   /** Whether the cloud routes a bot's prompts by who raised them, so it may see prompts of turns
    *  its conversation didn't ask for; false, it sees none of those. */
   promptsAudience: () => boolean
   slackNotice?: SlackNotice
+  flushSlackHolds?: () => void
   /** Fills the reply outbox rows an ended turn answered; null while no journal is open. */
   replyFill: () => ConversationReplyFill | null
   /** Persists a desktop owned turn-end reply into the shared outbox; true when the outbox owns it. */
@@ -82,7 +83,7 @@ export type ExternalConversationSeamDeps = {
   /** A delivery was admitted to this chat through the reply outbox. */
   replyAdmitted: (sessionId: string) => void
   slackMirror: () => SlackMirror | null
-  /** The reply outbox took an answer of OrcaVIP's own: wakes whoever posts it. */
+  /** The reply outbox took an answer of Orca's own: wakes whoever posts it. */
   repliesFilled: () => void
   /** Saves pending store writes to disk; one that fails is tried again by the store. */
   flush: () => Promise<void>

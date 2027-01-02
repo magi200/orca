@@ -22,7 +22,7 @@ export function currentRunCoordinatorOrcaSessionIdSql(row: string): string {
     THEN ${row}.coordinator_orca_session_id END)`
 }
 
-/** The coordinator's `orca_session_id:<id>` address in SQL; NULL when it has no current OrcaVIP session id. */
+/** The coordinator's `orca_session_id:<id>` address in SQL; NULL when it has no current Orca session id. */
 export function currentRunCoordinatorSessionAddressSql(row: string): string {
   return orcaSessionAddressSql(currentRunCoordinatorOrcaSessionIdSql(row))
 }
@@ -30,4 +30,18 @@ export function currentRunCoordinatorSessionAddressSql(row: string): string {
 /** Every address the current coordinator of `row` sends mail from, as a SQL `IN` list. */
 export function currentRunCoordinatorAddressesSql(row: string): string {
   return `(${row}.coordinator_handle, ${currentRunCoordinatorSessionAddressSql(row)})`
+}
+
+/** Whether `from` may hold question `q`, asked by message `asked`: its Run's current coordinator,
+ *  or, for a child's question, the worker it was asked of while that Dispatch is open. */
+export function fromQuestionHolderSql(from: string): string {
+  return `(EXISTS (SELECT 1 FROM runs r
+      WHERE r.id = q.run_id AND asked.to_handle = 'run:' || r.id
+        AND ${from} IN ${currentRunCoordinatorAddressesSql('r')})
+    OR EXISTS (SELECT 1 FROM dispatch_contexts parent
+      WHERE asked.to_handle LIKE 'dispatch:%'
+        AND parent.id = substr(asked.to_handle, ${'dispatch:'.length + 1})
+        AND parent.run_id = q.run_id AND parent.status IN ('pending', 'dispatched')
+        AND ${from} IN (parent.assignee_handle,
+          ${orcaSessionAddressSql('parent.assignee_orca_session_id')})))`
 }

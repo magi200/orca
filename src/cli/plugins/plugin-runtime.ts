@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { TypedCallRest, TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
+import { getPresentNonBlankStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printPluginResult, requirePluginPathArg } from './plugin-cli-output'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
@@ -41,8 +42,8 @@ export function translatePluginRpcError(
   if (isMethodMissing(error, HOSTS_BEFORE.v1_4_252)) {
     return new RuntimeClientError(
       'runtime_unsupported',
-      `The OrcaVIP host this command reached is too old for \`${method}\`.`,
-      { nextSteps: ['Update OrcaVIP on that host, then run the command again.'] }
+      `The Orca host this command reached is too old for \`${method}\`.`,
+      { nextSteps: ['Update Orca on that host, then run the command again.'] }
     )
   }
   const fingerprint = approvalFingerprintOf(data)
@@ -90,12 +91,12 @@ export async function callPlugins<Method extends PluginMethod>(
   }
 }
 
-/** Development folders are paths on the OrcaVIP host, which may not be this machine. */
+/** Development folders are paths on the Orca host, which may not be this machine. */
 export function resolveHostPluginPath(ctx: HandlerContext, value: string): string {
   if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      'This shell forwards orca to an OrcaVIP host on another machine, which cannot read this folder. Run the command on the machine that runs OrcaVIP, or pass --environment for an OrcaVIP server that has the folder.'
+      'This shell forwards orca to an Orca host on another machine, which cannot read this folder. Run the command on the machine that runs Orca, or pass --environment for an Orca server that has the folder.'
     )
   }
   if (isAbsolute(value)) {
@@ -104,7 +105,7 @@ export function resolveHostPluginPath(ctx: HandlerContext, value: string): strin
   if (ctx.client.isRemote) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Pass an absolute path on the OrcaVIP server; a relative path names a folder on this machine.'
+      'Pass an absolute path on the Orca server; a relative path names a folder on this machine.'
     )
   }
   return resolve(ctx.cwd, value)
@@ -136,7 +137,7 @@ function formatDevLoad(result: DevLoadResult): string {
   return [
     `${result.added ? 'Loaded' : 'Reloaded'} ${result.pluginKey} from ${result.path} (${how}).`,
     result.plugin ? formatPluginRow(result.plugin) : '',
-    'OrcaVIP reloads it (and restarts its worker) when its files change; `orca plugin logs` shows what it printed.'
+    'Orca reloads it (and restarts its worker) when its files change; `orca plugin logs` shows what it printed.'
   ]
     .filter(Boolean)
     .join('\n')
@@ -243,7 +244,7 @@ export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
   'plugin dev load': (ctx) =>
     devLoad(ctx, resolveHostPluginPath(ctx, requirePluginPathArg(ctx, 'dir'))),
   'plugin dev reload': async (ctx) => {
-    const dir = stringFlag(ctx, 'dir')
+    const dir = getPresentNonBlankStringFlag(ctx.flags, 'dir')
     if (dir) {
       await devLoad(ctx, resolveHostPluginPath(ctx, dir))
       return
@@ -259,7 +260,7 @@ export const PLUGIN_RUNTIME_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       result,
       result.opened === 0
-        ? `${result.pluginKey} has no open panel or editor; open one in OrcaVIP, then run this again.`
+        ? `${result.pluginKey} has no open panel or editor; open one in Orca, then run this again.`
         : `Opened DevTools for ${result.opened} ${result.pluginKey} frame(s).`
     )
   },

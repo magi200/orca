@@ -38,7 +38,7 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const APP_ID = 'io.github.magi200.orcavip'
+const APP_ID = 'com.stablyai.orca'
 const APP_VERSION = '1.0.0'
 const { arch } = process
 const run = (program, args, options = {}) =>
@@ -319,6 +319,7 @@ function proveBehavior() {
     'strike-planted',
     'strike-exits',
     'strike-hangs',
+    'killed-start',
     'crash-kill',
     'crash-segv'
   ]) {
@@ -326,7 +327,7 @@ function proveBehavior() {
   }
   measureColdLaunches()
 }
-if (process.argv[2] === 'performance' || process.argv[2] === 'memory') {
+if (['performance', 'memory', 'killed-start'].includes(process.argv[2])) {
   runPhase(process.argv[2])
 } else if (process.argv[2] === 'cold') {
   measureColdLaunches()

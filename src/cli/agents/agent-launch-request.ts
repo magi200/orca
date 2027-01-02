@@ -118,9 +118,65 @@ export function hasLaunchModelFlags(flags: Flags): boolean {
   return flags.has('model') || flags.has('effort')
 }
 
+export function readCliLaunchSurface(flags: Flags): AgentLaunchSurface | undefined {
+  return readSurfaceFlag(flags)
+}
+
+export function readCliCustomCliLaunch(flags: Flags): { prompt?: string } {
+  const surface = readSurfaceFlag(flags)
+  if (surface === 'chat') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Custom CLI agents launch in a terminal. Omit --surface or pass --surface terminal.'
+    )
+  }
+  if (hasLaunchModelFlags(flags)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Custom CLI agents do not support --model or --effort. Put model flags in the custom CLI agent Arguments in Settings → Agents.'
+    )
+  }
+  if (flags.has('retry-launch')) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--retry-launch is not supported for custom CLI agents.'
+    )
+  }
+  const prompt = getOptionalPromptFlag(flags)
+  return prompt !== undefined ? { prompt } : {}
+}
+
+export function readCliCustomAcpLaunch(flags: Flags): {
+  prompt?: string
+  model?: string
+  effort?: string
+} {
+  const surface = readSurfaceFlag(flags)
+  if (surface === 'terminal') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Custom ACP agents launch in Chat UI. Omit --surface or pass --surface chat.'
+    )
+  }
+  if (flags.has('retry-launch')) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--retry-launch is not supported for custom ACP agents.'
+    )
+  }
+  const prompt = getOptionalPromptFlag(flags)
+  const model = getOptionalStringFlag(flags, 'model')
+  const effort = getOptionalStringFlag(flags, 'effort')
+  return {
+    ...(prompt !== undefined ? { prompt } : {}),
+    ...(model !== undefined ? { model } : {}),
+    ...(effort !== undefined ? { effort } : {})
+  }
+}
+
 // An older host strips `surface` and follows its own setting, so an explicit pick never reaches it.
 export const SURFACE_UNSUPPORTED_MESSAGE =
-  'This OrcaVIP host cannot start an agent as a chat or a terminal on request. Update OrcaVIP on the execution host, or omit --surface.'
+  'This Orca host cannot start an agent as a chat or a terminal on request. Update Orca on the execution host, or omit --surface.'
 
 export async function getAgentLaunchCapabilities(
   client: RuntimeClient
@@ -147,7 +203,7 @@ export async function callAgentLaunch(
   if (launch.prompt && !capabilities.includes(AGENT_LAUNCH_PROMPT_CARRY_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot safely carry launch prompts. Update OrcaVIP on the execution host.'
+      'This Orca host cannot safely carry launch prompts. Update Orca on the execution host.'
     )
   }
   if (launch.surface && !capabilities.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)) {
@@ -160,7 +216,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start Pi on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start Pi on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -170,7 +226,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start DeepSeek Harness on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -180,7 +236,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start OpenCode 2 on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start OpenCode 2 on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -193,7 +249,7 @@ export async function callAgentLaunch(
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot honor CLI launch focus or background behavior. Update OrcaVIP on the execution host.'
+      'This Orca host cannot honor CLI launch focus or background behavior. Update Orca on the execution host.'
     )
   }
   const operationId = replaySupported

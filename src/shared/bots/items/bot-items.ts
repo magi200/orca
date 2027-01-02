@@ -32,7 +32,7 @@ export const isOpenBotItemStatus = (status: BotItemStatus): boolean =>
   BOT_ITEM_OPEN_STATUSES.includes(status)
 
 /** Refused writes, by code: an item that isn't there, a closed item's fields, a field write from a bot
- *  that doesn't own it, a file a newer OrcaVIP changed, and a snooze from a view the bot has since changed. */
+ *  that doesn't own it, a file a newer Orca changed, and a snooze from a view the bot has since changed. */
 export const BOT_ITEM_ERROR_CODES = [
   'not_found',
   'item_closed',
@@ -78,7 +78,7 @@ export const BOT_ITEM_LIMITS = {
   eventsPage: 50
 } as const
 
-export const BOT_ITEM_LINK_KINDS = ['dispatch', 'pr', 'url', 'file', 'automation'] as const
+export const BOT_ITEM_LINK_KINDS = ['dispatch', 'pr', 'url', 'file', 'automation', 'item'] as const
 export type BotItemLinkKind = (typeof BOT_ITEM_LINK_KINDS)[number]
 
 export type BotItemChatKind = 'home' | 'chat' | 'thread' | 'automation'
@@ -187,6 +187,9 @@ export type BotItemLinkView =
       /** When an active wait's deadline or schedule next wakes the bot; absent from older hosts or event-only waits with no deadline. */
       wakesAt?: number
     }
+  /** Another item on this host, by number, that a Waiting item waits for. Without its title: whoever
+   *  sees this item may not see that one. */
+  | { kind: 'item'; ref: string }
 
 /** One link per worker: a bot can link several steps of one follow-up chain, and each step reads as the
  *  chain's newest Dispatch, so all but the first are the same worker again. */
@@ -345,7 +348,7 @@ export function parseBotItemEventId(value: string): number | null {
   return match ? Number(match[1]) : null
 }
 
-/** An item's number as OrcaVIP shows it: `7`, `#7` in the app, `item:7` in a link; null for a uid. */
+/** An item's number as Orca shows it: `7`, `#7` in the app, `item:7` in a link; null for a uid. */
 export function parseBotItemNumber(value: string): number | null {
   const match = /^(?:#|item:)?(\d+)$/.exec(value.trim())
   return match ? Number(match[1]) : null

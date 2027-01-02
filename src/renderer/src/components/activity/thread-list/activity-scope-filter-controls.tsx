@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
@@ -9,6 +9,8 @@ import {
   shouldShowHostScopeControls
 } from '@/components/sidebar/worktree-list/controls/sidebar-host-options'
 import { useSidebarHostScopeOptions } from '@/components/sidebar/worktree-list/controls/use-sidebar-host-scope-options'
+import { useProjectFilterEntries } from '@/components/sidebar/worktree-list/controls/use-project-filter-entries'
+import { useUserManagedRepos } from '@/store/repos/user-managed-repos'
 import { appStoreActions } from '@/store/actions'
 
 /** Persisted Agents scope is separate from workspace navigation filters; the parent owns the Filters label/separator. */
@@ -69,7 +71,7 @@ export function ActivityScopeFilterMenuItems(): React.JSX.Element {
           onSelect={(event) => event.preventDefault()}
           aria-label={t(
             'auto.components.activity.ActivityScopeFilterControls.hideOtherClientsAria',
-            'Hide agents in workspaces created from other OrcaVIP clients on shared remote servers'
+            'Hide agents in workspaces created from other Orca clients on shared remote servers'
           )}
         >
           {t(
@@ -114,19 +116,26 @@ export function ActivityScopeFilterMenuItems(): React.JSX.Element {
 
 /** Count persisted filters, including stale repo IDs, so hidden agents stay discoverable and resettable. */
 export function useActivityScopeFilterCount(): number {
-  return useAppStoreFields(
+  const projects = useProjectFilterEntries(useUserManagedRepos())
+  const filterRepoIds = useAppStoreKey('agentsFilterRepoIds')
+  const projectFilterCount = useMemo(() => {
+    const projectKeyByRepoId = new Map(
+      projects.flatMap(({ key, repoIds }) => repoIds.map((id) => [id, key] as const))
+    )
+    return new Set(filterRepoIds.map((id) => projectKeyByRepoId.get(id) ?? id)).size
+  }, [projects, filterRepoIds])
+  const otherFilterCount = useAppStoreFields(
     [
       'agentsVisibleHostIds',
-      'agentsFilterRepoIds',
       'agentsHideWorkspacesFromOtherDevices',
       'agentsHideAutomationGeneratedWorkspaces',
       'agentsHideCliCreatedWorkspaces'
     ],
     (state) =>
       (state.agentsVisibleHostIds !== null ? 1 : 0) +
-      state.agentsFilterRepoIds.length +
       (state.agentsHideWorkspacesFromOtherDevices ? 1 : 0) +
       (state.agentsHideAutomationGeneratedWorkspaces ? 1 : 0) +
       (state.agentsHideCliCreatedWorkspaces ? 1 : 0)
   )
+  return projectFilterCount + otherFilterCount
 }

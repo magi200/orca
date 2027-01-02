@@ -1,4 +1,4 @@
-// The Items tab's list part: the bot's items grouped, OrcaVIP's own asks leading Needs you whatever the item
+// The Items tab's list part: the bot's items grouped, Orca's own asks leading Needs you whatever the item
 // read says, then what it says of items: all clear above them; loading, failed, a new bot or nothing matching below.
 import { ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,11 +10,12 @@ import {
   BOT_ITEM_NO_FILTER,
   isBotItemFilterOn,
   type BotItemFilter,
-  type BotItemGroups
+  type BotItemGroups,
+  type BotItemReadMarks
 } from '../../../../../../shared/bots/bot-item-groups'
 import { BotItemsAllClear } from './BotItemsAllClear'
 import { BotItemsList } from './BotItemsList'
-import { BotItemsLoading } from './BotItemsLoading'
+import { BotItemsLoading, BotItemsLoadingStatus } from './BotItemsLoading'
 import { BotItemsReadFailed } from './BotItemsReadFailed'
 import type { BotItemsSearchResult } from '../../../../../../shared/bots/items/bot-items-search'
 import type { BotItemsShownList } from './use-bot-items-shown-list'
@@ -36,6 +37,7 @@ export function BotItemsSection({
   list,
   listKey,
   seenEventId,
+  readMarks,
   filter,
   onFilter,
   now,
@@ -55,6 +57,7 @@ export function BotItemsSection({
   listKey: string
   /** Null until the first read says where the seen mark was. */
   seenEventId: string | null
+  readMarks: BotItemReadMarks
   filter: BotItemFilter
   onFilter: (filter: BotItemFilter) => void
   now: number
@@ -63,7 +66,7 @@ export function BotItemsSection({
   onOpen: (item: BotItem) => void
   /** The bot's own item read. */
   botRead: { state: BotHostReadState; retry: () => void }
-  /** OrcaVIP's asks; they lead Needs you whatever the item read says. */
+  /** Orca's asks; they lead Needs you whatever the item read says. */
   asks: BotNeedsYouAsks
   offline: boolean
   focusFallback: React.RefObject<HTMLElement | null>
@@ -180,6 +183,7 @@ export function BotItemsSection({
         groups={groups}
         listKey={listKey}
         seenEventId={seenEventId ?? ''}
+        readMarks={readMarks}
         closedTotal={list.closedTotal}
         onMoreClosed={list.loadMoreClosed}
         staleDays={staleDays}
@@ -195,6 +199,7 @@ export function BotItemsSection({
         enterTargetUid={search?.enterTargetUid ?? null}
         numberItems={shown}
       />
+      <BotItemsLoadingStatus loading={!read && botRead.state !== 'failed'} />
       {itemsNote()}
     </>
   )

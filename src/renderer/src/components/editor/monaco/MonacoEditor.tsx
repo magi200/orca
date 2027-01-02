@@ -22,6 +22,7 @@ import {
   type WorkspaceResource
 } from '@/lib/workspace/ownership/workspace-copy-owner'
 import { getMonacoAutoHeightForContent, isMonacoAutoHeightCapped } from './monaco-auto-height'
+import { MONACO_BASE_OPTIONS } from '@/components/editor/monaco/monaco-base-options'
 import { monacoFindOptions } from './monaco-find-options'
 import { MONACO_CARD_INSET_CLASS, MONACO_TOP_PADDING } from './monaco-surface-insets'
 import { useEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
@@ -318,7 +319,8 @@ export default function MonacoEditor({
       reveal?.canApply
         ? () =>
             useAppStore.getState().pendingEditorReveal === reveal && reveal.canApply?.() !== false
-        : undefined
+        : undefined,
+      () => autoFocusOwnerRef.current
     )
   }, [
     queueReveal,
@@ -327,13 +329,14 @@ export default function MonacoEditor({
     revealMatchLength,
     setPendingEditorReveal,
     fileId,
-    viewStateId
+    viewStateId,
+    autoFocusOwnerRef
   ])
 
   // Memoize options so @monaco-editor/react does not call editor.updateOptions() on every keystroke.
   const editorOptions = useMemo(
     () => ({
-      dropIntoEditor: { enabled: false },
+      ...MONACO_BASE_OPTIONS,
       // This global option also affects diff and Peek; it is defense in depth, not protection from Monarch embedding recursion below the cap.
       maxTokenizationLineLength: MAX_TOKENIZATION_LINE_LENGTH,
       // Monaco 0.55 forcibly disables diff sub-editor minimaps; only file editors honor this setting.
@@ -399,7 +402,7 @@ export default function MonacoEditor({
         key={modelUri}
         height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
         language={language}
-        // Use defaultValue because OrcaVIP owns later content sync; controlled values would duplicate setValue.
+        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
         defaultValue={content}
         theme={monacoTheme}
         loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
@@ -407,7 +410,7 @@ export default function MonacoEditor({
         options={editorOptions}
         // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
         path={modelUri}
-        // OrcaVIP owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
         saveViewState={false}
         keepCurrentModel
       />

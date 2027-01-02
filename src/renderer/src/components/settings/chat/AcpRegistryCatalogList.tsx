@@ -109,13 +109,15 @@ export function AcpRegistryCatalogList({
 
   const filtered = entries.filter(
     (entry) =>
-      (view === 'builtin' ? Boolean(entry.builtInAgent) : !entry.builtInAgent) &&
+      (view === 'builtin'
+        ? Boolean(entry.builtInAgent)
+        : !entry.builtInAgent || query.trim() !== '') &&
       matchesAppQuery(query, entry.name, `${entry.id} ${entry.description}`)
   )
   const rows = filtered.map(entryRow)
   const caption =
     view === 'builtin'
-      ? t('settings.chat.acpRegistry.captionBuiltIn', 'Built in to OrcaVIP')
+      ? t('settings.chat.acpRegistry.captionBuiltIn', 'Built in to Orca')
       : t('settings.chat.acpRegistry.captionRegistry', 'Official ACP Registry')
 
   return renderSection(caption, rows)

@@ -7,7 +7,7 @@ import {
 import { errorMessage } from '#shared/errors/error-message'
 
 export const ORCAD_ACTIVATION_FILENAME = 'orcad-active.json'
-export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
+const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
 
 export const ORCAD_STATE_SNAPSHOT_DIR = 'orcad-state-snapshots'
 
@@ -212,7 +212,7 @@ export function withRolledBackVersion(
   }
 }
 
-/** Same OrcaVIP version and profile format, so the older rollback target and its snapshot stay valid. */
+/** Same Orca version and profile format, so the older rollback target and its snapshot stay valid. */
 export function withNodeFallbackVersion(
   record: OrcadActivationRecord,
   node: string,

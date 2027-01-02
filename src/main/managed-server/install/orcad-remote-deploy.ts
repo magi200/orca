@@ -2,7 +2,7 @@
 import { logOrcadActivationOutcome } from '../activation/orcad-activation-outcome-log'
 import { join } from 'node:path'
 import type { OrcadHostTransport } from './orcad-host-transport'
-import type { PackedSlotSource } from './orcad-packed-slot-upload'
+import type { PackedSlotSource } from './upload/orcad-packed-slot-upload'
 import type { OrcadUpdateForce } from '../activation/orcad-update-plan'
 import { ORCAD_INSTALL_MODEL } from './remote-install-model'
 import { computeRemoteInstallDir, readLocalFullVersion } from './remote-versioned-install'
@@ -12,7 +12,7 @@ import type { OrcadActivationVerdict } from '../activation/orcad-activation-gate
 import type { OrcadTerminalCensus } from '#shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { installOrcadBundle } from './orcad-remote-install'
-import type { InstallLockWait } from './remote-install-lock'
+import type { InstallLockWait } from './install-lock/remote-install-lock'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import { ORCAD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/orcad-distribution/orcad-profile-preflight'
@@ -22,7 +22,7 @@ import { resolveOrcadRuntimeTarget } from '../lifecycle/orcad-runtime-target'
 import {
   orcadNodeRuntimeInstallOptions,
   type NodeRuntimeDownloadBudget
-} from './orcad-node-runtime-install-options'
+} from './node-runtime/orcad-node-runtime-install-options'
 import {
   orcadActivationFenceExists,
   resolveOrcadActivationReadinessTimeout,
@@ -60,7 +60,7 @@ export type OrcadDeployOptions = {
   /** Best-effort reopen when incumbent keeps serving; admission also expires server-side. */
   releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
   force?: OrcadUpdateForce
-  /** The OrcaVIP app version activating, recorded so an older client never downgrades the host. */
+  /** The Orca app version activating, recorded so an older client never downgrades the host. */
   appVersion?: string
   /** Reapply version policy under lock because peer activation/stop may land during upload. */
   admitRecord?: (record: OrcadActivationRecord, candidateVersion: string) => string | null

@@ -6,7 +6,11 @@ import { TeamsIcon } from '@/components/icons/TeamsIcon'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import { refreshBotTeams, useBotTeams, useBotTeamsWait } from '@/lib/bot-teams-state'
+import {
+  refreshBotTeams,
+  useBotTeams,
+  useBotTeamsWait
+} from '@/lib/bots/connectors/bot-teams-state'
 import {
   cancelConnectorConnect,
   startTeamsSetup,
@@ -196,7 +200,7 @@ function TeamsSetupFlow({
   const tryAgain = t('bots.teams.setup.retry', 'Try again')
   const workAccount = t(
     'bots.teams.problem.signInNext',
-    'Use your work account. If you did, your admin may have limited OrcaVIP to certain people: ask them to add you.'
+    'Use your work account. If you did, your admin may have limited Orca to certain people: ask them to add you.'
   )
 
   const saved = botTeamsCompanies(bot).find((entry) => entry.companyId === companyId)
@@ -361,7 +365,7 @@ export function BotTeamsSetupDialog({
   const aside = useSetupStepAside()
   const { hostId } = bot
   const waiting = useConnectorConnect(hostId, 'teams', TRIP).status === 'waiting'
-  // An "Open OrcaVIP" return lands here.
+  // An "Open Orca" return lands here.
   useConnectorSetupOpen('teams', true)
   // Closed or replaced by another assistant's, it stops listening for a sign-in still in the browser.
   useEffect(() => () => cancelConnectorConnect(hostId, 'teams', TRIP), [hostId])

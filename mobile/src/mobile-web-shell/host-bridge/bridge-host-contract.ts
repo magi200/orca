@@ -101,6 +101,8 @@ export type BridgeHostOptions = {
   sessionBack?: BridgeSessionBack
   /** Absent for an app page, which belongs to no computer. */
   host?: BridgeInitHost
+  /** Computer bridges on app pages have an ID without desktop page metadata. */
+  hostId?: string
   /** Bytes `post` adds to every frame, which native counts against its limit. */
   frameOverheadBytes?: number
   /** Makes this an app page: read at every `init`, so a change needs only `publishAppFacts`. */
@@ -209,7 +211,7 @@ export type BridgeHost = {
   /** Tells a page that reads it that the app is leaving the foreground, or is back from the
    *  background (it answers through onPageSwapSafe); nothing for older pages. */
   sendAppFrame: (frame: BridgeAppFrame) => void
-  /** Hands the page one "Open OrcaVIP" connector return link. False for older pages or an undeliverable view. */
+  /** Hands the page one "Open Orca" connector return link. False for older pages or an undeliverable view. */
   sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
   // Transfer the session’s Back state on client-driven host rebuild; the mounted page never reclaims it. Ending sessions simply discard it.
   readSessionBack: () => BridgeSessionBack

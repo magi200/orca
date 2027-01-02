@@ -58,13 +58,14 @@ export type RuntimeRpcCallOptions = {
   expectedEnvironmentRuntimeId?: string
   /** Opt-in: refresh a stale cached compatibility status once when an explicit pin disagrees. */
   refreshStaleCompatibilityOnPinMismatch?: boolean
-  /** Pin the wire request and `beforeSend` to the runtime proved by compatibility admission. */
+  /** Pin the wire request and `beforeSend` to the runtime proved by compatibility admission.
+   *  Defaults to true with `paramsForStatus`. */
   pinCompatibilityRuntimeId?: boolean
   beforeSend?: (provenRuntimeId?: string) => void
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
   /** A poll or refresh the user didn't ask for: no use of an idle WSL host (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. Defaults to a recent gesture. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. Defaults to a recent gesture. */
   wake?: boolean
   /** Lets it reconnect a host whose server is down. Defaults to an explicit `wake: true`, never to
    *  the gesture; false for a follow-up a timer sends. */
@@ -333,7 +334,7 @@ async function callRuntimeRpcResponseOnce<TResult>(
     : selectedParams
   const pinnedRuntimeId =
     options.expectedEnvironmentRuntimeId ??
-    (options.paramsForStatus || options.pinCompatibilityRuntimeId
+    ((options.pinCompatibilityRuntimeId ?? options.paramsForStatus)
       ? compatibilityStatus?.runtimeId
       : undefined)
   target[runtimeRequestGuard]?.assertCurrent()

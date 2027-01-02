@@ -46,7 +46,7 @@ type OrchestrationDisplay = {
   restoredParentPaneKey?: string
 }
 
-/** A terminal agent by its handle; a chat by its OrcaVIP session address. */
+/** A terminal agent by its handle; a chat by its Orca session address. */
 function agentAddress(source: RuntimeWorktreeAgentSource): string | undefined {
   if (source.terminalHandle) {
     return source.terminalHandle
@@ -128,6 +128,7 @@ function nestingOf(
 export function attachRuntimeWorktreeAgentRows(args: {
   summaries: Map<string, RuntimeWorktreePsSummary>
   chatHost?: StructuredAgentSessionHost | null
+  includeAgentObservation?: boolean
   rowSources: ReadonlyMap<string, RuntimeWorktreeAgentSource>
   terminalTitleEvidenceByRow: ReadonlyMap<
     RuntimeWorktreePsSummary,
@@ -210,8 +211,13 @@ export function attachRuntimeWorktreeAgentRows(args: {
       row.thread = thread
       row.conversationName ??= thread.title
     }
-    if (source.children !== undefined || source.subagents !== undefined) {
-      row.subagentObservation = isAgentStatusFresh(row, now) ? 'live' : 'unverifiable'
+    if (
+      args.includeAgentObservation ||
+      source.children !== undefined ||
+      source.subagents !== undefined
+    ) {
+      const restored = args.includeAgentObservation && source.restoredUnconfirmed
+      row.subagentObservation = !restored && isAgentStatusFresh(row, now) ? 'live' : 'unverifiable'
     }
     if (args.agentList) {
       const activity = agentListVerdict(args.agentList, source)

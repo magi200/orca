@@ -144,6 +144,7 @@ function GitGraphFilterForOwner({
     }
     setDraft(undefined)
     setSearch(undefined)
+    setQuery('')
   }
   const searchRefsLabel = t('gitGraph.searchRefs', 'Search branches and tags')
   return (
@@ -174,6 +175,7 @@ function GitGraphFilterForOwner({
             event.preventDefault()
             setDraft(undefined)
             setSearch(undefined)
+            setQuery('')
           }}
         >
           <div className="space-y-2">
@@ -219,7 +221,7 @@ function GitGraphFilterForOwner({
       </Popover>
       {capable === false || (supported === false && capable === true) ? (
         <span className="text-xs text-muted-foreground">
-          {t('gitGraph.oldServer', "This server's OrcaVIP version shows only the current branch")}
+          {t('gitGraph.oldServer', "This server's Orca version shows only the current branch")}
         </span>
       ) : null}
     </div>

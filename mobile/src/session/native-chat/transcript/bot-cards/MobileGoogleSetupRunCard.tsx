@@ -53,6 +53,7 @@ import {
   type MobileGoogleSetupScope
 } from './MobileGoogleSetupCardParts'
 import { useMobileGoogleSetupBlocker } from './use-mobile-google-setup-blocker'
+import { useMobileGoogleSetupGrant } from './use-mobile-google-setup-grant'
 
 type FaceCard = Omit<MobileNativeChatCardProps, 'icon' | 'later' | 'fontScale'> & {
   sheet?: {
@@ -83,10 +84,11 @@ export function MobileGoogleSetupRunCard({
   const sheet = useMobileNativeChatDetailsSheet()
   const signIn = useMobileGoogleSetupSignIn(scope)
   const face = mobileGoogleSetupFace(run, blocker, card, changing)
+  const { google, grantCard } = useMobileGoogleSetupGrant(scope, face.kind, signIn)
   const stuck = useMobileGoogleSetupBlocker(scope, 'blocker' in face ? face.blocker : null, signIn)
   const send = (which: GoogleSetupCard, values: string[]) => (): void =>
     void answer(which, values).then((took) => took && setChanging(null))
-  const onComputer = t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+  const onComputer = t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   const settingUp = t('chat.botCards.google.progress.heading', 'Setting up Google')
 
   const view = googleSetupProgressView(run, blocker, true)
@@ -164,6 +166,9 @@ export function MobileGoogleSetupRunCard({
   }
 
   const faceCard = (): FaceCard | null => {
+    if (grantCard) {
+      return grantCard
+    }
     switch (face.kind) {
       case 'connected':
       case 'stopped':
@@ -388,7 +393,7 @@ export function MobileGoogleSetupRunCard({
         onOpen={hasSheet ? sheet.show : undefined}
         settled={
           shown ? null : face.kind === 'connected' ? (
-            <MobileGoogleSetupConnected scope={scope} />
+            <MobileGoogleSetupConnected scope={scope} status={google} />
           ) : (
             <MobileNativeChatSettledLine
               icon={GOOGLE_LINE_MARK}

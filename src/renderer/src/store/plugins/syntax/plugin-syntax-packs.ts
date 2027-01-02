@@ -62,10 +62,10 @@ export const PLUGIN_PROTECTED_CORE_LANGUAGES: ReadonlySet<string> = new Set([
   'html',
   'markdown'
 ])
-// OrcaVIP maps these to a protected language only as a stopgap (JSP shown as HTML).
+// Orca maps these to a protected language only as a stopgap (JSP shown as HTML).
 const PLUGIN_OVERRIDABLE_STOPGAP_EXTENSIONS = ['.jsp', '.jspf']
 
-/** Whether a plugin syntax that claims this file may replace OrcaVIP's own language for it. */
+/** Whether a plugin syntax that claims this file may replace Orca's own language for it. */
 function canPluginSyntaxReplaceCoreLanguage(filePath: string, coreLanguage: string): boolean {
   if (!PLUGIN_PROTECTED_CORE_LANGUAGES.has(coreLanguage)) {
     return true
@@ -74,7 +74,7 @@ function canPluginSyntaxReplaceCoreLanguage(filePath: string, coreLanguage: stri
   return PLUGIN_OVERRIDABLE_STOPGAP_EXTENSIONS.some((extension) => lowerPath.endsWith(extension))
 }
 
-/** The plugin syntax that should color a file, or null to keep OrcaVIP's language. */
+/** The plugin syntax that should color a file, or null to keep Orca's language. */
 export function resolvePluginSyntaxForFile(
   entries: readonly PluginSyntaxMetadata[],
   filePath: string,

@@ -56,7 +56,7 @@ export const NativeChatSessionOptionPick = lazyZodSchema(() =>
   ])
 )
 
-// Any agent OrcaVIP launches: picks are keyed by agent id, and every native chat agent remembers them.
+// Any agent Orca launches: picks are keyed by agent id, and every native chat agent remembers them.
 const NativeChatSessionOptionAgent = lazyZodSchema(() =>
   z.string().refine((value) => isTuiAgent(value) || isStructuredAgentId(value), {
     message: 'Unknown agent'
@@ -121,7 +121,7 @@ const HostNotificationSettingsUpdate = lazyZodSchema(() =>
     .strict()
 )
 
-export const SettingsUpdate = lazyZodSchema(() =>
+export const SettingsUpdateObject = lazyZodSchema(() =>
   z
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
@@ -183,5 +183,6 @@ export const SettingsUpdate = lazyZodSchema(() =>
       floatingTerminalNewTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional()
     })
     .strict()
-    .default({})
 )
+
+export const SettingsUpdate = lazyZodSchema(() => SettingsUpdateObject.default({}))

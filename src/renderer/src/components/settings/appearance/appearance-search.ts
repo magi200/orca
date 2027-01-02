@@ -11,7 +11,7 @@ import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
 import { getStatusBarToggles } from './appearance-status-bar-search'
 import { getUsagePercentageDisplayEntry } from './appearance-usage-percentage-search'
 import { getStatusBarUsageFormatEntry } from './appearance-status-bar-usage-format-search'
-import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
+import { getMenuBarIconEntries } from './appearance-system-presence-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
 import {
@@ -23,6 +23,7 @@ import {
 export { getThemeEntries }
 
 export const APPEARANCE_EDITOR_THEME_SETTING_ID = 'appearance-editor-theme'
+export const APPEARANCE_DARK_EDITOR_THEME_SETTING_ID = 'appearance-editor-theme-dark'
 
 export const getCodeEditorThemeEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
@@ -40,6 +41,15 @@ export const getCodeEditorThemeEntries = createLocalizedCatalog((): SettingsSear
       ['auto.components.settings.appearance.search.262fe1d24f', 'dark'],
       ['auto.components.settings.appearance.search.44d873fd18', 'light']
     ])
+  },
+  // Keep the generic command-palette entry above. Settings search can target either mode directly.
+  {
+    settingsSearchTargetId: APPEARANCE_EDITOR_THEME_SETTING_ID,
+    title: translate('settings.appearance.editorTheme.light', 'Light editor theme')
+  },
+  {
+    settingsSearchTargetId: APPEARANCE_DARK_EDITOR_THEME_SETTING_ID,
+    title: translate('settings.appearance.editorTheme.dark', 'Dark editor theme')
   }
 ])
 
@@ -48,14 +58,14 @@ export const getLanguageEntries = createLocalizedCatalog((): SettingsSearchEntry
     title: translate('settings.appearance.language.title', 'Language'),
     description: translate(
       'settings.appearance.language.description',
-      'Choose the language used by the OrcaVIP interface.'
+      'Choose the language used by the Orca interface.'
     ),
     keywords: [
       ...searchKeywords([
         ['settings.appearance.language.title', 'Language'],
         [
           'settings.appearance.language.description',
-          'Choose the language used by the OrcaVIP interface.'
+          'Choose the language used by the Orca interface.'
         ],
         ['settings.appearance.language.system', 'System'],
         ['settings.appearance.language.english', 'English'],
@@ -111,7 +121,7 @@ export const getTypographyEntries = createLocalizedCatalog((): SettingsSearchEnt
     title: translate('auto.components.settings.appearance.search.aff6e6afdf', 'Interface font'),
     description: translate(
       'auto.components.settings.appearance.search.07c7c38fac',
-      'Choose the font used by the OrcaVIP interface.'
+      'Choose the font used by the Orca interface.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.appearance.search.24094af355', 'font'],
@@ -175,7 +185,7 @@ export const getTitlebarEntries = createLocalizedCatalog((): SettingsSearchEntry
     ),
     description: translate(
       'auto.components.settings.appearance.search.18b4c4c30b',
-      'Show OrcaVIP in the titlebar.'
+      'Show Orca in the titlebar.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.appearance.search.bed343b03e', 'titlebar'],
@@ -192,7 +202,7 @@ export function getTilingWindowModeEntry(t: Translate = translate): SettingsSear
     title: t('settings.appearance.tilingWindowMode.title', 'Tiling window manager mode'),
     description: t(
       'settings.appearance.tilingWindowMode.description',
-      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize OrcaVIP.'
+      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Orca.'
     ),
     keywords: searchKeywords(
       [
@@ -236,7 +246,6 @@ const getAppearanceSectionEntries = createLocalizedCatalog((): SettingsSearchEnt
 
 type AppearancePaneSearchOptions = {
   showDesktopThemeImports?: boolean
-  showSystemTray?: boolean
   showMenuBarIcon?: boolean
   showTilingWindowMode?: boolean
   showWorkspaceCardLayout?: boolean
@@ -265,7 +274,6 @@ export function getAppearancePaneSearchEntries(
     getAppRailSearchEntry(),
     ...(options.showWorkspaceCardLayout ? [getWorkspaceCardLayoutEntry()] : []),
     ...getAppIconEntries(),
-    ...getSystemTrayEntries(options),
     ...getMenuBarIconEntries(options)
   ]
 }

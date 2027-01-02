@@ -49,7 +49,7 @@ type AutoUpdateHost = {
   enabled(): boolean
   busy(): boolean
   hostHasBuild?(): boolean
-  /** Fresh status; `source` says whether new chats run OrcaVIP's copy. */
+  /** Fresh status; `source` says whether new chats run Orca's copy. */
   status(): Promise<ManagedRuntimeInstallState>
   install(options?: AutomaticInstall): ManagedRuntimeOperation
   /** Told when automatic updates are turned off; returns an unsubscribe. */
@@ -78,7 +78,7 @@ export class ManagedRuntimeAutoUpdater {
       : null
   }
 
-  /** Bring OrcaVIP's own copy to the latest or pinned release; never installs one nobody asked for,
+  /** Bring Orca's own copy to the latest or pinned release; never installs one nobody asked for,
    *  touches a user's own, or updates a copy new chats don't run. */
   async updateIfBehind(
     publishedRelease: () => Promise<boolean>,
@@ -107,7 +107,7 @@ export class ManagedRuntimeAutoUpdater {
           return
         }
       }
-      started = await this.installIfBehind(onSettled)
+      started = await this.installIfBehind(publishedRelease, onSettled)
     } finally {
       this.checking = false
       // A check that installs publishes its operation and the newly known release together.
@@ -126,7 +126,10 @@ export class ManagedRuntimeAutoUpdater {
   }
 
   /** Whether it started an install. */
-  private async installIfBehind(onSettled: AutomaticInstall['onSettled']): Promise<boolean> {
+  private async installIfBehind(
+    publishedRelease: () => Promise<boolean>,
+    onSettled: AutomaticInstall['onSettled']
+  ): Promise<boolean> {
     const { runtime, host, pinned } = this
     const state = await host.status()
     if (
@@ -135,6 +138,8 @@ export class ManagedRuntimeAutoUpdater {
       !state.available ||
       state.version === null ||
       state.installedCurrent ||
+      // Removed while its status was being read.
+      !(await publishedRelease()) ||
       host.busy() ||
       !host.enabled()
     ) {

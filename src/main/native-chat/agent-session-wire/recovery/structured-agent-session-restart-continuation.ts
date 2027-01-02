@@ -1,4 +1,4 @@
-// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to OrcaVIP.
+// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Orca.
 
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -226,6 +226,7 @@ export async function startStructuredAgentSessionContinuation(
   marker: Pick<AgentSessionResumeMarker, 'activity'> & {
     accountMove?: true
     chatMove?: MoveDestination
+    claudeUpdate?: true
   },
   continuationId: string
 ): Promise<StartedStructuredAgentSessionContinuation> {

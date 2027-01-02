@@ -58,7 +58,7 @@ export const BOT_OFFER_ANSWER_METHOD = defineMethod({
   },
   params: BotOfferAnswerParams,
   handler: async ({ botId, sessionId, text, dismissedConnector }, context) => {
-    ownerOnly(context, 'Only your owner answers offer cards, in OrcaVIP.')
+    ownerOnly(context, 'Only your owner answers offer cards, in Orca.')
     if (context.callerScope?.kind === 'bot-share') {
       if (text !== BOT_OFFER_DISMISS_ANSWER) {
         throw new InvalidArgumentError('Only the owner can accept offer cards.')

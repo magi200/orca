@@ -7,8 +7,10 @@ export type ProcessGoneSource = 'renderer' | 'child'
 export type ExpectedTeardownScope = 'none' | 'renderer-reload' | 'app-shutdown'
 
 export const MAIN_PROCESS_SURVIVAL_MS = 10_000
+// External killers using POSIX 128 + SIGTERM arrive as crashed/143 on Windows.
+const WINDOWS_EXTERNAL_SIGTERM_EXIT_CODE = 143
 
-export function isWindowsRendererKill(
+function isWindowsRendererKill(
   platform: NodeJS.Platform,
   event: { source: string; reason: string; exitCode: number | null }
 ): boolean {
@@ -17,6 +19,21 @@ export function isWindowsRendererKill(
     event.source === 'renderer' &&
     event.reason === 'killed' &&
     event.exitCode === 1
+  )
+}
+
+export function isWindowsAbruptExitCandidate(
+  platform: NodeJS.Platform,
+  event: { source: string; reason: string; exitCode: number | null }
+): boolean {
+  if (isWindowsRendererKill(platform, event)) {
+    return true
+  }
+  return (
+    platform === 'win32' &&
+    event.source === 'renderer' &&
+    event.reason === 'crashed' &&
+    event.exitCode === WINDOWS_EXTERNAL_SIGTERM_EXIT_CODE
   )
 }
 
@@ -31,7 +48,7 @@ const RECOVERABLE_UTILITY_SERVICE_NAMES = new Set([
   'video_capture.mojom.VideoCaptureService',
   'proxy_resolver.mojom.ProxyResolverFactory'
 ])
-// OrcaVIP's own utility processes whose exits the app already handles and reports in place.
+// Orca's own utility processes whose exits the app already handles and reports in place.
 const RECOVERABLE_ORCA_UTILITY_NAMES = new Set([
   STT_UTILITY_PROCESS_NAME,
   BACKEND_UTILITY_PROCESS_NAME,
@@ -81,7 +98,7 @@ function isRecoverableChildProcess({
     return false
   }
   const normalizedProcessType = processType?.toLowerCase()
-  // OrcaVIP handles every exit of its own utilities, including OOM and failed launches.
+  // Orca handles every exit of its own utilities, including OOM and failed launches.
   if (
     normalizedProcessType === 'utility' &&
     name !== undefined &&

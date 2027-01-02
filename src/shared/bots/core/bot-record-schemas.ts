@@ -31,7 +31,6 @@ import { salvagingArray } from '../../validation/zod-salvage'
 
 export {
   BOT_AGENTS,
-  BOT_HELD_BACK_AGENTS,
   BotAgentSchema,
   isValidBotAgent,
   type BotAgent,
@@ -92,7 +91,7 @@ export const BotSlackAppSchema = lazyZodSchema(() =>
   z.object({ appId: z.string().min(1), teamId: z.string().min(1) })
 )
 
-/** The Linear workspace the bot takes requests in, through OrcaVIP's one shared Linear app. */
+/** The Linear workspace the bot takes requests in, through Orca's one shared Linear app. */
 export const BotLinearSchema = lazyZodSchema(() =>
   z.object({
     workspaceId: z.string().min(1),
@@ -104,7 +103,7 @@ export const BotLinearSchema = lazyZodSchema(() =>
 
 export const BOT_MAX_REMOVED_INSTALLATIONS = 100
 
-/** The bot answers on GitHub, in every installation of OrcaVIP's one shared GitHub app the owner's link can see but the removed ones. */
+/** The bot answers on GitHub, in every installation of Orca's one shared GitHub app the owner's link can see but the removed ones. */
 export const BotGitHubSchema = lazyZodSchema(() =>
   z.object({
     removedInstallationIds: z.array(z.string().min(1)).max(BOT_MAX_REMOVED_INSTALLATIONS).optional()
@@ -119,7 +118,7 @@ export const BotDiscordServerSchema = lazyZodSchema(() =>
   })
 )
 
-/** A local Telegram bot bound 1:1 to this OrcaVIP bot (contains zero secrets). */
+/** A local Telegram bot bound 1:1 to this Orca bot (contains zero secrets). */
 export const BotTelegramBotSchema = lazyZodSchema(() =>
   z.object({
     telegramBotId: z.string().regex(TELEGRAM_NUMERIC_ID_PATTERN),
@@ -202,7 +201,7 @@ export const BotSchema = lazyZodSchema(() =>
     name: BotNameSchema,
     /** v1 bots live on this computer; SSH and WSL hosts come later. */
     hostId: z.literal(LOCAL_EXECUTION_HOST_ID),
-    /** The home's name in ~/.orcavip/bots, reserved at create; never a path, so it cannot point outside. */
+    /** The home's name in ~/.orca/bots, reserved at create; never a path, so it cannot point outside. */
     folder: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     /** The bot's home folder workspace, in the hidden Bots project group. */
     folderWorkspaceId: z.string().min(1),
@@ -221,9 +220,20 @@ export const BotSchema = lazyZodSchema(() =>
     /** Rotated when an explicit picture choice repairs a lost revision history. */
     avatarRevisionEpoch: z.uuid().optional().catch(undefined),
     paused: z.boolean(),
+    /** Its confirmed delete is under way: it takes nothing new. `preparing`: nothing was deleted yet.
+     *  `chats`: the confirmed ones, the only ones that go. `paused`: what it goes back to if it stays.
+     *  Older hosts drop it. */
+    deleting: z
+      .object({
+        phase: z.enum(['preparing', 'finishing']),
+        chats: z.array(z.string()),
+        paused: z.boolean()
+      })
+      .optional()
+      .catch(undefined),
     /** An owner's override; absent, the bot's chats start like any native chat. */
     permissionMode: z.enum(AGENT_CHAT_PERMISSION_MODES).optional(),
-    /** On Default, by Home chat or group seat: the mode OrcaVIP last gave it, at creation or from the
+    /** On Default, by Home chat or group seat: the mode Orca last gave it, at creation or from the
      *  Settings default, or `picked` once it was found on another mode, picked in that chat, which it
      *  keeps until a reset to Default. A Home with no entry takes the default once; a seat with no
      *  entry follows only if already on the default, else it is `picked`. Older hosts drop it. */
@@ -237,13 +247,15 @@ export const BotSchema = lazyZodSchema(() =>
     launchRevision: z.number().int().nonnegative().optional().catch(undefined),
     notifications: BotNotificationsSchema,
     members: z.array(BotMemberSchema),
-    shares: BotSharesSchema.optional().catch(undefined), // OrcaVIP accounts and invites; members: Slack/GitHub/Linear-only
+    shares: BotSharesSchema.optional().catch(undefined), // Orca accounts and invites; members: Slack/GitHub/Linear-only
     /** The first of slackApps, kept for readers that know one workspace (older Orcas, the phone). */
     slack: BotSlackLinkSchema.nullable(),
     /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
     slackApps: z.array(BotSlackLinkSchema).optional(),
-    /** The workspace whose approval of OrcaVIP its Slack setup waits for. Host-only; older hosts drop it. */
+    /** The workspace whose approval of Orca its Slack setup waits for. Host-only; older hosts drop it. */
     slackPending: z.string().min(1).optional().catch(undefined),
+    /** Workspaces it was removed from: an app not installed there is ignored. Host-only; older hosts drop it. */
+    slackRemoved: z.array(z.string().min(1)).optional().catch(undefined),
     /** The first of linearWorkspaces, as `slack` is of slackApps. */
     linear: BotLinearLinkSchema.nullable().default(null),
     linearWorkspaces: z.array(BotLinearLinkSchema).optional(),
@@ -263,7 +275,7 @@ export const BotSchema = lazyZodSchema(() =>
     larkApps: z.array(BotLarkLinkSchema).optional().catch(undefined),
     /** Accounts connected through plugins; absent on older records. Only the host writes them. */
     pluginAccounts: salvagingArray(BotPluginAccountSchema).optional().catch(undefined),
-    /** Whether a new Slack thread's chat posts the owner's OrcaVIP messages back to it; absent is on.
+    /** Whether a new Slack thread's chat posts the owner's Orca messages back to it; absent is on.
      *  Teammates' DMs and group DMs start off whatever this says. */
     slackMirror: z.boolean().optional().catch(undefined),
     /** The bot may use the Google accounts signed in on its host, for its owner's own requests. Absent is off. */
@@ -278,6 +290,9 @@ export const BotSchema = lazyZodSchema(() =>
     skillProjects: z.array(z.string().min(1)).optional(),
     /** Optional bound Project id; absent keeps the bot as a standalone folder bot. Older hosts drop it. */
     projectId: z.string().min(1).max(256).optional().catch(undefined),
+    /** A teammate chose `projectId`, so an edit of its secrets must name the project it was made under.
+     *  Gone once the owner chooses one. Older hosts drop it. */
+    projectByTeammate: z.literal(true).optional().catch(undefined),
     /** Explicit owner-approved subset of the bound Project's declared secret names this bot may use.
      *  Absent or malformed reads as none — never ambient inheritance. */
     projectSecretGrants: z.array(z.string().min(1).max(128)).max(100).optional().catch([]),

@@ -13,6 +13,7 @@ import { useUsageAfterReset } from '../../../status-bar/usage/useResetCountdownC
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { AccountProvider } from '../account-provider'
+import { AccountUsagePercentage } from '../AccountUsagePercentage'
 import { ACCOUNTS_SECTION_IDS } from '../accounts-search'
 import { appStoreActions } from '@/store/actions'
 
@@ -133,7 +134,7 @@ export function CursorAccountsSection(): React.JSX.Element {
       }
       description={t(
         'auto.components.settings.CursorAccountsSection.subtitle',
-        'OrcaVIP reads plan usage from your local Cursor login without changing it.'
+        'Orca reads plan usage from your local Cursor login without changing it.'
       )}
       action={
         <a
@@ -176,17 +177,32 @@ export function CursorAccountsSection(): React.JSX.Element {
                   ? sourceLabel
                     ? t(
                         'auto.components.settings.CursorAccountsSection.signedInFrom',
-                        'Signed in. OrcaVIP reads the session stored in {{source}}.',
+                        'Signed in. Orca reads the session stored in {{source}}.',
                         { source: sourceLabel }
                       )
                     : t(
                         'auto.components.settings.CursorAccountsSection.signedInGeneric',
-                        'Signed in. OrcaVIP reads the Cursor session stored on this computer.'
+                        'Signed in. Orca reads the Cursor session stored on this computer.'
                       )
                   : t(
                       'auto.components.settings.CursorAccountsSection.expired',
-                      'Sign-in expired — run cursor-agent login on the computer running OrcaVIP, then click Refresh usage.'
+                      'Sign-in expired — run cursor-agent login on the computer running Orca, then click Refresh usage.'
                     )}
+              </p>
+            </>
+          ) : status.keychainPermissionNeeded ? (
+            <>
+              <p className="text-xs font-medium">
+                {t(
+                  'auto.components.settings.CursorAccountsSection.permissionNeeded',
+                  'Click Refresh usage to read your Cursor usage'
+                )}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'auto.components.settings.CursorAccountsSection.permissionNeededHelp',
+                  "macOS may ask about Cursor's Keychain entry. Choose Always Allow to be asked only once."
+                )}
               </p>
             </>
           ) : status.error ? null : (
@@ -205,7 +221,9 @@ export function CursorAccountsSection(): React.JSX.Element {
               </p>
             </>
           )}
-          {status?.error ? <p className="text-xs text-destructive">{status.error}</p> : null}
+          {status?.error && !status.keychainPermissionNeeded ? (
+            <p className="text-xs text-destructive">{status.error}</p>
+          ) : null}
         </div>
         <Button
           variant="outline"
@@ -237,7 +255,7 @@ export function CursorAccountsSection(): React.JSX.Element {
             {pools.map((pool) => (
               <div key={pool.name} className="flex items-center gap-2 text-xs">
                 <Badge variant="secondary">
-                  <span className="tabular-nums">{Math.round(pool.usedPercent)}%</span>
+                  <AccountUsagePercentage usedPercent={pool.usedPercent} />
                 </Badge>
                 <span className="text-muted-foreground">{pool.name}</span>
               </div>
@@ -245,7 +263,7 @@ export function CursorAccountsSection(): React.JSX.Element {
             {monthly ? (
               <div className="flex items-center gap-2 text-xs">
                 <Badge variant="secondary">
-                  <span className="tabular-nums">{Math.round(monthly.usedPercent)}%</span>
+                  <AccountUsagePercentage usedPercent={monthly.usedPercent} />
                 </Badge>
                 <span className="text-muted-foreground">
                   {t('auto.components.settings.CursorAccountsSection.planTotal', 'Plan')}

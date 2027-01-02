@@ -23,7 +23,7 @@ export function createEditorExternalChangeTabReset(store: AppStoreApi): (event: 
     }
 
     // Keep model-level dirty drafts on external writes (#7265); clean sibling tabs show the same unsaved model text.
-    // Mark changed-on-disk too for tabs becoming dirty during notify debounce.
+    // Mark them changed-on-disk too: Discard sends this without a disk check; the watch leaves out tabs it compares.
     const modelDirty = new Set(
       matchingFiles.filter((file) => isEditorModelDirty(state, file)).map((file) => file.id)
     )
@@ -33,7 +33,7 @@ export function createEditorExternalChangeTabReset(store: AppStoreApi): (event: 
         if (!file.isDirty) {
           continue
         }
-        // Why: skip OrcaVIP's own-save echo, which routes here bypassing the watch hook's echo verification.
+        // Why: skip Orca's own-save echo, which routes here bypassing the watch hook's echo verification.
         if (!hasRecentSelfWrite(file.filePath, file.runtimeEnvironmentId)) {
           markFileChangedOnDisk(state, file, {
             connectionId: getConnectionIdForFile(file.worktreeId, file.filePath) ?? undefined,

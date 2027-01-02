@@ -233,9 +233,52 @@ describe('a run that never launches', () => {
     service.stop()
   })
 
+  it('keeps a queued run in its original workspace history after a retarget and restart', async () => {
+    const { store, automation } = await storeWithAutomation()
+    const held = store.parts.automations.createAutomationRun(
+      automation,
+      Date.parse('2026-11-30T09:30:00Z'),
+      'scheduled'
+    )
+    store.addRepo({
+      id: 'r2',
+      path: '/second',
+      displayName: 'second',
+      badgeColor: '#fff',
+      addedAt: 2
+    })
+    store.updateAutomation(automation.id, {
+      projectId: 'r2',
+      workspaceMode: 'existing',
+      workspaceId: 'r2::wt2'
+    })
+    await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
+    await closeTestStores()
+    const reopened = await createStore()
+    const launch = vi.fn(async () => ({ workspaceId: 'r2::wt2', terminalSessionId: 'tab-2' }))
+    const service = new AutomationService(reopened, {
+      terminalLauncher: { launch, available: () => true }
+    })
+    service.start()
+    try {
+      await vi.waitFor(() =>
+        expect(reopened.listAutomationRuns(automation.id)[0]?.status).toBe('skipped_unavailable')
+      )
+      expect(launch).not.toHaveBeenCalled()
+      expect(reopened.listAutomationRuns(automation.id)[0]).toMatchObject({
+        id: held.id,
+        workspaceId: 'r1::wt1',
+        status: 'skipped_unavailable',
+        errorCode: 'destinationChanged'
+      })
+    } finally {
+      service.stop()
+    }
+  })
+
   it('reruns the newest unclaimed scheduled run once after a restart within Grace', async () => {
     const { store, automation } = await storeWithAutomation()
-    // OrcaVIP stopped with two occurrences queued behind a stuck launch.
+    // Orca stopped with two occurrences queued behind a stuck launch.
     const older = store.parts.automations.createAutomationRun(
       automation,
       new Date('2026-11-30T09:00:00Z').getTime(),
@@ -268,6 +311,41 @@ describe('a run that never launches', () => {
     service.stop()
   })
 
+  it('does not launch an edited prompt for a queued occurrence removed before restart', async () => {
+    const { store, automation } = await storeWithAutomation()
+    const held = store.parts.automations.createAutomationRun(
+      automation,
+      Date.parse('2026-11-30T09:30:00Z'),
+      'scheduled'
+    )
+    store.updateAutomation(automation.id, {
+      prompt: 'Tomorrow only',
+      rrule: '0 12 * * *',
+      dtstart: Date.parse('2026-12-01T12:00:00Z')
+    })
+    await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
+    await closeTestStores()
+    const reopened = await createStore()
+    const launch = vi.fn(async () => ({ workspaceId: 'r1::wt1', terminalSessionId: 'tab-1' }))
+    const onRunNotLaunched = vi.fn()
+    const service = new AutomationService(reopened, {
+      terminalLauncher: { launch, available: () => true },
+      onRunNotLaunched
+    })
+    service.start()
+    try {
+      await vi.waitFor(() =>
+        expect(reopened.listAutomationRuns(automation.id)).toMatchObject([
+          { id: held.id, status: 'skipped_unavailable', errorCode: 'automationChanged' }
+        ])
+      )
+      expect(launch).not.toHaveBeenCalled()
+      expect(onRunNotLaunched).not.toHaveBeenCalled()
+    } finally {
+      service.stop()
+    }
+  })
+
   // Why both: an offset already passed leaves the row to the due pass, one still running launches it.
   it.each([0, 150_000])(
     'launches a run created before the schedule advanced exactly once (offset %i ms)',
@@ -275,7 +353,7 @@ describe('a run that never launches', () => {
       vi.setSystemTime(new Date('2026-11-30T09:20:00Z'))
       const { store, automation } = await storeWithAutomation()
       vi.spyOn(store.parts.automations, 'getAutomationScheduleSpreadMs').mockReturnValue(spreadMs)
-      // OrcaVIP stopped after saving the 09:30 row and before moving the schedule past it.
+      // Orca stopped after saving the 09:30 row and before moving the schedule past it.
       const held = store.parts.automations.createAutomationRun(
         automation,
         new Date('2026-11-30T09:30:00Z').getTime(),

@@ -15,7 +15,7 @@ import {
   runWslDistroAsHost,
   type WslHostOffer
 } from '@/runtime/hosts/wsl/wsl-host-offer-actions'
-import { moveWslHostOfferProject } from '../../../wsl-move/wsl-host-offer-move'
+import { moveWslHostOfferProject } from '../../../wsl-move/start-move/wsl-host-offer-move'
 import { WslHostSetupFailureButtons } from '../../../wsl-move/WslHostSetupFailureButtons'
 import type { WslHostAddResult } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
@@ -104,7 +104,7 @@ export function AddRepoWslHostOffer({
         {addOnNewHost
           ? t(
               'sidebar.wslHostOffer.hostOnlyWhy',
-              'OrcaVIP no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
+              'Orca no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
             )
           : t(
               'sidebar.wslHostOffer.why',
@@ -116,7 +116,7 @@ export function AddRepoWslHostOffer({
           {progress ??
             t(
               'auto.components.sidebar.AddWslHostFormPanel.addingHint',
-              'Installing and starting the OrcaVIP server in the distro. The first time can take a minute.'
+              'Installing and starting the Orca server in the distro. The first time can take a minute.'
             )}
         </p>
       ) : null}

@@ -11,7 +11,7 @@ import { useAppStore } from '@/store/index'
 import { useSourceControlScope } from '../panel/worktree-scope'
 
 export function hostedReviewLabel(review: Pick<HostedReviewInfo, 'provider' | 'number'>): string {
-  return `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
+  return `${review.provider === 'gitlab' ? 'MR !' : 'PR #'}${review.number}`
 }
 
 export function formatHostedReviewHeaderLabel(
@@ -90,7 +90,7 @@ export function HostedReviewHeaderLink({
               return
             }
           }
-          // Keep review details in OrcaVIP’s Checks tab.
+          // Keep review details in Orca’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >

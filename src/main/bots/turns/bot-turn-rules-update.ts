@@ -1,9 +1,10 @@
-// OrcaVIP's Tools and Rules a running bot chat should have, with the bot's name, against what its
+// Orca's Tools and Rules a running bot chat should have, with the bot's name, against what its
 // provider context holds. The block is the host's own: a newer build's reaches a chat on its first
 // turn under that build, and a rename on the next turn of each chat.
 
 import type { BotAgent } from '../../../shared/bot-types'
 import {
+  BOT_RULES_IN_OPENING,
   formatBotRulesText,
   formatBotRulesUpdate
 } from '../../../shared/bots/turns/bot-rules-update-text'
@@ -30,7 +31,7 @@ export type BotLaunchedRules = {
   agent?: BotAgent
   /** The bot's name the launch prompt states. */
   name: string
-  /** The session's resolved OrcaVIP CLI command, kept across rules updates. */
+  /** The session's resolved Orca CLI command, kept across rules updates. */
   cliCommand?: string
   /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
   delivered: boolean
@@ -46,7 +47,7 @@ export type BotTurnRules = {
   /** The bot's name as of the latest turn, or the launch's. */
   name: string
   cliCommand?: string
-  /** The key the agent holds, as far as OrcaVIP knows; null: unknown, so the next turn sends it. */
+  /** The key the agent holds, as far as Orca knows; null: unknown, so the next turn sends it. */
   held: string | null
   /** The session's receipt as this host last knew it. */
   recorded: string | null
@@ -101,7 +102,9 @@ export function withBotRulesUpdate(
    *  open set it), it is what the agent's context holds. */
   held: string | null | undefined,
   plan: StructuredAgentSessionTurnContextPlan | null,
-  keep: (rules: BotTurnRules, sent?: boolean) => void
+  keep: (rules: BotTurnRules, sent?: boolean) => void,
+  /** The key of the rules a compaction just brought back with the opening instructions. */
+  broughtBack?: string
 ): StructuredAgentSessionTurnContextPlan | null {
   const moved = held !== undefined && held !== known.recorded
   const rules = moved ? { ...known, held, recorded: held } : known
@@ -113,14 +116,19 @@ export function withBotRulesUpdate(
   if (!send && rules.recorded === key) {
     return plan
   }
-  const withRules = (text?: string) =>
-    [send ? formatBotRulesUpdate(rules) : null, text].filter(Boolean).join('\n\n')
+  const codex = rules.agent === 'codex'
+  const inOpening = codex && rules.held === null && broughtBack === key
+  const update = send ? (inOpening ? BOT_RULES_IN_OPENING : formatBotRulesUpdate(rules)) : null
+  const withRules = (text?: string) => [update, text].filter(Boolean).join('\n\n')
+  // Codex keeps every message through a compaction, but only the last standing instructions.
+  const standing =
+    codex && update
+      ? { rest: plan?.text ?? '', ...plan?.standing, rules: update }
+      : plan?.standing && { ...plan.standing, rest: withRules(plan.standing.rest) }
   return {
     ...plan,
     text: withRules(plan?.text),
-    ...(plan?.standing
-      ? { standing: { ...plan.standing, rest: withRules(plan.standing.rest) } }
-      : {}),
+    ...(standing ? { standing } : {}),
     instructionsKey: key,
     given: (receipt) => {
       plan?.given(receipt)

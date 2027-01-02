@@ -1,6 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 
-/** A VS Code theme's `tokenColors` entry, as plugin themes and OrcaVIP's bundled themes write it. */
+/** A VS Code theme's `tokenColors` entry, as plugin themes and Orca's bundled themes write it. */
 type TokenColorRule = {
   scope?: string | readonly string[]
   settings: { foreground?: string; fontStyle?: string }
@@ -35,6 +35,7 @@ const MONACO_TOKEN_SCOPES: Record<string, string> = {
   constant: 'constant',
   keyword: 'keyword',
   'keyword.flow': 'keyword.control',
+  'keyword.constant': 'constant',
   'keyword.json': 'constant.language',
   operator: 'keyword.operator',
   delimiter: 'punctuation',

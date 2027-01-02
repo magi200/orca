@@ -173,7 +173,7 @@ describe('a chat move that stops partway', () => {
     expect(placesOf(rig).record).toBe('to')
   })
 
-  it('closes the tab left behind when an older OrcaVIP opened a second one', async () => {
+  it('closes the tab left behind when an older Orca opened a second one', async () => {
     const rig = await chatRig({ record: 'to', tabs: { from: OTHER_TAB, to: TAB } })
     expect(placesOf(rig).tabs).toEqual(['from', 'to'])
 
@@ -255,4 +255,25 @@ describe('a chat move that stops partway', () => {
 
     expect(placesOf(rig)).toEqual(IN_TO)
   })
+})
+
+it('keeps a tab opened during a restart whose chat has no record yet, and drops an old one', async () => {
+  const tabsIn = (rig: AuthorityRig) =>
+    rig.profile.getWorkspaceSession('local').unifiedTabs?.[at('from')]?.map((tab) => tab.entityId)
+  const open = (rig: AuthorityRig, sessionId: string) =>
+    rig.runtime.parts.layout.applyLayoutCommand({
+      type: 'openAgentSessionTab',
+      workspace: at('from'),
+      sessionId,
+      agent: 'codex',
+      tabId: structuredAgentSessionTabId(sessionId)
+    })
+  const seeded = await chatRig()
+  expect(await open(seeded, 'chat-never-created')).toMatchObject({ ok: true })
+  const rig = await physicalReload(seeded, { restore: false })
+  expect(await open(rig, 'chat-being-created')).toMatchObject({ ok: true })
+
+  await rig.runtime.parts.chats.restoreStructuredAgentSessionTabs()
+
+  expect(tabsIn(rig)).toEqual([CHAT, 'chat-being-created'])
 })

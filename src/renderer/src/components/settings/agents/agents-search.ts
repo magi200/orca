@@ -39,6 +39,7 @@ import {
   getCodexTerminalServerIsolationSearchKeywords,
   getCodexTerminalServerIsolationTitle
 } from './runtime/codex-terminal-server-isolation-copy'
+import { getCodexAppVisibilitySearchEntry } from './behavior/codex-app-visibility-copy'
 import {
   getCodexHistorySharingDescription,
   getCodexHistorySharingSearchKeywords,
@@ -139,7 +140,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     id: AGENT_RUNTIME_SEARCH_ENTRY_ID,
     description: translate(
       'settings.agents.runtimeWhere',
-      'Choose where OrcaVIP looks for agents and starts them.'
+      'Choose where Orca looks for agents and starts them.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.agents.search.96ba2373b6', 'agent'],
@@ -211,6 +212,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     description: getCodexHistorySharingDescription(),
     keywords: getCodexHistorySharingSearchKeywords()
   },
+  getCodexAppVisibilitySearchEntry(),
   { ...getDeleteOrcaChatsSearchEntry(), id: DELETE_ORCA_CHATS_SEARCH_ENTRY_ID },
   { ...getDeleteAgentHistorySearchEntry(), id: DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID },
   {

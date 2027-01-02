@@ -1,5 +1,5 @@
 // What the relay asks for each call: the real address and headers for one bot credential, from saved
-// headers, a source OrcaVIP fills (a hub's key), or OrcaVIP's own sign-in, which it refreshes here.
+// headers, a source Orca fills (a hub's key), or Orca's own sign-in, which it refreshes here.
 import { createHash } from 'node:crypto'
 import { botToolCredentialsReader, type BotToolCredential } from '../tools/bot-tool-credentials'
 import { botToolUrlOf } from '../tools/bot-tools-path'
@@ -11,7 +11,7 @@ import {
   refreshBotToolAccessToken
 } from './bot-tool-oauth-tokens'
 
-export type BotToolCredentialRequest = {
+type BotToolCredentialRequest = {
   /** The runtime host whose store holds it; v1 has only this computer's, `local`. */
   host: 'local'
   folder: string
@@ -37,10 +37,10 @@ export type BotToolCredentialAnswer =
        * refreshes and changes when it's replaced or signed out; saved headers change it on any edit.
        */
       session: string
-      /** OrcaVIP's sign-in only: the token in `headers`, to pass back as `rejected` after a 401. */
+      /** Orca's sign-in only: the token in `headers`, to pass back as `rejected` after a 401. */
       bearer?: string
     }
-  /** A tool OrcaVIP signs in to with no sign-in a call can use: answer "sign in", never a 401. */
+  /** A tool Orca signs in to with no sign-in a call can use: answer "sign in", never a 401. */
   | { kind: 'sign-in-needed' }
   /** Its key isn't set up here, or the app's token server didn't answer: try again later. */
   | { kind: 'unavailable' }

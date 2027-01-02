@@ -1,6 +1,6 @@
 // How a company's row reads: from the cloud's answer, or what was saved here until it comes.
 import { translate } from '@/i18n/i18n'
-import type { BotTeamsView } from '@/lib/bot-teams-state'
+import type { BotTeamsView } from '@/lib/bots/connectors/bot-teams-state'
 import type { Bot, BotTeamsLink } from '#shared/bot-types'
 import type { ConnectorBotTeamsCompany } from '#shared/connector-bot-teams-contract'
 import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
@@ -131,7 +131,7 @@ export function teamsCardFace(
         next: 'finish',
         problem: translate(
           'bots.teams.allowed.signInUnnamed',
-          'Your company allows OrcaVIP. Sign in once more to make {{name}}.',
+          'Your company allows Orca. Sign in once more to make {{name}}.',
           { name }
         )
       })
@@ -152,7 +152,7 @@ export function teamsCardFace(
       return face({ status: attention, problem: stopped })
     case 'unknown':
       return cannotCheck(
-        translate('bots.teams.unknown', 'OrcaVIP can’t check {{name}} in Teams.', { name })
+        translate('bots.teams.unknown', 'Orca can’t check {{name}} in Teams.', { name })
       )
   }
 }

@@ -35,10 +35,10 @@ import {
   noteWslMovesRead,
   noteWslMoveStateLost,
   noteWslMoveStopped
-} from '../../wsl/host-lifecycle/wsl-host-setup-failures'
+} from '../../wsl/host-lifecycle/setup-failures/wsl-host-setup-failures'
 
 /** Null for what the user chose, and for what still goes on by itself. */
-export function wslMoveStoppedReason(
+function wslMoveStoppedReason(
   record: Pick<WslMoveOrchestratorRecord, 'state' | 'failing' | 'attempts'>
 ): WslMoveStoppedReason | null {
   const stopped = stoppedStateReason(record.state)
@@ -87,7 +87,7 @@ export function wslMoveOpenWorkDetails(blockers: readonly WslMoveBlocker[]): Wsl
 }
 
 /**
- * OrcaVIP doesn't try this distro until the user acts: they answered its prompt or removed its host, a
+ * Orca doesn't try this distro until the user acts: they answered its prompt or removed its host, a
  * Remove is unfinished, or another distro took its name.
  */
 export function wslMoveIsLeftToUser(record: WslMoveOrchestratorRecord): boolean {

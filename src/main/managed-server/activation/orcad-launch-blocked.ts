@@ -2,7 +2,7 @@
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { noteQuotedError } from './orcad-quoted-error'
 import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
-import { ORCAD_LAUNCH_BLOCKED_FOLDER_KEY } from '../install/orcad-loopback-owner-gone-script'
+import { ORCAD_LAUNCH_BLOCKED_FOLDER_KEY } from '../install/launch/orcad-loopback-owner-gone-script'
 import {
   ORCAD_LAUNCH_BLOCKED_MARKER,
   ORCAD_LAUNCH_BLOCKED_REASON_KEY,
@@ -43,8 +43,8 @@ export function leftoverFilesAdvice(reason: string, cause: unknown, os?: string)
   ]
   return !data || !slot
     ? ' If a restart does not help, connect again in 5 minutes; if the lock is still unused, this message then says how to clear it.'
-    : ' If a restart does not help, OrcaVIP cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
-        'Check all of them, also paused ones. Only if none runs OrcaVIP on this folder, run this on the host and connect again: ' +
+    : ' If a restart does not help, Orca cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
+        'Check all of them, also paused ones. Only if none runs Orca on this folder, run this on the host and connect again: ' +
         `rm -f ${files.map(quotePosixShellUnlessPlain).join(' ')}`
 }
 
@@ -56,7 +56,7 @@ const CHECKS: Record<string, string> = {
   P1: 'a process named in the server PID file could not be identified',
   P2: 'another user’s process is named in the server PID file',
   S1: 'the running processes could not all be checked for this server version',
-  S2: 'an OrcaVIP server for this version runs as another user (started with sudo or su?)',
+  S2: 'an Orca server for this version runs as another user (started with sudo or su?)',
   U1: 'the server readiness file belongs to another data folder',
   U2: 'the server readiness file is too large to check'
 }
@@ -99,8 +99,8 @@ export function describeOrcadLaunchCheck(reason: string): string {
   }
   const which = probe[1] === 'F' ? 'an earlier server instance' : 'this server version'
   return probe[2] === 'BUSY'
-    ? `another OrcaVIP server still answers on the server data folder (${which})`
-    : `OrcaVIP could not prove that no earlier server still owns the server data folder (${which}, probe ${probe[2]})`
+    ? `another Orca server still answers on the server data folder (${which})`
+    : `Orca could not prove that no earlier server still owns the server data folder (${which}, probe ${probe[2]})`
 }
 
 /** Self-clearing refusals on one host, since its last settled launch or recovery, before they are surfaced as lasting. */
@@ -213,7 +213,7 @@ function describeOrcadLaunchBlocked(
     : ''
   const then =
     context === 'recovery'
-      ? 'then connect again; OrcaVIP then finishes the interrupted activation.'
+      ? 'then connect again; Orca then finishes the interrupted activation.'
       : 'then connect again.'
   const advice =
     transient && retried
@@ -223,7 +223,7 @@ function describeOrcadLaunchBlocked(
   const lead =
     context === 'recovery'
       ? 'The interrupted activation could not be finished: the server did not start because'
-      : 'OrcaVIP’s server did not start because'
+      : 'Orca’s server did not start because'
   return `${lead} ${describeOrcadLaunchCheck(reason)} (launch check ${reason}). Nothing was started or changed. ${advice}`
 }
 

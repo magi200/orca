@@ -1,5 +1,5 @@
 // A bot's home folder: what it is (SOUL.md), what it remembers (MEMORY.md, memory/) and the files that point its agent at both.
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -7,7 +7,10 @@ import { BOT_MEMORY_SEED_INTRO } from '../../../shared/bot-memory-lines'
 import type { Bot } from '../../../shared/bot-types'
 import { type BotRosterEntry, botRosterFields, soulSpecialty } from '../../../shared/bot-roster'
 import { starterSoul } from '../../../shared/bot-soul'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import {
+  isPathInsideOrEqual,
+  normalizeRuntimePathForComparison
+} from '../../../shared/file-access/cross-platform-path'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type { ProjectGroup } from '../../../shared/project/groups/project-group-types'
@@ -20,6 +23,13 @@ import { InvalidArgumentError } from '../../runtime/rpc/rpc-argument-errors'
 import { profileStateRoot, type ProfileStatePaths } from '../core/profile-state-root'
 
 type BotFileStamp = { size: number; mtimeMs: number; ctimeMs?: number; ino?: number }
+
+/** A bot being deleted takes nothing new in its folder: no project, no workspace. */
+export function assertNotInLeavingBotHome(bots: readonly Bot[] | undefined, path: string): void {
+  if (bots?.some((bot) => bot.deleting && isPathInsideOrEqual(botHomeFolder(bot), path))) {
+    throw new Error('bot_not_found')
+  }
+}
 
 /** The disk a bot home lives on; only this computer's today, an SSH/WSL adapter later. */
 export type BotHomeFilesystem = {
@@ -95,7 +105,7 @@ export const localBotHomeFilesystem: BotHomeFilesystem = {
 
 export type BotsRootPaths = ProfileStatePaths
 
-/** The hidden Bots project group's folder: `~/.orcavip/bots` for every profile a real setup runs on
+/** The hidden Bots project group's folder: `~/.orca/bots` for every profile a real setup runs on
  *  (desktop, shared dev, orcad's defaults, shared-home servers), `<userData>/bots` for any other
  *  data folder, so isolated runs never write into the real setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
@@ -130,6 +140,12 @@ export function botHomeFolder(
   botsRoot: string = botsRootFolder()
 ): string {
   return join(botsRoot, bot.folder)
+}
+
+/** A bot's home as built and with symlinks resolved, which is how Git and a shell report it. */
+export async function botHomeSpellings(bot: Pick<Bot, 'folder'>): Promise<string[]> {
+  const home = botHomeFolder(bot)
+  return [...new Set([home, await realpath(home).catch(() => home)])]
 }
 
 export type BotSpecialty = {
@@ -213,7 +229,7 @@ export const BOT_SHELL_QUOTING =
     ? "write an apostrophe as `''` in PowerShell or `'\\''` in Bash; cmd.exe has no single quotes, so use double quotes there"
     : "write an apostrophe as `'\\''`"
 
-/** OrcaVIP owns these and rewrites them whenever they differ. */
+/** Orca owns these and rewrites them whenever they differ. */
 export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
   const clearedLook = bot.avatarRevision ? null : undefined
   return [
@@ -222,13 +238,13 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
       text: [
         `# ${bot.name}`,
         '',
-        `You are ${bot.name}, a bot that runs in OrcaVIP. This folder is your home.`,
+        `You are ${bot.name}, a bot that runs in Orca. This folder is your home.`,
         '',
-        '- SOUL.md says who you are and how you work. When your owner changes how you work, update it to match.',
+        '- SOUL.md says who you are and how you work.',
         '- MEMORY.md is your memory: one line per fact, details in memory/<topic>.md.',
         `- Keep it current: date new lines, never store secrets. Remove or replace a line with \`orca bot memory forget --fact '<its words>'\` (single quotes, so the shell runs nothing in them; ${BOT_SHELL_QUOTING}); a line taken out any other way is put back.`,
         '',
-        'OrcaVIP writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
+        'Orca writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
         ''
       ].join('\n')
     },

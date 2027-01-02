@@ -17,7 +17,7 @@ import { readLocalPtyRootPid } from '../terminal/wait/launched-agent-foreground'
 
 const nameOf = (command: string): string => commandExecutable(command).split('/').pop() ?? ''
 
-/** The path of OrcaVIP's own startup file can hold spaces, which the process table does not quote. */
+/** The path of Orca's own startup file can hold spaces, which the process table does not quote. */
 const withoutOptionValues = (command: string): string =>
   command
     .replace(/--(rcfile|init-file)[ =](.*?\/bash\/rcfile(?=\s|$)|\S+)/g, '')
@@ -57,7 +57,7 @@ const waitsForOne = ({ command }: ProcessTableRow, parent: ProcessTableRow | und
   !!parent &&
   isLauncher(parent)
 
-/** OrcaVIP's own shell that waits for setup. It then runs the launch command, which has one step only if known to. */
+/** Orca's own shell that waits for setup. It then runs the launch command, which has one step only if known to. */
 const waitsForSetup = ({ command }: ProcessTableRow): boolean =>
   isShellProcess(nameOf(command)) && command.includes(`$${SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV}`)
 
@@ -75,7 +75,7 @@ function runsGivenScript({ command }: ProcessTableRow): boolean {
     return /\s\S/.test(rest.trim())
   }
   if (name === 'fish' && /\s-[a-z]*C|\s--init-command/.test(command)) {
-    // OrcaVIP starts fish with commands of its own; anyone else's can start an agent and go on.
+    // Orca starts fish with commands of its own; anyone else's can start an agent and go on.
     return !command.includes('__orca_')
   }
   for (const word of withoutOptionValues(command).split(/\s+/).slice(1)) {
@@ -94,7 +94,7 @@ export function runsOnlyAgent(
   rows: readonly ProcessTableRow[],
   rootPid: number,
   agent: string,
-  /** What OrcaVIP started it with, where that is known. */
+  /** What Orca started it with, where that is known. */
   launchCommand?: string
 ): boolean {
   if (launchCommand !== undefined && goesOnAfterAgent(launchCommand)) {

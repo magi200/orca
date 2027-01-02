@@ -72,8 +72,8 @@ it('removes a shared Pi extension when uninstall disables hooks', async () => {
   vi.stubEnv('PRIME_AGENT_CODING_AGENT_DIR', join(home.path, '.prime', 'agent'))
   vi.stubEnv('XDG_CONFIG_HOME', join(home.path, '.config'))
   mkdirSync(join(dir, 'extensions'), { recursive: true })
-  const file = join(dir, 'extensions', 'orcavip-agent-status.ts')
-  writeFileSync(file, '// @orcavip-managed-pi-extension\n')
+  const file = join(dir, 'extensions', 'orca-agent-status.ts')
+  writeFileSync(file, '// @orca-managed-pi-extension\n')
   host.launchSettings = { agentDefaultEnv: { omp: { PI_CODING_AGENT_DIR: dir } } }
   host.disableAgentStatusHooks = async () => {}
   const plan: OrcaUninstallPlan = {
@@ -82,7 +82,7 @@ it('removes a shared Pi extension when uninstall disables hooks', async () => {
       { agent: 'pi', paths: [{ path: file, orcaData: null }], state: 'present', detail: null }
     ]
   }
-  const result = await runOrcaUninstallStep(plan, 'orcavip-hooks', host)
+  const result = await runOrcaUninstallStep(plan, 'agent-hooks', host)
   expect(result.agents[0].state).toBe('removed')
   expect(existsSync(file)).toBe(false)
 })

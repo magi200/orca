@@ -1,3 +1,4 @@
+import { commentBodyKeepingBlockIndent } from '#shared/github/comments/comment-body-indent'
 import { rememberClientWrite } from '../../client-writes/client-write-answers'
 import { defineMethod } from '../../../core'
 import { assertIntegrationCredentialCaller } from '../../../callers/integration-credential-caller'
@@ -25,7 +26,7 @@ import {
 
 // No Settings path: a card there changes the app's default host, which may not be this server.
 const LINEAR_ACCESS_CHANGE_REFUSAL =
-  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the OrcaVIP CLI's `linear connect --environment local` with the API key on stdin."
+  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the Orca CLI's `linear connect --environment local` with the API key on stdin."
 
 export const LINEAR_METHODS = [
   defineMethod({
@@ -150,7 +151,7 @@ export const LINEAR_METHODS = [
       rememberClientWrite('linear.addIssueComment', params.clientWriteId, context, async () =>
         context.runtime.linearAddIssueComment(
           params.issueId.trim(),
-          params.body.trim(),
+          commentBodyKeepingBlockIndent(params.body),
           params.workspaceId
         )
       )

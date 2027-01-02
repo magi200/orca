@@ -28,7 +28,7 @@ export function managedRemovalKeptForHost(
   if (kept.unreadableRecord) {
     return t(
       'auto.components.skills.managedRemoval.recordUnreadable',
-      'OrcaVIP can’t read this install record: {{path}}. Close the program that is using it, or repair its permissions. If that doesn’t help, delete this file. OrcaVIP then no longer lists the skill it belongs to, but keeps that skill’s files.',
+      'Orca can’t read this install record: {{path}}. Close the program that is using it, or repair its permissions. If that doesn’t help, delete this file. Orca then no longer lists the skill it belongs to, but keeps that skill’s files.',
       { path: kept.unreadableRecord }
     )
   }
@@ -57,7 +57,8 @@ export function summarizeManagedSkillRemoval(
   const preserved = values.filter((value) => value.status === 'conflict').length
   return {
     lastResult: values.at(-1) ?? null,
-    notice: installCount > 1 ? managedRemovalNotice(removed, preserved) : null,
+    notice:
+      installCount > 1 && removed + preserved > 0 ? managedRemovalNotice(removed, preserved) : null,
     removed,
     complete: preserved === 0 && values.every((value) => value.status !== 'failed')
   }

@@ -1,3 +1,5 @@
+import { isBackendUnavailableError } from '@/runtime/hosts/wsl/wsl-distro-running-signal'
+import { ephemeralVmFailure } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
 import {
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
@@ -57,16 +59,23 @@ type PrepareEphemeralVmWorkspaceTargetResult =
 export async function prepareEphemeralVmWorkspaceTarget(
   args: PrepareEphemeralVmWorkspaceTargetArgs
 ): Promise<PrepareEphemeralVmWorkspaceTargetResult> {
-  const provisioned = await window.api.ephemeralVm.provision({
-    repoId: args.repoId,
-    recipeId: args.recipeId,
-    projectId: args.projectId,
-    workspaceName: args.workspaceName,
-    ...(args.branch ? { branch: args.branch } : {}),
-    ...(args.ref ? { ref: args.ref } : {}),
-    ...(args.provisionId ? { provisionId: args.provisionId } : {}),
-    ...(args.approvedRecipeHash ? { approvedRecipeHash: args.approvedRecipeHash } : {})
-  })
+  const provisioned = await window.api.ephemeralVm
+    .provision({
+      repoId: args.repoId,
+      recipeId: args.recipeId,
+      projectId: args.projectId,
+      workspaceName: args.workspaceName,
+      ...(args.branch ? { branch: args.branch } : {}),
+      ...(args.ref ? { ref: args.ref } : {}),
+      ...(args.provisionId ? { provisionId: args.provisionId } : {}),
+      ...(args.approvedRecipeHash ? { approvedRecipeHash: args.approvedRecipeHash } : {})
+    })
+    .catch((error: unknown) => {
+      if (!isBackendUnavailableError(error)) {
+        throw error
+      }
+      return { ok: false, ...ephemeralVmFailure('provisionInterrupted'), stderr: '' } as const
+    })
   if (!provisioned.ok) {
     return {
       ok: false,
@@ -96,7 +105,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
       await assertRuntimeEnvironmentCapability(
         environmentId,
         PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-        'The recipe-created OrcaVIP server does not support project setup.'
+        'The recipe-created Orca server does not support project setup.'
       )
       if (checkoutMode === 'provisioned-root') {
         await assertRuntimeEnvironmentCapability(
@@ -104,7 +113,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
           WORKTREE_PROVISIONED_ROOT_RUNTIME_CAPABILITY,
           translate(
             'auto.lib.ephemeralVm.provisionedRootNeedsUpdate',
-            'The OrcaVIP server on this VM cannot adopt a provisioned root. Update OrcaVIP on the VM.'
+            'The Orca server on this VM cannot adopt a provisioned root. Update Orca on the VM.'
           )
         )
       }

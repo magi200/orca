@@ -18,6 +18,10 @@ import {
   removeVirtualDisplayAuthFile
 } from './xvfb-xauthority'
 import { errorMessage } from '#shared/errors/error-message'
+import {
+  getAdoptedVirtualDisplay,
+  setAdoptedVirtualDisplay
+} from '#shared/agent-launch/startup/parent-agent-session-env'
 
 // Linux offscreen serve needs X11 before ready; Electron headless/Ozone-headless also crash on page load, so provision Xvfb when absent.
 
@@ -31,11 +35,18 @@ const XVFB_INSTALL_GUIDANCE =
 
 let xvfbProcess: ChildProcess | null = null
 let xvfbAuthFilePath: string | null = null
-let servesOnOwnVirtualDisplay = false
 
-/** True once serve runs on an Xvfb OrcaVIP started or reused for itself, where no window can be seen. */
+/** True once serve runs on an Xvfb Orca started or reused for itself, where no window can be seen. */
 export function isServeOnOwnVirtualDisplay(): boolean {
-  return servesOnOwnVirtualDisplay
+  return getAdoptedVirtualDisplay() !== null
+}
+
+function adoptVirtualDisplay(display: string, authFilePath: string | null): void {
+  process.env.DISPLAY = display
+  if (authFilePath) {
+    process.env.XAUTHORITY = authFilePath
+  }
+  setAdoptedVirtualDisplay({ display, xauthority: authFilePath })
 }
 
 function configureHeadlessServeChromiumFlags(): void {
@@ -117,14 +128,14 @@ export function hasUsableLinuxDisplay(env: NodeJS.ProcessEnv = process.env): boo
 }
 
 export const MISSING_LINUX_DISPLAY_MESSAGE = [
-  'OrcaVIP needs a usable display server, but the selected X11 or Wayland endpoint is unavailable.',
+  'Orca needs a usable display server, but the selected X11 or Wayland endpoint is unavailable.',
   'Check DISPLAY, WAYLAND_DISPLAY, XDG_RUNTIME_DIR, and any --ozone-platform override.',
   `Use \`orca-ide serve\` to run headless. On a bare server, ${XVFB_INSTALL_GUIDANCE}`
 ].join('\n')
 
 export const MISSING_SERVE_DISPLAY_MESSAGE = [
-  'OrcaVIP serve needs an X display for its browser panes, and could not start its own.',
-  `Wayland alone is not enough. To let OrcaVIP start one, ${XVFB_INSTALL_GUIDANCE}`,
+  'Orca serve needs an X display for its browser panes, and could not start its own.',
+  `Wayland alone is not enough. To let Orca start one, ${XVFB_INSTALL_GUIDANCE}`,
   'Or set DISPLAY to a running X server.'
 ].join('\n')
 
@@ -173,7 +184,7 @@ function hasUsableWaylandDisplay(env: NodeJS.ProcessEnv): boolean {
 
 /** Safe across platforms; false means headless Linux serve cannot support browser panes. */
 export function ensureVirtualDisplayForHeadlessServe(options: { isServeMode: boolean }): boolean {
-  servesOnOwnVirtualDisplay = false
+  setAdoptedVirtualDisplay(null)
   if (!options.isServeMode || process.platform !== 'linux') {
     return process.platform !== 'linux'
   }
@@ -188,7 +199,7 @@ export function ensureVirtualDisplayForHeadlessServe(options: { isServeMode: boo
     }
     console.warn(
       `[serve] DISPLAY=${configuredDisplay} is not verifiably live; leaving it untouched. ` +
-        'Unset DISPLAY to let OrcaVIP start its own Xvfb.'
+        'Unset DISPLAY to let Orca start its own Xvfb.'
     )
     return false
   }
@@ -211,9 +222,7 @@ export function ensureVirtualDisplayForHeadlessServe(options: { isServeMode: boo
           if (!existingAuth) {
             continue
           }
-          process.env.XAUTHORITY = existingAuth
-          process.env.DISPLAY = `:${displayNumber}`
-          servesOnOwnVirtualDisplay = true
+          adoptVirtualDisplay(`:${displayNumber}`, existingAuth)
           return true
         }
         // A live lock without its socket belongs to a server still starting; leave it alone.
@@ -223,7 +232,6 @@ export function ensureVirtualDisplayForHeadlessServe(options: { isServeMode: boo
     }
     const started = startVirtualDisplay(displayNumber)
     if (started === 'ready') {
-      servesOnOwnVirtualDisplay = true
       return true
     }
     if (started !== 'taken') {
@@ -301,10 +309,7 @@ function startVirtualDisplay(displayNumber: number): DisplayStart | 'unavailable
     return started
   }
 
-  process.env.DISPLAY = display
-  if (xvfbAuthFilePath) {
-    process.env.XAUTHORITY = xvfbAuthFilePath
-  }
+  adoptVirtualDisplay(display, xvfbAuthFilePath)
 
   // -terminate waits for a first client; retain explicit cleanup until Electron is ready.
   process.once('exit', stopVirtualDisplay)

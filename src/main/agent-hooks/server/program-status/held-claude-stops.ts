@@ -1,3 +1,4 @@
+import { statusHarnessOf } from '#shared/agent-status/contracts/agent-status-types'
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import { AGENT_STATUS_STALE_AFTER_MS } from '#shared/agent-status/contracts/agent-status-freshness'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -7,7 +8,7 @@ import type { EnrichedAgentHookEventPayload } from '../rows/status-row-types'
 import type { ProgramStatusFacetStore } from './facet-store'
 import { PaneTimers } from './pane-timers'
 
-/** Claude's turn ends once every Stop hook returned, and any of them can block the end. OrcaVIP's own hook
+/** Claude's turn ends once every Stop hook returned, and any of them can block the end. Orca's own hook
  *  can report first, so its Stop waits here until the program no longer reports `working`. */
 export class HeldClaudeStops {
   /** The delay only covers a final report that never arrives. */
@@ -24,7 +25,7 @@ export class HeldClaudeStops {
     previous: EnrichedAgentHookEventPayload | undefined,
     event: AgentHookEventPayload,
     incoming: IncomingAgentHookEvent,
-    /** Absent for what never waits: OrcaVIP's own restatements, replays and a Stop now landing. */
+    /** Absent for what never waits: Orca's own restatements, replays and a Stop now landing. */
     apply: ((event: IncomingAgentHookEvent) => void) | undefined
   ): 'held' | 'landed' | undefined {
     const { paneKey, hookEventName, payload, toolAgentId } = event
@@ -49,7 +50,7 @@ export class HeldClaudeStops {
     if (hookEventName === undefined || !this.landings.has(paneKey)) {
       return undefined
     }
-    if (payload.agentType === 'claude') {
+    if (statusHarnessOf(payload) === 'claude') {
       // An agent run by a Stop hook reports its own tools, which only restate the ended turn.
       if (toolAgentId !== undefined && payload.state === 'done') {
         return 'held'
@@ -94,13 +95,14 @@ export class HeldClaudeStops {
       hookEventName === 'Stop' &&
       toolAgentId === undefined &&
       isReplay !== true &&
-      payload.agentType === 'claude' &&
+      payload.agentType !== undefined &&
+      statusHarnessOf(payload) === 'claude' &&
       payload.state === 'done' &&
       payload.mainAgent?.outcome !== 'cancellation' &&
       previous?.providerSessionOnly !== true &&
-      previous?.payload.agentType === 'claude' &&
+      previous?.payload.agentType === payload.agentType &&
       previous.payload.state === 'working' &&
-      this.facets.reportsWorking(paneKey, 'claude')
+      this.facets.reportsWorking(paneKey, payload.agentType)
     )
   }
 }

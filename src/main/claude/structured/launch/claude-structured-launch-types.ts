@@ -27,8 +27,11 @@ export type ClaudeStructuredSdkOptions = Pick<
     ReturnType<typeof claudeBotSessionOptions>
   >
 
+/** Options a launch's `beforeSpawn` replaces, once the child's final cwd and env are known. */
+export type ClaudeSpawnOverride = Pick<ClaudeStructuredSdkOptions, 'settingSources'>
+
 export type ClaudeStructuredLaunch = {
-  /** Always OrcaVIP's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
+  /** Always Orca's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   /** The launch carries grants this run issued; it keeps today's launch and is never relayed. */
@@ -39,7 +42,7 @@ export type ClaudeStructuredLaunch = {
   env?: Record<string, string>
   envToDelete?: readonly string[]
   /** Runs with the final cwd and env just before a new agent spawns; never on reattach. */
-  beforeSpawn?: (cwd: string, env: Record<string, string>) => Promise<void>
+  beforeSpawn?: (cwd: string, env: Record<string, string>) => Promise<ClaudeSpawnOverride | void>
   claudeConfigDir: string
   accountRecipe?: ClaudeAccountRecipe
   providerSessionId: string

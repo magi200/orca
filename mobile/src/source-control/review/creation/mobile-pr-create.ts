@@ -13,20 +13,20 @@ export function getMobilePrCreateSuccessWarning(
 ): string | undefined {
   const copy = hostedReviewCopy(provider, translate)
   if (outcome.existing) {
-    return outcome.number
+    return outcome.number && provider !== 'gitlab'
       ? translate(
           'sourceControl.prCreate.existingNumber',
           '{{titleLabel}} #{{number}} is already open.',
           { titleLabel: copy.titleLabel, number: outcome.number }
         )
       : translate('sourceControl.prCreate.existing', '{{titleLabel}} is already open.', {
-          titleLabel: copy.titleLabel
+          titleLabel: `${copy.titleLabel}${outcome.number ? ` !${outcome.number}` : ''}`
         })
   }
   if (outcome.linkError) {
     return translate(
       'sourceControl.prCreate.createdNotRefreshed',
-      '{{titleLabel}} created, but OrcaVIP could not refresh it yet.',
+      '{{titleLabel}} created, but Orca could not refresh it yet.',
       { titleLabel: copy.titleLabel }
     )
   }
@@ -56,7 +56,7 @@ export function getMobilePrCreateBlockMessage(
   ) {
     return t(
       'sourceControl.prCreate.lookupUnconfirmed',
-      'OrcaVIP could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.',
+      'Orca could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.',
       { reviewLabel: copy.reviewLabel }
     )
   }

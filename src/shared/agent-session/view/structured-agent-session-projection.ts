@@ -22,7 +22,8 @@ import {
   type AgentJournalMessageItem,
   type AgentJournalMessageSendMode,
   type AgentJournalRenderItem,
-  type AgentJournalSubmission
+  type AgentJournalSubmission,
+  type AgentJournalToolCallItem
 } from '../journal/agent-session-journal-types'
 import type { AgentTurnOutcome } from '../../agent-status/lifecycle/agent-turn-outcome'
 import type { AgentSessionAwaitedQuestion, AgentSessionStatusSummary } from '../agent-session-wire'
@@ -62,7 +63,7 @@ import { nativeChatStatusTurnOutcome } from '../../native-chat/transcript/contin
 /** Anchor truncation markers at the end so body lookalikes remain content. */
 const BOUNDED_TEXT_MARKERS = [
   /\n\u2026 \(\d+ bytes\)$/,
-  /\n\[OrcaVIP: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+  /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 ]
 
 /** Strip clipping markers and retain truncation state; otherwise file viewers render the marker as a real numbered line and claim completeness. */
@@ -87,6 +88,11 @@ function messageLifecycle(
     state: AGENT_JOURNAL_MESSAGE_STATES.find((known) => known === state) ?? 'completed',
     ...(body.completedAt !== undefined ? { completedAt: body.completedAt } : {})
   }
+}
+
+/** A tool call's host end time anchors the pause after it, so a remounted chat keeps counting. */
+function toolCallLifecycle(body: AgentJournalToolCallItem): Pick<NativeChatMessage, 'completedAt'> {
+  return body.completedAt !== undefined ? { completedAt: body.completedAt } : {}
 }
 
 const projectedItems = new WeakMap<AgentJournalRenderItem, NativeChatMessage | null>()
@@ -117,7 +123,12 @@ export function projectStructuredItemToNativeChat(
   // Reducer updates replace journal items, so unchanged rows keep their render caches.
   const projected = command?.idle ? null : itemBlocks(item)
   const sentAs = item.body.kind === 'message' ? item.body.sentAs : undefined
-  const lifecycle = item.body.kind === 'message' ? messageLifecycle(item.body) : {}
+  const lifecycle =
+    item.body.kind === 'message'
+      ? messageLifecycle(item.body)
+      : item.body.kind === 'tool-call'
+        ? toolCallLifecycle(item.body)
+        : {}
   const message: NativeChatMessage | null = projected
     ? {
         ...agentJournalItemRowOrigin(item),
@@ -191,7 +202,7 @@ export type StructuredAgentSessionStatusProjection = Pick<
   toolName?: string
   toolInput?: string
   lastAssistantMessage?: string
-  /** A bot's chat only: who sent its newest request, skipping OrcaVIP's own messages; null if none did. */
+  /** A bot's chat only: who sent its newest request, skipping Orca's own messages; null if none did. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
   /** Idle-only latest-request verdict: turn outcome, host-observed end if absent, or refused-send failure. */
   turnOutcome?: AgentTurnOutcome

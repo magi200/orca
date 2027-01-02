@@ -84,6 +84,8 @@ export function buildCustomAcpRegistryConfig(args: {
   listing: AcpRegistryAgent
   distribution: AcpRegistryDistributionKind
   existingAgents: readonly CustomAcpAgentConfig[]
+  /** Ids of this host's custom CLI agents: both kinds are launched by id. */
+  customCliIds?: readonly string[]
   installedExecutable?: string
   targetKey?: string | null
   env?: Readonly<Record<string, string>>
@@ -91,7 +93,7 @@ export function buildCustomAcpRegistryConfig(args: {
 }): CustomAcpAgentConfig {
   const { listing, distribution, existingAgents } = args
   const existing = existingAgents.find((item) => item.registry?.id === listing.id)
-  const otherIds = existingAgents.filter((item) => item.id !== existing?.id).map((item) => item.id)
+  const otherIds = [...existingAgents.map((item) => item.id), ...(args.customCliIds ?? [])]
   const displayName = existing?.name ?? (listing.name?.trim() || listing.id)
   const id = existing?.id ?? customAcpAgentIdFromName(listing.id, otherIds)
   const launch = resolveRegistryDistributionLaunch({
@@ -149,12 +151,13 @@ export async function installCustomAcpRegistryAgent(input: {
   distribution: AcpRegistryDistributionKind
   dataDirectory: string
   existingAgents: readonly CustomAcpAgentConfig[]
+  customCliIds: readonly string[]
   env?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AcpRegistryInstallResult> {
-  const { registryId, distribution, dataDirectory, existingAgents, env } = input
+  const { registryId, distribution, dataDirectory, existingAgents, customCliIds, env } = input
   if (BUILT_IN_ACP_REGISTRY_AGENTS[registryId]) {
-    throw new Error(`${registryId} is already built in to OrcaVIP.`)
+    throw new Error(`${registryId} is already built in to Orca.`)
   }
   const timeout = AbortSignal.timeout(INSTALL_TIMEOUT_MS)
   const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout
@@ -192,6 +195,7 @@ export async function installCustomAcpRegistryAgent(input: {
       listing,
       distribution,
       existingAgents,
+      customCliIds,
       installedExecutable: installed.executable,
       env,
       cachedIconUrl
@@ -214,7 +218,7 @@ export async function installCustomAcpRegistryAgent(input: {
   const format = acpRegistryArchiveFormat(target.archive, { allowRawFile: true })
   if (!format) {
     throw new Error(
-      `${listing.name ?? registryId} uses an archive format OrcaVIP cannot unpack automatically. Install it directly and add it as a custom agent.`
+      `${listing.name ?? registryId} uses an archive format Orca cannot unpack automatically. Install it directly and add it as a custom agent.`
     )
   }
   const label = listing.name?.trim() || registryId
@@ -225,7 +229,7 @@ export async function installCustomAcpRegistryAgent(input: {
   ])
   if (!sha256) {
     throw new Error(
-      `${label} ${listing.version} publishes no SHA-256 checksum, so OrcaVIP will not install it automatically.`
+      `${label} ${listing.version} publishes no SHA-256 checksum, so Orca will not install it automatically.`
     )
   }
   const pin: ManagedRuntimePin = {
@@ -250,6 +254,7 @@ export async function installCustomAcpRegistryAgent(input: {
     listing,
     distribution: 'binary',
     existingAgents,
+    customCliIds,
     installedExecutable,
     targetKey,
     env,
@@ -258,7 +263,7 @@ export async function installCustomAcpRegistryAgent(input: {
   return { agent, installedPath: installedExecutable }
 }
 
-/** Removes any OrcaVIP-managed binary files for a registry custom agent. */
+/** Removes any Orca-managed binary files for a registry custom agent. */
 export async function removeCustomAcpRegistryRuntime(
   dataDirectory: string,
   registryId: string

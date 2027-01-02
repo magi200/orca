@@ -30,12 +30,13 @@ const BotRequestCardSchema = lazyZodSchema(() =>
     toBotName: z.string().min(1).max(200),
     purpose: z.enum(['question', 'handoff']),
     subject: z.string().max(300),
-    /** The request's mail; absent when OrcaVIP refused to send it. */
+    /** The request's mail; absent when Orca refused to send it. */
     messageId: z.string().min(1).optional(),
     /** Why it wasn't sent: a bot-request refusal code. */
     refusal: z.string().min(1).max(80).optional(),
-    /** Sent to an agent on a computer paired to this host (`send --on-client`): that computer, by its
-     *  installation id and name. An older client drops it and shows the plain line. */
+    /** Sent to an agent on a computer paired to this host: that computer, by its installation id
+     *  (`send --on-client`) or environment id (`send --on`) and its name. An older client drops it
+     *  and shows the plain line. */
     client: z
       .object({ installationId: z.string().min(1), computer: z.string().max(200) })
       .optional()
@@ -44,7 +45,7 @@ const BotRequestCardSchema = lazyZodSchema(() =>
 
 export type BotRequestCard = z.infer<typeof BotRequestCardSchema>
 
-/** How a sent request stands, as OrcaVIP recorded it; null while nothing has. */
+/** How a sent request stands, as Orca recorded it; null while nothing has. */
 type BotRequestCardOutcome = 'answered' | 'posted' | 'unanswered' | 'dropped' | null
 
 /** What the card reads: the outcome, the answer, the mail that carried them, and the chat it was sent to. */

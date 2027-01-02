@@ -25,12 +25,15 @@ export type PageDeviceStoreWriteResult =
 // Without the grant (an older shell) every call answers unavailable, and callers keep the value in
 // memory as they did before the store existed.
 export type PageDeviceStore = {
+  readonly forHost?: (hostId: string) => PageDeviceStore
   readonly compareDrafts?: boolean
   readonly available: () => boolean
   readonly startEarlyWrite?: (
     key: string,
     write: (claim: () => AbortSignal) => Promise<void>
   ) => void
+  // Set where other pages write the same rows. Told each time those may have changed, and whether one may still write.
+  readonly followOtherPages?: (listener: (writing: boolean) => void) => () => void
   // A key the store can't hold reads as a miss.
   read(
     table: PageDeviceStoreTable,
@@ -255,13 +258,19 @@ export function createPageDeviceStore(
 }
 
 // Published at page boot, like page storage, so plain modules (draft rows) can reach the store.
-let pageDeviceStore: PageDeviceStore | null = null
+let deviceStoreOf: (hostId: string) => PageDeviceStore | null = () => null
 
+/** A computer's own page has one store, which its shell binds to that computer. */
 export function publishPageDeviceStore(store: PageDeviceStore | null): void {
-  pageDeviceStore = store
+  deviceStoreOf = (hostId) => store?.forHost?.(hostId) ?? store
 }
 
-/** Null outside a page; an older shell's store answers unavailable. */
-export function readPageDeviceStore(): PageDeviceStore | null {
-  return pageDeviceStore
+/** An app page has one per computer. */
+export function publishComputerDeviceStores(storeOf: (hostId: string) => PageDeviceStore): void {
+  deviceStoreOf = storeOf
+}
+
+/** Where that computer's rows are. Null outside a page; an older shell's store answers unavailable. */
+export function readPageDeviceStore(hostId: string): PageDeviceStore | null {
+  return deviceStoreOf(hostId)
 }

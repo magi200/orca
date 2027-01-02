@@ -1,4 +1,4 @@
-// The agents shared with this OrcaVIP account, as main publishes them. Each is a host the app reaches by
+// The agents shared with this Orca account, as main publishes them. Each is a host the app reaches by
 // its environment id, as a paired server (main signs in there with the share's key).
 import { useSyncExternalStore } from 'react'
 import type {
@@ -6,6 +6,7 @@ import type {
   SharedBotHostView,
   SharedBotRequestView
 } from '#shared/bots/shared-with-me/shared-bot-hosts'
+import type { BotOwnerLeft } from '#shared/bots/sharing/bot-share-role'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getRepoExecutionHostId,
@@ -30,7 +31,7 @@ const NO_HOSTS = indexSharedBotHosts([])
 const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let catalog = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
-// Whether this account's OrcaVIP Cloud takes shares; null until it answers either way.
+// Whether this account's Orca Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
@@ -289,7 +290,7 @@ export function agentHomeOwnerHostId(
   )
 }
 
-/** The one gate on every sharing entry: true only once this account's OrcaVIP Cloud answered its shares
+/** The one gate on every sharing entry: true only once this account's Orca Cloud answered its shares
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true
@@ -327,6 +328,18 @@ function useSharedHostValue<T>(
 
 export function useIsSharedBotHost(hostId: ExecutionHostId | undefined): boolean {
   return useSharedHostValue(hostId, (host) => host !== null)
+}
+
+/** The name of an agent no longer shared, while its row is still shown; null for any other host. */
+export function useEndedSharedBotName(environmentId: string | null): string | null {
+  const hostId = environmentId === null ? undefined : toRuntimeExecutionHostId(environmentId)
+  return useSharedHostValue(hostId, (host) => (host?.ended ? host.botName : null))
+}
+
+/** Why an agent still shared with this account can't be used for now: its owner left the team. */
+export function useSharedBotOwnerLeaving(environmentId: string | null): BotOwnerLeft | null {
+  const hostId = environmentId === null ? undefined : toRuntimeExecutionHostId(environmentId)
+  return useSharedHostValue(hostId, (host) => host?.ownerLeaving ?? null)
 }
 
 /** `sharedBotHostOf`, followed for its changes. */

@@ -1,4 +1,4 @@
-// `orca bot create --offer`: a bot proposes a new bot, and OrcaVIP puts a card in its chat. Nothing is
+// `orca bot create --offer`: a bot proposes a new bot, and Orca puts a card in its chat. Nothing is
 // created until the owner presses Create bot on it.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
@@ -9,6 +9,7 @@ import { piModelOptionIdRefusal } from '../../../../../../shared/agent-session/o
 import { parseBotAvatar, randomMascotAvatar } from '../../../../../../shared/bot-avatar'
 import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../../../shared/bot-runtime-capabilities'
 import type { BotAgent } from '../../../../../../shared/bot-types'
+import { unknownBotAgentRefusal } from '#shared/bots/core/bot-agents'
 import {
   BOT_CREATE_OFFER_DESTINATION_FRAME_KIND,
   botCreateOfferBody,
@@ -142,18 +143,18 @@ async function readBotOfferDestination(
   if (!status.capabilities?.includes(BOTS_CREATE_RUNTIME_CAPABILITY)) {
     throw new RemoteRuntimeClientError(
       'incompatible_runtime',
-      `${server.name} does not support bot creation. Update OrcaVIP on that server and try again.`
+      `${server.name} does not support bot creation. Update Orca on that server and try again.`
     )
   }
   const installationId = status.hostDescriptor?.installationId
   if (!installationId) {
-    throw new InvalidArgumentError(`Could not verify the identity of OrcaVIP on ${server.name}.`)
+    throw new InvalidArgumentError(`Could not verify the identity of Orca on ${server.name}.`)
   }
   const choices = await read('bots.agentChoices', OfferDestinationAgents, { proposedName: name })
   if (!choices.offer) {
     throw new RemoteRuntimeClientError(
       'incompatible_runtime',
-      `Update OrcaVIP on ${server.name} so it can check a remote bot offer.`
+      `Update Orca on ${server.name} so it can check a remote bot offer.`
     )
   }
   if (!choices.offer.botsEnabled) {
@@ -161,7 +162,7 @@ async function readBotOfferDestination(
   }
   if (!choices.offer.nameTaken) {
     if (!choices.offer.accountReady) {
-      throw new InvalidArgumentError(`Ask your owner to sign in to OrcaVIP on ${server.name} first.`)
+      throw new InvalidArgumentError(`Ask your owner to sign in to Orca on ${server.name} first.`)
     }
     if (!choices.agents.includes(agent) || choices.unavailable?.[agent]) {
       throw new InvalidArgumentError(
@@ -237,11 +238,16 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
     // Null for a session this host doesn't run.
     const chat = await host?.captureAgentStartDestination(callerSessionId)
     if (!host || !chat) {
-      throw new InvalidArgumentError('Run this from your chat in OrcaVIP.')
+      throw new InvalidArgumentError('Run this from your chat in Orca.')
     }
     const agent = proposal.agent ?? bot.agent
     const model = proposal.launch?.model
-    const refusal = agent === 'pi' && model ? piModelOptionIdRefusal(model) : undefined
+    const { customAcpAgents } = runtime.parts.host.requireStore().getSettings()
+    // A server that the offer names knows its own agents and is asked below.
+    const refusal =
+      (on === undefined && proposal.agent
+        ? unknownBotAgentRefusal(proposal.agent, customAcpAgents)
+        : undefined) ?? (agent === 'pi' && model ? piModelOptionIdRefusal(model) : undefined)
     if (refusal) {
       throw new InvalidArgumentError(refusal)
     }

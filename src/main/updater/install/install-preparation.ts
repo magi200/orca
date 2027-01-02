@@ -1,3 +1,4 @@
+import type { UpdateBlockers } from '#shared/backend/backend-desktop-core-contract'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import { shouldWaitForQuiet } from '../../update-quiet/activity'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
@@ -17,8 +18,15 @@ import { prepareRendererForUpdate } from '../../window/renderer-relays/native-un
 import type { InstallHandoff } from './install-handoff'
 import type { RequiredTeamRestart } from './required-team-restart'
 
+export type InstallBlockers = Pick<UpdateBlockers, 'runningWork' | 'chatMove' | 'wslMove'>
+export type BackendInstallCheck = {
+  read(): Promise<InstallBlockers>
+  assertConnected(): void
+}
+
 /** What must hold, and be saved, before a restart may reach the native installer. */
 export class InstallPreparation {
+  createBackendCheck?: () => BackendInstallCheck
   private beforeQuit: (() => void | Promise<void>) | null = null
   private beforeQuitFailure: PreQuitCleanupFailureMode = 'continue'
   private lastDeferredVersion = {
@@ -37,9 +45,11 @@ export class InstallPreparation {
   ) {}
 
   connect(options: {
+    createBackendCheck?: () => BackendInstallCheck
     onBeforeQuit?: () => void | Promise<void>
     onBeforeQuitFailure?: PreQuitCleanupFailureMode
   }): void {
+    this.createBackendCheck = options.createBackendCheck
     this.beforeQuit = options.onBeforeQuit ?? null
     this.beforeQuitFailure = options.onBeforeQuitFailure ?? 'continue'
     this.lastDeferredVersion = { download: null, install: null }
@@ -66,7 +76,12 @@ export class InstallPreparation {
     return true
   }
 
-  canProceed(version: string, trigger: UpdateInstallTrigger, chatsReady: () => boolean): boolean {
+  canProceed(
+    version: string,
+    trigger: UpdateInstallTrigger,
+    chatsReady: () => boolean,
+    backend?: InstallBlockers
+  ): boolean {
     const { settings, status, teamRules, handoff, requiredRestart } = this.updater
     if (teamRules.hold(version) || (trigger === 'team-policy' && !teamRules.requires(version))) {
       handoff.reset()
@@ -82,15 +97,18 @@ export class InstallPreparation {
     }
 
     const afterDownload = trigger === 'after-download'
-    const wslHold = wslMoveInstallHold()
+    const wslHold = wslMoveInstallHold(backend?.wslMove)
     if (
       !wslHold &&
       !chatMoveInstallHeld() &&
-      !(afterDownload && hasAutomaticInstallBlockingWork()) &&
+      !backend?.chatMove &&
+      !(afterDownload && (backend?.runningWork || hasAutomaticInstallBlockingWork())) &&
       !(
         (automatic || trigger === 'team-policy') &&
         (enabled !== true ||
-          shouldWaitForQuiet(() => hasAutomaticInstallBlockingWork() || !chatsReady()))
+          shouldWaitForQuiet(
+            () => !!backend?.runningWork || hasAutomaticInstallBlockingWork() || !chatsReady()
+          ))
       )
     ) {
       return true
@@ -145,6 +163,21 @@ export class InstallPreparation {
       }
     }
     return true
+  }
+
+  /** Saves what was typed while the restart waited. The restart goes ahead even if this fails. */
+  async renewRenderer(): Promise<void> {
+    const { status, handoff } = this.updater
+    const window = status.getMainWindow()
+    if (!window || window.isDestroyed() || window.webContents.isDestroyed()) {
+      return
+    }
+    const release = await prepareRendererForUpdate(window.webContents, 'renewal')
+    if (handoff.isInProgress) {
+      handoff.holdRendererPreparation(release)
+    } else {
+      release?.()
+    }
   }
 
   async runBeforeQuitCleanup(): Promise<void> {

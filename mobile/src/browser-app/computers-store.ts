@@ -14,6 +14,26 @@ export function createComputersStore(
   return {
     available: onScreen.available,
     compareDrafts: true,
+    forHost: (hostId) => ({
+      available: onScreen.available,
+      compareDrafts: true,
+      read: (table, keys, signal) =>
+        hostId
+          ? rows.read(
+              hostId,
+              table,
+              keys.map((key) => splitHostRowKey(key).key)
+            )
+          : onScreen.read(table, keys, signal),
+      write: (table, ops, signal) =>
+        hostId
+          ? rows.write(
+              hostId,
+              table,
+              ops.map((op) => ({ ...op, key: splitHostRowKey(op.key).key }))
+            )
+          : onScreen.write(table, ops, signal)
+    }),
     read: (table, keys, signal) => {
       const hostId = hostOf(keys)
       return hostId === null

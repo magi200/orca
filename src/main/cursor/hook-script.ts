@@ -168,11 +168,11 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixHookPayloadCapture(),
     ...buildPosixGrokReplayGuardLines(),
     ...buildPosixHookSpoolLines('cursor'),
-    // Refresh endpoints for PTYs that survived an OrcaVIP restart.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    // Refresh endpoints for PTYs that survived an Orca restart.
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -181,11 +181,11 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/cursor',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),

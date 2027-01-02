@@ -18,7 +18,7 @@ type UninstallingPluginService = Pick<
   readonly options: Pick<PluginService['options'], 'userDataPath' | 'bundledPluginRoot'>
 }
 
-export function canRemoveInstalledPlugin(
+function canRemoveInstalledPlugin(
   pluginService: Pick<PluginService, 'getDiscovered'>,
   pluginKey: string,
   lock?: PluginLockfile
@@ -47,7 +47,7 @@ export async function uninstallInstalledPlugin(input: {
   if (!canRemoveInstalledPlugin(pluginService, pluginKey, lock)) {
     return false
   }
-  // Why: OrcaVIP republishes a copy it ships on the next launch; it must come back off, not on.
+  // Why: Orca republishes a copy it ships on the next launch; it must come back off, not on.
   const { bundledPluginRoot } = pluginService.options
   const shipped =
     bundledPluginRoot !== undefined && (await isBundledPluginKey(bundledPluginRoot, pluginKey))

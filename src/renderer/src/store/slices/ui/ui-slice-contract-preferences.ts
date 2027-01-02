@@ -196,7 +196,8 @@ export type UISlicePreferences = {
 export type UISliceSurfaces = {
   workspacePortScan: { key: string; result: WorkspacePortScanResult } | null
   workspacePortScansByKey: Record<string, WorkspacePortScanResult>
-  workspacePortScanRefreshing: boolean
+  /** Running refreshes per scan key; idle keys are absent. */
+  workspacePortScanRefreshCountsByKey: Record<string, number>
   setWorkspacePortScan: (scan: { key: string; result: WorkspacePortScanResult } | null) => void
   setWorkspacePortScanProjection: (
     scan: { key: string; result: WorkspacePortScanResult } | null
@@ -206,8 +207,8 @@ export type UISliceSurfaces = {
     projection: { key: string; result: WorkspacePortScanResult } | null
   ) => void
   setWorkspacePortScanForKey: (key: string, result: WorkspacePortScanResult | null) => void
-  /** Pair every true with a false; the flag stays set until all overlapping refreshes end. */
-  setWorkspacePortScanRefreshing: (refreshing: boolean) => void
+  /** Pair every true with a false; the key stays busy until all its overlapping refreshes end. */
+  setWorkspacePortScanRefreshing: (scanKey: string, refreshing: boolean) => void
   /** Persisted pet visibility, independent of the experimentalPet render gate. */
   petVisible: boolean
   setPetVisible: (v: boolean) => void
@@ -221,7 +222,7 @@ export type UISliceSurfaces = {
   /** Square CSS-pixel size so imported sprites can be resized. */
   petSize: number
   setPetSize: (size: number) => void
-  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside OrcaVIP. */
+  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside Orca. */
   petOutsideWindow: boolean
   setPetOutsideWindow: (outside: boolean) => void
   pendingRevealWorktree: UISliceCore['pendingRevealWorktree']

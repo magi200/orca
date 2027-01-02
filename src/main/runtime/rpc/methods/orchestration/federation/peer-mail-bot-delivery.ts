@@ -13,7 +13,7 @@ import { botShareAskerOf } from '#shared/bots/chats/bot-home-of'
 import { botHomeOfChat } from '../../../../../bots/access/bot-conversation-acts-for'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
-// Deliveries being admitted on this OrcaVIP, by message id.
+// Deliveries being admitted on this Orca, by message id.
 const admitting = new Set<string>()
 
 type MailingTeammate = Pick<BotShareCallerScope, 'botId' | 'accountId' | 'member'>
@@ -27,8 +27,8 @@ export function teammateMailAsker(
   return { ...botShareAskerOf(bot ?? {}, accountId), relayed: true, asked: true }
 }
 
-/** Peer mail that reaches a bot is admitted as this OrcaVIP's own bot mail is, for the owner and whoever
- *  else the sending turn acts for: a paired computer has full access here. A teammate's OrcaVIP, over
+/** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
+ *  else the sending turn acts for: a paired computer has full access here. A teammate's Orca, over
  *  the share of one bot, reaches only that bot, and its mail is that teammate's ask, in their Home.
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
@@ -37,9 +37,15 @@ export async function deliverPeerMailToBot(
   peerFingerprint: string,
   senderSnapshot: string | undefined,
   teammate: MailingTeammate | null,
-  /** Mail a server this OrcaVIP dials queued for it: its conversation names that server, and
-   *  `alsoOnAdmitted` commits with the request's admission. */
-  pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
+  /** Mail a server this Orca dials queued for it: its conversation names that server, and
+   *  `alsoOnAdmitted` commits with the request's admission. `sharedBy`: the server is the host of an
+   *  agent shared with this account, so its mail is that person's ask. */
+  pulled?: {
+    environmentId: string
+    serverName: string
+    sharedBy?: BotRequestPerson
+    alsoOnAdmitted: () => void
+  }
 ): Promise<'delivered' | { to: string; body?: string }> {
   const db = runtime.parts.orchestration.getOrchestrationDb()
   const named = sent.chat !== undefined || sent.item !== undefined
@@ -68,13 +74,14 @@ export async function deliverPeerMailToBot(
     return { to: params.to }
   }
   db.peerMail.assertPeerMailConversation(params.conversationId, peerFingerprint)
+  const teammateAsker = teammate ? teammateMailAsker(runtime, teammate) : pulled?.sharedBy
   const link = () => {
     db.peerMail.linkPeerMailMessage({
       conversationId: params.conversationId,
       peerFingerprint,
       messageId: params.messageId,
       senderLabel: params.senderLabel,
-      ...(teammate ? { teammateAsker: teammateMailAsker(runtime, teammate) } : {}),
+      ...(teammateAsker ? { teammateAsker } : {}),
       ...(pulled ? { environmentId: pulled.environmentId } : {})
     })
     pulled?.alsoOnAdmitted()
@@ -116,11 +123,17 @@ export async function deliverPeerMailToBot(
         routing: { run: undefined },
         messageId: params.messageId,
         senderSnapshot,
-        carriedAskers: readPeerMailAskers(params.askers ?? []),
-        carriedIsFor: readPeerMailAskers(params.isFor ?? []),
-        ...(teammate ? { teammate: { accountId: teammate.accountId } } : {}),
+        carriedAskers: readPeerMailAskers(params.askers ?? [], !teammateAsker),
+        carriedIsFor: readPeerMailAskers(params.isFor ?? [], !teammateAsker),
+        ...(teammate
+          ? {
+              teammate: { accountId: teammate.accountId },
+              requireChat: (chat) => requireSharedBot(runtime, db, chat, sender, teammate)
+            }
+          : {}),
+        ...(pulled?.sharedBy ? { sharedBy: pulled.sharedBy } : {}),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
-        // computer's catalog name for it, a client by its OrcaVIP's name for itself. It grants nothing here.
+        // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
         pairedSender: {
           computer: pulled
             ? pulled.serverName
@@ -128,8 +141,8 @@ export async function deliverPeerMailToBot(
               pairedLabelComputer(params.senderLabel) ??
               ''),
           botName: agentMessageSenderName(params.sender?.bot?.name),
-          // `send --on` leaves the asking chat no card, unlike `send --on-client`, whose ask is pulled.
-          ...(pulled ? {} : { cardless: true })
+          // `send --on` says whether its chat shows a card (an older Orca's shows none); a pulled ask has one.
+          ...(pulled || params.card ? {} : { cardless: true })
         },
         // Its reply and any notice go back over this conversation, linked before the bot is woken.
         onAdmitted: link

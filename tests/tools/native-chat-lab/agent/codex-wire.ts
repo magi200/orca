@@ -47,7 +47,7 @@ export function createCodexWire({
   let tokens = 24_000
   let goal: JsonObject | null = null
   const workers = new Map<string, Turn>()
-  /** Background commands by process id; the value is the item OrcaVIP knows them by. */
+  /** Background commands by process id; the value is the item Orca knows them by. */
   const terminals = new Map<string, string>()
   const prompts = new Map<number, JsonObject>()
   /** A steered message shows after the sentence being said. */
@@ -454,7 +454,7 @@ export function createCodexWire({
       })
       return chosen.length > 0 ? chosen.join(', ') : null
     },
-    // OrcaVIP has no plan approval for Codex, so no action here offers one.
+    // Orca has no plan approval for Codex, so no action here offers one.
     proposePlan: async () => 'deny',
     cancelPrompts: () => prompts.forEach((answer, id) => rpc.withdraw(id, answer)),
     plan: (steps) => {

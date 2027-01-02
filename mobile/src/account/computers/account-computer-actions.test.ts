@@ -30,7 +30,7 @@ type App = {
 const fresh = vi.hoisted(() => (): App => ({
   signInKey: 'me',
   account: { account: { email: 'alex@example.com' } },
-  computers: { list: null, known: null, problem: null },
+  computers: { list: null, known: null, problem: null, connecting: false },
   path: 'lan',
   rejected: false,
   refusedByRelay: false,
@@ -142,12 +142,13 @@ const list = (...computers: ReturnType<typeof listed>[]): PhoneComputersState =>
     settled: true
   },
   known: null,
-  problem: null
+  problem: null,
+  connecting: false
 })
 const scanned: HomeComputer = {
   id: 'host-1',
   name: 'Studio Mac',
-  endpoint: 'ws://192.168.1.2:6868',
+  endpoint: 'ws://192.168.1.2:6768',
   publicKeyB64: 'studio',
   lastConnected: 1,
   credentialStatus: 'ready',
@@ -157,7 +158,7 @@ const scanned: HomeComputer = {
 const paired: HostProfile = {
   id: 'host-1',
   name: 'Studio Mac',
-  endpoint: 'ws://192.168.1.2:6868',
+  endpoint: 'ws://192.168.1.2:6768',
   deviceToken: 'token',
   publicKeyB64: 'studio',
   lastConnected: 1

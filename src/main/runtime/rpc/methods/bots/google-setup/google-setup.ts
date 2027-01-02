@@ -12,10 +12,16 @@ import {
   type GoogleSetupCard,
   type GoogleSetupRun
 } from '../../../../../../shared/google/google-setup-run'
-import { googleSetupBlocker } from '../../../../../../shared/google/google-setup-blocker'
+import {
+  googleSetupAccountAwaitingAccess,
+  googleSetupBlocker
+} from '#shared/google/google-setup-blocker'
 import { googleBotAsk } from '../../../../../../shared/google/google-bot-connect-state'
 import { botTurns } from '../../../../../bots/runs/bot-automation-sessions'
-import { hostGoogleBotState } from '../../../../../bots/connectors/bot-google-access'
+import {
+  hostGoogleBotState,
+  savedBotGoogleAccess
+} from '../../../../../bots/connectors/bot-google-access'
 import { BOT_TOKEN_ENDED, botOfToken } from '../../../../../bots/access/bot-of-caller'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
@@ -59,7 +65,7 @@ export function googleSetupAnswerLine(card: GoogleSetupCard, values: readonly st
   return `Card google-setup/${card} answered: ${values.join(', ')}`
 }
 
-/** The line the bot reads when its owner starts a setup from OrcaVIP. */
+/** The line the bot reads when its owner starts a setup from Orca. */
 export function googleSetupStartLine(from: string, newApp?: true): string {
   const what = newApp ? 'Setup of a new Google app' : 'Google setup'
   return `${what} started by your owner (from ${from}). Run \`orca bot google-setup show\` and carry on from there.`
@@ -137,9 +143,11 @@ export async function withBlocker(context: RpcContext, botId: string, read?: Goo
   const chat = chatOf(context.runtime, botId)
   const current = googleSetupRuns().get(botId)
   recoverGoogleSetupCards(chat, current)
+  const access = savedBotGoogleAccess(context.runtime, botId)
   const run = reconcileGoogleSetupFinishedOutside(
     !read || current?.id === read.id ? current : read,
     google,
+    access,
     chat
   )
   const blocker = googleSetupBlocker({
@@ -151,11 +159,15 @@ export async function withBlocker(context: RpcContext, botId: string, read?: Goo
   // While client is open, so the bot sees a missed download before it marks the step done.
   const client = run?.steps.client?.status
   const open = run?.state === 'running' && (client === 'active' || client === 'needs-user')
+  const awaitsAccess =
+    run !== null &&
+    google !== null &&
+    googleSetupAccountAwaitingAccess(run, google, access) !== null
   await googleSetupRuns().load(botId)
-  return { run, blocker, keyMissing: open && keyMissing(run, google) }
+  return { run, blocker, keyMissing: open && keyMissing(run, google), awaitsAccess }
 }
 
-/** OrcaVIP's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
+/** Orca's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
 export async function recordGoogleSetupKeyMissed(
   runtime: OrcaRuntimeService,
   botId: string,
@@ -274,9 +286,9 @@ export const GOOGLE_SETUP_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSetupAnswer,
     handler: async ({ botId, card, values, runId, copy }, context) => {
-      // Card buttons run in the owner's OrcaVIP; an agent's CLI never answers for them.
+      // Card buttons run in the owner's Orca; an agent's CLI never answers for them.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner answers setup cards, in OrcaVIP.')
+        throw new InvalidArgumentError('Only your owner answers setup cards, in Orca.')
       }
       const { actor } = whose({ botId }, context)
       const expected = await requireGoogleSetupRun(context, botId, runId)
@@ -300,9 +312,9 @@ export const GOOGLE_SETUP_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GoogleSetupStart,
     handler: async ({ botId, from, newApp }, context) => {
-      // Set up Google is a button in the owner's OrcaVIP; a bot starts its own run with the CLI.
+      // Set up Google is a button in the owner's Orca; a bot starts its own run with the CLI.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner starts Google setup from OrcaVIP.')
+        throw new InvalidArgumentError('Only your owner starts Google setup from Orca.')
       }
       whose({ botId }, context)
       await googleSetupRuns().load(botId)

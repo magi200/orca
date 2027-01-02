@@ -33,7 +33,7 @@ export type RuntimeWorktreeAgentRow = {
   paneKey: string
   /** What `worker-start --terminal` takes for this agent: its terminal handle, or a chat's session address. Old hosts omit it. */
   address?: string
-  /** The host's OrcaVIP id for this agent's conversation (a chat's /clear root); old hosts omit it. */
+  /** The host's Orca id for this agent's conversation (a chat's /clear root); old hosts omit it. */
   orcaSessionId?: string
   parentPaneKey: string | null
   /** Nesting from a past assignment: this row's news is still yours, and the parent's title stands. */
@@ -61,7 +61,7 @@ export type RuntimeWorktreeAgentRow = {
   /** Native canonical views win over the CLI roster, including an explicit empty list. */
   children?: AgentChildWorkView[]
   subagents?: AgentSubagentSnapshot[]
-  /** The host's freshness verdict; child clocks cannot be compared with the phone's clock. */
+  /** The host's freshness verdict, since its clock can differ from the client's. */
   subagentObservation?: 'live' | 'unverifiable'
   restoredUnconfirmed?: boolean
   /** A structured host still owns the provider child, so age alone cannot stale it. Old hosts omit this. */
@@ -72,7 +72,7 @@ export type RuntimeWorktreeAgentRow = {
   programStatus?: ProgramStatusFacet
   /** How the Agents list shows this agent (from the desktop window, or the owner's host marks when headless). Omitted by old hosts and for a turn newer than a window's last verdicts. */
   activity?: AgentListVerdict
-  /** A bot chat's newest request from a person or automation; null when only OrcaVIP has written to it. Old hosts omit it. */
+  /** A bot chat's newest request from a person or automation; null when only Orca has written to it. Old hosts omit it. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
   /** Omitted for workers and bots' chats, and by old hosts. */
   thread?: ThreadState
@@ -100,7 +100,7 @@ export type RuntimeWorktreePsSummary = {
   parentWorktreeInstanceId?: string
   parentWorktreeId: string | null
   childWorktreeIds: string[]
-  /** This row's parent in another OrcaVIP store; lineage fields above stay null for it, so older readers show it standalone. */
+  /** This row's parent in another Orca store; lineage fields above stay null for it, so older readers show it standalone. */
   crossStoreParent?: CrossStoreWorkspaceLineage
   /** Its folder workspace parent; null for none, absent from older hosts. Lineage fields above stay null for it. */
   workspaceLineage?: WorkspaceLineageEdge | null
@@ -224,7 +224,7 @@ export type RuntimeWorktreeRecord = Worktree & {
   childWorktreeIds: string[]
   lineage: WorktreeLineage | null
   workspaceLineage?: WorkspaceLineage | null
-  /** A parent in another OrcaVIP store (worktree.show); older hosts omit it. */
+  /** A parent in another Orca store (worktree.show); older hosts omit it. */
   crossStoreLineage?: CrossStoreWorkspaceLineage | null
   git: GitWorktreeInfo
 }
@@ -232,7 +232,7 @@ export type RuntimeWorktreeRecord = Worktree & {
 export type RuntimeWorktreeRemoveResult = RemoveWorktreeResult & {
   removed: boolean
   warning?: string
-  /** Replied on acceptance because the caller runs inside the target; OrcaVIP stops it next, then deletes. */
+  /** Replied on acceptance because the caller runs inside the target; Orca stops it next, then deletes. */
   stopsCaller?: true
 }
 
@@ -257,6 +257,8 @@ export type RuntimeRepoSearchRefs = {
 }
 
 export type RuntimeWorktreeListResult = {
+  /** Only on request before VM cleanup. No proof from an older host means keep the VM. */
+  vmCommitsOnRemotes?: true
   worktrees: RuntimeWorktreeRecord[]
   totalCount: number
   truncated: boolean

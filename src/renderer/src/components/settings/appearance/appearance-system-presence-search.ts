@@ -13,9 +13,11 @@ const getSystemTrayEntryCatalog = createLocalizedCatalog((): SettingsSearchEntry
     ),
     description: translate(
       'auto.components.settings.appearance.search.4d5b9427b5',
-      'Close the window to keep OrcaVIP running in the tray. On Linux without a detected tray, OrcaVIP minimizes.'
+      'Close the window to keep Orca running in the tray. On Linux without a detected tray, Orca minimizes.'
     ),
     keywords: searchKeywords([
+      // Some locales word the visible label differently from this title.
+      translate('auto.components.settings.AppearancePane.95a5581f66', 'Minimize to tray on close'),
       ['auto.components.settings.appearance.search.tray.tray', 'tray'],
       ['auto.components.settings.appearance.search.tray.system', 'system tray'],
       ['auto.components.settings.appearance.search.tray.minimize', 'minimize'],
@@ -32,7 +34,7 @@ const getMenuBarIconEntryCatalog = createLocalizedCatalog((): SettingsSearchEntr
     title: translate('settings.appearance.menuBarIcon.026624e2ec', 'Show menu bar icon'),
     description: translate(
       'settings.appearance.menuBarIcon.description',
-      'Access OrcaVIP and check activity from the macOS menu bar.'
+      'Access Orca and check activity from the macOS menu bar.'
     ),
     keywords: searchKeywords([
       ['settings.appearance.menuBarIcon.keyword.menuBar', 'menu bar', { englishOnly: true }],
@@ -47,16 +49,11 @@ const getMenuBarIconEntryCatalog = createLocalizedCatalog((): SettingsSearchEntr
 
 type SystemPresenceSearchOptions = {
   showMenuBarIcon?: boolean
-  showSystemTray?: boolean
 }
 
-export function getSystemTrayEntries(
-  options: SystemPresenceSearchOptions = {}
-): SettingsSearchEntry[] {
-  const show =
-    options.showSystemTray ??
-    // Web clients have no local tray.
-    (['win32', 'linux'].includes(getRendererAppPlatform()) && !isWebClientLocation())
+export function getSystemTrayEntries(): SettingsSearchEntry[] {
+  // Web clients have no local tray.
+  const show = ['win32', 'linux'].includes(getRendererAppPlatform()) && !isWebClientLocation()
   return show ? getSystemTrayEntryCatalog() : []
 }
 

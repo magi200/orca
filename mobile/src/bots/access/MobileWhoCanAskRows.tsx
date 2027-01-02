@@ -8,7 +8,7 @@ import { botMemberAvatarUrl } from '#shared/bots/avatars/bot-member-avatar-url'
 import { connectorAskerInitials } from '#shared/connectors/connector-message-asker-view'
 import { accessRequestPerson } from '#shared/bots/access/bot-access-request'
 import type { ConnectorAccessRequest } from '#shared/connector-bot-access-contract'
-import { RisenSheetRows } from '../../components/bottom-drawer/second-tap-guard'
+import { ReadFirst } from '../../components/bottom-drawer/ReadFirst'
 import { LIST_FACE_INSET, LIST_FACE_SLOT, ListRow } from '../../components/list/ListGroup'
 import { SwipeRowActions } from '../../components/list/SwipeRowActions'
 import { PullDownMenu } from '../../components/nav-bar/PullDownMenu'
@@ -100,7 +100,7 @@ export function MobileWhoCanAskOwnerRow({
 }) {
   const t = useMobileTranslation()
   const owner = t('bots.settings.owner', 'Owner')
-  // A teammate sees the owner by their OrcaVIP name.
+  // A teammate sees the owner by their Orca name.
   const known = bot.shareViewer ? null : account
   const name =
     known?.name || (bot.shareViewer ? bot.shareViewer.ownerName : t('bots.settings.you', 'You'))
@@ -302,7 +302,7 @@ export function MobileWhoCanAskReview(props: {
         onGrant={() => props.onDecide('granted')}
         onClose={props.onClose}
       />
-      <RisenSheetRows>
+      <ReadFirst>
         <SettingsSection>
           <ListRow
             title={mobileBotAccessCopy(t, 'decline')}
@@ -314,7 +314,7 @@ export function MobileWhoCanAskReview(props: {
             }}
           />
         </SettingsSection>
-      </RisenSheetRows>
+      </ReadFirst>
     </>
   )
 }

@@ -40,6 +40,8 @@ export function installMainWindowCloseLifecycle(args: {
   let disposed = false
   // will-quit waits for window close; bound frozen-renderer acknowledgement so Quit remains usable.
   const quitAckWatchdog = createQuitRendererAckWatchdog({
+    contents: rendererWebContents,
+    onQuitAborted: opts?.onQuitAborted,
     timeoutMs: QUIT_RENDERER_ACK_TIMEOUT_MS,
     onTimeout: () => {
       if (disposed || mainWindow.isDestroyed()) {
@@ -131,10 +133,10 @@ export function installMainWindowCloseLifecycle(args: {
     if (nativeSettings && nativeSettings.getUI().trayMinimizeNoticeShown !== true) {
       try {
         new Notification({
-          title: 'OrcaVIP',
+          title: 'Orca',
           body: translateMain(
             'tray.minimizeNotice.body',
-            'OrcaVIP is still running in the system tray'
+            'Orca is still running in the system tray'
           )
         }).show()
       } catch {

@@ -137,7 +137,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               signal
             )
             check()
-            // The account picks the spec: agy on a home OrcaVIP owns needs that home's own args.
+            // The account picks the spec: agy on a home Orca owns needs that home's own args.
             const launchSpec = invocation.spec
             const launch = {
               ...invocation,
@@ -228,6 +228,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
             )
             owned = connection
             unclosed.add(connection)
+            demand.holdTimeout(connection)
             const discovery = runAcpSessionDiscovery(connection, gated, (checkSession) =>
               readAcpSessionCommands({
                 connection,

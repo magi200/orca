@@ -28,8 +28,8 @@ describe('replaceFile', () => {
     async () => {
       const root = mkdtempSync(join(tmpdir(), 'orca-claude-theme-'))
       roots.push(root)
-      const target = join(root, 'dotfiles', 'orcavip.json')
-      const link = join(root, 'config', 'themes', 'orcavip.json')
+      const target = join(root, 'dotfiles', 'orca.json')
+      const link = join(root, 'config', 'themes', 'orca.json')
       mkdirSync(join(root, 'dotfiles'), { recursive: true })
       mkdirSync(join(root, 'config', 'themes'), { recursive: true })
       writeFileSync(target, 'before\n')

@@ -1,7 +1,9 @@
+import type { Socket } from 'node:net'
 import { delimiter, isAbsolute } from 'node:path'
 import process from 'node:process'
 import * as tls from 'node:tls'
 import type { Agent as UndiciAgent } from 'undici'
+import { dialWithSystemTrust, setSystemTrustFallback } from '#shared/network/system-trust-fallback'
 
 declare const __ORCA_BUN_AOT__: boolean | undefined
 
@@ -21,7 +23,7 @@ let sysCerts: readonly string[] | null = null
 let sysFailed = false
 let mergedCa: readonly string[] | undefined
 let dispatcherP: Promise<UndiciAgent> | null = null
-let dispatcherCa: readonly string[] | null = null
+let mergedContext: tls.SecureContext | undefined
 
 function hasExplicitCaPolicy(env: NodeJS.ProcessEnv): boolean {
   if (
@@ -95,19 +97,24 @@ function resolveOsTrustCa(): readonly string[] | undefined {
   }
 }
 
-/** Opt OrcaVIP's headless HTTP client into per-request OS CA trust; never mutates Node TLS defaults. */
+function readSystemTrust(): tls.SecureContext | undefined {
+  const ca = enabled ? resolveOsTrustCa() : undefined
+  return ca && (mergedContext ??= tls.createSecureContext({ ca: [...ca] }))
+}
+
+/** Opt Orca's headless HTTP client into per-request OS CA trust; never mutates Node TLS defaults. */
 export function enableOsTrustForOrcaRequests(): void {
   if (initialized) {
     return
   }
   initialized = true
   if (!('bun' in process.versions)) {
-    // Skip process-wide if any global fetch dispatcher is already installed before OrcaVIP starts.
+    // Skip process-wide if any global fetch dispatcher is already installed before Orca starts.
     if (readGlobalDispatchers().some((value) => value !== undefined)) {
       return
     }
     // Trigger Node's built-in lazy global dispatcher so later setGlobalDispatcher() calls are detectable by identity.
-    // On any throw or rejection from a custom global fetch, fail safe and skip OrcaVIP OS trust.
+    // On any throw or rejection from a custom global fetch, fail safe and skip Orca OS trust.
     if (typeof globalThis.fetch === 'function') {
       try {
         void Promise.resolve(globalThis.fetch('data:,')).catch(() => {
@@ -118,11 +125,12 @@ export function enableOsTrustForOrcaRequests(): void {
       }
     }
     startupGlobalDispatchers = readGlobalDispatchers()
+    setSystemTrustFallback(readSystemTrust)
   }
   enabled = true
 }
 
-/** Check policy on every call and return the memoized default+system CA list for OrcaVIP's own HTTPS requests. */
+/** Check policy on every call and return the memoized default+system CA list for Orca's own HTTPS requests. */
 export function getOsTrustCa(): Promise<readonly string[] | undefined> {
   return enabled ? Promise.resolve(resolveOsTrustCa()) : Promise.resolve(undefined)
 }
@@ -131,23 +139,31 @@ function isHttpsUrl(input: string | URL): boolean {
   return input instanceof URL ? input.protocol === 'https:' : /^https:/i.test(input.trim())
 }
 
-function getNodeOsTrustDispatcher(ca: readonly string[]): Promise<UndiciAgent> {
+/** Repeats the connection, never the request: a redirected POST must not reach its first host twice. */
+async function createNodeOsTrustDispatcher(): Promise<UndiciAgent> {
+  // Import the parts directly so bundlers skip undici's optional node:sqlite cache store.
+  const [{ default: Agent }, { default: buildConnector }] = await Promise.all([
+    import('undici/lib/dispatcher/agent.js'),
+    import('undici/lib/core/connect.js')
+  ])
+  const connect = buildConnector({})
+  return new Agent({
+    connect: (options, callback) =>
+      dialWithSystemTrust<Socket | null>(
+        (secureContext, done) =>
+          (secureContext ? buildConnector({ secureContext }) : connect)(options, done),
+        (error, socket) =>
+          socket ? callback(null, socket) : callback(error ?? new Error('No socket'), null)
+      )
+  })
+}
+
+function getNodeOsTrustDispatcher(): Promise<UndiciAgent> {
   if (typeof __ORCA_BUN_AOT__ !== 'boolean' || !__ORCA_BUN_AOT__) {
-    if (!dispatcherP || dispatcherCa !== ca) {
-      const previous = dispatcherP
-      dispatcherCa = ca
-      // Import Agent directly so bundlers skip undici's optional node:sqlite cache store.
-      dispatcherP = import('undici/lib/dispatcher/agent.js')
-        .then((mod) => new mod.default({ connect: { ca: [...ca] } }))
-        .catch((error) => {
-          dispatcherP = null
-          dispatcherCa = null
-          throw error
-        })
-      if (previous) {
-        void previous.then((agent) => agent.close()).catch(() => undefined)
-      }
-    }
+    dispatcherP ??= createNodeOsTrustDispatcher().catch((error) => {
+      dispatcherP = null
+      throw error
+    })
     return dispatcherP
   }
   return Promise.reject(new Error('Node undici dispatcher is unavailable in Bun AOT builds.'))
@@ -174,7 +190,7 @@ export async function directFetchWithOsTrust(
       const trust =
         'bun' in process.versions
           ? { tls: { ca: [...ca] } }
-          : { dispatcher: await getNodeOsTrustDispatcher(ca) }
+          : { dispatcher: await getNodeOsTrustDispatcher() }
       requestInit = { ...init, ...trust }
     }
   }

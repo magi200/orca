@@ -340,7 +340,7 @@ export class RuntimeMobileNotificationController {
   ): Promise<{ delivered: boolean }> {
     const title = `${input.pluginId}: ${input.title}`
     const body = input.body ?? ''
-    let delivered = false
+    let delivered: boolean | Promise<boolean> = false
     try {
       delivered =
         !mutesThisComputer(settings) && getRuntimeDesktopSurface().showNotification({ title, body })
@@ -348,7 +348,7 @@ export class RuntimeMobileNotificationController {
       // Headless runtimes still relay the notification to mobile clients.
     }
     this.dispatch({ type: 'notification', source: 'plugin', title, body })
-    return { delivered }
+    return { delivered: await delivered }
   }
 
   /**
@@ -370,7 +370,7 @@ export class RuntimeMobileNotificationController {
         volume: settings.customSoundVolume
       }
       try {
-        getRuntimeDesktopSurface().showNotification({ ...notice, sound })
+        void getRuntimeDesktopSurface().showNotification({ ...notice, sound })
       } catch {
         // Headless runtimes still relay the notice to phones.
       }

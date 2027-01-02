@@ -27,6 +27,8 @@ export type TerminalWorkerRestartResumeDeps = {
     session: WorkerResumeSession,
     mutationId: string
   ) => Promise<{ handle: string } | null>
+  /** Starts the pane again in its conversation, never as a shell or a fresh agent; false when it is gone. */
+  startPane: (worktreeId: string, paneKey: string, session: WorkerResumeSession) => Promise<boolean>
   terminalAuthority: (
     handle: string
   ) => { paneKey: string; processIncarnation: string; hostScope?: string } | null
@@ -38,7 +40,7 @@ export type TerminalWorkerRestartResumeDeps = {
   /** Resolves once the resumed agent's composer takes input; false when it never does. */
   waitForAgentReady: (handle: string, agent: TuiAgent) => Promise<boolean>
   /** False when the agent provably did not start the turn, 'unobserved' when nothing shows either
-   *  way; the hold when OrcaVIP left it unsubmitted. */
+   *  way; the hold when Orca left it unsubmitted. */
   sendPrompt: (
     handle: string,
     prompt: string,
@@ -188,11 +190,16 @@ export abstract class RestartResumeHolds {
       return false
     }
     this.reopening.add(dispatchId)
+    return this.inReopenSlot(() => this.reopenNow(dispatchId, worker)).finally(() =>
+      this.reopening.delete(dispatchId)
+    )
+  }
+
+  protected async inReopenSlot(start: () => Promise<boolean>): Promise<boolean> {
     await this.reopenSlot()
     try {
-      return await this.reopenNow(dispatchId, worker)
+      return await start()
     } finally {
-      this.reopening.delete(dispatchId)
       this.reopensRunning -= 1
       this.reopenQueue.shift()?.()
     }

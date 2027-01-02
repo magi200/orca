@@ -1,4 +1,5 @@
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import { decodeBase64Bytes } from '#shared/text/base64-bytes'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { BINARY_PROBE_BYTES } from '#shared/file-preview/binary-buffer'
 import {
@@ -37,7 +38,7 @@ export const REMOTE_FILE_CHANGED_DURING_READ_MESSAGE =
 export const REMOTE_PATH_IS_DIRECTORY_MESSAGE = 'Remote path is a directory'
 // Why: an older server has no files.stat/readChunk, so a truncated files.read cannot be completed.
 export const REMOTE_FILE_PAGED_READ_UNSUPPORTED_MESSAGE =
-  'Remote file is larger than the 512 KB this OrcaVIP server can send. Update the server to open it.'
+  'Remote file is larger than the 512 KB this Orca server can send. Update the server to open it.'
 
 export type RendererRuntimeFilePreviewResult = RuntimeFilePreviewResult & {
   /** Raw decoded bytes when a paged remote binary read skips re-encoding to base64. */
@@ -324,11 +325,7 @@ function decodeChunk(contentBase64: unknown, bytesRead: unknown): Uint8Array {
   ) {
     throw new Error('Remote file read returned an invalid chunk')
   }
-  const binary = atob(contentBase64)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
-  }
+  const bytes = decodeBase64Bytes(contentBase64)
   if (bytes.length !== bytesRead) {
     throw new Error('Remote file read returned an invalid chunk')
   }

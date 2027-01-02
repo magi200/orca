@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { trackPtyStart } from '../pty/spawn/pty-starts-in-progress'
+import { trackPtyStart } from '../../pty/spawn/pty-starts-in-progress'
 import { holdForTerminalStarts } from './wsl-move-terminal-starts-hold'
 
 const MOVING = 'repo-1::/home/dev/repo-1'
@@ -29,7 +29,7 @@ it('waits for a terminal starting in the move’s own projects, and goes on once
   expect(held).toHaveBeenCalledWith([])
 })
 
-it('holds OrcaVIP’s own move twice for a start that never ends, then goes on; the user’s goes on at once', async () => {
+it('holds Orca’s own move twice for a start that never ends, then goes on; the user’s goes on at once', async () => {
   ends.push(trackPtyStart({ worktreeId: MOVING }))
   const after20s = async (automatic?: boolean) => {
     const held = look(automatic)

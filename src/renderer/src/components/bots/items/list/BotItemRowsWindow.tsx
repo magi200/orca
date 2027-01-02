@@ -62,7 +62,6 @@ export function BotItemRowsWindow({
   backUid,
   onBackFocused,
   disabled = false,
-  recoverFocus = false,
   searchArrows = false
 }: {
   /** The group's shown rows, in order. */
@@ -80,8 +79,6 @@ export function BotItemRowsWindow({
   /** The rows' controls are off (the host is offline): rows themselves take focus, so the keys still
    *  reach every row and a screen reader reads each one. */
   disabled?: boolean
-  /** Recovers keyboard focus on removal or live reorder in plain-list mode (active Needs you search). */
-  recoverFocus?: boolean
   /** Enables cross-group ArrowUp/ArrowDown navigation across search results. */
   searchArrows?: boolean
 }): React.JSX.Element {
@@ -249,7 +246,7 @@ export function BotItemRowsWindow({
   }, [carried, drifted, measure, rebase])
 
   // Focus inside a row keeps it drawn and makes it the group's Tab stop until focus moves elsewhere on the
-  // page. A window losing focus (OrcaVIP in the background) keeps both, so the row is there when OrcaVIP comes back.
+  // page. A window losing focus (Orca in the background) keeps both, so the row is there when Orca comes back.
   const [focused, setFocused] = useState<RowPick | null>(null)
   // Until a row is focused, the Tab stop is the group's first row, whichever that is now.
   const [stop, setStop] = useState<RowPick | null>(null)
@@ -273,7 +270,14 @@ export function BotItemRowsWindow({
   // The row an arrow moved to: drawn, then focused as it mounts (scrolled to, unless `quiet`).
   // Focus somewhere in the group: the end's Shift+Tab entry steps aside.
   const [focusWithin, setFocusWithin] = useState(false)
-  const focusRecovery = useBotItemRowFocusRecovery(container, items, recoverFocus && all, disabled)
+  const focusRecovery = useBotItemRowFocusRecovery(
+    container,
+    items,
+    all,
+    disabled,
+    searchArrows,
+    viewport
+  )
   const [target, setTarget] = useState<
     (RowPick & { quiet?: boolean; edge?: BotItemRowEdge }) | null
   >(null)
@@ -393,6 +397,7 @@ export function BotItemRowsWindow({
         aria-rowcount={all ? undefined : count}
         className="-mb-0.5"
         onKeyDown={onKeyDown}
+        onPointerDown={focusRecovery.onPointerDown}
         onFocus={(event) => {
           setFocusWithin(true)
           focusRecovery.onFocus(event)

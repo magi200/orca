@@ -23,7 +23,7 @@ export function scrcpyServerJarPath(): string {
   )
 }
 
-export function isScrcpyServerJarReady(): boolean {
+function isScrcpyServerJarReady(): boolean {
   try {
     const path = scrcpyServerJarPath()
     return existsSync(path) && statSync(path).size >= MIN_VALID_BYTES
@@ -77,7 +77,7 @@ async function downloadScrcpyServerJar(path: string): Promise<string> {
   return path
 }
 
-/** Follows the release redirects through the app's HTTP stack so OrcaVIP's Network Proxy setting, the OS proxy and headless proxy env apply. */
+/** Follows the release redirects through the app's HTTP stack so Orca's Network Proxy setting, the OS proxy and headless proxy env apply. */
 async function fetchScrcpyServerBytes(
   url: string,
   signal: AbortSignal,

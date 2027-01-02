@@ -15,7 +15,9 @@ import { MobileLoadErrorState, MobileStateButton } from '../../components/feedba
 import { translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../theme/themed-styles'
+import { OpensOverHome } from '../../components/feedback/OpensOverHome'
 import { WaitSpinner } from '../../components/feedback/WaitSpinner'
+import { useOpenOverHome } from '../../navigation/open-beside'
 
 type State =
   | { status: 'opening' }
@@ -33,7 +35,7 @@ function useDocumentCopy(kind: DocumentKind): Copy {
   const t = useMobileTranslation()
   return kind === 'pdf'
     ? {
-        updateRequired: t('files.pdfPreview.updateRequired', 'Update OrcaVIP Mobile to open PDFs'),
+        updateRequired: t('files.pdfPreview.updateRequired', 'Update Orca Mobile to open PDFs'),
         needsNewerOrca: t('files.pdfPreview.needsNewerOrca', 'Opening PDFs needs a newer version.'),
         opening: t('files.pdfPreview.opening', 'Opening PDF...'),
         open: t('files.pdfPreview.open', 'Open PDF')
@@ -41,7 +43,7 @@ function useDocumentCopy(kind: DocumentKind): Copy {
     : {
         updateRequired: t(
           'files.documentPreview.updateRequired',
-          'Update OrcaVIP Mobile to open Office documents'
+          'Update Orca Mobile to open Office documents'
         ),
         needsNewerOrca: t(
           'files.documentPreview.needsNewerOrca',
@@ -70,6 +72,7 @@ export function MobileDocumentPreview({
   const styles = useThemedStyles(filePreviewStylesSheet)
   const copy = useDocumentCopy(kind)
   const opener = useDocumentOpener(kind)
+  const openOverHome = useOpenOverHome()
   const [state, setState] = useState<State>({ status: 'idle' })
   const stopPending = useRef<(() => void) | null>(null)
   // Open only on a tap: this also mounts on hidden screens and after reconnects, where a viewer must not appear.
@@ -112,6 +115,9 @@ export function MobileDocumentPreview({
   // Hidden stack screens stay mounted, so blur, unmount and app backgrounding stop an open still downloading.
   useFocusEffect(useCallback(() => () => stopPending.current?.(), []))
   useEffect(() => onPageAppInactive(() => stopPending.current?.()), [])
+  if (!opener && openOverHome) {
+    return <OpensOverHome onOpen={openOverHome} />
+  }
   if (!opener) {
     return (
       <View style={styles.state}>

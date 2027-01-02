@@ -13,7 +13,7 @@ import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { useDeviceSignInLabel } from './slack-hand-off-parts'
 import type { SlackHandOffOffer } from './use-slack-hand-off-offer'
 
-/** This desktop's own OrcaVIP account, offered for the one workspace whose token lapsed on the host. */
+/** This desktop's own Orca account, offered for the one workspace whose token lapsed on the host. */
 type SlackReconnectOffer = { email: string; teamId: string }
 
 /** Offered only for the one workspace whose token lapsed, on a named computer. */
@@ -69,20 +69,22 @@ export function SlackReconnectStep({
   error,
   onUse,
   onSubmit,
+  onUnsavedChange,
   onCancel
 }: {
   hostName: string | null
   /** Set only with `hostName`: whose token lapsed is named in the line. */
   offer: SlackReconnectOffer | null
-  /** The lapsed token is this desktop's own OrcaVIP account's, from a hand-off. */
+  /** The lapsed token is this desktop's own Orca account's, from a hand-off. */
   mine: boolean
   /** Slack refused, yet no token may ever have been saved for this workspace. */
   unsure?: boolean
-  /** This desktop's own OrcaVIP account. */
+  /** This desktop's own Orca account. */
   ownEmail: string | null
   error: string | null
   onUse: (teamId: string) => void
   onSubmit: (token: string) => void
+  onUnsavedChange: (unsaved: boolean) => void
   onCancel: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -96,7 +98,7 @@ export function SlackReconnectStep({
           { email: ownEmail }
         )
       : unsure
-        ? t('bots.slack.reconnect.whyNeeded', 'OrcaVIP has no working Slack token for this workspace.')
+        ? t('bots.slack.reconnect.whyNeeded', 'Orca has no working Slack token for this workspace.')
         : hostName
           ? t(
               'bots.slack.reconnect.whyHost',
@@ -177,7 +179,7 @@ export function SlackReconnectStep({
   }, [offered, pasting])
   const kept = t(
     'bots.slack.reconnect.kept',
-    'OrcaVIP Cloud keeps the new token encrypted so your next bots here can reuse it.'
+    'Orca Cloud keeps the new token encrypted so your next bots here can reuse it.'
   )
 
   // One form at one place in the tree for both versions: an offer that arrives or goes while the
@@ -230,6 +232,7 @@ export function SlackReconnectStep({
             busy={false}
             error={error}
             onSubmit={onSubmit}
+            onUnsavedChange={onUnsavedChange}
             // A token already in the paste-only field stays in view when an offer arrives.
             onTokenChange={(token) => {
               setHasToken(token !== '')

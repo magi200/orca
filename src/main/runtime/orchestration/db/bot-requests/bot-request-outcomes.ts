@@ -1,6 +1,6 @@
-// How each bot request ended, as OrcaVIP saw it: answered by mail, posted where the asker asked, ended
+// How each bot request ended, as Orca saw it: answered by mail, posted where the asker asked, ended
 // with no answer, or dropped unread. The first outcome stands, but for an answer, which may follow
-// any; OrcaVIP tells the sender at most once, and passes on one answer.
+// any; Orca tells the sender at most once, and passes on one answer.
 import type Database from '../../../../sqlite/sync-database'
 import { ORCHESTRATION_UNBOUND_RUN_ID } from '#shared/orchestration/orchestration-rpc-contract'
 import type { MessageRow } from '../orchestration-records'
@@ -29,12 +29,23 @@ export class BotRequestOutcomeStore {
 
   /** Records an outcome unless one stands; true when this one was recorded. */
   recordBotRequestOutcome(messageId: string, outcome: BotRequestOutcome): boolean {
-    const recorded =
-      this.db
-        .prepare('INSERT OR IGNORE INTO bot_request_outcomes (message_id, outcome) VALUES (?, ?)')
-        .run(messageId, outcome).changes > 0
+    const recorded = this.insertOutcomes([messageId], outcome) > 0
     this.settleAwaitedQuestion(messageId)
     return recorded
+  }
+
+  /** Closes open handoffs without telling their senders. A handoff never awaits, so no question settles. */
+  recordHandoffsUnanswered(messageIds: readonly string[]): void {
+    this.insertOutcomes(messageIds, 'unanswered')
+  }
+
+  private insertOutcomes(messageIds: readonly string[], outcome: BotRequestOutcome) {
+    return this.db
+      .prepare(
+        `INSERT OR IGNORE INTO bot_request_outcomes (message_id, outcome)
+       SELECT value, ? FROM json_each(?)`
+      )
+      .run(outcome, JSON.stringify(messageIds)).changes
   }
 
   /** Any outcome ends what its asker may still be owed, so nothing decided later sends it again. */
@@ -49,7 +60,7 @@ export class BotRequestOutcomeStore {
   }
 
   /** Records a bot's answer by mail: the first, or the one after its post in the thread (`posted`);
-   *  a late one after OrcaVIP said it couldn't still stands. Null for a later reply, which still reaches
+   *  a late one after Orca said it couldn't still stands. Null for a later reply, which still reaches
    *  the asker but leaves the outcome as it was. */
   recordBotAnswer(
     messageId: string,
@@ -114,14 +125,15 @@ export class BotRequestOutcomeStore {
     return row ? { outcome: row.outcome, endedAt: row.ended_at } : null
   }
 
-  /** An answered handoff's work ended: its turn ended with nothing running for it. The first end stands. */
-  recordBotHandoffEnded(messageId: string): void {
+  /** The work of these answered handoffs ended: nothing runs for them any more. The first end stands. */
+  recordBotHandoffsEnded(messageIds: readonly string[]): void {
     this.db
       .prepare(
         `UPDATE bot_request_outcomes SET ended_at = datetime('now')
-       WHERE message_id = ? AND ended_at IS NULL AND outcome IN ('answered', 'posted')`
+       WHERE message_id IN (SELECT value FROM json_each(?))
+         AND ended_at IS NULL AND outcome IN ('answered', 'posted')`
       )
-      .run(messageId)
+      .run(JSON.stringify(messageIds))
   }
 
   private requestsWithMail(sql: string, toBotId: string) {

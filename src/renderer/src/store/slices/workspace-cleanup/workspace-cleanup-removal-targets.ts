@@ -76,7 +76,7 @@ function ambiguousHostFailure(
       reasonCode: 'host-owner-unclear',
       message: translate(
         'auto.store.slices.workspace.cleanup.hostUnresolved',
-        'OrcaVIP cannot tell which host owns this workspace. Refresh projects and review it again.'
+        'Orca cannot tell which host owns this workspace. Refresh projects and review it again.'
       )
     }
   }
@@ -160,6 +160,7 @@ export async function preflightWorkspaceCleanupCandidates(
     state: AppState
   ) => Promise<WorkspaceCleanupCandidate[]>,
   options: {
+    approvalExpired?: boolean
     unverifiedRemovalConsent?: WorkspaceCleanupUnverifiedRemovalConsent
     getConsentAttemptId?: (identity: string) => string | undefined
   } = {}
@@ -231,6 +232,7 @@ export function evaluateWorkspaceCleanupPreflight(
   identitiesByWorktreeId: ReadonlyMap<string, ReadonlySet<string>>,
   scanErrors: readonly WorkspaceCleanupScanError[] = [],
   options: {
+    approvalExpired?: boolean
     unverifiedRemovalConsent?: WorkspaceCleanupUnverifiedRemovalConsent
     getConsentAttemptId?: (identity: string) => string | undefined
   } = {}
@@ -281,7 +283,8 @@ export function evaluateWorkspaceCleanupPreflight(
       failure: getWorkspaceCleanupGitUnavailableFailure(target, candidate)
     }
   }
-  if (!target.approvedCandidate && needsWorkspaceCleanupRemovalApproval(candidate)) {
+  const hasStandingApproval = target.approvedCandidate && !options.approvalExpired
+  if (!hasStandingApproval && needsWorkspaceCleanupRemovalApproval(candidate)) {
     return failure(
       translate(
         'auto.store.slices.workspace.cleanup.forceNeedsApproval',

@@ -26,6 +26,7 @@ import {
 
 type PluginDeclarativePanelProps = {
   tabKey: string
+  page?: boolean
   panelId: string
   title: string
   guest: PluginFrameGuest
@@ -44,13 +45,14 @@ function subscribeDocumentVisibility(onChange: () => void): () => void {
 }
 
 /**
- * A components panel: a hidden guest runs the plugin's module, OrcaVIP draws the tree it sends.
+ * A components panel: a hidden guest runs the plugin's module, Orca draws the tree it sends.
  * The guest lives while this panel is the open right-sidebar tab (also while the sidebar is
- * collapsed or OrcaVIP's window is hidden, which `visible` reports); switching tabs or closing it
+ * collapsed or Orca's window is hidden, which `visible` reports); switching tabs or closing it
  * ends the guest, and only persisted atoms carry over.
  */
 export function PluginDeclarativePanel({
   tabKey,
+  page = false,
   panelId,
   title,
   guest,
@@ -72,7 +74,7 @@ export function PluginDeclarativePanel({
   const state = usePluginDeclarativeState({
     panelId,
     sessionToken,
-    visible: sidebarOpen && windowVisible,
+    visible: (page || sidebarOpen) && windowVisible,
     sendToGuest,
     hotReload
   })
@@ -109,7 +111,7 @@ export function PluginDeclarativePanel({
   const revision = rendered?.revision ?? 0
   const onEvent = useCallback<PluginDeclarativeEmit>(
     (callback, args, emitOptions = {}) => {
-      // A press on OrcaVIP's own control is real input the guest never sees; it may grant a gesture.
+      // A press on Orca's own control is real input the guest never sees; it may grant a gesture.
       if (emitOptions.press && !admitPress(emitOptions.press)) {
         return
       }
@@ -142,7 +144,7 @@ export function PluginDeclarativePanel({
     onUnresponsive,
     onGuestGone
   })
-  // A click on OrcaVIP's own Link (or a Markdown link): no frame-activation check, but its control
+  // A click on Orca's own Link (or a Markdown link): no frame-activation check, but its control
   // must have settled, and main keeps the URL allowlist and rate limit.
   const onOpenLink = (href: string, gestureId: string, click: PluginLinkClick): void => {
     const token = sessionTokenRef.current

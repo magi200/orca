@@ -5,6 +5,7 @@ import type {
 import type { ZcodePlanSite } from '../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
+import type { OpenCodeAgentEnabled } from '../../opencode/accounts/opencode-credential-backend'
 import type { KimiHomeResolution } from '../../kimi/kimi-runtime-home'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { CodexRateLimitHomeResolution } from '../../codex-accounts/runtime-home/runtime-home-service-types'
@@ -39,12 +40,13 @@ export type ClaudeAuthPreparationResolver = (
 ) => Promise<ClaudeRuntimeAuthPreparation>
 
 export type OpenCodeGoRateLimitConfig = {
+  isAgentEnabled?: OpenCodeAgentEnabled
   sessionCookie: string
   workspaceIdOverride: string
 }
 
 export type OpenCodeGoResolvedConfig = OpenCodeGoRateLimitConfig & {
-  /** Explicit OrcaVIP override; empty means fall back to OpenCode's own store and env. */
+  /** Explicit Orca override; empty means fall back to OpenCode's own store and env. */
   apiKey: string
   /** Set when the saved override exists but cannot be decrypted. */
   apiKeyError: string | null

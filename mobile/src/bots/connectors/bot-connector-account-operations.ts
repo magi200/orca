@@ -2,6 +2,11 @@
 // phone's bot allowlist.
 // The trip's own answers are BotSlackResult, as the host's other connector calls are.
 import * as z from 'zod'
+import {
+  BotGitHubConnectStart,
+  BotGitHubConnectState,
+  BotGitHubConnectUsed
+} from '#shared/bots/connectors/bot-github-connect'
 import { GoogleSetupStepStateSchema } from '#shared/google/google-setup-run'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
@@ -20,6 +25,11 @@ function operation<
     | 'bots.linear.unlink'
     | 'bots.github.setDefaultBot'
     | 'bots.github.unlink'
+    | 'bots.github.connectAccount'
+    | 'bots.github.connectState'
+    | 'bots.github.useAccount'
+    | 'bots.github.cancelConnect'
+    | 'bots.github.disconnectAccount'
     | 'google.bot.set'
     | 'bots.googleSetup.start'
     | 'google.client.import'
@@ -43,7 +53,7 @@ function operation<
   )
 }
 
-/** What a finished trip linked; null when it ended at "Open OrcaVIP", whose link then redeems. */
+/** What a finished trip linked; null when it ended at "Open Orca", whose link then redeems. */
 const ConnectLink = z
   .looseObject({
     workspace: z.looseObject({ id: z.string() }).optional(),
@@ -67,7 +77,7 @@ export const connectWait = operation(
 
 export const connectCancel = operation('bots.connect.cancel', z.unknown())
 
-/** Hands "Open OrcaVIP"'s result to the host whose trip it ended, which redeems it as its own account. */
+/** Hands "Open Orca"'s result to the host whose trip it ended, which redeems it as its own account. */
 export const connectRedeem = operation('bots.connect.redeem', result(ConnectLink))
 
 // The host's success carries no value, which JSON drops.
@@ -80,6 +90,14 @@ export const gitHubSetDefaultBot = operation(
   result(z.unknown().optional())
 )
 export const gitHubUnlink = operation('bots.github.unlink', result(z.unknown().optional()))
+
+/** Connecting an account to one bot: a code for GitHub's page, then who signed in there. */
+export const gitHubConnectAccount = operation('bots.github.connectAccount', BotGitHubConnectStart)
+export const gitHubConnectState = operation('bots.github.connectState', BotGitHubConnectState)
+export const gitHubUseAccount = operation('bots.github.useAccount', BotGitHubConnectUsed)
+export const gitHubCancelConnect = operation('bots.github.cancelConnect', z.unknown())
+export const gitHubDisconnectAccount = operation('bots.github.disconnectAccount', z.unknown())
+
 export const linearUnlink = operation('bots.linear.unlink', result(z.unknown().optional()))
 
 export const googleBotSet = operation('google.bot.set', z.unknown())
@@ -123,5 +141,5 @@ const GoogleSignInStatus = z.looseObject({
 export const googleSignInStart = operation('google.signIn.start', GoogleSignInStatus)
 export const googleSignInWait = operation('google.signIn.wait', GoogleSignInStatus)
 export const googleSignInCancel = operation('google.signIn.cancel', z.unknown())
-/** The address this phone's browser ended on, for a sign-in nothing could show in OrcaVIP's browser. */
+/** The address this phone's browser ended on, for a sign-in nothing could show in Orca's browser. */
 export const googleFinishSignIn = operation('google.finishSignIn', GoogleSignInStatus)

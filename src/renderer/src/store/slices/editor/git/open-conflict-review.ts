@@ -46,7 +46,7 @@ export function createOpenConflictReview(
         conflictFileId = fileId
         intent.register(fileId)
         const existing = s.openFiles.find((f) => f.id === fileId)
-        const conflict = toOpenConflictMetadata(entry, existing)
+        const conflict = toOpenConflictMetadata(entry, existing?.isDirty)
         const nextTracked =
           entry.conflictStatus === 'unresolved' && entry.conflictKind
             ? {
@@ -55,7 +55,7 @@ export function createOpenConflictReview(
               }
             : s.trackedConflictPathsByWorktree[worktreeId]
 
-        // Why: a file resolved and staged outside OrcaVIP has no conflict metadata but is still a review row.
+        // Why: a file resolved and staged outside Orca has no conflict metadata but is still a review row.
         if (
           !conflict &&
           (entry.status === 'deleted' ||

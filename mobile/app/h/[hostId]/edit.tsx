@@ -248,7 +248,6 @@ export default function EditHostScreen() {
         trailing={
           <NavBarButton
             icon={Check}
-            prominent
             onPress={() => void handleSave()}
             disabled={!canSave}
             accessibilityLabel={t('host.edit.save', 'Save')}
@@ -300,7 +299,7 @@ export default function EditHostScreen() {
                   setAddress(value)
                   setSaveError(null)
                 }}
-                placeholder="192.168.1.10:6868"
+                placeholder="192.168.1.10:6768"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"

@@ -62,7 +62,7 @@ export function warnSetupNotChecked(
           )
         : translate(
             'worktree.setupTrust.checkFailed',
-            "Setup didn't run: OrcaVIP couldn't check the setup for {{repo}}.",
+            "Setup didn't run: Orca couldn't check the setup for {{repo}}.",
             { repo }
           )
   })
@@ -105,7 +105,7 @@ function reviewCreatedWorktreeSetup(
       toast.warning(
         translate(
           'worktree.setupTrust.hostUnsupported',
-          'Approved. Update OrcaVIP on the workspace host to run setup for an existing workspace.'
+          'Approved. Update Orca on the workspace host to run setup for an existing workspace.'
         )
       )
     }

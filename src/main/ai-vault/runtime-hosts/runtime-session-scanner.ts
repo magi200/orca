@@ -39,6 +39,7 @@ import {
   readRuntimeAiVaultDeleteSessionResponse,
   runtimeAiVaultDeleteSessionParams
 } from '#shared/ai-vault/contracts/ai-vault-runtime-session-delete'
+import { AiVaultSessionMovedToSchema } from '#shared/ai-vault/contracts/ai-vault-session-moved-to'
 import type { RuntimeAiVaultHostInfo, RuntimeAiVaultScanOptions } from './ai-vault-runtime-scan'
 import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
 
@@ -46,6 +47,7 @@ import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
 const aiVaultPrepareSessionResumeResultSchema = lazyZodSchema(() =>
   z.object({
     useRealCodexHome: z.boolean(),
+    chatFolder: z.object({ movedTo: AiVaultSessionMovedToSchema }).optional(),
     cliForkSource: AiVaultChatForkSourceSchema.optional(),
     substituteCodexHome: z.string().optional(),
     installedAgentCommand: z.string().optional(),
@@ -105,7 +107,7 @@ export async function scanRuntimeAiVaultSessions(
       responseTimeoutMs: options.responseTimeoutMs,
       // An automatic refresh is a poll: an idle host is never woken or kept awake by it.
       ...(options.background === true ? { background: true } : {}),
-      // A person's own list (Refresh, a host pick) may start a host OrcaVIP stopped idle.
+      // A person's own list (Refresh, a host pick) may start a host Orca stopped idle.
       ...(options.background !== true && options.wake === true ? { wake: true } : {})
     }
   )
@@ -205,6 +207,10 @@ export async function prepareRuntimeAiVaultSessionResume(
     copying ? { observeOnly: true } : { wake: true, personAsked: true }
   )
   if (response.ok !== true) {
+    // An older host doesn't know the question; the row stands as it is.
+    if ('chatFolder' in args && response.error.code === 'invalid_argument') {
+      return { useRealCodexHome: false }
+    }
     throw new Error(response.error.message)
   }
   const parsed = aiVaultPrepareSessionResumeResultSchema.safeParse(response.result)
@@ -230,7 +236,7 @@ export async function deleteRuntimeAiVaultSession(
     undefined,
     args.expectedEnvironmentPairingRevision,
     undefined,
-    // Only a person deletes a session, after confirming: it may start a host OrcaVIP stopped idle.
+    // Only a person deletes a session, after confirming: it may start a host Orca stopped idle.
     { wake: true, personAsked: true }
   )
   return readRuntimeAiVaultDeleteSessionResponse(response, args.agent)

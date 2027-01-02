@@ -190,7 +190,7 @@ function tellRenameOutcome(
     toast.error(translate('components.tab.bar.chatRename.failed', "Couldn't rename this chat"), {
       description: translate(
         'components.tab.bar.chatRename.hostUnreachable',
-        "OrcaVIP couldn't confirm this chat's host can save names. Try again once it's connected."
+        "Orca couldn't confirm this chat's host can save names. Try again once it's connected."
       )
     })
   } else if (outcome === 'rename-unsupported' && owner) {
@@ -207,7 +207,7 @@ function tellRenameOutcome(
         {
           description: translate(
             'components.tab.bar.chatRename.windowOnlyUnavailable',
-            "Saving chat names isn't available on this host or the OrcaVIP versions are incompatible, so other windows and devices keep the old name."
+            "Saving chat names isn't available on this host or the Orca versions are incompatible, so other windows and devices keep the old name."
           )
         }
       )
@@ -235,7 +235,7 @@ export async function nameChatUnlessUserNamed(
 
 /**
  * Uploads a tab rename this window saved before names lived on the host. The host takes it only
- * while the chat still has OrcaVIP's own name, so a later rename from any window wins; either way the
+ * while the chat still has Orca's own name, so a later rename from any window wins; either way the
  * host's name is the chat's name from then on and the tab stops carrying its own.
  */
 export async function uploadLegacyStructuredChatRename(
@@ -255,6 +255,81 @@ export async function uploadLegacyStructuredChatRename(
     executionHostIdForStructuredTarget(target),
     legacyStructuredChatRenameOwner
   )
+}
+
+/** Clears a stale window-local chat alias when the user explicitly regenerates the host title. */
+export function clearLegacyStructuredChatCustomLabel(
+  get: () => AppState,
+  worktreeId: string,
+  tabId: string,
+  alias: string,
+  target: RuntimeClientTarget
+): Promise<boolean> {
+  const tab = get().unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  if (!tab || tab.contentType !== 'agent-session' || tab.customLabel !== alias) {
+    return Promise.resolve(true)
+  }
+  return dropLegacyAlias(get, tab, alias, executionHostIdForStructuredTarget(target))
+}
+
+/** Restores a legacy alias cleared before a refused regeneration, unless the tab changed since. */
+export function restoreLegacyStructuredChatCustomLabel(
+  get: () => AppState,
+  worktreeId: string,
+  tabId: string,
+  alias: string,
+  target: RuntimeClientTarget
+): Promise<boolean> {
+  const tab = get().unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  if (!tab || tab.contentType !== 'agent-session' || tab.customLabel !== null) {
+    return Promise.resolve(false)
+  }
+  const owner = executionHostIdForStructuredTarget(target)
+  const matches = () => {
+    const latest = get()
+    const current = latest.unifiedTabsByWorktree[tab.worktreeId]?.find(
+      (entry) => entry.id === tab.id
+    )
+    return (
+      current?.contentType === 'agent-session' &&
+      current.entityId === tab.entityId &&
+      current.customLabel === null &&
+      sameStructuredRenameHost(structuredAgentSessionOwnerForTab(latest, current), owner)
+    )
+  }
+  const restore = () => {
+    if (matches()) {
+      get().setTabCustomLabel(tab.id, alias, { recordInteraction: false })
+    }
+  }
+  return new Promise((resolve) => {
+    if (
+      !sendTabChangeToLayoutOwner(
+        get(),
+        tab,
+        (id) => ({
+          type: 'renameTab',
+          tabId: id,
+          kind: 'custom',
+          title: alias
+        }),
+        () => {
+          restore()
+          resolve(true)
+        },
+        {
+          shown: () => {
+            restore()
+            resolve(true)
+          },
+          refused: () => resolve(false)
+        }
+      )
+    ) {
+      restore()
+      resolve(true)
+    }
+  })
 }
 
 /** Clears the tab's own name only if it is still the one the host just answered for. */

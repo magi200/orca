@@ -4,7 +4,7 @@ import { runProcess, spawnProcess } from '@orca/process-host'
 import { createUpdaterLineOrder } from './agent-cli-updater-line-order'
 
 // Going quiet is how a download looks, so only this limit stops an updater; it leaves a slow link room.
-const UPDATER_MAX_MS = 30 * 60_000
+export const UPDATER_MAX_MS = 30 * 60_000
 // A child the updater left behind can hold its output open; its exit is what says it finished.
 const AFTER_EXIT_MS = 5_000
 const OUTPUT_BYTES = 64 * 1024
@@ -16,7 +16,7 @@ const PROMPT_CARRY_CHARS = 32
 export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
   /** The kept stdout and stderr lines in the order they arrived. */
   output: string
-  /** Why OrcaVIP stopped it, in the words the failure dialog shows; null when it ended on its own. */
+  /** Why Orca stopped it, in the words the failure dialog shows; null when it ended on its own. */
   stoppedBecause: string | null
 }
 
@@ -45,7 +45,7 @@ export async function runAgentCliUpdater(spec: {
       tail = text.slice(-PROMPT_CARRY_CHARS)
       if (UNANSWERABLE_PROMPT.test(text)) {
         stopFor(
-          "Stopped because the updater asked a question OrcaVIP can't answer. Update it the way you installed it, or run the command in a terminal."
+          "Stopped because the updater asked a question Orca can't answer. Update it the way you installed it, or run the command in a terminal."
         )
       }
     }

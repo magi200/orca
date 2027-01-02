@@ -21,10 +21,10 @@ export function getTerminalUrlOrcaBrowserHint(): string {
   return isMacPlatform()
     ? translate(
         'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',
-        '⇧⌘+click to open in OrcaVIP'
+        '⇧⌘+click to open in Orca'
       )
     : translate(
         'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyOther',
-        'Shift+Ctrl+click to open in OrcaVIP'
+        'Shift+Ctrl+click to open in Orca'
       )
 }

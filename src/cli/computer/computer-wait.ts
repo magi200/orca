@@ -5,6 +5,7 @@ import type {
   ComputerSnapshotResult,
   ComputerWindowListWindow
 } from '#shared/computer/computer-use-runtime-types'
+import { foldSearchText } from '#shared/locale-lowercase-index'
 import { parseComputerTreeText } from '#shared/computer/computer-use-tree-text'
 import {
   computerTreeElementsMatching,
@@ -153,8 +154,8 @@ function matchingWindows(
   windows: ComputerWindowListWindow[],
   title: string
 ): ComputerWindowListWindow[] {
-  const needle = title.toLowerCase()
-  return windows.filter((window) => window.title.toLowerCase().includes(needle))
+  const needle = foldSearchText(title)
+  return windows.filter((window) => foldSearchText(window.title).includes(needle))
 }
 
 async function assertDisabledStateSupported(
@@ -166,7 +167,7 @@ async function assertDisabledStateSupported(
     // Why: without the trait every element reads as enabled, so the wait would pass at once.
     throw new RuntimeClientError(
       'unsupported_capability',
-      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update OrcaVIP on that host, or wait with --text instead.`
+      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update Orca on that host, or wait with --text instead.`
     )
   }
 }

@@ -1,3 +1,4 @@
+import { settleRejectedInput } from '../operations/structured-agent-session-operation-settlement'
 import {
   staleUsageLimitRefusal,
   staleUsageLimitRejection
@@ -87,7 +88,7 @@ export function settlePublishedRestartSelection(
   }
 }
 
-/** Readiness refused this send before handover; its rejection is final. One refused while OrcaVIP
+/** Readiness refused this send before handover; its rejection is final. One refused while Orca
  *  quits stays pending instead: the next open holds it for the person. A refusal over the account
  *  stays final even then, since a held send no longer knows which account it was for. */
 export async function rejectUnreadyInput(
@@ -98,13 +99,16 @@ export async function rejectUnreadyInput(
   quitting: boolean
 ): Promise<null> {
   if (
-    !quitting ||
     outcome.rejection?.kind === 'accountSwitchInProgress' ||
     outcome.rejection === staleUsageLimitRefusal
   ) {
     await session.journal.resolveDispatch({ clientMessageId, fence, ...outcome })
-    settleRestartSelection(session, clientMessageId)
+  } else if (quitting) {
+    return null
+  } else {
+    await settleRejectedInput(session.journal, clientMessageId, fence, outcome, false)
   }
+  settleRestartSelection(session, clientMessageId)
   return null
 }
 

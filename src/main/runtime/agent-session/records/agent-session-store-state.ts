@@ -30,7 +30,7 @@ export type AgentSessionStoreState = {
   >
   /** Chat tab id → the conversation it shows; null until this store first records a tab. */
   sessionTabs: AgentSessionTabTable | null
-  /** Prior runtime endings, read at load; missing/null evidence attributes no death to OrcaVIP. */
+  /** Prior runtime endings, read at load; missing/null evidence attributes no death to Orca. */
   runtimeEnds?: ReadonlyMap<string, AgentSessionOrcaStopCause> | null
 }
 
@@ -189,7 +189,13 @@ export function setUnreadableRecord(
   const move = decoded && readSavedMove(sessionId, value)?.move
   if (conversation && move) {
     Object.assign(conversation, {
-      chatMove: Object.freeze({ state: move.state, label: move.label })
+      chatMove: Object.freeze({
+        state: move.state,
+        label: move.label,
+        workspaceId: conversation.location.workspaceId,
+        installationId: move.targetInstallationId,
+        sessionId: move.targetSessionId
+      })
     })
   }
   state.unreadableRecords.set(sessionId, {

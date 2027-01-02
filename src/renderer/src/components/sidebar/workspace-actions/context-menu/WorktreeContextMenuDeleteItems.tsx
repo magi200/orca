@@ -41,7 +41,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
             : removesProject
               ? t(
                   'auto.components.sidebar.WorktreeContextMenu.f5ac91531d',
-                  'Remove Project from OrcaVIP'
+                  'Remove Project from Orca'
                 )
               : lineageDescendantCount > 0
                 ? t(

@@ -79,6 +79,8 @@ export type PRInfo = {
   headDivergedFromMergedPRAtOid?: string
   /** Target branch name for PR-created worktree compare-base repair. */
   baseRefName?: string
+  /** Phone only: the PR's own base, to show where it merges; never picks a compare or rebase base. */
+  mergeTargetRefName?: string
   /** PR branch name detects worktrees switching branches and stale durable links. */
   headRefName?: string
   baseSha?: string
@@ -144,7 +146,7 @@ export type GitHubPRFile = {
   status: 'added' | 'modified' | 'removed' | 'renamed' | 'copied' | 'changed' | 'unchanged'
   additions: number
   deletions: number
-  /** Skips the contents read. Older OrcaVIP runtimes also send true for large text files; current ones send false. */
+  /** Skips the contents read. Older Orca runtimes also send true for large text files; current ones send false. */
   isBinary: boolean
   /** Modified-side line numbers that GitHub accepts for inline review comments. */
   reviewCommentLineNumbers?: number[]

@@ -22,6 +22,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { sharedBotEndedText } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { BotAvatar } from '../../avatars/BotAvatar'
 import { BotHoverNeedsYou } from '../../needs-you/BotHoverNeedsYou'
 import { BotHoverLatestLine, botHostDownText, useBotRowLine } from './BotRowActivityLine'
@@ -78,13 +79,16 @@ export function BotHoverDetails({
   const homeLabel = windowKey
     ? t('sidebar.windowMenu.showWindow', 'Show Window')
     : t('bots.hover.openHome', 'Open {{name}}’s Home', { name: bot.name })
-  const state = down
-    ? botHostDownText(t, down)
-    : bot.paused
-      ? t('bots.row.paused', 'Paused')
-      : liveStatus === 'active'
-        ? t('bots.row.idle', 'Idle')
-        : (liveStatus === 'working' && action) || getWorktreeStatusLabel(liveStatus)
+  const ended = useSharedBotHostOf(bot.hostId)?.ended
+  const state = ended
+    ? sharedBotEndedText(t)
+    : down
+      ? botHostDownText(t, down)
+      : bot.paused
+        ? t('bots.row.paused', 'Paused')
+        : liveStatus === 'active'
+          ? t('bots.row.idle', 'Idle')
+          : (liveStatus === 'working' && action) || getWorktreeStatusLabel(liveStatus)
   const StatusIcon =
     down === 'connecting'
       ? Loader2
@@ -136,7 +140,7 @@ export function BotHoverDetails({
                 ) : (
                   <StatusIndicator status={liveStatus} showTooltip={false} aria-hidden />
                 )}
-                <span className="min-w-0 truncate">{state}</span>
+                <span className={ended ? 'min-w-0 break-words' : 'min-w-0 truncate'}>{state}</span>
               </div>
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-80 break-words">
@@ -187,7 +191,7 @@ function BotHoverHostIcon({
   const t = useTranslate()
   // A teammate's agent runs on its owner's computer.
   const shared = useSharedBotHostOf(hostId) !== null
-  // A paired browser's local runtime is the server running OrcaVIP.
+  // A paired browser's local runtime is the server running Orca.
   const paired = hostId === LOCAL_EXECUTION_HOST_ID && isPairedWebClientWindow()
   const Icon = shared || (hostId === LOCAL_EXECUTION_HOST_ID && !paired) ? Laptop : Server
   const label = useAppStore((state) => {

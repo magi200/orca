@@ -26,16 +26,24 @@ export function browserTunnelDestinationFailureCode(error: unknown, fallback: st
     : fallback
 }
 
-// Link-local holds cloud metadata and is rarely browsed; mapped/NAT64/6to4 forms embed the same IPv4.
+// Link-local holds cloud metadata and is rarely browsed; mapped/SIIT/compatible/NAT64/6to4 forms embed the same IPv4.
 const LINK_LOCAL_RULES: readonly BlockRule[] = [
   ['169.254.0.0', 16, 'ipv4'],
   ['::ffff:169.254.0.0', 112, 'ipv6'],
+  ['::ffff:0:169.254.0.0', 112, 'ipv6'],
+  ['::169.254.0.0', 112, 'ipv6'],
   ['64:ff9b::a9fe:0', 112, 'ipv6'],
+  ['64:ff9b:1::a9fe:0', 112, 'ipv6'],
   ['2002:a9fe::', 32, 'ipv6'],
   ['fe80::', 10, 'ipv6'],
   ['fd00:ec2::254', 128, 'ipv6'],
   ['100.100.100.200', 32, 'ipv4'],
-  ['::ffff:100.100.100.200', 128, 'ipv6']
+  ['::ffff:100.100.100.200', 128, 'ipv6'],
+  ['::ffff:0:100.100.100.200', 128, 'ipv6'],
+  ['::100.100.100.200', 128, 'ipv6'],
+  ['64:ff9b::6464:64c8', 128, 'ipv6'],
+  ['64:ff9b:1::6464:64c8', 128, 'ipv6'],
+  ['2002:6464:64c8::', 48, 'ipv6']
 ]
 
 const METADATA_HOSTNAMES = new Set([
@@ -74,14 +82,21 @@ function inetAtonIPv4(host: string): string | null {
   return [24, 16, 8, 0].map((shift) => Math.floor(packed / 2 ** shift) % 256).join('.')
 }
 
-// Unspecified addresses (and 0.0.0.0/8 on Linux) dial the host itself, so they count as self for OrcaVIP's own listeners.
+// Unspecified addresses (and 0.0.0.0/8 on Linux) dial the host itself, so they count as self for Orca's own listeners.
 const SELF_RULES: readonly BlockRule[] = [
   ['127.0.0.0', 8, 'ipv4'],
   ['::ffff:127.0.0.0', 104, 'ipv6'],
+  ['::ffff:0:127.0.0.0', 104, 'ipv6'],
+  ['::127.0.0.0', 104, 'ipv6'],
+  ['64:ff9b::127.0.0.0', 104, 'ipv6'],
+  ['2002:7f00::', 24, 'ipv6'],
   ['::1', 128, 'ipv6'],
   ['0.0.0.0', 8, 'ipv4'],
   ['::', 128, 'ipv6'],
-  ['::ffff:0.0.0.0', 104, 'ipv6']
+  ['::ffff:0.0.0.0', 104, 'ipv6'],
+  ['::ffff:0:0.0.0.0', 104, 'ipv6'],
+  ['64:ff9b::0.0.0.0', 104, 'ipv6'],
+  ['2002::', 24, 'ipv6']
 ]
 
 function stripIpv6Zone(address: string): string {
@@ -141,7 +156,7 @@ function ownAddressList(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): BlockL
 
 const orcaListenerPorts = new Map<number, number>()
 
-/** Marks a host port as an OrcaVIP control/proxy listener that paired browser tunnels must not reach. */
+/** Marks a host port as an Orca control/proxy listener that paired browser tunnels must not reach. */
 export function reserveBrowserTunnelOrcaListenerPort(port: number): () => void {
   orcaListenerPorts.set(port, (orcaListenerPorts.get(port) ?? 0) + 1)
   let released = false

@@ -15,7 +15,7 @@ import {
   useConnectorConnect
 } from './connector-connect-state'
 import { useRunPendingGitHubAccess } from './bot-github-pending-access'
-import { refreshBotGitHub, useBotGitHubRead } from '@/lib/bot-github-state'
+import { refreshBotGitHub, useBotGitHubRead } from '@/lib/bots/connectors/bot-github-state'
 import {
   addGitHubAccount,
   closeGitHubInstall,
@@ -39,7 +39,7 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: rpc }))
 vi.mock('@/runtime/rpc/compatibility/runtime-compatibility-probe', () => ({
   getRuntimeEnvironmentStatus: readStatus
 }))
-vi.mock('@/lib/bot-host-page', () => ({
+vi.mock('@/lib/bots/hosts/bot-host-page', () => ({
   botHostHasPageBot: () => true,
   useBotHostPagesOpen: () => true,
   openBotHostPage: openHostPage,
@@ -589,7 +589,7 @@ it('opens only Microsoft’s own page for Teams, and no foreign link ends the si
   await act(() => redeemTeamsLink('o'.repeat(43)))
   expect(result.current).toEqual({ status: 'linked', link: teamsLink })
 
-  // "Link OrcaVIP account" in Teams says it is connected only after a sign-in of its own, and closing it ends no other.
+  // "Link Orca account" in Teams says it is connected only after a sign-in of its own, and closing it ends no other.
   const itsMe = renderHook(() => useConnectorConnect('local', 'teams', 'its-me'))
   expect(itsMe.result.current).toEqual({ status: 'idle' })
   act(() => cancelConnectorConnect('local', 'teams', 'its-me'))
@@ -637,6 +637,39 @@ it('cancels on the host only a sign-in it was asked to begin', async () => {
   answers.forEach((answer) => answer(ready))
   await Promise.all([early, again])
   expect(sent()).toEqual(['bots.connect.cancel'])
+})
+
+it('ends only its own sign-in, also after another computer’s took its place on the server', async () => {
+  let running: string | undefined
+  let begun = 0
+  rpc.mockImplementation(async (_target, method, params) => {
+    if (method === 'bots.connect.start') {
+      running = `mine-${++begun}`
+      return { ok: true, value: { tripId: running, authorizeUrl: url } }
+    }
+    if (method === 'bots.connect.cancel' && [undefined, running].includes(params.tripId)) {
+      running = undefined
+    }
+    return { state: 'done', result: { ok: true, value: null } }
+  })
+  const signIn = () => startConnectorConnect(bot.hostId, 'github', { bot, destination: 'regular' })
+
+  await signIn()
+  cancelConnectorConnect(bot.hostId, 'github')
+  expect(running).toBeUndefined()
+
+  await signIn()
+  running = 'theirs'
+  cancelConnectorConnect(bot.hostId, 'github')
+  expect(running).toBe('theirs')
+
+  await signIn()
+  running = 'theirs'
+  // Pressed again, and cancelled while the server is asked whether it can.
+  readStatus.mockImplementation(() => new Promise(() => {}))
+  void signIn()
+  cancelConnectorConnect(bot.hostId, 'github')
+  expect(running).toBe('theirs')
 })
 
 it('ends a sign-in cancelled before the computer had begun it, and opens no page for it', async () => {
@@ -688,7 +721,7 @@ it('opens a Slack sign-in held to one person only where its address says so, and
   const slackLink = { slackPerson: { teamId: 'T1' } }
   const start = (hostId: 'local' | 'runtime:server') =>
     startConnectorConnect(hostId, 'slack', { destination: 'regular', slackLink })
-  // An older cloud, or an older OrcaVIP on a paired computer, would link whoever signs in.
+  // An older cloud, or an older Orca on a paired computer, would link whoever signs in.
   for (const hostId of ['local', bot.hostId] as const) {
     const { result } = renderHook(() => useConnectorConnect(hostId, 'slack'))
     await act(() => start(hostId))

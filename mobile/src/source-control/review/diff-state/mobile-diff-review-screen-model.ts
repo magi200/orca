@@ -11,7 +11,7 @@ import type { MobileDiffReviewQueueItem } from './mobile-diff-review-queue'
 import type { MobileDiffReviewFileDescriptor } from './mobile-diff-review-state'
 import type { MobileFileMedia } from '../../../files/media/mobile-file-media'
 import type { MobileHighlightedDiffLine } from '../../../files/session-documents/mobile-file-syntax'
-import type { MobileReviewTerminalTab } from '../terminal-delivery/review-terminal-reply-schema'
+import type { MobileReviewNotesTarget } from '../terminal-delivery/review-terminal-reply-schema'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
 export type ReviewReadyState = {
@@ -28,7 +28,7 @@ export type ReviewReadyState = {
 export type ReviewScreenState =
   | { kind: 'loading' }
   | ReviewReadyState
-  /** `hostUpdate`: the computer's OrcaVIP is too old, rather than this phone's. */
+  /** `hostUpdate`: the computer's Orca is too old, rather than this phone's. */
   | { kind: 'unavailable'; message: string; hostUpdate?: true }
   | { kind: 'error'; message: string }
 
@@ -58,13 +58,14 @@ export type ReviewDiffState =
   | { kind: 'error'; itemKey: string; message: string }
 
 export type ComposerState =
-  | { mode: 'create'; lineNumber: number; noteId: string }
+  /** On `item`, which can leave the list while the note is written. */
+  | { mode: 'create'; item: MobileDiffReviewQueueItem; lineNumber: number; noteId: string }
   | { mode: 'edit'; comment: DiffComment }
 
 export type SendSheetState =
   | { kind: 'loading' }
-  | { kind: 'ready'; terminals: MobileReviewTerminalTab[] }
-  | { kind: 'error'; message: string; terminals: MobileReviewTerminalTab[] }
+  | { kind: 'ready'; targets: MobileReviewNotesTarget[] }
+  | { kind: 'error'; message: string; targets: MobileReviewNotesTarget[] }
 
 export function firstReviewParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '')

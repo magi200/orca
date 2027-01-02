@@ -19,7 +19,8 @@ type Props = {
   className?: string
   compact?: boolean
   reportAsCrash?: boolean
-  resetKey?: string | number | boolean | null
+  resetKey?: string | number | boolean | object | null
+  onError?: () => void
   onReset?: () => void
   retryButtonRef?: React.Ref<HTMLButtonElement>
   title?: string
@@ -48,6 +49,7 @@ export class RecoverableRenderErrorBoundary extends React.Component<Props, State
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
     console.error(`[${this.props.boundaryId}] render crash contained by boundary`, error, errorInfo)
+    this.props.onError?.()
     if (this.props.reportAsCrash === false) {
       return
     }
@@ -94,7 +96,7 @@ export class RecoverableRenderErrorBoundary extends React.Component<Props, State
             {this.props.title ??
               translate(
                 'auto.components.error.boundaries.RecoverableRenderErrorBoundary.ab855c11f4',
-                'This part of OrcaVIP hit an error.'
+                'This part of Orca hit an error.'
               )}
           </div>
           <div className="max-w-md text-xs">

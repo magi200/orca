@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { PLUGIN_ENUM_SINCE_KEY } from '../manifest/plugin-engine-floor-keys'
 import { PLUGIN_APPEARANCE_SINCE } from '../workers/plugin-host-api-appearance'
 import { PLUGIN_HOST_API_1_8_SINCE } from '../workers/plugin-host-api-1-8'
@@ -62,15 +63,20 @@ export const PLUGIN_V1_CAPABILITY_ALIASES: ReadonlyMap<string, readonly PluginCa
 
 // Strict object (not a bare enum) so scoped fields can be added per-kind later
 // without changing the manifest shape.
-export const pluginCapabilitySchema = z
-  .object({
-    kind: z.enum(PLUGIN_CAPABILITY_KINDS).meta({
-      ...pluginFieldDoc('Capability granted on user consent.', PLUGIN_SCHEMA_SINCE_V1),
-      [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_CAPABILITY_SINCE
+export const pluginCapabilitySchema = lazyZodSchema(() =>
+  z
+    .object({
+      kind: z.enum(PLUGIN_CAPABILITY_KINDS).meta({
+        ...pluginFieldDoc('Capability granted on user consent.', PLUGIN_SCHEMA_SINCE_V1),
+        [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_CAPABILITY_SINCE
+      })
     })
-  })
-  .strict()
-  .meta({ id: 'Capability', description: 'A host API the plugin may call once the user consents.' })
+    .strict()
+    .meta({
+      id: 'Capability',
+      description: 'A host API the plugin may call once the user consents.'
+    })
+)
 
 export type PluginCapability = z.infer<typeof pluginCapabilitySchema>
 
@@ -79,7 +85,7 @@ export const PLUGIN_CAPABILITY_DESCRIPTIONS: Record<PluginCapabilityKind, string
   'workspace:read':
     'Read your projects and workspaces (names, branches, paths and agent status) and the terminals in them, and get notified when they change',
   'workspace:write':
-    'Open and rename your workspaces, hide projects from the sidebar or show them again, focus their terminals, open their files in OrcaVIP, and run its built-in commands',
+    'Open and rename your workspaces, hide projects from the sidebar or show them again, focus their terminals, open their files in Orca, and run its built-in commands',
   'agent:read': 'Get notified when agent status changes',
   'agent:launch': 'Start and resume agents in your workspaces, local and SSH',
   'terminal:send':
@@ -95,9 +101,9 @@ export const PLUGIN_CAPABILITY_DESCRIPTIONS: Record<PluginCapabilityKind, string
   'automation:read':
     'Read your automations: their names, prompts, agents, projects, workspaces and schedules',
   'automation:write':
-    'Create automations that start agents in your projects on a schedule, even when the plugin is not running, and change or delete them (OrcaVIP asks you first for ones the plugin did not create, and before it changes what one with extra agent settings runs)',
+    'Create automations that start agents in your projects on a schedule, even when the plugin is not running, and change or delete them (Orca asks you first for ones the plugin did not create, and before it changes what one with extra agent settings runs)',
   'history:read':
-    "Read the list of your past agent sessions on this computer, from the history files of the coding agents OrcaVIP supports, including running WSL distributions on Windows (not SSH or other machines, Antigravity IDE conversations or subagent transcripts): each session's title, which is often the start of its first message, agent, workspace, branch, times, and message and token counts; never the conversation itself"
+    "Read the list of your past agent sessions on this computer, from the history files of the coding agents Orca supports, including running WSL distributions on Windows (not SSH or other machines, Antigravity IDE conversations or subagent transcripts): each session's title, which is often the start of its first message, agent, workspace, branch, times, and message and token counts; never the conversation itself"
 }
 
 /** Canonicalize order, duplicates and field order so equivalent grants preserve consent across manifest formatting changes. */

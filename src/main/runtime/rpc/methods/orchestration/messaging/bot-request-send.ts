@@ -1,4 +1,4 @@
-/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import type {
   OrchestrationSendResult,
@@ -78,6 +78,13 @@ export async function sendToBot(
   const found = await receivingBot(runtime, reach, mail.to)
   if (!found) {
     return null
+  }
+  const { id, name } = found.bot
+  if (runtime.parts.bots.records.departures.leaving().has(id)) {
+    throw new OrchestrationError(
+      'runtime_unavailable',
+      `${name} is moving to another computer. Nothing was sent. Send it again in a minute.`
+    )
   }
   const receiving = mail.newChat ? { ...found, newChat: true } : found
   const callerSessionId = sessionCallerOf(context.orchestrationCaller)?.sessionId
@@ -220,7 +227,7 @@ async function admitBotRequestMail(
         duplicate: true,
         next: earlier
           ? `${target.name} already has this request, so no second message was sent.`
-          : `OrcaVIP cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
+          : `Orca cannot confirm that ${target.name} received the first request. Check that send's own result and your mail for a reply before deciding whether to ask again.`
       }
     }
   }
@@ -348,7 +355,7 @@ async function admitBotRequestMail(
   }
   // Held through the store, so a new Chat can't retire it before mailing; a teammate's goes to their Home.
   return runtimeBotChats(runtime).withChat(target.id, teammate ?? 'owner', async (sessionId) => {
-    const held = await failureHeldChat(runtime, sessionId, true)
+    const held = await failureHeldChat(runtime, sessionId, true, !teammate)
     return admit(sessionAddress(sessionId), false, held).receipt
   })
 }

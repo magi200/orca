@@ -1,4 +1,4 @@
-// What a teammate's OrcaVIP may ask a shared host, read off each method's own `share` decision.
+// What a teammate's Orca may ask a shared host, read off each method's own `share` decision.
 import type { RegisteredRpcMethod } from './rpc-method-registry'
 
 /** The methods a share allows, by name. */

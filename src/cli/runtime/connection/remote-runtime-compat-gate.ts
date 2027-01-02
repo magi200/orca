@@ -1,3 +1,4 @@
+import { isMethodUnknown } from '#shared/older-versions/hosts-before'
 import { isHostPlatform } from '../../../shared/execution-host/host-platform-label'
 import {
   pairedRuntimeConnectionToken,
@@ -10,13 +11,16 @@ import {
 import type {
   RuntimeRequestSelection,
   RuntimeOrchestrationEnvelope,
+  RuntimeRpcFailure,
   RuntimeRpcResponse
 } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { recordRuntimeEnvironmentUsage } from '../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
+import { readOrcaCliVersion } from '../../cli-version'
 import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
 import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
+import { remoteRefusal } from './client-error-recovery'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { assertMachineRelays, relayedRefusalForCli } from './relayed-wsl-route'
@@ -37,6 +41,7 @@ export class RemoteRuntimeCompatGate {
   private checked = false
   private connectionAfterWake: PairedRuntimeConnection | null = null
   private serverName: string | null = null
+  private serverVersion: string | null = null
   private relayedHostStatus: RuntimeStatus | null = null
 
   constructor(
@@ -78,6 +83,8 @@ export class RemoteRuntimeCompatGate {
         null,
         this.environmentSelector
       )
+      this.checked = false
+      this.serverVersion = null
     }
     const connection = this.connectionAfterWake ?? args.connection
     if (this.relayed) {
@@ -109,6 +116,7 @@ export class RemoteRuntimeCompatGate {
           this.connectionAfterWake = reloaded
           // A reconnect may have replaced the server, so check its version again.
           this.checked = false
+          this.serverVersion = null
         }
         return this.sendDirect<TResult>({ ...args, timeoutMs }, reloaded ?? connection)
       }
@@ -197,7 +205,7 @@ export class RemoteRuntimeCompatGate {
         return relayedProbeRefusal(status, name)
       }
       // The relay judges a link by the request that opens it: a status read is a probe it lets
-      // wake a host OrcaVIP stopped idle only rarely, while a person's call always may. This command
+      // wake a host Orca stopped idle only rarely, while a person's call always may. This command
       // is a person's, so a cheap read wakes the host, and its status is read again.
       await this.sendVetted(args, connection, route, name, { method: RELAYED_WSL_WAKE_READ_METHOD })
       status = await read()
@@ -293,11 +301,23 @@ export class RemoteRuntimeCompatGate {
 
   noteVerifiedStatus(status: RuntimeStatus): void {
     assertRuntimeCompatible(status, this.serverName ?? 'the server')
+    this.serverVersion = typeof status.appVersion === 'string' ? status.appVersion : null
     this.checked = true
+  }
+
+  refusal(response: RuntimeRpcFailure, method: string): RuntimeRpcFailureError {
+    if (this.relayed) {
+      return new RuntimeRpcFailureError(response)
+    }
+    return remoteRefusal(response, method, {
+      serverName: this.serverName,
+      serverVersion: this.serverVersion,
+      clientVersion: isMethodUnknown(response.error) ? readOrcaCliVersion() : null
+    })
   }
 }
 
-/** Its machine can't reach the WSL host now: stopped, or stopped idle by its OrcaVIP. */
+/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */
 function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
   return response.ok === false && response.error.code === 'remote_runtime_unavailable'
 }
@@ -310,7 +330,7 @@ function relayedProbeRefusal<TResult>(
   if (response.ok) {
     return response
   }
-  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in OrcaVIP on ${machineName}.`
+  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Orca on ${machineName}.`
   return { ...response, error: { ...response.error, message } }
 }
 

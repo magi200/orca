@@ -7,7 +7,7 @@ import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configu
 import { errorMessage } from '#shared/errors/error-message'
 import { AMP_PLUGIN_FILE, AMP_PLUGIN_MARKER } from './agent-status-plugin-source'
 
-export type PluginFileState =
+type PluginFileState =
   | { kind: 'absent' }
   | { kind: 'managed'; complete: boolean }
   | { kind: 'unmanaged' }
@@ -84,7 +84,7 @@ export function statusFromState(
         state: 'partial',
         configPath: pluginPath,
         managedHooksPresent: false,
-        detail: 'Amp OrcaVIP status plugin exists but is not OrcaVIP-managed'
+        detail: 'Amp Orca status plugin exists but is not Orca-managed'
       }
     case 'error':
       return {

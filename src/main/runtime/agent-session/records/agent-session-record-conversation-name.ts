@@ -13,10 +13,14 @@ export function setAgentSessionRecordConversationName(
   now: number
 ): AgentSessionRecord {
   const normalized = name === null ? null : normalizeAgentSessionConversationName(name)
-  if ((record.conversationName ?? null) === normalized) {
+  if (
+    (record.conversationName ?? null) === normalized &&
+    record.conversationNameSource === undefined
+  ) {
     return record
   }
   const next = { ...record, updatedAt: now }
+  delete next.conversationNameSource
   if (normalized === null) {
     delete next.conversationName
     return next
@@ -26,7 +30,7 @@ export function setAgentSessionRecordConversationName(
 }
 
 /** How a user's name write lands: `rename` always wins; `legacy-alias` (a window's tab rename
- *  from before names were saved here) only replaces a name OrcaVIP chose, so a late or replayed
+ *  from before names were saved here) only replaces a name Orca chose, so a late or replayed
  *  upload never overwrites a rename the user made since. `release` drops a user name the chat
  *  still bears as `name`, handing it back to automatic naming. */
 export type AgentSessionUserNameWrite = 'rename' | 'legacy-alias' | 'release'
@@ -141,5 +145,6 @@ export type CompareAndSetConversationName = (
   sessionId: string,
   name: string | null,
   expected?: string | null,
-  contextId?: string | null
+  contextId?: string | null,
+  options?: { allowUserSource?: boolean; expectedUserNameVersion?: number }
 ) => Promise<AgentSessionRecord | null>

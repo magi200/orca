@@ -1,4 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
+import type { AgentSessionUsageLimitWindow } from '#shared/agent-session/failures/agent-session-usage-limit'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
 
 /** unknown: no time to wait for. waiting: before Continue applies. ready: Continue applies now. */
@@ -7,7 +8,7 @@ export type UsageLimitPhase = 'unknown' | 'waiting' | 'ready'
 type UsageLimitRowWordsInput = {
   phase: UsageLimitPhase
   /** The provider's own reset has passed. Continue can apply sooner (an account switch), when
-   *  the account may still be spent, so only this claims the agent has usage again. */
+   *  the account may still be spent, so only this claims the limit has reset. */
   usageAgain: boolean
   /** The agent's display name, or the translated generic agent. */
   agent: string
@@ -22,7 +23,7 @@ type UsageLimitRowWordsInput = {
   manualFullTime?: string | null
   /** Formats `manualAt` using the exact SR copy key's resolved locale so fallback copy matches its timestamp locale. */
   formatManualFullTime?: (copyKey: string) => string | null
-  /** Short visible time for when OrcaVIP continues automatically. */
+  /** Short visible time for when Orca continues automatically. */
   autoTime: string | null
   /** True when `autoTime` falls on today's local calendar day (uses "at" in English). */
   autoToday?: boolean
@@ -36,6 +37,8 @@ type UsageLimitRowWordsInput = {
   actionable?: boolean
   /** The account the chat moved to, itself out of quota until `manualTime`. */
   limitedAccount?: string
+  /** Which limit it was; unset when the host did not say. */
+  window?: AgentSessionUsageLimitWindow
   /** Set when the limit is one model's own; `family` names it when the chat's model is known. */
   modelLimit?: { family?: string }
 }
@@ -66,7 +69,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
     return hasAuto
       ? t(
           'components.native-chat.usageLimitActions.statusUnknownAuto',
-          'Reset time unknown. OrcaVIP will continue this chat at {{time}}.',
+          'Reset time unknown. Orca will continue this chat at {{time}}.',
           {
             time: autoTimeFor('components.native-chat.usageLimitActions.statusUnknownAuto')
           }
@@ -105,7 +108,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
       if (input.limitedAccount) {
         return t(
           'components.native-chat.usageLimitActions.statusAccountOutOfQuotaAuto',
-          '{{account}} is out of quota until {{time}}. OrcaVIP will continue this chat at {{autoTime}}.',
+          '{{account}} is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}.',
           {
             account: input.limitedAccount,
             time: manualTimeFor(
@@ -119,7 +122,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
       }
       return t(
         'components.native-chat.usageLimitActions.statusUnnamedAccountOutOfQuotaAuto',
-        'That account is out of quota until {{time}}. OrcaVIP will continue this chat at {{autoTime}}.',
+        'That account is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}.',
         {
           time: manualTimeFor(
             'components.native-chat.usageLimitActions.statusUnnamedAccountOutOfQuotaAuto'
@@ -153,14 +156,14 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
   if (hasAuto && sameTime) {
     return t(
       'components.native-chat.usageLimitAutoContinue.scheduled',
-      'OrcaVIP will continue this chat at {{time}}.',
+      'Orca will continue this chat at {{time}}.',
       { time: autoTimeFor('components.native-chat.usageLimitAutoContinue.scheduled') }
     )
   }
   if (hasAuto) {
     return t(
       'components.native-chat.usageLimitActions.statusCanContinueAtAuto',
-      'You can continue at {{time}}. OrcaVIP will continue this chat at {{autoTime}}.',
+      'You can continue at {{time}}. Orca will continue this chat at {{autoTime}}.',
       {
         time: manualTimeFor('components.native-chat.usageLimitActions.statusCanContinueAtAuto'),
         autoTime: autoTimeFor('components.native-chat.usageLimitActions.statusCanContinueAtAuto')
@@ -170,7 +173,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
   if (auto?.kind === 'cancelled') {
     return t(
       'components.native-chat.usageLimitActions.statusCanContinueAtNoAuto',
-      "You can continue at {{time}}. OrcaVIP won't continue this chat automatically.",
+      "You can continue at {{time}}. Orca won't continue this chat automatically.",
       {
         time: manualTimeFor('components.native-chat.usageLimitActions.statusCanContinueAtNoAuto')
       }
@@ -278,6 +281,43 @@ function limitHitTitle(input: UsageLimitRowWordsInput, t: Translate): string {
     : t('components.native-chat.usageLimitActions.titleUnnamedModelLimitHit', 'Model limit hit')
 }
 
+/** Names no model: the host may not say which, and the chat may be on another by now. */
+function limitResetTitle(input: UsageLimitRowWordsInput, t: Translate): string {
+  const { agent } = input
+  switch (input.window) {
+    case 'session':
+      return t(
+        'components.native-chat.usageLimitActions.titleSessionReset',
+        "{{agent}}'s session limit has reset",
+        { agent }
+      )
+    case 'weekly':
+      return t(
+        'components.native-chat.usageLimitActions.titleWeeklyReset',
+        "{{agent}}'s weekly limit has reset",
+        { agent }
+      )
+    case 'weeklyModel':
+      return t(
+        'components.native-chat.usageLimitActions.titleWeeklyModelReset',
+        "{{agent}}'s weekly model limit has reset",
+        { agent }
+      )
+    case 'credits':
+      return t(
+        'components.native-chat.usageLimitActions.titleCreditsReset',
+        "{{agent}}'s extra usage limit has reset",
+        { agent }
+      )
+    case undefined:
+      return t(
+        'components.native-chat.usageLimitActions.titleLimitReset',
+        "{{agent}}'s limit has reset",
+        { agent }
+      )
+  }
+}
+
 /** What a usage-limit row says: its title, the line under it, and what a screen reader hears. */
 export function usageLimitRowWords(
   input: UsageLimitRowWordsInput,
@@ -291,9 +331,7 @@ export function usageLimitRowWords(
       input.phase !== 'ready'
         ? limitHitTitle(input, t)
         : input.usageAgain
-          ? t('components.native-chat.usageLimitActions.titleIsBack', '{{agent}} is back', {
-              agent: input.agent
-            })
+          ? limitResetTitle(input, t)
           : t(
               'components.native-chat.usageLimitActions.titleCanContinueNow',
               '{{agent}} can continue now',

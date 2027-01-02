@@ -18,6 +18,7 @@ type RecipeEnvironments = ReadonlyMap<string, RecipeEnvironmentDescription>
 /** What the host that provisions recipe VMs answers for their workspaces. */
 type RecipeWorkspaceRemovalHooks = {
   owns(params: RecipeWorkspaceRemoveParams): boolean
+  trackRelayed(environmentId: string, sshTargetId?: string): (reply: unknown) => void
   remove(params: RecipeWorkspaceRemoveParams): Promise<RecipeWorkspaceRemoval>
   describe(hostId: string): RecipeEnvironments | Promise<RecipeEnvironments>
 }
@@ -39,9 +40,16 @@ export class RecipeWorkspaceRemovals {
     return this.hooks?.owns(params) ?? false
   }
 
+  trackRelayed(
+    environmentId: string,
+    sshTargetId?: string
+  ): ((reply: unknown) => void) | undefined {
+    return this.hooks?.trackRelayed(environmentId, sshTargetId)
+  }
+
   remove(params: RecipeWorkspaceRemoveParams): Promise<RecipeWorkspaceRemoval> {
     if (!this.hooks) {
-      throw new Error('This OrcaVIP host cannot remove recipe workspaces.')
+      throw new Error('This Orca host cannot remove recipe workspaces.')
     }
     return this.hooks.remove(params)
   }

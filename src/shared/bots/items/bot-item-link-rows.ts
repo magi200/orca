@@ -34,7 +34,7 @@ export type BotItemLinkRow =
       title: string
       /** The hover tooltip: the domain. */
       tip: string
-      /** A Linear issue's identifier: listed with the PRs and issues, titled when OrcaVIP has read it. */
+      /** A Linear issue's identifier: listed with the PRs and issues, titled when Orca has read it. */
       linear: string | null
     }
   | { kind: 'file'; key: string; path: string; name: string }
@@ -271,6 +271,9 @@ export function botItemLinkRowsWithRecency(links: readonly BotItemLinkView[]): {
             index
           )
         }
+        break
+      case 'item':
+        // What a Waiting item waits for is in its note and Activity.
         break
     }
   }

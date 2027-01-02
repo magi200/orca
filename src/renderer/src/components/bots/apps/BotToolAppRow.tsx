@@ -1,4 +1,4 @@
-// An app the bot has as a tool, as a row of its connectors. OrcaVIP holds the sign-in of an app added
+// An app the bot has as a tool, as a row of its connectors. Orca holds the sign-in of an app added
 // now, whichever agent the bot runs; an older one's is held by the bot's agent's CLI.
 import React, { useContext, useState } from 'react'
 import { Pencil } from 'lucide-react'
@@ -8,6 +8,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botAgentLabel } from '../core/bot-presentation'
+import { recomputeOn } from '@/lib/recompute-on'
+import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { botToolSubtitle, botToolTitle } from '../../../../../shared/bots/tools/bot-tool-labels'
 import { botToolErrorMessage, removeBotTool } from '../tools/bot-tools-client'
 import { useBotToolSignInAction } from '../tools/bot-tool-sign-in-action'
@@ -58,6 +60,10 @@ export function BotToolAppRow({
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
   const rowKey = useContext(BotConnectorRowKey)
+  const { revision, statuses } = useHostAgentCatalogRevision(bot.hostId)
+  const agentLabel = recomputeOn([revision, statuses], () =>
+    botAgentLabel(bot.agent, bot.hostId, statuses)
+  )
   const name = app?.name ?? botToolTitle(tool.name)
   const line = app ? botMcpAppLine(app, t) : botToolSubtitle(tool)
   const run = (action: () => Promise<unknown>): void => {
@@ -92,7 +98,7 @@ export function BotToolAppRow({
   const { started } = signInAction
   const keyFix = useBotToolKeyFix(bot, tool, busy)
   const problemText = botToolProblemText(problem, t)
-  // OrcaVIP's own sentence is the row's line; the mono body is for host text only.
+  // Orca's own sentence is the row's line; the mono body is for host text only.
   const reasonLine =
     problem?.kind === 'failed' && botToolProblemOwnWords(problem) ? problemText : undefined
   const signInPicker =
@@ -209,10 +215,10 @@ export function BotToolAppRow({
                     ? t('bots.toolApp.signInOrca', 'Works with Claude and Codex')
                     : problem?.kind === 'sign-in'
                       ? t('bots.toolApp.signInMissing', '{{agent}} isn’t signed in', {
-                          agent: botAgentLabel(bot.agent)
+                          agent: agentLabel
                         })
                       : t('bots.toolApp.signInHeld', 'Held by {{agent}}', {
-                          agent: botAgentLabel(bot.agent)
+                          agent: agentLabel
                         })
                 }
               ])

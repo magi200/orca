@@ -1,5 +1,6 @@
 import { aiVaultAgentLabel, type AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import {
+  aiVaultChatFolderRequest,
   aiVaultSessionAfterResumePreparation,
   aiVaultSessionNeedsResumePreparation,
   aiVaultTerminalResumeRequest
@@ -51,6 +52,25 @@ export async function prepareMobileAiVaultSessionResume(
   })
 }
 
+/** The row may be from before its workspace moved, so its host says where the folder is now. */
+export async function mobileSessionInCurrentFolder(
+  client: UnvalidatedRpcRequestPort,
+  session: AiVaultSession
+): Promise<AiVaultSession> {
+  const request = aiVaultChatFolderRequest(session)
+  if (!request) {
+    return session
+  }
+  const response = await aiVaultResumePreparationRun.request(client, request, {
+    timeoutMs: RESUME_RPC_TIMEOUT_MS
+  })
+  if (!response.ok && response.error?.code === 'invalid_argument') {
+    return session // An older host doesn't know the question.
+  }
+  const answer = aiVaultResumePreparationRun.interpret(response)?.chatFolder
+  return answer ? { ...session, movedTo: answer.movedTo } : session
+}
+
 /** Desktop's wording for the host's resume refusals, which arrive as bare codes from prepare, create or send. */
 export function aiVaultResumeRefusalText(
   message: string,
@@ -67,13 +87,13 @@ export function aiVaultResumeRefusalText(
     case 'agent_session_ownership_unknown':
       return translate(
         'session.aiVaultResumePreparation.ownershipUnknown',
-        'OrcaVIP could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.',
+        'Orca could not confirm who owns this {{agent}} conversation. Refresh Agent history and try again.',
         options
       )
     case 'execution_owner_reconciling':
       return translate(
         'session.aiVaultResumePreparation.preparationRefused',
-        'OrcaVIP could not prepare this {{agent}} conversation. Start a new chat to continue.',
+        'Orca could not prepare this {{agent}} conversation. Start a new chat to continue.',
         options
       )
     default:

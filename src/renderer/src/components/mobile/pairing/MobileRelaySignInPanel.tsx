@@ -1,11 +1,14 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { cn } from '@/lib/class-names'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
 
 export function MobileRelaySignInPanel({
-  reconnectRequired
+  reconnectRequired,
+  className
 }: {
   reconnectRequired: boolean
+  className?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
@@ -21,7 +24,10 @@ export function MobileRelaySignInPanel({
           event.stopPropagation()
         }
       }}
-      className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-accent/40 py-2.5 pl-10 pr-3"
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-accent/40 py-2.5 pl-10 pr-3',
+        className
+      )}
       data-testid="anywhere-sign-in-panel"
     >
       {browserWaiting ? (
@@ -30,7 +36,7 @@ export function MobileRelaySignInPanel({
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
           {t(
             'auto.components.settings.MobilePairingConnectionOptions.relaySignInDetail',
-            'Signs this desktop in to OrcaVIP and routes the phone through OrcaVIP’s servers. LAN does not need an account.'
+            'Signs this desktop in to Orca and routes the phone through Orca’s servers. LAN does not need an account.'
           )}
         </p>
       )}

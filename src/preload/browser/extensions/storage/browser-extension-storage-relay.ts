@@ -9,7 +9,7 @@ type StorageChanges = Record<string, { oldValue?: unknown; newValue?: unknown }>
 /**
  * Electron never fires chrome.storage.onChanged in extension service workers. This wraps each
  * area's set/remove/clear to compute Chrome-shaped changes: a page reports them to main, which
- * forwards them to the same extension's worker; in a worker, onChanged becomes an OrcaVIP event fed by
+ * forwards them to the same extension's worker; in a worker, onChanged becomes an Orca event fed by
  * those reports and the worker's own writes. Pages keep the native onChanged, which works.
  * Known gap: writes from content scripts (web pages' isolated worlds) never reach the worker.
  * Sync is not wrapped: Electron disables it and installBrowserExtensionStorageSync replaces it.
@@ -159,12 +159,9 @@ export function installBrowserExtensionStorageRelay(
         continue
       }
       define(area, method, function orcaStorageWrite(...input: unknown[]): unknown {
-        const args = [...input]
-        const last = args.at(-1)
+        const last = input.at(-1)
         const callback = isCallable(last) ? last : undefined
-        if (callback) {
-          args.pop()
-        }
+        const args = callback || last === undefined || last === null ? input.slice(0, -1) : input
         const keys = keysOf(args)
         if (keys === undefined) {
           return native.call(area, ...input)

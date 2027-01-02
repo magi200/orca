@@ -114,7 +114,7 @@ export type PersistedUIState = {
   threadRecords?: ThreadRecords
   /** The newest thread dropped to make room: a computer with an older copy must not bring one back. */
   threadRecordsFloor?: number
-  /** OrcaVIP Mobile's What's new announcements this person has had, on whichever of their phones. */
+  /** Orca Mobile's What's new announcements this person has had, on whichever of their phones. */
   mobileAnnouncementsSeen?: string[]
   filterRepoIds: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
@@ -237,7 +237,7 @@ export type PersistedUIState = {
   /** Launches started since onboarding closed, counted only while onboardingSettled is false. */
   launchesSinceOnboardingClosed?: number
   onboardingLastLaunchId?: string
-  /** Whether OrcaVIP already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
+  /** Whether Orca already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
   notificationPermissionRequested?: boolean
   /** Once the "your sessions won't be interrupted" reassurance card is seen, never show it again. */
   updateReassuranceSeen?: boolean
@@ -249,7 +249,7 @@ export type PersistedUIState = {
   activityClearedAtByPaneKey?: Record<string, number>
   /** Renderer ui:set explicit unread turn stamps survive restart alongside acknowledgments and cutoffs. */
   manuallyUnreadTurnsByPaneKey?: Record<string, number>
-  /** Each workspace teammate's own three Activity marks above, by OrcaVIP account; the owner's stay above. */
+  /** Each workspace teammate's own three Activity marks above, by Orca account; the owner's stay above. */
   teammateActivityMarks?: Record<
     string,
     {
@@ -266,7 +266,7 @@ export type PersistedUIState = {
   setupGuideBrowserMilestoneLegacyComplete?: boolean
   /** User-dismissed browser import toolbar hint; import stays available from Settings > Browser and the overflow menu. */
   browserImportHintHidden?: boolean
-  /** Why: Windows-only. Set once on first hide to tray so the "OrcaVIP is still running" notice shows only once. */
+  /** Why: Windows-only. Set once on first hide to tray so the "Orca is still running" notice shows only once. */
   trayMinimizeNoticeShown?: boolean
   /** Set by the OSC 52 default-on migration when it overrode a persisted `false`; the renderer shows one notice and clears it. */
   osc52ClipboardDefaultOnNoticePending?: boolean
@@ -288,6 +288,8 @@ export type PersistedUIState = {
   worktreeCardsV2IntroNoticeSeen?: boolean
   /** One-shot sidebar note showing new Minimal-only users card display toggles after their first agent run; set when shown. */
   worktreeCardsMinimalDisplayIntroSeen?: boolean
+  /** One-shot tip that the Threads view can group by agent status; set when answered, or once that grouping is on. */
+  threadsStatusTipSeen?: boolean
   /** Suppress the App rail intro for new profiles, previous rail users and anyone already shown it. */
   appRailIntroSeen?: boolean
   /** One-shot pane banner explaining Claude Code's own diff panel; set when the user closes it. */
@@ -331,7 +333,7 @@ export type PersistedUIState = {
   starNagAppVersion?: string | null
   /** Next agents-since-baseline threshold that fires the star-nag; starts at 35, doubles per dismissal without starring. */
   starNagNextThreshold?: number
-  /** Once the user has starred OrcaVIP (any entry point), permanently suppress the nag. */
+  /** Once the user has starred Orca (any entry point), permanently suppress the nag. */
   starNagCompleted?: boolean
   /** Timestamp until which nonterminal dismissals suppress threshold prompts (force-show bypasses for dev/testing). */
   starNagDeferredUntil?: number | null
@@ -345,6 +347,8 @@ export type PersistedUIState = {
   wslMovedSectionCollapsed?: boolean
   /** Moved-project entries the user hid from that list (`wslMovedProjectKey`); dropped once the project is no longer moved. */
   hiddenWslMovedProjectKeys?: string[]
+  /** Project picker option ids in pin order, which is also their shortcut order. */
+  pinnedProjectIds?: string[]
   /** Pet overlay visibility, separate from the experimentalPet settings flag so "Hide pet" is a reversible dismiss; absent = true. */
   petVisible?: boolean
   /** Active pet id (bundled id or custom UUID); unknown ids fall back to the default on read so a removed custom pet doesn't blank the overlay. */
@@ -353,7 +357,7 @@ export type PersistedUIState = {
   customPets?: CustomPet[]
   /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
   petSize?: number
-  /** Shows the pet in its own always-on-top window instead of inside OrcaVIP. */
+  /** Shows the pet in its own always-on-top window instead of inside Orca. */
   petOutsideWindow?: boolean
   /** Where that window's pet stands (bottom center, screen DIPs). Desktop-only. */
   petWindowAnchor?: { x: number; y: number } | null

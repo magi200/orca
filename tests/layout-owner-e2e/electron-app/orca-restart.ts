@@ -25,7 +25,7 @@ import {
   installMainStartedPaneSpawnOracle
 } from './main-started-pane-spawn-oracle'
 import { isValidGitRepo } from './seeded-test-repo'
-import { reserveRestartRuntimeWsPort } from './restart-runtime-ws-port'
+import { freeLoopbackPort } from '../../e2e/desktop/electron-fixtures/free-loopback-port'
 import { retryTransientMainEvaluate } from '../../e2e/desktop/electron-fixtures/electron-main-evaluate-retry'
 import { cleanupE2EDaemons, closeElectronAppForE2E } from './electron-process-shutdown'
 import {
@@ -137,7 +137,7 @@ export function createRestartSession(
   }
 
   const launch = async (options?: LaunchOptions): Promise<LaunchedOrca> => {
-    runtimeWsPort ??= await reserveRestartRuntimeWsPort()
+    runtimeWsPort ??= await freeLoopbackPort()
     const app = await electron.launch({
       args: [...getOrcaElectronLaunchArgs(mainPath, headful), ...(options?.extraArgs ?? [])],
       env: {
@@ -187,7 +187,7 @@ export function createRestartSession(
 
   // Startup refusals exit before a renderer exists; capture their output from process creation.
   const launchUntilExit = async (executablePath: string): Promise<ProcessResult> => {
-    runtimeWsPort ??= await reserveRestartRuntimeWsPort()
+    runtimeWsPort ??= await freeLoopbackPort()
     return runProcess({
       program: executablePath,
       args: getOrcaElectronLaunchArgs(mainPath, false),
@@ -249,7 +249,7 @@ export async function attachRepoAndOpenTerminal(page: Page, repoPath: string): P
             if (!repo) {
               return false
             }
-            // Show the seeded Git worktree external to OrcaVIP’s managed workspace root.
+            // Show the seeded Git worktree external to Orca’s managed workspace root.
             await store.getState().updateRepo(repo.id, { externalWorktreeVisibility: 'show' })
             return true
           }, repoId)

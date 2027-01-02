@@ -23,6 +23,7 @@ import {
   type ClaudeCliFlagSupport
 } from '../../../claude/cli-capabilities/claude-cli-flag-support'
 import { noteClaudeMcpConfigRefused } from '../../../mcp-servers/mcp-agent-problems'
+import { createNewerClaudeCheck } from '../../../claude/cli-capabilities/claude-newer-cli'
 import { prewarmClaudeCliFlags } from '../../../claude/cli-capabilities/claude-cli-flag-prewarm'
 import {
   claudeCliLaunchOf,
@@ -38,7 +39,7 @@ type StructuredClaudeRuntimeAdapterDeps = {
   /** The binary and env the startup version prewarm asks, as a launch would. */
   resolveClaudeCommand?: ClaudeEnvDeps['resolveCommand']
   resolveClaudeLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
-  /** The env a Claude child inherits before auth stripping; absent inherits OrcaVIP's own. */
+  /** The env a Claude child inherits before auth stripping; absent inherits Orca's own. */
   resolveClaudeInheritedEnv?: () => Promise<Record<string, string>>
   /** Asks Claude for a chat's `/` menu while it isn't running; absent reads the folders. */
   atRestCommandProbe?: ClaudeCommandCatalogProbe
@@ -93,19 +94,20 @@ export function createStructuredClaudeRuntimeAdapter(
   deps: StructuredClaudeRuntimeAdapterDeps
 ): ClaudeStructuredSessionAdapter {
   const { store } = deps
-  if (deps.claudeCliFlags) {
+  const cli = deps.claudeCliFlags && {
+    cliFlags: deps.claudeCliFlags,
+    ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
+    ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {}),
+    ...(deps.resolveClaudeInheritedEnv
+      ? { resolveInheritedEnv: deps.resolveClaudeInheritedEnv }
+      : {})
+  }
+  if (cli) {
     // Before any chat launches, so the first one rarely waits on the version check.
-    void prewarmClaudeCliFlags({
-      cliFlags: deps.claudeCliFlags,
-      store,
-      ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-      ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {}),
-      ...(deps.resolveClaudeInheritedEnv
-        ? { resolveInheritedEnv: deps.resolveClaudeInheritedEnv }
-        : {})
-    })
+    void prewarmClaudeCliFlags({ ...cli, store })
   }
   return new ClaudeStructuredSessionAdapter({
+    ...(cli ? { newerCli: createNewerClaudeCheck(cli) } : {}),
     atRestCommands: new ClaudeAtRestCommandCatalog({
       resolveWorkspacePath: deps.resolveWorkspacePath,
       ...(deps.resolveAccountHome ? { resolveAccountHome: deps.resolveAccountHome } : {}),

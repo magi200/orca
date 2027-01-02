@@ -2,7 +2,7 @@ import type SyncDatabase from '../../sqlite/sync-database'
 import type { SqliteMigration } from '../../sqlite/sqlite-schema-write-floor'
 import { BOT_PR_WATCH_MIGRATION_SQL } from '../automations/bot-pr-watch-tables'
 
-// Whose item it is: the teammates' OrcaVIP accounts (a JSON array) when a chat for them made it; NULL is
+// Whose item it is: the teammates' Orca accounts (a JSON array) when a chat for them made it; NULL is
 // the owner's, which every older row and every older build's insert reads as. Added at open, not as a
 // step, so builds without write floors keep writing the file.
 const ITEMS_ACCOUNTS_COLUMN_SQL = 'ALTER TABLE items ADD COLUMN acts_for_accounts TEXT'
@@ -68,6 +68,26 @@ export const BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP: SqliteMigration = {
       ${NEEDS_YOU_COVERING_INDEXES_SQL}
     `)
   }
+}
+
+/** Step 9: links to another item. Older builds skip a link kind they don't know, so they keep writing.
+ *  SQLite changes a CHECK only by copying the table; opening the file puts its triggers back. */
+export const BOT_ITEMS_ITEM_LINK_STEP: SqliteMigration = {
+  raisesWriteFloor: false,
+  sql: `
+  CREATE TABLE item_links_copy AS SELECT item_uid, kind, ref, added_event FROM item_links;
+  DROP TABLE item_links;
+  CREATE TABLE item_links (
+    item_uid TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('dispatch','pr','url','file','automation','item')),
+    ref TEXT NOT NULL,
+    added_event INTEGER NOT NULL,
+    PRIMARY KEY (item_uid, kind, ref)
+  );
+  INSERT INTO item_links SELECT item_uid, kind, ref, added_event FROM item_links_copy;
+  DROP TABLE item_links_copy;
+  CREATE INDEX idx_item_links_ref ON item_links(kind, ref);
+  `
 }
 
 function hasItemsAccountsColumn(db: SyncDatabase): boolean {

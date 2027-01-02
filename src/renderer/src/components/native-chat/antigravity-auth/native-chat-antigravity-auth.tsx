@@ -115,7 +115,7 @@ async function applyAntigravityChatAuthMethod(
         ? cause.message
         : t(
             'components.native-chat.antigravityAuth.switchFailed',
-            "OrcaVIP couldn't change how Antigravity signs in. Try again."
+            "Orca couldn't change how Antigravity signs in. Try again."
           )
     )
   }

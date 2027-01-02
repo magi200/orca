@@ -99,7 +99,7 @@ function NativeChatWarningHostStatusCard({
       text={text}
       updated={updated}
       update={update}
-      // A row OrcaVIP can only explain has no update to start.
+      // A row Orca can only explain has no update to start.
       explained={update?.update?.message}
     />
   )

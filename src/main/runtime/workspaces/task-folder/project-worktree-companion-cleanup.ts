@@ -25,7 +25,8 @@ import { removeCompanionCheckout } from './companion-checkout-removal'
 import { companionMarkerInodeMatches } from './companion-marker-identity'
 import {
   assertCompanionMembersCleanForRemoval,
-  assertCompanionSubmodulesSafe
+  assertCompanionSubmodulesSafe,
+  assertNoWorktreeInsideCompanion
 } from './companion-removal-preflight'
 import { isTaskFolderMemberDeleted } from './deleted-task-folder-member'
 import { runTaskFolderGit } from './task-folder-git'
@@ -229,6 +230,7 @@ export async function cleanupCompanionMembersForWorktree(request: {
                 checkForcedChanges: true
               })
             : assertCompanionSubmodulesSafe(member, args))
+          await assertNoWorktreeInsideCompanion(member)
           await removeCompanionCheckout(member, checkedOutBranch, args)
         } else if (!args.force) {
           // A moved checkout can still depend on its original registration and index.
@@ -253,7 +255,7 @@ export async function cleanupCompanionMembersForWorktree(request: {
             }
           })
         }
-        // Only delete branches OrcaVIP created AND that were still checked out in this companion worktree.
+        // Only delete branches Orca created AND that were still checked out in this companion worktree.
         if (
           args.deleteBranch &&
           member.branch &&

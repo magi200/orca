@@ -8,12 +8,14 @@ import type { AutomationRunFailureCodeFields } from '../../../shared/automations
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import type { OnRunAccepted } from '../run-history/run-writer'
 import { RetainedRunReconciler } from './retained-run-reconciliation'
+import type { AutomationClaudeChatTurn } from '#shared/backend/backend-service-constants'
 
 export type AutomationRunCompletionObservation = {
   status: 'completed' | 'dispatch_failed'
   blockedReason?: string
   outputSnapshot?: AutomationRunOutputSnapshot | null
   error?: string | null
+  claudeChatTurn?: AutomationClaudeChatTurn
 } & AutomationRunFailureCodeFields
 
 export type AutomationRunTerminalObserver = {
@@ -29,22 +31,25 @@ export type AutomationRunTerminalObserver = {
 
 export function describeStrandedAutomationRun(run: AutomationRun): string {
   if (run.status === 'pending') {
-    return 'OrcaVIP stopped before this run could launch.'
+    return 'Orca stopped before this run could launch.'
   }
   if (run.status === 'dispatching') {
-    return 'OrcaVIP stopped before this run reported that its agent started.'
+    return 'Orca stopped before this run reported that its agent started.'
   }
-  return 'OrcaVIP lost the terminal for this run before it reported completion.'
+  return 'Orca lost the terminal for this run before it reported completion.'
 }
 
 // Log transport tokens while keeping run history readable.
 function describeObservationError(error: unknown): string {
   console.error('[automations] run completion observation failed:', error)
-  return 'OrcaVIP stopped watching this run before it reported completion.'
+  return 'Orca stopped watching this run before it reported completion.'
 }
 
+export type ObservedAutomationDispatchResult = AutomationDispatchResult &
+  Pick<AutomationRunCompletionObservation, 'claudeChatTurn'>
+
 type MarkWatchedDispatchResult = (
-  result: AutomationDispatchResult,
+  result: ObservedAutomationDispatchResult,
   onAccepted?: OnRunAccepted
 ) => Promise<unknown>
 
@@ -226,7 +231,7 @@ export class AutomationRunCompletionWatcher {
     current: AutomationRun,
     observation: AutomationRunCompletionObservation
   ): Promise<void> {
-    const result: AutomationDispatchResult = {
+    const result = {
       runId: current.id,
       status: observation.status,
       workspaceId: current.workspaceId,
@@ -239,8 +244,9 @@ export class AutomationRunCompletionWatcher {
       error: observation.error ?? null,
       errorCode: observation.errorCode ?? null,
       errorParams: observation.errorParams ?? null,
-      providerDetail: observation.providerDetail ?? null
-    }
+      providerDetail: observation.providerDetail ?? null,
+      ...(observation.claudeChatTurn ? { claudeChatTurn: observation.claudeChatTurn } : {})
+    } satisfies ObservedAutomationDispatchResult
     await this.markDispatchResult(result, (accepted) => {
       if (
         observation.blockedReason &&

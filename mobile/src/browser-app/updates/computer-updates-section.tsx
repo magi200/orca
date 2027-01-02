@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { loadHosts, peekHosts } from '../../host-catalog/host-store'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import { canUpdateOrcaFromPhone } from '../../host-descriptors/host-orca-update-support'
@@ -14,20 +14,12 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import { appSession } from '../app-session'
 import { TextButton } from '../text-button'
-import { useWebAppCopy, type WebAppCopy } from '../web-app-copy'
-import {
-  computerUpdateState,
-  subscribeComputerUpdates,
-  updateRuns,
-  type ComputerUpdateState
-} from './computer-update-state'
+import { useWebAppCopy } from '../web-app-copy'
+import { updateRuns } from './computer-update-state'
+import { stageLine, useComputerUpdateState } from './computer-update-display'
 import { canLockPlan } from './computer-update-plan'
 import { checkComputer } from './computer-update-check'
 import { ComputerUpdateSheet } from './computer-update-sheet'
-
-export function useComputerUpdateState(hostId: string): ComputerUpdateState | null {
-  return useSyncExternalStore(subscribeComputerUpdates, () => computerUpdateState(hostId))
-}
 
 /** Each computer's OrcaVIP version, whether a newer one is out, and the button that installs it. */
 export function ComputerUpdatesSection() {
@@ -191,37 +183,4 @@ function versionLineKey(update: HostOrcaUpdate) {
     return status.delayedUpdate ? 'versionHeld' : 'versionNewest'
   }
   return 'versionUnknown'
-}
-
-export function stageLine(
-  run: ComputerUpdateState,
-  { entry, snapshot }: HostOrcaUpdate,
-  copy: WebAppCopy
-): string {
-  switch (run.at) {
-    case 'queued':
-      return copy('stageQueued')
-    case 'away':
-      return copy('stageAway')
-    case 'ask-again':
-      return copy('stageAskAgain')
-    case 'failed':
-      return copy('stageFailed')
-    case 'done':
-      return copy('stageDone', { now: run.version })
-    case 'current':
-      return copy('stageCurrent')
-    case 'working': {
-      const next = entry?.targetVersion ?? ''
-      if (entry?.phase === 'downloading') {
-        return copy('stageDownloading', { next, percent: Math.round(entry.progress ?? 0) })
-      }
-      if (entry?.phase === 'restarting' || entry?.phase === 'downloaded') {
-        return copy('stageInstalling', { next })
-      }
-      return entry?.phase === 'updated'
-        ? copy('stageReconnected', { now: snapshot?.appVersion ?? '' })
-        : copy('stageChecking')
-    }
-  }
 }

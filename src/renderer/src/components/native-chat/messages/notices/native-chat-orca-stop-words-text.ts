@@ -32,7 +32,7 @@ function stopWhere(
       })
 }
 
-/** Says what happened without naming or blaming OrcaVIP. */
+/** Says what happened without naming or blaming Orca. */
 export function nativeChatOrcaStopWords(
   stop: { cause: AgentSessionOrcaStopCause; continued: boolean },
   host: { machine: string | null; remoteHost: boolean; continueAvailable: boolean },

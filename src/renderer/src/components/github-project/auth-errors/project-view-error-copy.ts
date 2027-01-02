@@ -85,6 +85,8 @@ function reasonCopy(error: GitHubProjectViewError, t: Translate = translate): st
         'Unexpected REST response: {{detail}}',
         { detail }
       )
+    case 'assignees_not_changed':
+      return t('auto.components.TaskPage.ca63694b4c', 'Failed to update assignees.')
     case undefined:
       return undefined
   }
@@ -130,22 +132,22 @@ function typeCopy(
       return context.totalCount === undefined
         ? t(
             'projectViews.error.tooLargeUnknownCount',
-            "This view has too many items to render in OrcaVIP. Narrow the view's filter on GitHub."
+            "This view has too many items to render in Orca. Narrow the view's filter on GitHub."
           )
         : t(
             'projectViews.error.tooLargeCount',
-            "This view has {{count}} items — too large to render in OrcaVIP. Narrow the view's filter on GitHub.",
+            "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub.",
             {
               count: context.totalCount,
               defaultValue_one:
-                "This view has {{count}} item — too large to render in OrcaVIP. Narrow the view's filter on GitHub."
+                "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub."
             }
           )
     case 'unsupported_layout':
       // Older hosts may still reject roadmaps; keep the explanation independent of the requested layout.
       return t(
         'projectViews.unsupported.description',
-        'OrcaVIP renders table, board, and roadmap project views. This view uses a layout it cannot render yet.'
+        'Orca renders table, board, and roadmap project views. This view uses a layout it cannot render yet.'
       )
     case 'schema_drift':
       return error.detail

@@ -1,4 +1,4 @@
-// The user's own agent CLI on this host, as a new chat finds it; never OrcaVIP's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
 
 import { access, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
@@ -90,10 +90,10 @@ async function installedFile(
   return packagedCommandFile(program, programRealPath)
 }
 
-/** Whose copy a running agent is: the user's own, OrcaVIP's, or not proven either way. */
+/** Whose copy a running agent is: the user's own, Orca's, or not proven either way. */
 export type AgentCliOwner = 'own' | 'orca' | 'unknown'
 
-/** OrcaVIP's own copies live in its data folder and update without asking. */
+/** Orca's own copies live in its data folder and update without asking. */
 async function isOrcaAgentCopy(realPath: string): Promise<boolean> {
   const root = join(getProfileUserDataPath(), 'agent-runtimes')
   const realRoot = await realpath(root).catch(() => root)
@@ -118,7 +118,7 @@ export async function launchedAgentCliOwner(launch: {
   if (await isOrcaAgentCopy(file)) {
     return 'orca'
   }
-  // A version manager's shim can run another copy in this folder than the one OrcaVIP updates.
+  // A version manager's shim can run another copy in this folder than the one Orca updates.
   return VERSION_MANAGER_BIN.test(command) || SHIM_LAUNCHER.test(file) ? 'unknown' : 'own'
 }
 
@@ -182,7 +182,7 @@ export async function findOwnAgentCli(
       : ((await nixConfigurationPackage(
           program,
           realPath,
-          // The PATH the command was found on, as the lookup falls back to OrcaVIP's own.
+          // The PATH the command was found on, as the lookup falls back to Orca's own.
           effectivePathEnv ??
             readWindowsDiscoveryPath(process.env) ??
             process.env.PATH ??

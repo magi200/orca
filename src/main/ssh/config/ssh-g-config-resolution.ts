@@ -22,6 +22,7 @@ export type SshResolvedConfig = {
   forwardAgentSocket?: string
   /** Includes system GSSAPI defaults except HOME-divergent -F resolution, which skips site config. */
   gssapiAuthentication?: boolean
+  compression?: boolean
   proxyCommand?: string
   proxyUseFdpass: boolean
   proxyJump?: string
@@ -39,7 +40,7 @@ export type SshResolvedConfig = {
 
 const SSH_G_TIMEOUT_MS = 5000
 
-/** Win32-OpenSSH can stall after writing to a synchronous stderr pipe, seen when OrcaVIP runs under an sshd session (#61551); POSIX keeps 'pipe' for the worker launcher. */
+/** Win32-OpenSSH can stall after writing to a synchronous stderr pipe, seen when Orca runs under an sshd session (#61551); POSIX keeps 'pipe' for the worker launcher. */
 export const SSH_G_STDIO: StdioOptions =
   process.platform === 'win32' ? ['pipe', 'pipe', 'overlapped'] : 'pipe'
 
@@ -350,6 +351,7 @@ function buildSshResolvedConfig(
     forwardAgent,
     forwardAgentSocket,
     gssapiAuthentication: map.get('gssapiauthentication') === 'yes',
+    compression: map.get('compression') === 'yes',
     proxyCommand,
     proxyUseFdpass: map.get('proxyusefdpass') === 'yes',
     proxyJump,

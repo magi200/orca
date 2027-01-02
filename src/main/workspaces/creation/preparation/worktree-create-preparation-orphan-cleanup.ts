@@ -25,7 +25,7 @@ import {
   parsePreparationCheckoutIdentity,
   parsePreparationOwnershipMarker
 } from '../../../git/worktrees/creation/worktree-preparation-ownership-marker'
-import { buildWorktreeAdminOptions } from '../../../git/worktrees/removal/missing-worktree-registration-removal'
+import { buildWorktreeAdminOptions } from '../../../git/worktrees/catalog/worktree-admin-options'
 import {
   gitExecOptions,
   WORKTREE_REMOVAL_REGISTRATION_TIMEOUT_MS,
@@ -109,7 +109,7 @@ async function hasAnyReclaimingSibling(
   }
 }
 
-/** Reclaims orphaned dead-PID `.orca-preparing/<pid>-<uuid>` checkouts backed by a durable OrcaVIP ownership marker. */
+/** Reclaims orphaned dead-PID `.orca-preparing/<pid>-<uuid>` checkouts backed by a durable Orca ownership marker. */
 export async function reclaimOrphanedPreparationDirectories(
   repoPath: string,
   workspaceRoot: string,

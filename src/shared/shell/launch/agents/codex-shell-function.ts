@@ -8,28 +8,28 @@ import {
   ORCA_IMAGE_PROTOCOL_VALUE
 } from '../../../terminal/images/terminal-image-protocol'
 
-// Embed launch-prep/--no-daemon wrappers on all hosts. Codex 0.156+ otherwise shares CODEX_HOME servers with the first tab’s OrcaVIP hooks/env and lifetime (#22873). agents/queue/--remote require sharing; any -c opts out.
+// Embed launch-prep/--no-daemon wrappers on all hosts. Codex 0.156+ otherwise shares CODEX_HOME servers with the first tab’s Orca hooks/env and lifetime (#22873). agents/queue/--remote require sharing; any -c opts out.
 const CODEX_SHARED_SERVER_ARGS = ['agents', 'queue', '--remote'] as const
 export const CODEX_NO_DAEMON_SKIP_ARGS = [...CODEX_SHARED_SERVER_ARGS, '--no-daemon'] as const
 const argPattern = (args: readonly string[]): string => `^(${args.join('|')}|--remote=.*)$`
 const CODEX_SHARED_SERVER_ARG_PATTERN = argPattern(CODEX_SHARED_SERVER_ARGS)
 const CODEX_NO_DAEMON_SKIP_ARG_PATTERN = argPattern(CODEX_NO_DAEMON_SKIP_ARGS)
 
-/** Restore nonsecret OrcaVIP caller identity stripped by inherit=core (#25775). set overrides inherit/exclude but include_only still wins; never send tokens through locally readable argv. */
+/** Restore nonsecret Orca caller identity stripped by inherit=core (#25775). set overrides inherit/exclude but include_only still wins; never send tokens through locally readable argv. */
 export const CODEX_COMMAND_IDENTITY_ENV_KEYS = [
   'ORCA_TERMINAL_HANDLE',
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_WORKTREE_ID',
   'ORCA_WORKSPACE_ID',
-  'ORCAVIP_USER_DATA_PATH'
+  'ORCA_USER_DATA_PATH'
 ] as const
 
-// Blank OrcaVIP's clipboard marker for commands Codex runs: agy reads SSH_CONNECTION as a remote host and ignores its local login (#37723).
+// Blank Orca's clipboard marker for commands Codex runs: agy reads SSH_CONNECTION as a remote host and ignores its local login (#37723).
 // Why set, not exclude: -c exclude would replace the user's own exclude list. Real SSH never reports port 0.
 const CLEAR_SSH_MARKER_ARG = "shell_environment_policy.set.SSH_CONNECTION=''"
 // Managed homes own auth.json; force file store inside the isolate gate (-c opts out of shared daemon, which reads config.toml).
 const MANAGED_HOME_FILE_AUTH_STORE_ARG = 'cli_auth_credentials_store=file'
-// The marker names an OrcaVIP account home at any path; OrcaVIP also pins homes that use the user's own login, maybe from the system keychain.
+// The marker names an Orca account home at any path; Orca also pins homes that use the user's own login, maybe from the system keychain.
 const ACCOUNT_HOME_MARKER = '.orca-managed-home'
 
 // Skip apostrophes: TOML literals cannot hold them and Codex parse fallback may truncate paths; missing identity is safer than wrong identity.
@@ -48,6 +48,23 @@ if ! typeset -f codex >/dev/null 2>&1 && [[ -n "\${__orca_codex_binary:-}" && -x
   # Why the function reserved word: it suppresses alias expansion of the name,
   # which otherwise rewrites this header at parse time and aborts the whole file.
   function codex {
+    # Standalone updates look for the installation under CODEX_HOME.
+    if [[ $# == 1 ]] && [ "\${1:-}" = update ] && [[ -n "\${ORCA_CODEX_HOME:-}" && "\${HOME:-}" == /* ]] &&
+      [ "\${CODEX_HOME:-}" = "$ORCA_CODEX_HOME" ]; then
+      local __orca_update_binary
+      if [[ -n "\${ZSH_VERSION:-}" ]]; then
+        __orca_update_binary="$(builtin whence -p codex 2>/dev/null || :)"
+      else
+        __orca_update_binary="$(builtin type -P codex 2>/dev/null || :)"
+      fi
+      # env treats a path containing '=' as an assignment and runs the next argument.
+      if [[ "$__orca_update_binary" == /* && "$__orca_update_binary" != *'='* &&
+            -x "$__orca_update_binary" && -x /usr/bin/env &&
+            "$__orca_update_binary" -ef "$HOME/.codex/packages/standalone/current/bin/codex" ]]; then
+        command /usr/bin/env -u CODEX_HOME -u ORCA_CODEX_HOME "$__orca_update_binary" "$@"
+        return $?
+      fi
+    fi
     # Why local: zsh's warn_create_global warns for each global a function creates.
     local __orca_codex_arg __orca_codex_isolate="\${ORCA_CODEX_ISOLATE:-1}" __orca_codex_identity="\${ORCA_CODEX_ISOLATE:-1}"
     if [[ "\${${REMOTE_VIEWER_CLIPBOARD_ENV}:-}" == 1 && -z "\${SSH_CONNECTION+x}" && -z "\${SSH_TTY+x}" ]]; then
@@ -90,6 +107,18 @@ test -n "$ORCA_CODEX_HOME"; and set -gx CODEX_HOME "$ORCA_CODEX_HOME"
 set -l __orca_codex_type (type -t codex 2>/dev/null)
 if test "$__orca_codex_type" = file
   function codex
+    if test "$argv[1]" = update && not set -q argv[2] &&
+        test -n "$ORCA_CODEX_HOME" && test "$CODEX_HOME" = "$ORCA_CODEX_HOME" &&
+        string match -q '/*' -- "$HOME"
+      set -l binary (command -s codex 2>/dev/null)
+      set -l standalone "$HOME/.codex/packages/standalone/current/bin/codex"
+      if test (count $binary) -eq 1 && string match -q '/*' -- "$binary" &&
+          not string match -q '*=*' -- "$binary" && test -x "$binary" && test -x /usr/bin/env &&
+          builtin test "$binary" -ef "$standalone" 2>/dev/null
+        command /usr/bin/env -u CODEX_HOME -u ORCA_CODEX_HOME "$binary" $argv
+        return $status
+      end
+    end
     if test -x "$ORCA_CODEX_LAUNCH_PREFLIGHT"
       command "$ORCA_CODEX_LAUNCH_PREFLIGHT" agent hooks prepare-codex >/dev/null 2>&1; or true
     end

@@ -31,6 +31,7 @@ import {
   type AgentStateVerdict
 } from '../../agent-state-rules/agent-state-rules-engine'
 import type { TuiIdleHookTurn } from './tui-idle-hook-lane'
+import type { HookRowSelectionOptions } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
 import {
   hasTerminalAgentPainted,
   hasTerminalCommandPainted,
@@ -57,7 +58,11 @@ export type TuiIdleEvidenceSource = {
   getPaneAgent(ptyId: string | null | undefined): TuiAgent | null
   getFirstPartyAgentStatus(ptyId: string | null | undefined): FirstPartyAgentStatus
   /** The hook server's fresh row for the pane's main agent; absent on a host with no store. */
-  getHookTurn?(ptyId: string, agent: TuiAgent): TuiIdleHookTurn | null
+  getHookTurn?(
+    ptyId: string,
+    agent: TuiAgent,
+    options?: HookRowSelectionOptions
+  ): TuiIdleHookTurn | null
   readScreenLines(ptyId: string | null | undefined): readonly string[] | null
   /** The painted grid on the PTY's own size, which only agents whose rules read the trusted
    *  screen, and screen vetoes, use. Absent, they have no trustworthy screen. */
@@ -163,7 +168,7 @@ function screenInputVetoReader(
 
 /** The agent whose paint corroborates a name-only idle: launch authority first, else the title's
  *  agent, the same fallback `nameOnlyIdleNeedsCorroboration` uses. Why: an adopted pane, or a Claude
- *  run through a command OrcaVIP does not recognize, is identified by its title alone; without this the
+ *  run through a command Orca does not recognize, is identified by its title alone; without this the
  *  title required corroboration while the paint check fell back to any visible byte, so a printing
  *  preexec hook could still settle it before the composer existed (STA-14925).
  *

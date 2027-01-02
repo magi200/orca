@@ -74,12 +74,22 @@ export class ManagedDataAccountService {
     return this.readState(path)
   }
 
-  openCodeProfileStatus(id: string): 'present' | 'removed' | 'unknown' {
-    const key = id.toLowerCase()
-    if (this.removingOpenCodeId === key) {
+  openCodeProfileStatus(id: string) {
+    return this.profileStatus('opencode', id)
+  }
+
+  profileStatus(
+    provider: ManagedDataAccountProvider,
+    id: string
+  ): 'present' | 'removed' | 'unknown' {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
       return 'unknown'
     }
-    const path = join(this.root, 'opencode', 'accounts.json')
+    const key = id.toLowerCase()
+    if (provider === 'opencode' && this.removingOpenCodeId === key) {
+      return 'unknown'
+    }
+    const path = join(this.root, provider, 'accounts.json')
     try {
       if (this.readState(path).accounts.some((account) => account.id.toLowerCase() === key)) {
         return 'present'
@@ -460,7 +470,7 @@ export class ManagedDataAccountService {
       lstatSync(path).isSymbolicLink() ||
       !realpathSync(path).startsWith(realpathSync(this.root) + sep)
     ) {
-      throw new Error('Managed account path is outside OrcaVIP account storage.')
+      throw new Error('Managed account path is outside Orca account storage.')
     }
   }
 

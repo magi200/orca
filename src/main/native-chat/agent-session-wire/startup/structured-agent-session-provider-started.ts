@@ -61,7 +61,7 @@ export type StructuredAgentSessionProviderStartedContext = {
 }
 
 /** A failure is the adapter's verdict on required provider work or on this child ending before it
- *  was ready, or OrcaVIP refusing what the open answered; `stale` retires only this owner. */
+ *  was ready, or Orca refusing what the open answered; `stale` retires only this owner. */
 type StructuredAgentSessionProviderStartedOutcome = 'ready' | 'stale' | AgentSessionStartFailure
 
 export async function settleStructuredAgentSessionProviderStarted(
@@ -81,7 +81,7 @@ export async function settleStructuredAgentSessionProviderStarted(
     context.deps.adapter.startupEnding?.(event.sessionId, event.acquisitionGeneration)
   const local: LocalSettlement = { started: false, fenced: false }
   // A death the adapter reports ends the start without waiting on its bookkeeping below, but
-  // never once OrcaVIP's own handle or rewind write began: only that write's answer says whether
+  // never once Orca's own handle or rewind write began: only that write's answer says whether
   // the start may run again, and the contract guard bounds the wait for it.
   const died = context.runtimeState.startupAttempts.rootExit(event.sessionId, child).then(() => {
     const ending = local.started ? undefined : ended()
@@ -358,7 +358,7 @@ export async function settleStructuredAgentSessionOptionsReported(
   if (event.catalogListing) {
     void saveStructuredAgentSessionStartReadbackListing(context, event, event.catalogListing)
   }
-  await noteStructuredAgentSessionReportedOptions(
+  const committed = await noteStructuredAgentSessionReportedOptions(
     context,
     event.sessionId,
     event.fence,
@@ -369,6 +369,8 @@ export async function settleStructuredAgentSessionOptionsReported(
     if (context.sessions.get(event.sessionId)?.child === child) {
       context.publishStatus?.(event.sessionId)
     }
+  } else if (committed && context.sessions.get(event.sessionId)?.child === child) {
+    context.publishStatus?.(event.sessionId)
   }
   return undefined
 }

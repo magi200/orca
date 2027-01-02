@@ -100,6 +100,8 @@ export type WorkspaceCleanupCandidate = {
   displayName: string
   branch: string
   path: string
+  /** Which checkout was scanned; absent when unread or from an older host. */
+  checkoutId?: string
   reasons: WorkspaceCleanupReason[]
   blockers: WorkspaceCleanupBlocker[]
   lastActivityAt: number
@@ -333,7 +335,7 @@ export function getWorkspaceCleanupAutomationRunReasons(
     : []
 }
 
-/** Newest activity stamp OrcaVIP itself persisted; 0 when it never observed the workspace. */
+/** Newest activity stamp Orca itself persisted; 0 when it never observed the workspace. */
 export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   createdAt?: number
   lastActivityAt: number

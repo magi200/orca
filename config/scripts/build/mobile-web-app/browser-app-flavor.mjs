@@ -218,7 +218,10 @@ const browserAppPlugin = {
         { filter: new RegExp(`[\\\\/]${basename(file).replace('.', '\\.')}$`) },
         async (args) =>
           resolve(args.path) === file
-            ? { contents: loadAtStart(await readFile(file, 'utf8'), target, stem), loader: 'ts' }
+            ? {
+                contents: loadAtStart(await readFile(file, 'utf8'), target, stem),
+                loader: file.endsWith('.tsx') ? 'tsx' : 'ts'
+              }
             : undefined
       )
     }
@@ -229,15 +232,19 @@ const browserAppPlugin = {
   }
 }
 
-/** Turns the one `await import(target)` of a file into an import at its top. */
-export function loadAtStart(source, target, stem) {
-  const lazy = `await import('${target}')`
-  if (source.split(lazy).length !== 2) {
+// A preloader returning the import promise must still work with React.lazy.
+export function loadAtStart(source, request, stem) {
+  const promise = typeof request !== 'string'
+  const target = promise ? request.promise : request
+  const call = `import('${target}')`
+  const lazy = promise ? call : `await ${call}`
+  if (source.split(call).length !== 2 || !source.includes(lazy)) {
     throw new Error(
       `[browser-app] ${stem} no longer has exactly one ${lazy}; update LOADED_AT_START in ${COVERAGE_FILE}`
     )
   }
-  return `import * as loadedAtStart from '${target}'\n${source.replace(lazy, 'loadedAtStart')}`
+  const value = promise ? 'Promise.resolve(loadedAtStart)' : 'loadedAtStart'
+  return `import * as loadedAtStart from '${target}'\n${source.replace(lazy, value)}`
 }
 
 function unhandled(name, importer, list) {

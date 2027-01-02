@@ -18,7 +18,7 @@ let rig: QueuedMessageTestRig
 
 afterEach(() => rig.dispose())
 
-// A kept agent that ended while OrcaVIP was closed is handed back once, to replay its output: the send
+// A kept agent that ended while Orca was closed is handed back once, to replay its output: the send
 // waiting on it never reached it, so a fresh agent takes it exactly once, after that output.
 it('hands a send queued on an ended kept agent to a fresh agent once, after its output', async () => {
   rig = await createQueuedMessageTestRig({ endedBeforeAcquire: true, restartable: true })
@@ -132,7 +132,7 @@ it('keeps an outgrown kept agent that starts work of its own as a send is about 
   const admittedTo: unknown[] = []
   rig.dispatch.mockImplementation(async (input) => {
     const admission = await input.admitFreshInput!(
-      () => ({ kind: 'sent', response: Promise.resolve() }),
+      () => ({ kind: 'write', send: () => Promise.resolve() }),
       input.signal,
       'steer'
     )

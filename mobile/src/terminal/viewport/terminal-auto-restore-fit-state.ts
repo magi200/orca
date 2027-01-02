@@ -8,7 +8,7 @@ type TerminalAutoRestoreFitByHost = Record<string, number | null | undefined>
 
 type TerminalAutoRestoreFitSender = Parameters<typeof terminalAutoRestoreFitRead.request>[0]
 
-/** The computer's OrcaVIP predates choosing this from a phone. */
+/** The computer's Orca predates choosing this from a phone. */
 export class TerminalAutoRestoreFitUnsupportedError extends Error {}
 
 export async function readTerminalAutoRestoreFitMs(

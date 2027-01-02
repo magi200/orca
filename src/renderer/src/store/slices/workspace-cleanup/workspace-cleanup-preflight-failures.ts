@@ -37,6 +37,7 @@ export function hasWorkspaceCleanupRiskEscalated(
   approvedCandidate: WorkspaceCleanupCandidate
 ): boolean {
   return (
+    isOtherCheckout(candidate, approvedCandidate) ||
     (shouldForceWorkspaceCleanupRemoval(candidate) &&
       !shouldForceWorkspaceCleanupRemoval(approvedCandidate)) ||
     (approvedCandidate.git.missingCheckout === true && candidate.git.missingCheckout !== true) ||
@@ -45,6 +46,14 @@ export function hasWorkspaceCleanupRiskEscalated(
       hasNewConcreteRisk(blockers, approvedCandidate.git.blockersByRepo?.[repo])
     )
   )
+}
+
+/** Reuses the refusal that says to refresh, which also brings the new id. */
+function isOtherCheckout(
+  { checkoutId }: WorkspaceCleanupCandidate,
+  approved: WorkspaceCleanupCandidate
+): boolean {
+  return !!checkoutId && !!approved.checkoutId && checkoutId !== approved.checkoutId
 }
 
 function hasNewConcreteRisk(
@@ -107,11 +116,11 @@ export function getWorkspaceCleanupRepoScanFailure(
     message: error.executionHostId
       ? translate(
           'auto.store.slices.workspace.cleanup.gitStatusUnavailable',
-          "OrcaVIP couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
+          "Orca couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
         )
       : translate(
           'auto.store.slices.workspace.cleanup.gitStatusUnavailableOlderPeer',
-          "OrcaVIP couldn't match this git-status failure to a host. Update the older connected peer, or delete the workspace from its host-specific sidebar or project list."
+          "Orca couldn't match this git-status failure to a host. Update the older connected peer, or delete the workspace from its host-specific sidebar or project list."
         ),
     canDeleteAnyway: true
   }
@@ -129,7 +138,7 @@ export function getWorkspaceCleanupGitUnavailableFailure(
     reasonCode: 'git-status-unavailable',
     message: translate(
       'auto.store.slices.workspace.cleanup.gitStatusUnavailable',
-      "OrcaVIP couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
+      "Orca couldn't check this workspace's git status. Try again, or delete it from its host-specific sidebar or project list."
     ),
     canDeleteAnyway: true
   }

@@ -1,6 +1,9 @@
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import { AGENT_STATUS_TOOL_INPUT_MAX_LENGTH } from '#shared/agent-status/contracts/agent-status-field-normalization'
-import type { ParsedAgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
+import {
+  statusHarnessOf,
+  type ParsedAgentStatusPayload
+} from '#shared/agent-status/contracts/agent-status-types'
 import { isAskUserQuestionTool } from '#shared/agent-status/lifecycle/agent-question-answered-intent'
 import type { ProgramStatusFacet } from '#shared/program-status/facet'
 import type { EnrichedAgentHookEventPayload } from '../rows/status-row-types'
@@ -19,7 +22,7 @@ const TOOL_BY_DIALOG_NAME: ReadonlyMap<string, string> = new Map([
 ])
 
 /** The tool and input in a report such as `approve Bash: rm -rf build`. Claude folds whitespace, and shows an
- *  input over about 700 characters not at all; OrcaVIP cuts the message at 400. */
+ *  input over about 700 characters not at all; Orca cuts the message at 400. */
 function readDialog({ message = '' }: ProgramStatusFacet): { name?: string; input: string } {
   const [, name, input = ''] = /^approve ([^:]+)(?::(.*))?$/s.exec(message) ?? []
   return { name: name && (TOOL_BY_DIALOG_NAME.get(name) ?? name), input: foldWhitespace(input) }
@@ -56,17 +59,18 @@ export function claudeHookEndsDialog(
   { payload, opensTurn, hookEventName }: AgentHookEventPayload,
   { report }: ProgramDialog
 ): boolean {
-  if (payload.agentType !== 'claude') {
+  if (statusHarnessOf(payload) !== 'claude') {
     return false
   }
   if (payload.state === 'done' || opensTurn === true || hookEventName === 'UserPromptSubmit') {
     return true
   }
-  // The hook's own wait was answered elsewhere, such as from OrcaVIP's approval card. A dialog that opened well after
+  // The hook's own wait was answered elsewhere, such as from Orca's approval card. A dialog that opened well after
   // that wait is the next one.
   return (
     payload.state === 'working' &&
     previous?.observation?.origin === 'hook' &&
+    previous.payload.agentType === payload.agentType &&
     previous.payload.state === 'waiting' &&
     report.observedAt <= previous.receivedAt + CLAUDE_WAIT_HOOK_GRACE_MS &&
     mayAskAbout(report, previous.payload)
@@ -82,9 +86,10 @@ export function claudeWaitKeptByHook(
   const row = previous.payload
   if (
     !dialog ||
-    row.agentType !== 'claude' ||
+    statusHarnessOf(row) !== 'claude' ||
     row.state !== 'waiting' ||
-    payload.agentType !== 'claude'
+    statusHarnessOf(payload) !== 'claude' ||
+    payload.agentType !== row.agentType
   ) {
     return undefined
   }

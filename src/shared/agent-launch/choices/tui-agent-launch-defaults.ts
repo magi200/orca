@@ -42,7 +42,7 @@ export type AgentLaunchProfileSettings = Partial<
   >
 >
 
-/** Launch intent overrides only OrcaVIP's injected permission, preserving the user's args and env. */
+/** Launch intent overrides only Orca's injected permission, preserving the user's args and env. */
 export function agentLaunchPermissionSettings<T extends AgentLaunchProfileSettings>(
   agent: TuiAgent,
   settings: T,
@@ -211,7 +211,7 @@ export function resolveTuiAgentLaunchRawArgs(
   )
 }
 
-/** Legacy missing Arguments use OrcaVIP’s bypass default; Manual stores an explicit empty value that overrides it. */
+/** Legacy missing Arguments use Orca’s bypass default; Manual stores an explicit empty value that overrides it. */
 export function resolvedTuiAgentArgsBypassPermissions(
   agent: TuiAgent,
   settings:
@@ -235,7 +235,7 @@ export function resolvedTuiAgentArgsBypassPermissions(
   )
 }
 
-/** The env a terminal launch of this agent gets; the user's own entries win over OrcaVIP's. */
+/** The env a terminal launch of this agent gets; the user's own entries win over Orca's. */
 export function resolveTuiAgentLaunchEnv(
   agent: string,
   settings: AgentLaunchProfileSettings | null | undefined,
@@ -252,7 +252,9 @@ export function resolveTuiAgentLaunchEnv(
         )
       : undefined
   if (!hasTypedAgentPermission(settings) || !isTuiAgent(agent)) {
-    const entries = own ?? Object.entries(getTuiAgentDefaultEnv(agent))
+    // As for Arguments: settings that state neither were not read, so they grant nothing.
+    const stated = settings?.agentDefaultArgs || settings?.agentDefaultEnv
+    const entries = own ?? (stated ? Object.entries(getTuiAgentDefaultEnv(agent)) : [])
     if (!own) {
       entries.forEach(([name, value]) => visitBaseEntry?.(name, value))
     }

@@ -76,6 +76,8 @@ export type KeybindingActionId =
   | 'tab.reopenClosed'
   | 'tab.moveLeft'
   | 'tab.moveRight'
+  | 'tab.focusNextPane'
+  | 'tab.focusPreviousPane'
   | 'tab.nextSameType'
   | 'tab.previousSameType'
   | 'tab.nextAllTypes'
@@ -86,6 +88,8 @@ export type KeybindingActionId =
   | 'tab.selectByIndex'
   | 'tab.openQuickCommandsMenu'
   | 'browser.find'
+  | 'chat.moveEarlier'
+  | 'chat.moveLater'
   | 'chat.find'
   | 'chat.increaseEffort'
   | 'chat.decreaseEffort'
@@ -151,7 +155,7 @@ export type KeybindingFileDiagnostic = {
   /** Semantic id of `message`; renderers translate by it and fall back to `message`. */
   code?: string
   params?: Record<string, string | number>
-  /** Code of params.reason when that reason is an OrcaVIP sentence, not verbatim text. */
+  /** Code of params.reason when that reason is an Orca sentence, not verbatim text. */
   reasonCode?: string
   /** Actions named by a conflict diagnostic, so renderers can show localized titles. */
   actionIds?: string[]

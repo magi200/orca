@@ -12,7 +12,10 @@ import {
   noteClientDragInterception,
   takeClientDragEnd
 } from '../input/cross-site-frame-html-drag'
-import { isOrcaFrameSessionTraffic } from '../input/guest-frame-input-sessions'
+import {
+  isOrcaFrameSessionTraffic,
+  noteClientFrameSession
+} from '../input/guest-frame-input-sessions'
 import type { CapturePaintHold } from './guest-paint-hold'
 import { noteGuestNetworkCommand } from './guest-network-record-release'
 import { isAccessibilityTreeMethod, maskPasswordAxTreeResult } from '../snapshots/password-ax-mask'
@@ -70,13 +73,14 @@ export class CdpDebuggerChannel {
         Record<string, unknown>,
         string | undefined
       ]
-      // Hide OrcaVIP-owned frame sessions and drags that the client did not request.
+      // Hide Orca-owned frame sessions and drags that the client did not request.
       if (
         isOrcaFrameSessionTraffic(this.webContents, method, params, sessionId || undefined) ||
         isOrcaInterceptedDrag(this.webContents, method)
       ) {
         return
       }
+      noteClientFrameSession(this.webContents, method, params)
       const client = this.getClient()
       if (!client || client.readyState !== WebSocket.OPEN) {
         return

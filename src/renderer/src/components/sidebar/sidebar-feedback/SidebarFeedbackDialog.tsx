@@ -49,6 +49,7 @@ type SubmitIdentity = {
 type SidebarFeedbackDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 function getSubmitIdentity(viewer: GitHubViewer | null, anonymous: boolean): SubmitIdentity {
@@ -67,7 +68,8 @@ function getSubmitIdentity(viewer: GitHubViewer | null, anonymous: boolean): Sub
 
 export function SidebarFeedbackDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  onCloseAutoFocus
 }: SidebarFeedbackDialogProps): React.JSX.Element {
   const t = useTranslate()
   // Store drafts survive sidebar collapse, which unmounts this dialog.
@@ -254,6 +256,7 @@ export function SidebarFeedbackDialog({
           event.preventDefault()
           feedbackTextareaRef.current?.focus()
         }}
+        onCloseAutoFocus={onCloseAutoFocus}
         // Handle image paste across the dialog even without a textarea caret.
         onPaste={(event) => {
           const pasted = extractImageFilesFromDataTransfer(event.clipboardData)
@@ -280,7 +283,7 @@ export function SidebarFeedbackDialog({
           <DialogDescription className="text-xs">
             {t(
               'auto.components.sidebar.SidebarFeedbackDialog.a828fa4aee',
-              "Share what's working, what's broken, or what OrcaVIP should do next."
+              "Share what's working, what's broken, or what Orca should do next."
             )}
           </DialogDescription>
         </DialogHeader>

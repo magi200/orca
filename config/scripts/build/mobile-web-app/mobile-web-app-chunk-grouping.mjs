@@ -7,6 +7,14 @@ const mobileDir = fileURLToPath(new URL('../../../../mobile', import.meta.url))
 
 export const ROUTE_ENTRY_NAMESPACE = 'orca-route-entry'
 
+// Expo's two direct evals (branches the page never runs) and all they import. A direct eval can read every name
+// in its chunk, so the minifier shortens none there; in the boot chunk that cost ~280 KB.
+export const DIRECT_EVAL_MODULES =
+  /[\\/](?:expo-modules-core[\\/]build[\\/]uuid[\\/](?:uuid\.web|uuid\.types|lib[\\/]\w+)|expo[\\/]build[\\/]async-require[\\/](?:fetchThenEvalJs|fetchAsync|errors))\.js$/
+
+// The bundler writes an image or font import as CommonJS, but its body is only the file's URL.
+const FILE_URL_INPUT = /\.(?:png|jpe?g|gif|webp|svg|woff2)$/
+
 export const isScriptOutput = (path) => path.endsWith('.js')
 
 // Budget entry plus transitive static imports, stopping at dynamic imports; entry-only limits let shared initial chunks grow unseen.
@@ -59,7 +67,7 @@ const MERGED_SHARED_CHUNK_MAX_BYTES = 18 * 1024
 const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
 
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
-// ESM only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
+// ESM and file URLs only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
 export function sharedModulesToMerge(metafile, entryOutputPath) {
   const {
     maxBytes = MERGED_SHARED_CHUNK_MAX_BYTES,
@@ -89,7 +97,9 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
           !boot.has(path) &&
           routeReach.has(path) &&
           costsLittleMerged(path, output.bytes) &&
-          Object.keys(output.inputs).every((input) => inputs[input]?.format === 'esm')
+          Object.keys(output.inputs).every(
+            (input) => inputs[input]?.format === 'esm' || FILE_URL_INPUT.test(input)
+          )
       )
       .map(([path]) => path)
   )
@@ -132,8 +142,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
     outputs[path].entryPoint?.startsWith(`${ROUTE_ENTRY_NAMESPACE}:`)
   )
   const reach = new Map()
-  for (const route of routes) {
-    for (const path of entryStaticClosure(metafile, route)) {
+  const closures = routes.map((route) => entryStaticClosure(metafile, route))
+  for (const closure of closures) {
+    for (const path of closure) {
       reach.set(path, (reach.get(path) ?? 0) + 1)
     }
   }
@@ -165,9 +176,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
       )
       .map(({ path: imported }) => imported)
     // The host must already load everything else the chunk needs, or its routes would load more chunks (or a cycle).
-    const host = needed.find((imported) => {
-      const closure = entryStaticClosure(metafile, imported)
+    const fits = (imported) => {
       const root = rootOf(imported)
+      const closure = entryStaticClosure(metafile, imported)
       const unusedBytes =
         (outputs[path].bytes * (reach.get(root) - reach.get(path))) / routes.length
       return (
@@ -175,7 +186,17 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
         unusedBytes <= ABSORBED_UNUSED_MAX_BYTES &&
         needed.every((other) => closure.has(other))
       )
-    })
+    }
+    // A sibling already loaded by every route using this chunk can also carry it.
+    const host =
+      needed.find(fits) ??
+      shared.find(
+        (other) =>
+          !hostOf.has(other) &&
+          closures.every((route) => !route.has(path) || route.has(other)) &&
+          !entryStaticClosure(metafile, other).has(path) &&
+          fits(other)
+      )
     if (host) {
       hostOf.set(path, host)
       hosts.add(rootOf(host))

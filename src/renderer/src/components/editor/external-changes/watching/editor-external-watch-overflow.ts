@@ -101,6 +101,7 @@ function notificationFor(target: OverflowTarget, file: OpenFile): EditorExternal
     worktreeId: target.worktreeId,
     worktreePath: target.worktreePath,
     relativePath: file.relativePath,
+    connectionId: target.connectionId,
     runtimeEnvironmentId: target.runtimeEnvironmentId ?? null,
     ...getLocalWindowsWslAliasOption(target)
   }
@@ -252,7 +253,7 @@ export function settleCaseOnlyRenamedTabs(
   target: EditorExternalWatchTarget,
   files: readonly OpenFile[]
 ): void {
-  // Why: OrcaVIP's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
+  // Why: Orca's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
   const settled = files.filter(
     (file) => !isActiveMoveSourcePath(target.worktreeId, target.runtimeEnvironmentId, file.filePath)
   )

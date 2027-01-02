@@ -16,18 +16,18 @@ import {
   readOrcadRuntimeFallbackState,
   recordOrcadRuntimePair
 } from '../activation/orcad-runtime-fallback-store'
-import { orcadNodeRuntimeInstallOptions } from '../install/orcad-node-runtime-install-options'
+import { orcadNodeRuntimeInstallOptions } from '../install/node-runtime/orcad-node-runtime-install-options'
 import {
   deployOrcad,
   type OrcadDeployOptions,
   type OrcadDeployResult
 } from '../install/orcad-remote-deploy'
 import { installOrcadBundle } from '../install/orcad-remote-install'
-import type { InstallOrcadBundleOptions } from '../install/orcad-remote-stage-reuse'
-import { preflightInstalledOrcad } from '../install/orcad-remote-preflight'
+import type { InstallOrcadBundleOptions } from '../install/upload/orcad-remote-stage-reuse'
+import { preflightInstalledOrcad } from '../install/launch/orcad-remote-preflight'
 import { ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
-import type { PackedSlotSource } from '../install/orcad-packed-slot-upload'
+import type { PackedSlotSource } from '../install/upload/orcad-packed-slot-upload'
 import { isBunSlotInstalled, readOrcadBunOffer, slotVersion } from './orcad-bun-offer'
 import { withReclaimableOrcadFence } from './orcad-managed-wake'
 
@@ -39,7 +39,7 @@ type OrcadSlotInstallInput = Pick<
   'conn' | 'host' | 'remoteHome' | 'target' | 'localOrcadDir'
 > &
   Partial<DeployInput> &
-  Pick<InstallOrcadBundleOptions, 'replaceInstalled'>
+  Pick<InstallOrcadBundleOptions, 'replaceInstalled' | 'keepPresentNode'>
 
 /** The result, with the bundle the host was left on or offered last. */
 type RuntimeDeploy = { result: OrcadDeployResult; localOrcadDir: string }
@@ -97,7 +97,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   }
   // An unanswered check says nothing about the build; the next connect asks again.
   if (!result.startCheckFailed || result.code === 'orcad_candidate_preflight_unanswered') {
-    // The same OrcaVIP version already serves on Node, so there is no update to hold back.
+    // The same Orca version already serves on Node, so there is no update to hold back.
     return active === nodeVersion ? node() : deployed
   }
   console.warn(
@@ -157,7 +157,7 @@ export async function installedFormOfOrcad(
   record: OrcadActivationRecord,
   bundled: string | null
 ): Promise<string | null> {
-  // Partners share an OrcaVIP version, so a host on another one needs no further read.
+  // Partners share an Orca version, so a host on another one needs no further read.
   if (
     !bundled ||
     !record.active ||

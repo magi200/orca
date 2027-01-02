@@ -20,7 +20,7 @@ export type KittyConfig = {
   unsupportedKeys: string[]
 }
 
-export type LoadedKittyConfig = {
+type LoadedKittyConfig = {
   config: KittyConfig
   readPaths: string[]
   firstError: string | null
@@ -62,7 +62,7 @@ function expandIncludePath(value: string, baseDir: string, home: string): string
 }
 
 // Greedy `*`/`?` matching with one backtrack point stays linear-ish, unlike a translated regex.
-export function matchesFileGlob(name: string, pattern: string): boolean {
+function matchesFileGlob(name: string, pattern: string): boolean {
   let nameIndex = 0
   let patternIndex = 0
   let starIndex = -1
@@ -88,7 +88,7 @@ export function matchesFileGlob(name: string, pattern: string): boolean {
   return patternIndex === pattern.length
 }
 
-// Kitty globs with pathlib; OrcaVIP supports `*` and `?` in the file name, the common `themes/*.conf` form.
+// Kitty globs with pathlib; Orca supports `*` and `?` in the file name, the common `themes/*.conf` form.
 async function expandGlobInclude(pattern: string): Promise<string[] | null> {
   const dir = path.dirname(pattern)
   const namePattern = path.basename(pattern)
@@ -172,7 +172,7 @@ export async function loadKittyConfig(entryPath: string, home: string): Promise<
   }
 
   await loadFile(entryPath)
-  // Kitty 0.38+ swaps these in by OS appearance, overriding the colors above; OrcaVIP does not import them yet.
+  // Kitty 0.38+ swaps these in by OS appearance, overriding the colors above; Orca does not import them yet.
   for (const name of AUTO_THEME_FILES) {
     if (await isFile(path.join(path.dirname(entryPath), name))) {
       unsupportedKeys.add(`${name} (appearance-based theme)`)

@@ -45,7 +45,7 @@ async function initRepo(
   await git(dir, 'init', ...extraInitArgs)
   await git(dir, 'symbolic-ref', 'HEAD', 'refs/heads/main')
   await git(dir, 'config', 'user.email', 'cow-test@orca.test')
-  await git(dir, 'config', 'user.name', 'OrcaVIP CoW Test')
+  await git(dir, 'config', 'user.name', 'Orca CoW Test')
   await mkdir(join(dir, 'src'), { recursive: true })
   await writeFile(join(dir, 'README.md'), 'v1\n')
   await writeFile(join(dir, 'src', 'run.sh'), '#!/bin/sh\necho ok\n')
@@ -315,5 +315,32 @@ describeCow('worktree CoW clone helper and template engine', () => {
     if (await supportsGitHookRun(cfgRepo)) {
       expect(getReadyCowTemplate(cfgRepo, cfgWts)).toBeNull()
     }
+  })
+
+  it('builds full templates beside a sparse worktree but never from a sparse checkout', async () => {
+    if ((await probeCowSupport(root, root)) === null) {
+      return
+    }
+    const repo = join(root, 'repo')
+    const wts = join(root, 'wts')
+    await mkdir(wts)
+    await initRepo(repo)
+    const sparse = join(root, 'sparse')
+    await git(repo, 'worktree', 'add', '--detach', sparse)
+    await git(repo, 'config', 'extensions.worktreeConfig', 'true')
+    await git(sparse, 'sparse-checkout', 'init', '--cone')
+    await expect(lstat(join(sparse, 'src'))).rejects.toThrow()
+
+    expect(await ensureCowTemplateForRepo(repo, wts, 'main')).toBe(true)
+    const templatePath = getReadyCowTemplate(repo, wts)!.templatePath
+    expect(await readFile(join(templatePath, 'src', 'second.txt'), 'utf8')).toBe('second\n')
+    const full = join(wts, 'full')
+    await addWorktree(repo, full, 'feat/full', 'main')
+    expect(await readFile(join(full, 'src', 'second.txt'), 'utf8')).toBe('second\n')
+    expect(await git(full, 'status', '--porcelain')).toBe('')
+
+    await _resetCowTemplatesForTests()
+    await git(repo, 'sparse-checkout', 'init', '--cone')
+    expect(await ensureCowTemplateForRepo(repo, wts, 'main')).toBe(false)
   })
 })

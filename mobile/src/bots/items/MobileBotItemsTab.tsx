@@ -1,4 +1,4 @@
-// The bot panel's Items tab: OrcaVIP's asks leading Needs you whatever the item read says, then the bot's
+// The bot panel's Items tab: Orca's asks leading Needs you whatever the item read says, then the bot's
 // items grouped as the desktop groups them (Needs you, In progress and
 // Closed open; Planned, Snoozed and Stale folded; a group with no rows not shown), five rows then Show N more. Long-press opens a row's actions;
 // Select there starts multi-select, where taps check rows and a floating bar moves them all at once.
@@ -12,7 +12,6 @@ import {
   BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT,
   filterBotItems,
   groupBotItems,
-  isBotItemUnseen,
   type BotItemFilter,
   type BotItemGroupId
 } from '#shared/bots/bot-item-groups'
@@ -66,6 +65,7 @@ export function MobileBotItemsTab({
   onClearFilter,
   staleDays,
   seenEventId,
+  isUnseen,
   now,
   online,
   hostName,
@@ -89,6 +89,7 @@ export function MobileBotItemsTab({
   staleDays: number | null
   /** The seen mark as the panel opened: rows changed since keep their dot while it stays open. */
   seenEventId: string
+  isUnseen: (item: BotItem) => boolean
   now: number
   online: boolean
   hostName: string
@@ -101,7 +102,7 @@ export function MobileBotItemsTab({
   onOpenHome?: () => void
   /** Automations and Up next, below the groups as on the desktop; hidden while filtered. */
   after: ReactNode
-  /** OrcaVIP's asks the phone reads; they lead Needs you whatever the items say. */
+  /** Orca's asks the phone reads; they lead Needs you whatever the items say. */
   asks: readonly PhoneAsk[]
   askOpeners: PhoneAskOpeners
   client: RpcClient | null
@@ -212,7 +213,7 @@ export function MobileBotItemsTab({
       item={item}
       stale={id === 'stale'}
       snoozed={id === 'snoozed'}
-      unseen={isBotItemUnseen(item, seenEventId)}
+      unseen={isUnseen(item)}
       checked={selecting ? selected.has(item.uid) : null}
       now={now}
       disabled={disabled}
@@ -243,7 +244,7 @@ export function MobileBotItemsTab({
         total={totalOf(id)}
         online={online}
         onMoreClosed={id === 'closed' && !filter.needsYou ? items.loadMoreClosed : null}
-        isUnseen={(item) => isBotItemUnseen(item, seenEventId)}
+        isUnseen={isUnseen}
         renderItem={(item) => row(item, id)}
         onCancelAll={
           id === 'stale' && !failed && online

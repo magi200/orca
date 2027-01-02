@@ -45,7 +45,7 @@ describe('WSL move orchestrator sidecar', () => {
       load: store.load,
       save: store.save,
       listKnownDistros: async () => installed,
-      // A runtime's own distro holds no OrcaVIP projects; one distro already finished its move.
+      // A runtime's own distro holds no Orca projects; one distro already finished its move.
       isDistroInUse: vi.fn((distro: string) => distro !== 'runtime-distro'),
       finishedMove: (distro) => (distro === 'Ubuntu-Moved' ? { migrationId: 'm0' } : null)
     })
@@ -133,6 +133,27 @@ describe('WSL move orchestrator sidecar', () => {
 
     expect(stateOf(orchestrator, 'Ubuntu-A')).toEqual({ kind: 'pending' })
     expect(distrosOnDisk(path)[wslMoveJournalKey('Ubuntu-A')].state).toEqual({ kind: 'pending' })
+  })
+
+  it('reads a decision whose terminal names or count it cannot read, without them', () => {
+    const park = { kind: 'parked', reason: 'attempts-exhausted' }
+    const given = (openTerminals: unknown, openTerminalsMore?: unknown) => ({
+      ...declined('Ubuntu-A'),
+      state: { ...park, openTerminals, openTerminalsMore }
+    })
+    const loaded = (...open: Parameters<typeof given>) => {
+      const distros = { [wslMoveJournalKey('Ubuntu-A')]: given(...open) }
+      writeFileSync(path, JSON.stringify({ version: 1, distros }))
+      const load = createWslMoveOrchestratorStore(userDataPath).load()
+      return load.kind === 'readable'
+        ? load.records.get(wslMoveJournalKey('Ubuntu-A'))?.state
+        : undefined
+    }
+    expect(loaded(['Notes'])).toEqual({ ...park, openTerminals: ['Notes'] })
+    expect(loaded({ names: ['Notes'] })).toEqual(park)
+    const withMore = { ...park, openTerminals: ['Notes'], openTerminalsMore: 5 }
+    expect(loaded(['Notes'], 5)).toEqual(withMore)
+    expect(loaded(['Notes'], 'five')).toEqual({ ...park, openTerminals: ['Notes'] })
   })
 
   it('keeps why a host did not connect, and the move it was lost during, across a restart', () => {

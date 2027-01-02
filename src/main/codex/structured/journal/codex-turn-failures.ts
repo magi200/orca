@@ -178,7 +178,7 @@ export class CodexTurnFailures {
       ...translated,
       body: {
         ...body,
-        // Codex's own words tell people to update a copy that may be OrcaVIP's.
+        // Codex's own words tell people to update a copy that may be Orca's.
         ...(providerFrame && !failure.cliTooOld ? { providerFrame } : {}),
         ...(failure.kind === 'usageLimitReached' ? { tone: 'warning' } : {}),
         ...agentSessionFailureWords(failure, {

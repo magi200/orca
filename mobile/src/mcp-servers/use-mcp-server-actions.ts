@@ -160,7 +160,7 @@ export function useMcpServerActions(args: {
     [applyAgentFiles, change, flip]
   )
 
-  /** Turns agents on or off; a file-based agent OrcaVIP hasn't been let into asks first. */
+  /** Turns agents on or off; a file-based agent Orca hasn't been let into asks first. */
   const setAgents = useCallback(
     (server: PhoneMcpServer, agents: readonly string[], enabled: boolean) => {
       const asking = enabled
@@ -180,12 +180,12 @@ export function useMcpServerActions(args: {
         message: one
           ? t(
               'mcpServers.agentFileMessage',
-              'OrcaVIP will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
+              'Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
               { agent: names[0], file: MCP_AGENT_FILES[asking[0]] }
             )
           : t(
               'mcpServers.agentFilesMessage',
-              'OrcaVIP will keep your MCP servers in their settings files. Your own entries stay as they are.'
+              'Orca will keep your MCP servers in their settings files. Your own entries stay as they are.'
             ),
         confirmLabel: t('mcpServers.allow', 'Allow'),
         onConfirm: () => flipAgents(server, agents, enabled, asking)
@@ -194,23 +194,22 @@ export function useMcpServerActions(args: {
     [flipAgents, list, t]
   )
 
-  // Writes go one at a time in the order they were made; a tap's names the choice it edited
-  // (`base`), so the host keeps what another client saved meanwhile. If an earlier write in the
-  // same burst fails, later writes built on its draft stop instead of chaining onto a swallowed error.
-  const workspaceWrites = useRef<{ tail: Promise<boolean>; pending: number }>({
-    tail: Promise.resolve(true),
-    pending: 0
-  })
+  // Each tap edits a server's previous draft (`base`). Only that server's edits depend on it.
+  const workspaceWrites = useRef(new Map<string, { tail: Promise<boolean>; pending: number }>())
   const setWorkspaces = useCallback(
     (
       server: PhoneMcpServer,
       workspaces: PhoneMcpWorkspaces,
       base?: PhoneMcpWorkspaces
     ): Promise<void> => {
-      const queue = workspaceWrites.current
-      const prior = queue.pending === 0 ? Promise.resolve(true) : queue.tail
+      const queues = workspaceWrites.current
+      let queue = queues.get(server.id)
+      if (!queue) {
+        queue = { tail: Promise.resolve(true), pending: 0 }
+        queues.set(server.id, queue)
+      }
       queue.pending += 1
-      const write = prior
+      const write = queue.tail
         .then((prevOk): Promise<boolean> =>
           prevOk
             ? change(async (live) =>
@@ -226,6 +225,9 @@ export function useMcpServerActions(args: {
         )
         .finally(() => {
           queue.pending -= 1
+          if (queue.pending === 0) {
+            queues.delete(server.id)
+          }
         })
       queue.tail = write
       return write.then(() => undefined)
@@ -295,10 +297,10 @@ export function useMcpServerActions(args: {
   const move = useCallback(
     (entry: PhoneDiscoveredMcpServer) =>
       setConfirm({
-        title: t('mcpServers.moveTitle', 'Move {{name}} to OrcaVIP?', { name: entry.name }),
+        title: t('mcpServers.moveTitle', 'Move {{name}} to Orca?', { name: entry.name }),
         message: t(
           'mcpServers.moveMessage',
-          'OrcaVIP uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, OrcaVIP backs up that file.',
+          'Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.',
           {
             agents: formatList(t, mcpMoveRemovesFrom(entry).map(mcpAgentName), getUiIntlLocale(), {
               type: 'conjunction'

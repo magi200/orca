@@ -12,7 +12,7 @@ import {
   ConnectorFailure,
   type ConnectorEvent
 } from '#shared/connectors/connector-cloud-contract'
-import { ConnectorWorkLink } from '#shared/connector-work-link-contract'
+import { ConnectorWorkLink } from '#shared/connectors/connector-work-link-contract'
 import { CoalescingFileWriter } from '../filesystem/coalescing-file-writer'
 import { removeStaleDurableWriteTempFiles } from '../filesystem/durable-file-write'
 import {
@@ -44,7 +44,7 @@ const StoredTurnEnd = lazyZodSchema(() =>
 )
 
 // Tagged with the account that produced them, so another account never sends them after a relaunch.
-// Teams' wait apart, each with its place in the queue: an OrcaVIP from before Teams refuses the whole list with one in it, Slack's too.
+// Teams' wait apart, each with its place in the queue: an Orca from before Teams refuses the whole list with one in it, Slack's too.
 const StoredOutbox = lazyZodSchema(() =>
   z.object({
     account: z.string().min(1),

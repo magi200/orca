@@ -1,6 +1,6 @@
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
-/** Null segments use canonical .agents/skills without a separate placement; IDs match detected OrcaVIP agents. */
+/** Null segments use canonical .agents/skills without a separate placement; IDs match detected Orca agents. */
 type SkillInstallProviderEntry = {
   id: TuiAgent
   displayName: string
@@ -102,7 +102,6 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
     globalSegments: ['.gemini', 'config', 'skills'],
     workspaceSegments: null
   },
-  // Install into OpenClaude’s own roots; native-chat skillSourceOwner uses a separate mapping.
   {
     id: 'openclaude',
     displayName: 'OpenClaude',

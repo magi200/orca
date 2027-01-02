@@ -1,5 +1,5 @@
 import { useContext, useMemo, useState, useSyncExternalStore } from 'react'
-import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import { useMobileTuiAgentLabels } from '../../../../agents/use-mobile-tui-agent-label'
 import { nativeChatSideChatCommandToken } from '#shared/native-chat/input/commands/native-chat-side-chat-command'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { MobileNativeChatForkContext } from '../../history/use-mobile-native-chat-fork'
@@ -16,7 +16,11 @@ import {
 import type { MobileNativeChatStructuredComposer } from './mobile-native-chat-structured-composer'
 import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
-function forkNotice(outcome: 'pending' | 'working' | 'none', agent: string | null): string {
+function forkNotice(
+  outcome: 'pending' | 'working' | 'none',
+  agent: string | null,
+  agentLabel: (agent: string) => string
+): string {
   switch (outcome) {
     case 'pending':
       return translate('components.native-chat.fork.pending', 'Forking this chat…')
@@ -24,7 +28,7 @@ function forkNotice(outcome: 'pending' | 'working' | 'none', agent: string | nul
       return translate(
         'components.native-chat.fork.commandWorking',
         'Can’t fork while {{agent}} is replying. Run /fork again when it finishes.',
-        { agent: (agent ? tuiAgentDisplayName(agent) : null) ?? agent ?? 'the agent' }
+        { agent: agent ? agentLabel(agent) : 'the agent' }
       )
     case 'none':
       return translate(
@@ -34,18 +38,19 @@ function forkNotice(outcome: 'pending' | 'working' | 'none', agent: string | nul
   }
 }
 
-/** A structured chat's OrcaVIP commands, run by the composer before a send as desktop's are:
+/** A structured chat's Orca commands, run by the composer before a send as desktop's are:
  *  `/fork` and `/usage` run here, `/resume`, `/side` and `/btw` are refused, never sent as text. */
 export function useMobileNativeChatOrcaCommands(input: {
   structured: MobileNativeChatStructuredComposer | null
   agent: string | null
-  /** Where a picked skill's origin is recorded, so a skill named like an OrcaVIP command still reaches the agent. */
+  /** Where a picked skill's origin is recorded, so a skill named like an Orca command still reaches the agent. */
   sendSurfaceId: string
   /** A queued message's edit runs no commands. */
   editing: boolean
   clearDraft: () => void
 }) {
   const { structured, agent, sendSurfaceId, editing, clearDraft } = input
+  const agentLabel = useMobileTuiAgentLabels()
   const fork = useContext(MobileNativeChatForkContext)
   const forkOffered = useSyncExternalStore(
     fork?.subscribe ?? subscribeToNothing,
@@ -70,7 +75,7 @@ export function useMobileNativeChatOrcaCommands(input: {
   const isPickedSkill = (token: string): boolean =>
     readMobileNativeChatSkillOrigin(sendSurfaceId) === token
 
-  /** True when the draft was an OrcaVIP command; the draft clears only when it ran. */
+  /** True when the draft was an Orca command; the draft clears only when it ran. */
   const consume = (draft: string): boolean => {
     if (editing || !catalog) {
       return false
@@ -112,7 +117,7 @@ export function useMobileNativeChatOrcaCommands(input: {
       }
       const outcome = fork.forkLatest()
       if (outcome !== 'started') {
-        return notice(forkNotice(outcome, agent))
+        return notice(forkNotice(outcome, agent, agentLabel))
       }
       clearDraft()
       return true

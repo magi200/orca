@@ -8,12 +8,12 @@ import type { CodexAppServerConnection } from '../../app-server/codex-app-server
 import { CodexSharedServerLease } from '../../app-server/shared-servers/codex-shared-server-lease'
 import { stopCodexDedicatedSubtree } from '../../app-server/shared-servers/codex-thread-subtree-stop'
 import { closeProcessRegistry } from '@orca/process-host/close-process-registry'
-import {
-  cancelCodexAcquisitionAttempt,
-  type CodexAcquisitionRegistry,
-  type CodexSession,
-  type CodexStructuredSessionEvent
+import type {
+  CodexAcquisitionRegistry,
+  CodexSession,
+  CodexStructuredSessionEvent
 } from './codex-structured-session-state'
+import { cancelCodexAcquisitionAttempt } from '../acquisition/codex-structured-acquisition-lifecycle'
 import type { StructuredAgentSessionEndedEvent } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { providerOutcomeLost } from '../../../provider-process/provider-process-exit-status'
@@ -23,7 +23,7 @@ export function handleCodexSessionExit(input: {
   sessionId: string
   connection: CodexAppServerConnection | null
   error: Error
-  /** Includes root exits reported during or after an OrcaVIP close attempt. */
+  /** Includes root exits reported during or after an Orca close attempt. */
   closedByOrca?: true
   prompts?: CodexSession['prompts']
   onEvent?: (event: CodexStructuredSessionEvent) => void
@@ -42,7 +42,7 @@ export function handleCodexSessionExit(input: {
     sessionId: input.sessionId,
     // Preserve the initiating close reason when its exit arrives.
     reason: ((input.closedByOrca && session.orcaClose?.reason) || input.error).message,
-    // OrcaVIP-initiated closes are host faults, regardless of the exit report. No spawn ENOENT reaches
+    // Orca-initiated closes are host faults, regardless of the exit report. No spawn ENOENT reaches
     // here: a session registers only after the CLI answered thread/start, so the acquire path owns it.
     failure:
       input.closedByOrca || providerOutcomeLost(input.error)

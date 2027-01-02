@@ -42,7 +42,7 @@ function failure(answer: Exclude<Answer, { status: 'ok' }>): Exclude<Result, { k
   }
 }
 
-/** Confirms to the app once OrcaVIP is done. A call that an older OrcaVIP lacks is left out. */
+/** Confirms to the app once Orca is done. A call that an older Orca lacks is left out. */
 function confirm(event: { confirm(): Promise<void> }, passed: Promise<void> | undefined) {
   Promise.resolve(passed).then(() => event.confirm()).catch(() => {})
 }

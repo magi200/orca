@@ -232,18 +232,21 @@ async function decide(
   }
   // Its daemon start can't answer: only proven process exit ends the run. A daemon can lose its
   // endpoint and keep its agents, and a supervised agent may outlive its daemon for a grace.
-  const proven = await processesProvenGone(
-    record,
-    ask === null
-      ? null
-      : {
-          chatKey: record.sessionId,
-          current: () => providerRelayRunAskAwaitsProof(record.sessionId, ask)
-        },
-    placement,
-    waitMs,
-    requireTreeCloseProof
-  )
+  const proven =
+    placement.idleStopped && !requireTreeCloseProof
+      ? 'agent-gone'
+      : await processesProvenGone(
+          record,
+          ask === null
+            ? null
+            : {
+                chatKey: record.sessionId,
+                current: () => providerRelayRunAskAwaitsProof(record.sessionId, ask)
+              },
+          placement,
+          waitMs,
+          requireTreeCloseProof
+        )
   if (
     proven !== 'unproven' &&
     (ask === null || providerRelayRunAskAwaitsProof(record.sessionId, ask))
@@ -272,7 +275,7 @@ async function decide(
     return concurrentlyGone
   }
   if (ask !== null && providerRelayRunAskCurrent(record.sessionId, ask)) {
-    // Its refusal says why: a newer OrcaVIP's daemon this app can't connect to needs an update.
+    // Its refusal says why: a newer Orca's daemon this app can't connect to needs an update.
     noteKeptProviderRelayUnderNewerOrca(
       record.sessionId,
       route.heldByNewerOrca?.(placement.daemon.instance) === true

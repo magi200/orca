@@ -1,5 +1,6 @@
 import { listWorkerRestartOffers } from '../../db/worker-dispatch/worker-restart-resume'
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { StructuredSessionSurfaceRuntime } from '../../../agent-session/lifecycle/structured-agent-session-close'
 import type {
   StructuredAgentSessionLaunchContinuation,
   StructuredAgentSessionLaunchContinuationOnce
@@ -24,6 +25,8 @@ import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 
 type RestartWorkerStopReporterHost = {
   runtimeId: string
+  /** Whose saved and teammate tabs a closed chat leaves. */
+  runtime?: StructuredSessionSurfaceRuntime
   launch: StructuredAgentSessionLaunchContinuationOnce
   messageWaiters: Pick<RuntimeMessageWaiters, 'onWaitEnded'>
   reportDeps: WorkerTurnStopReportDeps
@@ -35,7 +38,7 @@ type RestartWorkerStopReporterHost = {
   notifyOffersChanged(): void
 }
 
-/** Tells coordinators which of their workers stopped while OrcaVIP was down. */
+/** Tells coordinators which of their workers stopped while Orca was down. */
 export class RestartWorkerStopReporter {
   private firstReport: Promise<void> | null = null
   private readonly dismissalWatched = new WeakSet<object>()
@@ -43,7 +46,7 @@ export class RestartWorkerStopReporter {
   constructor(private readonly host: RestartWorkerStopReporterHost) {}
 
   /** Once per start, after restored terminal authority: tell coordinators about workers that
-   *  stopped while OrcaVIP was down, or that this start did not continue. */
+   *  stopped while Orca was down, or that this start did not continue. */
   reportOnce(): Promise<void> {
     // Restored terminals are placed: workers held for a restart resume reopen now.
     this.host.getRestartResume().settleStartup()
@@ -150,7 +153,9 @@ export class RestartWorkerStopReporter {
         armUsageLimitStall: this.host.reportDeps.usageLimitStall?.arm,
         armUsageLimitStallsLater: this.host.reportDeps.usageLimitStall?.rescanLater,
         resuming: (dispatchId) => this.host.getRestartResume().isResumingThisStart(dispatchId),
-        chats: host ? workerRestartChats(host, automatic, cutByLastRun, lineageRoot) : null
+        chats: host
+          ? workerRestartChats(host, automatic, cutByLastRun, lineageRoot, this.host.runtime)
+          : null
       })
     } catch (error: unknown) {
       console.warn('[orchestration] reporting workers stopped across a restart failed', error)

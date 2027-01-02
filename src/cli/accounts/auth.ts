@@ -10,6 +10,8 @@ import {
   isOrcaAccountApprovalPrompt,
   type OrcaAccountServerStatus
 } from '#shared/orca-account-server-sign-in'
+import { normalizeTypedName } from '#shared/text/typed-name-normalization'
+import { foldTypedName } from '../projects/project-selector'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
@@ -21,7 +23,7 @@ function assertHostSupportsSignIn(
   return assertHostCapability(
     ctx,
     capability,
-    'The running OrcaVIP on this host is too old to sign in from the terminal. Update OrcaVIP on this host and try again.'
+    'The running Orca on this host is too old to sign in from the terminal. Update Orca on this host and try again.'
   )
 }
 
@@ -43,11 +45,11 @@ function formatStatus(status: OrcaAccountServerStatus): string {
     lines.push(`Signed in as ${status.email ?? 'unknown'}${org}`)
     if (status.lastConfirmedAt) {
       lines.push(
-        `Last confirmed by OrcaVIP Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
+        `Last confirmed by Orca Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
       )
     }
   } else if (status.state === 'unconfigured') {
-    lines.push('OrcaVIP account sign-in is not configured for this build.')
+    lines.push('Orca account sign-in is not configured for this build.')
   } else {
     lines.push(
       status.state === 'reconnect-required' ? 'Signed out: sign in again.' : 'Not signed in.'
@@ -60,25 +62,42 @@ function formatStatus(status: OrcaAccountServerStatus): string {
   if (warning) {
     lines.push(warning)
   } else if (status.storage.kind === 'refused') {
-    lines.push(`OrcaVIP can't save a sign-in on this host: ${status.storage.reason}`)
+    lines.push(`Orca can't save a sign-in on this host: ${status.storage.reason}`)
   }
   return lines.join('\n')
 }
 
-/** Picks an org by id or exact name, case-insensitively. */
+/** Picks an org by id, exact name, or Unicode-folded name; refuses a name several orgs share. */
 function findOrg(status: OrcaAccountServerStatus, wanted: string): string {
+  const organizations = status.organizations ?? []
   const needle = wanted.trim().toLowerCase()
-  const match = status.organizations?.find(
-    (org) => org.orgId.toLowerCase() === needle || org.name.toLowerCase() === needle
+  const byId = organizations.find((org) => org.orgId.toLowerCase() === needle)
+  if (byId) {
+    return byId.orgId
+  }
+  const exact = organizations.filter(
+    (org) => normalizeTypedName(org.name) === normalizeTypedName(wanted)
   )
-  if (!match) {
-    const names = status.organizations?.map((org) => org.name).join(', ') || 'none'
+  const matches =
+    exact.length > 0
+      ? exact
+      : organizations.filter((org) => foldTypedName(org.name) === foldTypedName(wanted))
+  if (matches.length === 1) {
+    return matches[0].orgId
+  }
+  if (matches.length > 1) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `No organization named "${wanted}" on this account. Choose from: ${names}.`
+      `Several organizations match "${wanted}"; pass one of their ids: ${matches
+        .map((org) => org.orgId)
+        .join(', ')}.`
     )
   }
-  return match.orgId
+  const names = organizations.map((org) => org.name).join(', ') || 'none'
+  throw new RuntimeClientError(
+    'invalid_argument',
+    `No organization named "${wanted}" on this account. Choose from: ${names}.`
+  )
 }
 
 async function runAuthLogin(
@@ -110,7 +129,7 @@ async function runAuthLogin(
       const warning = describeStorageWarning(before)
       process.stderr.write(
         [
-          `Sign in OrcaVIP on ${prompt.machineLabel}:`,
+          `Sign in Orca on ${prompt.machineLabel}:`,
           '',
           `  ${prompt.verificationUrl}`,
           '',

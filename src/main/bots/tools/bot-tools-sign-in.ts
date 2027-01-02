@@ -43,9 +43,30 @@ type SignIn = {
 const signIns = new Map<string, SignIn>()
 const signInKey = (botId: string, name: string) => `${botId}\0${name}`
 
+const BOT_TOOL_CALLBACK_FETCH_TIMEOUT_MS = 15_000
+const LOOPBACK_CALLBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]'])
+
+function isLoopbackCallbackUrl(url: URL): boolean {
+  return (
+    url.protocol === 'http:' &&
+    LOOPBACK_CALLBACK_HOSTS.has(url.hostname) &&
+    !url.username &&
+    !url.password
+  )
+}
+
 function callbackOf(authorizationUrl: string | null): string | null {
+  if (!authorizationUrl) {
+    return null
+  }
   try {
-    return authorizationUrl ? new URL(authorizationUrl).searchParams.get('redirect_uri') : null
+    // Reject server-planted duplicate redirect_uri parameters and non-loopback callbacks.
+    const uris = new URL(authorizationUrl).searchParams.getAll('redirect_uri')
+    if (uris.length !== 1) {
+      return null
+    }
+    const callbackUrl = new URL(uris[0]!)
+    return isLoopbackCallbackUrl(callbackUrl) ? callbackUrl.href : null
   } catch {
     // A page with no callback of its own can't be finished by pasting.
     return null
@@ -67,7 +88,7 @@ export function forgetBotToolSignIns(botId: string, name?: string): void {
 }
 
 /** Claude on a Windows host opens its own browser there, so its sign-in asked from another computer
- *  (a paired device or a teammate's OrcaVIP) is refused rather than opened on the host's screen. */
+ *  (a paired device or a teammate's Orca) is refused rather than opened on the host's screen. */
 function refuseHostBrowserSignIn(caller: RpcCallerIdentity | undefined): void {
   if (process.platform === 'win32' && caller?.kind === 'paired-device') {
     throw new Error('This tool signs in on the computer the agent runs on. Sign in to it there.')
@@ -132,13 +153,19 @@ export async function finishBotToolSignIn(
   const expected = callback ? new URL(callback) : null
   if (
     !expected ||
+    !isLoopbackCallbackUrl(expected) ||
+    !isLoopbackCallbackUrl(url) ||
     url.origin !== expected.origin ||
     url.pathname !== expected.pathname ||
     !url.searchParams.get('code')
   ) {
     throw new BotFailureError('toolSignInAddressWrong')
   }
-  const answer = await fetch(url, { redirect: 'manual' }).catch(() => null)
+  const answer = await fetch(url, {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(BOT_TOOL_CALLBACK_FETCH_TIMEOUT_MS)
+  }).catch(() => null)
+  await answer?.body?.cancel().catch(() => undefined)
   if (!answer || answer.status >= 400) {
     throw new BotFailureError('toolSignInEnded')
   }
@@ -223,7 +250,7 @@ async function waitUntil(timeoutMs: number, done: () => Promise<boolean>): Promi
   return false
 }
 
-// Claude hands BROWSER the page; this writes it where OrcaVIP reads it and opens nothing.
+// Claude hands BROWSER the page; this writes it where Orca reads it and opens nothing.
 const LINK_HELPER = `#!/bin/sh\nprintf '%s' "$1" > "$0.tmp" && mv "$0.tmp" "$0.link"\n`
 
 /** `claude mcp login` needs a terminal; it waits on its own localhost callback until the browser returns. */

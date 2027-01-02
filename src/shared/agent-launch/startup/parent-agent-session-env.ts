@@ -25,11 +25,11 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
   'CODEX_PERMISSION_PROFILE',
   'CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS',
   'CODEX_PLUGIN_METRICS_OUTPUT',
-  // Registered Core needs Codex Desktop's package identity, which no OrcaVIP-launched process has (#39272).
+  // Registered Core needs Codex Desktop's package identity, which no Orca-launched process has (#39272).
   'CODEX_WINDOWS_REGISTERED_CORE'
 ] as const
 
-// Host-owned integration tokens read by OrcaVIP itself; child agents, chats, and terminals should not inherit them.
+// Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
 export const ORCA_HOST_CREDENTIAL_ENV_KEYS = [
   'ORCA_AZURE_DEVOPS_TOKEN',
   'ORCA_AZURE_DEVOPS_PAT',
@@ -121,11 +121,47 @@ export function stripInheritedAgentSessionEnv(
   stripAutoAppliedWindowsCompatLayers(env, platform)
 }
 
-/** OrcaVIP's own environment as an independent child's base, without the agent session that launched OrcaVIP. */
+type AdoptedVirtualDisplay = {
+  readonly display: string
+  readonly xauthority: string | null
+}
+
+let adoptedVirtualDisplay: AdoptedVirtualDisplay | null = null
+
+export function setAdoptedVirtualDisplay(adopted: AdoptedVirtualDisplay | null): void {
+  adoptedVirtualDisplay = adopted
+}
+
+export function getAdoptedVirtualDisplay(): AdoptedVirtualDisplay | null {
+  return adoptedVirtualDisplay
+}
+
+/** Drop Orca's private headless Xvfb display and cookie unless the caller requested them. */
+export function removeOrcaVirtualDisplayEnv(
+  env: NodeJS.ProcessEnv,
+  explicitEnv?: Readonly<Record<string, string | undefined>>
+): void {
+  if (!adoptedVirtualDisplay) {
+    return
+  }
+  if (env.DISPLAY === adoptedVirtualDisplay.display && explicitEnv?.DISPLAY === undefined) {
+    delete env.DISPLAY
+  }
+  if (
+    adoptedVirtualDisplay.xauthority !== null &&
+    env.XAUTHORITY === adoptedVirtualDisplay.xauthority &&
+    explicitEnv?.XAUTHORITY === undefined
+  ) {
+    delete env.XAUTHORITY
+  }
+}
+
+/** Orca's own environment as an independent child's base, without the agent session that launched Orca. */
 export function processEnvWithoutAgentSession(
   platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {
   const env = { ...process.env }
   stripInheritedAgentSessionEnv(env, { platform })
+  removeOrcaVirtualDisplayEnv(env)
   return env
 }

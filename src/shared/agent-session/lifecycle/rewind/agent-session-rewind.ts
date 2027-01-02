@@ -2,7 +2,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 import {
   AgentJournalItemBodySchema,
-  AgentJournalProducerLinkageFields,
+  agentJournalProducerLinkageFields,
   AgentJournalTurnScopeSchema
 } from '../../journal/agent-session-journal-schemas'
 import {
@@ -119,7 +119,7 @@ export const AgentSessionRewindRecordSchema = lazyZodSchema(() =>
           // The run executing a reusable child's row, kept apart from `ownerFence`. Absent on records
           // written before rows carried it.
           executionOwner: z.number().int().nonnegative().optional(),
-          ...AgentJournalProducerLinkageFields
+          ...agentJournalProducerLinkageFields()
         })
       )
       .max(10_000)
@@ -135,7 +135,7 @@ export const portableRewindContextId = (operationId: string) => REWIND_CONTEXT +
 export const portableRewindOfContext = (contextId: string | undefined) =>
   contextId?.startsWith(REWIND_CONTEXT) ? contextId.slice(REWIND_CONTEXT.length) : undefined
 
-// Accepted messages keep OrcaVIP's key until a rewind rebuilds the epoch with provider keys.
+// Accepted messages keep Orca's key until a rewind rebuilds the epoch with provider keys.
 export function savedRewindKeys(submissions: readonly AgentJournalSubmission[]) {
   const providerKeys = new Map<string, string>()
   const omitted = new Set<string>()
@@ -167,7 +167,7 @@ export function isAgentSessionRewindTarget(
   item: Pick<AgentJournalRenderItem, 'itemId' | 'body' | 'turnScope'>,
   turnOpener: (turnItemId: string) => string | undefined
 ): boolean {
-  // An automation's run was OrcaVIP's send, not the person's turn to take back; refused for every client.
+  // An automation's run was Orca's send, not the person's turn to take back; refused for every client.
   if (
     item.body.kind !== 'message' ||
     item.body.role !== 'user' ||

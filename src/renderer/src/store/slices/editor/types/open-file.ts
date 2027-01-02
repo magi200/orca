@@ -91,13 +91,15 @@ export type OpenFile = {
   isPreview?: boolean
   isUntitled?: boolean
   deleteUntouchedOnClose?: boolean
+  /** Transient: true only for newly created blank untitled tabs in this session; never persisted or set on restore. */
+  newlyCreatedUntitled?: true
   // Why: external delete/rename of an open file keeps the tab (strikethrough label); 'changed' = rewritten on disk under unsaved edits → changed-on-disk banner (#7265).
   externalMutation?: 'deleted' | 'renamed' | 'changed'
   /** Signature of the disk content this tab's edits are based on; persisted so a restore detects a changed-on-disk conflict before autosave clobbers an agent write. */
   lastKnownDiskSignature?: string
   /** Blocks saves while a restored tab's filesystem authority is being replaced. */
   pendingOwnerMigration?: boolean
-  // Transient OrcaVIP move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
+  // Transient Orca move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
   pendingSelfMoveEcho?: { operationId: string; targetPath: string }
   /** Why: diff bodies are cached in EditorPanel; bump this on re-select so the panel refetches instead of reusing a stale snapshot. */
   diffContentReloadNonce?: number
@@ -134,7 +136,7 @@ export type EditorViewMode = 'edit' | 'changes'
 // Why: omit mirroredFromRuntimeSession so a user-reopened tab isn't treated as host-owned and culled by the next web session sync.
 export type ClosedEditorTabSnapshot = Omit<
   OpenFile,
-  'id' | 'isDirty' | 'mirroredFromRuntimeSession'
+  'id' | 'isDirty' | 'mirroredFromRuntimeSession' | 'newlyCreatedUntitled'
 > & {
   reopenId?: string
   position?: RecentlyClosedTabPosition

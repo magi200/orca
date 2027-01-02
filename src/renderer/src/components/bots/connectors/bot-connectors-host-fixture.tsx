@@ -4,8 +4,8 @@ import { subscribeThroughCall } from '@/component-fixtures/fixture-runtime-subsc
 import React from 'react'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
-import { refreshBotGitHub } from '@/lib/bot-github-state'
-import { refreshBotLinear } from '@/lib/bot-linear-state'
+import { refreshBotGitHub } from '@/lib/bots/connectors/bot-github-state'
+import { refreshBotLinear } from '@/lib/bots/connectors/bot-linear-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { resetComposioClientForTest } from '../composio/composio-client'
 import { resetBotToolSignInsForTest } from '../tools/bot-tools-client'
@@ -13,6 +13,7 @@ import { retryBotToolCheck } from '@/lib/bots/settings/bot-tools-revision'
 import type { Bot } from '#shared/bot-types'
 import type { BotOwnTool, BotToolProblem } from '#shared/bot-tools'
 import type { WebhookCallRow, WebhookSummary } from '#shared/rpc-contract/webhooks-params'
+import type { ConnectorWorksAs } from '#shared/connectors/connector-works-as'
 import { mascotAvatar } from '#shared/bot-avatar'
 import { errorMessage } from '#shared/errors/error-message'
 import { BotConnectorsSection } from '../../settings/bots/BotConnectorsSection'
@@ -88,11 +89,11 @@ export type StubOptions = {
   connectionsFail?: boolean
   /** Vercel and a server added by URL, as the bot's tools; Vercel needs sign-in on Codex. */
   tools?: boolean
-  /** The bot's tools, when OrcaVIP signs in to them (in place of `tools`). */
+  /** The bot's tools, when Orca signs in to them (in place of `tools`). */
   owned?: BotOwnTool[]
   /** What each read of the tools' problems answers; none by default. */
   problems?: () => Promise<Record<string, BotToolProblem>>
-  /** How a Connect goes: the browser opens and waits, or the app refuses OrcaVIP's registration. */
+  /** How a Connect goes: the browser opens and waits, or the app refuses Orca's registration. */
   connect?: 'waiting' | 'unsupported'
   /** The host refuses a new address with this message (Add by URL's sorting). */
   addRefused?: string
@@ -101,10 +102,14 @@ export type StubOptions = {
   /** The tool the host answers an add with; Vercel, signed out, by default. */
   added?: BotOwnTool
   /** A web or phone window, whose bots run on its paired server: `paste` signs in there by paste;
-   *  `finishing` has the pasted address being exchanged; `old-host` runs an OrcaVIP that can't. */
+   *  `finishing` has the pasted address being exchanged; `old-host` runs an Orca that can't. */
   host?: 'paste' | 'finishing' | 'old-host'
   /** A Google setup run the host still has open for every bot. */
   googleSetupRunning?: boolean
+  /** Whose name the first bot works under in Linear. */
+  linearWorksAs?: ConnectorWorksAs
+  /** Whose name the first bot works under on GitHub. */
+  gitHubWorksAs?: ConnectorWorksAs
   /** gh is signed out on the host the bot runs on. */
   ghSignedOut?: boolean
   /** The bot's hooks and the calls each one lists; none by default. */
@@ -170,7 +175,10 @@ export function stub(options: StubOptions): void {
                 defaultBotId: null
               }
             ]
-          : []
+          : [],
+        ...(options.linearWorksAs
+          ? { worksAs: [{ botId: base.id, workspaceId: 'org-globex', as: options.linearWorksAs }] }
+          : {})
       }
     }),
     members: notAnswered,
@@ -204,7 +212,10 @@ export function stub(options: StubOptions): void {
             linkedAccounts: []
           }
         ],
-        ...(options.ghSignedOut ? { gh: 'signed-out' } : {})
+        ...(options.ghSignedOut ? { gh: 'signed-out' } : {}),
+        ...(options.gitHubWorksAs
+          ? { worksAs: [{ botId: base.id, as: options.gitHubWorksAs, mayConnect: true }] }
+          : {})
       }
     }),
     users: notAnswered,

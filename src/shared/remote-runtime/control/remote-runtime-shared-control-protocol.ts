@@ -57,6 +57,21 @@ export function getCleanupRequest(
       subscription.requestId
     )
   }
+  if (subscription.method === 'managedRuntime.subscribe') {
+    const agent =
+      typeof subscription.params === 'object' &&
+      subscription.params !== null &&
+      'agent' in subscription.params &&
+      typeof subscription.params.agent === 'string'
+        ? subscription.params.agent
+        : undefined
+    return agent
+      ? {
+          method: 'managedRuntime.unsubscribe',
+          params: { agent, subscriptionId: subscription.requestId }
+        }
+      : null
+  }
   if (subscription.method === 'session.tabs.subscribeAll') {
     return {
       method: 'session.tabs.unsubscribeAll',
@@ -69,12 +84,12 @@ export function getCleanupRequest(
 export function formatSharedControlCloseMessage(code: number, reason: Buffer): string {
   const reasonText = reason.toString().trim()
   if (code !== 1005 && code !== 1006 && reasonText) {
-    return `Remote OrcaVIP runtime closed the connection (${code}: ${reasonText}).`
+    return `Remote Orca runtime closed the connection (${code}: ${reasonText}).`
   }
   if (code !== 1005 && code !== 1006) {
-    return `Remote OrcaVIP runtime closed the connection (${code}).`
+    return `Remote Orca runtime closed the connection (${code}).`
   }
-  return 'Remote OrcaVIP runtime closed the connection.'
+  return 'Remote Orca runtime closed the connection.'
 }
 
 export function sendSharedControlEncrypted(args: {

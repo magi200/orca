@@ -70,7 +70,7 @@ async function connectAccount(
   if (!replaceUnreadable) {
     return { status: 'refused', reason: 'not-saved' }
   }
-  // Another copy of OrcaVIP may still read the old logins, so a wrong one must not cost them.
+  // Another copy of Orca may still read the old logins, so a wrong one must not cost them.
   const refused = await ctx.runtime.parts.bots.chatAppHostLifecycle!.checkLogin(input, accountId)
   if (refused) {
     return refused
@@ -164,6 +164,7 @@ export const BOT_PLUGIN_METHODS = [
           const ref = { botId, signIn: started.signIn, by: byOf(ctx) }
           const { signIns } = ctx.runtime.parts.bots.chatAppHostLifecycle!
           endSignInWithAccess(ctx, {
+            ownerConnects: true,
             isOpen: () => signIns.isOpen(ref),
             end: () => signIns.stop(ref)
           })
@@ -171,7 +172,11 @@ export const BOT_PLUGIN_METHODS = [
         }
         const ended = new AbortController()
         let isOpen = true
-        endSignInWithAccess(ctx, { isOpen: () => isOpen, end: () => ended.abort() })
+        endSignInWithAccess(ctx, {
+          ownerConnects: true,
+          isOpen: () => isOpen,
+          end: () => ended.abort()
+        })
         const { signal } = ended
         try {
           const value = await connectAccount(ctx, running, recovery, input, { signal })

@@ -4,15 +4,15 @@ import {
   ConnectorTriggerEvent,
   ConnectorTurnAutomation,
   isTriggerFromItsSource
-} from '../connector-trigger-event-contract'
+} from './connector-trigger-event-contract'
 import { WebhookNotice } from '../connector-webhook-contract'
-import { PrEvent } from '../connector-pr-event-contract'
-import { SHARE_DELIVERIES } from '../connector-share-contract'
-import { ItemAnswerDelivery } from '../connector-item-ask-contract'
+import { PrEvent } from './connector-pr-event-contract'
+import { SHARE_DELIVERIES } from './connector-share-contract'
+import { ItemAnswerDelivery } from './connector-item-ask-contract'
 import { ConnectorAsker } from '../connector-asker-contract'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-// Machine-side readers: they keep what this OrcaVIP uses and ignore fields a newer cloud adds.
+// Machine-side readers: they keep what this Orca uses and ignore fields a newer cloud adds.
 export const ConnectorErrorResponse = lazyZodSchema(() => z.object({ error: z.string().min(1) }))
 
 export const ConnectorHelloResponse = lazyZodSchema(() =>
@@ -23,7 +23,7 @@ export const ConnectorHelloResponse = lazyZodSchema(() =>
   })
 )
 
-/** Where an OrcaVIP Cloud conversation comes from. */
+/** Where an Orca Cloud conversation comes from. */
 export const CONNECTOR_CLOUD_SOURCES = [
   'slack',
   'discord',
@@ -57,7 +57,7 @@ const ConnectorThreadOwner = lazyZodSchema(() =>
 )
 export type ConnectorThreadOwner = z.infer<typeof ConnectorThreadOwner>
 
-/** The conversation as OrcaVIP Cloud names it; null for one the cloud's contract can't name. */
+/** The conversation as Orca Cloud names it; null for one the cloud's contract can't name. */
 export function cloudConversation(key: {
   source: string
   externalId: string
@@ -167,6 +167,15 @@ export const ConnectorDelivery = lazyZodSchema(() => {
       kind: z.literal('pr_event'),
       event: PrEvent
     }),
+    // Somebody accepted a file a bot of this machine offered, or declined it: then without an address
+    // (bot-offered-files.ts).
+    z.object({
+      ...DeliveryBase,
+      kind: z.literal('file_wanted'),
+      offerId: z.string().min(1),
+      url: z.string().url().optional(),
+      ticket: z.string().min(1).optional()
+    }),
     // A shared bot's people (connector-share-contract.ts), on the share's own conversation.
     ...SHARE_DELIVERIES,
     // A typed item-ask answer (connector-item-ask-contract.ts), on an isolated Slack delivery key.
@@ -175,14 +184,14 @@ export const ConnectorDelivery = lazyZodSchema(() => {
 })
 export type ConnectorDelivery = z.infer<typeof ConnectorDelivery>
 
-/** Enough of a delivery this OrcaVIP cannot read to settle it as unsupported. */
+/** Enough of a delivery this Orca cannot read to settle it as unsupported. */
 export const ConnectorDeliveryId = lazyZodSchema(() => z.object({ deliveryId: z.string().min(1) }))
 
 const Unsettled = lazyZodSchema(() =>
   z.object({ deliveryId: z.string().min(1), conversation: ConnectorConversation })
 )
 
-// Each delivery, unsettled entry and the control are read one by one, so one this OrcaVIP cannot read
+// Each delivery, unsettled entry and the control are read one by one, so one this Orca cannot read
 // never drops the rest.
 export const ConnectorPollResponse = lazyZodSchema(() =>
   z.object({
@@ -198,7 +207,7 @@ export const ConnectorPollResponse = lazyZodSchema(() =>
   })
 )
 
-// notices: why the reply can't wake an OrcaVIP bot it mentions.
+// notices: why the reply can't wake an Orca bot it mentions.
 const PostNotices = lazyZodSchema(() => z.array(z.string()).optional().catch(undefined))
 export const ConnectorReplyResponse = lazyZodSchema(() =>
   z.discriminatedUnion('status', [
@@ -209,7 +218,7 @@ export const ConnectorReplyResponse = lazyZodSchema(() =>
 export type ConnectorReplyResponse = z.infer<typeof ConnectorReplyResponse>
 
 // A bot post answers 204 with no body, or, to a machine that says whom it acts for, why it can't
-// wake the OrcaVIP bots it mentions.
+// wake the Orca bots it mentions.
 export const ConnectorBotPostResponse = lazyZodSchema(() =>
   z.union([z.undefined(), z.object({ notices: z.array(z.string()).optional() })])
 )

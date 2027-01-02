@@ -20,6 +20,7 @@ import {
   resolveOrcaInternalChildName
 } from '#shared/runtime/orcad-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
+import { removeOrcaVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
 import {
   appImageDaemonIdentityPath,
@@ -247,7 +248,7 @@ export function spawnDaemonChildProcess(
       : {}),
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
-    ORCAVIP_USER_DATA_PATH: userDataPath,
+    ORCA_USER_DATA_PATH: userDataPath,
     ...(!extractedGeneration && resolveOrcaInternalChildName(forkEntryPath) === 'daemon-entry'
       ? runningAppImageGenerationEnv()
       : {}),
@@ -265,6 +266,7 @@ export function spawnDaemonChildProcess(
   }
   // Every PTY inherits this environment (#21119).
   removeChromiumDisabledSessionBus(daemonEnv)
+  removeOrcaVirtualDisplayEnv(daemonEnv)
   // Use durable cwd: detached daemons outlive their dev worktrees.
   // Detach from Electron; ignore stdout to allow exit and pipe stderr for startup failures.
   const childOptions: Pick<ForkSpec, 'cwd' | 'detached' | 'stdio'> = {
@@ -278,7 +280,7 @@ export function spawnDaemonChildProcess(
       ...childOptions,
       modulePath: forkEntryPath,
       args: scriptArgs,
-      // Keep the byte-identical OrcaVIP.exe outside the updater's kill zone.
+      // Keep the byte-identical Orca.exe outside the updater's kill zone.
       ...(relocatedExecPath ? { execPath: relocatedExecPath } : {}),
       execArgv: [...process.execArgv, ...daemonV8Flags],
       env: daemonEnv

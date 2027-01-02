@@ -1,15 +1,16 @@
-import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
+import { formatMobileAgentTypeLabel } from '../../../agents/mobile-tui-agents'
 import type { StructuredSessionOpenFailure } from '#shared/agent-session/view/open-structured-agent-session'
 import { translate } from '../../../i18n/mobile-i18n'
 
 /** `hostUpdate`: the shared update line for this screen's computer, said for a chat only a newer
- *  OrcaVIP there reopens; callers that can't name the computer keep the old sentence. */
+ *  Orca there reopens; callers that can't name the computer keep the old sentence. */
 export function mobileStructuredSessionOpenMessage(
   reason: StructuredSessionOpenFailure['reason'],
   displayLabel?: string,
   surface?: StructuredSessionOpenFailure['surface'],
   workspaceKind?: StructuredSessionOpenFailure['workspaceKind'],
-  hostUpdate?: string
+  hostUpdate?: string,
+  hostId?: string | null
 ): string {
   if (reason === 'unsupported' && hostUpdate) {
     return hostUpdate
@@ -24,7 +25,7 @@ export function mobileStructuredSessionOpenMessage(
     if (workspaceKind === 'project') {
       return translate(
         'session.structuredOpen.projectRemoved',
-        'The project was removed from OrcaVIP.'
+        'The project was removed from Orca.'
       )
     }
     return workspaceKind === 'folder'
@@ -49,7 +50,7 @@ export function mobileStructuredSessionOpenMessage(
       case 'unsupported':
         return translate(
           'session.structuredOpen.unsupportedGeneric',
-          "Agent's chat can't be reopened until OrcaVIP is updated."
+          "Agent's chat can't be reopened until Orca is updated."
         )
       case 'unreachable':
         return translate(
@@ -58,7 +59,7 @@ export function mobileStructuredSessionOpenMessage(
         )
     }
   }
-  const agent = formatAgentTypeLabel(displayLabel)
+  const agent = formatMobileAgentTypeLabel(displayLabel, hostId)
   switch (reason) {
     case 'gone':
       return translate(
@@ -75,7 +76,7 @@ export function mobileStructuredSessionOpenMessage(
     case 'unsupported':
       return translate(
         'session.structuredOpen.unsupported',
-        "{{agent}}'s chat can't be reopened until OrcaVIP is updated.",
+        "{{agent}}'s chat can't be reopened until Orca is updated.",
         { agent }
       )
     case 'unreachable':

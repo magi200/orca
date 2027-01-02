@@ -41,7 +41,7 @@ export function listWorktreesAfterScanFailure(
   const storedRows = () =>
     listUnavailableLocalWorktrees(store, repo, readAllWorktreeMetaForRepo(store, repo))
   // A distro the gate would not start, or an offline bridge, is expected: keep stored rows
-  // (so each can still be removed from OrcaVIP), and re-list once the distro runs or the bridge is back.
+  // (so each can still be removed from Orca), and re-list once the distro runs or the bridge is back.
   const wslDistroStopped = wslDistroNotRunningForScanFailure(error)
   if (wslDistroStopped || wslBridgeOfflineRefusalDistro(error) !== null) {
     if (rescanLive()) {

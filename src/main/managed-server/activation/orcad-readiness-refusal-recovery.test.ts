@@ -3,8 +3,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type * as InstallLockModule from '../install/remote-install-lock'
-import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
+import type * as InstallLockModule from '../install/install-lock/remote-install-lock'
+import { RemoteInstallLockBusyError } from '../install/install-lock/remote-install-lock'
 import type { OrcadHostTransport } from '../install/orcad-host-transport'
 import { FakeOrcadHost, NEW, OLD } from './orcad-activation-host-test-harness'
 import { noteOrcadFailedStart, readOrcadHeldBuild } from './orcad-failed-starts'
@@ -39,7 +39,7 @@ vi.mock('../../ssh/remote-exec/remote-exec-command', async (original) => ({
     return transport.host?.exec(command)
   }
 }))
-vi.mock('../install/remote-install-lock', async (original) => ({
+vi.mock('../install/install-lock/remote-install-lock', async (original) => ({
   ...(await original<typeof InstallLockModule>()),
   acquireInstallLock: async (...args: Parameters<typeof InstallLockModule.acquireInstallLock>) => {
     if (!transport.host?.acquireFence(args[3])) {
@@ -56,7 +56,7 @@ const slot = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: '/usr/bin/node',
-  userDataDir: '/home/u/.orcavip',
+  userDataDir: '/home/u/.orca',
   bindHost: '127.0.0.1',
   port: 7777,
   readinessTimeoutMs: 180_000,
@@ -103,7 +103,7 @@ it('retains the update journal while a claimed chat-preserving stop can still ta
           pid: 1,
           startedAtMs: null,
           nonce: `nonce-${OLD}`,
-          lockPath: '/home/u/.orcavip/orcad.lock'
+          lockPath: '/home/u/.orca/orcad.lock'
         }
       },
       61_000

@@ -39,10 +39,7 @@ import {
   type RemoteServerUpdaterPolicyDecision
 } from './remote-server-updater-policy-responses'
 
-export type RemoteServerUpdaterPolicyMethod =
-  | 'updater.check'
-  | 'updater.download'
-  | 'updater.install'
+type RemoteServerUpdaterPolicyMethod = 'updater.check' | 'updater.download' | 'updater.install'
 
 /** Client-held policy gate shared by desktop IPC and phone-relayed updates. Holds zero state. */
 export async function enforceRemoteServerUpdaterPolicy(options: {
@@ -107,7 +104,7 @@ export async function enforceRemoteServerUpdaterPolicy(options: {
       ? fail(
           method,
           'remote_update_manual_required',
-          'This server is too old to enforce your team’s update policy. Update OrcaVIP on the server manually.',
+          'This server is too old to enforce your team’s update policy. Update Orca on the server manually.',
           hostRuntimeId
         )
       : requestsExactTarget

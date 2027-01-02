@@ -1,6 +1,7 @@
 import type { ConnectorAsker, ConnectorAnswer } from '#shared/connectors/connector-cloud-contract'
 import { slackChannelPlaceOf, type SlackPlace } from '#shared/connectors/slack-place'
 import type { AdmittedMessage } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
+import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import { nameLinkedPlace } from './external-conversation-place'
 import { isBotAgent } from '#shared/bot-types'
 import * as chatHost from './external-conversation-chat'
@@ -103,6 +104,10 @@ export class ExternalConversationSeam {
     this.compactions = new Compactions({ ...deps, chats: deps.unwatchedChatHost }, this.signal)
   }
 
+  flushSlackHolds(): void {
+    this.deps.flushSlackHolds?.()
+  }
+
   dispose(reason: 'connectors_disabled'): void {
     this.releaseRemovals()
     this.events?.reset()
@@ -190,8 +195,17 @@ export class ExternalConversationSeam {
   }
 
   /** The single connector delivery the chat's running turn answers, if any. */
-  turnAnswerDeliveryId = (chats: chatHost.ConversationChatHost | undefined, sessionId: string) =>
-    chatHost.runningTurnAnswerDeliveryId(chats, sessionId, this.linkForSession(sessionId))
+  turnAnswerDeliveryId = (
+    chats: chatHost.ConversationChatHost | undefined,
+    sessionId: string,
+    workIsFor?: readonly BotRequestAsker[]
+  ) =>
+    chatHost.runningTurnAnswerDeliveryId(
+      chats,
+      sessionId,
+      this.linkForSession(sessionId),
+      workIsFor
+    )
   linkForSession = (sessionId: string) => findLinkForSession(this.deps.store, sessionId)?.link
   private turnFacts = (chats: chatHost.ConversationChatHost | undefined) =>
     chatHost.chatTurnFacts(chats, this.deps.store, (id) => this.chatDeliveries.pending(id))
@@ -320,7 +334,7 @@ export class ExternalConversationSeam {
       this.events?.linked(linked, this.deps.actsForOf(chat.sessionId))
       this.deps.onLinked()
     } else if (kept) {
-      // One an automation began, or an older OrcaVIP, may learn only now that it is in a Teams channel.
+      // One an automation began, or an older Orca, may learn only now that it is in a Teams channel.
       const known = (asker && this.deps.slackMirror()?.opened(kept, asker, false)) || kept
       this.events?.delivered(known.link)
     }
@@ -403,7 +417,7 @@ export class ExternalConversationSeam {
     return delivered
   }
 
-  /** OrcaVIP's own answer to a command that runs no turn. */
+  /** Orca's own answer to a command that runs no turn. */
   private async say(
     key: ConversationKey,
     sessionId: string,

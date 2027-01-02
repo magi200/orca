@@ -10,9 +10,9 @@ export type LoadErrorDescription = {
 const LONGEST = 160
 const TRANSPORT_FAILURE =
   /\bE(CONNRESET|CONNREFUSED|TIMEDOUT|PIPE|NOTFOUND|HOSTUNREACH)\b|socket|connection (closed|lost|reset|interrupted|replaced|retry limit|migration)|^relay session\b|timed out|^not connected\b/i
-// RPC codes and method names ("Unknown method: git.history").
+// RPC codes, method names ("Unknown method: git.history") and a service's own failure ("HTTP 502: Bad Gateway").
 const PROTOCOL_TEXT =
-  /\b[a-z]+_(error|not_found|failed)\b|\b[a-z]+\.[a-zA-Z]+ failed\b|\bmethod:? \S+\.\S|\([a-z]+\.[a-z]+[A-Z]\w*\)/
+  /\b[a-z]+_(error|not_found|failed)\b|\b[a-z]+\.[a-zA-Z]+ failed\b|\bHTTP 5\d\d\b|\bmethod:? \S+\.\S|\([a-z]+\.[a-z]+[A-Z]\w*\)/
 // An absolute path, but not one in a link; the last group is its own name.
 const ABSOLUTE_PATH = /(^|[\s'"(`])(?:(?:\/[^\s/'"]+)+\/|[A-Z]:\\(?:[^\s\\'"]+\\)*)([^\s/\\'"]*)/
 // Text for a log, not a sentence a person can act on.
@@ -28,7 +28,7 @@ function systemErrorMessage(code: string | undefined, t: Translate): string | nu
   switch (code) {
     case 'EACCES':
     case 'EPERM':
-      return t('common.loadError.denied', 'Your computer didn’t give OrcaVIP permission for this.')
+      return t('common.loadError.denied', 'Your computer didn’t give Orca permission for this.')
     case 'EEXIST':
       return t('common.loadError.exists', 'Something with this name already exists.')
     case 'ENOENT':
@@ -50,7 +50,7 @@ export const knownErrorText = (raw: string, t: Translate): string | null =>
   raw === 'runtime_unavailable'
     ? t(
         'common.loadError.stillLoading',
-        'OrcaVIP on your computer is still loading. Try again in a moment.'
+        'Orca on your computer is still loading. Try again in a moment.'
       )
     : systemErrorMessage(/^E[A-Z]+\b/.exec(raw)?.[0], t)
 

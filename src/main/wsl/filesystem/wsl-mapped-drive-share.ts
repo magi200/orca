@@ -1,6 +1,6 @@
 /**
  * A drive letter mapped to a distro share (`net use W: \\wsl.localhost\Ubuntu`) names a WSL path
- * OrcaVIP only recognises in its UNC spelling. Windows resolves a mapped drive's root to its share.
+ * Orca only recognises in its UNC spelling. Windows resolves a mapped drive's root to its share.
  */
 import { realpath } from 'node:fs'
 import { win32 } from 'node:path'
@@ -27,7 +27,7 @@ const RESOLVE_TIMEOUT_MS = 2_000
 const CACHE_TTL_MS = 60_000
 const DRIVE_PATH = /^([A-Za-z]):(?:[\\/](.*))?$/
 
-export type WslMappedDriveShareDeps = {
+type WslMappedDriveShareDeps = {
   platform: NodeJS.Platform
   wake?: WslDriveWake
   /** The drive root's final path; a mapped network drive answers with its UNC share. */

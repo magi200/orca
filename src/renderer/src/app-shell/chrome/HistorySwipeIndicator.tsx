@@ -56,6 +56,8 @@ function didAvailabilityInputsChange(
   return (
     next.activeView !== prev.activeView ||
     next.activeModal !== prev.activeModal ||
+    next.settings !== prev.settings ||
+    next.livePluginPages !== prev.livePluginPages ||
     next.startPages !== prev.startPages ||
     next.activePendingCreationId !== prev.activePendingCreationId ||
     next.pendingWorktreeCreations !== prev.pendingWorktreeCreations ||
@@ -115,7 +117,7 @@ function MacHistorySwipeIndicator(): React.JSX.Element | null {
       }
     })
     const unsubscribe = window.api.ui.onHistorySwipe((indicator) => {
-      // Why: main checks page history; OrcaVIP's own history lives here, so an arrow never promises a no-op.
+      // Why: main checks page history; Orca's own history lives here, so an arrow never promises a no-op.
       if (
         !indicator ||
         (indicator.browserPageId === null && !getAppHistoryAvailability()[indicator.direction])

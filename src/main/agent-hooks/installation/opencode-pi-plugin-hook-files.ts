@@ -36,19 +36,19 @@ import {
   type PluginHookLocations
 } from './plugin-hook-directories'
 
-/** OpenCode and Pi load OrcaVIP's status code as plugin files, outside the hook registry. */
+/** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
 export type { PluginHookAgent }
 
 export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
 
 export type PluginHookRemoval = PluginHookFiles & { error: string | null; errorCode?: string }
 
-// Every generated OpenCode plugin reads OrcaVIP's hook endpoint variables.
-export const OPENCODE_MARKER = 'ORCAVIP_AGENT_HOOK_'
-const PI_MARKER = '@orcavip-managed-pi-extension'
+// Every generated OpenCode plugin reads Orca's hook endpoint variables.
+export const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
+const PI_MARKER = '@orca-managed-pi-extension'
 const openCodePlugins = {
   opencode: ORCA_OPENCODE_PLUGIN_FILE,
-  opencode2: 'orcavip-opencode2-status.js'
+  opencode2: 'orca-opencode2-status.js'
 }
 export const OPENCODE_PLUGIN_FILES = Object.values(openCodePlugins)
 export const PI_EXTENSION_FILES = [
@@ -65,7 +65,7 @@ function openCodeCandidates(configDir: string, file: string): string[] {
   ]
 }
 
-/** Only files carrying OrcaVIP's marker; a user's file with the same name is never listed. */
+/** Only files carrying Orca's marker; a user's file with the same name is never listed. */
 export async function findPluginHookFiles(
   locations: PluginHookLocations = {}
 ): Promise<PluginHookFiles[]> {

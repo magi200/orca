@@ -12,6 +12,7 @@ import {
   findEnvironmentByName,
   findSshTargetByName,
   fetchSshTargetSummaries,
+  isExactHostName,
   LOCAL_HOST_LIST_NAME,
   resolveSshHostTargetId,
   type EnvironmentSummary,
@@ -93,7 +94,19 @@ export async function resolveHostFlagEnvironmentId(
   const flagSpelling = host.kind === 'runtime' ? `--host ${host.id}` : `--host ${host.alias}`
   // Accept environment names but canonicalize them to IDs for stored-host comparisons.
   const environment = findEnvironmentByName(environments, wanted)
+  const isFoldedAlias =
+    host.kind === 'alias' && !environments.some((candidate) => isExactHostName(candidate, wanted))
+  if (isFoldedAlias && isLocalHostListName(wanted)) {
+    return null
+  }
   if (!environment) {
+    if (
+      isFoldedAlias &&
+      ambiguousEnvironments(environments, wanted).length > 0 &&
+      (await selection.listSshTargets()).some((target) => isExactHostName(target, wanted))
+    ) {
+      return null
+    }
     assertEnvironmentNameUnambiguous(environments, wanted, flagSpelling)
     // A missing server alias may still name the local machine or one of its SSH targets.
     if (host.kind === 'alias') {
@@ -102,13 +115,13 @@ export async function resolveHostFlagEnvironmentId(
     const sshTargets = await selection.listSshTargets()
     throw new RuntimeClientError(
       'invalid_argument',
-      `Unknown OrcaVIP server in ${flagSpelling}: no paired OrcaVIP server is named or has id ${wanted}.`,
+      `Unknown Orca server in ${flagSpelling}: no paired Orca server is named or has id ${wanted}.`,
       {
         knownEnvironments: environments,
         knownSshTargets: sshTargets,
         nextSteps: [
           ...crossKindNextSteps(wanted, { environments, sshTargets }, 'environment'),
-          'Run `orca environment list` to see paired OrcaVIP servers.',
+          'Run `orca environment list` to see paired Orca servers.',
           'Use --host local to target this machine.'
         ]
       }
@@ -118,22 +131,24 @@ export async function resolveHostFlagEnvironmentId(
     if (isLocalHostListName(host.alias)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Ambiguous --host ${host.alias}: it names both this machine and a paired OrcaVIP server.`,
+        `Ambiguous --host ${host.alias}: it names both this machine and a paired Orca server.`,
         {
           knownEnvironments: [environment],
           nextSteps: [
             'Use --host local for this machine.',
-            `Use --host runtime:${environment.id} for the paired OrcaVIP server named ${environment.name}.`
+            `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`
           ]
         }
       )
     }
-    await assertAliasNamesOneHost(host.alias, environment, selection)
+    if (!(await aliasSelectsServer(host.alias, environment, selection))) {
+      return null
+    }
   }
   if (selection.pairingCode) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `${flagSpelling} already selects a paired OrcaVIP server; use either --host runtime:<id> or --pairing-code, not both.`
+      `${flagSpelling} already selects a paired Orca server; use either --host runtime:<id> or --pairing-code, not both.`
     )
   }
   if (selection.environmentSelector) {
@@ -145,50 +160,55 @@ export async function resolveHostFlagEnvironmentId(
     if (selected?.id !== environment.id) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `${flagSpelling} and ${selection.environmentSelector.label} ${selection.environmentSelector.value} name different OrcaVIP servers.`
+        `${flagSpelling} and ${selection.environmentSelector.label} ${selection.environmentSelector.value} name different Orca servers.`
       )
     }
   }
   return environment.id
 }
 
-// An alias naming both a paired server and an SSH target must not choose either silently.
-async function assertAliasNamesOneHost(
+// An exact name beats a folded one; equally good server and SSH matches must not choose silently.
+async function aliasSelectsServer(
   alias: string,
   environment: EnvironmentSummary,
   selection: HostFlagRoutingSelection
-): Promise<void> {
+): Promise<boolean> {
   let sshTargets: SshTargetSummary[]
   try {
     sshTargets = await selection.verifySshTargets()
   } catch {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Cannot verify --host ${alias}: it names a paired OrcaVIP server, but this machine's SSH targets could not be read to rule out one with the same name.`,
+      `Cannot verify --host ${alias}: it names a paired Orca server, but this machine's SSH targets could not be read to rule out one with the same name.`,
       {
         knownEnvironments: [environment],
         nextSteps: [
-          `Use --host runtime:${environment.id} for the paired OrcaVIP server named ${environment.name}.`
+          `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`
         ]
       }
     )
+  }
+  const serverIsExact = isExactHostName(environment, alias)
+  const sshIsExact = sshTargets.some((target) => isExactHostName(target, alias))
+  if (serverIsExact !== sshIsExact) {
+    return serverIsExact
   }
   // Duplicate SSH labels are ambiguous, not evidence that no target matches.
   const matched = findSshTargetByName(sshTargets, alias)
   const conflicts = matched ? [matched] : ambiguousSshTargets(sshTargets, alias)
   if (conflicts.length === 0) {
-    return
+    return true
   }
   const sshCount =
     conflicts.length === 1 ? 'an SSH target' : `${conflicts.length} SSH targets sharing that label`
   throw new RuntimeClientError(
     'invalid_argument',
-    `Ambiguous --host ${alias}: it names both a paired OrcaVIP server and ${sshCount} on this machine.`,
+    `Ambiguous --host ${alias}: it names both a paired Orca server and ${sshCount} on this machine.`,
     {
       knownEnvironments: [environment],
       knownSshTargets: conflicts,
       nextSteps: [
-        `Use --host runtime:${environment.id} for the paired OrcaVIP server named ${environment.name}.`,
+        `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`,
         ...conflicts.map(
           (target) => `Use --host ssh:${target.id} for the SSH target labeled ${target.label}.`
         )
@@ -280,7 +300,7 @@ function assertEnvironmentNameUnambiguous(
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    `Ambiguous OrcaVIP server in ${flag}: ${ambiguous.length} paired servers are named ${name}. Use the environment id.`,
+    `Ambiguous Orca server in ${flag}: ${ambiguous.length} paired servers are named ${name}. Use the environment id.`,
     {
       knownEnvironments: ambiguous,
       nextSteps: ambiguous.map(
@@ -307,7 +327,7 @@ export async function resolveEnvironmentSelectorForStore(
   const sshTargets = await listSshTargetsForSuggestion()
   throw new RuntimeClientError(
     'invalid_argument',
-    `Unknown OrcaVIP server in --environment ${selector}: no paired OrcaVIP server is named or has id ${selector}.`,
+    `Unknown Orca server in --environment ${selector}: no paired Orca server is named or has id ${selector}.`,
     {
       knownEnvironments: environments,
       knownSshTargets: sshTargets,

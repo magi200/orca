@@ -22,6 +22,7 @@ import { findBundledWebClientRoot } from '#shared/web-client/bundled-web-client-
 import { findAppSpeechRecognizerDir } from '../../app-launch/serve-speech-recognizer'
 import { appLaunchEnv } from '../../orca-app-executable'
 import { getMacAppBundlePath } from '../updates/mac-app-update-bundle'
+import { restartThisServeSupervisorIfReplaced } from '../updates/serve-replaced-app-restart'
 import { resolveAppImageBuildWatch } from '../updates/serve-appimage-update'
 import { appImageEphemeralRootOf } from '#shared/desktop-distribution/appimage/appimage-ephemeral-root'
 import { waitForRecipeJson } from './serve-recipe-json'
@@ -129,9 +130,9 @@ export function orcadServeProcessSpec(
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
     // The desktop's profile: its instance lock makes the two refuse each other.
-    ORCAVIP_USER_DATA: userDataPath,
+    ORCA_USER_DATA: userDataPath,
     ORCA_VERSION: selection.version,
-    // Always set: a value inherited from an OrcaVIP terminal would name another install's copy.
+    // Always set: a value inherited from an Orca terminal would name another install's copy.
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
@@ -238,6 +239,16 @@ export async function serveSelectedOrcadRuntime(options: {
     const refusal = await refuseIfProfileServed(options.args, options.userDataPath)
     if (refusal !== null) {
       return refusal
+    }
+    // macOS attributes orcad children to the same launchd supervisor as Electron serve.
+    if (
+      options.args.supervise &&
+      !options.args.recipeJson &&
+      options.executable === process.execPath &&
+      getMacAppBundlePath(options.executable) &&
+      !isSupervisedSpawnHeld()
+    ) {
+      restartThisServeSupervisorIfReplaced(options.appRoot)
     }
     process.stderr.write(`[serve] running on orcad ${selection.version}\n`)
     return serveWithOrcad(

@@ -164,7 +164,7 @@ beforeEach(() => {
   mkdirSync(home)
   hooksState.homedir = home
   hooksState.beforeHooksWrite = null
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'userData'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'userData'))
   vi.stubEnv('CLAUDE_CONFIG_DIR', '')
   setAppEnvironment({
     getPath: () => join(root, 'userData'),

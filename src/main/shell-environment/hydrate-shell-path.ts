@@ -17,10 +17,11 @@ const SPAWN_TIMEOUT_MS = 10_000
 
 // Share the telemetry failure taxonomy so resolve sites and schema cannot drift.
 export type HydrationResult =
-  | { ok: true; segments: string[]; failureReason: 'none' }
+  | { ok: true; segments: string[]; rawPath?: string; failureReason: 'none' }
   | {
       ok: false
       segments: []
+      rawPath?: string
       failureReason: Exclude<ShellHydrationFailureReason, 'none'>
     }
 
@@ -98,7 +99,7 @@ function applyLaunchPath(env: NodeJS.ProcessEnv, key: string, value: string | nu
   env[key] = value
 }
 
-/** Copy `env` with OrcaVIP's launch PATH, so profiles add their entries to a clean PATH, not OrcaVIP's merged one. */
+/** Copy `env` with Orca's launch PATH, so profiles add their entries to a clean PATH, not Orca's merged one. */
 export function withLaunchPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const next = { ...env }
   applyLaunchPath(
@@ -113,7 +114,7 @@ function shellProbeEnv(): NodeJS.ProcessEnv {
   return withLaunchPath({ ...process.env, [PROBE_MARKER_ENV_VAR]: '1' })
 }
 
-/** Run a synchronous launcher without passing OrcaVIP's seeded PATH to its child. */
+/** Run a synchronous launcher without passing Orca's seeded PATH to its child. */
 export function runWithLaunchPath<T>(action: () => T): T {
   const key = launchPathOverride?.key ?? LAUNCH_PATH_KEY
   const value = launchPathOverride?.value ?? LAUNCH_PATH
@@ -194,13 +195,13 @@ function spawnShellAndReadPath(shell: string): Promise<HydrationResult> {
       if (process.platform === 'win32' || !stdout.includes(SHELL_PATH_DELIMITER, unseen)) {
         return
       }
-      const segments = parseCapturedPath(stdout, probe.pathDelimiter)
-      if (segments.length > 0) {
+      const captured = parseCapturedPath(stdout, probe.pathDelimiter)
+      if (captured.segments.length > 0) {
         // Programs the rc started can hold the pipe; the time limit still ends those left by then.
         settled = true
         timer.unref()
         lifetime.unref()
-        resolve({ segments, ok: true, failureReason: 'none' })
+        resolve({ ...captured, ok: true, failureReason: 'none' })
       }
     }
 
@@ -210,12 +211,12 @@ function spawnShellAndReadPath(shell: string): Promise<HydrationResult> {
 
     const onClose = (): void => {
       stdout += decoder.end()
-      const segments = parseCapturedPath(stdout, probe.pathDelimiter)
-      if (segments.length === 0) {
-        finish({ segments: [], ok: false, failureReason: 'empty_path' })
+      const captured = parseCapturedPath(stdout, probe.pathDelimiter)
+      if (captured.segments.length === 0) {
+        finish({ ...captured, segments: [], ok: false, failureReason: 'empty_path' })
         return
       }
-      finish({ segments, ok: true, failureReason: 'none' })
+      finish({ ...captured, ok: true, failureReason: 'none' })
     }
 
     child.stdout?.on('data', onStdoutData)

@@ -93,7 +93,11 @@ type AutomationEditBaseline = { draftKey: string; hostKey: string | null }
 
 function automationDraftKey(draft: AutomationDraft): string {
   // Leaving Custom keeps its cron text, which no longer affects a non-custom schedule.
-  return JSON.stringify(draft.preset === 'custom' ? draft : { ...draft, customSchedule: '' })
+  return JSON.stringify({
+    ...draft,
+    ...(draft.preset === 'custom' ? {} : { customSchedule: '' }),
+    eventsOnly: draft.eventsOnly === true
+  })
 }
 
 type AutomationEditorDialogProps = {
@@ -113,9 +117,9 @@ type AutomationEditorDialogProps = {
   settings: GlobalSettings | null
   draft: AutomationDraft
   bots: readonly Bot[]
-  /** Present only while creating an OrcaVIP automation. */
+  /** Present only while creating an Orca automation. */
   createDestination?: AutomationCreateDestinationControl
-  /** Present only while editing an OrcaVIP automation; selecting another host moves the record. */
+  /** Present only while editing an Orca automation; selecting another host moves the record. */
   editDestination?: AutomationCreateDestinationControl
   /** Why a save was refused. Belongs here rather than on the page: this dialog covers it. */
   notice?: AutomationActionNotice | null
@@ -253,6 +257,7 @@ export function AutomationEditorDialog({
     <Dialog open={open} onOpenChange={requestOpenChange}>
       <DialogContent
         busy={isSaving}
+        data-unsaved-draft={isDirty || undefined}
         surface="opaque-panel"
         className="@container flex h-[min(880px,90vh)] w-[min(1080px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-[1080px]"
         aria-describedby={undefined}

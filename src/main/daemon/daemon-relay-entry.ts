@@ -1,6 +1,6 @@
 import { bootstrapHostProcess } from '../pty/host-env/host-process-bootstrap'
 import { leaseAppImageGenerationForCurrentProcess } from '../cli/appimage/appimage-generation-lease'
-import { readCurrentProcessMacSystemResolverHealth } from '../network/macos-system-resolver-health'
+import { readCurrentProcessMacSystemResolverHealth } from './health/macos-system-resolver-health'
 import { probeMacosLoginSessionAlive } from '../providers/shell-launch/macos/tcc-login-shell'
 import { setDaemonProcessName } from './daemon-process-name'
 import {
@@ -32,7 +32,7 @@ function canHostProviderSpawn(): boolean {
   ) {
     return false
   }
-  return process.execPath.endsWith('/OrcaVIP Agents.app/Contents/MacOS/OrcaVIP Agents')
+  return process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents')
 }
 
 export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise<void> {

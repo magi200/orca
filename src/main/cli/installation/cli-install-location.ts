@@ -1,4 +1,5 @@
-import { basename, join } from 'node:path'
+import { realpath } from 'node:fs/promises'
+import { basename, isAbsolute, join } from 'node:path'
 import {
   isExecutableFile,
   samePathEntry,
@@ -6,12 +7,12 @@ import {
   uniquePathEntries
 } from '../command-paths/cli-install-path-format'
 import {
-  getRegisteredLauncherPath,
+  getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { isSameDirectoryEntry } from './cli-command-filesystem-transaction'
 import type { CliCommandInspection } from './cli-command-inspection'
-import { DEV_COMMAND_NAME } from './cli-install-constants'
+import { DEV_COMMAND_NAME, LINUX_TERMINAL_SHIM_DIR } from './cli-install-constants'
 import type { CliInstallEnvironment } from './cli-install-environment'
 import type { InstallSpec } from './cli-installer-contracts'
 
@@ -85,7 +86,7 @@ export class CliInstallLocation {
       if (!(await isExecutableFile(commandPath))) {
         continue
       }
-      // OrcaVIP terminals put the launcher's own dir first on PATH.
+      // Orca terminals put the launcher's own dir first on PATH.
       if (await isSameDirectoryEntry(commandPath, launcherPath)) {
         continue
       }
@@ -96,15 +97,63 @@ export class CliInstallLocation {
           // Installing in the empty default slot can shadow this command without replacing it.
           continue
         }
-        // Match shell PATH precedence, including conflicts that shadow OrcaVIP.
+        // Match shell PATH precedence, including conflicts that shadow Orca.
         return commandPath
       }
     }
     return null
   }
 
+  /** The deb/rpm links its own command into /usr/bin, which works without the user-scoped registration. */
+  async findPackagedLinuxCommand(launcherPath: string): Promise<string | null> {
+    const defaultCommandPath = this.resolveCommandPath()
+    if (
+      this.environment.platform !== 'linux' ||
+      !this.environment.isPackaged ||
+      this.environment.commandPathOverride ||
+      !defaultCommandPath
+    ) {
+      return null
+    }
+    const terminalShim = join(
+      this.environment.userDataPath,
+      LINUX_TERMINAL_SHIM_DIR,
+      LINUX_CLI_COMMAND_NAME
+    )
+    for (const commandPath of this.getPathCommandCandidates(defaultCommandPath)) {
+      // A terminal can start anywhere, so an earlier relative entry can shadow the package.
+      if (!isAbsolute(commandPath)) {
+        return null
+      }
+      // Only the first command found runs, except Orca's own terminal shim and launcher folder.
+      if (
+        !(await isExecutableFile(commandPath)) ||
+        (await isSameDirectoryEntry(commandPath, terminalShim).catch(() => false)) ||
+        (await isSameDirectoryEntry(commandPath, launcherPath))
+      ) {
+        continue
+      }
+      // Resolve fully: /opt or the link itself can go through another symlink.
+      const [command, launcher] = await Promise.all([
+        realpath(commandPath).catch(() => null),
+        realpath(launcherPath).catch(() => null)
+      ])
+      return command !== null && command === launcher ? commandPath : null
+    }
+    return null
+  }
+
   private getPathCommandCandidates(defaultCommandPath: string): string[] {
     const commandName = basename(defaultCommandPath)
+    if (this.environment.platform === 'linux') {
+      // Empty PATH components search the current directory. Preserve spaces and symlink/.. segments.
+      const entries =
+        (this.environment.shellPath ?? this.environment.processPathEnv)?.split(':') ?? []
+      return uniquePathEntries(
+        'linux',
+        entries.map((entry) => `${entry || '.'}/${commandName}`)
+      )
+    }
     const pathCandidates = splitPathEntries(
       this.environment.platform,
       this.environment.processPathEnv ?? ''
@@ -128,7 +177,7 @@ export class CliInstallLocation {
         return join(
           this.environment.localAppDataPath,
           'Programs',
-          'OrcaVIP Dev',
+          'Orca Dev',
           'bin',
           `${DEV_COMMAND_NAME}.cmd`
         )
@@ -146,7 +195,7 @@ export class CliInstallLocation {
 
     if (this.environment.platform === 'win32') {
       // Why: NSIS /D installs can live outside LOCALAPPDATA, so use the packaged resources dir as authoritative.
-      return getRegisteredLauncherPath(this.environment.platform, this.environment.resourcesPath)
+      return getBundledLauncherPath(this.environment.platform, this.environment.resourcesPath)
     }
 
     return null

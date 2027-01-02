@@ -25,7 +25,7 @@ const SECTION = '__ORCA_MACHINE_HOME_SECTION__'
 const CLAIM_ABSENT = 'ABSENT'
 const CLAIM_PRESENT = 'PRESENT'
 const RECORD_MAX_BYTES = 4096
-const ACCESS_ROOT = '.orcavip/.profile-state-access'
+const ACCESS_ROOT = '.orca/.profile-state-access'
 const INSTALLED = 'INSTALLED'
 // Unknown filesystem types may be shared; recognize only proven local disk types.
 const LOCAL_FILESYSTEM_TYPES = new Set([
@@ -62,7 +62,7 @@ type OrcadMachineClaimRead =
   | { state: 'present'; machineKey: string }
   | { state: 'unreadable'; reason: string }
 
-export type OrcadMachineHomeProbe = {
+type OrcadMachineHomeProbe = {
   loginHome: string
   identity: OrcadMachineIdentity | null
   claim: OrcadMachineClaimRead
@@ -160,7 +160,7 @@ export function parseOrcadMachineHomeProbe(
 }
 
 /** Prefer stable Linux machine-id or macOS hardware UUID over hostnames; missing identity retains login-home fallback. */
-export function orcadMachineIdentity(
+function orcadMachineIdentity(
   host: RemoteHostPlatform,
   machineRaw: string,
   hostnameRaw: string
@@ -300,9 +300,9 @@ export function orcadMachineOwnershipUnresolvedMessage(
   const why =
     cause === 'stopped-install'
       ? 'that stopped server left no record of its own'
-      : 'the older OrcaVIP server there recorded only a hostname, which does not identify its machine'
+      : 'the older Orca server there recorded only a hostname, which does not identify its machine'
   return (
-    `OrcaVIP can't tell which machine set up the OrcaVIP server in ~/${RELAY_REMOTE_DIR}: ` +
+    `Orca can't tell which machine set up the Orca server in ~/${RELAY_REMOTE_DIR}: ` +
     `this home may be shared by several machines, and ${why}. ` +
     'If another machine set it up, connect to that one and run the command shown there. ' +
     `If ${hostname ?? 'this machine'} set it up, run this on it, then reconnect: ` +
@@ -318,7 +318,7 @@ export function orcadMachineHomeDir(
   return joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ORCAD_MACHINE_HOMES_DIRNAME, machineKey)
 }
 
-/** Keep data roots shallow beside ~/.orcavip so long shared-home paths fit Unix socket limits. */
+/** Keep data roots shallow beside ~/.orca so long shared-home paths fit Unix socket limits. */
 export function orcadMachineDataRoot(
   host: RemoteHostPlatform,
   loginHome: string,

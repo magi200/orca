@@ -1,6 +1,6 @@
 // Where each Google account's checks left off (Gmail history point, each calendar's sync token), and
 // since when each bot has listened on an account. No secrets. It sits beside this runtime's own data,
-// not with the shared sign-ins: another OrcaVIP on this machine (orca serve, a dev build) has its own
+// not with the shared sign-ins: another Orca on this machine (orca serve, a dev build) has its own
 // rules and must not prune these.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -28,6 +28,7 @@ const StateSchema = lazyZodSchema(() =>
 export type GoogleTriggerState = z.infer<typeof StateSchema>
 
 export const listenerKey = (botId: string, account: string) => `${botId} ${account}`
+export const listenerAccount = (key: string) => key.slice(key.lastIndexOf(' ') + 1)
 
 export function readGoogleTriggerState(path = googleTriggerStatePath()): GoogleTriggerState {
   try {

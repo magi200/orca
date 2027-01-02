@@ -125,7 +125,7 @@ export function keptProviderRelaySpawnToken(chatKey: string): string | null {
 }
 
 async function listOne(client: DaemonClient): Promise<boolean> {
-  // A newer OrcaVIP's daemon is asked only by the chats whose run names it, connecting it then.
+  // A newer Orca's daemon is asked only by the chats whose run names it, connecting it then.
   if (isNewerDaemonRelayClient(client) && !client.isConnected()) {
     return true
   }
@@ -141,6 +141,12 @@ async function listOne(client: DaemonClient): Promise<boolean> {
     listedClientNonces.set(client, identity.launchNonce)
   }
   return listing !== null
+}
+
+/** A daemon kept only for its chats stops once they end; nothing else lists it while the app runs. */
+export async function listRetainedDaemonRelays(clients: readonly DaemonClient[]): Promise<void> {
+  const retained = clients.filter((client) => client.getDaemonIdentity()?.retainedForChats)
+  await Promise.all(retained.map(listOne))
 }
 
 /**

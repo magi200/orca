@@ -80,7 +80,7 @@ export async function sendClientAsk(args: {
   if (params.payload !== undefined || params.chat !== undefined || params.item !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on-client carries a subject and body; --chat, --item and payload fields name work on this OrcaVIP only. Nothing was sent.',
+      '--on-client carries a subject and body; --chat, --item and payload fields name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -148,7 +148,7 @@ export async function sendClientAsk(args: {
   const bindGroupMail = await groupMailBinding
   bindGroupMail(id)
   const forgetAsk = recordAsk(id, type.data, conversation.conversation_id)
-  if (type.data === 'question') {
+  if (type.data === 'question' || type.data === 'handoff') {
     // Kept until its answer or notice comes back, so an ended pairing can tell the asker none will;
     // recorded first, as `send --on` does, and forgotten if the queue refuses it.
     recordPeerQuestionOut(db, {
@@ -157,7 +157,8 @@ export async function sendClientAsk(args: {
       environmentId,
       peerFingerprint: client.fingerprint,
       asker: caller.address,
-      threadId: params.threadId
+      threadId: params.threadId,
+      handoff: type.data === 'handoff'
     })
   }
   try {
@@ -180,7 +181,7 @@ export async function sendClientAsk(args: {
         {
           code: 'files_not_sent',
           recipient: to,
-          message: `${client.name} can't receive files from this OrcaVIP, so the message went without them.`
+          message: `${client.name} can't receive files from this Orca, so the message went without them.`
         }
       ]
     : []

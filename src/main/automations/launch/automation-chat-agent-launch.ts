@@ -1,3 +1,4 @@
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { automationCanonicalLaunchSetup } from '#shared/automations/launch/automation-canonical-launch-setup'
 import {
   automationArgumentChoices,
@@ -155,6 +156,7 @@ async function launchChat(
                 kind: 'create-worktree',
                 create: {
                   repo: `id:${target.repo.id}`,
+                  repoHostId: getRepoExecutionHostId(target.repo),
                   ...buildHeadlessAutomationWorkspaceNaming(run, target.repo),
                   ...(automation.baseBranch ? { baseBranch: automation.baseBranch } : {}),
                   setupDecision: automation.setupDecision ?? 'skip',
@@ -181,7 +183,7 @@ async function launchChat(
     )
     if (result.prompt?.outcome !== 'journaled' && result.prompt?.outcome !== 'handed-to-terminal') {
       throw new AutomationRunLaunchError(
-        `${tuiAgentDisplayName(automation.agentId)} started, but OrcaVIP could not confirm this run's prompt. Open the run before trying again.`,
+        `${tuiAgentDisplayName(automation.agentId)} started, but Orca could not confirm this run's prompt. Open the run before trying again.`,
         published ?? publishedLaunchTarget(runtime, result)
       )
     }

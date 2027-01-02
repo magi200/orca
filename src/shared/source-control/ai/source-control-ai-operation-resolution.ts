@@ -25,6 +25,7 @@ import {
   listsAccountModels,
   resolveThinkingLevel,
   resolveUnchosenWorkspaceAgent,
+  savedThinkingLevel,
   selectPersistedModelId,
   withSavedPlainModel
 } from './settings/source-control-ai-model-selection'
@@ -45,9 +46,11 @@ import type {
 export type ResolvedSourceControlAiGenerationParams = {
   agentId: TuiAgent | 'custom'
   model: string
-  /** OrcaVIP passed its own default (spec.defaultModelId) because no available model was picked. */
+  /** Orca passed its own default (spec.defaultModelId) because no available model was picked. */
   usesOrcaDefaultModel?: boolean
   thinkingLevel?: string
+  /** `thinkingLevel` is Orca's own default because no effort was picked. */
+  usesOrcaDefaultEffort?: boolean
   customPrompt?: string
   commandInputTemplate?: string
   agentArgs?: string
@@ -230,7 +233,7 @@ export function resolveSourceControlAiForOperation(
   const listing = getFreshAccountModelListing(source, legacy, hostKey, resolvedAgent)
   const models =
     listing ?? getTextGenerationModels(spec.models, source, legacy, hostKey, resolvedAgent)
-  // Without a fresh account listing a pick may be newer than OrcaVIP knows; Codex's refusal retry covers a bad one.
+  // Without a fresh account listing a pick may be newer than Orca knows; Codex's refusal retry covers a bad one.
   const runsUnlistedPicks = !listing && listsAccountModels(resolvedAgent)
   const persistedModelId = selectPersistedModelId({
     source,
@@ -248,7 +251,7 @@ export function resolveSourceControlAiForOperation(
     (runsUnlistedPicks && persistedModelId
       ? getCommitMessageModel(resolvedAgent, persistedModelId)
       : undefined)
-  // An account listing without OrcaVIP's default runs the listing's own default, else its first model.
+  // An account listing without Orca's default runs the listing's own default, else its first model.
   const model =
     pickedModel ??
     models.find((candidate) => candidate.id === spec.defaultModelId) ??
@@ -258,14 +261,15 @@ export function resolveSourceControlAiForOperation(
   if (!model) {
     return resolveFailure(textGenerationFailure('noModelForAgent', { label: spec.label }))
   }
-  const thinkingLevel = resolveThinkingLevel({
+  const effortArgs = {
     model,
     source,
     legacy,
     repoOverrides,
     operation: input.operation,
     agentId: resolvedAgent
-  })
+  }
+  const thinkingLevel = resolveThinkingLevel(effortArgs)
   const agentCommandOverride = input.settings.agentCmdOverrides?.[resolvedAgent]?.trim()
   return {
     ok: true,
@@ -276,6 +280,9 @@ export function resolveSourceControlAiForOperation(
         model: model.id,
         ...(pickedModel ? {} : { usesOrcaDefaultModel: true }),
         thinkingLevel,
+        ...(thinkingLevel && !savedThinkingLevel(effortArgs)
+          ? { usesOrcaDefaultEffort: true }
+          : {}),
         ...commonParams,
         ...(customAgentCommand ? { customAgentCommand } : {}),
         ...(agentCommandOverride ? { agentCommandOverride } : {})

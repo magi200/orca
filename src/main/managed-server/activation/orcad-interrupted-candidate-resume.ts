@@ -6,7 +6,7 @@ import type { OrcadActivateTransaction } from './orcad-activation-transaction'
 import { writeOrcadActivationTransaction } from './orcad-activation-transaction-store'
 import { withOrcadActivationCandidateReady } from './orcad-activation-transaction-transitions'
 import { OrcadActiveReadinessError, OrcadLaunchReadinessError } from './orcad-active-readiness'
-import { orcadLivenessProvenExited } from '../install/orcad-remote-launch'
+import { orcadLivenessProvenExited } from '../install/launch/orcad-remote-launch'
 import {
   ORCAD_RECOVERY_CHANGED_STATE_CODE,
   type OrcadManagedRefusal
@@ -22,11 +22,11 @@ import type { OrcadIncumbentRecoveryOptions } from './orcad-incumbent-recovery'
 import { clearOrcadFailedStarts } from './orcad-failed-starts'
 import { isOrcadLaunchFailure } from './orcad-launch-failure'
 import { readOrcadSlotProcess, waitOutInterruptedStart } from './orcad-interrupted-start'
-import type { OrcadSlotProcess } from '../install/orcad-never-ready-process'
+import type { OrcadSlotProcess } from '../install/launch/orcad-never-ready-process'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** The candidate ran and did not pass its start; `process` is set while it may still run. */
-type OrcadCandidateStartFailure = {
+export type OrcadCandidateStartFailure = {
   startFailed: {
     reason: string
     process: OrcadSlotProcess | null
@@ -67,7 +67,7 @@ export async function resumeInterruptedOrcadCandidate(
       verdict: 'live',
       code: ORCAD_RECOVERY_CHANGED_STATE_CODE,
       reason:
-        `An older OrcaVIP left version ${transaction.candidateVersion} running without finishing ` +
+        `An older Orca left version ${transaction.candidateVersion} running without finishing ` +
         'its update, and did not record which app started it, so it was neither committed nor ' +
         'stopped. Recover to stop it, restore the prelaunch snapshot and restart the previous ' +
         'build; what it changed is discarded.'

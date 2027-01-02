@@ -97,6 +97,7 @@ export async function openBotItemNumber(
     {
       item: String(number),
       newest: true,
+      ...(home.group ? {} : { saidBy: home.bot.id }),
       // A teammate's call must name the shared bot; an owner's item may be another bot's.
       ...(isSharedBotHost(home.bot.hostId) ? { botId: home.bot.id } : {})
     }
@@ -154,10 +155,10 @@ export async function openBotItemNumber(
 
 /** An item link's open: a newer click or navigation cancels it, so a late read can't pull focus
  *  back. `openPage` shows a bot's page as the link's own navigation, which doesn't cancel it.
- *  With `ignoreAutomaticSelection`, nor does a workspace OrcaVIP selects by itself. */
+ *  With `ignoreAutomaticSelection`, nor does a workspace Orca selects by itself. */
 export function runBotItemLinkOpen(
   key: readonly (string | number)[],
-  open: (signal: AbortSignal, openPage: (bot: Bot) => boolean) => Promise<void>,
+  open: (signal: AbortSignal, openPage: typeof openBotHome) => Promise<void>,
   options?: { supersede?: boolean; ignoreAutomaticSelection?: boolean }
 ): Promise<void> {
   return runBotThreadOpen(
@@ -165,7 +166,8 @@ export function runBotItemLinkOpen(
     (signal) =>
       withBotThreadOpenNavigation(
         signal,
-        (navigate) => open(signal, (bot) => navigate(() => openBotHome(bot))),
+        (navigate) =>
+          open(signal, (bot, onNotified) => navigate(() => openBotHome(bot, onNotified))),
         options
       ),
     options

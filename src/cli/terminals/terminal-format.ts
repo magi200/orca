@@ -149,7 +149,10 @@ export function formatTerminalRead(
     typeof terminal.oldestCursor === 'string' ? [`oldest cursor: ${terminal.oldestCursor}`] : []
   const latestCursor =
     typeof terminal.latestCursor === 'string' ? [`latest cursor: ${terminal.latestCursor}`] : []
-  const limitedWarning = formatTerminalReadLimitedWarning(terminal, invocation)
+  const limitedWarning = formatTerminalReadLimitedWarning(terminal, {
+    ...invocation,
+    terminal: invocation.terminal ?? terminal.handle
+  })
   const header = [
     `handle: ${terminal.handle}`,
     `status: ${terminal.status}`,
@@ -251,7 +254,7 @@ function promptObservationWarning(
   }
   if (prompt.observation === 'unsupported') {
     return prompt.provider === 'old-host'
-      ? 'this host predates durable prompt receipts. Update OrcaVIP on the execution host, and inspect the terminal before retrying an ambiguous send.'
+      ? 'this host predates durable prompt receipts. Update Orca on the execution host, and inspect the terminal before retrying an ambiguous send.'
       : 'input was accepted, but this provider cannot report delivery. Inspect the terminal before retrying.'
   }
   return null

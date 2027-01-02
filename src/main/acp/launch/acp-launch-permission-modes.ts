@@ -7,7 +7,7 @@ import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { AgentCliInstallationError } from '../../native-chat/agent-launch/agent-cli-installation-error'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import type { SessionConfigOption } from '../generated/acp-protocol.generated'
-import { acpSelectChoices } from '../options/acp-select-choices'
+import { acpPermissionSelect, acpSelectChoices } from '../options/acp-select-choices'
 import { AgentSessionAcquisitionRefusal } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 
 /** True when the session's permission selector lists choices and omits the requested Auto value. */
@@ -36,7 +36,7 @@ export function assertAutoPermissionOffered(
   }
 }
 
-/** The session modes a launch reports as OrcaVIP's: a full-access launch holds only that mode. */
+/** The session modes a launch reports as Orca's: a full-access launch holds only that mode. */
 function acpLaunchPermissionModes(
   spec: Pick<AcpLaunchSpec, 'permissionModeConfig'>,
   fullAccess: boolean
@@ -67,7 +67,7 @@ export function acpNonSelectorModeTakesLive(
   )
 }
 
-/** The session modes a live pick reads on a shared server that strips every launch grant: there OrcaVIP
+/** The session modes a live pick reads on a shared server that strips every launch grant: there Orca
  *  holds full access per chat, so a Full-access launch moves live to any mode. A launch short of Full
  *  access, whose picks could only loosen it, or a chat off such a server reads its own modes. */
 export function acpSharedLivePermissionModes(
@@ -96,7 +96,7 @@ export function acpSharedLivePermissionModes(
   return acpLaunchPermissionModes(spec, mode === 'full-access')
 }
 
-/** A launch's permission facts: OrcaVIP's session modes, the starting choice, and whether the agent's
+/** A launch's permission facts: Orca's session modes, the starting choice, and whether the agent's
  *  own launch args or env hold full access, which only a restart can take away. */
 export function acpLaunchPermission(
   spec: Pick<AcpLaunchSpec, 'permissionModeConfig' | 'args' | 'fullAccessEnv'>,
@@ -189,7 +189,7 @@ export function reconcileAcpHandshakePermissionChild(input: {
     autoUnavailableByPolicy?: boolean
   }
   options: {
-    hasPermissionConfigOption: () => boolean
+    hasPermissionConfigOption: (values?: Readonly<Partial<Record<string, string>>>) => boolean
     applied: Map<string, string>
   }
   launchVersion: string | undefined
@@ -203,7 +203,7 @@ export function reconcileAcpHandshakePermissionChild(input: {
     spec: input.child.spec,
     launchVersion: input.launchVersion,
     agentVersion: input.agentVersion,
-    hasPermissionSelector: input.options.hasPermissionConfigOption(),
+    hasPermissionSelector: input.options.hasPermissionConfigOption(input.child.permissionModes),
     wanted: input.wanted,
     kept: input.kept,
     allowAutoFallback: input.allowAutoFallback,
@@ -217,9 +217,14 @@ export function reconcileAcpHandshakePermissionChild(input: {
     (input.launchVersion && isValidAppVersion(input.launchVersion) ? input.launchVersion : null) ??
     (input.agentVersion && isValidAppVersion(input.agentVersion) ? input.agentVersion : null)
   const hadAutoMode = input.child.spec.permissionModeConfig?.values.auto !== undefined
+  const previousModes = input.child.permissionModes
   input.child.spec = reconciled
   input.child.permissionModes = undefined
-  if (hadAutoMode && knownVersion === null && !input.options.hasPermissionConfigOption()) {
+  if (
+    hadAutoMode &&
+    knownVersion === null &&
+    !input.options.hasPermissionConfigOption(previousModes)
+  ) {
     input.child.autoUnavailableByPolicy = true
   }
   if (input.child.permission === 'auto') {
@@ -234,7 +239,7 @@ export function reconcileAcpHandshakePermissionChild(input: {
   return { fellBackFromAuto }
 }
 
-/** Whether OrcaVIP answers the agent's permission requests itself under full access. */
+/** Whether Orca answers the agent's permission requests itself under full access. */
 export function acpAnswersRequests(spec: Pick<AcpLaunchSpec, 'permissionModeConfig'>) {
   return !spec.permissionModeConfig || spec.permissionModeConfig.fullAccessAnswersRequests === true
 }
@@ -249,8 +254,11 @@ export function resolveAcpTextTaskAskWrite(
     return null
   }
   const category = spec.dialect.permissionConfig?.category ?? 'mode'
-  const option = configOptions?.find(
-    (entry) => entry.category === category && entry.type === 'select'
+  const option = acpPermissionSelect(
+    configOptions ?? [],
+    category,
+    spec.dialect.permissionConfig?.defaultId,
+    config.values
   )
   return {
     configId: option?.id ?? spec.dialect.permissionConfig?.defaultId ?? 'mode',

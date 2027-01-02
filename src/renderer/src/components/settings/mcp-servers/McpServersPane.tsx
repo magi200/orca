@@ -1,11 +1,12 @@
-// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in OrcaVIP),
-// From plugins, and In your agents (set up inside an agent, with Move to OrcaVIP).
+// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Orca),
+// From plugins, and In your agents (set up inside an agent, with Move to Orca).
 import React, { useRef, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { basename } from '@/lib/path'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { botToolErrorMessage } from '@/components/bots/tools/bot-tools-client'
 import type { BotToolInput } from '#shared/bot-tools'
@@ -191,16 +192,16 @@ export function McpServersPane({
       }
       const title =
         mode === 'copy'
-          ? t('settings.mcpServers.found.copied', 'Copied {{name}} to OrcaVIP', {
+          ? t('settings.mcpServers.found.copied', 'Copied {{name}} to Orca', {
               name: mcpServerTitle(servers[0]?.name ?? '')
             })
           : imported === 1
-            ? t('settings.mcpServers.found.moved', 'Moved {{name}} to OrcaVIP', {
+            ? t('settings.mcpServers.found.moved', 'Moved {{name}} to Orca', {
                 name: mcpServerTitle(servers[0]?.name ?? '')
               })
-            : t('settings.mcpServers.found.movedMany', 'Moved {{count}} servers to OrcaVIP', {
+            : t('settings.mcpServers.found.movedMany', 'Moved {{count}} servers to Orca', {
                 count: imported,
-                defaultValue_one: 'Moved {{count}} server to OrcaVIP'
+                defaultValue_one: 'Moved {{count}} server to Orca'
               })
       await showMcpServerChangeToast(target, title)
     })()
@@ -232,22 +233,22 @@ export function McpServersPane({
     )
     const ok = await confirm({
       title: one
-        ? t('settings.mcpServers.move.title', 'Move {{name}} to OrcaVIP?', {
+        ? t('settings.mcpServers.move.title', 'Move {{name}} to Orca?', {
             name: mcpServerTitle(one.name)
           })
-        : t('settings.mcpServers.move.allTitle', 'Move {{count}} servers to OrcaVIP?', {
+        : t('settings.mcpServers.move.allTitle', 'Move {{count}} servers to Orca?', {
             count: servers.length,
-            defaultValue_one: 'Move {{count}} server to OrcaVIP?'
+            defaultValue_one: 'Move {{count}} server to Orca?'
           }),
       description: one
         ? t(
             'settings.mcpServers.move.line',
-            'Add or reuse this host’s server entry. OrcaVIP tries to remove eligible copies from the settings for {{agents}}. It backs up each file before editing it.',
+            'Add or reuse this host’s server entry. Orca tries to remove eligible copies from the settings for {{agents}}. It backs up each file before editing it.',
             { agents: agentNames }
           )
         : t(
             'settings.mcpServers.move.allLine',
-            'Move one server at a time, stopping on failure. OrcaVIP adds or reuses each host entry and tries to remove eligible copies from the settings for {{agents}}. It backs up each file before editing it.',
+            'Move one server at a time, stopping on failure. Orca adds or reuses each host entry and tries to remove eligible copies from the settings for {{agents}}. It backs up each file before editing it.',
             { agents: agentNames }
           ),
       confirmLabel: t('settings.mcpServers.move.confirm', 'Move')
@@ -265,6 +266,18 @@ export function McpServersPane({
     locale
   )
   const canOpenLocalFile = target.kind === 'local' && !isPairedWebClientWindow()
+  const openLocalFile = async (path: string): Promise<void> => {
+    const opened = await window.api.shell.openFilePath(path, getRuntimeTargetHostId(target))
+    if (opened === false) {
+      toast.error(
+        t(
+          'auto.components.terminal.pane.TerminalLinkActionPopover.openFailed',
+          "Failed to open '{{value0}}'.",
+          { value0: basename(path) }
+        )
+      )
+    }
+  }
   const firstRun = own.length === 0 && discovered.length > 0
   const isBusyRefreshing = refreshing || checkingProblems
   const refreshButton = (
@@ -295,7 +308,7 @@ export function McpServersPane({
               disabled={moving.size > 0}
               onClick={() => void move(movable)}
             >
-              {t('settings.mcpServers.found.moveAll', 'Move all to OrcaVIP')}
+              {t('settings.mcpServers.found.moveAll', 'Move all to Orca')}
             </Button>
           ) : undefined
         }
@@ -308,12 +321,7 @@ export function McpServersPane({
               busy={moving.has(server.key)}
               onMove={() => void move([server])}
               onCopy={() => runImport([server], 'copy')}
-              onOpenFile={
-                canOpenLocalFile
-                  ? (path) =>
-                      void window.api.shell.openFilePath(path, getRuntimeTargetHostId(target))
-                  : undefined
-              }
+              onOpenFile={canOpenLocalFile ? (path) => void openLocalFile(path) : undefined}
             />
           ))}
         </SettingsGroupScrollRows>

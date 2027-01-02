@@ -32,7 +32,7 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
   getDb: () => OrchestrationDb | null
   getTerminal: (ptyId: string) => OrchestrationMailboxTerminal | null
   /** Whether the terminal may take the pointer plus Enter now: at rest, or mid-turn (input queues);
-   *  `stopping` while OrcaVIP's Stop holds its typing, a delay that parks nothing. */
+   *  `stopping` while Orca's Stop holds its typing, a delay that parks nothing. */
   isAgentSettledForDelivery: (
     ptyId: string,
     reservedByMailbox?: DeferredReservedTypesByMailbox
@@ -71,4 +71,8 @@ export type OrchestrationPointerPty = {
   noteTypedNotice: (ptyId: string, notice: string) => void
   /** Re-arms delivery recheck when Enter is deferred so title-silent panes cannot strand a flight. */
   armDeliveryRecheck: (ptyId: string) => void
+  /** Offers the terminal its mail again once the database may take the write it refused. */
+  retryFailedWrite: (ptyId: string, error: unknown) => void
+  /** True when the database was just found locked: the terminal is offered its mail again later. */
+  waitsForLock: (ptyId: string) => boolean
 } & OrchestrationPointerSubmitCheck

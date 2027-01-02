@@ -35,7 +35,7 @@ export function shouldSkipCodexHomeEnvForWindowsShell(
   return isWslTerminalSpawn(shellPath, cwd)
 }
 
-// System-default real-home launches must remove inherited OrcaVIP overrides when no managed home is selected.
+// System-default real-home launches must remove inherited Orca overrides when no managed home is selected.
 export function shouldStripInheritedOrcaCodexHome(args: {
   target: CodexAccountSelectionTarget
   selectedCodexHomePath: string | null
@@ -49,7 +49,7 @@ export function shouldStripInheritedOrcaCodexHome(args: {
 
 export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'ORCA_CODEX_HOME'] as const
 
-// Remove only overrides matching OrcaVIP's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
+// Remove only overrides matching Orca's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
 export function stripInheritedOrcaCodexHomeOverride(baseEnv: Record<string, string>): void {
   for (const key of getLocalOrcaCodexHomeEnvKeysToDelete(baseEnv)) {
     delete baseEnv[key]
@@ -95,7 +95,7 @@ export function getCompatibleSelectedCodexHomePath(
     : selectedCodexHomePath
 }
 
-export const MANAGED_CODEX_AUTH_UNAVAILABLE_MESSAGE =
+const MANAGED_CODEX_AUTH_UNAVAILABLE_MESSAGE =
   'The selected Codex account credentials are temporarily unavailable. Try opening the terminal again.'
 export const CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE =
   'The Codex account credentials for this session are temporarily unavailable. Try opening the terminal again.'
@@ -191,7 +191,7 @@ async function continueCodexHomeAfterManagedAuthWait(
   throw new Error(MANAGED_CODEX_AUTH_UNAVAILABLE_MESSAGE)
 }
 
-export function codexHomeSelectionsEqual(left: string | null, right: string | null): boolean {
+function codexHomeSelectionsEqual(left: string | null, right: string | null): boolean {
   return (
     left === right ||
     (left !== null &&
@@ -241,7 +241,7 @@ export function codexAccountOfLaunchHome(args: {
   }
   const selected = selectedCodexAccountId(args.settings, args.target)
   const steadySelection = args.selectedBefore === selected ? selected : undefined
-  // OrcaVIP's shared home holds the System default login.
+  // Orca's shared home holds the System default login.
   const unclaimedHomeAccountId = codexHomePathsEqual(
     args.launchCodexHomePath,
     resolveOrcaManagedCodexHomePath()

@@ -10,7 +10,10 @@ import { callFromWindow } from '../../runtime/environments/connectivity/runtime-
 import { adoptWslHostsGate } from './wsl-host-gate'
 import type { WslHostService } from './wsl-host-service'
 import { setWslHostService } from './wsl-host-service-instance'
-import { ensureWslHostForRuntimeCall, type WslHostRuntimeCallPort } from './wsl-host-runtime-call'
+import {
+  ensureWslHostForRuntimeCall,
+  type WslHostRuntimeCallPort
+} from './connecting/wsl-host-runtime-call'
 import {
   isWslHostIdleStopped,
   noteWslHostIdleStop,
@@ -52,7 +55,7 @@ afterEach(() => {
   dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true }))
 })
 
-describe('waking a WSL host OrcaVIP stopped idle', () => {
+describe('waking a WSL host Orca stopped idle', () => {
   it('boots once for concurrent user calls, lets plain calls wait on it, refuses polls', async () => {
     noteWslHostIdleStop(ENVIRONMENT_ID)
     // Liveness saw the old orcad exit, so the wake needn't wait for it.

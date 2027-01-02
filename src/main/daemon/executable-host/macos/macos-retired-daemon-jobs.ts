@@ -14,7 +14,11 @@ import {
 } from '../../launch/daemon-spawner'
 import { PROTOCOL_VERSION } from '../../protocol/daemon-protocol-version'
 import { macDaemonJobLabel } from './macos-daemon-job-label'
-import { readMacDaemonStartupJobState, releaseMacDaemonJob } from './macos-daemon-job-state'
+import {
+  parseMacDaemonJobArguments,
+  readMacDaemonStartupJobState,
+  releaseMacDaemonJob
+} from './macos-daemon-job-state'
 
 const MAC_JOB_EXIT_WAIT_MS = 5_000
 const MAC_JOB_CHECK_CONCURRENCY = 4
@@ -35,7 +39,7 @@ export type RetiredMacDaemonJob = {
 // Only the current profile's rows should count against runProcess's capture limit.
 function profileJobRows(stdout: Readable, prefix: string): Readable {
   const matches = new PassThrough()
-  // A PID, status and exact OrcaVIP label fit in a fraction of this, even with a role suffix.
+  // A PID, status and exact Orca label fit in a fraction of this, even with a role suffix.
   const lines = new SearchSubprocessLineAccumulator(4096, 'discard')
   const keep = (line: string): void => {
     if (line.trimStart().split(/\s+/, 3)[2]?.startsWith(prefix)) {
@@ -183,12 +187,7 @@ export async function readMacDaemonRecoveryJob(
     return null
   }
   const pid = Number(/^\tpid = (\d+)$/m.exec(output)?.[1])
-  const block = /^\targuments = \{\n((?:\t\t[^\n]*\n)+)\t\}$/m.exec(output)?.[1]
-  const args =
-    block
-      ?.split('\n')
-      .filter(Boolean)
-      .map((line) => line.slice(2)) ?? []
+  const args = parseMacDaemonJobArguments(output)
   const argument = (flag: string): string | undefined =>
     args.filter((value) => value === flag).length === 1 ? args[args.indexOf(flag) + 1] : undefined
   const canonicalSocketPath = getDaemonSocketPath(runtimeDir, protocolVersion)

@@ -6,7 +6,7 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /**
  * `orca.chat` on the worker fork channel: requests of the shared envelope (plugin-protocol.ts).
- * Everything a chat app plugin says is read here and nowhere else. Fields OrcaVIP does not know are
+ * Everything a chat app plugin says is read here and nowhere else. Fields Orca does not know are
  * dropped, and a word it does not know never counts as a success or as more trust.
  */
 
@@ -44,7 +44,7 @@ export type ChatOptionalCall = (typeof CHAT_OPTIONAL_CALLS)[number]
 /** worker → host: the plugin's `Chat`. Only `orca.chat` may send them, never `orca.host.call`. */
 export const CHAT_HOST_METHODS = {
   received: 'chat.received',
-  /** A message the worker could not read, so that OrcaVIP can tell the owner. */
+  /** A message the worker could not read, so that Orca can tell the owner. */
   refused: 'chat.refused',
   pressed: 'chat.pressed',
   chatChanged: 'chat.chatChanged',
@@ -71,14 +71,14 @@ const MOST_EARLIER = 100
 const MOST_FOUND = 50
 const QUOTE_TEXT_MAX_LENGTH = 32 * 1024
 
-/** Refused, not cleaned: two ids that differ only in what OrcaVIP took out would become one. */
+/** Refused, not cleaned: two ids that differ only in what Orca took out would become one. */
 const id = () =>
   z
     .string()
     .min(1)
     .max(ID_MAX_LENGTH)
     .refine(isSafeDisplayText, 'must not contain control or invisible characters')
-/** A name as OrcaVIP shows it anywhere: one line, with nothing that hides or turns around text. */
+/** A name as Orca shows it anywhere: one line, with nothing that hides or turns around text. */
 const label = () =>
   z
     .string()
@@ -143,7 +143,7 @@ const placeSchema = lazyZodSchema(() =>
   })
 )
 
-/** Of what is said about a chat: a name that OrcaVIP cannot read must not hide that it is a group. */
+/** Of what is said about a chat: a name that Orca cannot read must not hide that it is a group. */
 const toldPlaceSchema = lazyZodSchema(() =>
   placeSchema.extend({ name: label().optional().catch(undefined) })
 )
@@ -216,7 +216,7 @@ const chatChangedSchema = lazyZodSchema(() =>
   ])
 )
 /** `moved`: the group has a new id, and `from` is the old one. `grown`: somebody joined a chat of two.
- *  OrcaVIP uses only these. */
+ *  Orca uses only these. */
 export type ChatPlaceChange = z.infer<typeof chatChangedSchema>
 export const readChatPlaceChange = (change: unknown): ChatPlaceChange =>
   chatChangedSchema.parse(change)
@@ -281,7 +281,7 @@ const chatConnectedSchema = lazyZodSchema(() =>
       text: z.object({
         max: z.number().int().positive(),
         countIn: word(['characters', 'bytes'], 'bytes').default('characters'),
-        /** Words that a newer plugin knows and this OrcaVIP does not are left out. */
+        /** Words that a newer plugin knows and this Orca does not are left out. */
         rich: z
           .array(z.string())
           .transform((shown) => CHAT_RICH_TEXT.filter((kind) => shown.includes(kind)))
@@ -307,7 +307,7 @@ export function readChatConnected(answer: unknown): ChatConnected {
   )
 }
 
-/** Of a history. One that OrcaVIP cannot read is left out: none of them is an order. */
+/** Of a history. One that Orca cannot read is left out: none of them is an order. */
 const historySchema = lazyZodSchema(() =>
   z.array(z.unknown()).transform((messages) =>
     messages.slice(-MOST_EARLIER).flatMap((message): ChatIncoming[] => {
@@ -319,7 +319,7 @@ const historySchema = lazyZodSchema(() =>
   )
 )
 
-/** What a search found; one that OrcaVIP cannot read is left out. */
+/** What a search found; one that Orca cannot read is left out. */
 const found = <T>(schema: () => z.ZodType<T>) =>
   z
     .array(z.unknown())
@@ -344,7 +344,7 @@ const sendResultSchema = lazyZodSchema(() =>
       chats: found(() => toldPlaceSchema)
         .optional()
         .catch(undefined),
-      /** More groups were found than `chats` has: too many, or one that OrcaVIP could not read. */
+      /** More groups were found than `chats` has: too many, or one that Orca could not read. */
       isCut: z.literal(true).optional().catch(undefined)
     }),
     z.object({ kind: z.literal('later'), afterMs: time().optional().catch(undefined) }),
@@ -359,7 +359,7 @@ const sendResultSchema = lazyZodSchema(() =>
   ])
 )
 export type ChatSendResult = z.infer<typeof sendResultSchema>
-/** What is left once OrcaVIP went after a chat that has a new id. */
+/** What is left once Orca went after a chat that has a new id. */
 export type ChatDone = Exclude<ChatSendResult, { kind: 'moved' }>
 
 export function readChatSendResult(answer: unknown): ChatSendResult {
@@ -380,7 +380,7 @@ export type ChatButton = { id: string; label: string; style?: 'good' | 'bad' }
 export type ChatChange = { text: string; buttons: ChatButton[] }
 
 export type ChatOutgoing = {
-  /** A UUID, the same when OrcaVIP tries again. */
+  /** A UUID, the same when Orca tries again. */
   id: string
   chat: string
   thread?: string
@@ -398,7 +398,7 @@ export type ChatMessageAt = z.infer<typeof messageAtSchema>
 
 export type ChatLogin = Record<string, string>
 
-/** What OrcaVIP has of an account from before, so that the plugin can pass on what came since. */
+/** What Orca has of an account from before, so that the plugin can pass on what came since. */
 const seenSchema = lazyZodSchema(() =>
   z.object({
     since: z.number().optional(),

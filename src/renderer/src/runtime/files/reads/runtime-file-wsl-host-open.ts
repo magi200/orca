@@ -161,11 +161,11 @@ export async function openWslHostFileInPlace(source: RuntimeFileReadArgs): Promi
     throw new Error(
       translate(
         'components.native-chat.hostOutage.unverifiable',
-        "OrcaVIP couldn't check whether {{distro}} is running",
+        "Orca couldn't check whether {{distro}} is running",
         { distro: host.distro }
       ),
       { cause: error }
     )
   }
-  return window.api.shell.openFilePath(source.filePath, host.owner)
+  return (await window.api.shell.openFilePath(source.filePath, host.owner)) === true
 }

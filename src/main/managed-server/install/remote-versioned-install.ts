@@ -11,9 +11,9 @@ import { remoteInstallDirName, type RemoteInstallModel } from './remote-install-
 import {
   completeProbeSucceeded,
   probeRemoteInstallCompleteCommands
-} from './remote-install-completeness-command'
-import { removeOwnedInstallLockCommand } from './remote-install-lock-owner-commands'
-import type { InstallLockOwnerFile } from './remote-install-lock-commands'
+} from './upload/remote-install-completeness-command'
+import { removeOwnedInstallLockCommand } from './install-lock/remote-install-lock-owner-commands'
+import type { InstallLockOwnerFile } from './install-lock/remote-install-lock-commands'
 import {
   removeRemoteTreeCommand,
   writeRemoteEmptyFileCommand
@@ -47,15 +47,15 @@ export async function readLocalFullVersion(localDir: string): Promise<string> {
       throw error
     }
     throw new Error(
-      `OrcaVIP's local server build is missing its version marker at ${versionFile}. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server build is missing its version marker at ${versionFile}. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   })
   const v = raw.trim()
   if (!v) {
     throw new Error(
-      `OrcaVIP's local server version marker at ${versionFile} is empty. ` +
-        `This usually indicates a packaging or build problem; reinstall OrcaVIP.`
+      `Orca's local server version marker at ${versionFile} is empty. ` +
+        `This usually indicates a packaging or build problem; reinstall Orca.`
     )
   }
   return v

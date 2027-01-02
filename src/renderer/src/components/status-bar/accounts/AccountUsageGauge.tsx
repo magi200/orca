@@ -54,7 +54,7 @@ export function AccountUsageReading(): React.JSX.Element {
 /** Muted state for an account whose read ended without a reading; the reason is a tooltip. */
 export function AccountUsageUnavailable({ reason }: { reason?: string }): React.JSX.Element {
   const t = useTranslate()
-  const why = reason ?? t('accounts.usageRead.failed', "OrcaVIP couldn't read this account's usage")
+  const why = reason ?? t('accounts.usageRead.failed', "Orca couldn't read this account's usage")
   const line = (
     <span
       data-usage-unavailable
@@ -64,7 +64,7 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
     </span>
   )
   return (
-    <UsageReadingTooltip account read={() => why} title={why}>
+    <UsageReadingTooltip read={() => why} title={why}>
       {line}
     </UsageReadingTooltip>
   )
@@ -93,7 +93,7 @@ export function AccountUsageNotChecked({
     </span>
   )
   return (
-    <UsageReadingTooltip account read={() => description} title={description}>
+    <UsageReadingTooltip read={() => description} title={description}>
       {line}
     </UsageReadingTooltip>
   )
@@ -246,7 +246,6 @@ export function AccountUsageGauge({
   )
   return (
     <UsageReadingTooltip
-      account
       read={() =>
         formatUsageRowReading(limits, display, now, t, fullUsageSection(limits, headline, t))
       }

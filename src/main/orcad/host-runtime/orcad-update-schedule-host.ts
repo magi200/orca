@@ -20,7 +20,7 @@ export function startOrcadUpdateSchedule(
     hasAutomaticInstallBlockingWork() ||
     chatMoveInstallHeld() ||
     isOrcadBackgroundJobRunning(runtime, store) ||
-    // Terminal agents outlive a restart, but one at work would lose its connection to OrcaVIP meanwhile.
+    // Terminal agents outlive a restart, but one at work would lose its connection to Orca meanwhile.
     agentStatuses().some(
       (row) => row.state === 'working' && Date.now() - row.receivedAt <= AGENT_STATUS_STALE_AFTER_MS
     )

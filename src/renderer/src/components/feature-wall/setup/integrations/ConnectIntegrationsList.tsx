@@ -39,6 +39,8 @@ import {
 import { useIntegrationProviderStatusRefresh } from '@/runtime/hosts/observations/use-integration-provider-status-refresh'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { JiraConnectionStatus } from '#shared/jira/jira-types'
+import { hasUsableJiraAccess } from '#shared/jira/jira-site-access'
 import type { LinearConnectionStatus } from '#shared/linear/workspace-types'
 import { hasUsableLinearAccess } from '#shared/linear/linear-usable-access'
 import { IntegrationStep } from './connect-integration-step'
@@ -57,7 +59,7 @@ function statusForHostScope(
   pickedPreflight: PreflightCardStatuses | undefined,
   pickedIsDefault: boolean,
   pickedLinear: TrackerConnectionState & { status: LinearConnectionStatus },
-  pickedJira: TrackerConnectionState
+  pickedJira: TrackerConnectionState & { status: JiraConnectionStatus }
 ): Pick<
   IntegrationConnectionStatus,
   | 'reviewConnected'
@@ -99,7 +101,7 @@ function statusForHostScope(
     : !pickedLinear.checking && pickedLinear.connected && hasUsableLinearAccess(pickedLinear.status)
   const jiraConnected = pickedIsDefault
     ? defaultStatus.taskSourceNames.includes('Jira')
-    : !pickedJira.checking && pickedJira.connected
+    : !pickedJira.checking && pickedJira.connected && hasUsableJiraAccess(pickedJira.status)
   const trackerProviderName = linearConnected ? 'Linear' : jiraConnected ? 'Jira' : null
   const trackerChecking = pickedIsDefault
     ? defaultStatus.trackerChecking
@@ -247,7 +249,7 @@ export function ConnectIntegrationsList({
           )}
           description={t(
             'auto.components.feature.wall.ConnectIntegrationsList.review_step_description',
-            'Connect a review provider so OrcaVIP can show PR or MR status, checks, and reviews.'
+            'Connect a review provider so Orca can show PR or MR status, checks, and reviews.'
           )}
           summary={
             <Trans
@@ -278,11 +280,11 @@ export function ConnectIntegrationsList({
           expanded={taskExpanded}
           title={t(
             'auto.components.feature.wall.ConnectIntegrationsList.task_step_title',
-            'Start agents on your tasks without leaving OrcaVIP'
+            'Start agents on your tasks without leaving Orca'
           )}
           description={t(
             'auto.components.feature.wall.ConnectIntegrationsList.33b650af52',
-            'Connect where your team tracks work. OrcaVIP starts workspaces with the issue title, link, and context already attached.'
+            'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
           )}
           summary={
             status.trackerProviderName ? (

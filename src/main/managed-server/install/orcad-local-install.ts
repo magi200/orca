@@ -16,21 +16,24 @@ import {
   executablePermissionsCommand,
   ORCAD_LOCAL_UPLOAD_DIR,
   verifyLocalInstallArtifacts
-} from './orcad-install-artifacts'
+} from './upload/orcad-install-artifacts'
 import type { OrcadHostTransport } from './orcad-host-transport'
-import { remoteNodeRuntimeDir } from './orcad-remote-node-runtime-commands'
-import type { InstallLockOwnerFile } from './remote-install-lock-commands'
-import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
+import { remoteNodeRuntimeDir } from './node-runtime/orcad-remote-node-runtime-commands'
+import type { InstallLockOwnerFile } from './install-lock/remote-install-lock-commands'
+import { INSTALL_LOCK_FENCE_EXIT_CODE } from './install-lock/remote-install-lock-holder-commands'
 import {
   LOCAL_INSTALL_GATE_FILENAME,
   localInstallGateFile,
   lockLocalInstallDescriptor,
   lockLocalInstallGate
-} from './remote-install-local-gate'
-import { probeRemoteInstallCompleteCommand } from './remote-install-completeness-command'
+} from './install-lock/remote-install-local-gate'
+import { probeRemoteInstallCompleteCommand } from './upload/remote-install-completeness-command'
 import type { RemoteInstallModel } from './remote-install-model'
-import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-install-transfers'
-import { withRuntimeStoreLock } from './remote-node-runtime-store-lock'
+import {
+  uploadRemoteInstallDirectory,
+  writeRemoteInstallFile
+} from './upload/remote-install-transfers'
+import { withRuntimeStoreLock } from './node-runtime/remote-node-runtime-store-lock'
 
 export async function fenceLocalInstall(
   conn: OrcadHostTransport,
@@ -90,7 +93,7 @@ export async function referenceLocalNodeRuntime(options: {
     }
   )
   if (sourceReference.trim() !== sha256) {
-    throw new Error('The local OrcaVIP bundle runtime reference does not match its Node digest.')
+    throw new Error('The local Orca bundle runtime reference does not match its Node digest.')
   }
   const reference = quotePosixShell(join(slot, marker))
   const temporary = quotePosixShell(join(slot, `${marker}.${token}`))
@@ -115,7 +118,7 @@ export async function referenceLocalNodeRuntime(options: {
           `if [ "$stored" != ${digest} ]; then`,
           'case "$stored" in ""|*[!0-9a-f]*) stored=unreadable-or-invalid;; esac;',
           '[ "${#stored}" -eq 64 ] || stored=unreadable-or-invalid;',
-          `printf 'Complete OrcaVIP slot %s pins Node digest %s rather than candidate %s.\\n' ${quotePosixShell(slot)} "$stored" ${digest} >&2; exit 1;`,
+          `printf 'Complete Orca slot %s pins Node digest %s rather than candidate %s.\\n' ${quotePosixShell(slot)} "$stored" ${digest} >&2; exit 1;`,
           `fi; else rm -f -- ${complete} || exit 1; fi;`,
           `umask 077; printf '%s\\n' ${digest} > ${temporary} && mv -fT -- ${temporary} ${reference}`
         ].join(' '),

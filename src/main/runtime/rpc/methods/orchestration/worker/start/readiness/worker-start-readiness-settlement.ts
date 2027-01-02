@@ -67,8 +67,9 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   bindReusedTerminal?: () => void
   /** The slept agent this start resumed in the caller's `terminalHandle`. */
   wokenAgent?: string | null
-  /** True when the Windows brief pointer rode the fresh terminal's launch command line (no PTY paste). */
+  /** True when the brief pointer rode the launch command line (no PTY paste). */
   startupPromptCarried?: boolean
+  briefOnResume?: boolean
   /** Spawn-registered (or already-observed) delivery receipt for a carried launch. */
   carriedPromptDelivery?: RuntimeTerminalPromptDelivery
   setupReceipt: WorkerSetupReceipt
@@ -86,12 +87,13 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   const { runtime, db, run, task, structuredSession, terminalHandle, effects } = args
 
   args.onStage('dispatch_input')
-  // Recorded, so a start a restart cuts from here on is known to have handed its brief over. A reused
-  // terminal's bind records it instead, right before the brief is typed.
-  db.workerStages.recordWorkerStage({
-    dispatchId: args.dispatchId,
-    stage: args.reusedProcess ? WORKER_AWAITING_AGENT_STAGE : 'dispatch_input'
-  })
+  // Resume bound the pointer before waiting. Recording it again can overwrite an intervening abandonment.
+  if (!args.briefOnResume) {
+    db.workerStages.recordWorkerStage({
+      dispatchId: args.dispatchId,
+      stage: args.reusedProcess ? WORKER_AWAITING_AGENT_STAGE : 'dispatch_input'
+    })
+  }
   const deliveryStartedAt = Date.now()
   const delivery = args.startupPromptCarried
     ? {
@@ -145,6 +147,10 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
         Math.max(0, ORCHESTRATION_WORKER_START_CLIENT_GRACE_MS - (Date.now() - deliveryStartedAt))
       )
     }))
+  if (args.briefOnResume && turnStart.verdict === 'unsupported') {
+    turnStart.verdict = 'unobserved'
+    turnStart.reason = "Orca hasn't confirmed that CodeBuddy read the brief. Don't resend the task."
+  }
   const deliveredPrompt = turnStart.prompt ?? promptDelivery
   monitorWorkerSetup({
     runtime,
@@ -157,7 +163,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   // A worker report can settle the dispatch while turn observation is outstanding.
   const currentWorker = db.workerDispatches.getWorkerDispatch(args.dispatchId)
   const alreadySettled = currentWorker && currentWorker.state !== 'starting'
-  // Only OrcaVIP's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
+  // Only Orca's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
   const queuedOnOwnWorker =
     turnStart.queued === true &&
     db.workerTerminals.getWorkerTerminalResourceByOwner(args.dispatchId)?.ownership_state ===
@@ -191,7 +197,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       effects,
       residualResources: [],
       nextCommands: [`orca orchestration worker-show --dispatch ${args.dispatchId} --json`],
-      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. OrcaVIP holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, OrcaVIP sends you an error report. Sending the task again would run it twice once the agent is up.`,
+      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Orca holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Orca sends you an error report. Sending the task again would run it twice once the agent is up.`,
       ...(warning ? { warning } : {})
     }
   }

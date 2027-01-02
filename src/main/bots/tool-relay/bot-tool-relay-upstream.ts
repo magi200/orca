@@ -17,7 +17,7 @@ import { fetchOverNodeHttp } from './bot-tool-relay-loopback-fetch'
 import { header, RelayRefusal } from './bot-tool-relay-requests'
 
 export type RelayFetch = (url: string, init: RequestInit) => Promise<Response>
-export type ReadyAnswer = Extract<BotToolCredentialAnswer, { kind: 'ready' }>
+type ReadyAnswer = Extract<BotToolCredentialAnswer, { kind: 'ready' }>
 
 /** A tool call may think for minutes before its first byte; anything else answers or streams soon. */
 const POST_HEADERS_DEADLINE_MS = 5 * 60_000
@@ -52,7 +52,7 @@ const DROPPED_RESPONSE_HEADERS = new Set([
 ])
 
 /**
- * Follows OrcaVIP's proxy settings, except plain-http loopback that Chromium would send direct (only a
+ * Follows Orca's proxy settings, except plain-http loopback that Chromium would send direct (only a
  * `<-loopback>` rule proxies it): its 6 sockets per host let 6 sessions' open event streams stall
  * every call. Not isLoopbackHttpUrl, which also takes https and 0.0.0.0.
  */

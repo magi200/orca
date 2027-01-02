@@ -10,6 +10,7 @@ import {
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { forwardedUrlForRemoteUrl } from '@/lib/workspace-ports/workspace-port-urls'
 import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import { setWebviewAddress } from '../navigate/set-webview-address'
 import { browserFileUrlToAbsolutePath } from './browser-artifact-upload'
 import type { BrowserTabPageState } from './browser-page-types'
 
@@ -21,7 +22,7 @@ export function toDisplayUrl(url: string): string {
 /** A page that failed to load never commits its address; the one it tried is in the failure. */
 export function getBrowserPageAddress(page: Pick<BrowserPageState, 'url' | 'loadError'>): string {
   // A crashed guest's error keeps the address from before the crash, also after the next navigation.
-  // Code 0 is OrcaVIP's own refusal of typed text: nothing was loaded, so the page's address still holds.
+  // Code 0 is Orca's own refusal of typed text: nothing was loaded, so the page's address still holds.
   return page.loadError &&
     page.loadError.code !== 0 &&
     page.loadError.code !== BROWSER_GUEST_RECOVERY_ERROR_CODE
@@ -103,7 +104,5 @@ export function retryBrowserTabLoad(
     loading: true,
     title: retryUrl
   })
-  issueBrowserGuestNavigation(webview, () => {
-    webview.src = retryUrl
-  })
+  issueBrowserGuestNavigation(webview, () => setWebviewAddress(webview, retryUrl))
 }

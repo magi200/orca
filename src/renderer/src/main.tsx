@@ -2,6 +2,7 @@
 import './diagnostics/react-commits/react-devtools-commit-hook-shim'
 import './diagnostics/react-commits/react-commit-cascade-observer'
 import './assets/renderer.css'
+import './lib/keyboard-layout/desktop-shortcut-layout'
 
 import { StrictMode } from 'react'
 import App from './App'
@@ -88,10 +89,10 @@ function RendererRoot(): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="app.root"
       surface="app-root"
-      title={t('app.recoverableError.rootTitle', 'OrcaVIP hit a renderer error.')}
+      title={t('app.recoverableError.rootTitle', 'Orca hit a renderer error.')}
       description={t(
         'app.recoverableError.rootDescription',
-        'The app shell could not finish rendering. Retry to remount it, or relaunch OrcaVIP if the error persists.'
+        'The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists.'
       )}
     >
       <App />

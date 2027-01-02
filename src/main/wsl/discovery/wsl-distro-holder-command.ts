@@ -14,14 +14,14 @@ import { escapeRegex } from '#shared/text/regex-escaping'
 export const WSL_DISTRO_HOLDER_MARKER = 'orca-wsl-distro-holder'
 
 /** How often the holder looks for orcad's release request; also the floor on how soon it ends. */
-export const WSL_DISTRO_HOLDER_POLL_SECONDS = 15
+const WSL_DISTRO_HOLDER_POLL_SECONDS = 15
 
 /**
  * The user's own processes that never make a distro "in use": session plumbing a login starts.
  * Kept tight on purpose; anything else the user runs (tmux, nohup jobs, servers) keeps the hold,
  * and so do long-lived per-user agents (gpg-agent, keyboxd, ssh-agent, an editor's server).
  */
-export const WSL_DISTRO_HOLDER_IGNORED_PROCESS_NAMES = ['systemd', '(sd-pam)', 'dbus-daemon']
+const WSL_DISTRO_HOLDER_IGNORED_PROCESS_NAMES = ['systemd', '(sd-pam)', 'dbus-daemon']
 
 /** Shells a login may start; any other child of `login` (a profile's `exec server`) still counts. */
 const LOGIN_SHELL_NAMES = ['bash', 'zsh', 'sh', 'dash', 'ksh', 'mksh', 'ash', 'fish', 'tcsh', 'csh']
@@ -29,18 +29,18 @@ const LOGIN_SHELL_NAMES = ['bash', 'zsh', 'sh', 'dash', 'ksh', 'mksh', 'ash', 'f
   .join('|')
 
 /** At most this many process names go into the blocked note, so a busy distro stays cheap. */
-export const WSL_DISTRO_HOLDER_BLOCKED_NAMES_MAX = 5
+const WSL_DISTRO_HOLDER_BLOCKED_NAMES_MAX = 5
 
 // Why short sleeps: busybox `sleep` (Alpine) rejects `infinity`. Why `rm` without -f: it claims the
 // request atomically, so an orcad that starts and clears it first keeps the holder (and the distro).
-// `~/.orcavip` is the WSL host's data root (orcad-remote-context); without HOME the path never exists.
+// `~/.orca` is the WSL host's data root (orcad-remote-context); without HOME the path never exists.
 export function buildWslDistroHolderScript(
   pollSeconds = WSL_DISTRO_HOLDER_POLL_SECONDS,
   procRoot = '/proc'
 ): string {
   const ignored = WSL_DISTRO_HOLDER_IGNORED_PROCESS_NAMES.map((name) => `'${name}'`).join('|')
   return [
-    `f="$HOME/.orcavip/${ORCAD_WSL_HOLDER_RELEASE_FILENAME}"; b="$HOME/.orcavip/${ORCAD_WSL_HOLDER_BLOCKED_FILENAME}"; me=$(id -u)`,
+    `f="$HOME/.orca/${ORCAD_WSL_HOLDER_RELEASE_FILENAME}"; b="$HOME/.orca/${ORCAD_WSL_HOLDER_BLOCKED_FILENAME}"; me=$(id -u)`,
     // A new holder means a client wants the distro: an older orcad's request no longer stands.
     // Also any note half-written by a holder killed mid-write.
     'rm -f "$f" "$b" "$b".*',
@@ -67,7 +67,7 @@ export function buildWslDistroHolderScript(
     '[ "$u" = "$me" ] && [ "$pp" != "$$" ] || continue',
     'case $s in Z*) continue ;; esac',
     `case $n in ${ignored}) continue ;; esac`,
-    // Another OrcaVIP holder is not work: two that counted each other would hold the distro forever.
+    // Another Orca holder is not work: two that counted each other would hold the distro forever.
     'case $n in sh) is_holder "${d##*/}" && { peers=1; continue; } ;; sleep|tr|tail) is_holder "$pp" && continue ;; esac',
     // WSL's systemd mode parks a login shell under root's `/bin/login -f`: plumbing, not work.
     `pn= pu=; case $n in ${LOGIN_SHELL_NAMES}) { while read -r k v r; do case $k in Name:) pn=$v ;; Uid:) pu=$v; break ;; esac; done < "${procRoot}/$pp/status"; } 2>/dev/null ;; esac`,
@@ -95,7 +95,7 @@ export function buildWslDistroHolderScript(
 
 /** `wsl.exe` argv for a holder. WSL keeps a distro up while a Windows-side client or anything started
  * through one still runs (orcad, its terminals); the holder covers the gaps when nothing does. */
-export function buildWslDistroHolderArgs(distro: string, user?: string): string[] {
+function buildWslDistroHolderArgs(distro: string, user?: string): string[] {
   return buildWslExecArgs(
     distro,
     ['/bin/sh', '-c', buildWslDistroHolderScript(), WSL_DISTRO_HOLDER_MARKER],
@@ -120,9 +120,9 @@ export function isWslDistroHolderForUser(commandLine: string, user: string | und
 
 /** Spawns a holder for `distro`; the production `spawnHolder`. */
 export function spawnDetachedHolder(distro: string): WslDistroHolderChild {
-  // Detached and broken away from OrcaVIP's jobs where they allow it, so a holder outlives a crash of
-  // OrcaVIP even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
-  // Inheriting none of OrcaVIP's handles keeps a launcher's pipe or a DevTools socket from outliving OrcaVIP.
+  // Detached and broken away from Orca's jobs where they allow it, so a holder outlives a crash of
+  // Orca even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
+  // Inheriting none of Orca's handles keeps a launcher's pipe or a DevTools socket from outliving Orca.
   return spawnDetachedWithoutInheritance({
     program: resolveWslExecutablePath(),
     // As the host's pinned account: it watches that account's release file and processes.

@@ -39,7 +39,13 @@ export function WorkspaceSpaceChanges({
     )
   }, [entries, normalizedQuery])
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(open) => {
+        if (!open) {
+          setQuery('')
+        }
+      }}
+    >
       <PopoverTrigger asChild>
         <Badge variant="outline" asChild>
           <button
@@ -65,7 +71,7 @@ export function WorkspaceSpaceChanges({
           <p className="text-xs text-muted-foreground">
             {t(
               'workspaceSpace.changes.description',
-              'Uncommitted files · Click a file to view its changes in OrcaVIP.'
+              'Uncommitted files · Click a file to view its changes in Orca.'
             )}
           </p>
           <Input

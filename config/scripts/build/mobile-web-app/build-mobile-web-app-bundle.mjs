@@ -53,6 +53,7 @@ import {
 } from './mobile-web-source-maps.mjs'
 import { renameOutputsByContent, routeChunkNames } from './mobile-web-app-output-names.mjs'
 import {
+  DIRECT_EVAL_MODULES,
   ROUTE_ENTRY_NAMESPACE,
   appScreenOutputs,
   chunksToAbsorb,
@@ -433,7 +434,7 @@ function entryOutput(metafile) {
 // page's modules can name (catalog contents never steer the module graph); a second merges those
 // chunks and scopes each locale catalog to those keys. `catalogKeep` is that scope.
 export async function buildMobileWebAppScripts(routes) {
-  const chunks = { lazyRouteModule: ROUTE_MANIFEST_MODULE }
+  const chunks = { lazyRouteModule: ROUTE_MANIFEST_MODULE, evalModules: DIRECT_EVAL_MODULES }
   const split = await buildWithRolldown(mobileWebAppBuildOptions(routes), chunks)
   const entryOutputPath = entryOutput(split.metafile)
   const sharedModules = sharedModulesToMerge(split.metafile, entryOutputPath)
@@ -579,7 +580,7 @@ export async function buildMobileWebAppBundle({
     '<meta name="viewport" content="width=device-width, initial-scale=1" />\n' +
     // Empty favicon prevents repeated unmanifested /favicon.ico requests/403s; WebView needs no tab icon asset.
     '<link rel="icon" href="data:," />\n' +
-    `<title>OrcaVIP</title>\n${MOBILE_WEB_APP_ROOT_RESET}\n${MOBILE_WEB_APP_NATIVE_PARITY_STYLE}\n<style id="orca-scrollbars">${scrollbarStyle}</style>\n</head>\n<body>\n<div id="root"></div>\n` +
+    `<title>Orca</title>\n${MOBILE_WEB_APP_ROOT_RESET}\n${MOBILE_WEB_APP_NATIVE_PARITY_STYLE}\n<style id="orca-scrollbars">${scrollbarStyle}</style>\n</head>\n<body>\n<div id="root"></div>\n` +
     `<script type="application/json" id="orca-route-scripts">${JSON.stringify(routeScripts)}</script>\n` +
     `<script type="module" src="/${scriptAsset.path}"></script>\n</body>\n</html>\n`
   const indexBytes = Buffer.from(browserAppFlavor?.decorateHtml(html) ?? html, 'utf8')

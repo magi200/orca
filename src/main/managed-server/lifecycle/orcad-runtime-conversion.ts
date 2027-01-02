@@ -14,6 +14,7 @@ import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue
 import { environmentMatchesManagedOrcadCutover } from './orcad-managed-migration-status'
 import { requireManagedOrcadInfrastructure } from './orcad-managed-runtime-context'
 import { ensureOrcadManagedTunnel } from './orcad-managed-tunnel'
+import { answeringManagedOrcadServer } from './orcad-managed-tunnel-identity'
 import { commitOrcadMigrationDestination } from '../migration/cutover/orcad-migration-cutover-coordinator'
 import type { OrcadMigrationDestinationCatalog } from '../migration/catalog/orcad-migration-destination-catalog'
 import {
@@ -95,7 +96,6 @@ export async function convertSshTargetToManagedOrcad(
   const marked = await ensureOrcadManagedTunnel(userDataPath, environment.id)
   const { claims, targetStore } = requireManagedOrcadInfrastructure()
   const store = targetStore.getOrcadMigrationSource()
-  const destination = args.destinationFor(marked)
   const serverRepositoriesFor = args.serverRepositoriesFor
   const serverFolderCatalogFor = args.serverFolderCatalogFor
   let linked: Pick<
@@ -104,6 +104,8 @@ export async function convertSshTargetToManagedOrcad(
   > = {}
   const committed = await runTargetLifecycle(fenced.sshTargetId, async () => {
     const journaled = requireJournaledCutover(userDataPath, fenced)
+    const server = await answeringManagedOrcadServer(marked)
+    const destination = args.destinationFor(server)
     const cutover = serverRepositoriesFor
       ? await linkServerHeldRepositories({
           userDataPath,
@@ -111,9 +113,9 @@ export async function convertSshTargetToManagedOrcad(
           claims,
           cutover: journaled,
           destination,
-          serverRepositories: () => serverRepositoriesFor(marked),
+          serverRepositories: () => serverRepositoriesFor(server),
           ...(serverFolderCatalogFor
-            ? { serverFolderCatalog: () => serverFolderCatalogFor(marked) }
+            ? { serverFolderCatalog: () => serverFolderCatalogFor(server) }
             : {}),
           now: args.now
         })
@@ -195,7 +197,7 @@ async function fenceOrResume(
     (environment) => getOrcadSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
-    return refuse('live', 'orcad_migration_already_managed', 'OrcaVIP already runs on this SSH host.')
+    return refuse('live', 'orcad_migration_already_managed', 'Orca already runs on this SSH host.')
   }
   // Source fencing rechecks leases after acquisition.
   const terminalProof = await source.assessTerminals()

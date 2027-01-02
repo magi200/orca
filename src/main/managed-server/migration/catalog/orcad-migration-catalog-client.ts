@@ -130,7 +130,7 @@ async function request(
         !capabilities.includes(AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY)
       ) {
         throw new Error(
-          'Update OrcaVIP on the destination host to keep automation agent launch settings.'
+          'Update Orca on the destination host to keep automation agent launch settings.'
         )
       }
       const unsupported = findUnsupportedMigrationBlobKind(requiredBlobs, capabilities)
@@ -140,7 +140,11 @@ async function request(
     }
   )
   if (!response.ok) {
-    throw new Error(`orcad_migration_${operation}_failed:${response.error.message}`)
+    throw Object.assign(
+      new Error(`orcad_migration_${operation}_failed:${response.error.message}`),
+      // Not `code`: callers read that as this computer's own failure.
+      { hostErrorCode: response.error.code }
+    )
   }
   return response.result
 }

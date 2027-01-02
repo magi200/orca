@@ -78,7 +78,7 @@ export async function settleTeammateRig(): Promise<void> {
 /** The app's data folder, where a started chat's agent home is made: the test's own. */
 export function stubUserData(): void {
   userData ??= mkdtempSync(join(tmpdir(), 'orca-teammate-user-data-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
 }
 
 const share = (accountId: string, name: string) => ({
@@ -95,7 +95,8 @@ export const SHARED = {
   shares: [share(TEAMMATE.accountId, 'Mate'), share(OTHER.accountId, 'Other')]
 }
 
-/** Devices: the owner's `owner-*` computers and phone; Mate's desk and phone; Other's desk. */
+/** Devices: the owner's `owner-*` computers and phone; Mate's desk and phone, and `mate-member`, their
+ *  desk while the team has them as a Member; Other's desk. */
 function shareDevices(): BotShareDevices {
   return {
     teammateOfDevice: (deviceId) =>
@@ -159,7 +160,13 @@ export async function rig(
       makeTestBot({
         id: TEAMMATE.botId,
         folderWorkspaceId: homeFolder,
-        ...SHARED
+        ...SHARED,
+        // An existing teammate has had a Home.
+        shares: SHARED.shares.map((share) =>
+          share.accountId === TEAMMATE.accountId && !options.firstOpen
+            ? { ...share, homeStartedAt: 1 }
+            : share
+        )
       })
     )
     if (!options.firstOpen) {
@@ -191,7 +198,7 @@ export async function rig(
       ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
     ),
     callerScope: deviceId.startsWith('mate-')
-      ? SCOPE
+      ? { ...SCOPE, ...(deviceId === 'mate-member' ? { member: true as const } : {}) }
       : deviceId.startsWith('other-')
         ? { ...SCOPE, ...OTHER }
         : { kind: 'runtime-paired' as const, grants: [] }

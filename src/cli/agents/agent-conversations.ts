@@ -8,9 +8,9 @@ import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags
 import { getOptionalPositiveIntegerValueFlag } from '../orchestration/numeric-flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { RuntimeClient } from '../runtime/client'
 import { getOptionalWorktreeSelector } from '../workspace-selection/workspace-selector'
+import { agentOutcomeSuffix, oneLine } from '../workspaces/worktree-ps-format'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
 import {
   annotateOmittedHostScope,
@@ -27,6 +27,7 @@ import {
   type AgentShowResult
 } from '#shared/agent-conversations/agent-conversation-contracts'
 import { AGENT_STATUS_STATES } from '#shared/agent-status/contracts/agent-status-types'
+import { formatNativeChatRetryLabel } from '#shared/native-chat/transcript/turns/native-chat-retry-status'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import {
   AGENT_SESSION_UNATTACHED_REFUSAL_CODE,
@@ -99,14 +100,14 @@ async function callAgentMethod(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_262)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host has no agent commands yet. Update OrcaVIP on that host to use agent commands.'
+        'This Orca host has no agent commands yet. Update Orca on that host to use agent commands.'
       )
     }
     // Chat reads answer with bare wire codes; say what they mean.
     if ([error.code, error.message].includes('structured_agent_session_unsupported')) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        "This OrcaVIP host can't read that chat from the CLI. Update OrcaVIP on that host, or check that it has chats turned on."
+        "This Orca host can't read that chat from the CLI. Update Orca on that host, or check that it has chats turned on."
       )
     }
     if (isUnattachedAgentSessionReadRefusal(error)) {
@@ -122,18 +123,21 @@ async function callAgentMethod(
 function address(row: { orcaSessionId: string | null }): string {
   return row.orcaSessionId
     ? `${ORCA_SESSION_ADDRESS_PREFIX}${row.orcaSessionId}`
-    : 'none yet (OrcaVIP names a terminal agent after its first report)'
+    : 'none yet (Orca names a terminal agent after its first report)'
 }
 
 function formatAgentRow(row: AgentConversationRow): string {
+  const { state, mainAgentState = state, mainAgentOutcome } = row
+  const suffix = agentOutcomeSuffix({
+    state,
+    mainAgent: { state: mainAgentState, outcome: mainAgentOutcome }
+  })
   return [
-    `${row.repo ? `${row.repo} › ` : ''}${row.workspace} · ${row.agent ?? 'agent'} ${row.kind} · ${row.state}`,
+    `${row.repo ? `${row.repo} › ` : ''}${row.workspace} · ${row.agent ?? 'agent'} ${row.kind} · ${state}${suffix}`,
     `  id: ${address(row)}`,
     ...(row.title ? [`  title: ${row.title}`] : []),
-    ...(row.lastAssistantMessage
-      ? [
-          `  last reply: ${sliceAtCodeUnitLimit(row.lastAssistantMessage.replace(/\s+/g, ' '), 200)}`
-        ]
+    ...(row.lastAssistantMessage?.trim()
+      ? [`  last reply: ${oneLine(row.lastAssistantMessage)}`]
       : [])
   ].join('\n')
 }
@@ -171,13 +175,18 @@ function formatTool(tool: AgentReadTool): string {
 function formatAgentRead(result: AgentReadResult): string {
   const lines = result.entries.map((entry) =>
     entry.shortened
-      ? `${formatEntry(entry)}\n[shortened to fit; open it in OrcaVIP to see it whole]`
+      ? `${formatEntry(entry)}\n[shortened to fit; open it in Orca to see it whole]`
       : formatEntry(entry)
   )
   if (result.limited) {
-    lines.push('[Some conversation content was omitted or shortened; open it in OrcaVIP to see more.]')
-  } else if (lines.length === 0) {
+    lines.push('[Some conversation content was omitted or shortened; open it in Orca to see more.]')
+  } else if (lines.length === 0 && !result.retry) {
     lines.push('Nothing new.')
+  }
+  if (result.retry) {
+    const reason = result.retry.reason?.replaceAll('_', ' ')
+    const label = formatNativeChatRetryLabel(result.retry)
+    lines.unshift(reason ? `${label} — ${reason}` : label)
   }
   if (result.state) {
     lines.unshift(`state: ${result.state}`)

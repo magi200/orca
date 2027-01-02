@@ -1,5 +1,6 @@
 // Page-only: a picked photo, cropped on the WebView's canvas to the square 512 px PNG bots.avatar.upload takes.
 import { MAX_BOT_AVATAR_SOURCE_BYTES } from '#shared/bot-avatar'
+import { decodeBase64Bytes } from '#shared/text/base64-bytes'
 import { MOBILE_BRIDGE_MAX_FRAME_BYTES } from '#shared/mobile-bridge/mobile-bridge-frame-bytes'
 import { base64DecodedByteLength } from '#shared/agent-session/agent-session-attachments'
 import {
@@ -9,7 +10,6 @@ import {
 } from '#shared/bots/avatars/bot-avatar-square'
 import { detectImageFileSignature } from '#shared/file-content/image-file-signature'
 import type { PickedMobileImage } from '../../platform/media-picking/media-picker-contract'
-import { decodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import { translate } from '../../i18n/mobile-i18n'
 
 // The page's one-frame cap, less room for the request around the picture.
@@ -39,7 +39,7 @@ export async function botAvatarPngFromPhoto(photo: PickedMobileImage): Promise<s
     throw new BotAvatarPhotoError(
       error instanceof Error && error.message === BOT_AVATAR_TOO_SMALL
         ? translate('bots.picture.tooSmall', 'Too small. Use an image at least 128 px.')
-        : translate('bots.picture.unreadable', "OrcaVIP can't read that image. Try PNG or JPEG.")
+        : translate('bots.picture.unreadable', "Orca can't read that image. Try PNG or JPEG.")
     )
   }
 }

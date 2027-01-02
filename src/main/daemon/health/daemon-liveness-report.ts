@@ -18,7 +18,7 @@ import {
 
 export type { TerminalDaemonLivenessReport }
 
-export type DaemonLivenessDependencies = {
+type DaemonLivenessDependencies = {
   endpoint: () => { socketPath: string; tokenPath: string } | null
   checkHealth: (socketPath: string, tokenPath: string) => Promise<DaemonHealthCheck>
   readRecord: () => ParsedDaemonPid | null
@@ -69,7 +69,7 @@ export async function readTerminalDaemonLiveness(
     ? {
         verdict: 'exited',
         pid,
-        detail: `pid ${record.pid} is gone; OrcaVIP starts a new daemon with the next terminal`,
+        detail: `pid ${record.pid} is gone; Orca starts a new daemon with the next terminal`,
         processCeiling: null
       }
     : {
@@ -81,7 +81,7 @@ export async function readTerminalDaemonLiveness(
 }
 
 /** A reused pid is a different process: on Linux the recorded start time tells them apart. */
-export async function inspectDaemonRecordProcess(
+async function inspectDaemonRecordProcess(
   record: ParsedDaemonPid,
   platform: NodeJS.Platform = process.platform,
   readStat: typeof readLinuxStat = readLinuxStat

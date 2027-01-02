@@ -64,7 +64,7 @@ export function buildKnownOrcaWorkspaceLayouts(
   const seen = new Set<string>()
   const separate = isSeparateFromOfficialOrca()
   return layouts.filter((layout) => {
-    // Saved from when both apps shared that folder; what else lies in it is official OrcaVIP's.
+    // Saved from when both apps shared that folder; what else lies in it is official Orca's.
     if (separate && isInOfficialOrcaWorkspaces(layout.path)) {
       return false
     }
@@ -107,7 +107,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orcavip/workspaces`
+  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )
@@ -166,7 +166,7 @@ export function classifyWorktreeOwnership(args: {
   }
 
   if (canClassifyAsExternal(args.worktree.path, args.knownOrcaLayouts)) {
-    // An OrcaVIP-shaped path alone cannot prove creation; users can git worktree add there.
+    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 
@@ -185,6 +185,7 @@ export function toDetectedWorktree(args: {
   isLegacyRepoForVisibility?: boolean
   agentScratchWorktreePathMatcher?: AgentScratchWorktreePathMatcher
   worktreeVisibilitySourceMatcher?: WorktreeVisibilitySourceMatcher
+  selectedCheckoutCanonicalPath?: string
 }): DetectedWorktree {
   const sourceMatcher =
     args.worktreeVisibilitySourceMatcher ??
@@ -203,7 +204,11 @@ export function toDetectedWorktree(args: {
     agentScratchWorktreePathMatcher: args.agentScratchWorktreePathMatcher,
     visibilitySource
   })
-  const selectedCheckout = areRuntimePathsEqual(args.worktree.path, args.repo.path)
+  const selectedCheckout = isSelectedCheckoutPath(
+    args.worktree.path,
+    args.repo.path,
+    args.selectedCheckoutCanonicalPath
+  )
   const isLegacyRepoForVisibility =
     args.isLegacyRepoForVisibility ?? isLegacyRepoForExternalWorktreeVisibility(args.repo)
   const visible = shouldShowWorktree({
@@ -241,6 +246,18 @@ export function applyMetadataFallbackVisibility(detected: DetectedWorktree): Det
 export function areRuntimePathsEqual(leftPath: string, rightPath: string): boolean {
   return (
     normalizeRuntimePathForComparison(leftPath) === normalizeRuntimePathForComparison(rightPath)
+  )
+}
+
+export function isSelectedCheckoutPath(
+  worktreePath: string,
+  repoPath: string,
+  selectedCheckoutCanonicalPath?: string
+): boolean {
+  return (
+    areRuntimePathsEqual(worktreePath, repoPath) ||
+    (selectedCheckoutCanonicalPath !== undefined &&
+      areRuntimePathsEqual(worktreePath, selectedCheckoutCanonicalPath))
   )
 }
 

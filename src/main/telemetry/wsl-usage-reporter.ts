@@ -28,7 +28,7 @@ import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-
 import {
   wslBridgeHoldDetails,
   wslBridgeHoldReasons
-} from '../wsl/host-lifecycle/wsl-host-setup-failures'
+} from '../wsl/host-lifecycle/setup-failures/wsl-host-setup-failures'
 import {
   wslBridgeOfflineState,
   wslBridgeStaysOnReason
@@ -118,7 +118,7 @@ async function readWslHostDistros(userDataPath: string): Promise<Map<string, str
 
 /**
  * Reuse a confirmed running list; otherwise one shared probe, and none when no user distro exists
- * or no OrcaVIP project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
+ * or no Orca project uses WSL: telemetry alone shouldn't run `wsl.exe` (#28167). Null: not probed.
  */
 export async function listRunningDistrosForSnapshot(
   registrations: readonly { distro: string }[] | null,

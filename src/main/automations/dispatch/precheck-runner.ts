@@ -17,6 +17,7 @@ import { terminateWindowsProcessTree } from '../../pty/process-retirement/window
 import { errorMessage } from '#shared/errors/error-message'
 import { sliceTailAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { applyHostHookOrcaCliEnv } from '../../workspace-hooks/hook-orca-cli-env'
+import { removeOrcaVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { resolveHookCommand } from '../../workspace-hooks/windows-hook-command'
 import {
   decodeShellOutputTail,
@@ -150,7 +151,7 @@ function spawnLocalPrecheck(
   env?: Readonly<Record<string, string>>,
   signal?: AbortSignal
 ): Promise<AutomationPrecheckResult> {
-  const shutdownError = 'OrcaVIP is shutting down.'
+  const shutdownError = 'Orca is shutting down.'
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     return Promise.resolve(failedPrecheckResult(precheck, startedAt, shutdownError))
   }
@@ -165,6 +166,7 @@ function spawnLocalPrecheck(
     let unsubscribeShutdown: (() => void) | undefined
 
     const childEnv = { ...process.env, ...env }
+    removeOrcaVirtualDisplayEnv(childEnv, env)
     applyHostHookOrcaCliEnv(childEnv)
     const child = spawn(command, {
       cwd: target.cwd,
@@ -360,7 +362,7 @@ export async function runAutomationPrecheck(args: {
   const result = await runLocalPrecheck(args.precheck, args.target, args.env, args.signal)
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     // Leave the interrupted run for restart recovery instead of recording a precheck skip.
-    throw new AutomationDispatchCancelledError('OrcaVIP stopped before this automation could launch.')
+    throw new AutomationDispatchCancelledError('Orca stopped before this automation could launch.')
   }
   return result
 }

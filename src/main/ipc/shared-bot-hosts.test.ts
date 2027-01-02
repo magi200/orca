@@ -1,6 +1,6 @@
 // Desktop shared agents are isolated to the signed-in account: restarting without a sign-out and
 // signing in as another account never exposes the previous account's cached shared agents, even
-// while OrcaVIP Cloud's share list fails, while same-account offline reads stay intact.
+// while Orca Cloud's share list fails, while same-account offline reads stay intact.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -150,13 +150,19 @@ describe('desktop shared agent account isolation', () => {
     await seedAccountAShare(dir, { homeWorkspaceId: 'old-home-a1', account: null })
 
     openAccount(dir, 'account-a', false)
-    const first = registerDesktop(dir, { homeIds: () => ['old-home-a1'] })
+    let hasQuit = false
+    const first = registerDesktop(dir, {
+      homeIds: () => ['old-home-a1'],
+      isFenced: () => hasQuit
+    })
     await first.hosts.ready()
     openAccount(dir, null, false)
     first.notifyAccountSwitched(null)
     await vi.waitFor(() => expect(first.hosts.store.list()).toEqual([]))
     await first.hosts.flushed()
     first.hosts.stop()
+    // Else the next account's sharing starts this one again, and it can remove the old home first.
+    hasQuit = true
 
     const afterEvict = savedFile(dir)
     expect(afterEvict).not.toContain('share-a1')

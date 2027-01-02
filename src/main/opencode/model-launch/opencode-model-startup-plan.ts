@@ -26,7 +26,7 @@ import { OrchestrationError } from '../../runtime/orchestration/orchestration-er
 import { getOpenCodeLaunchExecutable } from './opencode-launch-capabilities'
 import { probeOpenCodeCliVersion } from './opencode-cli-version'
 import { resolveCommandOnLocalPath } from '../../command-path/command-path-resolver'
-import { refreshAgentCommandSearchPath } from '../../command-path/agent-detection-shell-path'
+import { refreshAgentCommandSearchPath } from '../../preflight/agent-detection-shell-path'
 import { hasPathSeparatorToken } from '../../../shared/agent-launch/installation/managed-agent-command-token'
 import { resolveOpenCodeDirectModelExecutable } from './opencode-model-executable'
 import {
@@ -72,7 +72,7 @@ export async function resolveOpenCodeModelLaunchRoute(
   }
   let launch = await resolveLaunch()
   if (!launch.executablePath && executable && !hasPathSeparatorToken(executable)) {
-    // OrcaVIP's PATH can lag the terminal's: a pending or failed startup probe, or a CLI installed since.
+    // Orca's PATH can lag the terminal's: a pending or failed startup probe, or a CLI installed since.
     await refreshAgentCommandSearchPath('if-idle')
     launch = await resolveLaunch()
   }

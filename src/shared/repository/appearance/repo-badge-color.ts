@@ -13,7 +13,7 @@ export const DEFAULT_REPO_BADGE_COLOR = REPO_COLORS[0]
 
 const FIRST_AUTO_REPO_COLOR = '#8b5cf6'
 const firstAutoIndex = REPO_COLORS.indexOf(FIRST_AUTO_REPO_COLOR)
-/** Order Auto hands out colors in: purple first (OrcaVIP's accent), then around the wheel; never neutral. */
+/** Order Auto hands out colors in: purple first (Orca's accent), then around the wheel; never neutral. */
 export const AUTO_REPO_COLORS: readonly string[] = [
   ...REPO_COLORS.slice(firstAutoIndex),
   ...REPO_COLORS.slice(1, firstAutoIndex)
@@ -59,7 +59,7 @@ const toHex = (channels: number[]): string =>
 const SOFT_FILL_ALPHA = 0.2
 const SOFT_TEXT_SHIFT = 0.6
 
-export type SoftMarkColors = { background: string; foreground: string }
+type SoftMarkColors = { background: string; foreground: string }
 
 // Why: small monogram letters (~9px in an 18px badge) need high contrast against the actual composited wash.
 const MIN_SOFT_TEXT_CONTRAST = 6

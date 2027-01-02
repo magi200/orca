@@ -7,7 +7,8 @@ import { createCompatibleRuntimeStatusResponse } from '../../rpc/testing/runtime
 import {
   markGitHubHostedReviewDraft,
   readHostedReviewLabelCandidates,
-  readHostedReviewProperties
+  readHostedReviewProperties,
+  readHostedReviewReviewerCandidates
 } from './hosted-review-properties-client'
 
 afterEach(() => {
@@ -40,16 +41,19 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
     prRepo: { host: 'github.com', owner: 'base', repo: 'app' }
   }
   await expect(readHostedReviewProperties(repo, target)).rejects.toThrow(
-    'requires a newer OrcaVIP server'
+    'requires a newer Orca server'
   )
   expect(remoteCall).toHaveBeenLastCalledWith(
     expect.objectContaining({ method: 'status.get', background: true, wake: false })
   )
   await expect(markGitHubHostedReviewDraft(repo, target)).rejects.toThrow(
-    'requires a newer OrcaVIP server'
+    'requires a newer Orca server'
   )
   await expect(readHostedReviewLabelCandidates(repo, target)).rejects.toThrow(
-    'requires a newer OrcaVIP server'
+    'requires a newer Orca server'
+  )
+  await expect(readHostedReviewReviewerCandidates(repo, target)).rejects.toThrow(
+    'requires a newer Orca server'
   )
 
   const gitlab = gitLabApiFor({
@@ -66,9 +70,10 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
     })
   ).resolves.toMatchObject({
     ok: false,
-    error: expect.stringContaining('requires a newer OrcaVIP server')
+    error: expect.stringContaining('requires a newer Orca server')
   })
   expect(remoteCall.mock.calls.map(([request]) => request.method)).toEqual([
+    'status.get',
     'status.get',
     'status.get',
     'status.get',
@@ -77,7 +82,7 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
 
   status = upgraded
   await expect(markGitHubHostedReviewDraft(repo, target)).resolves.toEqual({ ok: true })
-  expect(remoteCall.mock.calls.slice(4).map(([request]) => request.method)).toEqual([
+  expect(remoteCall.mock.calls.slice(5).map(([request]) => request.method)).toEqual([
     'status.get',
     'github.markPRDraft'
   ])

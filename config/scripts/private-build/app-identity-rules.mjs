@@ -248,7 +248,12 @@ export function getRegisteredLauncherPath(
     `process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'`,
     `process.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : process.platform === 'win32' ? '${slug}' : 'orca'`
   ),
-  at('cli-path-registration.test.ts', `'orca.exe'), 'stub'`, `'${slug}.exe'), 'stub'`),
+  at(
+    'cli-path-registration.ts',
+    `stat(join(directory, 'orca.exe'))`,
+    `stat(join(directory, '${slug}.exe'))`
+  ),
+  at('cli-path-registration.test.ts', `'orca.exe'), 'stub'`, `'${slug}.exe'), 'stub'`, 3),
   at(
     'orca-cli-child-path.ts',
     `const bundledCliBin = join(opts.resourcesPath, 'bin')`,

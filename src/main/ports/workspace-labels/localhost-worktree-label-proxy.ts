@@ -19,7 +19,7 @@ type RegisteredRoute = LocalhostWorktreeLabelRoute & {
   target: URL
 }
 
-const ORCA_LOCALHOST_SUFFIX = '.orcavip.localhost'
+const ORCA_LOCALHOST_SUFFIX = '.orca.localhost'
 
 export class LocalhostWorktreeLabelProxy {
   private server: Server | null = null
@@ -122,7 +122,7 @@ export class LocalhostWorktreeLabelProxy {
     const route = this.routeForRequest(request)
     if (!route) {
       response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
-      response.end('Unknown OrcaVIP localhost label.')
+      response.end('Unknown Orca localhost label.')
       return
     }
 
@@ -135,6 +135,17 @@ export class LocalhostWorktreeLabelProxy {
     // Downstream errors must release upstream work rather than leak requests or crash main.
     request.on('error', () => proxyRequest.destroy())
     response.on('error', () => proxyRequest.destroy())
+    // A browser that leaves emits only 'close'. Drop abandoned reads once sent; let writes finish.
+    response.on('close', () => {
+      if (response.writableFinished || (request.method !== 'GET' && request.method !== 'HEAD')) {
+        return
+      }
+      if (proxyRequest.writableFinished) {
+        proxyRequest.destroy()
+      } else {
+        proxyRequest.once('finish', () => proxyRequest.destroy())
+      }
+    })
 
     proxyRequest.on('response', (proxyResponse) => {
       proxyResponse.on('error', () => response.destroy())

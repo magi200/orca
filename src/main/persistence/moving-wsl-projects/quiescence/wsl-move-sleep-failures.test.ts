@@ -105,8 +105,12 @@ async function sleep(
     addedAt: 0,
     ...facts.repo
   }
-  // Its telemetry code never decides whether a move goes on.
-  const { missingWorkspaceReason: _code, ...result } = await wslMoveSleepFailures(outcomes, {
+  // Its telemetry codes never decide whether a move goes on.
+  const {
+    missingWorkspaceReason: _code,
+    terminalStopCause: _cause,
+    ...result
+  } = await wslMoveSleepFailures(outcomes, {
     store: { getRepos: () => [repo], getWorktreeMeta: (worktreeId) => facts.meta?.[worktreeId] },
     refreshTerminals: facts.refreshTerminals ?? (async () => true),
     hasLiveTerminal: facts.hasLiveTerminal ?? (() => false),
@@ -129,7 +133,7 @@ describe('a saved worktree Sleep cannot find', () => {
     await expect(sleep([notFound(join(root, 'deleted'))])).resolves.toEqual(PAUSED)
   })
 
-  it('refuses while OrcaVIP is creating it, before its folder is there', async () => {
+  it('refuses while Orca is creating it, before its folder is there', async () => {
     const path = join(root, 'creating')
     const created = await holdInFlightWorktreeCreate('repo-1', path)
     await expect(sleep([notFound(path)])).resolves.toEqual(refused(path))
@@ -222,7 +226,7 @@ describe('a saved worktree Sleep cannot find', () => {
   })
 })
 
-describe('a project whose saved ids OrcaVIP no longer lists', () => {
+describe('a project whose saved ids Orca no longer lists', () => {
   it('skips the folder around a bare store only while Git lists that store as bare', async () => {
     const path = join(root, 'around')
     mkdirSync(path)

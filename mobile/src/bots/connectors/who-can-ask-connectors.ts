@@ -16,6 +16,7 @@ import type { BotPeopleFound } from '#shared/bots/access/bot-people-found'
 import { chatAppConnectors, searchError, type ChatAppReads } from './who-can-ask-chat-apps'
 import type { BotAccessConnector } from '#shared/bots/access/bot-access-reach'
 import {
+  gitHubAccountWorkedAs,
   gitHubLinkedAccounts,
   type ConnectorGitHubState
 } from '#shared/connector-bot-github-contract'
@@ -72,6 +73,8 @@ export type WhoCanAskConnector = {
   off?: true
   /** The owner's own accounts there: found as the owner, never offered. */
   ownerIds: readonly string[]
+  /** The account the bot works as on GitHub, where its host says. */
+  gitHubAs?: string | null
 }
 
 type LinkRead<T> = { value: T | null; checking: boolean }
@@ -264,7 +267,8 @@ export function whoCanAskConnectors({
           title: t('bots.github.whoCanAsk.typeUsername', 'Type a GitHub username'),
           detail: exactOnly
         },
-        ownerIds
+        ownerIds,
+        gitHubAs: gitHubAccountWorkedAs(github, bot.id)
       })
     }
     const people = botMembersFrom(bot.members, 'github')
@@ -276,7 +280,7 @@ export function whoCanAskConnectors({
     }
   }
   const connectors = Object.values(lists).flat()
-  // Someone no list shows (their workspace or org left outside OrcaVIP) can still be removed.
+  // Someone no list shows (their workspace or org left outside Orca) can still be removed.
   const shown = new Set(connectors.flatMap((connector) => connector.listed))
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `lists` is a Record of exactly these keys.
   for (const kind of Object.keys(lists) as BotAccessConnector[]) {

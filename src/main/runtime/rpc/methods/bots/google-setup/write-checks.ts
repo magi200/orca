@@ -1,4 +1,4 @@
-// The checks a Google setup write passes before it applies: the key is in OrcaVIP, Google answers for
+// The checks a Google setup write passes before it applies: the key is in Orca, Google answers for
 // every chosen service, and the run is still the one the checks read.
 import {
   googleSetupRunActive,
@@ -9,6 +9,7 @@ import {
 } from '#shared/google/google-setup-run'
 import type { GoogleStatusView } from '#shared/google/google-connect-types'
 import { googleSetupDoneRefusal, googleSetupKeyBlocker } from '#shared/google/google-setup-blocker'
+import { savedBotGoogleAccess } from '../../../../../bots/connectors/bot-google-access'
 import { resolveGoogleConnect } from '../../../../../google/google-connect-slot'
 import { markGoogleSetupFinishedOutside } from '../../../../../google/google-setup-finished-outside'
 import {
@@ -93,7 +94,7 @@ export async function hostGoogle(): Promise<Pick<
   }
 }
 
-/** Whether the setup's key isn't in OrcaVIP; no Google here means no key. */
+/** Whether the setup's key isn't in Orca; no Google here means no key. */
 export function keyMissing(
   run: GoogleSetupRun,
   google: Awaited<ReturnType<typeof hostGoogle>>
@@ -101,7 +102,7 @@ export function keyMissing(
   return !google || googleSetupKeyBlocker(run, google) !== null
 }
 
-/** The bot marks client done only once the key reached OrcaVIP, so a missed download shows at once. */
+/** The bot marks client done only once the key reached Orca, so a missed download shows at once. */
 async function refuseClientDoneWithoutKey(
   botId: string,
   run: GoogleSetupRun | null,
@@ -123,7 +124,7 @@ async function refuseClientDoneWithoutKey(
       applied(botId, 'owner', { action: 'key-missed' })
     }
     throw new InvalidArgumentError(
-      "OrcaVIP doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
+      "Orca doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
     )
   }
 }
@@ -138,7 +139,7 @@ export function requireUnchangedRun(
   if (!checked) {
     if (!allowNewRun && current) {
       throw new InvalidArgumentError(
-        'This Google setup changed while OrcaVIP checked it. Run `orca bot google-setup show` and carry on from there.'
+        'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
       )
     }
     return
@@ -152,13 +153,16 @@ export function requireUnchangedRun(
     homeChanged
   ) {
     throw new InvalidArgumentError(
-      'This Google setup changed while OrcaVIP checked it. Run `orca bot google-setup show` and carry on from there.'
+      'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
     )
   }
 }
 
 /** A bot's `done` stands only once Google answers for every chosen service. */
-async function refuseUnfinishedDone(run: GoogleSetupRun | null): Promise<void> {
+async function refuseUnfinishedDone(
+  runtime: OrcaRuntimeService,
+  run: GoogleSetupRun | null
+): Promise<void> {
   if (run?.state !== 'running') {
     return
   }
@@ -172,7 +176,9 @@ async function refuseUnfinishedDone(run: GoogleSetupRun | null): Promise<void> {
     connect.checkClient()
   ])
   const google = { client: await connect.client(), accounts, ...(clientKey ? { clientKey } : {}) }
-  const refusal = googleSetupDoneRefusal(markGoogleSetupFinishedOutside(run, google), google)
+  const access = savedBotGoogleAccess(runtime, run.botId)
+  const marked = markGoogleSetupFinishedOutside(run, google, access)
+  const refusal = googleSetupDoneRefusal(marked, google, access)
   if (refusal) {
     throw new InvalidArgumentError(`${refusal} Run done again once it's sorted.`)
   }
@@ -209,7 +215,7 @@ export async function checkGoogleSetupWrite(
   if (actor === 'bot') {
     await ownerCardOnRefusal(context.runtime, botId, async () => {
       if (params.change.action === 'done') {
-        await refuseUnfinishedDone(checked)
+        await refuseUnfinishedDone(context.runtime, checked)
       }
       await refuseClientDoneWithoutKey(botId, checked, params.change)
     })
@@ -258,7 +264,7 @@ export function requireCurrentAnswer(
 ): void {
   const latest = run && googleSetupAnswerCopy(run, card, values)
   if (copy === undefined && latest && card === 'step' && values[0] === 'take-over') {
-    throw new InvalidArgumentError('Update OrcaVIP to hand this replacement step back to the bot.')
+    throw new InvalidArgumentError('Update Orca to hand this replacement step back to the bot.')
   }
   if (
     copy === undefined &&
@@ -266,7 +272,7 @@ export function requireCurrentAnswer(
     (card === 'account' || card === 'services' || (card === 'path' && values[0] !== 'import')) &&
     run?.answers[card]
   ) {
-    throw new InvalidArgumentError('Update OrcaVIP to answer this replacement setup card again.')
+    throw new InvalidArgumentError('Update Orca to answer this replacement setup card again.')
   }
   const connected = card === 'step' && values[0] === 'done' && values[1] === 'connect'
   if (
@@ -290,7 +296,7 @@ export async function requireGoogleSetupRun(
     throw new InvalidArgumentError('This Google setup card changed. Use the latest card in Home.')
   }
   if (!runId && run.restarted) {
-    throw new InvalidArgumentError('Update OrcaVIP to answer cards after restarting Google setup.')
+    throw new InvalidArgumentError('Update Orca to answer cards after restarting Google setup.')
   }
   return run.id
 }

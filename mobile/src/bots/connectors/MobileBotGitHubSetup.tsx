@@ -1,5 +1,5 @@
 // Connect GitHub as a page inside the bot's settings: the desktop's BotGitHubSetupDialog. The account link
-// returns to 127.0.0.1 on the host, so it opens in OrcaVIP's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
 // phone waits; GitHub's install page works in any browser, so it opens in the phone's, and the host
 // notices the install.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -8,8 +8,10 @@ import { ArrowUpRight } from 'lucide-react-native'
 import {
   BOT_GITHUB_OFF,
   GITHUB_BOT_MENTION,
+  gitHubWorksAsOf,
   type ConnectorGitHubInstallation
 } from '#shared/connector-bot-github-contract'
+import { gitHubWorksAsText } from './MobileGitHubSignInLine'
 import { BOT_CONNECTOR_NAMES } from '#shared/bots/create/bot-templates'
 import { joinSentences } from '#shared/text/sentence-joining'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
@@ -81,6 +83,7 @@ export function MobileBotGitHubSetup(props: {
     return true
   })
   const state = github.view.status === 'ready' ? github.view.value : null
+  const worksAs = gitHubWorksAsOf(state, bot.id)
   const step =
     trip.status === 'waiting'
       ? 'waiting'
@@ -104,7 +107,7 @@ export function MobileBotGitHubSetup(props: {
       setDone(true)
     }
   }
-  // The sign-in was for turning the bot on: once it links with OrcaVIP installed, it turns on.
+  // The sign-in was for turning the bot on: once it links with Orca installed, it turns on.
   const resumed = useRef(false)
   useEffect(() => {
     if (trip.status === 'linked' && step === 'turn-on' && !resumed.current) {
@@ -129,11 +132,15 @@ export function MobileBotGitHubSetup(props: {
           text: `${command} ${t('bots.github.setup.preview.ask', 'review this PR')}`,
           copy: command
         }}
-        footer={t(
-          'bots.github.setup.pushesOnHost',
-          '{{name}} pushes code from {{host}} with its git login.',
-          { name: bot.name, host: hostName }
-        )}
+        footer={
+          worksAs
+            ? gitHubWorksAsText(worksAs, hostName, bot.name, t)
+            : t(
+                'bots.github.setup.pushesOnHost',
+                '{{name}} pushes code from {{host}} with its git login.',
+                { name: bot.name, host: hostName }
+              )
+        }
         banner={props.banner}
         showToast={props.showToast}
         onDone={props.onDone}
@@ -181,12 +188,12 @@ export function MobileBotGitHubSetup(props: {
                 failed
                   ? undefined
                   : joinSentences([
-                      t('bots.connect.opensOnHost', 'Opens in OrcaVIP’s browser on {{host}}.', {
+                      t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
                         host: hostName
                       }),
                       t(
                         'bots.github.connect.readsOnly',
-                        'OrcaVIP only reads your GitHub username and id.'
+                        'Orca only reads your GitHub username and id.'
                       )
                     ])
               }
@@ -241,21 +248,21 @@ export function MobileBotGitHubSetup(props: {
             <ListRow
               leading={<ArrowUpRight size={18} color={colors.accentBlue} />}
               accent
-              title={t('bots.github.setup.install', 'Install the OrcaVIP app')}
+              title={t('bots.github.setup.install', 'Install the Orca app')}
               subtitle={
                 state?.ipAllowListBlocked
                   ? t(
                       'bots.github.connect.ipAllowList',
-                      'Your organization\'s IP allow list blocks OrcaVIP. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
+                      'Your organization\'s IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
                     )
                   : trip.status === 'linked' && trip.link?.install === 'requested'
                     ? t(
                         'bots.github.connect.requested',
-                        'An owner of the organization has been asked to approve the OrcaVIP app.'
+                        'An owner of the organization has been asked to approve the Orca app.'
                       )
                     : t(
                         'bots.github.connect.notInstalled',
-                        'The OrcaVIP app is not on any of your repositories yet.'
+                        'The Orca app is not on any of your repositories yet.'
                       )
               }
               subtitleLines={state?.ipAllowListBlocked ? 0 : 2}
@@ -300,12 +307,8 @@ export function MobileBotGitHubSetup(props: {
         subtitle={t('bots.setup.for', 'for {{name}}', { name: bot.name })}
         leading={
           step === 'waiting'
-            ? { label: t('bots.connect.cancel', 'Cancel'), symbol: 'close', onPress: cancel }
-            : {
-                label: t('bots.github.setup.close', 'Close'),
-                symbol: 'close',
-                onPress: props.onClose
-              }
+            ? { label: t('bots.connect.cancel', 'Cancel'), onPress: cancel }
+            : { label: t('bots.github.setup.close', 'Close'), onPress: props.onClose }
         }
         trailing={
           step === 'turn-on'
@@ -313,7 +316,6 @@ export function MobileBotGitHubSetup(props: {
                 label: bot.github
                   ? t('bots.github.setup.finish', 'Done')
                   : t('bots.connect.turnOnShort', 'Turn on'),
-                symbol: bot.github ? 'check' : undefined,
                 busy: saving,
                 disabled: !props.online,
                 onPress: () => void turnOn()

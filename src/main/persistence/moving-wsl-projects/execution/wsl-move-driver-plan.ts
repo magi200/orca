@@ -14,7 +14,7 @@ import {
 } from '#shared/wsl-move/wsl-move-driver-types'
 import { WSL_MOVE_CUTOVER_PHASES, wslMoveJournalKey } from '#shared/wsl-move/wsl-move-cutover'
 import { wslHostsAcceptNewWork } from '../../../wsl/host-lifecycle/wsl-host-gate'
-import { wslHostFailureReason } from '../../../wsl/host-lifecycle/wsl-host-failure-reason'
+import { wslHostFailureReason } from '../../../wsl/host-lifecycle/setup-failures/wsl-host-failure-reason'
 import type { WslMappedDrive } from '#shared/wsl-move/wsl-mapped-drive-paths'
 import {
   journaledWslMoveDrives,
@@ -206,7 +206,7 @@ export async function prepareWslMove(
   if (!wslHostsAcceptNewWork()) {
     return refusal('wsl_move_unavailable')
   }
-  // Before the connect, which may install OrcaVIP's server in the distro.
+  // Before the connect, which may install Orca's server in the distro.
   const otherDistro = await refuseOtherDistro(deps, request.distro)
   if (otherDistro) {
     return otherDistro

@@ -51,6 +51,7 @@ export type ChatAppInboxAccount = {
 export type ChatAppInboxDeps = {
   state: ChatAppStateStore
   bot: (botId: string) => Bot | undefined
+  turnsAway?: (botId: string) => boolean
   seam: () => ExternalConversationSeam | null
   host: () => ExternalConversationHost
   /** Where plugins write the files of messages; nothing stays there. */
@@ -65,7 +66,7 @@ export type ChatAppInboxDeps = {
 }
 
 /** What becomes of a message in a plugin's chat app: who may ask, which chat it goes to, and what of
- *  it is kept. Resolving tells the chat app that OrcaVIP has it. */
+ *  it is kept. Resolving tells the chat app that Orca has it. */
 export class ChatAppInbox {
   private readonly admission: LocalConnectorAdmission
   private readonly recent = new Map<string, RecentMessages<Heard>>()
@@ -99,7 +100,7 @@ export class ChatAppInbox {
     await state.saved()
   }
 
-  /** The group goes on under a new id; false when OrcaVIP does not take that. */
+  /** The group goes on under a new id; false when Orca does not take that. */
   async moved(account: string, from: string, to: string): Promise<boolean> {
     const { state, questions } = this.deps
     await state.ready()
@@ -133,8 +134,9 @@ export class ChatAppInbox {
     }
     const bot = botNow()
     const seam = this.deps.seam()
-    if (!bot || !seam) {
-      throw new Error('OrcaVIP cannot take messages right now')
+    // One that is being moved leaves it to the chat app to bring it again.
+    if (!bot || !seam || this.deps.turnsAway?.(bot.id)) {
+      throw new Error('Orca cannot take messages right now')
     }
     this.deps.questions.watch()
     const isGroup = state.isGroup(account.id, chat)
@@ -342,7 +344,7 @@ export class ChatAppInbox {
         )
   }
 
-  /** From the app, which also knows what was said while OrcaVIP was off or before the bot came. */
+  /** From the app, which also knows what was said while Orca was off or before the bot came. */
   private async earlierOf(asked: Asked, externalId: string): Promise<Partial<Asked>> {
     const { account, message, isGroup, ongoing, earlier: heard } = asked
     const { state, outbox } = this.deps
@@ -492,7 +494,7 @@ export class ChatAppInbox {
         if (!before) {
           throw new Error(`the message was not saved: ${result?.reason}`)
         }
-        // OrcaVIP quit before the chat had it, and a delivery that began never runs again.
+        // Orca quit before the chat had it, and a delivery that began never runs again.
       }
     } finally {
       done()
@@ -508,7 +510,7 @@ export class ChatAppInbox {
     const journal = await this.deps.journal()
     const account = localReplyAccount(key)
     if (!journal?.delivered || !account) {
-      throw new Error('OrcaVIP cannot look into its chats right now')
+      throw new Error('Orca cannot look into its chats right now')
     }
     const sessionId = seam.linkedChat(key, botId)?.sessionId ?? null
     return journal.delivered({ account, deliveryId, sessionId })

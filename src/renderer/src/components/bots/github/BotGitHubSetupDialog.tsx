@@ -5,7 +5,11 @@ import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { refreshBotGitHub, useBotGitHub, useGitHubAwait } from '@/lib/bot-github-state'
+import {
+  refreshBotGitHub,
+  useBotGitHub,
+  useGitHubAwait
+} from '@/lib/bots/connectors/bot-github-state'
 import {
   addGitHubAccount,
   closeGitHubInstall,
@@ -26,7 +30,8 @@ import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import type { Bot } from '#shared/bot-types'
 import {
   type ConnectorGitHubInstallation,
-  gitHubLinkedAccounts
+  gitHubLinkedAccounts,
+  gitHubWorksAsOf
 } from '#shared/connector-bot-github-contract'
 import { signedOutHere } from '@/lib/host-copy/bot-host-copy'
 import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
@@ -42,6 +47,7 @@ import {
   connectorSetupFor
 } from '../connectors/connector-connect-parts'
 import { useConfirmConnectorSignOut } from '../connectors/connector-sign-out-confirm'
+import { GitHubWorksAsLine } from './GitHubWorksAsLine'
 import { botGitHubErrorMessage, gitHubInstallMessage, gitHubPushesAs } from './bot-github-copy'
 import { GitHubTryItPreview } from './GitHubTryItPreview'
 import { GitHubLinkedPeople } from './GitHubLinkedPeople'
@@ -71,7 +77,7 @@ function BotGitHubSetupFlow({
 }): React.JSX.Element {
   const t = useTranslate()
   const view = useBotGitHub(bot.hostId)
-  // The sign-in this setup starts was for turning the bot on: once it links where OrcaVIP is installed,
+  // The sign-in this setup starts was for turning the bot on: once it links where Orca is installed,
   // the bot turns on with no second click. A link from any other surface or setup doesn't count.
   const signIn = useResumeAfterConnect(bot.hostId, 'github', {
     owner: gitHubSetupOwner(record.bot),
@@ -119,6 +125,7 @@ function BotGitHubSetupFlow({
   )
   const intlLocale = useIntlLocale()
   const logins = view.status === 'ready' ? gitHubLinkedAccounts(view.github) : []
+  const worksAs = gitHubWorksAsOf(view.status === 'ready' ? view.github : null, bot.id)
   // Only the login shown, on a cloud that links several; an older one unlinks its one link.
   const userId = view.status === 'ready' && view.github.accounts ? logins[0]?.userId : undefined
   const signedIn = (login: string): React.JSX.Element => (
@@ -199,7 +206,7 @@ function BotGitHubSetupFlow({
             step.kind === 'connect' ||
             step.kind === 'waiting' ||
             step.kind === 'install' ||
-            // Still following a trip to GitHub (OrcaVIP's browser or the system one): × must not drop it.
+            // Still following a trip to GitHub (Orca's browser or the system one): × must not drop it.
             record.waiting ||
             awaiting
           }
@@ -255,7 +262,7 @@ function BotGitHubSetupFlow({
               </p>
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Lock className="size-3.5 shrink-0" />
-                {t('bots.github.connect.readsOnly', 'OrcaVIP only reads your GitHub username and id.')}
+                {t('bots.github.connect.readsOnly', 'Orca only reads your GitHub username and id.')}
               </p>
             </div>
             {step.error ? (
@@ -334,7 +341,11 @@ function BotGitHubSetupFlow({
           <div className="space-y-4">
             <div className="space-y-2">
               <GitHubTryItPreview bot={bot} login={step.login} userId={step.userId} />
-              <p className="text-xs text-muted-foreground">{gitHubPushesAs(bot, hostName)}</p>
+              {worksAs ? (
+                <GitHubWorksAsLine bot={bot} worksAs={worksAs} />
+              ) : (
+                <p className="text-xs text-muted-foreground">{gitHubPushesAs(bot, hostName)}</p>
+              )}
             </div>
             {installed(step)}
             {step.error ? (
@@ -362,7 +373,7 @@ function BotGitHubSetupFlow({
   )
 }
 
-/** "Add connector → GitHub": one browser trip signs in and installs the OrcaVIP app, then the bot is turned on.
+/** "Add connector → GitHub": one browser trip signs in and installs the Orca app, then the bot is turned on.
  *  Rendered from the saved record: minimizing closes it, overlay and all, and Expand builds it again. */
 export function BotGitHubSetupDialog({
   bot,

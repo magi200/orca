@@ -14,6 +14,17 @@ export type DraftRow = {
   retryReadAt: number
   // Concurrent writes of the same snapshot need just one acknowledgment.
   latestSnapshot: string | undefined
+  // What the store is known to hold: a write that failed is in `latestSnapshot` alone.
+  confirmed: string
+  // Hashes of saves nobody confirmed. One the store turns out to hold is this page's own, not another's.
+  unconfirmed: Set<string>
+  // The last read failed, so the row is not written: it could hold another page's text.
+  behind: boolean
+  // Another page may be writing the row now.
+  shared: boolean
+  // Called once it no longer is.
+  returns: (() => void)[]
+  unfollow: (() => void) | undefined
   // The last write didn't land, so the store may still hold what it was replacing.
   writeFailed: boolean
   writeVersion: number
@@ -26,6 +37,7 @@ export type DraftRow = {
   steps: number
   // The one read queued or running, which every load joins.
   loading: Promise<void> | null
+  loadingIsRetry: boolean
   // Set when the row's owner closed it; runs when the row is dropped.
   onReleased: (() => void) | null
   handle: DurableDraftRow

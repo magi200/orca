@@ -58,6 +58,7 @@ export class WebLoginListener implements MobileSocketTransport {
   private readonly heartbeat = new RemoteRuntimeServerHeartbeat(HEARTBEAT_MS)
   private readonly heartbeatConnections = new Set<WebSocket>()
   private readonly clientIds = new Map<WebSocket, string>()
+  private readonly extendedHandshakes = new Set<WebSocket>()
   private readonly preAuthTimers = new WeakMap<WebSocket, ReturnType<typeof setTimeout>>()
   private readonly sessions = new Map<WebSocket, WebLoginSession>()
   private readonly room = new WebLoginVisitorRoom()
@@ -257,6 +258,9 @@ export class WebLoginListener implements MobileSocketTransport {
       heartbeat: this.heartbeat,
       preAuthTimeoutMs: PRE_AUTH_TIMEOUT_MS,
       preAuthTimers: this.preAuthTimers,
+      // The web listener keeps its fixed pre-auth deadline even after a hello.
+      acceptedHello: () => false,
+      extendedHandshakes: this.extendedHandshakes,
       clientIds: this.clientIds,
       heartbeatConnections: this.heartbeatConnections,
       getMessageHandler: () => this.messageHandler,

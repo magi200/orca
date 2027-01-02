@@ -89,7 +89,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
       if (isWorkspaceSelectorNotFound(error)) {
         throw new OrchestrationError(
           'invalid_argument',
-          `The dispatching terminal's workspace could not be resolved to a git worktree OrcaVIP manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
+          `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
         )
       }
       throw error
@@ -183,8 +183,12 @@ export async function createWorkerWorktree(args: {
     db.workerStages.recordWorkerStage({ ...creating, residualResources })
   }
   let terminalCreation: RuntimeTerminalCreate | undefined
+  const provisioned = new Set<string>()
   db.workerStages.recordWorkerStage({ ...creating, effects })
   const created = await runtime.parts.workspaceCreation.createManagedWorktree({
+    onProvisionedTerminal: (handle) => {
+      provisioned.add(handle)
+    },
     onStartupTerminalCreated: (terminal) => {
       terminalCreation = terminal
       // Persist immediately so a post-spawn provisioning failure never reads as terminal-less.
@@ -288,6 +292,14 @@ export async function createWorkerWorktree(args: {
   })
   const setupTerminalHandle = created.setupReceipt?.terminalHandle
   for (const terminal of listed.terminals) {
+    // A shell someone opened in the new workspace while setup ran is not this worker's to close.
+    if (
+      terminal.handle !== terminalHandle &&
+      terminal.handle !== setupTerminalHandle &&
+      !provisioned.has(terminal.handle)
+    ) {
+      continue
+    }
     const role =
       terminal.handle === terminalHandle
         ? 'agent'

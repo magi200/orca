@@ -11,7 +11,7 @@ import type { BotNeedsYouCounts } from '#shared/bots/core/bot-change-scope'
 import type { BotWorkIntro } from '#shared/bots/settings/bot-work-intro'
 import type { ConnectorCloudStatus } from '#shared/bots/connectors/connector-cloud-status'
 
-/** What a host's bots.list says of its link to OrcaVIP Cloud. */
+/** What a host's bots.list says of its link to Orca Cloud. */
 export type BotHostConnectorStatus = ConnectorCloudStatus
 
 /** A listed host is read while connected; a disconnected one keeps its last read, shown dimmed. A
@@ -22,21 +22,23 @@ export type BotHostState = 'live' | 'connecting' | 'offline' | 'full'
 export type BotHostEntry = {
   state: BotHostState
   bots: readonly Bot[]
+  // The bots as the host last answered them, without the edits still on their way.
+  confirmed: readonly Bot[]
   // Until the first full read, an empty list says nothing about whether the host has a bot. A list kept
   // from an earlier launch shows, but only this session's read says a bot missing from it is gone.
   listed: 'pending' | 'kept' | 'read' | 'failed'
   // Whether this session's first read ended, answered or not; a kept list shows either way.
   firstReadEnded: boolean
-  // Whether the host's OrcaVIP Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say.
+  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
   webhooks: boolean | undefined
-  // Whether the host's OrcaVIP Cloud sends events of Teams; undefined until it answered the host, from an older
+  // Whether the host's Orca Cloud sends events of Teams; undefined until it answered the host, from an older
   // host, and for a kept list.
   teamsEvents: boolean | undefined
-  // Whether OrcaVIP Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to OrcaVIP Cloud as its bots.list says it; undefined from an older host, or without OrcaVIP Cloud.
+  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // What the host's owner was told of the work settings, from this session's last full read.
   workIntro: BotWorkIntro | undefined
@@ -59,6 +61,7 @@ export function emptyBotHostEntry(state: BotHostState): BotHostEntry {
   return {
     state,
     bots: [],
+    confirmed: [],
     listed: 'pending',
     firstReadEnded: false,
     threadReplies: false,
@@ -111,10 +114,12 @@ export function stampBotHostEntries(hostId: ExecutionHostId, bots: readonly Bot[
 /** A paired server first listed this session starts from its kept last read, if any. */
 export function startingBotHostEntry(hostId: ExecutionHostId, state: BotHostState): BotHostEntry {
   const kept = hostId === LOCAL_EXECUTION_HOST_ID ? null : readKeptBotHostList(hostId)
+  const bots = stampBotHostEntries(hostId, kept?.bots ?? [])
   return kept
     ? {
         state,
-        bots: stampBotHostEntries(hostId, kept.bots),
+        bots,
+        confirmed: bots,
         listed: 'kept',
         firstReadEnded: false,
         threadReplies: kept.threadReplies,

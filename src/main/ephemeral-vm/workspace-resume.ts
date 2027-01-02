@@ -14,7 +14,11 @@ import {
   pickEphemeralVmFailureCode
 } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
 import { resumeEphemeralVmRuntime } from './runtime-service'
-import { connectRuntimeOwnedSshTarget, refreshRuntimeOwnedSshTarget } from './runtime-ssh'
+import {
+  captureRuntimeOwnedSshSession,
+  connectRuntimeOwnedSshTarget,
+  refreshRuntimeOwnedSshTarget
+} from './runtime-ssh'
 import { noteRecipeVmWakePairing } from './recipe-vm-wake-pairings'
 import { applyResumedRuntimePairing } from './runtime-resume-pairing'
 import { getRuntimeOwnedSshTargetId } from '../ssh/targets/ssh-target-runtime-ownership'
@@ -47,7 +51,7 @@ export async function resumeEphemeralVmWorkspace(
   if (!runtime) {
     return null
   }
-  // A VM recorded as up whose host OrcaVIP gave up reaching may have been stopped or reclaimed by its
+  // A VM recorded as up whose host Orca gave up reaching may have been stopped or reclaimed by its
   // provider (#34089): its recipe's resume brings it back. A failure there keeps the record as it
   // was, so a VM that was only out of reach is still reconnected as before.
   const lostContact =
@@ -65,7 +69,7 @@ export async function resumeEphemeralVmWorkspace(
       updateEphemeralVmRuntimeStatus(userDataPath, runtime.id, { status: runtime.status })
     }
   }
-  // After the recipe marked the VM running, an SSH host OrcaVIP cannot reach again is still a failed
+  // After the recipe marked the VM running, an SSH host Orca cannot reach again is still a failed
   // resume, saved with its reason so the row can explain it after a restart.
   const failAfterResume = (error: unknown): void => {
     if (lostContact) {
@@ -99,6 +103,7 @@ export async function resumeEphemeralVmWorkspace(
       errorCode: 'unreachableWithoutResume'
     })
   }
+  const closeSessionFromBeforeResume = captureRuntimeOwnedSshSession(runtime.id)
   const result = await resumeEphemeralVmRuntime({
     userDataPath,
     repoPath: recipeContext.repoPath,
@@ -125,7 +130,7 @@ export async function resumeEphemeralVmWorkspace(
     // A pairing failure leaves the VM running: retrying the recipe's resume on it would fail.
     const pairingCode = getEphemeralVmRecipeResultPairingCode(result.runtime.recipeResult)
     if (!pairingCode) {
-      throw new Error('Resume result did not include an OrcaVIP Server pairing code.')
+      throw new Error('Resume result did not include an Orca Server pairing code.')
     }
     const { environment } = await applyResumedRuntimePairing({
       userDataPath,
@@ -147,10 +152,16 @@ export async function resumeEphemeralVmWorkspace(
   if (connection.type === 'ssh') {
     // A Disconnect of the VM's SSH host, standing when this wake was accepted or made since, must
     // hold: the wake's own connect would otherwise lift it.
-    if (
+    const userDisconnected = (): boolean =>
       request.sshHeld ||
       sshUserDisconnectCount(getRuntimeOwnedSshTargetId(runtime.id)) !== request.sshUserDisconnects
-    ) {
+    if (!result.skipped && !userDisconnected()) {
+      // A VM its provider stopped never went through that teardown; its old session died with it.
+      await closeSessionFromBeforeResume().catch((error: unknown) =>
+        console.warn('[ephemeral-vm] closing the SSH session from before the resume failed', error)
+      )
+    }
+    if (userDisconnected()) {
       // The VM is up; the user's later Disconnect keeps its host disconnected until they connect,
       // which then dials the address the resume reported.
       const target = refreshRuntimeOwnedSshTarget({ runtimeId: result.runtime.id, connection })
@@ -183,10 +194,10 @@ export async function resumeEphemeralVmWorkspace(
 }
 
 const RECIPE_VM_UNREACHABLE_WITHOUT_RESUME_MESSAGE =
-  "OrcaVIP hasn't reached this workspace's VM for several minutes, and its recipe has no resume " +
+  "Orca hasn't reached this workspace's VM for several minutes, and its recipe has no resume " +
   'step to restart it. If the VM is gone, delete this workspace and create it again.'
 
-/** A paired VM server OrcaVIP could not reach for minutes, that is not ready now and that the user
+/** A paired VM server Orca could not reach for minutes, that is not ready now and that the user
  *  did not disconnect. */
 function isPairedServerContactLost(environmentId: string): boolean {
   return (

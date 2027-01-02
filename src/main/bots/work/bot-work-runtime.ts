@@ -19,7 +19,7 @@ import {
   type BotWorkWorker,
   type BotWorkWorkspace
 } from './bot-work-record'
-import type { BotWorkWorkspaceReadOptions } from './bot-work-types'
+import type { BotWorkRecordDeps, BotWorkWorkspaceReadOptions } from './bot-work-types'
 import type { BotWorkHost } from './bot-work-store'
 import { botWorkStoreFile, type BotWorkRemote } from './bot-work-ops'
 import type { BotsDbWorkerClient } from '../db-worker/bots-db-worker-client'
@@ -76,7 +76,7 @@ export function workspaceReader(
   exists = new Map<string, Promise<boolean>>()
 ): (
   worker: BotWorkWorker,
-  options?: BotWorkWorkspaceReadOptions & { skipGoneCheck?: boolean; prOnly?: boolean }
+  options?: BotWorkWorkspaceReadOptions & { skipGoneCheck?: boolean }
 ) => Promise<BotWorkWorkspace | 'gone' | null> {
   const localCache = new Map<string, Promise<BotWorkWorkspace>>()
   const prOnlyCache = new Map<string, Promise<BotWorkWorkspace | null>>()
@@ -246,7 +246,7 @@ export function workspaceReader(
 
 /** The bot conversation a session's turn came from. A bot's Chat is its owner's too, so there only
  *  a connector's message names one; its link then names the conversation that wrote last. A thread's
- *  chat keeps its thread for an owner's message typed in OrcaVIP, which is marked asked in the app. */
+ *  chat keeps its thread for an owner's message typed in Orca, which is marked asked in the app. */
 async function readTurnAddress(
   runtime: BotWorkRuntime,
   sessionId: string,
@@ -273,7 +273,8 @@ async function readTurnAddress(
 /** `db`: the runtime's bots DB worker, which runs the store's SQL. */
 export function runtimeBotWork(
   runtime: BotWorkRuntime,
-  db: Pick<BotsDbWorkerClient, 'work'>
+  db: Pick<BotsDbWorkerClient, 'work'>,
+  workers: BotWorkRecordDeps['workers'] = (dispatchIds) => readWorkers(runtime, dispatchIds)
 ): BotWorkRecord {
   const stores = new Map<string, BotWorkRemote>()
   return new BotWorkRecord({
@@ -284,7 +285,7 @@ export function runtimeBotWork(
       stores.set(path, store)
       return store
     },
-    workers: (dispatchIds) => readWorkers(runtime, dispatchIds),
+    workers,
     workspaces: () => workspaceReader(runtime),
     turnAddress: (sessionId, message) => readTurnAddress(runtime, sessionId, message),
     cliCommand: botSessionCliCommand,

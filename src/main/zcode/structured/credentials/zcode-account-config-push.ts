@@ -18,6 +18,10 @@ import { readZcodePlanApiKey } from '../../zcode-plan-api-key-store'
 import { writableZcodeCatalogPath } from './zcode-writable-catalog'
 import type { ZcodeAppServerConnection } from '../../app-server/zcode-app-server-connection-types'
 import {
+  ZcodeAppServerRequestError,
+  ZcodeAppServerTimeoutError
+} from '../../app-server/zcode-app-server-errors'
+import {
   asJsonRecord as asRecord,
   readNonEmptyString as readString
 } from '../../app-server/zcode-json-record'
@@ -42,7 +46,7 @@ async function readZcodeChatCredentials(
   let apiKey = await readZcodePlanApiKey()
   let site = preferredSite ?? 'zai'
   if (!apiKey) {
-    // Without an OrcaVIP key the standalone CLI owns login and credential refresh.
+    // Without an Orca key the standalone CLI owns login and credential refresh.
     if (runtime.kind === 'standalone-cli') {
       return null
     }
@@ -185,7 +189,7 @@ export async function prepareZcodeAccount(
   if (!catalog) {
     if (credentials) {
       throw new Error(
-        "OrcaVIP couldn't locate ZCode's built-in model catalog. Set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE in ZCode's environment settings to the absolute path of zcode-builtin.json."
+        "Orca couldn't locate ZCode's built-in model catalog. Set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE in ZCode's environment settings to the absolute path of zcode-builtin.json."
       )
     }
     return { env: {} }
@@ -207,16 +211,29 @@ export async function prepareZcodeAccount(
     account: {
       credentials: () => credentials,
       push: async (connection, signal) => {
-        await connection.request(
-          'provider/updateAccountConfig',
-          {
-            revision: `orca-${Date.now()}`,
-            basedOnZCodeBuiltinRevision: catalog.revision,
-            providers: { [providerId]: { access: { type: 'zhipu-account', entitled: true } } },
-            states: { [providerId]: { availability: 'available', entitled: true, current: true } }
-          },
-          { timeoutMs: 10_000, signal }
-        )
+        try {
+          await connection.request(
+            'provider/updateAccountConfig',
+            {
+              revision: `orca-${Date.now()}`,
+              basedOnZCodeBuiltinRevision: catalog.revision,
+              providers: { [providerId]: { access: { type: 'zhipu-account', entitled: true } } },
+              states: { [providerId]: { availability: 'available', entitled: true, current: true } }
+            },
+            { timeoutMs: 10_000, signal }
+          )
+        } catch (error) {
+          // A standalone CLI may keep its own sign-in and refuse this, so the session can still open.
+          if (
+            runtime.kind !== 'standalone-cli' ||
+            !(
+              error instanceof ZcodeAppServerRequestError ||
+              error instanceof ZcodeAppServerTimeoutError
+            )
+          ) {
+            throw error
+          }
+        }
       }
     }
   }
@@ -250,7 +267,7 @@ export function buildZcodeProviderRuntimeHeadersReply(
     return {
       response: {
         headersApplied: false,
-        errorMessage: 'No matching ZCode Coding Plan credentials available in OrcaVIP'
+        errorMessage: 'No matching ZCode Coding Plan credentials available in Orca'
       }
     }
   }

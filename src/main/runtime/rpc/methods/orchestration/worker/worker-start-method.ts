@@ -93,7 +93,7 @@ export async function startWorker(
     ? runtime.parts.orchestration
         .getOrchestrationDb()
         .dispatchBriefs.workersActedFor(startFollowUp.takesMailOf, startFollowUp.of)
-    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId)
+    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId, true)
   const checked =
     startParams.origin !== undefined
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
@@ -189,17 +189,17 @@ export async function prepareWorkerStart(
     )
   }
   if (params.on && params.terminal?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    // Refused here, before any remote call: an OrcaVIP session ID names a chat only on its own host.
+    // Refused here, before any remote call: an Orca session ID names a chat only on its own host.
     throw new OrchestrationError(
       SESSION_CODES.hostBoundary,
-      `${params.terminal} names a chat by its OrcaVIP session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
+      `${params.terminal} names a chat by its Orca session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
       { effectsApplied: false }
     )
   }
   if (params.adoptTaskId !== undefined && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run names its Task IDs. No effects were applied.',
+      'Only the paired Orca coordinating a Run names its Task IDs. No effects were applied.',
       { effectsApplied: false }
     )
   }
@@ -210,18 +210,18 @@ export async function prepareWorkerStart(
   ) {
     throw new OrchestrationError(
       'invalid_argument',
-      "Only the paired OrcaVIP coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
+      "Only the paired Orca coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
       { effectsApplied: false }
     )
   }
   if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
+      'Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
       { effectsApplied: false }
     )
   }
-  // A paired OrcaVIP's new-child nests under its own workspace, named by the parent it sends.
+  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
   // A retry without --worktree may inherit the retried Dispatch's workspace below.
   if (params.worktree !== undefined || !params.retryOf) {
     assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)
@@ -312,6 +312,7 @@ export async function prepareWorkerStart(
       reopen,
       reopensTerminal,
       retainedChat,
+      assertReusable,
       earlierWork,
       ...launchPlacement
     } = placement
@@ -319,7 +320,7 @@ export async function prepareWorkerStart(
       .filter(Boolean)
       .join('\n\n')
     params = { ...params, worktree: `id:${worktreeId}`, ...launchPlacement, spec }
-    followUp = { ...followUp, reopen, reopensTerminal, retainedChat, earlierWork }
+    followUp = { ...followUp, reopen, reopensTerminal, retainedChat, assertReusable, earlierWork }
     await assertWorkerStartTaskSpecWithinPromptBudget(spec)
   } else {
     params = await withRetryWorkerLaunchDefaults(runtime, db, existingTask?.id, params)

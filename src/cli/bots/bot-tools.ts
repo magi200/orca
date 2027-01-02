@@ -52,9 +52,9 @@ async function target(context: Pick<HandlerContext, 'flags' | 'client'>) {
   }
 }
 
-const problemText = (problem: BotToolProblem): string =>
+const problemText = (problem: BotToolProblem, connect: string): string =>
   problem.kind === 'sign-in'
-    ? 'needs sign-in: `orca bot tools connect <name>`'
+    ? `needs sign-in: \`${connect}\``
     : problem.kind === 'unconfirmed'
       ? 'native connection not confirmed'
       : `won't start${problem.detail ? `: ${problem.detail}` : ''}`
@@ -65,13 +65,14 @@ const botAgentName = (agent: BotTools['agent']): string =>
 
 export function formatBotTools(
   tools: BotTools,
-  problems: Readonly<Record<string, BotToolProblem>> = {}
+  problems: Readonly<Record<string, BotToolProblem>>,
+  flags: HandlerContext['flags']
 ): string {
   const own = tools.own.map((tool: BotOwnTool) => {
     const problem = problems[tool.name]
-    return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem)})` : ''}`
+    return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem, connectCommand(flags, tool.name))})` : ''}`
   })
-  // Show the inherited line whenever OrcaVIP reads it.
+  // Show the inherited line whenever Orca reads it.
   const showInherited = tools.inherited.length > 0 || INHERITED_CONFIG_AGENTS.has(tools.agent)
   return [
     ...(own.length > 0 ? own : ['No tools of its own yet.']),
@@ -155,7 +156,7 @@ function relayPastedAddresses(
 }
 
 /**
- * Signs a paired server's bot in to an app OrcaVIP signs in to: the server runs it, this terminal shows
+ * Signs a paired server's bot in to an app Orca signs in to: the server runs it, this terminal shows
  * the page, and the address the browser lands on is pasted back here.
  */
 export async function runRemoteBotToolSignIn(
@@ -170,7 +171,7 @@ export async function runRemoteBotToolSignIn(
   await assertHostCapability(
     ctx,
     BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
-    `Update OrcaVIP on ${host} to sign in to apps.`
+    `Update Orca on ${host} to sign in to apps.`
   )
   const started = await ctx.client.call('bots.tools.signIn.start', {
     ...target,
@@ -200,8 +201,8 @@ export async function runRemoteBotToolSignIn(
       return relayPastedAddresses(ctx, view, input)
     },
     interrupted: {
-      finished: `Interrupted, but ${name} had already signed in. See it with \`orca bot tools\`.`,
-      unconfirmed: `Interrupted, and ${host} didn't confirm the sign-in stopped. Run \`orca bot tools\` to check.`
+      finished: `Interrupted, but ${name} had already signed in. See it with \`${toolsCommand(ctx.flags)}\`.`,
+      unconfirmed: `Interrupted, and ${host} didn't confirm the sign-in stopped. Run \`${toolsCommand(ctx.flags)}\` to check.`
     }
   })
   if (done.phase !== 'signedIn') {
@@ -213,7 +214,7 @@ export async function runRemoteBotToolSignIn(
   printResult({ ...started, result: { signedIn: name } }, ctx.json, () => `Signed in to ${name}.`)
 }
 
-/** Whether OrcaVIP signs the bot in to the tool itself, as the host lists it. */
+/** Whether Orca signs the bot in to the tool itself, as the host lists it. */
 async function signsInItself(
   ctx: HandlerContext,
   target: { botId?: string },
@@ -224,16 +225,20 @@ async function signsInItself(
 }
 
 /** Names the same bot and server again, so the printed command works from any shell. */
-function connectCommand(flags: HandlerContext['flags'], name: string): string {
+function toolsCommand(flags: HandlerContext['flags'], action?: string): string {
   const bot = getPresentStringFlag(flags, 'bot')
   return [
-    `${resolveInvokedCliCommand()} bot tools connect ${quoteCliCommandArgument(name)}`,
+    `${resolveInvokedCliCommand()} bot tools`,
+    action,
     followUpServerFlag(flags),
     bot && `--bot ${quoteCliCommandArgument(bot)}`
   ]
     .filter(Boolean)
     .join(' ')
 }
+
+const connectCommand = (flags: HandlerContext['flags'], name: string): string =>
+  toolsCommand(flags, `connect ${quoteCliCommandArgument(name)}`)
 
 export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
   'bot tools': async ({ flags, client, json }) => {
@@ -243,7 +248,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
     printResult(
       { ...listed, result: { ...listed.result, problems: checked.problems } },
       json,
-      (value) => formatBotTools(value, value.problems)
+      (value) => formatBotTools(value, value.problems, flags)
     )
   },
   'bot tools add': async ({ flags, client, json }) => {
@@ -270,7 +275,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
         'not_found',
         inherited
           ? `${name} comes from your ${botAgentName(tools.agent)}'s own config, not this bot's tools; remove it there.`
-          : `This bot has no tool named ${name}. Run \`orca bot tools\` to see its tools.`
+          : `This bot has no tool named ${name}. Run \`${toolsCommand(flags)}\` to see its tools.`
       )
     }
     const result = await callBots(client, 'bots.tools.remove', {

@@ -123,6 +123,9 @@ export const PHONE_PLATFORM_MODULES = [
  *  start-up script, which names it back, and no script in a circle can be named by its content. When the build
  *  says "is in an output cycle", the new lazy import belongs here. */
 export const LOADED_AT_START = {
+  'src/files/explorer/mobile-file-explorer-row-actions-sheet': {
+    promise: './mobile-file-explorer-name-sheet'
+  },
   'src/host-catalog/host-metadata-store': '../account/phone-account',
   'src/bots/hosts/kept-server-bot-store': '../../device-store/device-store'
 }

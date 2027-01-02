@@ -24,7 +24,9 @@ export const CLAUDE_HOOK_EVENT_FIRST_VERSIONS = {
   ElicitationResult: '2.1.63',
   PostCompact: '2.1.76',
   StopFailure: '2.1.78',
-  PostToolBatch: '2.1.118'
+  PostToolBatch: '2.1.118',
+  // Claude's changelog names 2.1.251; 2.1.346 is the oldest build checked.
+  PostModelSwitch: '2.1.346'
 } as const
 
 // Older CLIs reject the whole settings file on an unknown top-level key.
@@ -37,7 +39,7 @@ const CLAUDE_CUSTOM_THEME_FIRST_VERSION = '2.1.119'
 const CLAUDE_HOOK_EXEC_FORM_FIRST_VERSION = '2.1.139'
 
 // Async prompt hooks need `async` command hooks (fixed by 2.1.19) and a prompt_id on every event to order a late
-// prompt; 2.1.280 is the oldest build with that id in OrcaVIP's recorded hook fixtures.
+// prompt; 2.1.280 is the oldest build with that id in Orca's recorded hook fixtures.
 const CLAUDE_ASYNC_PROMPT_HOOK_FIRST_VERSION = '2.1.280'
 
 // Earlier CLIs hold interrupts, messages and model switches behind a context usage check.

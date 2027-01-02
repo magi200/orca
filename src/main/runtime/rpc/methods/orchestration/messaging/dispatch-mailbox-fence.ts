@@ -5,7 +5,7 @@ import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match
 import { dispatchReadsMail } from '../../../../orchestration/db/dispatch-mailbox-selection'
 import { finishedWorkerDispatch } from './finished-worker-mail'
 
-export const DISPATCH_FENCED_MESSAGE =
+const DISPATCH_FENCED_MESSAGE =
   'This process no longer owns its Dispatch: the Attempt was re-attached to another worker or settled. Stop; do not send worker_done and do not retry the check.'
 
 export function dispatchFenced(): OrchestrationError {
@@ -53,7 +53,7 @@ export function findCheckedDispatch(
         .find((dispatch) => dispatch.id === caller.named)
 }
 
-/** The mailbox of a Dispatch this same caller completed, here or for another OrcaVIP. */
+/** The mailbox of a Dispatch this same caller completed, here or for another Orca. */
 export function findCompletedDispatchMailbox(
   db: OrchestrationDb,
   caller: Parameters<typeof finishedWorkerDispatch>[1],

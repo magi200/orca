@@ -1,11 +1,11 @@
-// A bot's page opens with its panel showing until the owner closes it there; OrcaVIP then remembers, per bot.
+// A bot's page opens with its panel showing until the owner closes it there; Orca then remembers, per bot.
 // Leaving bots puts back how the panel was before, so other workspaces keep their own choice; that choice
 // lives in the store (and is what persists), so a restart or an unmounted sidebar cannot lose it.
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import { selectRightSidebarOwnerWorktreeId } from '@/lib/workspace/creation/worktree-creation-surface'
+import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useBotForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import type { ActiveRightSidebarTab } from '../../../../../shared/ui-chrome/ui-chrome-types'
 
@@ -109,8 +109,12 @@ function botTabStep(
 
 export function useBotPanelMemory(): void {
   // Creation is no bot's page: the panel from before bots shows there, and a cancel re-enters the bot's page.
+  // The start page still counts as the bot's page, since the user can go back to it.
   const hostId = useAppStoreKey('activeWorkspaceExecutionHostId') ?? undefined
-  const bot = useBotForWorkspace(useAppStore(selectRightSidebarOwnerWorktreeId), hostId)
+  const workspaceId = useAppStore((s) =>
+    selectPendingCreationShown(s) ? null : s.activeWorktreeId
+  )
+  const bot = useBotForWorkspace(workspaceId, hostId)
   useResetOtherBotConnectorPage(bot)
   // Popped-out single-tab windows own their right sidebar per window without bot-panel auto-open.
   const botId = isTabWindow() ? null : (bot?.id ?? null)

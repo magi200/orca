@@ -5,7 +5,7 @@ import { ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP } from './orchestration-command-
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
-  "--focus                Bring the user to the file (switches OrcaVIP's window to its worktree)"
+  "--focus                Bring the user to the file (switches Orca's window to its worktree)"
 
 const BOT_ITEM_TITLE_HELP = "--title <text>         The item's title"
 
@@ -19,6 +19,16 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+  'bot change': {
+    file: '--file soul|memory     What to change; also accepted positionally',
+    old: "--old <lines>          Whole lines to change or remove, as they stand there; --old='---' for a line that starts with --",
+    new: '--new <lines>          What stands there instead, or what to add',
+    title:
+      '--title <text>         The change in 2 to 4 words (at most 25 characters), lowercase unless a name: keep reports shorter',
+    why: '--why <text>           Who wants it and what for, in one sentence (at most 120 characters)',
+    request:
+      '--request <id>         Send a new version of the request, by the id in the answer you got'
+  },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -127,9 +137,9 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   },
   'plugin create': {
     template: '--template <name>      Template to scaffold from (see Usage)',
-    publisher: '--publisher <name>     Repository owner; only for OrcaVIP older than 1.4.246',
+    publisher: '--publisher <name>     Repository owner; only for Orca older than 1.4.246',
     id: '--id <id>              Plugin id (default: the folder name)',
-    name: '--name <display name>  Plugin name shown in OrcaVIP'
+    name: '--name <display name>  Plugin name shown in Orca'
   },
   'host name': {
     name: '--name <name>          Name reported to clients by the selected runtime'
@@ -202,9 +212,9 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   },
   'worktree rm': {
     force:
-      '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and continues even if OrcaVIP cannot prove that stopped terminals and agent sessions exited; does not force branch deletion',
+      '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and continues even if Orca cannot prove that stopped terminals and agent sessions exited; does not force branch deletion',
     'delete-branch':
-      '--delete-branch        Also delete the local branch, only when OrcaVIP proves it is merged',
+      '--delete-branch        Also delete the local branch, only when Orca proves it is merged',
     'run-hooks': "--run-hooks            Run the repo's orca.yaml archive hook before removing",
     'allow-failed-archive-hook':
       '--allow-failed-archive-hook Remove anyway after the archive hook failed (requires --run-hooks)'

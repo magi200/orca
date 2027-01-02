@@ -28,6 +28,7 @@ import {
   takeRemoteRuntimePreparedRequest
 } from './remote-runtime-prepared-request-admission'
 import { readSealedFrame } from '../remote-runtime-sealed-frame'
+import { captureRpcDispatchObserver } from './remote-runtime-dispatch-observation'
 import { startRemoteRuntimeRequestSocketLiveness } from './remote-runtime-request-socket-liveness'
 import { RemoteRuntimeRequestResponseRouter } from './remote-runtime-request-response-router'
 import {
@@ -76,6 +77,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
   onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<TResult>> {
   throwIfSignalAborted(signal)
+  const noteDispatched = captureRpcDispatchObserver()
   if (!isSafeTimerDelayMs(timeoutMs) || !isSafeTimerDelayMs(responseTimeoutMs ?? timeoutMs)) {
     throw new RemoteRuntimeClientError(
       'invalid_argument',
@@ -141,7 +143,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
       function onTimeout(): void {
         failUnanswered(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime to respond.'
+          'Timed out waiting for the remote Orca runtime to respond.'
         )
       }
 
@@ -225,7 +227,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               if (request === null) {
                 throw new RemoteRuntimeClientError(
                   'remote_runtime_unavailable',
-                  'Remote OrcaVIP runtime request was released before it could be sent.',
+                  'Remote Orca runtime request was released before it could be sent.',
                   { pairingStage: router.pairingStage, data: { requestSent: false } }
                 )
               }
@@ -233,6 +235,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               requestSelection?.onDispatch?.()
               requestSent = true
               ws?.send(frame)
+              noteDispatched?.(method, requestId)
               onDispatched?.()
             }
           })
@@ -306,7 +309,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
 
       function onOpen(): void {
         stopLiveness = startRemoteRuntimeRequestSocketLiveness(ws!, network, () =>
-          failUnavailable('Remote OrcaVIP runtime stopped responding; the connection was reset.', {
+          failUnavailable('Remote Orca runtime stopped responding; the connection was reset.', {
             socketFailure: 'host_silent'
           })
         )

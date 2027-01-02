@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useClipboardWriter } from '../../../platform/clipboard/clipboard'
+import { triggerError } from '../../../platform/haptics/haptics'
 import {
   CONNECTOR_OFFER_NAMES,
   connectorOfferWorkspace,
@@ -22,7 +23,7 @@ import {
 import { MobileNativeChatSettledLine } from './kit/MobileNativeChatSettledLine'
 import { useMobileBotOfferAnswer } from './bot-cards/use-mobile-bot-offer-answer'
 import { MobileConnectorLogo } from '../../../bots/connectors/MobileConnectorSourceIcon'
-import { GH_AUTH_LOGIN } from '../../../bots/connectors/MobileGhSignedOutLine'
+import { GH_AUTH_LOGIN } from '../../../bots/connectors/MobileGitHubSignInLine'
 import { usePhoneGitHubAccount } from '../../../bots/connectors/use-phone-connector-account'
 import { ghSignedOut } from '#shared/connector-bot-github-contract'
 import type { Translate } from '../../../i18n/mobile-i18n'
@@ -131,10 +132,10 @@ export function MobileNativeChatConnectorOfferRow({
   const bot = useHostBotById(offer.botId)
   const answer = useMobileBotOfferAnswer(offer.botId, cardId, offer.source)
   const clipboard = useClipboardWriter()
-  const [copied, setCopied] = useState(false)
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null)
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   const connected = connectorOfferConnected(bot, offer)
-  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through OrcaVIP Cloud.
+  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through Orca Cloud.
   const host = useMobileBotCardHost()
   const cloudStatus = useHostBotsEntry(host?.hostKey ?? null)?.connectorStatus
   const paused = connected && offer.source !== 'google' && cloudStatus === 'signed-out'
@@ -169,7 +170,7 @@ export function MobileNativeChatConnectorOfferRow({
       <MobileNativeChatNotificationRow
         leading={mark}
         title={named}
-        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to OrcaVIP.', {
+        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to Orca.', {
           host: host?.hostLabel
         })}
         wraps
@@ -187,16 +188,29 @@ export function MobileNativeChatConnectorOfferRow({
         icon={icon}
         title={title}
         text={t('bots.connectorOffer.ghRunLogin', 'Run gh auth login there.')}
+        problem={
+          copyResult === 'failed'
+            ? {
+                tone: 'red',
+                text: t('bots.settings.copyFailed', 'Couldn’t copy'),
+                keepText: true
+              }
+            : null
+        }
         later={{ label: title, icon: mark }}
         actions={[
           {
-            label: copied
-              ? t('chat.botCards.webhook.copied', 'Copied')
-              : t('bots.connectorOffer.copyCommand', 'Copy command'),
+            label:
+              copyResult === 'copied'
+                ? t('chat.botCards.webhook.copied', 'Copied')
+                : t('bots.connectorOffer.copyCommand', 'Copy command'),
             onPress: () =>
               void clipboard.writeText(GH_AUTH_LOGIN).then(
-                () => setCopied(true),
-                () => {}
+                () => setCopyResult('copied'),
+                () => {
+                  triggerError()
+                  setCopyResult('failed')
+                }
               )
           },
           addsAccess &&
@@ -213,11 +227,11 @@ export function MobileNativeChatConnectorOfferRow({
       />
     )
   }
-  // OrcaVIP on the computer connects it where this phone has no page for it.
+  // Orca on the computer connects it where this phone has no page for it.
   const elsewhere =
     openSetup || ownerOnly
       ? null
-      : t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+      : t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   if (connected && addsAccess) {
     return (
       <MobileNativeChatCard

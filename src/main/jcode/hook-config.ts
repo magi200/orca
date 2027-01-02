@@ -1,4 +1,4 @@
-// Reuse byte-preserving TOML scanning; scalar hook commands stay user-owned unless they target OrcaVIP.
+// Reuse byte-preserving TOML scanning; scalar hook commands stay user-owned unless they target Orca.
 import { applyEdits, type Edit } from 'jsonc-parser'
 import {
   createTomlLineScanState,
@@ -18,7 +18,7 @@ import {
   scanJcodeHookCommandArray
 } from './hook-command-array'
 
-export type JcodeHooksTable = Record<string, string | readonly string[]>
+type JcodeHooksTable = Record<string, string | readonly string[]>
 
 type JcodeHookAssignment = {
   key: string
@@ -106,11 +106,11 @@ function isHooksTableHeader(header: string): boolean {
   return parseTomlTableHeaderPath(header)?.segments.join('.') === 'hooks'
 }
 
-export function tomlQuoteString(value: string): string {
+function tomlQuoteString(value: string): string {
   return `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
 }
 
-export type JcodeHooksEdit = {
+type JcodeHooksEdit = {
   content: string
   /** Managed keys whose value is a user-owned command (kept, reported partial). */
   userOwnedEvents: readonly string[]
@@ -123,7 +123,7 @@ export function applyJcodeManagedHooks(
   scriptFileName: string
 ): JcodeHooksEdit {
   const isManaged = createManagedCommandMatcher(scriptFileName)
-  // Keep one OrcaVIP element per array so the repair below cannot leave stale duplicates running.
+  // Keep one Orca element per array so the repair below cannot leave stale duplicates running.
   const content = removeManagedHookCommands(source, isManaged, true)
   const managedValue = tomlQuoteString(managedCommand)
   const eol = content.includes('\r\n') ? '\r\n' : '\n'
@@ -139,7 +139,7 @@ export function applyJcodeManagedHooks(
     }
     const array = scanJcodeHookCommandArray(content, assignment.valueStart)
     if (array) {
-      // Append after user gates: jcode runs every pre_tool command in order, so OrcaVIP observes the final input.
+      // Append after user gates: jcode runs every pre_tool command in order, so Orca observes the final input.
       if (!array.elements.some((element) => element.value === managedCommand)) {
         const stale = array.elements.find((element) => isManaged(element.value))
         edits.push(

@@ -27,7 +27,7 @@ export type GoogleSetupHostBrowser =
       getWorktreeIdForTab(browserPageId: string): string | undefined
       /** True when this desktop is executing a browser command on behalf of a remote host. */
       isRemoteHostedPage?: (browserPageId?: string) => boolean
-      /** OrcaVIP's own folder for a key while it's imported; never a workspace. */
+      /** Orca's own folder for a key while it's imported; never a workspace. */
       keyStagingDir: string
     }
   | {
@@ -149,6 +149,7 @@ export function installGoogleSetupHostWatch(
     botWorkspace: deps.botWorkspace,
     workspaceOfPage: workspaceOfPage ?? undefined,
     isLoaded: () => googleSetupRuns().isLoaded(),
+    unsupportedPages: () => googleSetupRuns().unsupportedPages(),
     load: () => googleSetupRuns().tryLoad(),
     isRemoteHostedPage
   }

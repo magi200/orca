@@ -1,3 +1,4 @@
+import { parseDispatchBriefContext } from '../../db/dispatch-context/dispatch-brief'
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeHostPart } from '../../../construction/runtime-host-part'
 import type { ChatHostRuntime } from '../../../session-tabs/chat/structured-chat-host-contract'
@@ -142,6 +143,16 @@ export function settleRestartCutStart(
   const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   const runtimeId = runtime.parts.host.getRuntimeId()
   const cut = worker?.state === 'starting' && worker.runtime_epoch !== runtimeId
+  if (cut && worker.agent_terminal_handle) {
+    const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+    if (
+      dispatch?.brief_fetched_at &&
+      dispatch.status === 'pending' &&
+      parseDispatchBriefContext(dispatch.brief_context)?.briefOnResume
+    ) {
+      return db.workerDispatches.markWorkerDispatchReady(dispatchId)
+    }
+  }
   // Older writers could submit while still at authority_attached.
   const chatBeforeBrief = cut && chatStartBeforeBrief(worker)
   if (
@@ -154,8 +165,8 @@ export function settleRestartCutStart(
       worker,
       (handle, type) => mail.notifyMessageArrived(handle, type),
       chatBeforeBrief
-        ? "OrcaVIP restarted after attaching the worker's chat and before sending this task's brief."
-        : 'OrcaVIP restarted before this worker had a terminal or chat, so its agent never started.'
+        ? "Orca restarted after attaching the worker's chat and before sending this task's brief."
+        : 'Orca restarted before this worker had a terminal or chat, so its agent never started.'
     )
   }
   if (!worker || !isWorkerAwaitingAgent(worker) || worker.runtime_epoch === runtimeId) {
@@ -165,8 +176,8 @@ export function settleRestartCutStart(
     dispatchId,
     'agent_readiness',
     worker.setup_state === 'running'
-      ? 'OrcaVIP restarted while its Setup was still running, so it never sent its brief.'
-      : 'OrcaVIP restarted while it waited for its agent, so it never typed its brief.'
+      ? 'Orca restarted while its Setup was still running, so it never sent its brief.'
+      : 'Orca restarted before the agent took its brief.'
   )
   closeCutStructuredWorkerSession(worker, runtime)
   reportNeverReadyWorkerStart(db, failed, undefined, (handle, type) =>

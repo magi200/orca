@@ -1,5 +1,5 @@
 /** Mail that reaches a bot from outside it: by `bot:<name|id>`, its session's address, or the Run its
- * chat coordinates. OrcaVIP resolves the receiving bot first, then reads who the sending turn is for from
+ * chat coordinates. Orca resolves the receiving bot first, then reads who the sending turn is for from
  * its own record, never the model's. */
 
 import type { Bot } from '#shared/bot-types'
@@ -194,9 +194,11 @@ export type ActingMail = {
   carriedAskers?: readonly BotRequestAsker[]
   /** Whom that turn is for. */
   carriedIsFor?: readonly BotRequestAsker[]
-  /** Sent by a teammate's OrcaVIP over the share of the bot it reaches: it is their ask, never the
+  /** Sent by a teammate's Orca over the share of the bot it reaches: it is their ask, never the
    *  owner's, and lands in their Home. */
   teammate?: { accountId: string }
+  /** Pulled from the host of an agent shared with this account: its owner's ask, never this one's. */
+  sharedBy?: ReturnType<typeof botShareAskerOf>
 }
 
 /** Who the sender acts for; null for a bot's own worker, or its background job, mailing its own chat:
@@ -209,9 +211,11 @@ export async function readActingSender(
   /** Null for a bot on another computer: its mail is never a bot's own chat here. */
   receiving: ReceivingBot | null
 ): Promise<ActingSender | null> {
-  if (mail.teammate && receiving) {
+  const asker =
+    mail.sharedBy ??
+    (mail.teammate && receiving && botShareAskerOf(receiving.bot, mail.teammate.accountId))
+  if (asker) {
     // Their computer's owner is the teammate, so the owner it carries is them, never this one.
-    const asker = botShareAskerOf(receiving.bot, mail.teammate.accountId)
     const asTeammate = (entry: BotRequestAsker) => (entry.kind === 'owner' ? asker : entry)
     const carried = mail.carriedAskers?.map(asTeammate)
     const isFor = mail.carriedIsFor?.map(asTeammate)
@@ -283,7 +287,7 @@ async function readOwnActingSender(
         dispatchId: creator.dispatchId
       }
     }
-    // The owner's own orchestration; a worker whose starter OrcaVIP can't name is no one's.
+    // The owner's own orchestration; a worker whose starter Orca can't name is no one's.
     const known = creator.sessionId !== null || creator.terminalCreated
     return {
       sessionId: null,

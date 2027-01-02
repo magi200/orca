@@ -114,7 +114,7 @@ export function countRemoteDispatches(db: OrchestrationDb, runId: string | undef
   return row.count
 }
 
-/** This OrcaVIP's own receipt of the start proves its placement's asker asked for the attempt, when
+/** This Orca's own receipt of the start proves its placement's asker asked for the attempt, when
  *  the attempt's record names that asker: only then does its start outcome report where it was
  *  asked. Adoption alone proves no one. */
 export function markRemoteAskerProven(
@@ -180,7 +180,7 @@ export function recordRemoteDispatchReport(
 }
 
 /**
- * One stop intent from this OrcaVIP: owed until the server's ordinary stop proves the worker and its
+ * One stop intent from this Orca: owed until the server's ordinary stop proves the worker and its
  * helpers stopped, even for a worker already finished, whose helpers may still run. A retry of an
  * intent keeps the count it was first given, so the server replays that stop instead of a new one.
  */
@@ -322,7 +322,7 @@ export type RemoteOwnedQuestionRow = {
 }
 
 /** A question a remote worker asked here, which its server answers. `held`: 1 while its worker still
- *  runs and who held it still coordinates the Run, as COORDINATOR_HOLDS reads a local worker's. */
+ *  runs and who held it still coordinates the Run, as QUESTION_HOLDS reads a local worker's. */
 export function getRemoteOwnedQuestion(
   db: OrchestrationDb,
   messageId: string

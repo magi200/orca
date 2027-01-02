@@ -40,17 +40,17 @@ export const BOT_RUN_RESULT_COPY = {
   failed: (outcome: string) => `The bot's turn ended without finishing (${outcome}).`,
   emptyResult: "The bot's turn ended with no message to deliver.",
   chatResult: (automation: string, message: string) => `Result of "${automation}":\n\n${message}`,
-  cloudOff: "OrcaVIP Cloud isn't connected, so the result wasn't posted.",
+  cloudOff: "Orca Cloud isn't connected, so the result wasn't posted.",
   signedOut: (place: string, server: OrcaSignInServer, botName: string) => {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
       ? `Not posted to ${place}. ${hostNotSignedIn(server)}. ${steps}`
-      : `Not posted to ${place}: this computer isn't signed in to OrcaVIP Cloud.`
+      : `Not posted to ${place}: this computer isn't signed in to Orca Cloud.`
   },
   postFailed: "The result couldn't be posted.",
   chatFailed: "The result couldn't be sent to the bot's Chat.",
   notInThread:
-    "OrcaVIP Cloud didn't link this event to a thread, so the result stayed in this run's conversation.",
+    "Orca Cloud didn't link this event to a thread, so the result stayed in this run's conversation.",
   backgroundTimedOut:
     'Background work did not finish within 30 minutes, so this run finished with its latest update.',
   unavailable: {
@@ -60,23 +60,24 @@ export const BOT_RUN_RESULT_COPY = {
     edited: "This run's message was edited in the Chat before it was sent, so no result was sent.",
     shared: ANSWERED_TOGETHER_NOTICE,
     unattributed:
-      "OrcaVIP couldn't tell which reply in the Chat was this run's, so no result was sent.",
-    unread: "OrcaVIP couldn't read how this run's turn ended, so no result was sent."
+      "Orca couldn't tell which reply in the Chat was this run's, so no result was sent.",
+    unread: "Orca couldn't read how this run's turn ended, so no result was sent."
   } satisfies Record<BotRunUnavailable, string>
 }
 
 export type BotRunNoteDependencies = {
-  /** An OrcaVIP note in that person's Home Chat: the agent reads it only with their next message. */
+  /** An Orca note in that person's Home Chat: the agent reads it only with their next message. */
   noteToChat(bot: Bot, home: BotHomeOf, note: AutomationResultNote): Promise<unknown>
   /** Whose Home an automation's results use. */
   homeOf(bot: Bot, target: AutomationBotTarget | undefined): BotHomeOf
 }
 
-/** A run in its own conversation leaves a note in the Chat, unless the bot is to react to it. */
+/** A run in its own conversation leaves a note in the Chat, unless the bot is to react to its words. */
 export function takesNote(
-  target: Pick<AutomationBotTarget, 'runsIn' | 'resultsTo' | 'letBotReact'>
+  target: Pick<AutomationBotTarget, 'runsIn' | 'resultsTo' | 'letBotReact'>,
+  words: string
 ): boolean {
-  return target.resultsTo === 'chat' && target.runsIn === 'new' && !target.letBotReact
+  return target.resultsTo === 'chat' && target.runsIn === 'new' && (!target.letBotReact || !words)
 }
 
 /** Finished notes go only where the target takes a note; couldn't-finish notes go to Home Chat for
@@ -86,10 +87,11 @@ export async function leave(
   deps: BotRunNoteDependencies,
   result: BotRunResult,
   outcome: AutomationResultNote['outcome'],
-  text: string
+  text: string,
+  resultWithPages?: string
 ): Promise<{ error?: string }> {
   const shouldLeave =
-    outcome === 'couldNotFinish' ? result.target.runsIn === 'new' : takesNote(result.target)
+    outcome === 'couldNotFinish' ? result.target.runsIn === 'new' : takesNote(result.target, text)
   if (!shouldLeave) {
     return {}
   }
@@ -97,7 +99,7 @@ export async function leave(
     await deps.noteToChat(
       result.bot,
       deps.homeOf(result.bot, result.automation.bot),
-      botRunResultNote(result, outcome, text)
+      botRunResultNote(result, outcome, text, resultWithPages)
     )
     return {}
   } catch (error) {
@@ -109,7 +111,8 @@ export async function leave(
 function botRunResultNote(
   { automation, bot, run, sessionId }: BotRunResult,
   outcome: AutomationResultNote['outcome'],
-  result: string
+  result: string,
+  resultWithPages?: string
 ): AutomationResultNote {
   return makeAutomationResultNote({
     automationId: automation.id,
@@ -120,6 +123,7 @@ function botRunResultNote(
     trigger: hasAutomationSchedule(automation) ? 'schedule' : 'event',
     outcome,
     result,
+    resultWithPages,
     at: Date.now()
   })
 }
@@ -186,7 +190,7 @@ export function runSender(sessionId: string, name: string): AgentMessageSource {
   }
 }
 
-/** Why the result can't wake an OrcaVIP bot it mentions, said in the run where it shows. */
+/** Why the result can't wake an Orca bot it mentions, said in the run where it shows. */
 export async function noteNotices(
   noteToRun: (sessionId: string, noteId: string, text: string) => Promise<unknown>,
   result: Pick<BotRunResult, 'sessionId' | 'run'>,

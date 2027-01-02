@@ -5,6 +5,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { botPluginCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotPlugins, useBotPlugins } from '@/lib/bot-plugin-state'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import type { Bot } from '#shared/bot-types'
 import type {
   ConnectorPluginApp,
@@ -90,6 +91,7 @@ export function BotPluginSetupDialog(p: {
   const [claim, setClaim] = useState(p.claim ?? null)
   const [refusal, setRefusal] = useState<ConnectorPluginRefusal | null>(null)
   const [busy, setBusy] = useState(false)
+  const [unsaved, setUnsaved] = useState(false)
   const [typed, setTyped] = useState<Record<string, string>>({})
   const [signIn, setSignIn] = useState<ConnectorPluginSignIn | null>(null)
   const unreadable =
@@ -149,7 +151,7 @@ export function BotPluginSetupDialog(p: {
       setClaim(value)
     }
   }
-  // With nothing to type there is nothing to wait for, as when OrcaVIP's own setups show a code.
+  // With nothing to type there is nothing to wait for, as when Orca's own setups show a code.
   const canStart =
     !claim && view.status === 'ready' && app.fields.length === 0 && (!unreadable || replacing)
   const start = useEffectEvent(() => {
@@ -177,6 +179,12 @@ export function BotPluginSetupDialog(p: {
         : live?.state === 'waiting'
           ? pluginUnreachable(app.name, t)
           : undefined
+  // The form is gone while its login signs in.
+  const signingInUnsaved =
+    signIn !== null &&
+    Object.entries(typed).some(
+      ([key, value]) => value.trim() !== '' && value !== saved?.typed?.[key]
+    )
   useClaimState(calls, bot, claim?.status === 'pending' ? claim.accountId : null, setClaim)
 
   return (
@@ -189,6 +197,7 @@ export function BotPluginSetupDialog(p: {
       botName={bot.name}
       waiting={signIn !== null}
       contentClassName="sm:max-w-[456px]"
+      onInteractOutside={preventOutsideDismissWhenDirty(() => unsaved || signingInUnsaved)}
     >
       {!claim && unreadable && !replacing ? (
         <>
@@ -210,6 +219,7 @@ export function BotPluginSetupDialog(p: {
           service={app.name}
           title={p.title}
           signIn={signIn}
+          onUnsavedChange={setUnsaved}
           onAnswer={answer}
           onClose={p.onClose}
         />
@@ -220,6 +230,8 @@ export function BotPluginSetupDialog(p: {
           refusal={refusal}
           busy={busy}
           initial={{ ...saved?.typed, ...typed }}
+          saved={saved?.typed}
+          onUnsavedChange={setUnsaved}
           onEdit={() => setRefusal(null)}
           onSubmit={(login) => void connect(login)}
           onClose={p.onClose}
@@ -230,7 +242,7 @@ export function BotPluginSetupDialog(p: {
           title={p.title}
           lead={t(
             'bots.lark.manual.pairingPrompt',
-            'Send this message in a direct message to {{name}} in {{service}} so OrcaVIP knows you own the app.',
+            'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
             { name: claim.name ?? bot.name, service: app.name }
           )}
           code={claim.code}

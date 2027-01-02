@@ -18,6 +18,7 @@ import {
   isBrowserPasswordFillClickAllowed,
   useBrowserPasswordPageState
 } from './browser-password-page-store'
+import { returnFocusFromBody } from '@/components/languages/focus-return'
 import { useGuestEscape } from '../host-guest/input/use-guest-escape'
 
 function hostOf(origin: string): string {
@@ -49,7 +50,7 @@ function anchorStyle(
   }
 }
 
-/** OrcaVIP-drawn list of saved logins for the focused field; the page can neither see nor click it. */
+/** Orca-drawn list of saved logins for the focused field; the page can neither see nor click it. */
 export function BrowserPasswordFillDropdown({
   browserPageId,
   isActive,
@@ -86,6 +87,7 @@ export function BrowserPasswordFillDropdown({
       shownAt={focusedFieldShownAt}
       anchor={style}
       onEscape={() => webviewRef.current?.focus()}
+      onFilled={() => returnFocusFromBody(webviewRef.current)}
     />
   )
 }
@@ -95,13 +97,15 @@ function BrowserPasswordFillList({
   field,
   shownAt,
   anchor,
-  onEscape
+  onEscape,
+  onFilled
 }: {
   browserPageId: string
   field: BrowserPasswordFieldFocusEvent
   shownAt: number
   anchor: React.CSSProperties
   onEscape: () => void
+  onFilled: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [selectedEntryId, setSelectedEntryId] = useState(field.suggestions[0]?.entryId ?? '')
@@ -121,11 +125,13 @@ function BrowserPasswordFillList({
       return
     }
     clearBrowserPasswordFocusedField(browserPageId)
-    void window.api.browserPasswords.fillLogin({
-      browserPageId,
-      fieldToken: field.fieldToken,
-      entryId: suggestion.entryId
-    })
+    void window.api.browserPasswords
+      .fillLogin({
+        browserPageId,
+        fieldToken: field.fieldToken,
+        entryId: suggestion.entryId
+      })
+      .then(onFilled)
   }
 
   const renderRow = (suggestion: BrowserPasswordSuggestion): React.JSX.Element => (
@@ -135,7 +141,7 @@ function BrowserPasswordFillList({
       selection="palette"
       onMouseDown={(event) => {
         event.preventDefault()
-        // Why on press: pressing OrcaVIP's UI blurs the page field, which closes this list before the click.
+        // Why on press: pressing Orca's UI blurs the page field, which closes this list before the click.
         if (event.button === 0) {
           choose(suggestion)
         }

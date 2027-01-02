@@ -350,7 +350,7 @@ async function resolveMutationTarget(
   return { fileName, resolvedParent, realCacheRoot }
 }
 
-/** Safely deletes a broken cached `.deb`/`.rpm` inside the OrcaVIP updater `pending` directory without following symlinks or deleting non-empty directories. */
+/** Safely deletes a broken cached `.deb`/`.rpm` inside the Orca updater `pending` directory without following symlinks or deleting non-empty directories. */
 export async function removeCachedLinuxPackageArtifact(
   artifact: { packageType: LinuxRootPackageType; path: string },
   options?: RemoveCachedLinuxPackageOptions

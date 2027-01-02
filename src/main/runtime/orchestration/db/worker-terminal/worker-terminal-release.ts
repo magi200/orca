@@ -18,7 +18,10 @@ import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structur
 import { parseWorkerTerminalPriorOwnerIds } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
 import { readWorkerTerminalReleaseAttempt } from './worker-terminal-release-attempt'
-import { requestWorkerTerminalRelease } from './worker-terminal-release-request'
+import {
+  requestWorkerTerminalRelease,
+  type WorkerTerminalReleaseOptions
+} from './worker-terminal-release-request'
 import {
   canSettleSweptDeadWorkerTerminal,
   listSettledWorkerTerminalsStillOwned,
@@ -52,7 +55,7 @@ type ProvenExitedWorkerTerminalRelease = DeadWorkerTerminalRelease & {
   }
   /** Only an explicit release that proved the worktree removed may settle a user-kept row. */
   allowUserKept?: boolean
-  /** The terminal's own exit was observed: records the end of one OrcaVIP never owned, and closes nothing. */
+  /** The terminal's own exit was observed: records the end of one Orca never owned, and closes nothing. */
   allowExternal?: boolean
   /** Called only when the owner itself settles and has no archive yet. */
   output: (resource: WorkerTerminalResourceRow) => DeadWorkerTerminalOutput
@@ -250,7 +253,7 @@ export class WorkerTerminalReleaseStore extends OrchestrationStore {
 
   requestWorkerTerminalRelease(
     dispatchId: string,
-    options?: { structuredSessionClosed?: boolean }
+    options?: WorkerTerminalReleaseOptions
   ):
     | { disposition: 'requested'; resource: WorkerTerminalResourceRow }
     | { disposition: 'released'; resource: null }

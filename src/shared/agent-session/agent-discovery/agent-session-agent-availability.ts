@@ -13,7 +13,7 @@ import { managedRuntimeRetired } from '../../agent-launch/installation/managed-r
 
 export const AGENT_SESSION_AVAILABILITY_METHOD = 'agentSession.subscribeAvailability'
 
-/** Whether the program a chat start runs is on this host: `installable` is absent but OrcaVIP can
+/** Whether the program a chat start runs is on this host: `installable` is absent but Orca can
  *  download it; `unknown` depends on the workspace or could not be read. Older hosts omit it. */
 export type AgentSessionChatProgram = 'available' | 'installable' | 'missing' | 'unknown'
 
@@ -29,6 +29,7 @@ export type AgentSessionAgentAvailability = (
 export type AgentSessionAvailabilityFrame = {
   type: 'availability'
   agents: AgentSessionAgentAvailability[]
+  revision?: number
 }
 
 const MAX_AGENTS = 128
@@ -76,4 +77,16 @@ export function decodeAgentSessionAvailabilityFrame(
     )
   }
   return byAgent
+}
+
+/** Monotonic host availability pass carried on a frame, when the host publishes it. */
+export function decodeAgentSessionAvailabilityRevision(value: unknown): number | undefined {
+  if (typeof value !== 'object' || value === null || !('revision' in value)) {
+    return undefined
+  }
+  return typeof value.revision === 'number' &&
+    Number.isSafeInteger(value.revision) &&
+    value.revision > 0
+    ? value.revision
+    : undefined
 }

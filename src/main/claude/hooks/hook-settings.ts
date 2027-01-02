@@ -182,7 +182,7 @@ export function getWindowsManagedLifecycleHook(scriptPath: string): HookCommandC
 
 function getWindowsPowerShellLifecycleCommand(scriptPath: string): string {
   const scriptFileName = win32.basename(scriptPath)
-  const quotedRelativePath = quotePowerShellLiteral(`.orcavip\\orcavip-hooks\\${scriptFileName}`)
+  const quotedRelativePath = quotePowerShellLiteral(`.orca\\agent-hooks\\${scriptFileName}`)
   return (
     `$scriptPath = Join-Path $env:USERPROFILE ${quotedRelativePath}; ` +
     'if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; ' +
@@ -209,10 +209,15 @@ export function findManagedEventHookForms(
 ): { missing: string[]; matchedForms: number[] } {
   const missing: string[] = []
   const matchedForms: number[] = []
+  const hooksByEvent = isPlainRecord(config.hooks) ? config.hooks : null
   for (const eventName of eventNames) {
-    const definitions = config.hooks?.[eventName]
+    const definitions = hooksByEvent?.[eventName]
     const hooks = Array.isArray(definitions)
-      ? definitions.flatMap((definition) => definition.hooks ?? [])
+      ? definitions.flatMap((definition) =>
+          isPlainRecord(definition) && Array.isArray(definition.hooks)
+            ? definition.hooks.filter((hook) => isPlainRecord(hook))
+            : []
+        )
       : []
     const form = claudeManagedHookForms(eventName, formsFor(eventName)).findIndex((expected) =>
       hooks.some((hook) => hasSameManagedHookInvocation(hook, expected))
@@ -285,7 +290,7 @@ export function getStatusLineInstallMarkerPath(settings = CLAUDE_HOOK_SETTINGS):
   return getSharedManagedScriptPath(`${getStatusLineScriptBaseName(settings)}.installed`)
 }
 
-// A user-owned status line takes precedence over OrcaVIP's usage feed.
+// A user-owned status line takes precedence over Orca's usage feed.
 export function applyManagedStatusLine(
   config: HooksConfig,
   command: string,

@@ -25,6 +25,8 @@ type PtyExitReport = {
   viewShown?: boolean
   /** Its host went away (a WSL distro stopped): keep the pane to cold-restore, as after a daemon crash. */
   hostLost?: boolean
+  /** With `hostLost`: only the terminal host died, so the pane can start again now. */
+  hostCrashed?: boolean
   /** Its pane starts again in place because the host no longer had its process (a daemon crash). */
   paneRespawning?: boolean
 }
@@ -38,7 +40,7 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   reportedCause: TerminalExitCause | undefined
   /** What the host saw. */
   observedCause: TerminalExitCause
-  /** What the exit means: a stop OrcaVIP was asked for is a close, whatever the process returned. */
+  /** What the exit means: a stop Orca was asked for is a close, whatever the process returned. */
   cause: TerminalExitCause
   stopRequested: boolean
   processDeathCertified: boolean
@@ -51,7 +53,7 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   closedPane: ClosedPaneOfExit | null
 }
 
-/** An exit matched with the stops OrcaVIP itself made. */
+/** An exit matched with the stops Orca itself made. */
 export type ClaimedPtyExit = PtyExit & {
   endedIncarnationId: string | null | undefined
   intentionalStops: readonly TerminalIntentionalStopKind[]

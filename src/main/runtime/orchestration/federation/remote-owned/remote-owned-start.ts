@@ -60,7 +60,7 @@ type StartContext = Pick<
   'runtime' | 'orchestrationCompatibilityEvidence' | 'orchestrationCaller'
 >
 
-/** Whether the server runs the workers placed on it as its own; with an older one, this OrcaVIP keeps them as remote attachments. */
+/** Whether the server runs the workers placed on it as its own; with an older one, this Orca keeps them as remote attachments. */
 export async function serverOwnsPlacedWorkers(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer
@@ -83,7 +83,7 @@ export async function forwardedChatLineage(
     : {}
 }
 
-/** The caller's options a server's start takes; this OrcaVIP's own fields, and a lineage claim the
+/** The caller's options a server's start takes; this Orca's own fields, and a lineage claim the
  *  caller made itself, stay here. */
 export function serverStartOptions(params: WorkerStartInput) {
   const {
@@ -94,8 +94,10 @@ export function serverStartOptions(params: WorkerStartInput) {
     deps: _deps,
     parent: _parent,
     chatLineage: _chatLineage,
+    withoutGitHub: _withoutGitHub,
     inheritedLaunchPreferences: _inheritedLaunchPreferences,
     inheritedWorktree: _inheritedWorktree,
+    inheritedCustomAcpAgent: _inheritedCustomAcpAgent,
     ...options
   } = params
   return options
@@ -111,7 +113,8 @@ export async function startRemoteOwnedWorker(
   runtime: OrcaRuntimeService,
   startParams: StartParams,
   ctx: StartContext,
-  callerRequestId: string | undefined
+  callerRequestId: string | undefined,
+  gitHub: { withoutGitHub?: true } = {}
 ): Promise<unknown> {
   if (startParams.terminal) {
     throw new OrchestrationError(
@@ -195,7 +198,8 @@ export async function startRemoteOwnedWorker(
         }),
     adoptTaskId: task.id,
     ...remoteLinkage,
-    ...lineage
+    ...lineage,
+    ...gitHub
   }
   let retryWarning = launch.warning
   let receipt: unknown
@@ -257,7 +261,7 @@ export async function startRemoteOwnedWorker(
       // A reset already removed the reservation; a re-made pairing keeps it, so a later start of the Task there is refused here.
       throw new OrchestrationError(
         'run_not_found',
-        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this OrcaVIP records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
+        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this Orca records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
         { server: server.name }
       )
     }
@@ -278,7 +282,7 @@ export async function startRemoteOwnedWorker(
     answer && typeof answer === 'object'
       ? {
           ...answer,
-          // This OrcaVIP's Run and Task; the server's own Run for them is named apart.
+          // This Orca's Run and Task; the server's own Run for them is named apart.
           taskId,
           runId: run.id,
           runCreated: bindRun().created,

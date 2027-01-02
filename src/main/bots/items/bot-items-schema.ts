@@ -1,5 +1,5 @@
 // The bot items file: forward-only migrations by `user_version`, each one transaction, and its rows'
-// shapes. A newer OrcaVIP's file opens read-only unless every step this build lacks left its floor alone.
+// shapes. A newer Orca's file opens read-only unless every step this build lacks left its floor alone.
 import type SyncDatabase from '../../sqlite/sync-database'
 import {
   migrateSqliteSchema,
@@ -9,6 +9,7 @@ import {
 import { ensureActiveItemLinksTable } from './bot-items-cleanup-holds-read'
 import { ensureItemSlackIntentsTable } from './bot-item-slack-intents'
 import {
+  BOT_ITEMS_ITEM_LINK_STEP,
   BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP,
   BOT_ITEMS_PR_WATCH_STEP,
   BOT_ITEMS_REASSIGN_STEP,
@@ -159,13 +160,15 @@ const BOT_ITEMS_STEPS_THROUGH_4: readonly SqliteMigration[] = [
 ]
 
 /** Steps 5-6 match main (#56247, #56615); step 7 catches up older sharing-numbered v5/v6 files;
- *  step 8 rebuilds the Needs you covering indexes to include acts_for_accounts. */
+ *  step 8 rebuilds the Needs you covering indexes to include acts_for_accounts; step 9 lets an item
+ *  link another. */
 export const BOT_ITEMS_MIGRATIONS: readonly SqliteMigration[] = [
   ...BOT_ITEMS_STEPS_THROUGH_4,
   BOT_ITEMS_REASSIGN_STEP,
   BOT_ITEMS_PR_WATCH_STEP,
   SHARING_PREVIEW_CATCHUP_STEP,
-  BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP
+  BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP,
+  BOT_ITEMS_ITEM_LINK_STEP
 ]
 
 // Indexes only, applied on every open rather than as a step: a step would make this file read-only
@@ -288,7 +291,7 @@ export type BotItemRecord = {
   chatId: string
   source: BotItemSource
   madeBy: BotItemMadeBy | null
-  /** The teammates it is for, by OrcaVIP account, sorted; null: the owner's. */
+  /** The teammates it is for, by Orca account, sorted; null: the owner's. */
   actsForAccounts: readonly string[] | null
   title: string
   description: string | null

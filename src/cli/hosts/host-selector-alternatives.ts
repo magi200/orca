@@ -2,6 +2,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import type { RuntimeClient } from '../runtime/client'
 import { normalizeTypedName } from '#shared/text/typed-name-normalization'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
+import { foldTypedName } from '../projects/project-selector'
 import { isLocalEnvironmentSelector } from './local-environment-selector'
 
 export type SshTargetSummary = {
@@ -33,6 +34,14 @@ type HostAlternatives = {
   environments: readonly EnvironmentSummary[]
 }
 
+export function isExactHostName(
+  host: SshTargetSummary | EnvironmentSummary,
+  selector: string
+): boolean {
+  const name = 'label' in host ? host.label : host.name
+  return host.id === selector || normalizeTypedName(name) === normalizeTypedName(selector)
+}
+
 export function findSshTargetByName(
   targets: readonly SshTargetSummary[],
   name: string
@@ -47,7 +56,12 @@ export function findSshTargetByName(
 
 function matchesByLabel(targets: readonly SshTargetSummary[], name: string): SshTargetSummary[] {
   const wanted = normalizeTypedName(name)
-  return targets.filter((target) => normalizeTypedName(target.label) === wanted)
+  const exact = targets.filter((target) => normalizeTypedName(target.label) === wanted)
+  if (exact.length > 0) {
+    return exact
+  }
+  const folded = foldTypedName(name)
+  return targets.filter((target) => foldTypedName(target.label) === folded)
 }
 
 export function ambiguousSshTargets(
@@ -75,7 +89,14 @@ function matchesByEnvironmentName(
   name: string
 ): EnvironmentSummary[] {
   const wanted = normalizeTypedName(name)
-  return environments.filter((environment) => normalizeTypedName(environment.name) === wanted)
+  const exact = environments.filter(
+    (environment) => normalizeTypedName(environment.name) === wanted
+  )
+  if (exact.length > 0) {
+    return exact
+  }
+  const folded = foldTypedName(name)
+  return environments.filter((environment) => foldTypedName(environment.name) === folded)
 }
 
 export function ambiguousEnvironments(
@@ -96,12 +117,12 @@ export function crossKindNextSteps(
   const environment = findEnvironmentByName(alternatives.environments, name)
   if (requested !== 'ssh' && ssh) {
     steps.push(
-      `"${name}" is an SSH target on this OrcaVIP host, not a paired server. Use --host ssh:${ssh.id}.`
+      `"${name}" is an SSH target on this Orca host, not a paired server. Use --host ssh:${ssh.id}.`
     )
   }
   if (requested !== 'environment' && environment) {
     steps.push(
-      `"${name}" is a paired OrcaVIP server, not an SSH target. Use ${formatSavedEnvironmentSelector(environment)}.`
+      `"${name}" is a paired Orca server, not an SSH target. Use ${formatSavedEnvironmentSelector(environment)}.`
     )
   }
   return steps
@@ -150,8 +171,8 @@ export async function resolveSshHostTargetId(
   throw new RuntimeClientError(
     'invalid_argument',
     bareName
-      ? `Unknown host in ${flagSpelling}: it is not this machine or a paired OrcaVIP server the command can use, and the connected OrcaVIP host has no SSH target named ${targetId}. Run \`orca host list\` to see every name.`
-      : `Unknown SSH target in ${flagSpelling}: this OrcaVIP host has no SSH target named or with id ${targetId}.`,
+      ? `Unknown host in ${flagSpelling}: it is not this machine or a paired Orca server the command can use, and the connected Orca host has no SSH target named ${targetId}. Run \`orca host list\` to see every name.`
+      : `Unknown SSH target in ${flagSpelling}: this Orca host has no SSH target named or with id ${targetId}.`,
     {
       knownSshTargets: targets,
       knownEnvironments: environments,
@@ -159,7 +180,7 @@ export async function resolveSshHostTargetId(
         ...crossKindNextSteps(targetId, { sshTargets: targets, environments }, 'ssh'),
         ...(targets.length > 0
           ? [`Known SSH targets: ${targets.map((target) => target.label).join(', ')}.`]
-          : ['This OrcaVIP host has no SSH targets registered.'])
+          : ['This Orca host has no SSH targets registered.'])
       ]
     }
   )

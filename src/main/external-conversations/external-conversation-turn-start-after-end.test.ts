@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
+import { noteRewordedDelivery } from '../native-chat/agent-session-wire/delivery/reworded-deliveries'
 import { chatPaneKey, type ConversationChat } from './external-conversation-chat'
 import { ChatDeliveries } from './external-conversation-chat-delivery'
 import { chatPromptFacts } from './external-conversation-chat-prompts'
@@ -360,7 +361,7 @@ it('keeps turnBusy across async settling, clear(), close, reset(), throws, idle 
   expect(order).toEqual(['leave', 'emit'])
 })
 
-describe('a `/compact` typed in OrcaVIP', () => {
+describe('a `/compact` typed in Orca', () => {
   // The chat as its host publishes it, with the real delivery marks and the real reading of a command.
   const setup = () => {
     const events: ConversationEvent[] = []
@@ -490,6 +491,21 @@ describe('a `/compact` typed in OrcaVIP', () => {
     const starts = events.filter((event) => event.kind === 'turn-started')
     expect(starts).toEqual([expect.objectContaining({ at: 2_000, deliveryId: 'm1' })])
     expect(chats.toldTurn(paneKey)).toBe(2_000)
+  })
+
+  it.each([
+    [sessionId, 'm-here', undefined],
+    ['another-chat', 'm-there', 'm-there']
+  ])('names no request for a waiting message reworded in %s', (chat, deliveryId, named) => {
+    const { events, show, deliver, command } = setup()
+    show('working', 1_000, command, true)
+    deliver(deliveryId)
+    noteRewordedDelivery(chat, {
+      connectorDelivery: { account: 'a', conversation: link, deliveryId }
+    })
+    show('working', 2_000, openerItem(deliveryId))
+    const starts = events.filter((event) => event.kind === 'turn-started')
+    expect(starts.map((start) => [start.at, start.deliveryId])).toEqual([[2_000, named]])
   })
 
   it('leaves the chat free when the message that waited behind it is taken back', () => {

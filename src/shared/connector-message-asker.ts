@@ -10,7 +10,7 @@ import { CONNECTOR_SOURCES, type ConnectorSource } from './connectors/external-c
 /** A message someone without access wrote in the thread, held until this one carried it. */
 export type ConnectorNoAccessLine = { name?: string; text: string }
 
-/** Who asked a bot and where, as stored on the journal message OrcaVIP delivered for them: the cloud's
+/** Who asked a bot and where, as stored on the journal message Orca delivered for them: the cloud's
  *  facts without the asker's words (the message has those), the source they came through, and the
  *  lines from people without access that arrived with it. */
 export type ConnectorMessageAsker = Pick<
@@ -25,6 +25,7 @@ export type ConnectorMessageAsker = Pick<
   | 'via'
   | 'app'
   | 'viaAccount'
+  | 'sharedAccount'
   | 'appName'
 > & { source: ConnectorSource; noAccess?: ConnectorNoAccessLine[] }
 
@@ -43,6 +44,7 @@ export function storedConnectorAsker(
     via,
     app,
     viaAccount,
+    sharedAccount,
     appName
   }: ConnectorAsker
 ): ConnectorMessageAsker | undefined {
@@ -62,6 +64,7 @@ export function storedConnectorAsker(
     via,
     ...(app ? { app } : {}),
     ...(viaAccount ? { viaAccount } : {}),
+    ...(sharedAccount ? { sharedAccount } : {}),
     ...(appName ? { appName } : {})
   })
 }
@@ -144,6 +147,7 @@ const askerSchema = lazyZodSchema(() =>
       via: ConnectorAskerVia,
       app: z.literal(true).optional().catch(undefined),
       viaAccount: z.string().min(1).max(128).optional().catch(undefined),
+      sharedAccount: z.string().min(1).max(128).optional().catch(undefined),
       appName: z.string().min(1).max(120).optional().catch(undefined),
       // Unreadable lines are left out one by one; the tag never depends on them.
       noAccess: z

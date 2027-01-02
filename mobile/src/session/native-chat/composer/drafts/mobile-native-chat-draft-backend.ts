@@ -10,6 +10,7 @@ import {
 } from './mobile-native-chat-saved-drafts'
 import {
   deviceStoreDraftBackend,
+  splitDraftRowKey,
   fitsDeviceStore,
   type DurableDraftRow,
   type DurableDraftRowBackend
@@ -25,6 +26,8 @@ import {
 } from './mobile-native-chat-saved-draft-fit'
 
 export type DraftStorage = {
+  hostId: string
+  heldBefore: ReadonlyMap<string, MobileNativeChatSavedDraft>
   row: DurableDraftRow
   omittedText: Set<string>
   snapshotClearSeq: number
@@ -142,7 +145,7 @@ export function mobileNativeChatDraftBackend(
   legacyKey: string,
   status: DraftSaveStatus
 ): DurableDraftRowBackend {
-  const store = readPageDeviceStore()
+  const store = readPageDeviceStore(workspace.hostId)
   if (!store?.available()) {
     return legacyBackend(legacyKey, workspace, status)
   }
@@ -167,17 +170,19 @@ export function mobileNativeChatDraftBackend(
     : null
   const row = deviceStoreDraftBackend(
     store,
-    workspace.row.key,
+    splitDraftRowKey(workspace.row.key).storeKey,
     merge ? { merge: merge.recompose } : {}
   )
 
   return {
     startEarlyWrite: store.startEarlyWrite,
+    followOtherPages: store.followOtherPages,
     readBack: async () => {
       const stored = await (row.readBack ?? row.read)()
       return stored.ok && merge ? { ok: true, value: merge.readBack(stored.value) } : stored
     },
     read: async () => {
+      workspace.heldBefore = workspace.tracker.current()
       const [stored, legacy] = await Promise.all([
         row.read(),
         readLegacySlot(legacyKey).catch(() => new Map<string, MobileNativeChatSavedDraft>())

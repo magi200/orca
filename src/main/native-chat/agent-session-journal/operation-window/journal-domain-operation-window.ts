@@ -8,7 +8,7 @@ import { journalDomainContextHead } from '../continuation/journal-sql-continuati
 import type { JournalSqlScope } from '../chat-reads/journal-sql-scope'
 import type { SqliteRow } from '../../../sqlite/sqlite-statement'
 import { readOperationWindowItems, readWindowSubmissions } from './journal-operation-window-rows'
-import { marginBefore } from './journal-operation-window-turn-ahead'
+import { marginBefore, unnamedPromptBefore } from './journal-operation-window-turn-ahead'
 import { marginAfter, windowEnd } from './journal-operation-window-end'
 import {
   type Send,
@@ -64,7 +64,7 @@ export type JournalOperationWindowAnchors = {
   afterSequence?: number
   /** Every row observed at or after this time, with the turns that hold them. */
   observedSince?: number
-  /** A send still unanswered from before the anchors (one OrcaVIP died handing over) neither widens
+  /** A send still unanswered from before the anchors (one Orca died handing over) neither widens
    *  the window nor comes along; later ones, and ones with no rows yet, still do. */
   anchorsOnly?: boolean
   /** Readers that walk backwards across turns need an unbroken history to the oldest unanswered send. */
@@ -393,11 +393,15 @@ function anchorPositions(
   })
   if (anchors.latestTurns !== undefined) {
     const turns = scope.db
-      .prepare(`SELECT sequence FROM journal_items INDEXED BY journal_items_status_turn
+      .prepare(`SELECT sequence,COALESCE(opener_item_id,item_id)=item_id AS unnamed
+      FROM journal_items INDEXED BY journal_items_status_turn
       WHERE session_id=? AND epoch=? AND hidden=0 AND turn_id IS NOT NULL AND root=1
       ORDER BY sequence DESC,sequence_index DESC,ordinal DESC LIMIT ?`)
       .all(...scope.prefix, anchors.latestTurns)
-    positions.push(turns.length < anchors.latestTurns ? 0 : Number(turns.at(-1)!.sequence))
+    const first = turns.length < anchors.latestTurns ? 0 : Number(turns.at(-1)!.sequence)
+    const ahead = anchors.withoutTurnAhead && !anchors.indexedOnly
+    const unnamed = first > 0 && ahead && turns.at(-1)!.unnamed === 1
+    positions.push(first, ...(unnamed ? unnamedPromptBefore(scope, first) : []))
   }
   if (anchors.afterSequence !== undefined) {
     positions.push(anchors.afterSequence + 1)

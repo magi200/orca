@@ -8,6 +8,7 @@ import {
   type ProviderProcessExit
 } from '../../provider-process/managed-provider-process'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
+import { awaitProviderChildSpawn } from '../../provider-process/provider-child'
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
 import {
   afterProviderOutputDrains,
@@ -62,9 +63,9 @@ export function createAcpAgentConnection(
 type AcpConnectionLifecycle = {
   closing: boolean
   error?: Error
-  /** The process's own failure, such as its spawn; it is no refusal by OrcaVIP. */
+  /** The process's own failure, such as its spawn; it is no refusal by Orca. */
   processError?: Error
-  /** Why the connection closed before the process exited, unless OrcaVIP closed it or the process
+  /** Why the connection closed before the process exited, unless Orca closed it or the process
    *  itself failed. Taken when it closed. */
   lost?: Error
   finishExit?: () => void
@@ -183,10 +184,15 @@ export class AcpAgentConnection extends AcpSessionRuntime {
       const done = (): void => {
         child.removeListener('spawn', done)
         child.removeListener('error', done)
+        child.removeListener('close', done)
         resolve()
       }
       child.once('spawn', done)
       child.once('error', done)
+      child.once('close', done)
+      if (child.ready) {
+        void awaitProviderChildSpawn(child).then(done)
+      }
     })
     child.on('error', (error) => {
       lifecycle.processError ??= error
@@ -198,7 +204,7 @@ export class AcpAgentConnection extends AcpSessionRuntime {
     }
     // A malformed protocol-stream link closes the connection without reporting signed-out status.
     unreadable = () =>
-      super.close(new AcpConnectionClosedError('The agent printed a sign-in link OrcaVIP cannot read'))
+      super.close(new AcpConnectionClosedError('The agent printed a sign-in link Orca cannot read'))
     child.stderr.on('error', (error) => super.close(error))
     managed.onExit((exit) => {
       const expected = lifecycle.closing
@@ -206,7 +212,7 @@ export class AcpAgentConnection extends AcpSessionRuntime {
         clearTimeout(lifecycle.outputEndTimer)
         const stderr = this.stderrTail()
         const detail = stderr || `${launch.command} exited`
-        // Only an exit OrcaVIP neither caused nor preceded with its own refusal leaves calls unanswered.
+        // Only an exit Orca neither caused nor preceded with its own refusal leaves calls unanswered.
         const error = withProviderSpawnAbsence(
           lifecycle.error ??
             (expected
@@ -291,7 +297,8 @@ export class AcpAgentConnection extends AcpSessionRuntime {
   /** The stderr tail once an exited process's stderr ends, bounded for a descendant holding it. */
   async stderrTailAfterExit(): Promise<string> {
     const stderr = this.managed.child.stderr
-    if (this.exited && !stderr.readableEnded && !stderr.destroyed) {
+    // A relayed agent's exit report already holds its stderr; its stream is never read.
+    if (!this.relayTurns && this.exited && !stderr.readableEnded && !stderr.destroyed) {
       await new Promise<void>((resolve) => {
         const finish = (): void => {
           clearTimeout(timer)
@@ -313,14 +320,14 @@ export class AcpAgentConnection extends AcpSessionRuntime {
     return this.managed.exitStatus
   }
 
-  /** Why the connection closed before the process exited, such as OrcaVIP refusing what the agent
+  /** Why the connection closed before the process exited, such as Orca refusing what the agent
    *  wrote; never the process's own failure or its exit. Kept from the moment it closed. */
   get lostBeforeExit(): Error | undefined {
     return this.lifecycle.lost
   }
 
-  /** `requested`: OrcaVIP was closing the agent when it exited. `lost`: why the connection had
-   *  already closed before the exit, such as OrcaVIP refusing what the agent wrote. */
+  /** `requested`: Orca was closing the agent when it exited. `lost`: why the connection had
+   *  already closed before the exit, such as Orca refusing what the agent wrote. */
   onExit(listener: (exit: ProviderProcessExit, requested?: boolean, lost?: Error) => void): void {
     this.managed.onExit((exit) => {
       try {

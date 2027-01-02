@@ -32,7 +32,6 @@ import { LarkApiError } from './lark-http-transport'
 import { larkMentionText } from './lark-mentions'
 import { escapeCardMarkdown, truncateUtf8 } from './lark-progress-cards'
 import { larkReplyAccount, parseLarkConversationExternalId } from './lark-message-text'
-import { noteLarkRequest } from './lark-own-answers'
 import type { LarkRestClient } from './lark-rest-client'
 import type { LarkPendingPrompt, LarkRouter } from './lark-router'
 import type { LarkStateStore } from './lark-state-store'
@@ -45,7 +44,7 @@ export async function postLarkPromptCard(
   replyInThreadDisabled: Set<string>,
   note?: LarkCardText
 ): Promise<LarkPendingPrompt | null> {
-  // Outside a DM an OrcaVIP-raised prompt shows neither its text nor its option labels.
+  // Outside a DM an Orca-raised prompt shows neither its text nor its option labels.
   if (prompt.raisedBy === 'orca' && target.isGroup) {
     await deliverLarkMessage(
       client,
@@ -115,8 +114,8 @@ export async function postLarkPromptCard(
     const shownTitle = card.header?.title.content
     const fallbackText =
       prompt.kind === 'approval'
-        ? `${shownTitle}: please approve or deny in OrcaVIP.`
-        : `${shownTitle}: please answer in OrcaVIP.`
+        ? `${shownTitle}: please approve or deny in Orca.`
+        : `${shownTitle}: please answer in Orca.`
     await deliverLarkMessage(
       client,
       target,
@@ -249,7 +248,7 @@ const RETIRED_WORDS = {
   answered: 'answeredInOrca'
 } as const
 
-/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireLarkPrompts(
   client: LarkRestClient | null | undefined,
   prompts: readonly LarkPendingPrompt[],
@@ -387,9 +386,6 @@ export async function answerLarkPrompt(input: {
       return false
     }
     input.onAnswered(prompt)
-    if (prompt.answeredByMessage) {
-      noteLarkRequest(prompt.externalId, deliveryId)
-    }
     void patchResolvedLarkPromptCard(input.client, prompt, optionId, name)
     return true
   } finally {

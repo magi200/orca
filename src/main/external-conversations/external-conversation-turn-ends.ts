@@ -2,7 +2,7 @@ import type { SlackNotice } from './external-conversation-reply-recovery'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
-// went and never what it said; an OrcaVIP-typed turn of a chat posting to Slack posts its reply too.
+// went and never what it said; an Orca-typed turn of a chat posting to Slack posts its reply too.
 import type { BotAgent } from '#shared/bot-types'
 import type { ChatNews } from './external-conversation-chat'
 import type { ConversationEvent } from './external-conversation-events'
@@ -16,7 +16,7 @@ import type {
 } from './external-conversation-reply-fill'
 import type { AgentJournalItemBody } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
-import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
+import type { ConnectorWorkLink } from '../../shared/connectors/connector-work-link-contract'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
 import { connectorReplyWords } from '../../shared/agent-session/journal/journal-connector-reply-turn'
 import { isSlackDirectMessage } from '../../shared/connectors/slack-direct-message'
@@ -24,6 +24,7 @@ import type { TurnLeave } from './external-conversation-thread-leaves'
 export type { SlackMirrorTurn } from './slack-mirror'
 
 export type ChatTurnEnd = {
+  sameThread?: (mirror: boolean) => boolean
   slackNotice?: SlackNotice
   ended: Omit<Extract<ConversationEvent, { kind: 'turn-ended' }>, 'origin'>
   news: Extract<ChatNews, { kind: 'turn-ended' }>
@@ -86,6 +87,67 @@ export function readTurnWithoutShown(
   return news.readTurn().then((turn) => turnWithoutShownQuestion(turn, shownIds))
 }
 
+// No outbox row owns these turns. On quit, tell the failure before Slack's watcher detaches.
+export async function endSlackSwitch(
+  end: ChatTurnEnd,
+  turn: EndedChatTurn,
+  reply: { mirror?: SlackMirrorTurn; words?: string | null; links?: ConnectorWorkLink[] }
+) {
+  await end.workersChecked()
+  const { mirror, links } = reply
+  // A private steer during an event's Continue leaves only the original limit safe to tell.
+  const mixed = !mirror && turn.turnAnsweredOthers
+  const { failure } = turnFailure(end, turn)
+  const cut = !mixed && failure?.category === 'usage_limit' && turn.turnItemId
+  let delayed = Boolean(turn.continuedMessages)
+  let told = false
+  const finish = (notice?: Awaited<ReturnType<SlackNotice>>) => {
+    if (told || !end.current()) {
+      return
+    }
+    told = true
+    if (notice === 'moved' || (delayed && end.sameThread?.(Boolean(mirror)) === false)) {
+      return end.leave.settle()
+    }
+    const share = !mixed && typeof notice !== 'number'
+    const words = failure
+      ? reply.words
+      : end.news.outcome === 'success' &&
+        connectorReplyWords(turn.turnBotProse ?? '', { bot: true })
+    const event = {
+      ...end.ended,
+      ...end.turnFor(turn),
+      ...(share && words ? { lastAssistantMessage: words } : {}),
+      ...(share && links?.length ? { links } : {}),
+      ...(mixed
+        ? {
+            stopReason: 'failure' as const,
+            failure: connectorFailure({ kind: 'usageLimitReached' }, end.agent)
+          }
+        : typeof notice === 'number'
+          ? replyEndState(failure, true, notice)
+          : { failure })
+    }
+    if (mirror) {
+      mirror.release({ ...event, origin: 'local', mirror: true })
+    } else {
+      end.emit({ ...event, origin: 'delivery' })
+    }
+    end.leave.settle(mirror ? 'held' : 'end')
+  }
+  if (cut && end.slackNotice && end.current()) {
+    return end
+      .slackNotice(end.news.sessionId, cut, {
+        onQuit: finish,
+        onHeld: () => {
+          delayed = true
+        }
+      })
+      .then(finish, () => finish())
+  }
+  finish()
+}
+
 /** Its reply posts after the owner's words: held while their post failed, until Retry or Dismiss,
  *  across a restart too. A quiet result still ends the turn, with no words. */
 export function endMirroredTurn(
@@ -97,6 +159,9 @@ export function endMirroredTurn(
   return readTurnWithoutShown(end.news, shownAsyncIds).then(async (read) => {
     if (!end.current()) {
       return
+    }
+    if (end.news.outcome === 'failure' && read.failure?.kind === 'usageLimitReached') {
+      return endSlackSwitch(end, read, { mirror: mirrored, words: turnReply(link, read) })
     }
     await end.workersChecked()
     if (!end.current()) {
@@ -388,8 +453,8 @@ export function retryAskerOf(
   ) {
     return {}
   }
-  // OrcaVIP's own ask, like its continuations: no person's name on it, so the chat never shows it as
-  // theirs, and it acts for someone OrcaVIP can't name, never the owner.
+  // Orca's own ask, like its continuations: no person's name on it, so the chat never shows it as
+  // theirs, and it acts for someone Orca can't name, never the owner.
   const { connectorConversation } = opener
   return {
     askedBy: { origin: 'connector', ...(connectorConversation ? { connectorConversation } : {}) }

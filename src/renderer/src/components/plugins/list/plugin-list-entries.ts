@@ -16,7 +16,7 @@ import {
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
-  toComposedSearchQuery
+  toSearchWords
 } from '#shared/quick-open/quick-open-path-search'
 import { isPublicCatalogListing } from './plugin-public-catalog'
 import { ownCatalogListing } from './plugin-own-catalog-listing'
@@ -39,9 +39,9 @@ export type PluginListEntry = {
   categories: readonly string[]
   /** What the catalog says this release contributes; empty when unknown. */
   types: readonly PluginCatalogType[]
-  /** Oldest OrcaVIP the catalog release supports, e.g. "1.6.0". */
+  /** Oldest Orca the catalog release supports, e.g. "1.6.0". */
   minimumOrca: string | null
-  /** A newer catalog version than the installed one that this OrcaVIP can run, if any. */
+  /** A newer catalog version than the installed one that this Orca can run, if any. */
   updateVersion: string | null
   /** Catalog release to reinstall over an installed copy that can't load: same version, other bytes. */
   reinstallVersion?: string | null
@@ -127,7 +127,7 @@ function catalogVersion(listing: PluginMarketplaceHostListing): string | null {
   return listing.version ?? listing.release?.version ?? null
 }
 
-/** The minimum OrcaVIP a release needs when this OrcaVIP is older; null when it runs or either is unknown. */
+/** The minimum Orca a release needs when this Orca is older; null when it runs or either is unknown. */
 export function needsNewerOrca(
   minimumOrca: string | null | undefined,
   orcaVersion: string | null
@@ -146,7 +146,7 @@ function newerCatalogVersion(
   if (!version || plugin.source?.kind !== 'marketplace') {
     return null
   }
-  // Why: an update this OrcaVIP can't run isn't one to offer; OrcaVIP itself needs updating first.
+  // Why: an update this Orca can't run isn't one to offer; Orca itself needs updating first.
   if (needsNewerOrca(listing?.release?.minimumOrca, orcaVersion)) {
     return null
   }
@@ -324,22 +324,21 @@ export function buildPluginListEntries(
 
 /** Search across what a user can see or would type: name, key, publisher, description, categories. */
 export function matchesPluginSearch(entry: PluginListEntry, search: string, t: Translate): boolean {
-  const trimmed = search.trim()
-  if (!trimmed) {
+  // Why per word: a person may combine words from different fields or type them in another order.
+  const words = toSearchWords(search)
+  if (words.length === 0) {
     return true
   }
-  const query = toComposedSearchQuery(foldSearchText(trimmed))
-  const matches = (value: string): boolean =>
-    includesComposedSearchText(foldSearchText(value), query)
-  return (
+  const haystack = foldSearchText(
     [
       entry.name,
       entry.pluginKey,
       entry.publisher ?? '',
       entry.description ?? '',
       entry.listing?.marketplaceName ?? '',
-      ...entry.categories
-    ].some(matches) ||
-    [...pluginFilterKinds(entry)].some((kind) => matches(pluginCategoryLabel(kind, t)))
+      ...entry.categories,
+      ...[...pluginFilterKinds(entry)].map((kind) => pluginCategoryLabel(kind, t))
+    ].join(' ')
   )
+  return words.every((word) => includesComposedSearchText(haystack, word))
 }

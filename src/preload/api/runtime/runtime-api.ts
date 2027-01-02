@@ -52,7 +52,8 @@ export type RuntimeApi = {
     }) => Promise<RuntimeRpcResponse<unknown>>
     subscribe: (
       args: { method: string; params?: unknown },
-      callback: (response: RuntimeRpcResponse<unknown>) => void
+      callback: (response: RuntimeRpcResponse<unknown>) => void,
+      onLost?: () => void
     ) => Promise<RuntimeEnvironmentSubscriptionHandle>
     getTerminalFitOverrides: () => Promise<
       { ptyId: string; mode: 'mobile-fit' | 'remote-desktop-fit'; cols: number; rows: number }[]
@@ -184,9 +185,9 @@ export type RuntimeApi = {
       chatImage?: boolean
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one OrcaVIP stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
       wake?: boolean
       /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
       personAsked?: boolean

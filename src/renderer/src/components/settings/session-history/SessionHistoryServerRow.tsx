@@ -20,6 +20,7 @@ import {
   sessionSearchStatusDetails,
   sessionSearchStatusMessage
 } from '../../session-search/session-search-status'
+import { forgetSessionSearchConsent } from '@/runtime/hosts/connections/session-search-consent'
 import { useSessionSearchStatus } from '../../session-search/use-session-search-status'
 import { appStoreActions } from '@/store/actions'
 
@@ -78,6 +79,7 @@ export function SessionHistoryServerRow({
     onError(null)
     try {
       adopt(await window.api.aiVault.setSearchEnabled(hostId, next))
+      forgetSessionSearchConsent(environment.id)
     } catch (error) {
       if (!mounted.current) {
         return
@@ -122,7 +124,7 @@ export function SessionHistoryServerRow({
         dimmed
         checked={false}
         disabled
-        status={t('sessionHistory.settings.serverTooOld', 'Needs a newer version of OrcaVIP.')}
+        status={t('sessionHistory.settings.serverTooOld', 'Needs a newer version of Orca.')}
         action={{
           label: t('sessionHistory.settings.updateServer', 'Update server'),
           onClick: openServerSettings

@@ -42,7 +42,7 @@ type MobileBrowserStreamArgs = {
   connected: boolean
   frameMetadata: BrowserScreencastFrameMetadata | null
   frameMetadataRef: { current: BrowserScreencastFrameMetadata | null }
-  /** Null while the app is away; each return to the foreground is a new value. */
+  /** Null while the app is away or the screen is covered; each return to the foreground is a new value. */
   foregroundVisit: number | null
   hostName: string | null
   onToast: (message: string) => void
@@ -215,7 +215,7 @@ export function useMobileBrowserStream(args: MobileBrowserStreamArgs) {
       if (!binaryScreencastGranted) {
         // Check app-local limitation before desktop reply; desktop updates cannot change phone build.
         setError(
-          translate('browser.stream.updateApp', 'Update the OrcaVIP app to stream browser tabs here.')
+          translate('browser.stream.updateApp', 'Update the Orca app to stream browser tabs here.')
         )
       } else if (screencastSupported === false) {
         // Every host new enough to pair streams when it has a browser window, so a refusal means it has none.

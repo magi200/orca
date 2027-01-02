@@ -1,13 +1,14 @@
 /** Structured chats have no startup command to sequence after setup, so the start waits on Setup explicitly.
  * No applicable wait needs no receipt; a wait that loses sight of Setup records wait_unevaluated and fails the start. */
 
+import { setAwakeTimeout } from '../../../../../../../power/awake-deadline'
 import type { WorkspaceCreationsPart } from '../../../../../../workspaces/creation/workspace-creations-part'
 import type { WorkerEffect, WorkerSetupReceipt } from '../placement/worker-placement-topology'
 import { errorMessage } from '#shared/errors/error-message'
 
 export type StructuredWorkerSetupGate = {
   satisfied: boolean
-  /** `exited`, `timeout`, or `unobserved` when OrcaVIP lost sight of Setup (see `reason`). */
+  /** `exited`, `timeout`, or `unobserved` when Orca lost sight of Setup (see `reason`). */
   status: string
   reason?: string
   /** A setup gate has no agent prompt to block on; declared so the wait union stays property-typed. */
@@ -55,12 +56,15 @@ export function watchStructuredWorkerSetup(args: {
     )
   return {
     within: (timeoutMs, signal) => {
-      let timer: ReturnType<typeof setTimeout> | undefined
+      let cancelTimeout: (() => void) | undefined
       let onAbort: (() => void) | undefined
       return Promise.race([
         verdict,
         new Promise<StructuredWorkerSetupGate>((resolve, reject) => {
-          timer = setTimeout(() => resolve({ satisfied: false, status: 'timeout' }), timeoutMs)
+          cancelTimeout = setAwakeTimeout(
+            () => resolve({ satisfied: false, status: 'timeout' }),
+            timeoutMs
+          )
           onAbort = () => reject(signal?.reason)
           if (signal?.aborted) {
             onAbort()
@@ -68,7 +72,7 @@ export function watchStructuredWorkerSetup(args: {
           signal?.addEventListener('abort', onAbort, { once: true })
         })
       ]).finally(() => {
-        clearTimeout(timer)
+        cancelTimeout?.()
         if (onAbort) {
           signal?.removeEventListener('abort', onAbort)
         }

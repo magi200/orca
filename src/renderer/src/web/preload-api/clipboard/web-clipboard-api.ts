@@ -1,10 +1,11 @@
 import type { AppMenuSelectionAction } from '#shared/ui-chrome/app-menu-selection-action'
+import { decodeBase64Bytes } from '#shared/text/base64-bytes'
 import { beginWebClipboardWrite, noteClipboardWrite } from '@/lib/clipboard/clipboard-copy-order'
 import { holdBrowserAttachmentFiles } from '@/lib/files/drop/browser-attachment-files'
 import { seedCommittedAttachmentImageBlob } from '@/components/editor/document-images/local-image-src-seed'
 import { captureRuntimeEnvironmentRequestRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { generatedNoteImageRowsDecode } from '#shared/native-chat/media-notes/generated-note-image-rows'
-import { decodeBase64Bytes, encodeBase64Bytes } from '@/lib/base64-bytes'
+import { encodeBase64Bytes } from '@/lib/base64-bytes'
 import {
   agentSessionPastedImageName,
   type AgentSessionAttachmentClipboardTarget
@@ -246,7 +247,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   forStructuredChat?: boolean
   eventImage?: Blob
   png?: Uint8Array
-  /** The name `png` (an image OrcaVIP drew) is saved under, as on desktop. */
+  /** The name `png` (an image Orca drew) is saved under, as on desktop. */
   fileName?: string
 }) {
   if (!requireActiveEnvironmentOrNull()) {
@@ -255,7 +256,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   // A drawn notes image passes the same whole-PNG, size and decoded-rows check as on desktop before
   // it is sent.
   if (args?.png && !(await generatedNoteImageRowsDecode(args.png))) {
-    throw new Error('Notes image is not a PNG OrcaVIP can save.')
+    throw new Error('Notes image is not a PNG Orca can save.')
   }
   const rawPngBlob = args?.png
     ? new Blob([new Uint8Array(args.png)], { type: 'image/png' })
@@ -263,7 +264,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   if (!rawPngBlob) {
     return null
   }
-  // Only an image OrcaVIP drew keeps a name; a clipboard picture is named like any paste.
+  // Only an image Orca drew keeps a name; a clipboard picture is named like any paste.
   const named =
     args?.png && args.fileName && /\.png$/i.test(args.fileName) ? args.fileName : undefined
   const pngBlob =

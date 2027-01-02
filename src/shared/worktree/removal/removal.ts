@@ -17,18 +17,18 @@ export class CheckoutIdentityRefusal extends Error {}
 
 export function differentCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `A different checkout is now at ${worktreePath}; OrcaVIP left it in place. Delete it again to remove it.`
+    `A different checkout is now at ${worktreePath}; Orca left it in place. Delete it again to remove it.`
   )
 }
 
 export function unconfirmedCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `OrcaVIP cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
+    `Orca cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
   )
 }
 
 export const PARTIAL_WORKTREE_REMOVAL_WARNING =
-  'OrcaVIP moved this checkout aside and may already have deleted some files.'
+  'Orca moved this checkout aside and may already have deleted some files.'
 export const LOCKED_WORKTREE_REMOVAL_PREFIX = 'Worktree is locked by Git.'
 const GIT_WORKTREE_LOCK_MESSAGE = 'cannot remove a locked working tree'
 
@@ -48,7 +48,7 @@ export type WorktreeForceDeleteReason =
   | 'running-agent-session-live'
   | 'submodules'
 
-// Only text after this boundary is OrcaVIP’s verdict; the worktree ID is a user-chosen path.
+// Only text after this boundary is Orca’s verdict; the worktree ID is a user-chosen path.
 export const UNSTOPPED_PTY_DETAIL_SEPARATOR = ' — '
 
 // Keep proven-live and unverifiable stops distinct in delete toasts. Both PTY and structured-session sweeps re-observe after stopping.
@@ -59,7 +59,7 @@ export const WORKTREE_TEARDOWN_TIMEOUT_PREFIX = 'Timed out waiting for physical 
 
 // Removing a folder workspace purges its session, the only copy of its unsaved editor text.
 export const UNSAVED_DRAFTS_REMOVAL_REFUSAL =
-  'Unsaved editor changes. Save or close them in OrcaVIP, then delete again.'
+  'Unsaved editor changes. Save or close them in Orca, then delete again.'
 
 // Older clients classify this prefix; newer ones take the session reason only from the refusal's data.
 export const RUNNING_AGENT_SESSION_REMOVAL_PREFIX =
@@ -80,8 +80,15 @@ export function isProvenLivePtyRemovalError(error: string): boolean {
   )
 }
 
+export const WORKTREE_PREFLIGHT_REFUSAL = 'worktree_preflight_refused'
+
+/** Only a refusal before any checkout removal can rule out a lost recovery result. */
+export class WorktreePreflightRefusal extends Error {
+  readonly data = { kind: WORKTREE_PREFLIGHT_REFUSAL }
+}
+
 /** A lock confirmed before teardown. A later Git failure may have already stopped processes. */
-export class PreflightWorktreeLockError extends Error {}
+export class PreflightWorktreeLockError extends WorktreePreflightRefusal {}
 
 /** Refused because an older paired server lacks host-qualified removal for a same-path twin. */
 export class PairedServerUpdateRequiredRemovalError extends Error {}
@@ -128,7 +135,7 @@ export const SUBMODULE_DIRTY_REMOVAL_DETAIL =
   'Worktree has uncommitted or untracked changes, and it contains submodules.'
 
 export const UNCHECKED_REMOVAL_PREFIX =
-  'OrcaVIP could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
+  'Orca could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
 
 // Quotes Git's submodule rule because older clients offer Force Delete only for that text.
 export const UNCHECKED_REMOVAL_REFUSAL = `${UNCHECKED_REMOVAL_PREFIX} Force deletes everything in its folder, including uncommitted changes and submodule work that was never pushed. If it has submodules, Git needs force too (working trees containing submodules cannot be moved or removed).`
@@ -264,7 +271,12 @@ export function isStructuredSessionForceDeleteReason(
 // The same repoId::path can exist on several hosts. Route destructive removals to the confirmed row’s required host, never the active workspace’s host (STA-4343).
 
 /** Require an explicit host claim for destructive removal. null deliberately means the confirmed legacy row declares no host. */
-export type WorktreeRemovalTarget = {
+export type WorktreeOnHost = {
   id: string
   executionHostId: ExecutionHostId | null
+}
+
+export type WorktreeRemovalTarget = WorktreeOnHost & {
+  /** The checkout the person was shown; null when its host gave none. */
+  checkoutId: string | null
 }

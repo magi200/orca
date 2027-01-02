@@ -59,7 +59,7 @@ function readStubEvents(logFile: string): StubEvent[] {
     })
 }
 
-test('Pi chat keeps running mid-text, mid-tool, and in a dialog across OrcaVIP restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
+test('Pi chat keeps running mid-text, mid-tool, and in a dialog across Orca restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
 {}, testInfo) => {
   // Launches two Electron instances back-to-back with a live daemon relay hand-off between them.
   test.setTimeout(180_000)
@@ -124,6 +124,10 @@ test('Pi chat keeps running mid-text, mid-tool, and in a dialog across OrcaVIP r
       return ev
     }
     assertSingleRun()
+    await second.page.evaluate(
+      // ast-grep-ignore: test-no-real-time-wait -- A press counts once the card has been drawn for half a second.
+      () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 600)))
+    )
     await yesButton.click(F)
     await expect(restored).toContainText('Before restart text. After restart text.', T)
     await expect(yesButton).toBeHidden(T)

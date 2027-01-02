@@ -70,6 +70,22 @@ export type PluginPolicySource = Pick<
   | 'getRequiredPlugins'
 >
 
+/** Whether the person turned this plugin or all plugins off, or Orca blocked it: true by key alone,
+ *  so also for a plugin whose folder can't be read now. */
+export function isPluginTurnedOff(
+  source: Pick<
+    PluginPolicySource,
+    'isPluginSystemEnabled' | 'getDisabledPlugins' | 'getPluginKillListEntry'
+  >,
+  pluginKey: string
+): boolean {
+  return (
+    !source.isPluginSystemEnabled() ||
+    source.getDisabledPlugins().includes(pluginKey) ||
+    source.getPluginKillListEntry?.(pluginKey) != null
+  )
+}
+
 /** Live consent state. The feature flag is an authority boundary, not only a discovery hint:
  *  callers fail closed immediately even before async reconciliation ends. */
 export function livePluginActivationState(
@@ -82,7 +98,7 @@ export function livePluginActivationState(
   return installedPluginActivationState(plugin, snapshotPluginConsentLists(source))
 }
 
-/** Why the plugin may not run despite consent: OrcaVIP's safety list. Full access needs only consent. */
+/** Why the plugin may not run despite consent: Orca's safety list. Full access needs only consent. */
 export function pluginPolicyBlockError(
   source: PluginPolicySource,
   pluginKey: string
@@ -91,7 +107,7 @@ export function pluginPolicyBlockError(
   if (!blocked) {
     return null
   }
-  return blocked.team ? blocked.reason : `Blocked by OrcaVIP's plugin safety list: ${blocked.reason}`
+  return blocked.team ? blocked.reason : `Blocked by Orca's plugin safety list: ${blocked.reason}`
 }
 
 type PluginHealth = {

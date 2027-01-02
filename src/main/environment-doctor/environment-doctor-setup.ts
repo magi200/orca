@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import type { EnvironmentDoctorCheck } from '#shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseOrcaYaml } from '#shared/workspace-setup/orca-yaml'
+import { parseOrcaYamlFile } from '#shared/workspace-setup/orca-yaml'
 import { errorMessage } from '#shared/errors/error-message'
 import {
   check,
@@ -12,7 +12,7 @@ import {
 } from './environment-doctor-check'
 import type { GitCheckoutProbe } from './environment-doctor-git'
 
-// OrcaVIP writes .cmd or .sh on Windows depending on the script's shell, so look for both.
+// Orca writes .cmd or .sh on Windows depending on the script's shell, so look for both.
 const SETUP_RUNNER_NAMES = ['orca/setup-runner.sh', 'orca/setup-runner.cmd'] as const
 
 export async function checkSetup(
@@ -26,7 +26,11 @@ export async function checkSetup(
   }
 ): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile('orca.yaml')
-  const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
+  const hooks = yaml ? parseOrcaYamlFile(yaml) : null
+  if (hooks === undefined) {
+    return [check('setup', 'setup.script', 'warn', 'orca.yaml could not be parsed.')]
+  }
+  const script = hooks?.scripts.setup?.trim()
   if (!script) {
     return [
       context.impliesInstall

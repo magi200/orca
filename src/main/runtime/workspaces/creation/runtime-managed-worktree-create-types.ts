@@ -95,11 +95,13 @@ export type RuntimeManagedWorktreeCreateArgs = {
   startupPromptCarry?: 'force-line'
   /** Main-only completed startup creation; never projected onto the worktree RPC result. */
   onStartupTerminalCreated?: (terminal: RuntimeTerminalCreate) => void
+  /** Main-only receipts for setup, default and primary terminals this create opened. */
+  onProvisionedTerminal?: (handle: string) => void
   /** Per-launch inputs used when `startupAgent` is the created terminal surface. */
   startupAgentArgs?: string | null
   /** Main-internal: an automation's saved extras, merged over the startup agent's arguments. */
   startupExtraAgentArgs?: string
-  /** Main-internal: OrcaVIP, not a user, types into the startup agent once it starts. */
+  /** Main-internal: Orca, not a user, types into the startup agent once it starts. */
   startupSuppressUpdatePrompt?: boolean
   /** Main-internal: the startup terminal's tab title, such as an automation run's. */
   startupTitle?: string
@@ -136,7 +138,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
     cwdParentAmbiguous?: true
     noParent?: boolean
     callerTerminalHandle?: string
-    /** The creating agent session's OrcaVIP id; only the host that runs it can resolve it. */
+    /** The creating agent session's Orca id; only the host that runs it can resolve it. */
     callerAgentSessionId?: string
     comment?: string
     orchestrationContext?: {

@@ -1,5 +1,5 @@
 // Google's sign-in as a page inside the bot's settings, the trip Linear and GitHub use: Google's page opens
-// in OrcaVIP's browser on the host, whose own loopback takes the return, and shows here in the sign-in sheet.
+// in Orca's browser on the host, whose own loopback takes the return, and shows here in the sign-in sheet.
 // Where nothing can show it there, it opens in this phone's browser and its address is pasted back, as a tool's is.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react-native'
@@ -105,8 +105,8 @@ export function MobileBotGoogleSignIn(props: {
         subtitle={t('bots.setup.for', 'for {{name}}', { name: props.bot.name })}
         leading={
           waiting
-            ? { label: t('bots.connect.cancel', 'Cancel'), symbol: 'close', onPress: close }
-            : { label: t('bots.linear.setup.close', 'Close'), symbol: 'close', onPress: close }
+            ? { label: t('bots.connect.cancel', 'Cancel'), onPress: close }
+            : { label: t('bots.linear.setup.close', 'Close'), onPress: close }
         }
       />
       {props.banner}
@@ -118,7 +118,7 @@ export function MobileBotGoogleSignIn(props: {
             props.newApp
               ? t(
                   'bots.google.signInWarning',
-                  'Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to OrcaVIP, and tick every box on the next screen.'
+                  'Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Orca, and tick every box on the next screen.'
                 )
               : null
           }
@@ -131,7 +131,7 @@ export function MobileBotGoogleSignIn(props: {
             footer={
               error
                 ? undefined
-                : t('bots.connect.opensOnHost', 'Opens in OrcaVIP’s browser on {{host}}.', {
+                : t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
                     host: hostName
                   })
             }

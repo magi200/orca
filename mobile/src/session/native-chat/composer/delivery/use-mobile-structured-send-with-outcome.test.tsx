@@ -94,6 +94,7 @@ function mountSender(options: {
       accept,
       acknowledge: vi.fn(),
       reject: vi.fn(),
+      acknowledgeQueued: vi.fn(),
       holdUnconfirmed: vi.fn(),
       commandPending: options.commandPending ?? { current: false },
       onClearSent: () => () => {},
@@ -140,7 +141,7 @@ it('aborts without sending when mode switch is refused, unknown, superseded, ove
     expect(sendMessage).not.toHaveBeenCalled()
     if (modeOutcome.kind === 'unknown') {
       expect(sender.onSendError).toHaveBeenCalledWith(
-        "OrcaVIP couldn't confirm what happened. Check the chat."
+        "Orca couldn't confirm what happened. Check the chat."
       )
     } else {
       expect(sender.onSendError).not.toHaveBeenCalled()

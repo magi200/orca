@@ -104,7 +104,7 @@ export class ChatAppReach {
     })
   }
 
-  /** The groups that OrcaVIP had a message from, and `found` by the app; those on Who can ask first. */
+  /** The groups that Orca had a message from, and `found` by the app; those on Who can ask first. */
   groups(live: ChatAppLive, found: ChatIncoming['chat'][] = []): ChatAppGroupDest[] {
     const { state } = this.deps
     const { account, bot } = live

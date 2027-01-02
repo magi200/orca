@@ -17,8 +17,8 @@ export function MobileHomeAppMoveBanner() {
     return null
   }
   const title = playStoreAvailable
-    ? t('appMove.play.title', 'OrcaVIP is now on Google Play')
-    : t('appMove.download.title', 'Get the new OrcaVIP app')
+    ? t('appMove.play.title', 'Orca is now on Google Play')
+    : t('appMove.download.title', 'Get the new Orca app')
   const link = t('appMove.banner.seeHowToSwitch', 'See how to switch')
   return (
     <Pressable
@@ -49,7 +49,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingVertical: spacing.md,
     paddingLeft: 14,
     paddingRight: spacing.md,
-    borderRadius: radii.group,
+    borderRadius: radii.surface,
     backgroundColor: colors.sheetGroup
   },
   bannerPressed: { backgroundColor: colors.translucentFill },

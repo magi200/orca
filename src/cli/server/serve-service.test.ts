@@ -45,7 +45,7 @@ function setupLinuxService() {
   vi.stubEnv('XDG_CONFIG_HOME', configHome)
   const unitDir = join(configHome, 'systemd', 'user')
   const userDataPath = getPlatformUserDataPath('linux', homeDir)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
   const servicePath = '/usr/local/bin:/usr/bin'
   const command = join(root, 'bin', 'orca-ide')
   mkdirSync(join(root, 'bin'), { recursive: true })
@@ -57,7 +57,7 @@ function setupLinuxService() {
       PATH: servicePath,
       HOME: homeDir,
       XDG_CONFIG_HOME: configHome,
-      ORCAVIP_USER_DATA_PATH: userDataPath
+      ORCA_USER_DATA_PATH: userDataPath
     },
     homeDir,
     uid: 1000,
@@ -84,6 +84,10 @@ function setupLinuxService() {
   }
 }
 
+function legacyUnit(marked: string): string {
+  return marked.slice(marked.indexOf('\n') + 1).replace('OOMPolicy=continue\n', '')
+}
+
 describe('installServeService systemd unit protection', () => {
   it('installs a hash-marked stock unit and allows reinstalling over stock or legacy stock units', async () => {
     const { unitPath, command, userDataPath, servicePath, deps } = setupLinuxService()
@@ -95,8 +99,7 @@ describe('installServeService systemd unit protection', () => {
     expect(isStockOrcaSystemdUnit(installed, expected)).toBe(true)
 
     // Pre-marker stock unit (including one before TasksMax=infinity) may be replaced without --force.
-    const body = installed.slice(installed.indexOf('\n') + 1)
-    const legacyStock = body.replace('TasksMax=infinity\n', '')
+    const legacyStock = legacyUnit(installed).replace('TasksMax=infinity\n', '')
     writeFileSync(unitPath, legacyStock)
     expect(isStockOrcaSystemdUnit(legacyStock, expected)).toBe(true)
 
@@ -105,7 +108,7 @@ describe('installServeService systemd unit protection', () => {
     expect(updated).toContain('--port 6769 --bind 127.0.0.1')
     expect(updated.startsWith(ORCA_SYSTEMD_UNIT_MARKER_PREFIX)).toBe(true)
 
-    const canonicalLegacyWithBindAndPort = updated.slice(updated.indexOf('\n') + 1)
+    const canonicalLegacyWithBindAndPort = legacyUnit(updated)
     expect(isStockOrcaSystemdUnit(canonicalLegacyWithBindAndPort, expected)).toBe(true)
   })
 
@@ -114,7 +117,7 @@ describe('installServeService systemd unit protection', () => {
     const expected = { userDataPath, path: servicePath }
     await installServeService({ command, dryRun: false }, deps)
     const stockMarked = readFileSync(unitPath, 'utf8')
-    const stockLegacy = stockMarked.slice(stockMarked.indexOf('\n') + 1)
+    const stockLegacy = legacyUnit(stockMarked)
 
     const edits: [string, (unit: string) => string][] = [
       [
@@ -127,9 +130,9 @@ describe('installServeService systemd unit protection', () => {
       ],
       ['ExecStart=- prefix', (u) => u.replace(`ExecStart=${command}`, `ExecStart=-${command}`)],
       [
-        'modified ORCAVIP_USER_DATA_PATH',
+        'modified ORCA_USER_DATA_PATH',
         (u) =>
-          u.replace(`ORCAVIP_USER_DATA_PATH=${userDataPath}`, 'ORCAVIP_USER_DATA_PATH=/srv/orca-profile')
+          u.replace(`ORCA_USER_DATA_PATH=${userDataPath}`, 'ORCA_USER_DATA_PATH=/srv/orca-profile')
       ],
       [
         'prepended PATH',
@@ -192,7 +195,7 @@ describe('installServeService systemd unit protection', () => {
       }
     }
 
-    const unmanaged = '[Unit]\nDescription=Custom OrcaVIP\n[Service]\nExecStart=/opt/orca-ide serve\n'
+    const unmanaged = '[Unit]\nDescription=Custom Orca\n[Service]\nExecStart=/opt/orca-ide serve\n'
     writeFileSync(unitPath, unmanaged)
     await expect(installServeService({ command, dryRun: false }, deps)).rejects.toMatchObject({
       code: 'service_unit_customized'

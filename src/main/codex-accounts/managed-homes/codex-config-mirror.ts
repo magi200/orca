@@ -11,6 +11,7 @@ import {
   syncSystemConfigIntoManagedCodexHome
 } from '../../codex/configuration/settings/codex-config-mirror'
 import {
+  codexCustomProviderUsesOpenAiAuth,
   codexModelProviderSkipsOpenAiAuth,
   readCodexTopLevelModelProvider
 } from '../../codex/structured/launch/codex-model-provider-config'
@@ -25,7 +26,7 @@ import {
 import { WSL_UNC_RUNNING_LEASE_MS } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { syncWslCodexConfigInDistro } from '../../codex/configuration/settings/wsl-codex-config-sync'
 
-const WSL_MANAGED_ROOT_MARKER = '/.local/share/orcavip/codex-accounts/'
+const WSL_MANAGED_ROOT_MARKER = '/.local/share/orca/codex-accounts/'
 
 export type CanonicalCodexConfig = {
   contents: string
@@ -114,14 +115,18 @@ export class CodexConfigMirror {
   }
 
   assertOAuthAccountAddAllowed(canonicalConfig: CanonicalCodexConfig | null): void {
-    const modelProvider = canonicalConfig
-      ? readCodexTopLevelModelProvider(canonicalConfig.contents)
-      : null
-    if (!modelProvider || modelProvider === 'openai') {
+    if (!canonicalConfig) {
+      return
+    }
+    const modelProvider = readCodexTopLevelModelProvider(canonicalConfig.contents)
+    if (
+      !modelProvider ||
+      modelProvider === 'openai' ||
+      codexCustomProviderUsesOpenAiAuth(canonicalConfig.contents, modelProvider)
+    ) {
       return
     }
 
-    // A custom-provider pin would prevent the new OAuth credentials from being used.
     throw new HostCopyError('codexCustomProviderPinned', {
       provider: JSON.stringify(modelProvider)
     })
@@ -159,7 +164,7 @@ export class CodexConfigMirror {
     await Promise.all(pending)
   }
 
-  /** Asks WSL now: after a stop outside OrcaVIP the last list still names the distro for a while, and
+  /** Asks WSL now: after a stop outside Orca the last list still names the distro for a while, and
    *  the ownership check's read of a home would start it again. */
   private async syncRunningWslHomes(
     distro: string,
@@ -268,7 +273,7 @@ export class CodexConfigMirror {
   }
 }
 
-/** The guest user's ~/.codex for a managed home under its ~/.local/share/orcavip/codex-accounts. */
+/** The guest user's ~/.codex for a managed home under its ~/.local/share/orca/codex-accounts. */
 function wslSystemCodexHome(linuxManagedHome: string): string | null {
   const markerIndex = linuxManagedHome.indexOf(WSL_MANAGED_ROOT_MARKER)
   return markerIndex === -1 ? null : `${linuxManagedHome.slice(0, markerIndex)}/.codex`

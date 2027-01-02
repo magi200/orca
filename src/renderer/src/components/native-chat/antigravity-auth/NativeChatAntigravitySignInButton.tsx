@@ -72,7 +72,7 @@ export function NativeChatAntigravityOtherWaysMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="xs" variant="ghost" disabled={busy}>
+        <Button type="button" size="xs" variant="ghost-muted" disabled={busy}>
           {t('components.native-chat.antigravityAuth.moreOptions', 'More options…')}
           <ChevronDown className="size-3.5" />
         </Button>
@@ -82,7 +82,7 @@ export function NativeChatAntigravityOtherWaysMenu({
   )
 }
 
-/** Sign in with Google, the one main action; what OrcaVIP found and Settings wait in its menu. */
+/** Sign in with Google, the one main action; what Orca found and Settings wait in its menu. */
 export function NativeChatAntigravitySignInButton({
   auth,
   alternatives,

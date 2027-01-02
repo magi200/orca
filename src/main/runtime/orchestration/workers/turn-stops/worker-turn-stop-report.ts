@@ -46,7 +46,7 @@ export type WorkerTurnStop = {
   lastOutput: string | undefined
   /** For `needs-input`: the turn ended asking for a reply, which a message answers; else a prompt does. */
   awaitsReply?: boolean
-  /** A permission prompt OrcaVIP can answer; its id keys the report. */
+  /** A permission prompt Orca can answer; its id keys the report. */
   approval?: WorkerApprovalPayload
   /** When the stopping turn began, on this host's clock; absent when unknown, which mutes nothing. */
   turnStartedAt?: number
@@ -68,7 +68,7 @@ export type WorkerTurnStop = {
    *  is still not ready; a reused terminal's start waits however long the person takes. */
   blockedStart?: { screen: string; readyBy?: number }
   /** For `start-unconfirmed`: where the brief waits, which decides how to check it. */
-  startSurface?: 'terminal' | 'chat'
+  startSurface?: 'terminal' | 'chat' | 'argv'
   /** For `start-unconfirmed`: when the brief and its Enter went in, and what the terminal showed since. */
   startEvidence?: UnconfirmedStartEvidence
   /** How its going away settled the Dispatch; absent while the Dispatch stays open. */
@@ -103,11 +103,13 @@ export type WorkerRequestError = {
   kind?: string
   /** Minimum CLI release from `modelUnavailableUpdate`, when the error sentence already advises updating. */
   agentUpdate?: string
-  /** A usage limit's reset and, when OrcaVIP continues the worker by itself, when (epoch ms). */
+  /** Claude's gateway refused the model, so updating the CLI would not help. */
+  gatewayModelRefusal?: true
+  /** A usage limit's reset and, when Orca continues the worker by itself, when (epoch ms). */
   usageLimit?: UsageLimitFacts
-  /** OrcaVIP automatically continued this worker once after the error; normal status notice, not an action alert. */
+  /** Orca automatically continued this worker once after the error; normal status notice, not an action alert. */
   autoContinued?: true
-  /** OrcaVIP already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
+  /** Orca already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
   autoContinueExhausted?: true
   /** A terminal's failure, held back like its other rests while it waits for mail; a chat's is not. */
   heldByWaits?: true
@@ -127,6 +129,11 @@ export type WorkerTurnStopReportDeps = {
   redirectedMailWaits?: Pick<RedirectedMailWaits, 'hold' | 'release'>
   notify: (handle: string, messageType: string, committedEscalationId?: string) => void
   retryGoneReport?: (dispatchId: string, retry: () => Promise<boolean>) => void
+  /** Tries again to report a rest that could not be saved, until the worker does something new. */
+  retryRestReport?: (dispatchId: string, retry: () => Promise<boolean>) => void
+  dropRestReport?: (dispatchId: string) => void
+  /** A retried report of a terminal's approval went out, so its close owes a closing line. */
+  markApprovalReported?: (approvalId: string) => void
   /** Whether a mailbox reaches a chat coordinator, whose user sees the approval card; unknown reads as no. */
   isChatMailbox?: (mailbox: string) => boolean
   /** The coordinator open here that a mailbox reaches; unknown reads as none. */
@@ -147,7 +154,7 @@ export type WorkerTurnStopReportDeps = {
   onBackgroundStopRequested?: (listener: (sessionId: string) => void) => () => void
   /** Binds the runtime's pending-fallback check into `chatWaitsOnBackground`. */
   bindPendingFallback?: (hasPendingFallback: (paneKey: string) => boolean) => void
-  /** A chat worker's usage limit OrcaVIP promised to continue: its coordinator hears again if it never does. */
+  /** A chat worker's usage limit Orca promised to continue: its coordinator hears again if it never does. */
   usageLimitStall?: UsageLimitStallTimers
 }
 

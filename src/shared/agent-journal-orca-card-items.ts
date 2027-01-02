@@ -66,7 +66,7 @@ export type AutomationRunNotStartedRow = Omit<AgentJournalAutomationRunNotStarte
   sentAgain?: true
 }
 
-/** A card OrcaVIP writes into a chat's transcript when the chat's agent does something through OrcaVIP. */
+/** A card Orca writes into a chat's transcript when the chat's agent does something through Orca. */
 export type AgentJournalOrcaCardItem =
   | AgentJournalAgentStartItem
   | AgentJournalAgentHandoffItem

@@ -23,7 +23,7 @@ const ALLOWED_BOOLEAN_FLAGS = new Map<string, string>([
   ['disable_telemetry', '--disable-telemetry']
 ])
 
-export type AntigravityCliUserSettings = {
+type AntigravityCliUserSettings = {
   toolPermission?: string
   model?: string
   agentViewOnStart?: boolean
@@ -65,7 +65,7 @@ async function readBoundedFile(filePath: string): Promise<string | null> {
   }
 }
 
-export async function readAntigravityCliSettings(
+async function readAntigravityCliSettings(
   homePath: string
 ): Promise<AntigravityCliUserSettings | null> {
   const text = await readBoundedFile(join(homePath, '.gemini', 'antigravity-cli', 'settings.json'))
@@ -144,7 +144,7 @@ function resolveLaunchPathValue(
   return expanded
 }
 
-/** Extracts safe `agy acp`-compatible flags from saved Arguments while dropping TUI-only, OrcaVIP-owned, and unknown flags. */
+/** Extracts safe `agy acp`-compatible flags from saved Arguments while dropping TUI-only, Orca-owned, and unknown flags. */
 export function resolveAntigravityUserLaunchArgs(
   tokens: readonly string[],
   homePath?: string,
@@ -206,7 +206,7 @@ export function resolveAntigravityUserLaunchArgs(
       forwarded.push(allowedValue.option, value)
       continue
     }
-    // Anything else (TUI-only, OrcaVIP-owned, unknown, or a bare operand) is dropped: `agy acp` exits on undefined flags.
+    // Anything else (TUI-only, Orca-owned, unknown, or a bare operand) is dropped: `agy acp` exits on undefined flags.
   }
   return forwarded
 }

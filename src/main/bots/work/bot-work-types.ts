@@ -46,7 +46,7 @@ export type BotWorkWorkspace = {
 export type BotTurnAddress = {
   botId: string
   address: BotWorkAddress
-  /** The turn was asked in OrcaVIP, not through the conversation's connector. */
+  /** The turn was asked in Orca, not through the conversation's connector. */
   askedInApp?: boolean
 }
 
@@ -54,6 +54,8 @@ export type BotWorkWorkspaceReadOptions = {
   /** Only resolve full workspace metadata when the workspace can still contribute an open/draft PR
    *  (local disk deletion checks still run so gone worktrees close). */
   openPrOnly?: boolean
+  /** Resolve local PRs from `.git`/`HEAD` directly without spawning `git worktree list`. */
+  prOnly?: boolean
 }
 
 export type BotWorkRecordDeps = {
@@ -76,7 +78,7 @@ export type BotWorkRecordDeps = {
     sessionId: string,
     message: Pick<AgentJournalMessageItem, 'origin'>
   ) => Promise<BotTurnAddress | null>
-  /** The session's OrcaVIP CLI command; the shared default when absent. */
+  /** The session's Orca CLI command; the shared default when absent. */
   cliCommand?: (sessionId: string) => string
 }
 

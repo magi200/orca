@@ -354,7 +354,7 @@ describe('Telegram connector offline E2E', () => {
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
       description: 'Ask Maya’s Scout.',
-      short_description: 'An OrcaVIP bot'
+      short_description: 'An Orca bot'
     })
 
     // The same Telegram bot again: its owner may have cleared the text on purpose.
@@ -372,7 +372,7 @@ describe('Telegram connector offline E2E', () => {
     await pair({ short_description: 'Maya’s helper' })
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
-      description: 'An OrcaVIP bot. It works on its owner’s computer and answers here.',
+      description: 'An Orca bot. It works on its owner’s computer and answers here.',
       short_description: 'Maya’s helper'
     })
   })
@@ -623,7 +623,7 @@ describe('Telegram connector offline E2E', () => {
     await vi.waitFor(() => expect(told).toHaveLength(1), { timeout: 5000 })
     says(2, 'Thanks')
     await vi.waitFor(() => expect(told).toHaveLength(2), { timeout: 5000 })
-    expect(told).toEqual([['Does Friday work?', 'Our route.', 'Sent route.txt'], []])
+    expect(told).toEqual([['Does Friday work?', 'Our route.\n\nSent route.txt'], []])
   })
 
   it('sends only the working status without a sound: a silent answer would be missed', async () => {

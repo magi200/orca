@@ -20,9 +20,9 @@ function workspaceOptionChoices<Id extends string>(
 export const groupByChoices = (t: Translate) =>
   workspaceOptionChoices(viewOptions.WORKSPACE_GROUP_BY_CHOICES, {
     none: t('hostScreen.workspaceOptionControls.none', 'None'),
+    repo: t('hostScreen.workspaceOptionControls.project', 'Project'),
     'workspace-status': t('hostScreen.workspaceOptionControls.status', 'Status'),
-    'pr-status': t('hostScreen.workspaceOptionControls.pr', 'PR'),
-    repo: t('hostScreen.workspaceOptionControls.project', 'Project')
+    'pr-status': t('hostScreen.workspaceOptionControls.pr', 'PR')
   })
 
 export const sortByChoices = (t: Translate) =>
@@ -101,7 +101,7 @@ export function cardDisplayChoices(
       pr: t('hostScreen.workspaceOptionControls.prMrLink', 'PR/MR link'),
       comment: t('hostScreen.workspaceOptionControls.notes', 'Notes'),
       automation: t('hostScreen.workspaceOptionControls.automation', 'Automation'),
-      cli: 'OrcaVIP CLI',
+      cli: 'Orca CLI',
       ports: t('hostScreen.workspaceOptionControls.ports', 'Ports'),
       'inline-agents': t('hostScreen.workspaceOptionControls.agentStatuses', 'Agent statuses'),
       host: t('hostScreen.workspaceOptionControls.host', 'Host'),

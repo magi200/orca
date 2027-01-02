@@ -92,11 +92,18 @@ const CLAUDE_POST_TOOL_BATCH_EVENT = {
   definition: { hooks: [{ type: 'command', command: '' }] }
 } as const
 
+// The only report that tells a person's model choice from Claude's own fallback.
+const CLAUDE_POST_MODEL_SWITCH_EVENT = {
+  eventName: 'PostModelSwitch',
+  definition: { hooks: [{ type: 'command', command: '' }] }
+} as const
+
 export const CLAUDE_MANAGED_EVENTS = [
   ...CLAUDE_EVENTS,
   ...CLAUDE_ELICITATION_EVENTS,
   CLAUDE_SESSION_END_EVENT,
-  CLAUDE_POST_TOOL_BATCH_EVENT
+  CLAUDE_POST_TOOL_BATCH_EVENT,
+  CLAUDE_POST_MODEL_SWITCH_EVENT
 ] as const
 
 type ManagedHookEvent = {
@@ -106,11 +113,11 @@ type ManagedHookEvent = {
 
 export type ClaudeManagedHookPlan = {
   install: readonly ManagedHookEvent[]
-  /** Retire only OrcaVIP entries, preserving user hooks. */
+  /** Retire only Orca entries, preserving user hooks. */
   retire: readonly ManagedHookEvent[]
-  /** Retire removes only OrcaVIP's entry; leave preserves the entire slot. */
+  /** Retire removes only Orca's entry; leave preserves the entire slot. */
   statusLine: 'install' | 'retire' | 'leave'
-  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies OrcaVIP). */
+  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies Orca). */
   asyncByEvent?: Readonly<Record<string, boolean>>
 }
 

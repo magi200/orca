@@ -21,7 +21,7 @@ import {
   probeGhAuthentication
 } from './hosted-cli-auth-probe'
 
-import { refreshAgentCommandSearchPath } from '../command-path/agent-detection-shell-path'
+import { refreshAgentCommandSearchPath } from './agent-detection-shell-path'
 import { isCliSelectionStale } from '../command-path/command-path-resolver'
 import { findRunnableLocalCommand, isCommandAvailable } from './preflight-command-exec'
 import {
@@ -103,7 +103,7 @@ async function detectCommandRuntime(
     : { installed: false, absent: probe.status === 'absent' }
 }
 
-/** Refresh login-shell PATH so newly installed CLIs appear without restarting OrcaVIP. */
+/** Refresh login-shell PATH so newly installed CLIs appear without restarting Orca. */
 export async function refreshShellPathAndDetectAgents(
   context?: PreflightRuntimeContext,
   options?: InstalledAgentDetectionOptions,
@@ -239,7 +239,7 @@ async function readPreflightStatus(
           MAX_WSL_PREFLIGHT_DISTRO_ENTRIES
         )
       } else {
-        // Installation and sign-in can change outside OrcaVIP while the host stays up.
+        // Installation and sign-in can change outside Orca while the host stays up.
         cachedLocal = {
           result,
           expiresAt:

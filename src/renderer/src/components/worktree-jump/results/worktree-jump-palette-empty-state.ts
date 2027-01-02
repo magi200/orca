@@ -11,6 +11,7 @@ export function getWorktreeJumpPaletteResultCount(
         controller.middleItems.length +
         controller.openTabItems.length +
         controller.taskItems.length +
+        controller.chatHistory.count +
         controller.extraSections.reduce((count, section) => count + section.items.length, 0)
     : controller.selectableItems.length
 }
@@ -59,7 +60,7 @@ export function getWorktreeJumpPaletteEmptyState(
     ),
     subtitle: t(
       'auto.components.WorktreeJumpPalette.f7fda8d562',
-      'Create a worktree or open a tab in OrcaVIP to get started.'
+      'Create a worktree or open a tab in Orca to get started.'
     )
   }
 }

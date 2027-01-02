@@ -1,6 +1,7 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
 import { parseOrcaSessionAddress } from '../../agent-session/identity/orca-session-address'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/orca-session-address-prefix'
+import { BOT_ITEM_MAIL_SENDER } from '../../bots/items/bot-item-mail-sender'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 
 const SHOWN_SESSION_ID_LENGTH = 8
@@ -25,6 +26,10 @@ export function senderAddressName(address: string): string | null {
     return null
   }
   const { own, suffix } = pairedLabelParts(address)
+  // Item mail names its bot instead; this is Orca's other mail to a chat.
+  if (own === BOT_ITEM_MAIL_SENDER) {
+    return `Orca${suffix}`
+  }
   const sessionId = parseOrcaSessionAddress(own)
   const name = sessionId
     ? sessionId.slice(0, SHOWN_SESSION_ID_LENGTH)
@@ -32,7 +37,7 @@ export function senderAddressName(address: string): string | null {
   return agentMessageSenderName(`${name}${suffix}`)
 }
 
-/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address OrcaVIP
+/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address Orca
  *  gave one of its own agents, whose id names no one to a reader. */
 export function selfNamedSenderName(address: string): string | null {
   const { own } = pairedLabelParts(address)

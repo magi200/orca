@@ -3,7 +3,7 @@
 import { BOTS_ITEM_WAITING_CAPABILITY } from '../../shared/bot-runtime-capabilities'
 import { isOpenBotItemStatus, type BotItem } from '../../shared/bots/items/bot-items'
 import { errorMessage } from '../../shared/errors/error-message'
-import { getOptionalStringFlag } from '../arguments/flags'
+import { getPresentStringFlag } from '../arguments/flags'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callerChat } from './automation-caller-chat'
@@ -28,7 +28,7 @@ export async function automationItemFlag(
   flags: HandlerContext['flags'],
   botId: string
 ): Promise<string | undefined> {
-  const item = getOptionalStringFlag(flags, 'item')
+  const item = getPresentStringFlag(flags, 'item')
   if (item === undefined) {
     return undefined
   }
@@ -37,7 +37,7 @@ export async function automationItemFlag(
   if (!status.result.capabilities?.includes(BOTS_ITEM_WAITING_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot link automations to items. Update OrcaVIP on that host.'
+      'This Orca host cannot link automations to items. Update Orca on that host.'
     )
   }
   const shown = await client.call('bots.items.show', {

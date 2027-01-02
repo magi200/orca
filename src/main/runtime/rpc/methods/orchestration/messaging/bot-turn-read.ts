@@ -1,7 +1,7 @@
 import type { AutomationRunMessage } from '#shared/automations/automation-run-message'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { botShareAskerOf } from '#shared/bots/chats/bot-home-of'
-import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
+import { requireStructuredHost } from '../../../../../bots/hosts/bot-structured-host'
 import { readBotConversationActsFor } from '../../../../../bots/access/bot-conversation-acts-for'
 import {
   readBotActingTurn,
@@ -55,7 +55,7 @@ export async function readBotTurn(
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before OrcaVIP recorded this, and ones a person opened: their first message
+    // Conversations from before Orca recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(
       db,
@@ -91,10 +91,15 @@ function botTurnPeople(
   runtime: OrcaRuntimeService,
   sessionId: string
 ): Required<Pick<BotActingTurnLookups, 'bot' | 'onTeam' | 'personName'>> {
-  const bot = botOfSession(runtime.parts.bots.records, sessionId)
+  const { botSessions, records } = runtime.parts.bots
+  const bot = botOfSession(records, sessionId)
   return {
     bot,
-    onTeam: Boolean(bot?.shares?.length && runtime.parts.bots.records.shareRoles.teamOf(bot.id)),
+    // Not known counts as one: whoever asked is looked for past Orca's own messages.
+    onTeam:
+      bot !== null &&
+      (records.shareRoles.mayHaveMembers(bot.id) ||
+        botSessions.writerLines.membersAtStart(sessionId).size > 0),
     personName: (accountId) => (bot && botShareAskerOf(bot, accountId).name) ?? null
   }
 }

@@ -29,12 +29,20 @@ export type StartupCommandStaging = {
   failure?: string
 }
 
-// Only these shells preserve OrcaVIP’s portable quoting directly. Other shells use /bin/sh for nonplain OrcaVIP-built lines;
+// Only these shells preserve Orca’s portable quoting directly. Other shells use /bin/sh for nonplain Orca-built lines;
 // user-authored commands retain their target shell’s syntax.
 const STAGING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish', 'ksh', 'mksh'])
 
 // ksh sourcing loses the agent’s process group/Ctrl-Z; use /bin/sh for long launches (mksh conservatively follows).
 const SOURCING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish'])
+
+const HISTORY_ADD = new Map([
+  ['zsh', 'print -rs'],
+  // By itself `history -s` adds the line even after `set +o history`.
+  ['bash', 'shopt -oq history && history -s']
+])
+// The zsh of macOS can crash on a history line of about 32 KiB.
+const HISTORY_COMMAND_MAX_BYTES = 8 * 1024
 
 const encoder = new TextEncoder()
 
@@ -51,7 +59,7 @@ export function shouldStageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   platform: NodeJS.Platform
-  /** An agent launch line OrcaVIP built with POSIX quoting, which sh can run in any shell. */
+  /** An agent launch line Orca built with POSIX quoting, which sh can run in any shell. */
   orcaBuiltLine?: boolean
 }): boolean {
   if (args.platform === 'win32') {
@@ -78,12 +86,26 @@ function stagedScriptLine(shellName: string | null, quotedPath: string): string 
     : `/bin/sh ${quotedPath}`
 }
 
+/** Puts a person's command into the shell's history, so Up and Enter run it again after Ctrl+C.
+ *  By itself the shell remembers only the name of the script, which is deleted by then. */
+function rememberCommandLine(shellName: string | null, command: string): string {
+  const add = shellName && HISTORY_ADD.get(shellName)
+  // A leading space keeps a typed line out of the history where the shell is set up for it.
+  return add &&
+    !command.startsWith(' ') &&
+    encoder.encode(command).byteLength <= HISTORY_COMMAND_MAX_BYTES
+    ? `${add} -- ${quoteStartupArg(command, 'posix')}\n`
+    : ''
+}
+
 let staleSweepStarted = false
 
 export function stageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   orcaBuiltLine?: boolean
+  /** Only such a command goes into the shell's history: a line Orca built can hold a prompt. */
+  userWroteCommand?: boolean
   platform?: NodeJS.Platform
   directory?: string
 }): StartupCommandStaging {
@@ -103,13 +125,14 @@ export function stageStartupCommand(args: {
     `${STAGED_STARTUP_COMMAND_PREFIX}${randomBytes(8).toString('hex')}.sh`
   )
   const quotedPath = quoteStartupArg(scriptPath, 'posix')
+  const body = stripSubmitTerminator(args.command)
+  const remember = args.userWroteCommand ? rememberCommandLine(shellName, body) : ''
   try {
     // Unlink before the agent starts; the shell continues reading its open file.
-    writeFileSync(
-      scriptPath,
-      `command rm -f -- ${quotedPath}\n${stripSubmitTerminator(args.command)}\n`,
-      { mode: 0o600, flag: 'wx' }
-    )
+    writeFileSync(scriptPath, `command rm -f -- ${quotedPath}\n${remember}${body}\n`, {
+      mode: 0o600,
+      flag: 'wx'
+    })
   } catch (error) {
     return {
       command: args.command,

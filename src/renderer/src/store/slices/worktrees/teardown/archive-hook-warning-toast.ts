@@ -10,6 +10,7 @@ import {
   showOrcaYamlReviewInspectionError,
   type HookTrustApproval
 } from '@/runtime/repo-hooks/hook-script-confirmation'
+import { refuseUnreadableArchiveOnce } from '@/runtime/repo-hooks/unreadable-archive-refusal'
 import type { AppState } from '@/store/types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -136,7 +137,7 @@ function resolveArchiveHookWarningCopy(
       ),
       description: translate(
         'worktree.archiveWarning.hostUnsupportedHowToRun',
-        'Update OrcaVIP on the workspace host, or run the archive script manually from the repository.'
+        'Update Orca on the workspace host, or run the archive script manually from the repository.'
       )
     }
   }
@@ -159,7 +160,7 @@ function resolveArchiveHookWarningCopy(
       return {
         message: translate(
           'worktree.archiveWarning.trustCheckFailed',
-          "Archive script didn't run: OrcaVIP couldn't verify orca.yaml trust before deletion."
+          "Archive script didn't run: Orca couldn't verify orca.yaml trust before deletion."
         ),
         description: manualHowToRun()
       }
@@ -239,26 +240,34 @@ function buildReviewAndApproveAction(
   }
 }
 
+/** Whole-project trust covers later versions too, so there is nothing to compare. */
+export function approvedArchiveHashFor(approval: HookTrustApproval): string | undefined {
+  return approval.repoWideTrusted ? undefined : approval.approvedContentHash
+}
+
 export async function prepareWorktreeArchiveHookRemoval(
   get: () => AppState,
   repoId: string,
   hostId: ExecutionHostId | undefined,
   forgetLocalOnly: boolean,
-  runtimeEnvironmentId?: string | null
+  runtimeEnvironmentId?: string | null,
+  /** Omitted when no script would run, or "Delete anyway" waived it. */
+  refusalKey?: string
 ): Promise<{
   skipArchive: boolean
   approvedArchiveHash: string | undefined
   warn: (removalResult: ArchiveRemovalResult | undefined) => boolean
 }> {
+  const startedAt = performance.now()
   const archiveApproval: HookTrustApproval = forgetLocalOnly
     ? { decision: 'skip' }
     : await ensureHooksApproved(get, repoId, 'archive', hostId, runtimeEnvironmentId)
+  if (archiveApproval.unreadable && refusalKey) {
+    refuseUnreadableArchiveOnce(refusalKey, startedAt)
+  }
   return {
     skipArchive: archiveApproval.decision === 'skip',
-    // Whole-project trust covers later versions too, so there is nothing to compare.
-    approvedArchiveHash: archiveApproval.repoWideTrusted
-      ? undefined
-      : archiveApproval.approvedContentHash,
+    approvedArchiveHash: approvedArchiveHashFor(archiveApproval),
     warn: (removalResult) => {
       const repo = findHookRepo(get(), repoId, hostId)
       return warnIfArchiveHookDidNotRun({

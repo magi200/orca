@@ -11,7 +11,7 @@ import {
   PARENT_AGENT_SESSION_STAMP_ENV_KEYS
 } from '#shared/agent-launch/startup/parent-agent-session-env'
 
-export function readEnvWithProcessFallback(
+function readEnvWithProcessFallback(
   baseEnv: Record<string, string>,
   key: string
 ): string | undefined {
@@ -192,7 +192,7 @@ export function resolveOpenCodeSourceConfigDir(
     return sourceDir
   }
 
-  // Matching public/private paths identify OrcaVIP-owned state, not user config to mirror into child Orcas.
+  // Matching public/private paths identify Orca-owned state, not user config to mirror into child Orcas.
   if (configDir && orcaConfigDir && configDir === orcaConfigDir) {
     return undefined
   }

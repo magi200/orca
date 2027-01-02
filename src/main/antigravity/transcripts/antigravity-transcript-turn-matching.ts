@@ -29,20 +29,27 @@ export type DecodedAntigravityStep = {
   rawBoundedText?: string
   /** Bounded text without leading indentation, matching >16 KiB rows imported before indentation was kept. */
   trimmedBoundedText?: string
-  /** True when leading OrcaVIP context blocks were stripped from this user step. */
+  /** True when leading Orca context blocks were stripped from this user step. */
   contextStripped?: true
   altFullText?: string
   observedAt?: number
   /** True when this assistant step followed a SYSTEM_MESSAGE wakeup and must not join the user's owner turn. */
   afterSystemMessage?: true
+  /** True when agy threw this failed step away to try again. */
+  discarded?: true
 }
 
-export type AntigravityTranscriptTurn = {
-  user: DecodedAntigravityStep | null
-  assistants: DecodedAntigravityStep[]
+export type AntigravityAssistantText = {
   hasAssistText: boolean
   fullAssistDigest: string | null
   boundedAssistDigest: string | null
+}
+
+export type AntigravityTranscriptTurn = AntigravityAssistantText & {
+  user: DecodedAntigravityStep | null
+  assistants: DecodedAntigravityStep[]
+  /** Set when agy discarded steps, which the turn's own text still counts. `steps` are those a later reply replaced. */
+  discards?: { steps: readonly DecodedAntigravityStep[]; keptText: AntigravityAssistantText }
 }
 
 export type PositionedJournalItem = Pick<AgentJournalRenderItem, 'sequence' | 'sequenceIndex'>
@@ -69,7 +76,7 @@ export type AntigravityJournalTurn = {
   userItemId: string | null
   userTextDigest: string | null
   userTextLength: number
-  /** The prompt as agy records its leading slash commands, when that differs from what OrcaVIP sent. */
+  /** The prompt as agy records its leading slash commands, when that differs from what Orca sent. */
   agyRecordedPrompt: { digest: string; length: number } | null
   userTextEmpty: boolean
   hasNonText: boolean
@@ -107,7 +114,7 @@ export function antigravityUserPromptsMatch(
     return false
   }
   if (journalTurn.hasNonText && journalTurn.userTextEmpty) {
-    // Attachment-only prompt in OrcaVIP; avoid false-positive rewind.
+    // Attachment-only prompt in Orca; avoid false-positive rewind.
     return true
   }
   if (journalTurn.userTextDigest === null) {
@@ -143,6 +150,17 @@ export function antigravityUserPromptsMatch(
 export function antigravityAssistantsMatch(
   journalTurn: AntigravityJournalTurn,
   transcriptTurn: AntigravityTranscriptTurn
+): boolean {
+  const kept = transcriptTurn.discards?.keptText
+  return (
+    assistantTextMatches(journalTurn, transcriptTurn) ||
+    (kept !== undefined && assistantTextMatches(journalTurn, kept))
+  )
+}
+
+export function assistantTextMatches(
+  journalTurn: AntigravityJournalTurn,
+  transcriptTurn: AntigravityAssistantText
 ): boolean {
   return (
     journalTurn.hasAssistText === transcriptTurn.hasAssistText &&

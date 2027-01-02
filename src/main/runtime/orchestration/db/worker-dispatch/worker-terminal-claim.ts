@@ -5,6 +5,7 @@ import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
 import type { TerminalRecordsPart } from '../../../terminal/records/terminal-records-part'
 import type { RuntimeHostPart } from '../../../construction/runtime-host-part'
+import { workerFollowUpClaimed } from '../dispatch-context/worker-follow-up-lineage'
 import { DISPATCH_CONTEXT_COLUMNS } from '../row-column-lists'
 
 // A starting Dispatch names its terminal only in its start options until its authority attaches.
@@ -51,7 +52,7 @@ export function refuseClaimedWorkerTerminal(
   db: OrchestrationDb,
   handle: string | undefined,
   runtime: ClaimRuntime,
-  /** A racing follow-up of the same settled Dispatch is left to `follow_up_claimed`, which steers the send into it. */
+  /** A racing follow-up of the same settled Dispatch answers `follow_up_claimed`, which steers the send into it. */
   followUpOf: string | undefined,
   knownPaneKey?: string
 ): void {
@@ -59,9 +60,18 @@ export function refuseClaimedWorkerTerminal(
     return
   }
   const claim = findWorkerTerminalClaim(db, handle, runtime, knownPaneKey)
-  if (claim && !(followUpOf && claim.followUpOf === followUpOf)) {
-    throw terminalBusyError(db, handle, claim)
+  if (claim) {
+    throw followUpOf && claim.followUpOf === followUpOf
+      ? workerFollowUpClaimed(followUpOf, claim.dispatchId)
+      : terminalBusyError(db, handle, claim)
   }
+}
+
+/** A follow-up about to close its worker's terminal, and the handle it read there. */
+export type WorkerTerminalReplacement = {
+  followUpOf: string
+  handle: string | undefined
+  runtime: ClaimRuntime
 }
 
 /** Claim a paired-server attach's reused terminal; call the returned release once the attach returns. */
@@ -150,7 +160,7 @@ function terminalBusyError(
   const followUp = claim.followUpOf ? `, the follow-up of Dispatch ${claim.followUpOf}` : ''
   return new OrchestrationError(
     'terminal_busy',
-    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your OrcaVIP CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject '<topic>' --body '<message>'\` ${MAIL_EXAMPLE_NOTE}; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
+    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your Orca CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject '<topic>' --body '<message>'\` ${MAIL_EXAMPLE_NOTE}; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
     data
   )
 }

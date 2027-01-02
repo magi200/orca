@@ -1,8 +1,9 @@
-// What OrcaVIP itself writes on items: a worker started for one, a usage-limit wait, a linked automation that
+// What Orca itself writes on items: a worker started for one, a usage-limit wait, a linked automation that
 // ended, a check-back on a long wait, and its own plain lines.
 import type SyncDatabase from '../../sqlite/sync-database'
 import { isOpenBotItemStatus, type BotItemActor } from '#shared/bots/items/bot-items'
 import type { ItemWaitEnded } from '#shared/automations/item-wait-events'
+import { BOT_ITEM_USAGE_LIMIT_WAIT } from './bot-item-waiting-check-back'
 import { runWaitingCheckBacks } from './bot-item-waiting-check-back-sql'
 import { assertBotItemText, mailsItemChat, type BotItemWriteOutcome } from './bot-items-input'
 import type { BotItemsReads } from './bot-items-reads'
@@ -11,9 +12,6 @@ import type { BotItemRecord } from './bot-items-schema'
 import type { BotItemsTables } from './bot-items-tables'
 import type { BotItemSteps } from './bot-item-steps'
 import type { BotItemTransactions } from './bot-item-transactions'
-
-/** OrcaVIP's own wait: every worker on the item stopped on its agent's usage limit. */
-export const BOT_ITEM_USAGE_LIMIT_WAIT = 'usage-limit'
 
 export class BotItemOrcaWrites {
   constructor(
@@ -31,7 +29,7 @@ export class BotItemOrcaWrites {
   /** A worker started for an item (`worker-start --item`): linked once, and when the item's own agent
    *  started it, Planned, Waiting or Needs you with no open question moves to In progress; anyone else's never moves it. A
    *  closed item takes no link (a retry keeps its first start's item). `starter`: the starting agent and chat, whose write it is, as
-   *  `item link` would be; OrcaVIP's own catch-up when that chat is unknown. */
+   *  `item link` would be; Orca's own catch-up when that chat is unknown. */
   linkStartedWorker(
     uid: string,
     dispatchId: string,
@@ -72,8 +70,8 @@ export class BotItemOrcaWrites {
     })
   }
 
-  /** OrcaVIP's usage-limit wait: `text` (when it resets) moves an In progress item to Waiting; null moves
-   *  one OrcaVIP set Waiting this way back to In progress. Anyone else's status is left alone. */
+  /** Orca's usage-limit wait: `text` (when it resets) moves an In progress item to Waiting; null moves
+   *  one Orca set Waiting this way back to In progress. Anyone else's status is left alone. */
   usageLimitWait(
     uid: string,
     text: string | null,
@@ -128,7 +126,7 @@ export class BotItemOrcaWrites {
     )
   }
 
-  /** Items OrcaVIP set Waiting for a usage limit, linked to a worker or not. */
+  /** Items Orca set Waiting for a usage limit, linked to a worker or not. */
   usageLimitWaitUids(): string[] {
     return this.db
       .prepare(
@@ -140,7 +138,7 @@ export class BotItemOrcaWrites {
       .map((row) => String(row.uid))
   }
 
-  /** Note-only Waiting items past 3 days: one OrcaVIP check-back comment per Waiting episode. */
+  /** Note-only Waiting items past 3 days: one Orca check-back comment per Waiting episode. */
   waitingCheckBacks(now = Date.now(), bots: readonly string[] = [], skip: readonly string[] = []) {
     const tx = <T>(write: () => T) => this.transactions.run(write)
     const add = (u: string, a: BotItemActor, d: Record<string, unknown>, t: number) =>
@@ -148,7 +146,7 @@ export class BotItemOrcaWrites {
     return runWaitingCheckBacks({ db: this.db, readOnly: this.readOnly, tx, add }, now, bots, skip)
   }
 
-  /** OrcaVIP's own line on an item, such as why a worker started for it had to start in a terminal.
+  /** Orca's own line on an item, such as why a worker started for it had to start in a terminal.
    *  It mails no chat: the starter already read the same reason in its receipt. */
   orcaComment(uid: string, text: string, why: string, now = Date.now()): BotItemWriteOutcome {
     assertBotItemText('text', text)

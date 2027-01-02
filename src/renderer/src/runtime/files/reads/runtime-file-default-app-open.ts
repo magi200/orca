@@ -55,12 +55,15 @@ export async function openRuntimeFileWithDefaultApp(
     return true
   }
   if (!download) {
-    return window.api.shell.openFilePath(source.filePath, LOCAL_EXECUTION_HOST_ID)
+    return (await window.api.shell.openFilePath(source.filePath, LOCAL_EXECUTION_HOST_ID)) === true
   }
   if (download.canceled) {
     return true
   }
-  return window.api.shell.openFilePath(download.destinationPath, LOCAL_EXECUTION_HOST_ID)
+  return (
+    (await window.api.shell.openFilePath(download.destinationPath, LOCAL_EXECUTION_HOST_ID)) ===
+    true
+  )
 }
 
 async function downloadPairedHostFile(
@@ -77,7 +80,7 @@ async function downloadPairedHostFile(
   }
   if (!(await hostStreamsGrantedFiles(target.environmentId))) {
     throw new Error(
-      'Downloading this file requires a newer OrcaVIP server. Update the server and try again.'
+      'Downloading this file requires a newer Orca server. Update the server and try again.'
     )
   }
   const grant = {

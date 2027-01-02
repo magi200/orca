@@ -30,7 +30,7 @@ type CliRegistrationActions = {
 function unknownReason(): string {
   return translate(
     'auto.components.settings.CliSection.installFailureUnknownReason',
-    'OrcaVIP could not finish CLI registration and reported no reason.'
+    'Orca could not finish CLI registration and reported no reason.'
   )
 }
 

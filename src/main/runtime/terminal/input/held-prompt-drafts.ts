@@ -21,7 +21,7 @@ type HeldPromptDraftsHost = {
   readWaitScreen(ptyId: string): Promise<RuntimeVisibleTerminalState | null | undefined>
 }
 
-/** Reads whether an agent's composer still shows the text OrcaVIP pasted into it. */
+/** Reads whether an agent's composer still shows the text Orca pasted into it. */
 export class HeldPromptDrafts {
   constructor(
     private readonly host: HeldPromptDraftsHost,

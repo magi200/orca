@@ -11,6 +11,8 @@ import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/ag
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
 import { readJournalTurnOpenerRows } from '../native-chat/agent-session-journal/items/journal-turn-opener-rows'
 import { readAutomationRunMessage } from '#shared/automations/automation-run-message'
+import { stampedPerson, workspaceOfConversation } from '../bots/access/bot-stamped-askers'
+import { isOnePerson, type DispatchAsker } from '#shared/bots/access/bot-acts-for'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
 
 /** Resolve the completed request's persisted opener, never a newer turn or a joined delivery. */
@@ -65,11 +67,11 @@ export async function readEndedChatTurnOpener(
   return rows ? endedChatTurnOpener(rows, turnId) : undefined
 }
 
-/** Mail a turn opens as its conversation's own ask, as OrcaVIP proved when it delivered it: reports to
+/** Mail a turn opens as its conversation's own ask, as Orca proved when it delivered it: reports to
  *  the Run the chat coordinates from workers its conversation's turns started, and answers to requests
  *  those turns sent other bots, the owner's answers to item questions those turns asked, and the runs
  *  of waits those turns made. Any other mail (another bot's own mail, other item mail, a worker an
- *  OrcaVIP-raised turn started) answers in OrcaVIP. */
+ *  Orca-raised turn started) answers in Orca. */
 export function isConversationReport(body: AgentJournalRenderItem['body']): boolean {
   if (body.kind !== 'message') {
     return false
@@ -83,7 +85,7 @@ export function isConversationReport(body: AgentJournalRenderItem['body']): bool
   }
   const notice = orchestrationMailNotice(body.from)
   const senders = body.from?.senders ?? []
-  // Only senders OrcaVIP proved; unknown lineage is any other chat's mail.
+  // Only senders Orca proved; unknown lineage is any other chat's mail.
   return Boolean(
     notice &&
     senders.length > 0 &&
@@ -165,6 +167,26 @@ export function openerAnswerDeliveryId(
   }
   const ids = (body.from?.senders ?? []).map((sender) => sender.answerDeliveryId)
   return ids.length > 0 && ids[0] && ids.every((id) => id === ids[0]) ? ids[0] : undefined
+}
+
+/** The request that work for `people` answers: the opener's, while they are the one person who asked it. */
+export function askersDeliveryId(
+  body: AgentJournalRenderItem['body'] | undefined,
+  conversation: { source: string; externalId: string },
+  people: readonly DispatchAsker[]
+): string | undefined {
+  if (body?.kind !== 'message' || !isOnePerson(people)) {
+    return undefined
+  }
+  const { asker } = body
+  const theirs =
+    body.memorySource !== undefined ||
+    // Mail and continues name no asker: what they answer was one person's when it was kept.
+    (body.connectorDelivery
+      ? asker !== undefined &&
+        isOnePerson([...people, stampedPerson(asker, workspaceOfConversation(conversation))])
+      : people.every(({ kind }) => kind !== 'unknown'))
+  return theirs ? openerAnswerDeliveryId(body, conversation) : undefined
 }
 
 /** The requests of one conversation among a turn's delivery stamps. */

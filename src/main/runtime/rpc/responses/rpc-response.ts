@@ -6,6 +6,7 @@ import { BotItemError } from '../../../bots/items/bot-item-error'
 import { BotSessionRefusedError } from '../../../bots/chats/bot-session-refused-error'
 import { AgentConversationRefusal } from '../../agent-conversations/agent-conversation-refusal'
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
+import { WorktreePreflightRefusal } from '#shared/worktree/removal/removal'
 import { SparsePresetValidationError } from '../../../../shared/worktree/creation/sparse-preset-failure'
 import {
   RECIPE_VM_REFUSAL_CODES,
@@ -166,7 +167,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'dispatch_preamble_undelivered',
   'question_not_found',
   'answer_conflict',
-  // A worker's permission prompt: only a person allows; OrcaVIP answers chat prompts only, while open.
+  // A worker's permission prompt: only a person allows; Orca answers chat prompts only, while open.
   'approval_requires_person',
   'approval_not_open',
   'approval_option_missing',
@@ -230,6 +231,7 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof WslHostWindowsDriveRefusalError ||
     error instanceof WslProjectNeedsHostError ||
     error instanceof StructuredSessionTeardownRefusedError ||
+    error instanceof WorktreePreflightRefusal ||
     error instanceof BotSessionRefusedError ||
     error instanceof BotFailureError ||
     error instanceof BotToolAddressError ||

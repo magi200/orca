@@ -10,6 +10,7 @@ import { escapeLiteralPercent } from '#shared/file-links/file-uri-path'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
+  ShellOpenFilePathResult,
   ShellOpenFileResult,
   ShellOpenLocalPathResult
 } from '#shared/shell/opening/shell-open-types'
@@ -31,6 +32,7 @@ import {
   openInDefaultCodeEditor,
   openPathInDefaultApp
 } from '../../external-editors/default-app-location-open'
+import { SYSTEM_OPEN_UNCONFIRMED } from '../../system-default-open-path'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
 import { safeMailtoUrl } from './safe-mailto-url'
 import { toSshExecutionHostId } from '#shared/execution-host/execution-host'
@@ -108,7 +110,7 @@ async function openInExternalEditor(
 /**
  * Open a linked file with the OS default app unless that would run it. Launchable binaries and
  * bundles are revealed; launchable text (scripts) opens only in a known editor and is
- * otherwise revealed, or with `textInEditor` left to the caller to show in OrcaVIP. Main decides; the
+ * otherwise revealed, or with `textInEditor` left to the caller to show in Orca. Main decides; the
  * renderer only learns the outcome.
  */
 async function openWithSystemDefault(
@@ -153,6 +155,9 @@ async function openWithSystemDefault(
       return (await openHtmlFragmentInSystemBrowser(url)) ? 'opened' : 'failed'
     }
     const errorMessage = await openPathInDefaultApp(target.path, location)
+    if (errorMessage === SYSTEM_OPEN_UNCONFIRMED) {
+      return 'unconfirmed'
+    }
     return errorMessage.length === 0 ? 'opened' : 'failed'
   } catch {
     return 'failed'
@@ -214,16 +219,24 @@ export function registerShellHandlers(
       ownerHostId: unknown,
       location?: RuntimeFileOpenPosition,
       htmlHash?: unknown
-    ): Promise<boolean> =>
-      (await openWithSystemDefault(core, filePath, ownerHostId, false, location, htmlHash)) !==
-      'failed'
+    ): Promise<ShellOpenFilePathResult> => {
+      const result = await openWithSystemDefault(
+        core,
+        filePath,
+        ownerHostId,
+        false,
+        location,
+        htmlHash
+      )
+      return result === 'unconfirmed' ? null : result !== 'failed'
+    }
   )
 
   ipc.handle(
     'shell:openFileUri',
     async (_event, rawUri: string, ownerHostId: unknown): Promise<ShellOpenFileResult> => {
       const filePath = localFileUriPath(rawUri)
-      // Callers of this channel show `open-in-editor` results in an OrcaVIP editor tab.
+      // Callers of this channel show `open-in-editor` results in an Orca editor tab.
       return filePath === null ? 'failed' : openWithSystemDefault(core, filePath, ownerHostId, true)
     }
   )

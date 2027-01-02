@@ -1,4 +1,4 @@
-// Window-only: this desktop's view of the agents shared with its OrcaVIP account. Their hosts are reached
+// Window-only: this desktop's view of the agents shared with its Orca account. Their hosts are reached
 // as paired servers through runtimeEnvironments (shared-host-keys.ts); this computer's own phones only
 // ask for keys of their own (rpc/methods/bots/sharing/share-phone.ts).
 import type { IpcHandleRegistrar } from './lazy-ipc-group'
@@ -20,7 +20,6 @@ import {
 import { translateMain } from '../i18n/main-i18n'
 import { setSharedBotAnswerTranslator } from '../bots/shared-with-me/shared-bot-host-answers'
 import type { SharedBotHosts } from '../bots/shared-with-me/shared-bot-hosts'
-import { setSharedBotHostSidebarOrder } from '../bots/shared-with-me/shared-bot-mine-apply'
 import {
   createSharedBotHosts,
   followSharedBotHosts
@@ -112,7 +111,8 @@ export function registerSharedBotHostsHandlers(args: {
     'sharedBotHosts:accept',
     'sharedBotHosts:decline',
     'sharedBotHosts:dialHeldNow',
-    'sharedBotHosts:setSidebarOrder'
+    'sharedBotHosts:setSidebarOrder',
+    'sharedBotHosts:removeEnded'
   ]
   for (const channel of channels) {
     registrar.removeHandler?.(channel)
@@ -144,13 +144,16 @@ export function registerSharedBotHostsHandlers(args: {
       hosts.dialHeldNow(environmentId)
     }
   })
+  registrar.handle('sharedBotHosts:removeEnded', (_event, raw: unknown) =>
+    hosts.removeEnded(HostArgs.parse(raw).environmentId)
+  )
   registrar.handle('sharedBotHosts:setSidebarOrder', async (_event, raw: unknown) => {
     const { environmentId, sidebarOrder } = SidebarOrderArgs.parse(raw)
     if (!teamSharingOn()) {
       return false
     }
     await hosts.ready()
-    const outcome = setSharedBotHostSidebarOrder(hosts.store, environmentId, sidebarOrder)
+    const outcome = hosts.setSidebarOrder(environmentId, sidebarOrder)
     if (outcome === 'changed') {
       send(hosts.state())
     }

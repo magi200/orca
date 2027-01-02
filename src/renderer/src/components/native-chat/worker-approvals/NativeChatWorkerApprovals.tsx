@@ -37,6 +37,7 @@ import {
   isOrcaSessionId
 } from '#shared/agent-session/identity/orca-session-address'
 import type { WorkerApprovalAnswerDecision } from '#shared/orchestration/approvals/worker-approval-payload'
+import { useChatOpensAgentAt } from '@/lib/bots/use-bot-member-limit'
 import { errorMessage } from '#shared/errors/error-message'
 
 // The person's own Deny: the worker gets this, word for word where its agent takes a message.
@@ -53,12 +54,15 @@ export function NativeChatWorkerApprovalReceipt({
   target: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
+  const opensWorkers = useChatOpensAgentAt()()
   const { approval } = entry
   return (
     <div data-native-chat-worker-approval-receipt={approval.approvalId}>
       <NativeChatApprovalRecord
         line={workerApprovalRecordLine(approval, entry.worker.label, entry.at, t)}
-        onOpenWorker={() => void openOrchestrationCrewAgent(entry.worker, target)}
+        onOpenWorker={
+          opensWorkers ? () => void openOrchestrationCrewAgent(entry.worker, target) : undefined
+        }
       />
     </div>
   )
@@ -77,6 +81,7 @@ export function NativeChatWorkerApprovalStack({
   isVisible?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const opensWorkers = useChatOpensAgentAt()()
   const seenPrompts = useRef(new Set<string>())
   const [announcement, setAnnouncement] = useState<{ id: string; text: string } | null>(null)
   useEffect(() => {
@@ -216,7 +221,9 @@ export function NativeChatWorkerApprovalStack({
         submittingOption={submitting.get(approval.approvalId)}
         worker={{
           name: entry.worker.label,
-          onOpen: () => void openOrchestrationCrewAgent(entry.worker, target)
+          ...(opensWorkers
+            ? { onOpen: () => void openOrchestrationCrewAgent(entry.worker, target) }
+            : {})
         }}
         countdown={
           left
@@ -359,7 +366,7 @@ function useSecondClock(active: boolean): number {
   return now
 }
 
-/** The chat's address its workers report to, when it can coordinate: an OrcaVIP session on its host. */
+/** The chat's address its workers report to, when it can coordinate: an Orca session on its host. */
 export function nativeChatWorkerApprovalParty(pane: { sessionId: string }): string | null {
   return isOrcaSessionId(pane.sessionId) ? formatOrcaSessionAddress(pane.sessionId) : null
 }

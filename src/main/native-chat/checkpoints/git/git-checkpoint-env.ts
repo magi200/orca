@@ -6,7 +6,7 @@ import {
 } from '../../../git/command-runner/git-environment/git-process-env'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 
-export const CHECKPOINT_REFS_PREFIX = 'refs/orcavip/checkpoints'
+export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const CHECKPOINT_INDEX_CONFIG = [
   '-c',
   'core.fsmonitor=false',
@@ -38,6 +38,8 @@ export type CheckpointGitTarget = {
   privateIndexOnly?: boolean
   /** Settle only once each Git child has exited, so stopping also frees the folder on Windows. */
   terminationBarrier?: boolean
+  /** Observes child exit without blocking settlement; lets capture retry scratch removal after exit. */
+  onChildTermination?: (ended: Promise<void>) => void
 }
 
 export type CheckpointGitResult = {
@@ -65,7 +67,7 @@ export function isGitIndexLockedError(error: unknown): boolean {
   )
 }
 
-/** Run Git through OrcaVIP's command runner so admission, WSL routing, and timeouts apply uniformly. */
+/** Run Git through Orca's command runner so admission, WSL routing, and timeouts apply uniformly. */
 export async function runCheckpointGit(
   target: CheckpointGitTarget,
   args: readonly string[],
@@ -98,8 +100,15 @@ export async function runCheckpointGit(
         ? { terminationGraceMs: options.terminationGraceMs }
         : {}),
       // Observed rather than passed on as a barrier, which would start Git on the main thread.
-      ...(target.terminationBarrier
-        ? { observeChildTermination: (ended) => (childEnded = ended) }
+      ...(target.terminationBarrier || target.onChildTermination
+        ? {
+            observeChildTermination: (ended) => {
+              if (target.terminationBarrier) {
+                childEnded = ended
+              }
+              target.onChildTermination?.(ended)
+            }
+          }
         : {}),
       admissionTier: target.admissionTier ?? 'interactive'
     })

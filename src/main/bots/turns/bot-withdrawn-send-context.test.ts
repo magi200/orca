@@ -30,7 +30,7 @@ it.each([
     NEW_SOUL.trim(),
     'freeze starts Friday',
     'Pipkin',
-    // memory/ is watched only while OrcaVIP runs, so a restart takes it as seen.
+    // memory/ is watched only while Orca runs, so a restart takes it as seen.
     ...(restart ? [] : ['memory/deploys.md'])
   ]
   const withdrawn = await chat.send('withdrawn')
@@ -63,6 +63,14 @@ it('tells it again when the agent dies before acknowledging the send', async () 
     cause: 'unexpected-exit',
     reason: 'connection lost'
   })
+  expect(await chat.send()).toContain(NEW_SOUL.trim())
+  expect(await chat.send()).toBe(WORDS)
+})
+
+it('tells it again when nobody can say whether an admitted send reached the agent', async () => {
+  await start()
+  chat.write('SOUL.md', NEW_SOUL)
+  expect(await chat.send('unknown')).toContain(NEW_SOUL.trim())
   expect(await chat.send()).toContain(NEW_SOUL.trim())
   expect(await chat.send()).toBe(WORDS)
 })

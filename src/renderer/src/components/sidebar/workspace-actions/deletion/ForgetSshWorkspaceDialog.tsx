@@ -14,7 +14,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useWslBridgeDistroRegistry } from '@/components/wsl-move/wsl-bridge-distro-registry'
-import { wslDistroNotInstalled } from '@/components/wsl-move/wsl-bridge-offline'
+import { wslDistroNotInstalled } from '@/components/wsl-move/distro-offline/wsl-bridge-offline'
 import { wslUncPathSubject } from '#shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import { useTranslate } from '@/i18n/use-translate'
@@ -118,7 +118,8 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
   // The workspace's named SSH target, or its own local host, is the host confirmed for removal.
   const removalTarget: WorktreeRemovalTarget = {
     id: worktreeId,
-    executionHostId: forgetResolutionHostId(resolution)
+    executionHostId: forgetResolutionHostId(resolution),
+    checkoutId: null
   }
 
   // Why (STA-11912): a replacement at the same host and id must not inherit this confirmation.
@@ -148,7 +149,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     }
   }
 
-  // Forget only OrcaVIP’s records; remote files, worktrees and branches survive.
+  // Forget only Orca’s records; remote files, worktrees and branches survive.
   const handleForget = async (): Promise<void> => {
     if (!isSelectedWorkspaceCurrent()) {
       refuseReplacedSelection()
@@ -187,7 +188,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <DialogTitle>
             {t(
               'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
-              'Remove {{name}} from OrcaVIP?',
+              'Remove {{name}} from Orca?',
               { name: displayName }
             )}
           </DialogTitle>
@@ -195,13 +196,13 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
             {goneDistro
               ? t(
                   'wslMove.offline.removeNotInstalled',
-                  'This only removes {{name}} from OrcaVIP. Its files were in {{distro}}, which WSL no longer lists as installed.',
+                  'This only removes {{name}} from Orca. Its files were in {{distro}}, which WSL no longer lists as installed.',
                   { name: displayName, distro: goneDistro }
                 )
               : resolution.kind === 'wsl-offline'
                 ? t(
                     'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
-                    '{{name}} has files in {{distro}}, which OrcaVIP no longer opens from Windows. OrcaVIP stops its terminals and forgets it, leaving every file where it is.',
+                    '{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is.',
                     { name: displayName, distro: resolution.distro }
                   )
                 : resolution.kind !== 'saved'
@@ -239,7 +240,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <Button size="sm" onClick={() => void handleForget()} disabled={busy}>
             {busy
               ? t('components.sidebar.ForgetSshWorkspaceDialog.removing', 'Removing…')
-              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from OrcaVIP')}
+              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
           </Button>
         </DialogFooter>
       </DialogContent>

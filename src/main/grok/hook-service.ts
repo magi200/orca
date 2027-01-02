@@ -11,6 +11,7 @@ import {
   readHooksJsonWithRaw
 } from '../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
+import { readManagedHookEventsFromJson } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import { isOrcaOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
@@ -43,7 +44,7 @@ import {
 
 function getConfigPath(): string {
   // Use Grok's selected home and a dedicated managed file so unrelated user hook files stay untouched.
-  return join(resolveGrokHomeDir(), 'hooks', 'orcavip-status.json')
+  return join(resolveGrokHomeDir(), 'hooks', 'orca-status.json')
 }
 
 function isSymbolicLinkSync(configPath: string): boolean {
@@ -97,13 +98,7 @@ export class GrokHookService {
     const missing: string[] = []
     let presentCount = 0
     for (const event of GROK_EVENTS) {
-      const definitions = Array.isArray(config.hooks?.[event.eventName])
-        ? config.hooks![event.eventName]!
-        : []
-      const hasCommand = definitions.some((definition) =>
-        (definition.hooks ?? []).some((hook) => hook.command === command)
-      )
-      if (hasCommand) {
+      if (readManagedHookEventsFromJson(config, [event.eventName], (c) => c === command).size > 0) {
         presentCount += 1
       } else {
         missing.push(event.eventName)
@@ -135,7 +130,7 @@ export class GrokHookService {
       return hooksJsonErrorStatus('grok', configPath, PARSE_ERROR_DETAIL, unparsable)
     }
 
-    // Empty configs mean user opt-out unless explicitly re-enabled or matched to OrcaVIP's own symlink-cleanup marker.
+    // Empty configs mean user opt-out unless explicitly re-enabled or matched to Orca's own symlink-cleanup marker.
     const configIsSymlink = isSymbolicLinkSync(configPath)
     const reinstallsOwnSymlinkCleanup =
       configIsSymlink &&

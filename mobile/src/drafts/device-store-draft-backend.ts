@@ -86,6 +86,7 @@ export function deviceStoreDraftBackend(
       : (await store.write('draft', [{ key, value: encode(value) }], signal)).written
 
   return {
+    followOtherPages: store.followOtherPages,
     read: async () => {
       const raw = await readRaw()
       if (raw === undefined) {
