@@ -1,12 +1,14 @@
 import i18next, { type i18n, type TOptions } from 'i18next'
-import { resolvePluralFamilyKey, withEnglishPluralDefault } from '#shared/i18n/i18n-plural-family'
-import { installKoreanParticles } from '#shared/i18n/korean-particles'
-import { pseudoLocalizeString } from '#shared/i18n/pseudo-localization'
-import { DEFAULT_UI_LOCALE } from '#shared/i18n/ui-locale'
-import type { MobileUiLocale } from './mobile-ui-locales'
+import {
+  resolvePluralFamilyKey,
+  withEnglishPluralDefault
+} from '../../../src/shared/i18n/i18n-plural-family'
+import { installKoreanParticles } from '../../../src/shared/i18n/korean-particles'
+import { pseudoLocalizeString } from '../../../src/shared/i18n/pseudo-localization'
+import { DEFAULT_UI_LOCALE, type SupportedUiLocale } from '../../../src/shared/i18n/ui-locale'
 import enRuntimeRequired from './en-runtime-required.json'
 import { importLocaleCatalog, onLocaleCatalogArrival } from './locale-catalog-imports'
-import { createListenerSet } from '#shared/collections/listener-set'
+import { createListenerSet } from '../../../src/shared/collections/listener-set'
 
 export type Translate = (key: string, fallback: string, options?: TOptions) => string
 
@@ -26,7 +28,7 @@ void mobileI18n.init({
 })
 installKoreanParticles(mobileI18n)
 
-let activeLocale: MobileUiLocale = DEFAULT_UI_LOCALE
+let activeLocale: SupportedUiLocale = DEFAULT_UI_LOCALE
 let pseudoLocalization = false
 let revision = 0
 const listeners = createListenerSet()
@@ -68,7 +70,7 @@ export function translate(key: string, fallback: string, options?: TOptions): st
   return value
 }
 
-export function getMobileUiLocale(): MobileUiLocale {
+export function getMobileUiLocale(): SupportedUiLocale {
   return activeLocale
 }
 
@@ -79,10 +81,10 @@ export function getMobileUiRevision(): number {
 export const subscribeMobileUiLanguage = listeners.subscribe
 
 let activationRequest = 0
-let requestedLocale: MobileUiLocale = DEFAULT_UI_LOCALE
+let requestedLocale: SupportedUiLocale = DEFAULT_UI_LOCALE
 
 // Latest request wins: an older catalog import that settles later must not replace a newer choice.
-export async function activateMobileUiLocale(locale: MobileUiLocale): Promise<void> {
+export async function activateMobileUiLocale(locale: SupportedUiLocale): Promise<void> {
   const request = ++activationRequest
   requestedLocale = locale
   try {
