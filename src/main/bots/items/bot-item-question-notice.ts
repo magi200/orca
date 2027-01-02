@@ -23,8 +23,7 @@ export function notifyBotItemQuestion(
   bot: Bot | undefined,
   item: BotItem,
   write: readonly BotItemEventRecord[],
-  actsForAccounts: readonly string[] | null = null,
-  askedBySessionId?: string
+  actsForAccounts: readonly string[] | null = null
 ): void {
   const asked = askingMove(write)
   if (!asked) {
@@ -45,8 +44,7 @@ export function notifyBotItemQuestion(
     body: [`${formatBotItemNumber(item.number)} ${item.title}`, line].filter(Boolean).join(' · '),
     worktreeId: folderWorkspaceKey(bot.folderWorkspaceId),
     paneKey: botItemPaneKey(item.uid),
-    botId: bot.id,
-    ...(askedBySessionId ? { raisedBySessionId: askedBySessionId } : {})
+    botId: bot.id
   })
 }
 
