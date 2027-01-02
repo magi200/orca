@@ -14,19 +14,16 @@ import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
 import { resolveSshWorkspaceForget } from './ssh-workspace-forget-resolution'
 import { resolveWorktreeOperationRouteForHost } from '@/lib/workspace/ownership/worktree-operation-route'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
-import {
-  belongsToOfficialOrca,
-  maySuggestRemoval
-} from '#shared/worktree/visibility/own-creation-record'
+import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import {
   getWorktreeExecutionHostId,
   type ExecutionHostId
-} from '#shared/execution-host/execution-host'
+} from '../../../../../../shared/execution-host/execution-host'
 import {
   isConfirmedWorktree,
   resolveWorktreeBatchDeleteTargets,
   toWorktreeDeleteIdentities,
+  withShownCheckout,
   type WorktreeBatchDeleteOptions,
   type WorktreeDeleteIdentity,
   type WorktreeDeleteOptions
@@ -67,12 +64,13 @@ export function runSelectedWorktreeDelete(
 export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOptions = {}): void {
   const state = useAppStore.getState()
   // Qualify row actions by host; an unqualified id shared by two hosts resolves to nothing, never the first copy.
-  const target = getWorktreeOnHostFromState(state, worktreeId, options.expectedHostId) ?? null
+  const row = getWorktreeOnHostFromState(state, worktreeId, options.expectedHostId) ?? null
   const { expectedIdentity } = options
-  if (!target || (expectedIdentity && !isConfirmedWorktree(target, expectedIdentity))) {
+  if (!row || (expectedIdentity && !isConfirmedWorktree(row, expectedIdentity))) {
     refuseMissingWorktree(worktreeId)
     return
   }
+  const target = withShownCheckout(row, expectedIdentity)
   if (target.isMainWorktree) {
     const repo = findRepoForHost(state.repos, target.repoId, {
       hostId: target.hostId,
@@ -127,24 +125,15 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     return
   }
 
-  // Forgetting above only drops a record; everything below deletes files.
-  if (belongsToOfficialOrca(target.path, target)) {
-    showNoDeletableWorkspacesToast()
-    return
-  }
-
   const deleteLineage = getWorkspaceDeleteLineage(
     target,
     getIndexedAllWorktrees(selectWorktreesByRepo(state)),
     state.worktreeLineageById
   )
   const hasLineageChildren = deleteLineage.descendants.length > 0
-  // Skip-confirm preferences never authorize discarding unsaved editor text, nor deleting a workspace
-  // that this app did not make.
-  const isOwn = maySuggestRemoval(target)
+  // Skip-confirm preferences never authorize discarding unsaved editor text.
   const skipConfirm =
     !options.forceConfirm &&
-    isOwn &&
     !target.taskFolderRoot &&
     (state.settings?.skipDeleteWorktreeConfirm ?? false) &&
     collectRemovalUnsavedFiles(useAppStore.getState, [target]).length === 0
@@ -168,7 +157,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
           ])
         }
       : {}),
-    ...(options.forceConfirm || hasLineageChildren || !isOwn ? { allowSkipConfirm: false } : {})
+    ...(options.forceConfirm || hasLineageChildren ? { allowSkipConfirm: false } : {})
   })
 }
 
@@ -216,9 +205,8 @@ export function runWorktreeBatchDelete(
         )
       : null
   const singleTargetHasLineageChildren = (singleTargetLineage?.descendants.length ?? 0) > 0
-  const mustConfirm = options.forceConfirm || !targets.every(maySuggestRemoval)
   const skipConfirm =
-    !mustConfirm &&
+    !options.forceConfirm &&
     targets.length === 1 &&
     !targets[0].taskFolderRoot &&
     !singleTargetHasLineageChildren &&
@@ -254,7 +242,9 @@ export function runWorktreeBatchDelete(
             ])
           }
         : {}),
-      ...(mustConfirm || singleTargetHasLineageChildren ? { allowSkipConfirm: false } : {}),
+      ...(options.forceConfirm || singleTargetHasLineageChildren
+        ? { allowSkipConfirm: false }
+        : {}),
       ...(options.onDeleted ? { onDeleted: options.onDeleted } : {}),
       ...(options.forceOnConfirm === false ? { forceOnConfirm: false } : {})
     })

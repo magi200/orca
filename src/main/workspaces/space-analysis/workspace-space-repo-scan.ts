@@ -1,5 +1,4 @@
 import { composeWorktreeId } from '#shared/worktree/id'
-import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { platform } from 'node:process'
 import { isFolderRepo } from '#shared/repository/repo-kind'
@@ -31,7 +30,6 @@ import {
   throwIfWorkspaceSpaceScanAborted,
   type AsyncLimiter
 } from './workspace-space-scan-control'
-import { settleOwnCheckouts } from '../ownership/settle-own-checkouts'
 import { createUnavailableWorkspaceSpaceRow } from './workspace-space-worktree-row'
 import { scanLocalWorkspaceSpaceWorktreeViaWorker } from './workspace-space-scan-worker-client'
 import { heavyWorkersPauseMessage } from '../../utility-worker-host/heavy-worker-spawn'
@@ -111,10 +109,10 @@ async function listWorktreesForSpaceScan(
         error: `SSH connection "${route.connectionId}" is not connected.`
       }
     }
-    const gitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-    const worktrees = await listRepoWorktrees(repo, { ...gitOptions, signal })
-    const checkouts = worktrees.map(({ path }) => ({ id: composeWorktreeId(repo.id, path), path }))
-    await settleOwnCheckouts(store, repo, checkouts, gitOptions.wslDistro)
+    const worktrees = await listRepoWorktrees(repo, {
+      ...getLocalProjectWorktreeGitOptions(store, repo),
+      signal
+    })
     throwIfWorkspaceSpaceScanAborted(signal)
     return { ok: true, worktrees }
   } catch (error) {
@@ -260,11 +258,6 @@ export async function scanWorkspaceSpaceRepo(args: {
               )
             }
           })
-    // Apply ownership before totals, keeping removal policy out of the filesystem worker.
-    if (row.canDelete && !maySuggestRemoval(worktree)) {
-      row.canDelete = false
-      row.reclaimableBytes = 0
-    }
     reportProgress(
       progress,
       {

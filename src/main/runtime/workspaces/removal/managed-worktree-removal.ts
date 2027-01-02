@@ -3,13 +3,16 @@ import type { InterruptedWorktreeRemovals } from './interrupted-worktree-removal
 import { RuntimeWorktreeRemovalInFlight } from './runtime-worktree-removal-in-flight'
 import { settleTerminalServiceStart } from './terminal-service-start'
 import { waitForPendingWorktreeRemoval } from '../../../workspaces/removal/worktree-background-removal'
-import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
-import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
+import {
+  getRepoExecutionHostId,
+  parseExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
 import {
   rejectRetiredBranchCleanup,
   type RuntimePreservedBranchCleanup
 } from '../../repositories/runtime-preserved-branch-cleanup'
-import { preservedBranchCleanupScopeKey } from '#shared/git/branches/preserved-branch-cleanup'
+import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
 import {
   getRuntimeWorktreeRemovalOptionsKey,
   localRemovalBranchPolicy,
@@ -103,10 +106,6 @@ export class ManagedWorktreeRemoval {
         }
         await cleanup?.drained
         await settleTerminalServiceStart(this.host.registrations, removed.hostId)
-        await mods.assertMayDeleteRemovalTarget(store, removalTarget, repo, {
-          hostId: targetHostId,
-          confirmedOtherApp: options.confirmedOtherApp
-        })
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
         this.host.assertNoLiveChildWorker(removalTarget.id, cleanupHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
@@ -160,6 +159,15 @@ export class ManagedWorktreeRemoval {
         if (!registeredWorktree && !mods.failedWorktreeRemovals.get(removalTarget.id)?.trashPath) {
           await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
         }
+        const assertShown = () =>
+          mods.assertShownCheckout(
+            repo!.path,
+            registeredWorktree?.path ?? removalTarget.path,
+            registeredWorktree && options.shownCheckoutId,
+            localWorktreeGitOptions,
+            () => this.host.changes.notifyWorktrees(repo!.id)
+          )
+        await assertShown()
         if (
           options.requireMissingCheckout === true &&
           (await mods.readCheckoutRootState(removalTarget.path, localWorktreeGitOptions)).kind !==
@@ -264,6 +272,7 @@ export class ManagedWorktreeRemoval {
           keepUncommittedChanges: options.keepUncommittedChanges,
           runHooks,
           allowFailedArchiveHook,
+          assertShown,
           deleteBranch,
           ...localRemovalBranchPolicy(options),
           requestedDeleteBranch: options.deleteBranch,

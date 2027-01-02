@@ -42,6 +42,8 @@ export type RemoveManagedWorktreeOptions = {
   runHooks?: boolean
   /** Hash of the shared archive script the user approved; any other content is refused. */
   approvedArchiveHash?: string
+  /** The checkout the person was shown (null: no id, not checked); any other is refused. */
+  shownCheckoutId?: string | null
   /** Waives proof that every PTY stopped (#11960). Set by explicit Force Delete only. */
   allowUnverifiedPtyStop?: boolean
   /** Set for a phone: it always forces, but never lists a multi-repo workspace's other changes. */
@@ -59,8 +61,6 @@ export type RemoveManagedWorktreeOptions = {
   archive?: { markArchived: (worktree: GitWorktreeInfo) => Promise<void> }
   /** Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. */
   requireMissingCheckout?: boolean
-  /** A person was told that this app did not make the workspace, and confirmed deleting it. */
-  confirmedOtherApp?: boolean
   /** Verified merged review head from automatic cleanup; branch deleted only if live ref matches. */
   verifiedMergedBranch?: VerifiedMergedBranchHead
   /** Cleanup can veto before PTY teardown, pruning a missing checkout or recording a retry. */
@@ -100,10 +100,10 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'deleteBranch'
     | 'archive'
     | 'requireMissingCheckout'
-    | 'confirmedOtherApp'
     | 'verifiedMergedBranch'
     | 'beforePtyStop'
     | 'beforeCallerStop'
+    | 'shownCheckoutId'
   >
 ): string {
   // Forced retries must not coalesce onto an attempt refusing unverified PTY stop.
@@ -123,7 +123,6 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const companionKey = options.keepCompanionChanges ? ':keep-companion-changes' : ''
   const uncommittedKey = options.keepUncommittedChanges ? ':keep-uncommitted-changes' : ''
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
-  const otherAppKey = options.confirmedOtherApp ? ':other-app' : ''
   const mergedKey = options.verifiedMergedBranch
     ? `:merged=${options.verifiedMergedBranch.branchName}@${options.verifiedMergedBranch.headOid}`
     : ''
@@ -131,7 +130,11 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const vetoKey = options.beforePtyStop ? ':idle-veto' : ''
   // A removal that answers its caller early must not share a reply that never does, nor the reverse.
   const callerKey = options.beforeCallerStop ? ':reply-before-caller-stop' : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${uncommittedKey}${otherAppKey}${mergedKey}${vetoKey}${callerKey}`
+  // Each person's answer must be about the checkout they were shown.
+  const shownKey = options.shownCheckoutId
+    ? `:shown=${JSON.stringify(options.shownCheckoutId)}`
+    : ''
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${uncommittedKey}${mergedKey}${vetoKey}${callerKey}${shownKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

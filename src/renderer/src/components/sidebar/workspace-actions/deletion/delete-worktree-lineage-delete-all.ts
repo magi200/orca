@@ -22,7 +22,6 @@ export function runLineageDeleteAll(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
-  confirmedOtherApps: ReadonlySet<HostScopedWorktreeKey>
 }): void {
   if (args.deleteAllTargetCount <= 1) {
     return
@@ -40,8 +39,7 @@ export function runLineageDeleteAll(args: {
       force: args.forceOnConfirm,
       mayForce: args.mayForce,
       onForceDeleted: args.onForceDeleted,
-      confirmedDiscards: args.confirmedDiscards,
-      confirmedOtherApps: args.confirmedOtherApps
+      confirmedDiscards: args.confirmedDiscards
     },
     args.lineageParentIdentityByIdentity
   )

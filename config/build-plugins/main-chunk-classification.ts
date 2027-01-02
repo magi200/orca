@@ -34,7 +34,6 @@ export type MainChunkGraphSets = {
   zodFreeWorkerIds: Set<string>
   codexTrustWorkerIds: Set<string>
   zodLightWorkerIds: Set<string>
-  entryStaticIds: Set<string>
   zodIsolatedWorkerIds: Set<string>
   zodIsolatedStaticIds: Set<string>
   journalContinuationTranscriptIds: Set<string>
@@ -256,13 +255,9 @@ export function classifyMainBuildModule(
     return `${UNPACKED_CHUNK_PREFIX}daemon-startup`
   }
   if (sets.zodLightWorkerIds.has(id)) {
-    if (isMainStatic || sets.zodIsolatedStaticIds.has(id)) {
-      return `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
-    }
-    // Defer on-demand readers only when no other entry needs them at startup.
-    return isDesktopStatic || sets.entryStaticIds.has(id)
-      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
-      : `${UNPACKED_CHUNK_PREFIX}workers-zod-lazy`
+    return isMainStatic || sets.zodIsolatedStaticIds.has(id)
+      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
+      : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
   }
   // Pure history-depth/seam helpers shared by packed-backend and node-daemon-emulation:
   // place above TERMINAL_EMULATION_CHUNK (55.5) so packed-backend never pulls @xterm/headless at boot.

@@ -44,8 +44,6 @@ import { keptUnlistedWorktreeIds } from '../../../workspaces/removal/kept-unlist
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
 import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
 import { listWorktreesAfterScanFailure } from './failed-worktree-scan-listing'
-import { composeWorktreeId } from '#shared/worktree/id'
-import { settleOwnCheckouts } from '../../../workspaces/ownership/settle-own-checkouts'
 import {
   captureWslRescanLifetime,
   overtakenWorktreeRelist,
@@ -157,7 +155,14 @@ export async function listDetectedWorktreesForCapturedRepo(
         if (scan.superseded) {
           return supersedeOrStop()
         }
-        const { gitWorktrees, fresh: freshScan, sideEffectToken, metadataPrune, hygieneDue } = scan
+        const {
+          gitWorktrees,
+          selectedCheckoutCanonicalPath,
+          fresh: freshScan,
+          sideEffectToken,
+          metadataPrune,
+          hygieneDue
+        } = scan
         const localRows = await withUnregisteredRemovalCheckouts(
           activeRepo.id,
           withoutInFlightWorktreeCreates(activeRepo.id, gitWorktrees)
@@ -202,14 +207,6 @@ export async function listDetectedWorktreesForCapturedRepo(
             return { superseded: false, result: abortedAfter ?? null }
           }
         }
-        if (freshScan && hygieneDue !== false) {
-          await settleOwnCheckouts(
-            store,
-            activeRepo,
-            gitWorktrees.map(({ path }) => ({ id: composeWorktreeId(activeRepo.id, path), path })),
-            sideEffectToken?.wslDistro
-          )
-        }
         const scanStillCurrent = (): boolean =>
           isLocalWorktreeScanGenerationCurrent(activeRepo.id, scan.generation) &&
           (!scan.authorityCurrent || scan.authorityCurrent())
@@ -222,7 +219,15 @@ export async function listDetectedWorktreesForCapturedRepo(
         }
         const detected = await buildDetectedGitWorktreesAsync(store, liveRepo, localRows, {
           isCurrent: () => !providerAbort?.signal.aborted && isCurrent() && scanStillCurrent(),
-          fallback: () => buildDetectedGitWorktrees(store, liveRepo, localRows)
+          fallback: () =>
+            buildDetectedGitWorktrees(
+              store,
+              liveRepo,
+              localRows,
+              undefined,
+              selectedCheckoutCanonicalPath
+            ),
+          selectedCheckoutCanonicalPath
         })
         if (detected === null) {
           return supersedeOrStop()
