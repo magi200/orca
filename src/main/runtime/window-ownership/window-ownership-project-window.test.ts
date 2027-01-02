@@ -2,21 +2,24 @@
 import { tmpdir } from 'node:os'
 import { describe, expect, it, vi } from 'vitest'
 import type { Repo } from '#shared/repository/repo-types'
-import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import {
   MAIN_WINDOW_KEY,
   WINDOW_OWNERSHIP_PAYLOAD_VERSION,
   projectIdentityOf,
   workspaceIdentityOf
-} from '#shared/window-ownership/window-claims'
-import { worktreeWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
-import type { CrossStoreWorkspaceLineage, WorktreeLineage } from '#shared/worktree/lineage-types'
-import type { Worktree } from '#shared/worktree/types'
-import type { RuntimeHostStatusSnapshot } from '#shared/remote-runtime/host-status/runtime-host-status'
+} from '../../../shared/window-ownership/window-claims'
+import { worktreeWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+import type {
+  CrossStoreWorkspaceLineage,
+  WorktreeLineage
+} from '../../../shared/worktree/lineage-types'
+import type { Worktree } from '../../../shared/worktree/types'
+import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import {
   LAYOUT_INTENTS_RUNTIME_CAPABILITY,
   LAYOUT_REMOTE_CLIENT_CAPABILITY
-} from '#shared/workspace-layout/published-layout/layout-intents-capability'
+} from '../../../shared/workspace-layout/published-layout/layout-intents-capability'
 import { bumpLocalWorktreeScanGeneration } from '../../workspaces/catalog/local-worktree-scan-generation'
 import { partialRuntimeStore } from '../construction/test-context/runtime-store-partial-fixture'
 import { createProjectCatalogTestHosts } from '../mobile-desktop-relay/mobile-relay-server-project-catalogs.test-fixture'
@@ -264,8 +267,7 @@ describe('WindowOwnershipService project-window invariants', () => {
       userDataPath: tmpdir(),
       identity: { deviceRegistry: null },
       nativeChatDefault: () => false,
-      savedSessionOf: (hostId) => runtime.parts.sessions.getWorkspaceSessionForHost(hostId),
-      webLoginServers: { phonesFor: (_server, phones) => phones }
+      savedSessionOf: (hostId) => runtime.parts.sessions.getWorkspaceSessionForHost(hostId)
     })
     const { hosts, pairingRevisions, watches } = createProjectCatalogTestHosts(['box', 'other'])
     let runtimeId = 'rt-box'

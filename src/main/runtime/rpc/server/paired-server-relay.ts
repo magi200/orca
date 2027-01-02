@@ -23,14 +23,12 @@ import type { RuntimeEventsPart } from '../../events/runtime-events-part'
 import { allocateTerminalSubscriptionStreamId } from '../methods/terminal/terminal-subscription-stream-id'
 import type { HostPairingIdentity } from './pairing/host-pairing-identity'
 import { relayedPhoneRoster } from './relayed-device-roster'
-import type { WebLoginServerAccess } from './web-login-server-access'
 import { watchProjectWindowRows } from '../../window-ownership/project-window-rows'
 
 type PairedServerRelayHost = {
   userDataPath: string
   identity: Pick<HostPairingIdentity, 'deviceRegistry'>
   nativeChatDefault: (agent: string) => boolean
-  webLoginServers: Pick<WebLoginServerAccess, 'phonesFor'>
   savedSessionOf: (hostId: ExecutionHostId) => WorkspaceSessionState | null
   events: Pick<
     RuntimeEventsPart,
@@ -40,7 +38,10 @@ type PairedServerRelayHost = {
   >
   sidebar: Pick<SidebarInputsPart, 'ownershipRows' | 'pairedServerRows'>
   workers: Pick<AgentWorkersPart, 'activeWorkspaceContext'>
-  workspaces: Pick<RuntimeWorkspacesPart, 'describeRecipeWorkspaceEnvironments'>
+  workspaces: Pick<
+    RuntimeWorkspacesPart,
+    'describeRecipeWorkspaceEnvironments' | 'trackRelayedWorkspaceRemoval'
+  >
   window: Pick<RuntimeWindowPart, 'windowOwnership'>
   runtime: {
     parts: {
@@ -98,6 +99,8 @@ export class PairedServerRelay {
           relayedPhoneServers: new RelayedPhoneServers(this.host.userDataPath),
           // Share local stream allocator so relayed ids cannot collide on phone sockets.
           allocateStreamId: allocateTerminalSubscriptionStreamId,
+          trackWorkspaceRemoval: (id, sshTargetId) =>
+            this.host.workspaces.trackRelayedWorkspaceRemoval(id, sshTargetId),
           nativeChatDefault: (agent) => this.host.nativeChatDefault(agent),
           sourceControlAiSettings: () => this.host.runtime.parts.host.requireStore().getSettings(),
           phoneConnectionMode: (deviceId) =>
@@ -176,8 +179,7 @@ export class PairedServerRelay {
 
   // Phones first, so the sync cap never drops a phone for a relayed desktop/web client.
   private listDevicesFor(environmentId: string): DelegatedPhone[] | null {
-    const paired = this.listPhones()
-    const phones = paired && this.host.webLoginServers.phonesFor(environmentId, paired)
+    const phones = this.listPhones()
     const devices = this.host.identity.deviceRegistry?.listDevices() ?? []
     const name = this.host.runtime.parts.host.readMachineName()
     return phones && [...phones, ...this.runtimeClients.listFor(environmentId, devices, name)]

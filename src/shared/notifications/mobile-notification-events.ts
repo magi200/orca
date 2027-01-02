@@ -3,16 +3,7 @@ import type { StructuredAttentionOrigin } from '../agent-session/view/agent-sess
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { DeliveredNotificationIdentity } from './mobile-notification-identity'
 
-export type TurnNoticeLinks = {
-  /** On a finished turn: the owner notice its agent raised in that turn, still waiting for an answer. */
-  openNoticeId?: string
-  /** On an owner notice: the pane of the chat that raised it. */
-  raisedByPaneKey?: string
-  /** The bot or project the alert is about; added for paired desktops and the web app. */
-  placeName?: string
-}
-
-export type MobileNotificationDispatchEvent = TurnNoticeLinks & {
+export type MobileNotificationDispatchEvent = {
   type: 'notification'
   legacySocketAllowed?: boolean
   desktopAllowed?: boolean

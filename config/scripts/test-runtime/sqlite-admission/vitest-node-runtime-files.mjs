@@ -4,6 +4,7 @@ import { findSqliteRuntimeTests } from './vitest-sqlite-runtime-scan.mjs'
 const NODE_RUNTIME_INCLUDE = [
   'src/main/codex/history/bridges/codex-session-bridge.performance.test.ts',
   'src/main/ssh/config/ssh-config-include-expander.performance.test.ts',
+  'src/main/ai-vault/discovery/session-discovery-layout-cache.performance.test.ts',
   // The parse cache persists through node:sqlite.
   'src/main/ai-vault/parse-cache/session-parse-cache-persistence.test.ts',
   // The relay's backpressure rides on Node's fetch; Bun's fetch reads a body ahead of its reader.
@@ -15,12 +16,6 @@ const NODE_RUNTIME_INCLUDE = [
   // Blocks the thread past a timer; Bun reads the waiting pipe before the overdue timer, Electron main does not.
   'src/main/git/command-runner/git-inherited-output.win32.test.ts',
   'src/main/runtime/rpc/server/runtime-one-link-stream-lifecycle.test.ts',
-  // Takes over Node http's 'connection' event, as Electron main does; Bun's server ignores it.
-  'src/main/web-login/web-login-listener.test.ts',
-  // Node http's own deadlines end unfinished requests, as in Electron main.
-  'src/main/web-login/web-login-service.integration.test.ts',
-  // Node http's own reading of odd request lines and headers is what a stranger meets.
-  'src/main/web-login/web-login-entry-points.integration.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   'src/main/plugins/chat-apps/chat-app-misbehaving.test.ts',
@@ -34,6 +29,7 @@ const NODE_RUNTIME_INCLUDE = [
   'src/shared/network/websocket/env-proxy-websocket-agent.test.ts',
   // Node https.request honors custom Agent.createConnection and tls.setDefaultCACertificates (matching orcad); Bun's does not.
   'src/main/network/node-env-proxy-fetch.test.ts',
+  'src/shared/network/system-trust-fallback.test.ts',
   'src/main/network/node-env-proxy-fetch.performance.test.ts',
   // Exercises the packaged Node transport and a blocked Node fs stream close.
   'src/main/managed-server/install/orcad-local-host-transport.test.ts',
