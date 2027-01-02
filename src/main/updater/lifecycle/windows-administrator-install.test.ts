@@ -24,6 +24,10 @@ vi.mock('electron', () => ({
   powerMonitor: new EventEmitter()
 }))
 vi.mock('./electron-updater-proxy-session')
+vi.mock(import('./metered-network'), async (original) => ({
+  ...(await original()),
+  isMeteredNetwork: async () => false
+}))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => autoUpdater }))
 vi.mock('../mac-install/macos-shipit-scheduling', () => ({ configureMacShipItScheduling: vi.fn() }))
 vi.mock('../linux-package/linux-update-package-type', () => ({
@@ -32,6 +36,9 @@ vi.mock('../linux-package/linux-update-package-type', () => ({
   isExternallyManagedLinuxInstall: async () => false
 }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: async () => null }))
+vi.mock('../releases/updater-latest-stable-release', () => ({
+  fetchLatestStableReleaseTag: async () => ({ tag: null })
+}))
 vi.mock('../releases/updater-prerelease-feed', async (original) => ({
   ...(await original<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
