@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import ts from 'typescript-api'
 import { collectKeyLiterals } from '../../localization/source-extraction/verify-localization-extraction.mjs'
 import { sha256Hex } from './mobile-web-bundle-manifest.mjs'
@@ -62,32 +63,19 @@ export function scopeLocaleCatalog(catalog, keep, prefix = '') {
   return scoped
 }
 
-// Share repeated labels within each lazy chunk without changing the host's JSON catalog.
+// Keep the decoder in each counted, lazy module. The host still serves plain JSON.
 function catalogModule(catalog) {
-  const seen = new Set()
-  const shared = new Map()
-  function collect(value) {
-    if (typeof value === 'string') {
-      if (seen.has(value) && value.length >= 8 && !shared.has(value)) {
-        shared.set(value, `label${shared.size}`)
-      }
-      seen.add(value)
-      return
+  const packed = gzipSync(JSON.stringify(catalog), { level: 9 }).toString('base64')
+  return `function decode(value) {
+      if (Uint8Array.fromBase64) return Uint8Array.fromBase64(value)
+      const text = atob(value)
+      const bytes = new Uint8Array(text.length)
+      for (let i = 0; i < bytes.length; i++) bytes[i] = text.charCodeAt(i)
+      return bytes
     }
-    Object.values(value).forEach(collect)
-  }
-  collect(catalog)
-  function render(value) {
-    if (typeof value === 'string') {
-      return shared.get(value) ?? JSON.stringify(value)
-    }
-    const entries = Object.entries(value).map(
-      ([key, entry]) => `${JSON.stringify(key)}:${render(entry)}`
-    )
-    return `{${entries.join(',')}}`
-  }
-  const labels = Array.from(shared, ([value, id]) => `const ${id}=${JSON.stringify(value)};`)
-  return `${labels.join('')}export default ${render(catalog)}`
+    const bytes = decode('${packed}')
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+    export default await new Response(stream).json()`
 }
 
 /** Loads each non-English catalog in `catalogDir` scoped by `keep`; English is the page's inline fallback. */
