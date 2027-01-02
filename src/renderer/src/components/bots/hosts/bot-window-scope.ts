@@ -10,17 +10,20 @@ import {
 } from '@/components/sidebar/worktree-list/listing/visible-worktrees'
 import { useWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { Bot } from '#shared/bot-types'
-import type { BotGroup } from '#shared/bots/groups/bot-group'
-import { walkVisibleBotLines } from '#shared/bots/work/bot-line-lanes'
-import type { BotSidebarEntry } from '#shared/bots/sidebar/bot-sidebar-entries'
-import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
-import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
-import { getWorktreeLineageGroupKey } from '#shared/sidebar-list/sections/group-keys'
-import { workspaceIdentityOf, type BotWindowClaim } from '#shared/window-ownership/window-claims'
-import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
-import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
-import type { Worktree } from '#shared/worktree/types'
+import type { Bot } from '../../../../../shared/bot-types'
+import type { BotGroup } from '../../../../../shared/bots/groups/bot-group'
+import { walkVisibleBotLines } from '../../../../../shared/bots/work/bot-line-lanes'
+import type { BotSidebarEntry } from '../../../../../shared/bots/sidebar/bot-sidebar-entries'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
+import { getWorktreeLineageGroupKey } from '../../../../../shared/sidebar-list/sections/group-keys'
+import {
+  workspaceIdentityOf,
+  type BotWindowClaim
+} from '../../../../../shared/window-ownership/window-claims'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { getWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
+import type { Worktree } from '../../../../../shared/worktree/types'
 import { botSidebarEntryKey, useHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { buildBotWindowShortcutTargets } from './bot-window-shortcut-targets'
 
@@ -125,6 +128,7 @@ export function useBotWindowScopedLists(
     [windowScoped, windowClaims, allBots, allGroups]
   )
   const bots = scoped ? scoped.bots : allBots
+  const groups = scoped ? scoped.groups : allGroups
   const workspaces = useBotHomeWorkspaces(allBots, allGroups)
   const allEntries = useHostKeyedBotSidebarEntries(allBots, allGroups, workspaces)
   const savedEntries = useMemo(() => {
@@ -148,8 +152,8 @@ export function useBotWindowScopedLists(
   return {
     windowClaims,
     allBots,
-    allGroups,
     bots,
+    groups,
     savedEntries,
     /** Also the entries in other windows, in saved order. */
     allEntries,
