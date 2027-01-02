@@ -1,10 +1,4 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
-import {
-  isPrivateRevision,
-  releaseTagForVersion,
-  versionFromReleaseTag
-} from '../app-lifecycle/identity/private-revision'
-import { APP_RELEASE_REPO } from './app-release-repo'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
@@ -18,6 +12,8 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
 }
 
 /** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
+export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
+export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
 export const MAIN_RELEASE_REPO = 'stablyai/orca'
 
 /** The dev channels, each published to its own repo rather than the main one. */
@@ -26,10 +22,10 @@ const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const
 export type DedicatedRepoChannel = (typeof DEDICATED_REPO_CHANNELS)[number]
 
 const CHANNEL_RELEASE_REPOS: Record<ReleaseChannel, string> = {
-  stable: APP_RELEASE_REPO,
-  rc: APP_RELEASE_REPO,
-  hourly: APP_RELEASE_REPO,
-  adhoc: APP_RELEASE_REPO
+  stable: MAIN_RELEASE_REPO,
+  rc: MAIN_RELEASE_REPO,
+  hourly: HOURLY_RELEASE_REPO,
+  adhoc: ADHOC_RELEASE_REPO
 }
 
 export function isReleaseChannel(value: unknown): value is ReleaseChannel {
@@ -97,7 +93,7 @@ export function getReleaseRepoForChannel(channel: ReleaseChannel): string {
 }
 
 export function normalizeTagToVersion(tag: string): string {
-  return versionFromReleaseTag(tag)
+  return tag.replace(/^v/i, '')
 }
 
 /** Timestamp versions prevent electron-updater treating successive builds as identical (1.4.160-hourly.202607281400). */
@@ -162,7 +158,7 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   }
   // Why the dev channels are tested first: they are prereleases too, so this
   // catch-all would otherwise file every one of them under rc.
-  return normalized.includes('-') && !isPrivateRevision(normalized) ? 'rc' : 'stable'
+  return normalized.includes('-') ? 'rc' : 'stable'
 }
 
 /** Hourly and adhoc releases publish no server build, so a server can only install stable or RC versions. */
@@ -174,9 +170,9 @@ export function publishesServerBuild(version: string): boolean {
 /** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
 export function getReleaseNotesUrlForVersion(version: string | null): string {
   const channel = version ? getVersionChannel(version) : null
-  const repo = channel ? getReleaseRepoForChannel(channel) : APP_RELEASE_REPO
+  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
   return version
-    ? `https://github.com/${repo}/releases/tag/${encodeURIComponent(releaseTagForVersion(version))}`
+    ? `https://github.com/${repo}/releases/tag/v${normalizeTagToVersion(version)}`
     : `https://github.com/${repo}/releases`
 }
 
