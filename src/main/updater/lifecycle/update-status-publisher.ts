@@ -1,4 +1,3 @@
-import { publishRestart } from '../../update-notice/restart'
 import type { BrowserWindow } from 'electron'
 import { isMissingReleaseArtifactFailure, statusesEqual } from '../releases/updater-fallback'
 import { isWindowsSignatureCheckUnavailableFailure } from '#shared/updater/updater-windows-signature-check'
@@ -67,10 +66,9 @@ export class UpdateStatusPublisher {
     nudges.settleOutcome(status.state, check.publishingWindowLastGood !== null)
 
     const decoratedStatus = this.decorate(status)
-    publishRestart(decoratedStatus.state === 'downloaded' && decoratedStatus.installing === true)
 
     if (status.state !== 'checking') {
-      check.attempts.finish()
+      check.stop()
     }
 
     if (
