@@ -25,7 +25,6 @@ import type { PairingNotices } from './pairing/pairing-notices'
 import { registerSocketDeviceKey } from './runtime-rpc-device-key-registration'
 import { exchangeSocketPairingTicket } from './runtime-rpc-pairing-ticket-exchange'
 import { effectiveStagedReplyCapabilities } from './runtime-rpc-staged-replies'
-import type { WebLoginServerAccess } from './web-login-server-access'
 
 export type PairedDeviceContext = Pick<
   RpcDispatchStreamingOptions,
@@ -33,7 +32,6 @@ export type PairedDeviceContext = Pick<
   | 'pairedDeviceSince'
   | 'updateClientCapabilities'
   | 'deviceSelf'
-  | 'manualUpdateOnly'
   | 'renewPhonePass'
   | 'mobileRelayHosts'
   | 'peerDesktops'
@@ -52,7 +50,6 @@ type PairedDeviceContextsHost = {
   notices: Pick<PairingNotices, 'pairedDevicesChanged'>
   accountPhones: Pick<AccountPhoneSessions, 'renew'>
   serverRelay: Pick<PairedServerRelay, 'hostCatalog'>
-  webLoginServers: Pick<WebLoginServerAccess, 'hostsFor' | 'manualUpdateOnly'>
   delegatedPhones: Pick<DelegatedPhoneSync, 'sync'>
   sockets: Pick<ClientSockets, 'connectionIdOf'>
   transports: Pick<LiveTransports, 'webSocketEndpoint'>
@@ -109,7 +106,6 @@ export class PairedDeviceContexts {
               ...this.desktopAccountSelf(device, authenticatedSocket.connectionId)
             }
           : undefined,
-      manualUpdateOnly: this.host.webLoginServers.manualUpdateOnly(device),
       renewPhonePass: authenticatedSocket
         ? (token) => this.host.accountPhones.renew(device.accountPhone, token)
         : undefined,
@@ -117,8 +113,7 @@ export class PairedDeviceContexts {
         authenticatedSocket && device.scope === 'mobile'
           ? this.readPairingDirectEndpoints
           : undefined,
-      mobileRelayHosts:
-        this.host.webLoginServers.hostsFor(device, this.host.serverRelay.hostCatalog) ?? undefined,
+      mobileRelayHosts: this.host.serverRelay.hostCatalog ?? undefined,
       // Only an authenticated desktop socket can say which installation it is.
       peerDesktops:
         device.scope === 'runtime' && authenticatedSocket
