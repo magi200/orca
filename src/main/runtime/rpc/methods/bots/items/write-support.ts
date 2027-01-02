@@ -4,19 +4,19 @@ import { botOfCaller } from '../../../../../bots/access/bot-of-caller'
 import { join } from 'node:path'
 import { botWorkChoiceTexts } from '#shared/bots/settings/bot-work-choice-texts'
 import { BOT_WORK_CHOICE_DEFAULTS } from '#shared/bots/settings/bot-work-choices'
-import { botOfAddress, parseBotAddress } from '../../../../../../shared/bot-roster'
-import type { Bot } from '../../../../../../shared/bot-types'
+import { botOfAddress, parseBotAddress } from '#shared/bot-roster'
+import type { Bot } from '#shared/bot-types'
 import {
   botItemEventId,
   botItemPrRefOfUrl,
   parseBotItemNumber,
   parseBotItemPrRef,
   type BotItem
-} from '../../../../../../shared/bots/items/bot-items'
+} from '#shared/bots/items/bot-items'
 import {
   terminalItemLinkRefusal,
   terminalWorkerTargetOfRef
-} from '../../../../../../shared/bots/items/bot-item-terminal-ref'
+} from '#shared/bots/items/bot-item-terminal-ref'
 import { botNotFound } from '../../../../../bots/requests/bot-request-policy'
 import { botHomeSpellings } from '../../../../../bots/workspaces/bot-home'
 import { relativePathInsideRoot } from '#shared/file-access/cross-platform-path'
@@ -163,7 +163,8 @@ export async function writeResult(
         owner,
         item!,
         write,
-        record.actsForAccounts
+        record.actsForAccounts,
+        writer.sessionId
       )
     }
   }
