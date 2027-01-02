@@ -526,7 +526,6 @@ module.exports = {
     'out/main/chunks/!(*.js)',
     'out/renderer/**',
     'out/mobile-web/**',
-    'out/mobile-browser/**',
     'resources/**'
   ],
   artifactBuildCompleted: async ({ file, arch, target }) => {
@@ -563,8 +562,6 @@ module.exports = {
     assertProcessHostOutputBuilt()
     assertOrcadTemplateBuilt()
     assertMobileWebBundleBuilt(mobileWebBundleDir)
-    // Without it the web app would answer 404 in a release that otherwise looks whole.
-    assertMobileWebBundleBuilt(join(mobileWebBundleDir, '..', 'mobile-browser'))
     if (context.electronPlatformName === 'linux') {
       ensureWaylandClipboard(context.arch)
     }
