@@ -133,6 +133,8 @@ export const WorktreeRemove = lazyZodSchema(() =>
     runHooks: OptionalBoolean,
     // The shared archive script the user approved. A malformed hash never matches; older hosts strip it.
     approvedArchiveHash: z.string().max(128).optional(),
+    // The checkout the person was shown, null when their list had no id. Older hosts strip it and delete.
+    shownCheckoutId: z.string().max(1024).nullable().optional(),
     // Waive failed-hook refusal explicitly and record it; independent of force and whether hooks run (#19334).
     allowFailedArchiveHook: OptionalBoolean,
     // A phone's delete, forwarded to its recipe environment: force keeps the other repositories' changes. Older hosts strip it.
@@ -148,7 +150,14 @@ export const WorktreeRemove = lazyZodSchema(() =>
     supportsManualBranchRetry: z.literal(true).optional(),
     // The reviewed nested-delete plan; the host re-lists and refuses if it no longer matches.
     approvedNestedWorktrees: z
-      .array(z.object({ path: z.string().min(1), head: z.string(), branch: z.string() }))
+      .array(
+        z.object({
+          path: z.string().min(1),
+          head: z.string(),
+          branch: z.string(),
+          checkoutId: z.string().max(1024).optional()
+        })
+      )
       .min(1)
       .max(1_000)
       .optional(),
@@ -157,9 +166,6 @@ export const WorktreeRemove = lazyZodSchema(() =>
     destroyHost: z.literal(true).optional(),
     // Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. Older hosts strip it.
     requireMissingCheckout: OptionalBoolean,
-    // A person was told that this app did not make the workspace, and confirmed deleting it. The host takes
-    // it only from a window, web app or phone, never from the CLI. Older hosts strip it.
-    confirmedOtherApp: OptionalBoolean,
     // The caller runs inside the target: reply once every refusal passed, then stop it and delete.
     replyBeforeCallerStop: OptionalBoolean
   })

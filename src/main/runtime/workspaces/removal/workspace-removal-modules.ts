@@ -1,3 +1,4 @@
+export { assertShownCheckout } from '../../../workspaces/removal/shown-checkout'
 export { readCheckoutRootState } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 export { tryRemoveRuntimeStaleWorktreeRegistration } from '../catalog/stale-worktree-registration-preflight'
 export {
@@ -25,7 +26,6 @@ export {
 export { cleanupUnusedWorktreePushTargetRemote } from '../../../git/remotes/worktree-push-target-reconciliation'
 export { archiveMarkStep } from '../archive/workspace-archive-checkout'
 export {
-  assertMayDeleteRemovalTarget,
   assertRuntimeWorktreeRemovalRepoUnchanged,
   assertRuntimeWorktreeRemovalTargetUnchanged
 } from './runtime-worktree-removal-target'

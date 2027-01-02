@@ -21,11 +21,6 @@ import {
 } from './visibility-sources'
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
-import { belongsToOfficialOrca, hasOwnCreationRecord } from './own-creation-record'
-import {
-  isInOfficialOrcaWorkspaces,
-  isSeparateFromOfficialOrca
-} from '../../orca-profiles/official-orca'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
 import type { Repo } from '../../repository/repo-types'
@@ -62,12 +57,7 @@ export function buildKnownOrcaWorkspaceLayouts(
   appendWorkspaceLayouts(layouts, wslLayouts)
 
   const seen = new Set<string>()
-  const separate = isSeparateFromOfficialOrca()
   return layouts.filter((layout) => {
-    // Saved from when both apps shared that folder; what else lies in it is official Orca's.
-    if (separate && isInOfficialOrcaWorkspaces(layout.path)) {
-      return false
-    }
     const key = `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
     if (seen.has(key)) {
       return false
@@ -153,10 +143,6 @@ export function classifyWorktreeOwnership(args: {
     }
   }
 
-  if (belongsToOfficialOrca(args.worktree.path, args.meta)) {
-    return 'external'
-  }
-
   if (isUnderFlatOrUntrustedOrcaRoot(args.worktree.path, args.knownOrcaLayouts)) {
     return 'unknown-legacy'
   }
@@ -185,6 +171,7 @@ export function toDetectedWorktree(args: {
   isLegacyRepoForVisibility?: boolean
   agentScratchWorktreePathMatcher?: AgentScratchWorktreePathMatcher
   worktreeVisibilitySourceMatcher?: WorktreeVisibilitySourceMatcher
+  selectedCheckoutCanonicalPath?: string
 }): DetectedWorktree {
   const sourceMatcher =
     args.worktreeVisibilitySourceMatcher ??
@@ -203,7 +190,11 @@ export function toDetectedWorktree(args: {
     agentScratchWorktreePathMatcher: args.agentScratchWorktreePathMatcher,
     visibilitySource
   })
-  const selectedCheckout = areRuntimePathsEqual(args.worktree.path, args.repo.path)
+  const selectedCheckout = isSelectedCheckoutPath(
+    args.worktree.path,
+    args.repo.path,
+    args.selectedCheckoutCanonicalPath
+  )
   const isLegacyRepoForVisibility =
     args.isLegacyRepoForVisibility ?? isLegacyRepoForExternalWorktreeVisibility(args.repo)
   const visible = shouldShowWorktree({
@@ -244,10 +235,19 @@ export function areRuntimePathsEqual(leftPath: string, rightPath: string): boole
   )
 }
 
+export function isSelectedCheckoutPath(
+  worktreePath: string,
+  repoPath: string,
+  selectedCheckoutCanonicalPath?: string
+): boolean {
+  return (
+    areRuntimePathsEqual(worktreePath, repoPath) ||
+    (selectedCheckoutCanonicalPath !== undefined &&
+      areRuntimePathsEqual(worktreePath, selectedCheckoutCanonicalPath))
+  )
+}
+
 export function hasStrongOrcaMetadata(meta: WorktreeMeta | undefined): boolean {
-  if (isSeparateFromOfficialOrca()) {
-    return hasOwnCreationRecord(meta)
-  }
   return Boolean(
     meta?.orcaCreatedAt ||
     meta?.orcaCreationWorkspaceLayout ||
