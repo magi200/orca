@@ -67,7 +67,7 @@ export function languageDropdownGroups({
   const community: SettingsSearchableSelectOption[] = entries.map((entry) => {
     const names = languageNames(entry.locale)
     const byPublisher = entry.official
-      ? t('languages.orcaOfficial', 'Orca official')
+      ? t('languages.orcaOfficial', 'OrcaVIP official')
       : sharedNames.has(names.native)
         ? t('languages.byPublisher', 'by {{publisher}}', { publisher: entry.publisher })
         : null

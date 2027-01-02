@@ -8,7 +8,7 @@ import {
   type QueuedMessageCard
 } from '../../agent-session/view/structured-agent-session-queued-cards'
 
-/** The refusal a turn's message ended with; none while Orca still sends the message again by itself. */
+/** The refusal a turn's message ended with; none while OrcaVIP still sends the message again by itself. */
 export function botGroupTurnRefusal(
   operationId: string,
   submission: AgentJournalSubmission | undefined,

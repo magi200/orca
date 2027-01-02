@@ -319,7 +319,7 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
     'agent_readiness',
     start.readiness.carriedPrompt
       ? `The worker didn't read its brief within ${deadlineText()}.`
-      : `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.`
+      : `Its agent wasn't ready within ${deadlineText()}, so OrcaVIP never typed its brief.`
   )
   reportNeverReadyWorkerStart(db, failed, screen, (handle, type) =>
     runtime.parts.mail.notifyMessageArrived(handle, type)

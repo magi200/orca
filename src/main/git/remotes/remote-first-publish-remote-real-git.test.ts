@@ -26,7 +26,7 @@ describe('first publish without a configured push remote (real Git)', () => {
       execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     const repoPath = join(root, 'repo')
     execFileSync('git', ['init', '-q', '-b', 'master', repoPath], { env })
-    git(repoPath, 'config', 'user.name', 'Orca Test')
+    git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
     git(repoPath, 'config', 'user.email', 'orca@example.test')
     git(repoPath, 'config', 'commit.gpgSign', 'false')
     git(repoPath, 'commit', '-q', '--allow-empty', '-m', 'init')

@@ -11,7 +11,7 @@ import { resolveReadyWslCliState } from './wsl-cli-status'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check reads only launcherPath here.
 const HOST_CLI_STATUS = {
-  launcherPath: 'C:\\Program Files\\Orca\\orca-ide.cmd'
+  launcherPath: 'C:\\Program Files\\OrcaVIP\\orca-ide.cmd'
 } as CliInstallStatus
 
 const FORWARDED_ARGS = [
@@ -163,7 +163,7 @@ describe('WSL CLI PowerShell boundary', () => {
 
       try {
         await mkdir(fakeBin, { recursive: true })
-        await mkdir(join(fakeHome, '.local', 'share', 'orca'), { recursive: true })
+        await mkdir(join(fakeHome, '.local', 'share', 'orcavip'), { recursive: true })
         await mkdir(
           join(root, 'mnt', 'host', 'd', 'Windows', 'System32', 'WindowsPowerShell', 'v1.0'),
           {
@@ -212,8 +212,8 @@ describe('WSL CLI PowerShell boundary', () => {
         await writeFile(
           launcherPath,
           buildWslLauncher(
-            'C:\\Program Files\\Orca\\orca-ide.cmd',
-            join(fakeHome, '.local', 'share', 'orca', 'orca-wsl-bridge.ps1'),
+            'C:\\Program Files\\OrcaVIP\\orca-ide.cmd',
+            join(fakeHome, '.local', 'share', 'orcavip', 'orca-wsl-bridge.ps1'),
             customPowerShell
           ),
           'utf8'
@@ -243,8 +243,8 @@ describe('WSL CLI PowerShell boundary', () => {
         await writeFile(
           missingLauncherPath,
           buildWslLauncher(
-            'C:\\Program Files\\Orca\\orca-ide.cmd',
-            join(fakeHome, '.local', 'share', 'orca', 'orca-wsl-bridge.ps1'),
+            'C:\\Program Files\\OrcaVIP\\orca-ide.cmd',
+            join(fakeHome, '.local', 'share', 'orcavip', 'orca-wsl-bridge.ps1'),
             'Z:\\Missing\\powershell.exe'
           ),
           'utf8'

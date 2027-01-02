@@ -38,7 +38,7 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'io.github.magi200.orcavip'
 const APP_VERSION = '1.0.0'
 const { arch } = process
 const run = (program, args, options = {}) =>

@@ -46,7 +46,7 @@ export type WorkerTurnStop = {
   lastOutput: string | undefined
   /** For `needs-input`: the turn ended asking for a reply, which a message answers; else a prompt does. */
   awaitsReply?: boolean
-  /** A permission prompt Orca can answer; its id keys the report. */
+  /** A permission prompt OrcaVIP can answer; its id keys the report. */
   approval?: WorkerApprovalPayload
   /** When the stopping turn began, on this host's clock; absent when unknown, which mutes nothing. */
   turnStartedAt?: number
@@ -105,11 +105,11 @@ export type WorkerRequestError = {
   agentUpdate?: string
   /** Claude's gateway refused the model, so updating the CLI would not help. */
   gatewayModelRefusal?: true
-  /** A usage limit's reset and, when Orca continues the worker by itself, when (epoch ms). */
+  /** A usage limit's reset and, when OrcaVIP continues the worker by itself, when (epoch ms). */
   usageLimit?: UsageLimitFacts
-  /** Orca automatically continued this worker once after the error; normal status notice, not an action alert. */
+  /** OrcaVIP automatically continued this worker once after the error; normal status notice, not an action alert. */
   autoContinued?: true
-  /** Orca already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
+  /** OrcaVIP already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
   autoContinueExhausted?: true
   /** A terminal's failure, held back like its other rests while it waits for mail; a chat's is not. */
   heldByWaits?: true
@@ -149,7 +149,7 @@ export type WorkerTurnStopReportDeps = {
   onBackgroundStopRequested?: (listener: (sessionId: string) => void) => () => void
   /** Binds the runtime's pending-fallback check into `chatWaitsOnBackground`. */
   bindPendingFallback?: (hasPendingFallback: (paneKey: string) => boolean) => void
-  /** A chat worker's usage limit Orca promised to continue: its coordinator hears again if it never does. */
+  /** A chat worker's usage limit OrcaVIP promised to continue: its coordinator hears again if it never does. */
   usageLimitStall?: UsageLimitStallTimers
 }
 

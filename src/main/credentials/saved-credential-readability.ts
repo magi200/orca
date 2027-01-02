@@ -8,7 +8,7 @@ import {
 import { isSecretUnavailableError } from './protected-secret-async-cache'
 
 export type SavedCredentialUnreadable =
-  /** Desktop safeStorage and orcad host keys cannot decrypt each other's files in ~/.orca. */
+  /** Desktop safeStorage and orcad host keys cannot decrypt each other's files in ~/.orcavip. */
   'sealed-elsewhere' | 'unreadable'
 
 export type SavedCredentialFile = {
@@ -86,9 +86,9 @@ export async function savedCredentialUnreadable(
   }
 }
 
-/** Prevent paired clients from overwriting credentials sealed by another local Orca app. */
+/** Prevent paired clients from overwriting credentials sealed by another local OrcaVIP app. */
 export function refuseCredentialSealedElsewhere(credentialName: string): never {
   throw new Error(
-    `The ${credentialName} on this computer was saved by another Orca app here, which this one cannot read. Change it in that app, or forget it here first.`
+    `The ${credentialName} on this computer was saved by another OrcaVIP app here, which this one cannot read. Change it in that app, or forget it here first.`
   )
 }

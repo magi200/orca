@@ -255,7 +255,7 @@ async function upsertWorkspaceInOrder(
   const file = await getWorkspaceFile()
   const current = file.workspaces.find((entry) => entry.id === workspace.id)
   const credentialRevision = (current?.credentialRevision ?? 0) + 1
-  // An older Orca kept a key's owner as displayName alone, which the login's next read replaces.
+  // An older OrcaVIP kept a key's owner as displayName alone, which the login's next read replaces.
   const keyName =
     current?.keyName ??
     ((await workspaceTokenFileCache.has(workspace.id)) ? current?.displayName : undefined)

@@ -55,7 +55,7 @@ export class ImageStorage implements IDisposable {
   public onImageDeleted: ((storageId: number) => void) | undefined;
   // Placeholder cells carry image references in text and colors, not tile attributes.
   public onRenderLine: ((line: IBufferLine, row: number, cols: number) => void) | undefined;
-  // Orca: whether evicted placeholder images may have to be loaded again for the rows drawn next.
+  // OrcaVIP: whether evicted placeholder images may have to be loaded again for the rows drawn next.
   public hasEvictedImages: (() => boolean) | undefined;
   public onCollectVisibleImages: ((line: IBufferLine, cols: number, ids: Set<number>) => void) | undefined;
 
@@ -305,7 +305,7 @@ export class ImageStorage implements IDisposable {
     return tile;
   }
 
-  // Orca: `reload` refuses the image rather than taking the room of one on screen, except the one it replaces.
+  // OrcaVIP: `reload` refuses the image rather than taking the room of one on screen, except the one it replaces.
   public addUnplacedImage(img: HTMLCanvasElement | ImageBitmap, opts: IAddImageOpts, reload: { replaces: number | undefined }): number | undefined;
   public addUnplacedImage(img: HTMLCanvasElement | ImageBitmap, opts: IAddImageOpts): number;
   public addUnplacedImage(img: HTMLCanvasElement | ImageBitmap, opts: IAddImageOpts, reload?: { replaces: number | undefined }): number | undefined {
@@ -637,7 +637,7 @@ export class ImageStorage implements IDisposable {
         if ((e.tileId % tilesPerRow) + 1 >= tilesPerRow) {
           continue;
         }
-        // Orca: reflow may have moved text from the next line into the new tiles.
+        // OrcaVIP: reflow may have moved text from the next line into the new tiles.
         const end = Math.min(metrics.cols, tilesPerRow - (e.tileId % tilesPerRow) + oldCol);
         let hasData = false;
         for (let rightCol = oldCol + 1; rightCol < end; ++rightCol) {
@@ -700,7 +700,7 @@ export class ImageStorage implements IDisposable {
 
   // TODO: Do we need some blob offloading tricks here to avoid early eviction?
   // also see https://stackoverflow.com/questions/28307789/is-there-any-limitation-on-javascript-max-blob-size
-  // Orca: off-screen images go first, then plain age order when that is not enough (#23547).
+  // OrcaVIP: off-screen images go first, then plain age order when that is not enough (#23547).
   private _evictImages(room: number, sparesVisible = false, spared?: number): boolean {
     let current = this._getStoredPixels();
     if (current + room <= this._pixelLimit) return true;

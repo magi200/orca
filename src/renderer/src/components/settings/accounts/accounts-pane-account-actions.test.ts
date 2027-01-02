@@ -584,7 +584,7 @@ describe('cliLoginHint', () => {
       accountRuntime: { runtime: 'host', label: 'This device' }
     }
     expect(cliLoginHint('claude', here, 'unread', t)).toBe("This machine's login")
-    expect(cliLoginHint('claude', here, false, t)).toBe("This machine's login, not saved in Orca")
+    expect(cliLoginHint('claude', here, false, t)).toBe("This machine's login, not saved in OrcaVIP")
   })
 })
 

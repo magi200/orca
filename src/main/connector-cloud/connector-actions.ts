@@ -11,7 +11,7 @@ import { postWithRetries } from './connector-replies'
 
 /** A person by their id in the app and workspace they asked in. */
 export type ConnectorTurnPerson = {
-  /** `orca`: `userId` is their Orca account. */
+  /** `orca`: `userId` is their OrcaVIP account. */
   source: ConnectorSource | 'orca'
   workspaceId: string
   userId: string

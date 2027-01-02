@@ -1,4 +1,4 @@
-// A bot's own `orca bot change`: Orca, not the bot, reads who wrote the turn and so whether it needs a yes.
+// A bot's own `orca bot change`: OrcaVIP, not the bot, reads who wrote the turn and so whether it needs a yes.
 import type * as z from 'zod'
 import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import {
@@ -36,7 +36,7 @@ export async function askForBotChange(
     pairedDeviceId
   }: Pick<RpcContext, 'runtime' | 'orchestrationCaller' | 'pairedDeviceId'>
 ): Promise<BotWishAsked> {
-  // Only the chat Orca verified, never one the call names.
+  // Only the chat OrcaVIP verified, never one the call names.
   const sessionId = sessionCallerOf(orchestrationCaller)?.sessionId
   const chatId =
     sessionId && isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
@@ -85,7 +85,7 @@ export async function askForBotChange(
     chatId,
     edits: [{ old: lines(old), next: lines(next) }]
   }
-  // Outside Orca the bot may repeat it to anyone, so it names nobody else.
+  // Outside OrcaVIP the bot may repeat it to anyone, so it names nobody else.
   const approvers = inConversation
     ? []
     : decidersForBot(shareRoles.deciders(bot.id), hostOwnerName())

@@ -63,7 +63,7 @@ it('counts a WSL host nobody will connect as off while WSL hosts are turned off'
     runtimeEnvironments: [
       {
         ...runtimeEnvironment('server', 'r1', 1),
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
       }
     ]
   })

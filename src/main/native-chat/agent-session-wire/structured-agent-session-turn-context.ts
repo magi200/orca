@@ -15,7 +15,7 @@ import { readJournalTurnOpenerRows } from '../agent-session-journal/items/journa
 export type StructuredAgentSessionTurnContextPlan = {
   /** Goes ahead of the person's words, before any automation results. */
   text: string
-  /** The changed standing instructions in `text` (SOUL.md, Orca's rules), and `text` without them. */
+  /** The changed standing instructions in `text` (SOUL.md, OrcaVIP's rules), and `text` without them. */
   standing?: { text?: string; rules?: string; rest: string }
   /** A row for the turn, if any; written, like `given`, only once the agent took the turn. */
   note?: AgentJournalPlainStatusItem

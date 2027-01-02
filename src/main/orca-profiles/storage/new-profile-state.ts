@@ -37,7 +37,7 @@ export async function initializeNewOrcaProfileState(
   creator?: ProfileCreatorSettings
 ): Promise<void> {
   if (!isSqliteAvailable()) {
-    throw new Error('Creating profile state requires the bundled Orca runtime.')
+    throw new Error('Creating profile state requires the bundled OrcaVIP runtime.')
   }
   const admission = acquireProfileStateRuntimeAdmission(userDataPath)
   try {

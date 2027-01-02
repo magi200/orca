@@ -250,7 +250,7 @@ export function groupRowsByField(
   }))
 }
 
-/** Orca's own Type column, which has no field on GitHub. */
+/** OrcaVIP's own Type column, which has no field on GitHub. */
 export const TYPE_FIELD_DATA_TYPE = '__TYPE__'
 
 // What the Type column shows for an item without an Issue Type.

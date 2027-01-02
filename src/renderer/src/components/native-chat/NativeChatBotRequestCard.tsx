@@ -1,5 +1,5 @@
-// The row Orca leaves in the chat that asked or handed work to a bot: who it went
-// to, which kind, and its answer or why it wasn't sent, read from Orca's record as that bot's chat changes.
+// The row OrcaVIP leaves in the chat that asked or handed work to a bot: who it went
+// to, which kind, and its answer or why it wasn't sent, read from OrcaVIP's record as that bot's chat changes.
 import { cn } from '@/lib/class-names'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { useEffect, useState } from 'react'
@@ -54,7 +54,7 @@ const lastReadings = new BoundedMap<string, BotRequestCardReading>({
   sizeOf: (reading) => (reading.answer?.length ?? 0) * 2
 })
 
-/** Nothing to read for a request Orca refused to send. */
+/** Nothing to read for a request OrcaVIP refused to send. */
 function useOutcome(
   bot: Bot,
   messageId: string | undefined,

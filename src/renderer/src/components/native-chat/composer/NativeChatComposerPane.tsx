@@ -376,7 +376,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         editSession || fileDrops.preparingDrop
           ? chooseEditItem
           : (item) =>
-              // Completed, not run: the command waits in the box until Orca is back.
+              // Completed, not run: the command waits in the box until OrcaVIP is back.
               showOrcaAwayNow()
                 ? completeItem(item)
                 : goalMode.interceptPick(orcaCommands.interceptPick(dispatchPickerCommand))(item),

@@ -86,7 +86,7 @@ export async function saveMiniMaxSessionCookieCredential(
   // Cookie acquisition requires a desktop browser session; refuse unusable credentials elsewhere.
   if (!cookieLimitReader && !getMainHttpClient().partitionSession) {
     throw new Error(
-      'MiniMax session cookies need the Orca desktop app on this computer. Save an API key instead.'
+      'MiniMax session cookies need the OrcaVIP desktop app on this computer. Save an API key instead.'
     )
   }
   await saveMiniMaxSessionCookie(cookie)

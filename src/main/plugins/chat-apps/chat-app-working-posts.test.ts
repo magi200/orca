@@ -39,7 +39,7 @@ let app: (call: 'send' | 'edit' | 'remove' | 'busy') => Promise<ChatDone | void>
 let asWorking: (message: ChatOutgoing) => Promise<ChatDone | void> | ChatDone | void
 let quit: () => void
 let written: () => Promise<void>
-/** Everything that was to follow has followed: nothing here takes longer than the file of Orca. */
+/** Everything that was to follow has followed: nothing here takes longer than the file of OrcaVIP. */
 async function settled(ms = 20): Promise<void> {
   await written()
   await vi.advanceTimersByTimeAsync(ms)
@@ -532,7 +532,7 @@ it('stops nothing without knowing which work, and no newer one instead', async (
   orca.working.handle(turn('turn-started', 7))
   handedOver()
   expect(stopped).toEqual([])
-  // While Orca looks, the next work begins.
+  // While OrcaVIP looks, the next work begins.
   answers({ outcome: 'refused', reason: 'turn_not_running' })
   const late = press()
   orca.working.handle(turn('turn-started', 9))

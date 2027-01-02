@@ -39,7 +39,7 @@ export function trackDaemonRespawnRefused(reason: DaemonRespawnRefusalReason): v
   trackQuietly({ transition: 'respawn_refused', reason })
 }
 
-/** Its terminals still run but Orca can't reach them, which no other event shows. */
+/** Its terminals still run but OrcaVIP can't reach them, which no other event shows. */
 export function noteOlderDaemonsKept(kept: readonly { protocol: number }[]): void {
   console.warn(
     `[daemon] Restart left older terminal services running protocols=${kept.map(({ protocol }) => protocol).join(',')}`

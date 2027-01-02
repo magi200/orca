@@ -321,7 +321,7 @@ describe.skipIf(!hasFlock)('Linux SSH install-lock and activation-lock holder re
     const remoteHome = makeTempDir('orca-ssh-state-straggler-')
     const userDataDir = join(remoteHome, 'userdata')
     const snapshotDir = join(remoteHome, 'snapshots', 'pre-1')
-    const baseDir = join(remoteHome, '.orca-remote')
+    const baseDir = join(remoteHome, '.orcavip-remote')
     mkdirSync(join(userDataDir, 'profiles'), { recursive: true })
     writeFileSync(join(userDataDir, 'profiles', 'state.json'), '{"v":1}')
     const slowBin = makeTempDir('orca-slow-tar-')
@@ -528,7 +528,7 @@ describe.skipIf(!hasFlock)('Linux SSH install-lock and activation-lock holder re
 
   it('uploads only changed files during an update on a two-session server', async () => {
     const root = makeTempDir('orca-ssh-update-max2-')
-    const baseDir = join(root, '.orca-remote')
+    const baseDir = join(root, '.orcavip-remote')
     const oldSlotDir = join(baseDir, 'orcad-1.0.0+aaaaaaaaaaaaaaaa')
     const newSlotDir = join(baseDir, 'orcad-1.0.1+bbbbbbbbbbbbbbbb')
     const localDir = join(root, 'local-orcad')

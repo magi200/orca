@@ -55,7 +55,7 @@ function unknownKeys(keys: readonly string[]): string {
   const rest = keys.length - UNKNOWN_KEY_LIMIT
   const why =
     keys.includes('chatApps') && !PLUGIN_CHAT_APPS_ENABLED
-      ? ' (chat apps are a trial, and this Orca was built without it)'
+      ? ' (chat apps are a trial, and this OrcaVIP was built without it)'
       : ''
   return `unknown ${keys.length === 1 ? 'key' : 'keys'} ${shown}${rest > 0 ? ` and ${rest} more` : ''}${why}`
 }

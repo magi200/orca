@@ -104,13 +104,13 @@ ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE meta.value <> exclud
 const TEXT_TASK_OPENING_MATCH = `user_text: (${TEXT_TASK_PROMPT_OPENINGS.map(
   (opening) => `^${quoteFtsTerm(opening)}`
 ).join(' OR ')})`
-// Not anchored: other notes of Orca, or an automation's instructions, can come first.
-// The tokenizer keeps a word's full stop, so no phrase ends where Orca may write one.
+// Not anchored: other notes of OrcaVIP, or an automation's instructions, can come first.
+// The tokenizer keeps a word's full stop, so no phrase ends where OrcaVIP may write one.
 const OTHER_CHATS_MATCH = `user_text: (${[
-  '[Orca: your other chats active in the last',
-  '[Orca: your live work now',
-  '[Orca: you have no live work',
-  '[Orca: Worker status is',
+  '[OrcaVIP: your other chats active in the last',
+  '[OrcaVIP: your live work now',
+  '[OrcaVIP: you have no live work',
+  '[OrcaVIP: Worker status is',
   'You are responding in the shared group',
   'You are answering in the shared group'
 ]
@@ -136,7 +136,7 @@ const FILES_REPAIR_SQL =
   filesRepairSql('copilot_subagent_files_version', 'copilot') +
   // Droid transcripts indexed before user_only/llm_only messages were skipped.
   filesRepairSql('droid_visibility_files_version', 'droid') +
-  // Antigravity transcripts indexed before leading Orca context blocks were stripped.
+  // Antigravity transcripts indexed before leading OrcaVIP context blocks were stripped.
   filesRepairSql('antigravity_orca_context_files_version', 'antigravity') +
   // Jcode transcripts indexed before injected <system-reminder> messages were skipped.
   filesRepairSql('jcode_system_reminder_files_version', 'jcode') +
@@ -149,13 +149,13 @@ const FILES_REPAIR_SQL =
     'cursor_metadata_title_files_version',
     `sessions.agent = 'cursor' AND sessions.title LIKE '<%'`
   ) +
-  // Orca journal FTS captures before the messageCount fix saved message_count = 0.
+  // OrcaVIP journal FTS captures before the messageCount fix saved message_count = 0.
   sessionFilesRepairSql(
     'orca_journal_message_count_files_version',
     'sessions.message_count = 0',
     '*#orca-journal:*'
   ) +
-  // Orca journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
+  // OrcaVIP journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
   sessionFilesRepairSql('orca_journal_context_clear_files_version', '1 = 1', '*#orca-journal:*') +
   // Codex titles that kept the context Codex puts before the typed request.
   sessionFilesRepairSql(
@@ -176,31 +176,31 @@ const FILES_REPAIR_SQL =
     'claude_teammate_status_title_files_version',
     `sessions.agent = 'claude' AND sessions.title LIKE '{%'`
   ) +
-  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
+  // Handed-off sessions titled with the opening of OrcaVIP's hand-off prompt.
   sessionFilesRepairSql(
     'handed_off_title_files_version',
-    `sessions.title LIKE 'Continue work from the prior Orca session%'`
+    `sessions.title LIKE 'Continue work from the prior OrcaVIP session%'`
   ) +
   sessionFilesRepairSql(
     'next_message_title_files_version',
     `sessions.title LIKE 'The saved chat history below provides context%'`
   ) +
-  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  // Bot chats titled with the recent-chats list or worker warning OrcaVIP puts before the request.
   sessionFilesRepairSql(
     'recent_chats_title_files_version',
-    `sessions.title LIKE '[Orca: your other chats active%' OR sessions.title LIKE '[Orca: Worker status%'`
+    `sessions.title LIKE '[OrcaVIP: your other chats active%' OR sessions.title LIKE '[OrcaVIP: Worker status%'`
   ) +
-  // Bot chats titled with the live-work list Orca sends alone when no other chat is recent.
+  // Bot chats titled with the live-work list OrcaVIP sends alone when no other chat is recent.
   sessionFilesRepairSql(
     'live_work_title_files_version',
-    `sessions.title LIKE '[Orca: your live work now%'`
+    `sessions.title LIKE '[OrcaVIP: your live work now%'`
   ) +
   // Bot chats titled with a cut live-work list or no-live-work note.
   sessionFilesRepairSql(
     'clipped_live_work_title_files_version',
-    `sessions.title LIKE '[Orca: your live%' OR sessions.title LIKE '[Orca: you have%' OR sessions.title LIKE '[Orca: Worker status is unavailable. Earlier workers may still be running.]%'`
+    `sessions.title LIKE '[OrcaVIP: your live%' OR sessions.title LIKE '[OrcaVIP: you have%' OR sessions.title LIKE '[OrcaVIP: Worker status is unavailable. Earlier workers may still be running.]%'`
   ) +
-  // Bot chats and group turns indexed with the words of other chats that Orca sends before a message.
+  // Bot chats and group turns indexed with the words of other chats that OrcaVIP sends before a message.
   sessionFilesRepairSql(
     'other_chats_context_files_version',
     `sessions.id IN (

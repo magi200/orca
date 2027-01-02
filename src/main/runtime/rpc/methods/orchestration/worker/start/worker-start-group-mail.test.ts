@@ -231,7 +231,7 @@ const MAIL: AgentMessageSource = {
   orchestration: { message: 'mail-notice', mailbox: 'term_b', dispatchId: null, messages: [] }
 }
 
-/** The room's turn as deliverTurn sends it, then a turn Orca's continue after a usage limit opened
+/** The room's turn as deliverTurn sends it, then a turn OrcaVIP's continue after a usage limit opened
  *  (sent by the host, naming no sender), or with `person`, a send the room never made. */
 async function roomTurnThenContinue({ person = false } = {}) {
   const current = await createQueuedMessageTestRig({ sessionId: COORD })

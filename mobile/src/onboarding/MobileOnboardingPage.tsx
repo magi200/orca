@@ -21,7 +21,7 @@ type Props = {
   error: string | null
   onSessionChoice: (view: MobileSessionView) => void
   onNotificationChoice: (choice: NotificationOnboardingChoice) => void
-  /** The phone itself keeps Orca's notifications off, and will not ask. */
+  /** The phone itself keeps OrcaVIP's notifications off, and will not ask. */
   notificationsBlocked: boolean
   onOpenSettings: () => void
 }
@@ -75,7 +75,7 @@ export function MobileOnboardingPage({
               )
             : t(
                 'onboarding.onboardingPage.notificationsLine',
-                'Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle.'
+                'OrcaVIP’s push service tells this phone when an agent finishes or needs you while your computer is idle.'
               )}
         </Text>
       </View>

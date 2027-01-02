@@ -72,7 +72,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsSetUp,
     handler: async ({ botId, hookId, trigger, config, replace, byHand }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
+      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { bots, events, setup } = instanceOf(context.runtime)
@@ -98,7 +98,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ComposioEventsByHand,
     handler: async ({ botId, hookId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
+      ownerOnly(context, 'Only your owner answers setup cards, in OrcaVIP.')
       composio(context, botId)
       const home = await composioPresserHome(context, botId)
       const { events, setup } = instanceOf(context.runtime)
@@ -111,7 +111,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
 ]
 
 /**
- * Orca's own filter on the hook: only the bot's Composio user's events start it, whatever the
+ * OrcaVIP's own filter on the hook: only the bot's Composio user's events start it, whatever the
  * bot's --on said, since every bot's events in the project reach one address. The clause added,
  * or undefined when it was there.
  */

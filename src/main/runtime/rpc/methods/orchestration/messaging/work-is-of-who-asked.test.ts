@@ -295,7 +295,7 @@ describe.each(['slack', 'plugin'])('whose work a turn is, asked in %s', (app) =>
     ['owner in Slack, in Dana’s chat', [inSlack], DANA, [UNSAID, ...ofOwner.slice(1)]],
     ['Dana, in the owner’s chat', [dana], OWNER, ofDana],
     ['Dana, in Dana’s chat', [dana], DANA, ofDana],
-    ['a teammate from their Orca, in the owner’s chat', [teammate], OWNER, ofSol],
+    ['a teammate from their OrcaVIP, in the owner’s chat', [teammate], OWNER, ofSol],
     ['Dana joins the owner', [atComputer, dana], OWNER, [UNSAID, ...ofOwner.slice(1)]],
     ['the owner joins Dana', [dana, atComputer], OWNER, all(PASSED_ON)],
     ['Eli joins Dana', [dana, eli], OWNER, all(PASSED_ON)],
@@ -383,7 +383,7 @@ describe.each(['slack', 'plugin'])('whose work a turn is, asked in %s', (app) =>
     ['Dana, in the owner’s chat', dana, undefined, OWNER, ['Dana -+', ...ofDana]],
     ['Dana, in Dana’s chat', dana, undefined, DANA, ['Dana -+', ...ofDana]],
     [
-      'a teammate from their Orca, in the owner’s chat',
+      'a teammate from their OrcaVIP, in the owner’s chat',
       teammate,
       undefined,
       OWNER,
@@ -509,7 +509,7 @@ describe.each(['slack', 'plugin'])('whose work a turn is, asked in %s', (app) =>
     ],
     ['Dana, in Dana’s chat', [dana], DANA, all(PASSED_ON), all(NOBODY)],
     [
-      'a teammate from their Orca, in the owner’s chat',
+      'a teammate from their OrcaVIP, in the owner’s chat',
       [teammate],
       OWNER,
       all('Sol* -- nobody'),
@@ -562,7 +562,7 @@ describe.each(['slack', 'plugin'])('whose work a turn is, asked in %s', (app) =>
       { who: 'Dana, in the owner’s chat', opens: dana, chat: OWNER, of: PASSED_ON, first },
       { who: 'a teammate', opens: teammate, chat: OWNER, of: 'Sol* -- nobody', first }
     ])
-  )('keeps an answer and Orca’s own word of a request with $who', async (row) => {
+  )('keeps an answer and OrcaVIP’s own word of a request with $who', async (row) => {
     const { opens, chat, of, first } = row
     chatIs(chat)
     const back = async (sends: (request: MessageRow) => unknown): Promise<string> => {

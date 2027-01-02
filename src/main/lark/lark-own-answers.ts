@@ -32,13 +32,13 @@ function keep<V>(map: Map<string, V>, key: string, value: V): void {
 
 /** Keeps the requests a turn answers, which its interim words and files quote. */
 export function noteLarkTurn(externalId: string, at: number, requests: readonly string[]): void {
-  // None for a turn that no message opened, such as one typed in Orca.
+  // None for a turn that no message opened, such as one typed in OrcaVIP.
   if (requests.length > 0) {
     keep(turns, `${externalId}\0${at}`, requests)
   }
 }
 
-/** The one request a turn's words before or after its answer count as, by Orca's own record of whose
+/** The one request a turn's words before or after its answer count as, by OrcaVIP's own record of whose
  *  work they are; undefined when that is not one person's. */
 export function noteLarkWork(externalId: string, turnId: number, request?: string): void {
   keep(work, `${externalId}\0${turnId}`, request ? [request] : [])
@@ -82,7 +82,7 @@ export function larkRequests(
   { conversation, fill }: Pick<JournalConnectorReplyRow, 'conversation'> & { fill: AnswerFill },
   ids: readonly string[]
 ): readonly string[] {
-  // An interim reply's id is Orca's own, so its requests are those of its turn.
+  // An interim reply's id is OrcaVIP's own, so its requests are those of its turn.
   if (ids.some(isLocalDirectDeliveryId)) {
     return work.get(`${conversation.externalId}\0${fill.turnStartedAt}`) ?? []
   }
@@ -98,7 +98,7 @@ export const larkQuoted = (
     ? (turns.get(`${conversation.externalId}\0${fill.turnStartedAt}`)?.slice(0, 1) ?? [])
     : ids
 
-/** Whether a request was reworded in Orca while it waited, so its answer is not for its asker. */
+/** Whether a request was reworded in OrcaVIP while it waited, so its answer is not for its asker. */
 export async function isRewordedRequest({
   sessionId,
   messageId

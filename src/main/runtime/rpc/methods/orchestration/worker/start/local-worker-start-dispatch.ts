@@ -191,7 +191,7 @@ function admitWithoutGitHub({
   const sameTask = existingTask?.id ?? params.adoptTaskId
   const lastRun = sameTask ? db.dispatches.getDispatchContext(sameTask) : undefined
   const withoutGitHub =
-    // Only a paired Orca orders it; a retry or follow-up, and every worker under one, keeps it.
+    // Only a paired OrcaVIP orders it; a retry or follow-up, and every worker under one, keeps it.
     (params.withoutGitHub === true && callerSession?.kind === 'peer') ||
     [params.retryOf, followUp?.of, lastRun?.id].some((id) => dispatchWithoutGitHub(db, id)) ||
     db.dispatchDepth.creatorIsWithoutGitHub(

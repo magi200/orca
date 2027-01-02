@@ -29,7 +29,7 @@ export const BOT_CHATS_SHARE_METHOD = defineMethod({
   callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
   params: BotChatsShare,
   handler: async ({ botId, chatId: named, everyone, accountIds }, context) => {
-    ownerOnly(context, 'Only people share their chats, in Orca.')
+    ownerOnly(context, 'Only people share their chats, in OrcaVIP.')
     requireTeamSharing()
     if (!isBotChatSharingReleased()) {
       throw new InvalidArgumentError('Sharing a chat isn’t available yet.')

@@ -1,5 +1,5 @@
 // The desktop's reads of the GitHub routes; the cloud's side lands with them.
-// Every route acts as the caller's Orca account: confirm and set-default touch only that account's
+// Every route acts as the caller's OrcaVIP account: confirm and set-default touch only that account's
 // own link and default, and a link token is single use.
 import * as z from 'zod'
 import type { GitHubWorksAs } from './connectors/connector-works-as'
@@ -24,12 +24,12 @@ const GitHubUser = lazyZodSchema(() =>
   })
 )
 
-/** The Orca app's own user, `<app>[bot]`. */
+/** The OrcaVIP app's own user, `<app>[bot]`. */
 const GitHubAppUser = lazyZodSchema(() =>
   z.object({ userId: GitHubId, login: z.string().regex(/^[a-z0-9-]+\[bot\]$/) })
 )
 
-/** One GitHub user the Orca account is linked as; each counts as the owner. */
+/** One GitHub user the OrcaVIP account is linked as; each counts as the owner. */
 const GitHubLinkedAccount = lazyZodSchema(() =>
   GitHubUser.extend({
     /** The ids of the installations this user can see. */
@@ -57,13 +57,13 @@ const WorksAs: z.ZodType<GitHubWorksAs> = lazyZodSchema(() =>
   ])
 )
 
-// GET `${github}/state`: the GitHub users this Orca account is linked as, and the Orca app's
+// GET `${github}/state`: the GitHub users this OrcaVIP account is linked as, and the OrcaVIP app's
 // installations they can see.
 export const ConnectorGitHubState = lazyZodSchema(() =>
   z.object({
-    /** GitHub's install page for the Orca app, signed for this account. */
+    /** GitHub's install page for the OrcaVIP app, signed for this account. */
     installUrl: z.string().url(),
-    /** The first linked user; null until the owner connects GitHub from Orca. */
+    /** The first linked user; null until the owner connects GitHub from OrcaVIP. */
     account: GitHubUser.nullable(),
     /** Every linked user, oldest first; missing from an older cloud, which links one (`account`).
      *  Read entry by entry: an entry this build can't read is left out, never the whole list, since a
@@ -89,7 +89,7 @@ export const ConnectorGitHubState = lazyZodSchema(() =>
     /** For the name on the commits of a bot that works as the app; absent from an older cloud and while
      *  that is off. */
     app: GitHubAppUser.optional().catch(undefined),
-    /** True when GitHub refuses Orca because the organization's IP allow list blocks it. */
+    /** True when GitHub refuses OrcaVIP because the organization's IP allow list blocks it. */
     ipAllowListBlocked: z.boolean().optional().catch(undefined),
     /** The first linked user's default (see `accounts`). */
     defaultBotId: z.string().nullable(),

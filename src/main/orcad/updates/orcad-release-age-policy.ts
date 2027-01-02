@@ -11,7 +11,7 @@ const RELEASE_AGE_FETCH_TIMEOUT_MS = 8_000
 const RELEASE_LIST_PAGE_SIZE = 50
 /** One page is about three weeks of releases; a delay can be up to 90 days. */
 const AGED_RELEASE_PAGE_LIMIT = 6
-const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'Orca' }
+const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'OrcaVIP' }
 
 export type OrcadUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
 

@@ -85,7 +85,7 @@ export function useMobileScreenDictation(
   )
   const underway = useSyncExternalStore(host.subscribe, host.getUnderway)
   const busyElsewhere = underway && !shown
-  // A refusal only a newer Orca fixes names this screen's computer, or the server it runs on.
+  // A refusal only a newer OrcaVIP fixes names this screen's computer, or the server it runs on.
   const hostUpdate = useHostUpdateToast(hostId)
   // The host reads the failure out. Share dictation error handling for start rejection and live errors so disabled host setup always opens the setup sheet.
   const reportDictationFailure = useCallback(
@@ -98,7 +98,7 @@ export function useMobileScreenDictation(
       triggerError()
       showToast({
         message: dictationFailureMessage(message, translate, hostUpdate.message),
-        // A refusal only a newer Orca fixes carries the shared notice's Update.
+        // A refusal only a newer OrcaVIP fixes carries the shared notice's Update.
         action: isDictationHostUpdateRefusal(message) ? hostUpdate.action : null,
         spoken: true
       })

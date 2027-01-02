@@ -160,7 +160,7 @@ describe('discardChanges symlink safety', () => {
     await expect(readFile(nestedFile, 'utf8')).resolves.toBe('uncommitted')
   })
 
-  it('never discards another Orca project inside the checkout, only the files beside it', async () => {
+  it('never discards another OrcaVIP project inside the checkout, only the files beside it', async () => {
     const { repo } = await createRepoWithOutsideDirectory()
     const project = path.join(repo, 'tools/inner')
     const clone = path.join(repo, 'tools/clone')

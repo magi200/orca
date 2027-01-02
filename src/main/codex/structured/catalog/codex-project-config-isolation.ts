@@ -95,7 +95,7 @@ export async function createCodexCatalogInputStamper(input: {
     isSharedMirror || isManagedAccount ? systemHome : accountHomePath,
     'config.toml'
   )
-  // An account added in Orca gets ~/.codex's providers from the mirror; its profiles stay there.
+  // An account added in OrcaVIP gets ~/.codex's providers from the mirror; its profiles stay there.
   const modelProfileFiles = await codexModelProfileFiles(dirname(systemConfigPath))
   const configFiles = [
     ...new Set([

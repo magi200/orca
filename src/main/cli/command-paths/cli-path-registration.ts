@@ -81,7 +81,7 @@ export class CliPathRegistration {
         pathConfigured,
         state: 'not_installed',
         currentTarget: null,
-        detail: `Register ${status.commandPath} to use Orca from Command Prompt or PowerShell.`
+        detail: `Register ${status.commandPath} to use OrcaVIP from Command Prompt or PowerShell.`
       }
     }
 
@@ -92,7 +92,7 @@ export class CliPathRegistration {
         pathConfigured,
         detail:
           pathProbe.detail ??
-          'The Orca launcher exists, but Orca could not check your Windows user PATH.'
+          'The OrcaVIP launcher exists, but OrcaVIP could not check your Windows user PATH.'
       }
     }
 
@@ -150,7 +150,7 @@ export class CliPathRegistration {
     )
   }
 
-  // A %VAR% can hold several folders, and Orca only ever wrote literal paths.
+  // A %VAR% can hold several folders, and OrcaVIP only ever wrote literal paths.
   private async isFailedUpdateCommandDirectory(entry: string): Promise<boolean> {
     const directory = normalizePathEntry('win32', entry)
     if (
@@ -162,7 +162,7 @@ export class CliPathRegistration {
       return false
     }
     // Other NSIS applications use the same staging layout.
-    return stat(join(directory, 'orca.exe'))
+    return stat(join(directory, 'orcavip.exe'))
       .then((file) => file.isFile())
       .catch(() => false)
   }
@@ -216,8 +216,8 @@ export class CliPathRegistration {
       }
       const guidance =
         action === 'add'
-          ? `Add this folder to your PATH manually: ${pathDirectory}. Or run Orca as an administrator and try again.`
-          : `Remove this folder from your PATH manually: ${pathDirectory}. Or run Orca as an administrator and try again.`
+          ? `Add this folder to your PATH manually: ${pathDirectory}. Or run OrcaVIP as an administrator and try again.`
+          : `Remove this folder from your PATH manually: ${pathDirectory}. Or run OrcaVIP as an administrator and try again.`
       throw new Error(
         `Windows blocked updating your user PATH (access denied). This usually means your PATH environment variable is managed by Group Policy or your organization's device management. ${guidance}`,
         { cause: error }

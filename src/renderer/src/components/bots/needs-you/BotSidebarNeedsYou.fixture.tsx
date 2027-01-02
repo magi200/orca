@@ -151,7 +151,7 @@ function scene({
           id: each.folderWorkspaceId,
           projectGroupId: 'bots',
           name: each.name,
-          folderPath: `/home/me/.orca/bots/${each.id}`,
+          folderPath: `/home/me/.orcavip/bots/${each.id}`,
           isUnread: unread.includes(each.id)
         })
       ),

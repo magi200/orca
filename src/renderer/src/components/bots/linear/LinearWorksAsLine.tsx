@@ -81,10 +81,10 @@ export function LinearWorksAsLine({
             canSignIn
               ? t(
                   'bots.linear.worksAs.botSignIn',
-                  'Works as {{bot}} (via Orca). <action>Sign in to Linear</action> to work as yourself.',
+                  'Works as {{bot}} (via OrcaVIP). <action>Sign in to Linear</action> to work as yourself.',
                   values
                 )
-              : t('bots.linear.worksAs.bot', 'Works as {{bot}} (via Orca).', values)
+              : t('bots.linear.worksAs.bot', 'Works as {{bot}} (via OrcaVIP).', values)
           }
           {...(canSignIn ? action : {})}
         />
