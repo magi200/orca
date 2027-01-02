@@ -28,6 +28,7 @@ const REQUIRED_FILES = [
   'renderer/.orca-web-client-files.json',
   'renderer/web-index.html',
   'mobile-web/manifest.json',
+  'mobile-browser/manifest.json',
   'package.json'
 ]
 const NATIVE_FILE = /\.(?:node|exe|dll|dylib|so(?:\.\d+)*|a)$/i
