@@ -35,9 +35,14 @@ import type {
   MobileNotificationDispatchEvent,
   MobileNotificationEvent
 } from '#shared/notifications/mobile-notification-events'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { unscopeSharedFolderWorkspaceKey } from '../../../../shared/workspace/identity/shared-folder-workspace-id'
-import { OpenTurnNotices } from './open-turn-notices'
 import { StructuredQuestionRecovery as Recovery } from './structured-question-recovery'
+
+/** The Machines switch covers this desktop's banners only; phones still get the notice. */
+function mutesThisComputer(settings: NotificationSettings | undefined): boolean {
+  return settings?.mutedNotificationSourceIds.includes(LOCAL_EXECUTION_HOST_ID) === true
+}
 
 /** The desktop push service, once it exists; absent on hosts that never started one. */
 export type MobilePushRegistrar = {
@@ -56,8 +61,6 @@ export type OwnerNotice = {
   worktreeId?: string
   paneKey?: string
   botId?: string
-  /** The chat whose running turn raised it. */
-  raisedBySessionId?: string
   /** False when the phone already hears it another way, like a failed turn's own push. */
   phone?: false
   /** False when this host's windows already show it, like an access request's toast. */
@@ -66,7 +69,6 @@ export type OwnerNotice = {
 
 export class RuntimeMobileNotificationController {
   private readonly ownerNoticeCooldown = new Map<string, number>()
-  private readonly turnNotices = new OpenTurnNotices()
   private readonly attentionReads = new NotificationAttentionReadFrontiers()
   private readonly listeners = new Set<(event: MobileNotificationEvent) => void>()
   private readonly legacyCooldown = new Map<string, number>()
@@ -260,9 +262,6 @@ export class RuntimeMobileNotificationController {
     return this.replay.epoch
   }
 
-  takeOpenNoticeOfTurn = (sessionId: string): string | undefined =>
-    this.turnNotices.take(sessionId, (id) => this.dismissalStore?.hasLiveDelivery(id) === true)
-
   /** What was announced and nothing has retired yet; survives a restart. */
   liveDeliveries = () => this.dismissalStore?.liveDeliveries() ?? []
 
@@ -326,16 +325,16 @@ export class RuntimeMobileNotificationController {
 
   reconcileStructuredQuestionAttention = this.pending.reconcile
 
-  async dispatchPlugin(input: {
-    pluginId: string
-    title: string
-    body?: string
-  }): Promise<{ delivered: boolean }> {
+  async dispatchPlugin(
+    input: { pluginId: string; title: string; body?: string },
+    settings: NotificationSettings | undefined
+  ): Promise<{ delivered: boolean }> {
     const title = `${input.pluginId}: ${input.title}`
     const body = input.body ?? ''
     let delivered = false
     try {
-      delivered = getRuntimeDesktopSurface().showNotification({ title, body })
+      delivered =
+        !mutesThisComputer(settings) && getRuntimeDesktopSurface().showNotification({ title, body })
     } catch {
       // Headless runtimes still relay the notification to mobile clients.
     }
@@ -355,8 +354,8 @@ export class RuntimeMobileNotificationController {
     ) {
       return
     }
-    const { id, title, body, worktreeId, paneKey, raisedBySessionId } = notice
-    if (notice.desktop !== false) {
+    const { id, title, body, worktreeId, paneKey } = notice
+    if (notice.desktop !== false && !mutesThisComputer(settings)) {
       const sound = settings && {
         id: getEffectiveNotificationSoundId(settings),
         volume: settings.customSoundVolume
@@ -379,8 +378,7 @@ export class RuntimeMobileNotificationController {
       ...(worktreeId ? { worktreeId } : {}),
       ...(paneKey ? { paneKey } : {}),
       notificationId: id,
-      attentionKey: id,
-      ...this.turnNotices.note(raisedBySessionId, id)
+      attentionKey: id
     })
   }
 }

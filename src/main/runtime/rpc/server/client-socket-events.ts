@@ -1,5 +1,5 @@
 import type { SidebarInputs } from '../../sidebar-inputs/sidebar-inputs-contract'
-import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { MobileDesktopRelay } from '../../mobile-desktop-relay/mobile-desktop-relay'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RuntimeEvents } from '../../events/runtime-events-contract'
@@ -100,23 +100,18 @@ export class ClientSocketEvents {
     { transport }: AuthenticatedMobileSocket,
     { accountPhone, deviceId, name, scope }: DeviceEntry
   ): void {
-    const tell = (): void =>
+    const tell = (): boolean =>
       this.host.notices.notifyDesktop({
         kind: 'device-paired',
         deviceId,
         deviceName: name,
         scope,
-        source:
-          transport.transport === 'relay'
-            ? 'relay'
-            : // Only the web sign-in knows a visitor is remote but not from which network.
-              (transport.sourceClass ?? (transport.offComputer ? 'public' : 'private')),
+        source: transport.transport === 'relay' ? 'relay' : (transport.sourceClass ?? 'private'),
         pairedAt: Date.now(),
         ...(accountPhone ? { viaAccount: true } : {})
       })
     if (accountPhone) {
-      const phones = this.host.runtime.parts.bots.phoneAccess?.phones
-      void phones?.announceOnce(accountPhone).then((first) => first && tell())
+      void this.host.runtime.parts.bots.phoneAccess?.phones.announceOnce(accountPhone, tell)
     } else {
       tell()
     }
