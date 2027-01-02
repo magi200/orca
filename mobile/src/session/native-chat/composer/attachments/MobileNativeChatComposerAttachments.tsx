@@ -1,8 +1,8 @@
 import type { MobileNativeChatImageSource } from '../../visual/mobile-native-chat-image-preview'
 import { useMobileComposerImagePreview } from './use-mobile-composer-image-preview'
 import type { Translate } from '../../../../i18n/mobile-i18n'
-import { shouldContainCoverThumbnail } from '#shared/file-preview/image-thumbnail-fit'
-import type { MobileUiLocale } from '../../../../i18n/mobile-ui-locales'
+import { shouldContainCoverThumbnail } from '../../../../../../src/shared/file-preview/image-thumbnail-fit'
+import type { SupportedUiLocale } from '../../../../../../src/shared/i18n/ui-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../../../i18n/use-mobile-translation'
 import {
   ActivityIndicator,
@@ -34,7 +34,7 @@ import { MobileNativeChatRowOverlaysContext } from '../../transcript/message-act
 import { useContext, useRef, useState } from 'react'
 import { MobileImageViewer } from '../../../../files/media/presentation/MobileImageViewer'
 import { MobileImageViewerActions } from '../../visual/MobileImageViewerActions'
-import { chatTextAttachmentName } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
+import { chatTextAttachmentName } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 
 const THUMB_SIZE = 58
 // Items sit 12pt in from the composer box's edge (box padding plus strip padding).
@@ -43,7 +43,7 @@ const ITEM_RADIUS = concentricRadius(radii.floating, 12)
 function composerFileMeta(
   file: Pick<PendingNativeChatFile, 'name' | 'mime' | 'byteLength'>,
   t: Translate,
-  locale: MobileUiLocale
+  locale: SupportedUiLocale
 ) {
   const extension = /\.([a-z0-9]{1,8})$/i.exec(file.name)?.[1]
   const subtype = /^[^/]+\/([a-z0-9]{1,8})$/i.exec(file.mime)?.[1]

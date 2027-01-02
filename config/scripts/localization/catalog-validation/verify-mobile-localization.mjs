@@ -29,7 +29,6 @@ const PLURAL_POLYFILL_PATH = path.join('mobile', 'src', 'i18n', 'plural-rules-po
 // The runtime owns the subscription that every other caller must go through.
 const I18N_RUNTIME_DIR = 'mobile/src/i18n/'
 const UI_LOCALE_SOURCE_PATH = path.join('src', 'shared', 'i18n', 'ui-locale.ts')
-const MOBILE_LOCALE_SOURCE_PATH = path.join('mobile', 'src', 'i18n', 'mobile-ui-locales.ts')
 // Apple lproj and Android locale_config name these by script/region; the rest match the UI locale id.
 const NATIVE_LOCALE_TAGS = { zh: 'zh-Hans', pt: 'pt-BR' }
 const PLURAL_SUFFIX_RE = /^(.*)_(zero|one|two|few|many|other)$/
@@ -86,11 +85,7 @@ async function readJson(root, relativePath) {
 async function readSupportedUiLocales(root) {
   const source = await fs.readFile(path.join(root, UI_LOCALE_SOURCE_PATH), 'utf8')
   const list = /SUPPORTED_UI_LOCALES = \[([^\]]*)\]/.exec(source)?.[1] ?? ''
-  // The phone may add languages of its own after the shared list.
-  const mobile = await fs.readFile(path.join(root, MOBILE_LOCALE_SOURCE_PATH), 'utf8')
-  const extra =
-    /MOBILE_UI_LOCALES = \[\.\.\.SUPPORTED_UI_LOCALES,([^\]]*)\]/.exec(mobile)?.[1] ?? ''
-  return [...`${list},${extra}`.matchAll(/'([^']+)'/g)].map((match) => match[1])
+  return [...list.matchAll(/'([^']+)'/g)].map((match) => match[1])
 }
 
 function report(problems, heading, lines) {
@@ -142,9 +137,7 @@ function pluralFamilies(entries) {
 
 // A locale that translates a plural family must supply each of its CLDR categories, or counts fall back to English.
 export function collectIncompletePluralFamilies(englishEntries, localeEntries, locale) {
-  // Bun reports a one form for Vietnamese. CLDR has only other.
-  const categories =
-    locale === 'vi' ? ['other'] : new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+  const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories
   const supplied = pluralFamilies(localeEntries)
   const incomplete = []
   for (const family of pluralFamilies(englishEntries)) {

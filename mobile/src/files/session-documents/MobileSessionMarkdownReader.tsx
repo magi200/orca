@@ -9,7 +9,7 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import type { Translate } from '../../i18n/mobile-i18n'
-import type { MobileUiLocale } from '../../i18n/mobile-ui-locales'
+import type { SupportedUiLocale } from '../../../../src/shared/i18n/ui-locale'
 import { stylesSheet } from '../../session/mobile-session-styles'
 import type { MarkdownDocState } from './session-document-state'
 import { useFilesComputerName } from '../changed-on-computer'
@@ -37,7 +37,7 @@ import {
 import { triggerError } from '../../platform/haptics/haptics'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
 import type { MobileFilePreviewRpcSender } from '../preview/mobile-file-preview-operations'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { LoadedContent } from '../../components/motion/LoadedContent'
 
 type ReadyMarkdownDoc = Extract<MarkdownDocState, { status: 'ready' }>
@@ -331,7 +331,7 @@ export function MarkdownReader({
 function noteBar(
   doc: ReadyMarkdownDoc,
   t: Translate,
-  locale: MobileUiLocale,
+  locale: SupportedUiLocale,
   computer: string | null,
   colors: MobilePalette,
   actions: { onSave: (overwrite: boolean) => void; onDiscard: () => void; onRefresh: () => void }

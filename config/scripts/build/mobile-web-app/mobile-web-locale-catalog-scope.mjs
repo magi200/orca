@@ -62,47 +62,6 @@ export function scopeLocaleCatalog(catalog, keep, prefix = '') {
   return scoped
 }
 
-// Share repeated labels within each lazy chunk without changing the host's JSON catalog.
-function catalogModule(catalog) {
-  const keys = new Map()
-  const seen = new Set()
-  const shared = new Map()
-  function collect(value) {
-    if (typeof value === 'string') {
-      if (seen.has(value) && Buffer.byteLength(value) >= 7 && !shared.has(value)) {
-        shared.set(value, `label${shared.size}`)
-      }
-      seen.add(value)
-      return
-    }
-    for (const [key, entry] of Object.entries(value)) {
-      keys.set(key, (keys.get(key) ?? 0) + 1)
-      collect(entry)
-    }
-  }
-  collect(catalog)
-  // Reuse long property names across sections in this locale.
-  const names = new Map()
-  for (const [key, count] of keys) {
-    if ((key.length - 4) * (count - 1) > 7) {
-      names.set(key, `field${names.size}`)
-    }
-  }
-  const field = (key) => (names.has(key) ? `[${names.get(key)}]` : JSON.stringify(key))
-  function render(value) {
-    if (typeof value === 'string') {
-      return shared.get(value) ?? JSON.stringify(value)
-    }
-    const entries = Object.entries(value).map(([key, entry]) => `${field(key)}:${render(entry)}`)
-    return `{${entries.join(',')}}`
-  }
-  const labels = Array.from(
-    [...shared, ...names],
-    ([value, id]) => `const ${id}=${JSON.stringify(value)};`
-  )
-  return `${labels.join('')}export default ${render(catalog)}`
-}
-
 /** Loads each non-English catalog in `catalogDir` scoped by `keep`; English is the page's inline fallback. */
 export function localeCatalogScopePlugin(catalogDir, keep) {
   return {
@@ -115,7 +74,7 @@ export function localeCatalogScopePlugin(catalogDir, keep) {
           return undefined
         }
         const catalog = JSON.parse(await readFile(path, 'utf8'))
-        return { contents: catalogModule(scopeLocaleCatalog(catalog, keep)), loader: 'js' }
+        return { contents: JSON.stringify(scopeLocaleCatalog(catalog, keep)), loader: 'json' }
       })
     }
   }
