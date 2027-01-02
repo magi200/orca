@@ -38,12 +38,14 @@
 1 src/renderer/src/components/automations/runs/use-automation-run-page-state.ts:wildcard
 2 src/renderer/src/components/automations/use-automations-page-store-state.ts:wildcard
 1 src/renderer/src/components/bots/chat-tree/BotChatTreeWorkerRow.tsx:wildcard
+1 src/renderer/src/components/bots/sidebar/rows/BotCollapsedPreview.tsx:wildcard
 2 src/renderer/src/components/bots/groups/BotGroupPanelHeader.tsx:wildcard
 1 src/renderer/src/components/bots/groups/BotGroupTranscriptOwner.tsx:wildcard
 1 src/renderer/src/components/bots/home-chat/BotHomeChat.tsx:wildcard
 1 src/renderer/src/components/bots/sidebar/rows/BotHoverDetails.tsx:wildcard
 1 src/renderer/src/components/bots/panel/BotPanelHeader.tsx:wildcard
 1 src/renderer/src/components/bots/sidebar/rows/BotRowActivityLine.tsx:wildcard
+1 src/renderer/src/components/bots/sidebar/SidebarBotsSectionContent.tsx:wildcard
 3 src/renderer/src/components/bots/work/WorkerActivityRow.tsx:wildcard
 1 src/renderer/src/components/bots/access/use-bot-access-place.ts:wildcard
 1 src/renderer/src/components/bots/avatars/avatar-generation-capability-store.ts:wildcard
@@ -472,7 +474,7 @@
 1 src/renderer/src/lib/browser-return-watch.ts:wildcard
 1 src/renderer/src/lib/browser/documents/file-preview.ts:wildcard
 1 src/renderer/src/lib/browser/navigation/browser-link-open.ts:wildcard
-1 src/renderer/src/lib/connector-connect-store.ts:wildcard
+1 src/renderer/src/lib/bots/connectors/connector-connect-store.ts:wildcard
 1 src/renderer/src/lib/connector-host-state.ts:wildcard
 1 src/renderer/src/lib/editor/appearance/use-editor-typography.ts:wildcard
 1 src/renderer/src/lib/editor/monaco/monaco-json-schemas.ts:wildcard

@@ -36,8 +36,6 @@ type WorktreeTitleInlineRenameProps = {
   disabled?: boolean
   showUnreadEmphasis?: boolean
   dimReadTitle?: boolean
-  /** The row is the open one; said on its focus stop. */
-  current?: boolean
   editingPresentation?: 'text' | 'field'
   className?: string
   editingClassName?: string
@@ -60,7 +58,6 @@ export function WorktreeTitleInlineRename({
   disabled = false,
   showUnreadEmphasis = false,
   dimReadTitle = false,
-  current = false,
   editingPresentation = 'text',
   className,
   editingClassName,
@@ -253,7 +250,6 @@ export function WorktreeTitleInlineRename({
       data-worktree-title-inline-rename=""
       onDoubleClick={startRename}
       tabIndex={disabled ? undefined : 0}
-      aria-current={current && !disabled ? 'true' : undefined}
     >
       {/* Why: visible text alone misses the unread state for assistive tech. */}
       {showUnreadEmphasis && (
