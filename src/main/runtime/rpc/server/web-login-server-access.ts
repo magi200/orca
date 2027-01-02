@@ -1,6 +1,6 @@
 // Which paired servers a browser signed in through the web may reach: only those the owner ticked.
-import type { DelegatedPhone } from '../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { DelegatedPhone } from '#shared/remote-runtime/pairing/delegated-mobile-device-contract'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import type { MobileRelayHostCatalog } from '../../mobile-desktop-relay/mobile-relay-host-catalog'
 import type { RpcContext, RpcRequest } from '../core'
 import type { DeviceEntry } from './pairing/device-entry'
