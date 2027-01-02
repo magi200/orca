@@ -232,7 +232,7 @@ it('announces a browser’s first sign-in as one from the internet', async () =>
 it('refuses an unticked PC however a call reaches it, and an update a phone may not start', async () => {
   const site = await startSite()
   const second = toRuntimeExecutionHostId(SECOND_PC)
-  vi.spyOn(site.runtime, 'getClientDefaultScopeHost').mockReturnValue(second)
+  vi.spyOn(site.runtime.parts.host, 'getClientDefaultScopeHost').mockReturnValue(second)
   const browser = await site.enter()
   const call = async (request: Record<string, unknown>) => {
     const socket = await site.connect(browser)

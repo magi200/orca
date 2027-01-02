@@ -529,7 +529,7 @@ it('sends a tracker call that names no PC to the default one only while that is 
   site.server.setMobileDesktopRelayHosts(relayTo(pair(second.server, 'runtime', 'Main PC')))
   const { serverRelay } = site.server['parts']
   const defaultHost = toRuntimeExecutionHostId(SECOND_PC)
-  vi.spyOn(site.runtime, 'getClientDefaultScopeHost').mockReturnValue(defaultHost)
+  vi.spyOn(site.runtime.parts.host, 'getClientDefaultScopeHost').mockReturnValue(defaultHost)
   vi.spyOn(serverRelay.hostCatalog!, 'relayReady').mockResolvedValue(true)
   const browser = await site.enter()
   const call = async (method: string) => {
