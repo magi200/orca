@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 
 let status: Promise<boolean | null> | undefined
@@ -10,16 +10,7 @@ export function getWindowsAdministratorStatus(): Promise<boolean | null> {
     return Promise.resolve(null)
   }
   // The desktop's token does not change during its lifetime; never poll or prompt for elevation.
-  status ??= readStatus()
-    .catch(() => null)
-    .then((answer) => {
-      // A busy start can leave the question unanswered; the next caller asks again.
-      if (answer === null) {
-        status = undefined
-      }
-      return answer
-    })
-  return status
+  return (status ??= readStatus().catch(() => null))
 }
 
 async function readStatus(): Promise<boolean | null> {

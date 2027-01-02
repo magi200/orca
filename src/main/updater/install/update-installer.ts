@@ -1,9 +1,8 @@
 import { app } from 'electron'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import { runWithLaunchPath } from '../../shell-environment/hydrate-shell-path'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { AppUpdateOutcome } from '#shared/telemetry/schemas/telemetry-app-event-schemas'
-import { assessAutomaticInstallChats } from '../lifecycle/automatic-install-blocking-work'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import {
   getPreCommitInstallFailure,
@@ -17,11 +16,11 @@ import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher
 import * as installerSessionRelease from '../lifecycle/updater-installer-session-release'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import {
+  isLocalWindowInstall,
   MAC_DEFERRED_STAGING_TIMEOUT_MS,
   recordUpdaterOutcome,
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
-import { askAdministratorForUpdate } from '../lifecycle/windows-administrator-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import {
@@ -80,14 +79,13 @@ export class UpdateInstaller {
 
     const pendingVersion = status.pendingInstallVersion()
     this.activeTrigger = installOutcomeTrigger(trigger)
-    let chatsReady = () => true
     const canProceed = (): boolean => {
       if (isCurrentTeamRestart && !isCurrentTeamRestart()) {
         preparation.cancelAutomaticInstall(pendingVersion)
         status.notifyWindow('updater:quitAndInstallAborted')
         return false
       }
-      return preparation.canProceed(pendingVersion, trigger, chatsReady)
+      return preparation.canProceed(pendingVersion, trigger)
     }
     if (preparation.deferUnsupervisedServe('install', pendingVersion)) {
       this.recordOutcome('deferred', 'serve_unsupervised')
@@ -123,17 +121,6 @@ export class UpdateInstaller {
     if (!canProceed()) {
       return
     }
-    if (trigger === 'automatic' || trigger === 'team-policy') {
-      chatsReady = await assessAutomaticInstallChats()
-      // An explicit restart can take priority while providers answer.
-      if (
-        handoff.isRequested ||
-        status.pendingInstallVersion() !== pendingVersion ||
-        !canProceed()
-      ) {
-        return
-      }
-    }
     check.stop()
     handoff.begin()
     let preparingProfile = false
@@ -163,14 +150,13 @@ export class UpdateInstaller {
         await preparation.runBeforeQuitCleanup()
         preparingProfile = false
         span.addEvent('pre_quit_cleanup_done')
-        if (trigger !== 'manual' && !(await preparation.prepareRenderer(pendingVersion))) {
+        if (
+          !isLocalWindowInstall(trigger) &&
+          !(await preparation.prepareRenderer(pendingVersion))
+        ) {
           this.recordOutcome('failed', 'prepare_failed')
           return
         }
-        if (!canProceed()) {
-          return
-        }
-        await askAdministratorForUpdate()
         if (!canProceed()) {
           return
         }
@@ -237,7 +223,7 @@ export class UpdateInstaller {
         installerSessionRelease.freezeWindowListForInstaller()
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
         const supervisorOwnsRelaunch = settings.installMode === 'supervised-headless-serve'
-        const silent = trigger !== 'manual' || supervisorOwnsRelaunch
+        const silent = !isLocalWindowInstall(trigger) || supervisorOwnsRelaunch
         runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
         span.addEvent('native_quit_and_install_invoked')
 
