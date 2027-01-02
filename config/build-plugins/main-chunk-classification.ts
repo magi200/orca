@@ -79,7 +79,6 @@ export function classifyMainBuildModule(
   const normalizedId = normalizeModulePath(id)
   if (
     sets.workerCoreIds.has(id) ||
-    normalizedId.endsWith('/src/shared/validation/plain-record.ts') ||
     normalizedId.endsWith('/src/main/diagnostics/main-blocking-call-slot.ts') ||
     normalizedId.endsWith('/src/main/diagnostics/main-sync-calls.ts') ||
     normalizedId.endsWith('/src/shared/remote-runtime/wsl-hosts/wsl-host-internal-gate.ts')
@@ -91,13 +90,6 @@ export function classifyMainBuildModule(
     normalizedId.endsWith('/src/shared/schema/lazy-zod-schema.ts')
   ) {
     return `${UNPACKED_CHUNK_PREFIX}zod`
-  }
-  // Keep Warp's two color helpers out of the packed bucket with the unrelated profile writers.
-  if (
-    normalizedId.endsWith('/src/shared/terminal-themes/terminal-custom-themes.ts') ||
-    normalizedId.endsWith('/src/shared/color/color-validation.ts')
-  ) {
-    return `${UNPACKED_CHUNK_PREFIX}worker-shared`
   }
   // The Warp theme worker and CLI both use YAML. Keep it out of shared worker startup.
   if (normalizedId.includes('/node_modules/yaml/')) {
@@ -258,6 +250,13 @@ export function classifyMainBuildModule(
     return 'packed-worker-stt'
   }
   if (sets.zodFreeWorkerIds.has(id)) {
+    // The Warp parser needs the color helpers without the profile and history writers.
+    if (
+      normalizedId.endsWith('/src/shared/terminal-themes/terminal-custom-themes.ts') ||
+      normalizedId.endsWith('/src/shared/color/color-validation.ts')
+    ) {
+      return 'packed-worker-themes'
+    }
     return 'packed-worker-zodfree'
   }
   if (sets.packedWorkerIds.has(id)) {
