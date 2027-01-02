@@ -28,7 +28,7 @@ export type ReviewReadyState = {
 export type ReviewScreenState =
   | { kind: 'loading' }
   | ReviewReadyState
-  /** `hostUpdate`: the computer's OrcaVIP is too old, rather than this phone's. */
+  /** `hostUpdate`: the computer's Orca is too old, rather than this phone's. */
   | { kind: 'unavailable'; message: string; hostUpdate?: true }
   | { kind: 'error'; message: string }
 

@@ -1,6 +1,6 @@
-// Whom a bot's running turn acts for, as its Slack actions tell OrcaVIP Cloud: another OrcaVIP bot
+// Whom a bot's running turn acts for, as its Slack actions tell Orca Cloud: another Orca bot
 // hears a post as that person, and a read by the owner's turn reads as the owner. Only the owner's own
-// turn says owner. A request OrcaVIP didn't verify as the chat itself (another session, or none it could
+// turn says owner. A request Orca didn't verify as the chat itself (another session, or none it could
 // verify) says none, so its post counts as no one, not even the person its turn started for.
 import type { ConnectorTurnFor } from '#shared/connectors/connector-cloud-contract'
 import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
@@ -22,7 +22,7 @@ export const sameSession = (a: string, b: string): boolean =>
   (isOrcaSessionId(a) ? canonicalOrcaSessionId(a) : a) ===
   (isOrcaSessionId(b) ? canonicalOrcaSessionId(b) : b)
 
-/** Who asks: the host itself (a run's final result it delivers), or a request with the session OrcaVIP
+/** Who asks: the host itself (a run's final result it delivers), or a request with the session Orca
  *  verified it came from; `undefined` when it verified none (a paired client, or no evidence). */
 type BotTurnCaller = 'host' | { verifiedSessionId: string | undefined }
 
@@ -76,7 +76,7 @@ export function peopleTurnIsFor(turn: BotActingTurn): BotRequestAsker[] {
   ])
 }
 
-/** Whether `whom` alone wrote the turn, by OrcaVIP's record of each message. */
+/** Whether `whom` alone wrote the turn, by Orca's record of each message. */
 export function wroteAlone(turn: BotActingTurn, whom: BotRequestPerson): boolean {
   const [writer, another] = distinctAskers([...(turn.wrote ?? []), whom])
   return (
@@ -84,7 +84,7 @@ export function wroteAlone(turn: BotActingTurn, whom: BotRequestPerson): boolean
   )
 }
 
-/** Whoever opened a turn, or whom the work behind the mail that did is for; nobody where OrcaVIP keeps no
+/** Whoever opened a turn, or whom the work behind the mail that did is for; nobody where Orca keeps no
  *  record of who asked for it. */
 export function openerOf(turn: BotActingTurn): readonly BotRequestAsker[] {
   const { reportFor, nobodysMail, isFor } = turn.goesOn ?? turn
@@ -103,7 +103,7 @@ export const turnsWorkIsFor = (turn: BotActingTurn): BotRequestAsker[] =>
   )
 
 /** The one a list of people comes to: the owner, a teammate with full access counting as them; the one
- *  person who may only ask; or someone OrcaVIP can't name. */
+ *  person who may only ask; or someone Orca can't name. */
 export function whomPeopleAreFor(
   people: readonly BotRequestAsker[],
   hasFullAccess: (accountId: string) => boolean,

@@ -69,7 +69,7 @@ export type PaneAgents = {
   readonly agentTransitions: AgentTransitionDetector
   readonly askedPrompts: AskedPrompts
 
-  /** Rank launch authority first, then foreground evidence for agents OrcaVIP did not launch. */
+  /** Rank launch authority first, then foreground evidence for agents Orca did not launch. */
   getPaneTerminalAgent(ptyId: string | null | undefined): TerminalAgent | null
   getPaneAgentForTuiIdle(ptyId: string | null | undefined): TuiAgent | null
   readPaneAgentIdentity: PaneAgentStatuses['readIdentity']

@@ -145,11 +145,11 @@ export async function putTelegramItemCard(
   const asked = `${title}\n\n${body}`
   const status = {
     answeredHere: answerLine('Answered here', closed?.label),
-    answeredInOrca: answerLine('Answered in OrcaVIP', closed?.label),
+    answeredInOrca: answerLine('Answered in Orca', closed?.label),
     answered: answerLine('Answered'),
     noLongerWaiting: 'No longer waiting for an answer.',
-    answerInOrca: 'Answer in OrcaVIP to continue.',
-    answerHereOrInOrca: 'Answer here or in OrcaVIP.',
+    answerInOrca: 'Answer in Orca to continue.',
+    answerHereOrInOrca: 'Answer here or in Orca.',
     open: null
   }[closed?.how ?? (options.length > 0 ? 'open' : 'answerHereOrInOrca')]
   const message = {
@@ -217,7 +217,7 @@ export async function putTelegramItemCard(
   })
 }
 
-/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireTelegramPrompts(
   client: TelegramBotApiClient,
   prompts: readonly PendingTelegramPrompt[],

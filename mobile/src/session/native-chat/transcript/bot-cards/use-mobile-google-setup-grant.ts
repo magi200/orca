@@ -93,7 +93,7 @@ export function useMobileGoogleSetupGrant(
   if (!grant) {
     return { google, grantCard: null }
   }
-  const onComputer = t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+  const onComputer = t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   if (grant.kind === 'sign-in') {
     return {
       google,

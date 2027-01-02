@@ -75,7 +75,7 @@ async function sendFailed(
       num,
       perm
         ? (res.error ?? `${rt.deps.local?.name ?? 'Slack'} refused it`)
-        : `${rt.deps.local?.name ?? 'OrcaVIP Cloud'} couldn't post it`
+        : `${rt.deps.local?.name ?? 'Orca Cloud'} couldn't post it`
     )
   }
   const r = bo.slackPostFailureReasonForHttpStatus(res.status)
@@ -121,7 +121,7 @@ async function sendAndSettle(
   if (status !== 'retired' && status !== 'stale' && !openOk) {
     const done = recordRetry(rt, rKey, null)
     if (done && num !== undefined) {
-      await noteOnce(rt, i, num, error ?? "OrcaVIP Cloud couldn't post it")
+      await noteOnce(rt, i, num, error ?? "Orca Cloud couldn't post it")
     }
     const cause = status === 'active_cycle_conflict' ? 'active_cycle_conflict' : 'delivery_failed'
     ctx.postPass?.failIf(done && req.state === 'open', rKey, cause)
@@ -208,7 +208,7 @@ async function executeOpenIntent(ctx: DrainPassCtx, i: Intent): Promise<boolean>
         rt,
         i,
         card.item.number,
-        'redacting local paths made choices indistinguishable — answer it in OrcaVIP'
+        'redacting local paths made choices indistinguishable — answer it in Orca'
       )
     }
     ctx.postPass?.failIf(true, rKey, why)

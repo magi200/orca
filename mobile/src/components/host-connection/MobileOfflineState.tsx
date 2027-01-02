@@ -56,7 +56,7 @@ export function MobileOfflineState({
         message ??
         t(
           'worktree.hostWorkspaceListStates.checkHost',
-          'Check that your computer is awake and OrcaVIP is running'
+          'Check that your computer is awake and Orca is running'
         )
       }
       action={

@@ -19,6 +19,6 @@ export async function assertShownCheckout(
   bumpWorktreeScanGeneration(repoPath)
   refreshList()
   throw new CheckoutIdentityRefusal(
-    `OrcaVIP could not confirm that ${worktreePath} is still the workspace you chose; it may have been replaced. OrcaVIP left it in place. Check it, then delete it again.`
+    `Orca could not confirm that ${worktreePath} is still the workspace you chose; it may have been replaced. Orca left it in place. Check it, then delete it again.`
   )
 }

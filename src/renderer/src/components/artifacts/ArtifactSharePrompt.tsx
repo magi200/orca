@@ -45,7 +45,7 @@ export function ArtifactSharePrompt({
 }: {
   notice: string | null
   signedIn: boolean
-  /** A web client, or a build without OrcaVIP Cloud: no button here could ever get a link. */
+  /** A web client, or a build without Orca Cloud: no button here could ever get a link. */
   signInUnavailable: boolean
   turnsOnSharing: boolean
   sharing: boolean
@@ -103,7 +103,7 @@ export function ArtifactSharePrompt({
             {notice ??
               t(
                 'auto.components.artifacts.ArtifactSharePrompt.description',
-                'Anyone with the link can open it in a browser. No OrcaVIP account needed.'
+                'Anyone with the link can open it in a browser. No Orca account needed.'
               )}
           </p>
         </div>

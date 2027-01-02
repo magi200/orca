@@ -181,7 +181,7 @@ export class DomRendererRowFactory {
       });
 
       // get chars to render for this cell
-      // OrcaVIP: concealed text and Kitty image cells draw as a space, so measure a space.
+      // Orca: concealed text and Kitty image cells draw as a space, so measure a space.
       let chars = cell.isInvisible() ? WHITESPACE_CELL_CHAR : cell.getChars() || WHITESPACE_CELL_CHAR;
       if (chars === ' ' && (cell.isUnderline() || cell.isOverline())) {
         chars = '\xa0';
@@ -362,7 +362,7 @@ export class DomRendererRowFactory {
         bgColorMode = temp2;
       }
 
-      // OrcaVIP: a translucent terminal paints its backdrop once; an explicit background equal to the
+      // Orca: a translucent terminal paints its backdrop once; an explicit background equal to the
       // default background is that backdrop, not an opaque fill. The buffer keeps the original color.
       if (!isInverse && this._optionsService.rawOptions.allowTransparency && isTranslucentDefaultBackground(bgColorMode, bg, colors)) {
         bg = 0;
@@ -511,7 +511,7 @@ export class DomRendererRowFactory {
       return false;
     }
 
-    // OrcaVIP: the key includes the overrides, so cells that have one (every dim cell does) can use the cache.
+    // Orca: the key includes the overrides, so cells that have one (every dim cell does) can use the cache.
     const cache = this._getContrastCache(cell);
     const bgColor = bgOverride ?? bg;
     const fgColor = fgOverride ?? fg;
@@ -521,7 +521,7 @@ export class DomRendererRowFactory {
     if (adjustedColor === undefined) {
       const ratio = this._optionsService.rawOptions.minimumContrastRatio;
       const isDim = !!cell.isDim();
-      // OrcaVIP: a see-through default background isn't what's behind the text, so its side can't be trusted.
+      // Orca: a see-through default background isn't what's behind the text, so its side can't be trusted.
       const isBgOpaque = (bg.rgba & 0xFF) === 0xFF;
       adjustedColor = color.ensureContrastRatio(bgColor, fgColor, isDim && !isBgOpaque ? ratio / 2 : ratio, isDim && isBgOpaque);
       cache.setColor(bgColor.rgba, fgColor.rgba, adjustedColor ?? null);

@@ -55,7 +55,7 @@ afterEach(() => {
   dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true }))
 })
 
-describe('waking a WSL host OrcaVIP stopped idle', () => {
+describe('waking a WSL host Orca stopped idle', () => {
   it('boots once for concurrent user calls, lets plain calls wait on it, refuses polls', async () => {
     noteWslHostIdleStop(ENVIRONMENT_ID)
     // Liveness saw the old orcad exit, so the wake needn't wait for it.

@@ -76,7 +76,7 @@ export function AppRailAccountMenuContent({
     Boolean(orcaProfileSignInProgress?.link)
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
-  // OrcaVIP Account is a desktop-only Settings section; keep the identity row static on paired Web.
+  // Orca Account is a desktop-only Settings section; keep the identity row static on paired Web.
   const canOpenOrcaAccount = !isWebClientLocation()
 
   const openOrcaAccount = (): void => {
@@ -111,7 +111,7 @@ export function AppRailAccountMenuContent({
       sideOffset={8}
       className={canCancelSignIn ? 'w-max min-w-52' : 'w-52'}
       onCloseAutoFocus={(event) => {
-        // Why: Settings, OrcaVIP Account and Keyboard Shortcuts open the settings page, which focuses its search (or
+        // Why: Settings, Orca Account and Keyboard Shortcuts open the settings page, which focuses its search (or
         // the deep-linked pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
         // focus; yielding lets the page keep it.
         if (

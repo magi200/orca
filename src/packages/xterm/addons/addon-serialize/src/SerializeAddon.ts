@@ -225,7 +225,7 @@ function attributesEquals(cell1: IBufferCell | IAttributeData, cell2: IBufferCel
     && equalFlags(cell1, cell2);
 }
 
-// OrcaVIP: xterm exposes DECSCA on its internal cells but omits it from visual attribute equality.
+// Orca: xterm exposes DECSCA on its internal cells but omits it from visual attribute equality.
 function isProtected(cell: IBufferCell | IAttributeData): boolean {
   return !!(cell as Partial<IAttributeData>).isProtected?.();
 }
@@ -290,7 +290,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
 
     // handle row separator
     if (!isLastRow) {
-      // Enable BCE. OrcaVIP: the break after the last row of the first screen already scrolls a row in.
+      // Enable BCE. Orca: the break after the last row of the first screen already scrolls a row in.
       if (row - this._firstRow >= this._terminal.rows - 1) {
         this._buffer.getLine(this._cursorStyleRow)?.getCell(this._cursorStyleCol, this._backgroundCell);
       }
@@ -356,7 +356,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
         if (!isValid) {
           // force the wrap with magic
           // insert enough character to force the wrap
-          // OrcaVIP: the first filler must advance even after a trailing joiner.
+          // Orca: the first filler must advance even after a trailing joiner.
           if (this._afterJoiner) {
             rowSeparator = `\u001b[${this._cursorStyle.isBlink() ? 5 : 25}m`;
             this._afterJoiner = false;
@@ -443,7 +443,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
           // BEFORE any re-set. Upstream's independent per-flag diff could emit
           // "1;22" (bold set, then wiped by dim's clear — \x1b[2mA\x1b[22m\x1b[1mB
           // loses B's bold on round-trip) or a bare "22" that drops a still-set
-          // bold/dim, garbling OrcaVIP's hidden-terminal snapshot restores.
+          // bold/dim, garbling Orca's hidden-terminal snapshot restores.
           const boldChanged = cell.isBold() !== oldCell.isBold();
           const dimChanged = cell.isDim() !== oldCell.isDim();
           if (boldChanged || dimChanged) {
@@ -511,11 +511,11 @@ class StringSerializeHandler extends BaseSerializeHandler {
     const isZeroWidthText = width === 0 && cell.getCode() !== 0;
 
     if (width === 0 && !isZeroWidthText) {
-      // OrcaVIP: a gap and erase can overwrite the new margin when a saved layout reopens narrower.
+      // Orca: a gap and erase can overwrite the new margin when a saved layout reopens narrower.
       if (this._savingLayout || (col > 0 && (line.getWidth?.(col - 1) ?? oldCell.getWidth()) > 1)) {
         return;
       }
-      // OrcaVIP: inserting inside a wide glyph can leave its trailer without a leading cell.
+      // Orca: inserting inside a wide glyph can leave its trailer without a leading cell.
       blankClippedWideCell(cell);
     }
 
@@ -593,7 +593,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
       // PATCH(orca): styling alone leaves restored OSC 8 links looking live but unclickable.
       const link = this._setOscLink(materializeEmptyCell ? 0 : getOscLinkId(cell), cell, row);
       this._currentRow += link;
-      // OrcaVIP: reapplying blink separates adjacent cells without changing their style.
+      // Orca: reapplying blink separates adjacent cells without changing their style.
       if (isZeroWidthText || (this._afterJoiner && !link)) {
         this._currentRow += `\u001b[${cell.isBlink() ? 5 : 25}m`;
       }
@@ -620,14 +620,14 @@ class StringSerializeHandler extends BaseSerializeHandler {
       if (run) {
         return run.length - 1;
       }
-      // OrcaVIP: skip a verified wide trailer without loading it into a second cell.
+      // Orca: skip a verified wide trailer without loading it into a second cell.
       if (width === 2 && line.getWidth?.(col + 1) === 0 && line.hasContent?.(col + 1) === 0) {
         return 1;
       }
     }
   }
 
-  // OrcaVIP: the character whose printing left the cursor past the last column, if it can be printed again.
+  // Orca: the character whose printing left the cursor past the last column, if it can be printed again.
   private _loadPendingWrapCell(): IBufferCell | undefined {
     const cols = this._terminal.cols;
     if (this._buffer.cursorX < cols) {
@@ -642,7 +642,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
     return cell?.getChars() && cell.getWidth() > 0 ? cell : undefined;
   }
 
-  // OrcaVIP: reflow can move a repaint onto text damaged by a clamped erase or gap.
+  // Orca: reflow can move a repaint onto text damaged by a clamped erase or gap.
   private _canSkipWrapRepaint(row: number, rowEnd: number, edge: string): boolean {
     const first = row - this._firstRow;
     if (this._buffer.cursorX !== this._terminal.cols || first < 0 || first + 1 >= rowEnd) {
@@ -782,7 +782,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
       const cursorMoved = (realCursorRow !== this._lastCursorRow || realCursorCol !== this._lastCursorCol);
 
       const wrapCell = cursorMoved ? this._loadPendingWrapCell() : undefined;
-      // OrcaVIP: reopening an anonymous link splits off its last cell. Saved-layout fit probes need the original bytes.
+      // Orca: reopening an anonymous link splits off its last cell. Saved-layout fit probes need the original bytes.
       if (!wrapCell || onBufferWrap || this._activeLinkStartRow > realCursorRow ||
           getOscLinkId(wrapCell) !== this._activeOscLinkId) {
         content += this._setOscLink(0);
@@ -808,7 +808,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
         moveDown(realCursorRow - this._lastCursorRow);
         if (wrapCell) {
           moveRight(realCursorCol - wrapCell.getWidth() - Math.min(this._lastCursorCol, this._terminal.cols - 1));
-          // OrcaVIP: only printing in the last column leaves a wrap pending.
+          // Orca: only printing in the last column leaves a wrap pending.
           const style = this._diffStyle(wrapCell, this._cursorStyle);
           content += style;
           content += this._setOscLink(getOscLinkId(wrapCell), wrapCell) + wrapCell.getChars() + this._setOscLink(0);
@@ -831,7 +831,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
   }
 
   public serializeStyle(attrs: IAttributeData, from: IBufferCell = this._defaultCell): string {
-    // OrcaVIP: an open link masks the SGR underline with a dashed line until the link closes.
+    // Orca: an open link masks the SGR underline with a dashed line until the link closes.
     if (getOscLinkId(attrs) && attrs.getUnderlineStyle() !== UnderlineStyle.NONE) {
       attrs = attrs.clone();
       attrs.extended.urlId = 0;
@@ -854,7 +854,7 @@ export class SerializeAddon implements ITerminalAddon, ISerializeApi {
     this._terminal = terminal;
   }
 
-  // OrcaVIP: replay DECSC with the saved attributes, then return to the live pen.
+  // Orca: replay DECSC with the saved attributes, then return to the live pen.
   public serializeCursorSave(): string {
     if (!this._terminal) {
       throw new Error('Cannot use addon until it has been loaded');
@@ -994,7 +994,7 @@ export class SerializeAddon implements ITerminalAddon, ISerializeApi {
     // Alternate buffer
     if (!options?.excludeAltBuffer) {
       if (this._terminal.buffer.active.type === 'alternate') {
-        // OrcaVIP: ?1049h saves the shell pen and fills alt with its background.
+        // Orca: ?1049h saves the shell pen and fills alt with its background.
         const core = (this._terminal as TerminalWithCursorState)._core;
         const saved = core?.buffers?.normal?.savedCurAttrData;
         const live = core?._inputHandler?._curAttrData;

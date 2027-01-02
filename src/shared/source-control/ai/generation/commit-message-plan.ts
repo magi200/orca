@@ -45,10 +45,10 @@ export type CommitMessagePlanInput = {
   /** Default POSIX escapes; use literal backslashes only for known native-Windows execution, where they separate paths (#11375). */
   backslash?: CommandTemplateBackslash
   model: string
-  /** Let the CLI use its own configured default model instead of passing OrcaVIP's fallback `--model`. */
+  /** Let the CLI use its own configured default model instead of passing Orca's fallback `--model`. */
   omitDefaultModel?: boolean
   thinkingLevel?: string
-  /** `thinkingLevel` is OrcaVIP's own default, so `omitDefaultModel` drops it too; a picked effort stays. */
+  /** `thinkingLevel` is Orca's own default, so `omitDefaultModel` drops it too; a picked effort stays. */
   usesOrcaDefaultEffort?: boolean
   customAgentCommand?: string
   agentCommandOverride?: string

@@ -6,7 +6,7 @@ const MAX_OPENED_PAGES = 2048
 
 export type AgentTab = {
   page: string
-  /** Null when the page belongs to no workspace OrcaVIP can name. */
+  /** Null when the page belongs to no workspace Orca can name. */
   workspace: string | null
   /** Set on a popup: the tab the agent returns to when it closes. */
   opener?: string
@@ -29,7 +29,7 @@ type AgentTabs = {
 /** The tab each agent works in, per workspace, so a tab the user opens or selects never becomes it. */
 export class AgentOwnTabs {
   private readonly agents = new BoundedMap<string, AgentTabs>({ maxEntries: MAX_AGENTS })
-  /** Tabs agents opened; null when OrcaVIP can't tell which agent did. */
+  /** Tabs agents opened; null when Orca can't tell which agent did. */
   private readonly openers = new BoundedMap<string, string | null>({
     maxEntries: MAX_OPENED_PAGES
   })

@@ -89,7 +89,7 @@ const GLAB_MR_AUTO_MERGE_SET =
 const MR_HEAD_MOVED_MERGE_ERROR =
   'This merge request changed since you loaded it. Refresh and review the latest commits before merging.'
 const MR_HEAD_UNCHECKED_MERGE_ERROR =
-  "Nothing was merged, because OrcaVIP couldn't check this merge request for newer commits. Try again."
+  "Nothing was merged, because Orca couldn't check this merge request for newer commits. Try again."
 const MR_MERGE_TOO_LATE_ERROR =
   'Nothing was merged, because GitLab took too long to answer. Try again.'
 const MR_MERGE_UNANSWERED_ERROR =

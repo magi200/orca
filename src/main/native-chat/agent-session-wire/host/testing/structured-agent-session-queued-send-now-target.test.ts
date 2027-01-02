@@ -172,7 +172,7 @@ it('sends a card its model refused once after the update, however many devices p
   expect(current.dispatch.mock.calls).toHaveLength(3)
 })
 
-it('replaces the refusing Claude when a retry finds an update made outside OrcaVIP seconds later', async () => {
+it('replaces the refusing Claude when a retry finds an update made outside Orca seconds later', async () => {
   let installed = '2.1.278'
   let now = 0
   const newer = createNewerClaudeCheck({
@@ -210,7 +210,7 @@ it('replaces the refusing Claude when a retry finds an update made outside OrcaV
   newer.dispose()
 })
 
-it('keeps that message when OrcaVIP quits before the new Claude takes it', async () => {
+it('keeps that message when Orca quits before the new Claude takes it', async () => {
   const { current, id } = await refusedCard()
   current.holdNextStart()
   await current.host.restartResume.continueAfterClaudeUpdate(

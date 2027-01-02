@@ -78,7 +78,7 @@ describe('an edit approval', () => {
     ['a new or replaced file', 'a.ts\n\n@@ -0,0 +1 @@\n+y'],
     [
       'a detail that was cut',
-      'update a\n\n@@ -1 +1 @@\n-x\n+y\n[OrcaVIP: output truncated — 90000 bytes total]'
+      'update a\n\n@@ -1 +1 @@\n-x\n+y\n[Orca: output truncated — 90000 bytes total]'
     ],
     ['two files', 'update a\nupdate b\n\na\n@@ -1 +1 @@\n-x\n+y\n\nb\n@@ -1 +1 @@\n-x\n+y'],
     ['text between the lines', 'update a\n\n@@ -1 +1 @@\n-x\nalso runs a script\n+y']

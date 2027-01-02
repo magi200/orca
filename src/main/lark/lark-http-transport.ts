@@ -177,7 +177,7 @@ export class LarkHttpTransport {
     this.quota = new LarkQuotaPause(this.appId, this.now, options.onQuotaChange)
   }
 
-  /** OrcaVIP's id of an app that this server names. */
+  /** Orca's id of an app that this server names. */
   localAppId = (appId: string): string => larkAppKey(appId, this.serverAddress)
 
   quotaPause = () => this.quota.delayMs()

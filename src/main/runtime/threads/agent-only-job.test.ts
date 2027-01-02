@@ -139,7 +139,7 @@ describe('whether closing a terminal ends only its agent', () => {
     const prompts = [
       '-zsh',
       '/bin/bash --rcfile /u/rcfile',
-      '/bin/bash --rcfile /Users/u/Library/Application Support/orcavip/1/shell-ready/bash/rcfile',
+      '/bin/bash --rcfile /Users/u/Library/Application Support/orca/1/shell-ready/bash/rcfile',
       'bash -O globstar',
       'pwsh -NoLogo -NoExit -EncodedCommand JABf',
       '/usr/bin/fish -l -C function __orca_shell_ready_marker; end'

@@ -33,7 +33,7 @@ type PaintedTerminalReadsHost = Pick<
   getController(): RuntimePtyController | null
   isRecoveredWorker(ptyId: string): boolean
   isUnattachedLocalDaemon(ptyId: string): boolean
-  /** The launch prompt OrcaVIP left in the terminal's composer, until it is sent. */
+  /** The launch prompt Orca left in the terminal's composer, until it is sent. */
   getUnsentLaunchDraft(ptyId: string): string | undefined
 }
 

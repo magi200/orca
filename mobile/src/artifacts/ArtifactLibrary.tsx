@@ -174,7 +174,7 @@ export function ArtifactLibrary({
               : unavailable === 'unconfigured'
                 ? t('artifacts.unconfigured', 'Artifacts aren’t configured on this computer.')
                 : unavailable === 'reconnect-required'
-                  ? t('artifacts.signInHint', 'Sign in to OrcaVIP on {{host}}, then try again.', {
+                  ? t('artifacts.signInHint', 'Sign in to Orca on {{host}}, then try again.', {
                       host: host.name
                     })
                   : undefined
@@ -218,7 +218,7 @@ export function ArtifactLibrary({
                   title={t('artifacts.empty', 'No artifacts yet')}
                   message={t(
                     'artifacts.emptyHint',
-                    'HTML and Markdown files you publish from OrcaVIP will appear here.'
+                    'HTML and Markdown files you publish from Orca will appear here.'
                   )}
                 />
               )

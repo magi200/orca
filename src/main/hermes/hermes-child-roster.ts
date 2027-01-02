@@ -162,7 +162,7 @@ export class HermesChildRoster {
     }
 
     if (seedPass && !seedOnly && snapshot.subagentId) {
-      // Older OrcaVIP builds used this id, and a kept agent may still carry that row as running.
+      // Older Orca builds used this id, and a kept agent may still carry that row as running.
       this.enqueue({
         type: 'status',
         rootSessionId: this.input.providerSessionId,

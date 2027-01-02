@@ -1,4 +1,4 @@
-// Which program an ACP chat runs: its Command setting, OrcaVIP's managed release, PATH, or a host backend.
+// Which program an ACP chat runs: its Command setting, Orca's managed release, PATH, or a host backend.
 
 import { delimiter, isAbsolute, posix, resolve as resolvePath, win32 } from 'node:path'
 import {

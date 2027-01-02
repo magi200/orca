@@ -149,7 +149,7 @@ it('releases a held wait when the coordinator is retired', async () => {
   await expect(held.answer).resolves.toMatchObject({ told: 'unanswered', timedOut: false })
 })
 
-/** Whether OrcaVIP's notice leaves the asker free to wait, as it may only while its coordinator is there. */
+/** Whether Orca's notice leaves the asker free to wait, as it may only while its coordinator is there. */
 const mayWaitForUser = (db: OrchestrationDb, questionId: string) =>
   db.inbox
     .getAllMessages(`dispatch:${db.questions.getQuestion(questionId)?.dispatch_id}`)
@@ -208,13 +208,13 @@ it("ends a worker's rest on its ask once its coordinator replies further down th
   expect(db.questions.awaitsAnswerToLatestQuestion(dispatch.id)).toBe(false)
 })
 
-it("ends a worker's rest on its ask once OrcaVIP tells it to decide", async () => {
+it("ends a worker's rest on its ask once Orca tells it to decide", async () => {
   const { db, ask, dispatch } = setup()
   await ask('none', false)
   expect(db.questions.awaitsAnswerToLatestQuestion(dispatch.id)).toBe(false)
 })
 
-it("rests a paired worker on its ask through its coordinator's hold, but not OrcaVIP's notice", () => {
+it("rests a paired worker on its ask through its coordinator's hold, but not Orca's notice", () => {
   const harness = createOrchestrationRpcHarness()
   const { db } = harness.setup(false)
   onTestFinished(() => harness.cleanup())
@@ -328,7 +328,7 @@ it.each([
   }
 )
 
-/** A starting OrcaVIP whose last run left an ask with a terminal coordinator that still works. */
+/** A starting Orca whose last run left an ask with a terminal coordinator that still works. */
 function setupTerminalCoordinator(hookless = false) {
   const harness = createOrchestrationRpcHarness()
   const { db, runtime, activeRunId: runId = '' } = harness.setup()
@@ -468,7 +468,7 @@ it('stops holding an ask when a start never brings its coordinator back', async 
   expect(await told()).toBe('unanswered')
 })
 
-it("leaves an ask open when OrcaVIP stops during its chat coordinator's turn", async () => {
+it("leaves an ask open when Orca stops during its chat coordinator's turn", async () => {
   const { told, reconciler, duringDecision } = await setupAskedChat()
   duringDecision.mockImplementationOnce(() => setStructuredAgentSessionHost(null))
   reconciler.decideAll()

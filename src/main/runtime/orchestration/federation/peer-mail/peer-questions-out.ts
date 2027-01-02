@@ -1,4 +1,4 @@
-// The questions this OrcaVIP's agents asked agents on paired computers, and the handoffs they sent to
+// The questions this Orca's agents asked agents on paired computers, and the handoffs they sent to
 // them, which await nothing. A question is open until an answer or notice for it comes back, so an
 // unpair or re-pair tells the askers still waiting that none will come.
 import type { OrcaRuntimeService } from '../../../orca-runtime'
@@ -46,7 +46,7 @@ export function forgetPeerQuestionOut(db: OrchestrationDb, messageId: string): v
 }
 
 /** A reply came back on this conversation: the question it names, by its answer, notice or reply,
- *  is settled, and no other. An older paired OrcaVIP names none, so its reply settles the oldest
+ *  is settled, and no other. An older paired Orca names none, so its reply settles the oldest
  *  question still open in its thread. Call it once per stored reply, so a replay settles nothing.
  *  Returns whether it answers one: a question or handoff it names, or one that was still open. */
 export function settlePeerQuestionsOut(

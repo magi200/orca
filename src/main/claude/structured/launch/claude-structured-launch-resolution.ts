@@ -64,7 +64,7 @@ export type {
 
 export const CLAUDE_SESSION_STATE_EVENTS_ENV = 'CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS'
 
-// By default the first turn waits until every server OrcaVIP passes has connected or timed out (30 s).
+// By default the first turn waits until every server Orca passes has connected or timed out (30 s).
 // With a limit it starts without a slow one, whose tools join once it connects.
 const MCP_STARTUP_WAIT_ENV = { CLAUDE_CODE_MCP_STARTUP_WAIT_MS: '2000' }
 
@@ -75,7 +75,7 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   systemPrompt: { type: 'preset', preset: 'claude_code' },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
-  // OrcaVIP stops background tasks one by one, so Claude's turn interrupt spares them.
+  // Orca stops background tasks one by one, so Claude's turn interrupt spares them.
   perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }
@@ -181,7 +181,7 @@ export function claudeStructuredLaunchPart(
     const flags = await launchFlags
     const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags
     noteClaudeMcpConfigRefused(refused.mcpConfig)
-    // Refused, OrcaVIP's servers go nowhere this launch, so no list edit is this chat's.
+    // Refused, Orca's servers go nowhere this launch, so no list edit is this chat's.
     noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
     const linked = await basis.linkedSkills()
     const discovery = claudeDiscoveryOptions({
@@ -262,7 +262,7 @@ export function claudeStructuredLaunchPart(
         claudeConfigDir: launchHome
       })
     }
-    // Refused, no host server reaches Claude, so none is recorded as OrcaVIP's or leaks its token.
+    // Refused, no host server reaches Claude, so none is recorded as Orca's or leaks its token.
     const offered = refused.mcpConfig ? tools.beside(tools.hostNames).tools : tools
     // The host list's servers the launch account's own Claude config doesn't already name.
     const delivered = await deliverHostMcpServers(record.sessionId, 'Claude Code', offered, () =>
@@ -294,7 +294,7 @@ export function claudeStructuredLaunchPart(
             ...permission.extraArgs,
             ...chromeArgs
           },
-          // Claude owns where a resumed conversation continues; the stored leaf is OrcaVIP's bookkeeping.
+          // Claude owns where a resumed conversation continues; the stored leaf is Orca's bookkeeping.
           ...(resumesTranscript
             ? { resume: providerSessionId }
             : { sessionId: providerSessionId, ...(fork ? claudeRewindForkOptions(fork) : {}) })
@@ -321,7 +321,7 @@ export function claudeStructuredLaunchPart(
       ...(delivered.servers.length > 0 ? { envDefaults: MCP_STARTUP_WAIT_ENV } : {}),
       configDir: launchHome,
       inheritedEnvToDelete: refused.envToDelete,
-      // The agent runtime follows OrcaVIP's CLI directory on PATH so another orca cannot shadow it.
+      // The agent runtime follows Orca's CLI directory on PATH so another orca cannot shadow it.
       cliRuntimeCommand: command
     }
   }

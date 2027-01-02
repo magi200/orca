@@ -189,7 +189,7 @@ export function handleOrcaJournalSqliteRequest(
   isCancelled?: () => boolean
 ): OrcaJournalSqliteResponse {
   if (isCancelled?.()) {
-    return { id: request.id, ok: false, error: 'OrcaVIP journal SQLite request cancelled' }
+    return { id: request.id, ok: false, error: 'Orca journal SQLite request cancelled' }
   }
   let maxSnapshotMs = 0
   const onSnapshot = (durationMs: number): void => {

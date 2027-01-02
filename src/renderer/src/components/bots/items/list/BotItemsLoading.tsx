@@ -30,7 +30,7 @@ export function BotItemsLoadingStatus({ loading }: { loading: boolean }): React.
 export function BotItemsLoading({
   afterAsks = false
 }: {
-  /** OrcaVIP's asks already show Needs you above: the bars sit a section's gap below it, as their own group. */
+  /** Orca's asks already show Needs you above: the bars sit a section's gap below it, as their own group. */
   afterAsks?: boolean
 }): React.JSX.Element {
   return (

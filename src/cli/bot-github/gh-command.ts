@@ -3,7 +3,7 @@ import { GITHUB_REPOSITORY_PATTERN } from '#shared/bots/connectors/bot-github-si
 
 type GhTarget =
   | { kind: 'repository'; repository: string }
-  /** Another GitHub server, which the OrcaVIP app isn't on. */
+  /** Another GitHub server, which the Orca app isn't on. */
   | { kind: 'elsewhere' }
   | { kind: 'unnamed' }
 

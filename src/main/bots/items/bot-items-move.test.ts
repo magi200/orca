@@ -306,7 +306,7 @@ describe('the items of a bot that moves', () => {
     }
   })
 
-  it('leave the file of a newer OrcaVIP as it is', () => {
+  it('leave the file of a newer Orca as it is', () => {
     const { store, path, rows } = computer()
     add(store, robin, 'Here')
     const reader = BotItemsStore.openReadOnly(path)!
@@ -361,7 +361,7 @@ describe('the items of a bot that moves', () => {
   })
 
   it.each(['the one that moves', 'one that is here'])(
-    'get a card for a question an older OrcaVIP wrote without one: %s',
+    'get a card for a question an older Orca wrote without one: %s',
     (whose) => {
       const [old, here] = [computer(), computer()]
       const moves = whose === 'the one that moves'
@@ -381,7 +381,7 @@ describe('the items of a bot that moves', () => {
     }
   )
 
-  it('are refused before the move when a newer OrcaVIP wrote them', () => {
+  it('are refused before the move when a newer Orca wrote them', () => {
     const { store } = filled()
     const here = computer().store
     expect(here.takesMovedItems({ ...sent(store), version: 999 })).toBe(false)

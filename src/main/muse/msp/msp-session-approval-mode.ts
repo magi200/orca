@@ -1,6 +1,6 @@
 import { StructuredAgentSessionInputNotAdmitted } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 import { refuseLiveInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
-// Owns the approval mode one live Muse session runs: what Muse reports, and what OrcaVIP sets.
+// Owns the approval mode one live Muse session runs: what Muse reports, and what Orca sets.
 
 import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import {

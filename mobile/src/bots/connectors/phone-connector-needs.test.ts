@@ -47,7 +47,7 @@ it('names a missing credential, and keeps Won’t start for a host that gives no
   expect(needs()).toEqual(['Won’t start'])
 })
 
-it('says an IP allow list blocks GitHub, not that OrcaVIP is not installed', () => {
+it('says an IP allow list blocks GitHub, not that Orca is not installed', () => {
   const needs = (ipAllowListBlocked: boolean) =>
     needsOf({
       bot: { ...triage, github: {} },
@@ -60,5 +60,5 @@ it('says an IP allow list blocks GitHub, not that OrcaVIP is not installed', () 
       }
     })
   expect(needs(true)).toEqual(['Blocked by IP allow list'])
-  expect(needs(false)).toEqual(['OrcaVIP not installed'])
+  expect(needs(false)).toEqual(['Orca not installed'])
 })

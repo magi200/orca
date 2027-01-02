@@ -31,7 +31,7 @@ import { deleteFolderWorkspaceUnlessUnsaved } from './folder-workspace-delete'
 import { waitForNativeChatComposerDrafts } from '@/store/native-chat/drafts/native-chat-composer-draft-load'
 import { areNativeChatComposerDraftsLoaded } from '@/store/native-chat/drafts/native-chat-composer-draft-listing'
 
-/** One thread without a project: its tabs and the folder OrcaVIP made for it. */
+/** One thread without a project: its tabs and the folder Orca made for it. */
 export type ThreadDeleteTarget = {
   folderWorkspaceId: string
   executionHostId: ExecutionHostId

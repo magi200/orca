@@ -51,13 +51,13 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
       commit: z
         .string()
         .regex(/^[0-9a-f]{40}$/, 'must be a full lowercase SHA-1 commit')
-        .meta(pluginFieldDoc('Full SHA-1 commit OrcaVIP checks out for this release.', NEXT)),
+        .meta(pluginFieldDoc('Full SHA-1 commit Orca checks out for this release.', NEXT)),
       contentHash: z
         .string()
         .regex(/^[0-9a-f]{64}$/, 'must be a lowercase SHA-256 hex digest')
         .meta(
           pluginFieldDoc(
-            "SHA-256 of the plugin's installed files, as OrcaVIP computes it at install.",
+            "SHA-256 of the plugin's installed files, as Orca computes it at install.",
             NEXT
           )
         ),
@@ -69,7 +69,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .regex(/^\d+\.\d+\.\d+$/, 'must be an x.y.z version')
         .meta(
           pluginFieldDoc(
-            "The manifest's `engines.orca` without `>=`. Older OrcaVIP lists the plugin but will not install it.",
+            "The manifest's `engines.orca` without `>=`. Older Orca lists the plugin but will not install it.",
             NEXT,
             [NEXT]
           )
@@ -82,7 +82,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .optional()
         .meta({
           ...pluginFieldDoc(
-            'Optional; OrcaVIP derives it from `contributes` and `execution`. When present, every kind of contribution the release carries, matching its manifest exactly. `instructions` needs the `declarative` profile or higher, `panel` and `editor` need `sandboxed-ui`, and `worker` needs `trusted-worker`.',
+            'Optional; Orca derives it from `contributes` and `execution`. When present, every kind of contribution the release carries, matching its manifest exactly. `instructions` needs the `declarative` profile or higher, `panel` and `editor` need `sandboxed-ui`, and `worker` needs `trusted-worker`.',
             NEXT,
             [['syntax']]
           ),
@@ -92,7 +92,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .optional()
         .meta(
           pluginFieldDoc(
-            "The manifest's `name`, so OrcaVIP can suggest the plugin before downloading it.",
+            "The manifest's `name`, so Orca can suggest the plugin before downloading it.",
             NEXT,
             ['Gleam']
           )
@@ -139,7 +139,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .catch(undefined)
         .meta(
           pluginFieldDoc(
-            'What the release adds, as the listing shows it. Generate it with the catalog tooling; OrcaVIP refuses an install whose manifest says otherwise.',
+            'What the release adds, as the listing shows it. Generate it with the catalog tooling; Orca refuses an install whose manifest says otherwise.',
             NEXT
           )
         ),
@@ -150,7 +150,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .catch(undefined)
         .meta(
           pluginFieldDoc(
-            'Every capability the release asks for. OrcaVIP refuses an install whose manifest asks for different ones.',
+            'Every capability the release asks for. Orca refuses an install whose manifest asks for different ones.',
             NEXT,
             [['notifications:show']]
           )
@@ -164,7 +164,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .optional()
         .meta(
           pluginFieldDoc(
-            'Extensions, without the dot, that this release opens. OrcaVIP suggests the plugin when such a file has no viewer.',
+            'Extensions, without the dot, that this release opens. Orca suggests the plugin when such a file has no viewer.',
             NEXT,
             [['gleam']]
           )
@@ -178,7 +178,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
         .optional()
         .meta(
           pluginFieldDoc(
-            'The `fileTypes` this release opens in a custom editor. OrcaVIP suggests the plugin for such a file even when it already opens it as text.',
+            'The `fileTypes` this release opens in a custom editor. Orca suggests the plugin for such a file even when it already opens it as text.',
             NEXT,
             [['excalidraw']]
           )
@@ -198,7 +198,7 @@ export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
     })
     .meta({
       id: 'CatalogRelease',
-      description: 'The exact release the catalog vouches for. OrcaVIP refuses bytes that differ.'
+      description: 'The exact release the catalog vouches for. Orca refuses bytes that differ.'
     })
 )
 
@@ -254,7 +254,7 @@ export function pluginCatalogReleaseError(input: {
     return 'execution profile does not match the catalog release'
   }
   if (manifest.engines.orca !== `>=${release.minimumOrca}`) {
-    return 'OrcaVIP compatibility does not match the catalog release'
+    return 'Orca compatibility does not match the catalog release'
   }
   if (
     release.types &&

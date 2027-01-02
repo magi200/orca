@@ -55,7 +55,7 @@ const createdResult: OrcadManagedDeployResult = {
     updatedAt: 0,
     lastUsedAt: null,
     runtimeId: null,
-    endpoints: [{ id: 'ep-1', kind: 'websocket', label: 'SSH', endpoint: 'ws://127.0.0.1:6868' }],
+    endpoints: [{ id: 'ep-1', kind: 'websocket', label: 'SSH', endpoint: 'ws://127.0.0.1:6768' }],
     preferredEndpointId: 'ep-1'
   },
   activeVersion: '1.0.0+abcdef123456'
@@ -69,7 +69,7 @@ it('remembers permanent loader and architecture preflight failures as unavailabl
     .fn()
     .mockResolvedValue(
       deferredPreflight(
-        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34\' not found (required by /home/u/.orcavip-remote/orcad)'
+        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34\' not found (required by /home/u/.orca-remote/orcad)'
       )
     )
   await expect(connect(glibcHost.id, glibcDeploy)).resolves.toEqual({
@@ -105,7 +105,7 @@ it('remembers permanent loader and architecture preflight failures as unavailabl
     .fn()
     .mockResolvedValue(
       deferredPreflight(
-        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): Error relocating /home/u/.orcavip-remote/orcad: __isoc23_strtol: symbol not found'
+        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): Error relocating /home/u/.orca-remote/orcad: __isoc23_strtol: symbol not found'
       )
     )
   await expect(connect(muslHost.id, muslDeploy)).resolves.toEqual({
@@ -120,7 +120,7 @@ it('remembers permanent loader and architecture preflight failures as unavailabl
     .fn()
     .mockResolvedValue(
       deferredPreflight(
-        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 126): /bin/sh: 1: /home/u/.orcavip-remote/orcad: Exec format error'
+        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 126): /bin/sh: 1: /home/u/.orca-remote/orcad: Exec format error'
       )
     )
   await expect(connect(archHost.id, archDeploy)).resolves.toEqual({
@@ -144,7 +144,7 @@ it('treats a missing shared library during preflight as host-fixable so reconnec
     .fn<() => Promise<OrcadManagedDeployResult>>()
     .mockResolvedValueOnce(
       deferredPreflight(
-        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): Error loading shared library libstdc++.so.6: No such file or directory (needed by /home/u/.orcavip-remote/orcad)'
+        'Candidate profile preflight failed; the incumbent was not stopped: Command "orcad" failed (exit 127): Error loading shared library libstdc++.so.6: No such file or directory (needed by /home/u/.orca-remote/orcad)'
       )
     )
     .mockResolvedValueOnce(createdResult)

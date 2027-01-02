@@ -103,7 +103,7 @@ it("deletes the Claude files when Codex's homes can't be read", async () => {
   expect(existsSync(first)).toBe(false)
 })
 
-/** OrcaVIP saw Claude Code use this folder. */
+/** Orca saw Claude Code use this folder. */
 const observe = (configDir: string) =>
   installClaudeObservedConfigDirs(
     new ClaudeObservedConfigDirs(join(home, 'observed.json'), () => ({
@@ -152,7 +152,7 @@ it('never reads a Codex import folder inside WSL, and says that a chat may be le
   expect(read.filter((dir) => dir.includes('wsl.localhost'))).toEqual([])
 })
 
-/** A deleted bot's one chat is gone from OrcaVIP, with its copy still there. */
+/** A deleted bot's one chat is gone from Orca, with its copy still there. */
 async function deletedBotChat() {
   const { first } = await setUp({ homes: [], protectedRoots: [] })
   const current = rig!

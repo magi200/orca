@@ -304,7 +304,7 @@ export async function cleanupLinkedRootEntriesAndEmptyParents(
   }
 }
 
-/** Remove the manifest, OrcaVIP's setup runners and empty directories only. Users can store their own files in .orcavip. */
+/** Remove the manifest, Orca's setup runners and empty directories only. Users can store their own files in .orca. */
 export async function finalizeTaskFolderRootRemoval(
   identity: TaskFolderRootIdentity | null,
   taskFolderRoot: string,
@@ -313,7 +313,7 @@ export async function finalizeTaskFolderRootRemoval(
   if (!identity || !(await verifyTaskFolderRootIdentity(identity))) {
     return
   }
-  const orcaDir = path.join(taskFolderRoot, '.orcavip')
+  const orcaDir = path.join(taskFolderRoot, '.orca')
   const orcaDirStat = await fs.lstat(orcaDir).catch(() => null)
   if (orcaDirStat && !orcaDirStat.isSymbolicLink() && orcaDirStat.isDirectory()) {
     await removeTaskFolderSetupRunners(orcaDir)

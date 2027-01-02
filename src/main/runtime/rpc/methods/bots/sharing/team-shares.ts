@@ -1,4 +1,4 @@
-// Who a bot is shared with, by OrcaVIP account or invited email: its owner adds and removes them in OrcaVIP,
+// Who a bot is shared with, by Orca account or invited email: its owner adds and removes them in Orca,
 // and an Admin its Members.
 import { randomUUID } from 'node:crypto'
 import {
@@ -42,7 +42,7 @@ import { usableAccountShare } from '../../../../../bots/team-share/bot-share-acc
 import { endBotShare } from '../../../../../bots/team-share/end-bot-share'
 import { sendBotInviteEmail } from '../../../../../bots/team-share/bot-invite-email'
 
-const OWNER_ONLY = 'Only your owner shares you with people, in OrcaVIP.'
+const OWNER_ONLY = 'Only your owner shares you with people, in Orca.'
 const FROM_TEAM = 'They have this bot because everyone on the team has it.'
 
 type Admin = { accountId: string; name: string; email: string }
@@ -138,7 +138,7 @@ const PRESS_LIMIT_MS = 12_000
 const sending = new Map<string, Promise<boolean>>()
 
 /** Emails each invite the cloud has by now, once, and marks each as it goes out. The rest wait for
- *  Resend; the share reaches them in OrcaVIP either way. */
+ *  Resend; the share reaches them in Orca either way. */
 async function emailInvites(
   context: RpcContext,
   bot: Bot,

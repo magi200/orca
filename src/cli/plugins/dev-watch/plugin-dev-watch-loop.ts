@@ -19,7 +19,7 @@ import {
   type PluginDevWatchShotHost
 } from './plugin-dev-watch-shot'
 
-/** What the loop asks of the OrcaVIP host; the handler binds it to RPC for one folder. */
+/** What the loop asks of the Orca host; the handler binds it to RPC for one folder. */
 export type PluginDevWatchHost = {
   refreshTypes(): Promise<string[]>
   /** `approvalFingerprint` overrides `--approve` once the person approved at the prompt. */
@@ -112,7 +112,7 @@ function changeEvent(
   return null
 }
 
-/** A check that renders still fails while OrcaVIP itself does not run the plugin. */
+/** A check that renders still fails while Orca itself does not run the plugin. */
 function checkEvent(
   pluginKey: string,
   result: PluginDevWatchCheckResult,

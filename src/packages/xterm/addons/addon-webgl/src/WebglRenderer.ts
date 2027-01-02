@@ -32,12 +32,12 @@ const enum Constants {
   MERGE_RETRY_LIMIT = 32
 }
 
-// OrcaVIP: a phrase is one Indic word with its punctuation and the space after it. Symbols such as | keep their cells.
+// Orca: a phrase is one Indic word with its punctuation and the space after it. Symbols such as | keep their cells.
 const PHRASE_PUNCTUATION = /^[\p{P} ]/u;
-// OrcaVIP: blinking and concealed text get their own phrase, as a hidden glyph has no width to fit.
+// Orca: blinking and concealed text get their own phrase, as a hidden glyph has no width to fit.
 const PHRASE_BLINK = 0x4000000;
 const PHRASE_CONCEALED = 0x10000000;
-// OrcaVIP: a default color means the theme background, or the theme foreground when inverse.
+// Orca: a default color means the theme background, or the theme foreground when inverse.
 const PHRASE_INVERSE = 0x8000000;
 const PHRASE_COLOR_MASK = Attributes.CM_MASK | Attributes.RGB_MASK;
 
@@ -422,11 +422,11 @@ export class WebglRenderer extends Disposable implements IRenderer {
 
     // Render
     // A transparent framebuffer keeps the previous draw, so re-blending translucent
-    // backgrounds accumulated opacity on every redraw and flickered (OrcaVIP #6491).
+    // backgrounds accumulated opacity on every redraw and flickered (Orca #6491).
     // Negative-z Kitty images paint onto .xterm-image-layer-bottom behind the WebGL
     // canvas; clear transparently and skip the full-viewport background rect so they
     // show above the terminal backdrop while explicit cell backgrounds and text stay
-    // on top (OrcaVIP #23871).
+    // on top (Orca #23871).
     const hasBottomImageLayer = !!this._core.screenElement?.firstElementChild?.classList.contains('xterm-image-layer-bottom');
     if (this._terminal.options.allowTransparency || hasBottomImageLayer) {
       // Keep the RGB blend but write source alpha as-is; SRC_ALPHA on alpha
@@ -614,7 +614,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
           lineLength = x + 1;
         }
 
-        // OrcaVIP: an Indic phrase is placed cell by cell and then fitted to its cells as a whole. It ends
+        // Orca: an Indic phrase is placed cell by cell and then fitted to its cells as a whole. It ends
         // after a space, so words stay on the cells that clicks and selections use. Other text, a new
         // background (also from a selection or search match), blinking or concealed text and the cursor
         // end it too.
@@ -651,7 +651,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
           code |= COMBINED_CHAR_BIT_MASK;
         }
 
-        // Cache the results in the model. OrcaVIP: the bit mask keeps a moved glyph from being reused.
+        // Cache the results in the model. Orca: the bit mask keeps a moved glyph from being reused.
         this._model.cells[i] = inPhrase ? code | COMBINED_CHAR_BIT_MASK : code;
         this._model.cells[i + RenderModelConstants.BG_OFFSET] = this._cellColorResolver.result.bg;
         this._model.cells[i + RenderModelConstants.FG_OFFSET] = this._cellColorResolver.result.fg;
@@ -694,7 +694,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
       this._model.lineLengths[y] = lineLength;
       this._setRowBlinkState(y, rowHasBlinkingCells);
     }
-    // OrcaVIP: partial-row refreshes that omit viewportRelativeCursorY previously left _model.cursor
+    // Orca: partial-row refreshes that omit viewportRelativeCursorY previously left _model.cursor
     // undefined and wiped bar/underline/outline cursor vertices on updateCursor().
     if (
       isCursorVisible &&

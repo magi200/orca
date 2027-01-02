@@ -6,7 +6,7 @@ type Person = ChatIncoming['sender']
 /** The name of somebody who was seen in the chat, maybe empty; undefined for anybody else. */
 export type NameOf = (person: string) => string | undefined
 
-// While OrcaVIP works on an answer, a tag stands between signs that no text may have:
+// While Orca works on an answer, a tag stands between signs that no text may have:
 // a sign, the id, NAME, the name, END. READ: as the agent wrote it. RINGS: checked, for the app.
 const [READ, RINGS, NAME, END] = ['\uFDD0', '\uFDD1', '\uFDD2', '\uFDD3']
 const SIGNS = /[\uFDD0-\uFDD3]/g
@@ -117,7 +117,7 @@ export function readTags(
   return read + withoutAgentTags(text.slice(end))
 }
 
-/** OrcaVIP's line on how to tag those who wrote what the agent reads. */
+/** Orca's line on how to tag those who wrote what the agent reads. */
 export function tagNote(
   people: readonly (Partial<Person> | undefined)[],
   nameOf: NameOf
@@ -129,6 +129,6 @@ export function tagNote(
     })
   )
   return tags.size > 0
-    ? `[OrcaVIP: writing a tag notifies that person; use one only when they need to see it, and in a table with \\| for its |: ${[...tags].join(', ')}]`
+    ? `[Orca: writing a tag notifies that person; use one only when they need to see it, and in a table with \\| for its |: ${[...tags].join(', ')}]`
     : null
 }

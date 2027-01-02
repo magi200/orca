@@ -126,7 +126,7 @@ export function TeamShareEveryoneRow({
   const subline = !readable
     ? t(
         'bots.teamShare.everyone.unreadable',
-        'OrcaVIP can’t read who has {{agent}} through the team right now.',
+        'Orca can’t read who has {{agent}} through the team right now.',
         { agent }
       )
     : tooMany
@@ -138,7 +138,7 @@ export function TeamShareEveryoneRow({
       : paused
         ? t(
             'bots.teamShare.everyone.paused',
-            'Paused, because OrcaVIP can’t check who is on {{team}} right now.',
+            'Paused, because Orca can’t check who is on {{team}} right now.',
             { team }
           )
         : leftOut === 1

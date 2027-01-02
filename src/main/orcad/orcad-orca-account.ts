@@ -23,7 +23,7 @@ export type DesktopAccountBrowsers = {
   openSignIn: (url: string) => Promise<void>
 }
 
-/** The daemon's relay host and its OrcaVIP account, which signs the relay in and out. */
+/** The daemon's relay host and its Orca account, which signs the relay in and out. */
 export async function installOrcadRelayAndAccount(
   runtime: Parameters<typeof installOrcadOrcaAccount>[0],
   registerCleanup: (cleanup: BackendServiceCleanup) => void,

@@ -57,7 +57,7 @@ export default function AboutScreen({
     <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>
       <View style={styles.brand}>
         <OrcaLogo size={28} />
-        <Text style={styles.brandName}>OrcaVIP</Text>
+        <Text style={styles.brandName}>Orca</Text>
         <Text style={styles.brandSub}>
           {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}
         </Text>
@@ -69,7 +69,7 @@ export default function AboutScreen({
           title="orca.dev"
           leading={<Globe size={18} color={colors.textSecondary} />}
           accessory={leavesApp}
-          accessibilityLabel={t('settings.aboutScreen.website', 'OrcaVIP website')}
+          accessibilityLabel={t('settings.aboutScreen.website', 'Orca website')}
           onPress={() => openLink('https://orca.dev')}
         />
         <ListRow
@@ -77,7 +77,7 @@ export default function AboutScreen({
           title="stablyai/orca"
           leading={<GithubIcon size={18} />}
           accessory={leavesApp}
-          accessibilityLabel={t('settings.aboutScreen.sourceCode', 'OrcaVIP source code')}
+          accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Orca source code')}
           onPress={() => openLink('https://github.com/stablyai/orca')}
         />
         <ListRow
@@ -85,7 +85,7 @@ export default function AboutScreen({
           title="@orca_build"
           leading={<XIcon size={18} />}
           accessory={leavesApp}
-          accessibilityLabel={t('settings.aboutScreen.socialProfile', 'OrcaVIP on X')}
+          accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Orca on X')}
           onPress={() => openLink('https://x.com/orca_build')}
         />
       </SettingsSection>

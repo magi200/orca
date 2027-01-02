@@ -172,7 +172,7 @@ export async function publishArtifactFromSurface(
       toast.error(
         translate(
           'auto.components.artifacts.artifact-publish-flow.bba20daa6d',
-          'Sign in to OrcaVIP and try again.'
+          'Sign in to Orca and try again.'
         ),
         leftBehind ? { description: request.fileName } : undefined
       )
@@ -288,7 +288,7 @@ function artifactPreparationErrorDescription(code: ArtifactPublishPreparationErr
     case 'unreadable':
       return translate(
         'auto.components.artifacts.artifact-publish-flow.e2ed5acd8c',
-        "OrcaVIP couldn't read this file. Check that it still exists and you can open it, then try again."
+        "Orca couldn't read this file. Check that it still exists and you can open it, then try again."
       )
     case 'visual-unreadable':
       return translate(

@@ -149,7 +149,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
     }))
   if (args.briefOnResume && turnStart.verdict === 'unsupported') {
     turnStart.verdict = 'unobserved'
-    turnStart.reason = "OrcaVIP hasn't confirmed that CodeBuddy read the brief. Don't resend the task."
+    turnStart.reason = "Orca hasn't confirmed that CodeBuddy read the brief. Don't resend the task."
   }
   const deliveredPrompt = turnStart.prompt ?? promptDelivery
   monitorWorkerSetup({
@@ -163,7 +163,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   // A worker report can settle the dispatch while turn observation is outstanding.
   const currentWorker = db.workerDispatches.getWorkerDispatch(args.dispatchId)
   const alreadySettled = currentWorker && currentWorker.state !== 'starting'
-  // Only OrcaVIP's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
+  // Only Orca's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
   const queuedOnOwnWorker =
     turnStart.queued === true &&
     db.workerTerminals.getWorkerTerminalResourceByOwner(args.dispatchId)?.ownership_state ===
@@ -197,7 +197,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       effects,
       residualResources: [],
       nextCommands: [`orca orchestration worker-show --dispatch ${args.dispatchId} --json`],
-      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. OrcaVIP holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, OrcaVIP sends you an error report. Sending the task again would run it twice once the agent is up.`,
+      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Orca holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Orca sends you an error report. Sending the task again would run it twice once the agent is up.`,
       ...(warning ? { warning } : {})
     }
   }

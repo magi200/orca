@@ -5,7 +5,7 @@ import { runMcpCommandBridge, type McpCommandLaunchInput } from './mcp-command-l
 const MCP_STDIO_TARGET_ENV = 'ORCA_MCP_STDIO_TARGET'
 const MAX_TARGET_CHUNKS = 128
 
-/** The server to start, as OrcaVIP wrote it: in one variable, or in numbered ones where it was too long. */
+/** The server to start, as Orca wrote it: in one variable, or in numbered ones where it was too long. */
 function readEnvTargetText(): string {
   const whole = process.env[MCP_STDIO_TARGET_ENV] ?? ''
   if (whole) {

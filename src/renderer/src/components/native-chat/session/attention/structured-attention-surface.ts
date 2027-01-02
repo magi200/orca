@@ -112,7 +112,7 @@ export function createStructuredAttentionSurface(
       const tab = findSubjectTab(state, subject.workspaceId, subject.surfaceKey, standInTab)
       return tab !== null && isViewedStructuredTab(state, subject.workspaceId, tab)
     },
-    // Why: in-app selection alone is not viewing — a backgrounded OrcaVIP, Settings or an away user still need unread.
+    // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) => isWorkspaceOnScreen(state, workspaceId),
     // The on-screen scan still reads a selected chat under the Agents drawer, which would withdraw its alert.
     isWorkspaceActive: (workspaceId) => isActiveWorkspaceInView(state, workspaceId),

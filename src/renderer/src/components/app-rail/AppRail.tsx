@@ -164,7 +164,7 @@ export function AppRail({
     Math.max(0, capacity - fixedExtraSlots)
   )
   const openPage = pluginPages.find((page) => page.tabKey === openPageKey)?.tabKey ?? null
-  // Plugin pages follow OrcaVIP's own and fold first, but the open one always keeps a slot.
+  // Plugin pages follow Orca's own and fold first, but the open one always keeps a slot.
   const destinationSlots = Math.min(
     shownDestinations.length,
     Math.max(0, partition.shownDestinations - (openPage ? 1 : 0))

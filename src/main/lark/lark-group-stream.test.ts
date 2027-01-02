@@ -171,7 +171,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     expect(last).toMatchObject({ kind: 'patch', content: expect.stringContaining('Done') })
   })
 
-  /** OrcaVIP quits and comes back; `running` is the request whose turn it finds still running. */
+  /** Orca quits and comes back; `running` is the request whose turn it finds still running. */
   async function restart(g: Awaited<ReturnType<typeof group>>, running?: string) {
     g.service.stop()
     const { seam } = g.fake
@@ -208,7 +208,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     await again.start()
   }
 
-  it('still shows the card when OrcaVIP restarts before it came, and nothing twice', async () => {
+  it('still shows the card when Orca restarts before it came, and nothing twice', async () => {
     const g = await group({ quietMs: 60_000 })
     await g.ask('om_restart')
     await restart(g, 'om_restart')
@@ -219,7 +219,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     expect(g.posted()).toHaveLength(2)
   })
 
-  it('ends the card of a silent turn whose end was lost when OrcaVIP quit', async () => {
+  it('ends the card of a silent turn whose end was lost when Orca quit', async () => {
     const g = await group()
     await g.ask('om_quit')
     await vi.waitFor(() => expect(g.posted()).toHaveLength(1))
@@ -715,7 +715,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
         expect.objectContaining({
           to: 'om_lost',
           thread: false,
-          words: expect.stringContaining('reach the agent in OrcaVIP')
+          words: expect.stringContaining('reach the agent in Orca')
         })
       )
     )
@@ -747,7 +747,7 @@ describe('answers in the message stream of a Feishu/Lark group', () => {
     const reads = await group({ threadMessages: { [GROUP]: [said] } })
     await reads.ask('om_when')
     const { asker } = reads.fake.turns[0]!
-    expect(connectorAskerPrompt('lark', asker!).text).toContain('[OrcaVIP: earlier in the group, from')
+    expect(connectorAskerPrompt('lark', asker!).text).toContain('[Orca: earlier in the group, from')
     expect(asker?.context).toMatchObject([{ kind: 'earlier', text: 'The party is on Friday.' }])
 
     const blind = await group({ threadMessages: { [GROUP]: [said] }, groupMsgMissing: true })

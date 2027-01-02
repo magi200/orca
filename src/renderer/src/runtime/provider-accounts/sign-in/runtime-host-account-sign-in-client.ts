@@ -99,11 +99,11 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
       attempt.accountId
         ? translate(
             'accounts.hostSignIn.errors.reauthUnsupported',
-            'This server runs an older OrcaVIP that cannot re-authenticate accounts from here. Update OrcaVIP on that server, or remove the account and add it again.'
+            'This server runs an older Orca that cannot re-authenticate accounts from here. Update Orca on that server, or remove the account and add it again.'
           )
         : translate(
             'accounts.hostSignIn.errors.addUnsupported',
-            'This server runs an older OrcaVIP that cannot add accounts from here. Update OrcaVIP on that server, or run `orca account add` in a terminal there.'
+            'This server runs an older Orca that cannot add accounts from here. Update Orca on that server, or run `orca account add` in a terminal there.'
           )
     )
   }

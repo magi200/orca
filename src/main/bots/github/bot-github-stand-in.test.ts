@@ -340,7 +340,7 @@ it("knows an open chat that started with another account than its bot's", async 
       await start()
       expect(await isOld()).toBe(false)
     }
-    // An agent that outlived OrcaVIP keeps what it was started with, whatever its chat's new start says.
+    // An agent that outlived Orca keeps what it was started with, whatever its chat's new start says.
     await connect('2')
     const note = withAccountNote({ note: 'tools=a' }, await start())?.note
     expect(readAccountNote('chat', note)).toBe('tools=a')

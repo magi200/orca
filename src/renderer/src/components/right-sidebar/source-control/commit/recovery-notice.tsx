@@ -179,7 +179,7 @@ export function SourceControlRecoveryNotice({
     [worktreeKey]
   )
   const copy = useRecoveryCopy(recoveryKind)
-  // OrcaVIP's own restart is nothing an agent can fix.
+  // Orca's own restart is nothing an agent can fix.
   const offerFix = agent.enabled && !isForwardedCoreDisconnect(detailText)
   const actionId = getRecoveryActionId(recoveryKind)
   const recipe = agent.getRecipe(actionId)

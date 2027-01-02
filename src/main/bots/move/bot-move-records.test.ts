@@ -497,7 +497,7 @@ it('brings what lies in files of its own, and runs the calls its webhooks took',
     here.uploads
   )
   expect(ledgerOf(here).calls()).toHaveLength(3)
-  // OrcaVIP stopped before the bot was saved: its next start neither runs a call nor deletes the hook.
+  // Orca stopped before the bot was saved: its next start neither runs a call nor deletes the hook.
   here.stores.webhooks.arrived()
   await vi.waitFor(() => expect(here.ran).toEqual(['robins']))
   await here.stores.webhooks.start()
@@ -545,7 +545,7 @@ it('brings what lies in files of its own, and runs the calls its webhooks took',
     calls: [{ ...call('x'), hookId: 'wh_bbbbbbbbbbbbbbbb', state: 'received', updatedAt: 1 }]
   })
   await refused(its, { webhooks: null })
-  // Nor are they left out of a move that was decided before OrcaVIP started again without OrcaVIP Cloud.
+  // Nor are they left out of a move that was decided before Orca started again without Orca Cloud.
   const without = { ...here.stores, webhooks: null }
   const decided = writeMovedRecords(without, move, file, {}, here.home.id, here.uploads)
   await expect(decided).rejects.toThrow('invalid')
@@ -589,7 +589,7 @@ it('brings what lies in files of its own, and runs the calls its webhooks took',
   await expect(full.flushed()).rejects.toThrow('disk full')
 })
 
-// Each would go along as if the bot had nothing of it, or stop OrcaVIP's start.
+// Each would go along as if the bot had nothing of it, or stop Orca's start.
 it.each([
   'look.json',
   'roles.json',
@@ -628,7 +628,7 @@ it.each([
   }
   await expect(read(old.restarted())).rejects.toThrow()
   await expect(checkMovedRecords(here.restarted(), 'scout', file)).rejects.toThrow()
-  // Nor is the file written over when the move was decided before OrcaVIP started again.
+  // Nor is the file written over when the move was decided before Orca started again.
   const late = writeMovedRecords(here.restarted(), move, file, {}, here.home.id, here.uploads)
   await expect(late).rejects.toThrow()
   expect(readFileSync(join(here.files, name), 'utf8')).toBe('{')

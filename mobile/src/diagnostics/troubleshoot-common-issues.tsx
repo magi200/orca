@@ -28,11 +28,11 @@ export function troubleshootCommonIssues(
       } catch {
         // Unreadable legacy endpoints keep the default firewall advice.
       }
-      return '6868'
+      return '6768'
     })
   )
   if (ports.size === 0) {
-    ports.add('6868')
+    ports.add('6768')
   }
   return [
     {
@@ -41,7 +41,7 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.relayAnywhere',
-          'With OrcaVIP Relay you don’t need the same Wi-Fi. It connects from anywhere.'
+          'With Orca Relay you don’t need the same Wi-Fi. It connects from anywhere.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.sameNetwork',
@@ -53,7 +53,7 @@ export function troubleshootCommonIssues(
         ),
         t(
           'diagnostics.troubleshootCommonIssues.getRelay',
-          'To use Relay, sign in to OrcaVIP on your computer and pair again.'
+          'To use Relay, sign in to Orca on your computer and pair again.'
         )
       ]
     },
@@ -65,11 +65,11 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.macosFirewall',
-          'macOS: System Settings → Network → Firewall — allow OrcaVIP.'
+          'macOS: System Settings → Network → Firewall — allow Orca.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.windowsFirewall',
-          'Windows: Defender Firewall → Allow app — enable OrcaVIP for Private networks.'
+          'Windows: Defender Firewall → Allow app — enable Orca for Private networks.'
         ),
         t('diagnostics.troubleshootCommonIssues.linuxFirewall', 'Linux: sudo ufw allow {{port}}', {
           port
@@ -84,16 +84,16 @@ export function troubleshootCommonIssues(
       id: 'desktop',
       title: t(
         'diagnostics.troubleshootCommonIssues.desktopIssue',
-        'OrcaVIP isn’t running on the computer'
+        'Orca isn’t running on the computer'
       ),
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.openDesktop',
-          'OrcaVIP must be open on your computer to accept connections.'
+          'Orca must be open on your computer to accept connections.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.restartDesktop',
-          'Try restarting OrcaVIP — the companion server starts on launch.'
+          'Try restarting Orca — the companion server starts on launch.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.pairAfterUpdate',
@@ -164,7 +164,7 @@ export function troubleshootCommonIssues(
       steps: [
         t(
           'diagnostics.troubleshootCommonIssues.allowNotifications',
-          'Check that system settings allow OrcaVIP notifications and that Focus or Do Not Disturb is off.'
+          'Check that system settings allow Orca notifications and that Focus or Do Not Disturb is off.'
         ),
         t(
           'diagnostics.troubleshootCommonIssues.notificationNetwork',

@@ -15,7 +15,7 @@ import type { AutomationRunTargetResult } from '../ownership/run-target-resoluti
 
 type ChatHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
-/** The turn a chat stopped at for a usage limit OrcaVIP will continue: the cut the 10 second pass reads
+/** The turn a chat stopped at for a usage limit Orca will continue: the cut the 10 second pass reads
  *  (also behind an account that signed out), judged as the run's own follower judges it. */
 async function turnWaitingAtLimit(chat: string): Promise<string | null> {
   const host = getStructuredAgentSessionHost()

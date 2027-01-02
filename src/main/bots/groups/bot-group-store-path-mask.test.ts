@@ -7,17 +7,17 @@ const mask = (words: string, known?: string[]) => maskStorePaths(words, '[image]
 
 describe('masking attachment-store paths', () => {
   it('masks the whole path from its root, spaces in folder names included', () => {
-    expect(mask(`Saved /Users/Alice Smith/.orcavip/${STORE}/shot.png ok`)).toBe('Saved [image] ok')
-    expect(mask(`Saved /Users/a/.orcavip/${STORE}/shot.png`)).toBe('Saved [image]')
+    expect(mask(`Saved /Users/Alice Smith/.orca/${STORE}/shot.png ok`)).toBe('Saved [image] ok')
+    expect(mask(`Saved /Users/a/.orca/${STORE}/shot.png`)).toBe('Saved [image]')
     expect(mask(`see ~/My Files/${STORE}/a.png`)).toBe('see [image]')
-    expect(mask(`(~/.orcavip/${STORE}/a.png)`)).toBe('[image]')
+    expect(mask(`(~/.orca/${STORE}/a.png)`)).toBe('[image]')
     expect(
       mask(`see src/x and C:\\Users\\Al B\\AppData\\agent-session-attachments\\${ID}\\a.png done`)
     ).toBe('see src/x and [image] done')
   })
 
   it('keeps words that touch the end of a known path, but no part of a file or folder name', () => {
-    const store = `/Users/ada/Library/Application Support/orcavip/${STORE}`
+    const store = `/Users/ada/Library/Application Support/orca/${STORE}`
     const sent = (words: string, name: string) => mask(words, [`${store}/${name}`])
     expect(sent(`截图在 ${store}/shot.png，请核对合计。`, 'shot.png')).toBe(
       '截图在 [image]，请核对合计。'
@@ -37,7 +37,7 @@ describe('masking attachment-store paths', () => {
   })
 
   it('keeps the words between an earlier path and a known one', () => {
-    const path = `/home/ada/.orcavip/${STORE}/a.png`
+    const path = `/home/ada/.orca/${STORE}/a.png`
     const windows = `C:\\Users\\Ada B\\agent-session-attachments\\${ID}\\a b.png`
     const words = `see /srv/app.ts and keep the colors, then ${path} ok`
     expect(mask(words, [path])).toBe('see /srv/app.ts and keep the colors, then [image] ok')
@@ -66,7 +66,7 @@ describe('masking attachment-store paths', () => {
   })
 
   it('masks the whole path when it touches the words before it, and keeps those words', () => {
-    const path = `/Users/ada/Library/Application Support/orcavip/${STORE}/shot.png`
+    const path = `/Users/ada/Library/Application Support/orca/${STORE}/shot.png`
     expect(mask(`我把截图存到了${path} ok`)).toBe('我把截图存到了[image] ok')
     expect(mask(`path:${path} ok`)).toBe('path:[image] ok')
     expect(mask(`和/或 看/home/bob/a.txt 存到了${path} ok`)).toBe(

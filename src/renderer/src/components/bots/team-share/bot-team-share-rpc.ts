@@ -14,7 +14,7 @@ type TeamShareChange =
   | 'bots.teamShares.resend'
   | 'bots.teamShares.setLevel'
 
-/** "Everyone on the team" on the bot's host; null with no team, and on an older OrcaVIP. */
+/** "Everyone on the team" on the bot's host; null with no team, and on an older Orca. */
 export async function callBotTeamEveryone(
   target: BotRef,
   change: Omit<RpcSendParams<'bots.teamShares.everyone'>, 'botId'>
@@ -64,7 +64,7 @@ export function setBotTeamShareLevel(
   return changeShares(bot, 'bots.teamShares.setLevel', { botId: bot.id, shareId, level })
 }
 
-/** emailed: false while the email still waits (its hourly limit, or an OrcaVIP Cloud without invites). */
+/** emailed: false while the email still waits (its hourly limit, or an Orca Cloud without invites). */
 export function resendBotTeamShare(
   bot: BotRef,
   shareId: string,

@@ -19,7 +19,7 @@ export const BACKEND_STALL_REPORT = 'backend:stallReport'
 export const BACKEND_AWAY_CHANGED = 'backend:awayChanged'
 export const BACKEND_AWAY_READ = 'backend:awayRead'
 export const BACKEND_AWAY_RETRY = 'backend:awayRetry'
-export const BACKEND_UTILITY_PROCESS_NAME = 'OrcaVIP backend'
+export const BACKEND_UTILITY_PROCESS_NAME = 'Orca backend'
 export const BACKEND_PUBLIC_USAGE_METHOD = 'usage.public'
 
 export type BackendConnectionPurpose = 'demand' | 'recovery'
@@ -224,7 +224,7 @@ export type AutomationUsageClient = {
 }
 
 export function backendRoleMessages(role: BackendSupervisorRole) {
-  const n = role === 'runtime' ? 'OrcaVIP backend' : 'Usage'
+  const n = role === 'runtime' ? 'Orca backend' : 'Usage'
   const a = role === 'runtime' ? 'restarting it' : 'refreshing the usage view'
   return {
     disconnected: `${n} disconnected. Try again after it reconnects.`,

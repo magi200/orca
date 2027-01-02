@@ -507,7 +507,7 @@ describe('the window main hands a room to', () => {
     await open('item-1')
     expect(reported).not.toHaveBeenCalled()
     await open('wish:request-1')
-    expect(reported).toHaveBeenCalledExactlyOnceWith("OrcaVIP couldn't open that. Try again.", {
+    expect(reported).toHaveBeenCalledExactlyOnceWith("Orca couldn't open that. Try again.", {
       id: 'open-request-failed'
     })
   })

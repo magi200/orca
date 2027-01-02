@@ -1,4 +1,4 @@
-/** Why an SSH host lets OrcaVIP write nothing, for a card that names the reason instead of the host's raw error. */
+/** Why an SSH host lets Orca write nothing, for a card that names the reason instead of the host's raw error. */
 import type { SshHostWriteBlock } from '#shared/remote-runtime/ssh/ssh-types'
 import { errorMessage } from '#shared/errors/error-message'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'

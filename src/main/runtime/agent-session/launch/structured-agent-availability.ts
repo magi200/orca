@@ -179,7 +179,7 @@ async function observeChatProgram(
   return (await inspectChatProgram(metadata, host, cachedOnly, cwd)).status
 }
 
-/** True when a chat start would fail until OrcaVIP installs the agent's chat program on this host. */
+/** True when a chat start would fail until Orca installs the agent's chat program on this host. */
 export async function structuredAgentChatProgramNeedsInstall(
   agent: string,
   host: HealthHost

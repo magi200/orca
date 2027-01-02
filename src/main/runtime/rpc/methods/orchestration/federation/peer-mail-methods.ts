@@ -40,8 +40,8 @@ const NOTHING_DELIVERED = { effectsApplied: false } as const
 const MAX_PULL_WAIT_MS = 25_000
 const PULL_PAGE_SIZE = 50
 
-/** Mail between servers comes only from a paired computer's OrcaVIP or a teammate's (over a share's
- *  device, admitted by `teammateMethodClass`), never a phone or this OrcaVIP's own clients. */
+/** Mail between servers comes only from a paired computer's Orca or a teammate's (over a share's
+ *  device, admitted by `teammateMethodClass`), never a phone or this Orca's own clients. */
 export function requireRuntimePairing(
   ctx: Pick<RpcContext, 'clientKind' | 'pairedDeviceId' | 'authenticatedCallerFingerprint'>
 ): string {
@@ -52,7 +52,7 @@ export function requireRuntimePairing(
   ) {
     throw new OrchestrationError(
       'mail_requires_server_pairing',
-      'Agent mail between OrcaVIP servers comes only from a paired computer. Nothing was delivered.',
+      'Agent mail between Orca servers comes only from a paired computer. Nothing was delivered.',
       NOTHING_DELIVERED
     )
   }
@@ -62,7 +62,7 @@ export function requireRuntimePairing(
 // Where each pairing's next page starts, per database, when a page hits its item or byte limit.
 const pullRotations = new WeakMap<object, Map<string, number>>()
 
-/** Every conversation with pending items gets an equal share of the page, so an item the paired OrcaVIP
+/** Every conversation with pending items gets an equal share of the page, so an item the paired Orca
  *  cannot import yet, which stays at its conversation's head, never starves another conversation. */
 function pendingReplies(
   db: OrchestrationDb,
@@ -90,7 +90,7 @@ function pendingReplies(
   for (const [index, row] of rows.entries()) {
     remaining -= Buffer.byteLength(JSON.stringify(row.payload))
     if (remaining < 0 && index > 0) {
-      // Past the last conversation sent, so one the paired OrcaVIP cannot import never fills every page.
+      // Past the last conversation sent, so one the paired Orca cannot import never fills every page.
       const lastSent = pending.indexOf(rows[index - 1].dispatch_id)
       pullRotation.set(peerFingerprint, (lastSent + 1) % pending.length)
       return rows.slice(0, index)
@@ -99,7 +99,7 @@ function pendingReplies(
   return rows
 }
 
-/** A conversation this OrcaVIP opened with a paired computer carries asks to it; any other, replies home. */
+/** A conversation this Orca opened with a paired computer carries asks to it; any other, replies home. */
 function relayDirectionOf({ peerMail }: OrchestrationDb, id: string): 'to_home' | 'to_worker' {
   return peerMail.getPeerMailConversation(id)?.role === 'home' ? 'to_worker' : 'to_home'
 }
@@ -127,7 +127,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
       if (!isGeneratedId(params.messageId, 'msg')) {
         throw new OrchestrationError('invalid_argument', 'Mail between servers needs a message ID.')
       }
-      // Replies wait in the relay keyed by conversation; any other id could name another OrcaVIP's dispatch there.
+      // Replies wait in the relay keyed by conversation; any other id could name another Orca's dispatch there.
       if (!isGeneratedId(params.conversationId, 'peerconv')) {
         throw new OrchestrationError(
           'invalid_argument',
@@ -142,7 +142,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
           NOTHING_DELIVERED
         )
       }
-      // The sending OrcaVIP forgets a request it learns never arrived, so a refusal says so.
+      // The sending Orca forgets a request it learns never arrived, so a refusal says so.
       const refused = (error: unknown): never => {
         throw error instanceof OrchestrationError &&
           error.data === undefined &&
@@ -209,7 +209,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
           ...(teammate ? { teammateAsker: teammateMailAsker(runtime, teammate) } : {})
         },
         delivered,
-        // An older sending OrcaVIP ignores the warnings; the sender learns the mail waits unread.
+        // An older sending Orca ignores the warnings; the sender learns the mail waits unread.
         (stored, takenByWaiter) =>
           withDeliveryHoldWarning(
             { message: { id: params.messageId, to: params.to } },
@@ -273,7 +273,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
         let items = pendingReplies(db, peerFingerprint, holdBack, clientEnvironment)
         const waitMs = Math.min(Math.max(params.waitMs ?? 0, 0), MAX_PULL_WAIT_MS)
         const deadline = Date.now() + waitMs
-        // A wake is any queued change on this OrcaVIP, so one that queued nothing for this peer waits on.
+        // A wake is any queued change on this Orca, so one that queued nothing for this peer waits on.
         while (items.length === 0 && Date.now() < deadline && !ctx.signal?.aborted) {
           await waitForPeerMail(db.db, deadline - Date.now(), ctx.signal)
           items = pendingReplies(
@@ -327,7 +327,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
         if (!conversation || conversation.peer_fingerprint !== peerFingerprint) {
           continue
         }
-        // Asks it took from this OrcaVIP's conversation with it, or replies it took home.
+        // Asks it took from this Orca's conversation with it, or replies it took home.
         const asks =
           conversation.role === 'home' && isClientEnvironment(conversation.environment_id)
         if (conversation.role !== 'peer' && !asks) {

@@ -103,10 +103,10 @@ it.each([
   ],
   ['words that fit no choice', DRINK, 'milk', null],
   ['a number for an approval', APPROVAL, '1', undefined],
-  ['a number for what OrcaVIP itself asks', { ...DRINK, raisedBy: 'orca' }, '1', undefined],
+  ['a number for what Orca itself asks', { ...DRINK, raisedBy: 'orca' }, '1', undefined],
   ['other words while the assistant works on', { ...DRINK, outlivesTurn: true }, 'milk', undefined]
 ])('reads %s in a thread or a direct chat', async (_what, prompt, text, choice) => {
-  // In a group nobody sees what OrcaVIP itself asks.
+  // In a group nobody sees what Orca itself asks.
   const isDirect = 'raisedBy' in prompt
   const place = isDirect ? 'dm:direct' : 'room%3A1:thread/t1'
   const inThread = { thread: 't1', addressed: 'me' as const }

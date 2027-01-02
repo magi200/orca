@@ -36,7 +36,7 @@ type Timer = (run: () => unknown, delayMs: number) => { cancel: () => void }
 type UsageLimitStallDeps = WorkerTurnStopReportDeps & {
   setTimer: Timer
   now: () => number
-  /** When this process started: a deadline that passed while OrcaVIP was down waits out the grace. */
+  /** When this process started: a deadline that passed while Orca was down waits out the grace. */
   startedAt: number
 }
 
@@ -225,7 +225,7 @@ export class ChatWorkerUsageLimitStalls implements UsageLimitStallTimers {
     const delay = Math.min(MAX_TIMER_MS, Math.max(0, at - armedAt))
     const timer = this.deps.setTimer(() => {
       const now = this.deps.now()
-      // This late, the computer slept through it: as after a start, OrcaVIP's sweep goes first.
+      // This late, the computer slept through it: as after a start, Orca's sweep goes first.
       if (now - armedAt - delay > AWAKE_CLOCK_SLEEP_GAP_MS) {
         this.runningSince = now
         return this.schedule(dispatchId, report, now + USAGE_LIMIT_STALL_STARTUP_GRACE_MS, failures)
@@ -286,7 +286,7 @@ export class ChatWorkerUsageLimitStalls implements UsageLimitStallTimers {
         return
       }
       const later = laterContinue(current, now)
-      // Just started or woken, OrcaVIP's sweep may not have reached a continue that is due: let it.
+      // Just started or woken, Orca's sweep may not have reached a continue that is due: let it.
       if (
         current?.continues &&
         later === undefined &&

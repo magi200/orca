@@ -183,8 +183,8 @@ it('allows a downloaded release off every branch but protects a local tag at the
   git(root, ['clone', '-q', '--no-local', root, clone])
   const repo = makeRepo({ id: 'repo', path: clone })
   const review = git(clone, ['commit-tree', 'HEAD^{tree}', '-m', 'review'])
-  git(clone, ['update-ref', 'refs/orcavip/pull/origin/1', review])
-  git(clone, ['update-ref', 'refs/orcavip/merge-requests/origin/2', review])
+  git(clone, ['update-ref', 'refs/orca/pull/origin/1', review])
+  git(clone, ['update-ref', 'refs/orca/merge-requests/origin/2', review])
   expect(git(clone, ['rev-parse', 'refs/tags/v1^{}'])).toBe(release)
   expect(await vmCommitsOnRemotes([repo], repo.id)).toBe(true)
 
@@ -207,7 +207,7 @@ it('asks the managed server of a VM recorded only by its SSH target', async () =
       sshTargetId: 'runtime-ssh-vm',
       sshTargetGeneration: 1,
       localPort: 41000,
-      remotePort: 6868
+      remotePort: 6768
     }
   })
   vmLists([B])

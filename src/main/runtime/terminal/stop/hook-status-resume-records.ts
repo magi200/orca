@@ -78,7 +78,7 @@ function statusLaunchConfig(
     : (statement ?? savedConversationAccount(existing, status))
 }
 
-/** A sleep's snapshot of this session waits for its wake; a status from no OrcaVIP launch neither
+/** A sleep's snapshot of this session waits for its wake; a status from no Orca launch neither
  *  replaces it nor inherits its recipe. */
 function keepsSleepSnapshot(
   statement: SleepingAgentLaunchConfig | null | undefined,

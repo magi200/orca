@@ -6,7 +6,7 @@ export function digestValue(entry: unknown): string {
   return createHash('sha256').update(JSON.stringify(entry)).digest('hex')
 }
 
-// Beside the per-key digests, which an older OrcaVIP still reads.
+// Beside the per-key digests, which an older Orca still reads.
 const ENTRY_DIGESTS = 'entryDigests'
 // Claude adds single entries to these in the account's own file.
 const ENTRY_SETTINGS = ['permissions', 'enabledPlugins', 'extraKnownMarketplaces']
@@ -40,7 +40,7 @@ export function digestSettingEntries(defaults: Record<string, unknown>): Record<
   return digests.length ? { [ENTRY_DIGESTS]: Object.fromEntries(digests) } : {}
 }
 
-// Undefined when an older OrcaVIP wrote the record, so the synced entries are unknown.
+// Undefined when an older Orca wrote the record, so the synced entries are unknown.
 function lastEntries(
   key: string,
   record: Record<string, unknown>

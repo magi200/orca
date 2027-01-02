@@ -156,7 +156,7 @@ export async function prepareWslMoveHost(
     : { failed: 'no_answer', setupError: 'The WSL host connected but did not become ready.' }
 }
 
-/** What a running distro or OrcaVIP itself answered: no stop looks like these. */
+/** What a running distro or Orca itself answered: no stop looks like these. */
 const NO_STOP: ReadonlySet<WslHostFailureReason> = new Set([
   'disk',
   'update_waiting',

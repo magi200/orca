@@ -17,7 +17,7 @@ export async function serverSupports(
   return decision.supported
 }
 
-/** All of them, without what is remembered: the server may run another OrcaVIP since. */
+/** All of them, without what is remembered: the server may run another Orca since. */
 export async function serverSupportsNow(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer,

@@ -159,7 +159,7 @@ export function reviseMimeHeaders(
   const text = message.toString('latin1')
   const headerEnd = /(?:^|\n)(?=\r?\n)/.exec(text)
   if (!headerEnd) {
-    throw new GoogleToolError('Google answered in a shape OrcaVIP does not understand.')
+    throw new GoogleToolError('Google answered in a shape Orca does not understand.')
   }
   const bodyStart = headerEnd.index + headerEnd[0].length
   const newline = text[bodyStart] === '\r' ? '\r\n' : '\n'

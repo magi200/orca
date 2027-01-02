@@ -99,8 +99,8 @@ it("takes Claude's own title once, in place of the first message", async () => {
   expect(named.transcriptReads()).toBe(1)
 })
 
-it("takes Claude's own title in place of OrcaVIP's hand-off opening, but not a clipped opening", async () => {
-  const opening = 'Continue work from the prior OrcaVIP session using…'
+it("takes Claude's own title in place of Orca's hand-off opening, but not a clipped opening", async () => {
+  const opening = 'Continue work from the prior Orca session using…'
   const handedOff = (title: string) =>
     chat(
       async () => title,
@@ -111,7 +111,7 @@ it("takes Claude's own title in place of OrcaVIP's hand-off opening, but not a c
   await named.endTurn()
   expect(named.name()).toBe('Login redirect loop')
 
-  const clipped = handedOff('Continue work from the prior OrcaVIP session…')
+  const clipped = handedOff('Continue work from the prior Orca session…')
   await clipped.endTurn()
   expect(clipped.name()).toBe(opening)
 })

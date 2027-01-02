@@ -202,10 +202,10 @@ export function assertUniqueFolderWorkspaceId(
     path: folder.folderPath,
     selector: null
   }))
-  const repair = `Remove one of these folder workspaces in the OrcaVIP app and add its folder again so it gets its own id.`
+  const repair = `Remove one of these folder workspaces in the Orca app and add its folder again so it gets its own id.`
   throw new WorkspaceSelectorAmbiguousError(
     [
-      `${DUPLICATE_FOLDER_ID_MESSAGE_START}${folderId}" belongs to ${rows.length} folder workspaces in this OrcaVIP, so no selector can name one of them:`,
+      `${DUPLICATE_FOLDER_ID_MESSAGE_START}${folderId}" belongs to ${rows.length} folder workspaces in this Orca, so no selector can name one of them:`,
       ...choiceLines(candidates),
       `${outcome} ${repair}`
     ].join('\n'),

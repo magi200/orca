@@ -1,4 +1,4 @@
-// What a moving bot has in OrcaVIP's own files, sent in one file with its home.
+// What a moving bot has in Orca's own files, sent in one file with its home.
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -121,7 +121,7 @@ async function readRecords(path: string): Promise<Records> {
   const sent: unknown = JSON.parse(await readFile(path, 'utf8'))
   const read = Records.safeParse(sent)
   if (!read.success || !nothingLost(sent, read.data)) {
-    // A newer OrcaVIP wrote it.
+    // A newer Orca wrote it.
     throw new BotFolderRefused('needs-update', 'records')
   }
   return read.data

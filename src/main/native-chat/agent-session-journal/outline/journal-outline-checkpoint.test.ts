@@ -53,7 +53,7 @@ function openChat() {
     say(`q${turn}`, null, 'user')
     answer(turn, `q${turn}`)
   }
-  /** A message sent from OrcaVIP, accepted under the ID the provider gave it. */
+  /** A message sent from Orca, accepted under the ID the provider gave it. */
   const send = (id: string, providerItemId: string) => {
     say(`orca:${id}`, null, 'user')
     db.prepare(`INSERT INTO journal_submission_attempts(session_id,epoch,message_id,attempt_sequence,

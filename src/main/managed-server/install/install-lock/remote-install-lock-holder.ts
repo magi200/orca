@@ -54,7 +54,7 @@ async function closeChannel(channel: RemoteCommandChannel, closed: boolean): Pro
 class InstallLockUnmarkError extends Error {
   constructor(cause: unknown) {
     super(
-      'OrcaVIP couldn’t set up its install in this distro because the distro stopped answering, so it stopped. Try connecting again.',
+      'Orca couldn’t set up its install in this distro because the distro stopped answering, so it stopped. Try connecting again.',
       { cause }
     )
     this.name = 'InstallLockUnmarkError'

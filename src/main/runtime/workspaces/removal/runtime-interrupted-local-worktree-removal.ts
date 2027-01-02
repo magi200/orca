@@ -114,7 +114,7 @@ type InterruptedLocalWorktreeRemovalArgs = Pick<
   discardSubmoduleWork: boolean
 }
 
-/** A force the user gave before OrcaVIP closed does not cover what was edited since. */
+/** A force the user gave before Orca closed does not cover what was edited since. */
 function mustKeepNewEdits({ mode, record }: InterruptedLocalWorktreeRemovalArgs): boolean {
   return mode === 'startup' && record.force
 }

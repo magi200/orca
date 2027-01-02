@@ -1,5 +1,5 @@
 /**
- * Reports where a focused credential field sits so OrcaVIP can anchor its dropdown, and hides the
+ * Reports where a focused credential field sits so Orca can anchor its dropdown, and hides the
  * dropdown the moment that position could be stale (blur, scroll, resize).
  */
 import type {
@@ -47,7 +47,7 @@ export function createBrowserPasswordFocusTracker(
   context: FocusTrackerContext
 ): BrowserPasswordFocusTracker {
   let focused: FocusedField | null = null
-  // The field a fill left focused while OrcaVIP had the keyboard. Its focus event comes when the page gets the
+  // The field a fill left focused while Orca had the keyboard. Its focus event comes when the page gets the
   // keyboard back and asks for nothing; a click on it does.
   let filled: HTMLInputElement | null = null
 
@@ -72,7 +72,7 @@ export function createBrowserPasswordFocusTracker(
       ...(reason ? { reason } : {})
     }
     if (reason === 'focusout') {
-      // Keep viewport invalidation for OrcaVIP's picker, but never republish this blurred field.
+      // Keep viewport invalidation for Orca's picker, but never republish this blurred field.
       focused.focusedAt = Number.NEGATIVE_INFINITY
     } else {
       focused = null

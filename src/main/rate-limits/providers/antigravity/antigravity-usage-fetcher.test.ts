@@ -95,7 +95,7 @@ afterEach(() => {
 it('keeps a stopped distro last reading for 30 minutes, and never another distro one', async () => {
   const now = 1_700_000_000_000
   vi.useFakeTimers({ toFake: ['Date'], now })
-  const reason = "WSL didn't answer whether 'Made-Up' is running, so OrcaVIP left it alone."
+  const reason = "WSL didn't answer whether 'Made-Up' is running, so Orca left it alone."
   const refused = await fetchAntigravityRateLimits({
     platform: 'win32',
     target: { runtime: 'wsl', wslDistro: 'Made-Up' },

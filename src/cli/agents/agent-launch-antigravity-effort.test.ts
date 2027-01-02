@@ -274,7 +274,7 @@ it('refuses custom CLI and custom ACP agent launches on older hosts', async () =
       cwd: '/tmp',
       json: true
     })
-  ).rejects.toThrow('This OrcaVIP host cannot launch custom CLI agents from the CLI')
+  ).rejects.toThrow('This Orca host cannot launch custom CLI agents from the CLI')
   expect(call.mock.calls.some(([method]) => method === 'customCliAgent.launch')).toBe(false)
 
   call.mockClear()
@@ -289,7 +289,7 @@ it('refuses custom CLI and custom ACP agent launches on older hosts', async () =
       cwd: '/tmp',
       json: true
     })
-  ).rejects.toThrow('This OrcaVIP host cannot launch custom ACP agents from the CLI')
+  ).rejects.toThrow('This Orca host cannot launch custom ACP agents from the CLI')
   expect(call.mock.calls.some(([method]) => method === 'customAcpAgent.launch')).toBe(false)
 })
 

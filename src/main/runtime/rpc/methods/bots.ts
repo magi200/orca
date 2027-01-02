@@ -61,7 +61,7 @@ import {
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { FULL_ACCESS_SCOPED, MEMBER_FILTERED, MEMBER_SCOPED } from '../callers/rpc-method-callers'
 
-/** New Home Chat: from OrcaVIP, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.parts.bots.records.assertEnabled()
@@ -135,7 +135,7 @@ export const BOT_METHODS = [
         )
       }
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this OrcaVIP's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const id = paired ? clientAskCallerBotId(runtime, sid ?? params.callerTerminalHandle) : null
       const clients = paired ? connectedClientRosters(runtime, id) : []
@@ -158,7 +158,7 @@ export const BOT_METHODS = [
   }),
   BOT_CONNECTION_SET,
   defineMethod({
-    // Only a teammate's OrcaVIP asks: its owner's lists the projects itself.
+    // Only a teammate's Orca asks: its owner's lists the projects itself.
     name: 'bots.projectChoices',
     ...notShared('workspace'),
     callers: { phone: 'refused', teammate: FULL_ACCESS_SCOPED },
@@ -283,7 +283,7 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotDelete,
     handler: (params, context) => {
-      ownerOnly(context, 'Only your owner deletes a bot, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner deletes a bot, in Orca.')
       return deleteBotHandler(params, context.runtime)
     }
   }),
@@ -293,7 +293,7 @@ export const BOT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotDeletePlanRead,
     handler: ({ botId }, context) => {
-      ownerOnly(context, 'Only your owner deletes a bot, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner deletes a bot, in Orca.')
       return readBotDeletePlan(context.runtime, botId)
     }
   }),

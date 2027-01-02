@@ -1,4 +1,4 @@
-// Workers of a bot that is never its person, on another computer: OrcaVIP's sign-in for the bot is only on
+// Workers of a bot that is never its person, on another computer: Orca's sign-in for the bot is only on
 // the bot's own, so the order says "without GitHub", and that computer keeps its gh away from them.
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RpcContext } from '../../runtime/rpc/core'
@@ -20,7 +20,7 @@ import { workerOf } from './bot-of-worker-chat'
 
 type Caller = Pick<RpcContext, 'orchestrationCaller'>
 
-/** What a start on `server` says about GitHub. Refused where that OrcaVIP is too old to keep to it: the
+/** What a start on `server` says about GitHub. Refused where that Orca is too old to keep to it: the
  *  worker would work there under another name, and nobody would notice. */
 export async function gitHubOfRemoteStart(
   runtime: OrcaRuntimeService,
@@ -44,7 +44,7 @@ export async function gitHubOfRemoteStart(
   ) {
     throw new OrchestrationError(
       'capability_unsupported',
-      `Update OrcaVIP on ${server.name} first: its version would let this bot's worker use the GitHub sign-in of that computer. No effects were applied.`,
+      `Update Orca on ${server.name} first: its version would let this bot's worker use the GitHub sign-in of that computer. No effects were applied.`,
       { effectsApplied: false }
     )
   }

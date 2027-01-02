@@ -41,7 +41,7 @@ export function isBackendUnavailable(error: unknown): error is Error {
     disconnected,
     startFailed,
     unavailableTimeout,
-    'OrcaVIP disconnected. Try again after it reconnects.'
+    'Orca disconnected. Try again after it reconnects.'
   ].includes(error.message)
 }
 

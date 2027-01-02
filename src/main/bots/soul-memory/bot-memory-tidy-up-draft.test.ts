@@ -247,7 +247,7 @@ describe('a draft that names a topic file', () => {
     expect([...files]).toEqual(build)
   })
 
-  it('is applied when it names the archive, which OrcaVIP makes in the same run', async () => {
+  it('is applied when it names the archive, which Orca makes in the same run', async () => {
     const reply = `BEGIN MEMORY.md\n${old}- 2026-11-22 Retired facts: memory/archive.md\nEND MEMORY.md\n`
     const { file, files } = await tidy(old + fact, '', reply)
     expect(file).toContain('- 2026-11-22 Retired facts: memory/archive.md')

@@ -27,8 +27,8 @@ export function startsInChatLineage(
   if (isInBotHome(runtime.parts.bots.records, sessionCallerOf(caller))) {
     return true
   }
-  // A paired OrcaVIP's start continues its lineage here; nobody else can claim one. Without GitHub is only
-  // for chats, whatever that OrcaVIP remembers of this one's abilities.
+  // A paired Orca's start continues its lineage here; nobody else can claim one. Without GitHub is only
+  // for chats, whatever that Orca remembers of this one's abilities.
   if ((params.chatLineage === true || params.withoutGitHub === true) && caller?.kind === 'peer') {
     return true
   }

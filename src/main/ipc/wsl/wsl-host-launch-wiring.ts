@@ -26,7 +26,7 @@ export function startWslHostServiceThenLaunchConnect(
   if (import.meta.env.MODE === 'e2e' && readFakeWslHostsConfig()) {
     return
   }
-  // A distro started from a Windows shell tells OrcaVIP nothing; returning to OrcaVIP re-reads it.
+  // A distro started from a Windows shell tells Orca nothing; returning to Orca re-reads it.
   onFocus?.(
     createWslFocusRecheck(recheckStoppedWslDistros, { pruneReadWaits: pruneUnwantedReasks })
   )

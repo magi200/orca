@@ -6,7 +6,7 @@ import type { AgentSessionJournal } from '../../agent-session-journal/store/jour
 import type { AgentSessionExecutionOptions } from '#shared/agent-session/options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionAdmitFreshInput } from '../delivery/structured-agent-session-input-admission'
 
-/** What OrcaVIP put ahead of the person's own message: whole leading blocks, or the leading
+/** What Orca put ahead of the person's own message: whole leading blocks, or the leading
  *  characters of the one text block their words were merged into. */
 export type AgentSessionPrependedContext = { blocks: number } | { textChars: number }
 
@@ -15,14 +15,14 @@ export type StructuredAgentSessionDispatchInput = {
   liveTurnId?: string
   /** The person pressed Send now on a queued message, so it may cut in on the agent's text. */
   sentNow?: true
-  /** OrcaVIP released this queued card by itself; absent, a person or another caller sent it now. */
+  /** Orca released this queued card by itself; absent, a person or another caller sent it now. */
   automaticRelease?: true
   /** Proven that nobody outside the chat waits for the result of a turn this opens. */
   unwatched?: true
   sessionId: string
   clientMessageId: string
   body: AgentJournalMessageItem
-  /** OrcaVIP's context at the head of `body`, so the adapter can tell it from the person's words. */
+  /** Orca's context at the head of `body`, so the adapter can tell it from the person's words. */
   prependedContext?: AgentSessionPrependedContext
   /** Apply immutable submission choices only to this dispatch. */
   executionOptions?: AgentSessionExecutionOptions

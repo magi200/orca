@@ -92,7 +92,7 @@ it.each([
   expect(view.updateMeta).not.toHaveBeenCalled()
 })
 
-// The switch happened while OrcaVIP was closed, so the first row already shows the new branch.
+// The switch happened while Orca was closed, so the first row already shows the new branch.
 it.each([
   ['clears the review and push target of the branch checked out before a restart', 'cleared', null],
   ['keeps a review another window linked after that switch', 'relinked', 99]

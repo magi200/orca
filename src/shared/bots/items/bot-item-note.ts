@@ -56,7 +56,7 @@ export type BotItemNoteView = Omit<AgentJournalBotItemNoteItem, 'kind'> & {
 }
 
 /** A bot write's note id, which marks one `orca bot item link` made. In the id, since a new key in a
- *  saved note makes its chat read-only in an older OrcaVIP. */
+ *  saved note makes its chat read-only in an older Orca. */
 export const botItemWriteNoteId = (eventId: number, linkCommand: boolean): string =>
   `${linkCommand ? 'link-' : ''}w${eventId}`
 

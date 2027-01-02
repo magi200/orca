@@ -59,7 +59,7 @@ const api = globalThis.window?.api?.orcaAway
 const status = api ? createOrcaAwayStatus(api) : createStore(() => HERE)
 
 export const useOrcaAwayGap = (): number | null => useStore(status, (state) => state.shownGap)
-/** Somebody tried to send: shows a running gap at once. True when the attempt must wait for OrcaVIP. */
+/** Somebody tried to send: shows a running gap at once. True when the attempt must wait for Orca. */
 export function showOrcaAwayNow(): boolean {
   const { away, showNow } = status.getState()
   if (away) {
@@ -69,7 +69,7 @@ export function showOrcaAwayNow(): boolean {
 }
 export const useOrcaAway = (): boolean => useStore(status, (state) => state.away)
 
-/** True once OrcaVIP is back from a gap; false if none is reported, so something else failed. */
+/** True once Orca is back from a gap; false if none is reported, so something else failed. */
 export function waitForOrca(): Promise<boolean> {
   return new Promise((resolve) => {
     let wasAway = false
@@ -93,7 +93,7 @@ export function waitForOrca(): Promise<boolean> {
   })
 }
 
-/** A deadline that counts only while OrcaVIP is here, because the call it limits waits out a gap. */
+/** A deadline that counts only while Orca is here, because the call it limits waits out a gap. */
 export function startDeadlineWhileOrcaIsHere(act: () => void, ms: number): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   let wasAway: boolean | undefined

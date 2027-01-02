@@ -55,7 +55,7 @@ export async function readBotTurn(
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before OrcaVIP recorded this, and ones a person opened: their first message
+    // Conversations from before Orca recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(
       db,
@@ -95,7 +95,7 @@ function botTurnPeople(
   const bot = botOfSession(records, sessionId)
   return {
     bot,
-    // Not known counts as one: whoever asked is looked for past OrcaVIP's own messages.
+    // Not known counts as one: whoever asked is looked for past Orca's own messages.
     onTeam:
       bot !== null &&
       (records.shareRoles.mayHaveMembers(bot.id) ||

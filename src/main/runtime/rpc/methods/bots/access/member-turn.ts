@@ -1,5 +1,5 @@
-// The second net under what a bot is told in a team Member's turn (`bot-writer-line.ts`): its own OrcaVIP
-// commands that change it are refused, only when it is certain that Members, or people OrcaVIP
+// The second net under what a bot is told in a team Member's turn (`bot-writer-line.ts`): its own Orca
+// commands that change it are refused, only when it is certain that Members, or people Orca
 // doesn't know, alone wrote the turn.
 // Anything less certain passes, so nobody who may change the bot is ever refused.
 import type { Automation } from '#shared/automations/automation-definition'
@@ -25,11 +25,11 @@ import type { RpcDispatchStreamingOptions } from '../../../dispatch/dispatcher-s
 import { InvalidArgumentError } from '../../../core'
 import { readBotWriteTurn } from './write-turn'
 
-/** `unnamed`: also somebody OrcaVIP can't name, who isn't the owner. */
+/** `unnamed`: also somebody Orca can't name, who isn't the owner. */
 type Held = { botId: string; people: BotRequestPerson[]; unnamed: boolean }
 
 /** Whoever among these people may use the bot but not change it: its Members, by today's levels or when the turn started,
- *  whoever lost it meanwhile, and where there are Members anybody OrcaVIP knows no account of. `alone`: nobody else is. */
+ *  whoever lost it meanwhile, and where there are Members anybody Orca knows no account of. `alone`: nobody else is. */
 function heldAmong(
   runtime: OrcaRuntimeService,
   botId: string,
@@ -140,7 +140,7 @@ export const heldInTurn = async (...turn: Parameters<typeof heldOf>): Promise<bo
 }
 
 const SEVERAL_MEMBERS =
-  'Several Members wrote in this turn, so OrcaVIP can’t tell whose automation this is. Ask whoever wants it to send that again on its own.'
+  'Several Members wrote in this turn, so Orca can’t tell whose automation this is. Ask whoever wants it to send that again on its own.'
 
 /** A Member with any part in the chat's newest turn: an automation made in it is theirs, whoever else
  *  wrote. Throws when the turn can't be read or several Members wrote in it, so none is saved as the

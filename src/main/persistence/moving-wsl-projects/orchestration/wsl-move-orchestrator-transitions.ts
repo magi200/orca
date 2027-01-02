@@ -265,7 +265,7 @@ function outcomeRecord(
         {
           kind: 'done',
           migrationId: outcome.migrationId,
-          // OrcaVIP goes on by itself with the projects this move could not carry too.
+          // Orca goes on by itself with the projects this move could not carry too.
           ...(outcome.later ? { nextCheckAt: now + WSL_MOVE_ORCHESTRATOR_UNCOUNTED_RETRY_MS } : {})
         },
         now,

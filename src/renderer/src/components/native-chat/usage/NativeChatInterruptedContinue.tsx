@@ -297,7 +297,7 @@ export function NativeChatInterruptedContinueButton({
   disabled?: boolean
   label?: string
   size?: 'xs' | 'toolbar'
-  /** What Continue does here, when it is not picking up a reply OrcaVIP's stop cut off. */
+  /** What Continue does here, when it is not picking up a reply Orca's stop cut off. */
   explanation?: string
 }): React.JSX.Element {
   const t = useTranslate()

@@ -316,7 +316,7 @@ export function useHostSetting<K extends HostOwnedSettingKey>(args: {
 export function getHostSettingUnsupportedNote(host: string, t: Translate): string {
   return t(
     'components.settings.hostScope.updateHostToChange',
-    'Update OrcaVIP on {{host}} to change this setting there.',
+    'Update Orca on {{host}} to change this setting there.',
     { host }
   )
 }

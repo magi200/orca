@@ -11,7 +11,7 @@ type Records = {
   /** Records that the chat's pooled run under `workload` was proven over. */
   endPooledRunPart?: (sessionId: string, workload: string) => Promise<unknown>
   noteRunIdleStopped?: (sessionId: string, instance: string, relayId: string) => Promise<unknown>
-  /** Some unreadable chats may have run on a relay this OrcaVIP can't name. */
+  /** Some unreadable chats may have run on a relay this Orca can't name. */
   holdsUnreadablePlacement?: () => boolean
 }
 

@@ -187,7 +187,7 @@ export function registerOrcaUninstallHandlers(
           : undefined
         let plan = await runOrcaUninstallStep(approved.plan, args.step, host, only)
         if (
-          args.step === 'orcavip-hooks' &&
+          args.step === 'agent-hooks' &&
           plan.agents.every((agent) => agent.state === 'removed')
         ) {
           plan = await runOrcaUninstallStep(plan, 'hook-scripts', host)

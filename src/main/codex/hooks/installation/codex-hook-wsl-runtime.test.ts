@@ -51,7 +51,7 @@ vi.mock('./codex-wsl-hook-install-plan', async (importOriginal) => {
         ...plan,
         configPath: join(runtimeHomePath, 'hooks.json'),
         tomlPath: join(runtimeHomePath, 'config.toml'),
-        scriptPath: join(runtimeHomePath, '.orcavip', 'orcavip-hooks', 'codex-hook.sh')
+        scriptPath: join(runtimeHomePath, '.orca', 'agent-hooks', 'codex-hook.sh')
       }
     }
   }
@@ -63,7 +63,7 @@ describe('WSL Codex launch hook preparation', () => {
   beforeEach(() => {
     settledCallbacks.length = 0
     tmpDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-codex-launch-')))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(tmpDir, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(tmpDir, 'user-data'))
   })
 
   afterEach(() => {
@@ -148,7 +148,7 @@ describe('WSL Codex launch hook preparation', () => {
       state: 'not_installed',
       configPath: '',
       managedHooksPresent: false,
-      detail: 'The WSL distro is not running; OrcaVIP installs these hooks once it runs.'
+      detail: 'The WSL distro is not running; Orca installs these hooks once it runs.'
     })
 
     const disabled = await service.prepareRuntimeHomeForLaunch(null, target, () => false, false)

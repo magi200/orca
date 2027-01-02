@@ -167,7 +167,7 @@ async function cleanUntrackedPaths(
   }
 }
 
-/** Discard every path except folders holding a worktree of this repository or another OrcaVIP project, which are reported as refused. */
+/** Discard every path except folders holding a worktree of this repository or another Orca project, which are reported as refused. */
 export async function bulkDiscardChanges(
   worktreePath: string,
   filePaths: string[],

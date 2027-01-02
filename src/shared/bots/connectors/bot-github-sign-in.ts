@@ -5,7 +5,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 export const GITHUB_REPOSITORY_PATTERN =
   /^[A-Za-z0-9][A-Za-z0-9_-]*\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/
 
-/** The OrcaVIP app's own user on GitHub: whom a bot without an account works as. */
+/** The Orca app's own user on GitHub: whom a bot without an account works as. */
 export type GitHubAppUser = { login: string; userId: string }
 
 // POST `${github}/bots/<id>/sign-in`: the app's one-hour sign-in for one repository, or why none.

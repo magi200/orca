@@ -68,7 +68,7 @@ function leftOutOf() {
 /** A link that says by its words alone that it stays in its folder. */
 const isPlainLink = (to: string): boolean => !posix.isAbsolute(to) && !to.split('/').includes('..')
 
-/** A link OrcaVIP keeps from an agent's folder to the bot's skills, or to one of them under its own name. It
+/** A link Orca keeps from an agent's folder to the bot's skills, or to one of them under its own name. It
  *  makes these again wherever the bot is (linkBotOwnSkills). */
 async function isOwnSkillsLink(home: string, path: string): Promise<boolean> {
   const folder = Object.values(BOT_AGENT_SKILLS_FOLDERS).find(

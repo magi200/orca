@@ -75,7 +75,7 @@ function fileFailure(err: unknown): TelegramFileFailure {
   if (!(err instanceof TelegramApiError)) {
     return { failed }
   }
-  // A limit OrcaVIP itself applied carries no code, so a code marks Telegram's own answer.
+  // A limit Orca itself applied carries no code, so a code marks Telegram's own answer.
   const code = err.errorCode === undefined ? '' : `${err.errorCode} `
   return { failed, failedDetail: `${code}${err.description}` }
 }
@@ -160,7 +160,7 @@ export function telegramCaptionFor(
   const { html } = formatTelegramAnswer({
     target,
     markdown: redactPostText(unwrapLocalLinks(text)),
-    botName: deps.getBotForTelegramId(target.telegramBotId)?.name ?? 'OrcaVIP'
+    botName: deps.getBotForTelegramId(target.telegramBotId)?.name ?? 'Orca'
   })
   return fitsTelegramCaption(html) ? html : undefined
 }

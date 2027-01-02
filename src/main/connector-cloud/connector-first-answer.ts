@@ -1,4 +1,4 @@
-// What the cloud offers comes with its first answer after OrcaVIP starts, normally within seconds.
+// What the cloud offers comes with its first answer after Orca starts, normally within seconds.
 import { delayUnlessAborted } from '#shared/concurrency/abort-aware-delay'
 import type { ConnectorCloud } from './connector-cloud'
 

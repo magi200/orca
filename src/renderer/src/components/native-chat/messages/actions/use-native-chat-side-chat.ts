@@ -35,7 +35,7 @@ export type NativeChatSideChat = {
   reportForkPoint: (point: NativeChatSideChatForkPoint | null) => void
 }
 
-/** Undefined where OrcaVIP can't fork this chat, so `/btw` stays the agent's. */
+/** Undefined where Orca can't fork this chat, so `/btw` stays the agent's. */
 export function useNativeChatSideChat(
   fork: NativeChatForkSurface | undefined
 ): NativeChatSideChat | undefined {

@@ -79,7 +79,7 @@ export function MobileHomeDesktopRow(props: {
   /** Folded away under Not connected: how long ago it was last connected ("3d"), which tells
    *  same-named computers apart. */
   seenAgo?: string
-  /** Its OrcaVIP update, which takes the right of the row while there is one. */
+  /** Its Orca update, which takes the right of the row while there is one. */
   update?: HomeComputerUpdate
   onPress: () => void
   /** None when the row has no actions. */

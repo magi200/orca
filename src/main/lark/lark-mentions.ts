@@ -105,7 +105,7 @@ export async function larkMentionText(
   }
 }
 
-/** OrcaVIP's line on whom a message tagged, with the ids the agent tags them by. */
+/** Orca's line on whom a message tagged, with the ids the agent tags them by. */
 export function larkMentionNote(
   event: Pick<LarkInboundMessageEvent, 'mentions' | 'chatType' | 'senderType'>,
   botOpenId: string | undefined
@@ -127,5 +127,5 @@ export function larkMentionNote(
   const self =
     taggedSelf && event.chatType === 'group' && event.senderType !== 'user' ? 'you, ' : ''
   const recipients = [...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')
-  return `[OrcaVIP: tagged in their message: ${self}${recipients}]`
+  return `[Orca: tagged in their message: ${self}${recipients}]`
 }

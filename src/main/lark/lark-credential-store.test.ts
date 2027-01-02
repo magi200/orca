@@ -217,7 +217,7 @@ describe('LarkCredentialStore', () => {
     await expect(store.listApps()).rejects.toBeInstanceOf(CredentialDecryptionError)
   })
 
-  it("keeps the apps of a company's own server out of the file that an older OrcaVIP reads", async () => {
+  it("keeps the apps of a company's own server out of the file that an older Orca reads", async () => {
     const { store, filePath } = makeStore()
     const shared = {
       appId: 'cli_testapp00000006',

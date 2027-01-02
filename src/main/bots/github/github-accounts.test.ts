@@ -93,7 +93,7 @@ async function connected() {
     answer.tokens,
     () => true
   )
-  // A new one, as after OrcaVIP starts again.
+  // A new one, as after Orca starts again.
   return { github, path, accounts: new GitHubAccounts(http, dir) }
 }
 
@@ -135,7 +135,7 @@ it('never hands out a token that a renewal without an answer has ended', async (
   expect(await accounts.signIn('scout')).toEqual({ kind: 'stopped', login: 'acme-bot' })
 })
 
-it('connects nothing once the account was taken off, the bot deleted, OrcaVIP signed out or nobody said yes', async () => {
+it('connects nothing once the account was taken off, the bot deleted, Orca signed out or nobody said yes', async () => {
   const { github, accounts } = await connected()
   const http = { fetch: github.fetch, clientId: 'pretend', now: () => time }
   let mayConnect = true

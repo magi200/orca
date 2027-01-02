@@ -14,7 +14,7 @@ import {
 import { pluginError, type PluginEnvelope } from '#shared/plugins/frames/plugin-protocol'
 import { decodeStructuredValue, encodeStructuredValue } from '#shared/runtime/structured-json-codec'
 
-const PARENT_GONE_ERROR = pluginError('unavailable', 'OrcaVIP is no longer running')
+const PARENT_GONE_ERROR = pluginError('unavailable', 'Orca is no longer running')
 const useStructuredJson = process.env[PLUGIN_HOST_STRUCTURED_IPC_ENV] === '1'
 delete process.env[PLUGIN_HOST_STRUCTURED_IPC_ENV]
 
@@ -37,7 +37,7 @@ const runtime = createPluginWorkerRuntime({
 
 const holdsConnection = (): boolean => runtime.shutdownGraceMs() > PLUGIN_WORKER_SHUTDOWN_GRACE_MS
 
-/** OrcaVIP ends what an exited one started, but OrcaVIP can be gone by then. Last, so that whatever the
+/** Orca ends what an exited one started, but Orca can be gone by then. Last, so that whatever the
  *  plugin does at its exit still runs. */
 function endGroupAtExit(): void {
   if (holdsConnection() && process.platform !== 'win32') {
@@ -58,8 +58,8 @@ function leave(code: number): void {
   process.exit(code)
 }
 
-// Windows finds a connection holder's children only while it lives, so there OrcaVIP ends it after its
-// fatal message; it leaves by itself only when OrcaVIP does not.
+// Windows finds a connection holder's children only while it lives, so there Orca ends it after its
+// fatal message; it leaves by itself only when Orca does not.
 function exitAfterFatal(): void {
   if (process.platform === 'win32' && holdsConnection()) {
     setTimeout(() => process.exit(1), PLUGIN_WORKER_SHUTDOWN_GRACE_MS)

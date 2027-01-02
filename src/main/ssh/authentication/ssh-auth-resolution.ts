@@ -20,7 +20,7 @@ const DEFAULT_KEY_PATHS = DEFAULT_KEY_NAMES.map((name) => `~/.ssh/${name}`)
 const DEFAULT_IDENTITY_PATHS = [...DEFAULT_KEY_NAMES, ...DEFAULT_SECURITY_KEY_NAMES].map(
   (name) => `~/.ssh/${name}`
 )
-// Newer `ssh -G` defaults that ssh2 cannot parse, so OrcaVIP never probes for them.
+// Newer `ssh -G` defaults that ssh2 cannot parse, so Orca never probes for them.
 const UNPROBED_DEFAULT_IDENTITY_PATHS = [
   'id_ecdsa384_sk',
   'id_mldsa44_ed25519',
@@ -219,7 +219,7 @@ export function withSkippedIdentityFileDetail(
     return error
   }
   const detail = [...skipped].map(([keyPath, problem]) => `"${keyPath}" (${problem})`).join(', ')
-  error.message = `${error.message.replace(/\.$/, '')}. OrcaVIP skipped identity file ${detail}.`
+  error.message = `${error.message.replace(/\.$/, '')}. Orca skipped identity file ${detail}.`
   return error
 }
 

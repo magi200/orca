@@ -87,7 +87,7 @@ function sendToHost(message: unknown): void {
   })
 }
 
-// Why only HTML in the top frame: OrcaVIP's shell, which takes and hides the transport before plugin
+// Why only HTML in the top frame: Orca's shell, which takes and hides the transport before plugin
 // code runs, is injected only into HTML it serves. An SVG or XML document never gets one.
 if (process.isMainFrame && document.contentType === 'text/html') {
   contextBridge.executeInMainWorld({

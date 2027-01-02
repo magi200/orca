@@ -52,7 +52,7 @@ export function originPatternCovers(granted: string, requested: string): boolean
   }
   const g = parseExtensionMatchPattern(granted)
   const r = parseExtensionMatchPattern(requested)
-  // OrcaVIP loads all extensions with allowFileAccess: false, so file:// origins are never covered.
+  // Orca loads all extensions with allowFileAccess: false, so file:// origins are never covered.
   if (!g || !r || g.scheme === 'file' || r.scheme === 'file') {
     return false
   }
@@ -101,7 +101,7 @@ export function containsBrowserExtensionPermissions(
   )
 }
 
-/** Host patterns an extension may use in OrcaVIP-owned checks: the manifest's plus granted ones. */
+/** Host patterns an extension may use in Orca-owned checks: the manifest's plus granted ones. */
 export function browserExtensionHostPatterns(
   manifest: ManifestLike,
   state: Pick<BrowserExtensionProfileState, 'grantedPermissions' | 'grantedOrigins'>

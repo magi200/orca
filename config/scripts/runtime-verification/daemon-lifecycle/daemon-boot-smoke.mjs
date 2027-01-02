@@ -171,7 +171,7 @@ async function main() {
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
       env: {
         ...isolatedHomeEnvironment(process.env, userDataDir),
-        ORCAVIP_USER_DATA_PATH: userDataDir
+        ORCA_USER_DATA_PATH: userDataDir
       }
     }
   )

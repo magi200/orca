@@ -88,11 +88,11 @@ function questionText(t: Translate, asked: readonly BotToDelete[]): string {
             shared
               ? t(
                   'bots.batchMenu.olderExceptShared',
-                  "Everyone's chats with them go too, except on computers with an older OrcaVIP."
+                  "Everyone's chats with them go too, except on computers with an older Orca."
                 )
               : t(
                   'bots.batchMenu.olderExcept',
-                  'Their chats go too, except on computers with an older OrcaVIP.'
+                  'Their chats go too, except on computers with an older Orca.'
                 ),
             filesText(t, asked)
           ])
@@ -128,7 +128,7 @@ export function BotBatchDeleteText({
 }): React.JSX.Element {
   const t = useTranslate()
   const names = asked.map(({ bot }) => bot.name)
-  // Only the text for one bot has its name, and not for one on an older OrcaVIP.
+  // Only the text for one bot has its name, and not for one on an older Orca.
   const named = asked.length === 1 && asked[0].plan !== null
   const agents = [...new Set(asked.flatMap(({ plan }) => plan?.agentsKeepingCopies ?? []))].sort()
   const copies = asked.length > 1 ? agentCopiesText(t, agents, botAgentNames) : ''

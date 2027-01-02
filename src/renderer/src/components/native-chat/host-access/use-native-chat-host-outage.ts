@@ -27,7 +27,7 @@ export type NativeChatHostOutage =
   | HostOutage
   | { kind: 'orca-away'; hostLabel: string }
   | { kind: 'ended'; environmentId: string; hostLabel: string }
-export const ORCA_AWAY_OUTAGE: NativeChatHostOutage = { kind: 'orca-away', hostLabel: 'OrcaVIP' }
+export const ORCA_AWAY_OUTAGE: NativeChatHostOutage = { kind: 'orca-away', hostLabel: 'Orca' }
 
 /** Use host connection state; the chat stream cannot establish host availability. */
 export function useNativeChatHostOutage(

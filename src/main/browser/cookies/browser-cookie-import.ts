@@ -124,7 +124,7 @@ function refusedCookieImport(
   return options.signal?.aborted ? { ok: false, reason: 'Import was canceled.' } : null
 }
 
-/** Notes which sites' logins are fresh, so OrcaVIP does not offer to import them again. */
+/** Notes which sites' logins are fresh, so Orca does not offer to import them again. */
 function rememberSignIns(
   memory: typeof SignInImportMemory | null,
   targetPartition: string,

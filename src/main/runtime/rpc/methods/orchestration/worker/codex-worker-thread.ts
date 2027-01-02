@@ -40,7 +40,7 @@ function localCodexThread(db: OrchestrationDb, resource: WorkerTerminalResourceR
     : null
 }
 
-/** Archives a released worker's Codex thread. A terminal the user brought is not OrcaVIP's to hide. */
+/** Archives a released worker's Codex thread. A terminal the user brought is not Orca's to hide. */
 export function archiveFinishedCodexWorker(
   db: OrchestrationDb,
   before: Pick<WorkerTerminalResourceRow, 'id' | 'ownership_state'> | undefined

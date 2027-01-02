@@ -23,7 +23,7 @@ export function tabsOf(tabs: TestElement, elements: readonly TestElement[]): Tes
   return directChildrenOf(tabs, elements, 'Tab')
 }
 
-/** The tab OrcaVIP shows: the value when one of the tabs has it, else the first enabled tab. */
+/** The tab Orca shows: the value when one of the tabs has it, else the first enabled tab. */
 export function activeTab(
   tabs: TestElement,
   elements: readonly TestElement[],
@@ -33,7 +33,7 @@ export function activeTab(
   return items.find((tab) => tab.props.value === value) ?? items.find((tab) => !tab.disabled)
 }
 
-/** What OrcaVIP draws: no content of unselected tabs or closed Collapsibles. */
+/** What Orca draws: no content of unselected tabs or closed Collapsibles. */
 export function visibleElements(
   elements: readonly TestElement[],
   valueOf: (element: TestElement) => ControlValue

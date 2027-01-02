@@ -1,4 +1,4 @@
-// A deleted bot's home folder goes to the Trash: only the folder OrcaVIP made for this bot, and only when
+// A deleted bot's home folder goes to the Trash: only the folder Orca made for this bot, and only when
 // no project or workspace is inside. Without a Trash it stays, so no folder is ever deleted for good.
 import { lstat, realpath } from 'node:fs/promises'
 import { dirname, join } from 'node:path'

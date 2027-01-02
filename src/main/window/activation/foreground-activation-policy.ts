@@ -149,7 +149,7 @@ function forgetClosedAwaitingWindow(this: BaseWindow): void {
   }
 }
 
-/** The user is back in OrcaVIP. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
+/** The user is back in Orca. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
 export function revealWindowsAwaitingAppActive(): void {
   if (windowsAwaitingAppActive.size === 0) {
     return
@@ -164,12 +164,12 @@ export function revealWindowsAwaitingAppActive(): void {
   windowsAwaitingAppActive.clear()
 }
 
-/** Shows a window an agent opened without activating OrcaVIP: now if OrcaVIP is in front, else once the user returns to it. */
+/** Shows a window an agent opened without activating Orca: now if Orca is in front, else once the user returns to it. */
 export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.env): void {
   if (window.isDestroyed() || isWindowlessLaunch(env)) {
     return
   }
-  // Any OrcaVIP window counts, including origin-bar popups (plain BaseWindows).
+  // Any Orca window counts, including origin-bar popups (plain BaseWindows).
   if (BaseWindow.getFocusedWindow()) {
     revealOnTopWithoutFocus(window)
     return

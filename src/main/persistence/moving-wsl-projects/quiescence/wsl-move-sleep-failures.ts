@@ -1,6 +1,6 @@
 /**
  * The workspaces a move's Sleep left awake. Saved rows can outlive their workspace (a worktree
- * removed outside OrcaVIP), and Sleep cannot find one; it is skipped only when proven gone with no
+ * removed outside Orca), and Sleep cannot find one; it is skipped only when proven gone with no
  * terminal or chat of it left. The move's exit proof still covers every skipped one.
  */
 import {

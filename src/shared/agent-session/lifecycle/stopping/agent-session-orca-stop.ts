@@ -1,4 +1,4 @@
-// The host records why OrcaVIP stopped the reply on the cut-turn row for Continue. Unknown wire causes retain the row's words without a named cause.
+// The host records why Orca stopped the reply on the cut-turn row for Continue. Unknown wire causes retain the row's words without a named cause.
 
 /** `reboot`: the computer restarted, which ends even agents the terminal host keeps. `move`: the
  *  chat was stopped to go to another computer. */

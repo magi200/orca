@@ -165,7 +165,7 @@ function claudeStepRefusal(
   if (claudeLeftUnanswered(error)) {
     return null
   }
-  // An answer OrcaVIP doesn't know refuses the fallback's auto for now.
+  // An answer Orca doesn't know refuses the fallback's auto for now.
   const refusal =
     claudeRefusal(error) ??
     (fallbackAuto ? ({ kind: 'auto-for-now', code: undefined } as const) : null)

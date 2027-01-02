@@ -33,7 +33,7 @@ export const pluginContributionSummarySchema = lazyZodSchema(() =>
             .enum(PLUGIN_READABLE_CONTRIBUTION_POINTS)
             .meta(pluginFieldDoc('Contribution point.', NEXT, ['themes'])),
           name: safePluginDisplayText(z.string().min(1).max(160)).meta(
-            pluginFieldDoc('What the item is called in OrcaVIP.', NEXT, ['Dusk'])
+            pluginFieldDoc('What the item is called in Orca.', NEXT, ['Dusk'])
           ),
           detail: z
             .string()
@@ -42,7 +42,7 @@ export const pluginContributionSummarySchema = lazyZodSchema(() =>
             .optional()
             .meta(pluginFieldDoc('Extra context, such as file extensions.', NEXT))
         })
-        .meta({ id: 'CatalogContribution', description: 'One thing the release adds to OrcaVIP.' })
+        .meta({ id: 'CatalogContribution', description: 'One thing the release adds to Orca.' })
         // Why per item: a newer catalog's unknown kind must drop only that item, not the summary.
         .optional()
         .catch(undefined)

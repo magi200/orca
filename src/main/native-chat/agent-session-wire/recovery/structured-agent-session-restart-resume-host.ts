@@ -342,7 +342,7 @@ export function createStructuredAgentSessionRestartResume(
     continueAfterRestart,
     onAgentStarted: withdrawal.onAgentStarted,
     continueAfterClaudeUpdate: (id, update, retry) => {
-      // No finish event tells of an update made outside OrcaVIP, which only a retry verifies.
+      // No finish event tells of an update made outside Orca, which only a retry verifies.
       const verified = update.then((result) => {
         if (result.ok) {
           deps.adapter.noteCliUpdated?.(id)

@@ -56,7 +56,7 @@ export function execSecurityCommand(
   return new Promise((resolve, reject) => {
     let settled = false
     let child: ReturnType<typeof execFile> | undefined
-    // A question left open must not outlive OrcaVIP, whose timer would have ended it.
+    // A question left open must not outlive Orca, whose timer would have ended it.
     const kill = () => child?.kill()
     if (args === 'interactive-read' || args[0] === 'find-generic-password') {
       process.once('exit', kill)

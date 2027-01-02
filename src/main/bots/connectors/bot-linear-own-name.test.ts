@@ -241,7 +241,7 @@ it("holds its workers to the same while their task is open, and leaves a person'
   expect(await usedBy(WORKER)).toBe("the computer's Linear")
 })
 
-it('refuses a chat OrcaVIP cannot verify, and changes nothing while it is off', async () => {
+it('refuses a chat Orca cannot verify, and changes nothing while it is off', async () => {
   await signIn()
   onTeam = true
   host.unverified = true

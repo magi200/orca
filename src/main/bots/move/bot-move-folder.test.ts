@@ -117,7 +117,7 @@ describe("a bot's folder on its way to another computer", () => {
         ['notes/up', '../SOUL.md'],
         // What it means depends on whether current is a link itself.
         ['unclear', 'current/../notes'],
-        // OrcaVIP's own, made again there.
+        // Orca's own, made again there.
         ['.claude/skills', join(home, 'skills')],
         ['.claude/memory', join(home, 'memory')],
         ['.mine', join(home, 'skills')],

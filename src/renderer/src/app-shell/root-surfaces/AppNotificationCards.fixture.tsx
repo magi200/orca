@@ -29,7 +29,7 @@ const cards = (dueFeatureTipIds: readonly FeatureTipId[]) => (
   </div>
 )
 
-/** A promotion has the corner when OrcaVIP's update arrives: only the update shows. */
+/** A promotion has the corner when Orca's update arrives: only the update shows. */
 export const updateOverPromotion = defineFixture({
   width: 1000,
   store: {

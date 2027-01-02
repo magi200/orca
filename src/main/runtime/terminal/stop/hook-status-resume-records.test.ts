@@ -124,7 +124,7 @@ function reattachedDuringCheck(handoverPgid?: number) {
   return { command, retired }
 }
 
-/** The saved options after a restarted OrcaVIP attaches by itself, as a server does: no pane opens. */
+/** The saved options after a restarted Orca attaches by itself, as a server does: no pane opens. */
 async function afterMainAttach(
   front: { shell?: true; pgid: number; processName?: string; unverifiable?: true },
   source:

@@ -265,7 +265,7 @@ function NoDiffBody({
                 )
               : t(
                   'editor.diffTooLarge.detail',
-                  'One version of this file is over 10 MB, so OrcaVIP doesn’t load it for a text diff.'
+                  'One version of this file is over 10 MB, so Orca doesn’t load it for a text diff.'
                 )
           }
         />

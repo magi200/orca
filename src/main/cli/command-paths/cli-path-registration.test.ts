@@ -14,19 +14,19 @@ describe('Windows CLI PATH registration with quoted entries', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orcavip', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orcavip.exe'), 'stub')
+      writeFileSync(join(binDir, 'orca.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orcavip\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
       const written: [string, boolean][] = []
       const installer = new CliInstaller({
         platform: 'win32',
         isPackaged: true,
         resourcesPath,
         userDataPath: join(root, 'userData'),
-        execPath: join(root, 'OrcaVIP.exe'),
+        execPath: join(root, 'Orca.exe'),
         appPath: root,
         homePath: root,
         localAppDataPath: localAppData,
@@ -62,14 +62,14 @@ it('never puts the temporary copy left by a failed Windows update on PATH', asyn
   try {
     const resourcesPath = join(root, 'nsk4F2A.tmp', 'old-install', 'resources')
     mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
-    writeFileSync(join(resourcesPath, 'bin', 'orcavip.exe'), 'stub')
+    writeFileSync(join(resourcesPath, 'bin', 'orca.exe'), 'stub')
     const written: string[] = []
     const options: CliInstallerOptions = {
       platform: 'win32',
       isPackaged: true,
       resourcesPath,
       userDataPath: join(root, 'userData'),
-      execPath: join(root, 'OrcaVIP.exe'),
+      execPath: join(root, 'Orca.exe'),
       appPath: root,
       homePath: root,
       localAppDataPath: root,
@@ -89,9 +89,9 @@ it('never puts the temporary copy left by a failed Windows update on PATH', asyn
     const otherBin = join(root, 'nsOther.tmp', 'old-install', 'resources', 'bin')
     mkdirSync(otherBin, { recursive: true })
     writeFileSync(join(otherBin, 'other.exe'), 'stub')
-    const installedResources = join(root, 'OrcaVIP', 'resources')
+    const installedResources = join(root, 'Orca', 'resources')
     mkdirSync(join(installedResources, 'bin'), { recursive: true })
-    writeFileSync(join(installedResources, 'bin', 'orcavip.exe'), 'stub')
+    writeFileSync(join(installedResources, 'bin', 'orca.exe'), 'stub')
     await new CliInstaller({
       ...options,
       resourcesPath: installedResources,
@@ -120,21 +120,21 @@ it.skipIf(process.platform === 'win32')(
       // rpm-ostree systems link /opt elsewhere.
       mkdirSync(join(root, 'var', 'opt'), { recursive: true })
       symlinkSync(join(root, 'var', 'opt'), join(root, 'opt'))
-      const resourcesPath = join(root, 'opt', 'OrcaVIP', 'resources')
+      const resourcesPath = join(root, 'opt', 'Orca', 'resources')
       const launcher = join(resourcesPath, 'bin', 'orca-ide')
       const usrBin = join(root, 'usr', 'bin')
       const packageLink = join(usrBin, 'orca-ide')
       mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
       mkdirSync(usrBin, { recursive: true })
       writeFileSync(launcher, '#!/bin/sh\n', { mode: 0o755 })
-      symlinkSync(join(root, 'var', 'opt', 'OrcaVIP', 'resources', 'bin', 'orca-ide'), packageLink)
+      symlinkSync(join(root, 'var', 'opt', 'Orca', 'resources', 'bin', 'orca-ide'), packageLink)
       const createInstaller = (pathEnv: string): CliInstaller =>
         new CliInstaller({
           platform: 'linux',
           isPackaged: true,
           resourcesPath,
           userDataPath: join(root, 'userData'),
-          execPath: join(root, 'opt', 'OrcaVIP', 'orca-ide'),
+          execPath: join(root, 'opt', 'Orca', 'orca-ide'),
           appPath: root,
           homePath: join(root, 'home'),
           processPathEnv: pathEnv,
@@ -179,7 +179,7 @@ describe('POSIX CLI PATH probe', () => {
         platform: 'linux',
         isPackaged: true,
         resourcesPath: '/opt/orca/resources',
-        userDataPath: '/home/alice/.config/orcavip',
+        userDataPath: '/home/alice/.config/orca',
         execPath: '/opt/orca/orca',
         appPath: '/opt/orca',
         homePath: '/home/alice',

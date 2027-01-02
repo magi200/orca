@@ -128,7 +128,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** OrcaVIP quits: its timers go with it. */
+  /** Orca quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }
@@ -447,7 +447,7 @@ it('keeps owing the reminder when storing it fails, and sends it once storage re
 })
 
 // The reminder tells the coordinator to stop the worker, and both timers run out at the same wake.
-it('lets OrcaVIP continue a worker first when the computer slept past its reset', async () => {
+it('lets Orca continue a worker first when the computer slept past its reset', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)

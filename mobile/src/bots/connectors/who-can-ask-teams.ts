@@ -19,7 +19,7 @@ import type { WhoCanAskConnector } from './who-can-ask-connectors'
 export type TeamsReads = {
   /** The bot's computer finds people in Teams for a phone (BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY). */
   canFind: boolean
-  /** Its OrcaVIP account doesn't have Teams. A company stays saved when Teams is switched off: its people
+  /** Its Orca account doesn't have Teams. A company stays saved when Teams is switched off: its people
    *  can then only be seen and removed. */
   off: boolean
 }
@@ -36,7 +36,7 @@ function companyTitlesOf(bot: PhoneBot, separator: string) {
   )
 }
 
-/** OrcaVIP Cloud keeps no company's name, so a request from Teams gets it from the bot, as on the desktop. */
+/** Orca Cloud keeps no company's name, so a request from Teams gets it from the bot, as on the desktop. */
 export function withTeamsCompanyNames(
   requests: readonly ConnectorAccessRequest[],
   bot: PhoneBot | undefined,

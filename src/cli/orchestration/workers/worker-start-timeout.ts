@@ -42,7 +42,7 @@ export async function reconcileWorkerStartTimeout(
   }
   const { response, on } = recorded
   const { state, receipt } = response.result
-  // This OrcaVIP has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
+  // This Orca has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
   if (state === 'completed' && !on && isWorkerStartReceipt(receipt)) {
     return { ...response, result: receipt }
   }
@@ -55,7 +55,7 @@ export async function reconcileWorkerStartTimeout(
 
 /** The start this error lost track of; undefined when nothing was sent or the error doesn't name it. */
 function lostWorkerStart(error: unknown): LostWorkerStart | undefined {
-  // Forwarded with --on: this OrcaVIP answered that it lost the server, which may still be starting the worker.
+  // Forwarded with --on: this Orca answered that it lost the server, which may still be starting the worker.
   const serverLost =
     error instanceof RuntimeRpcFailureError && error.code === 'remote_runtime_unavailable'
   if (!(isReplyLost(error) || serverLost) || isRequestUnsent(error)) {
@@ -76,7 +76,7 @@ function lostWorkerStart(error: unknown): LostWorkerStart | undefined {
   return { error, data, request: data.orchestrationRequestId, server }
 }
 
-/** What was recorded about the start, and the server (`on`) it was read from, if not this OrcaVIP. */
+/** What was recorded about the start, and the server (`on`) it was read from, if not this Orca. */
 async function readWorkerStartRecord(
   client: WorkerStartClient,
   flags: CliFlags,
@@ -119,7 +119,7 @@ function unconfirmedLaunchError(
   on: string | undefined,
   dispatchId: string
 ): RuntimeClientError {
-  // An --on start ran on the caller's OrcaVIP; an ambient ORCA_ENVIRONMENT must not reroute its query.
+  // An --on start ran on the caller's Orca; an ambient ORCA_ENVIRONMENT must not reroute its query.
   const target = flags.has('on')
     ? ['--environment', 'local']
     : client.environmentSelector
@@ -138,7 +138,7 @@ function unconfirmedLaunchError(
   ]
   const connection = client.isRemote && !client.environmentSelector ? ' using the same pairing' : ''
   const step = `Run ${renderCommand(queryCommand)}${connection} to check this worker's launch.`
-  const message = `OrcaVIP accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
+  const message = `Orca accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
   const originalRecovery = 'recovery' in data ? data.recovery : undefined
   return rewordClientError(error, message, {
     ...data,

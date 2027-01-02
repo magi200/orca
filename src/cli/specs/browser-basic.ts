@@ -44,7 +44,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
       'orca browser screenshot [--format <png|jpeg>] [--if-changed] [--annotate] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'format', 'if-changed', 'annotate', 'worktree'],
     notes: [
-      "In OrcaVIP's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
+      "In Orca's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `orca browser mouse`."
     ]
   },
   {
@@ -286,8 +286,8 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     ],
     booleanFlags: ['headless', 'on-this-device'],
     notes: [
-      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the OrcaVIP desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows.",
-      "--on-this-device opens the tab in the OrcaVIP desktop on the computer that runs the command, also in a workspace on its WSL host or a paired computer. The page then uses this computer's network: `localhost` is this computer, not the workspace's host. Name such a workspace by its id, `identity:` id or `path:`; without --worktree the tab opens in the workspace the command runs in. A script or plugin that runs neither in a workspace's folder nor in an OrcaVIP terminal must pass --worktree; the floating terminal uses the workspace on screen. A WSL shell cannot use it. It never starts a WSL host."
+      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the Orca desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows.",
+      "--on-this-device opens the tab in the Orca desktop on the computer that runs the command, also in a workspace on its WSL host or a paired computer. The page then uses this computer's network: `localhost` is this computer, not the workspace's host. Name such a workspace by its id, `identity:` id or `path:`; without --worktree the tab opens in the workspace the command runs in. A script or plugin that runs neither in a workspace's folder nor in an Orca terminal must pass --worktree; the floating terminal uses the workspace on screen. A WSL shell cannot use it. It never starts a WSL host."
     ]
   },
   {

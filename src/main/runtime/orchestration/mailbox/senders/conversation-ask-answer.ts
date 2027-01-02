@@ -15,7 +15,7 @@ const sameSession = (a: string, b: string): boolean =>
     isOrcaSessionId(b) &&
     canonicalOrcaSessionId(a) === canonicalOrcaSessionId(b))
 
-/** Whether OrcaVIP's item mail carries the owner's answer to a question the reading chat asked; item
+/** Whether Orca's item mail carries the owner's answer to a question the reading chat asked; item
  *  mail answers no request, so this is its whole check. */
 function answersItemAsk(payloadText: string | null, readerSessionId: string): boolean {
   if (!payloadText) {
@@ -58,8 +58,8 @@ export function answersConversationAsk(
   )
 }
 
-/** Mail from another computer answers only what this OrcaVIP sent on that same conversation. Mail that
- *  crossed from none is this OrcaVIP's own: a local answer, or its notice that a pairing ended. */
+/** Mail from another computer answers only what this Orca sent on that same conversation. Mail that
+ *  crossed from none is this Orca's own: a local answer, or its notice that a pairing ended. */
 function cameFromAsked(
   db: OrchestrationDb,
   messageId: string,

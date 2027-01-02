@@ -114,7 +114,7 @@ const adminDir = (): string => join(repo, '.git', 'worktrees', 'feature')
 
 const libStore = (): string => join(adminDir(), 'modules', 'third_party', 'lib')
 
-const CHECKPOINT_REF = 'refs/orcavip/checkpoints/session/turn-1'
+const CHECKPOINT_REF = 'refs/orca/checkpoints/session/turn-1'
 
 /** Captures the way a chat turn does and returns the submodule's own checkpoint commit. */
 async function captureLibCheckpoint(ref = CHECKPOINT_REF): Promise<string> {
@@ -194,7 +194,7 @@ const unpushedCases: UnpushedCase[] = [
       await writeFile(draft, 'only copy\n')
       const commit = await captureLibCheckpoint()
       await rm(draft)
-      await captureLibCheckpoint('refs/orcavip/checkpoints/session/turn-2')
+      await captureLibCheckpoint('refs/orca/checkpoints/session/turn-2')
       const publish = (): void => void git(['update-ref', '-d', CHECKPOINT_REF], lib)
       return { commit, store: libStore(), publish }
     }
@@ -215,7 +215,7 @@ const unpushedCases: UnpushedCase[] = [
   {
     name: 'a checkpoint without a parent next to an unchanged one',
     arrange: async () => {
-      await captureLibCheckpoint('refs/orcavip/checkpoints/session/turn-2')
+      await captureLibCheckpoint('refs/orca/checkpoints/session/turn-2')
       const commit = git(['commit-tree', 'HEAD^{tree}', '-m', 'no parent'], lib)
       git(['update-ref', CHECKPOINT_REF, commit], lib)
       const publish = (): void => void git(['update-ref', '-d', CHECKPOINT_REF], lib)

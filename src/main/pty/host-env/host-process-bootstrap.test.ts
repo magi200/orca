@@ -9,7 +9,7 @@ import {
 
 it('rejects copied and expired tokens before changing the host environment', () => {
   const env = {
-    ORCAVIP_PANE_KEY: 'pane',
+    ORCA_PANE_KEY: 'pane',
     ORCA_HOST_MALLOC_TUNABLES: 'host',
     GLIBC_TUNABLES: 'host',
     c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE: 'stale'

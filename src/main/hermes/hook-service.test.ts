@@ -152,7 +152,7 @@ describe('HermesHookService', () => {
 
       expect(status.state).toBe('partial')
       expect(status.managedHooksPresent).toBe(false)
-      expect(status.detail).toContain('not OrcaVIP-managed')
+      expect(status.detail).toContain('not Orca-managed')
       expect(readFileSync(join(pluginDir, fileName), 'utf-8')).toBe(userContent)
       const sibling = fileName === '__init__.py' ? 'plugin.yaml' : '__init__.py'
       expect(existsSync(join(pluginDir, sibling))).toBe(false)
@@ -176,7 +176,7 @@ describe('HermesHookService', () => {
 
     expect(status.state).toBe('partial')
     expect(status.managedHooksPresent).toBe(false)
-    expect(status.detail).toContain('not OrcaVIP-managed')
+    expect(status.detail).toContain('not Orca-managed')
     expect(files.get(initPath)).toBe(userInit)
     expect(files.get(configPath)).toBe(originalConfig)
   })
@@ -232,14 +232,14 @@ describe('HermesHookService', () => {
     write('profiles/.deleted/gone', '')
     mkdirSync(join(home, 'profiles', 'empty'), { recursive: true })
     const customConfig = write('profiles/custom/config.yaml', 'model: "custom"\n')
-    const customInitPath = write('profiles/custom/plugins/orcavip-status/__init__.py', customInit)
+    const customInitPath = write('profiles/custom/plugins/orca-status/__init__.py', customInit)
 
     const service = new HermesHookService()
     expect((await service.install()).state).toBe('installed')
     for (const [profile, cfgPath, model] of live) {
       expect(existsSync(pluginPath(profile, 'plugin.yaml'))).toBe(true)
       expect(existsSync(pluginPath(profile, '__init__.py'))).toBe(true)
-      expect(readCfg(cfgPath)).toMatchObject({ model, plugins: { enabled: ['orcavip-status'] } })
+      expect(readCfg(cfgPath)).toMatchObject({ model, plugins: { enabled: ['orca-status'] } })
     }
     for (const [profile, cfgPath, original] of skipped) {
       expect(readFileSync(cfgPath, 'utf-8')).toBe(original)
@@ -280,10 +280,10 @@ describe('HermesHookService', () => {
     expect(files.has(pluginInit('work'))).toBe(true)
     expect(cfgObj(files, 'work')).toMatchObject({
       model: 'work',
-      plugins: { enabled: ['orcavip-status'] }
+      plugins: { enabled: ['orca-status'] }
     })
     expect(files.has(pluginInit('envonly'))).toBe(true)
-    expect(cfgObj(files, 'envonly')).toMatchObject({ plugins: { enabled: ['orcavip-status'] } })
+    expect(cfgObj(files, 'envonly')).toMatchObject({ plugins: { enabled: ['orca-status'] } })
     expect(files.get(cfg('gone'))).toBe('model: "gone"\n')
     expect(files.has(pluginInit('gone'))).toBe(false)
     expect(files.has(cfg('empty'))).toBe(false)
@@ -303,7 +303,7 @@ describe('HermesHookService', () => {
     })
     expect((await service.installRemote(deniedSftp, '/home/user')).state).toBe('installed')
     expect(denied.has(pluginInit('primary'))).toBe(true)
-    expect(cfgObj(denied, 'primary')).toMatchObject({ plugins: { enabled: ['orcavip-status'] } })
+    expect(cfgObj(denied, 'primary')).toMatchObject({ plugins: { enabled: ['orca-status'] } })
     expect(denied.has(pluginInit('other'))).toBe(false)
     expect(denied.get(cfg('other'))).toBe('model: "other"\n')
   })

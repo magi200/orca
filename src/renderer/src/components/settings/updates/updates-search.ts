@@ -34,7 +34,7 @@ export const getCheckForUpdatesSearchEntry = createLocalizedCatalog((): Settings
   ),
   description: translate(
     'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-    'Check for app updates and install a newer OrcaVIP version.'
+    'Check for app updates and install a newer Orca version.'
   ),
   keywords: searchKeywords([
     ['settings.general.search.keywords.about', 'about'],
@@ -67,7 +67,7 @@ export function getServerAutomaticUpdatesSearchEntry(host: string): SettingsSear
     }),
     description: translate(
       'settings.automaticUpdates.serverDescription',
-      'OrcaVIP installs new versions there and restarts only when nothing is running on it.'
+      'Orca installs new versions there and restarts only when nothing is running on it.'
     ),
     keywords: getAutomaticUpdatesSearchEntry().keywords
   }
@@ -92,11 +92,11 @@ export const getRemoteServerUpdatesSearchEntry = createLocalizedCatalog(
   (): SettingsSearchEntry => ({
     title: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.fdd271abf0',
-      'Remote OrcaVIP servers'
+      'Remote Orca servers'
     ),
     description: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.description',
-      'Check and update paired OrcaVIP servers from this client.'
+      'Check and update paired Orca servers from this client.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.AccountsPane.accountScopeRemoteServerUnnamed', 'Remote server'],

@@ -51,7 +51,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
     if (getWslCallerDistro(cwd) || host?.kind === 'wsl') {
       throw new RuntimeClientError(
         'capability_unsupported',
-        'To list models in WSL, query an OrcaVIP runtime running inside that distro.'
+        'To list models in WSL, query an Orca runtime running inside that distro.'
       )
     }
     if (process.env.ORCA_CLI_CWD && !host) {
@@ -82,7 +82,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   ) {
     throw new RuntimeClientError(
       'worktree_execution_host_unresolved',
-      'OrcaVIP could not verify the execution host for this workspace. Check its address with orca worktree show.'
+      'Orca could not verify the execution host for this workspace. Check its address with orca worktree show.'
     )
   }
   return response
@@ -101,7 +101,7 @@ async function customAcpModelRequest(ctx: HandlerContext, typed: string): Promis
   if (!capabilities?.includes(AGENT_LAUNCH_CUSTOM_ACP_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      `"${typed}" is not a built-in agent. To list models for a custom ACP agent, update OrcaVIP on the connected host.`
+      `"${typed}" is not a built-in agent. To list models for a custom ACP agent, update Orca on the connected host.`
     )
   }
   const workspace = await modelWorkspace(ctx)
@@ -114,7 +114,7 @@ async function customAcpModelRequest(ctx: HandlerContext, typed: string): Promis
       'invalid_argument',
       !match.ok && match.ambiguous
         ? match.error
-        : `No agent "${typed}" to list models for here. Find IDs with \`orca agent installed\`. A custom ACP agent lists models only in workspaces on the connected OrcaVIP host, not over SSH, in WSL or on another server.`
+        : `No agent "${typed}" to list models for here. Find IDs with \`orca agent installed\`. A custom ACP agent lists models only in workspaces on the connected Orca host, not over SSH, in WSL or on another server.`
     )
   }
   const agent = match.entry.id
@@ -216,13 +216,13 @@ async function readModelCatalogResponse(
           ) {
             throw new RuntimeClientError(
               'incompatible_runtime',
-              'Update OrcaVIP on the connected host to discover provider model IDs.'
+              'Update Orca on the connected host to discover provider model IDs.'
             )
           }
           if (status.data.runtimeId !== runtimeId) {
             throw new RuntimeClientError(
               'runtime_unavailable',
-              'The connected OrcaVIP runtime changed after selecting the agent or workspace. Run the command again.'
+              'The connected Orca runtime changed after selecting the agent or workspace. Run the command again.'
             )
           }
           return params
@@ -350,7 +350,7 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
       if (isMethodMissing(error, HOSTS_BEFORE.v1_4_288)) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'Update OrcaVIP on the connected host and the workspace host to list agent models.'
+          'Update Orca on the connected host and the workspace host to list agent models.'
         )
       }
       throw error

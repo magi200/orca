@@ -79,7 +79,7 @@ export const enum KittyKey {
   DELETE_SELECTOR = 'd',
   // Placement ID for targeting specific placements
   PLACEMENT_ID = 'p',
-  // OrcaVIP: one-based screen cell to draw at instead of the cursor, for a host that rebuilds a screen.
+  // Orca: one-based screen cell to draw at instead of the cursor, for a host that rebuilds a screen.
   SCREEN_ROW = 'R',
   SCREEN_COLUMN = 'L',
   // U=1 creates a prototype for placeholder cells without placing cursor tiles.
@@ -155,7 +155,7 @@ export interface IKittyImageData {
 
 export interface IVirtualPlacement {
   placementId: number;
-  // OrcaVIP: undefined once the pixels were evicted; the encoded image brings them back when they show again.
+  // Orca: undefined once the pixels were evicted; the encoded image brings them back when they show again.
   storageId: number | undefined;
   cols: number;
   rows: number;

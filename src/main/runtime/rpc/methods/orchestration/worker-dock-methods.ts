@@ -37,13 +37,13 @@ import {
 } from '../../../../bots/team-share/bot-share-chats'
 import { MEMBER_SCOPED } from '../../callers/rpc-method-callers'
 
-/** Clear and Stop are the person's: this computer's OrcaVIP window, or a paired window or phone that
- *  says it is one. The orca CLI, agents and a paired OrcaVIP's forwarded calls are refused. */
+/** Clear and Stop are the person's: this computer's Orca window, or a paired window or phone that
+ *  says it is one. The orca CLI, agents and a paired Orca's forwarded calls are refused. */
 function requireOwner({ ctx }: { ctx: RpcContext }): void {
   if (!isPersonCaller(ctx)) {
     throw new OrchestrationError(
       'owner_required',
-      'Use OrcaVIP to clear or stop workers in this dock.'
+      'Use Orca to clear or stop workers in this dock.'
     )
   }
 }

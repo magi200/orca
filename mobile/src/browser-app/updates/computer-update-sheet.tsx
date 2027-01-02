@@ -18,7 +18,7 @@ import { settleComputerUpdate, startComputerUpdate } from './computer-update'
 import { computerUpdateEnded } from './computer-update-keeper'
 import type { AcceptedImpact } from './computer-update-plan'
 import type { UpdateFailure } from './computer-update-state'
-import { stageLine, useComputerUpdateState } from './computer-updates-section'
+import { stageLine, useComputerUpdateState } from './computer-update-display'
 
 const ROWS_SHOWN = 5
 // Long enough to read "Updated to", then for the sheet to be gone.

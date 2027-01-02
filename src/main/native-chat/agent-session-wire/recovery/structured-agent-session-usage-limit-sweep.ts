@@ -189,7 +189,7 @@ export async function runUsageLimitContinueSweep(args: {
   candidates: Iterable<string>
   scopedIds?: ReadonlySet<string>
   onSwept?: (id: string) => void
-  /** The cut OrcaVIP would still continue in each chat; a change wakes whoever waits for it. */
+  /** The cut Orca would still continue in each chat; a change wakes whoever waits for it. */
   owed?: Map<string, string | undefined>
   onOwedChange?: (id: string) => void
   activeCut: (id: string, read: HostUsageLimitCut | null) => HostUsageLimitCut | null

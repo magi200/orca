@@ -1,5 +1,5 @@
 import { commitInputDecision } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
-// A Muse chat must never run with more access than the person chose in OrcaVIP.
+// A Muse chat must never run with more access than the person chose in Orca.
 
 import { describe, expect, it } from 'vitest'
 import type { AgentChildWorkEvidence } from '#shared/agent-status/child-work/agent-status-child-work-evidence'
@@ -669,7 +669,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
     expect(evidence.filter((e) => e.type === 'ended')).toHaveLength(3)
   })
 
-  it('matches OrcaVIP prefixed liveTurnId (mspSessionId namespace) and sends plain MSP turnId on turn/steer', async () => {
+  it('matches Orca prefixed liveTurnId (mspSessionId namespace) and sends plain MSP turnId on turn/steer', async () => {
     const h = createFakeMuseHarness('controls', {
       permissionMode: 'auto',
       approvalMode: 'promptUnmatched',

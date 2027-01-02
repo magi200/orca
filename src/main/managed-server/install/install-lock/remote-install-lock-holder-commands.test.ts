@@ -245,7 +245,7 @@ describe.skipIf(!hasFlock)('flock-backed install lock, run for real', () => {
     roots.push(root)
     const userDataDir = join(root, 'userdata')
     const snapshotDir = join(root, 'snapshots', 'pre-1')
-    const baseDir = join(root, '.orcavip-remote')
+    const baseDir = join(root, '.orca-remote')
     mkdirSync(join(userDataDir, 'profiles'), { recursive: true })
     writeFileSync(join(userDataDir, 'profiles', 'state.json'), '{"v":1}')
     const holder = await holdLock(lock)

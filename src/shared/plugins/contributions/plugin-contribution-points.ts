@@ -90,7 +90,7 @@ export const PLUGIN_CONTRIBUTION_POINTS = [
 
 export type PluginContributionPoint = (typeof PLUGIN_CONTRIBUTION_POINTS)[number]
 
-/** The points this OrcaVIP reads: all but those behind a switch that is off. */
+/** The points this Orca reads: all but those behind a switch that is off. */
 export const PLUGIN_READABLE_CONTRIBUTION_POINTS = PLUGIN_CONTRIBUTION_POINTS.filter(
   (point) => point !== 'chatApps' || PLUGIN_CHAT_APPS_ENABLED
 )
@@ -120,7 +120,7 @@ export const PLUGIN_PLANNED_CONTRIBUTION_POINTS: Readonly<
   agentHarnesses:
     'New coding-agent harnesses described as data: how to launch them and read their status.',
   sidebarCards: 'Declarative left-sidebar cards with fixed layouts whose values a worker updates.',
-  skills: 'Agent skills shipped as files that OrcaVIP installs for the agents it launches.'
+  skills: 'Agent skills shipped as files that Orca installs for the agents it launches.'
 }
 
 function reservedList(purpose: string) {
@@ -176,7 +176,7 @@ export const pluginContributesFields = {
   hooks: contributionList(
     pluginHookContributionSchema,
     PLUGIN_HOOK_LIMIT,
-    'Hooks the worker runs before or after OrcaVIP acts; OrcaVIP waits only on plugins that list one.',
+    'Hooks the worker runs before or after Orca acts; Orca waits only on plugins that list one.',
     PLUGIN_HOOKS_SINCE
   ),
   languagePacks: contributionList(
@@ -242,7 +242,7 @@ export const pluginContributesFields = {
   settings: contributionList(
     pluginSettingContributionSchema,
     PLUGIN_SETTING_LIMIT,
-    'Settings OrcaVIP shows under the plugin in Settings; code reads them with `settings.get` (`settings:own`).',
+    'Settings Orca shows under the plugin in Settings; code reads them with `settings.get` (`settings:own`).',
     PLUGIN_PANEL_BRIDGE_SINCE
   ),
   statusBarItems: contributionList(
@@ -254,13 +254,13 @@ export const pluginContributesFields = {
   mcpServers: contributionList(
     pluginMcpServerContributionSchema,
     PLUGIN_MCP_SERVER_LIMIT,
-    'MCP servers OrcaVIP offers to the agents it launches on this host, listed under From plugins in Settings → MCP servers.',
+    'MCP servers Orca offers to the agents it launches on this host, listed under From plugins in Settings → MCP servers.',
     PLUGIN_MCP_SERVERS_SINCE
   )
 } satisfies Record<Exclude<PluginContributionPoint, 'chatApps'>, z.ZodType>
 
 const chatAppsField = () => ({
-  // Why no empty list: an older OrcaVIP refuses the key even then, and the floor skips empty lists.
+  // Why no empty list: an older Orca refuses the key even then, and the floor skips empty lists.
   chatApps: z
     .array(pluginChatAppContributionSchema)
     .min(1)
@@ -308,7 +308,7 @@ export const PLUGIN_CONTRIBUTION_POINT_POLICY: Record<
   commands: { execution: 'declarative', catalogType: 'instructions', bindsContent: false },
   // Why no catalog type: events need a worker, which `main` already declares.
   events: { execution: 'trusted-worker', catalogType: null, bindsContent: false },
-  // Why trusted-worker: a hook changes or refuses what OrcaVIP does, which only full access may.
+  // Why trusted-worker: a hook changes or refuses what Orca does, which only full access may.
   hooks: { execution: 'trusted-worker', catalogType: null, bindsContent: false },
   languagePacks: { execution: 'data', catalogType: 'interface-language', bindsContent: false },
   keybindings: { execution: 'declarative', catalogType: 'instructions', bindsContent: true },

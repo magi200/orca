@@ -54,8 +54,8 @@ async function allCommitsPublished(cwd: string): Promise<boolean> {
     '--max-count=1',
     'HEAD',
     `--exclude=${CHECKPOINT_REFS_PREFIX}/*`,
-    '--exclude=refs/orcavip/pull/*',
-    '--exclude=refs/orcavip/merge-requests/*',
+    '--exclude=refs/orca/pull/*',
+    '--exclude=refs/orca/merge-requests/*',
     '--all',
     '--not',
     '--remotes'

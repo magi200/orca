@@ -3,11 +3,11 @@ import {
   NEXT_MESSAGE_OPENING
 } from '#shared/agent-session/conversation-context/agent-session-continuation-source-title'
 
-/** How the text OrcaVIP puts ahead of a person's words can open. */
+/** How the text Orca puts ahead of a person's words can open. */
 const ORCA_CONTEXT_OPENINGS = [
-  '[OrcaVIP: ',
-  '[OrcaVIP rules update: ',
-  '[OrcaVIP sent this ',
+  '[Orca: ',
+  '[Orca rules update: ',
+  '[Orca sent this ',
   '[Your MEMORY.md changed outside this chat',
   '[Your memory/ topic files changed outside this chat',
   '[Your SOUL.md was updated;',
@@ -22,7 +22,7 @@ const ORCA_CONTEXT_OPENINGS = [
 const CLIPPED_ELLIPSIS = /(?:\u2026|\.{3})$/
 const MIN_CLIPPED_OPENING_LENGTH = 32
 
-/** Some agents title a chat with the start of its first prompt, which is OrcaVIP's context when any rode ahead. */
+/** Some agents title a chat with the start of its first prompt, which is Orca's context when any rode ahead. */
 export function isOrcaContextTitle(title: string): boolean {
   const clipped = title.replace(CLIPPED_ELLIPSIS, '').trimEnd()
   return ORCA_CONTEXT_OPENINGS.some(

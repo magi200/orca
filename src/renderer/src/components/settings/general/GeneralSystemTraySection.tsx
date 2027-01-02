@@ -34,7 +34,7 @@ export function GeneralSystemTraySection({
           )}
           description={t(
             'auto.components.settings.AppearancePane.b707773a0d',
-            'Close the window to keep OrcaVIP running in the tray. On Linux without a detected tray, OrcaVIP minimizes.'
+            'Close the window to keep Orca running in the tray. On Linux without a detected tray, Orca minimizes.'
           )}
           checked={settings.minimizeToTrayOnClose === true}
           onChange={() =>

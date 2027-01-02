@@ -30,7 +30,7 @@ let app: Pick<PluginChatConnection, 'can' | 'openDirect' | 'find' | 'isMember'>
 /** What one account of several finds. */
 let findOf: Record<string, () => ChatDone>
 let signedOut: string[]
-/** Runs while OrcaVIP looks who asked. */
+/** Runs while Orca looks who asked. */
 let onWhom: () => void
 let actions: ChatAppActions
 /** Who is in which group, as the app says it. */
@@ -245,7 +245,7 @@ it('posts to a place that only looks like the written name when no other one doe
   expect(chats()).toEqual(['ops-plain', 'ops-brackets', 'team'])
 })
 
-// Else a post meant for a group that OrcaVIP does not know goes to one whose name only looks the same.
+// Else a post meant for a group that Orca does not know goes to one whose name only looks the same.
 it('takes a written name that lists never show for no other place', async () => {
   group('ops', 'Ops')
   group('launch', 'Launch team')
@@ -284,7 +284,7 @@ it('posts by name only once every account has said which groups it knows', async
   const answers = { first: newGroup, second: (): ChatDone => ({ kind: 'unknown' }) }
   const other = twoAccounts(answers)
   expect(await act('post', 'New')).toBe('failed')
-  // What OrcaVIP hears of a group meanwhile says nothing about the other account.
+  // What Orca hears of a group meanwhile says nothing about the other account.
   group('new', 'New')
   expect(await act('post', 'New')).toBe('failed')
   answers.second = () => ({ kind: 'later' })
@@ -374,7 +374,7 @@ it('does not post by name when more places have it than can be looked at', async
   app.find = async () => ({ kind: 'done', chats: Array.from({ length: 50 }, (_, n) => found(n)) })
   inside = { n1: ['noor'] }
   expect(await act('post', 'New 1')).toBe('ambiguous')
-  // One that OrcaVIP cannot read may be the other place.
+  // One that Orca cannot read may be the other place.
   app.find = async () => ({ kind: 'done', chats: [found(1), { ...found(2), id: '' }] })
   expect(await act('post', 'New 1')).toBe('ambiguous')
   expect(chats()).toEqual([])
@@ -382,7 +382,7 @@ it('does not post by name when more places have it than can be looked at', async
   expect(await act('post', 'New 1')).toMatchObject({ target: {} })
 })
 
-it('knows of an account that connects while OrcaVIP looks who asked', async () => {
+it('knows of an account that connects while Orca looks who asked', async () => {
   inside = { new: ['noor'] }
   const other = twoAccounts({ first: newGroup, second: newGroup })
   disconnect(other)

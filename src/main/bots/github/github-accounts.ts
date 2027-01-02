@@ -1,5 +1,5 @@
 // The GitHub accounts people connected to bots on this computer: each bot has its own sign-in, in an
-// encrypted file of its own that only OrcaVIP reads. gh's own sign-ins are never touched.
+// encrypted file of its own that only Orca reads. gh's own sign-ins are never touched.
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'

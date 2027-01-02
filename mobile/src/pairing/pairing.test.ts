@@ -22,7 +22,7 @@ const translate: Translate = (_key, fallback) => fallback
 function relayOffer(inviteExpiresAt: number): PairingOffer {
   return {
     v: 2,
-    endpoint: 'ws://192.168.1.20:6868',
+    endpoint: 'ws://192.168.1.20:6768',
     deviceToken: 'device-token',
     publicKeyB64: 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=',
     relay: { ...pairingRelay(), inviteExpiresAt }

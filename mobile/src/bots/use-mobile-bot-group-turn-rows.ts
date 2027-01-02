@@ -171,7 +171,7 @@ export function deriveMobileBotGroupTurnHeader({
   turn: BotGroupTurn
   clock: AgentJournalTurnItem | null
   queued: boolean | undefined
-  /** The turn's message was refused and OrcaVIP does not send it again. */
+  /** The turn's message was refused and Orca does not send it again. */
   refused: boolean
   t: Translate
 }) {

@@ -63,7 +63,7 @@ export function withoutOtherChats(prompt: string): string {
   return botGroupTurnWords(withoutListsOfOtherChats(prompt))
 }
 
-/** Other notes of OrcaVIP, such as a changed rule, can come before its lists. */
+/** Other notes of Orca, such as a changed rule, can come before its lists. */
 function withoutListsOfOtherChats(text: string): string {
   let kept = ''
   let rest = text
@@ -73,7 +73,7 @@ function withoutListsOfOtherChats(text: string): string {
       rest = shorter
       continue
     }
-    const nextNote = rest.indexOf('\n\n[OrcaVIP: ')
+    const nextNote = rest.indexOf('\n\n[Orca: ')
     if (nextNote === -1) {
       return kept + rest
     }
@@ -140,7 +140,7 @@ function normalizeStringText(value: string, limit: number, dropHiddenBlocks = tr
   return builder
 }
 
-// OrcaVIP's own hand-off prompt says nothing about the work; the title it names does.
+// Orca's own hand-off prompt says nothing about the work; the title it names does.
 function titleSource(value: string, limit: number, automatic = true): string {
   if (limit !== SESSION_TITLE_TEXT_LIMIT) {
     return value

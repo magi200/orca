@@ -17,7 +17,7 @@ import { AutomationWontFireNote } from './AutomationWontFireNote'
 
 const NONE: readonly string[] = []
 
-/** Names the event rules past the host's OrcaVIP Cloud limit. Key it by owner and automation. */
+/** Names the event rules past the host's Orca Cloud limit. Key it by owner and automation. */
 function OmittedRulesNote({
   automation,
   owner: listedOwner,
@@ -77,7 +77,7 @@ function OmittedRulesNote({
               <p>
                 {t(
                   'automations.omittedRules',
-                  'Won’t run on these events: its host has more event rules than OrcaVIP Cloud allows. Pause or remove unused rules to make room.'
+                  'Won’t run on these events: its host has more event rules than Orca Cloud allows. Pause or remove unused rules to make room.'
                 )}
               </p>
               <p className="text-foreground">

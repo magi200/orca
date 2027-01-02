@@ -279,7 +279,7 @@ export class ChatAppActions {
       : [this.reach.groupAt(live, chat)]
   }
 
-  /** `unsure`: another place may have that name. What OrcaVIP heard of groups is one more source, and no
+  /** `unsure`: another place may have that name. What Orca heard of groups is one more source, and no
    *  reason not to ask. `isMeant`: false for a place that only looks like another one. */
   private async byName(
     { lives, away }: Scope,

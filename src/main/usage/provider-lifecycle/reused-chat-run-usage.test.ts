@@ -141,7 +141,7 @@ function transcriptFixture(session: number) {
 }
 
 it('counts the queued Claude turn from its account transcript when the prior run is in the same chat', async () => {
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', home.path)
+  vi.stubEnv('ORCA_USER_DATA_PATH', home.path)
   const f = transcriptFixture(1)
   await mkdir(f.project, { recursive: true })
   await writeFile(
@@ -168,7 +168,7 @@ it('counts the queued Claude turn from its account transcript when the prior run
 })
 
 it('leaves Claude usage unavailable until the automation reply is logged, even when another reply is in the run window', async () => {
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', home.path)
+  vi.stubEnv('ORCA_USER_DATA_PATH', home.path)
   const f = transcriptFixture(2)
   await mkdir(f.project, { recursive: true })
   await writeFile(
@@ -181,7 +181,7 @@ it('leaves Claude usage unavailable until the automation reply is logged, even w
 })
 
 it('counts a turn’s side-by-side calls, short agent log and replies after its last text, once all are logged', async () => {
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', home.path)
+  vi.stubEnv('ORCA_USER_DATA_PATH', home.path)
   const f = transcriptFixture(3)
   const assistant = (
     id: number,

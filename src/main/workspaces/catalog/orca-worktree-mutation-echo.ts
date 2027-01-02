@@ -39,7 +39,7 @@ function liveHold(repoId: string, now: number): WorktreeMutationHold | null {
 }
 
 /**
- * Runs an OrcaVIP worktree write, then the single invalidation it owes. The repo's structural watcher
+ * Runs an Orca worktree write, then the single invalidation it owes. The repo's structural watcher
  * notices are held through the write and its echoes, then flushed together.
  */
 export async function runOrcaWorktreeMutation<T>(

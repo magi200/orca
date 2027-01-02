@@ -11,7 +11,7 @@ import {
 
 type BotUpdates = BotUpdateParams['updates']
 
-/** Who of the teammates changes it: also one whose older OrcaVIP only chats with the bot, whoever may change
+/** Who of the teammates changes it: also one whose older Orca only chats with the bot, whoever may change
  *  the bot, or nobody, as it stays the owner's or is a connector's (`bots.connection.set`). */
 const TEAMMATES_WHO_CHANGE: Record<keyof BotUpdates, 'chats' | 'settings' | 'owner' | 'connector'> =
   {
@@ -57,7 +57,7 @@ const REFUSALS = {
   owner:
     'Only the owner changes who can ask this bot, its permissions and what the owner is notified about.',
   connector: 'Only the owner can change connector bindings through bots.update.',
-  settings: 'Update OrcaVIP on this computer to change this bot’s settings.'
+  settings: 'Update Orca on this computer to change this bot’s settings.'
 }
 
 /** Never an agent's own to change. Nor any teammate's before the levels, which took all but these and the
@@ -74,7 +74,7 @@ export const NOT_FOR_AGENTS: readonly (keyof BotUpdates)[] = [
 ]
 
 export const NOT_FOR_AGENTS_REFUSAL =
-  'Only your owner changes your Who can ask or permissions, in OrcaVIP.'
+  'Only your owner changes your Who can ask or permissions, in Orca.'
 
 export function refuseTeammateBotUpdate(scope: BotShareCallerScope, updates: BotUpdates): void {
   const released = isBotLevelsReleased()

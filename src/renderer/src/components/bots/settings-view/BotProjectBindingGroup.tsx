@@ -74,7 +74,7 @@ export function BotProjectBindingGroup({
           }
           // The host also lists projects whose repos have moved away.
           const hostIds = getProjectHostIds(project, projectHostSetups, repos)
-          // This computer's OrcaVIP also stores the projects on its SSH hosts.
+          // This computer's Orca also stores the projects on its SSH hosts.
           return (
             hostIds.has(bot.hostId) ||
             (bot.hostId === LOCAL_EXECUTION_HOST_ID &&

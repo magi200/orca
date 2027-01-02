@@ -35,7 +35,7 @@ type AgentPromptPermissionGuardsHost = {
   getOutputSequence(ptyId: string): number
   readWaitScreen(ptyId: string): Promise<RuntimeVisibleTerminalState | null | undefined>
   getRecipientAgent(ptyId: string): TerminalAgent | null
-  /** Whether Pi's input box holds text, as OrcaVIP's Pi extension last reported it. */
+  /** Whether Pi's input box holds text, as Orca's Pi extension last reported it. */
   readReportedDraft(ptyId: string, agent: TerminalAgent | null): boolean | undefined
   /** Whether a person writes in an editor the agent opened, which the prompt would be typed into. */
   readEditorOpen(ptyId: string): Promise<boolean>
@@ -159,7 +159,7 @@ export class AgentPromptPermissionGuards {
     }
   }
 
-  /** OrcaVIP's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
+  /** Orca's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
   private holdsOwnMailNotice(ptyId: string): boolean {
     if (this.host.hasMailFlight(ptyId)) {
       return true

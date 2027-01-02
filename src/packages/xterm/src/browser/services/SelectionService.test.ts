@@ -229,7 +229,7 @@ describe('SelectionService', () => {
       selectionService.selectWordAt([1, 4]);
       assert.equal(selectionService.selectionText, expectedText);
     });
-    // OrcaVIP: separators at a wrapped edge and full-width separators end the word.
+    // Orca: separators at a wrapped edge and full-width separators end the word.
     it('should stop at a separator at the end of a wrapped row', () => {
       buffer.lines.set(0, stringToRow('2027-01-01T09:41:22,'));
       buffer.lines.set(1, stringToRow('build-4821          '));

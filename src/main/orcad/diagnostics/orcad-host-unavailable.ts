@@ -90,7 +90,7 @@ function classifyPreflightUnavailableReason(reason: string): OrcadHostUnavailabl
   return null
 }
 
-// Reprobed on every connect, so fixing or upgrading the host needs no new OrcaVIP version.
+// Reprobed on every connect, so fixing or upgrading the host needs no new Orca version.
 const FIXABLE_ON_HOST: ReadonlySet<string> = new Set<OrcadHostUnavailableReason>([
   'runtime_missing_library',
   'runtime_noexec',

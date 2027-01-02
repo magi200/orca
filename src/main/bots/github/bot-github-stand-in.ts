@@ -1,5 +1,5 @@
 // What a bot's chat starts with where its computer has no gh sign-in: a `gh` ahead of the real one,
-// OrcaVIP as git's credential helper for GitHub, and the app's name for commits that git would refuse for want of one.
+// Orca as git's credential helper for GitHub, and the app's name for commits that git would refuse for want of one.
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { delimiter, isAbsolute, join, parse } from 'node:path'
@@ -17,10 +17,10 @@ import {
   neverPersonSshEnv
 } from '#shared/bots/connectors/bot-github-stand-in-env'
 
-// ORCA_CLI_COMMAND is this OrcaVIP's own launcher, by its full path.
+// ORCA_CLI_COMMAND is this Orca's own launcher, by its full path.
 const GH_STAND_IN = `#!/bin/sh
 if [ -z "$ORCA_CLI_COMMAND" ]; then
-  echo "OrcaVIP's command line can't be found, so this bot can't work on GitHub here. Start OrcaVIP again." >&2
+  echo "Orca's command line can't be found, so this bot can't work on GitHub here. Start Orca again." >&2
   exit 4
 fi
 exec "$ORCA_CLI_COMMAND" ${BOT_GH_COMMAND} "$@"\n`

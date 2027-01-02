@@ -1,5 +1,5 @@
 // `!compact` from a chat app: the chat's own `/compact`. It is no message of the conversation: only
-// an entry on the link says where OrcaVIP posts how it ended, also after a restart.
+// an entry on the link says where Orca posts how it ended, also after a restart.
 import { randomUUID } from 'node:crypto'
 import { agentSessionCompactCommandText } from '#shared/agent-session/conversation-context/agent-session-conversation-command'
 import { isAgentSessionCompactionRow } from '#shared/agent-session/conversation-context/agent-session-compaction'

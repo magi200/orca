@@ -92,7 +92,7 @@ export function ConnectionDiagnosticsScreen({
       )
     mark(sent ? 'sent' : null)
     if (sent) {
-      showToast(t('diagnostics.connectionDiagnosticsView.sent', 'Report sent to OrcaVIP'))
+      showToast(t('diagnostics.connectionDiagnosticsView.sent', 'Report sent to Orca'))
       return
     }
     triggerError()

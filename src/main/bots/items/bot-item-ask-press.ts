@@ -70,7 +70,7 @@ function botItemAskStalePostId(deliveryId: string): string {
 }
 
 function botItemAskStaleText(): string {
-  return "This question already moved on; that choice wasn't recorded. Check the item in OrcaVIP."
+  return "This question already moved on; that choice wasn't recorded. Check the item in Orca."
 }
 
 /** Resolves an authorized presser (bot owner, usable account share, or Slack Who can ask member) to

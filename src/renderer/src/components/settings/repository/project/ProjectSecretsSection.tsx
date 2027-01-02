@@ -238,7 +238,7 @@ export function ProjectSecretsSection({
             <div data-settings-row="" className="py-6 text-center text-xs text-muted-foreground">
               {t(
                 'settings.project.secrets.hostUnsupported',
-                'Update OrcaVIP on {{host}} to manage secrets there.',
+                'Update Orca on {{host}} to manage secrets there.',
                 { host: state.activeHostLabel }
               )}
             </div>
@@ -279,7 +279,7 @@ export function ProjectSecretsSection({
               <div data-settings-row="" className="py-2.5 text-xs text-muted-foreground">
                 {t(
                   'settings.project.secrets.hostUnsupported',
-                  'Update OrcaVIP on {{host}} to manage secrets there.',
+                  'Update Orca on {{host}} to manage secrets there.',
                   { host: state.activeHostLabel }
                 )}
               </div>

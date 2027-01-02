@@ -22,7 +22,7 @@ export type ExternalWorktreeNoticeArgs = {
   visibilityDefaultsByHost?: Partial<Record<ExecutionHostId, WorktreeVisibilityDefaults | null>>
 }
 
-/** Whether a listed project may show a notice about worktrees made outside OrcaVIP. */
+/** Whether a listed project may show a notice about worktrees made outside Orca. */
 export function createExternalWorktreeNoticeFilter(
   args: ExternalWorktreeNoticeArgs
 ): (repo: Repo, repoKey: HostScopedRepoKey) => boolean {

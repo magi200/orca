@@ -132,7 +132,7 @@ export function createHostedBrowserSockets(
 
   async function resolve({ environmentId, pairingRevision }: HostedServer, signal: AbortSignal) {
     const environment = answersTeammateViewHere(environmentId)
-      ? linkTeammateView(environmentId, 'OrcaVIP', closeHost)
+      ? linkTeammateView(environmentId, 'Orca', closeHost)
       : await resolveEnvironment(root, environmentId)
     signal.throwIfAborted()
     if (

@@ -76,7 +76,7 @@ export function MobilePairingConnectionOptions({
 }: {
   value: MobilePairingConnectionMode
   onChange: (value: MobilePairingConnectionMode) => void
-  /** Side by side and frameless under a visible label, for the OrcaVIP Mobile page. */
+  /** Side by side and frameless under a visible label, for the Orca Mobile page. */
   columns?: boolean
   /** Shows Unavailable on the Relay row (mint failed; no QR). */
   relayMintFailure?: MobileRelayMintFailure | null
@@ -132,11 +132,11 @@ export function MobilePairingConnectionOptions({
           'Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.'
         )
   const relayDescription = relayBlocked
-    ? t('settings.mobile.teamDisabledRelay', 'OrcaVIP Relay is turned off by your team. Use LAN.')
+    ? t('settings.mobile.teamDisabledRelay', 'Orca Relay is turned off by your team. Use LAN.')
     : relayUnavailable
       ? t(
           'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
-          'OrcaVIP Relay isn’t available in this build. Use LAN.'
+          'Orca Relay isn’t available in this build. Use LAN.'
         )
       : relayReach
   const groupLabel = t(
@@ -177,7 +177,7 @@ export function MobilePairingConnectionOptions({
           onSelect={() => onChange('automatic')}
           title={t(
             'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-            'OrcaVIP Relay'
+            'Orca Relay'
           )}
           description={relayDescription}
           trailing={

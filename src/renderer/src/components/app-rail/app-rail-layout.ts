@@ -65,7 +65,7 @@ export function railDestinationLabel(id: AppRailDestinationId, t: Translate): st
     case 'plugins':
       return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
     case 'mobile':
-      return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'OrcaVIP Mobile')
+      return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
   }
 }
 

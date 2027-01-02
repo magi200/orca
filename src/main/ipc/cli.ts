@@ -167,7 +167,7 @@ async function runWslCliMutation(
           }
         } catch (error) {
           if (action === 'remove' && distro && isWslDistroNotFoundFailure(error)) {
-            // Nothing is left inside a deleted distro; only OrcaVIP's bookkeeping still names it.
+            // Nothing is left inside a deleted distro; only Orca's bookkeeping still names it.
             clearRegistration = 'forget'
             outcome = deletedDistroWslCliStatus(distro)
           } else {

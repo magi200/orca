@@ -6,7 +6,7 @@ const POST_LABEL = /(?:[^\n]*\n\n)?[^\n]* \(room message [^)\s]*\):\n/.source
 
 const ROOM_TURN = new RegExp(`^${ROOM}${POST_LABEL}`)
 const AROUND_ROOM_WORDS = [
-  // Another note of OrcaVIP can come first.
+  // Another note of Orca can come first.
   new RegExp(`(?<=^|\n\n)${ROOM}${POST_LABEL}`),
   // An automation's own run leads with its instructions.
   new RegExp(`\n\n${ROOM}The instructions above are your owner's automation [^\n]*$`),

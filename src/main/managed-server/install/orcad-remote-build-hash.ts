@@ -26,7 +26,7 @@ export class OrcadProgramMissingError extends Error {
   /** `nodeProgram`: a start found its Node program gone, or found files there that the repair must not or can't replace. */
   constructor(
     readonly nodeProgram: 'gone' | 'kept' | null = null,
-    message = 'The OrcaVIP server program on this host is missing or cannot be read.'
+    message = 'The Orca server program on this host is missing or cannot be read.'
   ) {
     super(message)
     this.name = 'OrcadProgramMissingError'

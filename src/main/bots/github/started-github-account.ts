@@ -1,5 +1,5 @@
 // Which GitHub account each chat's agent was started with. Its environment says so, and the daemon
-// that keeps it from one run of OrcaVIP to the next hands the same back.
+// that keeps it from one run of Orca to the next hands the same back.
 import { MAX_KEEP_NAME_CHARS } from '../../daemon/provider-relay/provider-relay-keep-spec'
 import { BoundedMap } from '#shared/collections/bounded-map'
 

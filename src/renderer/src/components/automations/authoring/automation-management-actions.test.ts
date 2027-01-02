@@ -90,13 +90,13 @@ it('deletes and pauses only the chosen automations, on the computer each was lis
 })
 
 it('names every automation that could not be changed with its own reason and still changes the others', async () => {
-  refused = { 'a-1': 'The server is offline.', 'a-2': 'Update OrcaVIP there first.' }
+  refused = { 'a-1': 'The server is offline.', 'a-2': 'Update Orca there first.' }
   const free = row('desktop', 'a-3', 'Triage')
   saved.desktop['a-3'] = true
   await actions().deleteAutomations([onDesktop, onServer, free])
   expect(saved.desktop).toEqual({ 'a-1': true, 'a-2': true })
   expect(notices).toEqual([
-    'Couldn’t change “Backups”: The server is offline.\nCouldn’t change “Search index”: Update OrcaVIP there first.'
+    'Couldn’t change “Backups”: The server is offline.\nCouldn’t change “Search index”: Update Orca there first.'
   ])
 })
 

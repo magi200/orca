@@ -314,7 +314,7 @@ it('keeps the real turn failure when a linked Continue never started after resta
   expect(result.error).not.toMatch(/again|never received/i)
 })
 
-it('settles a finished chat with its true result when OrcaVIP restarts past the 6-hour limit', async () => {
+it('settles a finished chat with its true result when Orca restarts past the 6-hour limit', async () => {
   vi.useFakeTimers({
     now: NOW + 7 * 60 * 60 * 1000,
     toFake: ['Date', 'setTimeout', 'clearTimeout']
@@ -357,7 +357,7 @@ it('settles an overdue chat whose end arrives 300 ms after the first read says r
   expect(result.outputSnapshot?.content.trim()).toBe('Report sent.')
 })
 
-it('still times out a chat that is still running when OrcaVIP restarts past the 6-hour limit', async () => {
+it('still times out a chat that is still running when Orca restarts past the 6-hour limit', async () => {
   vi.useFakeTimers({
     now: NOW + 7 * 60 * 60 * 1000,
     toFake: ['Date', 'setTimeout', 'clearTimeout', 'performance']

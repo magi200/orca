@@ -29,7 +29,7 @@ export type StartupCommandStaging = {
   failure?: string
 }
 
-// Only these shells preserve OrcaVIP’s portable quoting directly. Other shells use /bin/sh for nonplain OrcaVIP-built lines;
+// Only these shells preserve Orca’s portable quoting directly. Other shells use /bin/sh for nonplain Orca-built lines;
 // user-authored commands retain their target shell’s syntax.
 const STAGING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish', 'ksh', 'mksh'])
 
@@ -59,7 +59,7 @@ export function shouldStageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   platform: NodeJS.Platform
-  /** An agent launch line OrcaVIP built with POSIX quoting, which sh can run in any shell. */
+  /** An agent launch line Orca built with POSIX quoting, which sh can run in any shell. */
   orcaBuiltLine?: boolean
 }): boolean {
   if (args.platform === 'win32') {
@@ -104,7 +104,7 @@ export function stageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   orcaBuiltLine?: boolean
-  /** Only such a command goes into the shell's history: a line OrcaVIP built can hold a prompt. */
+  /** Only such a command goes into the shell's history: a line Orca built can hold a prompt. */
   userWroteCommand?: boolean
   platform?: NodeJS.Platform
   directory?: string

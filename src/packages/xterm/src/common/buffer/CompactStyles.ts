@@ -1,5 +1,5 @@
 /**
- * OrcaVIP: shared styles of packed scrollback rows. Rows must never write to them.
+ * Orca: shared styles of packed scrollback rows. Rows must never write to them.
  * @license MIT
  */
 

@@ -35,7 +35,7 @@ export function LanguagePackSuggestionCard({
         <div id={titleId} className="text-[13.5px] leading-snug font-semibold">
           <Trans
             i18n={i18n}
-            defaults={t('languages.suggestionTitle', 'OrcaVIP in <lang>{{language}}</lang>')}
+            defaults={t('languages.suggestionTitle', 'Orca in <lang>{{language}}</lang>')}
             values={{ language: offer.name }}
             components={{ lang: <bdi lang={offer.locale} /> }}
           />

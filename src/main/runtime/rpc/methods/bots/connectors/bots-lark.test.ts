@@ -287,7 +287,7 @@ describe('BOT_LARK_METHODS', () => {
     it('is not taken over by a public app with the same App ID', async () => {
       await host.start()
       expect(await connect({ serverAddress: A })).toMatchObject({ ok: true })
-      // An older OrcaVIP removes the link and leaves the login it doesn't know of.
+      // An older Orca removes the link and leaves the login it doesn't know of.
       bots = [makeBot()]
       sentTo = []
       expect(await connect({})).toMatchObject({ ok: true })

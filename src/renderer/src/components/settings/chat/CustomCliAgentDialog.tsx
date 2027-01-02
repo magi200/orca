@@ -129,7 +129,7 @@ export function CustomCliAgentForm({
           }
           description={t(
             'settings.chat.customCli.dialogDescription',
-            'Launch any terminal agent CLI or alternate profile from OrcaVIP’s new-tab menu with optional status hooks.'
+            'Launch any terminal agent CLI or alternate profile from Orca’s new-tab menu with optional status hooks.'
           )}
         />
       ) : null}

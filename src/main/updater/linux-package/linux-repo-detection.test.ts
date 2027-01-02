@@ -105,7 +105,7 @@ describe('linux-repo-detection', () => {
     const rpm = (body: string) => `[orca-ide]\n${body}\n`
     const offFirst = `${rpm(`baseurl=${RPM}\nenabled=0`)}\n[other]\nbaseurl=https://e.ex/rpm\nenabled=1\n`
     const rpmCases: [string, boolean][] = [
-      [rpm(`name=OrcaVIP\nbaseurl=${RPM}\nenabled=1\ngpgcheck=1`), true],
+      [rpm(`name=Orca\nbaseurl=${RPM}\nenabled=1\ngpgcheck=1`), true],
       [rpm(`baseurl=${RPM}/`), true],
       [rpm('baseurl=HTTPS://DOWNLOADS.ORCA.DEV/rpm/stable'), true],
       [rpm('baseurl=https://downloads.orca.dev/rpm/STABLE'), false],
@@ -142,7 +142,7 @@ describe('linux-repo-detection', () => {
     ;[aptD, yumD, zyppD].forEach((d) => mkdirSync(d, { recursive: true }))
     const steps: [() => Promise<boolean>, string, string, boolean][] = [
       [debOk, join(aptD, 'orca-ide.sources.distUpgrade'), valid, false],
-      [debOk, join(aptD, '.orcavip.list'), `deb ${APT} stable main\n`, false],
+      [debOk, join(aptD, '.orca.list'), `deb ${APT} stable main\n`, false],
       [debOk, join(aptD, 'orca backup.list'), `deb ${APT} stable main\n`, false],
       [debOk, join(aptD, 'custom.list'), `# deb ${APT} stable main\n`, false],
       [debOk, join(aptD, 'orca-ide.sources'), valid, true],

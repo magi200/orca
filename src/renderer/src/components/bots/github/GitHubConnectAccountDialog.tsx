@@ -103,7 +103,7 @@ function ConnectSteps({
           {view.unsent ? (
             <p role="alert" className="text-sm text-destructive">
               {hostName
-                ? t('bots.slack.problem.offline', 'OrcaVIP can’t reach {{host}}.', { host: hostName })
+                ? t('bots.slack.problem.offline', 'Orca can’t reach {{host}}.', { host: hostName })
                 : t('bots.errors.generic', 'Something went wrong. Try again.')}
             </p>
           ) : null}
@@ -133,7 +133,7 @@ function ConnectSteps({
                 : view.reason === 'denied'
                   ? t('bots.github.connectAccount.denied', 'The sign-in was cancelled on GitHub.')
                   : view.reason === 'notSaved'
-                    ? t('bots.github.connectAccount.notSaved', 'OrcaVIP couldn’t save the account.')
+                    ? t('bots.github.connectAccount.notSaved', 'Orca couldn’t save the account.')
                     : view.reason === 'unclear'
                       ? t('bots.errors.generic', 'Something went wrong. Try again.')
                       : t('bots.github.connectAccount.failed', 'GitHub couldn’t be reached.')}

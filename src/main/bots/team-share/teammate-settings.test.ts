@@ -85,7 +85,7 @@ describe("a shared bot's settings", () => {
     const bot = () => r.runtime.parts.bots.records.list().find(({ id }) => id === botId)!
     const before = bot()
     const listed = async () => JSON.stringify(await mate.call('bots.list'))
-    // An older OrcaVIP of the owner's names no project: refused from the moment a teammate chose this one,
+    // An older Orca of the owner's names no project: refused from the moment a teammate chose this one,
     // while its skills are still being linked too.
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: updateBot reads the runtime and the caller's scope of an owner's call.
     const owner = { runtime: r.runtime, callerScope: { kind: 'owner' } } as unknown as RpcContext
@@ -267,7 +267,7 @@ describe("a shared bot's settings", () => {
     ]) {
       expect(await mate.call('bots.update', { botId, updates })).toMatchObject({
         ok: false,
-        error: { message: 'Only your owner changes your Who can ask or permissions, in OrcaVIP.' }
+        error: { message: 'Only your owner changes your Who can ask or permissions, in Orca.' }
       })
     }
     expect(bot()).toEqual(before)

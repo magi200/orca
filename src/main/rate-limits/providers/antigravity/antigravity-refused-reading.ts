@@ -2,7 +2,7 @@ import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-li
 import type { AgyQuotaRefusal } from '../../../antigravity/accounts/agy-quota-group'
 import { summarizeAntigravityBuckets } from './antigravity-usage-response'
 
-// agy words a reset as a wait in whole seconds, counted from when OrcaVIP saw the refusal.
+// agy words a reset as a wait in whole seconds, counted from when Orca saw the refusal.
 const REFUSAL_RESET_SKEW_MS = 60_000
 
 /** Fills the bucket a newer refusal proves spent, when the refusal's reset picks out exactly one. */

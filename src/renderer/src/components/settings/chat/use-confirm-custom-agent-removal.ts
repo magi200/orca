@@ -12,7 +12,7 @@ export function useConfirmCustomAgentRemoval(
       title: t('settings.mcpServers.remove.title', 'Remove {{name}}?', { name }),
       description: t(
         'settings.chat.customAcp.removeDescription',
-        'OrcaVIP deletes this agent’s command, environment variables and other settings on {{host}}. This cannot be undone.',
+        'Orca deletes this agent’s command, environment variables and other settings on {{host}}. This cannot be undone.',
         { host: hostLabel }
       ),
       confirmLabel: t('common.remove', 'Remove'),

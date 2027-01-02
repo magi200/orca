@@ -142,7 +142,7 @@ export async function connectForWslHostAdd(
       return command ? withCommandText(typed, command) : typed
     }
     const kind = connectFailureKind(error)
-    // Only a stop says more than a distro that answered that it can't run OrcaVIP.
+    // Only a stop says more than a distro that answered that it can't run Orca.
     if (command && (command.kind === 'distro-stopped' || kind === 'failed')) {
       return command
     }
@@ -175,7 +175,7 @@ function withCommandText(
     : { ...deferral, message, errorCode, errorParams, failureDetail }
 }
 
-/** A distro OrcaVIP can't run in reads apart from a connect that may work on retry. */
+/** A distro Orca can't run in reads apart from a connect that may work on retry. */
 function connectFailureKind(error: unknown): WslHostAddRefusal['kind'] {
   return error instanceof OrcadHostUnsupportedError ||
     error instanceof RemoteNodeRuntimeSelfTestError

@@ -45,7 +45,7 @@ function readChatHandoffs(
 
 // A remote start holds the chat before the server returns a Dispatch. A closed link
 // keeps its history, but no longer holds work here, nor does an attempt settled here (its later
-// stop proof wakes no one) or a start that never left this OrcaVIP. Include inherited Runs as well.
+// stop proof wakes no one) or a start that never left this Orca. Include inherited Runs as well.
 function remoteWorkPending(db: OrchestrationDbConnection, sessions: string): boolean {
   return (
     db.db

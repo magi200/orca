@@ -79,7 +79,7 @@ export async function issueNamed(
     )
   }
   if (urlKey && !own.workspace.urlKey && !currentLink?.workspaceId) {
-    // A link kept by an older OrcaVIP doesn't say its address, but the issue itself does.
+    // A link kept by an older Orca doesn't say its address, but the issue itself does.
     const { issue } = await own.ask({ op: 'issue', issue: named.identifier }, LinearOwnNameIssue)
     assertResolvedIssueMatchesOrganization({ organizationUrlKey: urlKey }, issue, {})
   }

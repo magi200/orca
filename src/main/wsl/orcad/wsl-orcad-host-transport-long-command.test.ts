@@ -99,7 +99,7 @@ describeOnPosix('WSL host transport command that hangs in the reused shell', () 
       try {
         await expect(
           execCommand(transport, 'sleep 5', { timeoutMs: 200, readOnly: true })
-        ).rejects.toThrow('stopped while OrcaVIP was setting it up')
+        ).rejects.toThrow('stopped while Orca was setting it up')
         expect(lines).toHaveLength(1)
       } finally {
         fence?.dispose()

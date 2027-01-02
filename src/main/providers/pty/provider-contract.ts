@@ -79,7 +79,7 @@ export type PtySpawnOptions = {
   startupNotice?: string
   commandDelivery?: 'renderer' | 'provider'
   startupCommandDelivery?: StartupCommandDelivery
-  /** A person wrote `command`, so the shell may keep it in its history; never set for lines OrcaVIP builds, which can hold a prompt. */
+  /** A person wrote `command`, so the shell may keep it in its history; never set for lines Orca builds, which can hold a prompt. */
   userWroteCommand?: true
   /** Minimal allowlisted launch ownership preserved by daemon reattach. */
   launchAgent?: TuiAgent

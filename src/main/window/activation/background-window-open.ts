@@ -50,7 +50,7 @@ export function consumePendingOpenMobilePairing(
   return { environmentId: pending.environmentId }
 }
 
-/** Shows OrcaVIP's window without taking the foreground; false when this host has no desktop. */
+/** Shows Orca's window without taking the foreground; false when this host has no desktop. */
 export function requestBackgroundWindowOpen(): boolean | Promise<boolean> {
   if (!openWindowInBackground) {
     return false

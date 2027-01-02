@@ -17,7 +17,7 @@ export type RunningClaude = {
 
 export type NewerClaudeCheck = {
   check: (running: RunningClaude) => Promise<boolean>
-  /** An update was verified, also one OrcaVIP did not run: earlier reads no longer count. */
+  /** An update was verified, also one Orca did not run: earlier reads no longer count. */
   noteUpdated: () => void
   /** Stops following updates; call it once the chats that ask are closed. */
   dispose: () => void

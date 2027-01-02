@@ -27,7 +27,7 @@ import type { BuiltInWindowsTerminalShell } from '#shared/shell/launch/windows-t
 
 test.use({ launchEnv: getGoldenStubAgentLaunchEnv() })
 
-// OrcaVIP trusts "stopped" for a while and never starts a distro itself, so WSL is up before the app.
+// Orca trusts "stopped" for a while and never starts a distro itself, so WSL is up before the app.
 const wslTest = test.extend<{ runningDistro: void }>({
   runningDistro: [
     // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument.

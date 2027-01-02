@@ -321,7 +321,7 @@ describe('a bot that moves here', () => {
     expect(first.live()).toEqual([[BOT_ID, 'Scout 0']])
   })
 
-  it('makes no room while this computer is signed out of OrcaVIP Cloud', async () => {
+  it('makes no room while this computer is signed out of Orca Cloud', async () => {
     const here = start()
     Object.assign(here.deps, { accountUserId: () => null })
     await expect(here.arrivals.arrive(move, input)).rejects.toThrow('bot_move_signed_out')
@@ -511,7 +511,7 @@ describe('a bot that moves here', () => {
     }
   )
 
-  it('is there although OrcaVIP stopped once its files were gone, and its records are written once', async () => {
+  it('is there although Orca stopped once its files were gone, and its records are written once', async () => {
     const first = start()
     const written: string[] = []
     // Its automations: one that is due is skipped while there is no bot.

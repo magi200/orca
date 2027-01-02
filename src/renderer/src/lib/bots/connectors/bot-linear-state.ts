@@ -1,4 +1,4 @@
-// Each host account's Linear links as OrcaVIP Cloud reports them, read on demand and shared by every
+// Each host account's Linear links as Orca Cloud reports them, read on demand and shared by every
 // Linear surface for that host (createConnectorHostState).
 import { BOT_LINEAR_OFF, type ConnectorLinearState } from '#shared/connector-bot-linear-contract'
 import { BOT_SLACK_DESKTOP_ERRORS } from '#shared/connector-bot-slack-contract'
@@ -60,7 +60,7 @@ const linear = createConnectorHostState<BotLinearView>({
   loading: { status: 'loading' },
   ask: askLinear,
   connector: 'linear',
-  // Done once every workspace a bot takes requests in is linked, and OrcaVIP is installed in each.
+  // Done once every workspace a bot takes requests in is linked, and Orca is installed in each.
   setupOf: (view, hostId) => {
     if (view.status !== 'ready') {
       return view.status === 'off' ? 'done' : 'unfinished'

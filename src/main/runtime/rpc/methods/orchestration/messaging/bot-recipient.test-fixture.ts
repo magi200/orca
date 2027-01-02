@@ -147,7 +147,7 @@ export function askedBy(userId: string, name: string, role: 'owner' | 'member' =
 }
 
 export function caller(sessionId: string): OrchestrationSessionCaller {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixed UUID test ids are OrcaVIP session ids.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixed UUID test ids are Orca session ids.
   const id = sessionId as OrchestrationSessionCaller['sessionId']
   return {
     address: `orca_session_id:${sessionId}`,
@@ -247,7 +247,7 @@ export function serveLiveChats(): void {
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
 }
 
-/** WORKER dispatched on a Run that Ranger's thread coordinates, `by` the thread itself or OrcaVIP. */
+/** WORKER dispatched on a Run that Ranger's thread coordinates, `by` the thread itself or Orca. */
 export function dispatchWorker(db: OrchestrationDb, by: 'thread' | 'system' = 'system') {
   const run = db.runs.createRun({
     objective: 'Ranger run',

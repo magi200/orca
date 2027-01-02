@@ -15,7 +15,7 @@ import { whenAgentTerminalAppears } from '../agent-presence/agent-terminal-prese
 
 const HEADING_ID = 'claude-theme-sync-offer-heading'
 
-/** Offers theme sync once Claude Code has run in an OrcaVIP terminal; settled when answered. */
+/** Offers theme sync once Claude Code has run in an Orca terminal; settled when answered. */
 export function ClaudeThemeSyncOfferHost({
   nudgesAllowed
 }: {
@@ -86,12 +86,12 @@ export function ClaudeThemeSyncOfferCard({
     <IntroCardFrame headingId={HEADING_ID} closeLabel={decline} onClose={() => onAnswer(false)}>
       <div className="px-[18px] pt-4 pb-4">
         <h2 id={HEADING_ID} className="text-sm leading-snug font-semibold">
-          {t('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your OrcaVIP theme?')}
+          {t('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your Orca theme?')}
         </h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-(--notice-description)">
           {t(
             'terminal.claudeThemeSyncOffer.description',
-            'Claude Code on this computer would use your terminal colors and follow theme changes, including outside OrcaVIP. You can change this in Settings.'
+            'Claude Code on this computer would use your terminal colors and follow theme changes, including outside Orca. You can change this in Settings.'
           )}
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">

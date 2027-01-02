@@ -99,7 +99,7 @@ export function connectorTripStarters(): string[] {
   return [...running.values(), ...fallbacks.values()].map(({ startedBy }) => startedBy ?? 'owner')
 }
 
-/** Stops a trip still waiting on the browser; its listener closes and its "Open OrcaVIP" link is refused.
+/** Stops a trip still waiting on the browser; its listener closes and its "Open Orca" link is refused.
  *  Only a trip of `startedBy` (see connectConnector). */
 export function cancelConnectorConnect(source: ConnectorConnectSource, startedBy?: string): void {
   const trip = running.get(source)
@@ -145,7 +145,7 @@ async function keptLogin(
   return { ok: true, value: linked }
 }
 
-/** Redeems an "Open OrcaVIP" deep link or client-loopback result for an active client-return trip. */
+/** Redeems an "Open Orca" deep link or client-loopback result for an active client-return trip. */
 export async function redeemConnectorFallback(
   source: ConnectorConnectSource,
   client: Pick<ConnectClient, 'redeemConnect'>,
@@ -182,7 +182,7 @@ function errorCode(error: unknown): string {
 
 /**
  * One trip: resolves with the linked account, or with null when no port could be opened and the trip
- * ends at "Open OrcaVIP" instead (that link is redeemed by `redeemConnect`). A newer trip cancels this one.
+ * ends at "Open Orca" instead (that link is redeemed by `redeemConnect`). A newer trip cancels this one.
  */
 export async function connectConnector(
   source: ConnectorConnectSource,
@@ -254,7 +254,7 @@ export async function connectConnector(
   }
 
   if (options.returnTo === 'client') {
-    // The calling device runs the browser and returns the result via its own loopback or "Open OrcaVIP".
+    // The calling device runs the browser and returns the result via its own loopback or "Open Orca".
     try {
       await start(options.clientLoopback ?? null, true)
       return { ok: true, value: null }
@@ -291,7 +291,7 @@ export async function connectConnector(
               kind: 'stray',
               message: translate(
                 'auth.callback.notForThisOrca',
-                'This sign-in is not for this OrcaVIP. Return to OrcaVIP and try again.'
+                'This sign-in is not for this Orca. Return to Orca and try again.'
               )
             }
       },
@@ -308,7 +308,7 @@ export async function connectConnector(
       return { ok: false, error: CONNECT_ACCOUNT_CHANGED }
     }
     if (!listening && !controller.signal.aborted) {
-      // No port on this computer: the trip ends at "Open OrcaVIP", whose link comes back as a deep link.
+      // No port on this computer: the trip ends at "Open Orca", whose link comes back as a deep link.
       try {
         await start(null)
         return { ok: true, value: null }

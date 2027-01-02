@@ -51,7 +51,7 @@ export type RuntimeGitTarget = {
 export type RuntimeGitCommandHost = {
   resolveRuntimeGitTarget(selector: string): Promise<RuntimeGitTarget>
   getFolderDiffCatalog?(): FolderDiffCatalog
-  /** OrcaVIP's other projects in this worktree, which a discard must keep. */
+  /** Orca's other projects in this worktree, which a discard must keep. */
   getOtherProjectsInside?(worktree: Pick<Worktree, 'repoId' | 'path'>): Promise<string[]>
   /** Shares the create's fetch queue and freshness. */
   getRemoteFetches?(): RuntimeRemoteFetchController

@@ -8,7 +8,7 @@ import { nativeChatSessionSkills } from '#shared/native-chat/input/commands/nati
 import { deriveComposerAutocomplete } from '#shared/native-chat/input/composer/native-chat-composer-autocomplete'
 
 describe('GENERIC_ACP_DIALECT subagents view support', () => {
-  it('advertises the OrcaVIP child-session capability and streams nested orca/session/child_update frames', () => {
+  it('advertises the Orca child-session capability and streams nested orca/session/child_update frames', () => {
     expect(GENERIC_ACP_DIALECT.clientCapabilities?._meta).toEqual({
       [ORCA_CHILD_SESSION_CAPABILITY]: true
     })

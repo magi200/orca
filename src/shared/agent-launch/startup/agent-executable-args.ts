@@ -98,7 +98,7 @@ export function findAgentExecutableIndex(
   return -1
 }
 
-/** Null unless the agent runs directly, behind only OrcaVIP's setup prefixes or env assignments. */
+/** Null unless the agent runs directly, behind only Orca's setup prefixes or env assignments. */
 export function parseSafeAgentInvocation(
   command: string,
   shell: AgentStartupShell,
@@ -148,7 +148,7 @@ export function parseSafeAgentInvocation(
  * `command` with `quotedArgs` (already quoted for `shell`, led by a space) right after the agent's
  * executable, or after the `subcommand` that must follow it (`orca claude-teams`); null when that
  * can't be done safely: a wrapper or prefix the args might not reach, or a span whose shell parse
- * differs from OrcaVIP's.
+ * differs from Orca's.
  */
 export function withArgsAfterAgentExecutable(
   command: string,

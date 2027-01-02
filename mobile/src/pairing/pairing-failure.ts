@@ -25,7 +25,7 @@ export function describePairingFailure(
     return {
       message: t(
         'app.pairing.noAnswer',
-        'Your computer didn’t answer. Make sure it’s awake with OrcaVIP open, then try again.'
+        'Your computer didn’t answer. Make sure it’s awake with Orca open, then try again.'
       ),
       details: null,
       canRetry: true
@@ -39,7 +39,7 @@ export function describePairingFailure(
     return newCodeNeeded(
       t(
         'app.pairScan.runtimeAccessLink',
-        'This link is for another OrcaVIP app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.'
+        'This link is for another Orca app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.'
       )
     )
   }

@@ -32,8 +32,8 @@ export function createPrivateEnv(workDir) {
     SHELL: '/bin/sh',
     HOME: home,
     TMPDIR: temp,
-    ORCAVIP_USER_DATA: userData,
-    ORCAVIP_USER_DATA_PATH: userData,
+    ORCA_USER_DATA: userData,
+    ORCA_USER_DATA_PATH: userData,
     ORCA_BACKGROUND_LAUNCH: '1',
     ORCA_TELEMETRY_DISABLED: '1',
     DO_NOT_TRACK: '1'

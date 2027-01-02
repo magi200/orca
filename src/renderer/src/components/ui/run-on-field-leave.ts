@@ -1,6 +1,6 @@
 import { isAgentInputMovingFocus } from '@/components/browser-pane/host-guest/input/agent-input-focus-guard'
 
-/** Runs `onLeave` for a blur inside OrcaVIP. An app switch keeps the field active for the return, so it waits. */
+/** Runs `onLeave` for a blur inside Orca. An app switch keeps the field active for the return, so it waits. */
 export function runOnFieldLeave(
   field: HTMLElement,
   onLeave: () => void,
