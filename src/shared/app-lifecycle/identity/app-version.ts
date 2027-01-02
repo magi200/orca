@@ -1,4 +1,5 @@
 import { compareCodeUnits } from '../../text/compare-code-units'
+import { isPrivateRevision } from './private-revision'
 
 type ParsedVersion = {
   core: [string, string, string]
@@ -35,7 +36,7 @@ export function parseCliVersion(output: string | null | undefined): string | nul
 
 export function isPrereleaseAppVersion(value: string): boolean {
   const parsed = parseVersion(value)
-  return parsed !== null && parsed.prerelease.length > 0
+  return parsed !== null && parsed.prerelease.length > 0 && !isPrivateRevision(value)
 }
 
 export function isPerfPrereleaseAppVersion(value: string): boolean {
