@@ -362,7 +362,7 @@ test(
       const runtimes = page.locator('[data-settings-section="temporary-vm-runtimes"]')
       await expect(
         runtimes.getByText(
-          'Orca stopped while this VM was being created. Destroy it to release any provider resources.'
+          'OrcaVIP stopped while this VM was being created. Destroy it to release any provider resources.'
         )
       ).toHaveCount(1, { timeout: 30_000 })
       const destroy = runtimes.getByRole('button', { name: 'Cleanup', exact: true })

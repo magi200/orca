@@ -14,7 +14,7 @@ import { teammateMailAsker } from './peer-mail-bot-delivery'
 import { requireRuntimePairing } from './peer-mail-methods'
 import { parseJsonOrNull } from '#shared/json/parse-json-or-null'
 
-/** A paired computer hands back the replies and notices its agents owe asks from this Orca's agents,
+/** A paired computer hands back the replies and notices its agents owe asks from this OrcaVIP's agents,
  *  in the pull's item shape; it acknowledges on its side exactly what this answers as taken. */
 export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
   name: 'orchestration.peerMailReturn',
@@ -32,7 +32,7 @@ export const ORCHESTRATION_PEER_MAIL_RETURN_METHOD = defineOrchestrationMethod({
     let returned = false
     for (const item of params.items) {
       const conversation = db.peerMail.getPeerMailConversation(item.conversationId)
-      // Only this Orca's conversation with that computer, under the pairing it calls with now.
+      // Only this OrcaVIP's conversation with that computer, under the pairing it calls with now.
       if (
         conversation?.role !== 'home' ||
         !isClientEnvironment(conversation.environment_id) ||

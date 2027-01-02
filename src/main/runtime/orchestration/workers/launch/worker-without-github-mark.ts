@@ -10,7 +10,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import { startedAway } from '../../../../bots/github/started-github-account'
 import { workerStartOptions } from './worker-launch-observation'
 
-/** Whether that worker was ordered without GitHub, by the Orca its bot lives on. */
+/** Whether that worker was ordered without GitHub, by the OrcaVIP its bot lives on. */
 export function dispatchWithoutGitHub(
   db: Pick<OrchestrationDb, 'workerDispatches'>,
   dispatchId: string | null | undefined

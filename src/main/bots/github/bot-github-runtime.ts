@@ -60,7 +60,7 @@ type HostBots = {
   > | null
 }
 
-/** The app "Orca", which GitHub names when a person connects an account. Public, and it has no secret. */
+/** The app "OrcaVIP", which GitHub names when a person connects an account. Public, and it has no secret. */
 const SIGN_IN_CLIENT_ID = 'Ov23liEPgqEclVZS8b89'
 // Any of these of the chat's own may be a gh that is signed in, which the computer's doesn't say.
 const GH_SETTINGS = ['GH_CONFIG_DIR', 'XDG_CONFIG_HOME', 'HOME']
@@ -345,8 +345,8 @@ class BotGitHub {
     try {
       return { ...own, ...(await prepareBotGitHubStandIn(root, env, appUser, neverPerson)) }
     } catch (error) {
-      console.warn("[bots] a chat starts without Orca's GitHub sign-in", error)
-      // Git asks Orca all the same; the real gh then finds nobody signed in, not the person.
+      console.warn("[bots] a chat starts without OrcaVIP's GitHub sign-in", error)
+      // Git asks OrcaVIP all the same; the real gh then finds nobody signed in, not the person.
       return neverPerson
         ? {
             ...own,
@@ -421,7 +421,7 @@ function connectedAnswer(signIn: GitHubAccountSignIn): BotGitHubSignIn {
       return {
         as: 'nobody',
         never: true,
-        message: `Orca couldn't renew the GitHub sign-in of @${signIn.login} just now. Try again in a minute.`
+        message: `OrcaVIP couldn't renew the GitHub sign-in of @${signIn.login} just now. Try again in a minute.`
       }
   }
 }

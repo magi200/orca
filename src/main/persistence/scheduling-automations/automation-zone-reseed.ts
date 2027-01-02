@@ -25,7 +25,7 @@ function sameHourHere(time: number): number {
 
 /**
  * An automation read in a saved zone (a server's, or one its owner named) whose next run an older
- * Orca saved on the host clock, or one that follows this computer's clock, saved before the
+ * OrcaVIP saved on the host clock, or one that follows this computer's clock, saved before the
  * computer changed zones: that run is not one of its occurrences. Re-seed it on the zone instead
  * of letting catch-up read it as a miss or a late run. On this computer's clock the run keeps its
  * day, so one whose hour already passed here is catch-up's to run or report.

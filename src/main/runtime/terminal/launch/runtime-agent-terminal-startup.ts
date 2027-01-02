@@ -249,7 +249,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
   return {
     ...opts,
     command: startupPlan.launchCommand,
-    // The line is Orca's now, also for a bare command that a person wrote.
+    // The line is OrcaVIP's now, also for a bare command that a person wrote.
     userWroteCommand: undefined,
     ...(env ? { env } : {}),
     launchConfig: startupPlan.launchConfig,

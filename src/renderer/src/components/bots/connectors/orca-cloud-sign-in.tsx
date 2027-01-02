@@ -1,4 +1,4 @@
-// The one way a bot surface asks for Orca sign-in before an Orca Cloud feature: a reason, Sign in that
+// The one way a bot surface asks for OrcaVIP sign-in before an OrcaVIP Cloud feature: a reason, Sign in that
 // opens the browser right away, then the action the owner started carries on in the same place.
 import React, { useState } from 'react'
 import { Loader2 } from 'lucide-react'
@@ -80,7 +80,7 @@ export function OrcaCloudSignInButton({
   return <SignInButton {...props} busy={busy} onClick={start} />
 }
 
-/** "<what> connects through Orca Cloud. Sign in to Orca to continue." */
+/** "<what> connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue." */
 export function orcaCloudSignInReason(
   what: 'slack' | 'github' | 'linear' | 'discord' | 'teams'
 ): string {
@@ -88,27 +88,27 @@ export function orcaCloudSignInReason(
     case 'slack':
       return translate(
         'bots.cloudSignIn.slack',
-        'Slack connects through Orca Cloud. Sign in to Orca to continue.'
+        'Slack connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue.'
       )
     case 'github':
       return translate(
         'bots.cloudSignIn.github',
-        'GitHub connects through Orca Cloud. Sign in to Orca to continue.'
+        'GitHub connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue.'
       )
     case 'linear':
       return translate(
         'bots.cloudSignIn.linear',
-        'Linear connects through Orca Cloud. Sign in to Orca to continue.'
+        'Linear connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue.'
       )
     case 'discord':
       return translate(
         'bots.cloudSignIn.discord',
-        'Discord connects through Orca Cloud. Sign in to Orca to continue.'
+        'Discord connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue.'
       )
     case 'teams':
       return translate(
         'bots.cloudSignIn.teams',
-        'Microsoft Teams connects through Orca Cloud. Sign in to Orca to continue.'
+        'Microsoft Teams connects through OrcaVIP Cloud. Sign in to OrcaVIP to continue.'
       )
   }
 }
@@ -160,7 +160,7 @@ export function OrcaCloudSignInDialogBody({
 const unframed = (body: React.JSX.Element): React.ReactNode => body
 
 /**
- * A setup dialog that needs Orca Cloud: signed out it asks first, and once signed in shows `children`,
+ * A setup dialog that needs OrcaVIP Cloud: signed out it asks first, and once signed in shows `children`,
  * which start their setup then. `resume` re-reads what the sign-in changed before they show.
  */
 export function OrcaCloudSignInGate({
@@ -248,7 +248,7 @@ export function OrcaCloudSignInLine({
   )
 }
 
-/** How a connector row reads while this computer is signed out of Orca. */
+/** How a connector row reads while this computer is signed out of OrcaVIP. */
 export function signedOutConnectorFace(): {
   description: string
   status: { label: string; tone: 'neutral' }

@@ -11,7 +11,7 @@ import type { WorktreeNavHistoryPluginPageEntry } from '@/store/slices/ui/worksp
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { collectPluginPages, isPluginPageHidden, setPluginPageHidden } from './plugin-pages'
 
-/** One plugin's full-width page: Orca's page header over the panel's own isolated frame. */
+/** One plugin's full-width page: OrcaVIP's page header over the panel's own isolated frame. */
 export function PluginPage({
   page
 }: {

@@ -133,7 +133,7 @@ describe('the mark of a bot that ever moved', () => {
     expect(size).toBeLessThanOrEqual(CONNECTOR_CLIENT_LIMITS.maxRequestBytes)
   })
 
-  /** A bot with the mark `old` was deleted here, and Orca starts again beside `others` more bots. */
+  /** A bot with the mark `old` was deleted here, and OrcaVIP starts again beside `others` more bots. */
   async function deleted(others = 1) {
     const first = start()
     const { id } = await first.bots.create({ name: 'Scout', agent: 'claude' })

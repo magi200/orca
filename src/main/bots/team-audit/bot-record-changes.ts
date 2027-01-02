@@ -19,7 +19,7 @@ import { botTidyUp } from '#shared/bots/soul-memory/bot-tidy-up'
 import type { TeamBotApp, TeamBotChange, TeamBotCaller, TeamBotSetting } from './team-bot-changes'
 
 /** Every field is in the list, so a new one doesn't compile until somebody has decided. `app`: in `APPS`.
- *  `no`: kept by Orca itself, the owner's own view, or reported elsewhere. */
+ *  `no`: kept by OrcaVIP itself, the owner's own view, or reported elsewhere. */
 const FIELDS: Record<keyof Bot, TeamBotSetting | 'app' | 'no'> = {
   name: 'name',
   agent: 'model',

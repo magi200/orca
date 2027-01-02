@@ -61,7 +61,7 @@ export class FederationRelayQueueStore extends OrchestrationStore {
   }
 
   /** Whether `party` here sent mail out on this conversation that a reply answers: by the message it
-   *  names, or from an older Orca by its thread. */
+   *  names, or from an older OrcaVIP by its thread. */
   sentPeerMailAnsweredBy(
     conversationId: string,
     party: string,

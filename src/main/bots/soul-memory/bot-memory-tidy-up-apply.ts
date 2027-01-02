@@ -78,7 +78,7 @@ export async function applyTidyUpDraft(
 const TOPIC_REFERENCE = /(?<=^|[\s([`"'*])memory\/([\w-]+)\.md(?=[,;]|[)\]`"'*,;:!?.]*(?:\s|$))/g
 
 /** Whether a new line names a topic file that isn't there and that the plan doesn't write. The archive
- *  counts as there: Orca makes it itself. */
+ *  counts as there: OrcaVIP makes it itself. */
 async function namesMissingFile(
   fs: Pick<BotHomeFilesystem, 'fileMissing'>,
   folder: string,

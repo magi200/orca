@@ -36,7 +36,7 @@ export const BOT_CHANGE_HANDLERS: Record<string, CommandHandler> = {
         return `Nothing was saved. Whoever asked may change you, so change ${file.toUpperCase()}.md yourself.${forget}`
       }
       const who = value.approvers.join(' or ') || 'your owner or an Admin'
-      return `${value.again ? 'Already asked for' : 'Asked for'}, not saved. It waits for a yes from ${who}. Orca saves it then and tells you here. Don’t change the file yourself.`
+      return `${value.again ? 'Already asked for' : 'Asked for'}, not saved. It waits for a yes from ${who}. OrcaVIP saves it then and tells you here. Don’t change the file yourself.`
     })
   }
 }

@@ -67,7 +67,7 @@ export type MobileStructuredQueuedMessageControls = {
   pause: AgentSessionQueuePause | null
   resume: () => Promise<boolean>
   sessionKey: string
-  /** The host still holds this message, also one of Orca's that shows no card. */
+  /** The host still holds this message, also one of OrcaVIP's that shows no card. */
   holds: (messageId: string) => boolean
 }
 

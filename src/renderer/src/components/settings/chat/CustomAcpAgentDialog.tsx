@@ -86,7 +86,7 @@ export function CustomAcpAgentForm({
           }
           description={t(
             'settings.chat.customAcp.dialogDescription',
-            'Connect any stdio Agent Client Protocol (ACP) server to Orca Chat UI.'
+            'Connect any stdio Agent Client Protocol (ACP) server to OrcaVIP Chat UI.'
           )}
         />
       ) : null}

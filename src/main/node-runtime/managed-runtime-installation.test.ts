@@ -54,7 +54,7 @@ afterEach(async () => {
   await rm(data, { recursive: true, force: true })
 })
 
-// Recording began in an earlier boot, so no older Orca's processes remain.
+// Recording began in an earlier boot, so no older OrcaVIP's processes remain.
 async function seedRestartedBaseline() {
   await mkdir(join(data, 'agent-runtimes'), { recursive: true })
   await writeFile(
@@ -63,7 +63,7 @@ async function seedRestartedBaseline() {
   )
 }
 
-/** An Orca-published release, as an earlier build's Install left it. */
+/** An OrcaVIP-published release, as an earlier build's Install left it. */
 async function seedRelease({ pin, bytes }: { pin: ManagedRuntimePin; bytes: Buffer }) {
   const folder = join(root, pin.version)
   await mkdir(folder, { recursive: true })
@@ -133,7 +133,7 @@ async function writeRecord(fields: { attempts: number; lastAt: number }) {
   )
 }
 
-it('updates an older Orca install to the pinned release without a click', async () => {
+it('updates an older OrcaVIP install to the pinned release without a click', async () => {
   await seedRelease(OLD)
   const fetcher = serve()
   const subject = installation(fetcher)
@@ -363,7 +363,7 @@ it('names a network failure or the space a full disk needs, so clients can trans
 })
 
 // Grok 2.x has its own sign-in, so an unasked move would sign a 1.x user out.
-it("never moves Orca's 1.x Grok to 2.x by an update or a repair", async () => {
+it("never moves OrcaVIP's 1.x Grok to 2.x by an update or a repair", async () => {
   const unifiedLookups: string[] = []
   setMainHttpClient({
     proxySession: () => null,

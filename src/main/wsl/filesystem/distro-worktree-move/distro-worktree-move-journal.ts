@@ -36,7 +36,7 @@ export type MovingDistroWorktree = {
   branch: string | null
   /** What the old folder has checked out, before and after. */
   commit: string
-  /** Orca had saved data for both folders, so each keeps its own. */
+  /** OrcaVIP had saved data for both folders, so each keeps its own. */
   keepsSavedState?: true
   /** In phase `left`: the new folder is still there. */
   hasNewFolder?: true

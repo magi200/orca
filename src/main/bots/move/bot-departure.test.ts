@@ -447,7 +447,7 @@ describe('a bot that moves away', () => {
     },
     { left: 'open', opens: true, lost: false, taken: false, ends: 'here' },
     { left: 'taken, and nobody here heard so', opens: true, lost: false, taken: true, ends: 'gone' }
-  ])('ends on one computer when Orca restarts $left', async ({ opens, lost, taken, ends }) => {
+  ])('ends on one computer when OrcaVIP restarts $left', async ({ opens, lost, taken, ends }) => {
     const first = await locked()
     first.cloud.away = lost
     if (opens) {

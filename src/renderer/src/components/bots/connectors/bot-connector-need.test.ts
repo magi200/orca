@@ -36,10 +36,10 @@ it('names a missing credential, and keeps Won’t start for a host that gives no
 it('asks for an update, not another sign-in, once an older computer could not sign in', () => {
   const lost = { signIn: { state: 'lost' } } as const
   expect(needOf(lost)).toBe('Sign in again')
-  expect(needOf(lost, undefined, 'needs-update')).toBe('Update Orca on Desk')
+  expect(needOf(lost, undefined, 'needs-update')).toBe('Update OrcaVIP on Desk')
 })
 
-it('says an IP allow list blocks GitHub, not that Orca is not installed', () => {
+it('says an IP allow list blocks GitHub, not that OrcaVIP is not installed', () => {
   const label = (ipAllowListBlocked: boolean) =>
     gitHubCardFace(
       {
@@ -55,5 +55,5 @@ it('says an IP allow list blocks GitHub, not that Orca is not installed', () => 
       null
     ).status?.label
   expect(label(true)).toBe('Blocked by IP allow list')
-  expect(label(false)).toBe('Orca not installed')
+  expect(label(false)).toBe('OrcaVIP not installed')
 })

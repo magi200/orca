@@ -41,7 +41,7 @@ function writeMobileNativeChatSessionOptions(
         isRpcDeliveryUnknown(error)
           ? translate(
               'app.mobileOnboarding.saveChoiceUnconfirmed',
-              'Orca couldn’t confirm that your choice was saved.'
+              'OrcaVIP couldn’t confirm that your choice was saved.'
             )
           : translate(
               'app.mobileOnboarding.saveChoiceFailed',

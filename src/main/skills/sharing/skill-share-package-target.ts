@@ -80,7 +80,7 @@ async function managedBundleName(
 }
 
 /**
- * Chooses the package for a bundle whose name Orca derived from its first skill and count.
+ * Chooses the package for a bundle whose name OrcaVIP derived from its first skill and count.
  * Different sets can derive one name, and existing links follow a package's newest version,
  * so a package is reused only for the set it already holds.
  */

@@ -101,7 +101,7 @@ export async function confirmElevatedRestart(signal?: AbortSignal): Promise<bool
     ),
     detail: translateMain(
       'components.shared.useDaemonActions.adoptedDescription',
-      'Orca connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
+      'OrcaVIP connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
     )
   })
   return response === 0

@@ -75,7 +75,7 @@ export class TerminalMailDelivery {
     try {
       this.offerToPty(ptyId, reserved)
     } catch (error) {
-      // Terminal output and timers lead here, where an uncaught error would end Orca.
+      // Terminal output and timers lead here, where an uncaught error would end OrcaVIP.
       this.recheck.retryFailedWrite(ptyId, error)
     }
   }

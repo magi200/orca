@@ -82,7 +82,7 @@ export function nativeChatUsageLimitHasReset(
   return say().replace(/ (?=\S+$)/, '\u00A0')
 }
 
-/** The card's muted time: the reset Orca waits for, on the account the chat moved to when that
+/** The card's muted time: the reset OrcaVIP waits for, on the account the chat moved to when that
  *  one is out too. Null once it passed, or when the host gave no time. */
 export function nativeChatUsageLimitMeta(
   status: { at: number | undefined; passed: boolean; limitedAccount: string | undefined },

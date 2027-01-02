@@ -60,7 +60,7 @@ function withCookieFileWarnings(
     summary?.googleCookiesSkipped &&
       translate(
         'auto.lib.browser.cookie.import.toast.googleCookiesSkippedLocal',
-        'Google cookies were not imported. Open a browser in Orca with this profile, then sign into Google.'
+        'Google cookies were not imported. Open a browser in OrcaVIP with this profile, then sign into Google.'
       )
   ]
     .filter(Boolean)

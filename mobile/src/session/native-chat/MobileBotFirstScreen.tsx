@@ -45,7 +45,7 @@ import { MobileNativeChatNoticeContext } from './transcript/notices/mobile-nativ
 import { MobileNativeChatUsageLimitCard } from './transcript/notices/MobileNativeChatUsageLimitStatus'
 import { mobileBuiltInSignInCommand } from './transcript/notices/native-chat-notice-sign-in'
 
-/** A new bot's Home Chat while Orca's kickoff turn runs, or after it failed without a word; null
+/** A new bot's Home Chat while OrcaVIP's kickoff turn runs, or after it failed without a word; null
  *  otherwise. Only from a confirmed read of a host that reports its turns (`turnJournal` null until
  *  then), so a stored copy or an older host never hides the chat. */
 export function useMobileBotFirstScreen(

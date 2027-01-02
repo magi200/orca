@@ -66,7 +66,7 @@ export function CliHooksOnCard({
       title={t('agentHooks.noticeTitle', 'Live agent status is on')}
       description={t(
         'agentHooks.noticeBody',
-        'Orca set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
+        'OrcaVIP set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
       )}
       settings={{
         label: t('agentHooks.noticeSettingsLink', 'Settings › Agents'),

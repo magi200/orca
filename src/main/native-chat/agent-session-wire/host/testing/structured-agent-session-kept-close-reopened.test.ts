@@ -45,7 +45,7 @@ async function turnState(current: QueuedMessageTestRig) {
   return items.flatMap(({ body }) => (body.kind === 'turn' ? [body.state] : []))
 }
 
-/** A visible chat whose turn runs under a daemon's relay, before Orca restarts. */
+/** A visible chat whose turn runs under a daemon's relay, before OrcaVIP restarts. */
 async function relayedWorkingChat(relayId: string) {
   registerReattachableProviderRelayAgent('codex-test', { provider: 'codex' })
   const current = await createQueuedMessageTestRig({
@@ -133,7 +133,7 @@ it('settles the turn of a reopened chat whose unanswered close still ended its a
   await eventually(async () => expect(await turnState(current)).toEqual(['interrupted']))
 })
 
-/** Orca restarted before the daemon listed the chat's agent; `daemonState` says how it answers. */
+/** OrcaVIP restarted before the daemon listed the chat's agent; `daemonState` says how it answers. */
 async function unlistedKeptChat(connectionLost = false, relayId = 'r-unlisted') {
   const current = await relayedWorkingChat(relayId)
   if (connectionLost) {

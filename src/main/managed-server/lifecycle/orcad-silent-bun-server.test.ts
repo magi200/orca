@@ -38,7 +38,7 @@ const NODE = '0.2.0+cc01cc01cc01'
 const NODE_SHA = pinnedNodeRuntimeAsset('linux-x64-glibc').executableSha256
 const PID = 9999
 const CHILD_PID = 10_000
-const PREFERRED_PORT = 6768
+const PREFERRED_PORT = 6868
 const PUBLISHED_PORT = 6801
 
 type FakeRemote = {
@@ -280,7 +280,7 @@ function bunSlot(): OrcadSlotOptions {
     conn: { getConnectGeneration: () => 1, getTarget: () => target } as OrcadHostTransport,
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: '/home/u',
-    userDataDir: '/home/u/.orca',
+    userDataDir: '/home/u/.orcavip',
     nodePath: '',
     bindHost: '127.0.0.1',
     port: PREFERRED_PORT
@@ -374,7 +374,7 @@ it.skipIf(process.platform === 'win32')(
       await expect(wake()).rejects.toThrow('failed (exit 1)')
       expect(remote.host?.activeVersion()).toBe(BUN)
 
-      mkdirSync(join(remote.home, '.orca-remote'))
+      mkdirSync(join(remote.home, '.orcavip-remote'))
       expect((await wake()).outcome).toBe('started')
       expect(remote.host?.alive.has(NODE)).toBe(true)
     } finally {
@@ -384,13 +384,13 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
-// The terminal daemon and the servers of other Orca versions run from the same shared Node program.
+// The terminal daemon and the servers of other OrcaVIP versions run from the same shared Node program.
 it.skipIf(process.platform === 'win32').each([
   ['installs a server again whose Node program is gone', null, 'started', NODE],
   ['never replaces a Node program that is there', 'other bytes', 'failed', 'other bytes']
 ])('%s', async (_what, present, outcome, after) => {
   const home = mkdtempSync(join(tmpdir(), 'orcad-node-gone-'))
-  const slots = join(home, '.orca-remote')
+  const slots = join(home, '.orcavip-remote')
   const nodeProgram = join(slots, 'runtimes', `node-${NODE_SHA}`, 'bin', 'node')
   const files = ORCAD_INSTALL_MODEL.requiredArtifacts(bunSlot().host, 'linux-x64-glibc')
   const nodeFiles = [...files.map((file) => join(slots, `orcad-${NODE}`, file)), nodeProgram]
@@ -429,7 +429,7 @@ it.skipIf(process.platform === 'win32').each([
   ['leaves the files of a server alone that dies with all of them in place', true, 'failed']
 ])('%s', async (_what, crashes, outcome) => {
   const home = mkdtempSync(join(tmpdir(), 'orcad-file-gone-'))
-  const slot = join(home, '.orca-remote', `orcad-${NODE}`)
+  const slot = join(home, '.orcavip-remote', `orcad-${NODE}`)
   const files = ORCAD_INSTALL_MODEL.requiredArtifacts(bunSlot().host, 'linux-x64-glibc')
   const nodeFiles = files.map((file) => join(slot, file))
   Object.assign(remote, { home, nodeFiles, crashes })

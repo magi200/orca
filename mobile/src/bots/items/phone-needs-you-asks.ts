@@ -1,4 +1,4 @@
-// Orca's asks as the phone lists them in Needs you: the chats waiting on the owner and their workers,
+// OrcaVIP's asks as the phone lists them in Needs you: the chats waiting on the owner and their workers,
 // read from the chats tree it already has, the access requests waiting on the bot, paired servers'
 // agents waiting to message it, and the connectors that need a sign-in or fix, as one ask.
 import { useMemo } from 'react'
@@ -256,7 +256,7 @@ export function unansweredNow(groups: BotItemGroups): BotItemGroups {
   }
 }
 
-/** A request that waits for the bot or for Orca, not for its reader: listed, never counted. */
+/** A request that waits for the bot or for OrcaVIP, not for its reader: listed, never counted. */
 export const phoneAskRests = ({ open }: PhoneAsk): boolean =>
   open !== null && 'wish' in open && botWishRests(open.wish)
 

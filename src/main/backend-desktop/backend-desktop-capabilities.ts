@@ -250,7 +250,7 @@ export function admitBackendPortRequest(
     windowId <= 0 ||
     role !== (entry.trust === 'full' ? 'main' : entry.kind === 'space' ? 'space' : 'popout')
   ) {
-    throw new Error('This document cannot connect to Orca.')
+    throw new Error('This document cannot connect to OrcaVIP.')
   }
   const { kind, webContentsId, windowKey, trust } = entry
   return {

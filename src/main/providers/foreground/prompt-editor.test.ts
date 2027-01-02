@@ -21,7 +21,7 @@ const promptEditorCommands = [
   `C:\\WINDOWS\\system32\\cmd.exe /d /s /c ""C:\\VS Code\\bin\\code.cmd" --wait "C:\\Users\\a b\\AppData\\Local\\Temp\\claude-prompt-${UUID}.md""`,
   `C:\\WINDOWS\\system32\\cmd.exe /d /s /c ""C:\\Program Files\\vim.exe" "C:\\Users\\a b\\Temp\\claude-prompt-${UUID}.md" -c startinsert"`,
   'notepad.exe C:\\Users\\a\\orca\\codex-accounts\\1\\home\\editor\\.tmpAb12Zz.md',
-  '/bin/sh /x/ed /Users/u/Library/Application Support/orca/codex-accounts/1/home/editor/.tmprZHXRB.md',
+  '/bin/sh /x/ed /Users/u/Library/Application Support/orcavip/codex-accounts/1/home/editor/.tmprZHXRB.md',
   `node /usr/lib/code/cli.js --wait /tmp/claude-prompt-${UUID}.md`,
   `emacsclient -t /tmp/claude-prompt-${UUID}.md`
 ]

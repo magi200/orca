@@ -257,7 +257,7 @@ describe('PluginService refresh approval continuity', () => {
   })
 
   // The files would change while the app goes, with nobody left to finish it.
-  it('replaces no version when Orca quits while a chat post is under way', async () => {
+  it('replaces no version when OrcaVIP quits while a chat post is under way', async () => {
     const { service, alpha } = await createApprovedService()
     const post = Promise.withResolvers<() => void>()
     const chat = { apps: [], connect: vi.fn(), holdPosts: () => post.promise }
@@ -494,7 +494,7 @@ describe('MCP servers of a development plugin whose folder breaks', () => {
     await service.initialize()
     await initialized
 
-    // Simulate Orca restarting after the dev folder broke and the installed plugin became damaged.
+    // Simulate OrcaVIP restarting after the dev folder broke and the installed plugin became damaged.
     stopSync()
     await service.dispose()
     await breakManifest('bravo')

@@ -111,7 +111,7 @@ async function readBotChatBase(host: BotChatTreeHost, bot: Bot) {
   return { store, inputs, build }
 }
 
-/** Whether it is a chat somebody started with the bot in Orca: no Home, no thread of another app, no
+/** Whether it is a chat somebody started with the bot in OrcaVIP: no Home, no thread of another app, no
  *  automation's run, group seat or worker. */
 export async function isShareableBotChat(
   runtime: OrcaRuntimeService,

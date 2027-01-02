@@ -33,7 +33,7 @@ const CORNER_CARDS = {
 } as const satisfies Record<string, Kind> & Record<FeatureTipId, Kind>
 
 export type CornerCardId = keyof typeof CORNER_CARDS
-/** Orca's own update skips the line, and takes the corner from anything but a notice. */
+/** OrcaVIP's own update skips the line, and takes the corner from anything but a notice. */
 const ORCA_UPDATE = 'orca-update'
 
 const isCornerCardId = (id: string): id is CornerCardId => Object.hasOwn(CORNER_CARDS, id)
@@ -53,10 +53,10 @@ const LATE_BREAK_MS = 30_000
 /** Timers stop while the computer sleeps, so long waits are checked against the clock. */
 const RECHECK_MS = 60_000
 const IN_USE_RECHECK_MS = 1000
-/** A card up for a day counts as ignored only once someone has also used Orca this long beside it. */
+/** A card up for a day counts as ignored only once someone has also used OrcaVIP this long beside it. */
 const NOTICED_AFTER_MS = 15 * 60_000
 
-/** One unanswered showing; it goes on when the card steps aside for a while or Orca restarts. */
+/** One unanswered showing; it goes on when the card steps aside for a while or OrcaVIP restarts. */
 type Showing = { shownAt: number; usedMs: number; leftAt?: number }
 type Saved = {
   showings: Record<string, Showing>
@@ -64,7 +64,7 @@ type Saved = {
   promo?: { id: string; leftAt?: number }
   /** Since when each promotion has only needed a break. */
   ready: Record<string, number>
-  /** Since when an open Orca update card has kept something waiting. */
+  /** Since when an open OrcaVIP update card has kept something waiting. */
   heldSince?: number
   /** Cards left open for a day; they go behind the others. */
   ignored: Record<string, number>
@@ -86,7 +86,7 @@ let lastInputAt: number | null = null
 let lastTickAt = 0
 /** From the system's own idle time, for input this window can't see. */
 let desktopAway = false
-/** Shown while Orca's update card was already up, so that card doesn't send it away. */
+/** Shown while OrcaVIP's update card was already up, so that card doesn't send it away. */
 let besideUpdate: CornerCardId | null = null
 
 function parseTimes(value: unknown): Record<string, number> {
@@ -151,7 +151,7 @@ function remember(change: Partial<Saved>): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
   } catch {
-    // `saved` still holds it until Orca quits.
+    // `saved` still holds it until OrcaVIP quits.
   }
 }
 
@@ -161,7 +161,7 @@ function remaining(start: number, interval: number): number {
   return elapsed < 0 ? 0 : Math.max(0, interval - elapsed)
 }
 
-/** Opening Orca counts as input, so nothing promotional greets a launch. */
+/** Opening OrcaVIP counts as input, so nothing promotional greets a launch. */
 function watchInput(): void {
   if (lastInputAt !== null) {
     return
@@ -298,7 +298,7 @@ function stackInUse(): boolean {
   return stack !== null && stack.matches(':hover, :focus-within') && breakWait(BREAK_MS) > 0
 }
 
-/** Credits the card on screen with the time someone used Orca beside it. */
+/** Credits the card on screen with the time someone used OrcaVIP beside it. */
 function noteUse(id: CornerCardId): void {
   const now = Date.now()
   const showing = memory().showings[id]
@@ -402,7 +402,7 @@ function settle(waiting: ReadonlySet<CornerCardId> = useCornerCards.getState().w
   // Hidden, nobody would see a card start; coming back settles the line again.
   if (held === null && visible) {
     let next = nextInLine(line, waiting)
-    // Up for a day before Orca restarted: someone else's turn.
+    // Up for a day before OrcaVIP restarted: someone else's turn.
     if (next !== undefined && wasIgnored(next) && others.length > 1) {
       sendBehind(next)
       const moved = next
@@ -506,7 +506,7 @@ function setOrcaUpdateShowing(orcaUpdateShowing: boolean): void {
   settle()
 }
 
-/** Gives Orca's update card the corner: other offers step aside while it shows, and come back later. */
+/** Gives OrcaVIP's update card the corner: other offers step aside while it shows, and come back later. */
 export function useOrcaUpdateHold(showing: boolean): void {
   useEffect(() => {
     if (!showing) {

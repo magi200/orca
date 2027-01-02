@@ -31,7 +31,7 @@ export function registerTeamBotReportsSettled(handler: () => Promise<void>): voi
   teamBotReportsSettled = handler
 }
 
-/** What still waits for Orca Cloud is on the disk. */
+/** What still waits for OrcaVIP Cloud is on the disk. */
 export async function settleRegisteredConnectorFiles(): Promise<void> {
   await Promise.all([connectorTurnEventsSettled?.(), teamBotReportsSettled?.()])
 }

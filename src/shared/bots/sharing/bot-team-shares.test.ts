@@ -65,13 +65,13 @@ describe('bot share list', () => {
     expect(BotSchema.shape.shares.parse({ kind: 'invite' })).toBeUndefined()
   })
 
-  it('saves a Member so that an Orca from before levels gives them nothing, and reads them back', () => {
+  it('saves a Member so that an OrcaVIP from before levels gives them nothing, and reads them back', () => {
     const member: BotShare = { ...withBotShareResolved([invite], resolved)![0]!, level: 'member' }
     const asked: BotShare = { ...invite, shareId: 'b', email: 'bob@example.com', level: 'member' }
     const admin: BotShare = { ...invite, shareId: 'c', email: 'cleo@example.com' }
     const bot = { ...BotSchema.parse(OLD_BOT_FILE), shares: [member, asked, admin] }
     const { records, store } = JSON.parse(JSON.stringify(splitBotShares([bot], undefined)))
-    // Any row an older Orca knows, 'account' or 'invite', gives everything there.
+    // Any row an older OrcaVIP knows, 'account' or 'invite', gives everything there.
     expect(store['bot-1'].shares.map((row: { kind: string }) => row.kind)).toEqual([
       'member',
       'member-invite',
@@ -79,7 +79,7 @@ describe('bot share list', () => {
     ])
     expect(withStoredBotShares(records[0], store).shares).toEqual(bot.shares)
 
-    // Where the record keeps them, an older Orca would lose a Member: none is saved there.
+    // Where the record keeps them, an older OrcaVIP would lose a Member: none is saved there.
     const unreadable = { 'bot-1': 'not an entry' }
     expect(() => assertMembersKept({ ...bot, shares: [admin] }, bot, unreadable)).toThrow()
     expect(() => assertMembersKept(bot, bot, unreadable)).not.toThrow()
@@ -107,7 +107,7 @@ describe('bot share list', () => {
     expect(withBotShareResolved([fromTeam, invited], twice)).toEqual([fromTeam])
   })
 
-  it('reads one row for a person an older Orca gave a second one, the owner’s choice over the team’s', () => {
+  it('reads one row for a person an older OrcaVIP gave a second one, the owner’s choice over the team’s', () => {
     const bot = BotSchema.parse(OLD_BOT_FILE)
     const account = { kind: 'account', accountId: 'acct-alice', email: 'a@example.com', addedAt: 1 }
     const fromTeam = { ...account, shareId: 'team-key-alice' }
@@ -140,7 +140,7 @@ describe('bot share list', () => {
   })
 })
 
-// An agent's file as an Orca before per-person Homes wrote it: no Home pointer on any share.
+// An agent's file as an OrcaVIP before per-person Homes wrote it: no Home pointer on any share.
 const OLD_BOT_FILE = {
   id: 'bot-1',
   name: 'Reviewer',

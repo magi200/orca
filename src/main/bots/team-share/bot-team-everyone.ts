@@ -21,7 +21,7 @@ const TICK_MS = 60 * 1000
 
 export type BotTeamEveryoneDeps = {
   records: Pick<BotController, 'list' | 'update' | 'shareRoles'>
-  /** The signed-in account and the team active in its Orca; null signed out or on no team. */
+  /** The signed-in account and the team active in its OrcaVIP; null signed out or on no team. */
   activeTeam: () => (SeenTeam & Pick<BotTeam, 'teamName'>) | null
   /** Ends one share as the owner's Remove does. */
   endShare: (botId: string, shareId: string) => Promise<unknown>
@@ -114,7 +114,7 @@ export class BotTeamEveryone {
       const { shareRoles } = this.deps.records
       const current = shareRoles.teamOf(botId)
       if (!shareRoles.readable()) {
-        throw new Error('Orca can’t read who has this bot right now.')
+        throw new Error('OrcaVIP can’t read who has this bot right now.')
       }
       if (current && !sameTeam(seen, current)) {
         throw new Error(TEAM_CHANGED)

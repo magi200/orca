@@ -60,20 +60,20 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
     expect([mine, extra]).toEqual(['/usr/local/bin/mine.sh', []])
     expect(command).not.toMatch(/OSTYPE|powershell|\.cmd/)
 
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.orcavip', 'orcavip-hooks', 'claude-hook.sh')
     writeFileSync(script, 'printf "ran:"; cat', { mode: 0o755 })
     const run = (env: Record<string, string>): string =>
       spawnSync('/bin/sh', ['-c', command], { env, input: 'payload', encoding: 'utf8' }).stdout
-    expect(run({ HOME: home, ORCA_PANE_KEY: 'pane' })).toBe('ran:payload')
+    expect(run({ HOME: home, ORCAVIP_PANE_KEY: 'pane' })).toBe('ran:payload')
     expect(run({ HOME: home })).toBe('{}\n')
-    expect(run({ ORCA_PANE_KEY: 'pane' })).toBe('{}\n')
+    expect(run({ ORCAVIP_PANE_KEY: 'pane' })).toBe('{}\n')
   })
 
-  it('replaces an unguarded PostCompact command with one that leaves stdin alone outside Orca', async () => {
+  it('replaces an unguarded PostCompact command with one that leaves stdin alone outside OrcaVIP', async () => {
     const claudeDir = join(home, '.claude')
     mkdirSync(claudeDir)
     const unguarded =
-      'if [ -n "${HOME-}" ] && [ -f "${HOME-}/.orca/agent-hooks/claude-hook.sh" ] && [ -r "${HOME-}/.orca/agent-hooks/claude-hook.sh" ] && [ -x "${HOME-}/.orca/agent-hooks/claude-hook.sh" ]; then ORCA_HOOK_AGENT_PID="${PPID:-}"; export ORCA_HOOK_AGENT_PID; /bin/sh "${HOME-}/.orca/agent-hooks/claude-hook.sh"; else { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :; fi'
+      'if [ -n "${HOME-}" ] && [ -f "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh" ] && [ -r "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh" ] && [ -x "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh" ]; then ORCA_HOOK_AGENT_PID="${PPID:-}"; export ORCA_HOOK_AGENT_PID; /bin/sh "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh"; else { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :; fi'
 
     const [mine, command, ...extra] = await installedCommands(claudeDir, 'PostCompact', [
       ...olderLongForms,
@@ -81,7 +81,7 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
     ])
     expect([mine, extra]).toEqual(['/usr/local/bin/mine.sh', []])
 
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.orcavip', 'orcavip-hooks', 'claude-hook.sh')
     writeFileSync(script, 'printf "ran:"; cat', { mode: 0o755 })
     // The trailing cat prints whatever the hook left unread.
     const run = (env: Record<string, string>): string =>
@@ -91,10 +91,10 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
         encoding: 'utf8'
       }).stdout
     expect(run({})).toBe('|payload')
-    expect(run({ ORCA_PANE_KEY: 'pane' })).toBe('ran:payload|')
+    expect(run({ ORCAVIP_PANE_KEY: 'pane' })).toBe('ran:payload|')
     expect(run({ ORCA_AGENT_PANE: 'pane' })).toBe('ran:payload|')
     rmSync(script)
-    expect(run({ ORCA_PANE_KEY: 'pane' })).toBe('|')
+    expect(run({ ORCAVIP_PANE_KEY: 'pane' })).toBe('|')
   })
 
   it('keeps the Windows branch when the config folder links onto a Windows drive', async () => {
@@ -108,7 +108,7 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
   })
 
   it('treats a local link onto a Windows drive and an unresolvable folder as reachable', async () => {
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.orcavip', 'orcavip-hooks', 'claude-hook.sh')
     const config = join(home, '.claude', 'settings.json')
     expect(await isPosixOnlyHook('claude', config, script)).toBe(false)
 

@@ -95,7 +95,7 @@ it('keeps a copy of an account file with a typing mistake before replacing it', 
   await syncClaudeProfileSettings(source, target, record)
   expect(copies()).toHaveLength(1)
 
-  // Repaired while Orca makes its copy: the repair stays.
+  // Repaired while OrcaVIP makes its copy: the repair stays.
   writeFileSync(target, broken)
   let reads = 0
   onRead.current = (file) => {

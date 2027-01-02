@@ -67,7 +67,7 @@ export const TeamBotEventSchema = lazyZodSchema(() =>
       'deleted',
       'entries_lost'
     ]),
-    /** The account that did it; absent where only Orca did. */
+    /** The account that did it; absent where only OrcaVIP did. */
     actor: personId().optional(),
     /** An agent, or a command in a terminal: whose word it was is not known. */
     byAgent: z.literal(true).optional(),
@@ -82,7 +82,7 @@ export const TeamBotEventSchema = lazyZodSchema(() =>
 type TeamBotEvent = z.infer<typeof TeamBotEventSchema>
 
 export type TeamBotChange = Omit<TeamBotEvent, 'id' | 'at'>
-/** Whose call saved it; empty for what Orca saved by itself. */
+/** Whose call saved it; empty for what OrcaVIP saved by itself. */
 export type TeamBotCaller = Pick<TeamBotEvent, 'actor' | 'byAgent'>
 
 const isCall = (by: TeamBotCaller): boolean => by.actor !== undefined || by.byAgent === true

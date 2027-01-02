@@ -129,7 +129,7 @@ export function applyJournalSqlOpenCommand(
   attempt('withdraw-derived', () =>
     withdrawOpeningDerivedQueue(db, stateDirectory, target, openedThrough, savedAt)
   )
-  // A person's Stop or close while Orca was gone may not have reached it, so their returned message
+  // A person's Stop or close while OrcaVIP was gone may not have reached it, so their returned message
   // waits for them; other agents' mail, which nobody resumes, runs past it.
   if (recover || returnedDraft) {
     attempt('queue-reopen', () => {

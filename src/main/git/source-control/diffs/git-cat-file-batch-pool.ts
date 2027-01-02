@@ -153,7 +153,7 @@ export function shutdownGitCatFileBatchPool(): void {
 
 type MutableStamp = Awaited<ReturnType<typeof readHeadAndIndexStampForGitDir>>
 
-/** What a worker's answers depend on, read before it is used; null when Orca cannot prove they still hold. */
+/** What a worker's answers depend on, read before it is used; null when OrcaVIP cannot prove they still hold. */
 async function proveRepositoryInputs(params: {
   worktreePath: string
   spec: string

@@ -77,7 +77,7 @@ export function scopeCloudResponse(
   }
 }
 
-/** The chat Orca verified the action came from, and its running turn when already read. */
+/** The chat OrcaVIP verified the action came from, and its running turn when already read. */
 type LocalCaller = { verifiedSessionId: string | undefined; turn?: BotActingTurn }
 
 type ReadIsFor = Awaited<ReturnType<typeof whomReadIsFor>>
@@ -109,7 +109,7 @@ export function withWhyNotAsThem(
     : answer
 }
 
-/** Whom a local read is for, as Orca Cloud decides for the apps it serves. */
+/** Whom a local read is for, as OrcaVIP Cloud decides for the apps it serves. */
 function localReadIsFor(
   { turnFor, whom, person, turn }: ReadIsFor,
   answersConversation: boolean
@@ -127,7 +127,7 @@ function localReadIsFor(
     : whom
 }
 
-/** Dispatches a local desktop connector action without requiring Orca Cloud, or returns null for cloud sources. */
+/** Dispatches a local desktop connector action without requiring OrcaVIP Cloud, or returns null for cloud sources. */
 export async function dispatchLocalConnectorAction(
   input: Asked & { bot: Bot; sessionId: string },
   context: RpcContext,

@@ -24,7 +24,7 @@ beforeAll(() => {
 
 beforeEach(async () => {
   userDataPath = mkdtempSync(join(tmpdir(), 'orca-switch-window-'))
-  vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
   for (const name of ['ORCA_ENVIRONMENT', 'ORCA_PAIRING_CODE', 'ORCA_REMOTE_PAIRING']) {
     vi.stubEnv(name, '')
   }

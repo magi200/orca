@@ -277,7 +277,7 @@ export async function runWindowsBridgeOneHop<
     clearTimers()
     await prepareWindowsUpdateRelaunch(updater)
     handedOffToInstaller = true
-    getFinishingWindow()?.setProgress('Installing… Orca will reopen in a moment', null)
+    getFinishingWindow()?.setProgress('Installing… OrcaVIP will reopen in a moment', null)
     const handoff = await invokeInstallAndAwaitQuit(
       updater,
       deps,

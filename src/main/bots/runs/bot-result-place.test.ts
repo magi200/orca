@@ -44,7 +44,7 @@ function larkWith(resultPlaces: LocalChatActions['resultPlaces']) {
 }
 const hasLaunch = async () => ({ places: [launch], state: 'complete' as const })
 
-/** An Orca Cloud with these features (null: not connected) and this answer (null: none). */
+/** An OrcaVIP Cloud with these features (null: not connected) and this answer (null: none). */
 function cloudWith(features: string[] | null, answer: unknown) {
   const asked: unknown[] = []
   const cloud: ResultPlacesCloud = {

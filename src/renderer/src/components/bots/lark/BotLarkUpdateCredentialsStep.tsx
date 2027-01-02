@@ -89,7 +89,7 @@ export function LarkUpdateCredentialsStep(
         ) : null}
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        {t('bots.lark.manual.updateStorageNote', 'Stored on {{host}}. Never sent to Orca Cloud.', {
+        {t('bots.lark.manual.updateStorageNote', 'Stored on {{host}}. Never sent to OrcaVIP Cloud.', {
           host: p.hostLabel
         })}
       </p>

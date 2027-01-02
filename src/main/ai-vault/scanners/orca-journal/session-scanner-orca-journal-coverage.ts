@@ -47,7 +47,7 @@ export function nativeSearchableCoverage(
     const lists = discovery.scopeFiles ? [discovery.files, discovery.scopeFiles] : [discovery.files]
     for (const files of lists) {
       for (const file of files) {
-        // Cursor ACP store.db rows have no searchable text; Orca's journal supplies it.
+        // Cursor ACP store.db rows have no searchable text; OrcaVIP's journal supplies it.
         if (discovery.agent === 'cursor' && isCursorAcpSessionStorePath(file.path)) {
           continue
         }

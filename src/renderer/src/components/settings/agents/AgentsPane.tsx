@@ -422,7 +422,7 @@ export function AgentCliUpdateCheckSetting({
       t('agentCliUpdate.policy', 'Your team manages updates')
     )
   ) : mode === 'off' ? (
-    t('agentCliUpdate.offHelp', 'Orca won’t check for CLI updates')
+    t('agentCliUpdate.offHelp', 'OrcaVIP won’t check for CLI updates')
   ) : mode === 'auto' && !paired && consent?.explicit ? (
     t('agentCliUpdate.automaticHelp', 'Updates supported CLIs. Update others manually.')
   ) : mode === 'auto' && !paired ? (

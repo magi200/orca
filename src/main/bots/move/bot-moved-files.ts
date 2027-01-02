@@ -28,9 +28,9 @@ export type FileStores = {
   memory: Pick<BotMemoryRecord, 'history' | 'historyMoved'>
   salvage: Pick<BotSalvageStore, 'get' | 'putMoved' | 'assertReadable'>
   shareRoles: Pick<BotShareRoles, 'teamOf' | 'saveTeams' | 'readable'>
-  /** Null on a host without Orca Cloud. */
+  /** Null on a host without OrcaVIP Cloud. */
   webhooks: {
-    /** Null while this computer can't read them, as when it is signed out of Orca Cloud. `waits`: a call
+    /** Null while this computer can't read them, as when it is signed out of OrcaVIP Cloud. `waits`: a call
      *  that would stay behind has to run first. */
     moving: (
       botId: string,
@@ -98,7 +98,7 @@ export async function filesHere(
   files: MovedFiles,
   home: string
 ): Promise<void> {
-  // Again, as Orca may have started anew since the check, or without Orca Cloud: each file has the other
+  // Again, as OrcaVIP may have started anew since the check, or without OrcaVIP Cloud: each file has the other
   // bots' entries too, and the package is deleted once the bot is here.
   await checkMovedFiles(stores, botId, files)
   stores.lookAround.update(botId, () => ({ state: files.look, result: undefined }))

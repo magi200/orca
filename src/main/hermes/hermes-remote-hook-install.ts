@@ -64,7 +64,7 @@ async function writeRemotePluginFiles(
       computedFrom: existing.manifest
     })
     if (!manifestWritten) {
-      throw new Error(`${manifestPath} changed while Orca updated it`)
+      throw new Error(`${manifestPath} changed while OrcaVIP updated it`)
     }
   }
   const init = getPluginInitSource()
@@ -74,7 +74,7 @@ async function writeRemotePluginFiles(
       computedFrom: existing.init
     })
     if (!initWritten) {
-      throw new Error(`${initPath} changed while Orca updated it`)
+      throw new Error(`${initPath} changed while OrcaVIP updated it`)
     }
   }
 }
@@ -104,7 +104,7 @@ async function updateRemoteConfigAtomic(
       return { ok: true }
     }
     if (attempt === 2) {
-      throw new Error(`${configPath} kept changing while Orca updated it`)
+      throw new Error(`${configPath} kept changing while OrcaVIP updated it`)
     }
   }
 }
@@ -127,7 +127,7 @@ async function hasRemoteIdentityFile(sftp: SFTPWrapper, home: string): Promise<b
   return checks.includes(true)
 }
 
-/** Profiles carrying Orca's managed plugin, the active profile, and live named profiles. */
+/** Profiles carrying OrcaVIP's managed plugin, the active profile, and live named profiles. */
 async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: string): Promise<void> {
   const profilesDir = `${hermesHome}/profiles`
   let tombstonesKnown = true
@@ -166,7 +166,7 @@ async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: strin
       const managed =
         existingPlugin.manifest?.includes(HERMES_PLUGIN_MARKER) &&
         existingPlugin.init?.includes(HERMES_PLUGIN_MARKER)
-      // Active and live named profiles get Orca's copy unless the user keeps their own there.
+      // Active and live named profiles get OrcaVIP's copy unless the user keeps their own there.
       const wanted = active || eligible
       if (wanted ? hasUnmanagedRemotePluginFile(existingPlugin) : !managed) {
         continue

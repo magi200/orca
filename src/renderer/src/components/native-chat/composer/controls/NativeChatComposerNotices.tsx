@@ -80,7 +80,7 @@ function NoticeAction({
   )
 }
 
-/** Words from outside Orca, apart from the notice and copyable. */
+/** Words from outside OrcaVIP, apart from the notice and copyable. */
 function NoticeReport({ id, text }: { id?: string; text: string }): React.JSX.Element {
   const t = useTranslate()
   return (

@@ -11,7 +11,7 @@ import type { BotNeedsYouCounts } from '#shared/bots/core/bot-change-scope'
 import type { BotWorkIntro } from '#shared/bots/settings/bot-work-intro'
 import type { ConnectorCloudStatus } from '#shared/bots/connectors/connector-cloud-status'
 
-/** What a host's bots.list says of its link to Orca Cloud. */
+/** What a host's bots.list says of its link to OrcaVIP Cloud. */
 export type BotHostConnectorStatus = ConnectorCloudStatus
 
 /** A listed host is read while connected; a disconnected one keeps its last read, shown dimmed. A
@@ -29,16 +29,16 @@ export type BotHostEntry = {
   listed: 'pending' | 'kept' | 'read' | 'failed'
   // Whether this session's first read ended, answered or not; a kept list shows either way.
   firstReadEnded: boolean
-  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's OrcaVIP Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
+  // Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say.
   webhooks: boolean | undefined
-  // Whether the host's Orca Cloud sends events of Teams; undefined until it answered the host, from an older
+  // Whether the host's OrcaVIP Cloud sends events of Teams; undefined until it answered the host, from an older
   // host, and for a kept list.
   teamsEvents: boolean | undefined
-  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether OrcaVIP Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
+  // The host's link to OrcaVIP Cloud as its bots.list says it; undefined from an older host, or without OrcaVIP Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // What the host's owner was told of the work settings, from this session's last full read.
   workIntro: BotWorkIntro | undefined

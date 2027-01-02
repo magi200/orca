@@ -337,7 +337,7 @@ describe('what a team’s audit log is told of its bots', () => {
     as(undefined, () =>
       host.edited(orgs, { ...orgs, github: { removedInstallationIds: ['T1'] }, members: [] })
     )
-    // What Orca keeps for itself is no setting.
+    // What OrcaVIP keeps for itself is no setting.
     as(undefined, () => host.edited(bot, { ...bot, launchRevision: 3, sidebarOrder: 1 }))
     // Nor is a change that did not reach the disk one.
     as(undefined, () =>

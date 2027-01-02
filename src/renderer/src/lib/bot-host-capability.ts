@@ -1,4 +1,4 @@
-// What a bot host's Orca can do, read from the host statuses alone so store slices can ask too.
+// What a bot host's OrcaVIP can do, read from the host statuses alone so store slices can ask too.
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-subscriptions'
 import {
   parseRoutableExecutionHostId,
@@ -30,7 +30,7 @@ export function pairedBotHostStatus(
   return isRuntimeHostContactRevoked(entry) ? null : (lastVerifiedRuntimeStatus(entry) ?? null)
 }
 
-/** Whether the host's Orca has `capability`; this app's own runtime is this build, so it does. */
+/** Whether the host's OrcaVIP has `capability`; this app's own runtime is this build, so it does. */
 export function botHostHasCapability(
   hostId: ExecutionHostId,
   capability: string,
@@ -46,7 +46,7 @@ export function botHostHasCapability(
  *  Home pinned first and takes side-chat pins, 'home-only' keeps Home pinned and refuses side-chat pins. */
 export type BotPinRule = null | 'home' | 'home-only'
 
-/** A paired host's rule. Orca Web pins over `session.tabs.setTabProps`, the desktop app over
+/** A paired host's rule. OrcaVIP Web pins over `session.tabs.setTabProps`, the desktop app over
  *  `layout.apply`; a shared agent's host refuses a teammate's side-chat pins on both. */
 export function pinRuleOfCapabilities(
   hostId: ExecutionHostId,

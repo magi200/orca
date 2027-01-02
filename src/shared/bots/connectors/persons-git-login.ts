@@ -4,7 +4,7 @@ import { runProcess } from '@orca/process-host'
 import { gitCredentialPromptGuardEnv } from '../../git/commands/git-credential-prompt-env'
 import { BOT_GIT_PARAMETERS, NEVER_PERSON_GIT_PARAMETERS } from './bot-github-stand-in-env'
 
-// A chat older than this Orca has other parameters than the ones taken out below: never ask in a circle.
+// A chat older than this OrcaVIP has other parameters than the ones taken out below: never ask in a circle.
 const ASKS_PERSONS_GIT = 'ORCA_BOT_ASKS_PERSONS_GIT'
 
 const NO_REPOSITORY = { GIT_DIR: undefined, GIT_WORK_TREE: undefined, GIT_COMMON_DIR: undefined }

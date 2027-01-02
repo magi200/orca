@@ -40,7 +40,7 @@ const RESTART_ROWS_SHOWN = 4
 // Long enough to read "Updated to"; the toast where the user is says it again.
 const UPDATED_CLOSE_MS = 1500
 
-/** One sheet for the whole Orca update on a computer: download, who restarts, restart, back online. */
+/** One sheet for the whole OrcaVIP update on a computer: download, who restarts, restart, back online. */
 export function HostOrcaUpdateSheet(props: {
   visible: boolean
   hostId?: string | null
@@ -113,7 +113,7 @@ export function HostOrcaUpdateSheet(props: {
         props.waiting
           ? t(
               'host.updates.waitingNote',
-              'Orca restarts as soon as nothing is running there. Keep the app open.'
+              'OrcaVIP restarts as soon as nothing is running there. Keep the app open.'
             )
           : restarting
             ? t('host.updates.restartingNote', '{{host}} is away for a moment.', {
@@ -132,7 +132,7 @@ export function HostOrcaUpdateSheet(props: {
       <MobileAgentHostContext.Provider value={agentHost}>
         <View>
           <SheetHeader
-            title={t('host.updates.updateOrca', 'Update Orca')}
+            title={t('host.updates.updateOrca', 'Update OrcaVIP')}
             subtitle={props.hostName}
             leading={{ label: leading, onPress: props.onClose }}
           />
@@ -152,7 +152,7 @@ export function HostOrcaUpdateSheet(props: {
                   ? clientName
                     ? t('host.updates.olderThanHost', 'Older than {{host}}', { host: clientName })
                     : t('host.updates.olderThanClient', 'Older than this app')
-                  : t('host.updates.alreadyCurrent', 'Orca is up to date')
+                  : t('host.updates.alreadyCurrent', 'OrcaVIP is up to date')
               }
               message={currentVersion}
             />
@@ -235,7 +235,7 @@ export function HostOrcaUpdateSheet(props: {
   )
 }
 
-/** The host's failure in one line; Orca's own codes get words, anything else is the host's text. */
+/** The host's failure in one line; OrcaVIP's own codes get words, anything else is the host's text. */
 function orcaUpdateFailureLine(error: string | null, t: Translate): string {
   switch (error) {
     case null:
@@ -258,7 +258,7 @@ function orcaUpdateFailureLine(error: string | null, t: Translate): string {
     case 'remote_update_runtime_changed':
       return t(
         'host.updates.failedRuntimeChanged',
-        'Orca restarted since it was checked. Check again before retrying.'
+        'OrcaVIP restarted since it was checked. Check again before retrying.'
       )
     case 'remote_update_not_available':
     case 'remote_update_status_unavailable':
@@ -341,8 +341,8 @@ function UpdateSteps(props: {
             props.waiting
               ? t('host.updates.waitingStep', 'Waiting until nothing is running')
               : props.phase === 'restarting'
-                ? t('host.updates.restartingStep', 'Restarting Orca')
-                : t('host.updates.restartOrca', 'Restart Orca')
+                ? t('host.updates.restartingStep', 'Restarting OrcaVIP')
+                : t('host.updates.restartOrca', 'Restart OrcaVIP')
           }
           leading={downloaded ? running : <View style={styles.pendingDot} />}
         />
@@ -365,7 +365,7 @@ function RestartImpactList(props: { impact: HostOrcaRestartImpact | null }) {
       <Text style={styles.note}>
         {t(
           'host.updates.impactUnknown',
-          'Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.'
+          'Couldn’t check what’s running there. Agents and terminals OrcaVIP runs itself will stop.'
         )}
       </Text>
     )

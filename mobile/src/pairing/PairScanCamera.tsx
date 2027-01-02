@@ -86,7 +86,7 @@ export function PairScanCamera({
               accessibilityLiveRegion={problem ? 'polite' : undefined}
             >
               {problem ??
-                t('app.pairScan.pointAtCode', 'Point at the code in Orca on your computer')}
+                t('app.pairScan.pointAtCode', 'Point at the code in OrcaVIP on your computer')}
             </Text>
           </ArrivalFade>
         )}

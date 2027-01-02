@@ -1,4 +1,4 @@
-/** Warnings for custom-agent `--focus` requests that could not switch an Orca window to the new tab. */
+/** Warnings for custom-agent `--focus` requests that could not switch an OrcaVIP window to the new tab. */
 
 import { quotePosixDoubleQuotedUnlessPlain } from '../shell/launch/shell-argument-quoting'
 
@@ -12,14 +12,14 @@ export function formatEnvironmentSwitchFlag(environmentId: string): string {
 }
 
 export function customAcpFocusWarning(sessionId: string): string {
-  return `Chat ${sessionId} is running, but no Orca window was available to focus it. Select the tab in Orca to view it.`
+  return `Chat ${sessionId} is running, but no OrcaVIP window was available to focus it. Select the tab in OrcaVIP to view it.`
 }
 
 export function customCliFocusWarning(handle: string, serverFlag?: string | null): string {
   const switchCmd = serverFlag
     ? `orca terminal switch ${serverFlag} --terminal ${handle}`
     : `orca terminal switch --terminal ${handle}`
-  return `Terminal ${handle} is running, but no Orca window was available to focus it. Run \`${switchCmd}\` to ask Orca to show it.`
+  return `Terminal ${handle} is running, but no OrcaVIP window was available to focus it. Run \`${switchCmd}\` to ask OrcaVIP to show it.`
 }
 
 /** Combine non-empty warning lines while avoiding exact duplicates. */

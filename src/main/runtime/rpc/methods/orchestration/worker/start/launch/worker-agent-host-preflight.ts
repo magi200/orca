@@ -151,7 +151,7 @@ async function withAntigravityConfiguredEffort(
     : launch
 }
 
-/** A paired server's not-installed refusal, naming the server as this Orca calls it. */
+/** A paired server's not-installed refusal, naming the server as this OrcaVIP calls it. */
 export function nameRefusingComputer(error: unknown, computer: string): unknown {
   // Matched by data alone: the server's answer carries this code as `runtime_error`.
   const data =

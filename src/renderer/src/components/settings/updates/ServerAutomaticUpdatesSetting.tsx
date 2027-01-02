@@ -50,7 +50,7 @@ export function ServerAutomaticUpdatesSetting({
       ? t('components.settings.hostScope.loadFailed', 'Could not load settings for this host.')
       : t(
           'settings.automaticUpdates.serverDescription',
-          'Orca installs new versions there and restarts only when nothing is running on it.'
+          'OrcaVIP installs new versions there and restarts only when nothing is running on it.'
         )
   return (
     <SearchableSetting

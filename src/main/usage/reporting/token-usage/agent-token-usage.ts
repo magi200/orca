@@ -4,7 +4,7 @@ import type { CodexUsageDailyAggregate } from '../../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate } from '../../../opencode-usage/types'
 import { getLocalUsageDay, shiftDay } from '../range-query/usage-calendar-range'
 
-/** Tokens Orca worktrees used on one local calendar day. */
+/** Tokens OrcaVIP worktrees used on one local calendar day. */
 export type AgentTokenDay = AgentTokenCounts & { day: string }
 
 // Matches AgentTokenUsageReporter's 30-day lookback window so expired rows are never summed.

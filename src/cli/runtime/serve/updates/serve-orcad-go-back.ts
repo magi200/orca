@@ -98,7 +98,7 @@ async function predecessorSlot(
     record.previousBase?.orcadVersion !== orcadVersion ||
     record.previousBase.buildHash !== (await readRemoteOrcadBuildHash(options, dir))
   ) {
-    return { reason: 'the installed Orca is no longer the build this update replaced.' }
+    return { reason: 'the installed OrcaVIP is no longer the build this update replaced.' }
   }
   return installBaseAsSlot(options, { orcadVersion, dir, appVersion: base.appVersion })
 }
@@ -118,7 +118,7 @@ async function installBaseAsSlot(
   const slotDir = computeRemoteInstallDir(ORCAD_INSTALL_MODEL, options.userDataPath, version)
   const runtime = await resolveOrcadSlotRuntime(options, dir)
   if (!runtime) {
-    return { reason: 'the installed Orca is missing the runtime it needs.' }
+    return { reason: 'the installed OrcaVIP is missing the runtime it needs.' }
   }
   const staged = `${slotDir}.${randomUUID()}.tmp`
   try {
@@ -133,7 +133,7 @@ async function installBaseAsSlot(
   } finally {
     await rm(staged, { recursive: true, force: true })
   }
-  return (await resolve()) ?? { reason: 'the installed Orca could not be copied.' }
+  return (await resolve()) ?? { reason: 'the installed OrcaVIP could not be copied.' }
 }
 
 /** Both layouts keep a build's Node beside it, under the same name; other slots there may use it too. */

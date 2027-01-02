@@ -48,7 +48,7 @@ const lostLine = (line: Omit<TeamBotLine, 'event'>, lost: number, now: number): 
   event: teamBotEvent({ action: 'entries_lost', count: Math.min(lost, MAX_COUNT) }, now)
 })
 
-/** The line as the server can read it. Any other, as one a newer Orca wrote, is given up alone. */
+/** The line as the server can read it. Any other, as one a newer OrcaVIP wrote, is given up alone. */
 function readableLine(value: unknown, now: number): TeamBotLine[] {
   const line = TeamBotLineSchema.safeParse(value)
   if (line.success) {
@@ -160,7 +160,7 @@ export class TeamBotReports {
   }
 
   /** Sends what waits for the account signed in now, until a try fails; also called as one signs in and
-   *  Orca starts. */
+   *  OrcaVIP starts. */
   send(): Promise<void> {
     this.stopped = false
     if (!this.sending) {

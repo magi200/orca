@@ -49,7 +49,7 @@ const PROJECT_FIELDS: readonly BotUpdateField[] = [
   'skillProjects'
 ]
 
-/** An edit made under another project than the bot has now. An older Orca of the owner's doesn't say which
+/** An edit made under another project than the bot has now. An older OrcaVIP of the owner's doesn't say which
  *  it was made under; that counts only once a teammate chose the project, which its window may not show yet. */
 function refuseMisplacedEdit(
   { forProjectId, updates }: BotUpdateParams,
@@ -69,7 +69,7 @@ function refuseMisplacedEdit(
     (isTeammate || current.projectByTeammate)
   ) {
     throw new InvalidArgumentError(
-      'A teammate changed this bot’s project. Update Orca on this computer to change its secrets.'
+      'A teammate changed this bot’s project. Update OrcaVIP on this computer to change its secrets.'
     )
   }
 }

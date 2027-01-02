@@ -1,4 +1,4 @@
-// This host's wishes, in a file of their own: an older Orca doesn't know it and shows none.
+// This host's wishes, in a file of their own: an older OrcaVIP doesn't know it and shows none.
 import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'

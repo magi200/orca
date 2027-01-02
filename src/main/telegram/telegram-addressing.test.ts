@@ -62,7 +62,7 @@ describe('isBotAddressed', () => {
 })
 
 describe('stripMention', () => {
-  it('strips the bot Telegram writes onto a command Orca acts on', () => {
+  it('strips the bot Telegram writes onto a command OrcaVIP acts on', () => {
     expect(stripMention('/compact@scout_bot keep it', 'scout_bot')).toBe('/compact keep it')
     expect(stripMention('see /compact@scout_bot', 'scout_bot')).toBe('see /compact@scout_bot')
   })

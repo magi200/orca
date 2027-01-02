@@ -30,7 +30,7 @@ import {
 import { resolveEnvironmentFromStore } from './runtime-environment-store-operations'
 import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
 
-/** Registers a server Orca deployed over SSH, paired through its own loopback tunnel. */
+/** Registers a server OrcaVIP deployed over SSH, paired through its own loopback tunnel. */
 export function addManagedOrcadEnvironment(
   userDataPath: string,
   args: {
@@ -90,7 +90,7 @@ export function addManagedOrcadEnvironment(
   if (!registered?.orcadDeployment) {
     throw new RuntimeEnvironmentStoreError(
       'runtime_error',
-      'This host’s Orca server was saved without its deployment link.'
+      'This host’s OrcaVIP server was saved without its deployment link.'
     )
   }
   return registered

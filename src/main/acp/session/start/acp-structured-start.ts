@@ -32,8 +32,8 @@ import type { AcpSharedServerPool } from '../../shared-server/acp-shared-server-
 import { ensureAcpUnpooledLoginTracker } from './acp-unpooled-login-tracker'
 import { launchAccountTarget, sharedLaunchAccountKey } from './acp-restart-account'
 
-/** What made Orca refuse the start. An exiting agent's input closes before its exit is seen, which is no
- *  refusal by Orca. */
+/** What made OrcaVIP refuse the start. An exiting agent's input closes before its exit is seen, which is no
+ *  refusal by OrcaVIP. */
 function startRefusalReader(
   connection: AcpStructuredConnection | null,
   startTimeUnreadable: boolean
@@ -186,7 +186,7 @@ export async function startAcpStructuredSession(
       await waitForAcpExit(connection, graceMs(), attempt.signal)
     }
     const refusal = startRefusalReader(connection, startTimeUnreadable)
-    // Orca closing the connection first, such as on a sign-in line it cannot read, is the start's
+    // OrcaVIP closing the connection first, such as on a sign-in line it cannot read, is the start's
     // cause; the exit its cleanup then causes is not the agent ending unanswered. Capture
     // spontaneous exit before close can classify it as requested.
     const exitedOnItsOwn = connection?.exited === true && !attempt.signal.aborted && !refusal()

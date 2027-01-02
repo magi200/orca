@@ -30,7 +30,7 @@ export function environmentCall(context: AttachmentCallContext): AgentSessionAtt
     }
     const timeoutMs = options?.timeoutMs ?? ATTACHMENT_CALL_TIMEOUT_MS
     const signal = options?.abort ? undefined : (options?.signal ?? context.signal)
-    // The abort is cleanup nobody asked for: it must never wake a host Orca stopped idle.
+    // The abort is cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle.
     const background = options?.abort === true
     const { environmentId, fromWindow } = context
     // In backend mode only the core knows the shares, and which views a paired server answers.

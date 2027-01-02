@@ -68,7 +68,7 @@ export type UsageRateLimitFailureKind =
   | 'delegated-refresh-required'
   | 'deferred-by-live-session'
   | 'keychain-unavailable'
-  /** Cursor on a Mac: nobody let Orca read Cursor's Keychain entry yet; a person's refresh asks. */
+  /** Cursor on a Mac: nobody let OrcaVIP read Cursor's Keychain entry yet; a person's refresh asks. */
   | 'keychain-permission-needed'
   | 'missing-scope'
   /** The account is authenticated but not entitled to the product being polled. */
@@ -238,7 +238,7 @@ export type AntigravityAccountUsage = {
   /** The name the user gave this account; the email stays its sign-in identity. */
   displayName?: string
   active: boolean
-  /** True when Orca selected this account for launches (even if a running agy temporarily wrote another login). */
+  /** True when OrcaVIP selected this account for launches (even if a running agy temporarily wrote another login). */
   selected?: boolean
   rateLimits: ProviderRateLimits | null
 }
@@ -355,7 +355,7 @@ export type AttributedProviderUsage = {
 /** The `login` of each reading the caller keeps while automatic usage is off; null when unknown. */
 export type HeldTargetUsageLogins = Partial<Record<RuntimeTargetUsageProvider, string | null>>
 
-/** Providers with no Orca-selected account, so a target's reading is always its System default. */
+/** Providers with no OrcaVIP-selected account, so a target's reading is always its System default. */
 export type SystemDefaultUsageProvider = 'copilot' | 'grok'
 
 /** Providers a runtime-target read covers. */

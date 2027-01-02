@@ -127,7 +127,7 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
       const archiveHomes = options.includeArchivedCodex
         ? liveDirs
         : options.archivedCodexThreadIds?.length
-          ? // Orca archives only this host's own threads.
+          ? // OrcaVIP archives only this host's own threads.
             liveDirs.filter((dir) => !isWslUncPath(dir))
           : []
       const archivedDirs = uniqueCodexSessionsDirs(archiveHomes.map(codexArchivedDirForSessionsDir))

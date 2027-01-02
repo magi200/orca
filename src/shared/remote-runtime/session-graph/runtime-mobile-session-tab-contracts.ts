@@ -40,7 +40,7 @@ export type RuntimeMobileSessionTerminalTab = {
   launchAgent?: TuiAgent
   /** Display only, resolved against the publishing host's custom CLI list. */
   customCliAgentId?: string
-  /** Whether the host's launch owner attests that the Orca launch it admitted still runs here; older hosts omit it. */
+  /** Whether the host's launch owner attests that the OrcaVIP launch it admitted still runs here; older hosts omit it. */
   launchAttested?: boolean
   startupCwd?: string
   parentLayout?: TerminalLayoutSnapshot
@@ -49,7 +49,7 @@ export type RuntimeMobileSessionTerminalTab = {
   viewMode?: 'terminal' | 'chat'
   launchDraft?: string
   launchDraftCreatedAt?: number
-  /** Options Orca launched this agent with, sent only until its process is typed into; older hosts omit it. */
+  /** Options OrcaVIP launched this agent with, sent only until its process is typed into; older hosts omit it. */
   appliedSessionOptions?: Record<string, SessionOptionValue>
   isActive: boolean
 }

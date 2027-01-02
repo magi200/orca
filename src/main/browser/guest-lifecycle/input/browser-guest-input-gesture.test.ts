@@ -370,7 +370,7 @@ describe('trackBrowserGuestInputGesture before-input-event and popup window', ()
       onActivatingInput: (byAgent) => activations.push(byAgent)
     })
 
-    // Later listener cancels Escape (e.g., grab cancel or Orca shortcut).
+    // Later listener cancels Escape (e.g., grab cancel or OrcaVIP shortcut).
     emitter.on('before-input-event', (event: Electron.Event, input: { key?: string }) => {
       if (input.key === 'Escape') {
         event.preventDefault()
@@ -704,14 +704,14 @@ describe('BrowserGuestPopups managed popup presentation', () => {
     vi.advanceTimersByTime(500)
     expect(triggerPopup()).toBe(false)
 
-    // Late human click (1,001-4,500ms) while Orca is focused and not agent-led shows immediately.
+    // Late human click (1,001-4,500ms) while OrcaVIP is focused and not agent-led shows immediately.
     electronMocks.focusedWindow = {}
     agentLed = false
     emitter.emit('before-mouse-event', {}, { type: 'mouseDown', button: 'left' })
     vi.advanceTimersByTime(2_500)
     expect(triggerPopup()).toBe(false)
 
-    // Late human click while Orca lost focus waits for app activation.
+    // Late human click while OrcaVIP lost focus waits for app activation.
     electronMocks.focusedWindow = null
     agentLed = false
     emitter.emit('before-mouse-event', {}, { type: 'mouseDown', button: 'left' })

@@ -319,8 +319,8 @@ export async function forwardCustomAgentLaunchIfRemote(
       throw new OrchestrationError(
         'incompatible_runtime',
         method === 'customAcpAgent.launch'
-          ? 'Update Orca on the workspace host to launch custom ACP agents from the CLI.'
-          : 'Update Orca on the workspace host to launch custom CLI agents from the CLI.'
+          ? 'Update OrcaVIP on the workspace host to launch custom ACP agents from the CLI.'
+          : 'Update OrcaVIP on the workspace host to launch custom CLI agents from the CLI.'
       )
     }
     if (

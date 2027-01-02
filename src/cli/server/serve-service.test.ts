@@ -45,7 +45,7 @@ function setupLinuxService() {
   vi.stubEnv('XDG_CONFIG_HOME', configHome)
   const unitDir = join(configHome, 'systemd', 'user')
   const userDataPath = getPlatformUserDataPath('linux', homeDir)
-  vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
   const servicePath = '/usr/local/bin:/usr/bin'
   const command = join(root, 'bin', 'orca-ide')
   mkdirSync(join(root, 'bin'), { recursive: true })
@@ -57,7 +57,7 @@ function setupLinuxService() {
       PATH: servicePath,
       HOME: homeDir,
       XDG_CONFIG_HOME: configHome,
-      ORCA_USER_DATA_PATH: userDataPath
+      ORCAVIP_USER_DATA_PATH: userDataPath
     },
     homeDir,
     uid: 1000,
@@ -130,9 +130,9 @@ describe('installServeService systemd unit protection', () => {
       ],
       ['ExecStart=- prefix', (u) => u.replace(`ExecStart=${command}`, `ExecStart=-${command}`)],
       [
-        'modified ORCA_USER_DATA_PATH',
+        'modified ORCAVIP_USER_DATA_PATH',
         (u) =>
-          u.replace(`ORCA_USER_DATA_PATH=${userDataPath}`, 'ORCA_USER_DATA_PATH=/srv/orca-profile')
+          u.replace(`ORCAVIP_USER_DATA_PATH=${userDataPath}`, 'ORCAVIP_USER_DATA_PATH=/srv/orca-profile')
       ],
       [
         'prepended PATH',
@@ -195,7 +195,7 @@ describe('installServeService systemd unit protection', () => {
       }
     }
 
-    const unmanaged = '[Unit]\nDescription=Custom Orca\n[Service]\nExecStart=/opt/orca-ide serve\n'
+    const unmanaged = '[Unit]\nDescription=Custom OrcaVIP\n[Service]\nExecStart=/opt/orca-ide serve\n'
     writeFileSync(unitPath, unmanaged)
     await expect(installServeService({ command, dryRun: false }, deps)).rejects.toMatchObject({
       code: 'service_unit_customized'

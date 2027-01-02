@@ -1,4 +1,4 @@
-// What this computer and Orca Cloud say to each other about bots that move. The cloud gives such a bot a mark,
+// What this computer and OrcaVIP Cloud say to each other about bots that move. The cloud gives such a bot a mark,
 // new each time it goes to a computer, and that one sends it with every list: a list without it says nothing
 // about the bot. Once a bot has a mark, only the word "deleted" deletes it there. These notes go along with a
 // hello that is sent anyway, and what an answer leaves open goes with the next one.
@@ -55,7 +55,7 @@ export function botMarksHeard(
   for (const [botId, mark] of Object.entries(answer.marks ?? {})) {
     const row = bots.getBotOfferRow('botMark', botId)
     const known = row?.account === account ? row.mark : undefined
-    // Else it is another Orca profile's, or went on to another computer.
+    // Else it is another OrcaVIP profile's, or went on to another computer.
     if (isHere(store, botId) && known === said.marks?.[botId]) {
       bots.saveBotOfferRow('botMark', botId, { account, mark })
     }

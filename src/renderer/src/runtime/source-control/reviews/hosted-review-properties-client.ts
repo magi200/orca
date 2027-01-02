@@ -67,7 +67,7 @@ export function readHostedReviewProperties(
     'hostedReview.properties',
     { repo: repo.id, target } satisfies HostedReviewPropertiesParams,
     HOSTED_REVIEW_PROPERTIES_RUNTIME_CAPABILITY,
-    'Reading review access requires a newer Orca server. Update the server and try again.',
+    'Reading review access requires a newer OrcaVIP server. Update the server and try again.',
     true
   )
 }
@@ -82,7 +82,7 @@ export function readHostedReviewLabelCandidates(
     'hostedReview.labelCandidates',
     { repo: repo.id, target } satisfies HostedReviewPropertiesParams,
     HOSTED_REVIEW_LABEL_CANDIDATES_RUNTIME_CAPABILITY,
-    'Editing labels requires a newer Orca server. Update the server and try again.'
+    'Editing labels requires a newer OrcaVIP server. Update the server and try again.'
   )
 }
 
@@ -96,7 +96,7 @@ export function readHostedReviewReviewerCandidates(
     'hostedReview.reviewerCandidates',
     { repo: repo.id, target } satisfies HostedReviewPropertiesParams,
     HOSTED_REVIEW_REVIEWER_CANDIDATES_RUNTIME_CAPABILITY,
-    'Requesting reviewers requires a newer Orca server. Update the server and try again.'
+    'Requesting reviewers requires a newer OrcaVIP server. Update the server and try again.'
   )
 }
 
@@ -109,6 +109,6 @@ export function markGitHubHostedReviewDraft(
     'github.markPRDraft',
     { repo: `id:${repo.id}`, prNumber: target.number, prRepo: target.prRepo },
     MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
-    'Marking a pull request as draft requires a newer Orca server. Update the server and try again.'
+    'Marking a pull request as draft requires a newer OrcaVIP server. Update the server and try again.'
   )
 }

@@ -277,7 +277,7 @@ export async function sendLocalFiles(input: {
   if (plugin?.maxBytes === null) {
     throw new ConnectorActError(
       'connector_refused',
-      `Nothing was posted: ${app} takes no files from Orca. Say in words that ${input.files[0]!.name} is in Orca.`
+      `Nothing was posted: ${app} takes no files from OrcaVIP. Say in words that ${input.files[0]!.name} is in OrcaVIP.`
     )
   }
   const prepared: OutboundFileItem[] = []
