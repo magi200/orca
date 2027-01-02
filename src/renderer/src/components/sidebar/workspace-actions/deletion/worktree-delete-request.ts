@@ -4,6 +4,10 @@ import type { Worktree } from '#shared/worktree/types'
 import type { PreservedBranchCleanup } from '#shared/git/branches/preserved-branch-cleanup'
 import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  belongsToOfficialOrca,
+  maySuggestRemoval
+} from '#shared/worktree/visibility/own-creation-record'
 import type { WorktreeRemovalTarget } from '#shared/worktree/removal/removal'
 
 export type WorktreeBatchDeleteOptions = {
@@ -37,6 +41,8 @@ export type WorktreeDeleteWithToastOptions = {
   suppressPreservedBranchToast?: boolean
   snapshotPruneBatchId?: string
   confirmedDiscards?: ConfirmedUnsavedDiscards
+  /** This workspace is not this app's; the question said so, and the person confirmed. */
+  confirmedOtherApp?: boolean
   /** Throws when the confirmed workspace is gone; runs before every destructive send. */
   assertBeforeDispatch?: () => void
 }
@@ -89,6 +95,13 @@ export function isSameWorktreeInstance(
   return !current || !expected || current === expected
 }
 
+/** The workspaces that this app did not make; the question has to say so before they may go. */
+export function otherAppWorkspaces<T extends Parameters<typeof maySuggestRemoval>[0]>(
+  targets: readonly T[]
+): T[] {
+  return targets.filter((target) => !maySuggestRemoval(target))
+}
+
 export function toWorktreeDeleteIdentities(
   worktrees: readonly WorktreeDeleteSource[]
 ): WorktreeDeleteIdentity[] {
@@ -129,7 +142,11 @@ export function resolveWorktreeBatchDeleteTargets(
     if (typeof request !== 'string' && (!target || !isConfirmedWorktree(target, request))) {
       return null
     }
-    if (target && (options.includeMainWorktrees || !target.isMainWorktree)) {
+    if (
+      target &&
+      (options.includeMainWorktrees ||
+        (!target.isMainWorktree && !belongsToOfficialOrca(target.path, target)))
+    ) {
       targets.push(typeof request === 'string' ? target : withShownCheckout(target, request))
     }
   }

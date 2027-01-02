@@ -44,6 +44,8 @@ import { keptUnlistedWorktreeIds } from '../../../workspaces/removal/kept-unlist
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
 import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
 import { listWorktreesAfterScanFailure } from './failed-worktree-scan-listing'
+import { composeWorktreeId } from '#shared/worktree/id'
+import { settleOwnCheckouts } from '../../../workspaces/ownership/settle-own-checkouts'
 import {
   captureWslRescanLifetime,
   overtakenWorktreeRelist,
@@ -206,6 +208,14 @@ export async function listDetectedWorktreesForCapturedRepo(
           if (abortedAfter || !isCurrent()) {
             return { superseded: false, result: abortedAfter ?? null }
           }
+        }
+        if (freshScan && hygieneDue !== false) {
+          await settleOwnCheckouts(
+            store,
+            activeRepo,
+            gitWorktrees.map(({ path }) => ({ id: composeWorktreeId(activeRepo.id, path), path })),
+            sideEffectToken?.wslDistro
+          )
         }
         const scanStillCurrent = (): boolean =>
           isLocalWorktreeScanGenerationCurrent(activeRepo.id, scan.generation) &&

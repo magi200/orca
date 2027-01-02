@@ -229,7 +229,8 @@ async function requestWorktreeRemoval(
       skipArchive,
       ...approved,
       ...snapshotPruneBatch,
-      ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {})
+      ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
+      ...(options?.confirmedOtherApp === true ? { confirmedOtherApp: true } : {})
     })
   }
   const selector = toRuntimeWorktreeSelector(worktreeId)
@@ -251,6 +252,7 @@ async function requestWorktreeRemoval(
         : {}),
       ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
       ...approved,
+      ...(options?.confirmedOtherApp === true ? { confirmedOtherApp: true } : {}),
       runHooks: !skipArchive
     },
     {
