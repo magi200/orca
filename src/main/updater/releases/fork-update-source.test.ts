@@ -29,6 +29,8 @@ const { asked, autoUpdater, nativeUpdater, serve } = await vi.hoisted(async () =
   }
 })
 
+// The automation gives the constant upstream's value while it runs upstream's own tests.
+vi.mock('../../../shared/updater/app-release-repo', () => ({ APP_RELEASE_REPO: 'magi200/orca' }))
 vi.mock('electron', () => ({
   app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.0.0' }),
   autoUpdater: nativeUpdater,
@@ -67,7 +69,8 @@ it('looks for updates only among the releases of this fork, however it is asked'
   for (const channel of RELEASE_CHANNELS) {
     ways[`list of ${channel}`] = () => updater.listAvailableReleaseBuilds(channel).catch(() => {})
   }
-  ways['chosen build'] = () => updater.checkForUpdatesFromMenu({ channel: 'stable', targetTag: 'v1.1.0' })
+  ways['chosen build'] = () =>
+    updater.checkForUpdatesFromMenu({ channel: 'stable', targetTag: 'v1.1.0' })
   expect(asked.length).toBeGreaterThan(0)
   for (const [way, ask] of Object.entries(ways)) {
     const before = asked.length
