@@ -8053,7 +8053,7 @@
       "kindAutomation": "Lần chạy tự động hóa",
       "kindSide": "Chat phụ",
       "kindPlugin": "Ứng dụng chat",
-      "personHome": "Home của {{name}}",
+      "personHome": "Chat chính của {{name}}",
       "replyingState": "Đang trả lời",
       "showMoreWorkers_one": "Hiện thêm {{count}} worker",
       "showMoreWorkers_other": "Hiện thêm {{count}} worker",
