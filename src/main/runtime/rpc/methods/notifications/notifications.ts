@@ -1,6 +1,5 @@
 import type { z } from 'zod'
 import { createNotificationStreamFilter } from './notification-stream-policy'
-import { withNotificationPlace } from '../../../push/notifications/notification-place'
 import {
   defineStreamingMethod,
   defineMethod,
@@ -19,7 +18,7 @@ import {
   NotificationSetThreadSnoozeParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
-} from '../../../../../shared/rpc-contract/notifications/notifications-params'
+} from '#shared/rpc-contract/notifications/notifications-params'
 
 // Use a per-process counter so same-millisecond subscriptions cannot collide.
 let notificationsSubscriptionSeq = 0
@@ -72,12 +71,12 @@ export const NOTIFICATION_METHODS = [
     share: 'not-shared',
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NotificationsSubscribeParams,
-    handler: async (params, { runtime, connectionId, clientKind }, emit) => {
+    handler: async (params, { runtime, connectionId }, emit) => {
       const shouldEmit = createNotificationStreamFilter(params?.includeDesktopSuppressed)
       await new Promise<void>((resolve) => {
         const unsubscribe = runtime.parts.events.mobileNotifications.onDispatched((event) => {
           if (shouldEmit(event)) {
-            emit(clientKind === 'runtime' ? withNotificationPlace(runtime, event) : event)
+            emit(event)
           }
         })
 
