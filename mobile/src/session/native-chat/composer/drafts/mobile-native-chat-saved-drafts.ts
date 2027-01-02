@@ -2,7 +2,7 @@ import type { AgentJournalSkillRef } from '#shared/agent-session/journal/agent-s
 import { isStructuredAgentSessionTargetSelection } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isPlainRecord } from '#shared/validation/plain-record'
-import { draftTextHash } from '../../../../drafts/draft-row-key'
+import { draftTextHash } from '../../../../drafts/durable-draft-rows'
 
 // The saved shape of a workspace's chat drafts, `{chatDrafts: {[tabId]: draft}}`, in either store.
 
